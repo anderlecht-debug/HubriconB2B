@@ -39,7 +39,7 @@ What it cannot tell you:
   allowance per job, and GitHub rounds each job up to the minute.
 - Anything outside the engine: the cloud routine runs on the founder's
   claude.ai plan and the harvest on his Mac. The site's own mail (the
-  60-second Teardown's copy from api/quick.js, the portal's sign-in links)
+  course email from api/learn.js, the portal's sign-in links)
   reaches Resend without passing the engine, so the Resend line is the
   engine's share. Add such costs to cost_config as fixed if they should count.
 - A price. Every rate and plan fee is an input, and ships as a placeholder.

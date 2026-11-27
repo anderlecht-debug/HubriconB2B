@@ -1684,8 +1684,11 @@ Actions → "Hourly operator" → Run workflow does the same in the cloud (tick
 > **Retired 2026-09-30** (`HUBRICON_SPEC.md`: the per-prospect Teardown is killed). The page
 > is in `archive/teardown.html`, `/teardown` redirects home, and nothing on the site links
 > to it. `lib/fees.js` stays: the home page's public-data case study runs on it
-> (`scripts/case-study.mjs`). `api/quick.js` and `lib/tool_email.js` still exist and still
-> link to `/teardown`; nothing posts to them now. The rest of the Teardown went the same day:
+> (`scripts/case-study.mjs`), and so do `/call` and the courses' tools. The page's endpoint
+> (`api/quick.js`), its tile builder and the email it sent moved to
+> `archive/teardown-backend/` on 2026-11-26, with the notes on how they worked; the runs it
+> kept are still in `tool_runs`, which triage reads for a prospect's platform. The rest of the Teardown went
+> the same day as the page:
 > terms §2 is "The call", the operator's late-Teardown month is gone, client emails and the
 > portal say "your first full read", and the cold channel is held paused in code
 > (`HUBRICON_COLD`, see `HUBRICON.md`).
@@ -1702,23 +1705,10 @@ Actions → "Hourly operator" → Run workflow does the same in the cloud (tick
 > | $9.95 → $10.49 nets 46¢ after referral | **+$0.46** at 15% referral, against a $0.85–$1.05 step: the raise loses $0.39–$0.59 a unit | right |
 > | USPS 15.9 oz → just over 16 oz: 96¢ to $4.47 | **$0.68 to $2.27** across zones 1–8 (Ground Advantage Commercial, Notice 123, 2026-07-12) | wrong; use the card |
 
-The lead magnet in front of the call. A visitor types five numbers off their
-own product page — price, item weight, package dimensions, category, rank,
-and optionally a landed cost — and the page prices one unit off Amazon's own
-card, in the browser: the fee stack, the cliff (the same four detectors the
-cold engine runs), the break-even ACoS and price floor, what 15 October does
-to that unit, ten thousand simulated months, and where the listing sits among
-everything the crawl has weighed in its category. Then the bridge: what a
-public page cannot show, and the full Teardown.
-
-Nothing is fetched from Amazon. Amazon soft-blocks datacenter fetches and the
-harvest read pages from the founder's own machine, so the page never tries; the numbers are on
-the listing under "Product information" and typing them is the sixty seconds.
-
 **One table, two languages.** `engine/.../cold/priors.py` stays the only place
 a published figure is edited. `hubricon teardown ratecard --json > ratecard.json`
 writes the browser's copy; `lib/fees.js` is a port of priors/findings/shelf
-over that JSON, used by the page and by `api/quick.js`. `lib/fees.test.mjs`
+over that JSON. `lib/fees.test.mjs`
 pins the port to `lib/fees.golden.json`, values the Python produced:
 
     cd engine && uv run hubricon teardown ratecard --json > ../ratecard.json
@@ -1727,52 +1717,13 @@ pins the port to `lib/fees.golden.json`, values the Python produced:
 When a card changes: edit priors.py, run the pytest suite, regenerate the
 JSON, regenerate the golden file, run the node test:
 
-    cd engine && uv run python scripts/fees_golden.py    # writes ../lib/fees.golden.json The peak card (15 Oct 2026 – 14 Jan 2027) was
+    cd engine && uv run python scripts/fees_golden.py    # writes ../lib/fees.golden.json
+
+The peak card (15 Oct 2026 – 14 Jan 2027) was
 loaded on 2026-09-08 from a published reproduction and cross-checked against
 one of Amazon's own worked examples; verify the rest against Seller Central
 before 15 October. `priors.card_for(today)` picks the card in force, so the
 cold engine no longer goes dark on the 15th.
-
-**The API route.** `api/quick.js`: `?asin=` prefills from `harvest_products`
-(public numbers the crawl already read); `?bench=<category>&oz=&dims=`
-computes the category benchmark from `harvest_products` and returns
-aggregates only, from 30 listings up; `POST` records a run in `tool_runs`
-and creates (or advances) a `prospects` row at `wants_teardown`, source
-`tool`. That is the whole deep follow-up: the hourly operator already
-provisions every `wants_teardown` prospect and emails the private upload
-page, so a tool lead gets the full Teardown path with no new job. (Until
-2026-10-01. The Teardown is retired: a `wants_teardown` prospect is now moved
-to `interested`, answered with the call and the free course, and nothing is
-provisioned.)
-
-The result is reproducible from its URL — the inputs ride in the hash — so
-"copy a link" and "send me this" both work without storing anything a
-visitor did not ask to keep.
-
-**The Shopify side (2026-09-09).** Same page, a platform toggle. A Shopify
-product has no size tier and no rank, so the inputs are the product's own
-numbers — price, compare-at, the shipping weight on the variant, units an
-order, what the store charges for shipping, the plan (sets the Shopify
-Payments rate), and orders a month typed by the merchant, which is why no
-Shopify monthly figure is bracketed. The cards are USPS Ground Advantage
-commercial by zone (already in priors) and Shopify Payments by plan (added to
-priors, `payments_fee`). Outputs: one order through payments and the carrier
-as a zone range with the subsidy chart, the pound cliff (`carrier_band_edge`
-ported), the anchor gap (`permanent_discount` without the history it needs
-to say "permanent"), break-even ROAS and the price floor, and the Shopify
-benchmark on the pound boundary — which prints its store count, because 455
-weighed parcels from 11 stores is those stores, not the market.
-
-`?product=<url>` prefills: first the crawl's row (`asin` holds
-`<domain>/products/<handle>` for Shopify rows), then the store's own
-`/products/<handle>.json` and `/products.json?limit=250` with a browser
-identity and a four-second timeout. Hosts are validated (public DNS names
-only, never an address or a private suffix, and the redirect target is
-re-checked) because the server fetches a URL a stranger typed. Stores that
-refuse a datacenter fall back to typing; that case is expected and the page
-says so. The capture creates the prospect exactly as the Amazon side does;
-`teardown_requests` reads the platform from `tool_runs` when the harvest
-does not know the address, so a Shopify merchant gets Shopify instructions.
 
 ## Unit economics: `hubricon economics` (2026-09-25)
 
@@ -1904,8 +1855,8 @@ Every price ships as a labelled placeholder, not a fact. Replace them with
 What it cannot tell you: minutes nobody logged; whether a booked call
 happened; the day a client left (not recorded, so the exit true-up stands in);
 anything outside the engine, such as the cloud routine on your claude.ai plan,
-the harvest on the founder's machine, or the site's own mail (the 60-second Teardown's copy
-from `api/quick.js` and the portal's sign-in links reach Resend without passing
+the harvest on the founder's machine, or the site's own mail (the course email
+from `api/learn.js` and the portal's sign-in links reach Resend without passing
 the engine, so the Resend line is the engine's share; add any of these as
 `fixed.*` if they should count); and a price. It only ever multiplies by the
 ones you give it.

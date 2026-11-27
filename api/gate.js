@@ -26,7 +26,7 @@ import { SlidingWindow, clientIp } from "../lib/ratelimit.js";
  *     address lands in funnel_events as `position_list` for the Capital
  *     Position build to import.
  *
- * Abuse controls mirror api/quick.js: a honeypot field, a per-instance sliding
+ * Abuse controls: a honeypot field, a per-instance sliding
  * window, a durable per-hashed-IP count over a day, and one row per address
  * per door.
  */
@@ -58,7 +58,8 @@ function json(body, status = 200, extra = {}) {
 const tooMany = (retryAfterMs) =>
   json({ error: "Too many requests. Try again later." }, 429, { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) });
 
-// Same salt as api/quick.js, so one connection hashes the same in both tables.
+// RATE_LIMIT_SALT is shared with api/learn.js. The fallback keeps the retired
+// calculator's name so hashes already in funnel_events still match.
 function ipHash(ip) {
   const salt = process.env.RATE_LIMIT_SALT || "hubricon-teardown";
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
