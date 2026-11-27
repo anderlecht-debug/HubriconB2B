@@ -15,7 +15,6 @@ import re
 from .. import calibration, icp
 
 BASE = "https://www.amazon.com"
-AMAZON_MERCHANT_IDS = {"ATVPDKIKX0DER"}  # Amazon.com itself
 AMAZON_SELLER_NAMES = ("amazon.com", "amazon resale", "amazon warehouse", "amazon")
 
 # Best Sellers category slugs where founder-run private label lives.

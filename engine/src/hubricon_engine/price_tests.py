@@ -32,10 +32,6 @@ See engine/MATH_METHODS.md section 2.
 
 BUYBOX_DROP_WARNING = 10.0  # percentage points lost vs. baseline that triggers the alarm
 DEFAULT_TEST_DAYS = 14
-# The randomised design (models/price_experiment.py): six seven-day blocks. Both
-# objections above are answered by it — the arm is drawn independently of the
-# data, and the daily settlement series sees every block.
-RANDOMISED_DAYS = 42
 
 
 def resolve_baseline(econ_rows: list[dict], sku: str) -> float | None:

@@ -32,9 +32,6 @@ from ..harvest.shopify import grams_to_oz, json_payload
 # distinct price points the store is a one-product brand and the finding is
 # not about it.
 MIN_LADDER_POINTS = 4
-# Two adjacent price points this far apart, with nothing between them, is a
-# hole a customer falls through rather than a step they climb.
-LADDER_GAP_RATIO = 2.5
 
 
 def _f(value) -> float | None:

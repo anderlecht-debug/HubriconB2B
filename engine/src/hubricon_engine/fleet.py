@@ -192,7 +192,6 @@ DIRECTIONS = ("up", "down")
 PERSISTED = ("declared", "not_significant")
 # Fees up is the adverse direction for every kind above.
 SEVERITY = {"up": "warning", "down": "info"}
-VISIBILITY = ("visible", "early", "not_yet", "already_in", "no_series")
 VISIBILITY_SENTENCE = {
     "visible": "Your own exports show it too.",
     "early": "Your own exports show the start of it, not yet enough to call on your account alone.",
