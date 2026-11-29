@@ -307,6 +307,12 @@ export function checkTerminal(ex = json("data/referee-example.json")) {
   });
 }
 
+/* ----------------------------------------------------------------- /case-study ---- */
+/** The proof page opens on the store study, played as the sequence: real public data, labelled so. */
+export function caseBlocks() {
+  return { "cs-reel": storeStudyReel({ id: "reel-store" }) };
+}
+
 /* ---------------------------------------------------------------------- /offer ---- */
 // referee-copy.md, part 4, /offer: the value stack, the first calls, how it's graded, your part, the trust cards.
 export const BUYS = [
