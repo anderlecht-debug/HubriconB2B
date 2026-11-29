@@ -1923,6 +1923,20 @@ html:not(.v-js) .segmented { display: none; }
   .sp .sp-a-copy { text-align: left; }
 }
 
+/* -- a prose section, Hyros's way: the headline and one line, a piece of its facts, the full text in a fold */
+.vanswers li { align-items: start; }
+.vanswers .ans-head h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-display-s); letter-spacing: -0.015em; line-height: 1.1; }
+.ans-line { margin-top: var(--s-3); max-width: 34ch; color: var(--ink-2); }
+.ans-body { display: grid; gap: var(--s-4); min-width: 0; }
+.ans-body > .brackets { margin: 14px; }
+.ans-facts { width: 100%; margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ans-facts div:nth-child(3) { border-left: 0; }
+.ans-facts div:nth-child(n + 3) { border-top: 1px solid var(--rule-2); }
+.ans-facts dd { font-family: var(--font-display); font-size: var(--t-20); line-height: 1.25; white-space: normal; }
+.ans-chips { justify-content: flex-start; }
+.ans-fold summary { padding-block: var(--s-4); font-size: var(--t-16); }
+.ans-fold .fold-body p + p { margin-top: var(--s-3); }
+
 /* -- the close card --------------------------------------------------------------------------- */
 .closecard { display: grid; justify-items: center; gap: var(--s-3); padding: clamp(44px, 6vw, 84px) clamp(20px, 4vw, 56px); border: 1px solid var(--rule-2); border-radius: 18px; background: var(--paper-2); text-align: center; }
 .closecard .gtile { margin-bottom: var(--s-2); }
