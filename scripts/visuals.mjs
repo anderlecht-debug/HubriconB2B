@@ -213,7 +213,9 @@ export function gaugeSVG({ min, max, step, major, zone = null, value, fmt = (v) 
     (a holdout, the months called), labels at the lines' ends. Series styles: line (ink), dash
     (ink, dashed: a call), faint (a second neutral), money (the accent: only for money). */
 export function lineChartSVG({ w = 560, h = 240, series, xTicks = [], yTicks = 4, yFmt = (v) => String(v), shade = null, title = "", zero = true }) {
-  const pl = 8, pr = 76, pt = 14, pb = 26;
+  // the axis's figures on the left; on the right, room for the longest end label and no more
+  const longest = Math.max(0, ...series.map((s) => (s.end ? s.end.length : 0)));
+  const pl = 46, pr = longest ? Math.round(longest * 6.6 + 18) : 14, pt = 14, pb = 26;
   const n = Math.max(...series.map((s) => s.values.length));
   const all = series.flatMap((s) => s.values);
   const lo = zero ? 0 : Math.min(...all);
@@ -225,7 +227,7 @@ export function lineChartSVG({ w = 560, h = 240, series, xTicks = [], yTicks = 4
   const X = (i) => r1(pl + (i / (n - 1)) * (w - pl - pr)), Y = (v) => r1(pt + (1 - (v - lo) / (hi - lo)) * (h - pt - pb));
   const grid = Array.from({ length: Math.round((top - lo) / step) + 1 }, (_, k) => {
     const v = lo + step * k;
-    return `<path class="grid" d="M${pl} ${Y(v)}H${w - pr}"/><text class="lc-y" x="${w - pr + 8}" y="${Y(v) + 4}">${esc(yFmt(v))}</text>`;
+    return `<path class="grid" d="M${pl} ${Y(v)}H${w - pr}"/><text class="lc-y" x="${pl - 10}" y="${r1(Y(v) + 3.5)}" text-anchor="end">${esc(yFmt(v))}</text>`;
   }).join("");
   const sh = shade ? `<rect class="lc-shade" x="${X(shade.from)}" y="${pt}" width="${r1(X(shade.to) - X(shade.from))}" height="${h - pt - pb}"/><text class="lc-shade-k" x="${r1(X(shade.from) + 6)}" y="${pt + 14}">${esc(shade.label || "")}</text>` : "";
   const xs = xTicks.map(({ i, t }) => `<path class="tick" d="M${X(i)} ${h - pb}v4"/><text class="lc-x" x="${X(i)}" y="${h - pb + 17}" text-anchor="middle">${esc(t)}</text>`).join("");
@@ -240,6 +242,11 @@ export function lineChartSVG({ w = 560, h = 240, series, xTicks = [], yTicks = 4
     return `${path}<circle class="lc-end lc-end-${st} fade" style="--after:${1600 + k * 250}ms" cx="${X(last)}" cy="${Y(s.values[last])}" r="3.5"/>${s.end ? `<text class="lc-endk fade" style="--after:${1700 + k * 250}ms" x="${X(last) + 8}" y="${r1(Y(s.values[last]) + (s.endDy || 4))}">${esc(s.end)}</text>` : ""}`;
   }).join("");
   return `<svg class="chart lchart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(title)}">${sh}${grid}<path class="axis" d="M${pl} ${h - pb}H${w - pr}"/>${xs}${lines}</svg>`;
+}
+/** A chart drawn twice, wide and narrow, so its lettering stays at reading size: the house rule
+    (.chart-wide / .chart-narrow, swapped at 640 px). Pass the same options; `narrow` overrides. */
+export function lineChart(opts, narrow = {}) {
+  return `<div class="chart-wide">${lineChartSVG(opts)}</div><div class="chart-narrow">${lineChartSVG({ ...opts, w: 340, h: 230, ...narrow })}</div>`;
 }
 
 /* ------------------------------------------------------- the hero sequence ---- */
@@ -445,7 +452,11 @@ export function counters(items, { label = "" } = {}) {
     waves, a mono eyebrow, a headline whose second half is quieter, and numbered routing cards, the
     first one lifted in paper. Content-agnostic: cards are data. */
 export function fullbleed({ id = "", eyebrow, title, quiet = "", lead = null, cards, below = "" }) {
-  const go = (t, cls = "") => `<span class="bc-go${cls}">${esc(t)} <span class="arrow" aria-hidden="true">${/↓$/.test(t) ? "" : "→"}</span></span>`;
+  // the words fold away on a phone; the arrow (→, or the label's own ↓) always stays
+  const go = (t, cls = "") => {
+    const down = /\s*↓$/.test(t);
+    return `<span class="bc-go${cls}"><span class="bc-go-t">${esc(t.replace(/\s*↓$/, ""))}</span> <span class="arrow" aria-hidden="true">${down ? "↓" : "→"}</span></span>`;
+  };
   const card = (c, i) => `
       <a class="bcard" href="${esc(c.href)}" data-v-play style="--i:${i + 1}"><span class="mono-n">${pad2(i + 1)}</span>${gtile(c.glyph || "arrow", { tone: "paper", size: "m" })}<span class="bc-t"><b>${esc(c.title)}</b><span>${esc(c.sub)}</span></span>${go(c.go || "Start here")}</a>`;
   return `

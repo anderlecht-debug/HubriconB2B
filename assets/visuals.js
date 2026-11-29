@@ -155,7 +155,7 @@
         setTimeout(function () { url.textContent = to.dataset.url || url.textContent; }, motion ? 250 : 0);
       }
       if (words.length) {
-        var w = words[k % words.length];
+        var w = words[k % words.length], w0 = rotor.offsetWidth;
         words.forEach(function (x) {
           if (x === w) return;
           if (x.classList.contains("is-on")) {
@@ -167,6 +167,7 @@
           x.classList.remove("is-on"); x.setAttribute("aria-hidden", "true");
         });
         w.classList.add("is-on"); w.removeAttribute("aria-hidden");
+        anim(rotor, [{ width: w0 + "px" }, { width: rotor.offsetWidth + "px" }], { duration: 650, easing: EASE });   // the box eases to the new word
         anim(w, [{ opacity: 0, transform: "translateY(0.45em)" }, { opacity: 1, transform: "none" }], { duration: 620, delay: 120, easing: EASE, fill: "backwards" });
       }
       steps.forEach(function (b, i) {

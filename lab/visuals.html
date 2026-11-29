@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hubricon — The visual system (lab)</title>
+<meta name="description" content="Every piece of Hubricon's visual system with sample content: the lab, never deployed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M24.5 21h5v8.5h5V21h5v22h-5v-8.5h-5V43h-5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/hubricon.css">
+<style>
+/* The lab: layout only. Every face, colour and line is /assets/hubricon.css's; every piece is baked by
+   scripts/visuals-lab.mjs from scripts/visuals.mjs. */
+:root { --wide: 1200px; }
+.lab-top { padding-block: var(--s-8) var(--s-6); }
+.lab-top h1 { margin-top: var(--s-3); max-width: 18ch; }
+.lab-top .lede { margin-top: var(--s-4); }
+.lab-toc { margin-top: var(--s-6); list-style: none; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.lab-toc a { display: inline-flex; gap: var(--s-2); align-items: baseline; padding: 6px 12px; border: 1px solid var(--rule-2); border-radius: 999px; font-size: var(--t-14); color: var(--ink-2); text-decoration: none; background: var(--paper-3); }
+.lab-toc a:hover { border-color: var(--ink); color: var(--ink); }
+.lab-k { margin-bottom: var(--s-4); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.lab-k b { font-weight: var(--regular); color: var(--ink); }
+.lab-sec { padding-block: var(--s-9); border-top: 1px solid var(--rule); }
+.lab-sec.flush { padding-block: 0; border-top: 0; }
+.lab-head { text-align: center; margin-bottom: var(--s-8); }
+.lab-head .eyebrow-rule { margin-bottom: var(--s-5); }
+.lab-h { margin-inline: auto; max-width: 20ch; font-size: var(--t-display-m); text-align: center; }
+.lab-lede { margin: var(--s-4) auto 0; text-align: center; max-width: 46ch; }
+.lab-cta { margin-top: var(--s-6); text-align: center; }
+
+/* 01 · the hero */
+.v-hero { padding-block: var(--s-8) var(--s-8); }
+.v-hero-grid { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: var(--s-8); align-items: center; }
+.v-hero h1 { margin-top: var(--s-4); font-size: clamp(2.5rem, 1.4rem + 2.9vw, 4rem); line-height: 1.04; }
+.v-hero .lede { margin-top: var(--s-5); max-width: 34ch; }
+.v-hero .prompt-card { margin-top: var(--s-6); }
+.v-hero-note { margin-top: var(--s-4); font-size: var(--t-14); color: var(--ink-3); }
+.v-files { padding-block: var(--s-6) var(--s-8); text-align: center; }
+.v-files p { margin-bottom: var(--s-4); font-size: var(--t-16); color: var(--ink-2); }
+
+/* 04 · the stack beside its copy */
+.v-iso-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-7); align-items: center; }
+.v-iso-grid h2 { margin-top: var(--s-4); font-size: var(--t-display-m); max-width: 12ch; }
+.v-iso-grid .lede { margin-top: var(--s-5); max-width: 38ch; }
+.v-pill { display: inline-flex; align-items: center; gap: var(--s-2); padding: 4px 12px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--rule); font-size: var(--t-14); color: var(--ink); }
+
+/* 12 · the small parts */
+.lab-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); }
+.lab-part { padding: var(--s-5); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper-3); min-width: 0; }
+.lab-part .stepper { margin: var(--s-4) 0 0; }
+.lab-row { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin-top: var(--s-4); }
+.lab-glyphs { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--s-3); }
+.lab-glyphs figure { margin: 0; display: grid; justify-items: center; gap: 6px; }
+.lab-glyphs figcaption { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); }
+.lab-chips { margin-top: var(--s-5); }
+.lab-serif { font-family: var(--font-display); font-size: var(--t-display-s); line-height: 1.25; color: var(--ink); }
+.lab-spark { margin-top: var(--s-6); padding: 14px; }
+.lab-box { display: grid; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--rule); border-radius: var(--radius); }
+.lab-box .spark { width: 100%; height: 48px; }
+.lab-wave { grid-column: 1 / -1; }
+.lab-wavebox { position: relative; isolation: isolate; height: 200px; border-radius: var(--radius); background: var(--paper-2); overflow: hidden; color: var(--paper); }
+.lab-wavebox .waves { color: var(--paper); }
+
+@media (max-width: 960px) {
+  .v-hero-grid, .v-iso-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+  .lab-parts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .v-hero { padding-block: var(--s-6) var(--s-7); }
+  .v-hero h1, .v-hero .lede { text-align: center; margin-inline: auto; }
+  .v-hero .label { display: flex; justify-content: center; }
+  .v-hero .prompt-card { margin-inline: auto; }
+  .v-hero-note { text-align: center; }
+  .lab-sec { padding-block: var(--s-8); }
+}
+</style>
+</head>
+<body>
+
+<!-- build:nav -->
+<header class="nav" data-nav>
+<script>
+(function (d) {
+  d.classList.add("js");
+  try {
+    if (!("IntersectionObserver" in window)) return;
+    // asked for less motion: sections dissolve in, nothing slides, draws or counts
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { d.classList.add("calm"); return; }
+    d.classList.add("motion");
+    setTimeout(function () { if (!window.__hubriconMotion) d.classList.remove("motion"); }, 3000);
+  } catch (e) {}
+})(document.documentElement);
+</script>
+  <div class="nav-in">
+    <a class="nav-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="5"/><path d="M22.5 18h6.5v11h6V18h6.5v28H35V35.5h-6V46h-6.5z" fill="currentColor"/></svg><span>Hubricon</span></a>
+    <nav class="nav-tabs" aria-label="Main">
+      <a class="nav-tab" href="/case-study">Proof</a>
+      <a class="nav-tab" href="/how-it-works">How it works</a>
+      <a class="nav-tab" href="/offer">The offer</a>
+      <div class="nav-group">
+        <a class="nav-tab" href="/learn" aria-controls="fly-education">Education<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        <div class="nav-fly" id="fly-education">
+          <div class="fly-in">
+            <div class="fly-col"><p class="fly-k">Education</p><a class="fly-big" href="/learn">All courses</a><a class="fly-big" href="/learn/late-supplier">The Late Supplier</a><a class="fly-big" href="/learn/fee-staircase">The Fee Staircase</a><a class="fly-big" href="/learn/price-curve">The Price Curve</a><a class="fly-big" href="/learn/capital-and-cash">Capital &amp; Cash</a><a class="fly-big" href="/learn/shopify-margin">The Shopify Margin</a><a class="fly-big" href="/learn/operators-math">The Operator&#39;s Math</a></div>
+            <div class="fly-col"><p class="fly-k">Planned</p><span class="fly-planned">The Money You Can&#39;t See</span><span class="fly-planned">Decisions Under Uncertainty</span></div>
+            <div class="fly-col"><p class="fly-k">Start tonight</p><a class="fly-small" href="/learn/late-supplier#measure">Lesson 5: score your own supplier from three dates per order</a><a class="fly-small" href="/learn/files/hubricon-late-supplier.xlsx">The Late Supplier spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/fee-staircase#read-the-listing">Lesson 2: a number for any Amazon listing tonight</a><a class="fly-small" href="/learn/files/hubricon-fee-staircase.xlsx">The Fee Staircase spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/price-curve#the-raise">Lesson 5: whether your next raise pays</a><a class="fly-small" href="/learn/files/hubricon-price-curve.xlsx">The Price Curve spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/capital-and-cash#how-much-cash">Lesson 6: how much cash to hold</a><a class="fly-small" href="/learn/files/hubricon-capital-and-cash.xlsx">Capital &amp; Cash spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/shopify-margin#pound-line">Lesson 2: the pound line under every parcel</a><a class="fly-small" href="/learn/files/hubricon-shopify-margin.xlsx">The Shopify Margin spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/operators-math#ad-target">Lesson 2: your ad target is wrong</a><a class="fly-small" href="/learn/files/hubricon-operators-math.xlsx">The Operator&#39;s Math spreadsheet (.xlsx)</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-tab" href="/offer#trust" aria-controls="fly-trust">Trust<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        <div class="nav-fly" id="fly-trust">
+          <div class="fly-in">
+            <div class="fly-col"><p class="fly-k">Trust</p><a class="fly-big" href="/terms#how-a-dollar-counts">How a dollar counts</a><a class="fly-big" href="/honesty">What is true today</a><a class="fly-big" href="/your-data">Your data</a></div>
+            <div class="fly-col"><p class="fly-k">In writing</p><a class="fly-small" href="/terms">The terms</a><a class="fly-small" href="/privacy">Privacy</a></div>
+            <div class="fly-col"><p class="fly-k">The proof</p><a class="fly-small" href="/case-study">The case study</a><a class="fly-small" href="/verify">Check a Profit Record</a></div>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <div class="nav-end">
+      <a class="nav-sign" href="/portal">Sign in</a>
+      <a class="btn btn-nav" href="/start" data-cta="nav">See my numbers <span class="arrow" aria-hidden="true">→</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-sheet" aria-label="Menu"><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="nav-sheet" id="nav-sheet">
+    <div class="sheet-in">
+      <div class="sheet-group"><a class="sheet-big" href="/case-study">Proof</a><a class="sheet-big" href="/how-it-works">How it works</a><a class="sheet-big" href="/offer">The offer</a></div>
+      <div class="sheet-group"><p class="sheet-k">Education</p><a class="sheet-mid" href="/learn">All courses</a><a class="sheet-mid" href="/learn/late-supplier">The Late Supplier</a><a class="sheet-mid" href="/learn/fee-staircase">The Fee Staircase</a><a class="sheet-mid" href="/learn/price-curve">The Price Curve</a><a class="sheet-mid" href="/learn/capital-and-cash">Capital &amp; Cash</a><a class="sheet-mid" href="/learn/shopify-margin">The Shopify Margin</a><a class="sheet-mid" href="/learn/operators-math">The Operator&#39;s Math</a></div>
+      <div class="sheet-group"><p class="sheet-k">Trust</p><a class="sheet-mid" href="/terms#how-a-dollar-counts">How a dollar counts</a><a class="sheet-mid" href="/honesty">What is true today</a><a class="sheet-mid" href="/your-data">Your data</a><a class="sheet-mid" href="/terms">The terms</a><a class="sheet-mid" href="/verify">Check a Profit Record</a></div>
+      <div class="sheet-group"><p class="sheet-k">Clients</p><a class="sheet-mid" href="/portal">Sign in</a></div>
+    </div>
+  </div>
+  <div class="nav-scrim" aria-hidden="true"></div>
+</header>
+<!-- /build:nav -->
+
+<main>
+
+<section class="wrap lab-top">
+  <span class="label">Lab · never deployed</span>
+  <h1>The visual system, every piece.</h1>
+  <p class="lede">Each piece takes its content as data (scripts/visuals.mjs), draws from the tokens in /assets/hubricon.css and moves with /assets/visuals.js. Figures are the public store study; everything else is neutral sample content.</p>
+  <ol class="lab-toc">
+    <li><a href="#v-hero"><span class="mono-n">01</span>Hero sequence</a></li>
+    <li><a href="#v-meters"><span class="mono-n">02</span>Gauges</a></li>
+    <li><a href="#v-iso"><span class="mono-n">03</span>Layer stack</a></li>
+    <li><a href="#v-giants"><span class="mono-n">04</span>Giant rows</a></li>
+    <li><a href="#v-band"><span class="mono-n">05</span>Blue band</a></li>
+    <li><a href="#v-blueprint"><span class="mono-n">06</span>Blueprint</a></li>
+    <li><a href="#v-dashboard"><span class="mono-n">07</span>Dashboard</a></li>
+    <li><a href="#v-terminal"><span class="mono-n">08</span>Terminal</a></li>
+    <li><a href="#v-counters"><span class="mono-n">09</span>Counters</a></li>
+    <li><a href="#v-close"><span class="mono-n">10</span>Close and dock</a></li>
+    <li><a href="#v-parts"><span class="mono-n">11</span>Small parts</a></li>
+  </ol>
+</section>
+
+<!-- 01 · the hero: rotor() + promptCard() beside reel(); chips() under it -->
+<section class="v-hero" id="v-hero" data-dock-after>
+  <div class="wrap">
+    <p class="lab-k"><b>01</b> · reel() · rotor() · promptCard() · chips()</p>
+    <div class="v-hero-grid">
+      <div class="v-hero-copy">
+        <span class="label">The store study</span>
+        <h1>Called before. Graded on <!-- build:v-rotor --><span class="rotor chip-ink" data-rotor-for="reel-lab"><span class="rotor-w is-on">repeat orders.</span><span class="rotor-w" aria-hidden="true">best sellers.</span><span class="rotor-w" aria-hidden="true">slipping regulars.</span><span class="rotor-w" aria-hidden="true">the run itself.</span></span><!-- /build:v-rotor --></h1>
+        <p class="lede">A real store's published orders, called ahead and graded on what came after.</p>
+<!-- build:v-prompt -->
+<div class="prompt-card">
+  <p class="prompt-k"><span class="gtile gtile-ink gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/></svg></span><span class="prompt-t" data-type data-v-play>Start from the file you already have</span><span class="caret" aria-hidden="true"></span></p>
+  <div class="prompt-body">
+    <a class="btn btn-lg" href="/start" data-cta="lab-hero">See my numbers <span class="arrow" aria-hidden="true">→</span></a>
+    <a class="btn-ghost" href="#v-meters">See the pieces ↓</a>
+  </div>
+</div><!-- /build:v-prompt -->
+        <p class="v-hero-note">The headline word follows the screen. The steps under the frame pick one.</p>
+      </div>
+<!-- build:v-reel -->
+<figure class="reel" id="reel-lab" data-reel data-reel-ms="9000" aria-roledescription="sequence" aria-label="Called vs measured, Read, called, graded, Slipping regulars, The run itself">
+  <div class="reel-panel">
+    <svg class="waves" viewBox="0 0 720 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M-200 31 C-88 -3.1, -32 -3.1, 80 -21.3 C192 28.2, 248 28.2, 360 -52.5 C472 -86.9, 528 -86.9, 640 -99.6 C752 -74.8, 808 -74.8, 920 -153.3" stroke-width="41.6" stroke-opacity="0.6"/><path d="M-200 127.4 C-88 86.6, -32 86.6, 80 85.3 C192 120.4, 248 120.4, 360 37.4 C472 -6.6, 528 -6.6, 640 -8.9 C752 24.5, 808 24.5, 920 -47.4" stroke-width="41.2" stroke-opacity="0.5"/><path d="M-200 214.4 C-88 181.4, -32 181.4, 80 162.9 C192 198.6, 248 198.6, 360 131.1 C472 87.5, 528 87.5, 640 83.4 C752 120.3, 808 120.3, 920 28.5" stroke-width="28.9" stroke-opacity="0.9"/><path d="M-200 289.7 C-88 247.4, -32 247.4, 80 239.6 C192 275.4, 248 275.4, 360 206.2 C472 160, 528 160, 640 162.5 C752 194.9, 808 194.9, 920 104.8" stroke-width="31.9" stroke-opacity="0.8"/><path d="M-200 408.8 C-88 372.4, -32 372.4, 80 366.4 C192 405.5, 248 405.5, 360 310.2 C472 270.2, 528 270.2, 640 267.2 C752 305.4, 808 305.4, 920 233.5" stroke-width="30" stroke-opacity="0.8"/><path d="M-200 483.1 C-88 431.9, -32 431.9, 80 428.1 C192 485.6, 248 485.6, 360 394 C472 337.1, 528 337.1, 640 343.3 C752 422.4, 808 422.4, 920 304.3" stroke-width="24.1" stroke-opacity="0.7"/><path d="M-200 568.5 C-88 521.5, -32 521.5, 80 515.4 C192 561.4, 248 561.4, 360 483.6 C472 414.2, 528 414.2, 640 422.9 C752 477.4, 808 477.4, 920 386.2" stroke-width="41.9" stroke-opacity="0.6"/><path d="M-200 665.2 C-88 599.2, -32 599.2, 80 626.6 C192 697.5, 248 697.5, 360 561.6 C472 506, 528 506, 640 527.3 C752 582.2, 808 582.2, 920 482.6" stroke-width="44.9" stroke-opacity="0.7"/></g></svg>
+    <div class="reel-frame">
+      <div class="wbar"><span class="wbar-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/case-study</span><span class="wbar-r"><span class="wbar-tag">Fig. 01</span><button class="reel-pause" type="button" aria-label="Pause the sequence" hidden><span class="rp-pause" aria-hidden="true">❚❚</span><span class="rp-play" aria-hidden="true">▶</span></button></span></div>
+      <div class="reel-screens">
+    <section class="reel-screen rs-table is-on" data-url="hubricon.com/case-study" aria-label="Called vs measured">
+      <div class="reel-body">
+        <table class="rs-table">
+          <thead><tr><th scope="col">The call</th><th scope="col">Called before</th><th scope="col" class="rs-ours">Measured after</th><th scope="col"><span class="sr">Landed?</span></th></tr></thead>
+          <tbody><tr data-step style="--i:0"><td>Repeat orders<small>all customers · 26 weeks</small></td><td>7,671</td><td class="rs-ours">7,865</td><td><span class="verdict hit" title="Within 10% of the call"><i aria-hidden="true">✓</i>+2.5%</span></td></tr><tr data-step style="--i:1"><td>September units<small>top 200 · called Aug 31</small></td><td>144,190</td><td class="rs-ours">161,804</td><td><span class="verdict miss" title="Missed by more than 10%"><i aria-hidden="true">✗</i>+12.2%</span></td></tr><tr data-step style="--i:2"><td>October units<small>top 200 · called Sep 30</small></td><td>184,451</td><td class="rs-ours">158,807</td><td><span class="verdict miss" title="Missed by more than 10%"><i aria-hidden="true">✗</i>−13.9%</span></td></tr><tr data-step style="--i:3"><td>November units<small>top 200 · called Oct 31</small></td><td>214,340</td><td class="rs-ours">217,804</td><td><span class="verdict hit" title="Within 10% of the call"><i aria-hidden="true">✓</i>+1.6%</span></td></tr></tbody>
+          <tfoot><tr data-step style="--i:4"><td>Sep–Nov units<small>three months, summed</small></td><td>542,981</td><td class="rs-ours">538,415</td><td><span class="verdict hit" title="Within 10% of the call"><i aria-hidden="true">✓</i>−0.8%</span></td></tr></tfoot>
+        </table>
+        <p class="rs-legend" data-step style="--i:5">✓ within 10% of the call · ✗ missed by more</p>
+      </div>
+      <p class="reel-cap">Three of five calls landed within 10%. <b>The two misses stay on the record.</b></p>
+    </section>
+    <section class="reel-screen rs-flow" data-url="hubricon.com/case-study#demand" aria-label="Read, called, graded" aria-hidden="true" inert>
+      <div class="reel-body">
+        <div class="rs-cols" data-step style="--i:0"><span>Read</span><span>Called</span><span>Graded</span></div>
+        <div class="rs-flow">
+          <div class="rs-src" data-step style="--i:0"><span class="gtile gtile-ink gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><b>1,037,081 order lines</b><span>one store&#39;s orders, read up to each cut</span></div>
+          <div class="rs-wires" aria-hidden="true">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="rs-wire" style="--i:0" d="M0 50 C 55 50, 45 16.7, 100 16.7" vector-effect="non-scaling-stroke"/><path class="rs-wire" style="--i:1" d="M0 50 C 55 50, 45 50, 100 50" vector-effect="non-scaling-stroke"/><path class="rs-wire" style="--i:2" d="M0 50 C 55 50, 45 83.3, 100 83.3" vector-effect="non-scaling-stroke"/></svg>
+            <span class="rs-chip" data-step style="--i:2;top:33.4%">26 weeks</span><span class="rs-chip" data-step style="--i:3;top:50%">Sep–Nov</span><span class="rs-chip" data-step style="--i:4;top:66.7%">at the cut</span>
+          </div>
+          <div class="rs-dests">
+            <div class="rs-dest" data-step style="--i:1"><p><b>Repeat orders</b><span class="flag flag-hit"><i aria-hidden="true"></i>+2.5%</span></p><span>7,671 called · 7,865 measured</span><svg class="spark" viewBox="0 0 90 22" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area fade" d="M0 19 L3.3 18.4 L6.7 17.9 L10 17.4 L13.3 17 L16.7 16.5 L20 15.9 L23.3 15.4 L26.7 15 L30 14.4 L33.3 14 L36.7 13.5 L40 13.1 L43.3 12.5 L46.7 11.9 L50 11.4 L53.3 10.8 L56.7 10.2 L60 9.5 L63.3 9 L66.7 8.4 L70 7.7 L73.3 6.9 L76.7 6 L80 5.1 L83.3 4.2 L86.7 3.4 L90 3 L90 22 L0 22 Z"/><path class="spark-line draw" pathLength="1" d="M0 19 L3.3 18.4 L6.7 17.9 L10 17.4 L13.3 17 L16.7 16.5 L20 15.9 L23.3 15.4 L26.7 15 L30 14.4 L33.3 14 L36.7 13.5 L40 13.1 L43.3 12.5 L46.7 11.9 L50 11.4 L53.3 10.8 L56.7 10.2 L60 9.5 L63.3 9 L66.7 8.4 L70 7.7 L73.3 6.9 L76.7 6 L80 5.1 L83.3 4.2 L86.7 3.4 L90 3" vector-effect="non-scaling-stroke"/></svg></div>
+            <div class="rs-dest" data-step style="--i:2"><p><b>Best-seller units</b><span class="flag flag-hit"><i aria-hidden="true"></i>−0.8%</span></p><span>542,981 called · 538,415 measured</span><svg class="spark" viewBox="0 0 90 22" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area fade" d="M0 16.7 L3.9 19 L7.8 18.7 L11.7 15.7 L15.7 15.9 L19.6 15.9 L23.5 14.3 L27.4 15.9 L31.3 14.3 L35.2 11.8 L39.1 9.8 L43 3 L47 7.5 L50.9 10.4 L54.8 18.5 L58.7 14.7 L62.6 17.3 L66.5 14 L70.4 16.3 L74.3 16.3 L78.3 14.7 L82.2 12.1 L86.1 12.8 L90 8.5 L90 22 L0 22 Z"/><path class="spark-line draw" pathLength="1" d="M0 16.7 L3.9 19 L7.8 18.7 L11.7 15.7 L15.7 15.9 L19.6 15.9 L23.5 14.3 L27.4 15.9 L31.3 14.3 L35.2 11.8 L39.1 9.8 L43 3 L47 7.5 L50.9 10.4 L54.8 18.5 L58.7 14.7 L62.6 17.3 L66.5 14 L70.4 16.3 L74.3 16.3 L78.3 14.7 L82.2 12.1 L86.1 12.8 L90 8.5" vector-effect="non-scaling-stroke"/></svg></div>
+            <div class="rs-dest" data-step style="--i:3"><p><b>Slipping regulars</b></p><span>498 named · 274 never came back</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="reel-cap">Read from the orders before each cut. <b>Graded on the orders after it.</b></p>
+    </section>
+    <section class="reel-screen rs-ledger" data-url="hubricon.com/case-study#slipping" aria-label="Slipping regulars" aria-hidden="true" inert>
+      <div class="reel-body">
+        <div class="rs-fig"><p class="rs-big money" data-v-count data-from="494622">£318,525</p><p class="rs-bigk">The year-before spend of the 274</p></div>
+        <table class="rs-lines">
+          <thead><tr><th scope="col">Line</th><th scope="col">Effect</th></tr></thead>
+          <tbody><tr data-step style="--i:0"><td><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 6a3.2 3.2 0 0 1 0 6.2M17.5 14.5c2 .7 3.2 2.4 3.5 5"/></svg>Regulars named as slipping</td><td>498</td></tr><tr data-step style="--i:1"><td><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Their spend the year before</td><td class="money">£494,622</td></tr><tr data-step style="--i:2"><td><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>224 came back anyway</td><td class="money">−£176,097</td></tr></tbody>
+          <tfoot><tr data-step style="--i:3"><td>274 never ordered again</td><td class="money">£318,525</td></tr></tfoot>
+        </table>
+      </div>
+      <p class="reel-cap">The engine named 498 regulars as slipping. <b>274 never ordered again.</b></p>
+    </section>
+    <section class="reel-screen rs-log" data-url="hubricon.com/case-study#method" aria-label="The run itself" aria-hidden="true" inert>
+      <div class="reel-body rs-logbody night">
+        <div class="rs-load" data-step style="--i:0"><p><span>Reading Online Retail II</span><span class="rs-done">✓ read</span></p><i class="rs-bar" aria-hidden="true"><b></b></i><p class="rs-loadsteps">1,037,081 order lines · 5,852 customers · 43 countries</p></div>
+        <p class="rs-cmd" data-step style="--i:1"><span aria-hidden="true">$</span> <span data-type>uv run python scripts/store_case_study.py</span></p>
+        <ol class="rs-log"><li data-step style="--i:2" class="rs-plain"><span class="rs-p" aria-hidden="true">›</span>store: £9,816,506 in 2010, 5,852 customers, 4,902 products</li><li data-step style="--i:3" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>customers: cut 2011-06-07, 26.4 weeks; called 7,671, measured 7,865</li><li data-step style="--i:4" class="rs-miss"><span class="rs-p" aria-hidden="true">✗</span>demand 2011-09: called 144,190, measured 161,804; inside band 130/200</li><li data-step style="--i:5" class="rs-miss"><span class="rs-p" aria-hidden="true">✗</span>demand 2011-10: called 184,451, measured 158,807; inside band 132/200</li><li data-step style="--i:6" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>demand 2011-11: called 214,340, measured 217,804; inside band 113/200</li><li data-step style="--i:7" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>quarter: called 542,981, measured 538,415</li><li data-step style="--i:8" class="rs-quiet"><span class="rs-p" aria-hidden="true">›</span>wrote data/store-study.json</li></ol>
+      </div>
+      <p class="reel-cap">Public data, the engine&#39;s own script. <b>Every figure here is in the file it wrote.</b></p>
+    </section>
+      </div>
+      <div class="reel-foot"><span class="label label-box">Modeled from public data</span><a href="/case-study">Online Retail II · UCI · CC BY 4.0 →</a></div>
+    </div>
+  </div>
+  <ol class="stepper reel-steps"><li class="is-cur"><button type="button" data-reel-go="0" aria-current="step"><span class="mono-n">01</span>Called vs measured</button></li><li><button type="button" data-reel-go="1"><span class="mono-n">02</span>Read, called, graded</button></li><li><button type="button" data-reel-go="2"><span class="mono-n">03</span>Slipping regulars</button></li><li><button type="button" data-reel-go="3"><span class="mono-n">04</span>The run itself</button></li></ol>
+</figure><!-- /build:v-reel -->
+    </div>
+  </div>
+</section>
+<section class="v-files" aria-label="Sample chips">
+  <div class="wrap">
+    <p>Works from the records you already keep:</p>
+<!-- build:v-chips --><div class="chips"><span class="chip">Sales records</span><span class="chip">Invoices</span><span class="chip">Bank statements</span><span class="chip">Payroll</span><span class="chip">Stock counts</span><span class="chip">Ad spend</span><span class="chip chip-more">+ yours</span></div><!-- /build:v-chips -->
+  </div>
+</section>
+
+<!-- 02 · stat cards with gauges, in brackets -->
+<section class="lab-sec" id="v-meters">
+  <div class="wrap">
+    <p class="lab-k"><b>02</b> · meters() · gaugeSVG() · brackets() · eyebrowRule() · chip()</p>
+    <div class="lab-head">
+      <p class="eyebrow-rule"><span>hubricon.com/case-study · Online Retail II · 2011</span></p>
+      <h2 class="lab-h">Every call, <span class="chip-ink wipe" data-v-play>graded after.</span></h2>
+      <p class="lede lab-lede">Measured over called, five calls on one ruler. The misses are drawn as plainly as the hits.</p>
+    </div>
+<!-- build:v-meters --><div class="brackets"><div class="brackets-head"><span>Measured over called, on one ruler</span><span>Online Retail II · 2011</span></div><div class="meters">
+  <article class="mcard" data-v-play style="--i:0">
+    <p class="mcard-k"><span>Repeat orders</span><span class="mono-n">01</span></p>
+    <p class="mcard-v"><span data-v-count data-from="0">+2.5%</span><i class="mcard-dir" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/></svg></i></p>
+    <p class="mcard-l">repeat orders, 26 weeks</p>
+    <svg class="gauge" viewBox="0 0 260 54" role="img" aria-label="Measured 2.5% above the call">
+<rect class="g-track" x="8" y="16" width="244" height="8" rx="2"/>
+<rect class="g-zone" x="69" y="16" width="122" height="8"/>
+<path class="g-base" d="M8 28H252"/><path class="g-tick g-major" d="M8 28v8"/><text class="g-num" x="8" y="48" text-anchor="middle">−20%</text><path class="g-tick" d="M23.3 28v4"/><path class="g-tick" d="M38.5 28v4"/><path class="g-tick" d="M53.8 28v4"/><path class="g-tick g-major" d="M69 28v8"/><text class="g-num g-in" x="69" y="48" text-anchor="middle">−10%</text><path class="g-tick" d="M84.3 28v4"/><path class="g-tick" d="M99.5 28v4"/><path class="g-tick" d="M114.8 28v4"/><path class="g-tick g-major" d="M130 28v8"/><text class="g-num g-in" x="130" y="48" text-anchor="middle">0</text><path class="g-tick" d="M145.3 28v4"/><path class="g-tick" d="M160.5 28v4"/><path class="g-tick" d="M175.8 28v4"/><path class="g-tick g-major" d="M191 28v8"/><text class="g-num g-in" x="191" y="48" text-anchor="middle">+10%</text><path class="g-tick" d="M206.3 28v4"/><path class="g-tick" d="M221.5 28v4"/><path class="g-tick" d="M236.8 28v4"/><path class="g-tick g-major" d="M252 28v8"/><text class="g-num" x="252" y="48" text-anchor="middle">+20%</text>
+<g class="g-mark g-hit" style="--gx:137.3px"><path class="g-stem" d="M145.3 10v20"/><path class="g-head" d="M140.3 5h10l-5 6z"/></g>
+</svg>
+  </article>
+  <article class="mcard" data-v-play style="--i:1">
+    <p class="mcard-k"><span>September units</span><span class="mono-n">02</span></p>
+    <p class="mcard-v"><span data-v-count data-from="0">+12.2%</span><i class="mcard-dir" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/></svg></i></p>
+    <p class="mcard-l">September units, top 200</p>
+    <svg class="gauge" viewBox="0 0 260 54" role="img" aria-label="Measured 12.2% above the call">
+<rect class="g-track" x="8" y="16" width="244" height="8" rx="2"/>
+<rect class="g-zone" x="69" y="16" width="122" height="8"/>
+<path class="g-base" d="M8 28H252"/><path class="g-tick g-major" d="M8 28v8"/><text class="g-num" x="8" y="48" text-anchor="middle">−20%</text><path class="g-tick" d="M23.3 28v4"/><path class="g-tick" d="M38.5 28v4"/><path class="g-tick" d="M53.8 28v4"/><path class="g-tick g-major" d="M69 28v8"/><text class="g-num g-in" x="69" y="48" text-anchor="middle">−10%</text><path class="g-tick" d="M84.3 28v4"/><path class="g-tick" d="M99.5 28v4"/><path class="g-tick" d="M114.8 28v4"/><path class="g-tick g-major" d="M130 28v8"/><text class="g-num g-in" x="130" y="48" text-anchor="middle">0</text><path class="g-tick" d="M145.3 28v4"/><path class="g-tick" d="M160.5 28v4"/><path class="g-tick" d="M175.8 28v4"/><path class="g-tick g-major" d="M191 28v8"/><text class="g-num g-in" x="191" y="48" text-anchor="middle">+10%</text><path class="g-tick" d="M206.3 28v4"/><path class="g-tick" d="M221.5 28v4"/><path class="g-tick" d="M236.8 28v4"/><path class="g-tick g-major" d="M252 28v8"/><text class="g-num" x="252" y="48" text-anchor="middle">+20%</text>
+<g class="g-mark g-miss" style="--gx:196.4px"><path class="g-stem" d="M204.4 10v20"/><path class="g-head" d="M199.4 5h10l-5 6z"/></g>
+</svg>
+  </article>
+  <article class="mcard" data-v-play style="--i:2">
+    <p class="mcard-k"><span>October units</span><span class="mono-n">03</span></p>
+    <p class="mcard-v"><span data-v-count data-from="0">−13.9%</span><i class="mcard-dir" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></svg></i></p>
+    <p class="mcard-l">October units, top 200</p>
+    <svg class="gauge" viewBox="0 0 260 54" role="img" aria-label="Measured 13.9% below the call">
+<rect class="g-track" x="8" y="16" width="244" height="8" rx="2"/>
+<rect class="g-zone" x="69" y="16" width="122" height="8"/>
+<path class="g-base" d="M8 28H252"/><path class="g-tick g-major" d="M8 28v8"/><text class="g-num" x="8" y="48" text-anchor="middle">−20%</text><path class="g-tick" d="M23.3 28v4"/><path class="g-tick" d="M38.5 28v4"/><path class="g-tick" d="M53.8 28v4"/><path class="g-tick g-major" d="M69 28v8"/><text class="g-num g-in" x="69" y="48" text-anchor="middle">−10%</text><path class="g-tick" d="M84.3 28v4"/><path class="g-tick" d="M99.5 28v4"/><path class="g-tick" d="M114.8 28v4"/><path class="g-tick g-major" d="M130 28v8"/><text class="g-num g-in" x="130" y="48" text-anchor="middle">0</text><path class="g-tick" d="M145.3 28v4"/><path class="g-tick" d="M160.5 28v4"/><path class="g-tick" d="M175.8 28v4"/><path class="g-tick g-major" d="M191 28v8"/><text class="g-num g-in" x="191" y="48" text-anchor="middle">+10%</text><path class="g-tick" d="M206.3 28v4"/><path class="g-tick" d="M221.5 28v4"/><path class="g-tick" d="M236.8 28v4"/><path class="g-tick g-major" d="M252 28v8"/><text class="g-num" x="252" y="48" text-anchor="middle">+20%</text>
+<g class="g-mark g-miss" style="--gx:37.2px"><path class="g-stem" d="M45.2 10v20"/><path class="g-head" d="M40.2 5h10l-5 6z"/></g>
+</svg>
+  </article>
+  <article class="mcard mcard-lead night" data-v-play style="--i:3">
+    <p class="mcard-k"><span>Sep–Nov units</span><span class="mono-n">04</span></p>
+    <p class="mcard-v"><span data-v-count data-from="0">−0.8%</span><i class="mcard-dir" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></svg></i></p>
+    <p class="mcard-l">the three months, summed</p>
+    <svg class="gauge" viewBox="0 0 260 54" role="img" aria-label="Measured 0.8% below the call">
+<rect class="g-track" x="8" y="16" width="244" height="8" rx="2"/>
+<rect class="g-zone" x="69" y="16" width="122" height="8"/>
+<path class="g-base" d="M8 28H252"/><path class="g-tick g-major" d="M8 28v8"/><text class="g-num" x="8" y="48" text-anchor="middle">−20%</text><path class="g-tick" d="M23.3 28v4"/><path class="g-tick" d="M38.5 28v4"/><path class="g-tick" d="M53.8 28v4"/><path class="g-tick g-major" d="M69 28v8"/><text class="g-num g-in" x="69" y="48" text-anchor="middle">−10%</text><path class="g-tick" d="M84.3 28v4"/><path class="g-tick" d="M99.5 28v4"/><path class="g-tick" d="M114.8 28v4"/><path class="g-tick g-major" d="M130 28v8"/><text class="g-num g-in" x="130" y="48" text-anchor="middle">0</text><path class="g-tick" d="M145.3 28v4"/><path class="g-tick" d="M160.5 28v4"/><path class="g-tick" d="M175.8 28v4"/><path class="g-tick g-major" d="M191 28v8"/><text class="g-num g-in" x="191" y="48" text-anchor="middle">+10%</text><path class="g-tick" d="M206.3 28v4"/><path class="g-tick" d="M221.5 28v4"/><path class="g-tick" d="M236.8 28v4"/><path class="g-tick g-major" d="M252 28v8"/><text class="g-num" x="252" y="48" text-anchor="middle">+20%</text>
+<g class="g-mark g-hit" style="--gx:117.1px"><path class="g-stem" d="M125.1 10v20"/><path class="g-head" d="M120.1 5h10l-5 6z"/></g>
+</svg>
+  </article></div><div class="brackets-foot"><span>The shaded band is 10% either side of the call. A filled marker landed in it; a hollow one missed.</span><span><span class="label label-box">Modeled from public data</span></span></div></div><!-- /build:v-meters -->
+  </div>
+</section>
+
+<!-- 03 · the layer stack -->
+<section class="lab-sec" id="v-iso">
+  <div class="wrap">
+    <p class="lab-k"><b>03</b> · isoStack() · callout()</p>
+    <div class="v-iso-grid">
+      <div>
+        <span class="v-pill"><span class="flag-live flag"><i aria-hidden="true"></i></span>Sample content</span>
+        <h2>One model of the <span class="chip-ink wipe" data-v-play>whole business.</span></h2>
+        <p class="lede">Records in at the base, every call written down at the top. Layers, tiles and callout are data.</p>
+      </div>
+<!-- build:v-iso -->
+<figure class="iso" data-v-play>
+  <svg class="iso-svg" viewBox="0 0 640 623" role="img" aria-label="Graded on what happened, Each call written down, The engine&#39;s models, Read and joined, Your own records">
+  <g class="iso-slab iso-base" style="--i:0">
+    <g transform="matrix(0.866 0.5 0 1 60.2 423)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Your own records</text></g>
+    <g transform="matrix(0.866 -0.5 0 1 320 573)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">BASE</text></g>
+    <g transform="matrix(0.866 0.5 -0.866 0.5 320 273)"><rect class="iso-t" width="300" height="300"/></g>
+  </g>
+  <g class="iso-slab" style="--i:1">
+    <g transform="matrix(0.866 0.5 0 1 60.2 380)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Read and joined</text></g>
+    <g transform="matrix(0.866 -0.5 0 1 320 530)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">L1</text></g>
+    <g transform="matrix(0.866 0.5 -0.866 0.5 320 230)"><rect class="iso-t" width="300" height="300"/></g>
+  </g>
+  <g class="iso-slab" style="--i:2">
+    <g transform="matrix(0.866 0.5 0 1 60.2 337)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">The engine&#39;s models</text></g>
+    <g transform="matrix(0.866 -0.5 0 1 320 487)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">L2</text></g>
+    <g transform="matrix(0.866 0.5 -0.866 0.5 320 187)"><rect class="iso-t" width="300" height="300"/></g>
+  </g>
+  <g class="iso-slab iso-strong" style="--i:3">
+    <g transform="matrix(0.866 0.5 0 1 60.2 294)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Each call written down</text></g>
+    <g transform="matrix(0.866 -0.5 0 1 320 444)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">L3</text></g>
+    <g transform="matrix(0.866 0.5 -0.866 0.5 320 144)"><rect class="iso-t" width="300" height="300"/></g>
+  </g>
+  <g class="iso-slab" style="--i:4">
+    <g transform="matrix(0.866 0.5 0 1 60.2 251)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Graded on what happened</text></g>
+    <g transform="matrix(0.866 -0.5 0 1 320 401)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">L4</text></g>
+    <g transform="matrix(0.866 0.5 -0.866 0.5 320 101)"><rect class="iso-t" width="300" height="300"/></g>
+  </g><g class="iso-tile" style="--j:0"><path class="iso-tl" d="M255.9,142 L320,179 L320,188 L255.9,151Z"/><path class="iso-tr" d="M384.1,142 L320,179 L320,188 L384.1,151Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="13" y="13" width="74" height="74" rx="4"/><g transform="translate(22 22) scale(0.78)" class="iso-g"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></g><text class="iso-tx" x="23" y="75">Sales</text></g></g><g class="iso-tile" style="--j:1"><path class="iso-tl" d="M342.5,192 L406.6,229 L406.6,238 L342.5,201Z"/><path class="iso-tr" d="M470.7,192 L406.6,229 L406.6,238 L470.7,201Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="113" y="13" width="74" height="74" rx="4"/><g transform="translate(122 22) scale(0.78)" class="iso-g"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></g><text class="iso-tx" x="123" y="75">Invoices</text></g></g><g class="iso-tile" style="--j:2"><path class="iso-tl" d="M169.3,192 L233.4,229 L233.4,238 L169.3,201Z"/><path class="iso-tr" d="M297.5,192 L233.4,229 L233.4,238 L297.5,201Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="13" y="113" width="74" height="74" rx="4"/><g transform="translate(22 122) scale(0.78)" class="iso-g"><circle cx="9" cy="9" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 6a3.2 3.2 0 0 1 0 6.2M17.5 14.5c2 .7 3.2 2.4 3.5 5"/></g><text class="iso-tx" x="23" y="175">Payroll</text></g></g><g class="iso-tile" style="--j:3"><path class="iso-tl" d="M429.1,242 L493.2,279 L493.2,288 L429.1,251Z"/><path class="iso-tr" d="M557.3,242 L493.2,279 L493.2,288 L557.3,251Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="213" y="13" width="74" height="74" rx="4"/><g transform="translate(222 22) scale(0.78)" class="iso-g"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M6.5 15h4"/></g><text class="iso-tx" x="223" y="75">Bank</text></g></g><g class="iso-tile iso-lead" style="--j:4"><path class="iso-tl" d="M255.9,220 L320,257 L320,288 L255.9,251Z"/><path class="iso-tr" d="M384.1,220 L320,257 L320,288 L384.1,251Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 70)"><rect class="iso-tt" x="113" y="113" width="74" height="74" rx="4"/><g transform="translate(133 133) scale(0.531)" class="iso-mark"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="5"/><path d="M22.5 18h6.5v11h6V18h6.5v28H35V35.5h-6V46h-6.5z" fill="currentColor" stroke="none"/></g></g></g><g class="iso-tile" style="--j:5"><path class="iso-tl" d="M82.7,242 L146.8,279 L146.8,288 L82.7,251Z"/><path class="iso-tr" d="M210.9,242 L146.8,279 L146.8,288 L210.9,251Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="13" y="213" width="74" height="74" rx="4"/><g transform="translate(22 222) scale(0.78)" class="iso-g"><path d="M4 10v4h3l7 4.5v-13L7 10z"/><path d="M17 9.3a3.5 3.5 0 0 1 0 5.4"/></g><text class="iso-tx" x="23" y="275">Ads</text></g></g><g class="iso-tile" style="--j:6"><path class="iso-tl" d="M342.5,292 L406.6,329 L406.6,338 L342.5,301Z"/><path class="iso-tr" d="M470.7,292 L406.6,329 L406.6,338 L470.7,301Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="213" y="113" width="74" height="74" rx="4"/><g transform="translate(222 122) scale(0.78)" class="iso-g"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></g><text class="iso-tx" x="223" y="175">Stock</text></g></g><g class="iso-tile" style="--j:7"><path class="iso-tl" d="M169.3,292 L233.4,329 L233.4,338 L169.3,301Z"/><path class="iso-tr" d="M297.5,292 L233.4,329 L233.4,338 L297.5,301Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="113" y="213" width="74" height="74" rx="4"/><g transform="translate(122 222) scale(0.78)" class="iso-g"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></g><text class="iso-tx" x="123" y="275">Bookings</text></g></g><g class="iso-tile iso-empty" style="--j:8"><g transform="matrix(0.866 0.5 -0.866 0.5 320 101)"><rect x="213" y="213" width="74" height="74" rx="6"/></g></g><path class="iso-leader" d="M320 220V48H478"/><circle class="iso-dot fade" style="--after:1900ms" cx="320" cy="220" r="3.5"/><g class="iso-scale"><path d="M619.8 251V457"/><path d="M615.8 440h8"/><path d="M615.8 397h8"/><path d="M615.8 354h8"/><path d="M615.8 311h8"/><path d="M615.8 268h8"/><text transform="translate(635.8 354) rotate(90)" text-anchor="middle">Five layers · record to call</text></g></svg>
+  <div class="iso-callout" style="left:74.7%;top:4.2%"><div class="callout"><p class="callout-k"><i aria-hidden="true"></i>All read by</p><p class="callout-t">The Hubricon engine</p><p class="callout-s">one model of the business, every call written down</p></div></div>
+  <div class="iso-notes"><p class="mono">Up next · slots in</p><span class="chip">Supplier dates</span><span class="chip">Price changes</span></div>
+  <figcaption><span class="label label-box">An invented example</span></figcaption>
+</figure><!-- /build:v-iso -->
+    </div>
+  </div>
+</section>
+
+<!-- 04 · giant rows -->
+<section class="lab-sec" id="v-giants">
+  <div class="wrap">
+    <p class="lab-k"><b>04</b> · giants()</p>
+<!-- build:v-giants --><p class="giants-k">The record</p>
+<div class="giants">
+  <div class="giant" data-reveal style="--d:0ms"><span class="giant-w tone">Before</span><p class="giant-l">you act, the call is written down with its dollars.</p><span class="giant-t">Sealed</span></div>
+  <div class="giant" data-reveal style="--d:90ms"><span class="giant-w tone">After</span><p class="giant-l">your own later numbers grade it. Misses stay.</p><span class="giant-t">Measured</span></div>
+  <div class="giant" data-reveal style="--d:180ms"><span class="giant-w">Anyone</span><p class="giant-l">you show it to can check it's unedited, at <a href="/verify">hubricon.com/verify</a>.</p><span class="giant-t">Checkable</span></div>
+</div><!-- /build:v-giants -->
+  </div>
+</section>
+
+<!-- 05 · the full-bleed band on the blue -->
+<p class="wrap lab-k"><b>05</b> · fullbleed() · the one band a page may set on the blue</p>
+<!-- build:v-band -->
+<section class="fullbleed" id="v-band">
+  <svg class="waves" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M-200 26.4 C-16 -9.4, 76 -9.4, 260 -19.3 C444 19.1, 536 19.1, 720 -60.5 C904 -95.1, 996 -95.1, 1180 -108.2 C1364 -83.1, 1456 -83.1, 1640 -151.1" stroke-width="25" stroke-opacity="0.7"/><path d="M-200 94.9 C-16 54, 76 54, 260 43 C444 89.1, 536 89.1, 720 6.5 C904 -37.8, 996 -37.8, 1180 -53.4 C1364 2.4, 1456 2.4, 1640 -89.4" stroke-width="42.5" stroke-opacity="0.9"/><path d="M-200 199.7 C-16 157.5, 76 157.5, 260 149.5 C444 181.1, 536 181.1, 720 104.8 C904 63.6, 996 63.6, 1180 63.2 C1364 98.7, 1456 98.7, 1640 12.7" stroke-width="21.9" stroke-opacity="0.9"/><path d="M-200 257.4 C-16 230.1, 76 230.1, 260 216.5 C444 230.2, 536 230.2, 720 165.9 C904 140.7, 996 140.7, 1180 120.8 C1364 151.5, 1456 151.5, 1640 69.2" stroke-width="24.8" stroke-opacity="0.7"/><path d="M-200 325.8 C-16 280.2, 76 280.2, 260 288.8 C444 312.4, 536 312.4, 720 232.3 C904 195.7, 996 195.7, 1180 178.9 C1364 234.8, 1456 234.8, 1640 141.1" stroke-width="20" stroke-opacity="0.6"/><path d="M-200 397.2 C-16 361.6, 76 361.6, 260 341.2 C444 408, 536 408, 720 303.4 C904 246.7, 996 246.7, 1180 250.2 C1364 291.5, 1456 291.5, 1640 214.5" stroke-width="27" stroke-opacity="0.8"/><path d="M-200 490.5 C-16 446.8, 76 446.8, 260 453.2 C444 490.3, 536 490.3, 720 407.6 C904 366.9, 996 366.9, 1180 361.6 C1364 392.1, 1456 392.1, 1640 302.8" stroke-width="27.2" stroke-opacity="0.9"/><path d="M-200 592.6 C-16 558, 76 558, 260 547.3 C444 571, 536 571, 720 495.4 C904 468.8, 996 468.8, 1180 460.7 C1364 477.5, 1456 477.5, 1640 415" stroke-width="34.4" stroke-opacity="0.9"/><path d="M-200 646.7 C-16 613.9, 76 613.9, 260 609 C444 634.8, 536 634.8, 720 558 C904 522.8, 996 522.8, 1180 508.3 C1364 558.3, 1456 558.3, 1640 465.2" stroke-width="29.9" stroke-opacity="0.8"/><path d="M-200 706.5 C-16 678.8, 76 678.8, 260 654.1 C444 690.5, 536 690.5, 720 619.2 C904 577.3, 996 577.3, 1180 570 C1364 600.4, 1456 600.4, 1640 525.7" stroke-width="18" stroke-opacity="0.9"/></g></svg>
+  <div class="wrap fb-grid">
+    <div class="fb-head" data-v-play>
+      <p class="mono">Where you start</p>
+      <h2>Start from what you already keep. <span class="fb-quiet">Any of these works.</span></h2>
+    </div>
+    <div class="fb-cards">
+      <a class="bcard bcard-lead" href="#v-dashboard" data-v-play style="--i:0"><span class="bc-star" aria-hidden="true">★</span><span class="gtile gtile-ink gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 2.5 5-6"/></svg></span><span class="bc-t"><b>See a worked example <span class="flag flag-new">Public data</span></b><span>One real store&#39;s orders, every call and every miss.</span></span><span class="bc-go bc-go-ink"><span class="bc-go-t">Show me</span> <span class="arrow" aria-hidden="true">↓</span></span></a>
+      <a class="bcard" href="/start" data-v-play style="--i:1"><span class="mono-n">01</span><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="bc-t"><b>Sales records</b><span>What sold, when, and for how much.</span></span><span class="bc-go"><span class="bc-go-t">Start here</span> <span class="arrow" aria-hidden="true">→</span></span></a>
+      <a class="bcard" href="/start" data-v-play style="--i:2"><span class="mono-n">02</span><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></svg></span><span class="bc-t"><b>Costs</b><span>What each thing costs you to make or buy.</span></span><span class="bc-go"><span class="bc-go-t">Start here</span> <span class="arrow" aria-hidden="true">→</span></span></a>
+      <a class="bcard" href="/start" data-v-play style="--i:3"><span class="mono-n">03</span><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="bc-t"><b>Time</b><span>Hours booked, hours billed.</span></span><span class="bc-go"><span class="bc-go-t">Start here</span> <span class="arrow" aria-hidden="true">→</span></span></a>
+    </div>
+  </div>
+</section><!-- /build:v-band -->
+
+<!-- 06 · the blueprint sheet -->
+<section class="lab-sec flush" id="v-blueprint">
+  <p class="wrap lab-k" style="margin-top: var(--s-8)"><b>06</b> · blueprint() · titleBlock() · appFrame() · worklist() · lineChartSVG() · btnSplit()</p>
+<!-- build:v-blueprint -->
+<section class="blueprint">
+  <div class="bp-top" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+  <div class="bp-side" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+  <i class="bp-x bp-x1" aria-hidden="true"></i><i class="bp-x bp-x2" aria-hidden="true"></i><i class="bp-x bp-x3" aria-hidden="true"></i><i class="bp-x bp-x4" aria-hidden="true"></i>
+  <div class="bp-in">
+    <p class="eyebrow-rule"><span>Sheet 1 · The repeat-order call</span></p>
+    <h2 class="lab-h">Called in June, <span class="chip-ink wipe" data-v-play>graded by December.</span></h2>
+    <p class="lede lab-lede">The engine's call for 4,935 customers, drawn week by week against what they did.</p>
+    <p class="lab-cta"><a class="btn btn-split" href="/start" data-cta="lab-blueprint"><span>See my numbers</span><span class="btn-cell" aria-hidden="true">→</span></a></p>
+    <div class="bp-grid"><div><div class="vruler" aria-hidden="true"><span style="left:0%">wk 0</span><span style="left:20%">5</span><span style="left:40%">10</span><span style="left:60%">15</span><span style="left:80%">20</span><span style="left:100%">25</span></div><div class="brackets app-br"><div class="app"><div class="wbar"><span class="wbar-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/case-study#customers</span><span class="wbar-r"></span></div><nav class="app-tabs" aria-label="Views"><span class="is-cur">Week by week</span><span>Customers</span><span>Slipping</span><span class="app-status"><span class="flag flag-live"><i aria-hidden="true"></i>26.4 weeks</span></span></nav><div class="app-body"><div data-v-play><div class="chart-wide"><svg class="chart lchart" viewBox="0 0 640 250" role="img" aria-label="Repeat orders, called and measured, week by week"><path class="grid" d="M46 224H530"/><text class="lc-y" x="36" y="227.5" text-anchor="end">0</text><path class="grid" d="M46 172.5H530"/><text class="lc-y" x="36" y="176" text-anchor="end">2,000</text><path class="grid" d="M46 121.1H530"/><text class="lc-y" x="36" y="124.6" text-anchor="end">4,000</text><path class="grid" d="M46 69.6H530"/><text class="lc-y" x="36" y="73.1" text-anchor="end">6,000</text><path class="grid" d="M46 18.1H530"/><text class="lc-y" x="36" y="21.6" text-anchor="end">8,000</text><path class="axis" d="M46 224H530"/><path class="tick" d="M46 224v4"/><text class="lc-x" x="46" y="241" text-anchor="middle">wk 0</text><path class="tick" d="M135.6 224v4"/><text class="lc-x" x="135.6" y="241" text-anchor="middle">wk 5</text><path class="tick" d="M225.3 224v4"/><text class="lc-x" x="225.3" y="241" text-anchor="middle">wk 10</text><path class="tick" d="M314.9 224v4"/><text class="lc-x" x="314.9" y="241" text-anchor="middle">wk 15</text><path class="tick" d="M404.5 224v4"/><text class="lc-x" x="404.5" y="241" text-anchor="middle">wk 20</text><path class="tick" d="M494.1 224v4"/><text class="lc-x" x="494.1" y="241" text-anchor="middle">wk 25</text><path class="lc-line lc-s-dash fade" style="--after:300ms" d="M46 224 L63.9 216.4 L81.9 208.7 L99.8 201.1 L117.7 193.5 L135.6 185.9 L153.6 178.3 L171.5 170.8 L189.4 163.2 L207.3 155.7 L225.3 148.2 L243.2 140.7 L261.1 133.2 L279 125.7 L297 118.3 L314.9 110.8 L332.8 103.4 L350.7 96 L368.7 88.6 L386.6 81.2 L404.5 73.8 L422.4 66.4 L440.4 59.1 L458.3 51.7 L476.2 44.4 L494.1 37 L512.1 29.7 L530 26.6"/><circle class="lc-end lc-end-dash fade" style="--after:1600ms" cx="530" cy="26.6" r="3.5"/><text class="lc-endk fade" style="--after:1700ms" x="538" y="40.6">7,671 called</text><path class="lc-line lc-s-line draw" pathLength="1" style="--delay:250ms" d="M46 224 L63.9 216.4 L81.9 209.6 L99.8 203.6 L117.7 198.1 L135.6 191.9 L153.6 185.3 L171.5 178.8 L189.4 172.8 L207.3 166.4 L225.3 160.7 L243.2 153.9 L261.1 148.9 L279 142 L297 134.6 L314.9 128.3 L332.8 120.2 L350.7 112.6 L368.7 104.4 L386.6 96.9 L404.5 89.7 L422.4 81.1 L440.4 71.2 L458.3 60.1 L476.2 47.8 L494.1 37 L512.1 26.2 L530 21.6"/><circle class="lc-end lc-end-line fade" style="--after:1850ms" cx="530" cy="21.6" r="3.5"/><text class="lc-endk fade" style="--after:1950ms" x="538" y="15.6">7,865 measured</text></svg></div><div class="chart-narrow"><svg class="chart lchart" viewBox="0 0 340 230" role="img" aria-label="Repeat orders, called and measured, week by week"><path class="grid" d="M46 204H289"/><text class="lc-y" x="36" y="207.5" text-anchor="end">0</text><path class="grid" d="M46 157.4H289"/><text class="lc-y" x="36" y="160.9" text-anchor="end">2,000</text><path class="grid" d="M46 110.9H289"/><text class="lc-y" x="36" y="114.4" text-anchor="end">4,000</text><path class="grid" d="M46 64.3H289"/><text class="lc-y" x="36" y="67.8" text-anchor="end">6,000</text><path class="grid" d="M46 17.7H289"/><text class="lc-y" x="36" y="21.2" text-anchor="end">8,000</text><path class="axis" d="M46 204H289"/><path class="tick" d="M46 204v4"/><text class="lc-x" x="46" y="221" text-anchor="middle">wk 0</text><path class="tick" d="M127 204v4"/><text class="lc-x" x="127" y="221" text-anchor="middle">wk 9</text><path class="tick" d="M208 204v4"/><text class="lc-x" x="208" y="221" text-anchor="middle">wk 18</text><path class="tick" d="M289 204v4"/><text class="lc-x" x="289" y="221" text-anchor="middle">wk 27</text><path class="lc-line lc-s-dash fade" style="--after:300ms" d="M46 204 L55 197.1 L64 190.2 L73 183.3 L82 176.4 L91 169.5 L100 162.7 L109 155.9 L118 149 L127 142.2 L136 135.4 L145 128.6 L154 121.9 L163 115.1 L172 108.4 L181 101.6 L190 94.9 L199 88.2 L208 81.5 L217 74.8 L226 68.1 L235 61.4 L244 54.8 L253 48.1 L262 41.5 L271 34.9 L280 28.2 L289 25.4"/><circle class="lc-end lc-end-dash fade" style="--after:1600ms" cx="289" cy="25.4" r="3.5"/><text class="lc-endk fade" style="--after:1700ms" x="297" y="39.4">7,671</text><path class="lc-line lc-s-line draw" pathLength="1" style="--delay:250ms" d="M46 204 L55 197.2 L64 191 L73 185.6 L82 180.6 L91 175 L100 169 L109 163.1 L118 157.7 L127 151.9 L136 146.7 L145 140.6 L154 136.1 L163 129.8 L172 123.1 L181 117.4 L190 110.1 L199 103.2 L208 95.8 L217 89 L226 82.5 L235 74.7 L244 65.8 L253 55.7 L262 44.5 L271 34.8 L280 25.1 L289 20.9"/><circle class="lc-end lc-end-line fade" style="--after:1850ms" cx="289" cy="20.9" r="3.5"/><text class="lc-endk fade" style="--after:1950ms" x="297" y="14.9">7,865</text></svg></div><div class="console night"><p class="console-h"><span class="gtile gtile-ink gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="5"/><path d="M22.5 18h6.5v11h6V18h6.5v28H35V35.5h-6V46h-6.5z" fill="currentColor" stroke="none"/></svg></span><b>Hubricon engine</b><span>store study</span><span class="flag flag-live"><i aria-hidden="true"></i>done</span></p>
+<ol>
+  <li style="--i:0"><span>cut</span><span>2011-06-07 · 4,935 customers</span></li>
+  <li style="--i:1"><span>fit</span><span>the engine's own calibration, its rule for the cut</span></li>
+  <li style="--i:2" class="c-ok"><span>✓ called</span><span>7,671 repeat orders · measured 7,865 · +2.5%</span></li>
+</ol></div></div></div></div></div></div>
+<div class="worklist" data-v-play>
+  <div class="wl-head"><span>No.</span><span>The calls</span><span>Status</span></div>
+  <ol>
+    <li class="is-cur" style="--i:0"><span class="mono-n">01</span><div><p class="wl-t">Repeat orders</p><p class="wl-s">7,671 called · 7,865 measured · +2.5%</p></div><span class="flag flag-hit"><i aria-hidden="true"></i>Landed</span></li>
+    <li class="" style="--i:1"><span class="mono-n">02</span><div><p class="wl-t">September units</p><p class="wl-s">144,190 called · 161,804 measured · +12.2%</p></div><span class="flag flag-miss"><i aria-hidden="true"></i>Missed</span></li>
+    <li class="" style="--i:2"><span class="mono-n">03</span><div><p class="wl-t">October units</p><p class="wl-s">184,451 called · 158,807 measured · −13.9%</p></div><span class="flag flag-miss"><i aria-hidden="true"></i>Missed</span></li>
+    <li class="" style="--i:3"><span class="mono-n">04</span><div><p class="wl-t">November units</p><p class="wl-s">214,340 called · 217,804 measured · +1.6%</p></div><span class="flag flag-hit"><i aria-hidden="true"></i>Landed</span></li>
+    <li class="" style="--i:4"><span class="mono-n">05</span><div><p class="wl-t">Sep–Nov units</p><p class="wl-s">542,981 called · 538,415 measured · −0.8%</p></div><span class="flag flag-hit"><i aria-hidden="true"></i>Landed</span></li>
+  </ol>
+  <ol class="stepper"><li class="is-cur"><span aria-current="step"><span class="mono-n">01</span>Repeat orders</span></li><li><span><span class="mono-n">02</span>Sep</span></li><li><span><span class="mono-n">03</span>Oct</span></li><li><span><span class="mono-n">04</span>Nov</span></li><li><span><span class="mono-n">05</span>Summed</span></li></ol>
+  <p class="wl-label"><span class="label label-box">Modeled from public data</span></p>
+</div></div>
+    <dl class="titleblock"><div><dt>Project</dt><dd>Store study</dd></div><div><dt>Fig.</dt><dd>03 · Repeat orders</dd></div><div><dt>Data</dt><dd>Online Retail II</dd></div><div><dt>Sheet</dt><dd>1 of 2</dd></div></dl>
+  </div>
+  <p class="bp-div"><span>Sheet 2 · The dashboard</span></p>
+</section><!-- /build:v-blueprint -->
+</section>
+
+<!-- 07 · the dashboard -->
+<section class="lab-sec" id="v-dashboard">
+  <div class="wrap">
+    <p class="lab-k"><b>07</b> · dashboard() · sparkSVG() · the toggle is the reader's</p>
+    <div class="lab-head">
+      <p class="eyebrow-rule"><span>hubricon.com/case-study · the store</span></p>
+      <h2 class="lab-h">The whole store on <span class="chip-ink wipe" data-v-play>one screen.</span></h2>
+    </div>
+<!-- build:v-dashboard -->
+<div class="dashboard" id="v-dash" data-dash>
+  <div class="app"><div class="wbar"><span class="wbar-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/case-study · the store</span><span class="wbar-r"></span></div>
+    <nav class="app-tabs" aria-label="Views"><span class="is-cur">Overview</span><span>Customers</span><span>Best sellers</span><span class="app-status"><span class="flag flag-live"><i aria-hidden="true"></i>Dec 2009 – Dec 2011</span></span></nav>
+    <div class="dash-body">
+      <div class="kpis">
+      <div class="kpi" data-v-play style="--i:0"><p class="kpi-k">Order lines</p><p class="kpi-v"><span data-v-count data-from="0">1,037,081</span></p><p class="kpi-d">43 countries</p></div>
+      <div class="kpi" data-v-play style="--i:1"><p class="kpi-k">Repeat orders</p><p class="kpi-v"><span data-v-count data-from="0">7,865</span></p><p class="kpi-d">+2.5% on the call</p><svg class="spark" viewBox="0 0 110 30" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area fade" d="M0 27 L4.1 26.1 L8.1 25.3 L12.2 24.6 L16.3 23.9 L20.4 23.2 L24.4 22.4 L28.5 21.6 L32.6 20.9 L36.7 20.2 L40.7 19.5 L44.8 18.7 L48.9 18.1 L53 17.3 L57 16.4 L61.1 15.7 L65.2 14.7 L69.3 13.8 L73.3 12.8 L77.4 11.9 L81.5 11.1 L85.6 10.1 L89.6 8.9 L93.7 7.6 L97.8 6.1 L101.9 4.8 L105.9 3.5 L110 3 L110 30 L0 30 Z"/><path class="spark-line draw" pathLength="1" d="M0 27 L4.1 26.1 L8.1 25.3 L12.2 24.6 L16.3 23.9 L20.4 23.2 L24.4 22.4 L28.5 21.6 L32.6 20.9 L36.7 20.2 L40.7 19.5 L44.8 18.7 L48.9 18.1 L53 17.3 L57 16.4 L61.1 15.7 L65.2 14.7 L69.3 13.8 L73.3 12.8 L77.4 11.9 L81.5 11.1 L85.6 10.1 L89.6 8.9 L93.7 7.6 L97.8 6.1 L101.9 4.8 L105.9 3.5 L110 3" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="kpi" data-v-play style="--i:2"><p class="kpi-k">Units, Nov</p><p class="kpi-v"><span data-v-count data-from="0">199,354</span></p><p class="kpi-d">top 200</p><svg class="spark" viewBox="0 0 110 30" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area fade" d="M0 23.5 L4.8 27 L9.6 26.6 L14.3 22.1 L19.1 22.3 L23.9 22.4 L28.7 19.9 L33.5 22.4 L38.3 20 L43 16.2 L47.8 13.1 L52.6 3 L57.4 9.8 L62.2 14.2 L67 26.2 L71.7 20.6 L76.5 24.5 L81.3 19.6 L86.1 23 L90.9 22.9 L95.7 20.5 L100.4 16.6 L105.2 17.7 L110 11.3 L110 30 L0 30 Z"/><path class="spark-line draw" pathLength="1" d="M0 23.5 L4.8 27 L9.6 26.6 L14.3 22.1 L19.1 22.3 L23.9 22.4 L28.7 19.9 L33.5 22.4 L38.3 20 L43 16.2 L47.8 13.1 L52.6 3 L57.4 9.8 L62.2 14.2 L67 26.2 L71.7 20.6 L76.5 24.5 L81.3 19.6 L86.1 23 L90.9 22.9 L95.7 20.5 L100.4 16.6 L105.2 17.7 L110 11.3" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="kpi" data-v-play style="--i:3"><p class="kpi-k">Named slipping</p><p class="kpi-v"><span data-v-count data-from="0">498</span></p><p class="kpi-d">274 never came back</p></div></div>
+      <div class="dash-chart">
+        <div class="dash-ch"><p class="mono">Called and measured</p><div class="segmented" role="group" aria-label="Called and measured"><button type="button" data-seg="0" aria-pressed="true">Repeat orders</button><button type="button" data-seg="1" aria-pressed="false">Units a month</button></div></div>
+        <div class="dash-view is-on" data-seg-view="0" data-v-play><div class="chart-wide"><svg class="chart lchart" viewBox="0 0 1100 300" role="img" aria-label="Repeat orders, called and measured, week by week"><path class="grid" d="M46 274H990"/><text class="lc-y" x="36" y="277.5" text-anchor="end">0</text><path class="grid" d="M46 210.3H990"/><text class="lc-y" x="36" y="213.8" text-anchor="end">2,000</text><path class="grid" d="M46 146.5H990"/><text class="lc-y" x="36" y="150" text-anchor="end">4,000</text><path class="grid" d="M46 82.8H990"/><text class="lc-y" x="36" y="86.3" text-anchor="end">6,000</text><path class="grid" d="M46 19.1H990"/><text class="lc-y" x="36" y="22.6" text-anchor="end">8,000</text><path class="axis" d="M46 274H990"/><path class="tick" d="M46 274v4"/><text class="lc-x" x="46" y="291" text-anchor="middle">wk 0</text><path class="tick" d="M220.8 274v4"/><text class="lc-x" x="220.8" y="291" text-anchor="middle">wk 5</text><path class="tick" d="M395.6 274v4"/><text class="lc-x" x="395.6" y="291" text-anchor="middle">wk 10</text><path class="tick" d="M570.4 274v4"/><text class="lc-x" x="570.4" y="291" text-anchor="middle">wk 15</text><path class="tick" d="M745.3 274v4"/><text class="lc-x" x="745.3" y="291" text-anchor="middle">wk 20</text><path class="tick" d="M920.1 274v4"/><text class="lc-x" x="920.1" y="291" text-anchor="middle">wk 25</text><path class="lc-line lc-s-dash fade" style="--after:300ms" d="M46 274 L81 264.5 L115.9 255.1 L150.9 245.6 L185.9 236.2 L220.8 226.8 L255.8 217.5 L290.7 208.1 L325.7 198.8 L360.7 189.5 L395.6 180.2 L430.6 170.9 L465.6 161.6 L500.5 152.4 L535.5 143.1 L570.4 133.9 L605.4 124.7 L640.4 115.5 L675.3 106.3 L710.3 97.2 L745.3 88 L780.2 78.9 L815.2 69.8 L850.1 60.7 L885.1 51.6 L920.1 42.5 L955 33.5 L990 29.6"/><circle class="lc-end lc-end-dash fade" style="--after:1600ms" cx="990" cy="29.6" r="3.5"/><text class="lc-endk fade" style="--after:1700ms" x="998" y="43.6">7,671 called</text><path class="lc-line lc-s-line draw" pathLength="1" style="--delay:250ms" d="M46 274 L81 264.6 L115.9 256.2 L150.9 248.8 L185.9 241.9 L220.8 234.3 L255.8 226.1 L290.7 218 L325.7 210.7 L360.7 202.7 L395.6 195.6 L430.6 187.2 L465.6 181.1 L500.5 172.5 L535.5 163.3 L570.4 155.5 L605.4 145.5 L640.4 136.1 L675.3 125.9 L710.3 116.6 L745.3 107.7 L780.2 97 L815.2 84.8 L850.1 71.1 L885.1 55.8 L920.1 42.5 L955 29.1 L990 23.4"/><circle class="lc-end lc-end-line fade" style="--after:1850ms" cx="990" cy="23.4" r="3.5"/><text class="lc-endk fade" style="--after:1950ms" x="998" y="17.4">7,865 measured</text></svg></div><div class="chart-narrow"><svg class="chart lchart" viewBox="0 0 340 230" role="img" aria-label="Repeat orders, called and measured, week by week"><path class="grid" d="M46 204H289"/><text class="lc-y" x="36" y="207.5" text-anchor="end">0</text><path class="grid" d="M46 157.4H289"/><text class="lc-y" x="36" y="160.9" text-anchor="end">2,000</text><path class="grid" d="M46 110.9H289"/><text class="lc-y" x="36" y="114.4" text-anchor="end">4,000</text><path class="grid" d="M46 64.3H289"/><text class="lc-y" x="36" y="67.8" text-anchor="end">6,000</text><path class="grid" d="M46 17.7H289"/><text class="lc-y" x="36" y="21.2" text-anchor="end">8,000</text><path class="axis" d="M46 204H289"/><path class="tick" d="M46 204v4"/><text class="lc-x" x="46" y="221" text-anchor="middle">wk 0</text><path class="tick" d="M127 204v4"/><text class="lc-x" x="127" y="221" text-anchor="middle">wk 9</text><path class="tick" d="M208 204v4"/><text class="lc-x" x="208" y="221" text-anchor="middle">wk 18</text><path class="tick" d="M289 204v4"/><text class="lc-x" x="289" y="221" text-anchor="middle">wk 27</text><path class="lc-line lc-s-dash fade" style="--after:300ms" d="M46 204 L55 197.1 L64 190.2 L73 183.3 L82 176.4 L91 169.5 L100 162.7 L109 155.9 L118 149 L127 142.2 L136 135.4 L145 128.6 L154 121.9 L163 115.1 L172 108.4 L181 101.6 L190 94.9 L199 88.2 L208 81.5 L217 74.8 L226 68.1 L235 61.4 L244 54.8 L253 48.1 L262 41.5 L271 34.9 L280 28.2 L289 25.4"/><circle class="lc-end lc-end-dash fade" style="--after:1600ms" cx="289" cy="25.4" r="3.5"/><text class="lc-endk fade" style="--after:1700ms" x="297" y="39.4">7,671</text><path class="lc-line lc-s-line draw" pathLength="1" style="--delay:250ms" d="M46 204 L55 197.2 L64 191 L73 185.6 L82 180.6 L91 175 L100 169 L109 163.1 L118 157.7 L127 151.9 L136 146.7 L145 140.6 L154 136.1 L163 129.8 L172 123.1 L181 117.4 L190 110.1 L199 103.2 L208 95.8 L217 89 L226 82.5 L235 74.7 L244 65.8 L253 55.7 L262 44.5 L271 34.8 L280 25.1 L289 20.9"/><circle class="lc-end lc-end-line fade" style="--after:1850ms" cx="289" cy="20.9" r="3.5"/><text class="lc-endk fade" style="--after:1950ms" x="297" y="14.9">7,865</text></svg></div><p class="dash-legend"><span class="lg lg-line"><i aria-hidden="true"></i>Measured</span><span class="lg lg-dash"><i aria-hidden="true"></i>Called</span></p></div>
+        <div class="dash-view" data-seg-view="1" hidden data-v-play><div class="chart-wide"><svg class="chart lchart" viewBox="0 0 1100 300" role="img" aria-label="Units a month, the 200 best sellers"><rect class="lc-shade" x="949.9" y="14" width="86.1" height="260"/><text class="lc-shade-k" x="955.9" y="28">Called</text><path class="grid" d="M46 274H1036"/><text class="lc-y" x="36" y="277.5" text-anchor="end">0k</text><path class="grid" d="M46 189.6H1036"/><text class="lc-y" x="36" y="193.1" text-anchor="end">100k</text><path class="grid" d="M46 105.2H1036"/><text class="lc-y" x="36" y="108.7" text-anchor="end">200k</text><path class="grid" d="M46 20.8H1036"/><text class="lc-y" x="36" y="24.3" text-anchor="end">300k</text><path class="axis" d="M46 274H1036"/><path class="tick" d="M46 274v4"/><text class="lc-x" x="46" y="291" text-anchor="middle">Dec 09</text><path class="tick" d="M175.1 274v4"/><text class="lc-x" x="175.1" y="291" text-anchor="middle">Mar 10</text><path class="tick" d="M304.3 274v4"/><text class="lc-x" x="304.3" y="291" text-anchor="middle">Jun 10</text><path class="tick" d="M433.4 274v4"/><text class="lc-x" x="433.4" y="291" text-anchor="middle">Sep 10</text><path class="tick" d="M562.5 274v4"/><text class="lc-x" x="562.5" y="291" text-anchor="middle">Dec 10</text><path class="tick" d="M691.7 274v4"/><text class="lc-x" x="691.7" y="291" text-anchor="middle">Mar 11</text><path class="tick" d="M820.8 274v4"/><text class="lc-x" x="820.8" y="291" text-anchor="middle">Jun 11</text><path class="tick" d="M949.9 274v4"/><text class="lc-x" x="949.9" y="291" text-anchor="middle">Sep 11</text><path class="lc-line lc-s-line draw" pathLength="1" style="--delay:0ms" d="M46 178.3 L89 199.2 L132.1 196.8 L175.1 169.9 L218.2 171.4 L261.2 171.9 L304.3 157.1 L347.3 171.9 L390.3 157.4 L433.4 134.8 L476.4 116.6 L519.5 56.1 L562.5 96.7 L605.6 122.6 L648.6 194.7 L691.7 160.9 L734.7 184.1 L777.7 154.8 L820.8 175.3 L863.8 174.9 L906.9 160.6 L949.9 137.4 L993 144 L1036 105.7"/><circle class="lc-end lc-end-line fade" style="--after:1600ms" cx="1036" cy="105.7" r="3.5"/><text class="lc-endk fade" style="--after:1700ms" x="1044" y="109.7">199,354</text></svg></div><div class="chart-narrow"><svg class="chart lchart" viewBox="0 0 340 230" role="img" aria-label="Units a month, the 200 best sellers"><rect class="lc-shade" x="256" y="14" width="20" height="190"/><text class="lc-shade-k" x="262" y="28">Called</text><path class="grid" d="M46 204H276"/><text class="lc-y" x="36" y="207.5" text-anchor="end">0k</text><path class="grid" d="M46 142.3H276"/><text class="lc-y" x="36" y="145.8" text-anchor="end">100k</text><path class="grid" d="M46 80.6H276"/><text class="lc-y" x="36" y="84.1" text-anchor="end">200k</text><path class="grid" d="M46 18.9H276"/><text class="lc-y" x="36" y="22.4" text-anchor="end">300k</text><path class="axis" d="M46 204H276"/><path class="tick" d="M46 204v4"/><text class="lc-x" x="46" y="221" text-anchor="middle">Dec 09</text><path class="tick" d="M126 204v4"/><text class="lc-x" x="126" y="221" text-anchor="middle">Aug 10</text><path class="tick" d="M206 204v4"/><text class="lc-x" x="206" y="221" text-anchor="middle">Apr 11</text><path class="lc-line lc-s-line draw" pathLength="1" style="--delay:0ms" d="M46 134.1 L56 149.3 L66 147.6 L76 127.9 L86 129 L96 129.4 L106 118.6 L116 129.4 L126 118.8 L136 102.3 L146 89 L156 44.8 L166 74.4 L176 93.4 L186 146 L196 121.3 L206 138.3 L216 116.9 L226 131.9 L236 131.6 L246 121.1 L256 104.2 L266 109 L276 81"/><circle class="lc-end lc-end-line fade" style="--after:1600ms" cx="276" cy="81" r="3.5"/><text class="lc-endk fade" style="--after:1700ms" x="284" y="85">199,354</text></svg></div><p class="dash-legend"><span class="lg lg-line"><i aria-hidden="true"></i>Units, top 200</span><span class="lg lg-shade"><i aria-hidden="true"></i>Months called</span></p></div>
+      </div>
+      <div class="table-scroll"><table class="dash-table">
+        <thead><tr><th scope="col">Month</th><th scope="col" class="num">Called</th><th scope="col" class="num">Measured</th><th scope="col" class="num">Inside its band</th><th scope="col" class="num">Gap</th></tr></thead>
+        <tbody><tr><td>September 2011</td><td class="num">144,190</td><td class="num">161,804</td><td class="num">130 of 200</td><td class="num"><span class="verdict miss"><i aria-hidden="true">✗</i>+12.2%</span></td></tr><tr><td>October 2011</td><td class="num">184,451</td><td class="num">158,807</td><td class="num">132 of 200</td><td class="num"><span class="verdict miss"><i aria-hidden="true">✗</i>−13.9%</span></td></tr><tr><td>November 2011</td><td class="num">214,340</td><td class="num">217,804</td><td class="num">113 of 200</td><td class="num"><span class="verdict hit"><i aria-hidden="true">✓</i>+1.6%</span></td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="reel-foot"><span class="label label-box">Modeled from public data</span><a href="/case-study">Online Retail II · UCI · CC BY 4.0 →</a></div>
+  </div>
+</div><!-- /build:v-dashboard -->
+  </div>
+</section>
+
+<!-- 08 · the terminal -->
+<p class="wrap lab-k" id="v-terminal"><b>08</b> · terminal()</p>
+<!-- build:v-terminal -->
+<section class="terminal night" data-v-play>
+  <div class="term-bar"><span><b>hubricon-engine</b>store study</span><span class="flag flag-live"><i aria-hidden="true"></i>done</span></div>
+  <div class="term-in">
+    <p class="term-about"><span aria-hidden="true">$</span> engine/scripts/store_case_study.py</p>
+    <h2 class="term-h">Called before. Measured after.<span class="caret" aria-hidden="true"></span></h2>
+    <div class="term-row">
+      <p class="term-body">Given a real online retailer&#39;s order history, the engine calls what comes next; the store&#39;s own later orders measure every call.</p>
+      <div class="term-actions"><a class="term-link" href="/case-study">[ Read the case study ]</a><div class="term-cmd"><code><span aria-hidden="true">$ </span>cd engine &amp;&amp; uv run --with openpyxl python scripts/store_case_study.py</code><button type="button" data-copy="cd engine &amp;&amp; uv run --with openpyxl python scripts/store_case_study.py" aria-label="Copy the command"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button></div></div>
+    </div>
+    <div class="term-panes">
+      <div class="term-pane"><p class="term-pk"><span>1</span>what-it-calls</p><ol class="term-list"><li><span class="mono-n">01</span><div><b>Repeat customers</b><p>models/clv.py, fit on the first three quarters; the last quarter&#39;s repeat orders called, then counted.</p></div></li><li><span class="mono-n">02</span><div><b>Slipping customers</b><p>Regulars the model expected to order less than once more, named at the cut; then who came back.</p></div></li><li><span class="mono-n">03</span><div><b>Peak demand</b><p>models/forecast.py at each month-end, August to October 2011: next month&#39;s units for the 200 best sellers.</p></div></li></ol></div>
+      <div class="term-pane"><p class="term-pk"><span>2</span>run.log<em>7 lines</em></p><ol class="term-log"><li class="tl-plain" style="--i:0"><span class="mono-n">001</span><span class="tl-p" aria-hidden="true">›</span><span>store: £9,816,506 in 2010, 5,852 customers, 4,902 products</span></li><li class="tl-ok" style="--i:1"><span class="mono-n">002</span><span class="tl-p" aria-hidden="true">✓</span><span>customers: cut 2011-06-07, 26.4 weeks; called 7,671, measured 7,865</span></li><li class="tl-miss" style="--i:2"><span class="mono-n">003</span><span class="tl-p" aria-hidden="true">✗</span><span>demand 2011-09: called 144,190, measured 161,804; inside band 130/200</span></li><li class="tl-miss" style="--i:3"><span class="mono-n">004</span><span class="tl-p" aria-hidden="true">✗</span><span>demand 2011-10: called 184,451, measured 158,807; inside band 132/200</span></li><li class="tl-ok" style="--i:4"><span class="mono-n">005</span><span class="tl-p" aria-hidden="true">✓</span><span>demand 2011-11: called 214,340, measured 217,804; inside band 113/200</span></li><li class="tl-ok" style="--i:5"><span class="mono-n">006</span><span class="tl-p" aria-hidden="true">✓</span><span>quarter: called 542,981, measured 538,415</span></li><li class="tl-quiet" style="--i:6"><span class="mono-n">007</span><span class="tl-p" aria-hidden="true">›</span><span>wrote data/store-study.json</span></li></ol></div>
+    </div>
+  </div>
+  <div class="term-status"><span><b>DONE</b>data/store-study.json</span><span class="label label-box">Modeled from public data</span></div>
+</section><!-- /build:v-terminal -->
+
+<!-- 09 · counters -->
+<section class="lab-sec" id="v-counters" style="border-top: 0">
+  <div class="wrap">
+    <p class="lab-k"><b>09</b> · counters()</p>
+<!-- build:v-counters --><div class="counters">
+  <div class="counter" data-reveal style="--d:0ms"><span class="mono-n" aria-hidden="true">01</span><b data-count>1,037,081</b><span class="ruler" aria-hidden="true"></span><p>order lines from one real store</p></div>
+  <div class="counter" data-reveal style="--d:90ms"><span class="mono-n" aria-hidden="true">02</span><b data-count>4,935</b><span class="ruler" aria-hidden="true"></span><p>customers&#39; repeat orders, called 26 weeks ahead</p></div>
+  <div class="counter" data-reveal style="--d:180ms"><span class="mono-n" aria-hidden="true">03</span><b data-count>600</b><span class="ruler" aria-hidden="true"></span><p>best-seller months called ahead</p></div>
+  <div class="counter" data-reveal style="--d:270ms"><span class="mono-n" aria-hidden="true">04</span><b data-count>13.9%</b><span class="ruler" aria-hidden="true"></span><p>its worst monthly miss, shown</p></div>
+</div>
+<p class="counters-label"><span class="label label-box">Modeled from public data</span></p><!-- /build:v-counters -->
+  </div>
+</section>
+
+<!-- 10 · the close, and the dock -->
+<section class="lab-sec" id="v-close" data-dock-hide>
+  <div class="wrap">
+    <p class="lab-k"><b>10</b> · closeCard() · dock() (the pill at the foot of the window)</p>
+<!-- build:v-close -->
+<div class="closecard" data-v-play>
+  <span class="gtile gtile-line gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span>
+  <p class="mono">The Profit Record</p>
+  <h2>Write the number down <span class="chip-ink wipe" data-v-play>first.</span></h2>
+  <p class="cc-sub">Every move, with its dollars, before it goes live.</p>
+  <div class="cta"><a class="btn btn-lg" href="/start" data-cta="lab-close">See my numbers <span class="arrow" aria-hidden="true">→</span></a><a class="btn-ghost" href="/verify">Check a Record</a></div>
+  <p class="cta-note">$1,000 a month. Pay on the page. Cancel any time, online.</p>
+</div><!-- /build:v-close -->
+  </div>
+</section>
+
+<!-- 11 · the small parts -->
+<section class="lab-sec" id="v-parts">
+  <div class="wrap">
+    <p class="lab-k"><b>11</b> · the small parts</p>
+<!-- build:v-parts -->
+<div class="lab-parts">
+  <div class="lab-part"><p class="lab-k">glyph() · gtile()</p><div class="lab-glyphs"><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><figcaption>file</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><figcaption>receipt</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></svg></span><figcaption>box</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><figcaption>seal</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><figcaption>check</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><figcaption>cross</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><figcaption>clock</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><figcaption>calendar</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 2.5 5-6"/></svg></span><figcaption>chart</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-6M11 20V8M15 20v-9M19 20V5" /></svg></span><figcaption>bars</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 8h14"/><path d="M5 8l-2.5 5.5h5zM19 8l-2.5 5.5h5z"/></svg></span><figcaption>scale</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span><figcaption>lock</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg></span><figcaption>eye</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/></svg></span><figcaption>up</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></svg></span><figcaption>down</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5h16V20H4z"/><path d="M9.5 20v-5.5h5V20"/></svg></span><figcaption>store</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l7 4.5v-13L7 10z"/><path d="M17 9.3a3.5 3.5 0 0 1 0 5.4"/></svg></span><figcaption>ad</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M6.5 15h4"/></svg></span><figcaption>card</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></span><figcaption>search</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.8-5 2.8 1-5.6-4.1-3.9 5.6-.7z"/></svg></span><figcaption>star</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><figcaption>plus</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></span><figcaption>copy</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 8 12 12.5 3.5 8z"/><path d="M3.5 12 12 16.5l8.5-4.5M3.5 16 12 20.5l8.5-4.5"/></svg></span><figcaption>layers</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.6"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></span><figcaption>cart</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg></span><figcaption>user</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 6a3.2 3.2 0 0 1 0 6.2M17.5 14.5c2 .7 3.2 2.4 3.5 5"/></svg></span><figcaption>users</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/></svg></span><figcaption>terminal</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h11v9H3zM14 9.5h3.8l3.2 3.2v2.8H14z"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17.5" cy="17.5" r="1.7"/></svg></span><figcaption>truck</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 21V4M5.5 4.5h11.5l-2.5 4 2.5 4H5.5"/></svg></span><figcaption>flag</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></span><figcaption>play</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5"/></svg></span><figcaption>arrow</figcaption></figure><figure><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="5"/><path d="M22.5 18h6.5v11h6V18h6.5v28H35V35.5h-6V46h-6.5z" fill="currentColor" stroke="none"/></svg></span><figcaption>mark</figcaption></figure></div><p class="lab-row"><span class="gtile gtile-ink gtile-l" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><span class="gtile gtile-paper gtile-l" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><span class="gtile gtile-line gtile-l" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><span class="gtile gtile-ink gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 2.5 5-6"/></svg></span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 2.5 5-6"/></svg></span></p></div>
+  <div class="lab-part"><p class="lab-k">flag() · stepper() · btnSplit()</p><p class="lab-row"><span class="flag flag-new">New</span><span class="flag flag-live"><i aria-hidden="true"></i>Live</span><span class="flag flag-hit"><i aria-hidden="true"></i>Landed</span><span class="flag flag-miss"><i aria-hidden="true"></i>Missed</span><span class="flag flag-quiet">Queued</span></p><ol class="stepper"><li><span><span class="mono-n">01</span>Read</span></li><li class="is-cur"><span aria-current="step"><span class="mono-n">02</span>Call</span></li><li><span><span class="mono-n">03</span>Seal</span></li><li><span><span class="mono-n">04</span>Grade</span></li></ol><p class="lab-row"><a class="btn btn-split" href="/start" data-cta="lab-parts"><span>See my numbers</span><span class="btn-cell" aria-hidden="true">→</span></a></p></div>
+  <div class="lab-part"><p class="lab-k">eyebrowRule() · chip()</p><p class="eyebrow-rule"><span>hubricon.com/case-study · 2009–2011</span></p><p class="lab-chips"><span class="lab-serif">An ink chip for <span class="chip-ink wipe" data-v-play>any word</span>, the blue for <span class="chip-money wipe" data-v-play>money</span>.</span></p></div>
+  <div class="lab-part"><p class="lab-k">callout() · brackets() · sparkSVG() · gaugeSVG()</p><div class="callout"><p class="callout-k"><i aria-hidden="true"></i>Read by</p><p class="callout-t">The Hubricon engine</p><p class="callout-s">An invented example</p></div>
+    <div class="lab-spark"><div class="brackets"><div class="lab-box"><svg class="spark" viewBox="0 0 240 48" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area fade" d="M0 45 L8.9 43.4 L17.8 42 L26.7 40.8 L35.6 39.6 L44.4 38.3 L53.3 37 L62.2 35.6 L71.1 34.4 L80 33 L88.9 31.9 L97.8 30.5 L106.7 29.4 L115.6 28 L124.4 26.4 L133.3 25.1 L142.2 23.5 L151.1 21.9 L160 20.2 L168.9 18.6 L177.8 17.1 L186.7 15.3 L195.6 13.3 L204.4 11 L213.3 8.4 L222.2 6.2 L231.1 4 L240 3 L240 48 L0 48 Z"/><path class="spark-line draw" pathLength="1" d="M0 45 L8.9 43.4 L17.8 42 L26.7 40.8 L35.6 39.6 L44.4 38.3 L53.3 37 L62.2 35.6 L71.1 34.4 L80 33 L88.9 31.9 L97.8 30.5 L106.7 29.4 L115.6 28 L124.4 26.4 L133.3 25.1 L142.2 23.5 L151.1 21.9 L160 20.2 L168.9 18.6 L177.8 17.1 L186.7 15.3 L195.6 13.3 L204.4 11 L213.3 8.4 L222.2 6.2 L231.1 4 L240 3" vector-effect="non-scaling-stroke"/></svg><p class="mono">Repeat orders, measured, 26 weeks · Modeled from public data</p><svg class="gauge" viewBox="0 0 260 54" role="img" aria-label="Repeat orders: measured over called">
+<rect class="g-track" x="8" y="16" width="244" height="8" rx="2"/>
+<rect class="g-zone" x="69" y="16" width="122" height="8"/>
+<path class="g-base" d="M8 28H252"/><path class="g-tick g-major" d="M8 28v8"/><text class="g-num" x="8" y="48" text-anchor="middle">−20%</text><path class="g-tick" d="M23.3 28v4"/><path class="g-tick" d="M38.5 28v4"/><path class="g-tick" d="M53.8 28v4"/><path class="g-tick g-major" d="M69 28v8"/><text class="g-num g-in" x="69" y="48" text-anchor="middle">−10%</text><path class="g-tick" d="M84.3 28v4"/><path class="g-tick" d="M99.5 28v4"/><path class="g-tick" d="M114.8 28v4"/><path class="g-tick g-major" d="M130 28v8"/><text class="g-num g-in" x="130" y="48" text-anchor="middle">0</text><path class="g-tick" d="M145.3 28v4"/><path class="g-tick" d="M160.5 28v4"/><path class="g-tick" d="M175.8 28v4"/><path class="g-tick g-major" d="M191 28v8"/><text class="g-num g-in" x="191" y="48" text-anchor="middle">+10%</text><path class="g-tick" d="M206.3 28v4"/><path class="g-tick" d="M221.5 28v4"/><path class="g-tick" d="M236.8 28v4"/><path class="g-tick g-major" d="M252 28v8"/><text class="g-num" x="252" y="48" text-anchor="middle">+20%</text>
+<g class="g-mark g-hit" style="--gx:137.3px"><path class="g-stem" d="M145.3 10v20"/><path class="g-head" d="M140.3 5h10l-5 6z"/></g>
+</svg></div></div></div></div>
+  <div class="lab-part lab-wave"><p class="lab-k">wavesSVG()</p><div class="lab-wavebox"><svg class="waves" viewBox="0 0 720 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M-200 12.7 C-88 -11.4, -32 -11.4, 80 -18.3 C192 -2.5, 248 -2.5, 360 -51.1 C472 -75.8, 528 -75.8, 640 -89.1 C752 -73.8, 808 -73.8, 920 -119.3" stroke-width="22.7" stroke-opacity="0.9"/><path d="M-200 56.7 C-88 31.4, -32 31.4, 80 27.5 C192 41.4, 248 41.4, 360 -12 C472 -30.3, 528 -30.3, 640 -46.2 C752 -20, 808 -20, 920 -80.6" stroke-width="30.3" stroke-opacity="0.7"/><path d="M-200 89.8 C-88 66.1, -32 66.1, 80 60.2 C192 81.2, 248 81.2, 360 27.3 C472 7, 528 7, 640 -11.1 C752 6.5, 808 6.5, 920 -47.5" stroke-width="23.5" stroke-opacity="0.7"/><path d="M-200 122.9 C-88 99.6, -32 99.6, 80 84.3 C192 109.4, 248 109.4, 360 58.2 C472 37.3, 528 37.3, 640 21.9 C752 48.1, 808 48.1, 920 -14.9" stroke-width="26.6" stroke-opacity="0.8"/><path d="M-200 160.2 C-88 137.4, -32 137.4, 80 128.9 C192 141.5, 248 141.5, 360 95.8 C472 73.8, 528 73.8, 640 62.7 C752 77.4, 808 77.4, 920 22.7" stroke-width="46.7" stroke-opacity="0.7"/><path d="M-200 195.5 C-88 180.1, -32 180.1, 80 165.7 C192 180.6, 248 180.6, 360 126 C472 109.3, 528 109.3, 640 94.6 C752 114.5, 808 114.5, 920 57.8" stroke-width="42.1" stroke-opacity="0.7"/><path d="M-200 238.7 C-88 225.1, -32 225.1, 80 206 C192 219.4, 248 219.4, 360 174.1 C472 151.9, 528 151.9, 640 137.2 C752 150.5, 808 150.5, 920 106" stroke-width="41.7" stroke-opacity="0.6"/></g></svg></div></div>
+</div><!-- /build:v-parts -->
+  </div>
+</section>
+
+</main>
+
+<!-- build:v-dock --><a class="dock" href="/start" data-dock data-cta="dock" hidden><svg class="glyph" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="5"/><path d="M22.5 18h6.5v11h6V18h6.5v28H35V35.5h-6V46h-6.5z" fill="currentColor" stroke="none"/></svg><span>See my numbers</span><span class="arrow" aria-hidden="true">→</span></a><!-- /build:v-dock -->
+
+<!-- build:foot -->
+<footer class="site-foot night">
+  <div class="foot-wrap">
+    <div class="foot-brand">
+      <a class="foot-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="5"/><path d="M22.5 18h6.5v11h6V18h6.5v28H35V35.5h-6V46h-6.5z" fill="currentColor"/></svg><span>Hubricon</span></a>
+      <p class="foot-motto">Write the number down first.</p>
+    </div>
+    <div class="foot-cols">
+      <div class="foot-col"><p class="foot-k">The work</p><a href="/case-study">Proof</a><a href="/how-it-works">How it works</a><a href="/offer">The offer</a><a href="/manifesto">The manifesto</a></div>
+      <div class="foot-col"><p class="foot-k">Education</p><a href="/learn">All courses</a><a href="/learn/late-supplier">The Late Supplier</a><a href="/learn/fee-staircase">The Fee Staircase</a><a href="/learn/price-curve">The Price Curve</a><a href="/learn/capital-and-cash">Capital &amp; Cash</a><a href="/learn/shopify-margin">The Shopify Margin</a><a href="/learn/operators-math">The Operator&#39;s Math</a></div>
+      <div class="foot-col"><p class="foot-k">Trust</p><a href="/terms#how-a-dollar-counts">How a dollar counts</a><a href="/honesty">What is true today</a><a href="/your-data">Your data</a><a href="/verify">Check a Profit Record</a></div>
+      <div class="foot-col"><p class="foot-k">Legal</p><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/portal">Sign in</a></div>
+    </div>
+    <p class="foot-legal">Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
+  </div>
+</footer>
+<!-- /build:foot -->
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="/assets/visuals.js"></script>
+</body>
+</html>

@@ -1303,11 +1303,12 @@ html:not(.js) .course-page .pager { display: none; }
 .chip-money.wipe { background: linear-gradient(var(--blue), var(--blue)) 0 0 / 100% 100% no-repeat; }
 .v-motion .armed.wipe { background-size: 0% 100%; color: var(--ink); }
 .v-motion .v-play.wipe { animation: v-wipe 0.9s var(--ease-out) 0.2s both; }
-/* The rotor: every word stacked in one cell, so the box is the widest word's and nothing reflows.
-   The word that is not on is simply not shown; the swap's slide is the script's (Web Animations). */
-.rotor { display: inline-grid; vertical-align: baseline; clip-path: inset(0 round 0.12em); }
-.rotor-w { grid-area: 1 / 1; }
+/* The rotor: the box is the word that is on; the others wait out of the flow, not shown. The swap's
+   slide and the box's easing to the new word's width are the script's (Web Animations). */
+.rotor { position: relative; display: inline-block; vertical-align: baseline; white-space: nowrap; clip-path: inset(0 round 0.12em); }
+.rotor-w:not(.is-on) { position: absolute; left: 0.16em; top: 0; }
 .rotor-w:not(.is-on):not(.is-out) { visibility: hidden; }
+.eyebrow-rule + h1, .eyebrow-rule + h2 { margin-top: var(--s-5); }
 .caret { display: inline-block; width: 0.55em; height: 1.15em; margin-left: 2px; vertical-align: -0.2em; background: var(--ink); }
 .v-motion .v-play ~ .caret, .v-motion .v-play .caret { animation: v-blink 0.55s steps(1, end) 0.4s 8 alternate; }
 
@@ -1380,10 +1381,10 @@ html:not(.js) .course-page .pager { display: none; }
 .waves { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 
 /* -- the hero sequence ------------------------------------------------------------------------ */
-.reel { margin: 0; display: grid; gap: var(--s-4); min-width: 0; }
+.reel { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); min-width: 0; }
 .reel-panel { position: relative; isolation: isolate; display: grid; place-items: center; min-height: var(--reel-h, 0px);
   padding: clamp(28px, 4vw, 56px) clamp(14px, 3vw, 44px); border: 1px solid var(--rule); border-radius: var(--radius-l); background: var(--paper-2); overflow: hidden; }
-.reel-panel .waves { color: var(--paper); opacity: 0.95; }
+.reel-panel .waves { color: var(--paper-3); opacity: 0.8; }
 .reel-frame { position: relative; width: 100%; max-width: 560px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3);
   box-shadow: var(--shadow-lift); overflow: hidden; transform-origin: 50% 50%; transition: transform 0.9s var(--ease-out); }
 .reel-pause { display: inline-grid; place-items: center; width: 28px; height: 22px; padding: 0; border: 1px solid var(--rule-2); border-radius: 6px;
@@ -1488,6 +1489,8 @@ html:not(.js) .course-page .pager { display: none; }
 .rs-log .rs-ok, .rs-log .rs-ok .rs-p, .rs-log .rs-miss .rs-p { color: var(--ink); }
 .rs-log .rs-quiet { color: var(--ink-3); }
 @media (max-width: 560px) {
+  .wbar { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .wbar-tag { display: none; }
   .reel-cap { padding: 11px 14px 12px; }
   .reel.is-live .reel-screen.is-point .reel-cap { padding: 14px 16px 16px; font-size: var(--t-18); }
   .rs-table, .rs-table thead, .rs-table tbody, .rs-table tfoot { display: block; }
@@ -1513,7 +1516,7 @@ html:not(.js) .course-page .pager { display: none; }
 .mcard-l { font-size: var(--t-14); line-height: 1.45; color: var(--ink-2); }
 .mcard-lead { background: var(--paper); border-color: var(--paper); box-shadow: var(--shadow-float); transform: translateY(-8px); }
 .mcard-lead .mcard-dir { background: var(--paper-2); }
-.gauge { display: block; width: 100%; height: auto; margin-top: 4px; overflow: visible; }
+.gauge { display: block; width: 100%; max-width: 380px; height: auto; margin-top: 4px; overflow: visible; }
 .g-track { fill: var(--paper-2); stroke: var(--rule-2); stroke-width: 1; }
 .g-zone { fill: var(--ink); fill-opacity: 0.16; }
 .g-base { stroke: var(--rule-2); }
@@ -1560,7 +1563,7 @@ html:not(.js) .course-page .pager { display: none; }
 .iso-scale path { stroke: var(--ink-4); stroke-width: 1; }
 .iso-scale text { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; fill: var(--ink-3); }
 .iso-callout { position: absolute; }
-.iso-notes { position: absolute; left: 0; top: 50%; display: grid; justify-items: start; gap: 6px; }
+.iso-notes { position: absolute; left: 0; top: 76%; display: grid; justify-items: start; gap: 6px; }
 .iso-notes .mono { font-size: 10px; }
 .iso-notes .chip { min-height: 32px; font-size: var(--t-12); }
 .iso figcaption { margin-top: var(--s-4); text-align: center; }
@@ -1616,12 +1619,12 @@ html:not(.js) .course-page .pager { display: none; }
 @media (max-width: 640px) {
   .bcard { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; padding: 14px; }
   .bcard .mono-n, .bc-star { display: none; }
-  .bc-go { width: 40px; padding: 0; justify-content: center; font-size: 0; }
-  .bc-go .arrow { font-size: var(--t-16); }
+  .bc-go { width: 40px; padding: 0; justify-content: center; }
+  .bc-go-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* -- the blueprint sheet -------------------------------------------------------------------- */
-.blueprint { position: relative; --bp-in: 22px; background-color: var(--paper-3);
+.blueprint { position: relative; --bp-in: 22px; overflow: hidden; background-color: var(--paper-3);
   background-image: linear-gradient(var(--grid-2) 1px, transparent 1px), linear-gradient(90deg, var(--grid-2) 1px, transparent 1px),
     linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; background-position: -1px -1px; border-block: 1px solid var(--rule-2); }
@@ -1694,7 +1697,7 @@ html:not(.js) .course-page .pager { display: none; }
 .console-h span { font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
 .console-h .flag { margin-left: auto; }
 .console ol { list-style: none; display: grid; gap: 2px; }
-.console li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 6px; }
+.console li { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: 6px; }
 .console li > span:first-child { color: var(--ink-3); }
 .console .c-ok { color: var(--ink); }
 .v-motion .armed .console li { opacity: 0; }
@@ -1748,7 +1751,11 @@ html:not(.v-js) .segmented { display: none; }
 .lchart .lc-endk { font-size: 11px; font-weight: var(--strong); fill: var(--ink); }
 .lc-shade { fill: var(--ink); fill-opacity: 0.045; }
 .lchart .lc-shade-k { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--ink-3); }
-@media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-body { padding: 10px; } }
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-body { padding: 10px; }
+  .kpi .spark { position: static; width: 100%; height: 24px; margin-top: 4px; }
+}
 
 /* -- the terminal ---------------------------------------------------------------------------- */
 .terminal { position: relative; background: var(--paper); color: var(--ink-2); font-family: var(--font-mono); }
