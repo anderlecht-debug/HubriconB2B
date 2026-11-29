@@ -45,7 +45,8 @@ const ASIN = /^[A-Z0-9]{10}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const INTERNAL = /@(hubricon\.com|gethubricon\.com|tryhubricon\.com)$/i;
 const SITE = process.env.INTAKE_BASE_URL || "https://www.hubricon.com";
-const APPLY_URL = `${SITE}/apply`;
+// /apply and its booked call were retired on 2026-11-28; the offer is paid on the page at /start.
+const APPLY_URL = `${SITE}/start`;
 const FROM = process.env.EMAIL_FROM || "Hagen Simmons <hagen.simmons@hubricon.com>";
 const REPLY_TO = process.env.EMAIL_REPLY_TO || "hagen.simmons@hubricon.com";
 const MAX_BODY_BYTES = 16 * 1024;
@@ -254,7 +255,7 @@ function cleanShopifyInputs(raw) {
 // within about an hour") would promise something that never comes. A POST is
 // refused; the run-keeping code stays below, unexported, in case it returns.
 export async function POST() {
-  return json({ error: "The 60-second Teardown is retired. Book a call at https://www.hubricon.com/apply" }, 410);
+  return json({ error: "The 60-second Teardown is retired. See your own numbers at https://www.hubricon.com/start" }, 410);
 }
 
 async function keepRun(request) {

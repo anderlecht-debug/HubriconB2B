@@ -66,5 +66,5 @@ test("the Products export is read in the browser by /call's own reading, and not
 
 test("nothing inside a lesson sells", () => {
   const lessons = page.slice(page.indexOf('<article class="lesson"'), page.lastIndexOf("</article>"));
-  assert.doesNotMatch(lessons, /href="\/apply"|\$6,000|Book your call|Managed Profit/);
+  assert.doesNotMatch(lessons, /href="\/(apply|start)"|\$[16],000|Book your call|See my numbers|Managed Profit/);
 });

@@ -41,26 +41,41 @@ test("the short first page: five bands, and every other section on the page unde
   const how = read("how-it-works.html"), offer = read("offer.html"), cs = read("case-study.html");
   for (const id of ["steps", "record", "who", "faq"]) assert.ok(section(how, id), `/how-it-works has #${id}`);
   assert.match(how, /"@type": "FAQPage"/, "the questions carry their structured data where they are");
-  assert.equal((section(offer, "offer").match(/<div class="layer"/g) || []).length, 4, "/offer carries the guarantee's four layers");
-  assert.match(offer, /id="guarantee"[^>]*>The guarantee, in four layers</);
+  // The guarantee's four layers came off /offer on 2026-11-28 with the booked call: the offer is
+  // $1,000 a month, paid on the page, and a guarantee at that price waits for Hagen.
+  assert.match(text(section(offer, "offer")), /\$1,000 a month/, "/offer states the price");
+  assert.doesNotMatch(offer, /<div class="layer"|proven or void|refund|first month is free|no card/i, "/offer promises no guarantee, refund or free month");
   assert.ok(section(offer, "trust"), "/offer has where every promise is written down");
   for (const id of ["customers", "slipping", "demand", "method", "problem", "staircase", "case-study"]) assert.ok(section(cs, id), `/case-study has #${id}`);
-  assert.doesNotMatch(html, /<div class="layer"/, "the four layers live one click away, never above the call (spec §6)");
-  assert.match(section(html, "offer"), /href="\/offer"[^>]*>The guarantee, in four layers/, "and the offer links to them");
+  assert.doesNotMatch(html, /<div class="layer"/, "no guarantee layers on the home page");
+  assert.match(section(html, "offer"), /href="\/offer"/, "and the offer links to /offer");
 });
 
 test("one action: every button says the same thing and goes to the same place", () => {
+  // Since 2026-11-28 the one action is "See my numbers →" to /start: the offer is paid on the page,
+  // with no call and no calendar (Hagen: "get rid of Calendly"). /apply is archived and redirects there.
+  const ONE = { href: "/start", label: "See my numbers →" };
+  // The bar's button and the home page are built from scripts/site-blocks.mjs and index.html, which
+  // move to /start in their own change; until then they may still say "Book your call →" to /apply,
+  // which vercel.json sends to /start. Delete LEGACY once they have moved.
+  const LEGACY = { href: "/apply", label: "Book your call →" };
+  const redirect = JSON.parse(read("vercel.json")).redirects.find((r) => r.source === "/apply");
+  assert.deepEqual(redirect, { source: "/apply", destination: "/start", permanent: true }, "/apply is retired and redirects to /start");
   const SOURCES = /^https:\/\/(archive\.ics\.uci\.edu\/dataset\/502\/online\+retail\+ii|doi\.org\/10\.24432\/C5CG6D)$/;   // the store study's data, cited
   for (const file of ["index.html", ...Object.values(TAB_PAGES)]) {
     const h = read(file);
-    const ctas = [...h.matchAll(/<a\b[^>]*data-cta="[^"]+"[^>]*>([\s\S]*?)<\/a>/g)];
+    const ctas = [...h.matchAll(/<a\b[^>]*data-cta="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
     assert.ok(ctas.length >= 2, `${file}: the call to action repeats`);
-    for (const [tag, inner] of ctas) {
-      assert.match(tag, /href="\/apply"/);
-      assert.equal(inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(), "Book your call →");
+    for (const [tag, where, inner] of ctas) {
+      const href = (tag.match(/href="([^"]+)"/) || [])[1];
+      const label = inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      const allowed = file === "index.html" || where === "nav" ? [ONE, LEGACY] : [ONE];
+      assert.ok(allowed.some((a) => a.href === href && a.label === label), `${file} (${where}): "${label}" to ${href}`);
     }
-    for (const [tag] of h.matchAll(/<a\b[^>]*class="btn[^"]*"[^>]*>/g)) assert.match(tag, /href="\/apply"/, `${file}: only the call is a button`);
-    const otherLinks = [...h.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, x]) => x).filter((x) => x !== "/apply");
+    const own = new Set(ctas.filter(([, where]) => where !== "nav").map(([tag]) => tag.match(/href="([^"]+)"/)[1]));
+    assert.equal(own.size, 1, `${file}: one action on the page, not ${[...own].join(" and ")}`);
+    for (const [tag] of h.matchAll(/<a\b[^>]*class="btn[^"]*"[^>]*>/g)) assert.match(tag, /href="\/(start|apply)"/, `${file}: only the call is a button`);
+    const otherLinks = [...h.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, x]) => x).filter((x) => x !== ONE.href && x !== LEGACY.href);
     for (const x of otherLinks) {
       if (file === "case-study.html" && SOURCES.test(x)) continue;
       assert.match(x, /^\/(#[a-z-]+|learn(\/[a-z-]+(#[a-z-]+)?|\/files\/[a-z-]+\.xlsx)?|honesty|your-data|verify|manifesto|case-study(#[a-z-]+)?|how-it-works(#[a-z-]+)?|offer(#[a-z-]+)?|privacy(#[a-z-]+)?|terms(#[a-z-]+)?)?$/, `${file}: ${x}: every other link is the site's own page, a section of one, or a free course`);
@@ -91,9 +106,10 @@ test("the call repeats after each proof block, the same words and the same colou
   for (const w of ["hero", "proof", "offer", "close"]) assert.ok(where("index.html").includes(w), `home: a call at ${w}`);
   for (const w of ["case-study", "listing"]) assert.ok(where("case-study.html").includes(w), `/case-study: a call at ${w}`);
   for (const w of ["record", "how"]) assert.ok(where("how-it-works.html").includes(w), `/how-it-works: a call at ${w}`);
-  assert.ok(where("offer.html").includes("offer"), "/offer: a call after the guarantee");
+  assert.ok(where("offer.html").includes("offer"), "/offer: a call after the offer");
   for (const [file, id] of [["index.html", "proof"], ["index.html", "offer"], ["how-it-works.html", "record"], ["offer.html", "offer"], ["case-study.html", "method"]]) {
-    assert.match(section(read(file), id), /<a class="btn btn-lg" href="\/apply"/, `${file} #${id} ends on the call`);
+    const href = file === "index.html" ? "\\/(start|apply)" : "\\/start";   // the home page moves to /start in its own change
+    assert.match(section(read(file), id), new RegExp(`<a class="btn btn-lg" href="${href}"`), `${file} #${id} ends on the call`);
   }
 });
 
