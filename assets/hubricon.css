@@ -1859,6 +1859,23 @@ html:not(.v-js) .segmented { display: none; }
 .vstep-top { display: flex; justify-content: space-between; align-items: center; }
 @media (max-width: 900px) { .kinds { grid-template-columns: minmax(0, 1fr); } }
 
+/* a course opens on its own house visual, large on night; its one-page card, small beside its header */
+.course-visual { margin: var(--s-6) 0 0; aspect-ratio: auto; min-height: 0; padding: var(--s-5) var(--s-6) var(--s-4); border-radius: var(--radius-l);
+  display: grid; grid-template-rows: auto auto auto; gap: var(--s-3); box-shadow: var(--shadow-lift); }
+.course-visual .cover-art { width: 100%; height: clamp(160px, 22vw, 260px); }
+.course-visual .lesson-video-waiting { margin: 0; padding-top: var(--s-3); border-top: 1px solid var(--rule); }
+.card-visual { margin: 0; aspect-ratio: 16 / 9; padding: var(--s-3) var(--s-4) var(--s-4); border-radius: var(--radius); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s-2); }
+.card-visual .cover-art { width: 100%; height: 100%; }
+.sheet-head:has(.card-visual) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 340px); column-gap: var(--s-7); align-items: start; }
+.sheet-head:has(.card-visual) > :not(.card-visual) { grid-column: 1; }
+.sheet-head .card-visual { grid-column: 2; grid-row: 1 / span 5; }
+@media (max-width: 760px) {
+  .sheet-head:has(.card-visual) { grid-template-columns: minmax(0, 1fr); }
+  .sheet-head .card-visual { grid-column: 1; grid-row: auto; margin-top: var(--s-5); }
+  .course-visual { padding: var(--s-4); }
+}
+@media print { .card-visual { display: none !important; } }
+
 /* -- the close card --------------------------------------------------------------------------- */
 .closecard { display: grid; justify-items: center; gap: var(--s-3); padding: clamp(44px, 6vw, 84px) clamp(20px, 4vw, 56px); border: 1px solid var(--rule-2); border-radius: 18px; background: var(--paper-2); text-align: center; }
 .closecard .gtile { margin-bottom: var(--s-2); }
