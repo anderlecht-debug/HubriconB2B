@@ -563,6 +563,12 @@ export function siteBlocks() {
     ...lessonVideos(lib),
     ...courseTrailers(lib),
     ...cardVisuals(lib),
+    // /learn opens on every live course's cover, each a link to its course (a planned one links nowhere, so it is not here)
+    "hub-visual": `
+<div class="hub-mosaic">${lib.courses.filter((c) => c.status === "live").map((c) => `
+  <a class="tile-cover night" href="${c.path}" data-play><span class="cover-k">${esc(c.title)}</span>${cover(c.cover, `cv-mosaic-${c.slug}`)}</a>`).join("")}
+</div>
+`,
     ...optins(lib),
     wall: wall(json("data/testimonials.json").testimonials),
     board: board(json("data/scoreboard-illustration.json")),

@@ -1882,6 +1882,13 @@ html:not(.v-js) .segmented { display: none; }
   .course-visual { padding: var(--s-4); }
 }
 @media print { .card-visual { display: none !important; } }
+/* /learn opens on every live course's cover */
+.hub-mosaic { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hub-mosaic .tile-cover { aspect-ratio: 16 / 9; padding: 10px 12px 12px; border-radius: 12px; color: inherit; text-decoration: none; transition: transform 0.35s var(--ease-out), box-shadow 0.35s ease; }
+.hub-mosaic .tile-cover:hover { transform: translateY(-2px); box-shadow: var(--shadow-float); }
+.hub-mosaic .cover-k { font-size: 10px; }
+@media (max-width: 960px) { .hub-mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .hub-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* -- the close card --------------------------------------------------------------------------- */
 .closecard { display: grid; justify-items: center; gap: var(--s-3); padding: clamp(44px, 6vw, 84px) clamp(20px, 4vw, 56px); border: 1px solid var(--rule-2); border-radius: 18px; background: var(--paper-2); text-align: center; }
