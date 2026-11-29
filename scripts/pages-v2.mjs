@@ -1,0 +1,245 @@
+// The pages, v2 (2026-11-30): the referee's words on the visual system's pieces.
+//
+// What Hubricon sells, decided by the founder on 29 Nov 2026 (scratchpad/offer/REFEREE.md): the
+// referee of an owner's money moves. Every move called in dollars before he makes it, and graded on
+// his own numbers after. The words are the copy chief's (scratchpad/offer/referee-copy.md); where a
+// band needed a word the copy lacked, it keeps that voice and its claim-source rules. The figures are
+// data: the invented A/C shop (data/referee-example.json, "An invented example"), the public store
+// study (data/store-study.json, "Modeled from public data"), the price (data/offer.json) and what an
+// owner can hand over (data/inputs.json). No number is typed into a page; scripts/build-pages.mjs
+// bakes these blocks between <!-- build:NAME --> markers.
+import { readFileSync } from "node:fs";
+import * as V from "./visuals.mjs";
+import { CALL } from "./site-blocks.mjs";
+
+const root = new URL("../", import.meta.url);
+const read = (p) => readFileSync(new URL(p, root), "utf8");
+const json = (p) => JSON.parse(read(p));
+const esc = V.esc;
+
+export const PUBLIC = "Modeled from public data";
+// A call is marked ✓ when what happened landed within this share of it, ✗ when it missed by more.
+// Round, stated beside the marks, and not tuned: at this line two of the store study's five calls miss.
+export const CALL_TOLERANCE = 0.10;
+const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
+export const n = (v) => Math.round(v).toLocaleString("en-US");
+const usd = (v) => `$${n(v)}`;
+const gbp = (v) => `£${n(v)}`;
+const word = (k) => WORDS[k] ?? String(k);
+const Word = (k) => { const w = word(k); return w[0].toUpperCase() + w.slice(1); };
+const monthOf = (ym) => MON[Number(ym.slice(5, 7)) - 1];
+const arrow = '<span class="arrow" aria-hidden="true">→</span>';
+
+/** The exports the engine reads: the keys of its PARSERS, less the cost template, which is ours, not a platform's. */
+export function engineExports() {
+  const src = read("engine/src/hubricon_engine/ingest/__init__.py");
+  const body = (src.match(/^PARSERS = \{([\s\S]*?)^\}/m) || [])[1];
+  if (!body) throw new Error("no PARSERS in engine/src/hubricon_engine/ingest/__init__.py");
+  return [...body.matchAll(/^\s*"([a-z_]+)":/gm)].map(([, k]) => k).filter((k) => k !== "cogs");
+}
+// What an owner calls each engine export, and the parsers that read it (the lab's chips; the home page's
+// strip reads data/inputs.json since 2026-11-30).
+export const FILE_CHIPS = [
+  ["Shopify orders", ["shopify_orders"]],
+  ["Shopify products", ["shopify_products"]],
+  ["Amazon Business Report", ["business_report"]],
+  ["Amazon Ads", ["ppc_campaign", "ppc_search_terms"]],
+  ["Meta Ads", ["meta_ads"]],
+  ["Google Ads", ["google_ads_campaign", "google_ads_search_terms"]],
+];
+
+/* ------------------------------------------------------------- the store study ---- */
+/** The store study's five calls, measured over called, rounded down to a tenth of a percent, the way /case-study says it. */
+export function storeCalls(ss = json("data/store-study.json")) {
+  const c = ss.customers, d = ss.demand, q = d.quarter;
+  const weeks = Math.floor(c.holdout_weeks);
+  const gapPct = (called, measured) => Math.floor(Math.abs(measured / called - 1) * 1000) / 10 * Math.sign(measured / called - 1);
+  const gap = (called, measured) => { const g = gapPct(called, measured); return `${g > 0 ? "+" : g < 0 ? "−" : ""}${Math.abs(g).toFixed(1)}%`; };
+  const hit = (called, measured) => Math.abs(measured / called - 1) <= CALL_TOLERANCE;
+  if (d.calls.reduce((t, x) => t + x.called, 0) !== q.called || d.calls.reduce((t, x) => t + x.measured, 0) !== q.measured) {
+    throw new Error("the store study's quarter is not the sum of its months; rerun engine/scripts/store_case_study.py");
+  }
+  const calls = [
+    { what: "Repeat orders", short: "Repeat orders", sub: `all customers · ${weeks} weeks`, called: c.called, measured: c.measured },
+    ...d.calls.map((x) => ({ what: `${monthOf(x.month)} units`, short: monthOf(x.month).slice(0, 3), sub: `top ${d.top_n} · called ${monthOf(x.called_on).slice(0, 3)} ${Number(x.called_on.slice(8))}`, called: x.called, measured: x.measured })),
+  ];
+  const total = { what: `${monthOf(d.calls[0].month).slice(0, 3)}–${monthOf(d.calls.at(-1).month).slice(0, 3)} units`, short: "Summed", sub: "three months, summed", called: q.called, measured: q.measured };
+  const all = [...calls, total];
+  const worst = d.calls.reduce((w, x) => (Math.abs(x.measured / x.called - 1) > Math.abs(w.measured / w.called - 1) ? x : w));
+  return { ss, c, d, q, weeks, calls, total, all, gap, gapPct, hit, worst, hits: all.filter((r) => hit(r.called, r.measured)).length };
+}
+
+/** The store study as a hero sequence: four screens of a real store's published orders. The lab shows it;
+    /case-study opens on it. */
+export function storeStudyReel({ id = "reel-store", ss = json("data/store-study.json") } = {}) {
+  const S = storeCalls(ss), { c, d, q, weeks, gap, hit } = S;
+  const sl = ss.slipping, st = ss.store;
+  const src = { text: `${ss.source.name} · UCI · ${ss.source.licence}`, href: "/case-study" };
+  const row = (r) => ({ what: r.what, sub: r.sub, a: n(r.called), b: n(r.measured), mark: hit(r.called, r.measured) ? "hit" : "miss", gap: gap(r.called, r.measured) });
+  const histUnits = d.history.map((h) => h.units);
+  const misses = S.all.length - S.hits;
+  return V.reel({
+    id, label: PUBLIC, source: src, fig: "Fig. 01",
+    screens: [
+      { kind: "table", step: "Called vs measured", url: "hubricon.com/case-study", head: ["The call", "Called before", "Measured after", "Landed?"],
+        rows: S.calls.map(row), total: row(S.total), legend: `✓ within ${Math.round(CALL_TOLERANCE * 100)}% of the call · ✗ missed by more`,
+        caption: [`${Word(S.hits)} of ${word(S.all.length)} calls landed within ${Math.round(CALL_TOLERANCE * 100)}%.`, `The ${word(misses)} misses stay on the record.`] },
+      { kind: "flow", step: "Read, called, graded", url: "hubricon.com/case-study#demand", cols: ["Read", "Called", "Graded"],
+        source: { glyph: "receipt", title: `${n(st.order_lines)} order lines`, sub: "one store's orders, read up to each cut" },
+        targets: [
+          { title: "Repeat orders", sub: `${n(c.called)} called · ${n(c.measured)} measured`, chip: `${weeks} weeks`, flag: { text: gap(c.called, c.measured), kind: hit(c.called, c.measured) ? "hit" : "miss" }, spark: c.path.measured },
+          { title: "Best-seller units", sub: `${n(q.called)} called · ${n(q.measured)} measured`, chip: "Sep–Nov", flag: { text: gap(q.called, q.measured), kind: hit(q.called, q.measured) ? "hit" : "miss" }, spark: histUnits },
+          { title: "Slipping regulars", sub: `${n(sl.named)} named · ${n(sl.named_did_not)} never came back`, chip: "at the cut" },
+        ],
+        caption: ["Read from the orders before each cut.", "Graded on the orders after it."] },
+      { kind: "ledger", step: "Slipping regulars", url: "hubricon.com/case-study#slipping", head: ["Line", "Effect"],
+        figure: { value: gbp(sl.lost_spend_year_before), from: sl.named_spend_year_before, money: true, k: `The year-before spend of the ${n(sl.named_did_not)}` },
+        lines: [
+          { glyph: "users", what: "Regulars named as slipping", eff: n(sl.named) },
+          { glyph: "receipt", what: "Their spend the year before", eff: gbp(sl.named_spend_year_before), money: true },
+          { glyph: "check", what: `${n(sl.named_came_back)} came back anyway`, eff: `−${gbp(sl.named_spend_year_before - sl.lost_spend_year_before)}`, money: true },
+        ],
+        total: { what: `${n(sl.named_did_not)} never ordered again`, value: gbp(sl.lost_spend_year_before), money: true },
+        caption: [`The engine named ${n(sl.named)} regulars as slipping.`, `${n(sl.named_did_not)} never ordered again.`] },
+      { kind: "log", step: "The run itself", url: "hubricon.com/case-study#method",
+        loading: { title: `Reading ${ss.source.name}`, done: "✓ read", steps: [`${n(st.order_lines)} order lines`, `${n(st.customers)} customers`, `${st.countries} countries`] },
+        cmd: "uv run python scripts/store_case_study.py", lines: storeRunLog(S),
+        caption: ["Public data, the engine's own script.", "Every figure here is in the file it wrote."] },
+    ],
+  });
+}
+/** The script's own print lines (engine/scripts/store_case_study.py), from the file it wrote. */
+export function storeRunLog(S = storeCalls()) {
+  const { ss, c, d, q, hit } = S, st = ss.store;
+  const mark = (called, measured) => (hit(called, measured) ? { p: "✓", tone: "ok" } : { p: "✗", tone: "miss" });
+  return [
+    { p: "›", t: `store: £${n(st.sales_2010)} in 2010, ${n(st.customers)} customers, ${n(st.products)} products` },
+    { ...mark(c.called, c.measured), t: `customers: cut ${c.cut}, ${c.holdout_weeks} weeks; called ${n(c.called)}, measured ${n(c.measured)}` },
+    ...d.calls.map((x) => ({ ...mark(x.called, x.measured), t: `demand ${x.month}: called ${n(x.called)}, measured ${n(x.measured)}; inside band ${x.inside_band}/${x.products}` })),
+    { ...mark(q.called, q.measured), t: `quarter: called ${n(q.called)}, measured ${n(q.measured)}` },
+    { p: "›", tone: "quiet", t: "wrote data/store-study.json" },
+  ];
+}
+
+/* ------------------------------------------------------------- the referee, invented ---- */
+const rangeText = ([lo, hi]) => (lo === hi ? `+${usd(lo)}` : `+${usd(lo)}–${n(hi)}`);
+const landed = (call) => call.graded >= call.range[0] && call.graded <= call.range[1];
+/** The invented A/C shop's calls, graded: what each landed, and how many landed in range. A hit's mark
+    speaks for itself (the legend says what ✓ means); a miss prints how far it fell. */
+export function refereeCalls(ex = json("data/referee-example.json")) {
+  const rows = ex.calls.map((x) => ({ ...x, hit: landed(x),
+    gap: landed(x) ? "" : x.graded < x.range[0] ? `short ${usd(x.range[0] - x.graded)}` : `over ${usd(x.graded - x.range[1])}` }));
+  return { rows, hits: rows.filter((r) => r.hit).length, misses: rows.filter((r) => !r.hit).length };
+}
+
+/** The referee at work on the invented shop, four screens: the bank file read, a price move sealed with
+    its dollars and range, every call graded, and the check anyone can run at /verify. Each screen is
+    labelled "An invented example"; the still frame is the grade. */
+export function refereeReel({ id = "reel-referee", ex = json("data/referee-example.json"), still = 2 } = {}) {
+  const b = ex.bank, pm = ex.price_move, R = refereeCalls(ex);
+  const up = b.crept.to - b.crept.from;
+  const most = pm.per_month * (pm.to - pm.from);
+  if (most !== pm.range[1]) throw new Error("referee example: the price move's top of range is its count times its raise");
+  return V.reel({
+    id, label: ex.label, fig: "Fig. 01", still,
+    screens: [
+      { kind: "log", step: "Read", url: "hubricon.com/portal",
+        loading: { title: `Reading ${b.file}`, done: "✓ read", steps: [`${b.months} months`, `${n(b.lines)} lines`, "date · description · amount"] },
+        lines: [
+          { p: "›", t: `${b.recurring.count} recurring charges, ${usd(b.recurring.monthly)} a month` },
+          { p: "↑", tone: "ok", t: `${b.crept.vendor}: ${usd(b.crept.from)} to ${usd(b.crept.to)} a month, up ${usd(up)}` },
+          { p: "›", t: `${b.duplicate.vendor}: ${usd(b.duplicate.monthly)} a month, beside the first` },
+          { p: "›", t: `Card processing: ${usd(b.card_fees.monthly)} a month to ${b.card_fees.processor}` },
+          { p: "›", tone: "quiet", t: `${R.rows.length} calls to make first` },
+        ],
+        caption: [`${Word(b.recurring.count)} charges come back every month.`, `One crept up ${usd(up)} a month.`] },
+      { kind: "ledger", step: "Sealed", url: "hubricon.com/portal", head: ["Line", "Effect"],
+        figure: { value: rangeText(pm.range), from: 0, money: true, k: "a month, called before the price changed" },
+        lines: [
+          { glyph: "receipt", what: `${pm.per_month} ${pm.job.toLowerCase()}s a month`, eff: `${usd(pm.from)} to ${usd(pm.to)}` },
+          { glyph: "plus", what: `${usd(pm.to - pm.from)} more on each`, eff: `+${usd(most)} at most`, money: true },
+          { glyph: "users", what: "A few customers say no", eff: `−${usd(most - pm.range[0])} at worst`, money: true },
+        ],
+        total: { what: "Sealed range", value: rangeText(pm.range), money: true },
+        caption: ["Sealed with its dollars and its range,", "before a single price changed."] },
+      { kind: "table", step: "Graded", url: "hubricon.com/portal", head: ["The call", "Called before", "Graded after", "Landed?"],
+        rows: R.rows.map((r) => ({ what: r.call, sub: `${r.kind} · ${r.basis}`, a: rangeText(r.range), b: `+${usd(r.graded)}`, mark: r.hit ? "hit" : "miss", gap: r.gap })),
+        marks: { hit: "Landed in its range", miss: "Missed its range" }, legend: "✓ landed in its range · ✗ missed it · dollars kept a month",
+        caption: [`${Word(R.hits)} of ${word(R.rows.length)} calls landed in range.`, `The miss${R.misses === 1 ? "" : "es"} stay${R.misses === 1 ? "s" : ""} on the Record.`] },
+      { kind: "log", step: "Checked", url: "hubricon.com/verify",
+        loading: { title: `Checking ${ex.record_export}`, done: "✓ intact", steps: ["read in this browser", "nothing uploaded"] },
+        lines: [
+          { p: "›", t: `${R.rows.length} calls, ${R.rows.length} grades` },
+          { p: "✓", tone: "ok", t: "each entry matches its seal" },
+          { p: "✓", tone: "ok", t: "each grade answers the call it claims to" },
+          { p: "✓", tone: "ok", t: "in the order sealed, nothing taken out" },
+          { p: "✓", tone: "ok", t: "Intact" },
+        ],
+        caption: ["Anyone holding the Record can check it", "at hubricon.com/verify."] },
+    ],
+  });
+}
+
+/* ------------------------------------------------------------------ the home page ---- */
+// The copy chief's words, part 2 (scratchpad/offer/referee-copy.md, 2026-11-29)
+export const HOME = {
+  giants: [
+    { w: "Before", line: "Written down in dollars and sealed before you act.", tag: "Sealed", tone: true },
+    { w: "After", line: "Graded on your own numbers. Misses stay.", tag: "Graded", tone: true },
+    { w: "Any", line: "A vendor's pitch, your software's tip, your hunch: called and graded.", tag: "Any advice" },
+  ],
+  band: {
+    title: "What do you run?",
+    cards: [
+      { glyph: "truck", title: "A/C & the trades", sub: "Your bank file, or five numbers typed.", href: "/start?kind=trades" },
+      { glyph: "store", title: "Any owner-run shop", sub: "Your bank file, plus your invoices.", href: "/start?kind=owner" },
+      { glyph: "cart", title: "An online store", sub: "Your Shopify or Amazon exports.", href: "/start?kind=store" },
+    ],
+  },
+};
+
+/** What an owner can hand over, from data/inputs.json: an engine export only if the engine has its parsers. */
+export function inputChips(inputs = json("data/inputs.json").inputs) {
+  const parsers = engineExports();
+  for (const i of inputs) if (i.read_by === "engine") for (const p of i.parsers) if (!parsers.includes(p)) throw new Error(`inputs: ${i.chip} names ${p}, which the engine does not read`);
+  return V.chips(inputs.slice(0, -1).map((i) => i.chip), { more: inputs.at(-1).chip });
+}
+
+/** The price line every close carries: the fee from data/offer.json and what the checkout does today. */
+export function priceLine(offer = json("data/offer.json")) {
+  return `<span data-fill="offer_fee">$${n(offer.monthly_fee_usd)}</span> a month. <span data-fill="charge_line">${esc(offer.charge_line)}</span>`;
+}
+
+export function homeBlocks() {
+  const offer = json("data/offer.json"), S = storeCalls();
+  const fee = `$${n(offer.monthly_fee_usd)}`;
+  const counters = `
+<p class="fig-k">Fig. 02 · <a href="/case-study">Our calls, graded in public →</a></p>
+${V.counters([
+    { fig: n(S.ss.store.order_lines), what: "order lines from one real store" },
+    { fig: n(S.c.called), what: `repeat orders called ${S.weeks} weeks out. ${n(S.c.measured)} came.` },
+    { fig: `${S.gap(S.q.called, S.q.measured).slice(1)}`, what: "apart over a quarter of best-seller sales" },
+    { fig: S.gap(S.worst.called, S.worst.measured).slice(1), what: "our worst monthly miss, shown" },
+  ], { label: PUBLIC })}`;
+  return {
+    blocks: {
+      "home-prompt": V.promptCard({ prompt: "Every call is sealed first", glyph: "seal", button: { label: CALL.label, href: CALL.href, cta: "hero" }, ghost: { label: "How it works ↓", href: "#method" } }),
+      "home-reel": refereeReel({ id: "reel-home" }),
+      "home-files": inputChips(),
+      "home-counters": counters,
+      "home-giants": V.giants({ rows: HOME.giants }),
+      "home-band": V.fullbleed({ id: "start", title: HOME.band.title, cards: HOME.band.cards }),
+      "home-close": V.closeCard({ title: `See which one ${V.chip("paid.", { money: true })}`, button: { label: CALL.label, href: CALL.href, cta: "close" }, note: priceLine(offer) }),
+      "home-dock": V.dock({ label: CALL.label, href: CALL.href }),
+      "home-jsonld": `<script type="application/ld+json">
+${JSON.stringify({
+        "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
+        description: "The referee of an owner's money moves: every price change and cost cut called in dollars and sealed before the owner makes it, then graded on the owner's own invoices and bank statement.",
+        priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
+      }, null, 2)}
+</script>`,
+    },
+    fill: { offer_fee: fee, charge_line: esc(offer.charge_line) },
+  };
+}

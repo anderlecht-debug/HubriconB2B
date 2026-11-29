@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
 import { build } from "./build-pages.mjs";
 import { siteBlocks, CALL } from "./site-blocks.mjs";
+import { storeStudyReel, storeRunLog } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -53,45 +54,10 @@ export function labBlocks() {
     : `<span class="verdict miss"><i aria-hidden="true">✗</i>${gap(r.called, r.measured)}</span>`);
   const histUnits = d.history.map((h) => h.units);
   const cameBackSpend = sl.named_spend_year_before - sl.lost_spend_year_before;
-  // the script's own print lines (engine/scripts/store_case_study.py), from the file it wrote
-  const runLog = [
-    { p: "›", t: `store: £${n(st.sales_2010)} in 2010, ${n(st.customers)} customers, ${n(st.products)} products` },
-    { p: hit(c.called, c.measured) ? "✓" : "✗", tone: hit(c.called, c.measured) ? "ok" : "miss", t: `customers: cut ${c.cut}, ${c.holdout_weeks} weeks; called ${n(c.called)}, measured ${n(c.measured)}` },
-    ...d.calls.map((x) => ({ p: hit(x.called, x.measured) ? "✓" : "✗", tone: hit(x.called, x.measured) ? "ok" : "miss", t: `demand ${x.month}: called ${n(x.called)}, measured ${n(x.measured)}; inside band ${x.inside_band}/${x.products}` })),
-    { p: hit(q.called, q.measured) ? "✓" : "✗", tone: hit(q.called, q.measured) ? "ok" : "miss", t: `quarter: called ${n(q.called)}, measured ${n(q.measured)}` },
-    { p: "›", tone: "quiet", t: "wrote data/store-study.json" },
-  ];
+  const runLog = storeRunLog();
 
   /* 01 · the hero sequence, four screens of the store study, and the headline word bound to it */
-  const reel = V.reel({
-    id: "reel-lab", label: PUBLIC, source: src, fig: "Fig. 01",
-    screens: [
-      { kind: "table", step: "Called vs measured", url: "hubricon.com/case-study", head: ["The call", "Called before", "Measured after", "Landed?"],
-        rows: calls.map(row), total: row(total), legend: `✓ within ${Math.round(TOL * 100)}% of the call · ✗ missed by more`,
-        caption: [`${word(hits)[0].toUpperCase()}${word(hits).slice(1)} of ${word(all.length)} calls landed within ${Math.round(TOL * 100)}%.`, `The ${word(misses)} misses stay on the record.`] },
-      { kind: "flow", step: "Read, called, graded", url: "hubricon.com/case-study#demand", cols: ["Read", "Called", "Graded"],
-        source: { glyph: "receipt", title: `${n(st.order_lines)} order lines`, sub: "one store's orders, read up to each cut" },
-        targets: [
-          { title: "Repeat orders", sub: `${n(c.called)} called · ${n(c.measured)} measured`, chip: `${weeks} weeks`, flag: { text: gap(c.called, c.measured), kind: hit(c.called, c.measured) ? "hit" : "miss" }, spark: c.path.measured },
-          { title: "Best-seller units", sub: `${n(q.called)} called · ${n(q.measured)} measured`, chip: "Sep–Nov", flag: { text: gap(q.called, q.measured), kind: hit(q.called, q.measured) ? "hit" : "miss" }, spark: histUnits },
-          { title: "Slipping regulars", sub: `${n(sl.named)} named · ${n(sl.named_did_not)} never came back`, chip: "at the cut" },
-        ],
-        caption: ["Read from the orders before each cut.", "Graded on the orders after it."] },
-      { kind: "ledger", step: "Slipping regulars", url: "hubricon.com/case-study#slipping", head: ["Line", "Effect"],
-        figure: { value: gbp(sl.lost_spend_year_before), from: sl.named_spend_year_before, money: true, k: `The year-before spend of the ${n(sl.named_did_not)}` },
-        lines: [
-          { glyph: "users", what: "Regulars named as slipping", eff: n(sl.named) },
-          { glyph: "receipt", what: "Their spend the year before", eff: gbp(sl.named_spend_year_before), money: true },
-          { glyph: "check", what: `${n(sl.named_came_back)} came back anyway`, eff: `−${gbp(cameBackSpend)}`, money: true },
-        ],
-        total: { what: `${n(sl.named_did_not)} never ordered again`, value: gbp(sl.lost_spend_year_before), money: true },
-        caption: [`The engine named ${n(sl.named)} regulars as slipping.`, `${n(sl.named_did_not)} never ordered again.`] },
-      { kind: "log", step: "The run itself", url: "hubricon.com/case-study#method",
-        loading: { title: `Reading ${ss.source.name}`, done: "✓ read", steps: [`${n(st.order_lines)} order lines`, `${n(st.customers)} customers`, `${st.countries} countries`] },
-        cmd: "uv run python scripts/store_case_study.py", lines: runLog,
-        caption: ["Public data, the engine's own script.", "Every figure here is in the file it wrote."] },
-    ],
-  });
+  const reel = storeStudyReel({ id: "reel-lab" });
   const rotor = V.rotor(["repeat orders.", "best sellers.", "slipping regulars.", "the run itself."], { for: "reel-lab" });
   const prompt = V.promptCard({ prompt: "Start from the file you already have", button: { label: CALL.label, href: CALL.href, cta: "lab-hero" }, ghost: { label: "See the pieces ↓", href: "#v-meters" } });
 

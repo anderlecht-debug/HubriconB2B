@@ -2,5 +2,8 @@
   "about": "The self-serve offer as the home page states it. The fee is the founder's (docs/agents/CONTEXT.md, 27 Nov 2026: \"Painless set up $1000/mo pricing\") and the checkout's (lib/checkout.js MONTHLY_FEE_USD on the branch offer/checkout); scripts/build-pages.test.mjs fails if the two ever differ. Read by scripts/build-pages.mjs, so no price is typed into a page.",
   "monthly_fee_usd": 1000,
   "start": "/start",
-  "platforms": ["shopify", "amazon"]
+  "platforms": ["shopify", "amazon"],
+  "charge_line": "Pay on the page. Cancel any time, online.",
+  "charge_line_at_golive": "Charged the day your first sealed call is delivered. Cancel online.",
+  "charge_line_note": "charge_line is what lib/checkout.js and terms.html do today: the card is charged on the day you pay. The referee's line (charge_line_at_golive, scratchpad/offer/referee-copy.md) replaces it only when the Stripe trial that ends at go-live and the new terms ship together (offer/charge-at-golive, offer/referee-terms)."
 }

@@ -122,7 +122,7 @@ export function promptCard({ prompt, glyph: g = "terminal", button, ghost }) {
 /** The floating pill: the one button again, docked at the bottom once the hero has gone by, and
     gone again when the close is on screen. Hidden without scripts (it repeats a button already on the page). */
 export function dock({ label, href, cta = "dock" }) {
-  return `<a class="dock" href="${esc(href)}" data-dock data-cta="${esc(cta)}" hidden>${glyph("mark")}<span>${esc(label)}</span>${ARROW}</a>`;
+  return `<a class="dock" href="${esc(href)}" data-dock data-cta="${esc(cta)}" hidden>${glyph("mark")}<span>${esc(label)}</span> ${ARROW}</a>`;
 }
 
 /* ------------------------------------------------------------------ frames ---- */
@@ -147,7 +147,7 @@ export function callout({ k, title, sub = "" }) {
 /** A row of numbered steps; the active one is marked. Buttons when `go` is set (the sequence's controls). */
 export function stepper(items, { active = 0, go = false } = {}) {
   return `<ol class="stepper">${items.map((t, i) => {
-    const inner = `<span class="mono-n">${pad2(i + 1)}</span>${esc(t)}`;
+    const inner = `<span class="mono-n" aria-hidden="true">${pad2(i + 1)}</span>${esc(t)}`;
     const cur = i === active ? ' aria-current="step"' : "";
     return `<li${i === active ? ' class="is-cur"' : ""}>${go ? `<button type="button" data-reel-go="${i}"${cur}>${inner}</button>` : `<span${cur}>${inner}</span>`}</li>`;
   }).join("")}</ol>`;
@@ -264,13 +264,15 @@ const cap = (s) => {
   if (!Array.isArray(c) || c.length !== 2) throw new Error("a screen's caption is [plain, point]: the point is its second half");
   return `<p class="reel-cap">${esc(c[0])} <b${s.pointIsMoney ? ' class="money"' : ""}>${esc(c[1])}</b></p>`;
 };
-const verdict = (mark, gap, tol) => mark === "hit"
-  ? `<span class="verdict hit" title="Within ${tol} of the call"><i aria-hidden="true">✓</i>${esc(gap)}</span>`
-  : `<span class="verdict miss" title="Missed by more than ${tol}"><i aria-hidden="true">✗</i>${esc(gap)}</span>`;
+// a mark is drawn for the eye; its meaning is read aloud (and shown on hover) in words
+const verdict = (mark, gap, tol, words = null) => {
+  const say = mark === "hit" ? (words?.hit || `Within ${tol} of the call`) : (words?.miss || `Missed by more than ${tol}`);
+  return `<span class="verdict ${mark === "hit" ? "hit" : "miss"}" title="${esc(say)}"><i aria-hidden="true">${mark === "hit" ? "✓" : "✗"}</i>${gap ? esc(gap) : `<span class="sr">${esc(say)}</span>`}</span>`;
+};
 
 function screenTable(s) {
   const tol = s.tolerance || "10%";
-  const row = (r, i, tag = "td") => `<tr data-step style="--i:${i}"><${tag}>${esc(r.what)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</${tag}><td>${esc(r.a)}</td><td class="rs-ours">${esc(r.b)}</td><td>${verdict(r.mark, r.gap, tol)}</td></tr>`;
+  const row = (r, i, tag = "td") => `<tr data-step style="--i:${i}"><${tag}>${esc(r.what)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</${tag}><td>${esc(r.a)}</td><td class="rs-ours">${esc(r.b)}</td><td>${verdict(r.mark, r.gap, tol, s.marks)}</td></tr>`;
   return `
       <div class="reel-body">
         <table class="rs-table">
@@ -315,20 +317,23 @@ function screenLog(s) {
   return `
       <div class="reel-body rs-logbody night">
         <div class="rs-load" data-step style="--i:0"><p><span>${esc(s.loading.title)}</span><span class="rs-done">${esc(s.loading.done || "")}</span></p><i class="rs-bar" aria-hidden="true"><b></b></i><p class="rs-loadsteps">${s.loading.steps.map(esc).join(" · ")}</p></div>
-        <p class="rs-cmd" data-step style="--i:1"><span aria-hidden="true">$</span> <span data-type>${esc(s.cmd)}</span></p>
+${s.cmd ? `        <p class="rs-cmd" data-step style="--i:1"><span aria-hidden="true">$</span> <span data-type>${esc(s.cmd)}</span></p>` : ""}
         <ol class="rs-log">${s.lines.map((l, i) => `<li data-step style="--i:${i + 2}" class="rs-${l.tone || "plain"}"><span class="rs-p" aria-hidden="true">${esc(l.p || "›")}</span>${esc(l.t)}</li>`).join("")}</ol>
       </div>`;
 }
 const SCREENS = { table: screenTable, flow: screenFlow, ledger: screenLedger, log: screenLog };
 
-export function reel({ id, label, source = null, fig = "Fig. 01", screens, ms = 9000 }) {
+export function reel({ id, label, source = null, fig = "Fig. 01", screens, ms = 9000, still = 0 }) {
   if (!id) throw new Error("reel: an id, so a headline word can follow it");
   if (!screens?.length) throw new Error("reel: no screens");
+  if (!screens[still]) throw new Error(`reel: no screen ${still} to be the still frame`);
   needLabel("reel", label, screens);
+  // the still frame is the screen a visitor without scripts reads: by default the first, or the one
+  // the page names (the home page's is the grade, while the steps keep their order: read, seal, grade, check)
   const body = screens.map((s, i) => {
     const make = SCREENS[s.kind];
     if (!make) throw new Error(`reel: no screen kind ${s.kind} (${Object.keys(SCREENS).join(", ")})`);
-    const on = i === 0;
+    const on = i === still;
     return `
     <section class="reel-screen rs-k-${s.kind}${on ? " is-on" : ""}" data-url="${esc(s.url)}" aria-label="${esc(s.step)}"${on ? "" : ' aria-hidden="true" inert'}>${make(s)}
       ${cap(s)}
@@ -340,14 +345,42 @@ export function reel({ id, label, source = null, fig = "Fig. 01", screens, ms = 
   <div class="reel-panel">
     ${wavesSVG({ w: 720, h: 720, bands: 8, seed: 11, tilt: 0.16 })}
     <div class="reel-frame">
-      ${wbar({ url: screens[0].url, right: `<span class="wbar-tag">${esc(fig)}</span>${pause}` })}
+      ${wbar({ url: screens[still].url, right: `<span class="wbar-tag">${esc(fig)}</span>${pause}` })}
       <div class="reel-screens">${body}
       </div>
       <div class="reel-foot">${labelBox(label)}${source ? `<a href="${esc(source.href)}">${esc(source.text)} →</a>` : ""}</div>
     </div>
   </div>
-  ${stepper(screens.map((s) => s.step), { go: true }).replace('<ol class="stepper">', '<ol class="stepper reel-steps">')}
+  ${stepper(screens.map((s) => s.step), { go: true, active: still }).replace('<ol class="stepper">', '<ol class="stepper reel-steps">')}
 </figure>`;
+}
+
+/* ------------------------------------------------------------ page layout ---- */
+/** A page's opening: the words on the left, a visual on the right (on a phone, the words, then the
+    visual). Every page opens on one; no page opens on words alone. `title` is HTML (a chip, a money word). */
+export function vhero({ id = "", eyebrow, title, lede = "", actions = "", note = "", visual, attrs = "" }) {
+  if (!visual) throw new Error("vhero: a page opens on a visual");
+  return `
+<section class="vhero"${id ? ` id="${esc(id)}"` : ""}${attrs ? " " + attrs : ""}>
+  <div class="wrap vhero-grid">
+    <div class="vhero-copy">
+      <span class="label">${esc(eyebrow)}</span>
+      <h1${id ? ` id="${esc(id)}-h"` : ""}>${title}</h1>${lede ? `
+      <p class="lede">${lede}</p>` : ""}${actions ? `
+      ${actions}` : ""}${note ? `
+      <p class="vhero-note">${note}</p>` : ""}
+    </div>
+    <div class="vhero-visual">${visual}
+    </div>
+  </div>
+</section>`;
+}
+/** A section's head, centred: the ruled eyebrow, the headline (HTML: a chip may sit in it), one line. */
+export function vhead({ eyebrow = "", title, lede = "" }) {
+  return `<div class="vhead">${eyebrow ? eyebrowRule(eyebrow) : ""}
+      <h2>${title}</h2>${lede ? `
+      <p class="lede">${lede}</p>` : ""}
+    </div>`;
 }
 
 /* ------------------------------------------------------------- stat cards ---- */
@@ -454,20 +487,20 @@ export function counters(items, { label = "" } = {}) {
 /** The one full-bleed band a page may set on the blue (the founder's amendment of 2026-11-29): soft
     waves, a mono eyebrow, a headline whose second half is quieter, and numbered routing cards, the
     first one lifted in paper. Content-agnostic: cards are data. */
-export function fullbleed({ id = "", eyebrow, title, quiet = "", lead = null, cards, below = "" }) {
+export function fullbleed({ id = "", eyebrow = "", title, quiet = "", lead = null, cards, below = "" }) {
   // the words fold away on a phone; the arrow (→, or the label's own ↓) always stays
   const go = (t, cls = "") => {
     const down = /\s*↓$/.test(t);
     return `<span class="bc-go${cls}"><span class="bc-go-t">${esc(t.replace(/\s*↓$/, ""))}</span> <span class="arrow" aria-hidden="true">${down ? "↓" : "→"}</span></span>`;
   };
   const card = (c, i) => `
-      <a class="bcard" href="${esc(c.href)}" data-v-play style="--i:${i + 1}"><span class="mono-n">${pad2(i + 1)}</span>${gtile(c.glyph || "arrow", { tone: "paper", size: "m" })}<span class="bc-t"><b>${esc(c.title)}</b><span>${esc(c.sub)}</span></span>${go(c.go || "Start here")}</a>`;
+      <a class="bcard" href="${esc(c.href)}" data-v-play style="--i:${i + 1}"><span class="mono-n" aria-hidden="true">${pad2(i + 1)}</span>${gtile(c.glyph || "arrow", { tone: "paper", size: "m" })}<span class="bc-t"><b>${esc(c.title)}</b><span>${esc(c.sub)}</span></span>${go(c.go || "Start here")}</a>`;
   return `
 <section class="fullbleed"${id ? ` id="${esc(id)}"` : ""}>
   ${wavesSVG({ w: 1440, h: 760, bands: 10, seed: 23, tilt: 0.1 })}
   <div class="wrap fb-grid">
-    <div class="fb-head" data-v-play>
-      <p class="mono">${esc(eyebrow)}</p>
+    <div class="fb-head" data-v-play>${eyebrow ? `
+      <p class="mono">${esc(eyebrow)}</p>` : ""}
       <h2>${esc(title)}${quiet ? ` <span class="fb-quiet">${esc(quiet)}</span>` : ""}</h2>
     </div>
     <div class="fb-cards">${lead ? `
@@ -582,11 +615,11 @@ export function terminal({ bar, about, title, body, cmd, link = null, list, log,
 /* ---------------------------------------------------------------- the close ---- */
 /** The close, as a card: a glyph, a mono eyebrow, the headline, one line, the button and the softer
     link, one line of what is true the day it ships. */
-export function closeCard({ glyph: g = "seal", eyebrow, title, sub = "", button, ghost = null, note = "" }) {
+export function closeCard({ glyph: g = "seal", eyebrow = "", title, sub = "", button, ghost = null, note = "" }) {
   return `
 <div class="closecard" data-v-play>
-  ${gtile(g, { tone: "line", size: "m" })}
-  <p class="mono">${esc(eyebrow)}</p>
+  ${gtile(g, { tone: "line", size: "m" })}${eyebrow ? `
+  <p class="mono">${esc(eyebrow)}</p>` : ""}
   <h2>${title}</h2>${sub ? `
   <p class="cc-sub">${esc(sub)}</p>` : ""}
   <div class="cta"><a class="btn btn-lg" href="${esc(button.href)}"${button.cta ? ` data-cta="${esc(button.cta)}"` : ""}>${esc(button.label)} ${ARROW}</a>${ghost ? `<a class="btn-ghost" href="${esc(ghost.href)}">${esc(ghost.label)}</a>` : ""}</div>${note ? `

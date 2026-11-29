@@ -196,7 +196,8 @@
       clear();
       if (!running) return;
       var stepsIn = $$("[data-step]", screens[cur]).length;
-      var built = fresh ? Math.min(MS * 0.55, 700 + stepsIn * 150 + 900) : MS * 0.35;
+      // a reader gets the built screen for most of its time, then its point (Hyros holds a screen about this long)
+      var built = fresh ? Math.min(MS * 0.62, 700 + stepsIn * 150 + 2600) : MS * 0.55;
       later(function () { screens[cur].classList.add("is-point"); reel.classList.add("is-pointing"); }, built);
       later(function () { show((cur + 1) % screens.length, true); schedule(true); }, MS);
     }
