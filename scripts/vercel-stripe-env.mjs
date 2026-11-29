@@ -7,10 +7,13 @@
  * STRIPE_SECRET_KEY places the webhook's hold on each retainer invoice, so it
  * must be the account's live key; STRIPE_WEBHOOK_SECRET must be the signing
  * secret of the endpoint `npm run stripe:setup` made (it writes it into .env).
+ * The card offer on /start also reads STRIPE_CHECKOUT_PRICE_ID (stripe:setup
+ * writes it) and CHECKOUT_TOKEN_SECRET (openssl rand -base64 48, set once and
+ * never changed: it signs every upload and cancel link already emailed).
  * The redeploy rebuilds the commit already in production: no code ships.
  */
 const PROJECT = "hubricon-b2-b";
-const KEYS = ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"];
+const KEYS = ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_CHECKOUT_PRICE_ID", "CHECKOUT_TOKEN_SECRET"];
 const token = process.env.VERCEL_TOKEN;
 
 const missing = ["VERCEL_TOKEN", ...KEYS].filter((k) => !process.env[k]);
