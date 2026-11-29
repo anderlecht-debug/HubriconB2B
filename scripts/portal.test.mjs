@@ -282,7 +282,7 @@ test("the printed page carries the Record, its method and the head, and nothing 
   assert.ok(text.includes("$10,243"));
   assert.ok(text.includes("Cleared · billing not switched on yet"));
   assert.ok(text.includes("Search terms spending with no sales") && text.includes("isolated") && text.includes("3f9a1c0b2e7d"));
-  assert.ok(text.endsWith("Kept by Hubricon · Paid on proof · Record head 9d4e0c7a 1b2f3e8d 5c6a7b9e 0f1d2c3b 4a5e6f70 8192a3b4 c5d6e7f8 091a2b3c · Check this Record's export at hubricon.com/verify"));
+  assert.ok(text.endsWith("Kept by Hubricon · Written down first · Record head 9d4e0c7a 1b2f3e8d 5c6a7b9e 0f1d2c3b 4a5e6f70 8192a3b4 c5d6e7f8 091a2b3c · Check this Record's export at hubricon.com/verify"));
   assert.equal((out.match(/<li>/g) || []).length, 3, "a three-line method");
   for (const never of [P.FORWARD_NOTE, "at this rate", "found, not yet measured", "forecast", "expected"]) {
     assert.ok(!text.includes(never), `the printed page says "${never}"`);

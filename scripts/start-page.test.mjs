@@ -106,7 +106,7 @@ test("nothing untrue: no client count, no refund, no guarantee, no clock, no sca
     assert.doesNotMatch(src, /type="checkbox"|type="email"|type="tel"|type="password"/, `${name} has no consent box and no typed identity`);
   }
   // the money question gets the promise term and the method; the page names no client, and no absence of one
-  assert.match(page, /<summary>Will it make me money\?<\/summary><div class="fold-body"><p>No promise\. Your Record answers it: each call is written down before you make it, then graded, misses included\.<\/p>/);
+  assert.match(page, /<summary>Will it make me money\?<\/summary><div class="fold-body"><p>Your Record answers it: each call written down with its dollars before you make it, graded on your numbers after\.<\/p>/);
   assert.doesNotMatch(page, /Who else uses this|Nobody yet|Hubricon is new|no paying client|no measured result|no clients/i);
 });
 

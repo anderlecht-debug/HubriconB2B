@@ -675,7 +675,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
       Your data is yours: a complete export of everything we hold, raw files, tables, results and your whole Profit Record, free, any day.
       <span id="export-wrap"><button class="link" id="export-link" type="button">Request your export</button> and it lands in your inbox within one working day.</span><br>
       Reply to any Hubricon email to reach the person who builds your models. <a href="/your-data">How we handle your data</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
-      <span class="kept" id="kept">Kept by Hubricon · Paid on proof</span>
+      <span class="kept" id="kept">Kept by Hubricon · Written down first</span>
     </footer>
 
     <!-- the one page (Print one page): filled by renderPrint(), shown only in print -->
@@ -1049,8 +1049,8 @@ const P = (() => {
 
   /* ── the one page: the Record and its method, nothing unproven ── */
   const PRINT_FOOT = (head) => head
-    ? `Kept by Hubricon · Paid on proof · Record head <span class="hash head-hash">${esc(grouped(head))}</span> · Check this Record's export at hubricon.com/verify`
-    : "Kept by Hubricon · Paid on proof · Nothing is sealed on this Record yet";
+    ? `Kept by Hubricon · Written down first · Record head <span class="hash head-hash">${esc(grouped(head))}</span> · Check this Record's export at hubricon.com/verify`
+    : "Kept by Hubricon · Written down first · Nothing is sealed on this Record yet";
   const PRINT_METHOD = [
     "Every move is written down with the dollars we expect it to earn before it goes live, and sealed on the Record.",
     "It is measured on the brand's own later exports and graded direct, isolated or attributable: never above the promise, nothing under $25, each dollar once.",
