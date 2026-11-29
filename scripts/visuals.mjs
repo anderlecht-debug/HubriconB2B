@@ -201,10 +201,13 @@ export function gaugeSVG({ min, max, step, major, zone = null, value, fmt = (v) 
   }
   const inside = zone ? value >= zone[0] && value <= zone[1] : true;
   const mx = x(value), off = value < min || value > max;
+  // the bar from the scale's origin (0 when the scale spans it) to the value, as Hyros fills its range
+  const xo = x(min < 0 && max > 0 ? 0 : min);
+  const bar = `<rect class="g-val" x="${Math.min(xo, mx)}" y="${ty + 2}" width="${r1(Math.abs(mx - xo))}" height="4" rx="1"/>`;
   return `<svg class="gauge" viewBox="0 0 ${W} 54" role="img" aria-label="${esc(title || fmt(value))}">
 <rect class="g-track" x="${x0}" y="${ty}" width="${x1 - x0}" height="8" rx="2"/>${zone ? `
 <rect class="g-zone" x="${x(zone[0])}" y="${ty}" width="${r1(x(zone[1]) - x(zone[0]))}" height="8"/>` : ""}
-<path class="g-base" d="M${x0} ${ty + 12}H${x1}"/>${ticks.join("")}
+<path class="g-base" d="M${x0} ${ty + 12}H${x1}"/>${ticks.join("")}${bar}
 <g class="g-mark${inside ? " g-hit" : " g-miss"}" style="--gx:${r1(mx - x(min))}px"><path class="g-stem" d="M${mx} ${ty - 6}v20"/><path class="g-head" d="M${mx - 5} ${ty - 11}h10l-5 6z"/>${off ? `<text class="g-off" x="${mx}" y="${ty - 13}" text-anchor="middle">${value < min ? "◂" : "▸"}</text>` : ""}</g>
 </svg>`;
 }
@@ -535,6 +538,8 @@ export function dashboard({ id, url, tabs, status = "", kpis, chart, table, labe
       </table></div>`;
   return `
 <div class="dashboard" id="${esc(id)}" data-dash>
+ <div class="dash-panel">
+  ${wavesSVG({ w: 1200, h: 700, bands: 9, seed: 31, tilt: 0.12 })}
   <div class="app">${wbar({ url })}
     <nav class="app-tabs" aria-label="Views">${tabs.map((x, i) => `<span${i === 0 ? ' class="is-cur"' : ""}>${esc(x)}</span>`).join("")}${status ? `<span class="app-status">${flag(status, { kind: "live" })}</span>` : ""}</nav>
     <div class="dash-body">
@@ -545,6 +550,7 @@ export function dashboard({ id, url, tabs, status = "", kpis, chart, table, labe
     </div>
     <div class="reel-foot">${labelBox(label)}${source ? `<a href="${esc(source.href)}">${esc(source.text)} →</a>` : ""}</div>
   </div>
+ </div>
 </div>`;
 }
 

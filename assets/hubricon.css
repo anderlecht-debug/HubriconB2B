@@ -1528,6 +1528,7 @@ html:not(.js) .course-page .pager { display: none; }
 .g-tick.g-major { stroke: var(--ink-3); }
 .g-num { font-family: var(--font-mono); font-size: 9.5px; fill: var(--ink-3); }
 .g-num.g-in { fill: var(--ink); }
+.g-val { fill: var(--ink); }
 .g-stem { stroke: var(--ink); stroke-width: 1.5; }
 .g-head { fill: var(--ink); }
 .g-miss .g-head { fill: var(--paper-3); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
@@ -1537,6 +1538,7 @@ html:not(.js) .course-page .pager { display: none; }
 .v-motion .v-play.mcard { animation: v-rise 0.7s var(--ease-out) calc(var(--i, 0) * 110ms) both; }
 .v-motion .v-play.mcard-lead { animation-name: v-show; }
 .v-motion .v-play .g-mark { animation: v-slide 1.3s var(--ease-out) calc(var(--i, 0) * 110ms + 350ms) both; }
+.v-motion .v-play .g-val { transform-box: fill-box; transform-origin: left center; animation: v-fill 1.3s var(--ease-out) calc(var(--i, 0) * 110ms + 350ms) both; }
 @media (max-width: 1000px) { .meters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mcard-lead { transform: none; } }
 @media (max-width: 560px) { .meters { grid-template-columns: minmax(0, 1fr); } }
 
@@ -1579,6 +1581,9 @@ html:not(.js) .course-page .pager { display: none; }
 .v-motion .v-play .iso-callout { animation: v-rise 0.6s var(--ease-out) 2.2s both; }
 .v-motion .v-play .iso-notes { animation: v-rise 0.6s var(--ease-out) 2.4s both; }
 @media (max-width: 760px) {
+  /* on a phone the stack runs to the window's edges, as Hyros's does, and its notes follow it */
+  .iso { overflow-x: clip; margin-inline: calc(-1 * var(--gutter)); }
+  .iso-svg { width: 124%; max-width: none; margin-left: -12%; }
   .iso-callout, .iso-notes { position: static; margin: var(--s-4) auto 0; justify-items: center; }
   .iso-callout .callout { margin-inline: auto; }
   .iso-notes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
@@ -1592,7 +1597,7 @@ html:not(.js) .course-page .pager { display: none; }
 
 /* -- the full-bleed band on the blue (one a page) -------------------------------------------- */
 .fullbleed { position: relative; isolation: isolate; overflow: hidden; padding-block: var(--section); background: var(--blue); color: var(--paper-3); }
-.fullbleed .waves { color: var(--paper-3); opacity: 0.09; }
+.fullbleed .waves { color: var(--paper-3); opacity: 0.12; }
 .fullbleed :focus-visible { outline-color: var(--paper-3); }
 .fb-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); align-items: center; }
 .fb-head .mono { color: var(--on-blue); }
@@ -1710,6 +1715,8 @@ html:not(.js) .course-page .pager { display: none; }
 @media (max-width: 960px) { .bp-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* -- the dashboard -------------------------------------------------------------------------- */
+.dash-panel { position: relative; isolation: isolate; padding: clamp(14px, 3.4vw, 48px); border: 1px solid var(--rule); border-radius: var(--radius-l); background: var(--paper-2); overflow: hidden; }
+.dash-panel .waves { color: var(--paper-3); opacity: 0.8; }
 .dash-body { display: grid; gap: 14px; padding: 14px; background: var(--paper); }
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .kpi { position: relative; display: grid; gap: 4px; min-width: 0; padding: 12px 12px 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--paper-3); overflow: hidden; }
@@ -1772,7 +1779,7 @@ html:not(.v-js) .segmented { display: none; }
 .term-h .caret { width: 0.5em; height: 0.8em; margin-left: 0.14em; vertical-align: -0.02em; }
 .term-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-6); align-items: start; margin-top: var(--s-7); padding-top: var(--s-6); border-top: 1px solid var(--rule); }
 .term-body { max-width: 54ch; font-size: 14px; line-height: 1.75; }
-.term-actions { display: grid; gap: 10px; justify-items: stretch; }
+.term-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
 .term-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; background: var(--ink); color: var(--paper); font-size: 14px; text-decoration: none; transition: background-color 0.2s ease; }
 .term-link:hover { background: var(--ink-2); }
 .term-cmd { display: flex; align-items: center; gap: 12px; padding: 7px 7px 7px 14px; border: 1px solid var(--rule-2); font-size: 12.5px; color: var(--ink); }
@@ -1807,6 +1814,7 @@ html:not(.v-js) .segmented { display: none; }
 .v-motion .v-play .term-h .caret { animation: v-blink 0.55s steps(1, end) 0.3s 10 alternate; }
 @media (max-width: 760px) {
   .term-row, .term-panes { grid-template-columns: minmax(0, 1fr); }
+  .term-actions { justify-content: flex-start; }
   .term-pane + .term-pane { border-left: 0; border-top: 1px solid var(--rule); }
   .term-pane + .term-pane > * { padding-left: 0; }
   .term-in { padding-block: var(--s-8) var(--s-7); }
