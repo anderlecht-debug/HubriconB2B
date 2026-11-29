@@ -1957,6 +1957,30 @@ html:not(.v-js) .segmented { display: none; }
 .vsteps-4 li { padding: var(--s-4); gap: var(--s-2); }
 .vsteps-4 h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-24); }
 @media (max-width: 560px) { .kinds-2, .vsteps-4 { grid-template-columns: minmax(0, 1fr); } }
+/* a comparison, Hyros's "us against the rest": the ways down the side, ours the last row, in ink */
+.vcompare { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--rule-2); border-radius: 12px; overflow: hidden; background: var(--paper-3); box-shadow: var(--shadow-soft); font-size: var(--t-16); }
+.vcompare th, .vcompare td { padding: 14px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--rule); }
+.vcompare thead th { font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1.5px solid var(--ink); }
+.vcompare tbody th { font-weight: 400; }
+.vcompare tbody th b { display: block; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-20); line-height: 1.2; color: var(--ink); }
+.vcompare tbody th span { display: block; margin-top: 2px; font-size: var(--t-14); color: var(--ink-2); }
+.vcompare td { color: var(--ink-2); }
+.vc-mark { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.vc-mark .glyph { font-size: 18px; }
+.vcompare tr.vc-us > * { border-bottom: 0; background: var(--ink); color: var(--paper-3); }
+.vcompare tr.vc-us th b, .vcompare tr.vc-us th span { color: var(--paper-3); }
+@media (max-width: 560px) { .vcompare th, .vcompare td { padding: 12px 10px; } .vcompare { font-size: var(--t-14); } }
+/* numbered cards, a glyph and a line each: beliefs, refusals, the parts of anything */
+.vcards { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.vcard { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; align-content: start; padding: 18px 40px 18px 18px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); }
+.vcard > .gtile { grid-row: span 2; }
+.vcard > .mono-n { position: absolute; top: 16px; right: 16px; font-size: 11px; color: var(--ink-3); }
+.vcard > b { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-20); line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); }
+.vcard-s { font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); }
+.vcard-1 { align-items: center; padding-right: 18px; }
+.vcard-1 > .gtile { grid-row: auto; }
+.vcard-1 > b { font-size: var(--t-18); }
+@media (max-width: 640px) { .vcards { grid-template-columns: minmax(0, 1fr); } }
 
 /* -- the close card --------------------------------------------------------------------------- */
 .closecard { display: grid; justify-items: center; gap: var(--s-3); padding: clamp(44px, 6vw, 84px) clamp(20px, 4vw, 56px); border: 1px solid var(--rule-2); border-radius: 18px; background: var(--paper-2); text-align: center; }

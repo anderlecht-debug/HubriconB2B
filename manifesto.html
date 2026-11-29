@@ -34,10 +34,9 @@
 .m-head .toc a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .m-head .toc span { color: var(--ink-3); font-variant-numeric: tabular-nums; margin-right: var(--s-1); }
 
-.part { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s-8); }
 .part-n { display: block; font-size: var(--t-display-m); font-weight: var(--strong); letter-spacing: var(--track-display); line-height: 1; color: var(--ink-4); }
-.part h2 { margin-top: var(--s-4); font-size: var(--t-display-s); max-width: 14ch; }
-.prose { font-size: var(--t-20); line-height: 1.55; display: grid; gap: var(--s-5); align-content: start; }
+.ans-head .part-n + h2 { margin-top: var(--s-4); }
+.prose { font-size: var(--t-18); line-height: 1.55; display: grid; gap: var(--s-5); align-content: start; }
 .prose > * { min-width: 0; }
 .prose p { max-width: 58ch; }
 .prose b { color: var(--ink); }
@@ -49,19 +48,11 @@
 .quote p { font-size: var(--t-24); line-height: 1.4; color: var(--ink); }
 .quote cite { display: block; margin-top: var(--s-2); font-style: normal; font-size: var(--t-14); color: var(--ink-3); }
 
-.beliefs { list-style: none; counter-reset: b; display: grid; gap: 0; border-top: 1px solid var(--rule); }
-.beliefs li { counter-increment: b; display: grid; grid-template-columns: var(--s-7) minmax(0, 1fr); gap: var(--s-2) var(--s-4); padding: var(--s-5) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-18); }
-.beliefs li::before { content: counter(b); grid-row: span 2; font-size: var(--t-14); font-weight: var(--strong); color: var(--ink-3); font-variant-numeric: tabular-nums; padding-top: 3px; }
-.beliefs b { font-size: var(--t-20); letter-spacing: -0.01em; }
-
 .method { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
 .method li { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-6) var(--s-5) var(--s-5); border-top: 2px solid var(--ink); background: var(--paper-2); border-radius: 0 0 var(--radius) var(--radius); }
 .method .n { font-size: var(--t-display-s); font-weight: var(--strong); letter-spacing: var(--track-display); line-height: 1; color: var(--ink-4); font-variant-numeric: tabular-nums; }
 .method h3 { font-size: var(--t-24); }
 .method p { font-size: var(--t-16); }
-
-.never { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s-6); border-top: 1px solid var(--rule); }
-.never li { padding: var(--s-4) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-20); font-weight: var(--strong); color: var(--ink); letter-spacing: -0.01em; }
 
 .standard { display: grid; gap: var(--s-4); }
 .std { display: grid; gap: var(--s-3); padding: var(--s-5); border: 1px solid var(--rule); border-radius: var(--radius); }
@@ -72,18 +63,10 @@
 .state { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--track-label); text-transform: uppercase; line-height: 1.5; border-radius: 6px; padding: 2px var(--s-3); max-width: 100%; }
 .state-live { color: var(--paper); background: var(--ink); }
 .state-later { color: var(--ink-2); border: 1px solid var(--rule-2); }
-.ambition { margin-top: var(--s-4); font-size: var(--t-24); line-height: 1.4; color: var(--ink); max-width: 40ch; }
-
-.m-close { text-align: center; padding-block: calc(var(--section) * 1.2); }
-.m-close .label { justify-content: center; }
-.m-close h2 { margin: var(--s-4) auto 0; font-size: var(--t-display-l); max-width: 16ch; }
-.m-close p.lede { margin: var(--s-5) auto 0; max-width: 52ch; }
-.m-close .cta { justify-content: center; }
+.ambition { font-size: var(--t-24); line-height: 1.4; color: var(--ink); max-width: 40ch; }
 
 @media (max-width: 900px) {
-  .part { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
-  .method, .never { grid-template-columns: minmax(0, 1fr); }
-  .prose { font-size: var(--t-18); }
+  .method { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .m-head { padding-block: var(--s-6) var(--s-6); }
@@ -187,9 +170,19 @@
 </header>
 
 <section class="section" id="paid-for">
-  <div class="wrap part">
-    <div data-reveal><span class="part-n">I.</span><h2>Paid for everything except the result.</h2></div>
-    <div class="prose" data-reveal style="--d: 120ms">
+  <div class="wrap vsect">
+    <div class="ans-head" data-reveal><span class="part-n">I.</span><h2>Paid for everything except the result.</h2><p class="ans-line">Every one of them explains the number after it happened. Nobody writes it down first.</p></div>
+    <div class="ans-body" data-reveal style="--d: 120ms">
+      <div class="table-scroll"><table class="vcompare">
+        <thead><tr><th scope="col">How help is bought</th><th scope="col">The number, explained</th><th scope="col">Written down first</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><b>By the percent</b><span>A cut of your ad spend</span></th><td>After</td><td><span class="vc-mark"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>No</span></td></tr>
+          <tr><th scope="row"><b>By the seat</b><span>A dashboard of what happened</span></th><td>After</td><td><span class="vc-mark"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>No</span></td></tr>
+          <tr><th scope="row"><b>By the hour</b><span>A consultant's time</span></th><td>After</td><td><span class="vc-mark"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>No</span></td></tr>
+          <tr class="vc-us"><th scope="row"><b>Hubricon</b><span>Every move, called in dollars</span></th><td>Before, and measured after</td><td><span class="vc-mark"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Yes</span></td></tr>
+        </tbody>
+      </table></div>
+      <details class="fold ans-fold"><summary>The argument</summary><div class="fold-body prose">
       <p>Help for a product brand is bought three ways, and none of them is the result.</p>
       <div class="ways">
         <div><b>By the percent.</b><span>An agency takes a cut of your ad spend. The more you spend, the more it earns. Its incentive and yours part at the first dollar.</span></div>
@@ -199,29 +192,42 @@
       <p>And every one of them explains the number after it happened. Nobody writes it down first. So a brand raises a price in March, cuts a campaign in April, reorders early in May, and next month's payout is one number that hides whether any of it worked.</p>
       <figure class="quote"><p>Show me the incentive and I'll show you the outcome.</p><cite>Charlie Munger</cite></figure>
       <p>We started from the incentive. Then we built the machine the incentive requires.</p>
+      </div></details>
     </div>
   </div>
 </section>
 
 <section class="section" id="believe">
-  <div class="wrap part">
-    <div data-reveal><span class="part-n">II.</span><h2>Six things we believe.</h2></div>
-    <ol class="beliefs" data-reveal style="--d: 120ms">
-      <li><b>The decision is the unit of value.</b><span>Not the click, the channel or the campaign. The decision: raise this price, cut that search term, order this many units, file that claim.</span></li>
-      <li><b>Call it before you make it.</b><span>A forecast written after the fact is a story. Ours reaches you in writing, with its dollars, before you make the move.</span></li>
-      <li><b>Measure it on the owner's reports.</b><span>Not on ours, and not on a platform's attribution model. On your own Seller Central and Shopify exports.</span></li>
-      <li><b>Say how you know.</b><span>Every dollar is graded: direct, isolated or attributable. Or unmeasurable, and then nothing is counted and the Record says so.</span></li>
-      <li><b>Keep the misses.</b><span>A record with no losses on it is marketing. A move that came in short stays on the Record at what it earned.</span></li>
-      <li><b>Price flat.</b><span>Advice must never be able to inflate the invoice. $1,000 a month, never a percentage of your ad spend or your revenue.</span></li>
+  <div class="wrap vsect">
+    <div class="ans-head" data-reveal><span class="part-n">II.</span><h2>Six things we believe.</h2><p class="ans-line">The rules everything here is built on, one line each.</p></div>
+    <ol class="vcards" data-reveal style="--d: 120ms">
+      <li class="vcard"><span class="mono-n" aria-hidden="true">01</span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 8h14"/><path d="M5 8l-2.5 5.5h5zM19 8l-2.5 5.5h5z"/></svg></span><b>The decision is the unit of value.</b><span class="vcard-s">Not the click, the channel or the campaign. The decision: raise this price, cut that search term, order this many units, file that claim.</span></li>
+      <li class="vcard"><span class="mono-n" aria-hidden="true">02</span><span class="gtile gtile-ink gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><b>Call it before you make it.</b><span class="vcard-s">A forecast written after the fact is a story. Ours reaches you in writing, with its dollars, before you make the move.</span></li>
+      <li class="vcard"><span class="mono-n" aria-hidden="true">03</span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><b>Measure it on the owner's reports.</b><span class="vcard-s">Not on ours, and not on a platform's attribution model. On your own Seller Central and Shopify exports.</span></li>
+      <li class="vcard"><span class="mono-n" aria-hidden="true">04</span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg></span><b>Say how you know.</b><span class="vcard-s">Every dollar is graded: direct, isolated or attributable. Or unmeasurable, and then nothing is counted and the Record says so.</span></li>
+      <li class="vcard"><span class="mono-n" aria-hidden="true">05</span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><b>Keep the misses.</b><span class="vcard-s">A record with no losses on it is marketing. A move that came in short stays on the Record at what it earned.</span></li>
+      <li class="vcard"><span class="mono-n" aria-hidden="true">06</span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span><b>Price flat.</b><span class="vcard-s">Advice must never be able to inflate the invoice. $1,000 a month, never a percentage of your ad spend or your revenue.</span></li>
     </ol>
   </div>
 </section>
 
 <section class="section night" id="method">
   <div class="wrap">
-    <div class="part">
-      <div data-reveal><span class="part-n">III.</span><h2>Called before. Measured after.</h2></div>
-      <p class="prose" data-reveal style="--d: 120ms">Three steps, every move.</p>
+    <div class="vsect">
+      <div class="ans-head" data-reveal><span class="part-n">III.</span><h2>Called before. Measured after.</h2><p class="ans-line">Three steps, every move.</p></div>
+      <div class="ans-body" data-reveal style="--d: 120ms">
+<!-- build:manifesto-method -->
+<div class="worklist" data-v-play>
+  <div class="wl-head"><span>Step</span><span>One call, start to grade</span><span>State</span></div>
+  <ol>
+    <li class="" style="--i:0"><span class="mono-n">01</span><div><p class="wl-t">Called: Tune-up, $89 to $99</p><p class="wl-s">+$900–1,200 a month, sealed before the price changed.</p></div><span class="flag flag-quiet">Sealed</span></li>
+    <li class="" style="--i:1"><span class="mono-n">02</span><div><p class="wl-t">Made: by the shop</p><p class="wl-s">The shop raised its own price. Hubricon changed nothing.</p></div><span class="flag flag-quiet">Owner</span></li>
+    <li class="is-cur" style="--i:2"><span class="mono-n">03</span><div><p class="wl-t">Measured: +$1,010 a month</p><p class="wl-s">Price realised, on 6 weeks of invoices: inside its range.</p></div><span class="flag flag-hit"><i aria-hidden="true"></i>Landed</span></li>
+  </ol>
+  <ol class="stepper"><li><span><span class="mono-n" aria-hidden="true">01</span>Called</span></li><li><span><span class="mono-n" aria-hidden="true">02</span>Made</span></li><li class="is-cur"><span aria-current="step"><span class="mono-n" aria-hidden="true">03</span>Measured</span></li></ol>
+  <p class="wl-label"><span class="label label-box">An invented example</span></p>
+</div><!-- /build:manifesto-method -->
+      </div>
     </div>
     <ol class="method" style="margin-top: var(--s-7)">
       <li data-reveal><span class="n">01</span><h3>Called.</h3><p>Before you make a move, your notice states it and the dollars we expect it to earn.</p></li>
@@ -232,25 +238,37 @@
 </section>
 
 <section class="section" id="never">
-  <div class="wrap part">
-    <div data-reveal><span class="part-n">IV.</span><h2>What we will never do.</h2></div>
-    <ul class="never" data-reveal style="--d: 120ms">
-      <li>Bill a percentage of your spend.</li>
-      <li>Touch your banking, payouts or settings.</li>
-      <li>Move anything you weren't told about first.</li>
-      <li>Use one client's data to advise another.</li>
-      <li>Publish your results without your yes.</li>
-      <li>Show a testimonial nobody gave us.</li>
-      <li>Hide a miss.</li>
-      <li>Write a number down after the fact.</li>
+  <div class="wrap vsect">
+    <div class="ans-head" data-reveal><span class="part-n">IV.</span><h2>What we will never do.</h2><p class="ans-line">Eight lines, written down so you can hold us to them.</p></div>
+    <ul class="vcards vcards-never" data-reveal style="--d: 120ms">
+      <li class="vcard vcard-1"><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><b>Bill a percentage of your spend.</b></li>
+      <li class="vcard vcard-1"><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><b>Touch your banking, payouts or settings.</b></li>
+      <li class="vcard vcard-1"><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><b>Move anything you weren't told about first.</b></li>
+      <li class="vcard vcard-1"><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><b>Use one client's data to advise another.</b></li>
+      <li class="vcard vcard-1"><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><b>Publish your results without your yes.</b></li>
+      <li class="vcard vcard-1"><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><b>Show a testimonial nobody gave us.</b></li>
+      <li class="vcard vcard-1"><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><b>Hide a miss.</b></li>
+      <li class="vcard vcard-1"><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><b>Write a number down after the fact.</b></li>
     </ul>
   </div>
 </section>
 
 <section class="section" id="standard">
-  <div class="wrap part">
-    <div data-reveal><span class="part-n">V.</span><h2>The Record, as a standard.</h2></div>
-    <div class="prose" data-reveal style="--d: 120ms">
+  <div class="wrap vsect">
+    <div class="ans-head" data-reveal><span class="part-n">V.</span><h2>The Record, as a standard.</h2><p class="ans-line">Today a Profit Record belongs to one brand. Each part says whether it is live.</p></div>
+    <div class="ans-body" data-reveal style="--d: 120ms">
+
+<div class="worklist" data-v-play>
+  <div class="wl-head"><span>Part</span><span>The Record, as a standard</span><span>Today</span></div>
+  <ol>
+    <li class="is-cur" style="--i:0"><span class="mono-n">01</span><div><p class="wl-t">Sealed.</p><p class="wl-s">Every call sealed the moment it is made, and checkable by anyone at /verify.</p></div><span class="flag flag-live"><i aria-hidden="true"></i>Live</span></li>
+    <li class="" style="--i:1"><span class="mono-n">02</span><div><p class="wl-t">Pooled, with consent.</p><p class="wl-s">A fee change caught in one account, flagged in every account that agreed to pool.</p></div><span class="flag flag-quiet">Built</span></li>
+    <li class="" style="--i:2"><span class="mono-n">03</span><div><p class="wl-t">Portable.</p><p class="wl-s">Your whole Record exports any day. The diligence-grade pack comes later.</p></div><span class="flag flag-quiet">First step live</span></li>
+  </ol>
+  <ol class="stepper"><li class="is-cur"><span aria-current="step"><span class="mono-n" aria-hidden="true">01</span>Sealed</span></li><li><span><span class="mono-n" aria-hidden="true">02</span>Pooled</span></li><li><span><span class="mono-n" aria-hidden="true">03</span>Portable</span></li></ol>
+</div>
+      <p class="ambition">The ambition fits in one line: that "show me the Record" becomes the question every brand asks anyone it pays.</p>
+      <details class="fold ans-fold"><summary>Each part, in full</summary><div class="fold-body prose">
       <p>Today a Profit Record belongs to one brand. We are building it to be worth more than that. Each part says whether it is live.</p>
       <div class="standard">
         <div class="std">
@@ -266,18 +284,21 @@
           <p>A Record a buyer can read. Today: your whole Record exports any day, and a one-page print carries its head, checkable at /verify. Later: the diligence-grade pack, so that when you raise money or sell the brand, every decision and what it earned is already the diligence.</p>
         </div>
       </div>
-      <p class="ambition">The ambition fits in one line: that "show me the Record" becomes the question every brand asks anyone it pays.</p>
+      </div></details>
     </div>
   </div>
 </section>
 
-<section class="section night m-close" id="book">
+<section class="section" id="book">
   <div class="wrap">
-    <span class="label">Published with consent</span>
-    <h2>The Record does the talking.</h2>
-    <p class="lede">A result appears on this site when its client agrees to publish it, misses included.</p>
-    <div class="cta"><a class="btn btn-lg" href="/start" data-cta="manifesto">See my numbers <span class="arrow" aria-hidden="true">→</span></a></div>
-    <p class="cta-note" style="margin-top: var(--s-4)">$1,000 a month, charged when your first sealed call arrives. Cancel online.</p>
+    <div class="closecard" data-v-play>
+      <span class="gtile gtile-line gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span>
+      <p class="mono">Published with consent</p>
+      <h2>The Record does the talking.</h2>
+      <p class="cc-sub">A result appears on this site when its client agrees to publish it, misses included.</p>
+      <div class="cta"><a class="btn btn-lg" href="/start" data-cta="manifesto">See my numbers <span class="arrow" aria-hidden="true">→</span></a></div>
+      <p class="cta-note">$1,000 a month, charged when your first sealed call arrives. Cancel online.</p>
+    </div>
   </div>
 </section>
 

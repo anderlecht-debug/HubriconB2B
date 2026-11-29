@@ -355,6 +355,17 @@ export function textPageBlocks() {
         ],
         total: { what: "Sealed range", value: `+${usd(pm.range[0])}–${n(pm.range[1])}`, money: true },
         caption: ["Written down with its dollars,", "before the move was made."] } }),
+    // the manifesto's method, on one of the invented shop's calls: called, made, measured
+    "manifesto-method": (() => {
+      const c = ex.calls.find((x) => x.call.startsWith(`${pm.job}, `));
+      if (!c || c.call !== `${pm.job}, ${usd(pm.from)} to ${usd(pm.to)}` || c.range.join() !== pm.range.join()) throw new Error("referee example: the price move is not one of its calls");
+      const hit = landed(c);
+      return V.worklist({ head: ["Step", "One call, start to grade", "State"], active: 2, label: ex.label, rows: [
+        { title: `Called: ${c.call}`, short: "Called", text: `${rangeText(c.range)} a month, sealed before the price changed.`, flag: { text: "Sealed", kind: "quiet" } },
+        { title: "Made: by the shop", short: "Made", text: "The shop raised its own price. Hubricon changed nothing.", flag: { text: "Owner", kind: "quiet" } },
+        { title: `Measured: +${usd(c.graded)} a month`, short: "Measured", text: `${c.kind}, on ${c.basis}: ${hit ? "inside" : "outside"} its range.`, flag: { text: hit ? "Landed" : "Missed", kind: hit ? "hit" : "miss" } },
+      ] });
+    })(),
     "your-data-visual": V.frame({ url: "hubricon.com/your-data",
       screen: { kind: "log", loading: { title: "Your data", done: "✓ yours", steps: ["six answers", "before you ask"] },
         lines: [
