@@ -129,7 +129,7 @@ says how each runs.
 
 | ★ | The customer gets | How |
 |---|---|---|
-| 1 | Reachable: a call booked in two minutes | `/apply`, Calendly |
+| 1 | Reachable: paid and set up on the page, with no call | `/start` (the `/apply` and Calendly booking retired 2026-11-28) |
 | 2 | True: nothing on any surface that isn't, and one proven figure everywhere | `value.proven_since_day_one`; prospect replies rewritten; single-purpose links |
 | 3 | Respected: emailed only for the stage they are in; a no means silence | `lifecycle.py`, `hubricon declined` |
 | 4 | Prepared: always knows what happens next, and when | the prep panel and call prep; the agreed letter's dates; the upload page's status line |
