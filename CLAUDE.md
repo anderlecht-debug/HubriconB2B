@@ -81,3 +81,12 @@ model change.
 
 Run `npm ci` and `npm run hooks` once per clone. After that git runs the Node tests before every push,
 and the engine tests too when the push goes to `main` (`.githooks/pre-push`).
+
+## Hubricon agent team
+- Nine subagents live in .claude/agents/. Shared brief: @docs/agents/CONTEXT.md
+- Handoff and open decisions: @SUPPLY_VARIABILITY.md
+- Every agent reads docs/agents/CONTEXT.md before any task.
+- Label every number measured, sourced or inference. Never invent a quote.
+- Every agent output and client-facing text passes tools/agent_check.py (section 3.3) before anyone sees it.
+- Never send email or messages, spend money or credits, merge to main, or touch production without Hagen's explicit yes.
+- Client data never goes into git.
