@@ -172,8 +172,10 @@ test("the bar since v2: the mark, the tabs, Sign in and the one button; the foot
   }
   // the manifesto's headline since 2026-11-28, and true today: every move is written down with its dollars before it goes live
   assert.match(foot, /<p class="foot-motto">Write the number down first\.<\/p>/);
-  // the small print says what each kind of figure is: no client results, the case studies modeled
-  // from public data, the Record on How it works invented; and names no scoreboard the site lacks
-  assert.match(foot, /<span data-proof-pending>No client results are published yet\. <\/span>Case studies are modeled from public data; the Record on How it works is an invented example\./);
+  // the small print says what each kind of figure is: the case studies modeled from public data,
+  // the Record on How it works invented. It announces no absence (the founder, 2026-11-29: "we have
+  // no trust by us saying that we have no clients"), and names no scoreboard the site lacks
+  assert.match(foot, /<p class="foot-legal">Case studies are modeled from public data; the Record on How it works is an invented example\. © 2026 Hubricon<\/p>/);
+  assert.doesNotMatch(foot, /data-proof-pending|no clients?\b|client results|\byet\b/i);
   assert.doesNotMatch(foot, /scoreboard|estimates modeled from public pages/i);
 });

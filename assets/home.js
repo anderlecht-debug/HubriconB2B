@@ -1,5 +1,5 @@
-// The home page's behaviour on top of /assets/site.js (the nav, the motion, clicks, the
-// footer's live line). Everything visible is already in the HTML; this file counts which
+// The home page's behaviour on top of /assets/site.js (the nav, the motion, clicks).
+// Everything visible is already in the HTML; this file counts which
 // headline a visitor saw, keeps a referral code for /apply, sends a link to one of the old
 // home-page sections to the page it now lives on, and fills a real client's story only
 // from rows a client consented to publish. (The results wall's code stays for the day a

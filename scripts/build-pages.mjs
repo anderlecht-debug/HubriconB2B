@@ -609,7 +609,7 @@ function homeFigures(ss, offer) {
   </div>
   <p class="mock-legend">✓ sold within ${Math.round(CALL_TOLERANCE * 100)}% of the call · ✗ missed by more</p>
   <p class="mock-cap" id="mock-cap">Summed, the quarter landed <b>within ${gap(q.called, q.measured).slice(1)}</b>. Per product, misses averaged <b>${misses}</b>.</p>
-  <p class="mock-foot"><span class="label label-box">Modeled from public data · Not a client · Not a result</span><a href="/case-study">${ss.source.name} · UCI · ${ss.source.licence} →</a></p>
+  <p class="mock-foot"><span class="label label-box">Modeled from public data</span><a href="/case-study">${ss.source.name} · UCI · ${ss.source.licence} →</a></p>
 </div>
 </figure>
 </div>

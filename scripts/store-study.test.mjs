@@ -39,7 +39,7 @@ test("the calls are what the data says: the engine's own verdict, and the misses
 test("the source is cited as its licence asks, and nothing names a customer", () => {
   assert.equal(ss.source.licence, "CC BY 4.0");
   assert.match(ss.source.doi, /10\.24432\/C5CG6D/);
-  assert.equal(ss.label, "Modeled on published data. Not a client. Not a result.");
+  assert.equal(ss.label, "Modeled on published data.", "the label says what the study is: modeled on published data");
   const raw = read("data/store-study.json");
   assert.doesNotMatch(raw, /Customer ID|customer_key|"cust"|\b1[2-8]\d{3}\.0\b/, "no customer number reaches a published file");
   const page = read("case-study.html");

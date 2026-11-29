@@ -35,7 +35,7 @@ const TABS = [["Proof", "/case-study"], ["How it works", "/how-it-works"], ["The
 /** Where every promise is written down. */
 const TRUST = [
   ["How a dollar counts", "/terms#how-a-dollar-counts", "The rules your Record is kept by, agreed before any number is on it."],
-  ["What is true today", "/honesty", "No client results yet, and every number we publish labelled for what it is."],
+  ["What is true today", "/honesty", "How every number here is made, each one labelled for what it is."],
   ["Your data", "/your-data", "What we ask for, where it lives, and how you take it back."],
 ];
 // "The guarantee" left the bar on 2026-11-28: at $1,000 a month no guarantee is on offer until the founder says yes.
@@ -139,7 +139,7 @@ function foot(lib) {
       ${col("Trust", [...TRUST.map(([t, h]) => [t, h]), ["Check a Profit Record", "/verify"]])}
       ${col("Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Sign in", SIGN_IN]])}
     </div>
-    <p class="foot-legal"><span data-proof-pending>No client results are published yet. </span>Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
+    <p class="foot-legal">Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
   </div>
 </footer>
 `;
@@ -503,7 +503,7 @@ export function board(il) {
   const sentence = "Your Record shows what it counted beside our bill.";
   return `
 <div class="board">
-  <p class="board-k">Proven since day one</p>
+  <p class="board-k">Counted since day one</p>
   <p class="board-big money" data-count>${usd(proven)}</p>
   <p class="board-line">${sentence}</p>
   <div class="bar" role="img" aria-label="Counted ${usd(month)} against a ${usd(il.fee)} bill" data-reveal><span class="bar-fill" style="width: ${fill}%"></span><span class="bar-bill" style="left: ${bill}%"></span></div>

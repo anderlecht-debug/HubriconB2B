@@ -67,7 +67,7 @@ test("every simulated figure on the page is labelled as one, and its numbers com
     else if (name !== "measure") assert.match(f, /Arithmetic/, `${name} is arithmetic on the reader's numbers and says so`);
   }
   assert.ok(page.includes(`>${data.typical.on_time}%</span>`), "lesson 1's on-time share is the data's");
-  assert.ok(page.includes(data.about) === false && data.about.includes("Not a client"));
+  assert.ok(page.includes(data.about) === false && data.about.startsWith("Simulated by "), "the data file says what it is: simulated");
   assert.match(page, /That.s a simulation; none from real orders is published yet/, "the pooling result is a simulation, and the page says no real one is out");
 });
 

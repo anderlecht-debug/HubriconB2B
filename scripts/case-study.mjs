@@ -148,7 +148,7 @@ export function build(rc, listing, silence, { landedCostShare = LANDED_COST_SHAR
   }));
 
   const caseStudy = {
-    label: "Modeled from public data. Not a client. Not a result.",
+    label: "Modeled from public data.",
     captured_on: listing.captured_on,
     priced_on: priced,
     who: listing.public.brand_descriptor,

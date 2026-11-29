@@ -2,7 +2,7 @@
 // (assets/lateness-sim.mjs, the same model /lateness runs in the browser). Writes
 // data/learn-late-supplier.json; scripts/build-pages.mjs bakes the course's still frames from it
 // and the page's script reads the same numbers, so what a visitor sees before and after the
-// script runs is one set of figures. Every number here is simulated: not a client, not a result.
+// script runs is one set of figures. Every number here is simulated, and says so.
 //
 //   node scripts/learn/late_supplier.mjs
 import { writeFileSync } from "node:fs";
@@ -47,7 +47,7 @@ for (let i = 1; i <= SEEDS; i++) {
 const byMonth = months.map((a) => ({ p90: r1(q(a, 0.9)), p50: r1(q(a, 0.5)), on_time: Math.round(a.filter((v) => v <= 0).length / a.length * 100) }));
 
 const out = {
-  about: "Simulated by assets/lateness-sim.mjs: one factory, first in first out, Lunar New Year shutdown from day 30 for 18 days. Not a client, not a result.",
+  about: "Simulated by assets/lateness-sim.mjs: one factory, first in first out, Lunar New Year shutdown from day 30 for 18 days.",
   generated_by: "scripts/learn/late_supplier.mjs",
   promise_days: PROMISE,
   production_days: MIN_PT,

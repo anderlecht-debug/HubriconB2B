@@ -48,7 +48,7 @@ test("the home page, v2: six bands on the Hyros pattern, its own words capped, n
   // the bar names a page that exists, the one the mock's figures come from
   assert.match(mock, /<span class="mock-url">hubricon\.com\/case-study<\/span>/);
   assert.ok(PAGES.some((p) => p.file === "case-study.html"), "hubricon.com/case-study is a page the build writes");
-  assert.match(mock, /Modeled from public data · Not a client · Not a result/, "the mock carries CLAUDE.md's label, on the mock");
+  assert.match(mock, /<span class="label label-box">Modeled from public data<\/span>/, "the mock names its source, on the mock: CLAUDE.md's label");
   assert.doesNotMatch(html, /<figure class="exhibit"/, "no exhibit on the home page: the proof's figures are on /case-study");
   assert.doesNotMatch(html, /<svg class="chart /, "no chart: the mock is the hero's picture");
   // what the Hyros pattern has and we must not, because each would be untrue for us today
@@ -253,7 +253,7 @@ test("nothing is blank for want of a scroll: only an armed element or the hero's
 });
 
 test("the case studies say what they are on their own screens", () => {
-  assert.match(mock, /Modeled from public data · Not a client · Not a result/, "the home page's proof, on the mock itself");
+  assert.match(mock, /<span class="label label-box">Modeled from public data<\/span>/, "the home page's proof names its source, on the mock itself");
   const cs = read("case-study.html");
   assert.match(cs.slice(cs.indexOf("<main>"), cs.indexOf('id="customers"')), /Modeled on published data · Not a client · Not a result/, "the store study's head");
   for (const [f] of cs.matchAll(/<figure class="exhibit"[\s\S]*?<\/figure>/g)) assert.match(f, /class="label-box"/, "every exhibit carries its label");

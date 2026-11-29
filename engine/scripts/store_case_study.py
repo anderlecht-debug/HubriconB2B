@@ -219,7 +219,7 @@ def main() -> None:
     dem = demand(sales)
     out = {
         "about": "Hubricon's engine on a real online retailer's published order history: what it called, and what the store's own later orders measured (engine/scripts/store_case_study.py).",
-        "label": "Modeled on published data. Not a client. Not a result.",
+        "label": "Modeled on published data.",
         "source": SOURCE, "store": facts, "customers": cust, "slipping": slipping, "demand": dem,
         "engine": {p: sha(p) for p in ENGINE},
         "not_published": "elasticity: the store sells wholesale, so its price per unit falls with order size, and an elasticity from its average prices would measure that discount, not demand",

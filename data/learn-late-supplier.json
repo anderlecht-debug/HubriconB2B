@@ -1,5 +1,5 @@
 {
- "about": "Simulated by assets/lateness-sim.mjs: one factory, first in first out, Lunar New Year shutdown from day 30 for 18 days. Not a client, not a result.",
+ "about": "Simulated by assets/lateness-sim.mjs: one factory, first in first out, Lunar New Year shutdown from day 30 for 18 days.",
  "generated_by": "scripts/learn/late_supplier.mjs",
  "promise_days": 20,
  "production_days": 12,
