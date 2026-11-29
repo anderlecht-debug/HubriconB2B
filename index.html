@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hubricon — You know what you sold. See what you kept.</title>
-<meta name="description" content="For Shopify and Amazon brands: every money move called before it goes live, and graded on your own reports. Pay on the page, cancel any time, online.">
+<title>Hubricon — You know what you sold. See what each product keeps.</title>
+<meta name="description" content="For Shopify and Amazon brands: every move we find, called before you make it, and graded on your later reports. Pay on the page, cancel any time, online.">
 <link rel="canonical" href="https://www.hubricon.com/">
 <meta name="theme-color" content="#f8f7f3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M24.5 21h5v8.5h5V21h5v22h-5v-8.5h-5V43h-5z' fill='%23fff'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.hubricon.com/">
-<meta property="og:title" content="Hubricon — You know what you sold. See what you kept.">
-<meta property="og:description" content="For Shopify and Amazon brands: every money move called before it goes live, and graded on your own reports.">
+<meta property="og:title" content="Hubricon — You know what you sold. See what each product keeps.">
+<meta property="og:description" content="For Shopify and Amazon brands: every move we find, called before you make it, and graded on your later reports.">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Hubricon — You know what you sold. See what you kept.">
-<meta name="twitter:description" content="For Shopify and Amazon brands: every money move called before it goes live, and graded on your own reports.">
+<meta name="twitter:title" content="Hubricon — You know what you sold. See what each product keeps.">
+<meta name="twitter:description" content="For Shopify and Amazon brands: every move we find, called before you make it, and graded on your later reports.">
 <meta name="twitter:image" content="https://www.hubricon.com/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +33,10 @@
 /* 1 · the promise, and the proof beside it */
 .hero { padding-block: var(--s-8) var(--s-8); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: var(--s-8); align-items: center; }
-.hero h1 { margin-top: var(--s-4); font-size: clamp(2.625rem, 1.5rem + 2.6vw, 3.5rem); line-height: 1.02; letter-spacing: -0.022em; }
+/* The headline is two sentences, the second on its own line. Sized to its column (9.5% of it, so
+   "You know what you sold." always holds one line), it stays at three lines from a phone to 1440. */
+.hero-copy { container-type: inline-size; }
+.hero h1 { margin-top: var(--s-4); font-size: clamp(2.625rem, 1.5rem + 2.6vw, 3.5rem); font-size: clamp(1.875rem, 9.5cqi, 3.5rem); line-height: 1.02; letter-spacing: -0.022em; }
 .hero h1 .then { display: block; }
 .hero .lede { margin-top: var(--s-5); max-width: 30ch; color: var(--ink-2); }
 .hero-card { margin-top: var(--s-6); display: grid; gap: var(--s-3); max-width: 380px; padding: var(--s-4); border: 1px solid var(--rule-2); border-radius: 14px; background: var(--paper-3); }
@@ -89,7 +92,7 @@
   "@type": "ProfessionalService",
   "name": "Hubricon",
   "url": "https://www.hubricon.com/",
-  "description": "For Shopify and Amazon brands: every money move called before it goes live, sealed, and graded on the brand's own reports. Paid on the page, cancelled any time, online.",
+  "description": "For Shopify and Amazon brands: every move Hubricon finds, called and sealed before the brand makes it, and graded on the brand's later reports. Paid on the page, cancelled any time, online.",
   "priceRange": "$1,000/month",
   "founder": {
     "@type": "Person",
@@ -168,11 +171,11 @@
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <span class="label">For Shopify &amp; Amazon brands</span>
-      <h1 id="headline">You know what you sold. <span class="then">See what you <span class="money">kept.</span></span></h1>
-      <p class="lede">Every money move called before it goes live, and graded on your own reports.</p>
+      <h1 id="headline">You know what you sold. <span class="then">See what each product <span class="money">keeps.</span></span></h1>
+      <p class="lede">Every move we find, called before you make it, and graded on your later reports.</p>
       <div class="hero-card">
         <a class="btn btn-lg" href="/start" data-cta="hero">See my numbers <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn-ghost" href="#method">See how it works <span aria-hidden="true">↓</span></a>
+        <a class="btn-ghost" href="#method">How it works <span aria-hidden="true">↓</span></a>
       </div>
       <p class="hero-note">New, no clients yet. <a href="/verify">Check a sample Record →</a></p>
     </div>
@@ -182,7 +185,7 @@
 <div class="ruler" aria-hidden="true"><span style="left:0%">0</span><span style="left:20%">100</span><span style="left:40%">200</span><span style="left:60%">300</span><span style="left:80%">400</span></div>
 <figure class="hero-fig" data-play="load">
 <div class="mock" role="group" aria-labelledby="mock-cap">
-  <div class="mock-bar"><span class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mock-url">hubricon.com/record</span><span class="mock-tag">Fig. 01</span></div>
+  <div class="mock-bar"><span class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mock-url">hubricon.com/case-study</span><span class="mock-tag">Fig. 01</span></div>
   <div class="mock-scroll">
   <table class="mock-table">
     <thead><tr><th scope="col">The call</th><th scope="col">Called before</th><th scope="col">Measured after</th><th scope="col"><span class="sr">Landed?</span></th></tr></thead>
@@ -195,9 +198,9 @@
     <tfoot><tr class="fade" style="--after:860ms"><td>Sep–Nov units<small>three months, summed</small></td><td>542,981</td><td class="measured">538,415</td><td><span class="verdict hit" title="Within 10% of the call"><i aria-hidden="true">✓</i>−0.8%</span></td></tr></tfoot>
   </table>
   </div>
-  <p class="mock-legend">✓ within 10% · ✗ missed by more</p>
-  <p class="mock-cap" id="mock-cap">Called month by month, the peak quarter landed <b>within 0.8%</b>.</p>
-  <p class="mock-foot"><span class="label label-box">Modeled on published data · Not a client · Not a result</span><a href="/case-study">Online Retail II · UCI · CC BY 4.0 →</a></p>
+  <p class="mock-legend">✓ sold within 10% of the call · ✗ missed by more</p>
+  <p class="mock-cap" id="mock-cap">Summed, the quarter landed <b>within 0.8%</b>. Per product, misses averaged <b>42–50%</b>.</p>
+  <p class="mock-foot"><span class="label label-box">Modeled from public data · Not a client · Not a result</span><a href="/case-study">Online Retail II · UCI · CC BY 4.0 →</a></p>
 </div>
 </figure>
 </div>
@@ -220,7 +223,7 @@
 <!-- 2 · The files it reads: only exports the engine has a parser for -->
 <section class="files" id="files" aria-label="The files it reads">
   <div class="wrap">
-    <p class="files-k">Works from the files you already download:</p>
+    <p class="files-k">Reads the files you already download:</p>
 <!-- build:home-files -->
 <div class="chips"><span class="chip">Shopify orders</span><span class="chip">Shopify products</span><span class="chip">Amazon Business Report</span><span class="chip">Amazon Ads</span><span class="chip">Meta Ads</span><span class="chip">Google Ads</span><span class="chip chip-more">+ 9 more</span></div>
 <!-- /build:home-files -->
@@ -234,7 +237,7 @@
 <!-- build:home-counters -->
 <div class="counters">
   <div class="counter" data-reveal style="--d: 0ms"><span class="mono-n" aria-hidden="true">01</span><b data-count>1,037,081</b><span class="ruler" aria-hidden="true"></span><p>order lines from one real store</p></div>
-  <div class="counter" data-reveal style="--d: 90ms"><span class="mono-n" aria-hidden="true">02</span><b data-count>4,935</b><span class="ruler" aria-hidden="true"></span><p>customers called 26 weeks ahead</p></div>
+  <div class="counter" data-reveal style="--d: 90ms"><span class="mono-n" aria-hidden="true">02</span><b data-count>4,935</b><span class="ruler" aria-hidden="true"></span><p>customers' repeat orders, called 26 weeks ahead</p></div>
   <div class="counter" data-reveal style="--d: 180ms"><span class="mono-n" aria-hidden="true">03</span><b data-count>600</b><span class="ruler" aria-hidden="true"></span><p>best-seller months called ahead</p></div>
   <div class="counter" data-reveal style="--d: 270ms"><span class="mono-n" aria-hidden="true">04</span><b data-count>13.9%</b><span class="ruler" aria-hidden="true"></span><p>its worst monthly miss, shown</p></div>
 </div>
@@ -247,9 +250,9 @@
   <div class="wrap">
     <p class="fig-k">Fig. 03 · The Record</p>
     <div class="giants">
-      <div class="giant" data-reveal><span class="giant-w">Before</span><p class="giant-l">it goes live, every move is sealed with its dollars.</p><span class="giant-t">Sealed</span></div>
+      <div class="giant" data-reveal><span class="giant-w">Before</span><p class="giant-l">you make it, every move is sealed with its dollars.</p><span class="giant-t">Sealed</span></div>
       <div class="giant" data-reveal><span class="giant-w">After</span><p class="giant-l">the move, your own reports grade it. Misses stay.</p><span class="giant-t">Measured</span></div>
-      <div class="giant" data-reveal><span class="giant-w">Anyone</span><p class="giant-l">you show it to can check it at <a href="/verify">hubricon.com/verify</a>.</p><span class="giant-t">Checkable</span></div>
+      <div class="giant" data-reveal><span class="giant-w">Anyone</span><p class="giant-l">you show it to can check it's unedited, at <a href="/verify">hubricon.com/verify</a>.</p><span class="giant-t">Checkable</span></div>
     </div>
   </div>
 </section>
@@ -259,11 +262,11 @@
   <div class="wrap route-grid">
     <div data-reveal>
       <h2 id="route-h">Where do you sell?</h2>
-      <p class="route-both">On both? Start with either one.</p>
+      <p class="route-both">On both? Either works.</p>
     </div>
     <div class="route" data-reveal style="--d: 120ms">
       <a class="route-card" href="/start?platform=shopify"><span class="route-n" aria-hidden="true">01</span><span><span class="route-t">Shopify</span><span class="route-s">Your orders and products exports.</span></span><span class="route-go">Start here <span class="arrow" aria-hidden="true">→</span></span></a>
-      <a class="route-card" href="/start?platform=amazon"><span class="route-n" aria-hidden="true">02</span><span><span class="route-t">Amazon</span><span class="route-s">Your Business Report and ads reports.</span></span><span class="route-go">Start here <span class="arrow" aria-hidden="true">→</span></span></a>
+      <a class="route-card" href="/start?platform=amazon"><span class="route-n" aria-hidden="true">02</span><span><span class="route-t">Amazon</span><span class="route-s">Your Business Report and SKU Economics.</span></span><span class="route-go">Start here <span class="arrow" aria-hidden="true">→</span></span></a>
     </div>
   </div>
 </section>
@@ -271,7 +274,7 @@
 <!-- 6 · The button, again, and what is true the day it ships -->
 <section class="section final" id="close">
   <div class="wrap final-in gridpaper xh">
-    <h2 data-reveal>See what you <span class="chip-money">kept.</span></h2>
+    <h2 data-reveal>See what each product <span class="chip-money">keeps.</span></h2>
     <div class="cta" data-reveal style="--d: 160ms"><a class="btn btn-lg" href="/start" data-cta="close">See my numbers <span class="arrow" aria-hidden="true">→</span></a></div>
     <p class="cta-note"><span data-fill="offer_fee">$1,000</span> a month. Pay on the page. Cancel any time, online.</p>
   </div>
@@ -292,7 +295,7 @@
       <div class="foot-col"><p class="foot-k">Trust</p><a href="/terms#how-a-dollar-counts">How a dollar counts</a><a href="/honesty">What is true today</a><a href="/your-data">Your data</a><a href="/verify">Check a Profit Record</a></div>
       <div class="foot-col"><p class="foot-k">Legal</p><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/portal">Sign in</a></div>
     </div>
-    <p class="foot-legal"><span data-proof-pending>No client results are published yet; the first appears when a client agrees to publish theirs. </span>Case-study figures are estimates modeled from public pages and Amazon's published fee schedules. The scoreboard is an illustration. © 2026 Hubricon</p>
+    <p class="foot-legal"><span data-proof-pending>No client results are published yet. </span>Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
   </div>
 </footer>
 <!-- /build:foot -->

@@ -580,6 +580,12 @@ function homeFigures(ss, offer) {
   if (d.calls.reduce((t, x) => t + x.called, 0) !== q.called || d.calls.reduce((t, x) => t + x.measured, 0) !== q.measured) {
     throw new Error("home: the quarter is not the sum of its months; rerun engine/scripts/store_case_study.py");
   }
+  // The quarter's sum hides how far each product missed: per month, the engine's mean absolute
+  // miss per product, as a share of what the average product sold (data/store-study.json
+  // demand.calls mae.engine). The caption says both, so a summed hit never reads as a per-product one.
+  const perProduct = d.calls.map((x) => x.mae.engine / (x.measured / x.products));
+  const missLo = Math.round(Math.min(...perProduct) * 100), missHi = Math.round(Math.max(...perProduct) * 100);
+  const misses = missLo === missHi ? `${missLo}%` : `${missLo}–${missHi}%`;
   const verdict = (r) => hit(r.called, r.measured)
     ? `<span class="verdict hit" title="Within ${Math.round(CALL_TOLERANCE * 100)}% of the call"><i aria-hidden="true">✓</i>${gap(r.called, r.measured)}</span>`
     : `<span class="verdict miss" title="Missed by more than ${Math.round(CALL_TOLERANCE * 100)}%"><i aria-hidden="true">✗</i>${gap(r.called, r.measured)}</span>`;
@@ -591,7 +597,7 @@ function homeFigures(ss, offer) {
 <div class="ruler" aria-hidden="true">${ruler}</div>
 <figure class="hero-fig" data-play="load">
 <div class="mock" role="group" aria-labelledby="mock-cap">
-  <div class="mock-bar"><span class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mock-url">hubricon.com/record</span><span class="mock-tag">Fig. 01</span></div>
+  <div class="mock-bar"><span class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mock-url">hubricon.com/case-study</span><span class="mock-tag">Fig. 01</span></div>
   <div class="mock-scroll">
   <table class="mock-table">
     <thead><tr><th scope="col">The call</th><th scope="col">Called before</th><th scope="col">Measured after</th><th scope="col"><span class="sr">Landed?</span></th></tr></thead>
@@ -601,9 +607,9 @@ function homeFigures(ss, offer) {
     <tfoot>${tr(total, rows.length)}</tfoot>
   </table>
   </div>
-  <p class="mock-legend">✓ within ${Math.round(CALL_TOLERANCE * 100)}% · ✗ missed by more</p>
-  <p class="mock-cap" id="mock-cap">Called month by month, the peak quarter landed <b>within ${gap(q.called, q.measured).slice(1)}</b>.</p>
-  <p class="mock-foot"><span class="label label-box">Modeled on published data · Not a client · Not a result</span><a href="/case-study">${ss.source.name} · UCI · ${ss.source.licence} →</a></p>
+  <p class="mock-legend">✓ sold within ${Math.round(CALL_TOLERANCE * 100)}% of the call · ✗ missed by more</p>
+  <p class="mock-cap" id="mock-cap">Summed, the quarter landed <b>within ${gap(q.called, q.measured).slice(1)}</b>. Per product, misses averaged <b>${misses}</b>.</p>
+  <p class="mock-foot"><span class="label label-box">Modeled from public data · Not a client · Not a result</span><a href="/case-study">${ss.source.name} · UCI · ${ss.source.licence} →</a></p>
 </div>
 </figure>
 </div>
@@ -621,7 +627,7 @@ function homeFigures(ss, offer) {
   const counters = `
 <div class="counters">${[
     [n(ss.store.order_lines), "order lines from one real store"],
-    [n(c.customers_at_cut), `customers called ${weeks} weeks ahead`],
+    [n(c.customers_at_cut), `customers' repeat orders, called ${weeks} weeks ahead`],
     [n(d.top_n * d.calls.length), "best-seller months called ahead"],
     [gap(worst.called, worst.measured).slice(1), "its worst monthly miss, shown"],
   ].map(([fig, what], i) => counter(i, fig, what)).join("")}
@@ -631,7 +637,7 @@ function homeFigures(ss, offer) {
   const jsonld = `<script type="application/ld+json">
 ${JSON.stringify({
     "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
-    description: "For Shopify and Amazon brands: every money move called before it goes live, sealed, and graded on the brand's own reports. Paid on the page, cancelled any time, online.",
+    description: "For Shopify and Amazon brands: every move Hubricon finds, called and sealed before the brand makes it, and graded on the brand's later reports. Paid on the page, cancelled any time, online.",
     priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
   }, null, 2)}
 </script>`;

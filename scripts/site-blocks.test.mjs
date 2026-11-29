@@ -124,7 +124,10 @@ test("the scoreboard illustration is counted by the terms' rules and labelled as
   const rules = text(read("scripts/blocks/attribution.html"));
   for (const r of ["Never above the promise", "Nothing under $25", "Misses stay"]) assert.ok(rules.includes(r), `the terms still say "${r}"`);
   const sb = read("how-it-works.html").match(/<section[^>]*id="record"[\s\S]*?<\/section>/)[0];
-  assert.match(sb, /Illustration · not a client's numbers/);
+  assert.match(sb, /Invented example · Not a client · Not a result/, "the example Record is labelled where it is shown");
+  // its dollars are invented, so no line on it says what anyone gained, or that a month was free
+  assert.doesNotMatch(b, /You're up|is free|went live/, "the example claims no result");
+  assert.match(b, /<p class="board-line">Your Record shows what it counted beside our bill\.<\/p>/);
 });
 
 test("every trust tile points at the paragraph that says it", () => {
@@ -169,4 +172,8 @@ test("the bar since v2: the mark, the tabs, Sign in and the one button; the foot
   }
   // the manifesto's headline since 2026-11-28, and true today: every move is written down with its dollars before it goes live
   assert.match(foot, /<p class="foot-motto">Write the number down first\.<\/p>/);
+  // the small print says what each kind of figure is: no client results, the case studies modeled
+  // from public data, the Record on How it works invented; and names no scoreboard the site lacks
+  assert.match(foot, /<span data-proof-pending>No client results are published yet\. <\/span>Case studies are modeled from public data; the Record on How it works is an invented example\./);
+  assert.doesNotMatch(foot, /scoreboard|estimates modeled from public pages/i);
 });

@@ -139,7 +139,7 @@ function foot(lib) {
       ${col("Trust", [...TRUST.map(([t, h]) => [t, h]), ["Check a Profit Record", "/verify"]])}
       ${col("Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Sign in", SIGN_IN]])}
     </div>
-    <p class="foot-legal"><span data-proof-pending>No client results are published yet; the first appears when a client agrees to publish theirs. </span>Case-study figures are estimates modeled from public pages and Amazon's published fee schedules. The scoreboard is an illustration. © 2026 Hubricon</p>
+    <p class="foot-legal"><span data-proof-pending>No client results are published yet. </span>Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
   </div>
 </footer>
 `;
@@ -496,13 +496,11 @@ export function board(il) {
   const rows = il.moves.map((m) => ({ ...m, counts: counts(m) }));
   const month = rows.reduce((t, r) => t + r.counts, 0);
   const proven = il.proven_before_this_month + month;
-  const up = month - il.fee;
   const bill = Math.min(100, (il.fee / Math.max(month, il.fee)) * 100).toFixed(1);
   const fill = Math.min(100, (month / Math.max(month, il.fee)) * 100).toFixed(1);
   const grade = (g) => g.charAt(0).toUpperCase() + g.slice(1);
-  const sentence = up > 0
-    ? `This month your Record counted <b class="money">${usd(month)}</b>. Our bill was <b>${usd(il.fee)}</b>. You're up <b class="money">${usd(up)}</b>.`
-    : `This month your Record counted <b class="money">${usd(month)}</b>, under our <b>${usd(il.fee)}</b> bill. So this month is free.`;
+  // An invented example (labelled so where it is shown): it says what a Record shows, never what a client gained.
+  const sentence = "Your Record shows what it counted beside our bill.";
   return `
 <div class="board">
   <p class="board-k">Proven since day one</p>
@@ -511,7 +509,7 @@ export function board(il) {
   <div class="bar" role="img" aria-label="Counted ${usd(month)} against a ${usd(il.fee)} bill" data-reveal><span class="bar-fill" style="width: ${fill}%"></span><span class="bar-bill" style="left: ${bill}%"></span></div>
   <div class="bar-keys"><span class="k-bill" style="left: ${bill}%">Our bill</span><span class="k-measured">Counted</span></div>
   <details class="fold receipts">
-    <summary><span>This month's receipts <span class="tone">· ${rows.length} moves, each called before it went live</span></span></summary>
+    <summary><span>This month's receipts <span class="tone">· ${rows.length} moves, each called before it was made</span></span></summary>
     <div class="fold-body">
       <table class="rcpt">
         <thead><tr><th>Move</th><th>How we know</th><th class="num">Called before</th><th class="num">Measured after</th><th class="num">Counts</th></tr></thead>

@@ -45,8 +45,10 @@ test("the home page, v2: six bands on the Hyros pattern, its own words capped, n
   const words = homeWords(html);
   assert.ok(words <= HOME_WORDS_MAX, `the home page's own words: ${words}, capped at ${HOME_WORDS_MAX}`);
   assert.ok(mock, "the hero's picture is the product: a page of the Profit Record");
-  assert.match(mock, /<span class="mock-url">hubricon\.com\/record<\/span>/);
-  assert.match(mock, /Modeled on published data · Not a client · Not a result/, "the mock carries its label, on the mock");
+  // the bar names a page that exists, the one the mock's figures come from
+  assert.match(mock, /<span class="mock-url">hubricon\.com\/case-study<\/span>/);
+  assert.ok(PAGES.some((p) => p.file === "case-study.html"), "hubricon.com/case-study is a page the build writes");
+  assert.match(mock, /Modeled from public data · Not a client · Not a result/, "the mock carries CLAUDE.md's label, on the mock");
   assert.doesNotMatch(html, /<figure class="exhibit"/, "no exhibit on the home page: the proof's figures are on /case-study");
   assert.doesNotMatch(html, /<svg class="chart /, "no chart: the mock is the hero's picture");
   // what the Hyros pattern has and we must not, because each would be untrue for us today
@@ -56,6 +58,12 @@ test("the home page, v2: six bands on the Hyros pattern, its own words capped, n
   assert.doesNotMatch(seen, /trusted by|\bclients? (include|like)|\d[\d,]*\+? (brands|clients|customers) (use|trust)|tracking \$|\+ ?[\d,]+ more (brands|clients)/i, "no client count, no logo strip, no tracked-dollars counter");
   assert.doesNotMatch(seen, /guarantee|or you don't pay|money back|risk[- ]free/i, "no guarantee: none is on offer at this price until the founder says yes");
   assert.match(seen, /no clients yet/i, "the page says it is new");
+  // a card client makes every move themselves (terms, the card plan): nothing on the page goes live on its own
+  assert.doesNotMatch(html, /goes live|went live/i, "every move is called before the owner makes it, never before it goes live");
+  // the Amazon card names the two files the first read waits for (engine onboarding.CORE_FILES)
+  const core = (read("engine/src/hubricon_engine/onboarding.py").match(/"amazon": \(([^)]*)\)/) || [])[1] || "";
+  assert.match(core, /"business_report", "sku_economics"/, "the engine's Amazon core files");
+  assert.match(section(html, "start"), /<span class="route-s">Your Business Report and SKU Economics\.<\/span>/, "the Amazon card names them");
   assert.doesNotMatch(html, /<form\b/, "no form on the home page: the button is the only thing it asks for");
   assert.doesNotMatch(html, /calendly|\/apply\b|Book your call/i, "no call to book and no calendar, anywhere on it");
   // the pages behind the tabs keep the sections the short first page moved there
@@ -73,12 +81,18 @@ test("the mock is real: each row is the store study's call against what was meas
   assert.deepEqual(rows.map(({ called, measured }) => ({ called, measured })), truth, "the customers' call, each month's, then the quarter: the data's own figures");
   for (const r of rows) assert.equal(r.mark, Math.abs(r.measured / r.called - 1) <= CALL_TOLERANCE ? "hit" : "miss", `${r.called}: marked by the stated rule`);
   assert.ok(rows.some((r) => r.mark === "miss"), "a miss is shown, never hidden");
-  assert.match(mock, new RegExp(`✓ within ${Math.round(CALL_TOLERANCE * 100)}% · ✗ missed by more`), "the rule is printed beside the marks");
+  assert.match(mock, new RegExp(`✓ sold within ${Math.round(CALL_TOLERANCE * 100)}% of the call · ✗ missed by more`), "the rule is printed beside the marks, and says what it measures against");
   assert.match(mock, /<a href="\/case-study">Online Retail II · UCI · CC BY 4\.0 →<\/a>/, "the data is credited as its licence asks, and opens the whole study");
   // the quarter the caption leans on is the figure /case-study prints
   const q = (k) => (read("case-study.html").match(new RegExp(`data-fill="${k}"[^>]*>([^<]*)<`)) || [])[1];
   assert.ok(mock.includes(`<td>${q("store_q_called")}</td><td class="measured">${q("store_q_happened")}</td>`));
-  assert.match(mock, new RegExp(`landed <b>within ${q("store_q_off").replace(".", "\\.")}</b>`));
+  assert.match(mock, new RegExp(`Summed, the quarter landed <b>within ${q("store_q_off").replace(".", "\\.")}</b>\\.`));
+  // a summed hit never stands alone: the caption says how far each product missed, from the data's own
+  // per-month mean absolute error, as a share of what the average product sold
+  const perProduct = ss.demand.calls.map((x) => x.mae.engine / (x.measured / x.products));
+  const lo = Math.round(Math.min(...perProduct) * 100), hi = Math.round(Math.max(...perProduct) * 100);
+  assert.ok(lo > 0 && hi >= lo);
+  assert.match(mock, new RegExp(`Per product, misses averaged <b>${lo === hi ? `${lo}%` : `${lo}–${hi}%`}</b>\\.`), "the per-product truth sits beside the summed one");
 });
 
 test("the strip names only exports the engine reads, and counts the rest", () => {
@@ -109,7 +123,7 @@ test("the price on the page is the checkout's, and blue sits on money alone", ()
   }
   assert.ok(html.includes(`"priceRange": "$${offer.monthly_fee_usd.toLocaleString("en-US")}/month"`), "the structured data states the same price");
   // the accent, in the page's own words, is only ever the money word
-  for (const [, inner] of mainOf(html).matchAll(/class="(?:money|chip-money)"[^>]*>([^<]*)</g)) assert.equal(inner.trim(), "kept.", "blue on the money word, nothing else");
+  for (const [, inner] of mainOf(html).matchAll(/class="(?:money|chip-money)"[^>]*>([^<]*)</g)) assert.equal(inner.trim(), "keeps.", "blue on the money word, nothing else");
 });
 
 test("one action on the home page and in the bar: every button says \"See my numbers →\" and goes to /start", () => {
@@ -239,7 +253,7 @@ test("nothing is blank for want of a scroll: only an armed element or the hero's
 });
 
 test("the case studies say what they are on their own screens", () => {
-  assert.match(mock, /Modeled on published data · Not a client · Not a result/, "the home page's proof, on the mock itself");
+  assert.match(mock, /Modeled from public data · Not a client · Not a result/, "the home page's proof, on the mock itself");
   const cs = read("case-study.html");
   assert.match(cs.slice(cs.indexOf("<main>"), cs.indexOf('id="customers"')), /Modeled on published data · Not a client · Not a result/, "the store study's head");
   for (const [f] of cs.matchAll(/<figure class="exhibit"[\s\S]*?<\/figure>/g)) assert.match(f, /class="label-box"/, "every exhibit carries its label");
