@@ -40,7 +40,9 @@ test("on the one design system, in the one face: no palette, no monospace, hashe
   assert.equal(page.groups("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"), "01234567 89abcdef 01234567 89abcdef 01234567 89abcdef 01234567 89abcdef");
   const own = html.replace(/<!-- build:(nav|foot) -->[\s\S]*?<!-- \/build:\1 -->/g, "");
   assert.doesNotMatch(own, /class="btn\b/, "this page books nothing: the only call on it is the site's own, in the bar");
-  assert.deepEqual([...html.matchAll(/<!-- build:([a-z-]+) -->/g)].map(([, b]) => b), ["nav", "foot"], "the bar and the footer are the site's, built in by scripts/build-pages.mjs; nothing else is");
+  // since v3 (2026-11-30) the page opens on a visual of a check, built from the invented shop's Record
+  // (scripts/pages-v2.mjs, labelled "An invented example"); the page's own reader is never built in
+  assert.deepEqual([...html.matchAll(/<!-- build:([a-z-]+) -->/g)].map(([, b]) => b), ["nav", "verify-visual", "foot"], "the bar, the opening visual and the footer are the site's, built in by scripts/build-pages.mjs; nothing else is");
 });
 
 test("it says plainly what the Seal proves and what it rests on", () => {

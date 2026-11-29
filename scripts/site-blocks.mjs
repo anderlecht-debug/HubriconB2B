@@ -246,9 +246,34 @@ function lessonVideos(lib) {
 function courseTrailers(lib) {
   const out = {};
   for (const c of lib.courses.filter((x) => x.status === "live")) {
+    // Until the trailer exists, the slot opens the course on its own house visual, large on night (the
+    // visual system v3: every page opens on a visual), and says what will play there.
     out[`trailer-${c.slug}`] = c.trailer && c.trailer.src
       ? `\n<div class="lesson-video">${video(c.trailer, `${c.title}: trailer`, `trailer:${c.slug}`)}</div>\n`
-      : `\n<p class="lesson-video-waiting"><span class="label">Trailer</span><span>A two-minute trailer of the whole course will play here.</span></p>\n`;
+      : `
+<div class="course-visual tile-cover night" data-play>
+  <span class="cover-k">${esc([c.audience, `${lessonCount(c)} lessons`].filter(Boolean).join(" · "))}</span>${cover(c.cover, `cv-hero-${c.slug}`)}
+  <p class="lesson-video-waiting"><span class="label">Trailer</span><span>A two-minute trailer of the whole course will play here.</span></p>
+</div>
+`;
+  }
+  return out;
+}
+
+/** A house visual on its own, large on night: a page that tells a course's story opens on it. */
+export function houseVisual(kind, id, k) {
+  return `<div class="course-visual tile-cover night" data-play><span class="cover-k">${esc(k)}</span>${cover(kind, id)}</div>`;
+}
+
+/* Each course's one-page card opens on the same house visual, small, beside its header; on paper it is left off. */
+function cardVisuals(lib) {
+  const out = {};
+  for (const c of lib.courses.filter((x) => x.status === "live")) {
+    out[`card-visual-${c.slug}`] = `
+<div class="card-visual tile-cover night" data-play aria-hidden="true">
+  <span class="cover-k">${esc(c.title)}</span>${cover(c.cover, `cv-card-${c.slug}`)}
+</div>
+`;
   }
   return out;
 }
@@ -537,6 +562,13 @@ export function siteBlocks() {
     "film-store": film(lib.films.store_study, "store_film"),
     ...lessonVideos(lib),
     ...courseTrailers(lib),
+    ...cardVisuals(lib),
+    // /learn opens on every live course's cover, each a link to its course (a planned one links nowhere, so it is not here)
+    "hub-visual": `
+<div class="hub-mosaic">${lib.courses.filter((c) => c.status === "live").map((c) => `
+  <a class="tile-cover night" href="${c.path}" data-play><span class="cover-k">${esc(c.title)}</span>${cover(c.cover, `cv-mosaic-${c.slug}`)}</a>`).join("")}
+</div>
+`,
     ...optins(lib),
     wall: wall(json("data/testimonials.json").testimonials),
     board: board(json("data/scoreboard-illustration.json")),

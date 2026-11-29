@@ -130,7 +130,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 }
 
 /* Fig. 1 · the stage: the showpiece, full width and dark */
-.hero-grid { align-items: end; }
+.hero-grid { align-items: center; }
 .stage { padding-block: var(--s-8); }
 .stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-4); }
 .stage-head h2 { margin-top: var(--s-3); font-size: var(--t-display-s); max-width: 24ch; }
@@ -245,14 +245,20 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
     <div>
       <p class="label">For ecommerce brands that outsource production</p>
       <h1 id="headline">Your supplier promised a date. <span class="tone">Know the real one before you order.</span></h1>
-    </div>
-    <div>
       <p class="lede">A late order means stockouts, rushed air freight, and cash tied up in extra stock just in case. You can track a shipment once it leaves your supplier, but the weeks before that are a guess. Hubricon pools order dates from brands that use the same suppliers, so you can see the delay coming.</p>
       <div class="cta">
         <a class="btn btn-lg" href="#yours">Get your free lateness report <span class="arrow" aria-hidden="true">→</span></a>
         <a class="text-link" href="/start">See my numbers →</a>
       </div>
       <p class="cta-note" style="margin-top:var(--s-3)">Free. Three dates per order, nothing else.</p>
+    </div>
+    <div class="vsplit-visual">
+<!-- build:lateness-visual --><div class="course-visual tile-cover night" data-play><span class="cover-k">The Late Supplier · how busy runs late</span><svg class="cover-art" viewBox="0 0 320 180" aria-hidden="true">
+      <path class="cv-grid" d="M20 160 H300"/>
+      <path class="cv-guide" d="M206 160 V24"/>
+      <path class="cv-line draw" pathLength="1" style="--delay:0ms" d="M20 152 C 120 150, 180 142, 206 122"/>
+      <path class="cv-leak draw" pathLength="1" style="--delay:900ms" d="M206 122 C 238 98, 262 64, 286 20"/>
+      <circle class="cv-bluedot fade" style="--after:1500ms" cx="286" cy="20" r="5"/></svg></div><!-- /build:lateness-visual -->
     </div>
   </div>
 </section>
@@ -456,6 +462,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 </footer>
 
 <script type="module" src="/assets/lateness.js"></script>
+<script defer src="/assets/visuals.js"></script>
 <script type="module" src="/assets/lateness-report.js"></script>
 </body>
 </html>

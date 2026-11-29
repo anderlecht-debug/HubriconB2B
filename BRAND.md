@@ -9,6 +9,48 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-11-29: v3, Hyros's level of visualization
+
+Hagen Simmons, 29 November 2026, verbatim: "The changes look better, but they're not complete yet.
+Really harp on the level of visualization that he adds. I really want it to look just like that. On all
+levels of the site."
+
+Where this section and anything below disagree, this section wins. The honesty rules are not amended:
+every number a piece shows comes from `data/` or is labelled for what it is ("Modeled from public data",
+"Simulated", "An invented example"), and the generators refuse to draw figures without that label.
+
+- **Two rules relaxed, by his instruction, and only these two.**
+  (a) *The hero sequence may cycle.* A hero's sequence of product screens (`.reel`) cycles while it is on
+  screen, as hyros.com's does, and a headline word bound to it (`.rotor`) changes with its screens. It
+  pauses when it is off screen or the tab is hidden, carries a pause button and steps a reader can pick,
+  and shows one still frame, its first screen finished, under `prefers-reduced-motion` or without script.
+  Everything else still plays once and stays still.
+  (b) *One full-bleed band a page may use the blue as its ground* (`.fullbleed`), with soft waves a step
+  lighter. Everywhere else the blue stays on money and the leak; where Hyros sets its accent on any word
+  (a headline chip, a featured card, a centre tile), we set **ink** (`.chip-ink`, `.mcard-lead`, the lead
+  tile), so the blue keeps meaning money.
+- **Still the rule:** the finished still frame is in the HTML; nothing is blank before it plays; a rule
+  that hides or moves anything names a state only the script sets (`.armed`, `.v-play`, `.is-live`,
+  `.is-build`, `.is-point`); colours are the tokens and nothing else (`scripts/visuals.test.mjs`).
+- **The pieces** (one generator each in `scripts/visuals.mjs`, styles in `/assets/hubricon.css`, motion in
+  `/assets/visuals.js`, every one shown in `lab/visuals.html`, which is never deployed): the hero sequence
+  in a browser frame on a waved panel, its screens a table (their number, ours, a mark), a flow (a source,
+  wires carrying figures, where they land), a ledger (a big figure counting to its total as the lines
+  add up) and a run log (a typed loading state, a command, lines that print), each ending on a caption
+  whose second half is the point, set in a chip as the screen lands; the rotor; the prompt card around
+  the button; name chips; the ruled eyebrow; the headline chip that wipes in; stat cards with ruler
+  gauges inside corner brackets; the isometric layer stack with tiles, a leader line and a callout; giant
+  rows; counters; the full-bleed band with numbered routing cards; the blueprint sheet (grid paper,
+  numbered and lettered rulers, registration crosshairs, a title block) with an app frame, a night console
+  and a worklist; the dashboard (KPI tiles with sparklines, a chart with the reader's own toggle, a
+  table); the terminal (prompt, display headline with a block caret, a copyable command, a numbered list
+  and a log that prints once, a status bar); the close card; the dock, the one button docked at the
+  window's foot once the hero has gone by; glyphs (one line set, 24 × 24), glyph tiles, flags, steps and
+  the split button.
+- **Content-agnostic.** Every piece takes its rows, captions, tiles and labels as data, because what
+  Hubricon sells is being decided in parallel; a page bakes its pieces from its own data the way
+  `scripts/build-pages.mjs` bakes the house charts.
+
 ## Amended by the founder, 2026-11-28: v2, the Hyros pattern
 
 Hagen Simmons, 28 November 2026, verbatim: "I really need us to change the UI. Right now it's just

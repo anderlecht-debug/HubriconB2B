@@ -25,3 +25,5 @@ brand
 /.githooks
 /.github
 /.claude
+# The visual system's gallery (scripts/visuals-lab.mjs, BRAND.md v3): a lab page, never deployed.
+/lab

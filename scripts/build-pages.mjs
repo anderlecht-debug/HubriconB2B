@@ -27,6 +27,7 @@ import { monteCarloSVG, staircaseSVG, agingSVG, agingStripSVG, fitSVG, profitSVG
 import * as priceCurve from "../assets/price-curve.mjs";
 import { STORAGE } from "./case-study.mjs";
 import { siteBlocks } from "./site-blocks.mjs";
+import { homeBlocks, offerBlocks, howBlocks, caseBlocks, textPageBlocks } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -78,7 +79,7 @@ export function figures(rc, mc, cs) {
   const sm = shopifyMarginFigures(json("data/learn-shopify-margin.json"), rc);
   const om = operatorsMathFigures(json("data/learn-operators-math.json"), rc);
   const st = storeFigures(json("data/store-study.json"));
-  const home = homeFigures(json("data/store-study.json"), json("data/offer.json"));
+  const home = homeBlocks();
   const lsup = lateSupplierFigures(json("data/learn-late-supplier.json"));
   const blocks = {
     ...lsup.blocks,
@@ -89,6 +90,10 @@ export function figures(rc, mc, cs) {
     ...om.blocks,
     ...st.blocks,
     ...home.blocks,
+    ...offerBlocks(),
+    ...howBlocks(),
+    ...caseBlocks(),
+    ...textPageBlocks(),
     ...siteBlocks(),
     attribution: "\n" + read("scripts/blocks/attribution.html").trim() + "\n",
     "mc-mood-wide": monteCarloSVG(mc, { id: "mc-mood-w", w: 560, h: 440, m: { t: 8, r: 8, b: 8, l: 8 }, variant: "mood" }),
@@ -529,123 +534,10 @@ function storeFigures(ss) {
   };
 }
 
-/**
- * The home page's figures (v2, 2026-11-28: the founder's "Do exactly what Hyros .com does"). Every
- * number the home page prints comes from here:
- *   - the hero's mock, a page of the Profit Record: the store study's calls (data/store-study.json),
- *     each with what the store's own later orders measured, and a mark per row. A miss is marked
- *     and kept, never left out;
- *   - the strip of exports, from the engine's own parser registry (engine/.../ingest/__init__.py),
- *     so it names only files the engine reads;
- *   - the four counters, from the store study;
- *   - the price, from data/offer.json.
- */
-// A call is marked ✓ when what happened landed within this share of it, ✗ when it missed by more.
-// Round, stated on the mock beside the marks, and not tuned: at this line two of the five rows miss.
-export const CALL_TOLERANCE = 0.10;
-// The strip's chips: what an owner calls each export, and the parsers that read it.
-export const FILE_CHIPS = [
-  ["Shopify orders", ["shopify_orders"]],
-  ["Shopify products", ["shopify_products"]],
-  ["Amazon Business Report", ["business_report"]],
-  ["Amazon Ads", ["ppc_campaign", "ppc_search_terms"]],
-  ["Meta Ads", ["meta_ads"]],
-  ["Google Ads", ["google_ads_campaign", "google_ads_search_terms"]],
-];
-/** The exports the engine reads: the keys of its PARSERS, less the cost template, which is ours, not a platform's. */
-export function engineExports() {
-  const src = read("engine/src/hubricon_engine/ingest/__init__.py");
-  const body = (src.match(/^PARSERS = \{([\s\S]*?)^\}/m) || [])[1];
-  if (!body) throw new Error("home: no PARSERS in engine/src/hubricon_engine/ingest/__init__.py");
-  return [...body.matchAll(/^\s*"([a-z_]+)":/gm)].map(([, k]) => k).filter((k) => k !== "cogs");
-}
-
-function homeFigures(ss, offer) {
-  const n = (v) => Math.round(v).toLocaleString("en-US");
-  const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const short = (s) => { const [, m, d] = s.split("-").map(Number); return `${MON[m - 1].slice(0, 3)} ${d}`; };
-  // the gap, said as it was and rounded down to a tenth of a percent, the same way /case-study says it
-  const gap = (called, measured) => {
-    const g = measured / called - 1;
-    return `${g >= 0 ? "+" : "−"}${(Math.floor(Math.abs(g) * 1000) / 10).toFixed(1)}%`;
-  };
-  const hit = (called, measured) => Math.abs(measured / called - 1) <= CALL_TOLERANCE;
-  const c = ss.customers, d = ss.demand, q = d.quarter;
-  const weeks = Math.floor(c.holdout_weeks);
-  const rows = [
-    { what: "Repeat orders", sub: `all customers · ${weeks} weeks`, called: c.called, measured: c.measured },
-    ...d.calls.map((x) => ({ what: `${MON[+x.month.slice(5, 7) - 1]} units`, sub: `top ${d.top_n} · called ${short(x.called_on)}`, called: x.called, measured: x.measured })),
-  ];
-  const total = { what: `${MON[+d.calls[0].month.slice(5, 7) - 1].slice(0, 3)}–${MON[+d.calls.at(-1).month.slice(5, 7) - 1].slice(0, 3)} units`, sub: "three months, summed", called: q.called, measured: q.measured };
-  if (d.calls.reduce((t, x) => t + x.called, 0) !== q.called || d.calls.reduce((t, x) => t + x.measured, 0) !== q.measured) {
-    throw new Error("home: the quarter is not the sum of its months; rerun engine/scripts/store_case_study.py");
-  }
-  // The quarter's sum hides how far each product missed: per month, the engine's mean absolute
-  // miss per product, as a share of what the average product sold (data/store-study.json
-  // demand.calls mae.engine). The caption says both, so a summed hit never reads as a per-product one.
-  const perProduct = d.calls.map((x) => x.mae.engine / (x.measured / x.products));
-  const missLo = Math.round(Math.min(...perProduct) * 100), missHi = Math.round(Math.max(...perProduct) * 100);
-  const misses = missLo === missHi ? `${missLo}%` : `${missLo}–${missHi}%`;
-  const verdict = (r) => hit(r.called, r.measured)
-    ? `<span class="verdict hit" title="Within ${Math.round(CALL_TOLERANCE * 100)}% of the call"><i aria-hidden="true">✓</i>${gap(r.called, r.measured)}</span>`
-    : `<span class="verdict miss" title="Missed by more than ${Math.round(CALL_TOLERANCE * 100)}%"><i aria-hidden="true">✗</i>${gap(r.called, r.measured)}</span>`;
-  const tr = (r, i) => `<tr class="fade" style="--after:${300 + i * 140}ms"><td>${r.what}<small>${r.sub}</small></td><td>${n(r.called)}</td><td class="measured">${n(r.measured)}</td><td>${verdict(r)}</td></tr>`;
-  // the blueprint around it: grid paper, crosshairs at the corners, a ruler along the top
-  const ruler = [0, 1, 2, 3, 4].map((i) => `<span style="left:${i * 20}%">${i * 100}</span>`).join("");
-  const record = `
-<div class="proof-panel gridpaper xh">
-<div class="ruler" aria-hidden="true">${ruler}</div>
-<figure class="hero-fig" data-play="load">
-<div class="mock" role="group" aria-labelledby="mock-cap">
-  <div class="mock-bar"><span class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mock-url">hubricon.com/case-study</span><span class="mock-tag">Fig. 01</span></div>
-  <div class="mock-scroll">
-  <table class="mock-table">
-    <thead><tr><th scope="col">The call</th><th scope="col">Called before</th><th scope="col">Measured after</th><th scope="col"><span class="sr">Landed?</span></th></tr></thead>
-    <tbody>
-      ${rows.map(tr).join("\n      ")}
-    </tbody>
-    <tfoot>${tr(total, rows.length)}</tfoot>
-  </table>
-  </div>
-  <p class="mock-legend">✓ sold within ${Math.round(CALL_TOLERANCE * 100)}% of the call · ✗ missed by more</p>
-  <p class="mock-cap" id="mock-cap">Summed, the quarter landed <b>within ${gap(q.called, q.measured).slice(1)}</b>. Per product, misses averaged <b>${misses}</b>.</p>
-  <p class="mock-foot"><span class="label label-box">Modeled from public data</span><a href="/case-study">${ss.source.name} · UCI · ${ss.source.licence} →</a></p>
-</div>
-</figure>
-</div>
-`;
-  const parsers = engineExports();
-  for (const [, keys] of FILE_CHIPS) for (const k of keys) if (!parsers.includes(k)) throw new Error(`home: the strip names ${k}, which the engine does not read`);
-  const named = new Set(FILE_CHIPS.flatMap(([, keys]) => keys));
-  const more = parsers.filter((k) => !named.has(k)).length;
-  const files = `
-<div class="chips">${FILE_CHIPS.map(([t]) => `<span class="chip">${t}</span>`).join("")}${more ? `<span class="chip chip-more">+ ${more} more</span>` : ""}</div>
-`;
-  const worst = d.calls.reduce((w, x) => (Math.abs(x.measured / x.called - 1) > Math.abs(w.measured / w.called - 1) ? x : w));
-  const counter = (i, fig, what) => `
-  <div class="counter" data-reveal style="--d: ${i * 90}ms"><span class="mono-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><b data-count>${fig}</b><span class="ruler" aria-hidden="true"></span><p>${what}</p></div>`;
-  const counters = `
-<div class="counters">${[
-    [n(ss.store.order_lines), "order lines from one real store"],
-    [n(c.customers_at_cut), `customers' repeat orders, called ${weeks} weeks ahead`],
-    [n(d.top_n * d.calls.length), "best-seller months called ahead"],
-    [gap(worst.called, worst.measured).slice(1), "its worst monthly miss, shown"],
-  ].map(([fig, what], i) => counter(i, fig, what)).join("")}
-</div>
-`;
-  const fee = `$${n(offer.monthly_fee_usd)}`;
-  const jsonld = `<script type="application/ld+json">
-${JSON.stringify({
-    "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
-    description: "For Shopify and Amazon brands: every move Hubricon finds, called and sealed before the brand makes it, and graded on the brand's later reports. Paid on the page, cancelled any time, online.",
-    priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
-  }, null, 2)}
-</script>`;
-  return {
-    blocks: { "home-record": record, "home-files": files, "home-counters": counters, "home-jsonld": jsonld },
-    fill: { offer_fee: fee },
-  };
-}
+/* The home page since 2026-11-30 (the referee, on the visual system's pieces) is built by
+   scripts/pages-v2.mjs, with the store study's calls, the inputs strip and the price. Its tolerance, the
+   engine's parser list and the lab's chips live there, and are re-exported here for every import. */
+export { CALL_TOLERANCE, FILE_CHIPS, engineExports } from "./pages-v2.mjs";
 
 /**
  * The Operator's Math's figures (/learn/operators-math). Every number is the engine's, computed by
@@ -809,13 +701,16 @@ export function mainWords(html) {
   return i < 0 || j < 0 ? 0 : visibleWords("<body>" + html.slice(i, j));
 }
 
-/** The home page's own words (v2, 2026-11-28): <main> as a visitor reads it, less the mock's data
-    (its browser bar and its table: figures, not copy) and what is drawn for the eye alone
-    (aria-hidden: the ruler's marks, the counters' indices). Its caption and label still count. */
+/** The home page's own words (v2, 2026-11-28; the referee's sequence since 2026-11-30): <main> as a
+    visitor reads it on load, less the mock's data (a frame's browser bar, a screen's table: figures, not
+    copy), the sequence's other screens (one is on screen at a time; the still frame is what loads), and
+    what is drawn for the eye alone (aria-hidden: the ruler's marks, the counters' indices). The on-screen
+    caption, the label and the steps still count. */
 export function homeWords(html) {
   const h = html
-    .replace(/<div class="mock-bar">[\s\S]*?<\/div>/g, " ")
-    .replace(/<table class="mock-table">[\s\S]*?<\/table>/g, " ")
+    .replace(/<div class="(?:mock-bar|wbar)">[\s\S]*?<\/div>/g, " ")
+    .replace(/<table class="(?:mock-table|rs-table)">[\s\S]*?<\/table>/g, " ")
+    .replace(/<section class="reel-screen[^"]*"[^>]*aria-hidden="true" inert>[\s\S]*?<\/section>/g, " ")
     .replace(/<(span|div)\b[^>]*\baria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g, " ");
   return mainWords(h);
 }
@@ -842,7 +737,7 @@ export function build(html, built, { requireAllFills = false, name = "page" } = 
 }
 
 // Figures only /honesty prints, and the home page's price.
-const OTHER_PAGES_ONLY = new Set(["who_lower", "silence_share", "silence_on", "offer_fee"]);
+const OTHER_PAGES_ONLY = new Set(["who_lower", "silence_share", "silence_on", "offer_fee", "charge_line"]);
 
 export const PAGES = [
   { file: "index.html" },
@@ -869,12 +764,15 @@ export const PAGES = [
   { file: "learn/capital-and-cash-card.html" },
   { file: "learn/shopify-margin-card.html" },
   { file: "learn/operators-math-card.html" },
+  // Built since v3 (2026-11-30) for the visual each opens on; both are noindex, and neither is in the sitemap
+  { file: "call.html", sitemap: false },
+  { file: "lateness.html", sitemap: false },
 ];
 
 /** The sitemap: every public page the build knows, by its clean URL. The client's own pages and the noindex ones stay out. */
 export function sitemap(pages = PAGES) {
   const url = (f) => `https://www.hubricon.com/${f.replace(/(^|\/)index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "")}`;
-  const urls = pages.map((p) => p.file).filter((f) => f !== "portal.html" && !/<meta name="robots" content="noindex">/.test(read(f)))
+  const urls = pages.filter((p) => p.sitemap !== false).map((p) => p.file).filter((f) => f !== "portal.html" && !/<meta name="robots" content="noindex">/.test(read(f)))
     .map((f) => `  <url><loc>${url(f)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }

@@ -1,0 +1,9 @@
+{
+  "about": "What an owner can hand over to start, as the home page's strip names it: only what works today (the coordinator's brief for the referee pages, 2026-11-29). An engine export names the engine's parsers that read it, and scripts/build-pages.test.mjs checks each one exists. A file /start reads in the browser names that reader; the test reports a todo until assets/start.js reads it (the referee /start is built on its own branch). Read by scripts/pages-v2.mjs.",
+  "inputs": [
+    { "chip": "Any bank's statement (CSV)", "read_by": "start", "marker": "bank" },
+    { "chip": "Shopify", "read_by": "engine", "parsers": ["shopify_orders", "shopify_products"] },
+    { "chip": "Amazon", "read_by": "engine", "parsers": ["business_report", "sku_economics"] },
+    { "chip": "or five prices, typed", "read_by": "start", "marker": "five" }
+  ]
+}
