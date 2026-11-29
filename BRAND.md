@@ -316,8 +316,10 @@ Built from data in `scripts/site-blocks.mjs` (since 2026-10-01):
 
 ### Labels that never come off
 
-Every proof screen carries **Modeled from public data · Not a client · Not a result**.
-Every estimate says "estimate" beside it. Ranges, never points, rounded down. An
+Every proof screen names its source: **Modeled from public data**, **Simulated**, **An invented
+example**. It says what the figure is, never what it isn't (the founder, 2026-11-29: "I also
+don't want to tell them that it's not"; `CLAUDE.md`, "Each thing says what it is"), so the old
+"· Not a client · Not a result" halves are gone. Every estimate says "estimate" beside it. Ranges, never points, rounded down. An
 illustration says it is one.
 
 ### Email (since 2026-10-01)
@@ -342,8 +344,8 @@ the rules above change in four places, and nowhere else:
   the one button is the upload's own (**Send my Products file →**, or **Open my upload page →**
   for Amazon). Every other page's button leads here; its words are the reskin's amendment of
   the same day.
-- **One page, four states, one button each.** A, arrive: the headline, one promise line, the
-  label *New. No clients or results yet.*, one drop zone and the three clicks that export the
+- **One page, four states, one button each.** A, arrive: the headline, one promise line, one drop
+  zone and the three clicks that export the
   file. B, their numbers: the file read in this browser, nothing uploaded, beside the button
   and *$1,000 a month. Cancel any time, online.* C, paid: the upload zone. D, not paid: their
   numbers and the button again, under one line that says only what the server confirmed. Each

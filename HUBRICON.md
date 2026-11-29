@@ -459,13 +459,31 @@ that bulky items are charged; Amazon's own page not re-read. The storage utiliza
 modelled.
 
 **Not true, and never to be implied:** there are **zero paying customers and zero
-published results**. `/results` redirects to `/honesty`, which says so first; no page carries a results wall
+published results**. `/results` redirects to `/honesty`, which leads with how every number on the site is made; no page carries a results wall
 until a client fills one (the founder took the empty wall off on 2026-10-01: it "only hurts us"). No testimonial,
 logo, client count or dollar result may appear until a real one exists. Industry
 statistics on the site are labelled as arithmetic from named, interested sources,
 because research found no independent study behind any of them — and one claim
 ("40% of reimbursements die unfiled") was deleted outright because its citation
 chain is broken.
+
+**Each thing says what it is, never what it isn't, and never claims more than it is**
+(the founder, 2026-11-29: "we have no trust by us saying that we have no clients we're
+losing out on them. Get rid of that, but do not lie to them. At no part of the website do I
+want to lie to the customers saying that anything is proven, but I also don't want to tell
+them that it's not. That's bad practice."). The fact above stays true and stays here; the
+site no longer announces it. A figure names its source ("Modeled from public data",
+"Simulated", "An invented example"), because without that a reader could take it for a
+client's result: that is description, not a disclaimer, and it stays. What goes, from every
+public page: "no clients", "no client results", "not a client", "not a result", "no paying
+client", "no measured result", "Hubricon is new", "we say that first", and every sentence,
+FAQ entry or heading whose job is to announce an absence. What never appears either: a client
+count, a testimonial, a logo, "proven" or "results" as a claim, "trusted by", "our clients".
+What we promise and do not promise about outcomes ("We do not promise a result") is a term,
+not an apology, and stays. A limit of the method is said as what it rests on (the Seal is
+dated by Hubricon's own clock; public data sees a listing's outside). This replaces "says so
+first" here and in `HUBRICON_SPEC.md`; `scripts/says-what-it-is.test.mjs` checks every
+served page.
 
 Every judge across three rounds named the same thing as the largest remaining gap:
 the missing client results. No copy closes that. Only the first five brands do.
