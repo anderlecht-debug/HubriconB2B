@@ -152,7 +152,13 @@ def cmd_clients(_args):
 
 
 def _ingest_client(db, client: dict, reparse: bool = False, upload_id: str | None = None) -> tuple[int, int]:
-    """Parse this client's pending uploads; returns (parsed, failed)."""
+    """Parse this client's pending uploads; returns (parsed, failed).
+
+    A bank statement or a price list (ingest.BY_HAND_KINDS) is left exactly
+    as it is: the intake read it when it landed, no parser here reads it, and
+    re-parsing it would only mark a file the client already saw as Read as
+    one that needs a fix."""
+    from .ingest import BY_HAND_KINDS
     statuses = ["uploaded", "parsed", "failed"] if reparse else ["uploaded"]
     q = db.table("uploads").select("*").eq("client_id", client["id"]).in_("status", statuses)
     if upload_id:
@@ -162,6 +168,9 @@ def _ingest_client(db, client: dict, reparse: bool = False, upload_id: str | Non
     parsed = failures = 0
     for upload in uploads:
         label = f"{upload['report_type']} {upload['original_filename']}"
+        if upload["report_type"] in BY_HAND_KINDS:
+            print(f"  by hand {label}: read when it landed; prepared through the inner loop, never parsed here")
+            continue
         try:
             data = storage.download(db, upload["storage_path"])
             # one export may feed two tables (Shopify's products export is

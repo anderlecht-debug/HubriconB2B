@@ -592,6 +592,9 @@ const afterPayment = (() => {
       const put = await fetch(target.signed_url, { method: "PUT", headers: { "content-type": "text/csv" }, body: blob });
       if (!put.ok) throw new Error(`The store refused the file (${put.status}). Drop it again.`);
       const done = await intake({ t: token, action: "complete", upload_ids: [target.upload_id] });
+      // a bank statement or price list is read as it lands; one refused comes back with its sentence
+      const no = (done.refused || []).find((r) => r.upload_id === target.upload_id);
+      if (no) throw new Error(no.problem);
       if (!(done.completed || []).includes(target.upload_id)) throw new Error("The file did not arrive. Drop it again.");
       sent[type] = "sent";
       delete carried[type];

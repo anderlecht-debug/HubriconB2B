@@ -59,6 +59,14 @@ PARSERS = {
     "google_ads_search_terms": google_ads_search_terms,
 }
 
+# The owner-operator's two uploads (the referee offer, 29 Nov 2026): a bank
+# statement rewritten to Date,Description,Amount and the prices typed on
+# /start. The intake admits both and no parser here reads either, on purpose:
+# api/intake.js reads each in full when it lands (lib/intake.js BY_HAND and
+# settleByHand), and the moves they lead to are prepared by hand through the
+# inner loop (docs/agents/INNER_LOOP.md). Ingest leaves them where they are.
+BY_HAND_KINDS = frozenset({"bank_statement", "price_list"})
+
 
 def parse_all(report_type: str, df: pd.DataFrame, upload: dict) -> list[tuple[str, list[dict], str]]:
     """Run the parser for report_type and return its output as a list of

@@ -7,6 +7,11 @@ falls behind — the client just gets "unknown report_type" after picking
 their files, or a card whose file nothing will ever read. These tests read
 the JS and the HTML as text and hold the four together.
 
+Two report types have no parser on purpose: the owner-operator's bank
+statement and price list (ingest.BY_HAND_KINDS), which the API reads itself
+the moment they land (lib/intake.js settleByHand). They are held to the API,
+the constraint and the cards like every other type.
+
 The last test is the one that earns its keep: the browser checks a picked
 file's header against the same required columns the parser will demand, so
 the client learns their export is wrong while the Shopify tab is still open
@@ -20,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from hubricon_engine.ingest import PARSERS
+from hubricon_engine.ingest import BY_HAND_KINDS, PARSERS
 
 ROOT = Path(__file__).resolve().parents[2]
 INTAKE_JS = (ROOT / "api" / "intake.js").read_text()
@@ -60,8 +65,9 @@ def _required_synonyms(report_type: str) -> list[list[str]]:
     return [rule["synonyms"] for rule in spec.values() if rule.get("required")]
 
 
-def test_the_api_admits_exactly_the_report_types_that_have_parsers():
-    assert _js_string_set("REPORT_TYPES") == set(PARSERS)
+def test_the_api_admits_exactly_the_report_types_that_have_parsers_and_the_two_read_by_hand():
+    assert _js_string_set("REPORT_TYPES") == set(PARSERS) | BY_HAND_KINDS
+    assert not BY_HAND_KINDS & set(PARSERS), "a kind read by hand has no engine parser"
 
 
 def test_the_check_constraint_admits_exactly_those_report_types():
@@ -69,7 +75,18 @@ def test_the_check_constraint_admits_exactly_those_report_types():
     latest = max((p for p in MIGRATIONS.glob("*.sql")
                   if "uploads_report_type_check" in p.read_text()), key=lambda p: p.name)
     body = re.search(r"report_type in \((.*?)\)\)", latest.read_text(), re.S).group(1)
-    assert set(re.findall(r"'([^']+)'", body)) == set(PARSERS)
+    assert set(re.findall(r"'([^']+)'", body)) == set(PARSERS) | BY_HAND_KINDS
+
+
+def test_the_kinds_read_by_hand_are_the_same_two_everywhere():
+    lib = (ROOT / "lib" / "intake.js").read_text()
+    by_hand = re.search(r'export const BY_HAND = \{ platform: "any", kinds: \[(.*?)\] \};', lib).group(1)
+    assert set(re.findall(r'"(\w+)"', by_hand)) == BY_HAND_KINDS
+    assert {"bank_statement"} <= _js_string_set("RANGE_SCOPED") and {"price_list"} <= _js_string_set("SNAPSHOT_SCOPED")
+    on_page = set(_card_types())
+    assert BY_HAND_KINDS <= on_page, "an owner-operator can send both from the upload page"
+    for kind in BY_HAND_KINDS:
+        assert f'data-type="{kind}" data-platform="any"' in INTAKE_HTML, f"the {kind} card is the owner-operator's alone"
 
 
 def test_every_card_on_the_page_is_a_report_type_the_api_takes():
@@ -136,13 +153,14 @@ def test_every_card_says_what_it_gives_the_models():
 
 def test_every_report_type_has_a_name_the_client_reads():
     names = _js_object_keys(INTAKE_LIB, "CARD_NAME")
-    for report_type in PARSERS:
+    for report_type in [*PARSERS, *BY_HAND_KINDS]:
         card = "ppc" if report_type.startswith("ppc_") else report_type
         assert card in names, f"{report_type} failing to parse would be described without its card's name"
 
 
 def test_read_means_parsed():
-    """The upload landing is 'received'; only the parser's success is 'Read'."""
+    """The upload landing is 'received'; only the parser's success is 'Read' (for the two kinds
+    read by hand, the server's own read of every row, lib/intake.js settleByHand)."""
     status = re.search(r"const STATUS = \{(.*?)\};", INTAKE_LIB, re.S).group(1)
     assert 'uploaded: "received"' in status and 'parsed: "parsed"' in status and 'failed: "failed"' in status
     words = re.search(r"const STATE_WORD = \{(.*?)\};", INTAKE_HTML, re.S).group(1)

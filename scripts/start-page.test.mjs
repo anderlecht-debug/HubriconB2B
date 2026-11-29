@@ -254,12 +254,12 @@ test("a bank file is kept and sent only as lib/bank.js's rewrite: dates, descrip
   // and the page says so, in one line, where it happens
   assert.match(band("paid").body, /<p class="cta-note" id="paid-only" hidden>From a bank file, only the dates, descriptions and amounts are sent\.<\/p>/);
   assert.match(afterPay, /\$\("paid-only"\)\.hidden = lane !== "bank";/);
-  // what bankUpload produces, on every made-up statement: the three columns (or debit and credit), digit runs masked
+  // what bankUpload produces, on every made-up statement: exactly the three columns, digit runs masked
   for (const f of BANKS) {
     const got = start.readExport(f, bankFile(f));
     const out = start.bankUpload(got.parsed);
     const head = out.split("\n")[0];
-    assert.ok(head === "Date,Description,Amount" || head === "Date,Description,Debit,Credit", `${f}: ${head}`);
+    assert.equal(head, "Date,Description,Amount", f);
     for (const rec of bank.parseCsv(out).slice(1)) assert.doesNotMatch(rec.cells[1], /\d{6,}/, f);
     assert.doesNotMatch(out, /000123456789|Account Number|Member Number|Card No\./, f);
   }
