@@ -22,11 +22,13 @@ model change.
 - **The moat test.** Every commit body carries `Moat: tech`, `network`, `scale`,
   `brand`, or `none (why)`.
 - **One client's data never advises another** without the consent the terms name (§10).
-- **The home page meets the Hormozi standard:** one action ("Book your call →", to
-  `/apply`, the only button), no proof that does not exist, and since 2026-10-01 evening (the
-  founder's call, recorded in `HUBRICON_SPEC.md`, "Amended by the founder") a short first page:
-  five bands (the promise, the proof, the offer, the library strip, the call), its own words
-  capped by the test. Every other section lives on the page under its tab: Proof is
+- **The home page meets the Hormozi standard:** one action ("See my numbers →", to
+  `/start`, the only button; no call to book and no calendar anywhere since 2026-11-28), no
+  proof that does not exist, and since 2026-11-28 (the founder's call, recorded in
+  `HUBRICON_SPEC.md`, "Amended by the founder", and `BRAND.md`, "v2") the Hyros pattern: six
+  bands (the promise beside a product mock of real calls, the files, four counters, the giant
+  words, where you sell, the button again), under 220 words of its own, capped by the test.
+  Every other section lives on the page under its tab: Proof is
   `/case-study`, How it works is `/how-it-works`, The offer is `/offer`, Education is `/learn`,
   Trust opens the pages that say it. No results wall and no Results tab until a client's dated
   consent fills a frame. A planned course says Planned and links nowhere; an empty video slot

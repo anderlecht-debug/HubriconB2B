@@ -9,6 +9,58 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-11-28: v2, the Hyros pattern
+
+Hagen Simmons, 28 November 2026, verbatim: "I really need us to change the UI. Right now it's just
+so basic. Not eye-catching, too many words. When in reality, a good landing page isn't like that. Do
+exactly what Hyros .com does. Alex Becker uses Claude Code to do everything on his landing page, on
+his very own. And I want to kind of take what he did and put the Hubricon twist on it." Later the same
+day: "make sure you see their main landing page not the email intake. Their landing page is literally
+beautiful and perfect for our cold calls. Like I said though, get rid of Calendly. It does not have a
+place on our site anymore."
+
+Where this section and anything below disagree, this section wins. The honesty rules in `HUBRICON.md`
+are not amended: nothing untrue on the page.
+
+- **The look.** Warm paper (`--paper` #f8f7f3, `--paper-2` #f0eee8, a white `--paper-3` for a sheet
+  lifted off it, such as the product mock), warm hairlines (`--rule` #e6e3db, `--rule-2` #d3cfc4). Ink
+  stays #0a0e17 and the button stays ink. The blue stays #0b5fff, on money and the leak only: on the home
+  page it is the one money word, "kept", and the money chip (a word set in a filled blue box) is for
+  money words only.
+- **Three faces.** h1 and h2, and the giant words, in **Newsreader** on its display optical size, regular
+  weight (`--font-display`); chosen 2026-11-28 over Source Serif 4 and Young Serif on frames of the real
+  hero, because its display cut is the sharpest and narrowest of the three, which reads as an instrument
+  and fits the headline in two lines. Inter 400/600 for everything a reader reads, unchanged. **Geist Mono**
+  (`--font-mono`) for eyebrows, table heads, figure labels, counters' indices and tags. Never mono for a
+  hash or for prose.
+- **Blueprint, as our own language.** Grid paper behind a figure (`.gridpaper`), a ruler with ticks along
+  it (`.ruler`), crosshair marks at a frame's corners (`.xh`, and on every `.exhibit`), and "Fig. 01"
+  labels in mono (`.fig-k`). Decoration that measures, never ornament.
+- **The pieces v2 adds** (all in `/assets/hubricon.css`): the product mock (`.mock`: a browser frame
+  around a page of the Profit Record, holding only real figures, its label on it, a mark per row in
+  ink only: a filled mark for a call that landed, an outlined one for a miss, the gap printed beside
+  each); the chip strip (`.chips`, `.chip`); numbered counters (`.counters`); giant-word rows (`.giants`);
+  routing cards on a full-bleed band (`.route`); the softer "show me" link (`.btn-ghost`, an outline,
+  never a second button); the bar's Sign in (`.nav-sign`).
+- **The one button.** It reads **See my numbers →** and goes to **/start**, where an owner pays on the
+  page, everywhere: the bar, the hero, the close, every other page. It replaces "Book your call →" to
+  `/apply`. No call to book and no calendar anywhere on the site.
+- **The bar.** The mark, the tabs (Proof · How it works · The offer · Education · Trust), Sign in (to
+  /portal), and the ink button. "The guarantee" leaves the Trust panel.
+- **The home page** is six bands, about a third of the words it had: the promise beside the mock; the
+  exports the engine reads, as chips; four counters true today; three giant-word rows on how the Record
+  works; a full-bleed band, "Where do you sell?", with a numbered card each for Shopify and Amazon; the
+  button again with the price. The course strip moves behind the Education tab. Under 220 words of its
+  own, the mock's data aside (`scripts/build-pages.test.mjs`).
+- **"Paid on proof." leaves the client surfaces** while the offer is $1,000 a month paid on the page:
+  it was true of the $6,000 offer, invoiced only when its Record cleared the fee, and no guarantee is on
+  offer at this price until the founder says yes. The footer's motto is the method line, *Called before.
+  Measured after.* The brand line returns with a pay-on-proof offer.
+- **Not taken from Hyros**, because each would be untrue for us today: the countdown sale bar, client
+  names and logos, "+ 5,000 more", a testimonial, a tracked-dollars counter, a guarantee. Nor its accent,
+  its font, its mascot, its copy or its mock: the same pattern, our identity. The twist is that every
+  piece of proof on our page is real and checkable.
+
 ## The spine (2026-09-27)
 
 **Precision in service of trust.** What the buyer pays for is trust with someone close
@@ -122,11 +174,12 @@ Think a quant fund or Stripe, not a private bank.
 
 | Token | Value | Role |
 |---|---|---|
-| `--paper` | `#ffffff` | Every page's ground. A lot of air |
-| `--paper-2` | `#f5f6f8` | A quiet panel (the scoreboard, the booking form). Never a shadow |
+| `--paper` | `#f8f7f3` (v2; `#ffffff` until 2026-11-28) | Every page's ground. A lot of air |
+| `--paper-2` | `#f0eee8` (v2; `#f5f6f8` before) | A quiet panel (the scoreboard). Never a shadow |
+| `--paper-3` | `#ffffff` (v2) | A sheet lifted off the paper: the product mock, a card |
 | `--ink` | `#0a0e17` | Headlines, the button, every chart's lines |
 | `--ink-2` / `--ink-3` | `#3b4250` / `#636b7a` | Body / captions, labels, axes (5.3:1 on paper) |
-| `--rule` / `--rule-2` | `#e4e7ec` / `#cdd2da` | Hairlines, gridlines, chip borders |
+| `--rule` / `--rule-2` | `#e6e3db` / `#d3cfc4` (v2, warm; `#e4e7ec` / `#cdd2da` before) | Hairlines, gridlines, chip borders |
 | `--blue` | `#0b5fff` | **The one accent, used only on money and the leak.** The client's dollars, a range, the riser that is the finding. Never a button, a link, a heading or decoration. 5.1:1 on paper |
 | `.night` | `#070a11` ground, `#5b94ff` blue | A dark section is the same tokens swapped; it separates acts and never decorates |
 
@@ -148,8 +201,8 @@ at display size in a film takes proportional digits; tabular digits are for colu
 ### Space and layout
 
 One spacing scale (4, 8, 12, 16, 24, 32, 48, 64, 96, 128 px), one content width (1120 px),
-one radius (10 px). One idea per screen. The button is ink, always reads **Book your call →**,
-and always goes to `/apply`.
+one radius (10 px). One idea per screen. The button is ink, always reads **See my numbers →**,
+and always goes to `/start` (since 2026-11-28; it read "Book your call →" to `/apply` before).
 
 **The bar (since 2026-10-01, the founder's call: "we are mimicking Apple's .com with the
 education tab").** Every public page opens with one bar: the mark, the tabs **Proof · How it
