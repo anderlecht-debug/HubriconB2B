@@ -354,7 +354,8 @@ pay.addEventListener("click", async () => {
     res = await fetch("/api/checkout", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ platform: platformNow(), from: "/start" }),
+      // the route this page read: a bank statement, typed prices, or the store a file came from
+      body: JSON.stringify({ platform: routeNow() ?? platformNow(), from: "/start" }),
       signal: ctl.signal,
     });
     body = await res.json().catch(() => ({}));
@@ -495,9 +496,10 @@ const afterPayment = (() => {
   const csv = (text) => new Blob([text], { type: "text/csv" });
 
   async function paid(answer, id) {
-    const route = readLS(KEY_SESSION)?.route ?? readLS(KEY_PAID)?.route ?? null;
+    // the server's word first (the route rides on the session), this browser's only if it has none
+    const route = answer.route ?? readLS(KEY_SESSION)?.route ?? readLS(KEY_PAID)?.route ?? null;
     platform = answer.platform === "amazon" ? "amazon" : "shopify";
-    lane = route === "bank" || route === "prices" ? "bank" : platform;
+    lane = answer.platform === "any" || route === "bank" || route === "prices" ? "bank" : platform;
     const kept = writeLS(KEY_PAID, { id, at: Date.now(), route });
     dropLS(KEY_SESSION);
     if (kept && params.has("session_id")) history.replaceState(null, "", location.pathname);

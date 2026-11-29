@@ -1,23 +1,38 @@
--- The owner-operator's two files (the referee offer, 29 Nov 2026).
+-- The owner-operator (the referee offer, 29 Nov 2026).
 --
 -- An owner-operator pays on /start with a bank statement or the prices they
--- typed, and no store. Their two files become intake report types:
+-- typed, and no store. Two changes make that recordable:
 --
---   bank_statement  exactly Date,Description,Amount: lib/bank.js's rewrite of
---                   the bank's CSV, every run of 6 or more digits in a
---                   description masked to its last 4
---   price_list      Job,Price,Jobs a month,Parts and labor share: the five
---                   numbers typed on /start (lib/start.js PRICE_LIST_HEADER)
+-- 1. clients.platform admits 'any': a client whose files are a bank statement
+--    or typed prices. The pay button sends the route /start read ("bank" or
+--    "prices"; lib/checkout.js ROUTES), the Checkout Session carries it as
+--    hubricon_route and the platform it makes as hubricon_platform, and
+--    lib/provision.js writes that platform on the client row. The engine runs
+--    no Amazon or Shopify model for 'any' (channels.py BY_HAND): the first
+--    call is prepared by hand through the inner loop
+--    (docs/agents/INNER_LOOP.md), and go-live and the 14-day backstop
+--    (golive.py) work as for any card client. Until this is applied, a
+--    provisioning that writes 'any' breaks the check and the client row is
+--    not written: the webhook answers Stripe with an error and Stripe retries,
+--    so apply this before /start sends "bank" or "prices" to production.
 --
--- No engine parser reads either. api/intake.js reads each in full the moment
--- it lands (lib/intake.js settleByHand): one that passes is marked 'parsed'
--- with its rows; one that does not, a statement with an account number in it
--- included, is deleted from the store and marked 'failed' with the sentence
--- that says what to fix. The first call is prepared by hand.
+-- 2. uploads.report_type admits their two files:
+--      bank_statement  exactly Date,Description,Amount: lib/bank.js's rewrite
+--                      of the bank's CSV, every run of 6 or more digits in a
+--                      description masked to its last 4
+--      price_list      Job,Price,Jobs a month,Parts and labor share: the
+--                      numbers typed on /start (lib/start.js PRICE_LIST_HEADER)
+--    No engine parser reads either. api/intake.js reads each in full the
+--    moment it lands (lib/intake.js settleByHand): one that passes is marked
+--    'parsed' with its rows; one that does not, a statement with an account
+--    number in it included, is deleted from the store and marked 'failed'
+--    with the sentence that says what to fix.
 --
--- Not applied by the build: Hagen applies it. Until it is, the intake refuses
--- both kinds at the database (the insert breaks this check), so nothing is
--- stored that the check does not admit.
+-- Not applied by the build: Hagen applies it.
+
+alter table public.clients drop constraint if exists clients_platform_check;
+alter table public.clients add constraint clients_platform_check
+  check (platform in ('amazon', 'shopify', 'both', 'any'));
 
 alter table public.uploads drop constraint if exists uploads_report_type_check;
 alter table public.uploads add constraint uploads_report_type_check

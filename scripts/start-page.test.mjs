@@ -230,7 +230,7 @@ test("nothing leaves the browser before payment: no file and no typed number in 
   const fetches = [...beforePay.matchAll(/fetch\(([^,]*?)(?:,|\)\.then)/g)].map(([, a]) => a.trim());
   assert.deepEqual(fetches, ['"/ratecard.json"', '"/api/checkout"', "`/api/checkout-session?session_id=${encodeURIComponent(id)}`"]);
   assert.doesNotMatch(beforePay, /\/api\/intake|method: "PUT"|FormData|sendBeacon|XMLHttpRequest|WebSocket|navigator\.share/);
-  assert.match(beforePay, /body: JSON\.stringify\(\{ platform: platformNow\(\), from: "\/start" \}\)/, "the pay button sends where they sell and nothing else");
+  assert.match(beforePay, /body: JSON\.stringify\(\{ platform: routeNow\(\) \?\? platformNow\(\), from: "\/start" \}\)/, "the pay button sends the route it read and nothing else");
   assert.equal((beforePay.match(/JSON\.stringify\(/g) || []).length, 2, "the pay button's body and the browser's own storage, nothing else");
   // the upload exists only below it, and only to the client's own link
   assert.match(afterPay, /fetch\("\/api\/intake", \{ method: "POST"/);
@@ -280,8 +280,18 @@ test("the checkout contract, built to exactly", () => {
   assert.match(band("numbers").body, /email <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>/);
   assert.match(beforePay, /if \(res\.status === 503\) \{\s*pay\.hidden = true;\s*\$\("pay-off"\)\.hidden = false;/);
   assert.match(beforePay, /location\.assign\(body\.url\)/);
-  // the server knows two platforms; a bank reader pays on the default and the browser keeps its route
+  // the button sends the route the page read: a bank statement, typed prices, or the store a file came from,
+  // and the server takes each one (lib/checkout.js ROUTES), filing a bank statement or prices as platform 'any'
   assert.match(beforePay, /const platformNow = \(\) => model\?\.platform \?\? \(files\.fee_preview \|\| files\.inventory_health \? "amazon" : files\.shopify_products \|\| files\.shopify_orders \? "shopify" : urlPlatform \?\? "shopify"\);/);
+  assert.match(beforePay, /const routeNow = \(\) => \(files\.bank_statement \? "bank"\s*: files\.shopify_products \|\| files\.shopify_orders \|\| files\.fee_preview \|\| files\.inventory_health \? platformNow\(\)\s*: pricesM \? "prices" : null\);/);
+  for (const route of ["bank", "prices", "shopify", "amazon"]) assert.ok(checkout.parsePlatform(route).ok, `the server takes ${route}`);
+  assert.equal(checkout.parsePlatform("bank").platform, "any");
+  assert.equal(checkout.parsePlatform("prices").platform, "any");
+  // back from the card page, the server's word decides which files are asked for, in any browser
+  assert.match(afterPay, /const route = answer\.route \?\? readLS\(KEY_SESSION\)\?\.route \?\? readLS\(KEY_PAID\)\?\.route \?\? null;/);
+  assert.match(afterPay, /lane = answer\.platform === "any" \|\| route === "bank" \|\| route === "prices" \? "bank" : platform;/);
+  // a statement or price list refused on arrival says why, in the server's own sentence
+  assert.match(afterPay, /const no = \(done\.refused \|\| \[\]\)\.find\(\(r\) => r\.upload_id === target\.upload_id\);\s*if \(no\) throw new Error\(no\.problem\);/);
   // back from Stripe: ?session_id= is polled until paid, processing keeps asking, open/expired is State D
   const made = checkout.checkoutParams({ priceId: "price_x", base: "https://www.hubricon.com", platform: "amazon", from: "/start" });
   assert.equal(made.success_url, "https://www.hubricon.com/start?session_id={CHECKOUT_SESSION_ID}");

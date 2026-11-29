@@ -378,6 +378,11 @@ test("what is read while a price step is live: the Buy Box on Amazon, the orders
   same(P.channelsOf("both"), ["amazon", "shopify"]);
   same(P.channelsOf("shopify"), ["shopify"]);
   same(P.channelsOf(null), ["amazon"]);
+  // an owner-operator has no store: no Amazon example, no Buy Box, nothing said to be watched
+  same(P.channelsOf("any"), []);
+  assert.equal(P.testChannel({}, [], "any"), null);
+  assert.match(P.directLine([]), /The platform's own record shows the money moved/);
+  assert.match(script, /any: "" \}\[client\.platform\] \?\? " · Amazon"/, "the masthead names no store for an owner-operator");
   const dirs = [{ id: "d1", channel: "shopify" }, { id: "d2", channel: "amazon" }];
   assert.equal(P.testChannel({ directive_id: "d1" }, dirs, "both"), "shopify", "the move the test carries out names the store");
   assert.equal(P.testChannel({ directive_id: "d2" }, dirs, "both"), "amazon");
