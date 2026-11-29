@@ -127,9 +127,28 @@
 
 <main>
 <section class="wrap page-head">
+ <div class="vsplit">
+  <div class="vsplit-copy">
   <span class="label">What is true today</span>
   <h1 id="headline">How every number here is made.</h1>
   <p class="lede" id="lede">Every figure on this site names where it came from: our price, a published fee card, your own file, a real store's own orders, a simulation or an invented example. Below: our engine's calls on that store's orders, each measured after it was made, and the rules a dollar on your Record is counted by.</p>
+  </div>
+  <div class="vsplit-visual">
+<!-- build:honesty-visual -->
+<div class="worklist" data-v-play>
+  <div class="wl-head"><span>No.</span><span>Every figure, by what it is</span><span>Its label</span></div>
+  <ol>
+    <li class="" style="--i:0"><span class="mono-n">01</span><div><p class="wl-t">Our price</p><p class="wl-s">The checkout&#39;s own fee, from one data file.</p></div><span class="flag flag-quiet">Our price</span></li>
+    <li class="" style="--i:1"><span class="mono-n">02</span><div><p class="wl-t">A published fee card</p><p class="wl-s">Amazon&#39;s and the carriers&#39; own schedules.</p></div><span class="flag flag-quiet">Published</span></li>
+    <li class="" style="--i:2"><span class="mono-n">03</span><div><p class="wl-t">Your own file</p><p class="wl-s">Read from the file you dropped, and said so.</p></div><span class="flag flag-quiet">From your file</span></li>
+    <li class="is-cur" style="--i:3"><span class="mono-n">04</span><div><p class="wl-t">A real store&#39;s own orders</p><p class="wl-s">The store study: Online Retail II, public data.</p></div><span class="flag flag-hit"><i aria-hidden="true"></i>Modeled from public data</span></li>
+    <li class="" style="--i:4"><span class="mono-n">05</span><div><p class="wl-t">A simulation</p><p class="wl-s">Drawn from stated assumptions, and labelled.</p></div><span class="flag flag-quiet">Simulated</span></li>
+    <li class="" style="--i:5"><span class="mono-n">06</span><div><p class="wl-t">An invented example</p><p class="wl-s">Made up to show how something works, and labelled.</p></div><span class="flag flag-quiet">An invented example</span></li>
+  </ol>
+  <ol class="stepper"><li><span><span class="mono-n" aria-hidden="true">01</span>Price</span></li><li><span><span class="mono-n" aria-hidden="true">02</span>Fee card</span></li><li><span><span class="mono-n" aria-hidden="true">03</span>Your file</span></li><li class="is-cur"><span aria-current="step"><span class="mono-n" aria-hidden="true">04</span>Store study</span></li><li><span><span class="mono-n" aria-hidden="true">05</span>Simulation</span></li><li><span><span class="mono-n" aria-hidden="true">06</span>Example</span></li></ol>
+</div><!-- /build:honesty-visual -->
+  </div>
+ </div>
 
   <!-- The results wall. Filled only from public_results(), which returns rows a client
        consented to publish. It stays out of sight until one exists (the founder, 2026-10-01:
@@ -261,6 +280,7 @@
 </footer>
 <!-- /build:foot -->
 <script type="module" src="/assets/site.js"></script>
+<script defer src="/assets/visuals.js"></script>
 
 <script>
 "use strict";
