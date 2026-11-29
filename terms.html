@@ -1,15 +1,46 @@
 <!doctype html>
+<!--
+FOUNDER REVIEW: a draft of 28 Nov 2026 for the $1,000 card plan, written from the code on
+origin/offer/checkout (lib/checkout.js, lib/checkout_routes.js, lib/provision.js,
+lib/stripe_events.js, engine selfserve.py and billing.py). It describes what the product does. It
+is not legal advice, and a lawyer should read it before it merges. Each point below is something
+the draft could not confirm from the repo, or a choice that is yours:
+1. The current month on cancelling. Our own cancel button (POST /api/billing) sets
+   cancel_at_period_end: the paid month runs to its end, nothing is refunded, no further charge.
+   The emailed link opens Stripe's customer portal first, and the portal's cancel mode is a
+   dashboard setting that is not in the repo. Stripe's API default is at_period_end with no
+   proration. Confirm the live portal is saved that way (if none is saved, the link falls back
+   to our button), then delete the two brackets that point here.
+2. A failed charge. What Stripe does next (retries, then cancel, unpaid or left past due) is a
+   dashboard setting. The code sends no letter of its own and pauses nothing. Choose, then
+   replace the bracket under "The price, and how it is charged".
+3. "Not refunded, except where the law requires it": confirm the wording. A buyer who pays twice
+   is logged for you and refunded nothing by code; this draft promises nothing about it.
+4. Sections 10 to 16 now apply to card clients as written: the liability cap of section 12 (one
+   month's fee, so $1,000), Texas law and Dallas County courts (section 14), fourteen days'
+   notice of changes (section 15), and the platform-policy duty of section 7. Confirm each fits.
+5. Nothing in the checkout code shows or links these terms before the card is charged (the
+   Checkout Session sets no consent_collection, and /start is not on these branches yet). Decide
+   how a buyer sees them before paying, and ask the lawyer whether that is enough.
+6. Not covered, and nothing added: a change of price, sales tax, receipts, how often Briefs and
+   notes go out, and when the first Profit Brief arrives.
+7. The effective date is set to November 30, 2026, and the meta line still reads "Approved by
+   Hagen Simmons, founder", which is true only once you merge.
+8. Pages that still contradict the card plan, not edited here: privacy.html (Billing: ACH, no
+   card on file; the Stripe row; upload links "expire after ninety days", while a card client's
+   link lasts 365 days), /offer's "Terms, section 3" tile, and the nav's "The guarantee" link.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terms of Service — Hubricon</title>
-<meta name="description" content="The terms behind Managed Profit: the call, the Proving Month, the flat fee, the Profit Record, the standing mandate, and the exit.">
+<meta name="description" content="The terms of the Profit Record card plan, $1,000 a month by card with no call, and of Managed Profit for a client who agreed to it before 28 November 2026: the price, the exit, your data and the limits.">
 <link rel="canonical" href="https://www.hubricon.com/terms">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.hubricon.com/terms">
 <meta property="og:title" content="Terms of Service — Hubricon">
-<meta property="og:description" content="The terms behind Managed Profit: the call, the Proving Month, the flat fee, the Profit Record, the standing mandate, and the exit.">
+<meta property="og:description" content="The terms of the Profit Record card plan, $1,000 a month by card with no call, and of Managed Profit for a client who agreed to it before 28 November 2026: the price, the exit, your data and the limits.">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
@@ -34,6 +65,8 @@ a { color: var(--ink); text-underline-offset: 3px; }
 .lede { font-size: var(--t-20); line-height: 1.55; color: var(--ink); max-width: 58ch; margin-bottom: var(--s-3); }
 .panel { background: var(--paper-2); border-radius: var(--radius); padding: var(--s-5) var(--s-6); margin: var(--s-5) 0 var(--s-3); }
 .panel ul { margin-bottom: 0; }
+.panel h3:first-child { margin-top: 0; }
+.applies { font-size: var(--t-14); color: var(--ink-3); margin: 0 0 var(--s-4); }
 table { border-collapse: collapse; width: 100%; font-size: var(--t-14); margin: var(--s-2) 0 var(--s-4); }
 th, td { text-align: left; vertical-align: top; padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--rule); }
 th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
@@ -110,16 +143,29 @@ th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--t
   </div>
 
   <h1>Terms of Service</h1>
-  <p class="meta">Effective October 6, 2026 · Approved by Hagen Simmons, founder · <a href="/privacy">Privacy Policy</a></p>
+  <p class="meta">Effective November 30, 2026 · Approved by Hagen Simmons, founder · <a href="/privacy">Privacy Policy</a></p>
 
-  <p class="lede">These terms cover Managed Profit and the call that comes before it. They are written in
-  plain English on purpose. There is no second version in smaller type.</p>
+  <p class="lede">These terms cover the card plan, which is the Profit Record at $1,000 a month, and
+  Managed Profit for any client who agreed to it before 28 November 2026. They are written in plain
+  English on purpose. There is no second version in smaller type.</p>
   <p>"Hubricon", "we" and "us" mean Hagen Simmons, doing business as Hubricon, in Dallas, Texas, United
-  States. "You" means the business that books a call with us or takes Managed Profit. By booking a call,
-  granting us a seat on your store, uploading files, or saying yes to Managed Profit, you accept
-  these terms.</p>
+  States. "You" means the business that pays for the card plan, books a call with us or takes Managed
+  Profit. By paying for the card plan, booking a call, granting us a seat on your store, uploading
+  files, or saying yes to Managed Profit, you accept these terms.</p>
 
   <div class="panel">
+    <h3>The card plan</h3>
+    <ul>
+      <li><b>$1,000 a month, by card.</b> Stripe charges it the day you pay, and once a month after that. No call.</li>
+      <li><b>No free month and no money-back guarantee.</b> The fee does not depend on what your Profit Record measures. A charge already made is not refunded, except where the law requires it.</li>
+      <li><b>Cancel any time</b> with the link in the email we send when you pay. It stops the next charge, and the month already paid for runs to its end. <b>[FOUNDER: see point 1 of the review note.]</b></li>
+      <li><b>Every move is yours to make.</b> We hold no seat in your store and change nothing in it. Silence is never a yes.</li>
+      <li><b>Your data and your Profit Record export are free, any time</b>, and your data never advises another client.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h3>Managed Profit: only for a client who agreed to it before 28 November 2026</h3>
     <ul>
       <li><b>The call is free</b> and creates no obligation.</li>
       <li><b>The first month of Managed Profit is free.</b> If you stay, it is $6,000 a month, flat, month to month.</li>
@@ -130,7 +176,89 @@ th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--t
     </ul>
   </div>
 
+  <h2 id="card-plan">The card plan: the Profit Record at $1,000 a month</h2>
+  <p>This is the plan Hubricon sells from 28 November 2026. You pay by card on hubricon.com/start,
+  with no call, and upload your exports through the link we email you. This section and sections 10
+  to 16 are its terms. Sections 1 to 9 describe Managed Profit and do not apply to it.</p>
+
+  <h3 id="card-what">What you get</h3>
+  <ul>
+    <li><b>The Profit Record, kept from the exports you upload.</b> Every move it finds is written
+    down with the dollars we expect it to earn before you make it, then graded on your own later
+    reports. A move that earns less than we expected stays on at what it earned.</li>
+    <li><b>Profit Briefs</b>, written from those files. They open in your Hubricon portal, where you
+    sign in with the email you paid with, and any moves a read finds come in their own notice. Profit
+    Brief No. 001 is written once your files are in. We promise no date for it.</li>
+    <li><b>Your Record, to keep.</b> Its export is free, any day, and anyone holding the export can
+    recompute its seals at <a href="/verify">hubricon.com/verify</a>.</li>
+  </ul>
+  <p>Your Record counts a dollar by the rules in <a href="#how-a-dollar-counts">How your Profit Record
+  counts a dollar</a>, in section 3, except the two that work month by month, "It has to last" and
+  "Every month stands on its own". On this plan the Record closes no month, because your fee does not
+  depend on it. Where those rules say a move goes live, on this plan that is the day you make it.</p>
+
+  <h3 id="card-moves">Every move is yours to make</h3>
+  <p>On this plan Hubricon holds no seat in your store and changes nothing in your account. Each move
+  comes to you in a notice, with its expected dollars. You make it yourself, or you leave it. When you
+  make one, press "I made it" in your portal, and it is graded from that day. A move you decline is
+  recorded when you click, and a move nobody answers lapses after 21 days. Silence is never a yes.</p>
+  <p>Because every move is yours to make, the decision to make it is yours, and, as in section 7, so
+  is keeping to the policies of the platforms you sell on. The Record is only as good as the files you
+  upload and the costs you give us.</p>
+
+  <h3 id="card-price">The price, and how it is charged</h3>
+  <ul>
+    <li><b>$1,000 a month, flat</b>, charged to your card by Stripe as a monthly subscription. The plan
+    starts, and the first month is charged, on the day you pay. After that the card is charged once a
+    month for as long as the subscription runs. There is no minimum term.</li>
+    <li>You enter your card on Stripe's own checkout page. The card number never reaches us.</li>
+    <li><b>The fee does not depend on what your Record measures.</b> There is no free month, no Proving
+    Month, no fee a month must clear, and no money-back guarantee on this plan. The fee is never a
+    percentage of your ad spend or your revenue.</li>
+    <li>A charge already made is not refunded, except where the law requires it.</li>
+    <li>If a charge fails: <b>[FOUNDER: what Stripe does then, and whether the subscription ends, is a
+    setting in our Stripe account. See point 2 of the review note, then write it here.]</b></li>
+  </ul>
+
+  <h3 id="card-cancel">Cancelling</h3>
+  <p>Cancel any time, with the cancel link in the email we send when you pay. It needs no
+  sign-in. It opens Stripe's billing page at the cancel step; if that page cannot open, our own page
+  opens with one button that cancels. Confirm, and you are done. There is no fee for leaving. If you
+  cannot find the email, reply to any email from us and it reaches the founder.</p>
+  <p>Cancelling stops the next charge. The month already paid for runs to its end, it is not refunded,
+  and nothing more is charged. <b>[FOUNDER: true of our own cancel button; confirm the Stripe portal
+  is set the same way. See point 1 of the review note.]</b></p>
+  <p>When the subscription ends, nothing new is written for you: no Profit Brief and no move notice. We
+  changed nothing in your account, so there is nothing to undo. Your Record stays yours: its export is
+  free, any day, the day you cancel included.</p>
+
+  <h3 id="card-data">Your data</h3>
+  <p>Your data is yours. Sections 10 and 11 and the <a href="/privacy">Privacy Policy</a> apply to it
+  as written. We never use one client's data to advise another. Without the separate consent section
+  10 names, your data calibrates nothing and informs no other client, and nothing at checkout asks for
+  that consent, ticks it for you or bundles it into the payment. Ask, and we delete your raw reports,
+  uploads and model outputs within thirty days, as the Privacy Policy says.</p>
+
+  <h3 id="card-promise">What we promise, and what we do not</h3>
+  <p>We promise the method: every move written down with its expected dollars before you make it, and
+  graded afterwards on your own reports, including the ones that go wrong. We do not promise a result.
+  Forecasts are probabilistic, markets move, and Amazon, Shopify and the carriers change their fees and
+  rules without asking either of us. Hubricon is new. What is true about it today is said first at
+  <a href="/honesty">hubricon.com/honesty</a>.</p>
+
+  <h3 id="card-rest">The rest of these terms</h3>
+  <p>Sections 10 to 16 apply to the card plan as written. In section 12, one month's fee is $1,000.
+  Where section 15 says to cancel under section 5, cancel as this section says. The Managed Profit
+  summary at the top of this page, and sections 1 to 9, do not apply to the card plan.</p>
+
+  <h2 id="managed-profit">Managed Profit, for a client who agreed to it before 28 November 2026</h2>
+  <p>Sections 1 to 9 apply only to a client who agreed to Managed Profit, or booked a call, before 28
+  November 2026. They stand here unchanged, so that any such client's terms stay as agreed. Hubricon no
+  longer offers Managed Profit or the call.</p>
+
   <h2>1. What Hubricon is</h2>
+  <p class="applies">Managed Profit only, agreed before 28 November 2026. The card plan is
+  <a href="#card-plan">above</a>.</p>
   <p>Hubricon is a done-for-you service we call Managed Profit. We model your Amazon account, your Shopify store,
   or both, covering pricing, advertising, inventory and fees (and, on Amazon, reimbursements), and we
   execute the resulting corrections in that account under a standing mandate you set. It is a service
@@ -140,11 +268,15 @@ th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--t
   and its result is recorded, not a tool you operate.</p>
 
   <h2>2. The call</h2>
+  <p class="applies">Only for a call booked before 28 November 2026.</p>
   <p>The call is free and creates no obligation on either side. We look at your numbers with you. If
   the arithmetic does not clear our fee at your size, we tell you so. Anything you show us is
   confidential under section 10, whether or not you take Managed Profit.</p>
 
   <h2 id="proving-month">3. Managed Profit and the Proving Month</h2>
+  <p class="applies">Managed Profit only, agreed before 28 November 2026. The rules for counting a
+  dollar, below, keep the card plan's Record too, except the two its <a href="#card-what">section</a>
+  names.</p>
   <p>Managed Profit (the retainer) starts on the day you say yes after the call. The first thirty
   days are the Proving Month: free, and they include the full service: the plan, the corrections
   executed, a Profit Brief every two weeks with its recorded walkthrough and full report, the Profit Record. In that month we deliver
@@ -189,6 +321,8 @@ th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--t
 <!-- /build:attribution -->
 
   <h2 id="invoicing">4. Invoicing and payment</h2>
+  <p class="applies">Managed Profit and Recovery Only, agreed before 28 November 2026. The card plan is
+  charged by card, as <a href="#card-price">its section</a> says.</p>
   <p>Months are invoiced in arrears: a month is invoiced by email after it ends, once the check in
   section 3 has cleared it. Invoices are paid by ACH and are due seven days after they are sent. We keep no card on file, so nothing is charged automatically: each month
   is invoiced, and you pay it. If an invoice is more than fourteen days late we pause execution and
@@ -201,6 +335,8 @@ th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--t
   not file, are never counted.</p>
 
   <h2 id="cancelling">5. Cancelling</h2>
+  <p class="applies">Managed Profit only, agreed before 28 November 2026. To cancel the card plan, see
+  <a href="#card-cancel">Cancelling</a> in its section.</p>
   <p>Either of us can end Managed Profit by email, effective immediately, with no notice period and no
   fee. From the moment we receive your email we make no further changes in your account. The seat is
   yours to revoke.</p>
@@ -211,6 +347,8 @@ th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--t
   never invoiced.</p>
 
   <h2>6. The seat and the standing mandate</h2>
+  <p class="applies">Managed Profit only, agreed before 28 November 2026. On the card plan there is no
+  seat and no mandate.</p>
   <p>On Amazon you grant us one Seller Central user with exactly four permissions: Business Reports
   (view), Fulfillment reports (view), Pricing (view and edit), and Advertising Campaign Manager (view
   and edit). On Shopify you add one staff account with a role limited to Orders (view and export),
@@ -239,6 +377,8 @@ th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--t
   responsible to Amazon, Shopify and your payment processor for your own account.</p>
 
   <h2>7. What you take care of</h2>
+  <p class="applies">Managed Profit only, agreed before 28 November 2026, except the last point, which
+  the card plan's section applies to it too.</p>
   <ul>
     <li>Give us reasonably accurate unit costs, freight and lead times. Estimates are fine, and the
     models are only as good as those inputs.</li>
@@ -249,6 +389,8 @@ th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--t
   </ul>
 
   <h2>8. What we promise, and what we do not</h2>
+  <p class="applies">Managed Profit only, agreed before 28 November 2026. The card plan's promise is
+  <a href="#card-promise">in its section</a>.</p>
   <p>We promise the method. Every recommendation carries an expected dollar impact. Every executed move
   is measured on the Profit Record, expected against realised, including the ones that go wrong. Our
   advice is never shaped by our own invoice, because the fee is flat.</p>
@@ -256,6 +398,8 @@ th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--t
   fees and rules without asking either of us. Past results, ours or anyone's, are not a guarantee.</p>
 
   <h2>9. The price of the free month</h2>
+  <p class="applies">Managed Profit only, agreed before 28 November 2026. The card plan has no free
+  month.</p>
   <p>Once your Profit Record shows proven value — a reimbursement Amazon paid on a claim we filed, or proven dollars well above what you have paid us — we will ask you for two things, once, on a private page. First, permission to publish your results in anonymised
   form: no company name, storefront, brand, ASIN or SKU, and figures rounded or shown as percentages
   where they could identify you. Second, a short, honest testimonial, attributed by first name and
@@ -268,6 +412,7 @@ th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--t
   after its own thirtieth day, and never before.</p>
 
   <h2 id="confidentiality">10. Confidentiality</h2>
+  <p class="applies">Sections 10 to 16 apply to every client, on the card plan or on Managed Profit.</p>
   <p>We keep your data, your numbers and your plans confidential, and we never use one client's data to
   advise another. You keep our methods, models and unpublished materials confidential. The Privacy
   Policy describes the providers who process data on our behalf. Anonymised publication under
