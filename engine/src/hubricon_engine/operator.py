@@ -5,9 +5,10 @@ promised to a client as "within the hour".
 
   1. Outbound   — campaign up, leads in, replies triaged and answered
                   (Instantly); cold sending is paused unless switched on.
-  2. Bookings   — Calendly bookings the cloud routine parsed → a pending
-                  client and the call prep: what the call is, the one thing to
-                  do before it, and the optional upload page for a first read.
+  2. Bookings   — OFF since 2026-11-28 (CALENDLY_BOOKINGS): Calendly
+                  bookings the cloud routine parsed became a pending client and
+                  the call prep. No call is booked now: the offer is paid on
+                  the page at /start.
   3. Replies    — prospects who replied asking for the read → client + upload page.
   4. Nudges     — the agreed letter on the yes, when `hubricon retainer` could
                   not send it; then the upload link again after the call, only
@@ -45,6 +46,11 @@ PORTAL_URL = os.environ.get("INTAKE_BASE_URL", "https://www.hubricon.com") + "/p
 NUDGE_AFTER_DAYS = 3
 FILES_AFTER_DAYS = 7
 DOWNSELL_AFTER_DAYS = 14     # the smaller door, once, to an Amazon seller whose exports never came
+# Calendly is retired (Hagen, 2026-11-28: "get rid of Calendly. It does not have a place on our
+# site anymore. Not until I get capital."). With this False the pass provisions nobody from a
+# booking and sends no call prep; the bookings table and its columns stay, and so do the rows the
+# cloud routine already wrote. Turning it back on is a decision, not a fix.
+CALENDLY_BOOKINGS = False
 # api/gate.js writes this at the head of fit_notes on a Recovery Only request. The
 # site's below-the-bar screen that posted it is gone (2026-09-18); the endpoint stays.
 RECOVERY_NOTE = "recovery-only (site gate)"
@@ -205,8 +211,13 @@ class Pass:
         booking) is linked and sent nothing, and the founder is told. A call
         prep that did not go out is tried again on later passes while the call
         is still ahead (`_call_prep_retries`); `welcome_sent_at` records the
-        one that did."""
+        one that did.
+
+        Off while CALENDLY_BOOKINGS is False: nothing is read, provisioned or sent."""
         self._prepped: set[str] = set()
+        if not CALENDLY_BOOKINGS:
+            self.say("Bookings: off (Calendly retired 2026-11-28); nothing read, nothing sent.")
+            return
         rows = (self.db.table("bookings").select("*").is_("provisioned_at", "null")
                 .order("created_at").execute().data)
         for b in rows:
@@ -428,13 +439,18 @@ class Pass:
         anyone's first email: a call prep, welcome or agreed letter must have
         gone out first. The agreed letter itself is sent here too, if
         `hubricon retainer` could not send it."""
-        from . import lifecycle
+        from . import lifecycle, selfserve
         self._agreed_letters()
         clients = self.db.table("clients").select("*").in_("status", ["pending", "active"]).execute().data
         now = _now()
         for c in clients:
             email = c["contact_email"]
             if onboarding.is_internal(email, c.get("contact_name")):
+                continue
+            if selfserve.is_self_serve(c):
+                # Paid on the page, with no call to count the days from. Every
+                # letter below speaks of the call, the kickoff or the $6,000
+                # door; their upload link is in the letter sent on payment.
                 continue
             uploads = self.db.table("uploads").select("id").eq("client_id", c["id"]).limit(1).execute().data
             if uploads:
@@ -481,7 +497,8 @@ class Pass:
         for c in rows:
             if onboarding.is_internal(c["contact_email"], c.get("contact_name")):
                 continue
-            if (c.get("plan") or "retainer") == "recovery" or c.get("retainer_source") == "first_invoice":
+            if (c.get("plan") or "retainer") in ("recovery", "self_serve") \
+                    or c.get("retainer_source") == "first_invoice":
                 continue
             yes = lifecycle.ts(c.get("retainer_started_at"))
             if not yes or now - yes > timedelta(days=onboarding.AGREED_LETTER_DAYS):
@@ -753,7 +770,7 @@ class Pass:
 
     @staticmethod
     def _first_read_letter(memo: str, missing: list[str], stage: str, extra: list[str] | None = None,
-                           opening: str | None = None) -> str:
+                           opening: str | None = None, card: bool = False) -> str:
         """Issue 001's letter, told where the client stands and what the read
         could not see. The stock line "Nothing needs your decision this period
         — the watch continues either way" is true of a client mid-service and
@@ -762,8 +779,14 @@ class Pass:
 
         `opening` goes straight after the salutation (a two-platform read says
         which platform it is); `extra` paragraphs (where a Shopify read's fees
-        came from, what the store's own files show) go before the close."""
-        if stage == "agreed":
+        came from, what the store's own files show) go before the close.
+
+        `card` is the card plan (selfserve.py): paid on the page, no seat and
+        no standing yes, so the next step is the owner's to take."""
+        if card:
+            from . import selfserve
+            nxt = selfserve.FIRST_READ_NEXT
+        elif stage == "agreed":
             nxt = ("Any moves this read found are listed in their own notice, each with its expected dollars, "
                    "before anything in your account changes. Moves inside your standing yes go live when the "
                    "notice's window closes unless you say no; anything else waits for your yes. If the notice "
@@ -833,7 +856,7 @@ class Pass:
         always was; a two-platform client gets one of these per platform
         (`channel`, `issue_no`, `siblings` naming the other platform's read),
         with the email after the last (`notify`)."""
-        from . import lifecycle, narrate, storage
+        from . import lifecycle, narrate, selfserve, storage
         from .models.anomaly import summarize as summarize_anomalies
         from .report.html_report import generate
 
@@ -842,6 +865,9 @@ class Pass:
         channel = channel or channels.client_channel(c) or "amazon"
         call = lifecycle.call_at(self.db, c["id"])
         stage = lifecycle.stage(c, call)
+        # The card plan's letter is the template's: the narrator is briefed on
+        # Managed Profit, whose moves are made for the client in their account.
+        card = selfserve.is_self_serve(c)
         run_id = cli._run_models(self.db, c, set(cli.ALL_MODELS), 20000, 42, channel=channel)
         findings = self._shopify_findings(c, cli, run_id) if channel == "shopify" else None
         drafted = cli._draft_for_run(self.db, c, run_id)
@@ -854,8 +880,8 @@ class Pass:
         company = c["company_name"] or c["contact_email"]
         deltas = period_deltas(margins)
         memo = build_memo(company, first_name, deltas, [], [], elasticity, 0.0, 0, issue_number=issue_no,
-                          channel=channel)
-        if narrate.available():
+                          channel=channel, card=card)
+        if narrate.available() and not card:
             outputs = cli._load_outputs(self.db, run_id)
             try:
                 facts = narrate.build_facts(
@@ -872,7 +898,7 @@ class Pass:
                 print(f"  narrated letter skipped: {err}")
         extra = self._shopify_extras(findings, margins, drafted) if channel == "shopify" else []
         memo = self._first_read_letter(memo, missing, stage, extra=extra,
-                                       opening=self._platform_opening(channel, siblings))
+                                       opening=self._platform_opening(channel, siblings), card=card)
 
         video_path = None
         with tempfile.TemporaryDirectory() as tmp:
@@ -887,7 +913,7 @@ class Pass:
             from pathlib import Path as _Path
             from . import video as videomod
             from .briefing import build_beats
-            beats = build_beats(company, first_name, deltas, [], [], elasticity, 0.0, 0)
+            beats = build_beats(company, first_name, deltas, [], [], elasticity, 0.0, 0, card=card)
             made = videomod.render(company, issue_no, beats, _Path(tmp) / f"issue-{issue_no:03d}.mp4")
             if made:
                 video_path = f"reports/{c['id']}/issue-{issue_no:03d}.mp4"
@@ -908,7 +934,7 @@ class Pass:
         # seller on both platforms is told both (onboarding._reads_line)
         reads = ({channel: issue_no, **{x: n for x, n in (siblings or {}).items() if n}} if both else None)
         sent = (self._touch(c, "teardown_ready", PORTAL_URL, force=True, stage=stage, call_at=call,
-                            missing=missing if email_missing is None else email_missing,
+                            missing=missing if email_missing is None else email_missing, card_plan=card,
                             **({"reads": reads} if reads else {}))
                 if notify else False)
         outbound.log_event(self.db, "teardown_delivered", client_id=c["id"],
@@ -994,7 +1020,7 @@ class Pass:
         has happened. Each one is held at draft and judged against that month's
         own number once the sweep has measured it: above the fee it is sent, at
         or below it is voided unsent and the month is free."""
-        from . import billing, cli, value
+        from . import billing, cli, selfserve, value
 
         if not self._guarantee_schema_ready():
             return
@@ -1010,6 +1036,12 @@ class Pass:
             # invoiced at month end. Never enters the retainer machinery.
             if (c.get("plan") or "retainer") == "recovery":
                 self._recovery_billing(c, cli, billing, value)
+                continue
+            # The card plan (selfserve.py): Stripe charges the card each month
+            # whatever the month measured. No free month to end, no invoice held
+            # at draft, no gate, nothing voided or refunded, and none of the
+            # guarantee's letters, which would each say something untrue here.
+            if selfserve.is_self_serve(c):
                 continue
             if c.get("stripe_subscription_id"):
                 try:
@@ -1049,6 +1081,13 @@ class Pass:
         # voided or refunded is never chased for payment.
         for c in clients:
             if c.get("status") != "past_due" or onboarding.is_internal(c["contact_email"], c.get("contact_name")):
+                continue
+            if selfserve.is_self_serve(c):
+                # A declined card, not a returned bank debit: the letter below
+                # speaks of ACH and a bank account. Stripe retries the card and
+                # writes to the cardholder itself; the digest names the client.
+                self.say(f"{c['company_name'] or c['contact_email']}: card plan, last charge failed. Stripe is "
+                         f"retrying the card; no letter goes from here.")
                 continue
             try:
                 self._payment_returned(c, cli, billing)
@@ -1222,6 +1261,40 @@ class Pass:
 
     EXIT_LETTER = "exit_true_up"      # its client_emails kind: one per client, ever
 
+    def _self_serve_exit(self, c: dict, cli, billing) -> None:
+        """The card plan's ending (selfserve.py). Stripe charged the card each
+        month whatever the month measured, so nothing is judged, voided or
+        refunded and Stripe is never called: the one thing owed is a true
+        letter with the full export. The row is stamped only once that letter
+        has gone, because the billing pass finds its leavers by the missing
+        stamp and a stamped row is never tried again."""
+        from . import selfserve
+        company = c.get("company_name") or c["contact_email"]
+        if self.dry:
+            self.say(f"[dry] {company}: the card plan ended. Nothing is voided or refunded; the exit letter "
+                     f"“{selfserve.EXIT_SUBJECT}” would go with the full export.")
+            return
+        if not self._exit_letter_sent(c):
+            if not (self.send and email_configured() and c.get("contact_email")):
+                self.say(f"{company}: the exit letter waits for a pass that can send email.")
+                return
+            try:
+                rows = self._record_months(c)
+            except Exception:
+                rows = []
+            directives = self.db.table("directives").select("*").eq("client_id", c["id"]).execute().data
+            subject, blocks = billing.self_serve_exit_letter(self._exit_export(c, cli),
+                                                             billing.watch_lines(rows, directives))
+            sent = cli._send_client_email(self.db, c, self.EXIT_LETTER, str(c["id"]), subject, blocks, True)
+            if not (sent or self._exit_letter_sent(c)):
+                self.warnings.append(f"{company}: the exit letter did not send; the next pass tries again.")
+                return
+            self.say(f"{company}: exit letter sent — “{subject}”.")
+        if not c.get("exit_trued_up_at"):
+            self.db.table("clients").update({"exit_trued_up_at": _iso(), "exit_refund_usd": 0}) \
+                .eq("id", c["id"]).execute()
+        self._close_exit_clock(c, selfserve.EXIT_OUTCOME)
+
     def _exit_true_up(self, c: dict, cli, billing) -> None:
         """terms §5: when Managed Profit ends, every billed month is checked once
         more against its own number after disputes, and the client hears once.
@@ -1233,8 +1306,15 @@ class Pass:
         finish. Then the exit letter, to every client who said yes and left,
         billed or not (`billing.exit_letter`), logged in client_emails so it is
         never sent twice; a pass that cannot send it leaves it, with the exit
-        clock (`hubricon cancel`) open, for the next. Both done, the clock closes."""
-        from . import monthly
+        clock (`hubricon cancel`) open, for the next. Both done, the clock closes.
+
+        The card plan has no month to judge and takes its own, shorter road
+        (`_self_serve_exit`): from here, so the billing pass, the exit clock and
+        `hubricon cancel`'s preview all reach it."""
+        from . import monthly, selfserve
+        if selfserve.is_self_serve(c):
+            self._self_serve_exit(c, cli, billing)
+            return
         company = c.get("company_name") or c["contact_email"]
         invoices = cli._fetch_invoices(self.db, c["id"])
         try:
@@ -1624,6 +1704,17 @@ class Pass:
         if onboarding.is_internal(c["contact_email"], c.get("contact_name")):
             return
         company = c.get("company_name") or c["contact_email"]
+        from . import selfserve
+        if selfserve.is_self_serve(c):
+            # The card plan owes no true-up and no refund from this code, so the
+            # clock has only the letter to wait for (the billing pass sends it,
+            # and stamps the row once it has gone).
+            if c.get("exit_trued_up_at"):
+                self._close_exit_clock(c, selfserve.EXIT_OUTCOME)
+            else:
+                self.say(f"{company} left the card plan: nothing to void or refund; the exit letter goes on a "
+                         f"pass that can send email.")
+            return
         if not c.get("exit_trued_up_at") and c.get("stripe_customer_id"):
             pass        # the billing pass owns a billed client's money
         elif c.get("exit_trued_up_at") and self._exit_letter_sent(c):

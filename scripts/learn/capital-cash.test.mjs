@@ -2,7 +2,7 @@
 // the engine it teaches: every figure and the spreadsheet were computed and checked by Hubricon's
 // engine (scripts/learn/capital_cash.py), and are re-checked whenever the engine moves; the
 // worked examples are labelled invented wherever they show; nothing inside a lesson sells.
-//   node --test scripts/
+//   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -55,6 +55,6 @@ test("the examples say they are invented wherever they show, and no figure in a 
 
 test("nothing inside a lesson sells, and the course says where its payout facts come from", () => {
   const lessons = page.slice(page.indexOf('<article class="lesson"'), page.lastIndexOf("</article>"));
-  assert.doesNotMatch(lessons, /href="\/apply"|\$6,000|Book your call|Managed Profit/);
+  assert.doesNotMatch(lessons, /href="\/(apply|start)"|\$[16],000|Book your call|See my numbers|Managed Profit/);
   assert.doesNotMatch(text(page), /limited (spots|time)|countdown|hurry|act now|coming soon|unlock|game-changer/i);
 });

@@ -1,0 +1,6 @@
+{
+  "about": "The self-serve offer as the home page states it. The fee is the founder's (docs/agents/CONTEXT.md, 27 Nov 2026: \"Painless set up $1000/mo pricing\") and the checkout's (lib/checkout.js MONTHLY_FEE_USD on the branch offer/checkout); scripts/build-pages.test.mjs fails if the two ever differ. Read by scripts/build-pages.mjs, so no price is typed into a page.",
+  "monthly_fee_usd": 1000,
+  "start": "/start",
+  "platforms": ["shopify", "amazon"]
+}

@@ -38,7 +38,13 @@ const TRUST = [
   ["What is true today", "/honesty", "No client results yet, and every number we publish labelled for what it is."],
   ["Your data", "/your-data", "What we ask for, where it lives, and how you take it back."],
 ];
-const WRITING = [["The terms", "/terms"], ["Privacy", "/privacy"], ["The guarantee", "/offer#guarantee"]];
+// "The guarantee" left the bar on 2026-11-28: at $1,000 a month no guarantee is on offer until the founder says yes.
+const WRITING = [["The terms", "/terms"], ["Privacy", "/privacy"]];
+/** The one button, everywhere (fixed on 2026-11-28 so every page, and both agents building them, match):
+    it reads "See my numbers →" and goes to /start, where an owner pays on the page. No call, no calendar. */
+export const CALL = { label: "See my numbers", href: "/start" };
+/** Where a client signs in: the portal's magic link. */
+export const SIGN_IN = "/portal";
 const PROOF = [["The case study", "/case-study"], ["Check a Profit Record", "/verify"]];
 
 // ------------------------------------------------------------------ the nav ----
@@ -88,6 +94,7 @@ function nav(lib) {
       <div class="sheet-group">${TABS.map(([t, h]) => `<a class="sheet-big" href="${h}">${esc(t)}</a>`).join("")}</div>
       <div class="sheet-group"><p class="sheet-k">Education</p><a class="sheet-mid" href="/learn">All courses</a>${live.map((c) => `<a class="sheet-mid" href="${c.path}">${esc(c.title)}</a>`).join("")}</div>
       <div class="sheet-group"><p class="sheet-k">Trust</p>${TRUST.map(([t, h]) => `<a class="sheet-mid" href="${h}">${esc(t)}</a>`).join("")}<a class="sheet-mid" href="/terms">The terms</a><a class="sheet-mid" href="/verify">Check a Profit Record</a></div>
+      <div class="sheet-group"><p class="sheet-k">Clients</p><a class="sheet-mid" href="${SIGN_IN}">Sign in</a></div>
     </div>
   </div>`;
   return `
@@ -105,7 +112,8 @@ ${SWITCH}
       </div>
     </nav>
     <div class="nav-end">
-      <a class="btn btn-nav" href="/apply" data-cta="nav">Book your call ${ARROW}</a>
+      <a class="nav-sign" href="${SIGN_IN}">Sign in</a>
+      <a class="btn btn-nav" href="${CALL.href}" data-cta="nav">${CALL.label} ${ARROW}</a>
       <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-sheet" aria-label="Menu"><span></span><span></span></button>
     </div>
   </div>${sheet}
@@ -123,15 +131,15 @@ function foot(lib) {
   <div class="foot-wrap">
     <div class="foot-brand">
       <a class="foot-mark" href="/" aria-label="Hubricon, home">${MARK}<span>Hubricon</span></a>
-      <p class="foot-motto">Paid on proof.</p>
+      <p class="foot-motto">Write the number down first.</p>
     </div>
     <div class="foot-cols">
       ${col("The work", [...TABS, ["The manifesto", "/manifesto"]])}
       ${col("Education", [["All courses", "/learn"], ...live.map((c) => [c.title, c.path])])}
       ${col("Trust", [...TRUST.map(([t, h]) => [t, h]), ["Check a Profit Record", "/verify"]])}
-      ${col("Legal", [["Terms", "/terms"], ["Privacy", "/privacy"]])}
+      ${col("Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Sign in", SIGN_IN]])}
     </div>
-    <p class="foot-legal"><span data-proof-pending>No client results are published yet; the first appears when a client agrees to publish theirs. </span>Case-study figures are estimates modeled from public pages and Amazon's published fee schedules. The scoreboard is an illustration. © 2026 Hubricon</p>
+    <p class="foot-legal"><span data-proof-pending>No client results are published yet. </span>Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
   </div>
 </footer>
 `;
@@ -488,13 +496,11 @@ export function board(il) {
   const rows = il.moves.map((m) => ({ ...m, counts: counts(m) }));
   const month = rows.reduce((t, r) => t + r.counts, 0);
   const proven = il.proven_before_this_month + month;
-  const up = month - il.fee;
   const bill = Math.min(100, (il.fee / Math.max(month, il.fee)) * 100).toFixed(1);
   const fill = Math.min(100, (month / Math.max(month, il.fee)) * 100).toFixed(1);
   const grade = (g) => g.charAt(0).toUpperCase() + g.slice(1);
-  const sentence = up > 0
-    ? `This month your Record counted <b class="money">${usd(month)}</b>. Our bill was <b>${usd(il.fee)}</b>. You're up <b class="money">${usd(up)}</b>.`
-    : `This month your Record counted <b class="money">${usd(month)}</b>, under our <b>${usd(il.fee)}</b> bill. So this month is free.`;
+  // An invented example (labelled so where it is shown): it says what a Record shows, never what a client gained.
+  const sentence = "Your Record shows what it counted beside our bill.";
   return `
 <div class="board">
   <p class="board-k">Proven since day one</p>
@@ -503,7 +509,7 @@ export function board(il) {
   <div class="bar" role="img" aria-label="Counted ${usd(month)} against a ${usd(il.fee)} bill" data-reveal><span class="bar-fill" style="width: ${fill}%"></span><span class="bar-bill" style="left: ${bill}%"></span></div>
   <div class="bar-keys"><span class="k-bill" style="left: ${bill}%">Our bill</span><span class="k-measured">Counted</span></div>
   <details class="fold receipts">
-    <summary><span>This month's receipts <span class="tone">· ${rows.length} moves, each called before it went live</span></span></summary>
+    <summary><span>This month's receipts <span class="tone">· ${rows.length} moves, each called before it was made</span></span></summary>
     <div class="fold-body">
       <table class="rcpt">
         <thead><tr><th>Move</th><th>How we know</th><th class="num">Called before</th><th class="num">Measured after</th><th class="num">Counts</th></tr></thead>

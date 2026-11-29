@@ -22,11 +22,13 @@ model change.
 - **The moat test.** Every commit body carries `Moat: tech`, `network`, `scale`,
   `brand`, or `none (why)`.
 - **One client's data never advises another** without the consent the terms name (§10).
-- **The home page meets the Hormozi standard:** one action ("Book your call →", to
-  `/apply`, the only button), no proof that does not exist, and since 2026-10-01 evening (the
-  founder's call, recorded in `HUBRICON_SPEC.md`, "Amended by the founder") a short first page:
-  five bands (the promise, the proof, the offer, the library strip, the call), its own words
-  capped by the test. Every other section lives on the page under its tab: Proof is
+- **The home page meets the Hormozi standard:** one action ("See my numbers →", to
+  `/start`, the only button; no call to book and no calendar anywhere since 2026-11-28), no
+  proof that does not exist, and since 2026-11-28 (the founder's call, recorded in
+  `HUBRICON_SPEC.md`, "Amended by the founder", and `BRAND.md`, "v2") the Hyros pattern: six
+  bands (the promise beside a product mock of real calls, the files, four counters, the giant
+  words, where you sell, the button again), under 220 words of its own, capped by the test.
+  Every other section lives on the page under its tab: Proof is
   `/case-study`, How it works is `/how-it-works`, The offer is `/offer`, Education is `/learn`,
   Trust opens the pages that say it. No results wall and no Results tab until a client's dated
   consent fills a frame. A planned course says Planned and links nowhere; an empty video slot
@@ -46,6 +48,26 @@ model change.
 
 ## Tests
 
-- Engine: `cd engine && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest -q` (about 5 minutes).
-- Node: `node --test lib/ scripts/` (the API helpers, the Record verifier, the home page,
-  the tab pages and both case studies).
+- Node: `npm test`, which is `node --test` from the repo root (under a second: the API
+  helpers, the Record verifier, the home page, the tab pages, the lessons and both case
+  studies). Give it no folders: `node --test lib/ scripts/` fails on Node 22. A new clone
+  runs `npm ci` once first: one test imports `@supabase/supabase-js`.
+- Engine: `npm run test:engine`, which is
+  `cd engine && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest -q` (about 2 minutes).
+- Both: `npm run check`.
+- A test that reads the clock or a rate card pins the day it means. A test that passes
+  today and fails next month is a bug in the test.
+
+## How we ship
+
+1. Work on a branch. Never commit to `main` and never push `main` directly.
+2. One change per pull request. Keep it small enough to read in one sitting.
+3. Docs the change makes untrue are fixed in the same pull request.
+4. Open the pull request. CI (`.github/workflows/ci.yml`) runs the Node tests, the engine
+   tests and the agent tools on it. Red means not ready: fix the stale side, never weaken
+   the check.
+5. Look at the Vercel preview link on the pull request before asking for the merge.
+6. Hagen merges to `main`. That merge deploys production.
+
+Run `npm ci` and `npm run hooks` once per clone. After that git runs the Node tests before every push,
+and the engine tests too when the push goes to `main` (`.githooks/pre-push`).

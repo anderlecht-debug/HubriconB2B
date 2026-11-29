@@ -78,6 +78,7 @@ export function figures(rc, mc, cs) {
   const sm = shopifyMarginFigures(json("data/learn-shopify-margin.json"), rc);
   const om = operatorsMathFigures(json("data/learn-operators-math.json"), rc);
   const st = storeFigures(json("data/store-study.json"));
+  const home = homeFigures(json("data/store-study.json"), json("data/offer.json"));
   const lsup = lateSupplierFigures(json("data/learn-late-supplier.json"));
   const blocks = {
     ...lsup.blocks,
@@ -87,6 +88,7 @@ export function figures(rc, mc, cs) {
     ...sm.blocks,
     ...om.blocks,
     ...st.blocks,
+    ...home.blocks,
     ...siteBlocks(),
     attribution: "\n" + read("scripts/blocks/attribution.html").trim() + "\n",
     "mc-mood-wide": monteCarloSVG(mc, { id: "mc-mood-w", w: 560, h: 440, m: { t: 8, r: 8, b: 8, l: 8 }, variant: "mood" }),
@@ -160,6 +162,7 @@ export function figures(rc, mc, cs) {
       ...sm.fill,
       ...om.fill,
       ...st.fill,
+      ...home.fill,
       ...lsup.fill,
     },
   };
@@ -527,6 +530,124 @@ function storeFigures(ss) {
 }
 
 /**
+ * The home page's figures (v2, 2026-11-28: the founder's "Do exactly what Hyros .com does"). Every
+ * number the home page prints comes from here:
+ *   - the hero's mock, a page of the Profit Record: the store study's calls (data/store-study.json),
+ *     each with what the store's own later orders measured, and a mark per row. A miss is marked
+ *     and kept, never left out;
+ *   - the strip of exports, from the engine's own parser registry (engine/.../ingest/__init__.py),
+ *     so it names only files the engine reads;
+ *   - the four counters, from the store study;
+ *   - the price, from data/offer.json.
+ */
+// A call is marked ✓ when what happened landed within this share of it, ✗ when it missed by more.
+// Round, stated on the mock beside the marks, and not tuned: at this line two of the five rows miss.
+export const CALL_TOLERANCE = 0.10;
+// The strip's chips: what an owner calls each export, and the parsers that read it.
+export const FILE_CHIPS = [
+  ["Shopify orders", ["shopify_orders"]],
+  ["Shopify products", ["shopify_products"]],
+  ["Amazon Business Report", ["business_report"]],
+  ["Amazon Ads", ["ppc_campaign", "ppc_search_terms"]],
+  ["Meta Ads", ["meta_ads"]],
+  ["Google Ads", ["google_ads_campaign", "google_ads_search_terms"]],
+];
+/** The exports the engine reads: the keys of its PARSERS, less the cost template, which is ours, not a platform's. */
+export function engineExports() {
+  const src = read("engine/src/hubricon_engine/ingest/__init__.py");
+  const body = (src.match(/^PARSERS = \{([\s\S]*?)^\}/m) || [])[1];
+  if (!body) throw new Error("home: no PARSERS in engine/src/hubricon_engine/ingest/__init__.py");
+  return [...body.matchAll(/^\s*"([a-z_]+)":/gm)].map(([, k]) => k).filter((k) => k !== "cogs");
+}
+
+function homeFigures(ss, offer) {
+  const n = (v) => Math.round(v).toLocaleString("en-US");
+  const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const short = (s) => { const [, m, d] = s.split("-").map(Number); return `${MON[m - 1].slice(0, 3)} ${d}`; };
+  // the gap, said as it was and rounded down to a tenth of a percent, the same way /case-study says it
+  const gap = (called, measured) => {
+    const g = measured / called - 1;
+    return `${g >= 0 ? "+" : "−"}${(Math.floor(Math.abs(g) * 1000) / 10).toFixed(1)}%`;
+  };
+  const hit = (called, measured) => Math.abs(measured / called - 1) <= CALL_TOLERANCE;
+  const c = ss.customers, d = ss.demand, q = d.quarter;
+  const weeks = Math.floor(c.holdout_weeks);
+  const rows = [
+    { what: "Repeat orders", sub: `all customers · ${weeks} weeks`, called: c.called, measured: c.measured },
+    ...d.calls.map((x) => ({ what: `${MON[+x.month.slice(5, 7) - 1]} units`, sub: `top ${d.top_n} · called ${short(x.called_on)}`, called: x.called, measured: x.measured })),
+  ];
+  const total = { what: `${MON[+d.calls[0].month.slice(5, 7) - 1].slice(0, 3)}–${MON[+d.calls.at(-1).month.slice(5, 7) - 1].slice(0, 3)} units`, sub: "three months, summed", called: q.called, measured: q.measured };
+  if (d.calls.reduce((t, x) => t + x.called, 0) !== q.called || d.calls.reduce((t, x) => t + x.measured, 0) !== q.measured) {
+    throw new Error("home: the quarter is not the sum of its months; rerun engine/scripts/store_case_study.py");
+  }
+  // The quarter's sum hides how far each product missed: per month, the engine's mean absolute
+  // miss per product, as a share of what the average product sold (data/store-study.json
+  // demand.calls mae.engine). The caption says both, so a summed hit never reads as a per-product one.
+  const perProduct = d.calls.map((x) => x.mae.engine / (x.measured / x.products));
+  const missLo = Math.round(Math.min(...perProduct) * 100), missHi = Math.round(Math.max(...perProduct) * 100);
+  const misses = missLo === missHi ? `${missLo}%` : `${missLo}–${missHi}%`;
+  const verdict = (r) => hit(r.called, r.measured)
+    ? `<span class="verdict hit" title="Within ${Math.round(CALL_TOLERANCE * 100)}% of the call"><i aria-hidden="true">✓</i>${gap(r.called, r.measured)}</span>`
+    : `<span class="verdict miss" title="Missed by more than ${Math.round(CALL_TOLERANCE * 100)}%"><i aria-hidden="true">✗</i>${gap(r.called, r.measured)}</span>`;
+  const tr = (r, i) => `<tr class="fade" style="--after:${300 + i * 140}ms"><td>${r.what}<small>${r.sub}</small></td><td>${n(r.called)}</td><td class="measured">${n(r.measured)}</td><td>${verdict(r)}</td></tr>`;
+  // the blueprint around it: grid paper, crosshairs at the corners, a ruler along the top
+  const ruler = [0, 1, 2, 3, 4].map((i) => `<span style="left:${i * 20}%">${i * 100}</span>`).join("");
+  const record = `
+<div class="proof-panel gridpaper xh">
+<div class="ruler" aria-hidden="true">${ruler}</div>
+<figure class="hero-fig" data-play="load">
+<div class="mock" role="group" aria-labelledby="mock-cap">
+  <div class="mock-bar"><span class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mock-url">hubricon.com/case-study</span><span class="mock-tag">Fig. 01</span></div>
+  <div class="mock-scroll">
+  <table class="mock-table">
+    <thead><tr><th scope="col">The call</th><th scope="col">Called before</th><th scope="col">Measured after</th><th scope="col"><span class="sr">Landed?</span></th></tr></thead>
+    <tbody>
+      ${rows.map(tr).join("\n      ")}
+    </tbody>
+    <tfoot>${tr(total, rows.length)}</tfoot>
+  </table>
+  </div>
+  <p class="mock-legend">✓ sold within ${Math.round(CALL_TOLERANCE * 100)}% of the call · ✗ missed by more</p>
+  <p class="mock-cap" id="mock-cap">Summed, the quarter landed <b>within ${gap(q.called, q.measured).slice(1)}</b>. Per product, misses averaged <b>${misses}</b>.</p>
+  <p class="mock-foot"><span class="label label-box">Modeled from public data · Not a client · Not a result</span><a href="/case-study">${ss.source.name} · UCI · ${ss.source.licence} →</a></p>
+</div>
+</figure>
+</div>
+`;
+  const parsers = engineExports();
+  for (const [, keys] of FILE_CHIPS) for (const k of keys) if (!parsers.includes(k)) throw new Error(`home: the strip names ${k}, which the engine does not read`);
+  const named = new Set(FILE_CHIPS.flatMap(([, keys]) => keys));
+  const more = parsers.filter((k) => !named.has(k)).length;
+  const files = `
+<div class="chips">${FILE_CHIPS.map(([t]) => `<span class="chip">${t}</span>`).join("")}${more ? `<span class="chip chip-more">+ ${more} more</span>` : ""}</div>
+`;
+  const worst = d.calls.reduce((w, x) => (Math.abs(x.measured / x.called - 1) > Math.abs(w.measured / w.called - 1) ? x : w));
+  const counter = (i, fig, what) => `
+  <div class="counter" data-reveal style="--d: ${i * 90}ms"><span class="mono-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><b data-count>${fig}</b><span class="ruler" aria-hidden="true"></span><p>${what}</p></div>`;
+  const counters = `
+<div class="counters">${[
+    [n(ss.store.order_lines), "order lines from one real store"],
+    [n(c.customers_at_cut), `customers' repeat orders, called ${weeks} weeks ahead`],
+    [n(d.top_n * d.calls.length), "best-seller months called ahead"],
+    [gap(worst.called, worst.measured).slice(1), "its worst monthly miss, shown"],
+  ].map(([fig, what], i) => counter(i, fig, what)).join("")}
+</div>
+`;
+  const fee = `$${n(offer.monthly_fee_usd)}`;
+  const jsonld = `<script type="application/ld+json">
+${JSON.stringify({
+    "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
+    description: "For Shopify and Amazon brands: every move Hubricon finds, called and sealed before the brand makes it, and graded on the brand's later reports. Paid on the page, cancelled any time, online.",
+    priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
+  }, null, 2)}
+</script>`;
+  return {
+    blocks: { "home-record": record, "home-files": files, "home-counters": counters, "home-jsonld": jsonld },
+    fill: { offer_fee: fee },
+  };
+}
+
+/**
  * The Operator's Math's figures (/learn/operators-math). Every number is the engine's, computed by
  * scripts/learn/operators_math.py into data/learn-operators-math.json from an invented coffee roaster
  * (its customers and its ad curve simulated from stated parameters): the label and payment cards from
@@ -688,6 +809,17 @@ export function mainWords(html) {
   return i < 0 || j < 0 ? 0 : visibleWords("<body>" + html.slice(i, j));
 }
 
+/** The home page's own words (v2, 2026-11-28): <main> as a visitor reads it, less the mock's data
+    (its browser bar and its table: figures, not copy) and what is drawn for the eye alone
+    (aria-hidden: the ruler's marks, the counters' indices). Its caption and label still count. */
+export function homeWords(html) {
+  const h = html
+    .replace(/<div class="mock-bar">[\s\S]*?<\/div>/g, " ")
+    .replace(/<table class="mock-table">[\s\S]*?<\/table>/g, " ")
+    .replace(/<(span|div)\b[^>]*\baria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g, " ");
+  return mainWords(h);
+}
+
 /** One page, rebuilt. `requireAllFills` is for /case-study, the Proof tab, which shows every figure computed. */
 export function build(html, built, { requireAllFills = false, name = "page" } = {}) {
   let out = html.replace(/(<!-- build:([a-z0-9-]+) -->)[\s\S]*?(<!-- \/build:\2 -->)/g, (whole, a, block, z) => {
@@ -709,8 +841,8 @@ export function build(html, built, { requireAllFills = false, name = "page" } = 
   return out;
 }
 
-// Figures only /honesty prints.
-const OTHER_PAGES_ONLY = new Set(["who_lower", "silence_share", "silence_on"]);
+// Figures only /honesty prints, and the home page's price.
+const OTHER_PAGES_ONLY = new Set(["who_lower", "silence_share", "silence_on", "offer_fee"]);
 
 export const PAGES = [
   { file: "index.html" },
@@ -755,7 +887,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const page of PAGES) {
     const before = read(page.file);
     const after = build(before, built, { requireAllFills: page.requireAllFills, name: page.file });
-    const words = page.file === "index.html" ? ` · ${mainWords(after)} words in its main content` : "";
+    const words = page.file === "index.html" ? ` · ${homeWords(after)} words of its own (the mock's data aside)` : "";
     if (check) {
       if (before !== after) { stale++; console.error(`${page.file} is out of date: run node scripts/build-pages.mjs`); }
       else console.log(`${page.file} is current${words}`);

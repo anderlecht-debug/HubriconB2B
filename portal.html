@@ -412,7 +412,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 
     <!-- waiting on you: the veto, before anything goes live -->
     <section class="block" id="desk-sect">
-      <div class="block-head"><h2>Before it goes live</h2><span class="hint">Every move is written down with its expected dollars before it happens. Decline any of them.</span></div>
+      <div class="block-head"><h2>Before it goes live</h2><span class="hint" id="desk-hint" data-managed="Every move is written down with its expected dollars before it happens. Decline any of them.">Every move is written down with its expected dollars before it happens. Decline any of them.</span></div>
       <div id="desk"></div>
     </section>
 
@@ -446,6 +446,16 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
             <div class="step"><span class="when">Days 0–1</span><span>Data ingested, models calibrated, and your baseline recorded before anything is touched. Every later move is measured against it, so a good month is never mistaken for our work.</span></div>
             <div class="step"><span class="when">Days 1–30</span><span>Profit Brief No. 001. First moves emailed before they go live. A Profit Brief every two weeks from there, and the weekly watch begins.</span></div>
             <div class="step"><span class="when">Every month after</span><span>Each month is measured on its own a week after it ends, and invoiced only if it cleared the fee.</span></div>
+          </div>
+        </div>
+        <!-- the card plan (P.cardPlan): paid on the page, no call, no Proving Month, no fee a month
+             must clear, nothing made for them, and no time promised for the first read -->
+        <div id="pending-card" hidden>
+          <p class="next-delivery"><b>Your first full read, Profit Brief No. 001, is written once your files are in:</b> a written letter and the full report, here.</p>
+          <div class="onboard">
+            <div class="step"><span class="when">Your files</span><span>Each file shows Received on your upload page, then Read, or says what to fix. Your baseline is recorded from them, so every later move is measured against it.</span></div>
+            <div class="step"><span class="when">Your moves</span><span>Any moves a read finds come in their own notice, each with its expected dollars, written down before you make it. Hubricon changes nothing in your account.</span></div>
+            <div class="step"><span class="when">Your Record</span><span>When you make a move, say so here. It is graded on your own later exports, and the misses stay on.</span></div>
           </div>
         </div>
         <div id="pending-before" hidden>
@@ -776,6 +786,8 @@ const P = (() => {
   function provenLabel(proven, client, stage, now) {
     if (beforeYes(stage) || stage === "declined") return "Your Profit Record";
     if (proven.basis === "record") return "Proven on your Profit Record since day one";
+    /* the first month's close is the guarantee's clock; the card plan has none (cardPlan below) */
+    if (String((client && client.plan) || "") === "self_serve") return "Measured so far";
     const end = firstMonthEnd(client && client.retainer_started_at);
     if (!end) return "Measured so far";
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1059,7 +1071,7 @@ const P = (() => {
       + `<span class="pp-co"><b>${esc(c.company)}</b>The Profit Record · printed ${esc(fdate(c.now))}${c.lastAt ? ` · last checked ${esc(fdate(c.lastAt))}` : ""}</span></div>`
       + `<div class="pp-score"><span class="label">${esc(c.label)}</span><div class="pp-total${c.proven.value > 0 ? "" : " zero"}">${usd(c.proven.value)}</div></div>`
       + table + leaks
-      + `<span class="label pp-h">How these numbers are made</span><ol class="pp-method">${PRINT_METHOD.map((l) => `<li>${esc(l)}</li>`).join("")}</ol>`
+      + `<span class="label pp-h">How these numbers are made</span><ol class="pp-method">${(c.card ? PRINT_METHOD_CARD : PRINT_METHOD).map((l) => `<li>${esc(l)}</li>`).join("")}</ol>`
       + `<p class="pp-foot">${PRINT_FOOT(c.head)}</p>`;
   }
 
@@ -1131,13 +1143,37 @@ const P = (() => {
   }
   const packLabel = (channel, createdAt) => `Below: your ${STORE[channel]} store, from its read of ${fdate(createdAt)}. Where the money goes, prices, demand, inventory, ads, risk and health are read for each store on its own.`;
 
+  /* ── the card plan (clients.plan 'self_serve', engine selfserve.py) ──
+     $1,000 a month by card, paid on the page with no call. Stripe charges the card each
+     month whatever it measured: no Proving Month, no fee a month must clear, no month
+     rows (cli._close_months writes none), and no move made for them, because Hubricon
+     holds no seat in their store. Each line here says only that. */
+  const CARD_FEE = 1000;
+  const cardPlan = (client) => String((client && client.plan) || "") === "self_serve";
+  function cardLine(stage) {
+    if (stage === "churned") return "Your subscription has ended. Your Record stands as it was, and nothing new is measured.";
+    return `Your Profit Record is ${usd(CARD_FEE)} a month, charged to your card. Every move is written down with its expected dollars before you make it, and graded on your own later exports, misses included.`;
+  }
+  const CARD_STAMP = "Yours to make: Hubricon changes nothing in your account. When you have made it, press I made it, and it is graded from that day on your own later exports.";
+  const CARD_HINT = "Every move is written down with its expected dollars before you make it. Hubricon changes nothing in your account.";
+  const cardMadeMeta = (d) => `<b>You made it ${fdate(d.responded_at || d.issued_at)}</b> · measured on your next exports`;
+  /* The rules the card plan's Record is not kept by: it closes no month, so nothing is
+     measured month by month or held against a fee. Matched on the text the rules open
+     with, as directLine's example is. */
+  const CARD_NOT_KEPT = ["It has to last.", "Every month stands on its own."];
+  const CARD_RULES_HEAD = ["Four rules apply to every dollar.", "Three rules apply to every dollar."];
+  const PRINT_METHOD_CARD = [PRINT_METHOD[0], PRINT_METHOD[1],
+    "Misses stay on the Record at what they earned, and a disputed dollar comes off."];
+
   return { channelsOf, STORE, STEP_READ, testChannel, priceTestColumn, priceTestCell, pricingHint, invNote, anomTitle,
            anomNote, directLine, foundNote, packsByChannel, packLabel,
            esc, clip, asDate, fdate, fmonth, fday, fwhen, money, usd, monthLabel, stageOf, beforeYes, schedule,
            firstMonthEnd, monthsOf, cleared, provenOf, provenLabel, tickPlan, invoiceFor, outcomeOf, outcomeText,
            invoiceLink, monthSentence, billedTotal, holding, heldLine, monthsLeftInYear, forwardLine, FORWARD_NOTE, nextCheck,
            ago, heartbeat, freshAlert, sealsByMove, grouped, sealHtml, leakName, groupMoves, GRADE, CHANGE_BY_EMAIL,
-           consentRows, referralUrl, PRINT_FOOT, printHtml };
+           consentRows, referralUrl, PRINT_FOOT, printHtml,
+           CARD_FEE, cardPlan, cardLine, CARD_STAMP, CARD_HINT, cardMadeMeta, CARD_NOT_KEPT, CARD_RULES_HEAD,
+           PRINT_METHOD_CARD };
 })();
 /* /portal:pure */
 
@@ -1331,7 +1367,8 @@ $("#export-link").addEventListener("click", async () => {
 /* terms.html §6 sells a veto, so the desk has to say plainly what happens if
    you do nothing. A standing-mandate item with an open window says when it
    goes ahead; anything else waits for a yes and says so. */
-function vetoLine(d){
+function vetoLine(d, card){
+  if (card) return `<p class="stamp">${esc(P.CARD_STAMP)}</p>`;
   if (d.mandate !== "standing") {
     return `<p class="stamp">This one waits for your explicit yes — nothing happens until you approve it.</p>`;
   }
@@ -1695,6 +1732,8 @@ function renderScore(c){
         : "Your Proving Month starts the day you say yes after the call, and your Profit Record starts with it.";
   } else if (c.stage === "declined"){
     line.textContent = "You decided not to go ahead. Nothing here is measured or billed.";
+  } else if (P.cardPlan(c.client)){
+    line.textContent = P.cardLine(c.stage);
   } else if (last){
     line.innerHTML = P.monthSentence(last, P.outcomeOf(last, P.invoiceFor(last, c.invoices, c.sched)))
       + (c.stage === "churned" ? " Managed Profit has ended: your Record stands as it was, and nothing new is measured or billed." : "");
@@ -1792,6 +1831,7 @@ function leakRow(d, kind, c){
     amount = `<span class="usd quiet">${exp ? `${exp} expected` : "—"}</span>`;
     meta = d.status === "issued" ? "<b>Waiting on your answer</b> in Before it goes live"
       : d.executed_at ? `<b>Made ${fdate(d.executed_at)}</b> · measured on your next exports`
+      : P.cardPlan(c.client) ? P.cardMadeMeta(d)
       : d.auto_approved_at ? `<b>Approved ${fdate(d.auto_approved_at)}</b>, inside your standing mandate, when the veto window closed`
       : `<b>Approved ${fdate(d.responded_at || d.issued_at)}</b> · going in`;
   } else if (kind === "stopped"){
@@ -1915,9 +1955,23 @@ function renderPrint(c){
     seals: c.seals,
     names: c.names,
     head: c.head,
+    card: P.cardPlan(c.client),
   });
 }
 $("#print").addEventListener("click", () => window.print());
+
+/* The card plan's Record closes no month (P.cardPlan), so the two rules that work month
+   by month are not shown to it, and the count of the rules follows. Restored for any
+   other workspace the same login opens. */
+function cardRules(card){
+  const items = [...document.querySelectorAll("#method-fold li, #method-fold p")];
+  for (const el of items){
+    if (P.CARD_NOT_KEPT.some((t) => el.textContent.startsWith(t))) el.hidden = card;
+    const [managed, cardHead] = P.CARD_RULES_HEAD;
+    if (el.tagName === "P" && (el.textContent === managed || el.textContent === cardHead))
+      el.innerHTML = `<b>${esc(card ? cardHead : managed)}</b>`;
+  }
+}
 
 /* ── the health score ── */
 function renderHealth(h){
@@ -2257,7 +2311,8 @@ async function load(){
 
 async function loadNow(){
   const now = new Date();
-  const clients = await maybe("/rest/v1/clients?select=id,company_name,goals,created_at,platform,status,retainer_started_at,referral_code,free_months&order=created_at.asc")
+  const clients = await maybe("/rest/v1/clients?select=id,company_name,goals,created_at,platform,status,retainer_started_at,referral_code,free_months,plan&order=created_at.asc")
+    ?? await maybe("/rest/v1/clients?select=id,company_name,goals,created_at,platform,status,retainer_started_at,referral_code,free_months&order=created_at.asc")
     ?? await rest("/rest/v1/clients?select=id,company_name,goals,created_at,platform&order=created_at.asc");
   if (!clients.length){
     return showLogin("Your login isn't linked to a workspace yet — reply to your Hubricon email and we'll connect it.", true);
@@ -2348,9 +2403,15 @@ async function loadNow(){
 
   /* what comes next, said for the stage they are in */
   const pre = P.beforeYes(stage) || stage === "declined";
-  $("#pending-agreed").hidden = pre;
-  $("#pending-before").hidden = !pre;
+  const card = P.cardPlan(client);
+  $("#pending-agreed").hidden = pre || card;
+  $("#pending-before").hidden = !pre || card;
+  $("#pending-card").hidden = !card;
   $("#plan-lead").textContent = pre ? "If you go ahead, your" : "Your";
+  /* The 90-day plan is presented on a kickoff call, and the card plan has none. */
+  $("#plan-panel").hidden = card;
+  $("#desk-hint").textContent = card ? P.CARD_HINT : $("#desk-hint").dataset.managed;
+  cardRules(card);
 
   /* briefing + archive: a refresh shows a new brief, and otherwise leaves the one being read */
   if (briefs.length && briefs[0].id !== STATE.briefId){ STATE.briefId = briefs[0].id; renderIssue(briefs[0]); }
@@ -2390,12 +2451,12 @@ async function loadNow(){
         ${d.initiative_id && initTitle[d.initiative_id] ? `<span class="part">Part of: ${esc(initTitle[d.initiative_id])}</span>` : ""}
         <p class="text">${esc(d.action_text)}</p>
         <div class="row">
-          <button class="primary">Approve</button>
+          <button class="primary">${card ? "I made it" : "Approve"}</button>
           <button class="decline">Decline</button>
           <span class="stake">${d.expected_impact_usd ? "expected " + money(d.expected_impact_usd) : ""}</span>
         </div>
         <p class="stamp">Issued by Hubricon, ${fdate(d.issued_at || d.created_at)}.</p>
-        ${vetoLine(d)}
+        ${vetoLine(d, card)}
       </div>`;
     row.querySelector(".primary").addEventListener("click", () => respond(d.id, true, row));
     row.querySelector(".decline").addEventListener("click", () => respond(d.id, false, row));

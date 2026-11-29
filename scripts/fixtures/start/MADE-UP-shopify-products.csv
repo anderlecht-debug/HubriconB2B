@@ -1,0 +1,11 @@
+MADE-UP DATA for the /start tests - not a real store - not a client - not a result
+Handle,Title,Body (HTML),Vendor,Type,Tags,Published,Option1 Name,Option1 Value,Option2 Name,Option2 Value,Option3 Name,Option3 Value,Variant SKU,Variant Grams,Variant Inventory Tracker,Variant Inventory Qty,Variant Inventory Policy,Variant Fulfillment Service,Variant Price,Variant Compare At Price,Variant Requires Shipping,Variant Taxable,Variant Barcode,Image Src,Image Position,Gift Card,Variant Weight Unit,Cost per item,Status
+made-up-linen-apron,Made-up Linen Apron,"<p>Made-up product, for tests.</p>",Made-up Goods,Apron,made-up,TRUE,Color,Sand,,,,,MU-APR-SND,470,shopify,40,deny,manual,38.00,45.00,TRUE,TRUE,,,1,FALSE,g,11.50,active
+made-up-linen-apron,,,,,,,,Slate,,,,,MU-APR-SLT,470,shopify,25,deny,manual,38.00,45.00,TRUE,TRUE,,,,FALSE,g,11.50,
+made-up-linen-apron,,,,,,,,,,,,,,,,,,,,,,,,https://example.com/made-up.jpg,2,,,,
+made-up-canvas-tote,Made-up Canvas Tote,"<p>Made-up product, for tests.</p>",Made-up Goods,Bag,made-up,TRUE,Title,Default Title,,,,,MU-TOTE-01,300,shopify,120,deny,manual,24.00,,TRUE,TRUE,,,1,FALSE,g,6.20,active
+made-up-beeswax-wraps,Made-up Beeswax Wraps,"<p>Made-up product, for tests.</p>",Made-up Goods,Kitchen,made-up,TRUE,Size,Set of 3,,,,,MU-WRAP-3,120,shopify,80,deny,manual,18.00,22.00,TRUE,TRUE,,,1,FALSE,g,7.90,active
+made-up-cedar-soap,Made-up Cedar Soap,"<p>Made-up product, for tests.</p>",Made-up Goods,Bath,made-up,TRUE,Title,Default Title,,,,,MU-SOAP-CDR,140,shopify,300,deny,manual,9.00,12.00,TRUE,TRUE,,,1,FALSE,g,3.10,active
+made-up-gift-wrap,Made-up Gift Wrap,"<p>Made-up product, for tests.</p>",Made-up Goods,Extra,made-up,TRUE,Title,Default Title,,,,,MU-GIFT-WRAP,20,shopify,999,deny,manual,4.00,,TRUE,TRUE,,,1,FALSE,g,1.50,active
+made-up-wool-throw,Made-up Wool Throw,"<p>Made-up product, for tests.</p>",Made-up Goods,Home,made-up,TRUE,Color,Grey,,,,,MU-THROW-GRY,1380,shopify,12,deny,manual,129.00,149.00,TRUE,TRUE,,,1,FALSE,g,52.00,active
+made-up-old-mug,Made-up Old Mug,"<p>Made-up product, for tests.</p>",Made-up Goods,Kitchen,made-up,FALSE,Title,Default Title,,,,,MU-MUG-OLD,400,shopify,0,deny,manual,15.00,,TRUE,TRUE,,,1,FALSE,g,5.00,draft

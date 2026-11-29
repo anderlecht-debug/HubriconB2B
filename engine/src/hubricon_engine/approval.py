@@ -32,7 +32,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 
-from . import lifecycle
+from . import lifecycle, selfserve
 
 APPROVAL_STALE_DAYS = 10
 MIGRATION = "20261001000004_notes_approved.sql"
@@ -163,7 +163,7 @@ def draft_weekly_note(db, client: dict, portal_url: str, fresh_alerts: list[dict
     proven = value.proven_from(client, ledger, months, today)
     seals = called_seals(db, cid)
 
-    found = briefing.note_found_lines(directives, since, seals)
+    found = briefing.note_found_lines(directives, since, seals, card=selfserve.is_self_serve(client))
     holding = briefing.note_holding_lines(directives, months, client, seals, today)
     watching = briefing.note_watching_lines(alerts)
     record = value.record_line(ledger, proven)

@@ -63,6 +63,15 @@ MANDATE_SENTENCE = ("Each move is listed before it goes live. Inside your standi
                     "for your yes.")
 
 
+def _moves_sentence(card: bool) -> str:
+    """MANDATE_SENTENCE, or the card plan's (selfserve.py): it has no mandate,
+    and nothing in its store moves unless the owner moves it."""
+    if card:
+        from .selfserve import MOVES_SENTENCE
+        return MOVES_SENTENCE
+    return MANDATE_SENTENCE
+
+
 def _proven(proven: dict | None, ledger_measured: float, ledger_count: int) -> dict:
     """The Record's one figure (value.proven_since_day_one). A caller that only
     has the old pair of numbers gets them read as what they are: measured so far."""
@@ -111,12 +120,13 @@ def build_memo(company: str, first_name: str, deltas: dict | None,
                directives: list[dict], alerts: list[dict], elasticity: list[dict],
                ledger_measured: float, ledger_count: int, issue_number: int,
                channel: str | None = "amazon", ledger_found: float = 0.0,
-               fees_billed: float = 0.0, proven: dict | None = None) -> str:
+               fees_billed: float = 0.0, proven: dict | None = None, card: bool = False) -> str:
     """The written letter — the Marks-memo tradition. Same facts as the
     narration script, formatted as prose the founder edits, not reads.
     `channel` only names the platform's fee stack (channels.fee_label).
     `proven` is value.proven_since_day_one; without it the two old numbers are
-    read as measured so far."""
+    read as measured so far. `card` is the card plan (selfserve.py): no
+    standing mandate, so its moves are the owner's to make."""
     name = first_name or "there"
     proven = _proven(proven, ledger_measured, ledger_count)
     issued = [d for d in directives if d.get("status") == "issued"]
@@ -147,7 +157,7 @@ def build_memo(company: str, first_name: str, deltas: dict | None,
         paragraphs.append(
             f"There {'is one decision' if len(issued) == 1 else f'are {len(issued)} decisions'} "
             f"waiting below — each states the exact move, the expected dollars, and how we'll measure it. "
-            f"{MANDATE_SENTENCE}"
+            f"{_moves_sentence(card)}"
         )
     else:
         paragraphs.append("Nothing needs your decision this period — the watch continues either way.")
@@ -167,7 +177,7 @@ def build_memo(company: str, first_name: str, deltas: dict | None,
 def build_beats(company: str, first_name: str, deltas: dict | None,
                 directives: list[dict], alerts: list[dict], elasticity: list[dict],
                 ledger_measured: float, ledger_count: int, ledger_found: float = 0.0,
-                fees_billed: float = 0.0, proven: dict | None = None) -> list[dict]:
+                fees_billed: float = 0.0, proven: dict | None = None, card: bool = False) -> list[dict]:
     """The briefing as an ordered list of beats.
 
     One structure, two renderers: `build_script` prints it as recording notes
@@ -235,12 +245,14 @@ def build_beats(company: str, first_name: str, deltas: dict | None,
                    for d in issued]
         speech = (f"There {'is one decision' if len(issued) == 1 else f'are {len(issued)} decisions'} "
                   f"waiting below this video. Each one states the action, the expected dollars, and how "
-                  f"we'll measure it. {MANDATE_SENTENCE}")
+                  f"we'll measure it. {_moves_sentence(card)}")
     else:
         actions = []
         speech = ("Nothing needs your decision this period. The watch continues either way, and I'll "
                   "come to you the moment something does.")
-    if approved:
+    # On the card plan an approved move is one the owner says they made: nothing
+    # of it is waiting to go live, and no standing yes exists.
+    if approved and not card:
         actions.append(("GOING LIVE", f"{len(approved)} move(s) inside your standing yes, window closed — "
                                       f"going live this week"))
     beats.append({"heading": "Before it goes live", "at": "3:30–5:00", "speech": speech, "points": actions})
@@ -305,10 +317,18 @@ def _move(d: dict, parts: list[str]) -> str:
     return text + (f" ({' · '.join(parts)})" if parts else "")
 
 
-def _found_state(d: dict) -> str:
+def _found_state(d: dict, card: bool = False) -> str:
     status = d.get("status")
     if d.get("executed_at") or status == "done":
         return "made"
+    if card:
+        # The card plan (selfserve.py): the owner makes every move, and their
+        # yes in Hubricon is the word that they have.
+        if status == "approved":
+            return "you made it"
+        if status == "issued":
+            return "notice sent; yours to make"
+        return "in review; it comes to you before you make it"
     if status == "approved":
         return "approved; going live"
     if status == "issued":
@@ -317,11 +337,12 @@ def _found_state(d: dict) -> str:
     return "in review; it comes to you before it goes live"
 
 
-def note_found_lines(directives: list[dict], since, seals: dict | None = None) -> list[str]:
+def note_found_lines(directives: list[dict], since, seals: dict | None = None, card: bool = False) -> list[str]:
     """Moves drafted or issued since the last note, each with its expected
     dollars and, where it was sealed, the first twelve characters of its seal.
     Expected dollars are what a move says it will earn, not found money: the
-    Record's 'found' is only what was made or filed, and stays in the footer."""
+    Record's 'found' is only what was made or filed, and stays in the footer.
+    `card` words each state for the card plan, whose moves the owner makes."""
     seals = seals or {}
     rows = []
     for d in directives:
@@ -338,7 +359,7 @@ def note_found_lines(directives: list[dict], since, seals: dict | None = None) -
             parts.append(f"expected ${float(d['expected_impact_usd']):,.0f}")
         if seals.get(d.get("id")):
             parts.append(f"seal {seals[d.get('id')]}")
-        parts.append(_found_state(d))
+        parts.append(_found_state(d, card))
         out.append(_move(d, parts))
     return out
 

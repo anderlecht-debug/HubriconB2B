@@ -43,7 +43,7 @@ from . import issue
 from . import measurement
 from . import meter
 from . import value as valuemod
-from . import calibration, proof, referral, speed
+from . import calibration, proof, referral, selfserve, speed
 from . import loop as loopmod
 from .alerts import DEDUPE_DAYS, compute_alerts, dedupe
 from .briefing import build_memo, build_script, parse_loom_id, period_deltas
@@ -876,8 +876,14 @@ def _close_months(db, client: dict, run_id: str, channel: str, today: date | Non
     yet, once (monthly.py), and write it. The row stands; the operator's gate reads
     it to decide the month's invoice. A database without record_months is named in
     one line and nothing else happens: billing simply waits for the months."""
-    from . import monthly
+    from . import monthly, selfserve
     today = today or date.today()
+    if selfserve.is_self_serve(client):
+        # The card plan has no fee for a month to clear and no free month: a
+        # row here is read by Hubricon as "Free: the Proving Month", "Cleared"
+        # or "Under the fee: free", each untrue for a card charged every month.
+        # Its moves are still measured one by one, and the Record carries them.
+        return []
     months = [m for m in monthly.billing_months(client, today) if m["closed"]]
     if not months:
         return []
@@ -1998,7 +2004,8 @@ def cmd_script(args):
                       ledger_measured, len(directives), issue_number=issue_count + 1,
                       channel=_run_channel(client, run),
                       ledger_found=float(ledger.get("identified_unbanked") or 0),
-                      fees_billed=valuemod.billed_to_date(ledger), proven=proven)
+                      fees_billed=valuemod.billed_to_date(ledger), proven=proven,
+                      card=selfserve.is_self_serve(client))
 
     folder = REPO_ROOT / "reports" / (client["company_name"] or client["id"][:8]).lower().replace(" ", "-")
     folder.mkdir(parents=True, exist_ok=True)
@@ -2153,12 +2160,16 @@ def _publish_issue(db, client: dict, channel: str, send: bool, today: date) -> d
     proven = valuemod.proven_since_day_one(db, client, ledger, today)
     deltas = period_deltas(margins)
 
+    # The card plan (selfserve.py) has no mandate and no seat: its letter is the
+    # template's, because the narrator is briefed on Managed Profit, whose moves
+    # are made for the client inside their account.
+    card = selfserve.is_self_serve(client)
     memo = build_memo(company, first, deltas, directives, alerts, elasticity,
                       float(ledger["measured"] or 0), int(ledger["measured_count"] or 0),
                       issue_number=issue_no, channel=channel,
                       ledger_found=float(ledger["identified_unbanked"] or 0),
-                      fees_billed=valuemod.billed_to_date(ledger), proven=proven)
-    if narrate.available():
+                      fees_billed=valuemod.billed_to_date(ledger), proven=proven, card=card)
+    if narrate.available() and not card:
         try:
             outputs = _load_outputs(db, run["id"])
             facts = narrate.build_facts(
@@ -2198,7 +2209,7 @@ def _publish_issue(db, client: dict, channel: str, send: bool, today: date) -> d
         beats = build_beats(company, first, deltas, directives, alerts, elasticity,
                             float(ledger["measured"] or 0), int(ledger["measured_count"] or 0),
                             ledger_found=float(ledger["identified_unbanked"] or 0),
-                            fees_billed=valuemod.billed_to_date(ledger), proven=proven)
+                            fees_billed=valuemod.billed_to_date(ledger), proven=proven, card=card)
         made = videomod.render(company, issue_no, beats, Path(tmp) / f"issue-{issue_no:03d}.mp4")
         if made:
             video_path = f"{folder}/issue-{issue_no:03d}.mp4"
@@ -3486,7 +3497,7 @@ def cmd_doctor(args):
     have_key = bool(os.environ.get("INSTANTLY_API_KEY"))
     print("Environment")
     for name in ("INSTANTLY_API_KEY", "POSTAL_ADDRESS", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY",
-                 "RESEND_API_KEY", "ANTHROPIC_API_KEY", "CALENDLY_URL"):
+                 "RESEND_API_KEY", "ANTHROPIC_API_KEY"):
         mark = "set" if os.environ.get(name) else "missing"
         print(f"  {name:<26} {mark}")
     if not have_key:
@@ -3572,7 +3583,7 @@ def cmd_outreach(args):
         return
 
     if args.action == "pack":
-        text = outreach.pack_text(db, args.limit, outbound.CALENDLY_URL)
+        text = outreach.pack_text(db, args.limit, outbound.START_URL)
         if args.out:
             with open(args.out, "w") as fh:
                 fh.write(text + "\n")
@@ -3594,7 +3605,7 @@ def cmd_outreach(args):
             print("No first name. Find the owner's name and pass --first-name; "
                   "a cold email that opens 'Hi Acme team' is not the founder lane.")
             return
-        d = outreach.founder_email(facts, first, outbound.CALENDLY_URL)
+        d = outreach.founder_email(facts, first, outbound.START_URL)
         print(f"To:      {d['to']}\nSubject: {d['subject']}\n\n{d['body']}")
         print("--- send this by hand from your own mailbox, after editing it. ---")
         return

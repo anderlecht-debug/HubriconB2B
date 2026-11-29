@@ -1,0 +1,72 @@
+MADE-UP DATA for the /start tests - not a real store - not a client - not a result
+Name,Email,Financial Status,Created at,Cancelled at,Refunded Amount,Lineitem quantity,Lineitem name,Lineitem price,Lineitem sku,Lineitem discount
+#MU1001,,paid,2026-10-01 10:00:00 -0500,,,2,"Made-up Canvas Tote",24.00,MU-TOTE-01,2.00
+#MU1001,,,,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1002,,paid,2026-10-01 10:01:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1003,,paid,2026-10-02 10:02:00 -0500,,,1,"Made-up Beeswax Wraps - Set of 3",18.00,MU-WRAP-3,0.00
+#MU1004,,paid,2026-10-02 10:03:00 -0500,,,1,"Made-up Linen Apron - Sand",38.00,MU-APR-SND,0.00
+#MU1005,,paid,2026-10-03 10:04:00 -0500,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1006,,paid,2026-10-03 10:05:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1007,,paid,2026-10-04 10:06:00 -0500,,,1,"Made-up Wool Throw - Grey",129.00,MU-THROW-GRY,0.00
+#MU1007,,,,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1008,,refunded,2026-10-04 10:07:00 -0500,,24.00,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1009,,paid,2026-10-05 10:08:00 -0500,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1010,,paid,2026-10-05 10:09:00 -0500,,,2,"Made-up Linen Apron - Slate",38.00,MU-APR-SLT,0.00
+#MU1011,,paid,2026-10-06 10:10:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1012,,paid,2026-10-06 10:11:00 -0500,,,1,"Made-up Beeswax Wraps - Set of 3",18.00,MU-WRAP-3,2.00
+#MU1013,,paid,2026-10-07 10:12:00 -0500,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1013,,,,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1014,,pending,2026-10-07 10:13:00 -0500,,,1,"Made-up Linen Apron - Sand",38.00,MU-APR-SND,0.00
+#MU1015,,paid,2026-10-08 10:14:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1016,,paid,2026-10-08 10:15:00 -0500,,,1,"Made-up Wool Throw - Grey",129.00,MU-THROW-GRY,0.00
+#MU1017,,paid,2026-10-09 10:16:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1018,,paid,2026-10-09 10:17:00 -0500,,,1,"Made-up Beeswax Wraps - Set of 3",18.00,MU-WRAP-3,0.00
+#MU1019,,paid,2026-10-10 10:18:00 -0500,,,2,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1019,,,,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1020,,paid,2026-10-10 10:19:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1021,,paid,2026-10-11 10:20:00 -0500,,,1,"Made-up Linen Apron - Slate",38.00,MU-APR-SLT,0.00
+#MU1022,,paid,2026-10-11 10:21:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1023,,paid,2026-10-12 10:22:00 -0500,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,2.00
+#MU1024,,paid,2026-10-12 10:23:00 -0500,,,1,"Made-up Beeswax Wraps - Set of 3",18.00,MU-WRAP-3,0.00
+#MU1025,,paid,2026-10-13 10:24:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1025,,,,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1026,,paid,2026-10-13 10:25:00 -0500,,,1,"Made-up Linen Apron - Sand",38.00,MU-APR-SND,0.00
+#MU1027,,paid,2026-10-14 10:26:00 -0500,,,1,"Made-up Wool Throw - Grey",129.00,MU-THROW-GRY,0.00
+#MU1028,,paid,2026-10-14 10:27:00 -0500,,,2,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1029,,paid,2026-10-15 10:28:00 -0500,,,1,"Made-up Beeswax Wraps - Set of 3",18.00,MU-WRAP-3,0.00
+#MU1030,,paid,2026-10-15 10:29:00 -0500,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1031,,paid,2026-10-16 10:30:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1031,,,,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1032,,paid,2026-10-16 10:31:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1033,,paid,2026-10-17 10:32:00 -0500,,,1,"Made-up Linen Apron - Slate",38.00,MU-APR-SLT,0.00
+#MU1034,,paid,2026-10-17 10:33:00 -0500,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,2.00
+#MU1035,,paid,2026-10-18 10:34:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1036,,paid,2026-10-18 10:35:00 -0500,,,1,"Made-up Beeswax Wraps - Set of 3",18.00,MU-WRAP-3,0.00
+#MU1037,,paid,2026-10-19 10:36:00 -0500,,,2,"Made-up Wool Throw - Grey",129.00,MU-THROW-GRY,0.00
+#MU1037,,,,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1038,,paid,2026-10-19 10:37:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1039,,paid,2026-10-20 10:38:00 -0500,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1040,,paid,2026-10-20 10:39:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1041,,paid,2026-10-21 10:40:00 -0500,,,1,"Made-up Beeswax Wraps - Set of 3",18.00,MU-WRAP-3,0.00
+#MU1042,,paid,2026-10-21 10:41:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1043,,paid,2026-10-22 10:42:00 -0500,,,1,"Made-up Linen Apron - Sand",38.00,MU-APR-SND,0.00
+#MU1043,,,,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1044,,paid,2026-10-22 10:43:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1045,,paid,2026-10-23 10:44:00 -0500,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,2.00
+#MU1046,,paid,2026-10-23 10:45:00 -0500,,,2,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1047,,paid,2026-10-24 10:46:00 -0500,,,1,"Made-up Linen Apron - Slate",38.00,MU-APR-SLT,0.00
+#MU1048,,paid,2026-10-24 10:47:00 -0500,,,1,"Made-up Beeswax Wraps - Set of 3",18.00,MU-WRAP-3,0.00
+#MU1049,,paid,2026-10-25 10:48:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1049,,,,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1050,,paid,2026-10-25 10:49:00 -0500,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1051,,paid,2026-10-26 10:50:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1052,,paid,2026-10-26 10:51:00 -0500,,,1,"Made-up Wool Throw - Grey",129.00,MU-THROW-GRY,0.00
+#MU1053,,paid,2026-10-27 10:52:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1054,,paid,2026-10-27 10:53:00 -0500,,,1,"Made-up Beeswax Wraps - Set of 3",18.00,MU-WRAP-3,0.00
+#MU1055,,paid,2026-10-28 10:54:00 -0500,,,2,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1055,,,,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,0.00
+#MU1056,,paid,2026-10-28 10:55:00 -0500,,,1,"Made-up Cedar Soap",9.00,MU-SOAP-CDR,2.00
+#MU1057,,paid,2026-10-29 10:56:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1058,,paid,2026-10-29 10:57:00 -0500,,,1,"Made-up Linen Apron - Slate",38.00,MU-APR-SLT,0.00
+#MU1059,,paid,2026-10-30 10:58:00 -0500,,,1,"Made-up Canvas Tote",24.00,MU-TOTE-01,0.00
+#MU1060,,paid,2026-10-30 10:59:00 -0500,,,1,"Made-up Beeswax Wraps - Set of 3",18.00,MU-WRAP-3,0.00

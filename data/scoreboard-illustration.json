@@ -1,6 +1,6 @@
 {
   "about": "The home page's scoreboard: an illustration of one month on a client's Profit Record, a brand selling on Amazon and Shopify, labelled as one on the page, never a client's numbers. Each move is called before (expected) and measured after; scripts/site-blocks.mjs counts every dollar by the rules in scripts/blocks/attribution.html (never above the promise, nothing under $25, a miss stays at what it earned, a direct dollar counts what the platform paid), so the illustration cannot show a month the terms would not.",
-  "fee": 6000,
+  "fee": 1000,
   "proven_before_this_month": 39070,
   "moves": [
     { "move": "Amazon: reorder moved up three weeks, ahead of the 271-day surcharge", "grade": "isolated", "expected": 3100, "measured": 3260 },

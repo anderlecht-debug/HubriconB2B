@@ -71,7 +71,8 @@ def test_the_agreed_letter_confirms_the_yes_with_dates_and_what_happens_next():
     assert "the first of those Mondays is October 5" in text
     assert "72 hours after the notice unless you reply no" in text and "nothing in it goes live" in text
     assert "https://x/intake?t=up" in text and "https://x/portal" in text
-    assert "Book it on your welcome page" in text
+    assert "Reply to this letter to set the time" in text
+    assert "kickoff calendar" not in text and "Book it on your welcome page" not in text   # no calendar since 2026-11-28
     for retired in ("retainer", "Teardown", "directive", "desk", "ledger", "!", "within the hour"):
         assert retired not in text, retired
 
@@ -154,7 +155,7 @@ def test_the_call_prep_follows_the_platform():
     # no time on the booking: the email says where the time is rather than inventing one
     untimed = email_spec("call_prep", "Sam", "l", platform="amazon")
     assert untimed["subject"] == "Your call: the one thing to do first"
-    assert "Calendly's invitation has the time" in render_text(untimed)
+    assert "the invitation has the time" in render_text(untimed) and "Calendly" not in render_text(untimed)
 
 
 def test_all_kinds_render_and_greet_unknown_names():

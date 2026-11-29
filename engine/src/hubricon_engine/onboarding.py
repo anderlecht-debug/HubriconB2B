@@ -14,17 +14,17 @@ import re
 import secrets
 from datetime import date, datetime, timedelta, timezone
 
-from . import lifecycle, notify
+from . import lifecycle, notify, selfserve
 
 TOKEN_LIFETIME_DAYS = 90
 INTAKE_BASE_URL = os.environ.get("INTAKE_BASE_URL", "https://www.hubricon.com")
 PORTAL_URL = INTAKE_BASE_URL + "/portal"     # mirrors cli.PORTAL_URL and operator.PORTAL_URL
-# A Calendly event whose name says kickoff is a client's follow-up call, not an
-# application: the operator links it and sends nothing (operator.bookings), and
-# the unit economics count it at the kickoff's length (economics.kickoff_dates).
+# A booked event whose name says kickoff is a client's follow-up call, not an
+# application: the operator linked it and sent nothing (operator.bookings, off
+# since Calendly was retired on 2026-11-28), and the unit economics count it at
+# the kickoff's length (economics.kickoff_dates).
 KICKOFF_EVENT = re.compile(r"kick\s*-?\s*off", re.I)
 EXEC_EMAIL = os.environ.get("EXECUTION_EMAIL", "hagen.simmons@hubricon.com")
-CALENDLY_URL = os.environ.get("CALENDLY_URL", "https://calendly.com/hubricon/margin-audit")
 FROM = os.environ.get("EMAIL_FROM", "Hagen Simmons <hagen.simmons@hubricon.com>")
 # The weekly sweep (.github/workflows/sweep.yml: "0 11 * * 1"). A client is told
 # the date of the next one; never an hour, because GitHub runs cron late.
@@ -107,8 +107,8 @@ _PLATFORM_WORDS = {"amazon": "amazon", "shopify": "shopify", "both": "both"}
 def platform_from_answers(answers: dict | None) -> str | None:
     """The 'Where you sell' answer from the site's application gate.
 
-    The gate rides its answers along on the Calendly booking as one
-    utm_content string ("rev:…|model:…|skus:…|fit:…|channel:Shopify"), and
+    The gate rode its answers along on the Calendly booking as one
+    utm_content string (until /apply was retired on 2026-11-28) ("rev:…|model:…|skus:…|fit:…|channel:Shopify"), and
     the cloud routine may store that raw string or a parsed key. Read both
     shapes; anything unrecognised returns None, which leaves the column's
     'amazon' default alone rather than guessing."""
@@ -260,7 +260,7 @@ def fmt_day(d) -> str:
 
 
 def fmt_when(dt) -> str:
-    """'Thursday, October 2 at 15:00 UTC'. Calendly's own invitation carries the
+    """'Thursday, October 2 at 15:00 UTC'. The calendar invitation carries the
     client's time zone; this one is exact and the same for everyone."""
     u = dt.astimezone(timezone.utc)
     return f"{u:%A}, {fmt_date(u, year=False)} at {u:%H:%M} UTC"
@@ -280,10 +280,12 @@ def proving_month(client: dict) -> dict | None:
     ends the day before the same date next month. None before a yes."""
     from . import monthly
     started = client.get("retainer_started_at")
-    if not started:
-        return None
+    if not started or selfserve.is_self_serve(client):
+        return None         # the card plan has no Proving Month and no free month
     start = date.fromisoformat(str(started)[:10])
-    free = int(client.get("free_months") or 1)
+    free = selfserve.free_months(client)
+    if free < 1:
+        return None
     first = monthly.billing_months(client, start)[0]
     last_free = monthly.billing_months(client, monthly.add_months(start, free - 1))[-1]
     return {"start": first["start"], "end": first["end"], "free_end": last_free["end"], "free_months": free}
@@ -328,6 +330,8 @@ def deliver_agreed(db, client: dict, live: bool = True, now: datetime | None = N
     now = now or datetime.now(timezone.utc)
     if (client.get("plan") or "retainer") == "recovery":
         return False, "on Recovery Only, so there is no Proving Month to confirm"
+    if selfserve.is_self_serve(client):
+        return False, "on the card plan, so there is no Proving Month to confirm"
     st = lifecycle.stage(client, None, now)
     if not lifecycle.may_send(st, "agreed"):
         return False, f"their stage is {st}, not agreed"
@@ -454,8 +458,8 @@ def seat_hint(platform: str | None) -> str:
     return SEAT_HINT.get(p, SEAT_HINT["amazon"])
 
 
-# What the call prices on a Shopify store, in apply.html's words (its Shopify
-# panel, held by scripts/apply-page.test.mjs to what /call reads): lib/call.js
+# What the call prices on a Shopify store, in the words of /apply's Shopify panel
+# (archive/apply-2026-11-28.html, held to what /call reads): lib/call.js
 # runs lib/fees.js's anchorGap and carrierBandEdge on the Products export.
 SHOPIFY_CALL_LEAKS = ("prices sitting under their own compare-at (when most of a catalogue sits there, the "
                       "discount has become the price, given away on every order), and parcels just past a USPS "
@@ -466,8 +470,8 @@ def _call_prep_blocks(p: str, when, link: str) -> list[dict]:
     """On booking: what the 20-minute call is, the one thing to do before it,
     and, second and optional, the upload page. It assumes no yes."""
     amazon, shopify = p in ("amazon", "both"), p in ("shopify", "both")
-    blocks = [{"p": (f"Your call is booked for {fmt_when(when)}. Calendly's invitation has it in your own time zone."
-                     if when else "Your call is booked; Calendly's invitation has the time, in your own time zone.")}]
+    blocks = [{"p": (f"Your call is booked for {fmt_when(when)}. The invitation has it in your own time zone."
+                     if when else "Your call is booked; the invitation has the time, in your own time zone.")}]
     if amazon:
         blocks.append({"p": "It is twenty minutes on your own reports. You drop them into a Hubricon page in your own "
                             "browser, and while we talk it prices the costs only your own data shows: aged stock "
@@ -544,8 +548,8 @@ def _agreed_blocks(c: dict, p: str, link: str, welcome: str, portal: str) -> lis
     kickoff = c.get("kickoff_at")
     steps.append(f"Your kickoff is booked for {fmt_when(kickoff)}: your 90-day plan, and your standing yes."
                  if kickoff else
-                 "Your kickoff, 45 minutes: your 90-day plan, and your standing yes. Book it on your welcome page, "
-                 "linked below.")
+                 "Your kickoff, 45 minutes: your 90-day plan, and your standing yes. Reply to this letter to set "
+                 "the time.")
     blocks = [
         {"p": f"This confirms your yes. Managed Profit started on {fmt_day(start)}."},
         {"p": f"{months} After that, each month runs from the same date, is measured about a week after it ends, "
@@ -555,8 +559,7 @@ def _agreed_blocks(c: dict, p: str, link: str, welcome: str, portal: str) -> lis
     ]
     if link:
         blocks.append({"button": "Open your private upload page", "url": link})
-    blocks.append({"p": ("Your welcome page has the kickoff calendar. " if not kickoff else "")
-                        + f"If you would rather we read your account than send files: {seat_hint(p)}"})
+    blocks.append({"p": f"If you would rather we read your account than send files: {seat_hint(p)}"})
     blocks.append({"button": "Open your welcome page", "url": welcome})
     blocks.append({"p": "Hubricon is where your Profit Record lives. Sign in with this email address; the link "
                         "arrives in seconds and works once."})
@@ -564,8 +567,11 @@ def _agreed_blocks(c: dict, p: str, link: str, welcome: str, portal: str) -> lis
     return blocks
 
 
-def _read_ready_close(stage: str | None, call_at) -> str:
-    """The first read's last line, for where the client stands."""
+def _read_ready_close(stage: str | None, call_at, card: bool = False) -> str:
+    """The first read's last line, for where the client stands. The card plan
+    (selfserve.py) was never on a call and Hubricon changes nothing for them."""
+    if card:
+        return selfserve.READ_READY_CLOSE
     if stage == "booked":
         return ("We go through it together on your call"
                 + (f", {fmt_when(call_at)}." if call_at else ".")
@@ -658,7 +664,7 @@ def email_spec(kind: str, first_name: str | None, link: str, portal_url: str | N
                        "Your Profit Record starts today at $0: the baseline is recorded before anything is "
                        "touched, so every later move is measured against it.")},
                 *([{"p": missing}] if missing else []),
-                {"p": _read_ready_close(ctx.get("stage"), ctx.get("call_at"))},
+                {"p": _read_ready_close(ctx.get("stage"), ctx.get("call_at"), bool(ctx.get("card_plan")))},
             ],
         }
     if kind == "downsell":

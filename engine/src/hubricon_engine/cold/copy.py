@@ -265,7 +265,7 @@ def assumptions_block(f: Finding) -> str:
 
 
 def email(f: Finding, snap: ProspectSnapshot, first_name: str | None,
-          teardown_url: str | None, calendly_url: str, proof_line: str | None = None) -> dict:
+          teardown_url: str | None, start_url: str, proof_line: str | None = None) -> dict:
     """The message the founder reads, edits and sends.
 
     Returns `complete=False` when something is missing that a human must supply
@@ -317,7 +317,7 @@ def email(f: Finding, snap: ProspectSnapshot, first_name: str | None,
         f"report within 24 hours. {NO_ACCESS.get(snap.platform, NO_ACCESS['amazon'])}, no card. "
         f"If it finds nothing worth fixing I will say so, and the report is yours either way.",
         "",
-        f"Want it? Reply, or take 20 minutes here: {calendly_url}",
+        f"Want it? Reply. Or start now, $1,000 a month, paid on the page: {start_url}",
         "",
         footer(),
     ]

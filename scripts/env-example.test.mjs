@@ -2,7 +2,7 @@
 // all in one sitting and the list cannot quietly fall behind the code again
 // (2026-10-04: INSTANTLY_API_KEY, CALENDLY_URL and the review email were read by
 // code that no example mentioned).
-//   node --test scripts/
+//   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -52,8 +52,12 @@ const CONTENT = ["PEXELS_API_KEY", "PIXABAY_API_KEY", "SMITHSONIAN_API_KEY", "CO
   "CONTENT_REVIEW_EMAIL", "CONTENT_WHISPER_MODEL", "CONTENT_WHISPER_DEVICE"];
 
 // The keys the founder was asked for on 2026-10-03/04, used by Claude to finish the setup.
+// (CALENDLY_TOKEN was one of them until Calendly was retired on 2026-11-28.)
 const SETUP = ["STRIPE_SECRET_KEY", "VERCEL_TOKEN", "SUPABASE_ACCESS_TOKEN", "GITHUB_DISPATCH_TOKEN",
-  "GITHUB_DISPATCH_REPO", "CALENDLY_TOKEN"];
+  "GITHUB_DISPATCH_REPO"];
+
+// Retired with Calendly (Hagen, 2026-11-28: "get rid of Calendly"): read by nothing, asked for nowhere.
+const RETIRED = ["CALENDLY_URL", "CALENDLY_TOKEN"];
 
 test("every variable the main code reads is named in .env.example", () => {
   const missing = [...readNames()].filter((n) => !NOT_SETTINGS.has(n) && !AMAZON_OFF.has(n) && !named.has(n)).sort();
@@ -62,6 +66,15 @@ test("every variable the main code reads is named in .env.example", () => {
 
 test("the content pipeline's keys and the setup keys are named too", () => {
   for (const n of [...CONTENT, ...SETUP]) assert.ok(named.has(n), `${n} is missing from .env.example`);
+});
+
+test("Calendly's variables are retired: not asked for, and not read", () => {
+  const read = readNames();
+  for (const n of RETIRED) {
+    assert.ok(!named.has(n), `${n} is retired and should not be in .env.example`);
+    assert.ok(!read.has(n), `${n} is retired but still read by code`);
+  }
+  assert.match(example, /Calendly is retired \(2026-11-28\)/, "the example says why they are gone");
 });
 
 test("the example holds no secret value, and no Mac-only wording", () => {

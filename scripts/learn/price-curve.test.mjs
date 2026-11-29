@@ -2,7 +2,7 @@
 // the engine it teaches: the spreadsheet and every figure were checked against Hubricon's
 // engine (scripts/learn/price_curve.py), and are re-checked whenever the engine moves; the
 // worked example is labelled invented wherever it shows; nothing inside a lesson sells.
-//   node --test scripts/
+//   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -64,6 +64,6 @@ test("one email opens it, and nothing inside a lesson sells", () => {
   const invite = page.match(/<aside class="invite"[\s\S]*?<\/aside>/)[0];
   assert.equal([...invite.matchAll(/<a\b/g)].length, 1);
   const lessons = page.slice(page.indexOf('<article class="lesson"'), page.lastIndexOf("</article>"));
-  assert.doesNotMatch(lessons, /href="\/apply"|\$6,000|Book your call|Managed Profit/);
+  assert.doesNotMatch(lessons, /href="\/(apply|start)"|\$[16],000|Book your call|See my numbers|Managed Profit/);
   assert.doesNotMatch(text(page), /limited (spots|time)|countdown|hurry|act now|coming soon|unlock|game-changer/i);
 });

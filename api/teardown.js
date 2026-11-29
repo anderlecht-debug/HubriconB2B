@@ -17,7 +17,8 @@ import { createClient } from "@supabase/supabase-js";
  * permission — so an unapproved token answers 404, exactly like a wrong one.
  */
 
-const APPLY_URL = process.env.TEARDOWN_CTA_URL || "https://hubricon.com/apply";
+// /apply and its booked call were retired on 2026-11-28; the offer is paid on the page at /start.
+const APPLY_URL = process.env.TEARDOWN_CTA_URL || "https://www.hubricon.com/start";
 const VISIBLE = new Set(["approved", "sent"]);
 const EVENTS = new Set(["page_view", "cta_click", "video_watch"]);
 
@@ -93,8 +94,8 @@ function expiredPage() {
       `<h1 style="font:500 30px/1.2 Georgia,serif;color:hsl(228 44% 11%);margin:0 0 14px">` +
       `This teardown has expired</h1>` +
       `<p>Its numbers came off public pages that have moved since, so it is gone rather than ` +
-      `quietly wrong. <a href="${APPLY_URL}" style="color:hsl(40 96% 33%)">Ask for a current one</a> ` +
-      `and we will run it on your real figures instead.</p>`,
+      `quietly wrong. <a href="${APPLY_URL}" style="color:hsl(40 96% 33%)">See your own numbers</a>, ` +
+      `run on your real figures instead.</p>`,
     { status: 410, headers: { "Content-Type": "text/html; charset=utf-8" } }
   );
 }

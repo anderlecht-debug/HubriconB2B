@@ -8,7 +8,7 @@ Internal names: issue = Profit Brief (client-facing), directive = move, ledger/v
 ## The loop
 
 ```
-content · the site ──► /apply ──► Calendly ──► booking ──► client (booked) + call prep email
+content · the site ──► /start, paid on the page (until 2026-11-28: /apply ──► Calendly ──► booking ──► call prep email)
 cold replies (paused) ──► triage ──► the call and the free course; a TEARDOWN reply provisions nothing
                                                                 │
                                          the call ──► `hubricon retainer` (yes: agreed letter) · `hubricon declined` (no: silence)
@@ -27,7 +27,7 @@ Three components, each doing only what it is placed to do:
 | Component | Where it runs | Sees | Does |
 |---|---|---|---|
 | `hubricon operator` | GitHub Actions, hourly (`.github/workflows/operator.yml`) | every secret | Instantly campaign (held paused unless `HUBRICON_COLD=on`), reply sync + rule/Claude triage, sending replies, provisioning bookings (the call prep), Recovery Only requests, nudges after the call, first reads, billing gates, exports, exit letters, the daily digest |
-| Cloud routine "Hubricon operator — inbox & triage" | claude.ai routines, every 2 h 8 am–6 pm Chicago | Gmail, Google Calendar, Supabase connectors | parses Calendly "New Event" emails into `bookings`; writes replies for anything still `pending_review` |
+| Cloud routine "Hubricon operator — inbox & triage" | claude.ai routines, every 2 h 8 am–6 pm Chicago | Gmail, Google Calendar, Supabase connectors | parses Calendly "New Event" emails into `bookings` (retired 2026-11-28: nothing books a call, and `operator.CALENDLY_BOOKINGS` is off, so a parsed booking provisions and sends nothing; the routine's Calendly step can come out); writes replies for anything still `pending_review` |
 | `hubricon sweep` | GitHub Actions, Mondays | secrets | the existing weekly ingest / models / alerts pass for active clients, once per channel a client sells on |
 | `hubricon harvest` | the founder's machine (the Linux desktop since 2026-10-03; systemd timer, daily 06:10 and 18:10, not installed while the Amazon crawl is off) | `.env` (Supabase; Instantly key optional) | free leads: Best Sellers → product pages → seller profiles → brand sites; rows wait as `enriched` until the operator pushes them to the Instantly list. Every read is also appended to `harvest_product_observations`, which is the cold engine's price history |
 | `hubricon teardown` | the founder's machine, by hand (cold outreach is paused) | `.env` (Supabase, `POSTAL_ADDRESS`) | the cold engine: a priced finding on a harvested seller, a page at `/t/<token>`, and the email that links to it. Sends nothing; records what you sent |
@@ -108,9 +108,12 @@ set) · `declined` · `churned`. Every automated client email asks `lifecycle.ma
 | ~~`STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` in GitHub, then `npm run stripe:setup`~~ done 2026-10-05; Vercel's two Stripe values still wait (see "Stripe, live (2026-10-05)") | billing, refunds and the exit true-up |
 | `RESEND_API_KEY` on Vercel | the /learn welcome email (the operator's emails run in GitHub, which has the key) |
 | `GITHUB_DISPATCH_TOKEN`, `GITHUB_DISPATCH_REPO` on Vercel | uploads wake the operator |
-| Calendly: the confirmation and 24-hour reminder text (below); name the kickoff event with "kickoff" | prep before the call; `lifecycle.call_at` never mistakes a kickoff for the call |
+| ~~Calendly: the confirmation and 24-hour reminder text (below); name the kickoff event with "kickoff"~~ retired 2026-11-28 with the booked call | ~~prep before the call~~ |
 | Supabase → Auth → Email Templates: paste `supabase/templates/magic-link.html` | the sign-in email on the design system |
 | the inbox routine's prompt: read `fit:q2` as below the band, `fit:a7` as in it | the fit tag survives the new codes |
+
+**Retired 2026-11-28** (Hagen: "get rid of Calendly. It does not have a place on our site anymore.
+Not until I get capital."). Nothing books a call now; the two texts below are kept for the record.
 
 **Calendly's confirmation email** (subject `Your call with Hubricon, [Event Date] at [Event Time]`):
 
@@ -231,9 +234,9 @@ every customer name, address, phone or payment detail is never written to the
 database. The privacy page says exactly this; deleting the email column costs
 only the repeat-customer measure.
 
-**Where the platform comes from.** The site's application gate asks "Where you
-sell" and rides the answer along on the Calendly booking; the operator reads
-it (`onboarding.platform_from_answers`) and writes it when it provisions the
+**Where the platform comes from.** Until 2026-11-28 the site's application gate asked "Where you
+sell" and rode the answer along on the Calendly booking; the operator read
+it (`onboarding.platform_from_answers`) and wrote it when it provisioned the
 client. A stated answer beats the column default, but never overwrites a
 platform someone set by hand. A prospect the harvest found on a Shopify store
 is provisioned as Shopify when they reply TEARDOWN, so nobody is ever sent
@@ -1101,9 +1104,10 @@ recorded.
 
 ### The month
 
-The link is `hubricon.com/?ref=<code>`. index.html and apply.html keep the code in
-`sessionStorage`, and apply.html appends `|ref:<code>` to the Calendly `utm_content`, so it
-arrives in `bookings.answers` like the platform does. `operator.bookings` calls
+The link is `hubricon.com/?ref=<code>`. index.html and apply.html kept the code in
+`sessionStorage`, and apply.html appended `|ref:<code>` to the Calendly `utm_content`, so it
+arrived in `bookings.answers` like the platform does (until /apply and Calendly were retired on
+2026-11-28; nothing carries the code into a sale on /start yet). `operator.bookings` calls
 `referral.attribute`: `bookings.ref_code`, `clients.referred_by_client_id` (or
 `referred_by_partner_id`), a `prospects` row with `source = referral|partner`,
 and a line in the digest so the founder knows who sent them before the call.
@@ -2222,7 +2226,7 @@ own parser and model on its fixtures. Regenerate after any change to `ingest/rea
 `ingest/headers.py`, `ingest/inventory_health.py`, `models/fee_schedule.py` or
 `models/inventory_econ.py`:
 
-    cd engine && uv run python scripts/call_golden.py && cd .. && node --test lib/
+    cd engine && uv run python scripts/call_golden.py && cd .. && npm test
 
 Two figures are the call's own and say so: the next-snapshot cliff (Amazon's 241–270 day
 estimate × (5.45 − 1.50) / 1.50, the learn spreadsheet's rule) and break-even ACoS from Amazon's

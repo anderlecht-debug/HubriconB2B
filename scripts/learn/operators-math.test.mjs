@@ -4,7 +4,7 @@
 // whenever those move; the examples are labelled invented wherever they show; the reader's own
 // Orders export is counted in the browser exactly as the Python reference counts it, and never
 // sent; nothing inside a lesson sells.
-//   node --test scripts/
+//   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -77,5 +77,5 @@ test("the Orders export is read in the browser by /call's own reading, and nothi
 
 test("nothing inside a lesson sells", () => {
   const lessons = page.slice(page.indexOf('<article class="lesson"'), page.lastIndexOf("</article>"));
-  assert.doesNotMatch(lessons, /href="\/apply"|\$6,000|Book your call|Managed Profit/);
+  assert.doesNotMatch(lessons, /href="\/(apply|start)"|\$[16],000|Book your call|See my numbers|Managed Profit/);
 });

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>See what each product keeps — Hubricon</title>
+<meta name="description" content="Drop one Shopify or Amazon export and see what each product keeps. Read in your browser; the file is not uploaded. Then $1,000 a month. New: no clients yet.">
+<link rel="canonical" href="https://www.hubricon.com/start">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M24.5 21h5v8.5h5V21h5v22h-5v-8.5h-5V43h-5z' fill='%23fff'/%3E%3C/svg%3E">
+<meta property="og:title" content="See what each product keeps — Hubricon">
+<meta property="og:image" content="https://www.hubricon.com/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/hubricon.css">
+<script>
+/* A buyer coming back from the card page sees "Checking your payment…" from the first paint,
+   never a flash of the first screen. assets/start.js takes the class off once it knows. */
+try {
+  if (/[?&](session_id|cancelled)=/.test(location.search) || localStorage.getItem("hubricon_start_session") || localStorage.getItem("hubricon_start_paid")) {
+    document.documentElement.classList.add("returning");
+  }
+} catch (e) {}
+</script>
+<style>
+/* /start: layout only. Every colour, face, size and line is /assets/hubricon.css's, and the
+   pieces are the shared ones (.yours and .yours-drop from the course pages' "your numbers",
+   .steps, .numbers, .scope, .fold, .btn, .cta), so the site's reskin lands here untouched. */
+[hidden] { display: none !important; }
+html.returning #arrive, html.returning #stack, html.returning #objections { display: none !important; }
+html.returning #paid { display: block !important; }
+
+.sp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-5); }
+#arrive, #numbers, #paid { padding-top: var(--s-6); }
+#not-paid { padding-bottom: 0; }
+
+.sp-a { display: grid; gap: var(--s-6); align-items: start; }
+.sp-steps { margin-top: var(--s-7); display: grid; }
+.sp-steps .steps { margin-bottom: var(--s-5); }
+
+.sp-b { display: grid; gap: var(--s-6); margin-top: var(--s-6); align-items: start; }
+.sp-lead { display: grid; gap: var(--s-3); align-content: start; }
+.sp-field { display: flex; align-items: center; gap: var(--s-2); }
+.sp-field input { max-width: 8rem; }
+.sp-pay { display: grid; gap: var(--s-4); align-content: start; }
+.sp-pay .cta { margin-top: 0; }
+.sp-tiles, .sp-more { margin-top: var(--s-7); }
+
+.sp-c { display: grid; gap: var(--s-5); max-width: 44rem; }
+.sp-c .stack { margin-bottom: var(--s-3); }
+.sp-foot { padding-block: var(--s-7); }
+
+@media (min-width: 900px) {
+  .sp-a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-8); }
+  .sp-b { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-7); }
+  .sp-pay { position: sticky; top: var(--s-5); }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap sp-top">
+  <span class="nav-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="5"/><path d="M22.5 18h6.5v11h6V18h6.5v28H35V35.5h-6V46h-6.5z" fill="currentColor"/></svg>Hubricon</span>
+</header>
+
+<main class="wrap course-page">
+
+  <!-- State D: not paid. One line over the reading, or over the first screen when nothing was kept. -->
+  <section id="not-paid" data-band="not-paid" class="section" hidden>
+    <div class="stack measure">
+      <h2 id="np-head">No charge was made.</h2>
+      <p class="lede" id="np-line" data-line></p>
+    </div>
+  </section>
+
+  <!-- State A: arrive. Static, so it is whole before any script runs. -->
+  <section id="arrive" data-band="arrive" class="section">
+    <div class="sp-a">
+      <div class="stack">
+        <h1>See what each product keeps.</h1>
+        <p class="lede" data-line>Drop one export from your store. It is read in this browser, free, and not uploaded.</p>
+        <p class="label label-box">New. No clients or results yet.</p>
+      </div>
+      <div id="arrive-zone">
+        <label class="yours-drop" id="drop">
+          <input type="file" id="drop-file" multiple accept=".csv,.txt,.tsv,text/csv,text/plain" aria-describedby="drop-state">
+          <b id="drop-label">Drop your export here, or tap to choose it.</b>
+          <span class="yours-drop-state" id="drop-state" role="status">A .csv or .txt file. Your file is read in this browser. It is not uploaded.</span>
+        </label>
+        <noscript><p class="cta-note">This page reads your file with JavaScript. Turn it on to see your numbers.</p></noscript>
+      </div>
+    </div>
+
+    <div class="sp-steps">
+      <details class="fold" id="steps-shopify" open>
+        <summary>From Shopify, three clicks</summary>
+        <ol class="steps">
+          <li><span class="step-n">1</span><b>Products</b><p>In Shopify admin. Clear any search or filter first.</p></li>
+          <li><span class="step-n">2</span><b>Export</b><p>Choose All products and Plain CSV file.</p></li>
+          <li><span class="step-n">3</span><b>Export products</b><p>If nothing downloads, Shopify has emailed the file. Check your inbox.</p></li>
+        </ol>
+      </details>
+      <details class="fold" id="steps-amazon">
+        <summary>From Amazon, three clicks</summary>
+        <ol class="steps">
+          <li><span class="step-n">1</span><b>Reports</b><p>In Seller Central.</p></li>
+          <li><span class="step-n">2</span><b>Fulfillment</b><p>Optional second file here: Manage Inventory Health.</p></li>
+          <li><span class="step-n">3</span><b>Fee Preview</b><p>Download it as .txt or .csv.</p></li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- State B: their numbers, read here, beside the pay button. -->
+  <section id="numbers" data-band="numbers" class="section" hidden>
+    <h2 id="numbers-head">Here is what your products keep.</h2>
+
+    <div class="sp-b">
+      <div class="yours" id="reading">
+        <div class="yours-head"><h3>From your file</h3><span class="yours-note" id="reading-from"></span></div>
+
+        <div id="knob" class="sp-lead" hidden>
+          <label for="cost"><span id="knob-ask">What your goods cost you, as a share of the price. A rough number is fine.</span></label>
+          <div class="sp-field"><input id="cost" type="number" inputmode="decimal" min="1" max="95" step="1" autocomplete="off"><span>% of price</span></div>
+          <p class="yours-note" id="knob-alt"></p>
+        </div>
+
+        <div class="yours-grid" id="lead" hidden>
+          <div class="sp-lead">
+            <p class="board-k" id="lead-k">Kept a unit</p>
+            <p class="board-big" id="lead-v"></p>
+            <p class="yours-note" id="lead-why"></p>
+            <label for="pick">Product</label>
+            <select id="pick"></select>
+            <p class="yours-note" id="pick-why"></p>
+          </div>
+          <table class="yours-facts" id="receipt-wrap"><tbody id="receipt"></tbody></table>
+        </div>
+
+        <p class="yours-note">A reading of your file today, in this browser. Not a result and not a promise.</p>
+      </div>
+
+      <div class="sp-pay" id="pay-block">
+        <p class="lede" data-line>The Profit Record calls each money move before you make it, then grades it on your own reports.</p>
+        <div class="cta">
+          <button class="btn btn-lg" id="pay" type="button">Start my Profit Record <span class="arrow" aria-hidden="true">→</span></button>
+          <p class="lede" data-line><b>$1,000 a month.</b> Cancel any time, online.</p>
+        </div>
+        <p class="cta-note" id="pay-terms">Paying means you agree to <a href="/terms#card-plan" target="_blank" rel="noopener">the card plan's terms</a>.</p>
+        <p class="cta-note" id="pay-msg" role="status" hidden></p>
+        <p class="cta-note" id="pay-off" role="status" hidden><b>Card payment is not switched on yet. Nothing was charged.</b> To start today, email <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p>
+        <p class="cta-note">Card checkout is run by Stripe. Going to it keeps your file in this browser for a day, so your numbers are here when you come back. Your files upload only after you pay, and only when you send them.</p>
+      </div>
+    </div>
+
+    <dl class="numbers sp-tiles" id="tiles"></dl>
+
+    <details class="fold sp-more" id="maths" hidden>
+      <summary>Every product in your file</summary>
+      <div class="fold-body">
+        <p id="maths-note"></p>
+        <div class="table-scroll" tabindex="0"><table class="data" id="maths-table"></table></div>
+      </div>
+    </details>
+
+    <div class="sp-more" id="numbers-zone"></div>
+  </section>
+
+  <!-- State C: paid. Also where a returning buyer waits for the server's answer. -->
+  <section id="paid" data-band="paid" class="section" hidden>
+    <div class="sp-c">
+      <div class="stack">
+        <h1 id="paid-head">Checking your payment…</h1>
+        <p class="lede" id="paid-line-1" data-line hidden></p>
+        <p class="lede" id="paid-line-2" data-line hidden></p>
+      </div>
+
+      <div class="sp-c" id="paid-files" hidden>
+        <div class="sp-c" id="paid-upload" hidden>
+          <table class="yours-facts">
+            <tbody>
+              <tr><th scope="row">1. Products<span class="yours-sub">The export you already have.</span></th><td id="paid-products">Not sent yet.</td></tr>
+              <tr><th scope="row">2. Orders, last 6 months<span class="yours-sub">Orders, Export, Orders by date, set the range, Plain CSV file, Export orders. Shopify emails this one.</span></th><td id="paid-orders">Not sent yet.</td></tr>
+            </tbody>
+          </table>
+          <div><button class="btn btn-lg" id="paid-send" type="button" hidden>Send my Products file <span class="arrow" aria-hidden="true">→</span></button></div>
+          <div id="paid-zone"></div>
+          <p class="cta-note">Send the .csv itself; unzip a .zip first. Names, addresses and phone numbers in the Orders file are never read. <a id="paid-other" href="/intake">Any other file goes on your upload page.</a></p>
+        </div>
+
+        <ol class="scope" id="paid-amazon" hidden>
+          <li><b>Sales and traffic by product.</b> Reports, Business Reports, Detail Page Sales and Traffic by Child Item, one month per file.</li>
+          <li><b>SKU economics.</b> Reports, SKU Economics, one month per file.</li>
+        </ol>
+        <div><a class="btn btn-lg" id="paid-open" href="/intake" hidden>Open my upload page <span class="arrow" aria-hidden="true">→</span></a></div>
+
+        <p class="cta-note">Your Profit Record opens at hubricon.com/portal: sign in with the email you paid with. <button class="link-btn" id="forget" type="button">Not you? Clear this browser.</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Below the fold, on A, B and D: what the $1,000 buys, and the objections. One line each. -->
+  <section id="stack" data-band="stack" class="section">
+    <div class="measure">
+      <h2>What $1,000 a month buys</h2>
+      <ol class="scope">
+        <li><b>Your numbers first, free.</b> Read in this browser before any card.</li>
+        <li><b>Profit Brief No. 001,</b> your first full read, once your files are in.</li>
+        <li><b>Every move called before:</b> the change and its expected dollars, written down first.</li>
+        <li><b>Every move graded after,</b> on your own later reports. Misses stay on.</li>
+        <li><b>Check any entry yourself</b> at hubricon.com/verify.</li>
+        <li><b>Your part:</b> send fresh exports each month, and make each move or say no.</li>
+        <li><b>$1,000 a month.</b> Cancel any time, online. Your Record is yours to export.</li>
+        <li><b>New.</b> No paying client and no measured result on a real brand yet.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="objections" data-band="objections" class="section">
+    <div class="measure">
+      <h2>Fair questions, short answers.</h2>
+      <details class="fold"><summary>Who else uses this?</summary><div class="fold-body"><p>Nobody yet. Hubricon is new, which is why you see your own numbers before you pay.</p></div></details>
+      <details class="fold"><summary>I already have a tool, or an agency.</summary><div class="fold-body"><p>Keep them. Ask whether they wrote down the dollars before a change, and graded it after.</p></div></details>
+      <details class="fold"><summary>Will it make me money?</summary><div class="fold-body"><p>No promise: no result is measured on a real brand yet. Every call is graded, misses included.</p></div></details>
+      <details class="fold"><summary>Is my data safe?</summary><div class="fold-body"><p>This reading never leaves your browser. Files sent after paying go to an encrypted store, never sold or shared.</p></div></details>
+      <details class="fold"><summary>I need to think.</summary><div class="fold-body"><p>Then think. The reading is free, and there is no deadline.</p></div></details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap sp-foot">
+  <p class="cta-note">Hubricon · <a href="/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a></p>
+</footer>
+<script type="module" src="/assets/start.js"></script>
+</body>
+</html>

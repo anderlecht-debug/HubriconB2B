@@ -79,8 +79,11 @@ def _stripe(path: str, data: dict | None = None, idempotency_key: str | None = N
 def due_to_start(client: dict, today: date | None = None) -> tuple[bool, str, dict | None]:
     """Have the free months ended, with no subscription yet? Returns the first
     billed month too: its last day is where the trial runs to."""
-    from . import monthly
+    from . import monthly, selfserve
     today = today or date.today()
+    if selfserve.is_self_serve(client):
+        # Stripe Checkout started the card subscription the day they paid.
+        return False, "on the card plan: Stripe bills the card itself", None
     if not client.get("retainer_started_at"):
         return False, "no retainer start date on file — record the yes with `hubricon retainer`", None
     if client.get("stripe_subscription_id"):
@@ -88,7 +91,7 @@ def due_to_start(client: dict, today: date | None = None) -> tuple[bool, str, di
     months = monthly.billing_months(client, today)
     billed = [m for m in months if not m["free"]]
     if not billed:
-        free = int(client.get("free_months") or 1)
+        free = selfserve.free_months(client)
         return False, f"month {len(months)} of {free} free", None
     return True, f"month {billed[0]['index'] + 1} has begun — the first that can be billed", billed[0]
 
@@ -590,6 +593,54 @@ def watch_lines(rows: list[dict], directives: list[dict], limit: int = WATCH_MAX
     return when, lines
 
 
+def _export_blocks(export: dict | None) -> list[dict]:
+    """The export paragraph of an exit letter, by what could be made: a stored
+    file with its seven-day link, a request opened instead, or the standing offer."""
+    blocks: list[dict] = []
+    if export and export.get("url"):
+        blocks += [
+            {"p": "Everything we hold on you is in one file: the exports you sent, every table we computed from "
+                  "them, your whole Profit Record, and the seal file with the verifier that lets anyone check it."},
+            {"button": "Download your full Profit Record", "url": export["url"]},
+            {"p": f"The link works for seven days, until {export['expires_at']:%B %-d}, and anyone holding it can "
+                  f"download the file, so forward it with care. After that, reply any day and a fresh one is made, "
+                  f"free."},
+        ]
+    elif export and export.get("pending"):
+        blocks.append({"p": "Your full Profit Record export, with everything we hold on you, is on its way: it "
+                            "reaches this inbox within one working day."})
+    else:
+        blocks.append({"p": "Your full Profit Record export stays free, any day: reply to this email and it reaches "
+                            "you within one working day."})
+    return blocks
+
+
+def _watch_blocks(watch: tuple[str | None, list[str]]) -> list[dict]:
+    """What to keep watching (watch_lines), or nothing when no month closed."""
+    blocks: list[dict] = []
+    when, lines = watch
+    if lines:
+        blocks += [
+            {"p": f"What to keep watching. These leaks were still held shut in {when}, the last month your Record "
+                  f"closed. Each line says what would bring one back, and what holding it measured that month:"},
+            {"ol": lines},
+        ]
+    return blocks
+
+
+def self_serve_exit_letter(export: dict | None,
+                           watch: tuple[str | None, list[str]]) -> tuple[str, list[dict]]:
+    """The exit letter of the card plan (selfserve.py): (subject, blocks). The
+    card was charged each month whatever the month measured, so there is no
+    month to judge, no invoice to void and no refund to state. It says what is
+    true (the subscription has ended, nothing more is written, the Record is
+    theirs) and nothing about Managed Profit, a seat or a bank account."""
+    from . import selfserve
+    blocks = selfserve.exit_opening() + _export_blocks(export) + _watch_blocks(watch)
+    blocks.append(selfserve.EXIT_CLOSE)
+    return selfserve.EXIT_SUBJECT, blocks
+
+
 def exit_subject(f: dict) -> str:
     if not f["billed"]:
         return "You've left Managed Profit: nothing more is invoiced"
@@ -655,28 +706,7 @@ def exit_letter(f: dict, left_on: date, export: dict | None, watch: tuple[str | 
             blocks.append({"p": f"${f['refunded']:,.2f} is refunded to the bank account it was paid from, with a "
                                 f"credit note on the invoice.{when} An ACH refund then takes a few business days to "
                                 f"reach your account."})
-    if export and export.get("url"):
-        blocks += [
-            {"p": "Everything we hold on you is in one file: the exports you sent, every table we computed from "
-                  "them, your whole Profit Record, and the seal file with the verifier that lets anyone check it."},
-            {"button": "Download your full Profit Record", "url": export["url"]},
-            {"p": f"The link works for seven days, until {export['expires_at']:%B %-d}, and anyone holding it can "
-                  f"download the file, so forward it with care. After that, reply any day and a fresh one is made, "
-                  f"free."},
-        ]
-    elif export and export.get("pending"):
-        blocks.append({"p": "Your full Profit Record export, with everything we hold on you, is on its way: it "
-                            "reaches this inbox within one working day."})
-    else:
-        blocks.append({"p": "Your full Profit Record export stays free, any day: reply to this email and it reaches "
-                            "you within one working day."})
-    when, lines = watch
-    if lines:
-        blocks += [
-            {"p": f"What to keep watching. These leaks were still held shut in {when}, the last month your Record "
-                  f"closed. Each line says what would bring one back, and what holding it measured that month:"},
-            {"ol": lines},
-        ]
+    blocks += _export_blocks(export) + _watch_blocks(watch)
     blocks.append({"p": "Thank you for the chance to earn it. If any of these numbers looks wrong, reply and tell "
                         "me."})
     return exit_subject(f), blocks

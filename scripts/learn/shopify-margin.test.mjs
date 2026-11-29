@@ -3,7 +3,7 @@
 // Hubricon's engine (scripts/learn/shopify_margin.py, cold/priors.py) and are re-checked whenever
 // the cards move; the examples are labelled invented wherever they show; nothing inside a lesson
 // sells; the Products export is read in the browser and never sent.
-//   node --test scripts/
+//   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -66,5 +66,5 @@ test("the Products export is read in the browser by /call's own reading, and not
 
 test("nothing inside a lesson sells", () => {
   const lessons = page.slice(page.indexOf('<article class="lesson"'), page.lastIndexOf("</article>"));
-  assert.doesNotMatch(lessons, /href="\/apply"|\$6,000|Book your call|Managed Profit/);
+  assert.doesNotMatch(lessons, /href="\/(apply|start)"|\$[16],000|Book your call|See my numbers|Managed Profit/);
 });

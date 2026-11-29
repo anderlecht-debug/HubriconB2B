@@ -1,7 +1,7 @@
 // Where a visitor first came from (assets/site.js sourceFrom): the code a film's link carries
-// rides the booking, so the spec's phase-2 gate, booked calls from published content, can be
-// counted. Only a short code is ever kept.
-//   node --test scripts/
+// is kept in the browser, so what published content brings in can be counted. Only a short
+// code is ever kept.
+//   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -33,11 +33,10 @@ test("nothing but a short, plain code is ever kept", () => {
   assert.match(js, /src: sourceCode\(\) \|\| "direct"/, "the call's clicks say where the visitor came from");
 });
 
-test("the booking carries the source, and the engine reads it back", () => {
-  const apply = readFileSync(new URL("../apply.html", import.meta.url), "utf8");
-  assert.match(apply, /localStorage\.getItem\("hubricon_src"\)/, "/apply reads the code site.js keeps");
-  assert.match(apply, /\(src \? `\|src:\$\{src\}` : ""\)/, "and appends it to the booking's utm_content");
-  assert.ok(apply.includes(SOURCE_OK.source), "with the same rule for what a code may be");
+test("the engine reads the src: token back", () => {
+  // /apply carried the code on the Calendly booking's utm_content until it was retired on
+  // 2026-11-28 (archive/apply-2026-11-28.html); no call is booked any more, and /start is paid
+  // on the page. The engine's parser stays for whatever carries the code next.
   const py = readFileSync(new URL("../engine/src/hubricon_engine/referral.py", import.meta.url), "utf8");
   assert.match(py, /def source_from_answers/);
   assert.match(py, /src\\s\*\[:=\]/, "the engine parses the same src: token");
