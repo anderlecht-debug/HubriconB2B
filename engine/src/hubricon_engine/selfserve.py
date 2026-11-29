@@ -93,3 +93,29 @@ def moves_how(lapse_days: int) -> str:
 
 MOVES_AFTER = ("Each move you make lands on your Profit Record afterwards with what it actually earned, including "
                "the ones that come in under.")
+
+# The Profit Brief's line about the moves it lists (briefing.MANDATE_SENTENCE's
+# place): no standing mandate, no window, nothing that goes live on silence.
+MOVES_SENTENCE = ("Each move is written down with its expected dollars before you make it. Hubricon changes "
+                  "nothing in your account: a move happens only if you make it.")
+
+
+def no_standing(mandate: dict) -> dict:
+    """The mandate a card client has: none. Every module waits for the owner,
+    because Hubricon holds no seat in their store and cannot make a move for
+    them, so a move can never be 'inside a standing yes' (issue.issue_drafts)."""
+    return {module: {**terms, "standing": False} for module, terms in (mandate or {}).items()}
+
+
+def on_card_plan(db, client: dict | None) -> bool:
+    """Is this client on the card plan? Read from the row a caller holds, or,
+    when that row was selected without `plan`, from the database. A failed read
+    is not the card plan: the managed path is the one the code had before."""
+    client = client or {}
+    if "plan" in client:
+        return is_self_serve(client)
+    try:
+        rows = db.table("clients").select("plan").eq("id", client.get("id")).execute().data
+    except Exception:
+        return False
+    return bool(rows) and is_self_serve(rows[0])

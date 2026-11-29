@@ -568,8 +568,11 @@ def _agreed_blocks(c: dict, p: str, link: str, welcome: str, portal: str) -> lis
     return blocks
 
 
-def _read_ready_close(stage: str | None, call_at) -> str:
-    """The first read's last line, for where the client stands."""
+def _read_ready_close(stage: str | None, call_at, card: bool = False) -> str:
+    """The first read's last line, for where the client stands. The card plan
+    (selfserve.py) was never on a call and Hubricon changes nothing for them."""
+    if card:
+        return selfserve.READ_READY_CLOSE
     if stage == "booked":
         return ("We go through it together on your call"
                 + (f", {fmt_when(call_at)}." if call_at else ".")
@@ -662,7 +665,7 @@ def email_spec(kind: str, first_name: str | None, link: str, portal_url: str | N
                        "Your Profit Record starts today at $0: the baseline is recorded before anything is "
                        "touched, so every later move is measured against it.")},
                 *([{"p": missing}] if missing else []),
-                {"p": _read_ready_close(ctx.get("stage"), ctx.get("call_at"))},
+                {"p": _read_ready_close(ctx.get("stage"), ctx.get("call_at"), bool(ctx.get("card_plan")))},
             ],
         }
     if kind == "downsell":

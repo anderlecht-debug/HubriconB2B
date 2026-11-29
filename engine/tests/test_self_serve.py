@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from hubricon_engine import billing, cli, monthly, onboarding, operator, referral, selfserve, value
+from hubricon_engine import billing, briefing, cli, issue, monthly, onboarding, operator, referral, selfserve, value
 from fakedb import FakeDB
 
 
@@ -269,3 +269,118 @@ def test_the_measured_figure_carries_no_first_month_clock():
     assert card["label"] == value.MEASURED_LABEL and card["usd"] == 420.0
     held = value.proven_from(_client(plan="retainer", retainer_started_at=date.today().isoformat()), ledger, [])
     assert "your first month closes" in held["label"]
+
+
+# -- moves: the owner makes every one, and nothing goes live on silence -----------------------
+
+def _move(i, module="pricing", kind="price_step", **kw):
+    base = {"id": f"d{i}", "client_id": "c1", "channel": "shopify", "status": "draft", "module": module,
+            "kind": kind, "mandate": "standing", "action_text": f"Raise SKU-{i} by 4%.",
+            "expected_impact_usd": 100.0 * i, "issued_at": None, "notified_at": None, "veto_closes_at": None,
+            "evidence": {}}
+    base.update(kw)
+    return base
+
+
+# What only Managed Profit can say: Hubricon holds a seat and moves inside a standing yes.
+MANAGED_ONLY = ("standing", "mandate", "go ahead", "goes live", "go live", "unless you say no", "window",
+                "Managed Profit", "seat", "kickoff", "Proving Month")
+
+
+def _no_managed_words(text: str) -> None:
+    for words in MANAGED_ONLY:
+        assert words.lower() not in text.lower(), f"“{words}” is untrue on the card plan: {text}"
+
+
+def _capture_notices(monkeypatch) -> list:
+    mails = []
+    monkeypatch.setattr("hubricon_engine.notify.email_configured", lambda: True)
+    monkeypatch.setattr("hubricon_engine.notify.send_email",
+                        lambda to, subject, text, html=None, **k: mails.append((subject, text)) or True)
+    return mails
+
+
+def test_a_card_clients_moves_are_theirs_to_make_and_none_goes_live_on_silence(monkeypatch):
+    mails = _capture_notices(monkeypatch)
+    db = _db(directives=[_move(1), _move(2, module="advertising", kind="ad_bleed_terms")])
+    # The caller's row may carry no plan: the gate reads the client as they are now.
+    res = issue.issue_drafts(db, {"id": "c1", "contact_email": "owner@store.com", "platform": "shopify"},
+                             "shopify", "https://x/portal", send=True)
+    assert res["issued"] == 2 and res["notified"] is True
+    # Pricing and advertising are standing by default (issue.DEFAULT_MANDATE); not here.
+    assert all(d["mandate"] == "explicit" for d in db.rows("directives"))
+    [(subject, text)] = mails
+    assert subject == "2 moves for you to make — $300 expected"
+    assert "Hubricon changes nothing in your account" in text and "silence is never a yes" in text
+    assert "say yes to it in Hubricon" in text
+    _no_managed_words(subject + " " + text)
+
+    # The window passes: nothing is approved for them. Three weeks on, it lapses.
+    for d in db.rows("directives"):
+        d["veto_closes_at"] = (NOW - timedelta(hours=1)).isoformat()
+    assert issue.close_veto_windows(db, _client(), "shopify")["auto_approved"] == 0
+    assert all(d["status"] == "issued" for d in db.rows("directives"))
+    for d in db.rows("directives"):
+        d["issued_at"] = (NOW - timedelta(days=issue.EXPLICIT_LAPSE_DAYS + 1)).isoformat()
+    assert issue.close_veto_windows(db, _client(), "shopify")["lapsed"] == 2
+
+
+def test_a_managed_clients_notice_is_unchanged(monkeypatch):
+    mails = _capture_notices(monkeypatch)
+    db = _db(clients=[_client(plan="retainer")], directives=[_move(1)])
+    issue.issue_drafts(db, _client(plan="retainer"), "shopify", "https://x/portal", send=True)
+    assert db.rows("directives")[0]["mandate"] == "standing"
+    [(subject, text)] = mails
+    assert "unless you say no" in subject and "Inside your standing mandate" in text
+
+
+def test_nobody_at_hubricon_is_chased_to_make_a_move_the_owner_made():
+    said_yes = (date.today() - timedelta(days=issue.EXECUTION_SLA_DAYS + 3)).isoformat()
+    made = _move(1, status="approved", responded_at=said_yes, executed_at=None)
+    assert issue.overdue_executions(_db(directives=[made]), _client(), "shopify") == []
+    # Read from the database when the caller's row carries no plan.
+    assert issue.overdue_executions(_db(directives=[made]), {"id": "c1"}, "shopify") == []
+    managed = _db(clients=[_client(plan="retainer")], directives=[made])
+    assert len(issue.overdue_executions(managed, _client(plan="retainer"), "shopify")) == 1
+
+
+def test_the_first_read_and_its_email_say_the_moves_are_the_owners():
+    stock = "Nothing needs your decision this period — the watch continues either way."
+    memo = f"Profit Brief No. 001\n\nDear Olive,\n\n{stock}\n\n— Hubricon"
+    card = operator.Pass._first_read_letter(memo, [], "agreed", card=True)
+    assert selfserve.FIRST_READ_NEXT in card and stock not in card
+    _no_managed_words(card)
+    assert "standing yes" in operator.Pass._first_read_letter(memo, [], "agreed")
+
+    spec = onboarding.email_spec("teardown_ready", "Olive", "https://x/intake", "https://x/portal", "shopify",
+                                 stage="agreed", call_at=None, missing=[], card_plan=True)
+    assert spec["blocks"][-1] == {"p": selfserve.READ_READY_CLOSE}
+    text = _text(spec["blocks"])
+    _no_managed_words(text)
+    assert not re.search(r"\bcall\b", text, re.I)
+
+
+def test_the_profit_brief_and_its_video_name_no_mandate_for_the_card_plan():
+    issued = [_move(1, status="issued", mandate="explicit")]
+    made = [_move(2, status="approved", mandate="explicit", responded_at=NOW.isoformat())]
+    memo = briefing.build_memo("Store", "Olive", None, issued, [], [], 0.0, 0, issue_number=2,
+                               channel="shopify", card=True)
+    assert selfserve.MOVES_SENTENCE in memo and briefing.MANDATE_SENTENCE not in memo
+    _no_managed_words(memo)
+    beats = briefing.build_beats("Store", "Olive", None, issued + made, [], [], 0.0, 0, card=True)
+    spoken = " ".join(b["speech"] + " " + " ".join(" ".join(p) for p in b["points"]) for b in beats)
+    assert "GOING LIVE" not in spoken and "standing" not in spoken
+    # A managed client's brief keeps its going-live line.
+    managed = briefing.build_beats("Store", "Olive", None, issued + made, [], [], 0.0, 0)
+    assert any(p[0] == "GOING LIVE" for b in managed for p in b["points"])
+
+
+def test_the_weekly_note_says_a_card_clients_yes_is_a_move_they_made():
+    since = NOW - timedelta(days=7)
+    rows = [_move(1, status="approved", mandate="explicit", created_at=NOW.isoformat()),
+            _move(2, status="issued", mandate="explicit", created_at=NOW.isoformat()),
+            _move(3, status="draft", created_at=NOW.isoformat())]
+    lines = " ".join(briefing.note_found_lines(rows, since, card=True))
+    assert "you made it" in lines and "yours to make" in lines and "before you make it" in lines
+    assert "going live" not in lines and "goes live" not in lines
+    assert "approved; going live" in " ".join(briefing.note_found_lines(rows, since))

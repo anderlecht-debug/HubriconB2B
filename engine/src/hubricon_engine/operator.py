@@ -759,7 +759,7 @@ class Pass:
 
     @staticmethod
     def _first_read_letter(memo: str, missing: list[str], stage: str, extra: list[str] | None = None,
-                           opening: str | None = None) -> str:
+                           opening: str | None = None, card: bool = False) -> str:
         """Issue 001's letter, told where the client stands and what the read
         could not see. The stock line "Nothing needs your decision this period
         — the watch continues either way" is true of a client mid-service and
@@ -768,8 +768,14 @@ class Pass:
 
         `opening` goes straight after the salutation (a two-platform read says
         which platform it is); `extra` paragraphs (where a Shopify read's fees
-        came from, what the store's own files show) go before the close."""
-        if stage == "agreed":
+        came from, what the store's own files show) go before the close.
+
+        `card` is the card plan (selfserve.py): paid on the page, no seat and
+        no standing yes, so the next step is the owner's to take."""
+        if card:
+            from . import selfserve
+            nxt = selfserve.FIRST_READ_NEXT
+        elif stage == "agreed":
             nxt = ("Any moves this read found are listed in their own notice, each with its expected dollars, "
                    "before anything in your account changes. Moves inside your standing yes go live when the "
                    "notice's window closes unless you say no; anything else waits for your yes. If the notice "
@@ -839,7 +845,7 @@ class Pass:
         always was; a two-platform client gets one of these per platform
         (`channel`, `issue_no`, `siblings` naming the other platform's read),
         with the email after the last (`notify`)."""
-        from . import lifecycle, narrate, storage
+        from . import lifecycle, narrate, selfserve, storage
         from .models.anomaly import summarize as summarize_anomalies
         from .report.html_report import generate
 
@@ -848,6 +854,9 @@ class Pass:
         channel = channel or channels.client_channel(c) or "amazon"
         call = lifecycle.call_at(self.db, c["id"])
         stage = lifecycle.stage(c, call)
+        # The card plan's letter is the template's: the narrator is briefed on
+        # Managed Profit, whose moves are made for the client in their account.
+        card = selfserve.is_self_serve(c)
         run_id = cli._run_models(self.db, c, set(cli.ALL_MODELS), 20000, 42, channel=channel)
         findings = self._shopify_findings(c, cli, run_id) if channel == "shopify" else None
         drafted = cli._draft_for_run(self.db, c, run_id)
@@ -860,8 +869,8 @@ class Pass:
         company = c["company_name"] or c["contact_email"]
         deltas = period_deltas(margins)
         memo = build_memo(company, first_name, deltas, [], [], elasticity, 0.0, 0, issue_number=issue_no,
-                          channel=channel)
-        if narrate.available():
+                          channel=channel, card=card)
+        if narrate.available() and not card:
             outputs = cli._load_outputs(self.db, run_id)
             try:
                 facts = narrate.build_facts(
@@ -878,7 +887,7 @@ class Pass:
                 print(f"  narrated letter skipped: {err}")
         extra = self._shopify_extras(findings, margins, drafted) if channel == "shopify" else []
         memo = self._first_read_letter(memo, missing, stage, extra=extra,
-                                       opening=self._platform_opening(channel, siblings))
+                                       opening=self._platform_opening(channel, siblings), card=card)
 
         video_path = None
         with tempfile.TemporaryDirectory() as tmp:
@@ -893,7 +902,7 @@ class Pass:
             from pathlib import Path as _Path
             from . import video as videomod
             from .briefing import build_beats
-            beats = build_beats(company, first_name, deltas, [], [], elasticity, 0.0, 0)
+            beats = build_beats(company, first_name, deltas, [], [], elasticity, 0.0, 0, card=card)
             made = videomod.render(company, issue_no, beats, _Path(tmp) / f"issue-{issue_no:03d}.mp4")
             if made:
                 video_path = f"reports/{c['id']}/issue-{issue_no:03d}.mp4"
@@ -914,7 +923,7 @@ class Pass:
         # seller on both platforms is told both (onboarding._reads_line)
         reads = ({channel: issue_no, **{x: n for x, n in (siblings or {}).items() if n}} if both else None)
         sent = (self._touch(c, "teardown_ready", PORTAL_URL, force=True, stage=stage, call_at=call,
-                            missing=missing if email_missing is None else email_missing,
+                            missing=missing if email_missing is None else email_missing, card_plan=card,
                             **({"reads": reads} if reads else {}))
                 if notify else False)
         outbound.log_event(self.db, "teardown_delivered", client_id=c["id"],
