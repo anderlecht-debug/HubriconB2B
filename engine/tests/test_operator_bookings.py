@@ -5,12 +5,40 @@ what the call is, the one thing to do before it, and the upload link as an
 option. An address that is already a client (a kickoff, a reschedule, a second
 booking) is linked and sent nothing. A call prep that did not go out is tried
 again while the call is still ahead, and `welcome_sent_at` says, honestly,
-whether it went."""
+whether it went.
+
+Since 2026-11-28 the pass is off (operator.CALENDLY_BOOKINGS is False: Calendly is
+retired and nothing books a call). The tests below turn it on to keep the
+mechanism honest for the day it is switched back; the first one holds it off."""
 
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 from hubricon_engine import onboarding, operator
 from fakedb import FakeDB
+
+
+def test_bookings_are_off_since_calendly_was_retired(monkeypatch):
+    """Off by default: a parsed booking is neither provisioned nor answered."""
+    monkeypatch.setattr(operator, "CALENDLY_BOOKINGS", False)
+    assert operator.CALENDLY_BOOKINGS is False
+    db = FakeDB(clients=[], bookings=[_booking("Hubricon call", email="new@brand.com")], prospects=[],
+                funnel_events=[])
+    provisioned = []
+    monkeypatch.setattr(onboarding, "provision", lambda *a, **k: provisioned.append(a) or pytest.fail("provisioned"))
+    monkeypatch.setattr(operator.Pass, "_touch", lambda *a, **k: pytest.fail("an email was sent"))
+    p = operator.Pass(db, send=True, dry=False)
+    p.bookings()
+    assert provisioned == [] and db.rows("bookings")[0]["provisioned_at"] is None
+    assert any("Bookings: off" in line for line in p.notes)
+
+
+@pytest.fixture(autouse=True)
+def _bookings_on(monkeypatch, request):
+    """Every other test here exercises the switched-off pass as it would run."""
+    if request.node.name != "test_bookings_are_off_since_calendly_was_retired":
+        monkeypatch.setattr(operator, "CALENDLY_BOOKINGS", True)
 
 
 def _at(days: float) -> str:

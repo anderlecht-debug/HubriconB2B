@@ -107,14 +107,14 @@ def _facts(weight=75.2, title="Tens Towels 4 Piece Extra Large Bath Towels 30 x 
 
 
 def test_the_draft_quotes_the_real_gap_not_a_round_number():
-    d = outreach.founder_email(_facts(), "Sarah", "https://calendly.com/x")
+    d = outreach.founder_email(_facts(), "Sarah", "https://www.hubricon.com/start")
     assert "3.2 oz" in d["subject"] and "3.2 oz" not in d["subject"].replace("3.2 oz", "", 1)
     assert "75.2 oz" in d["body"] and "72 oz" in d["body"]
     assert d["to"] == "hello@tenstowels.com"
 
 
 def test_the_draft_says_what_the_website_says():
-    d = outreach.founder_email(_facts(), "Sarah", "https://calendly.com/x")
+    d = outreach.founder_email(_facts(), "Sarah", "https://www.hubricon.com/start")
     body = d["body"].lower()
     assert "free" in body and "24 hours" in body
     assert "no seat" in body
@@ -122,8 +122,15 @@ def test_the_draft_says_what_the_website_says():
     assert "no access to your account" in body
 
 
+def test_the_draft_sends_them_to_start_not_a_calendar():
+    """Since 2026-11-28 nothing books a call: the draft's second door is /start, paid on the page."""
+    d = outreach.founder_email(_facts(), "Sarah", "https://www.hubricon.com/start")
+    assert "https://www.hubricon.com/start" in d["body"] and "$1,000 a month, paid on the page" in d["body"]
+    assert "calendly" not in d["body"].lower() and "20 minutes" not in d["body"]
+
+
 def test_the_draft_trims_amazon_keyword_stuffing():
-    d = outreach.founder_email(_facts(), "Sarah", "https://calendly.com/x")
+    d = outreach.founder_email(_facts(), "Sarah", "https://www.hubricon.com/start")
     assert "30 x 60 Inches" not in d["body"], "the full title reads like a scrape"
 
 
@@ -134,11 +141,11 @@ def test_a_seller_with_no_cliff_gets_no_invented_number():
     and asserts a problem we have not measured. The gap stays visible instead.
     """
     facts = _facts(weight=None, title="")
-    d = outreach.founder_email(facts, "Sarah", "https://calendly.com/x")
+    d = outreach.founder_email(facts, "Sarah", "https://www.hubricon.com/start")
     assert d["complete"] is False
     assert "Do not send this email without one" in d["body"]
     assert "costing you more than it should" not in d["body"]
-    assert outreach.founder_email(_facts(), "Sarah", "https://calendly.com/x")["complete"] is True
+    assert outreach.founder_email(_facts(), "Sarah", "https://www.hubricon.com/start")["complete"] is True
 
 
 def test_the_partner_template_refuses_to_send_without_a_number():

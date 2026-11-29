@@ -13,7 +13,7 @@ from hubricon_engine.cold import copy, findings, priors, select
 from builders import item, snapshot
 
 TODAY = date(2026, 6, 1)
-CAL = "https://calendly.com/hubricon/margin-audit"
+CAL = "https://www.hubricon.com/start"   # where the email sends them since 2026-11-28
 
 
 @pytest.fixture(autouse=True)

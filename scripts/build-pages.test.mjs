@@ -254,7 +254,7 @@ test("the case studies say what they are on their own screens", () => {
 });
 
 test("nothing from the retired funnel or the retired look", () => {
-  for (const page of ["index.html", "case-study.html", "how-it-works.html", "offer.html", "apply.html", "honesty.html", "your-data.html", "portal.html", "intake.html", "welcome.html", "learn/index.html", "learn/fee-staircase.html", "learn/price-curve.html", "manifesto.html", "verify.html"]) {
+  for (const page of ["index.html", "case-study.html", "how-it-works.html", "offer.html", "honesty.html", "your-data.html", "portal.html", "intake.html", "welcome.html", "learn/index.html", "learn/fee-staircase.html", "learn/price-curve.html", "manifesto.html", "verify.html"]) {
     const h = read(page);
     for (const gone of ["Teardown", "Anton", "Fraunces", "Iowan", "#FFC000", "Demo data", "Start your free Proving Month"]) {
       assert.ok(!h.includes(gone), `"${gone}" is still on ${page}`);
@@ -263,7 +263,7 @@ test("nothing from the retired funnel or the retired look", () => {
 });
 
 test("no page on the design system keeps a palette of its own", () => {
-  for (const page of ["index.html", "apply.html", "honesty.html", "your-data.html", "portal.html", "terms.html", "privacy.html", "intake.html", "welcome.html", "learn/index.html", "learn/late-supplier.html", "learn/fee-staircase.html", "call.html", "learn/price-curve.html", "manifesto.html", "verify.html"]) {
+  for (const page of ["index.html", "honesty.html", "your-data.html", "portal.html", "terms.html", "privacy.html", "intake.html", "welcome.html", "learn/index.html", "learn/late-supplier.html", "learn/fee-staircase.html", "call.html", "learn/price-curve.html", "manifesto.html", "verify.html"]) {
     const style = (read(page).match(/<style>([\s\S]*?)<\/style>/) || [, ""])[1];
     assert.doesNotMatch(style, /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i, `${page}: colours belong in /assets/hubricon.css`);
     assert.match(read(page), /href="\/assets\/hubricon\.css"/);
@@ -300,4 +300,15 @@ test("/honesty says there are no client results before it says anything else", (
   assert.equal(firstHeading.trim(), "No client results yet.");
   const silent = json("data/case-study.json").selection;
   assert.ok(text(h).includes(`${silent.brands_silent.toLocaleString("en-US")} of ${silent.brands_modeled.toLocaleString("en-US")}`));
+});
+
+test("/offer states the $1,000 price and promises nothing else; /apply is retired and redirects to /start", () => {
+  // The guarantee's four layers came off /offer on 2026-11-28 with the booked call: the offer is
+  // $1,000 a month, paid on the page, and a guarantee at that price waits for Hagen.
+  const offer = read("offer.html");
+  assert.match(text(section(offer, "offer")), /\$1,000 a month/, "/offer states the price");
+  assert.doesNotMatch(offer, /<div class="layer"|proven or void|refund|first month is free|no card/i, "/offer promises no guarantee, refund or free month");
+  assert.ok(section(offer, "trust"), "/offer has where every promise is written down");
+  const redirect = json("vercel.json").redirects.find((r) => r.source === "/apply");
+  assert.deepEqual(redirect, { source: "/apply", destination: "/start", permanent: true }, "/apply is retired and redirects to /start");
 });

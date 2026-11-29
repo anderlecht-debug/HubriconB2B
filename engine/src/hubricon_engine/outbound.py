@@ -31,7 +31,8 @@ CAMPAIGN_STATUS_NAMES = {
     0: "draft", 1: "active", 2: "paused", 3: "completed", 4: "running subsequences",
     -1: "accounts unhealthy", -2: "bounce protect", -99: "account suspended",
 }
-CALENDLY_URL = os.environ.get("CALENDLY_URL", "https://calendly.com/hubricon/margin-audit")
+# Where a message sends a prospect: /start, paid on the page (the Calendly booking link until 2026-11-28).
+START_URL = triage.START_URL
 PER_MAILBOX_DAILY = 20          # a two-month-old domain: slow is the only safe speed
 CAMPAIGN_DAILY_CAP = 60
 LIST_MATCH = os.environ.get("INSTANTLY_LIST_MATCH", "hubricon").lower()
@@ -95,7 +96,7 @@ def effective_copy_version(proof_line: str | None) -> str:
     return f"{COPY_VERSION}+proof:{hashlib.sha1(proof_line.encode()).hexdigest()[:8]}"
 
 
-def campaign_spec(senders: list[str], postal_address: str, calendly_url: str = CALENDLY_URL,
+def campaign_spec(senders: list[str], postal_address: str, start_url: str = START_URL,
                   daily_limit: int | None = None, proof_line: str | None = None) -> dict:
     """One plain-text email, no follow-ups (the founder's call, 2026-09-03: the
     first email is the one that gets answered; the rest is noise on a young
@@ -120,8 +121,9 @@ def campaign_spec(senders: list[str], postal_address: str, calendly_url: str = C
 
     ONE CTA. The booking link came out: a cold first touch that offers two doors
     gets neither opened, and nobody books a call with a stranger before they
-    know what he found. calendly_url stays in the signature because the link is
+    know what he found. start_url stays in the signature because the link is
     still the second step — triage.draft_for sends it the moment someone replies.
+    (It was the Calendly booking link until 2026-11-28; it is /start now.)
 
     NOT A WORD ABOUT WHICH PLATFORM. The earlier version said "{{companyName}}'s
     Amazon account". Since 2026-09-04 the harvest pushes Shopify stores into

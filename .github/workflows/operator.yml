@@ -1,9 +1,9 @@
 name: Hourly operator
 
 # The funnel runs itself: outbound through Instantly, replies triaged and
-# answered, Calendly bookings provisioned, stalled clients nudged, first
-# teardowns published, and a daily digest to the founder at 13:17 UTC
-# (8:17 am Chicago). See OPERATIONS.md.
+# answered (the Calendly bookings step is off since 2026-11-28), stalled clients
+# nudged, first teardowns published, and a daily digest to the founder at
+# 13:17 UTC (8:17 am Chicago). See OPERATIONS.md.
 
 on:
   schedule:

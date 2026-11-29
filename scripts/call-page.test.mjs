@@ -67,10 +67,8 @@ test("Shopify sellers get a Shopify reading, and a SKU with its own cost says so
 });
 
 test("a Shopify booker is met as one: Shopify cards first, the Shopify lede, no ACoS box", () => {
-  // the channel is the one /apply kept for this browser at booking, or ?p= on the link
-  const apply = read("apply.html");
-  assert.match(apply, /const BOOKED_KEY = "hubricon_booked";/);
-  assert.match(apply, /localStorage\.setItem\(BOOKED_KEY, JSON\.stringify\(\{ channel: channelOf\(channel\), at: Date\.now\(\) \}\)\)/);
+  // the channel is ?p= on the link, or the one /apply kept for this browser at booking
+  // (/apply and its booking were retired on 2026-11-28; a browser that booked before still has it)
   assert.match(js, /localStorage\.getItem\("hubricon_booked"\)/);
   assert.match(js, /new URLSearchParams\(location\.search\)\.get\("p"\)/);
   assert.doesNotMatch(js, /localStorage\.(setItem|removeItem)/, "the call reads the booking's answer and never changes it");

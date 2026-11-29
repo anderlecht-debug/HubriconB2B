@@ -12,6 +12,11 @@
   ],
   "redirects": [
     {
+      "source": "/apply",
+      "destination": "/start",
+      "permanent": true
+    },
+    {
       "source": "/results",
       "destination": "/honesty",
       "permanent": false
