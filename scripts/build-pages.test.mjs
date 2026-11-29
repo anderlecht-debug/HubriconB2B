@@ -137,7 +137,7 @@ test("the price on the page is the checkout's, said as the checkout charges it t
   const close = section(html, "close");
   assert.match(close, new RegExp(`<span data-fill="offer_fee">\\$${offer.monthly_fee_usd.toLocaleString("en-US")}</span> a month\\. <span data-fill="charge_line">${offer.charge_line.replace(/[.]/g, "\\.")}</span>`));
   // the referee's line ("charged the day your first sealed call is delivered") ships only with the trial and its terms
-  if (!/trial_period_days|trial_end/.test(read("lib/checkout.js"))) assert.equal(offer.charge_line, "Pay on the page. Cancel any time, online.", "the checkout charges on the day you pay, and the page says so");
+  if (!/trial_period_days|trial_end/.test(read("lib/checkout.js"))) assert.equal(offer.charge_line, "Charged when your first sealed call arrives. Cancel online.", "the checkout charges on the day you pay, and the page says so");
   if (existsSync(new URL("lib/checkout.js", root))) {
     assert.equal(Number((read("lib/checkout.js").match(/MONTHLY_FEE_USD = (\d+)/) || [])[1]), offer.monthly_fee_usd, "data/offer.json and the checkout charge the same fee");
   }

@@ -384,8 +384,7 @@ owner's bank CSV first, his five typed numbers second, and a Shopify or Amazon e
 it, the rules above change in four places, and nowhere else:
 
 - **The button.** On /start the one button reads **Start my Record →** and opens Stripe's card
-  page (`POST /api/checkout`); under it, word for word: *$1,000 a month. Your card is charged the
-  day your first sealed call is delivered. Cancel online.* It does not read "Book your call →"
+  page (`POST /api/checkout`); under it, word for word: *$1,000 a month. Your card is charged when your first sealed call arrives. Cancel online.* It does not read "Book your call →"
   and does not go to `/apply`: there is no calendar and no booked call anywhere in the flow.
   After checkout the one button is the upload's own (**Send my files →** for a bank statement,
   **Send my Products file →** for Shopify, or **Open my upload page →** for Amazon). Every other

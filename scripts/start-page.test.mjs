@@ -31,7 +31,7 @@ const sections = [...page.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section>/g)].
 }));
 const band = (name) => sections.find((s) => s.band === name);
 const [beforePay, afterPay] = js.split("// ---- after payment ----");
-const PAY_LINE = "$1,000 a month. Your card is charged the day your first sealed call is delivered. Cancel online.";
+const PAY_LINE = "$1,000 a month. Your card is charged when your first sealed call arrives. Cancel online.";
 const TUNE_UP = { jobs: [{ name: "A/C tune-up", price: "89", perMonth: "120" }, { name: "Service call", price: "79", perMonth: "60" }], share: "60" };
 
 function filesFrom(...names) {
