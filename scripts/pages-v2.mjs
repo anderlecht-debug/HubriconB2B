@@ -369,6 +369,23 @@ export function textPageBlocks() {
   };
 }
 
+/* ---------------------------------------------------------------------- /honesty ---- */
+/** How many of the brands modeled from public pages showed nothing worth fixing, as a bar (data/case-study.json). */
+export function honestyBlocks() {
+  const sel = json("data/case-study.json").selection;
+  const share = (sel.brands_silent / sel.brands_modeled) * 100;
+  const [y, m, d] = sel.measured_on.split("-").map(Number);
+  return {
+    "honesty-silence": `
+<figure class="vpiece silence">
+  <div class="vpiece-k"><span class="label label-box">Modeled from public data</span><span class="mono">Measured ${MON[m - 1].slice(0, 3)} ${d}, ${y}</span></div>
+  <p class="silence-big"><b>${n(sel.brands_silent)}</b> of ${n(sel.brands_modeled)}</p>
+  <div class="silence-bar" role="img" aria-label="${n(sel.brands_silent)} of ${n(sel.brands_modeled)}"><span style="width: ${share.toFixed(1)}%"></span></div>
+  <p class="silence-k">Amazon brands we modeled from public pages showed nothing worth fixing.</p>
+</figure>`,
+  };
+}
+
 /* ----------------------------------------------------------------------- /start ---- */
 /** /start's first screen opens on what a bank file becomes: the invented shop's statement, read in the
     browser, its recurring charges, the one that crept up, its card fees. No money class (the page's one

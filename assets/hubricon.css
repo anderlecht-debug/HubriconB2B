@@ -1936,6 +1936,27 @@ html:not(.v-js) .segmented { display: none; }
 .ans-chips { justify-content: flex-start; }
 .ans-fold summary { padding-block: var(--s-4); font-size: var(--t-16); }
 .ans-fold .fold-body p + p { margin-top: var(--s-3); }
+.vsect { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); align-items: start; }
+.vsect .ans-head h2 { font-size: var(--t-display-s); line-height: 1.1; max-width: 16ch; }
+.vsect .ans-line { font-size: var(--t-18); }
+.vsect .ans-fold .fold-body { max-width: none; }
+@media (max-width: 900px) { .vsect { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); } }
+/* a piece that is a figure of its own: its label and kind in a head row, the drawing, a caption */
+.vpiece { margin: 0; padding: var(--s-4) var(--s-5) var(--s-5); border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: var(--shadow-soft); min-width: 0; }
+.vpiece-k { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-4); }
+.vpiece .chart { display: block; width: 100%; height: auto; }
+.vpiece-cap { margin-top: var(--s-3); font-size: var(--t-14); color: var(--ink-2); }
+.vpiece-cap b { color: var(--ink); }
+.silence-big { font-family: var(--font-display); font-size: var(--t-display-m); line-height: 1; letter-spacing: -0.02em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.silence-big b { font-weight: var(--display-weight); color: var(--ink); }
+.silence-bar { position: relative; height: 12px; margin-top: var(--s-5); border-radius: 3px; background: var(--rule); overflow: hidden; }
+.silence-bar span { position: absolute; inset: 0 auto 0 0; background: var(--ink); border-radius: 3px; }
+.silence-k { margin-top: var(--s-3); font-size: var(--t-16); color: var(--ink-2); }
+.kinds-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vsteps-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vsteps-4 li { padding: var(--s-4); gap: var(--s-2); }
+.vsteps-4 h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-24); }
+@media (max-width: 560px) { .kinds-2, .vsteps-4 { grid-template-columns: minmax(0, 1fr); } }
 
 /* -- the close card --------------------------------------------------------------------------- */
 .closecard { display: grid; justify-items: center; gap: var(--s-3); padding: clamp(44px, 6vw, 84px) clamp(20px, 4vw, 56px); border: 1px solid var(--rule-2); border-radius: 18px; background: var(--paper-2); text-align: center; }
