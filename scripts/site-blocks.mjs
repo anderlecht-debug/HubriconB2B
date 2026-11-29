@@ -38,7 +38,13 @@ const TRUST = [
   ["What is true today", "/honesty", "No client results yet, and every number we publish labelled for what it is."],
   ["Your data", "/your-data", "What we ask for, where it lives, and how you take it back."],
 ];
-const WRITING = [["The terms", "/terms"], ["Privacy", "/privacy"], ["The guarantee", "/offer#guarantee"]];
+// "The guarantee" left the bar on 2026-11-28: at $1,000 a month no guarantee is on offer until the founder says yes.
+const WRITING = [["The terms", "/terms"], ["Privacy", "/privacy"]];
+/** The one button, everywhere (fixed on 2026-11-28 so every page, and both agents building them, match):
+    it reads "See my numbers →" and goes to /start, where an owner pays on the page. No call, no calendar. */
+export const CALL = { label: "See my numbers", href: "/start" };
+/** Where a client signs in: the portal's magic link. */
+export const SIGN_IN = "/portal";
 const PROOF = [["The case study", "/case-study"], ["Check a Profit Record", "/verify"]];
 
 // ------------------------------------------------------------------ the nav ----
@@ -88,6 +94,7 @@ function nav(lib) {
       <div class="sheet-group">${TABS.map(([t, h]) => `<a class="sheet-big" href="${h}">${esc(t)}</a>`).join("")}</div>
       <div class="sheet-group"><p class="sheet-k">Education</p><a class="sheet-mid" href="/learn">All courses</a>${live.map((c) => `<a class="sheet-mid" href="${c.path}">${esc(c.title)}</a>`).join("")}</div>
       <div class="sheet-group"><p class="sheet-k">Trust</p>${TRUST.map(([t, h]) => `<a class="sheet-mid" href="${h}">${esc(t)}</a>`).join("")}<a class="sheet-mid" href="/terms">The terms</a><a class="sheet-mid" href="/verify">Check a Profit Record</a></div>
+      <div class="sheet-group"><p class="sheet-k">Clients</p><a class="sheet-mid" href="${SIGN_IN}">Sign in</a></div>
     </div>
   </div>`;
   return `
@@ -105,7 +112,8 @@ ${SWITCH}
       </div>
     </nav>
     <div class="nav-end">
-      <a class="btn btn-nav" href="/apply" data-cta="nav">Book your call ${ARROW}</a>
+      <a class="nav-sign" href="${SIGN_IN}">Sign in</a>
+      <a class="btn btn-nav" href="${CALL.href}" data-cta="nav">${CALL.label} ${ARROW}</a>
       <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-sheet" aria-label="Menu"><span></span><span></span></button>
     </div>
   </div>${sheet}
@@ -123,13 +131,13 @@ function foot(lib) {
   <div class="foot-wrap">
     <div class="foot-brand">
       <a class="foot-mark" href="/" aria-label="Hubricon, home">${MARK}<span>Hubricon</span></a>
-      <p class="foot-motto">Paid on proof.</p>
+      <p class="foot-motto">Called before. Measured after.</p>
     </div>
     <div class="foot-cols">
       ${col("The work", [...TABS, ["The manifesto", "/manifesto"]])}
       ${col("Education", [["All courses", "/learn"], ...live.map((c) => [c.title, c.path])])}
       ${col("Trust", [...TRUST.map(([t, h]) => [t, h]), ["Check a Profit Record", "/verify"]])}
-      ${col("Legal", [["Terms", "/terms"], ["Privacy", "/privacy"]])}
+      ${col("Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Sign in", SIGN_IN]])}
     </div>
     <p class="foot-legal"><span data-proof-pending>No client results are published yet; the first appears when a client agrees to publish theirs. </span>Case-study figures are estimates modeled from public pages and Amazon's published fee schedules. The scoreboard is an illustration. © 2026 Hubricon</p>
   </div>
