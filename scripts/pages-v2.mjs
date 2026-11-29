@@ -10,7 +10,7 @@
 // bakes these blocks between <!-- build:NAME --> markers.
 import { readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
-import { CALL } from "./site-blocks.mjs";
+import { CALL, houseVisual } from "./site-blocks.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -305,6 +305,68 @@ export function checkTerminal(ex = json("data/referee-example.json")) {
     ] },
     status: ["INTACT", ex.record_export], label: ex.label,
   });
+}
+
+/* ------------------------------------------------- the pages that open on words ---- */
+/** /verify, /call, /lateness, /honesty, /manifesto and /your-data each open on a visual made of that
+    page's own facts, beside its head (.vsplit). */
+export function textPageBlocks() {
+  const ex = json("data/referee-example.json"), R = refereeCalls(ex), pm = ex.price_move;
+  const most = pm.per_month * (pm.to - pm.from);
+  return {
+    "verify-visual": V.frame({ url: "hubricon.com/verify", label: ex.label, fig: "Fig. 01",
+      screen: { kind: "log", loading: { title: `Checking ${ex.record_export}`, done: "✓ intact", steps: ["read in this browser", "nothing uploaded"] },
+        lines: [
+          { p: "›", t: `${R.rows.length} calls, ${R.rows.length} grades` },
+          { p: "✓", tone: "ok", t: "each entry matches its seal" },
+          { p: "✓", tone: "ok", t: "each grade answers the call it claims to" },
+          { p: "✓", tone: "ok", t: "in the order sealed, nothing taken out" },
+          { p: "✓", tone: "ok", t: "Intact" },
+        ],
+        caption: ["Drop in a Record export.", "This page recomputes all of it."] } }),
+    "call-visual": V.frame({ url: "hubricon.com/call",
+      screen: { kind: "log", loading: { title: "Reading your reports", done: "✓ priced", steps: ["read in this browser", "nothing uploaded"] },
+        lines: [
+          { p: "›", t: "Amazon: aged stock heading for the aged-inventory surcharge" },
+          { p: "›", t: "Amazon: the low-inventory fee" },
+          { p: "›", t: "Amazon: units just past a fee edge" },
+          { p: "›", t: "Amazon: ads spending past break-even" },
+          { p: "›", t: "Shopify: prices under their own compare-at" },
+          { p: "›", t: "Shopify: parcels just past a pound line" },
+          { p: "✓", tone: "ok", t: "Shopify: what every variant keeps" },
+        ],
+        caption: ["Your own reports, read while we talk.", "Closing the tab forgets them."] } }),
+    "lateness-visual": houseVisual("queue", "cv-lateness", "The Late Supplier · how busy runs late"),
+    "honesty-visual": V.worklist({ head: ["No.", "Every figure, by what it is", "Its label"], active: 3, rows: [
+      { title: "Our price", short: "Price", text: "The checkout's own fee, from one data file.", flag: { text: "Our price", kind: "quiet" } },
+      { title: "A published fee card", short: "Fee card", text: "Amazon's and the carriers' own schedules.", flag: { text: "Published", kind: "quiet" } },
+      { title: "Your own file", short: "Your file", text: "Read from the file you dropped, and said so.", flag: { text: "From your file", kind: "quiet" } },
+      { title: "A real store's own orders", short: "Store study", text: "The store study: Online Retail II, public data.", flag: { text: "Modeled from public data", kind: "hit" } },
+      { title: "A simulation", short: "Simulation", text: "Drawn from stated assumptions, and labelled.", flag: { text: "Simulated", kind: "quiet" } },
+      { title: "An invented example", short: "Example", text: "Made up to show how something works, and labelled.", flag: { text: "An invented example", kind: "quiet" } },
+    ] }),
+    "manifesto-visual": V.frame({ url: "hubricon.com/portal", label: ex.label, fig: "Fig. 01",
+      screen: { kind: "ledger", head: ["Line", "Effect"],
+        figure: { value: `+${usd(pm.range[0])}–${n(pm.range[1])}`, money: true, k: "a month, written down before the price changed" },
+        lines: [
+          { glyph: "receipt", what: `${pm.per_month} ${pm.job.toLowerCase()}s a month`, eff: `${usd(pm.from)} to ${usd(pm.to)}` },
+          { glyph: "plus", what: `${usd(pm.to - pm.from)} more on each`, eff: `+${usd(most)} at most`, money: true },
+          { glyph: "users", what: "A few customers say no", eff: `−${usd(most - pm.range[0])} at worst`, money: true },
+        ],
+        total: { what: "Sealed range", value: `+${usd(pm.range[0])}–${n(pm.range[1])}`, money: true },
+        caption: ["Written down with its dollars,", "before the move was made."] } }),
+    "your-data-visual": V.frame({ url: "hubricon.com/your-data",
+      screen: { kind: "log", loading: { title: "Your data", done: "✓ yours", steps: ["six answers", "before you ask"] },
+        lines: [
+          { p: "✓", tone: "ok", t: "We ask for the least the work needs." },
+          { p: "✓", tone: "ok", t: "It lives in one place." },
+          { p: "✓", tone: "ok", t: "What we never do, in writing." },
+          { p: "✓", tone: "ok", t: "If something goes wrong, you hear it from us." },
+          { p: "✓", tone: "ok", t: "It stays yours." },
+          { p: "✓", tone: "ok", t: "Who else touches it, by name." },
+        ],
+        caption: ["Your files hold your margins.", "Here is how they are kept."] } }),
+  };
 }
 
 /* ----------------------------------------------------------------- /case-study ---- */

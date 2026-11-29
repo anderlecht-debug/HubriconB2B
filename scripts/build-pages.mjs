@@ -27,7 +27,7 @@ import { monteCarloSVG, staircaseSVG, agingSVG, agingStripSVG, fitSVG, profitSVG
 import * as priceCurve from "../assets/price-curve.mjs";
 import { STORAGE } from "./case-study.mjs";
 import { siteBlocks } from "./site-blocks.mjs";
-import { homeBlocks, offerBlocks, howBlocks, caseBlocks } from "./pages-v2.mjs";
+import { homeBlocks, offerBlocks, howBlocks, caseBlocks, textPageBlocks } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -93,6 +93,7 @@ export function figures(rc, mc, cs) {
     ...offerBlocks(),
     ...howBlocks(),
     ...caseBlocks(),
+    ...textPageBlocks(),
     ...siteBlocks(),
     attribution: "\n" + read("scripts/blocks/attribution.html").trim() + "\n",
     "mc-mood-wide": monteCarloSVG(mc, { id: "mc-mood-w", w: 560, h: 440, m: { t: 8, r: 8, b: 8, l: 8 }, variant: "mood" }),
@@ -763,12 +764,15 @@ export const PAGES = [
   { file: "learn/capital-and-cash-card.html" },
   { file: "learn/shopify-margin-card.html" },
   { file: "learn/operators-math-card.html" },
+  // Built since v3 (2026-11-30) for the visual each opens on; both are noindex, and neither is in the sitemap
+  { file: "call.html", sitemap: false },
+  { file: "lateness.html", sitemap: false },
 ];
 
 /** The sitemap: every public page the build knows, by its clean URL. The client's own pages and the noindex ones stay out. */
 export function sitemap(pages = PAGES) {
   const url = (f) => `https://www.hubricon.com/${f.replace(/(^|\/)index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "")}`;
-  const urls = pages.map((p) => p.file).filter((f) => f !== "portal.html" && !/<meta name="robots" content="noindex">/.test(read(f)))
+  const urls = pages.filter((p) => p.sitemap !== false).map((p) => p.file).filter((f) => f !== "portal.html" && !/<meta name="robots" content="noindex">/.test(read(f)))
     .map((f) => `  <url><loc>${url(f)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }

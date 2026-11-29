@@ -1850,6 +1850,13 @@ html:not(.v-js) .segmented { display: none; }
   .vhead { margin-bottom: var(--s-7); }
 }
 
+/* a head that was words alone, given its visual: the words left, the visual right (stacked on a phone) */
+.vsplit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--s-8); align-items: center; }
+.vsplit-copy, .vsplit-visual { min-width: 0; }
+.vsplit-copy { display: grid; gap: var(--s-4); align-content: center; justify-items: start; }
+.vsplit-visual .course-visual { margin: 0; }
+@media (max-width: 960px) { .vsplit { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); } }
+
 /* a still product screen, grade cards, step cards */
 .pframe { margin: 0; min-width: 0; }
 .kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -260,6 +260,11 @@ function courseTrailers(lib) {
   return out;
 }
 
+/** A house visual on its own, large on night: a page that tells a course's story opens on it. */
+export function houseVisual(kind, id, k) {
+  return `<div class="course-visual tile-cover night" data-play><span class="cover-k">${esc(k)}</span>${cover(kind, id)}</div>`;
+}
+
 /* Each course's one-page card opens on the same house visual, small, beside its header; on paper it is left off. */
 function cardVisuals(lib) {
   const out = {};
