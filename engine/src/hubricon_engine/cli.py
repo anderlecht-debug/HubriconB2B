@@ -876,8 +876,14 @@ def _close_months(db, client: dict, run_id: str, channel: str, today: date | Non
     yet, once (monthly.py), and write it. The row stands; the operator's gate reads
     it to decide the month's invoice. A database without record_months is named in
     one line and nothing else happens: billing simply waits for the months."""
-    from . import monthly
+    from . import monthly, selfserve
     today = today or date.today()
+    if selfserve.is_self_serve(client):
+        # The card plan has no fee for a month to clear and no free month: a
+        # row here is read by Hubricon as "Free: the Proving Month", "Cleared"
+        # or "Under the fee: free", each untrue for a card charged every month.
+        # Its moves are still measured one by one, and the Record carries them.
+        return []
     months = [m for m in monthly.billing_months(client, today) if m["closed"]]
     if not months:
         return []

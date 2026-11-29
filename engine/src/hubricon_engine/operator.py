@@ -428,13 +428,18 @@ class Pass:
         anyone's first email: a call prep, welcome or agreed letter must have
         gone out first. The agreed letter itself is sent here too, if
         `hubricon retainer` could not send it."""
-        from . import lifecycle
+        from . import lifecycle, selfserve
         self._agreed_letters()
         clients = self.db.table("clients").select("*").in_("status", ["pending", "active"]).execute().data
         now = _now()
         for c in clients:
             email = c["contact_email"]
             if onboarding.is_internal(email, c.get("contact_name")):
+                continue
+            if selfserve.is_self_serve(c):
+                # Paid on the page, with no call to count the days from. Every
+                # letter below speaks of the call, the kickoff or the $6,000
+                # door; their upload link is in the letter sent on payment.
                 continue
             uploads = self.db.table("uploads").select("id").eq("client_id", c["id"]).limit(1).execute().data
             if uploads:
@@ -481,7 +486,8 @@ class Pass:
         for c in rows:
             if onboarding.is_internal(c["contact_email"], c.get("contact_name")):
                 continue
-            if (c.get("plan") or "retainer") == "recovery" or c.get("retainer_source") == "first_invoice":
+            if (c.get("plan") or "retainer") in ("recovery", "self_serve") \
+                    or c.get("retainer_source") == "first_invoice":
                 continue
             yes = lifecycle.ts(c.get("retainer_started_at"))
             if not yes or now - yes > timedelta(days=onboarding.AGREED_LETTER_DAYS):
@@ -994,7 +1000,7 @@ class Pass:
         has happened. Each one is held at draft and judged against that month's
         own number once the sweep has measured it: above the fee it is sent, at
         or below it is voided unsent and the month is free."""
-        from . import billing, cli, value
+        from . import billing, cli, selfserve, value
 
         if not self._guarantee_schema_ready():
             return
@@ -1010,6 +1016,12 @@ class Pass:
             # invoiced at month end. Never enters the retainer machinery.
             if (c.get("plan") or "retainer") == "recovery":
                 self._recovery_billing(c, cli, billing, value)
+                continue
+            # The card plan (selfserve.py): Stripe charges the card each month
+            # whatever the month measured. No free month to end, no invoice held
+            # at draft, no gate, nothing voided or refunded, and none of the
+            # guarantee's letters, which would each say something untrue here.
+            if selfserve.is_self_serve(c):
                 continue
             if c.get("stripe_subscription_id"):
                 try:
@@ -1049,6 +1061,13 @@ class Pass:
         # voided or refunded is never chased for payment.
         for c in clients:
             if c.get("status") != "past_due" or onboarding.is_internal(c["contact_email"], c.get("contact_name")):
+                continue
+            if selfserve.is_self_serve(c):
+                # A declined card, not a returned bank debit: the letter below
+                # speaks of ACH and a bank account. Stripe retries the card and
+                # writes to the cardholder itself; the digest names the client.
+                self.say(f"{c['company_name'] or c['contact_email']}: card plan, last charge failed. Stripe is "
+                         f"retrying the card; no letter goes from here.")
                 continue
             try:
                 self._payment_returned(c, cli, billing)
@@ -1222,6 +1241,40 @@ class Pass:
 
     EXIT_LETTER = "exit_true_up"      # its client_emails kind: one per client, ever
 
+    def _self_serve_exit(self, c: dict, cli, billing) -> None:
+        """The card plan's ending (selfserve.py). Stripe charged the card each
+        month whatever the month measured, so nothing is judged, voided or
+        refunded and Stripe is never called: the one thing owed is a true
+        letter with the full export. The row is stamped only once that letter
+        has gone, because the billing pass finds its leavers by the missing
+        stamp and a stamped row is never tried again."""
+        from . import selfserve
+        company = c.get("company_name") or c["contact_email"]
+        if self.dry:
+            self.say(f"[dry] {company}: the card plan ended. Nothing is voided or refunded; the exit letter "
+                     f"“{selfserve.EXIT_SUBJECT}” would go with the full export.")
+            return
+        if not self._exit_letter_sent(c):
+            if not (self.send and email_configured() and c.get("contact_email")):
+                self.say(f"{company}: the exit letter waits for a pass that can send email.")
+                return
+            try:
+                rows = self._record_months(c)
+            except Exception:
+                rows = []
+            directives = self.db.table("directives").select("*").eq("client_id", c["id"]).execute().data
+            subject, blocks = billing.self_serve_exit_letter(self._exit_export(c, cli),
+                                                             billing.watch_lines(rows, directives))
+            sent = cli._send_client_email(self.db, c, self.EXIT_LETTER, str(c["id"]), subject, blocks, True)
+            if not (sent or self._exit_letter_sent(c)):
+                self.warnings.append(f"{company}: the exit letter did not send; the next pass tries again.")
+                return
+            self.say(f"{company}: exit letter sent — “{subject}”.")
+        if not c.get("exit_trued_up_at"):
+            self.db.table("clients").update({"exit_trued_up_at": _iso(), "exit_refund_usd": 0}) \
+                .eq("id", c["id"]).execute()
+        self._close_exit_clock(c, selfserve.EXIT_OUTCOME)
+
     def _exit_true_up(self, c: dict, cli, billing) -> None:
         """terms §5: when Managed Profit ends, every billed month is checked once
         more against its own number after disputes, and the client hears once.
@@ -1233,8 +1286,15 @@ class Pass:
         finish. Then the exit letter, to every client who said yes and left,
         billed or not (`billing.exit_letter`), logged in client_emails so it is
         never sent twice; a pass that cannot send it leaves it, with the exit
-        clock (`hubricon cancel`) open, for the next. Both done, the clock closes."""
-        from . import monthly
+        clock (`hubricon cancel`) open, for the next. Both done, the clock closes.
+
+        The card plan has no month to judge and takes its own, shorter road
+        (`_self_serve_exit`): from here, so the billing pass, the exit clock and
+        `hubricon cancel`'s preview all reach it."""
+        from . import monthly, selfserve
+        if selfserve.is_self_serve(c):
+            self._self_serve_exit(c, cli, billing)
+            return
         company = c.get("company_name") or c["contact_email"]
         invoices = cli._fetch_invoices(self.db, c["id"])
         try:
@@ -1624,6 +1684,17 @@ class Pass:
         if onboarding.is_internal(c["contact_email"], c.get("contact_name")):
             return
         company = c.get("company_name") or c["contact_email"]
+        from . import selfserve
+        if selfserve.is_self_serve(c):
+            # The card plan owes no true-up and no refund from this code, so the
+            # clock has only the letter to wait for (the billing pass sends it,
+            # and stamps the row once it has gone).
+            if c.get("exit_trued_up_at"):
+                self._close_exit_clock(c, selfserve.EXIT_OUTCOME)
+            else:
+                self.say(f"{company} left the card plan: nothing to void or refund; the exit letter goes on a "
+                         f"pass that can send email.")
+            return
         if not c.get("exit_trued_up_at") and c.get("stripe_customer_id"):
             pass        # the billing pass owns a billed client's money
         elif c.get("exit_trued_up_at") and self._exit_letter_sent(c):

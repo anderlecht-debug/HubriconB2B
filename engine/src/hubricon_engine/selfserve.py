@@ -1,0 +1,95 @@
+"""The card plan: $1,000 a month, paid on the page, set up with no call.
+
+A client on this plan (clients.plan = 'self_serve', written by lib/provision.js
+when a Stripe Checkout Session is paid) differs from a Managed Profit client in
+four ways, and every one of them is a sentence the old letters would get wrong:
+
+  1. Stripe charges the card each month, whatever the month measured. There is
+     no Proving Month, no free month, no fee a month must clear, no invoice
+     held at draft, nothing voided and nothing refunded by this code.
+  2. There was no call. The yes is the payment (retainer_started_at is the day
+     the card was charged), so nothing here waits on a booking.
+  3. Hubricon holds no seat in their store. It reads the exports they upload
+     and changes nothing: every move is the owner's to make, so no move ever
+     "goes live unless you say no", and silence is never a yes.
+  4. They leave by cancelling the card subscription. The exit owes no true-up.
+
+This module holds the plan's name, its guards and its words, so the modules
+that branch on it stay a line or two each. It imports nothing of the engine's.
+No model, forecast or pricing maths lives here or changes because of it.
+"""
+
+PLAN = "self_serve"
+MONTHLY_FEE_USD = 1000.0
+FREE_MONTHS = 0
+
+
+def is_self_serve(client: dict | None) -> bool:
+    return ((client or {}).get("plan") or "") == PLAN
+
+
+def free_months(client: dict | None, default: int = 1) -> int:
+    """The free months on the client's row. A stored 0 is 0: `or 1` read it as
+    one free month, which is the Proving Month this plan does not have."""
+    v = (client or {}).get("free_months")
+    return default if v is None else int(v)
+
+
+# -- the exit ---------------------------------------------------------------------
+
+EXIT_SUBJECT = "Your Hubricon subscription has ended"
+EXIT_OUTCOME = "card plan ended: nothing voided or refunded; exit letter sent"
+
+
+def exit_opening() -> list[dict]:
+    """What is true the day the card subscription ends. No date is printed (the
+    row holds the day the webhook heard, which may not be the day they see),
+    and nothing is said about refunds: this code issues none."""
+    return [
+        {"p": "Your Hubricon subscription has ended. Your card is not charged again."},
+        {"p": "Nothing new is written for you from here: no Profit Brief, no weekly note and no move notice. "
+              "Hubricon worked from the exports you uploaded and changed nothing in your account, so there is "
+              "nothing to undo."},
+    ]
+
+
+EXIT_CLOSE = {"p": "If anything here looks wrong, reply and it reaches me."}
+
+
+# -- the first read ---------------------------------------------------------------
+
+FIRST_READ_NEXT = ("Hubricon changes nothing in your account: every move is yours to make. Any moves this read "
+                   "found are listed in their own notice, each with its expected dollars, written down before you "
+                   "make it. Say yes to a move in Hubricon when you make it, and it is graded on your own later "
+                   "reports.")
+
+READ_READY_CLOSE = ("Read it, then tell me where you disagree; a reply reaches me. Any moves it found come in their "
+                    "own notice, each with its expected dollars, written down before you make it. Hubricon changes "
+                    "nothing in your account.")
+
+
+# -- the move notice --------------------------------------------------------------
+
+def moves_subject(chosen: list[dict], store: str | None = None) -> str:
+    """How many moves, whose they are to make, and what they are expected to
+    earn. Never "go live": nothing does unless the owner does it."""
+    n = len(chosen)
+    total = sum(float(d.get("expected_impact_usd") or 0) for d in chosen)
+    money = f" — ${total:,.0f} expected" if total > 0 else ""
+    return f"{n} {store + ' ' if store else ''}move{'s' if n != 1 else ''} for you to make{money}"
+
+
+def moves_intro(place: str | None = None) -> str:
+    where = f" in your {place}" if place else ""
+    return (f"Here are the moves this read found{where}, each with the dollars expected, written down before you "
+            f"make it. Hubricon changes nothing in your account: you make each move yourself, or leave it.")
+
+
+def moves_how(lapse_days: int) -> str:
+    return ("When you make one, say yes to it in Hubricon. That marks the day, and it is graded from then on your "
+            "own later reports. Decline one and it is recorded the moment you click. One you leave unanswered "
+            f"lapses after {lapse_days} days: silence is never a yes. A reply to this email reaches Hagen.")
+
+
+MOVES_AFTER = ("Each move you make lands on your Profit Record afterwards with what it actually earned, including "
+               "the ones that come in under.")

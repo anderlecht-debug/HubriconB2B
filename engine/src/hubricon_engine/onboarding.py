@@ -14,7 +14,7 @@ import re
 import secrets
 from datetime import date, datetime, timedelta, timezone
 
-from . import lifecycle, notify
+from . import lifecycle, notify, selfserve
 
 TOKEN_LIFETIME_DAYS = 90
 INTAKE_BASE_URL = os.environ.get("INTAKE_BASE_URL", "https://www.hubricon.com")
@@ -280,10 +280,12 @@ def proving_month(client: dict) -> dict | None:
     ends the day before the same date next month. None before a yes."""
     from . import monthly
     started = client.get("retainer_started_at")
-    if not started:
-        return None
+    if not started or selfserve.is_self_serve(client):
+        return None         # the card plan has no Proving Month and no free month
     start = date.fromisoformat(str(started)[:10])
-    free = int(client.get("free_months") or 1)
+    free = selfserve.free_months(client)
+    if free < 1:
+        return None
     first = monthly.billing_months(client, start)[0]
     last_free = monthly.billing_months(client, monthly.add_months(start, free - 1))[-1]
     return {"start": first["start"], "end": first["end"], "free_end": last_free["end"], "free_months": free}
@@ -328,6 +330,8 @@ def deliver_agreed(db, client: dict, live: bool = True, now: datetime | None = N
     now = now or datetime.now(timezone.utc)
     if (client.get("plan") or "retainer") == "recovery":
         return False, "on Recovery Only, so there is no Proving Month to confirm"
+    if selfserve.is_self_serve(client):
+        return False, "on the card plan, so there is no Proving Month to confirm"
     st = lifecycle.stage(client, None, now)
     if not lifecycle.may_send(st, "agreed"):
         return False, f"their stage is {st}, not agreed"
