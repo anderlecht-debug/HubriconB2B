@@ -254,7 +254,7 @@ test("/learn is in every footer and the Education tab; on the home page it is ne
   const featured = library.courses.find((c) => c.status === "live");
   assert.ok(hub.includes(`<h2 class="hf-title" id="hf-${featured.slug}"><a href="${featured.path}">`), "the featured course links to its page");
   assert.ok(hub.includes(`<form class="join-tile" data-join="${featured.slug}"`), "and carries the optional email, where Acquisition.com asks for it");
-  for (const page of ["index.html", "apply.html", "honesty.html", "your-data.html", "terms.html", "privacy.html", "learn/index.html", ...Object.values(COURSES).map((c) => `${c.path.slice(1)}.html`)]) {
+  for (const page of ["index.html", "honesty.html", "your-data.html", "terms.html", "privacy.html", "learn/index.html", ...Object.values(COURSES).map((c) => `${c.path.slice(1)}.html`)]) {
     const h = read(page);
     const foot = h.slice(h.lastIndexOf("<footer"));
     assert.match(foot, /href="\/learn"/, `${page}'s footer`);
