@@ -1248,6 +1248,8 @@ html:not(.js) .course-page .pager { display: none; }
   --on-blue-2: rgb(255 255 255 / 0.62);
   --on-blue-rule: rgb(255 255 255 / 0.26);
   --on-blue-fill: rgb(255 255 255 / 0.1);
+  --chip-tint: rgb(10 14 23 / 0.09);         /* a caption's point, marked: the ink, faint */
+  --blue-tint: rgb(11 95 255 / 0.13);        /* the same for a point that is money */
   --radius-l: 16px;
   --v-step: 150ms;                            /* a build step's beat */
 }
@@ -1397,15 +1399,16 @@ html:not(.js) .course-page .pager { display: none; }
 .reel-screens.is-sizing { overflow: hidden; transition: height 0.6s var(--ease-out); }
 /* a screen that is not on is not shown: the still frame is the one that is; the cross-fade is the script's */
 .reel-screen:not(.is-on) { position: absolute; inset: 0 0 auto 0; visibility: hidden; }
-.reel-body { transition: opacity 0.6s ease, filter 0.6s ease; }
+.reel-body > * { transition: opacity 0.6s ease, filter 0.6s ease; }
 .reel-cap { padding: 12px 18px 14px; border-top: 1px solid var(--rule); font-size: var(--t-14); line-height: 1.5; color: var(--ink-2);
   transition: font-size 0.6s var(--ease-out), padding 0.6s var(--ease-out), color 0.4s ease; }
+/* the point's chip is a tint, as Hyros's is, so the words read at every instant of the wipe */
 .reel-cap b { margin: 0 -0.14em; padding: 0.02em 0.14em; border-radius: 4px; color: var(--ink); -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  background: linear-gradient(var(--ink), var(--ink)) 0 0 / 0% 100% no-repeat; transition: background-size 0.75s var(--ease-out) 0.25s, color 0.3s ease 0.4s; }
-.reel-cap b.money { color: var(--blue); background-image: linear-gradient(var(--blue), var(--blue)); }
-.reel.is-live .reel-screen.is-point .reel-body { opacity: 0.2; filter: saturate(0); }
+  background: linear-gradient(var(--chip-tint), var(--chip-tint)) 0 0 / 0% 100% no-repeat; transition: background-size 0.75s var(--ease-out) 0.25s; }
+.reel-cap b.money { color: var(--blue); background-image: linear-gradient(var(--blue-tint), var(--blue-tint)); }
+.reel.is-live .reel-screen.is-point .reel-body > * { opacity: 0.2; filter: saturate(0); }
 .reel.is-live .reel-screen.is-point .reel-cap { padding: 18px 22px 20px; font-size: var(--t-20); line-height: 1.4; color: var(--ink); }
-.reel.is-live .reel-screen.is-point .reel-cap b { background-size: 100% 100%; color: var(--paper-3); }
+.reel.is-live .reel-screen.is-point .reel-cap b { background-size: 100% 100%; }
 .reel.is-live.is-pointing .reel-frame { transform: scale(1.025); }
 .reel.is-live .reel-screen.armed [data-step] { opacity: 0; }
 .reel.is-live .reel-screen.is-build [data-step] { animation: v-rise 0.55s var(--ease-out) calc(var(--i, 0) * var(--v-step) + 120ms) both; }
@@ -1445,7 +1448,8 @@ html:not(.js) .course-page .pager { display: none; }
 .rs-wires svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .rs-wire { fill: none; stroke: var(--ink-3); stroke-width: 1.3; stroke-dasharray: 3 4; }
 .reel.is-live .reel-screen.is-build .rs-wire { animation: v-dash 1.1s linear calc(var(--i, 0) * 200ms) 6; }
-.rs-chip { position: absolute; left: 50%; transform: translate(-50%, -50%); padding: 2px 8px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--paper-3);
+/* centred with `translate`, so the pop's `transform` never fights the centring */
+.rs-chip { position: absolute; left: 50%; translate: -50% -50%; padding: 2px 8px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--paper-3);
   font-family: var(--font-mono); font-size: 10.5px; color: var(--ink); white-space: nowrap; box-shadow: 0 1px 0 var(--rule); }
 .reel.is-live .reel-screen.is-build .rs-chip { animation: v-pop 0.45s var(--ease-out) calc(var(--i, 0) * var(--v-step) + 300ms) both; }
 .rs-dests { display: grid; grid-auto-rows: 1fr; gap: 10px; }

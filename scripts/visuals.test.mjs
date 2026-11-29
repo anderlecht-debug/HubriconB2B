@@ -34,7 +34,9 @@ const SCREENS = [
 test("the hero sequence's still frame is its first screen, finished, with the others out of reach", () => {
   const h = V.reel({ id: "r", label: LABEL, screens: SCREENS });
   assert.equal(count(h, /class="reel-screen [^"]*is-on/g), 1, "one screen is on");
-  assert.match(h, /<section class="reel-screen rs-table is-on"[^>]*data-url="example.com\/a"(?![^>]*aria-hidden)/);
+  assert.match(h, /<section class="reel-screen rs-k-table is-on"[^>]*data-url="example.com\/a"(?![^>]*aria-hidden)/);
+  // a screen's own class never shares a name with the layout inside it
+  for (const k of ["table", "flow", "ledger", "log"]) assert.doesNotMatch(h, new RegExp(`class="reel-screen rs-${k}\\b`));
   assert.equal(count(h, /aria-hidden="true" inert>/g), SCREENS.length - 1, "every other screen is hidden from readers and out of the tab order");
   assert.match(h, /<span class="wbar-url">example\.com\/a<\/span>/, "the bar shows the still frame's address");
   assert.equal(count(h, /data-reel-go="/g), SCREENS.length, "a step a reader can pick for every screen");

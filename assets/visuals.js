@@ -147,7 +147,9 @@
         var h1 = to.offsetHeight;
         box.style.height = h0 + "px"; box.classList.add("is-sizing");
         requestAnimationFrame(function () { box.style.height = h1 + "px"; });
-        later(function () { box.style.height = ""; box.classList.remove("is-sizing"); }, 700);
+        // not one of the screen's timers: a new schedule must never cancel the frame's release
+        clearTimeout(box.__vRelease);
+        box.__vRelease = setTimeout(function () { box.style.height = ""; box.classList.remove("is-sizing"); }, 700);
       }
       // the address and the headline word follow the screen
       if (url) {

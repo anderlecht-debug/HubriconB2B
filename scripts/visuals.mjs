@@ -327,7 +327,7 @@ export function reel({ id, label, source = null, fig = "Fig. 01", screens, ms = 
     if (!make) throw new Error(`reel: no screen kind ${s.kind} (${Object.keys(SCREENS).join(", ")})`);
     const on = i === 0;
     return `
-    <section class="reel-screen rs-${s.kind}${on ? " is-on" : ""}" data-url="${esc(s.url)}" aria-label="${esc(s.step)}"${on ? "" : ' aria-hidden="true" inert'}>${make(s)}
+    <section class="reel-screen rs-k-${s.kind}${on ? " is-on" : ""}" data-url="${esc(s.url)}" aria-label="${esc(s.step)}"${on ? "" : ' aria-hidden="true" inert'}>${make(s)}
       ${cap(s)}
     </section>`;
   }).join("");
