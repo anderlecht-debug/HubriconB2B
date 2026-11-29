@@ -167,5 +167,6 @@ test("the bar since v2: the mark, the tabs, Sign in and the one button; the foot
   for (const gone of ["Paid on proof", "The guarantee", "/apply", "Book your call", "calendly"]) {
     assert.ok(!nav.includes(gone) && !foot.toLowerCase().includes(gone.toLowerCase()), `"${gone}" is off the bar and the footer`);
   }
-  assert.match(foot, /<p class="foot-motto">Called before\. Measured after\.<\/p>/);
+  // the manifesto's headline since 2026-11-28, and true today: every move is written down with its dollars before it goes live
+  assert.match(foot, /<p class="foot-motto">Write the number down first\.<\/p>/);
 });

@@ -131,7 +131,7 @@ function foot(lib) {
   <div class="foot-wrap">
     <div class="foot-brand">
       <a class="foot-mark" href="/" aria-label="Hubricon, home">${MARK}<span>Hubricon</span></a>
-      <p class="foot-motto">Called before. Measured after.</p>
+      <p class="foot-motto">Write the number down first.</p>
     </div>
     <div class="foot-cols">
       ${col("The work", [...TABS, ["The manifesto", "/manifesto"]])}

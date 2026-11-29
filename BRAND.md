@@ -54,8 +54,9 @@ are not amended: nothing untrue on the page.
   own, the mock's data aside (`scripts/build-pages.test.mjs`).
 - **"Paid on proof." leaves the client surfaces** while the offer is $1,000 a month paid on the page:
   it was true of the $6,000 offer, invoiced only when its Record cleared the fee, and no guarantee is on
-  offer at this price until the founder says yes. The footer's motto is the method line, *Called before.
-  Measured after.* The brand line returns with a pay-on-proof offer.
+  offer at this price until the founder says yes. The footer's motto is *Write the number down first.*, the
+  manifesto's headline since the same day and true today: every move is written down with its
+  dollars before it goes live. The brand line returns with a pay-on-proof offer.
 - **Not taken from Hyros**, because each would be untrue for us today: the countdown sale bar, client
   names and logos, "+ 5,000 more", a testimonial, a tracked-dollars counter, a guarantee. Nor its accent,
   its font, its mascot, its copy or its mock: the same pattern, our identity. The twist is that every
