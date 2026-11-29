@@ -245,9 +245,11 @@ test("/learn is in every footer and the Education tab; on the home page it is ne
   // The founder put the free training on the home page and in the bar on 2026-10-01; the call stays the only button.
   const home = read("index.html");
   for (const [tag] of home.matchAll(/<a\b[^>]*href="\/learn[^"]*"[^>]*>/g)) assert.doesNotMatch(tag, /class="btn/, tag);
-  const learn = home.match(/<section[^>]*id="learn"[\s\S]*?<\/section>/)[0];
-  for (const c of Object.values(COURSES)) assert.ok(learn.includes(`<a class="strip-tile" href="${c.path}"`), `${c.path} opens from the home page's strip`);
-  assert.match(learn, /<a class="more" href="\/learn">All courses/);
+  // Since v2 (2026-11-28, the founder's Hyros call) the strip is off the home page, which keeps deep
+  // content behind the bar: every course opens from the bar's Education panel, on the home page as everywhere.
+  const bar = home.match(/<header class="nav"[\s\S]*?<\/header>/)[0];
+  for (const c of Object.values(COURSES)) assert.ok(bar.includes(`<a class="fly-big" href="${c.path}"`), `${c.path} opens from the bar's Education panel`);
+  assert.match(bar, /<a class="nav-tab" href="\/learn"[^>]*>Education/);
   // the featured course and its optional email live on /learn since the home page went short (2026-10-01 evening)
   const hub = read("learn/index.html");
   // The featured course is the first live one in data/library.json (The Late Supplier since 2026-11-22).

@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { siteBlocks, counts, board, checkTestimonial } from "./site-blocks.mjs";
+import { siteBlocks, counts, board, checkTestimonial, CALL, SIGN_IN } from "./site-blocks.mjs";
 import { COURSES } from "../lib/learn.js";
 
 const root = new URL("../", import.meta.url);
@@ -138,11 +138,34 @@ test("every trust tile points at the paragraph that says it", () => {
   assert.match(read("your-data.html"), /Never used to advise another client/);
 });
 
-test("the home page's course strip links every live course, and only live ones", () => {
+test("the course strip links every live course, and only live ones; since v2 it lives behind the Education tab", () => {
   const lib = json("data/library.json");
   const strip = siteBlocks()["library-strip"];
   const hrefs = [...strip.matchAll(/<a class="strip-tile" href="([^"]+)"/g)].map(([, h]) => h);
   assert.deepEqual(hrefs, lib.courses.filter((c) => c.status === "live").map((c) => c.path));
   for (const c of lib.courses.filter((x) => x.status !== "live")) assert.ok(!strip.includes(c.title), `${c.title} is planned: not on the strip`);
-  assert.ok(read("index.html").includes(strip.trim()), "the home page carries the strip as built");
+  // The brief of 2026-11-28: "The library strip leaves the home page (Hyros keeps deep content behind
+  // the nav); Education stays a tab." Every live course is still one click from the bar.
+  const home = read("index.html");
+  assert.ok(!home.includes('class="lib-strip"'), "the home page carries no library strip");
+  const nav = siteBlocks().nav;
+  for (const c of lib.courses.filter((x) => x.status === "live")) assert.ok(nav.includes(`href="${c.path}"`), `${c.title}: one click from the bar`);
+});
+
+test("the bar since v2: the mark, the tabs, Sign in and the one button; the footer claims only what is true at this price", () => {
+  // The founder, 2026-11-28: the nav "keeps the mark, the tabs and gains 'Sign in' plus the ink button".
+  const { nav, foot } = siteBlocks();
+  assert.equal(CALL.href, "/start");
+  assert.equal(CALL.label, "See my numbers");
+  assert.match(nav, /<a class="nav-mark" href="\/"/);
+  assert.match(nav, new RegExp(`<a class="nav-sign" href="${SIGN_IN}">Sign in</a>`));
+  assert.match(nav, new RegExp(`<a class="sheet-mid" href="${SIGN_IN}">Sign in</a>`), "and on a phone, in the menu");
+  assert.equal((nav.match(/class="btn /g) || []).length, 1, "one button in the bar");
+  assert.match(nav, /<a class="btn btn-nav" href="\/start" data-cta="nav">See my numbers <span class="arrow" aria-hidden="true">→<\/span><\/a>/);
+  // "Paid on proof." and "The guarantee" were true of the $6,000 offer, invoiced only when its Record
+  // cleared the fee. At $1,000 a month, paid on the page, neither is on offer until the founder says yes.
+  for (const gone of ["Paid on proof", "The guarantee", "/apply", "Book your call", "calendly"]) {
+    assert.ok(!nav.includes(gone) && !foot.toLowerCase().includes(gone.toLowerCase()), `"${gone}" is off the bar and the footer`);
+  }
+  assert.match(foot, /<p class="foot-motto">Called before\. Measured after\.<\/p>/);
 });
