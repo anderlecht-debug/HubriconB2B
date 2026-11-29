@@ -13,7 +13,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import Stripe from "stripe";
 import { WEBHOOK_EVENTS } from "../lib/stripe_events.js";
-import { CARD_PRODUCT, portalProblems } from "../lib/checkout.js";
+import { CARD_PRODUCT, GOLIVE_DEADLINE_DAYS, portalProblems } from "../lib/checkout.js";
 
 const ENV_FILE = new URL("../.env", import.meta.url);
 
@@ -209,10 +209,23 @@ Then, from .env (values never go in chat or in the repo):
   4. Stripe's own customer emails, in the dashboard (no API reaches them):
      Settings → Billing → Subscriptions and emails: trial-ending and
      upcoming-renewal reminders OFF (each would announce a $6,000 bill before
-     the Record has judged the month); Settings → Customer emails: successful
-     payments and refunds ON; Settings → Branding: brand/stripe-mark-512.png
-     as icon and logo, brand colour #0a0e17, accent #0b5fff (buttons: money);
-     Settings → Public details: support email.
+     the Record has judged the month, and the card plan's trial ends at
+     go-live, never on the date Stripe holds); Settings → Customer emails:
+     successful payments, refunds and failed card payments ON; Settings →
+     Branding: brand/stripe-mark-512.png as icon and logo, brand colour
+     #0a0e17, accent #0b5fff (buttons: money); Settings → Public details:
+     support email.
+
+  5. A failed card charge (terms: "Stripe emails you and tries the card again
+     over the following days. If it still fails, the subscription ends"):
+     Settings → Billing → Revenue recovery → Retries: Smart Retries on, and
+     "If all retries for a payment fail": Cancel the subscription.
+
+The card plan saves the card at checkout and charges $1,000 on go-live, the
+day the client's first sealed call is delivered: \`hubricon golive <client>\`,
+or the operator's hourly pass once that call has reached them. A client still
+waiting ${GOLIVE_DEADLINE_DAYS} days after checkout is cancelled by the operator with nothing
+charged; \`hubricon cancel <client>\` does it sooner.
 
 Never create a subscription or an invoice by hand in the dashboard. Record the
 client's yes with \`hubricon retainer <client>\`; the operator's day-30 pass
