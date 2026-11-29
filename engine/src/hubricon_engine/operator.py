@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from . import channels
 from . import db as dbmod
-from . import instantly, onboarding, outbound, proof, referral, speed
+from . import instantly, onboarding, outbound, proof, referral, selfserve, speed
 from . import meter
 from .briefing import build_memo, period_deltas
 from .notify import email_configured, send_email
@@ -598,6 +598,10 @@ class Pass:
         for c in clients:
             if onboarding.is_internal(c["contact_email"], c.get("contact_name")):
                 continue
+            if selfserve.by_hand(c.get("platform")):
+                # An owner-operator: no first read, no ingest, no model run. Said, never failed.
+                self._by_hand(c)
+                continue
             chans = channels.channels_for(c.get("platform"))
             read = self._first_read_channels(c)
             if read and (len(chans) == 1 or set(chans) <= read):
@@ -655,6 +659,30 @@ class Pass:
             except Exception as err:  # never let one client's data break the pass
                 self.warnings.append(f"First read for {c['contact_email']} failed: {err}")
                 print(f"  FIRST READ FAILED for {c['contact_email']}: {err}", file=sys.stderr)
+
+    def _by_hand(self, c: dict) -> None:
+        """An owner-operator (platform 'any', selfserve.BY_HAND): a bank statement
+        or typed prices, and no store. No Amazon or Shopify model runs for them,
+        so no first read is written and nothing is ingested: the intake read
+        their files when they landed (lib/intake.js settleByHand), and their
+        moves are prepared by hand through the inner loop
+        (docs/agents/INNER_LOOP.md) and sealed with seal.py. Go-live and the
+        14-day backstop are the golive pass's, unchanged. Each pass says so in
+        the log; while the client waits for go-live with a file in, the founder
+        is told it is theirs to prepare."""
+        from . import golive
+        company = c.get("company_name") or c["contact_email"]
+        rows = (self.db.table("uploads").select("report_type,status").eq("client_id", c["id"])
+                .execute().data) or []
+        read = [u for u in rows if u.get("status") == "parsed"]
+        self.say(f"{company}: {selfserve.BY_HAND_NOTE}. {len(read)} file(s) read on arrival; no model ran.")
+        if read and golive.is_waiting(c):
+            due = golive.deadline(c)
+            self.human.append(
+                f"{company} paid on /start with a bank statement or prices and has {len(read)} file(s) in: "
+                f"prepare its first call through the inner loop (docs/agents/INNER_LOOP.md) and seal it. "
+                f"Go-live charges the card once it reaches them"
+                + (f"; with none by {due:%a %b %d} the backstop cancels it with nothing charged." if due else "."))
 
     # -- the first read, per platform ----------------------------------------------
     FIRST_READ_TITLE = "Your first full read"

@@ -8,7 +8,7 @@
 --    "prices"; lib/checkout.js ROUTES), the Checkout Session carries it as
 --    hubricon_route and the platform it makes as hubricon_platform, and
 --    lib/provision.js writes that platform on the client row. The engine runs
---    no Amazon or Shopify model for 'any' (channels.py BY_HAND): the first
+--    no Amazon or Shopify model for 'any' (selfserve.py BY_HAND): the first
 --    call is prepared by hand through the inner loop
 --    (docs/agents/INNER_LOOP.md), and go-live and the 14-day backstop
 --    (golive.py) work as for any card client. Until this is applied, a

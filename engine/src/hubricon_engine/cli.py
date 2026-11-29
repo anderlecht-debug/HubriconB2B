@@ -336,12 +336,27 @@ def _sync_claims(db, client_id: str, run_id: str, rec: dict, today: date) -> lis
     return _fetch_claims(db, client_id)
 
 
+class ByHand(RuntimeError):
+    """A model run asked for an owner-operator (platform 'any', selfserve.BY_HAND),
+    whose bank statement or prices no Amazon or Shopify model reads."""
+
+
+def _by_hand_line(client: dict) -> str:
+    return f"{client.get('company_name') or client.get('contact_email')}: {selfserve.BY_HAND_NOTE}"
+
+
 def _run_models(db, client: dict, wanted: set[str], simulations: int, seed: int,
                 channel: str | None = None) -> str:
     """One run over one channel. None means "read it off the client", which is
     every single-platform client; a client on both is run once per channel by
     the caller, and the channel is recorded in params so the report, the
-    directives and the memo can say which platform they are talking about."""
+    directives and the memo can say which platform they are talking about.
+
+    An owner-operator ('any') is never run, whatever channel is asked: their
+    data is a bank statement or prices, and an Amazon read of no Amazon data
+    is not a read. Raises ByHand before anything is written."""
+    if selfserve.by_hand(client.get("platform")):
+        raise ByHand(_by_hand_line(client))
     channel = channel or channels.client_channel(client) or "amazon"
     data = _load_data(db, client["id"], channel)
     counts = {t: len(rows) for t, rows in data.items() if rows}
@@ -685,6 +700,9 @@ def cmd_run(args):
         sys.exit(f"Unknown model(s): {', '.join(sorted(unknown))} — choose from {DEFAULT_MODELS}")
 
     platform = client.get("platform")
+    if selfserve.by_hand(platform):
+        print(f"{_by_hand_line(client)}. Nothing was run.")
+        return None
     wanted_channels = channels.channels_for(platform)
     asked = getattr(args, "channel", None)
     if asked and asked not in wanted_channels:
@@ -2423,6 +2441,9 @@ def cmd_issue(args):
         name = client["company_name"] or client["contact_email"]
         if onboarding.is_internal(client["contact_email"], client.get("contact_name")) and not args.client:
             continue
+        if selfserve.by_hand(client.get("platform")):
+            print(f"{_by_hand_line(client)}; no Profit Brief is drafted for it.")
+            continue
         due, why = _issue_due(db, client, today)
         if not due and not args.force:
             print(f"{name}: not due — {why}")
@@ -2775,7 +2796,14 @@ def _sweep_client(db, client: dict, send_alerts: bool, issue_drafts: bool = Fals
     summary = {"client": client["company_name"] or client["contact_email"],
                "parsed": 0, "failed": 0, "ran": False, "drafts": 0, "alerts": 0, "emailed": False,
                "issued": 0, "auto_approved": 0, "lapsed": 0, "measured": 0, "measured_usd": 0.0}
-    summary["parsed"], summary["failed"] = _ingest_client(db, client)
+    by_hand = selfserve.by_hand(client.get("platform"))
+    if by_hand:
+        # An owner-operator: nothing to ingest and no model to run. Their Record
+        # is still caught up below, so a move sealed by hand is on it.
+        summary["by_hand"] = True
+        print(f"  {selfserve.BY_HAND_NOTE}; nothing ingested, no model run")
+    else:
+        summary["parsed"], summary["failed"] = _ingest_client(db, client)
 
     # The Seal: anything issued or measured that is not on this client's chain
     # yet (issued before the table existed, or a write that did not land) is
@@ -2787,7 +2815,7 @@ def _sweep_client(db, client: dict, send_alerts: bool, issue_drafts: bool = Fals
               + (f", {caught['sealed']} entries sealed late" if caught.get("sealed") else "")
               + (f" — {caught['reason']}" if caught.get("reason") else ""))
 
-    running = channels.channels_for(client.get("platform"))
+    running = () if by_hand else channels.channels_for(client.get("platform"))
     for channel in running:
         if len(running) > 1:
             print(f"  -- {channels.label(channel)}")
@@ -2826,6 +2854,8 @@ def cmd_sweep(args):
     for d in digests:
         if "error" in d:
             lines.append(f"  {d['client']}: FAILED — {d['error']}")
+        elif d.get("by_hand"):
+            lines.append(f"  {d['client']}: {selfserve.BY_HAND_NOTE}")
         else:
             lines.append(
                 f"  {d['client']}: {d['parsed']} file(s) parsed"
@@ -2869,6 +2899,10 @@ def cmd_platform(args):
         patch["shopify_domain"] = args.shopify_domain.strip().lower()
     db.table("clients").update(patch).eq("id", client["id"]).execute()
     name = client["company_name"] or client["contact_email"]
+    if selfserve.by_hand(args.platform):
+        print(f"{name}: {selfserve.BY_HAND_NOTE}.")
+        print("  next run reads: nothing")
+        return
     print(f"{name} sells on {channels.both_label(args.platform)}.")
     if patch.get("shopify_domain"):
         print(f"  storefront: {patch['shopify_domain']}")
@@ -4180,7 +4214,8 @@ def main():
 
     p = sub.add_parser("platform", help="set which store(s) a client runs")
     p.add_argument("client")
-    p.add_argument("platform", choices=list(channels.PLATFORMS))
+    # 'any': an owner-operator with a bank statement or prices and no store (selfserve.BY_HAND)
+    p.add_argument("platform", choices=[*channels.PLATFORMS, selfserve.BY_HAND])
     p.add_argument("--shopify-domain", help="the store's myshopify domain")
     p.set_defaults(fn=cmd_platform)
 

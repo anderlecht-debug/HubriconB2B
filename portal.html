@@ -1081,7 +1081,7 @@ const P = (() => {
      follow it (measurement.measure_price_step, on the Orders export's own units and prices). */
   function channelsOf(platform) {
     const p = String(platform || "amazon").toLowerCase();
-    // 'any' is an owner-operator with no store: a bank statement or their prices (channels.BY_HAND)
+    // 'any' is an owner-operator with no store: a bank statement or their prices (engine selfserve.BY_HAND)
     return p === "any" ? [] : p === "both" ? ["amazon", "shopify"] : p === "shopify" ? ["shopify"] : ["amazon"];
   }
   const STORE = { amazon: "Amazon", shopify: "Shopify" };
