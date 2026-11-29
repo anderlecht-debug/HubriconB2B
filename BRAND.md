@@ -275,6 +275,37 @@ radius; 520px wide; Hagen's signature. No blue except on money. The values live 
 per language: `lib/tool_email.js` (EMAIL_*) and `engine/src/hubricon_engine/onboarding.py`
 (EMAIL_*).
 
+### /start: read free, pay, upload (amended 2026-11-28)
+
+The founder's goal of 27 Nov 2026, in his words (`docs/agents/CONTEXT.md`): "we will need to
+have a landing page without calendly where they just pay on the spot and get instant set up
+and value." `/start` is that page (`start.html`, `assets/start.js`, `lib/start.js`). On it,
+the rules above change in four places, and nowhere else:
+
+- **The button.** On /start the one button reads **Start my Profit Record →** and opens
+  Stripe's card page (`POST /api/checkout`). It does not read "Book your call →" and does not
+  go to `/apply`: there is no calendar and no booked call anywhere in the flow. After payment
+  the one button is the upload's own (**Send my Products file →**, or **Open my upload page →**
+  for Amazon). Every other page's button leads here; its words are the reskin's amendment of
+  the same day.
+- **One page, four states, one button each.** A, arrive: the headline, one promise line, the
+  label *New. No clients or results yet.*, one drop zone and the three clicks that export the
+  file. B, their numbers: the file read in this browser, nothing uploaded, beside the button
+  and *$1,000 a month. Cancel in one click.* C, paid: the upload zone. D, not paid: their
+  numbers and the button again, under one line that says only what the server confirmed. Each
+  state is a headline of at most eight words, at most two short lines and one button; what
+  the $1,000 buys and the objections sit below the fold, one line each. No bar and no tabs:
+  once someone is paying, nothing else is offered, as on `/apply`.
+- **Numbers.** No figure the visitor's own file did not produce. Each says which file it came
+  from, and "estimate". The price is ink; blue only on a figure that is the visitor's money.
+  Nothing about a refund or a guarantee until the founder says yes to one at this fee.
+- **Layout only.** The page's own `<style>` holds layout and nothing else. Every face, size,
+  colour and line is `/assets/hubricon.css`'s, and the pieces are the shared ones (the course
+  pages' "your numbers" box and drop zone, `.steps`, `.numbers`, `.scope`, `.fold`, `.btn`), so
+  a change to the system lands on /start without an edit. Each section carries an id and a
+  `data-band` (arrive, numbers, paid, not-paid, stack, objections).
+  `scripts/start-page.test.mjs` checks all of it.
+
 ## Retired 2026-09-30: the night system
 
 From 2026-09-25 to 2026-09-30 the site ran on Night `#050A1F`, Signal amber `#FFC000`,
