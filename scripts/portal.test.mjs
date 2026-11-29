@@ -446,3 +446,79 @@ test("a store on both gets one read per channel, each labelled, and the switch b
   assert.match(load, /renderReads\(reads, client\)/);
   assert.match(html, /<section id="pack-pick" hidden>[\s\S]*<nav class="pack-switch" id="pack-switch" aria-label="Which store.s read"><\/nav>[\s\S]*<\/section>\s*<section id="money-sect"/, "the switch heads the sections that come from a read");
 });
+
+// ── the card plan: $1,000 a month by card, paid on the page, no call (2026-11-28) ──
+
+const CARD = { id: "c9", status: "active", plan: "self_serve", retainer_started_at: "2026-11-30T15:00:00Z" };
+// What only Managed Profit can say: a free first month, a fee a month must clear, a call, a seat, a standing yes.
+const MANAGED_ONLY = /Proving Month|\bfree\b|cleared the fee|invoiced only|kickoff|\bcall\b|\bseat\b|standing|goes ahead|going in|6,000/i;
+
+test("the card plan is read from the row, and its line says what the card pays for and nothing else", () => {
+  assert.equal(P.cardPlan(CARD), true);
+  assert.equal(P.cardPlan({ ...CARD, plan: "retainer" }), false);
+  assert.equal(P.cardPlan({}), false);
+  assert.equal(P.cardPlan(null), false);
+  const line = P.cardLine("agreed");
+  assert.match(line, /^Your Profit Record is \$1,000 a month, charged to your card\./);
+  assert.match(line, /before you make it/);
+  assert.doesNotMatch(line, MANAGED_ONLY);
+  assert.doesNotMatch(P.cardLine("churned"), MANAGED_ONLY);
+  assert.match(P.cardLine("churned"), /has ended/);
+  // The same card plan the engine charges: selfserve.MONTHLY_FEE_USD and lib/checkout.js MONTHLY_FEE_USD.
+  assert.equal(P.CARD_FEE, 1000);
+});
+
+test("a card client's number carries no first-month clock, and their print names no fee to clear", () => {
+  const measured = P.provenOf([], { value_total: 420 }, []);
+  assert.equal(P.provenLabel(measured, CARD, "agreed", at(2026, 12, 10)), "Measured so far");
+  assert.equal(P.provenLabel(measured, { ...CARD, plan: "retainer" }, "agreed", at(2026, 12, 10)),
+    "Measured so far · your first month closes Dec 29");
+  const out = P.printHtml({ company: "Store", now: at(2026, 12, 10), lastAt: null, label: "Measured so far",
+    proven: measured, months: [], outcome: () => "", sealed: [], seals: {}, names: {}, head: null, card: true });
+  assert.equal((out.match(/<li>/g) || []).length, 3, "a three-line method");
+  assert.doesNotMatch(strip(out), MANAGED_ONLY);
+  assert.match(strip(out), /a disputed dollar comes off/);
+  // A managed print is unchanged.
+  const managed = P.printHtml({ company: "Store", now: at(2026, 12, 10), lastAt: null, label: "x", proven: measured,
+    months: [], outcome: () => "", sealed: [], seals: {}, names: {}, head: null });
+  assert.match(strip(managed), /invoiced only if it cleared the fee/);
+});
+
+test("a card client's move is theirs to make: no window, no mandate, and their yes is the day they made it", () => {
+  assert.doesNotMatch(P.CARD_STAMP, MANAGED_ONLY);
+  assert.match(P.CARD_STAMP, /Hubricon changes nothing in your account/);
+  assert.match(P.CARD_STAMP, /press I made it/);
+  assert.match(script, /<button class="primary">\$\{card \? "I made it" : "Approve"\}<\/button>/, "the button the stamp names");
+  assert.match(script, /if \(card\) return `<p class="stamp">\$\{esc\(P\.CARD_STAMP\)\}<\/p>`;/);
+  assert.doesNotMatch(P.CARD_HINT, MANAGED_ONLY);
+  const meta = strip(P.cardMadeMeta({ responded_at: "2026-12-04T10:00:00Z" }));
+  assert.equal(meta, "You made it Dec 4 · measured on your next exports");
+  assert.match(script, /: P\.cardPlan\(c\.client\) \? P\.cardMadeMeta\(d\)\n\s*: d\.auto_approved_at/, "before 'going in' is said");
+});
+
+test("the card plan's next steps promise no time, no free month and no call, and the kickoff plan is hidden", () => {
+  const block = html.match(/<div id="pending-card" hidden>([\s\S]*?)<\/div>\s*<\/div>\s*<div id="pending-before"/);
+  assert.ok(block, "the card plan's own next steps sit beside the other two");
+  const text = strip(block[1]).replace(/\s+/g, " ");
+  assert.doesNotMatch(text, MANAGED_ONLY);
+  assert.doesNotMatch(text, /\bdays?\b|hours?|within|walkthrough|video/i, "no time and no recording is promised");
+  assert.match(text, /written down before you make it/);
+  const load = script.slice(script.indexOf("async function loadNow"), script.indexOf("/* ── freshness"));
+  assert.match(load, /clients\?select=[^"]*,plan&/, "the plan is read with the client");
+  assert.match(load, /\$\("#pending-agreed"\)\.hidden = pre \|\| card;/);
+  assert.match(load, /\$\("#pending-card"\)\.hidden = !card;/);
+  assert.match(load, /\$\("#plan-panel"\)\.hidden = card;/);
+  assert.match(load, /cardRules\(card\);/);
+});
+
+test("the two rules a card plan's Record does not keep are found by the words they open with", () => {
+  // cardRules hides these by their opening words: they must stay word for word in the fold.
+  assert.match(html, /<li><b>It has to last\.<\/b>/);
+  assert.match(html, /<p><b>Every month stands on its own\.<\/b>/);
+  assert.match(html, /<p><b>Four rules apply to every dollar\.<\/b><\/p>/);
+  same(P.CARD_NOT_KEPT, ["It has to last.", "Every month stands on its own."]);
+  same(P.CARD_RULES_HEAD, ["Four rules apply to every dollar.", "Three rules apply to every dollar."]);
+  const fold = html.slice(html.indexOf('<details class="fold" id="method-fold">'), html.indexOf('<details class="fold" id="full-read">'));
+  const rules = fold.slice(fold.indexOf("Four rules"), fold.indexOf("</ul>", fold.indexOf("Four rules")));
+  assert.equal((rules.match(/<li>/g) || []).length - 1, 3, "with one rule hidden, three remain, as the heading then says");
+});
