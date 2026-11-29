@@ -71,3 +71,12 @@ came from a client: Hubricon has none yet.
 - What it became: data fix and check. CONTEXT.md now says 23 models as counted in the `ALL_MODELS` list of `engine/src/hubricon_engine/cli.py`, 22 on a Shopify run because fee recovery is skipped, and gives the two timings with their catalogue sizes and dates. NUMBERS.md holds each with its true status. `tools/test_memory.py` recounts `ALL_MODELS`, so the count fails a test the day the engine changes, and the `numbers` rule fails any figure in CONTEXT.md that is not a row of NUMBERS.md.
 - Commit: 0fceda3
 - Why: the count happened to be right and the source was wrong, which is the kind of error that survives review. A label names where a number can be checked, and this one could not be.
+
+## C7. The cap on checker passes ran out across rounds, so a run with send-backs could not finish
+
+- Date: 2026-11-29
+- From: the red team (feynman-red-team), on the second test run of the inner loop, on made-up data, which noted that marking the run stuck went beyond the written send-back rule
+- What was wrong: `tools/check_run.py` counted every checker pass on a text across the whole run against the cap of 3 (O7). The red team's `verdict.md` failed its first pass on wording and passed its second, then needed a pass for each re-written verdict after a send-back, so after one send-back it had no pass left for a third verdict. The run had to be marked stuck on a cap the procedure never meant to apply, while what remained were two wording fixes. That run stays recorded as stuck under the rule in force then.
+- What it became: check. Each send-back is time-stamped in `loop.send_back_at` (`tools/record_run.py`), and `check_run.rounds` splits each text's passes at those times, so the cap of 3 applies per text per round; a text still failing at the third pass of its last round is stuck, and four passes in one round are still over the cap. Five tests in `tools/test_record_run.py` (class `Rounds`) hold it. `docs/agents/INNER_LOOP.md` says so.
+- Commit: 0bfdd36
+- Why: O7's caps limit rework time on one text, not the number of review rounds, which has its own cap of 2 send-backs. Counting across rounds made the two caps collide.

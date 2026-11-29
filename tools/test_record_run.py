@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_run  # noqa: E402
 import new_run  # noqa: E402
 import record_run  # noqa: E402
-from test_run_log import ROOT, VERDICT, Case, load, quiet, rules  # noqa: E402
+from test_run_log import ROOT, VERDICT, Case, load, quiet, rules, save  # noqa: E402
 
 PHYSICIST = "factory-physicist"
 RED_TEAM = "feynman-red-team"
@@ -247,6 +247,60 @@ class Trace(Loop):
         code, _, err = quiet(check_run.main, [str(self.draft()), "--trace"])
         self.assertEqual(code, 2)
         self.assertIn("no notes", err)
+
+
+class Rounds(Loop):
+    """C7: the cap of three checker passes is per text per round; a send-back starts a round."""
+
+    def passes(self, folder, target, *rows):
+        """Append passes to checker.txt at fixed times: rows of (time, exit)."""
+        log = folder / "checker.txt"
+        before = log.read_text(encoding="utf-8") if log.is_file() else ""
+        n = sum(1 for line in before.splitlines() if line.startswith("== pass") and f"| {target} |" in line)
+        with log.open("a", encoding="utf-8") as fh:
+            for at, code in rows:
+                n += 1
+                fh.write(f"== pass {n} | {at} | {target} | exit {code}\n\n")
+
+    def test_a_send_back_is_timed(self):
+        folder = self.draft()
+        record_run.disagree(folder, "the dates", "feynman-red-team", "two answers", send_back=True, at="2026-11-20T10:05:00Z")
+        loop = load(folder)["loop"]
+        self.assertEqual((loop["red_team_send_backs"], loop["send_back_at"]), (1, ["2026-11-20T10:05:00Z"]))
+
+    def test_a_verdict_rewritten_after_send_backs_is_not_out_of_passes(self):
+        folder = self.through(self.draft())
+        target = "verdict.md --agent feynman-red-team"
+        self.passes(folder, target, ("2026-11-20T10:05:00Z", 1))
+        record_run.disagree(folder, "round one", "feynman-red-team", "fix first", send_back=True, at="2026-11-20T10:06:00Z")
+        self.passes(folder, target, ("2026-11-20T10:07:00Z", 0), ("2026-11-20T10:07:30Z", 0))
+        record_run.disagree(folder, "round two", "feynman-red-team", "fix first", send_back=True, at="2026-11-20T10:08:00Z")
+        self.passes(folder, target, ("2026-11-20T10:09:00Z", 0))
+        r = record_run.finish(folder, at="2026-11-20T10:10:00Z")
+        self.assertTrue(r.valid and r.clean, r.problems)
+        self.assertEqual(load(folder)["loop"]["checker_passes"], 2)
+
+    def test_four_passes_in_one_round_are_still_over_the_cap(self):
+        folder = self.through(self.draft())
+        record_run.disagree(folder, "round one", "feynman-red-team", "fix first", send_back=True, at="2026-11-20T10:06:00Z")
+        self.passes(folder, "verdict-draft.md --agent feynman-red-team", *[(f"2026-11-20T10:0{m}:00Z", 0) for m in (7, 8, 9)])
+        self.passes(folder, "verdict-draft.md --agent feynman-red-team", ("2026-11-20T10:09:30Z", 0))
+        r = record_run.finish(folder, at="2026-11-20T10:10:00Z")
+        self.assertIn("4 checker passes on one text in one round: the cap is 3 (O7)", [m for _, m in r.problems])
+
+    def test_a_text_still_failing_at_three_passes_in_its_last_round_is_stuck(self):
+        folder = self.through(self.draft())
+        record_run.disagree(folder, "round one", "feynman-red-team", "fix first", send_back=True, at="2026-11-20T10:06:00Z")
+        self.passes(folder, "notes/x.md --agent factory-physicist", *[(f"2026-11-20T10:0{m}:00Z", 1) for m in (7, 8, 9)])
+        r = record_run.finish(folder, at="2026-11-20T10:10:00Z")
+        self.assertTrue(any("still fails after 3 checker passes in its last round" in m for _, m in r.problems), r.problems)
+
+    def test_send_back_times_must_match_the_count(self):
+        folder = self.through(self.draft())
+        record_run.disagree(folder, "round one", "feynman-red-team", "fix first", send_back=True, at="2026-11-20T10:06:00Z")
+        run = load(folder); run["loop"]["red_team_send_backs"] = 2; save(folder, run)
+        r = record_run.finish(folder, at="2026-11-20T10:10:00Z")
+        self.assertIn("`loop.send_back_at` holds one UTC time per send-back", [m for _, m in r.problems])
 
 
 if __name__ == "__main__":

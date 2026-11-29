@@ -16,8 +16,9 @@ no field of the table in SUPPLY_VARIABILITY.md section 6.3 is typed by hand:
                (the last word of an agent that ran twice stands) and adds its tokens to `cost`.
                The red team's tokens are the checking tokens. `passes` is read from checker.txt:
                how many checker passes that agent's text needed.
-    send-back  the red team said "fix first". Counts it (the cap is 2, O7) and writes the
-               disagreement down, with the red team as the side that prevailed.
+    send-back  the red team said "fix first". Counts it (the cap is 2, O7), notes its time (a
+               send-back starts a new round, and the cap of 3 checker passes is per round) and writes
+               the disagreement down, with the red team as the side that prevailed.
     disagree   two agents disagreed about something else. Says who prevailed and why.
     outcome    the actual dollars are in. Refused until the prediction is sealed. The baseline
                is the naive method's prediction unless another is given.
@@ -104,12 +105,16 @@ def step(folder: Path, agent: str, summary: str, why: str, numbers: list[str] | 
     return entry
 
 
-def disagree(folder: Path, topic: str, winner: str, reason: str, send_back: bool = False) -> dict:
+def disagree(folder: Path, topic: str, winner: str, reason: str, send_back: bool = False, at: str | None = None) -> dict:
     run = load(folder)
     if not all(text.strip() for text in (topic, winner, reason)):
         raise ValueError("a disagreement needs --topic, --winner and --reason")
     if send_back:
         run["loop"]["red_team_send_backs"] = int(run["loop"].get("red_team_send_backs") or 0) + 1
+        # The time starts a new round of checker passes (check_run.rounds). A run recorded before
+        # send-backs were timed has none, and its passes count as one round.
+        if run["loop"].get("send_back_at") is not None or run["loop"]["red_team_send_backs"] == 1:
+            run["loop"].setdefault("send_back_at", []).append(at or new_run.now())
     item = {"topic": topic.strip(), "winner": winner.strip(), "reason": reason.strip()}
     run["disagreements"]["items"].append(item)
     with (folder / "disagreements.md").open("a", encoding="utf-8") as fh:

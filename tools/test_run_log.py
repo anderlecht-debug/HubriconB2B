@@ -451,7 +451,7 @@ class Alerts(Case):
             self.log(folder, "client_view.md", "--client")
         report = check_run.check(self.finish(folder))
         self.assertIn("caps", rules(report))
-        self.assertIn("4 checker passes on one text: the cap is 3 (O7)", [m for _, m in report.problems])
+        self.assertIn("4 checker passes on one text in one round: the cap is 3 (O7)", [m for _, m in report.problems])
 
     def test_rework_inside_the_caps_can_still_be_clean(self):
         folder = self.draft()
