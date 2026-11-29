@@ -369,6 +369,25 @@ export function textPageBlocks() {
   };
 }
 
+/* ----------------------------------------------------------------------- /start ---- */
+/** /start's first screen opens on what a bank file becomes: the invented shop's statement, read in the
+    browser, its recurring charges, the one that crept up, its card fees. No money class (the page's one
+    blue is its headline's money word) and no link or button (the page names its own). */
+export function startBlocks() {
+  const ex = json("data/referee-example.json"), b = ex.bank;
+  return {
+    "start-visual": V.frame({ url: "hubricon.com/start", label: ex.label, fig: "Fig. 01",
+      screen: { kind: "flow", cols: ["Your file", "Read here", "Found"],
+        source: { glyph: "file", title: b.file, sub: `${b.months} months · ${n(b.lines)} lines` },
+        targets: [
+          { title: "Recurring charges", sub: `${b.recurring.count} charges, ${usd(b.recurring.monthly)} a month`, chip: "monthly" },
+          { title: "Went up", sub: `${b.crept.vendor}: ${usd(b.crept.from)} to ${usd(b.crept.to)}`, chip: `+${usd(b.crept.to - b.crept.from)}` },
+          { title: "Card fees", sub: `${usd(b.card_fees.monthly)} a month to ${b.card_fees.processor}`, chip: "fees" },
+        ],
+        caption: ["Read in this browser, line by line.", "What comes back, and what crept up."] } }),
+  };
+}
+
 /* ----------------------------------------------------------------- /case-study ---- */
 /** The proof page opens on the store study, played as the sequence: real public data, labelled so. */
 export function caseBlocks() {

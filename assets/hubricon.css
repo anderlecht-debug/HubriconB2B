@@ -1890,6 +1890,39 @@ html:not(.v-js) .segmented { display: none; }
 @media (max-width: 960px) { .hub-mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .hub-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* -- /start, reskinned (2026-11-30): the first screen opens on what a bank file becomes; each
+   reading sits in a browser frame; the calls are cards; the pay block is the close card. The ids,
+   data-attributes and elements assets/start.js reads and writes are untouched; this is look only. */
+.sp .sp-a-copy { display: grid; gap: var(--s-6); align-content: center; }
+.sp .sp-a-copy .label + h1 { margin-top: var(--s-3); }
+.sp .sp-a-visual { min-width: 0; }
+.dropcard { max-width: 540px; border: 1px solid var(--rule-2); border-radius: 14px; background: var(--paper-3); box-shadow: var(--shadow-soft); overflow: hidden; }
+.dropcard-k { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: var(--paper-2);
+  font-family: var(--font-mono); font-size: 13px; line-height: 1.3; color: var(--ink); }
+.dropcard-k .caret { height: 1.1em; vertical-align: middle; }
+.dropcard #arrive-zone { padding: 14px; }
+.sp .dropcard .yours-drop { min-height: 132px; align-content: center; border-radius: 12px; background: var(--paper); }
+.sp .sp-steps > h2, .sp #stack h2, .sp #objections h2 { font-size: var(--t-display-s); }
+.sp .yours { border-color: var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: var(--shadow-lift); }
+.sp .yours > .wbar { margin: calc(-1 * var(--s-6)) calc(-1 * var(--s-6)) 0; border-radius: 12px 12px 0 0; }
+.sp #calls-list { list-style: none; padding-left: 0; display: grid; gap: 10px; counter-reset: call; }
+.sp #calls-list li { counter-increment: call; position: relative; padding: 14px 16px 14px 54px; border: 1px solid var(--rule-2); border-left: 3px solid var(--ink);
+  border-radius: 10px; background: var(--paper); font-size: var(--t-16); line-height: 1.45; color: var(--ink); }
+.sp #calls-list li::before { content: counter(call, decimal-leading-zero); position: absolute; left: 16px; top: 16px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.sp #calls-list li .tone { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; color: var(--ink-3); }
+.sp .sp-pay.closecard { padding: var(--s-6) var(--s-5); gap: var(--s-3); }
+.sp .cc-title { max-width: 16ch; font-family: var(--font-display); font-size: var(--t-display-s); line-height: 1.1; letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; }
+.sp .sp-pay .cta { flex-direction: column; justify-content: center; }
+.sp .sp-pay .cta .btn { width: 100%; }
+.sp #stack .scope, .sp #paid-next .scope { counter-reset: row; margin-top: var(--s-5); border: 1px solid var(--rule-2); border-bottom: 0; background: var(--paper-3); }
+.sp #stack .scope li, .sp #paid-next .scope li { counter-increment: row; position: relative; padding: 14px 40px 14px 56px; border-top: 0; border-bottom: 1px solid var(--rule); }
+.sp #stack .scope li::before, .sp #paid-next .scope li::before { content: counter(row, decimal-leading-zero); position: absolute; left: 16px; top: 17px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.sp #stack .scope li::after { content: ""; position: absolute; right: 16px; top: 20px; width: 8px; height: 8px; background: var(--ink); }
+@media (max-width: 760px) {
+  .sp .yours > .wbar { margin: calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) 0; }
+  .sp .sp-a-copy { text-align: left; }
+}
+
 /* -- the close card --------------------------------------------------------------------------- */
 .closecard { display: grid; justify-items: center; gap: var(--s-3); padding: clamp(44px, 6vw, 84px) clamp(20px, 4vw, 56px); border: 1px solid var(--rule-2); border-radius: 18px; background: var(--paper-2); text-align: center; }
 .closecard .gtile { margin-bottom: var(--s-2); }
