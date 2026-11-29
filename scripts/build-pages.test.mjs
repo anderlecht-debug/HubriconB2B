@@ -205,6 +205,7 @@ test("one action on the pages behind the tabs: the same button, to /start", { to
     for (const [tag] of h.matchAll(/<a\b[^>]*class="btn[\s"][^>]*>/g)) assert.match(tag, new RegExp(`href="${CALL.href}"`), `${file}: only the call is a button`);
     for (const x of [...h.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, y]) => y).filter((y) => y !== CALL.href)) {
       if (file === "case-study.html" && SOURCES.test(x)) continue;
+      if (x.startsWith("#")) { assert.ok(h.includes(`id="${x.slice(1)}"`), `${file}: ${x} is an anchor to a section on this page`); continue; }
       assert.match(x, /^\/(#[a-z-]+|start(\?platform=(shopify|amazon))?|portal|learn(\/[a-z-]+(#[a-z-]+)?|\/files\/[a-z-]+\.xlsx)?|honesty|your-data|verify|manifesto|case-study(#[a-z-]+)?|how-it-works(#[a-z-]+)?|offer(#[a-z-]+)?|privacy(#[a-z-]+)?|terms(#[a-z-]+)?)?$/, `${file}: ${x}`);
     }
   }

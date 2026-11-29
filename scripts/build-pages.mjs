@@ -27,7 +27,7 @@ import { monteCarloSVG, staircaseSVG, agingSVG, agingStripSVG, fitSVG, profitSVG
 import * as priceCurve from "../assets/price-curve.mjs";
 import { STORAGE } from "./case-study.mjs";
 import { siteBlocks } from "./site-blocks.mjs";
-import { homeBlocks } from "./pages-v2.mjs";
+import { homeBlocks, offerBlocks, howBlocks } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -90,6 +90,8 @@ export function figures(rc, mc, cs) {
     ...om.blocks,
     ...st.blocks,
     ...home.blocks,
+    ...offerBlocks(),
+    ...howBlocks(),
     ...siteBlocks(),
     attribution: "\n" + read("scripts/blocks/attribution.html").trim() + "\n",
     "mc-mood-wide": monteCarloSVG(mc, { id: "mc-mood-w", w: 560, h: 440, m: { t: 8, r: 8, b: 8, l: 8 }, variant: "mood" }),

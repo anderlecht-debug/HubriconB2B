@@ -355,6 +355,20 @@ export function reel({ id, label, source = null, fig = "Fig. 01", screens, ms = 
 </figure>`;
 }
 
+/** One product screen, still, in a browser frame: any of the sequence's screen kinds, with its caption
+    and its label. For a page that shows the product without cycling it (only a hero's sequence cycles). */
+export function frame({ url, tabs = [], status = "", screen, label = "", fig = "" }) {
+  needLabel("frame", label, screen);
+  const make = SCREENS[screen.kind];
+  if (!make) throw new Error(`frame: no screen kind ${screen.kind}`);
+  const t = tabs.length ? `<nav class="app-tabs" aria-label="Views">${tabs.map((x, i) => `<span${i === 0 ? ' class="is-cur"' : ""}>${esc(x)}</span>`).join("")}${status ? `<span class="app-status">${flag(status, { kind: "live" })}</span>` : ""}</nav>` : "";
+  return `
+<figure class="pframe rs-k-${screen.kind}"><div class="app">${wbar({ url, right: fig ? `<span class="wbar-tag">${esc(fig)}</span>` : "" })}${t}${make(screen)}
+  ${screen.caption ? cap(screen) : ""}
+  ${label ? `<div class="reel-foot">${labelBox(label)}</div>` : ""}
+</div></figure>`;
+}
+
 /* ------------------------------------------------------------ page layout ---- */
 /** A page's opening: the words on the left, a visual on the right (on a phone, the words, then the
     visual). Every page opens on one; no page opens on words alone. `title` is HTML (a chip, a money word). */

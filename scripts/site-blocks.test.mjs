@@ -124,7 +124,9 @@ test("the scoreboard illustration is counted by the terms' rules and labelled as
   const rules = text(read("scripts/blocks/attribution.html"));
   for (const r of ["Never above the promise", "Nothing under $25", "Misses stay"]) assert.ok(rules.includes(r), `the terms still say "${r}"`);
   const sb = read("how-it-works.html").match(/<section[^>]*id="record"[\s\S]*?<\/section>/)[0];
-  assert.match(sb, /<span class="label-box">Invented example<\/span>/, "the example Record is labelled where it is shown");
+  // since 2026-11-30 the example Record is the referee's invented A/C shop (data/referee-example.json)
+  assert.match(sb, /<span class="label label-box">An invented example<\/span>/, "the example Record is labelled where it is shown");
+  assert.doesNotMatch(sb, /You're up|is free|went live/, "the example claims no result");
   // its dollars are invented, so no line on it says what anyone gained, or that a month was free
   assert.doesNotMatch(b, /You're up|is free|went live/, "the example claims no result");
   assert.match(b, /<p class="board-line">Your Record shows what it counted beside our bill\.<\/p>/);

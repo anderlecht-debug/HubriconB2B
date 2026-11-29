@@ -1833,6 +1833,8 @@ html:not(.v-js) .segmented { display: none; }
 .vhero-visual { min-width: 0; }
 .vsec { padding-block: var(--section); }
 .vsec + .vsec { border-top: 1px solid var(--rule); }
+.vsec.flush { padding-block: 0; border-top: 0; }
+.vsec.flush + .vsec { border-top: 0; }
 .vhead { margin-bottom: var(--s-8); text-align: center; }
 .vhead h2 { margin: var(--s-5) auto 0; max-width: 20ch; }
 .vhead .eyebrow-rule + h2 { margin-top: var(--s-5); }
@@ -1847,6 +1849,15 @@ html:not(.v-js) .segmented { display: none; }
   .vhero .cta { justify-content: center; }
   .vhead { margin-bottom: var(--s-7); }
 }
+
+/* a still product screen, grade cards, step cards */
+.pframe { margin: 0; min-width: 0; }
+.kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mcard-k .gtile { margin-left: auto; }
+.mcard-t { margin-top: var(--s-2); font-family: var(--font-display); font-size: clamp(1.5rem, 1.1rem + 0.9vw, 2rem); line-height: 1.1; letter-spacing: -0.015em; color: var(--ink); }
+.vsteps li { background: var(--paper-3); border: 1px solid var(--rule-2); border-top: 2px solid var(--ink); border-radius: 0 0 var(--radius) var(--radius); }
+.vstep-top { display: flex; justify-content: space-between; align-items: center; }
+@media (max-width: 900px) { .kinds { grid-template-columns: minmax(0, 1fr); } }
 
 /* -- the close card --------------------------------------------------------------------------- */
 .closecard { display: grid; justify-items: center; gap: var(--s-3); padding: clamp(44px, 6vw, 84px) clamp(20px, 4vw, 56px); border: 1px solid var(--rule-2); border-radius: 18px; background: var(--paper-2); text-align: center; }
