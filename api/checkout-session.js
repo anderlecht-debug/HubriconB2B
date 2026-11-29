@@ -8,7 +8,7 @@ import { handleCheckoutSession } from "../lib/checkout_routes.js";
  *   GET /api/checkout-session?session_id=cs_...
  *     200 { status: "open" }        no card saved; the card page still works
  *     200 { status: "processing" }  card saved or completing, setup not finished: do not pay again
- *     200 { status: "paid", email, upload_url, upload_token, platform, cancel_url, charged }
+ *     200 { status: "paid", email, upload_url, upload_token, platform, route, cancel_url, charged }
  *     200 { status: "expired" }
  *
  * "paid" means the card is saved and the subscription exists. `charged` is

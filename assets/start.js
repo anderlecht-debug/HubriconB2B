@@ -354,7 +354,8 @@ pay.addEventListener("click", async () => {
     res = await fetch("/api/checkout", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ platform: platformNow(), from: "/start" }),
+      // the route this page read: a bank statement, typed prices, or the store a file came from
+      body: JSON.stringify({ platform: routeNow() ?? platformNow(), from: "/start" }),
       signal: ctl.signal,
     });
     body = await res.json().catch(() => ({}));
@@ -495,9 +496,10 @@ const afterPayment = (() => {
   const csv = (text) => new Blob([text], { type: "text/csv" });
 
   async function paid(answer, id) {
-    const route = readLS(KEY_SESSION)?.route ?? readLS(KEY_PAID)?.route ?? null;
+    // the server's word first (the route rides on the session), this browser's only if it has none
+    const route = answer.route ?? readLS(KEY_SESSION)?.route ?? readLS(KEY_PAID)?.route ?? null;
     platform = answer.platform === "amazon" ? "amazon" : "shopify";
-    lane = route === "bank" || route === "prices" ? "bank" : platform;
+    lane = answer.platform === "any" || route === "bank" || route === "prices" ? "bank" : platform;
     const kept = writeLS(KEY_PAID, { id, at: Date.now(), route });
     dropLS(KEY_SESSION);
     if (kept && params.has("session_id")) history.replaceState(null, "", location.pathname);
@@ -592,6 +594,9 @@ const afterPayment = (() => {
       const put = await fetch(target.signed_url, { method: "PUT", headers: { "content-type": "text/csv" }, body: blob });
       if (!put.ok) throw new Error(`The store refused the file (${put.status}). Drop it again.`);
       const done = await intake({ t: token, action: "complete", upload_ids: [target.upload_id] });
+      // a bank statement or price list is read as it lands; one refused comes back with its sentence
+      const no = (done.refused || []).find((r) => r.upload_id === target.upload_id);
+      if (no) throw new Error(no.problem);
       if (!(done.completed || []).includes(target.upload_id)) throw new Error("The file did not arrive. Drop it again.");
       sent[type] = "sent";
       delete carried[type];

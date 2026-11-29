@@ -1081,7 +1081,8 @@ const P = (() => {
      follow it (measurement.measure_price_step, on the Orders export's own units and prices). */
   function channelsOf(platform) {
     const p = String(platform || "amazon").toLowerCase();
-    return p === "both" ? ["amazon", "shopify"] : p === "shopify" ? ["shopify"] : ["amazon"];
+    // 'any' is an owner-operator with no store: a bank statement or their prices (engine selfserve.BY_HAND)
+    return p === "any" ? [] : p === "both" ? ["amazon", "shopify"] : p === "shopify" ? ["shopify"] : ["amazon"];
   }
   const STORE = { amazon: "Amazon", shopify: "Shopify" };
   const STEP_READ = {
@@ -2325,7 +2326,7 @@ async function loadNow(){
   renderWorkspaces(clients, client);
   $("#company").textContent = client.company_name || "Your workspace";
   document.title = `${client.company_name || "Your workspace"} · Hubricon`;
-  $("#plat").textContent = { shopify: " · Shopify", both: " · Amazon and Shopify" }[client.platform] || " · Amazon";
+  $("#plat").textContent = { shopify: " · Shopify", both: " · Amazon and Shopify", any: "" }[client.platform] ?? " · Amazon";
   $("#objective").classList.toggle("hidden", !client.goals);
   $("#objective-text").textContent = client.goals || "";
   $("#login").classList.add("hidden");

@@ -30,6 +30,29 @@ def is_self_serve(client: dict | None) -> bool:
     return ((client or {}).get("plan") or "") == PLAN
 
 
+# -- the owner-operator (the referee offer, 29 Nov 2026) ---------------------------
+# A card client who paid on /start with a bank statement or typed prices, and no
+# store: lib/checkout.js files the route "bank" or "prices" as platform 'any'
+# (migration 20261129000001). channels.py knows two stores and treats any other
+# platform as Amazon, so every place that would run a model for a client asks
+# `by_hand` first and stops: the run (cli._run_models raises ByHand), the
+# sweep, the issue job and the operator's first read, each saying so in its log
+# rather than failing. Their files are read by the intake when they land
+# (lib/intake.js settleByHand); their moves are prepared by hand through the
+# inner loop (docs/agents/INNER_LOOP.md) and sealed with seal.py. Go-live and
+# the 14-day backstop (golive.py) read the plan and the Record, never the
+# platform, so they work for them unchanged.
+BY_HAND = "any"
+BY_HAND_NOTE = ("a bank statement or typed prices and no store, so no Amazon or Shopify model runs; "
+                "its moves are prepared by hand through the inner loop (docs/agents/INNER_LOOP.md)")
+
+
+def by_hand(platform_or_client) -> bool:
+    """True for an owner-operator: platform 'any', given as the platform or the client row."""
+    p = platform_or_client.get("platform") if isinstance(platform_or_client, dict) else platform_or_client
+    return str(p or "").strip().lower() == BY_HAND
+
+
 def free_months(client: dict | None, default: int = 1) -> int:
     """The free months on the client's row. A stored 0 is 0: `or 1` read it as
     one free month, which is the Proving Month this plan does not have."""
