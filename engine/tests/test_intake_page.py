@@ -214,5 +214,6 @@ def test_what_starts_the_first_read_is_named_from_the_core_set_for_every_platfor
     named = re.search(r"const CORE_NAMES = \{(.*?)\};", INTAKE_HTML, re.S).group(1)
     for report_type in re.findall(r'"(\w+)"', core):
         assert f"{report_type}:" in named, f"{report_type} is in the core set but the page cannot name it"
-    assert "renderCore(data.status?.files?.core, PLATFORM)" in INTAKE_HTML
+    # The core set comes from the API; the third argument is the card plan, which is promised no time.
+    assert "renderCore(data.status?.files?.core, PLATFORM, Boolean(data.status?.card_plan))" in INTAKE_HTML
     assert "CORE_DEFAULT.both = [...CORE_DEFAULT.amazon, ...CORE_DEFAULT.shopify]" in INTAKE_HTML
