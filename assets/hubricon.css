@@ -1989,6 +1989,42 @@ html:not(.v-js) .segmented { display: none; }
 .problem-grid:has(> .note-card) { gap: 14px; }
 .problem-grid + .problem-grid:has(> .note-card) { margin-top: 14px; }
 
+/* -- the courses and their one-page cards, at the system's level. Screen only: paper keeps the sheet. */
+@media screen {
+  /* the cover: what you will do as a checklist; what is inside as numbered lesson cards */
+  .course-page .outcomes li { padding-left: 36px; }
+  .course-page .outcomes li::before { content: "✓"; top: 1px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--ink); color: var(--paper-3); font-size: 12px; line-height: 1; }
+  .course-page .cover .contents ol { list-style: none; counter-reset: lesson; padding-left: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .course-page .cover .contents li { counter-increment: lesson; position: relative; padding: 14px 16px 14px 52px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); }
+  .course-page .cover .contents li::before { content: counter(lesson, decimal-leading-zero); position: absolute; left: 16px; top: 17px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+  .course-page .cover .contents li b { display: block; margin-bottom: 2px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-20); line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); }
+  /* a lesson: its template as a file card, check yourself as a card, do this now on the night */
+  .course-page .tpl { justify-content: flex-start; padding: 14px 16px; border-color: var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); }
+  .course-page .tpl::before { content: "XLSX"; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 11px; background: var(--ink); color: var(--paper-3); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; }
+  .course-page .tpl a { margin-left: auto; }
+  .course-page .check { padding: var(--s-6); border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: var(--shadow-soft); }
+  .course-page .check h3, .course-page .do h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-24); letter-spacing: -0.015em; }
+  .course-page .check details p { border-left-color: var(--ink); }
+  .course-page .do {
+    --paper: var(--night); --paper-2: var(--night-2); --paper-3: var(--night-2);
+    --ink: var(--night-ink); --ink-2: var(--night-ink-2); --ink-3: var(--night-ink-3); --ink-4: var(--night-ink-4);
+    --rule: var(--night-rule); --rule-2: #2c3443; --blue: var(--night-blue);
+    background: var(--night); color: var(--ink-2); border-radius: 12px; box-shadow: var(--shadow-float);
+  }
+  .course-page .do li { color: var(--ink-2); }
+  .course-page .do li::marker { color: var(--ink-3); font-family: var(--font-mono); font-size: 12px; }
+  .course-page .do a { color: var(--ink); }
+  /* the course on one page: each cell a card, its number in an ink tile */
+  .sheet { gap: 12px; border-top: 0; }
+  .sheet-cell, .sheet-cell:nth-child(even) { padding: var(--s-5); border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); }
+  .sheet-cell h2 { align-items: center; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-24); }
+  .sheet-cell h2 .n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 7px; background: var(--ink); color: var(--paper-3); font-family: var(--font-mono); font-size: 11px; }
+}
+@media screen and (max-width: 640px) {
+  .course-page .cover .contents ol { grid-template-columns: minmax(0, 1fr); }
+  .course-page .check { padding: var(--s-5); }
+}
+
 /* -- the close card --------------------------------------------------------------------------- */
 .closecard { display: grid; justify-items: center; gap: var(--s-3); padding: clamp(44px, 6vw, 84px) clamp(20px, 4vw, 56px); border: 1px solid var(--rule-2); border-radius: 18px; background: var(--paper-2); text-align: center; }
 .closecard .gtile { margin-bottom: var(--s-2); }
