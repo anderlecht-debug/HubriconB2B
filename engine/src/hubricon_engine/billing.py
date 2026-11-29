@@ -157,6 +157,29 @@ def cancel_subscription(subscription_id: str, stripe=None) -> dict:
                 method="DELETE")
 
 
+def get_subscription(subscription_id: str, stripe=None) -> dict:
+    """The subscription as Stripe has it now (the card plan's go-live asks
+    before it charges anything: golive.py)."""
+    call = stripe or _stripe
+    return call(f"subscriptions/{subscription_id}")
+
+
+def end_trial(subscription_id: str, stripe=None) -> dict:
+    """The card plan's go-live (golive.py): end the subscription's trial now.
+
+    Stripe raises the first $1,000 invoice at once and charges the card saved
+    at checkout, and the monthly cycle runs from this moment ("To end a trial
+    early, make an update subscription API call, setting the trial_end value
+    to ... now", docs.stripe.com/billing/subscriptions/trials/free-trials). A
+    charge that fails leaves the subscription past due while Stripe retries,
+    per the account's Revenue recovery settings. The invoice comes back
+    expanded so the caller can say what was charged. The idempotency key makes
+    a retried go-live within Stripe's 24 hours one charge, never two."""
+    call = stripe or _stripe
+    return call(f"subscriptions/{subscription_id}", {"trial_end": "now", "expand[]": "latest_invoice"},
+                idempotency_key=f"golive-{subscription_id}")
+
+
 def started_email_blocks(first_month: dict, fee: float, portal_url: str) -> list[dict]:
     """The free months are over; from here a month is billed only if it clears the fee."""
     ends = first_month["end"].strftime("%B %-d")
@@ -629,14 +652,25 @@ def _watch_blocks(watch: tuple[str | None, list[str]]) -> list[dict]:
 
 
 def self_serve_exit_letter(export: dict | None,
-                           watch: tuple[str | None, list[str]]) -> tuple[str, list[dict]]:
+                           watch: tuple[str | None, list[str]],
+                           charged: bool | None = True,
+                           expired_days: int | None = None) -> tuple[str, list[dict]]:
     """The exit letter of the card plan (selfserve.py): (subject, blocks). The
-    card was charged each month whatever the month measured, so there is no
-    month to judge, no invoice to void and no refund to state. It says what is
-    true (the subscription has ended, nothing more is written, the Record is
-    theirs) and nothing about Managed Profit, a seat or a bank account."""
+    card was charged each month from go-live whatever the month measured, so
+    there is no month to judge, no invoice to void and no refund to state. It
+    says what is true (the subscription has ended, what the card was charged,
+    nothing more is written, the Record is theirs) and nothing about Managed
+    Profit, a seat or a bank account.
+
+    `charged` is whether go-live ever charged the card (True, False, or None
+    when that could not be read). `expired_days` is set when go-live never
+    came and the deadline cancelled it (golive.py): then the letter is the
+    short one that says so, with the standing export offer."""
     from . import selfserve
-    blocks = selfserve.exit_opening() + _export_blocks(export) + _watch_blocks(watch)
+    if expired_days:
+        blocks = selfserve.expired_opening(expired_days) + _export_blocks(None)
+        return selfserve.EXPIRED_SUBJECT, blocks + [selfserve.EXIT_CLOSE]
+    blocks = selfserve.exit_opening(charged) + _export_blocks(export) + _watch_blocks(watch)
     blocks.append(selfserve.EXIT_CLOSE)
     return selfserve.EXIT_SUBJECT, blocks
 

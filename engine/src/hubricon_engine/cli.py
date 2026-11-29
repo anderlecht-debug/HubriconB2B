@@ -138,13 +138,17 @@ def _git_sha() -> str | None:
 
 
 def cmd_clients(_args):
+    from . import golive
     db = dbmod.connect()
-    rows = db.table("clients").select("id, company_name, contact_email, status").order("created_at").execute().data
+    rows = (db.table("clients").select("id, company_name, contact_email, status, plan")
+            .order("created_at").execute().data)
     if not rows:
         print("No clients yet — run `npm run new-client` first.")
         return
     for r in rows:
-        print(f"{r['id'][:8]}  {r['status']:<9} {r['company_name'] or '—':<28} {r['contact_email'] or ''}")
+        # A card client whose card is saved and not yet charged says so (golive.py).
+        waiting = f"  ({golive.WAITING_LABEL})" if golive.is_waiting(r) else ""
+        print(f"{r['id'][:8]}  {r['status']:<9} {r['company_name'] or '—':<28} {r['contact_email'] or ''}{waiting}")
 
 
 def _ingest_client(db, client: dict, reparse: bool = False, upload_id: str | None = None) -> tuple[int, int]:
@@ -3021,13 +3025,50 @@ def cmd_downsell(args):
           f"No retainer, no day-30 subscription. Claims: `hubricon recover {args.client} list|file|paid`.")
 
 
-def _end_subscription(billing, subscription_id: str) -> None:
+def _end_subscription(billing, subscription_id: str) -> dict | None:
+    """End a subscription at once, with no final invoice and no proration.
+    Returns what Stripe answered, or None when it had already ended."""
     try:
-        billing.cancel_subscription(subscription_id)
+        return billing.cancel_subscription(subscription_id)
     except RuntimeError as err:
         # Already ended (in the dashboard, or by an earlier run): the goal holds.
         if "canceled" not in str(err) and "No such subscription" not in str(err):
             sys.exit(f"Stripe would not end {subscription_id}: {err}")
+        return None
+
+
+def _ended_in_trial(sub: dict | None) -> bool:
+    """Did this subscription end inside its trial, so its card was never charged
+    by it? A go-live moves trial_end to the moment the trial ended, so a
+    cancellation after go-live is later than trial_end."""
+    if not sub or not sub.get("trial_end"):
+        return False
+    ended = sub.get("canceled_at") or sub.get("ended_at")
+    return bool(ended) and int(ended) <= int(sub["trial_end"])
+
+
+def cmd_golive(args):
+    """The card plan's go-live: the client's first sealed call is delivered,
+    so the trial ends now and Stripe charges the first $1,000 to the card saved
+    at checkout, monthly from today (golive.py).
+
+    It refuses, charging nothing, unless the client is on the card plan with a
+    subscription, their Record holds a sealed call, the call came inside the
+    golive.DEADLINE_DAYS the welcome email names, and Stripe says the
+    subscription is still in its trial and not cancelled or set to cancel. The
+    operator's pass does the same on its own once a sealed call's notice has
+    reached them; this is for a call delivered another way."""
+    from . import billing, golive
+    db = dbmod.connect()
+    found = dbmod.resolve_client(db, args.client)
+    client = (db.table("clients").select("*").eq("id", found["id"]).execute().data or [found])[0]
+    if not billing.stripe_configured():
+        sys.exit("STRIPE_SECRET_KEY is not set, so Stripe cannot be asked where the subscription stands. "
+                 "Nothing was charged.")
+    res = golive.go_live(db, client, dry=args.dry, via="cli")
+    print(res["detail"])
+    if res["status"] not in ("live", "charge_failed", "already_live", "dry"):
+        sys.exit(1)
 
 
 def cmd_cancel(args):
@@ -3061,8 +3102,13 @@ def cmd_cancel(args):
         if not billing.stripe_configured():
             sys.exit(f"{name}'s subscription cannot be ended: STRIPE_SECRET_KEY is not set, and left running it "
                      "keeps raising invoices. Set the key and rerun.")
-        _end_subscription(billing, client["stripe_subscription_id"])
+        ended = _end_subscription(billing, client["stripe_subscription_id"])
         print(f"{name}: subscription {client['stripe_subscription_id']} ended in Stripe, no final invoice.")
+        # The card plan before go-live (golive.py): ended inside its trial, so
+        # nothing was charged, and the exit letter says so.
+        if _ended_in_trial(ended):
+            print(f"  It was still waiting for its first sealed call: ended inside its trial, so nothing was "
+                  f"charged and nothing will be.")
     db.table("clients").update({"status": "churned"}).eq("id", client["id"]).execute()
     print(f"{name}: marked churned — no further changes are made in their account.")
 
@@ -4215,6 +4261,13 @@ def main():
     p.add_argument("--emailed", type=_iso_day, metavar="YYYY-MM-DD",
                    help="day the cancel email arrived; the refund clock runs seven days from it (default: today)")
     p.set_defaults(fn=cmd_cancel)
+
+    p = sub.add_parser("golive", help="card plan: the first sealed call is delivered, so end the trial and charge "
+                                      "the first $1,000 (refuses, charging nothing, unless every rule holds)")
+    p.add_argument("client")
+    p.add_argument("--dry", action="store_true",
+                   help="check every rule against the Record and Stripe, and charge nothing")
+    p.set_defaults(fn=cmd_golive)
 
     p = sub.add_parser("dispute", help="take a disputed dollar the record cannot defend off a measured month; "
                                        "the next operator pass judges the month again")

@@ -1,14 +1,16 @@
-"""The card plan: $1,000 a month, paid on the page, set up with no call.
+"""The card plan: $1,000 a month, the card saved on the page, set up with no call.
 
 A client on this plan (clients.plan = 'self_serve', written by lib/provision.js
-when a Stripe Checkout Session is paid) differs from a Managed Profit client in
-four ways, and every one of them is a sentence the old letters would get wrong:
+when a Stripe Checkout Session completes) differs from a Managed Profit client
+in four ways, and every one of them is a sentence the old letters would get wrong:
 
-  1. Stripe charges the card each month, whatever the month measured. There is
-     no Proving Month, no free month, no fee a month must clear, no invoice
+  1. Stripe charges the card each month from go-live, the day the client's
+     first sealed call is delivered (golive.py), whatever the month measured.
+     Until then the row waits (status 'pending') and nothing is charged. There
+     is no Proving Month, no free month, no fee a month must clear, no invoice
      held at draft, nothing voided and nothing refunded by this code.
-  2. There was no call. The yes is the payment (retainer_started_at is the day
-     the card was charged), so nothing here waits on a booking.
+  2. There was no call. The yes is the card saved at checkout
+     (retainer_started_at), so nothing here waits on a booking.
   3. Hubricon holds no seat in their store. It reads the exports they upload
      and changes nothing: every move is the owner's to make, so no move ever
      "goes live unless you say no", and silence is never a yes.
@@ -39,17 +41,39 @@ def free_months(client: dict | None, default: int = 1) -> int:
 
 EXIT_SUBJECT = "Your Hubricon subscription has ended"
 EXIT_OUTCOME = "card plan ended: nothing voided or refunded; exit letter sent"
+# The letter to a client whose go-live never came (golive.py's deadline).
+EXPIRED_SUBJECT = "Your Hubricon subscription is cancelled: nothing was charged"
+
+# The card line of the letter, by what Stripe charged: True (go-live charged
+# the card), False (it never did: cancelled before go-live), None (the
+# invoices could not be read, so the sentence that is true either way).
+_CARD_LINE = {
+    True: "Your card is not charged again.",
+    False: "Your card was not charged, and it will not be.",
+    None: "Your card is not charged from here on.",
+}
 
 
-def exit_opening() -> list[dict]:
+def exit_opening(charged: bool | None = True) -> list[dict]:
     """What is true the day the card subscription ends. No date is printed (the
     row holds the day the webhook heard, which may not be the day they see),
     and nothing is said about refunds: this code issues none."""
     return [
-        {"p": "Your Hubricon subscription has ended. Your card is not charged again."},
+        {"p": f"Your Hubricon subscription has ended. {_CARD_LINE[charged]}"},
         {"p": "Nothing new is written for you from here: no Profit Brief, no weekly note and no move notice. "
               "Hubricon worked from the exports you uploaded and changed nothing in your account, so there is "
               "nothing to undo."},
+    ]
+
+
+def expired_opening(days: int) -> list[dict]:
+    """The short letter when go-live never came: the deadline the welcome
+    email named (lib/provision.js) has passed, the subscription is cancelled,
+    and the card was never charged."""
+    return [
+        {"p": f"No sealed call reached you in the first {days} days after you saved your card, so I have "
+              f"cancelled your subscription."},
+        {"p": _CARD_LINE[False]},
     ]
 
 

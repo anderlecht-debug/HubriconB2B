@@ -422,6 +422,17 @@ def _fetch(db, client_id: str | None = None, columns: str = "*") -> list[dict]:
     return sorted(out, key=lambda r: int(r[order]))
 
 
+def called_entries(db, client_id: str) -> list[dict]:
+    """The client's sealed calls: every `called` entry on their Record, in
+    chain order, read as everything here reads it (paged, by seq). Raises when
+    the table is missing or cannot be read, so a caller never mistakes "could
+    not look" for "nothing sealed" (golive.py charges a card on this)."""
+    ready = table_status(db)
+    if ready["status"] != "ready":
+        raise SealError(ready["reason"])
+    return [r for r in _fetch(db, client_id) if r.get("entry") == "called"]
+
+
 def _global_tip(db) -> tuple[int, str]:
     rows = (db.table(TABLE).select("global_seq, global_head")
             .order("global_seq", desc=True).limit(1).execute().data)

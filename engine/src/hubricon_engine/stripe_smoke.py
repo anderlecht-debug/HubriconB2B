@@ -5,7 +5,9 @@ The billing tests run against fakes, which prove the logic and nothing about
 Stripe. This runs the real functions — billing.start_billing, release_invoice,
 waive_invoice, refund_invoice, invoice_recovery_share, cancel_subscription —
 against Stripe itself with a throwaway customer, and says PASS or FAIL for
-each. It refuses a live key.
+each. It refuses a live key. The card plan's go-live is in it too
+(billing.end_trial on a subscription in its trial, and a cancel inside the
+trial that charges nothing), with a test card standing in for the buyer's.
 
 Two stand-ins, both named in the output: the refunded invoice is paid with a
 test card, because a test ACH payment needs a bank-verification flow no
@@ -143,6 +145,47 @@ def run(key: str) -> int:
         step("refund_invoice for part of it (the exit true-up)",
              lambda: expect(billing.refund_invoice(_inv(partly), 25.0, "exit").get("amount") == 2500, "wrong amount"))
 
+    # The card plan's go-live (golive.py): a subscription in its trial charges
+    # nothing; end_trial charges the first month at once; one cancelled inside
+    # its trial is never charged.
+    card = step("a $1,000/month card price (throwaway)", lambda: call("prices", {
+        "unit_amount": 100000, "currency": "usd", "recurring[interval]": "month",
+        "product_data[name]": f"Hubricon smoke card {stamp}"}))
+    if card:
+        made["card_price"], made["card_product"] = card["id"], card["product"]
+
+        def in_trial() -> dict:
+            pm = call("payment_methods/pm_card_visa/attach", {"customer": made["customer"]})
+            sub = call("subscriptions", {"customer": made["customer"], "items[0][price]": card["id"],
+                                         "trial_period_days": "730", "default_payment_method": pm["id"],
+                                         "metadata[hubricon_plan]": "self_serve"})
+            expect(sub.get("status") == "trialing", f"status {sub.get('status')}")
+            return sub
+
+        def charged(sub_id: str) -> int:
+            listed = call(f"invoices?{urllib.parse.urlencode({'subscription': sub_id, 'limit': 100})}")
+            return sum(int(i.get("amount_paid") or 0) for i in listed.get("data") or [])
+
+        waiting = step("a card subscription in its go-live trial, card saved, nothing charged", in_trial)
+        if waiting:
+            def went_live():
+                live = billing.end_trial(waiting["id"])
+                inv = live.get("latest_invoice") or {}
+                expect(live.get("status") == "active", f"status {live.get('status')}")
+                expect(isinstance(inv, dict) and inv.get("status") == "paid" and inv.get("amount_paid") == 100000,
+                       f"first invoice {inv.get('status') if isinstance(inv, dict) else inv}")
+                return live
+            if step("end_trial (go-live): the trial ends now and the first $1,000 is paid", went_live):
+                step("cancel the live card subscription (cleanup)",
+                     lambda: billing.cancel_subscription(waiting["id"]))
+        never = step("a second card subscription in its trial", in_trial)
+        if never:
+            def nothing_charged():
+                ended = billing.cancel_subscription(never["id"])
+                expect(ended.get("status") == "canceled", f"status {ended.get('status')}")
+                expect(charged(never["id"]) == 0, f"{charged(never['id'])} cents charged")
+            step("cancel_subscription inside the trial: ended, and nothing charged", nothing_charged)
+
     due = {"share": 0.25, "recovered": 400.0, "amount": 100.0, "n_claims": 1,
            "period_start": "2026-08-01", "period_end": "2026-08-31", "claims": [{"id": f"smoke-{stamp}"}]}
     rec = step("invoice_recovery_share: invoice first, item attached, finalized, sent",
@@ -159,9 +202,10 @@ def run(key: str) -> int:
              lambda: expect(billing.cancel_subscription(made["sub"]).get("status") == "canceled", "not canceled"))
     print()
     step("cleanup: delete the test customer", lambda: call(f"customers/{made['customer']}", method="DELETE"))
-    if made.get("price"):
-        step("cleanup: archive the test price and product", lambda: (
-            call(f"prices/{made['price']}", {"active": "false"}), call(f"products/{made['product']}", {"active": "false"})))
+    for price_key, product_key in (("price", "product"), ("card_price", "card_product")):
+        if made.get(price_key):
+            step(f"cleanup: archive the test {price_key.replace('_', ' ')} and its product", lambda p=price_key, q=product_key: (
+                call(f"prices/{made[p]}", {"active": "false"}), call(f"products/{made[q]}", {"active": "false"})))
 
     print(f"\n{'Every Stripe call the billing path makes worked.' if not failures else f'{failures} step(s) FAILED.'}")
     return 1 if failures else 0
