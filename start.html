@@ -39,7 +39,7 @@ html.returning #paid { display: block !important; }
 #arrive, #numbers, #paid { padding-top: var(--s-6); }
 #not-paid { padding-bottom: 0; }
 
-.sp-a { display: grid; gap: var(--s-6); align-items: start; }
+.sp-a { display: grid; gap: var(--s-7); align-items: center; }
 #arrive-zone { display: grid; gap: var(--s-3); }
 .sp-steps { margin-top: var(--s-7); display: grid; }
 .sp-steps h2 { margin-bottom: var(--s-4); }
@@ -67,7 +67,7 @@ html.returning #paid { display: block !important; }
   #prices-zone .yours-fields { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }
 @media (min-width: 900px) {
-  .sp-a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-8); }
+  .sp-a { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: var(--s-8); }
   .sp-b { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-7); }
   .sp-pay { position: sticky; top: var(--s-5); }
 }
@@ -79,7 +79,7 @@ html.returning #paid { display: block !important; }
   <span class="nav-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="5"/><path d="M22.5 18h6.5v11h6V18h6.5v28H35V35.5h-6V46h-6.5z" fill="currentColor"/></svg>Hubricon</span>
 </header>
 
-<main class="wrap course-page">
+<main class="wrap course-page sp">
 
   <!-- State D: not paid. One line over the reading, or over the first screen when nothing was kept. -->
   <section id="not-paid" data-band="not-paid" class="section" hidden>
@@ -92,19 +92,47 @@ html.returning #paid { display: block !important; }
   <!-- State A: arrive. Static, so it is whole before any script runs. -->
   <section id="arrive" data-band="arrive" class="section">
     <div class="sp-a">
-      <div class="stack">
-        <h1>Costs that crept up. What a raise <span class="money">keeps</span>.</h1>
-        <p class="lede" data-line>On a computer, drop your bank's CSV. On a phone, type five numbers.</p>
-        <p class="lede" data-line>Read in this browser. Your file stays here until you pay.</p>
+      <div class="sp-a-copy">
+        <div class="stack">
+          <span class="label">See your numbers first</span>
+          <h1>Costs that crept up. What a raise <span class="money">keeps</span>.</h1>
+          <p class="lede" data-line>On a computer, drop your bank's CSV. On a phone, type five numbers.</p>
+          <p class="lede" data-line>Read in this browser. Your file stays here until you pay.</p>
+        </div>
+        <div class="dropcard">
+          <p class="dropcard-k" aria-hidden="true"><span class="gtile gtile-ink gtile-s"><svg class="glyph" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span>Your bank file, read here</span><span class="caret"></span></p>
+          <div id="arrive-zone">
+            <label class="yours-drop" id="drop">
+              <input type="file" id="drop-file" multiple accept=".csv,.txt,.tsv,text/csv,text/plain" aria-describedby="drop-state">
+              <b id="drop-label">Drop your bank's CSV here, or tap to choose it.</b>
+              <span class="yours-drop-state" id="drop-state" role="status">A .csv file from your business checking. Read in this browser.</span>
+            </label>
+            <p class="cta-note" id="drop-tip">Choose the last 12 months if your bank allows it.</p>
+            <noscript><p class="cta-note">This page reads your file with JavaScript. Turn it on to see your numbers.</p></noscript>
+          </div>
+        </div>
       </div>
-      <div id="arrive-zone">
-        <label class="yours-drop" id="drop">
-          <input type="file" id="drop-file" multiple accept=".csv,.txt,.tsv,text/csv,text/plain" aria-describedby="drop-state">
-          <b id="drop-label">Drop your bank's CSV here, or tap to choose it.</b>
-          <span class="yours-drop-state" id="drop-state" role="status">A .csv file from your business checking. Read in this browser.</span>
-        </label>
-        <p class="cta-note" id="drop-tip">Choose the last 12 months if your bank allows it.</p>
-        <noscript><p class="cta-note">This page reads your file with JavaScript. Turn it on to see your numbers.</p></noscript>
+      <div class="sp-a-visual">
+<!-- build:start-visual -->
+<figure class="pframe rs-k-flow"><div class="app"><div class="wbar"><span class="wbar-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start</span><span class="wbar-r"><span class="wbar-tag">Fig. 01</span></span></div>
+      <div class="reel-body">
+        <div class="rs-cols" data-step style="--i:0"><span>Your file</span><span>Read here</span><span>Found</span></div>
+        <div class="rs-flow">
+          <div class="rs-src" data-step style="--i:0"><span class="gtile gtile-ink gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><b>business-checking.csv</b><span>12 months · 1,846 lines</span></div>
+          <div class="rs-wires" aria-hidden="true">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="rs-wire" style="--i:0" d="M0 50 C 55 50, 45 16.7, 100 16.7" vector-effect="non-scaling-stroke"/><path class="rs-wire" style="--i:1" d="M0 50 C 55 50, 45 50, 100 50" vector-effect="non-scaling-stroke"/><path class="rs-wire" style="--i:2" d="M0 50 C 55 50, 45 83.3, 100 83.3" vector-effect="non-scaling-stroke"/></svg>
+            <span class="rs-chip" data-step style="--i:2;top:33.4%">monthly</span><span class="rs-chip" data-step style="--i:3;top:50%">+$80</span><span class="rs-chip" data-step style="--i:4;top:66.7%">fees</span>
+          </div>
+          <div class="rs-dests">
+            <div class="rs-dest" data-step style="--i:1"><p><b>Recurring charges</b></p><span>14 charges, $2,940 a month</span></div>
+            <div class="rs-dest" data-step style="--i:2"><p><b>Went up</b></p><span>Field software: $169 to $249</span></div>
+            <div class="rs-dest" data-step style="--i:3"><p><b>Card fees</b></p><span>$1,180 a month to the card processor</span></div>
+          </div>
+        </div>
+      </div>
+  <p class="reel-cap">Read in this browser, line by line. <b>What comes back, and what crept up.</b></p>
+  <div class="reel-foot"><span class="label label-box">An invented example</span></div>
+</div></figure><!-- /build:start-visual -->
       </div>
     </div>
 
@@ -202,12 +230,14 @@ html.returning #paid { display: block !important; }
     <div class="sp-b">
       <div class="sp-read">
         <div class="yours" id="bank" hidden>
+          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · your bank file</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
           <div class="yours-head"><h3>From your file</h3><span class="yours-note" id="bank-from"></span></div>
           <table class="yours-facts"><tbody id="bank-facts"></tbody></table>
           <p class="yours-note" id="bank-read"></p>
         </div>
 
         <div class="yours" id="reading" hidden>
+          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · your store's file</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
           <div class="yours-head"><h3>From your file</h3><span class="yours-note" id="reading-from"></span></div>
 
           <div id="knob" class="sp-lead" hidden>
@@ -232,6 +262,7 @@ html.returning #paid { display: block !important; }
         </div>
 
         <div class="yours" id="prices" hidden>
+          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · your five numbers</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
           <div class="yours-head"><h3>From your numbers</h3><span class="yours-note">Estimates, from the numbers you typed</span></div>
           <p class="yours-status" id="prices-revenue"></p>
           <p class="yours-status" id="prices-raise"></p>
@@ -241,13 +272,17 @@ html.returning #paid { display: block !important; }
         </div>
 
         <div class="yours" id="calls" hidden>
+          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · the calls, before you act</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
           <div class="yours-head"><h3>The calls we'd make first</h3></div>
           <ol class="yours-list" id="calls-list"></ol>
           <p class="yours-note">Each call is sealed before you act. Every move is yours to make.</p>
         </div>
       </div>
 
-      <div class="sp-pay" id="pay-block">
+      <div class="sp-pay closecard" id="pay-block">
+        <span class="gtile gtile-line gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span>
+        <p class="mono">Your Record</p>
+        <p class="cc-title">Every call sealed before you act.</p>
         <div class="cta">
           <button class="btn btn-lg" id="pay" type="button">Start my Record <span class="arrow" aria-hidden="true">→</span></button>
           <p class="lede" data-line><b>$1,000 a month.</b> Your card is charged when your first sealed call arrives. Cancel online.</p>

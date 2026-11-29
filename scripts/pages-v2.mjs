@@ -355,6 +355,17 @@ export function textPageBlocks() {
         ],
         total: { what: "Sealed range", value: `+${usd(pm.range[0])}–${n(pm.range[1])}`, money: true },
         caption: ["Written down with its dollars,", "before the move was made."] } }),
+    // the manifesto's method, on one of the invented shop's calls: called, made, measured
+    "manifesto-method": (() => {
+      const c = ex.calls.find((x) => x.call.startsWith(`${pm.job}, `));
+      if (!c || c.call !== `${pm.job}, ${usd(pm.from)} to ${usd(pm.to)}` || c.range.join() !== pm.range.join()) throw new Error("referee example: the price move is not one of its calls");
+      const hit = landed(c);
+      return V.worklist({ head: ["Step", "One call, start to grade", "State"], active: 2, label: ex.label, rows: [
+        { title: `Called: ${c.call}`, short: "Called", text: `${rangeText(c.range)} a month, sealed before the price changed.`, flag: { text: "Sealed", kind: "quiet" } },
+        { title: "Made: by the shop", short: "Made", text: "The shop raised its own price. Hubricon changed nothing.", flag: { text: "Owner", kind: "quiet" } },
+        { title: `Measured: +${usd(c.graded)} a month`, short: "Measured", text: `${c.kind}, on ${c.basis}: ${hit ? "inside" : "outside"} its range.`, flag: { text: hit ? "Landed" : "Missed", kind: hit ? "hit" : "miss" } },
+      ] });
+    })(),
     "your-data-visual": V.frame({ url: "hubricon.com/your-data",
       screen: { kind: "log", loading: { title: "Your data", done: "✓ yours", steps: ["six answers", "before you ask"] },
         lines: [
@@ -366,6 +377,42 @@ export function textPageBlocks() {
           { p: "✓", tone: "ok", t: "Who else touches it, by name." },
         ],
         caption: ["Your files hold your margins.", "Here is how they are kept."] } }),
+  };
+}
+
+/* ---------------------------------------------------------------------- /honesty ---- */
+/** How many of the brands modeled from public pages showed nothing worth fixing, as a bar (data/case-study.json). */
+export function honestyBlocks() {
+  const sel = json("data/case-study.json").selection;
+  const share = (sel.brands_silent / sel.brands_modeled) * 100;
+  const [y, m, d] = sel.measured_on.split("-").map(Number);
+  return {
+    "honesty-silence": `
+<figure class="vpiece silence">
+  <div class="vpiece-k"><span class="label label-box">Modeled from public data</span><span class="mono">Measured ${MON[m - 1].slice(0, 3)} ${d}, ${y}</span></div>
+  <p class="silence-big"><b>${n(sel.brands_silent)}</b> of ${n(sel.brands_modeled)}</p>
+  <div class="silence-bar" role="img" aria-label="${n(sel.brands_silent)} of ${n(sel.brands_modeled)}"><span style="width: ${share.toFixed(1)}%"></span></div>
+  <p class="silence-k">Amazon brands we modeled from public pages showed nothing worth fixing.</p>
+</figure>`,
+  };
+}
+
+/* ----------------------------------------------------------------------- /start ---- */
+/** /start's first screen opens on what a bank file becomes: the invented shop's statement, read in the
+    browser, its recurring charges, the one that crept up, its card fees. No money class (the page's one
+    blue is its headline's money word) and no link or button (the page names its own). */
+export function startBlocks() {
+  const ex = json("data/referee-example.json"), b = ex.bank;
+  return {
+    "start-visual": V.frame({ url: "hubricon.com/start", label: ex.label, fig: "Fig. 01",
+      screen: { kind: "flow", cols: ["Your file", "Read here", "Found"],
+        source: { glyph: "file", title: b.file, sub: `${b.months} months · ${n(b.lines)} lines` },
+        targets: [
+          { title: "Recurring charges", sub: `${b.recurring.count} charges, ${usd(b.recurring.monthly)} a month`, chip: "monthly" },
+          { title: "Went up", sub: `${b.crept.vendor}: ${usd(b.crept.from)} to ${usd(b.crept.to)}`, chip: `+${usd(b.crept.to - b.crept.from)}` },
+          { title: "Card fees", sub: `${usd(b.card_fees.monthly)} a month to ${b.card_fees.processor}`, chip: "fees" },
+        ],
+        caption: ["Read in this browser, line by line.", "What comes back, and what crept up."] } }),
   };
 }
 

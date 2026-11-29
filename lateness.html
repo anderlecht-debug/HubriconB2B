@@ -74,12 +74,14 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .tl.dark .chip { border-color: #2c3443; color: var(--night-ink-3); background: transparent; }
 
 /* 3 · why it is predictable */
-.why { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-8); align-items: start; margin-top: var(--s-7); }
-.why-points { list-style: none; display: grid; }
-.why-points li { padding: var(--s-5) 0; border-top: 1px solid var(--rule-2); }
-.why-points li:last-child { border-bottom: 1px solid var(--rule-2); }
-.why-points b { display: block; font-size: var(--t-20); letter-spacing: -0.018em; line-height: 1.3; }
-.why-points span { display: block; margin-top: var(--s-2); font-size: var(--t-16); color: var(--ink-2); }
+/* the three reasons as numbered cards in a row, the two figures side by side under them */
+.why { display: grid; gap: var(--s-6); margin-top: var(--s-7); }
+.why-points { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.why-points li { position: relative; display: grid; align-content: start; gap: var(--s-3); padding: var(--s-5); border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); }
+.why-points .mono-n { position: absolute; top: var(--s-5); right: var(--s-5); font-size: 11px; color: var(--ink-3); }
+.why-points b { display: block; margin-top: var(--s-2); font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-24); letter-spacing: -0.015em; line-height: 1.15; }
+.why-points span:not(.gtile):not(.mono-n) { display: block; font-size: var(--t-16); color: var(--ink-2); }
+.why .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .eb { list-style: none; display: grid; gap: var(--s-4); }
 .eb-row { display: grid; grid-template-columns: 15ch minmax(0, 1fr) 6ch; align-items: center; gap: var(--s-3); font-size: var(--t-14); }
 .eb-row .who { color: var(--ink-2); line-height: 1.3; }
@@ -105,8 +107,10 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .sample tr:last-child td { border-bottom: 0; }
 .sample-cap { padding: var(--s-2) var(--s-3); font-size: var(--t-12); color: var(--ink-3); border-top: 1px solid var(--rule); }
 .honest { margin-top: var(--s-6); padding: var(--s-5); border: 1px solid var(--rule-2); border-radius: var(--radius); }
-.honest p { font-size: var(--t-16); color: var(--ink-2); }
-.honest p + p { margin-top: var(--s-3); }
+.honest p { position: relative; padding-left: 42px; font-size: var(--t-16); color: var(--ink-2); }
+.honest p > .gtile { position: absolute; left: 0; top: 0; }
+.honest p + p { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+.honest p + p > .gtile { top: var(--s-4); }
 .offer-go { margin-top: var(--s-6); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-6); }
 .offer-go .cta { margin-top: 0; }
 
@@ -118,7 +122,8 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .foot-min a { color: var(--ink-3); }
 
 @media (max-width: 960px) {
-  .hero-grid, .why, .offer-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+  .hero-grid, .offer-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+  .why-points, .why .figs { grid-template-columns: minmax(0, 1fr); }
   .timeline { grid-template-columns: minmax(0, 1fr); }
   .tl + .tl { border-left: 0; border-top: 1px solid var(--rule); }
   .tl { min-height: 0; }
@@ -321,9 +326,9 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
     </dl>
     <div class="why">
       <ol class="why-points">
-        <li><b>Your supplier makes product for many brands besides you.</b><span>When their orders pile up, yours waits. The waiting grows much faster than the workload: at 90% busy, an order waits about nine times as long as at 50%. Move the slider in Fig. 1 and watch it happen, or see it across 200 factories in Fig. 2.</span></li>
-        <li><b>No single brand can see how busy a supplier is.</b><span>Small brands often share suppliers, and US customs records show it. When those brands pool their order dates, the backlog shows up in the data. You don't need to visit a factory or know anyone there. Your order dates are enough.</span></li>
-        <li><b>A supplier that's running late stays late.</b><span>In our simulation, a supplier above 80% busy was still about as late three months later (correlation 0.67). Below 70% busy, a reading told you nothing after a month. So the suppliers that hurt you most are the ones that can be forecast.</span></li>
+        <li><span class="mono-n" aria-hidden="true">01</span><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 6a3.2 3.2 0 0 1 0 6.2M17.5 14.5c2 .7 3.2 2.4 3.5 5"/></svg></span><b>Your supplier makes product for many brands besides you.</b><span>When their orders pile up, yours waits. The waiting grows much faster than the workload: at 90% busy, an order waits about nine times as long as at 50%. Move the slider in Fig. 1 and watch it happen, or see it across 200 factories in Fig. 2.</span></li>
+        <li><span class="mono-n" aria-hidden="true">02</span><span class="gtile gtile-ink gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg></span><b>No single brand can see how busy a supplier is.</b><span>Small brands often share suppliers, and US customs records show it. When those brands pool their order dates, the backlog shows up in the data. You don't need to visit a factory or know anyone there. Your order dates are enough.</span></li>
+        <li><span class="mono-n" aria-hidden="true">03</span><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><b>A supplier that's running late stays late.</b><span>In our simulation, a supplier above 80% busy was still about as late three months later (correlation 0.67). Below 70% busy, a reading told you nothing after a month. So the suppliers that hurt you most are the ones that can be forecast.</span></li>
       </ol>
       <div class="figs">
       <figure class="exhibit fan">
@@ -413,8 +418,8 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
       <h2>A free lateness report on your own suppliers.</h2>
       <p class="lede">Send three dates for each of your recent orders. You get back how late each supplier really runs against what it promised, when in the year it slips, and, where other brands use the same supplier, how backed up it is right now.</p>
       <div class="honest">
-        <p><b>We built it. We prove it with your numbers.</b> The engine is built and was tested on 60 simulated suppliers. Every report is then scored against what your orders really did, so the proof comes from real orders, not from us. Your report starts from your own orders. A pooled reading appears where enough brands share a supplier, and the report says which one you're getting.</p>
-        <p><b>Your data.</b> Your orders, your brand's name and who your suppliers are are never shown or sold to anyone. Your dates only go into an anonymous combined reading for each supplier, and that reading appears only once at least three brands contribute, so no one can work backwards to yours. Ask, and we delete your data.</p>
+        <p><span class="gtile gtile-line gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><b>We built it. We prove it with your numbers.</b> The engine is built and was tested on 60 simulated suppliers. Every report is then scored against what your orders really did, so the proof comes from real orders, not from us. Your report starts from your own orders. A pooled reading appears where enough brands share a supplier, and the report says which one you're getting.</p>
+        <p><span class="gtile gtile-line gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span><b>Your data.</b> Your orders, your brand's name and who your suppliers are are never shown or sold to anyone. Your dates only go into an anonymous combined reading for each supplier, and that reading appears only once at least three brands contribute, so no one can work backwards to yours. Ask, and we delete your data.</p>
       </div>
       <div class="offer-go">
         <div class="cta"><a class="btn btn-lg" href="#yours">Build your report now <span class="arrow" aria-hidden="true">→</span></a></div>
