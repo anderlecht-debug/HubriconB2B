@@ -41,8 +41,6 @@ button.copy:hover { background: var(--paper-2); }
 .perm b { color: var(--ink); }
 .why, .fallback { font-size: var(--t-14); color: var(--ink-2); margin-top: var(--s-3); max-width: 62ch; }
 .why b, .fallback b { color: var(--ink); }
-.calendly-mount { min-height: 660px; margin-top: var(--s-4); border-radius: 8px; overflow: hidden; }
-.cal-fallback { font-size: var(--t-14); margin-top: var(--s-2); }
 .timeline { display: grid; margin-top: var(--s-4); }
 .t-step { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: var(--s-4); padding-block: var(--s-3); border-top: 1px solid var(--rule); font-size: var(--t-16); }
 .t-step:first-child { border-top: 0; }
@@ -147,15 +145,14 @@ footer { margin-top: var(--s-8); border-top: 1px solid var(--rule); padding-top:
   </div>
 
   <div class="panel">
-    <span class="step-no">Step 3 · Put your kickoff on the calendar</span>
-    <h2>Book the kickoff. See your plan.</h2>
+    <span class="step-no">Step 3 · Your kickoff</span>
+    <h2>Set the kickoff. See your plan.</h2>
     <p>Forty-five minutes. Your first full read is where it starts: on the call you see the 90-day plan drafted
     from it, your quarterly targets and the three or four moves that get there. We set your standing mandate:
     which moves we make without asking, and exactly where your veto sits. And before any move, we go through how
     your Record counts a dollar (<a href="/terms#how-a-dollar-counts">terms §3</a>), so the rules are agreed while
     there is no number on it.</p>
-    <div class="calendly-mount" id="cal-mount"></div>
-    <p class="cal-fallback">Calendar not loading? <a id="cal-link" href="https://calendly.com/hubricon/new-meeting" rel="noopener">Book directly here.</a></p>
+    <p class="fallback">Reply to the letter that confirmed your yes to set the time.</p>
   </div>
 
   <div class="panel">
@@ -243,31 +240,6 @@ document.getElementById("copy-btn").addEventListener("click", async () => {
   }
   setTimeout(() => { btn.textContent = "Copy email"; }, 2400);
 });
-
-/* Calendly inline, same loader pattern as the landing page.
-   The kickoff is its own 45-minute Calendly event named "Kickoff"; Calendly kept its
-   auto-generated slug "new-meeting" when it was renamed. */
-const KICKOFF_URL = "https://calendly.com/hubricon/new-meeting";
-document.getElementById("cal-link").href = KICKOFF_URL;
-(function(){
-  const css = document.createElement("link");
-  css.rel = "stylesheet";
-  css.href = "https://assets.calendly.com/assets/external/widget.css";
-  document.head.appendChild(css);
-  const s = document.createElement("script");
-  s.src = "https://assets.calendly.com/assets/external/widget.js";
-  s.async = true;
-  s.onload = () => {
-    if (window.Calendly){
-      window.Calendly.initInlineWidget({
-        url: KICKOFF_URL + "?hide_gdpr_banner=1&background_color=f5f6f8&text_color=0a0e17&primary_color=0a0e17",
-        parentElement: document.getElementById("cal-mount"),
-        resize: true,
-      });
-    }
-  };
-  document.body.appendChild(s);
-})();
 </script>
 </body>
 </html>

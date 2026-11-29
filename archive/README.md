@@ -16,5 +16,6 @@ deleted. Nothing here is deployed (`.vercelignore`), and `/teardown` redirects h
 | `welcome.mp4` | The founder's welcome video, played on /apply and /welcome | The spec keeps the face off camera; no page plays it now |
 | `apply-2026-11-28.html` | /apply on the one design system: the four-question gate, then the 20-minute call booked in an embedded Calendly, and the panel of what to have ready | Retired 2026-11-28. Hagen: "get rid of Calendly. It does not have a place on our site anymore. Not until I get capital." The offer is $1,000 a month, paid on the page at /start, with no call and no calendar. `/apply` redirects permanently to `/start` (`vercel.json`) |
 | `apply-page-test-2026-11-28.mjs` | `scripts/apply-page.test.mjs`, the tests that held /apply's prep panel to what /call reads | Retired with the page on 2026-11-28. Renamed so `node --test` does not pick it up; it reads files that are no longer at its paths |
+| `welcome-loom-script.md` | `reports/welcome-loom-script.md`, the narration for `welcome.mp4`, the welcome video | Retired 2026-11-28 with Calendly: its kickoff scene circled a date on the Calendly scheduler /welcome no longer embeds. The video it narrates was already retired (above), and the Teardown it promised is killed |
 
 `/method`, `/how-it-works` and `/sample-teardown` redirect home (`vercel.json`).
