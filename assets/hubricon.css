@@ -1981,6 +1981,13 @@ html:not(.v-js) .segmented { display: none; }
 .vcard-1 > .gtile { grid-row: auto; }
 .vcard-1 > b { font-size: var(--t-18); }
 @media (max-width: 640px) { .vcards { grid-template-columns: minmax(0, 1fr); } }
+/* a note under a figure, as a card: its glyph, its bold lead as the title, the sentence under it */
+.note-card { position: relative; padding: var(--s-5) var(--s-5) var(--s-5) calc(var(--s-5) + 44px); border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); }
+.problem-grid p.note-card { font-size: var(--t-16); line-height: 1.6; color: var(--ink-2); }
+.note-card > .gtile { position: absolute; left: var(--s-5); top: var(--s-5); }
+.note-card > b { display: block; margin-bottom: var(--s-2); font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-24); line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); }
+.problem-grid:has(> .note-card) { gap: 14px; }
+.problem-grid + .problem-grid:has(> .note-card) { margin-top: 14px; }
 
 /* -- the close card --------------------------------------------------------------------------- */
 .closecard { display: grid; justify-items: center; gap: var(--s-3); padding: clamp(44px, 6vw, 84px) clamp(20px, 4vw, 56px); border: 1px solid var(--rule-2); border-radius: 18px; background: var(--paper-2); text-align: center; }
