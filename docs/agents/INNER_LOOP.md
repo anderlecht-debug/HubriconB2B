@@ -64,15 +64,17 @@ that disagrees with the files beside it.
 
 ## The caps (O7)
 
-- **3 checker passes** on any one text. A text still failing at the third is stuck.
+- **3 checker passes** on any one text in one round. A send-back starts a new round. A text still
+  failing at the third pass of its round is stuck.
 - **2 red-team send-backs** in a run. A third "fix first" is stuck.
 
 A stuck run is finished with `record_run.py <run> finish --status stuck`. It writes a line in
 `runs/ALERTS.md`, and it goes to Hagen with the last verdict table. Nobody raises a cap to
 get a run through. Stuck runs above 1 in 10 mean the cap or the agents need work.
 
-A send-back uses up passes: a note that failed once, was fixed, and is revised after a
-send-back is on its third pass. Fix everything the rule list names before logging again.
+A send-back starts a new round of checker passes for every text, so the red team can re-write its
+verdict and the author can revise a note after each send-back (correction C7). Inside a round, fix
+everything the rule list names before logging again; a dry run without `--log` costs nothing.
 
 ## When the loop is clean
 

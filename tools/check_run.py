@@ -326,6 +326,19 @@ def checker_passes(folder: Path) -> dict[str, list[dict]]:
     return grouped
 
 
+def rounds(entries: list[dict], send_back_at: list) -> list[list[dict]]:
+    """A text's passes split into rounds: each red-team send-back starts a new round (O7's cap of
+    three checker passes is per text per round, so a red team that re-writes its verdict after a
+    send-back is not out of passes; corrections C7)."""
+    cuts = sorted(t for t in (parse_time(x) for x in send_back_at or []) if t is not None)
+    split: list[list[dict]] = [[] for _ in range(len(cuts) + 1)]
+    for entry in entries:
+        at = parse_time(entry.get("at"))
+        index = sum(1 for cut in cuts if at is not None and at >= cut)
+        split[index].append(entry)
+    return split
+
+
 def check_view_label(r: Report, run: dict) -> None:
     """Made-up or public data says so on the first line of anything a client could be shown."""
     label = new_run.NOT_A_RESULT.get(run["data_kind"])
@@ -339,14 +352,20 @@ def check_view_label(r: Report, run: dict) -> None:
 def check_loop(r: Report, run: dict) -> None:
     status = run["status"]
     passes = checker_passes(r.folder)
-    most = max((len(entries) for entries in passes.values()), default=0)
-    derive(r, run["loop"], "checker_passes", most, "loop.checker_passes")
     send_backs = run["loop"]["red_team_send_backs"]
     if not isinstance(send_backs, int) or isinstance(send_backs, bool) or send_backs < 0:
         r.problem("schema", "`loop.red_team_send_backs` is not a whole number from 0")
         send_backs = 0
+    send_back_at = run["loop"].get("send_back_at")
+    if send_back_at is not None and (not isinstance(send_back_at, list) or len(send_back_at) != send_backs
+                                     or any(parse_time(t) is None for t in send_back_at)):
+        r.problem("schema", "`loop.send_back_at` holds one UTC time per send-back")
+        send_back_at = None
+    by_round = {target: rounds(entries, send_back_at or []) for target, entries in passes.items()}
+    most = max((len(entries) for split in by_round.values() for entries in split), default=0)
+    derive(r, run["loop"], "checker_passes", most, "loop.checker_passes")
     if most > MAX_CHECKER_PASSES:
-        r.problem("caps", f"{most} checker passes on one text: the cap is {MAX_CHECKER_PASSES} (O7)")
+        r.problem("caps", f"{most} checker passes on one text in one round: the cap is {MAX_CHECKER_PASSES} (O7)")
     if send_backs > MAX_SEND_BACKS:
         r.problem("caps", f"{send_backs} red-team send-backs: the cap is {MAX_SEND_BACKS} (O7)")
 
@@ -359,9 +378,10 @@ def check_loop(r: Report, run: dict) -> None:
             r.problem("verdict", f"verdict.md:{f.line}: {f.message}")
 
     capped = []
-    for target, entries in sorted(passes.items()):
+    for target, split in sorted(by_round.items()):
+        entries = next((x for x in reversed(split) if x), [])
         if len(entries) >= MAX_CHECKER_PASSES and entries[-1]["exit"] != 0:
-            capped.append(f"`{target}` still fails after {len(entries)} checker passes")
+            capped.append(f"`{target}` still fails after {len(entries)} checker passes in its last round")
     if send_backs >= MAX_SEND_BACKS and verdict != "ship":
         capped.append(f"the red team has sent the work back {send_backs} times and has not said ship")
     if capped and status != "stuck":
