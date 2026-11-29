@@ -7,6 +7,7 @@
     python3 tools/check_run.py --tracked              exit 1 if git tracks any file under runs/ or brands/
     python3 tools/check_run.py <run-folder> --seal VALUE LOW HIGH NAIVE
                                                       seal the run's dollar prediction before the outcome
+    python3 tools/check_run.py <run-folder> --trace   only: is every number in the client view in the notes?
 
 Prints one line per problem, `<run>: [<rule>] <what is wrong>`, one per alert, and exits 0
 only when the run is valid. Exit 1 means it is not, exit 2 means the command itself was wrong.
@@ -38,6 +39,12 @@ GitHub issue is opened (O12). The kinds:
 A run is clean when it is valid, its status is `ok` (the last checker pass on every text
 exits 0 and the red team's verdict is `ship`, inside the caps) and it raises no alert. The
 outer loop stays locked until 5 runs in a row are clean, across at least 2 datasets or clients.
+
+The agents' notes of a run are `notes/<agent>.md`, one per authoring agent, and the red team
+reviews those, not the client view. So when a run has notes, two more rules hold (rules `notes`
+and `trace`): every note has a logged checker pass, and every number in `client_view.md` is a
+number in a note, as written there or rounded from it. Whoever writes the client view may
+translate a number into plain words. They may never compute a new one, because nobody checked it.
 
 The seal is a SHA-256 over the prediction, the run and the time. It shows the prediction was
 not edited afterwards. It does not show when it was made: there is no outside timestamp yet
@@ -387,6 +394,62 @@ def check_loop(r: Report, run: dict) -> None:
         if lines:
             what = "a reorder point without its service level and inputs" if rule == "rop" else "a lead time with no label"
             r.alert(rule, f"client_view.md line {', '.join(lines)}: {what}")
+
+
+# --------------------------------------------------------------------------------------
+# The notes: what the red team reviewed, and the only place a client number may come from
+# --------------------------------------------------------------------------------------
+
+NOTES_DIR = "notes"
+
+
+def notes(folder: Path) -> list[Path]:
+    """The agents' notes of a run, `notes/<agent>.md`."""
+    return sorted((folder / NOTES_DIR).glob("*.md")) if (folder / NOTES_DIR).is_dir() else []
+
+
+def rounds_to(shown: float, written: float) -> bool:
+    """Whether `shown` is `written`, as it stands or rounded (to a figure count or to cents)."""
+    def close(a: float, b: float) -> bool:
+        return abs(a - b) <= 1e-9 * max(1.0, abs(a), abs(b))
+    if close(shown, written):
+        return True
+    if any(close(shown, round(written, places)) for places in (0, 1, 2)):
+        return True
+    return any(close(shown, float(f"{written:.{figures}g}")) for figures in range(1, 7))
+
+
+def untraced(folder: Path) -> list[dict]:
+    """The numbers in the client view that are in no note."""
+    written = [n["value"] for path in notes(folder) for n in agent_check.numbers_in(read(path)) if n["value"] is not None]
+    return [
+        n for n in agent_check.numbers_in(read(folder / "client_view.md"))
+        if n["value"] is not None and not any(rounds_to(n["value"], value) for value in written)
+    ]
+
+
+def check_trace(r: Report, run: dict) -> None:
+    """With notes in the folder: each was checked, and the client view holds no number of its own."""
+    files = notes(r.folder)
+    if not files:
+        return
+    passes = checker_passes(r.folder)
+    ran = {e.get("agent") for e in run["agents_run"] if isinstance(e, dict)}
+    for path in files:
+        if path.stem not in agent_check.AGENTS:
+            r.problem("notes", f"{NOTES_DIR}/{path.name}: a note is named after the agent that wrote it, e.g. {NOTES_DIR}/factory-physicist.md")
+            continue
+        if path.stem not in ran:
+            r.problem("notes", f"{NOTES_DIR}/{path.name}: {path.stem} is not in `agents_run`")
+        if not any(target.split(" ")[0] == path.name for target in passes):
+            r.problem(
+                "notes",
+                f"{NOTES_DIR}/{path.name} has no checker pass: run agent_check.py {NOTES_DIR}/{path.name} --agent {path.stem} --log checker.txt",
+            )
+    if run["status"] != "ok":
+        return
+    for n in untraced(r.folder):
+        r.problem("trace", f"client_view.md:{n['line']}: `{n['text']}` is in no note under {NOTES_DIR}/: the client view computes nothing new")
 
 
 def check_numbers(r: Report, run: dict, write: bool) -> None:
@@ -741,6 +804,7 @@ def check(folder: Path, write: bool = True, cache: dict | None = None) -> Report
     if finished:
         check_loop(r, run)
         check_numbers(r, run, write)
+        check_trace(r, run)
         check_cost(r, run)
         check_diff(r, run)
     check_separation(r, cache if cache is not None else {})
@@ -884,6 +948,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--all", nargs="?", const="runs", metavar="ROOT", help="check every run under ROOT (default: runs)")
     parser.add_argument("--tracked", action="store_true", help="fail if git tracks any file under runs/ or brands/")
     parser.add_argument("--seal", nargs=4, type=float, metavar=("VALUE", "LOW", "HIGH", "NAIVE"), help="seal the dollar prediction")
+    parser.add_argument("--trace", action="store_true", help="only list the client view's numbers that are in no note")
     parser.add_argument("--no-write", action="store_true", help="change nothing: no computed fields, no alerts")
     args = parser.parse_args(argv)
 
@@ -925,6 +990,15 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         print(f"sealed {folder}: {sealed}")
         return 0
+    if args.trace:
+        if not notes(folder):
+            print(f"check_run: {folder}: no notes under {NOTES_DIR}/", file=sys.stderr)
+            return 2
+        missing = untraced(folder)
+        for n in missing:
+            print(f"{folder}: [trace] client_view.md:{n['line']}: `{n['text']}` is in no note under {NOTES_DIR}/")
+        print(f"{'FAIL ' if missing else 'OK   '} {folder}: {len(missing)} number(s) in the client view that are in no note")
+        return 1 if missing else 0
     r = check(folder, not args.no_write)
     print("\n".join(report_lines(r, str(folder))))
     if not r.valid:
