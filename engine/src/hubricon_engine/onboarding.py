@@ -14,7 +14,7 @@ import re
 import secrets
 from datetime import date, datetime, timedelta, timezone
 
-from . import lifecycle, notify
+from . import lifecycle, notify, selfserve
 
 TOKEN_LIFETIME_DAYS = 90
 INTAKE_BASE_URL = os.environ.get("INTAKE_BASE_URL", "https://www.hubricon.com")
@@ -280,10 +280,12 @@ def proving_month(client: dict) -> dict | None:
     ends the day before the same date next month. None before a yes."""
     from . import monthly
     started = client.get("retainer_started_at")
-    if not started:
-        return None
+    if not started or selfserve.is_self_serve(client):
+        return None         # the card plan has no Proving Month and no free month
     start = date.fromisoformat(str(started)[:10])
-    free = int(client.get("free_months") or 1)
+    free = selfserve.free_months(client)
+    if free < 1:
+        return None
     first = monthly.billing_months(client, start)[0]
     last_free = monthly.billing_months(client, monthly.add_months(start, free - 1))[-1]
     return {"start": first["start"], "end": first["end"], "free_end": last_free["end"], "free_months": free}
@@ -328,6 +330,8 @@ def deliver_agreed(db, client: dict, live: bool = True, now: datetime | None = N
     now = now or datetime.now(timezone.utc)
     if (client.get("plan") or "retainer") == "recovery":
         return False, "on Recovery Only, so there is no Proving Month to confirm"
+    if selfserve.is_self_serve(client):
+        return False, "on the card plan, so there is no Proving Month to confirm"
     st = lifecycle.stage(client, None, now)
     if not lifecycle.may_send(st, "agreed"):
         return False, f"their stage is {st}, not agreed"
@@ -563,8 +567,11 @@ def _agreed_blocks(c: dict, p: str, link: str, welcome: str, portal: str) -> lis
     return blocks
 
 
-def _read_ready_close(stage: str | None, call_at) -> str:
-    """The first read's last line, for where the client stands."""
+def _read_ready_close(stage: str | None, call_at, card: bool = False) -> str:
+    """The first read's last line, for where the client stands. The card plan
+    (selfserve.py) was never on a call and Hubricon changes nothing for them."""
+    if card:
+        return selfserve.READ_READY_CLOSE
     if stage == "booked":
         return ("We go through it together on your call"
                 + (f", {fmt_when(call_at)}." if call_at else ".")
@@ -657,7 +664,7 @@ def email_spec(kind: str, first_name: str | None, link: str, portal_url: str | N
                        "Your Profit Record starts today at $0: the baseline is recorded before anything is "
                        "touched, so every later move is measured against it.")},
                 *([{"p": missing}] if missing else []),
-                {"p": _read_ready_close(ctx.get("stage"), ctx.get("call_at"))},
+                {"p": _read_ready_close(ctx.get("stage"), ctx.get("call_at"), bool(ctx.get("card_plan")))},
             ],
         }
     if kind == "downsell":

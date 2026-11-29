@@ -147,7 +147,7 @@ input[type=month], input[type=date], select { font: var(--regular) var(--t-14) /
 
     <h2 class="send-head">Send what is missing</h2>
     <p class="sub">Files upload straight into an isolated, encrypted store — nothing is sent by email.
-    Add what you have; you can reopen this link to send the rest (it expires after 90 days).
+    Add what you have; you can reopen this link to send the rest<span id="link-life"> (it expires after 90 days)</span>.
     Every card's dates are already filled in to match the export it asks for — change them if you exported a
     different span, because anything outside the dates you give us is ignored.</p>
     <!-- What the first full read waits for, on this client's platform: filled from the core set
@@ -593,7 +593,7 @@ function renderLine(status){
   step("Files", allIn ? "Core files in" : `${f.count} of ${f.of} core files in`, allIn ? "done" : "now");
   if (status.first_read){
     if (status.first_read.published_at) step("First full read", `Published ${shortDay(status.first_read.published_at)}`, "done", "in Hubricon");
-    else step("First full read", "When your core files are in, or 24 hours after your last upload", allIn ? "now" : "next");
+    else step("First full read", status.card_plan ? "After your files are read" : "When your core files are in, or 24 hours after your last upload", allIn ? "now" : "next");
   }
   if (status.proving_month){
     const pm = status.proving_month;
@@ -668,7 +668,7 @@ const CORE_NAMES = { business_report: "Sales & traffic by product", sku_economic
 const CORE_DEFAULT = { amazon: ["business_report", "sku_economics"], shopify: ["shopify_orders", "shopify_products"] };
 CORE_DEFAULT.both = [...CORE_DEFAULT.amazon, ...CORE_DEFAULT.shopify];
 const and = (xs) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
-function renderCore(core, platform){
+function renderCore(core, platform, cardPlan){
   const list = (core && core.length ? core : CORE_DEFAULT[platform] || CORE_DEFAULT.amazon).filter((t) => CORE_NAMES[t]);
   const amazon = list.filter((t) => !t.startsWith("shopify_")), shopify = list.filter((t) => t.startsWith("shopify_"));
   const named = amazon.length && shopify.length
@@ -677,15 +677,20 @@ function renderCore(core, platform){
   const count = ["No file", "One file", "Two files", "Three files", "Four files"][list.length] || `${list.length} files`;
   $("#core-note").innerHTML = "";
   const b = el("b", null, `${count} start your first full read: ${named}.`);
-  $("#core-note").append(b, document.createTextNode(" It is written when they are in, or 24 hours after your last upload, " +
-    "whichever comes first, and says what it could not see. The rest sharpen the numbers: send what you have, and reopen this link for the rest."));
+  // The card plan (status.card_plan, lib/intake.js) is promised no time for the first read.
+  $("#core-note").append(b, document.createTextNode((cardPlan
+    ? " It is written after they are read, and says what it could not see."
+    : " It is written when they are in, or 24 hours after your last upload, whichever comes first, and says what it could not see.") +
+    " The rest sharpen the numbers: send what you have, and reopen this link for the rest."));
 }
 
 let PLATFORM = "amazon";
 function render(data){
   renderLine(data.status);
   renderFiles(data.cards, data.status?.files?.core);
-  renderCore(data.status?.files?.core, PLATFORM);
+  renderCore(data.status?.files?.core, PLATFORM, Boolean(data.status?.card_plan));
+  // A card-plan link is minted for a year (lib/provision.js TOKEN_DAYS), so the 90 days is not said.
+  if (data.status?.card_plan) $("#link-life").textContent = "";
 }
 
 /* --- does this file look like the export the card asked for? -------------

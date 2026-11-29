@@ -13,6 +13,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import Stripe from "stripe";
 import { WEBHOOK_EVENTS } from "../lib/stripe_events.js";
+import { CARD_PRODUCT, portalProblems } from "../lib/checkout.js";
 
 const ENV_FILE = new URL("../.env", import.meta.url);
 
@@ -29,8 +30,8 @@ function remember(name, value) {
 const key = process.env.STRIPE_SECRET_KEY;
 if (!key) {
   console.error("Set STRIPE_SECRET_KEY before running. A restricted key needs write access to Products, " +
-                "Prices, Webhook Endpoints, Customers, Subscriptions, Invoices and Credit Notes, and read " +
-                "access to Payment Method Configurations.");
+                "Prices, Webhook Endpoints, Customers, Subscriptions, Invoices, Credit Notes, Checkout " +
+                "Sessions and Customer portal, and read access to Payment Method Configurations.");
   process.exit(1);
 }
 const stripe = new Stripe(key);
@@ -84,6 +85,49 @@ if (!price) {
 }
 check(true, `price ${price.id}: $6,000.00 a month`);
 if (remember("STRIPE_PRICE_ID", price.id)) console.log("STRIPE_PRICE_ID written to .env");
+
+// The card offer on /start (plan self_serve, lib/checkout.js): its own product,
+// because Stripe's card page prints the product's name and description, and the
+// retainer's promise a month must clear a fee is untrue for a card charged monthly.
+let cardProduct = products.find((p) => p.name === CARD_PRODUCT.name);
+if (!cardProduct) {
+  cardProduct = await stripe.products.create({ name: CARD_PRODUCT.name, description: CARD_PRODUCT.description });
+  console.log("Created card product:", cardProduct.id);
+} else if (cardProduct.description !== CARD_PRODUCT.description) {
+  cardProduct = await stripe.products.update(cardProduct.id, { description: CARD_PRODUCT.description });
+  console.log("Card product description brought up to date:", cardProduct.id);
+} else {
+  console.log("Card product already exists:", cardProduct.id);
+}
+let cardPrice = (await stripe.prices.list({ product: cardProduct.id, active: true, limit: 100 })).data.find(
+  (p) => p.unit_amount === CARD_PRODUCT.unit_amount && p.recurring?.interval === "month" && p.currency === "usd"
+);
+if (!cardPrice) {
+  cardPrice = await stripe.prices.create({
+    product: cardProduct.id,
+    unit_amount: CARD_PRODUCT.unit_amount,
+    currency: "usd",
+    recurring: { interval: "month" },
+    nickname: CARD_PRODUCT.nickname,
+  });
+  console.log("Created card price:", cardPrice.id);
+} else {
+  console.log("Card price already exists:", cardPrice.id);
+}
+check(true, `card price ${cardPrice.id}: $${(CARD_PRODUCT.unit_amount / 100).toLocaleString("en-US")}.00 a month, product "${cardProduct.name}"`);
+if (remember("STRIPE_CHECKOUT_PRICE_ID", cardPrice.id)) console.log("STRIPE_CHECKOUT_PRICE_ID written to .env");
+
+// The cancel link (api/billing.js) opens the default customer portal on
+// "cancel this subscription". Read, never changed: the dashboard owns it.
+try {
+  const [portal] = (await stripe.billingPortal.configurations.list({ is_default: true, limit: 1 })).data;
+  const problems = portalProblems(portal);
+  check(problems.length === 0, problems.length ? problems.join("; ")
+        : "customer portal: cancels at the end of the paid month, no plan switching");
+} catch (err) {
+  checks.push(`  ??   could not read the customer portal (${err.message.slice(0, 80)}); confirm Settings → Billing → ` +
+              "Customer portal: Cancel subscriptions on, at the end of the billing period, Switch plans off");
+}
 
 // The endpoint pins the SDK's API version at creation, so event payloads come
 // in the shape lib/stripe_events.js and the engine (billing.STRIPE_VERSION) read.
@@ -155,7 +199,10 @@ Then, from .env (values never go in chat or in the repo):
        gh secret set STRIPE_PRICE_ID --env Production --body ${price.id}
 
   2. Vercel (hubricon-b2-b, Production): STRIPE_SECRET_KEY (it places the hold,
-     so it needs Invoices: write) and STRIPE_WEBHOOK_SECRET, then a redeploy.
+     so it needs Invoices: write), STRIPE_WEBHOOK_SECRET, and for the card offer
+     STRIPE_CHECKOUT_PRICE_ID and CHECKOUT_TOKEN_SECRET, then a redeploy
+     (npm run vercel:stripe copies all four). The pay button answers "not
+     switched on" until every one of them is there.
 
   3. Then: cd engine && uv run hubricon promises
 

@@ -28,7 +28,7 @@ import re
 import secrets
 from datetime import datetime, timedelta, timezone
 
-from . import billing, onboarding, outbound
+from . import billing, onboarding, outbound, selfserve
 from . import value as valuemod
 
 SITE = os.environ.get("INTAKE_BASE_URL", "https://www.hubricon.com")
@@ -165,6 +165,11 @@ def ask_if_due(db, client: dict, ledger: dict, claims: list[dict], send: bool) -
     """The blocks to append to this Issue's email, or []. Mints the consent
     token only when the mail will actually go, so a rehearsal leaves no
     stray links behind."""
+    if selfserve.is_self_serve(client):
+        # The ask is written for the old offer: it prices the reward as "your
+        # free month" and promises "your next month is on us". The card plan
+        # has neither, and nothing here credits a card subscription.
+        return []
     consents = db.table("consents").select("*").eq("client_id", client["id"]).execute().data
     if not ask_due(ledger, claims, consents) or touched(db, client["id"]):
         return []
@@ -261,7 +266,7 @@ def credit_referrer(db, referred: dict, stripe=None) -> dict | None:
              idempotency_key=f"referral-{referred['id']}")
         how = "credited against the next invoice"
     else:
-        db.table("clients").update({"free_months": int(referrer.get("free_months") or 1) + 1}) \
+        db.table("clients").update({"free_months": selfserve.free_months(referrer) + 1}) \
             .eq("id", rid).execute()
         how = "added as a further free month"
     db.table("clients").update({"referral_credit_applied_at": _now()}).eq("id", referred["id"]).execute()

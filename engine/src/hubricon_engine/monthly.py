@@ -36,7 +36,7 @@ from __future__ import annotations
 from calendar import monthrange
 from datetime import date, timedelta
 
-from . import measurement
+from . import measurement, selfserve
 
 # A month is measured once its exports can have landed: this many days after
 # it ends. The result then stands (disputes aside); it is never re-run.
@@ -66,7 +66,7 @@ def billing_months(client: dict, today: date) -> list[dict]:
     if not started:
         return []
     start = date.fromisoformat(str(started)[:10])
-    free = int(client.get("free_months") or 1)
+    free = selfserve.free_months(client)
     out = []
     k = 0
     while True:

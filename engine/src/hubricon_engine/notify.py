@@ -102,7 +102,8 @@ SEAL_NOTE = ("The seal beside each move is its fingerprint on your Profit Record
 
 
 def directive_email_body(client: dict, directives: list[dict], closes_at, portal_url: str,
-                         record_line: str | None = None, seals: dict | None = None) -> tuple[str, str]:
+                         record_line: str | None = None, seals: dict | None = None,
+                         card: bool = False) -> tuple[str, str]:
     """The notice terms.html §6 promises: every planned correction, with its
     expected dollars, BEFORE it goes live, and how to stop it.
 
@@ -117,7 +118,11 @@ def directive_email_body(client: dict, directives: list[dict], closes_at, portal
 
     A client who sells on both stores is sent one notice per store; each says
     which store its moves are in (channels.store_place, from the moves' own
-    channel). A one-store client's notice reads exactly as before."""
+    channel). A one-store client's notice reads exactly as before.
+
+    `card` is the card plan (selfserve.py): Hubricon makes none of these moves,
+    so the notice lists them as the owner's to make, with no window and no
+    mandate, and says what their yes means (they made it)."""
     standing = [d for d in directives if d.get("mandate") == "standing"]
     place = channels.store_place(client.get("platform"),
                                  next((d.get("channel") for d in directives if d.get("channel")), None))
@@ -130,6 +135,20 @@ def directive_email_body(client: dict, directives: list[dict], closes_at, portal
         if seals.get(d.get("id")):
             parts.append(f"seal {seals[d.get('id')]}")
         return d["action_text"] + (f" ({' · '.join(parts)})" if parts else "")
+
+    if card:
+        from . import selfserve
+        from .issue import EXPLICIT_LAPSE_DAYS
+        blocks = [{"p": selfserve.moves_intro(place)},
+                  {"ol": [line(d) for d in directives]},
+                  {"p": selfserve.moves_how(EXPLICIT_LAPSE_DAYS)},
+                  {"button": "Open Hubricon", "url": portal_url},
+                  {"p": selfserve.MOVES_AFTER}]
+        if any(seals.get(d.get("id")) for d in directives):
+            blocks.append({"p": SEAL_NOTE})
+        if record_line:
+            blocks.append({"p": record_line})
+        return letter(client.get("contact_name"), blocks)
 
     blocks = [{"p": f"Here is what we plan to do next{f' in your {place}' if place else ''}, and what each one "
                     "is worth. Nothing below has happened yet."}]

@@ -19,7 +19,7 @@ before it goes live" became something the client can check, not take on trust.
 
 from datetime import datetime, timedelta, timezone
 
-from . import channels, lifecycle
+from . import channels, lifecycle, selfserve
 
 VETO_HOURS = 72             # closes before the next weekly sweep, and always
                             # leaves a full working day plus the weekend
@@ -157,11 +157,18 @@ def issue_drafts(db, client: dict, channel: str, portal_url: str,
     drafts = (db.table("directives").select("*")
               .eq("client_id", client["id"]).eq("channel", channel).eq("status", "draft")
               .execute().data)
-    stage = _stage(db, client)
+    row = _fresh(db, client)
+    stage = lifecycle.stage(row, None)
     if not lifecycle.may_send(stage, "moves"):
         return {"issued": 0, "notified": False, "held": len(drafts), "ranking": None, "order": [],
                 "gated": stage}
     mandate = load_mandate(db, client["id"])
+    # The card plan (selfserve.py): Hubricon holds no seat in the store and makes
+    # no move, so nothing is standing. Every move waits for the owner to make it,
+    # no window ever opens on silence, and the notice says so.
+    card = selfserve.is_self_serve(row)
+    if card:
+        mandate = selfserve.no_standing(mandate)
     # A directive drafted as "standing" is only standing if THIS client's
     # mandate says that module is. Downgrading here means a client who narrowed
     # their mandate on the kickoff call is never auto-approved into something
@@ -219,13 +226,14 @@ def issue_drafts(db, client: dict, channel: str, portal_url: str,
         closes = now + timedelta(hours=window_hours)
         text, html = directive_email_body(client, chosen, closes, portal_url,
                                           record_line=_record_line(db, client),
-                                          seals=sealed.get("short") or {})
+                                          seals=sealed.get("short") or {}, card=card)
+        store = channels.store_name(client.get("platform"), channel)
         notified = send_email(
             client["contact_email"],
             # a client on both stores gets a notice per store each Monday; the
             # subject says which (channels.store_name), a one-store client's
             # reads as it always has
-            veto_subject(chosen, closes, store=channels.store_name(client.get("platform"), channel)),
+            selfserve.moves_subject(chosen, store) if card else veto_subject(chosen, closes, store=store),
             text, html=html,
         )
     out["notified"] = notified
@@ -242,11 +250,11 @@ def issue_drafts(db, client: dict, channel: str, portal_url: str,
     return out
 
 
-def _stage(db, client: dict) -> str:
-    """The client's stage for the move gate, from their row as it is now: a
-    caller may hold a partial or stale row (resolve_client selects no
-    retainer_started_at; a sweep loads its roster before a `hubricon declined`).
-    Booked and called both hold moves, so the call time is never needed."""
+def _fresh(db, client: dict) -> dict:
+    """The client's row as it is now, for the move gate's stage and plan: a
+    caller may hold a partial or stale row (a sweep loads its roster before a
+    `hubricon declined`). Booked and called both hold moves, so the call time
+    is never needed."""
     row = client
     try:
         fresh = db.table("clients").select("*").eq("id", client["id"]).execute().data
@@ -254,7 +262,7 @@ def _stage(db, client: dict) -> str:
             row = {**client, **fresh[0]}
     except Exception:
         pass        # the row we were handed is the best there is
-    return lifecycle.stage(row, None)
+    return row
 
 
 def _seal_promises(db, client: dict, chosen: list[dict], now: datetime) -> dict:
@@ -307,8 +315,14 @@ def overdue_executions(db, client: dict, channel: str, today=None) -> list[dict]
     """Approved, past the Week-1 SLA, and still not recorded as executed.
 
     The client was told this would go live in their first week. Nothing tracked
-    whether it did, so the only way a slip surfaced was the client noticing."""
+    whether it did, so the only way a slip surfaced was the client noticing.
+
+    Never for the card plan (selfserve.py): the owner makes every move and says
+    yes when they have, so an approved move is already made and nobody at
+    Hubricon has anything to execute."""
     from datetime import date as _date
+    if selfserve.on_card_plan(db, client):
+        return []
     today = today or _date.today()
     rows = (db.table("directives")
             .select("id, action_text, responded_at, auto_approved_at, executed_at, expected_impact_usd")
