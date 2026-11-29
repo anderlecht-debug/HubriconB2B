@@ -44,7 +44,7 @@ test("registered where a sign-up and the library look for it, lesson for lesson"
 });
 
 test("the examples say they are invented wherever they show, and no figure in a lesson is typed", () => {
-  for (const [f] of page.matchAll(/<figure[\s\S]*?<\/figure>/g)) assert.match(f, /An invented listing · Not a client · Not a result/);
+  for (const [f] of page.matchAll(/<figure[\s\S]*?<\/figure>/g)) assert.match(f, /<span class="label label-box">An invented example<\/span>/);
   for (const [w] of page.matchAll(/<div class="worked">[\s\S]*?<\/div>/g)) assert.match(text(w), /invented/i);
   const lessons = page.slice(page.indexOf('<article class="lesson"'), page.lastIndexOf("</article>"));
   // the exercises in "Check yourself" are their own invented round numbers; everything else is a fill

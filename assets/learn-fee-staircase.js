@@ -163,7 +163,7 @@ function refreshMemo() {
   const body = listingMemo + reportMemo;
   memo.innerHTML = body ? `<header class="memo-head"><p class="memo-k">Fee memo · ${today()}</p><h2>Amazon's fee staircase, on your own listings</h2>
     <p>Prepared with The Fee Staircase, a free course from Hubricon (hubricon.com/learn/fee-staircase), on Amazon's published 2026 cards. Read in the browser it was typed into: no report left it.</p></header>
-    ${body}<p class="memo-foot">Figures marked estimate use a volume or an age assumption. Amazon bills the packed weight, which can only be heavier than the listing's. Hubricon · Paid on proof.</p>` : "";
+    ${body}<p class="memo-foot">Figures marked estimate use a volume or an age assumption. Amazon bills the packed weight, which can only be heavier than the listing's. Hubricon · Write the number down first.</p>` : "";
   document.body.classList.toggle("has-memo", Boolean(body));
   document.querySelectorAll("[data-memo-print]").forEach((b) => { b.hidden = !body; });
 }

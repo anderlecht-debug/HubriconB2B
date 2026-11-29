@@ -91,7 +91,7 @@
 <main>
 
 <section class="wrap page-head" aria-labelledby="cs-h">
-  <span class="label label-box">Modeled on published data · Not a client · Not a result</span>
+  <span class="label label-box">Modeled on published data</span>
   <h1 id="cs-h">A real store's orders, read by our engine.</h1>
   <p class="lede">A real online retailer published every order it took from <span data-fill="store_from">December 2009</span> to <span data-fill="store_to">December 2011</span>, for anyone to study: about <span data-fill="store_sales">£9.8M</span> a year, <span data-fill="store_customers">5,852</span> customers, <span data-fill="store_products">4,902</span> products. We gave the orders to our engine, unmodified, and asked it to call what came next using only what came before. Then we opened what happened.</p>
   <div class="calls">
@@ -206,12 +206,12 @@
       <summary>The data, the method, and what this study cannot show</summary>
       <div class="fold-body">
         <ul>
-          <li>The data: "Online Retail II", every order line a UK online retailer took from <span data-fill="store_from">December 2009</span> to <span data-fill="store_to">December 2011</span>, <span data-fill="store_lines">1,037,081</span> lines in <span data-fill="store_orders">39,516</span> orders, published by the <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">UCI Machine Learning Repository</a> under CC BY 4.0 (Chen, D., 2012, <a href="https://doi.org/10.24432/C5CG6D">doi:10.24432/C5CG6D</a>). The store is not named in it and is not a client.</li>
+          <li>The data: "Online Retail II", every order line a UK online retailer took from <span data-fill="store_from">December 2009</span> to <span data-fill="store_to">December 2011</span>, <span data-fill="store_lines">1,037,081</span> lines in <span data-fill="store_orders">39,516</span> orders, published by the <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">UCI Machine Learning Repository</a> under CC BY 4.0 (Chen, D., 2012, <a href="https://doi.org/10.24432/C5CG6D">doi:10.24432/C5CG6D</a>). The store is not named in it.</li>
           <li>Cleaning: cancelled orders, zero-priced lines and lines that are not products (postage, fees, adjustments) are left out. Customers are the ones the data numbers, <span data-fill="store_known">87%</span> of sales; <span data-fill="store_home_share">86%</span> of sales went to the UK.</li>
           <li>Call 1 and Call 2: the engine's repeat-purchase model (models/clv.py, BG/NBD), unmodified, one order a customer a day.</li>
           <li>Call 3: the engine's demand forecast (models/forecast.py, with its seasonality), unmodified; each month's call used the 200 best sellers by sales to date.</li>
           <li>The script: engine/scripts/store_case_study.py writes data/store-study.json; the page prints nothing it does not compute.</li>
-          <li>What this cannot show: profit. The data has no costs, no advertising and no stock levels, so every call here is about customers and units, never about margin, and none of it is a result for anyone.</li>
+          <li>What this cannot show: profit. The data has no costs, no advertising and no stock levels, so every call here is about customers and units, never about margin.</li>
         </ul>
       </div>
     </details>
@@ -236,7 +236,7 @@
     <div class="creed">
       <p data-reveal>Your agency is paid on spend.</p>
       <p data-reveal style="--d: 180ms">Your software is paid to report.</p>
-      <p data-reveal style="--d: 360ms">We're paid on proof.</p>
+      <p data-reveal style="--d: 360ms">We write every number down first.</p>
     </div>
   </div>
 </section>
@@ -269,7 +269,7 @@
 <section class="section" id="case-study">
   <div class="wrap">
     <div class="case-head" data-reveal>
-      <span class="label label-box">Modeled from public data · Not a client · Not a result</span>
+      <span class="label label-box">Modeled from public data</span>
       <span class="label">The second study · one real Amazon listing, from its public page</span>
       <p class="case-who"><span data-fill="who">A car-care brand</span> · one listing · <span data-fill="category">Automotive</span></p>
       <h2 class="case-headline"><span class="money"><span data-fill="leak_p10">$6,400</span> to <span data-fill="leak_p90">$19,200</span></span> a year, paid on one step of Amazon's fee staircase.<span class="est">estimate</span></h2>

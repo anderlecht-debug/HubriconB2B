@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What is true today — Hubricon</title>
-<meta name="description" content="No client results yet, said first. How every number on this site is made, how a dollar is counted, what the method cannot see, and where real results will appear.">
+<meta name="description" content="How every number on this site is made, and labelled: our price, published fee cards, a real store's own orders, simulations and invented examples. How a dollar on your Record is counted, and what the Seal is.">
 <link rel="canonical" href="https://www.hubricon.com/honesty">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.hubricon.com/honesty">
 <meta property="og:title" content="What is true today — Hubricon">
-<meta property="og:description" content="No client results yet, said first. How every number on this site is made, how a dollar is counted, what the method cannot see, and where real results will appear.">
+<meta property="og:description" content="How every number on this site is made, and labelled: our price, published fee cards, a real store's own orders, simulations and invented examples. How a dollar on your Record is counted, and what the Seal is.">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
@@ -128,12 +128,13 @@
 <main>
 <section class="wrap page-head">
   <span class="label">What is true today</span>
-  <h1 id="headline">No client results yet.</h1>
-  <p class="lede" id="lede">Hubricon has no paying clients and has published no results. We say that first. What is true, and checkable, is below: our engine's calls on a real store's own orders, each measured after it was made, and the rules every future result will be counted by.</p>
+  <h1 id="headline">How every number here is made.</h1>
+  <p class="lede" id="lede">Every figure on this site names where it came from: our price, a published fee card, your own file, a real store's own orders, a simulation or an invented example. Below: our engine's calls on that store's orders, each measured after it was made, and the rules a dollar on your Record is counted by.</p>
 
   <!-- The results wall. Filled only from public_results(), which returns rows a client
        consented to publish. It stays out of sight until one exists (the founder, 2026-10-01:
-       a row of zeros "only hurts us"); the plain sentence above says what it would. -->
+       a row of zeros "only hurts us"), and the page leads with how its numbers are made: each
+       thing says what it is, never what it isn't (the founder, 2026-11-29). -->
   <div class="wall" id="wall" aria-live="polite" hidden>
     <div><b id="w-sum">$0</b><span>proven and published</span></div>
     <div><b id="w-count">0</b><span>results published</span></div>
@@ -141,7 +142,7 @@
   </div>
   <div class="cards" id="cards" hidden></div>
   <div class="true-now" id="true-now">
-    <p class="label label-box">Modeled on published data · Not a client · Not a result</p>
+    <p class="label label-box">Modeled on published data</p>
     <p class="true-k">What is true today: the engine, run on a real retailer's published orders, called what came next.</p>
     <div class="calls">
       <div class="call" data-reveal>
@@ -168,7 +169,7 @@
   <div class="wrap part">
     <h2>What a number on this site is.</h2>
     <div class="prose">
-      <p>Every dollar figure on this site is one of three things, and says which: our price, arithmetic from a public schedule (Amazon's own fee cards, dated), or an estimate modeled from public data. None is a client's result. When one is, it will be on the wall above and nowhere else first.</p>
+      <p>Every dollar figure on this site says which kind it is: our price; arithmetic on a public schedule (Amazon's own fee cards, dated) or on your own file; an estimate, modeled from public data or simulated; or an invented example, there to show how a page reads.</p>
       <p>An estimate is a range, never a point. We simulate the uncertain inputs thousands of times and report where the outcomes fall: <b>P10</b> is the line one simulated year in ten comes in below, <b>P90</b> the line one in ten comes in above. The band between them holds eight years in ten, the bad end included. Ranges are rounded down.</p>
       <p>The largest uncertainty is volume. A listing's public sales rank is turned into units a month by a curve fitted to published estimators, and that curve can be wrong by half or by double. Every estimate is simulated that wide.</p>
     </div>
@@ -212,7 +213,7 @@
     <div class="prose">
       <p><b>A real store's orders.</b> A UK online retailer published every order it took from <span data-fill="store_from">December 2009</span> to <span data-fill="store_to">December 2011</span> (UCI Machine Learning Repository, CC BY 4.0). We picked it because the data is complete and open to anyone, not because of what it showed. The engine made each call from the orders before a cut-off, the cut-off for repeat customers set by the engine's own rule, and every call is printed beside what happened, misses included. It cannot show profit: the data has no costs, advertising or stock. <a href="/case-study">The study</a>.</p>
 
-      <p><b>One real Amazon listing.</b> The Proof page also models one real Amazon listing from its public page, captured on <span data-fill="captured_on">September 3, 2026</span>: <span data-fill="who_lower">a car-care brand</span>'s best-selling paint scratch remover, sitting just past one of Amazon's weight steps. The estimate is <span data-fill="leak_p10">$6,400</span> to <span data-fill="leak_p90">$19,200</span> a year paid on that one step. It is labelled on every screen as modeled from public data, not a client and not a result. The brand is not named.</p>
+      <p><b>One real Amazon listing.</b> The Proof page also models one real Amazon listing from its public page, captured on <span data-fill="captured_on">September 3, 2026</span>: <span data-fill="who_lower">a car-care brand</span>'s best-selling paint scratch remover, sitting just past one of Amazon's weight steps. The estimate is <span data-fill="leak_p10">$6,400</span> to <span data-fill="leak_p90">$19,200</span> a year paid on that one step. It is labelled on every screen as modeled from public data. The brand is not named.</p>
       <p>We picked that listing because it had a finding. Most do not.</p>
       <div class="figure-line"><b><span data-fill="brands_silent">1,473</span> of <span data-fill="brands_modeled">1,856</span></b><span>Amazon brands we modeled from public pages showed nothing worth fixing (<span data-fill="silence_share">79%</span>), measured <span data-fill="silence_on">September 30, 2026</span>.</span></div>
       <p>When the numbers say there is nothing to fix, we say so.</p>
@@ -222,12 +223,11 @@
 
 <section class="section">
   <div class="wrap part">
-    <h2>What is not true yet.</h2>
+    <h2>What the Seal is, and what public data sees.</h2>
     <div class="prose">
       <ul>
-        <li><b>No client results.</b> Zero paying clients, zero published results, no testimonial and no logo. None will appear until it is real.</li>
-        <li><b>The Seal has no outside witness yet.</b> Every move is fingerprinted onto your Record before its email goes out, and the chain can be checked by anyone with the export. It has no external timestamp yet, so whoever owns the database could rewrite it consistently; the Seal would make that disagree with what your inbox already holds. That is evidence, not prevention.</li>
-        <li><b>Public data cannot see your inside.</b> Ads, returns, your real landed cost, the packed weight and how long each unit has sat are invisible from a listing page. They are in your own reports.</li>
+        <li><b>The Seal is evidence, dated by our own clock.</b> Every move is fingerprinted onto your Record before its email goes out, and anyone with the export can check the chain. Its dates come from Hubricon's own systems, so whoever owns the database could rewrite it consistently; the Seal makes any rewrite disagree with what your inbox and your earlier exports already hold. An outside timestamp is the next step.</li>
+        <li><b>Public data sees a listing's outside.</b> Ads, returns, your real landed cost, the packed weight and how long each unit has sat are in your own reports, which is where the engine reads them.</li>
       </ul>
     </div>
   </div>
@@ -235,9 +235,9 @@
 
 <section class="section">
   <div class="wrap part">
-    <h2>What you will see when it is real.</h2>
+    <h2>What a client's scoreboard shows.</h2>
     <div class="prose">
-      <p>A client's scoreboard reads, in this order: what the Record has proven since day one, what it measured this month, the bill, and the difference. Under that, every move: what it was, the dollars expected before it went live, the dollars measured after, and how we know. The first results published here will be those same numbers, with the client's consent, rounded down, without their name.</p>
+      <p>A client's scoreboard reads, in this order: what the Record has counted since day one, what it measured this month, the bill, and the difference. Under that, every move: what it was, the dollars expected before it went live, the dollars measured after, and how we know. A result published here is those same numbers, with the client's consent, rounded down, without their name.</p>
     </div>
   </div>
 </section>

@@ -71,10 +71,10 @@ test("each state: a headline of at most 8 words, at most two short lines, one bu
   }
 });
 
-test("State A: one promise, the honest line, the drop zone and the three clicks", () => {
+test("State A: one promise, the drop zone and the three clicks", () => {
   const a = band("arrive").body;
   assert.match(a, /<h1>See what each product keeps\.<\/h1>/);
-  assert.match(a, /<p class="label label-box">New\. No clients or results yet\.<\/p>/);
+  assert.doesNotMatch(text(a), /\bnew\b|no clients?|results yet|\byet\b/i, "State A says what the page does, never what Hubricon lacks");
   assert.match(a, /It is read in this browser, free, and not uploaded\./);
   assert.equal((page.match(/id="drop"/g) || []).length, 1, "one drop zone, moved between states");
   assert.match(a, /<input type="file" id="drop-file" multiple accept="\.csv,\.txt,\.tsv,text\/csv,text\/plain"/);
@@ -94,20 +94,20 @@ test("State B: the reading beside the pay button, $1,000 a month, cancel any tim
   assert.match(b, /<button class="btn btn-lg" id="pay" type="button">Start my Profit Record <span class="arrow" aria-hidden="true">→<\/span><\/button>/);
   assert.match(b, /<p class="lede" data-line><b>\$1,000 a month\.<\/b> Cancel any time, online\.<\/p>/);
   assert.ok(b.indexOf('id="reading"') < b.indexOf('id="pay"'), "the numbers come first, the button beside them");
-  assert.match(b, /Not a result and not a promise\./);
+  assert.match(b, /<p class="yours-note">A reading of your file today, in this browser\.<\/p>/, "the reading says what it is");
   assert.match(b, /keeps your file in this browser for a day/, "the page says it keeps the file before it does");
   assert.match(b, /Your files upload only after you pay, and only when you send them\./);
   assert.match(b, /Card checkout is run by Stripe\./);
 });
 
-test("nothing untrue: no client, no refund, no guarantee, no clock, no scarcity", () => {
+test("nothing untrue: no client count, no refund, no guarantee, no clock, no scarcity", () => {
   for (const [name, src] of [["start.html", page], ["assets/start.js", js], ["lib/start.js", read("lib/start.js")]]) {
     assert.doesNotMatch(src, /refund|guarantee|Proven or Void|money.back|risk.free|24 hours|within \d+ (hours|days)|spots? left|countdown|limited offer|testimonial/i, `${name} promises nothing it cannot keep`);
     assert.doesNotMatch(src, /type="checkbox"|type="email"|type="tel"|type="password"/, `${name} has no consent box and no typed identity`);
   }
-  assert.match(page, /No paying client and no measured result on a real brand yet\./);
-  assert.match(page, /Nobody yet\. Hubricon is new/);
-  assert.match(page, /No promise: no result is measured on a real brand yet\./);
+  // the money question gets the promise term and the method; the page names no client, and no absence of one
+  assert.match(page, /<summary>Will it make me money\?<\/summary><div class="fold-body"><p>No promise\. Your Record answers it: each call is written down before you make it, then graded, misses included\.<\/p>/);
+  assert.doesNotMatch(page, /Who else uses this|Nobody yet|Hubricon is new|no paying client|no measured result|no clients/i);
 });
 
 test("the only thing typed is one number; Stripe collects the email", () => {
@@ -121,11 +121,11 @@ test("the only thing typed is one number; Stripe collects the email", () => {
 
 test("below the fold: what $1,000 buys and the objections, one line each", () => {
   const items = [...band("stack").body.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, l]) => text(l));
-  assert.equal(items.length, 8);
+  assert.equal(items.length, 7);
   for (const l of items) assert.ok(wordCount(l) <= 16, `"${l}" is one line`);
   assert.doesNotMatch(items.join(" "), /every 2 weeks|each week|No meetings/, "no cadence or service the build does not keep (DECISION.md 9.6)");
   const answers = [...band("objections").body.matchAll(/<summary>([\s\S]*?)<\/summary><div class="fold-body"><p>([\s\S]*?)<\/p>/g)];
-  assert.equal(answers.length, 5);
+  assert.equal(answers.length, 4);
   for (const [, q, a] of answers) assert.ok(wordCount(a) <= 20, `"${q}": the answer is one line`);
 });
 

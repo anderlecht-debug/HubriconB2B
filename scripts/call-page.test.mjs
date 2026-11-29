@@ -34,7 +34,7 @@ test("not indexed, not linked from the home page, on the design system", () => {
 });
 
 test("the page says what its figures are", () => {
-  assert.match(page, /not a result and not a promise/);
+  assert.match(page, /This is a reading of what your reports show today\./);
   assert.match(page, /the same arithmetic Hubricon's engine runs/);
   assert.match(js, /estimate/);
   assert.match(js, /a plain multiplication, not a forecast/, "the year line says what it is");
@@ -50,7 +50,7 @@ test("keep this reading: the print dialog on this page, the controls away, the d
   // What prints is the results section: the mark, the date, the files, what was typed, and every label.
   assert.match(results, /class="print-only reading"[\s\S]*Hubricon · hubricon\.com[\s\S]*A reading of your own reports/);
   for (const id of ["reading-when", "reading-files", "reading-typed"]) assert.match(results, new RegExp(`id="${id}"`));
-  assert.match(results, /not a result and not a promise/);
+  assert.match(results, /This is a reading of what your reports show today\./);
   assert.match(js, /`\$\{usd\(total\)\}<span class="est">estimate<\/span>`/);
 });
 

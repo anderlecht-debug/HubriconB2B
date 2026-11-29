@@ -57,7 +57,8 @@ test("the home page, v2: six bands on the Hyros pattern, its own words capped, n
   assert.doesNotMatch(mainOf(html), /<blockquote|frame-said|data-wall|<img\b/, "no testimonial, no wall, no logos");
   assert.doesNotMatch(seen, /trusted by|\bclients? (include|like)|\d[\d,]*\+? (brands|clients|customers) (use|trust)|tracking \$|\+ ?[\d,]+ more (brands|clients)/i, "no client count, no logo strip, no tracked-dollars counter");
   assert.doesNotMatch(seen, /guarantee|or you don't pay|money back|risk[- ]free/i, "no guarantee: none is on offer at this price until the founder says yes");
-  assert.match(seen, /no clients yet/i, "the page says it is new");
+  // under the button, the link that shows how a Record is checked: the page says what it is, never what it lacks
+  assert.match(html, /<p class="hero-note"><a href="\/verify">See how a Record is checked →<\/a><\/p>/);
   // a card client makes every move themselves (terms, the card plan): nothing on the page goes live on its own
   assert.doesNotMatch(html, /goes live|went live/i, "every move is called before the owner makes it, never before it goes live");
   // the Amazon card names the two files the first read waits for (engine onboarding.CORE_FILES)
@@ -255,10 +256,10 @@ test("nothing is blank for want of a scroll: only an armed element or the hero's
 test("the case studies say what they are on their own screens", () => {
   assert.match(mock, /<span class="label label-box">Modeled from public data<\/span>/, "the home page's proof names its source, on the mock itself");
   const cs = read("case-study.html");
-  assert.match(cs.slice(cs.indexOf("<main>"), cs.indexOf('id="customers"')), /Modeled on published data · Not a client · Not a result/, "the store study's head");
+  assert.match(cs.slice(cs.indexOf("<main>"), cs.indexOf('id="customers"')), /<span class="label label-box">Modeled on published data<\/span>/, "the store study's head names its source");
   for (const [f] of cs.matchAll(/<figure class="exhibit"[\s\S]*?<\/figure>/g)) assert.match(f, /class="label-box"/, "every exhibit carries its label");
   const listing = section(cs, "case-study");
-  assert.match(listing, /Modeled from public data · Not a client · Not a result/);
+  assert.match(listing, /<span class="label label-box">Modeled from public data<\/span>/);
   assert.match(listing, /class="est">estimate</);
   // the store study cites its source as the licence asks, and says what it cannot show
   assert.match(cs, /CC BY 4\.0/);
@@ -308,10 +309,15 @@ test("the rules claim only the guards the engine enforces", () => {
   assert.match(read("engine/src/hubricon_engine/monthly.py"), /^def measure_month\(/m);
 });
 
-test("/honesty says there are no client results before it says anything else", () => {
+test("/honesty leads with how every number on the site is made, and names each kind", () => {
+  // The founder, 2026-11-29: "I also don't want to tell them that it's not." The page opens on what
+  // each figure is; the wall's script swaps in a results headline only when consented rows exist.
   const h = read("honesty.html");
   const firstHeading = h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1];
-  assert.equal(firstHeading.trim(), "No client results yet.");
+  assert.equal(firstHeading.trim(), "How every number here is made.");
+  const lede = text(h.match(/<p class="lede" id="lede">([\s\S]*?)<\/p>/)[1]);
+  for (const kind of ["our price", "a published fee card", "your own file", "a real store's own orders", "a simulation", "an invented example"]) assert.ok(lede.includes(kind), `the lede names ${kind}`);
+  assert.match(h, /document\.getElementById\("headline"\)\.textContent = "Every result here was measured on a client's own reports\."/, "a real result, when one is published, takes the headline");
   const silent = json("data/case-study.json").selection;
   assert.ok(text(h).includes(`${silent.brands_silent.toLocaleString("en-US")} of ${silent.brands_modeled.toLocaleString("en-US")}`));
 });

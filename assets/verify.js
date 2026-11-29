@@ -418,7 +418,7 @@ export function describeFind(state, raw) {
   if (state.result.status !== "ok") return "This export did not pass the check above, so finding a hash in it would prove nothing. Check it again from a fresh export first.";
   const where = locate(state.record, raw);
   if (!where.readable) return "That is not a head or a seal: a head is 64 characters and a seal is the first 12, each 0 to 9 and a to f.";
-  const lead = state.sample ? "In the sample Record (invented, not a client): " : "";
+  const lead = state.sample ? "In the sample Record (invented): " : "";
   if (!where.hits.length) {
     return lead + "Not in this Record. Check the characters, and that the page or email came from this client's Record. If both are right, this is not the Record that page or email was made from: a Record rewritten at or before the entry it names cannot pass through it.";
   }
@@ -597,7 +597,7 @@ function boot() {
     }
     state.pub = pub;
     if (!pub.entries) {
-      el.textContent = "Nothing has been sealed on Hubricon's chain yet, so its head is 64 zeros, the point every chain starts from.";
+      el.textContent = "Hubricon's chain is at its starting point: a head of 64 zeros, where every chain begins.";
       return;
     }
     el.replaceChildren(

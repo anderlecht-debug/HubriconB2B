@@ -63,12 +63,12 @@ test("every simulated figure on the page is labelled as one, and its numbers com
   const figs = [...page.matchAll(/<figure class="ls-fig[^"]*" data-fig="([a-z]+)"[\s\S]*?<\/figure>/g)];
   assert.equal(figs.length, 7);
   for (const [f, name] of figs) {
-    if (["promise", "line", "busy", "calendar"].includes(name)) assert.match(f, /Simulated · Not a client · Not a result/, `${name} is simulated and says so`);
+    if (["promise", "line", "busy", "calendar"].includes(name)) assert.match(f, /<span class="ls-tag">Simulated<\/span>/, `${name} is simulated and says so`);
     else if (name !== "measure") assert.match(f, /Arithmetic/, `${name} is arithmetic on the reader's numbers and says so`);
   }
   assert.ok(page.includes(`>${data.typical.on_time}%</span>`), "lesson 1's on-time share is the data's");
   assert.ok(page.includes(data.about) === false && data.about.startsWith("Simulated by "), "the data file says what it is: simulated");
-  assert.match(page, /That.s a simulation; none from real orders is published yet/, "the pooling result is a simulation, and the page says no real one is out");
+  assert.match(page, /cut the average forecast miss from 5\.7 days to 4\.5\. That.s a simulation\.<\/p>/, "the pooling result is a simulation, and says so where it is given");
 });
 
 test("the worksheet the page links to exists", () => {
