@@ -57,7 +57,7 @@ None of the four counts clients, revenue or results: there are no clients yet.
 
 - Headline: See what you kept. ("kept" set in the blue money chip.)
 - The button: See my numbers →, to /start
-- Under it: $1,000 a month. Pay on the page. Cancel in one click. [sourced: data/offer.json monthly_fee_usd, the founder's price in docs/agents/CONTEXT.md, 27 November 2026]
+- Under it: $1,000 a month. Pay on the page. Cancel any time, online. [sourced: data/offer.json monthly_fee_usd, the founder's price in docs/agents/CONTEXT.md, 27 November 2026]
 
 ## What is not on the page, and why
 

@@ -631,7 +631,7 @@ function homeFigures(ss, offer) {
   const jsonld = `<script type="application/ld+json">
 ${JSON.stringify({
     "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
-    description: "For Shopify and Amazon brands: every money move called before it goes live, sealed, and graded on the brand's own reports. Paid on the page, cancelled in one click.",
+    description: "For Shopify and Amazon brands: every money move called before it goes live, sealed, and graded on the brand's own reports. Paid on the page, cancelled any time, online.",
     priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
   }, null, 2)}
 </script>`;

@@ -58,7 +58,7 @@ PRICES = {
     None: ("The engine reads your own Amazon or Shopify reports and prices what public pages can't show: on "
            "Shopify, prices sitting under their own compare-at and parcels just past a USPS pound line."),
 }
-OFFER_LINE = "It is $1,000 a month, paid on the page, with no call. Cancel in one click."
+OFFER_LINE = "It is $1,000 a month, paid on the page, with no call. Cancel any time, online."
 
 
 def _platform(platform: str | None) -> str | None:
@@ -102,7 +102,7 @@ FACTS = f"""Hubricon — what we may say to a prospect (nothing beyond this):
 - The way in is {START_URL}: $1,000 a month, paid on the page by card, with no call and no calendar. Their private upload link comes by email. The engine prices what public pages can't show. On Shopify, from the Products export: prices sitting under their own compare-at (when most of a catalogue sits there, the discount has become the price, given away on every order), and parcels just past a USPS pound line, each billed at the next pound.
 - The written Profit Teardown and the 60-second Teardown are retired. If someone asks for one, say so plainly, and point them to {START_URL}.
 - Not ready to pay: the method is taught free, in full, at https://www.hubricon.com/learn: every lesson and its spreadsheet open, no email needed. A Shopify brand starts with The Price Curve ({LEARN_URLS['shopify']}); an Amazon brand with The Fee Staircase ({LEARN_URLS['amazon']}). Leave an email and we send the link and the spreadsheet to keep, and a note when Amazon changes its fee cards or a new course opens. Nothing is held back for a paid version.
-- Price: $1,000 a month, flat, by card, never a percentage of ad spend. Cancel in one click with the link in their welcome email: it stops the next charge, and their Record exports free, the day they cancel included. Never promise a free month, a guarantee or a refund.
+- Price: $1,000 a month, flat, by card, never a percentage of ad spend. Cancel any time with the link in their welcome email (open it, confirm): it stops the next charge, and their Record exports free, the day they cancel included. Never promise a free month, a guarantee or a refund.
 - Fit: their own brand on Amazon or Shopify, ten or more SKUs, $1M–$30M a year. Never say the bill is cleared at any size.
 - After paying: their exports through their private upload link. Hubricon holds no seat in their store and changes nothing in their account: each move comes in a notice with its expected dollars, and they make it themselves or leave it. Their Profit Record is in Hubricon, their private sign-in.
 - No client results are published yet. Never imply any. Of the brands we have modeled from public pages, most show nothing worth fixing, and we say so.

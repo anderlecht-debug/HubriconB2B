@@ -21,7 +21,7 @@ def test_the_facts_describe_the_card_plan_and_send_everyone_to_start():
     no guarantee or refund (that waits for Hagen)."""
     f = triage.FACTS
     assert START_URL == "https://www.hubricon.com/start" and START_URL in f
-    assert "$1,000 a month" in f and "Cancel in one click" in f
+    assert "$1,000 a month" in f and "Cancel any time" in f
     assert "Never promise a free month, a guarantee or a refund." in f
     for gone in ("calendly", "20-minute call", "$6,000", "Proving Month", "kickoff", "standing mandate",
                  "72 hours", "Referral", "refunded in full", "no card on file"):

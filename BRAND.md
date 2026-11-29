@@ -345,7 +345,7 @@ the rules above change in four places, and nowhere else:
 - **One page, four states, one button each.** A, arrive: the headline, one promise line, the
   label *New. No clients or results yet.*, one drop zone and the three clicks that export the
   file. B, their numbers: the file read in this browser, nothing uploaded, beside the button
-  and *$1,000 a month. Cancel in one click.* C, paid: the upload zone. D, not paid: their
+  and *$1,000 a month. Cancel any time, online.* C, paid: the upload zone. D, not paid: their
   numbers and the button again, under one line that says only what the server confirmed. Each
   state is a headline of at most eight words, at most two short lines and one button; what
   the $1,000 buys and the objections sit below the fold, one line each. No bar and no tabs:

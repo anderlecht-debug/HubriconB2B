@@ -103,7 +103,7 @@ test("the four counters are the store study's own figures, and none counts clien
 
 test("the price on the page is the checkout's, and blue sits on money alone", () => {
   const offer = json("data/offer.json");
-  assert.match(section(html, "close"), new RegExp(`<span data-fill="offer_fee">\\$${offer.monthly_fee_usd.toLocaleString("en-US")}</span> a month\\. Pay on the page\\. Cancel in one click\\.`));
+  assert.match(section(html, "close"), new RegExp(`<span data-fill="offer_fee">\\$${offer.monthly_fee_usd.toLocaleString("en-US")}</span> a month\\. Pay on the page\\. Cancel any time, online\\.`));
   if (existsSync(new URL("lib/checkout.js", root))) {
     assert.equal(Number((read("lib/checkout.js").match(/MONTHLY_FEE_USD = (\d+)/) || [])[1]), offer.monthly_fee_usd, "data/offer.json and the checkout charge the same fee");
   }

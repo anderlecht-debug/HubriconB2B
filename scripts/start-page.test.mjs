@@ -89,10 +89,10 @@ test("State A: one promise, the honest line, the drop zone and the three clicks"
   assert.match(beforePay, /params\.get\("platform"\)/, "/start?platform=amazon|shopify preselects");
 });
 
-test("State B: the reading beside the pay button, $1,000 a month, cancel in one click", () => {
+test("State B: the reading beside the pay button, $1,000 a month, cancel any time, online", () => {
   const b = band("numbers").body;
   assert.match(b, /<button class="btn btn-lg" id="pay" type="button">Start my Profit Record <span class="arrow" aria-hidden="true">→<\/span><\/button>/);
-  assert.match(b, /<p class="lede" data-line><b>\$1,000 a month\.<\/b> Cancel in one click\.<\/p>/);
+  assert.match(b, /<p class="lede" data-line><b>\$1,000 a month\.<\/b> Cancel any time, online\.<\/p>/);
   assert.ok(b.indexOf('id="reading"') < b.indexOf('id="pay"'), "the numbers come first, the button beside them");
   assert.match(b, /Not a result and not a promise\./);
   assert.match(b, /keeps your file in this browser for a day/, "the page says it keeps the file before it does");
@@ -145,7 +145,7 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   // the only links: the two legal pages (in a new tab, so a tap never throws a reading away),
   // the contact address when payment is off, and the upload page after payment
   const hrefs = [...page.matchAll(/href="([^"]+)"/g)].map(([, h]) => h).filter((h) => !/^https:\/\/fonts\.|^\/assets\/|^data:|^https:\/\/www\.hubricon\.com\/start$/.test(h));
-  assert.deepEqual(hrefs.sort(), ["/intake", "/intake", "/privacy", "/terms", "mailto:hagen.simmons@hubricon.com"].sort());
+  assert.deepEqual(hrefs.sort(), ["/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com"].sort());
   assert.match(page, /<a href="\/privacy" target="_blank" rel="noopener">Privacy<\/a>/);
   assert.match(page, /<script type="module" src="\/assets\/start\.js"><\/script>/);
 });
@@ -296,4 +296,11 @@ test("BRAND.md records /start's button and its one-page rule, dated", () => {
   assert.match(brand, /### \/start: read free, pay, upload \(amended 2026-11-28\)/);
   assert.match(brand, /Start my Profit Record →/);
   assert.match(brand, /no calendar/i);
+});
+
+test("the terms are beside the pay button, before any card", () => {
+  const html = readFileSync(new URL("../start.html", import.meta.url), "utf8");
+  const pay = html.slice(html.indexOf('id="pay-block"'), html.indexOf('id="tiles"'));
+  assert.match(pay, /Paying means you agree to <a href="\/terms#card-plan" target="_blank" rel="noopener">the card plan's terms<\/a>\./);
+  assert.match(readFileSync(new URL("../terms.html", import.meta.url), "utf8"), /id="card-plan"/, "the anchor exists");
 });
