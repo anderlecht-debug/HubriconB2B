@@ -255,7 +255,7 @@ def target_label(r: dict) -> str:
     return "FIND THE OWNER AND A NUMBER"
 
 
-def pack_text(db, limit: int, calendly_url: str) -> str:
+def pack_text(db, limit: int, start_url: str) -> str:
     """A day's worth of founder-lane work in one page.
 
     The founder's call on 2026-09-03 was to hand-work these rather than cold
@@ -282,7 +282,7 @@ def pack_text(db, limit: int, calendly_url: str) -> str:
                 "=" * 78, ""]
         out += [brief_text(facts), ""]
         if r["named"]:
-            d = founder_email(facts, r.get("first_name") or "there", calendly_url)
+            d = founder_email(facts, r.get("first_name") or "there", start_url)
             label = "DRAFT" if d["complete"] else "DRAFT — INCOMPLETE, needs a number before it can go"
             out += ["  " + label, f"  To:      {d['to']}"
                     + ("   (guessed address — Instantly's verifier has not seen this one)"
@@ -418,7 +418,7 @@ def brief_text(facts: dict) -> str:
     return "\n".join(lines)
 
 
-def founder_email(facts: dict, first_name: str, calendly_url: str) -> dict:
+def founder_email(facts: dict, first_name: str, start_url: str) -> dict:
     """A draft for the founder to edit and send from his own mailbox.
 
     Short, specific, one ask, no tracking. The claims match the website and the
@@ -472,7 +472,8 @@ def founder_email(facts: dict, first_name: str, calendly_url: str) -> dict:
         f"within 24 hours. {NO_ACCESS.get(platform, NO_ACCESS['amazon'])}, no card. If it finds "
         f"nothing worth fixing, I'll "
         f"say so — and the report is yours to keep either way.\n\n"
-        f"Want it? Reply and I'll send the upload page, or take 20 minutes here: {calendly_url}\n\n"
+        f"Want it? Reply and I'll send the upload page. Or start now, $1,000 a month, paid on the page: "
+        f"{start_url}\n\n"
         f"Hagen Simmons\nHubricon\n"
     )
     return {"to": s.get("email"), "subject": subject, "body": body, "complete": best is not None}

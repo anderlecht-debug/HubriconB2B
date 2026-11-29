@@ -18,7 +18,7 @@ def test_campaign_spec_is_one_plain_text_email_with_compliance_footer():
     for claim in ("$6,000", "month one", "no charge", "testimonial", "anonymized", "nothing owed", "24 hours",
                   "short video", "No card", "new"):
         assert claim.lower() in body.lower(), claim
-    prose = body.replace(outbound.CALENDLY_URL, "")  # the booking slug is legacy, the prose is not
+    prose = body.replace(outbound.START_URL, "")  # the link is not prose
     assert "audit" not in prose.lower()  # banned client-facing word
     assert "seats" not in prose.lower() and "spots" not in prose.lower()  # no scarcity claims
     assert spec["text_only"] and spec["insert_unsubscribe_header"] and spec["stop_on_reply"]

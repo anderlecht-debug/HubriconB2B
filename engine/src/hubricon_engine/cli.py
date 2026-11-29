@@ -3486,7 +3486,7 @@ def cmd_doctor(args):
     have_key = bool(os.environ.get("INSTANTLY_API_KEY"))
     print("Environment")
     for name in ("INSTANTLY_API_KEY", "POSTAL_ADDRESS", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY",
-                 "RESEND_API_KEY", "ANTHROPIC_API_KEY", "CALENDLY_URL"):
+                 "RESEND_API_KEY", "ANTHROPIC_API_KEY"):
         mark = "set" if os.environ.get(name) else "missing"
         print(f"  {name:<26} {mark}")
     if not have_key:
@@ -3572,7 +3572,7 @@ def cmd_outreach(args):
         return
 
     if args.action == "pack":
-        text = outreach.pack_text(db, args.limit, outbound.CALENDLY_URL)
+        text = outreach.pack_text(db, args.limit, outbound.START_URL)
         if args.out:
             with open(args.out, "w") as fh:
                 fh.write(text + "\n")
@@ -3594,7 +3594,7 @@ def cmd_outreach(args):
             print("No first name. Find the owner's name and pass --first-name; "
                   "a cold email that opens 'Hi Acme team' is not the founder lane.")
             return
-        d = outreach.founder_email(facts, first, outbound.CALENDLY_URL)
+        d = outreach.founder_email(facts, first, outbound.START_URL)
         print(f"To:      {d['to']}\nSubject: {d['subject']}\n\n{d['body']}")
         print("--- send this by hand from your own mailbox, after editing it. ---")
         return

@@ -280,7 +280,7 @@ def _write_teardown(db, snap: ProspectSnapshot, verdict, run_id: str, today: dat
     token = secrets.token_urlsafe(24)
     expires = today + timedelta(days=settings.teardown_ttl_days())
     url = copymod.teardown_url(token)
-    message = copymod.email(finding, snap, snap.first_name, url, outbound.CALENDLY_URL,
+    message = copymod.email(finding, snap, snap.first_name, url, outbound.START_URL,
                             proof_line=proof_line)
     rows = shelfmod.shelf(snap, today)
     lead_item = next((i for i in snap.items if i.ref == finding.asin_or_sku), None)
@@ -424,7 +424,7 @@ def name_owner(db, teardown_id: str, *, first_name: str | None = None,
     if finding is None:
         return False, "the finding behind this teardown is gone; rebuild with --force"
     message = copymod.email(finding, snap, snap.first_name, copymod.teardown_url(row["token"]),
-                            outbound.CALENDLY_URL)
+                            outbound.START_URL)
     db.table("teardowns").update({"subject": message["subject"], "body": message["body"]}) \
         .eq("id", teardown_id).execute()
     if stop:

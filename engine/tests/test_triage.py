@@ -1,6 +1,6 @@
 from hubricon_engine import triage
 from hubricon_engine.triage import (
-    CALENDLY_URL,
+    START_URL,
     EXEC_EMAIL,
     SILENT,
     classify_rules,
@@ -14,23 +14,20 @@ OUR_EMAIL = (
 )
 
 
-def test_the_facts_describe_the_mandate_and_the_referral_month_the_engine_actually_runs():
-    """FACTS is the whole of what the reply drafter may say. It must describe
-    the mandate as issue.py enforces it (5% per cycle standing, explicit moves
-    that lapse after three weeks) and the referral month as referral.py pays
-    it (at the referred founder's first standing invoice, not a calendar day)."""
-    from hubricon_engine.issue import EXPLICIT_LAPSE_DAYS
-    mandate = next(line for line in triage.FACTS.splitlines() if line.startswith("- After a yes"))
-    assert ("bounded price steps capped at 5% per cycle and ad corrections inside limits they set on the "
-            "kickoff call) are emailed before they go live and go live after 72 hours unless they say no; "
-            "a bigger price step, a new campaign or a reorder waits for their written yes, "
-            "and lapses after three weeks without one") in mandate
-    assert "within limits they approve" not in mandate and EXPLICIT_LAPSE_DAYS == 21
-    # The referral month in terms §9's own words (since 2026-10-01): credited when
-    # the referred brand's first invoice is raised after its own thirtieth day.
-    referral = next(line for line in triage.FACTS.splitlines() if line.startswith("- Referral"))
-    assert "when that brand's first invoice is raised after its own thirtieth day" in referral
-    assert "stays past" not in referral
+def test_the_facts_describe_the_card_plan_and_send_everyone_to_start():
+    """FACTS is the whole of what the reply drafter may say. Since 2026-11-28 the
+    offer is $1,000 a month, paid on the page at /start, with no call: so no
+    Calendly link, no Proving Month, no standing mandate, no referral month and
+    no guarantee or refund (that waits for Hagen)."""
+    f = triage.FACTS
+    assert START_URL == "https://www.hubricon.com/start" and START_URL in f
+    assert "$1,000 a month" in f and "Cancel in one click" in f
+    assert "Never promise a free month, a guarantee or a refund." in f
+    for gone in ("calendly", "20-minute call", "$6,000", "Proving Month", "kickoff", "standing mandate",
+                 "72 hours", "Referral", "refunded in full", "no card on file"):
+        assert gone.lower() not in f.lower(), gone
+    after = next(line for line in f.splitlines() if line.startswith("- After paying"))
+    assert "holds no seat" in after and "changes nothing in their account" in after
 
 
 def test_strip_quoted_removes_history_so_our_keyword_never_classifies():
@@ -66,15 +63,16 @@ def test_plain_no_is_a_decline_but_no_problem_is_not():
 def test_interested_and_not_now_have_templates_with_the_right_links():
     assert classify_rules("Re:", "Interested. How does this work?") == "interested"
     d = draft_for("interested", "Priya Patel")
-    assert d.startswith("Good, Priya.") and CALENDLY_URL in d and triage.LEARN_URL in d
+    assert d.startswith("Good, Priya.") and START_URL in d and triage.LEARN_URL in d
+    assert "$1,000 a month, paid on the page" in d and "20-minute call" not in d and "calendly" not in d
     # no platform known: the library's front door, not one store's course
     assert d.endswith(f"{triage.LEARN_URL}\n\nHagen") and "fee-staircase" not in d and "price-curve" not in d
     assert classify_rules("Re:", "Not right now, circle back in Q1") == "not_now"
     d = draft_for("not_now", None)
-    assert CALENDLY_URL in d and "Hi there" not in d
+    assert START_URL in d and "Hi there" not in d
     assert "90 days" not in d and "check back" not in d, "nothing schedules a follow-up, so nothing promises one"
     d = draft_for("wants_teardown", "Sam")
-    assert "Teardown is retired" in d and CALENDLY_URL in d and "24 hours" not in d
+    assert "Teardown is retired" in d and START_URL in d and "24 hours" not in d
 
 
 def test_the_fact_sheet_offers_only_what_exists_today():
@@ -182,14 +180,14 @@ def test_a_shopify_prospect_hears_shopify_words_and_is_sent_to_the_price_curve()
         assert amazon_only not in shop, amazon_only
     amz = draft_for("interested", "Sam", "amazon")
     assert "https://www.hubricon.com/learn/fee-staircase" in amz and "compare-at" not in amz
-    assert "aged stock, low-inventory fees, an ad target set wrong" in amz
+    assert "Seller Central reports" in amz
     # the retired-Teardown reply follows too, and still promises no clock
     td = draft_for("wants_teardown", "Sam", "Shopify")
     assert "Teardown is retired" in td and "price-curve" in td and "compare-at" in td and "24 hours" not in td
     # unknown or both: the reply names both stores and the library
     for p in (None, "both", "etsy"):
         d = draft_for("interested", "Sam", p)
-        assert "compare-at" in d and "low-inventory" in d and d.endswith(f"{triage.LEARN_URL}\n\nHagen")
+        assert "compare-at" in d and "Amazon or Shopify" in d and d.endswith(f"{triage.LEARN_URL}\n\nHagen")
     # triage passes it through
     assert "price-curve" in triage.triage("Re:", "yes let's talk", "Sam", use_claude=False, platform="shopify")["draft"]
 

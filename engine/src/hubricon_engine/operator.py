@@ -5,9 +5,10 @@ promised to a client as "within the hour".
 
   1. Outbound   — campaign up, leads in, replies triaged and answered
                   (Instantly); cold sending is paused unless switched on.
-  2. Bookings   — Calendly bookings the cloud routine parsed → a pending
-                  client and the call prep: what the call is, the one thing to
-                  do before it, and the optional upload page for a first read.
+  2. Bookings   — OFF since 2026-11-28 (CALENDLY_BOOKINGS): Calendly
+                  bookings the cloud routine parsed became a pending client and
+                  the call prep. No call is booked now: the offer is paid on
+                  the page at /start.
   3. Replies    — prospects who replied asking for the read → client + upload page.
   4. Nudges     — the agreed letter on the yes, when `hubricon retainer` could
                   not send it; then the upload link again after the call, only
@@ -45,6 +46,11 @@ PORTAL_URL = os.environ.get("INTAKE_BASE_URL", "https://www.hubricon.com") + "/p
 NUDGE_AFTER_DAYS = 3
 FILES_AFTER_DAYS = 7
 DOWNSELL_AFTER_DAYS = 14     # the smaller door, once, to an Amazon seller whose exports never came
+# Calendly is retired (Hagen, 2026-11-28: "get rid of Calendly. It does not have a place on our
+# site anymore. Not until I get capital."). With this False the pass provisions nobody from a
+# booking and sends no call prep; the bookings table and its columns stay, and so do the rows the
+# cloud routine already wrote. Turning it back on is a decision, not a fix.
+CALENDLY_BOOKINGS = False
 # api/gate.js writes this at the head of fit_notes on a Recovery Only request. The
 # site's below-the-bar screen that posted it is gone (2026-09-18); the endpoint stays.
 RECOVERY_NOTE = "recovery-only (site gate)"
@@ -205,8 +211,13 @@ class Pass:
         booking) is linked and sent nothing, and the founder is told. A call
         prep that did not go out is tried again on later passes while the call
         is still ahead (`_call_prep_retries`); `welcome_sent_at` records the
-        one that did."""
+        one that did.
+
+        Off while CALENDLY_BOOKINGS is False: nothing is read, provisioned or sent."""
         self._prepped: set[str] = set()
+        if not CALENDLY_BOOKINGS:
+            self.say("Bookings: off (Calendly retired 2026-11-28); nothing read, nothing sent.")
+            return
         rows = (self.db.table("bookings").select("*").is_("provisioned_at", "null")
                 .order("created_at").execute().data)
         for b in rows:
