@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>See what each product keeps — Hubricon</title>
-<meta name="description" content="Drop one Shopify or Amazon export and see what each product keeps. Read in your browser; the file is not uploaded. Then $1,000 a month.">
+<title>Costs that crept up. What a raise keeps. — Hubricon</title>
+<meta name="description" content="Drop your bank's CSV or type five numbers: your recurring charges, the ones that rose, your card fees, and what a raise would keep. Read in your browser. $1,000 a month, charged the day your first sealed call is delivered.">
 <link rel="canonical" href="https://www.hubricon.com/start">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M24.5 21h5v8.5h5V21h5v22h-5v-8.5h-5V43h-5z' fill='%23fff'/%3E%3C/svg%3E">
-<meta property="og:title" content="See what each product keeps — Hubricon">
+<meta property="og:title" content="Costs that crept up. What a raise keeps. — Hubricon">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,8 +28,9 @@ try {
 </script>
 <style>
 /* /start: layout only. Every colour, face, size and line is /assets/hubricon.css's, and the
-   pieces are the shared ones (.yours and .yours-drop from the course pages' "your numbers",
-   .steps, .numbers, .scope, .fold, .btn, .cta), so the site's reskin lands here untouched. */
+   pieces are the shared ones (.yours, .yours-drop, .yours-fields and .yours-facts from the course
+   pages' "your numbers", .steps, .numbers, .scope, .fold, .data, .btn, .cta), so the site's
+   reskin lands here untouched. */
 [hidden] { display: none !important; }
 html.returning #arrive, html.returning #stack, html.returning #objections { display: none !important; }
 html.returning #paid { display: block !important; }
@@ -39,13 +40,21 @@ html.returning #paid { display: block !important; }
 #not-paid { padding-bottom: 0; }
 
 .sp-a { display: grid; gap: var(--s-6); align-items: start; }
+#arrive-zone { display: grid; gap: var(--s-3); }
 .sp-steps { margin-top: var(--s-7); display: grid; }
+.sp-steps h2 { margin-bottom: var(--s-4); }
 .sp-steps .steps { margin-bottom: var(--s-5); }
-
-.sp-b { display: grid; gap: var(--s-6); margin-top: var(--s-6); align-items: start; }
-.sp-lead { display: grid; gap: var(--s-3); align-content: start; }
+.sp-steps .cta-note { margin-top: var(--s-4); }
+.sp-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-2); }
 .sp-field { display: flex; align-items: center; gap: var(--s-2); }
 .sp-field input { max-width: 8rem; }
+.sp-more-jobs { display: grid; gap: var(--s-4); }
+.sp-sell { margin-top: var(--s-7); }
+
+.sp-b { display: grid; gap: var(--s-6); margin-top: var(--s-6); align-items: start; }
+.sp-read { display: grid; gap: var(--s-6); align-content: start; }
+.sp-read > .yours { margin-top: 0; }
+.sp-lead { display: grid; gap: var(--s-3); align-content: start; }
 .sp-pay { display: grid; gap: var(--s-4); align-content: start; }
 .sp-pay .cta { margin-top: 0; }
 .sp-tiles, .sp-more { margin-top: var(--s-7); }
@@ -54,6 +63,9 @@ html.returning #paid { display: block !important; }
 .sp-c .stack { margin-bottom: var(--s-3); }
 .sp-foot { padding-block: var(--s-7); }
 
+@media (min-width: 600px) {
+  #prices-zone .yours-fields { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
 @media (min-width: 900px) {
   .sp-a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-8); }
   .sp-b { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-7); }
@@ -72,7 +84,7 @@ html.returning #paid { display: block !important; }
   <!-- State D: not paid. One line over the reading, or over the first screen when nothing was kept. -->
   <section id="not-paid" data-band="not-paid" class="section" hidden>
     <div class="stack measure">
-      <h2 id="np-head">No charge was made.</h2>
+      <h2 id="np-head">Your numbers are still here.</h2>
       <p class="lede" id="np-line" data-line></p>
     </div>
   </section>
@@ -81,82 +93,175 @@ html.returning #paid { display: block !important; }
   <section id="arrive" data-band="arrive" class="section">
     <div class="sp-a">
       <div class="stack">
-        <h1>See what each product keeps.</h1>
-        <p class="lede" data-line>Drop one export from your store. It is read in this browser, free, and not uploaded.</p>
+        <h1>Costs that crept up. What a raise <span class="money">keeps</span>.</h1>
+        <p class="lede" data-line>On a computer, drop your bank's CSV. On a phone, type five numbers.</p>
+        <p class="lede" data-line>Read in this browser. Your file stays here until you pay.</p>
       </div>
       <div id="arrive-zone">
         <label class="yours-drop" id="drop">
           <input type="file" id="drop-file" multiple accept=".csv,.txt,.tsv,text/csv,text/plain" aria-describedby="drop-state">
-          <b id="drop-label">Drop your export here, or tap to choose it.</b>
-          <span class="yours-drop-state" id="drop-state" role="status">A .csv or .txt file. Your file is read in this browser. It is not uploaded.</span>
+          <b id="drop-label">Drop your bank's CSV here, or tap to choose it.</b>
+          <span class="yours-drop-state" id="drop-state" role="status">A .csv file from your business checking. Read in this browser.</span>
         </label>
+        <p class="cta-note" id="drop-tip">Choose the last 12 months if your bank allows it.</p>
         <noscript><p class="cta-note">This page reads your file with JavaScript. Turn it on to see your numbers.</p></noscript>
       </div>
     </div>
 
-    <div class="sp-steps">
-      <details class="fold" id="steps-shopify" open>
-        <summary>From Shopify, three clicks</summary>
+    <div class="sp-steps" id="banks">
+      <h2>From your bank, three clicks</h2>
+      <details class="fold" id="steps-chase" open>
+        <summary>Chase</summary>
         <ol class="steps">
-          <li><span class="step-n">1</span><b>Products</b><p>In Shopify admin. Clear any search or filter first.</p></li>
-          <li><span class="step-n">2</span><b>Export</b><p>Choose All products and Plain CSV file.</p></li>
-          <li><span class="step-n">3</span><b>Export products</b><p>If nothing downloads, Shopify has emailed the file. Check your inbox.</p></li>
+          <li><span class="step-n">1</span><b>Your account</b><p>Open the checking account you run the business from.</p></li>
+          <li><span class="step-n">2</span><b>Download account activity</b><p>The arrow above your transactions.</p></li>
+          <li><span class="step-n">3</span><b>Spreadsheet (Excel, CSV)</b><p>Pick the dates, then Download.</p></li>
         </ol>
       </details>
-      <details class="fold" id="steps-amazon">
-        <summary>From Amazon, three clicks</summary>
+      <details class="fold" id="steps-bofa">
+        <summary>Bank of America</summary>
         <ol class="steps">
-          <li><span class="step-n">1</span><b>Reports</b><p>In Seller Central.</p></li>
-          <li><span class="step-n">2</span><b>Fulfillment</b><p>Optional second file here: Manage Inventory Health.</p></li>
-          <li><span class="step-n">3</span><b>Fee Preview</b><p>Download it as .txt or .csv.</p></li>
+          <li><span class="step-n">1</span><b>Your account</b><p>Open the checking account you run the business from.</p></li>
+          <li><span class="step-n">2</span><b>Download</b><p>Above your transactions.</p></li>
+          <li><span class="step-n">3</span><b>Microsoft Excel</b><p>Pick the dates, then Download transactions. It saves a .csv.</p></li>
         </ol>
       </details>
+      <details class="fold" id="steps-wells">
+        <summary>Wells Fargo</summary>
+        <ol class="steps">
+          <li><span class="step-n">1</span><b>Your account</b><p>Open the checking account you run the business from.</p></li>
+          <li><span class="step-n">2</span><b>Download Account Activity</b><p>On your account's page.</p></li>
+          <li><span class="step-n">3</span><b>Comma Delimited</b><p>Pick the dates, then Download.</p></li>
+        </ol>
+      </details>
+      <p class="cta-note" id="steps-other">Any other bank: look for Download or Export near your transactions, then choose CSV.</p>
     </div>
+
+    <div class="sp-steps" id="arrive-prices">
+      <div class="yours" id="prices-zone" role="group" aria-labelledby="prices-h">
+        <div class="yours-head"><h3 id="prices-h">No file handy? Type five numbers.</h3><span class="yours-note">Your numbers appear as you type.</span></div>
+        <div class="yours-fields">
+          <label for="job-1">Your most common job, and its price.
+            <span class="sp-pair"><input id="job-1" type="text" autocomplete="off" maxlength="60" placeholder="A/C tune-up"><input id="price-1" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
+          <label for="count-1">How many of those a month.<input id="count-1" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label for="job-2">Your next most common job, and its price.
+            <span class="sp-pair"><input id="job-2" type="text" autocomplete="off" maxlength="60" placeholder="Service call"><input id="price-2" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
+          <label for="count-2">How many of those a month.<input id="count-2" type="number" inputmode="decimal" min="0" step="any"></label>
+        </div>
+        <div class="yours-fields" id="more-jobs" hidden>
+          <label for="job-3">Another job, and its price.
+            <span class="sp-pair"><input id="job-3" type="text" autocomplete="off" maxlength="60"><input id="price-3" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
+          <label for="count-3">How many of those a month.<input id="count-3" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label for="job-4">Another job, and its price.
+            <span class="sp-pair"><input id="job-4" type="text" autocomplete="off" maxlength="60"><input id="price-4" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
+          <label for="count-4">How many of those a month.<input id="count-4" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label for="job-5">Another job, and its price.
+            <span class="sp-pair"><input id="job-5" type="text" autocomplete="off" maxlength="60"><input id="price-5" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
+          <label for="count-5">How many of those a month.<input id="count-5" type="number" inputmode="decimal" min="0" step="any"></label>
+        </div>
+        <div class="yours-fields">
+          <label for="share">Parts and labor, as a share of the price. <span class="hint">A rough guess is fine.</span>
+            <span class="sp-field"><input id="share" type="number" inputmode="decimal" min="0" max="99" step="any"><span>%</span></span></label>
+        </div>
+        <div><button class="link-btn" id="add-job" type="button">Add another job</button></div>
+        <p class="yours-note" id="prices-live" role="status"></p>
+      </div>
+    </div>
+
+    <details class="fold sp-sell" id="sell-online">
+      <summary>Sell online? Your Shopify or Amazon export works too.</summary>
+      <div class="fold-body">
+        <p>Drop it in the same box. It is read in this browser and stays here until you pay.</p>
+        <details class="fold" id="steps-shopify" open>
+          <summary>From Shopify, three clicks</summary>
+          <ol class="steps">
+            <li><span class="step-n">1</span><b>Products</b><p>In Shopify admin. Clear any search or filter first.</p></li>
+            <li><span class="step-n">2</span><b>Export</b><p>Choose All products and Plain CSV file.</p></li>
+            <li><span class="step-n">3</span><b>Export products</b><p>If nothing downloads, Shopify has emailed the file. Check your inbox.</p></li>
+          </ol>
+        </details>
+        <details class="fold" id="steps-amazon">
+          <summary>From Amazon, three clicks</summary>
+          <ol class="steps">
+            <li><span class="step-n">1</span><b>Reports</b><p>In Seller Central.</p></li>
+            <li><span class="step-n">2</span><b>Fulfillment</b><p>Optional second file here: Manage Inventory Health.</p></li>
+            <li><span class="step-n">3</span><b>Fee Preview</b><p>Download it as .txt or .csv.</p></li>
+          </ol>
+        </details>
+      </div>
+    </details>
   </section>
 
   <!-- State B: their numbers, read here, beside the pay button. -->
   <section id="numbers" data-band="numbers" class="section" hidden>
-    <h2 id="numbers-head">Here is what your products keep.</h2>
+    <div class="stack measure">
+      <h2 id="numbers-head">Here's what your bank file shows.</h2>
+      <p class="lede" id="numbers-line" data-line>Every figure below is from your file, read in this browser.</p>
+    </div>
 
     <div class="sp-b">
-      <div class="yours" id="reading">
-        <div class="yours-head"><h3>From your file</h3><span class="yours-note" id="reading-from"></span></div>
-
-        <div id="knob" class="sp-lead" hidden>
-          <label for="cost"><span id="knob-ask">What your goods cost you, as a share of the price. A rough number is fine.</span></label>
-          <div class="sp-field"><input id="cost" type="number" inputmode="decimal" min="1" max="95" step="1" autocomplete="off"><span>% of price</span></div>
-          <p class="yours-note" id="knob-alt"></p>
+      <div class="sp-read">
+        <div class="yours" id="bank" hidden>
+          <div class="yours-head"><h3>From your file</h3><span class="yours-note" id="bank-from"></span></div>
+          <table class="yours-facts"><tbody id="bank-facts"></tbody></table>
+          <p class="yours-note" id="bank-read"></p>
         </div>
 
-        <div class="yours-grid" id="lead" hidden>
-          <div class="sp-lead">
-            <p class="board-k" id="lead-k">Kept a unit</p>
-            <p class="board-big" id="lead-v"></p>
-            <p class="yours-note" id="lead-why"></p>
-            <label for="pick">Product</label>
-            <select id="pick"></select>
-            <p class="yours-note" id="pick-why"></p>
+        <div class="yours" id="reading" hidden>
+          <div class="yours-head"><h3>From your file</h3><span class="yours-note" id="reading-from"></span></div>
+
+          <div id="knob" class="sp-lead" hidden>
+            <label for="cost"><span id="knob-ask">What your goods cost you, as a share of the price. A rough number is fine.</span></label>
+            <div class="sp-field"><input id="cost" type="number" inputmode="decimal" min="1" max="95" step="1" autocomplete="off"><span>% of price</span></div>
+            <p class="yours-note" id="knob-alt"></p>
           </div>
-          <table class="yours-facts" id="receipt-wrap"><tbody id="receipt"></tbody></table>
+
+          <div class="yours-grid" id="lead" hidden>
+            <div class="sp-lead">
+              <p class="board-k" id="lead-k">Kept a unit</p>
+              <p class="board-big" id="lead-v"></p>
+              <p class="yours-note" id="lead-why"></p>
+              <label for="pick">Product</label>
+              <select id="pick"></select>
+              <p class="yours-note" id="pick-why"></p>
+            </div>
+            <table class="yours-facts" id="receipt-wrap"><tbody id="receipt"></tbody></table>
+          </div>
+
+          <p class="yours-note">A reading of your file today, in this browser.</p>
         </div>
 
-        <p class="yours-note">A reading of your file today, in this browser.</p>
+        <div class="yours" id="prices" hidden>
+          <div class="yours-head"><h3>From your numbers</h3><span class="yours-note">Estimates, from the numbers you typed</span></div>
+          <p class="yours-status" id="prices-revenue"></p>
+          <p class="yours-status" id="prices-raise"></p>
+          <table class="yours-facts"><tbody id="prices-facts"></tbody></table>
+          <div class="table-scroll" tabindex="0"><table class="data" id="prices-table"></table></div>
+          <p class="yours-note" id="prices-note"></p>
+        </div>
+
+        <div class="yours" id="calls" hidden>
+          <div class="yours-head"><h3>The calls we'd make first</h3></div>
+          <ol class="yours-list" id="calls-list"></ol>
+          <p class="yours-note">Each call is sealed before you act. Every move is yours to make.</p>
+        </div>
       </div>
 
       <div class="sp-pay" id="pay-block">
-        <p class="lede" data-line>The Profit Record calls each money move before you make it, then grades it on your own reports.</p>
         <div class="cta">
-          <button class="btn btn-lg" id="pay" type="button">Start my Profit Record <span class="arrow" aria-hidden="true">→</span></button>
-          <p class="lede" data-line><b>$1,000 a month.</b> Cancel any time, online.</p>
+          <button class="btn btn-lg" id="pay" type="button">Start my Record <span class="arrow" aria-hidden="true">→</span></button>
+          <p class="lede" data-line><b>$1,000 a month.</b> Your card is charged the day your first sealed call is delivered. Cancel online.</p>
         </div>
-        <p class="cta-note" id="pay-terms">Paying means you agree to <a href="/terms#card-plan" target="_blank" rel="noopener">the card plan's terms</a>.</p>
+        <p class="cta-note" id="pay-terms">Paying means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
         <p class="cta-note" id="pay-msg" role="status" hidden></p>
         <p class="cta-note" id="pay-off" role="status" hidden><b>Card payment is not switched on yet. Nothing was charged.</b> To start today, email <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p>
-        <p class="cta-note">Card checkout is run by Stripe. Going to it keeps your file in this browser for a day, so your numbers are here when you come back. Your files upload only after you pay, and only when you send them.</p>
+        <p class="cta-note">Card checkout is run by Stripe. Going to it keeps your reading in this browser for a day, so your numbers are here when you come back. Your files upload only after checkout, and only when you send them.</p>
       </div>
     </div>
 
-    <dl class="numbers sp-tiles" id="tiles"></dl>
+    <dl class="numbers sp-tiles" id="tiles" hidden></dl>
+
+    <div class="sp-more" id="bank-folds"></div>
 
     <details class="fold sp-more" id="maths" hidden>
       <summary>Every product in your file</summary>
@@ -167,9 +272,10 @@ html.returning #paid { display: block !important; }
     </details>
 
     <div class="sp-more" id="numbers-zone"></div>
+    <div class="sp-more" id="numbers-prices"></div>
   </section>
 
-  <!-- State C: paid. Also where a returning buyer waits for the server's answer. -->
+  <!-- State C: card saved. Also where a returning buyer waits for the server's answer. -->
   <section id="paid" data-band="paid" class="section" hidden>
     <div class="sp-c">
       <div class="stack">
@@ -180,15 +286,11 @@ html.returning #paid { display: block !important; }
 
       <div class="sp-c" id="paid-files" hidden>
         <div class="sp-c" id="paid-upload" hidden>
-          <table class="yours-facts">
-            <tbody>
-              <tr><th scope="row">1. Products<span class="yours-sub">The export you already have.</span></th><td id="paid-products">Not sent yet.</td></tr>
-              <tr><th scope="row">2. Orders, last 6 months<span class="yours-sub">Orders, Export, Orders by date, set the range, Plain CSV file, Export orders. Shopify emails this one.</span></th><td id="paid-orders">Not sent yet.</td></tr>
-            </tbody>
-          </table>
-          <div><button class="btn btn-lg" id="paid-send" type="button" hidden>Send my Products file <span class="arrow" aria-hidden="true">→</span></button></div>
+          <table class="yours-facts"><tbody id="paid-rows"></tbody></table>
+          <div><button class="btn btn-lg" id="paid-send" type="button" hidden>Send my files <span class="arrow" aria-hidden="true">→</span></button></div>
           <div id="paid-zone"></div>
-          <p class="cta-note">Send the .csv itself; unzip a .zip first. Names, addresses and phone numbers in the Orders file are never read. <a id="paid-other" href="/intake">Any other file goes on your upload page.</a></p>
+          <p class="cta-note" id="paid-only" hidden>From a bank file, only the dates, descriptions and amounts are sent.</p>
+          <p class="cta-note" id="paid-note">Send the .csv itself; unzip a .zip first. <span id="paid-orders-note">Names, addresses and phone numbers in the Orders file are never read.</span> <a id="paid-other" href="/intake">Any other file goes on your upload page.</a></p>
         </div>
 
         <ol class="scope" id="paid-amazon" hidden>
@@ -197,7 +299,16 @@ html.returning #paid { display: block !important; }
         </ol>
         <div><a class="btn btn-lg" id="paid-open" href="/intake" hidden>Open my upload page <span class="arrow" aria-hidden="true">→</span></a></div>
 
-        <p class="cta-note">Your Profit Record opens at hubricon.com/portal: sign in with the email you paid with. <button class="link-btn" id="forget" type="button">Not you? Clear this browser.</button></p>
+        <div id="paid-next">
+          <h3>What happens next</h3>
+          <ol class="scope">
+            <li>Your first sealed call comes by email: the move, its dollars, and when and how it will be graded.</li>
+            <li>You make the move, or say no.</li>
+            <li>Your Record grades it on your next numbers. Misses stay on.</li>
+          </ol>
+        </div>
+
+        <p class="cta-note">Your Record opens at hubricon.com/portal. Sign in with the email you paid with. <button class="link-btn" id="forget" type="button">Not you? Clear this browser.</button></p>
       </div>
     </div>
   </section>
@@ -207,13 +318,13 @@ html.returning #paid { display: block !important; }
     <div class="measure">
       <h2>What $1,000 a month buys</h2>
       <ol class="scope">
-        <li><b>Your numbers first, free.</b> Read in this browser before any card.</li>
-        <li><b>Profit Brief No. 001,</b> your first full read, once your files are in.</li>
-        <li><b>Every move called before:</b> the change and its expected dollars, written down first.</li>
-        <li><b>Every move graded after,</b> on your own later reports. Misses stay on.</li>
-        <li><b>Check any entry yourself</b> at hubricon.com/verify.</li>
-        <li><b>Your part:</b> send fresh exports each month, and make each move or say no.</li>
-        <li><b>$1,000 a month.</b> Cancel any time, online. Your Record is yours to export.</li>
+        <li><b>Your numbers first,</b> read in this browser before any card.</li>
+        <li><b>Every price change and cost cut,</b> called in dollars before you act.</li>
+        <li><b>Each call sealed</b> with a fingerprint anyone holding your Record can check.</li>
+        <li><b>Each call graded</b> on your own invoices and statement. Misses stay on.</li>
+        <li><b>Advice you already get,</b> from software, vendors or your own hunch, called and graded too.</li>
+        <li><b>Every call checked by the founder</b> before it reaches you.</li>
+        <li><b>Your Record is yours:</b> export it free, any day.</li>
       </ol>
     </div>
   </section>
@@ -221,10 +332,10 @@ html.returning #paid { display: block !important; }
   <section id="objections" data-band="objections" class="section">
     <div class="measure">
       <h2>Fair questions, short answers.</h2>
-      <details class="fold"><summary>I already have a tool, or an agency.</summary><div class="fold-body"><p>Keep them. Ask whether they wrote down the dollars before a change, and graded it after.</p></div></details>
-      <details class="fold"><summary>Will it make me money?</summary><div class="fold-body"><p>Your Record answers it: each call written down with its dollars before you make it, graded on your numbers after.</p></div></details>
-      <details class="fold"><summary>Is my data safe?</summary><div class="fold-body"><p>This reading never leaves your browser. Files sent after paying go to an encrypted store, never sold or shared.</p></div></details>
-      <details class="fold"><summary>I need to think.</summary><div class="fold-body"><p>Then think. The reading is free, and there is no deadline.</p></div></details>
+      <details class="fold"><summary>I already have ServiceTitan, a price book or a coach.</summary><div class="fold-body"><p>Keep them. Bring us their next tip: we seal it with its dollars and grade it on your numbers.</p></div></details>
+      <details class="fold"><summary>Won't a raise cost me jobs?</summary><div class="fold-body"><p>That's the call. We size it with a range, then count who said yes on your invoices.</p></div></details>
+      <details class="fold"><summary>Is my bank file safe?</summary><div class="fold-body"><p>Read in this browser until you pay. Then encrypted, used only for your calls, deleted when you ask.</p></div></details>
+      <details class="fold"><summary>$1,000 a month is a lot.</summary><div class="fold-body"><p>You see your numbers free first, and pay from your first sealed call. Your Record grades every call after.</p></div></details>
     </div>
   </section>
 
