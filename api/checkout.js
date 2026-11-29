@@ -4,7 +4,7 @@ import { handleCheckout } from "../lib/checkout_routes.js";
 /**
  * The pay button on /start: $1,000 a month by card, no call and no calendar.
  *
- *   POST /api/checkout   JSON { platform?: "shopify" | "amazon", from?: "/start" }
+ *   POST /api/checkout   JSON { platform?: "shopify" | "amazon" }   (absent means shopify)
  *     -> 200 { url, session_id }     go to `url` (Stripe's card page)
  *   POST /api/checkout   as a plain form (the button works without script)
  *     -> 303 to Stripe's card page
