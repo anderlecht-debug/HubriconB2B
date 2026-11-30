@@ -14,6 +14,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { ABSENCE, CLAIM, OTHERS } from "./lib/says-what-it-is.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -31,17 +32,7 @@ const words = (s) => decode(s.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
 // What a visitor sees: the page's scripts and styles out too
 const visible = (s) => words(s.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " "));
 
-// Sentences whose job is to announce an absence. Not caught, on purpose: what we promise and do not
-// promise ("We do not promise a result"), whose data advises whom ("informs no other client"), and
-// the rules a dollar is counted by ("nothing found but not yet measured counts").
-const ABSENCE = /\bno (?:paying |real )?(?:clients?|customers)\b|\bnot a client\b|\bnone (?:is|are) (?:a )?client\b|\bnot a result\b|\bno (?:measured|published|client) results?\b|\bzero (?:paying )?(?:clients|customers|published results)\b|\bhubricon is new\b|\bnew[.,:] no\b|\b(?:we )?says? (?:that|it|so) first\b|\bsaid first\b|\bnone will appear\b|\bwho else uses (?:this|it)\b|\bnobody yet\b|\b(?:clients|customers|results) yet\b|\bno (?:testimonials?|logos?)\b|\bwhy are there no\b|\b(?:isn't|is not|not) true yet\b|\bwhat is not true\b|\bnot real orders\b|\bnothing has been sealed on hubricon\b|\bcannot (?:prove )?yet\b|data-proof-pending/i;
-
-// Claims of clients, results or proof the site does not have.
-const CLAIM = /\btrusted by\b|\bas seen (?:in|on)\b|\bour (?:clients|customers)\b|\b\d[\d,]*\+? (?:happy |paying |active |satisfied )?clients\b|\bclients (?:say|love|saw|see|got|gained|made|saved|earned)\b|\b(?:proven|real|guaranteed|our) results\b|\bresults (?:speak|guaranteed)\b|\bproven (?:method|track record|to (?:work|save|earn|grow))\b|\bpaid on proof\b/i;
-
-// Claims about what no one else does or has (red team N8, 29 Nov 2026): a claim about every report,
-// tool or firm on sale needs a search behind it, and the site says what it does instead.
-const OTHERS = /\bno report (?:anyone sells|shows you|will say)\b|\banyone sells\b|\bnobody (?:tracks|writes|sees|sells|else|around you|can locate|asks)\b|\bno one (?:else|tracks|sells|writes)\b|\bno (?:other )?tool (?:does|shows|tracks)\b|\bnone of them (?:decides|is graded|is the result)\b|\balmost (?:nobody|none of it)\b/i;
+// ABSENCE, CLAIM and OTHERS live in scripts/lib/says-what-it-is.mjs, shared with the MCP connector's test.
 
 // What a figure can be, said on its own screen. A new kind of figure adds its source here.
 const SOURCE = /^(?:Modeled (?:from public|on published) data|Modeled estimate|Estimate|Simulated|Monte Carlo · Simulated|An invented example|Invented example|USPS's published rates · An invented parcel|Amazon's schedule|Sample Record · invented for this page|An invented example · a made-up A\/C shop's bank file)$/;

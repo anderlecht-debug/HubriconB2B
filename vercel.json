@@ -8,6 +8,14 @@
     {
       "source": "/say/:token",
       "destination": "/api/consent?t=:token"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    },
+    {
+      "source": "/mcp/:key",
+      "destination": "/api/mcp?k=:key"
     }
   ],
   "redirects": [
