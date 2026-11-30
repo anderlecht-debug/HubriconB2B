@@ -123,6 +123,16 @@ In 1.8.0:
   to the dollar as printed. `propose_move` does not warn "the saving only" when the grade names
   a second measure. `my_reading` says its line numbers are the kept copy's.
 
+A ninth fresh grader, on 1.8.0, gave **4 of 5** (breadth, depth, friction and wow 4; trust 3) on
+one wrong answer: `size_a_raise` from the upload, given one job by name, raised every job on
+file, and "AC" matched "Capacitor". In 1.9.0 only the named jobs are sized, names match by whole
+word (an ambiguous name is refused with the jobs on file), and the what-if never says "−$184
+less". Also: rent, a lease or a mortgage is off the list to cut and out of its total; the seal
+says a check without a kept value shows the chain is consistent with itself, and that its times
+are Hubricon's own; the raise break-even is said as a percent; `propose_move` points out an
+expected figure at the top of an uncertain range and a price graded `direct`; `this_week` names
+the largest move beside the next.
+
 Not done, and Hagen's to decide: keeping the statement's ending balance in the upload, so
 `this_week` can answer payroll without the statement passed again. The upload page promises
 "three columns", and the server checks for exactly them.
