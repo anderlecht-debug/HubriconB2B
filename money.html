@@ -63,7 +63,7 @@ body { background: var(--paper); color: var(--ink); }
     <p class="sub">From the invoices file your app already makes. Each name comes with a text already written. You send it from your own phone.</p>
 
     <div class="mt-in">
-      <label class="mt-drop" id="drop"><input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"><span><b>Choose your invoices file</b><br><span class="fine">The CSV from Jobber, QuickBooks, Square, Housecall Pro or any app that lists your invoices.</span></span></label>
+      <label class="mt-drop" id="drop"><input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"><span><b>Choose your invoices file</b><br><span class="fine">The CSV list of invoices your app exports: a customer, a date and an amount on each line, and best with the balance still owed.</span></span></label>
       <p class="fine" style="text-align:center">or</p>
       <label class="f">Type who owes you, one a line
         <textarea id="typed" placeholder="Johnson 450&#10;Linda Ortiz 640 tune-up"></textarea></label>
@@ -85,12 +85,20 @@ body { background: var(--paper); color: var(--ink); }
   <section id="out" hidden>
     <p id="label" hidden><span class="label label-box">An invented example</span> <span class="fine">A made-up shop's year of invoices, read on December 1, 2026.</span></p>
 
+    <p class="err" id="unread" hidden></p>
+
     <div id="owed-block">
       <p class="k">Owed to you</p>
       <h2 id="owed-head"></h2>
       <p class="big" id="owed-total"></p>
-      <p class="sub">Tap Text. Your Messages app opens with the note written. Pick the person and send.</p>
+      <p class="sub" id="owed-tap">Tap Text. Your Messages app opens with the note written. Check who it goes to, then send.</p>
       <div id="owed-list"></div>
+      <details id="notdue-block" hidden><summary id="notdue-head"></summary><div id="notdue-list"></div></details>
+    </div>
+
+    <div id="billed-only" hidden>
+      <p class="k">Owed to you</p>
+      <p class="sub">This file lists what you billed, not what is still owed. Export the list again with its balance or status column (often called Balance, Open balance or Amount due), and this shows who owes you.</p>
     </div>
 
     <div id="quiet-block">

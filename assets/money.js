@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const usd = (c) => `$${Math.round(c / 100).toLocaleString("en-US")}`;
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const day = (iso) => `${MON[+iso.slice(5, 7) - 1]} ${+iso.slice(8, 10)}`;
+const day = (iso) => `${MON[+iso.slice(5, 7) - 1]} ${+iso.slice(8, 10)}, ${iso.slice(0, 4)}`;
 const EXAMPLE_DAY = new Date("2026-12-01T12:00:00Z");
 const KEY = "hubricon_money_me";
 
@@ -21,49 +21,57 @@ for (const id of ["me-name", "me-business", "me-pay"]) $(id).addEventListener("c
 
 function fail(message) { const e = $("err"); e.textContent = message; e.hidden = false; }
 
-function months(days) {
+/** His rhythm in words: "every week", "every 3 weeks", "about every 3 months". */
+function rhythm(days) {
+  if (days < 45) { const w = Math.max(1, Math.round(days / 7)); return w === 1 ? "every week" : `every ${w} weeks`; }
   const m = Math.round(days / 30.4);
-  return m <= 1 ? "every month or so" : `about every ${m} months`;
+  return m <= 1 ? "about every month" : `about every ${m} months`;
 }
 
 function show(read, { example = false, today = new Date() } = {}) {
   $("err").hidden = true;
   const m = moneyOnTable(read, { today });
   const sign = me();
-  const row = (who, amount, why, text) => `<div class="row"><div class="r1"><span>${esc(who)}</span><span class="amt">${esc(amount)}</span></div>
+  const typed = read.columns.customer === "typed";
+  const short = (who) => (/^made-up/i.test(who) ? who : who.split(/[\s,]+/)[0]);
+  const row = (who, amount, why, text, phone) => `<div class="row"><div class="r1"><span>${esc(who)}</span><span class="amt">${esc(amount)}</span></div>
     <div class="why">${esc(why)}</div>
-    <a class="send" href="${esc(smsLink(text))}">Text ${esc(/^made-up/i.test(who) ? who : who.split(" ")[0])}</a>
-    <a class="mail" href="${esc(mailLink(text))}">or email it</a></div>`;
+    ${text ? `<a class="send" href="${esc(smsLink(text, phone))}">Text ${esc(short(who))}</a>
+    <a class="mail" href="${esc(mailLink(text))}">or email it</a>` : ""}</div>`;
 
-  $("owed-block").hidden = !m.owed.length;
-  $("owed-head").textContent = `${m.owed.length} ${m.owed.length === 1 ? "person owes" : "people owe"} you`;
-  $("owed-total").textContent = usd(m.owedCents);
-  $("owed-list").innerHTML = m.owed.map((o) => row(o.customer, usd(o.cents),
-    read.columns.customer === "typed" ? "As you typed it." : `${o.invoices.length === 1 ? "Billed" : `${o.invoices.length} invoices, the first billed`} ${day(o.oldest)}: ${o.days} days ago.`,
-    textFor("owed", o, sign))).join("");
+  // what is owed, only when the file can say so
+  $("owed-block").hidden = !read.owedKnown;
+  $("billed-only").hidden = read.owedKnown;
+  if (read.owedKnown) {
+    $("owed-head").textContent = m.owed.length ? `${m.owed.length} ${m.owed.length === 1 ? "person owes" : "people owe"} you, past due` : "Nobody is past due on this file";
+    $("owed-total").textContent = usd(m.owedCents);
+    $("owed-tap").hidden = !m.owed.length;
+    $("owed-list").innerHTML = m.owed.map((o) => row(o.customer, usd(o.cents),
+      typed ? "As you typed it." : `${o.invoices.length === 1 ? "Due" : `${o.invoices.length} invoices, the first due`} ${day(o.due)}: ${o.days} days ago.`,
+      textFor("owed", o, sign), o.phone)).join("");
+    $("notdue-block").hidden = !m.notDue.length;
+    $("notdue-head").textContent = `Billed, not due yet: ${usd(m.notDueCents)} from ${m.notDue.length} ${m.notDue.length === 1 ? "customer" : "customers"}`;
+    $("notdue-list").innerHTML = m.notDue.map((o) => row(o.customer, usd(o.cents), `Due ${day(o.due)}.`, null)).join("");
+  }
 
   $("quiet-block").hidden = !m.quiet.length;
   $("quiet-head").textContent = `${m.quiet.length} ${m.quiet.length === 1 ? "regular hasn't" : "regulars haven't"} been back`;
   $("quiet-total").textContent = `${usd(m.quietCents)} a year`;
-  $("quiet-sub").textContent = "At each one's usual pace. One text each brings them back on the schedule.";
+  $("quiet-sub").textContent = `At each one's usual pace, never more than each was billed the year before. Counted to the end of your file, ${day(m.fileEnd)}.`;
   $("quiet-list").innerHTML = m.quiet.map((q) => row(q.customer, `${usd(q.yearCents)} a year`,
-    `Came ${months(q.every)}, ${q.visits} times. Last: ${day(q.last)}, ${q.since} days ago.`, textFor("quiet", q, sign))).join("");
+    `Came ${rhythm(q.every)}, ${q.visits} visits. Last: ${day(q.last)}, ${q.since} days before your file ends.`, textFor("quiet", q, sign), q.phone)).join("");
 
-  if (!m.owed.length && !m.quiet.length) {
-    $("owed-block").hidden = false;
-    $("owed-head").textContent = "Nobody owes you on this file";
-    $("owed-total").textContent = "$0";
-    $("owed-list").innerHTML = "";
-  }
+  $("unread").hidden = !read.unread?.length;
+  $("unread").textContent = read.unread?.length ? `Not read, so not on the list: ${read.unread.map((l) => `"${l}"`).join(", ")}. Write each as a name, then the amount.` : "";
   $("rule-owed").textContent = m.rules.owed;
   $("rule-quiet").textContent = m.rules.quiet;
-  $("read-note").textContent = read.columns.customer === "typed" ? "Read from what you typed."
-    : `Read from ${read.rows.length} invoices, ${day(read.first)} to ${day(read.last)}: names from "${read.columns.customer}", amounts owed from "${read.columns.owed ?? read.columns.status}". ${read.notes.join(" ")}`;
+  $("read-note").textContent = typed ? "Read from what you typed."
+    : `Read from ${read.rows.length} lines, ${day(read.first)} to ${day(read.last)}: names from "${read.columns.customer}"${read.columns.owed ? `, what is owed from "${read.columns.owed}"` : read.columns.status ? `, what is owed from "${read.columns.status}"` : ""}${read.columns.due ? `, due dates from "${read.columns.due}"` : ""}. ${read.notes.join(" ")}`;
   $("label").hidden = !example;
   $("in").hidden = true;
   $("out").hidden = false;
   window.scrollTo(0, 0);
-  for (const a of document.querySelectorAll(".send")) a.addEventListener("click", () => { a.classList.add("sent"); a.textContent = "Opened in Messages"; });
+  for (const a of document.querySelectorAll(".send")) a.addEventListener("click", () => { a.classList.add("sent"); a.textContent = "Tapped"; });
 }
 
 $("file").addEventListener("change", async (e) => {
