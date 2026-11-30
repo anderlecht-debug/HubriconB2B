@@ -31,7 +31,7 @@ def _owner(**kw):
     base = {"id": "c1", "company_name": "Cool Air Co", "contact_email": "owner@coolair.com", "contact_name": "Ollie",
             "status": "pending", "plan": "self_serve", "platform": "any", "monthly_fee_usd": 1000,
             "free_months": 0, "retainer_started_at": _iso(NOW - timedelta(days=2)), "retainer_source": "first_invoice",
-            "stripe_customer_id": "cus_1", "stripe_subscription_id": "sub_1",
+            "stripe_customer_id": "cus_1", "stripe_subscription_id": None,
             "exit_trued_up_at": None, "exit_refund_usd": None}
     base.update(kw)
     return base
@@ -146,8 +146,9 @@ def test_the_first_read_pass_says_so_and_tells_the_founder_what_is_theirs(monkey
     [note] = [n for n in p.notes if n.startswith("Cool Air Co:")]
     assert "no Amazon or Shopify model runs" in note and "1 file(s) read on arrival; no model ran." in note
     [todo] = p.human
-    assert "prepare its first call through the inner loop (docs/agents/INNER_LOOP.md) and seal it" in todo
-    assert f"with none by {golive.deadline(_owner()):%a %b %d} the backstop cancels it with nothing charged" in todo
+    assert ("prepare its first call through the inner loop (docs/agents/INNER_LOOP.md) and deliver it with "
+            "`hubricon call <client> --file move.json`") in todo
+    assert f"with none by {golive.deadline(_owner()):%a %b %d} the backstop marks it expired with nothing charged" in todo
     assert db.writes == []
 
     # nothing in yet, or live already: nothing for the founder; a dry pass writes nothing either
@@ -169,6 +170,7 @@ def _golive_db(clients, seals=(), moves=()):
 
 def _stripe(monkeypatch, **kw):
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_x")
+    monkeypatch.setenv(golive.PRICE_ENV, "price_card")
     fake = FakeStripe(**kw)
     monkeypatch.setattr(billing, "_stripe", fake)
     return fake
@@ -179,20 +181,20 @@ def test_go_live_charges_an_owner_operator_once_their_first_sealed_call_reaches_
     db = _golive_db([_owner()], seals=[_seal_row()], moves=[_move()])
     p = operator.Pass(db, send=True, dry=False)
     p.golive()
-    assert db.rows("clients")[0]["status"] == "active" and len(fake.writes()) == 1
+    assert db.rows("clients")[0]["status"] == "active" and len(fake.made()) == 1
     assert any("went live" in n for n in p.notes) and p.warnings == []
     # `hubricon golive` makes the same call
     fake2 = _stripe(monkeypatch)
     res = golive.go_live(_golive_db([_owner()], seals=[_seal_row()], moves=[_move()]), _owner())
-    assert res["status"] == "live" and res["charged"] is True and len(fake2.writes()) == 1
+    assert res["status"] == "live" and res["charged"] is True and len(fake2.made()) == 1
 
 
-def test_the_backstop_cancels_an_owner_operator_with_nothing_charged(monkeypatch):
+def test_the_backstop_marks_an_owner_operator_expired_with_nothing_charged_and_no_stripe_call(monkeypatch):
+    monkeypatch.delenv("STRIPE_SECRET_KEY", raising=False)
+    monkeypatch.setattr(billing, "_stripe", lambda *a, **k: pytest.fail("no Stripe call: nothing exists to cancel"))
     started = NOW - timedelta(days=golive.DEADLINE_DAYS, hours=1)
-    fake = _stripe(monkeypatch, started=started)
     db = _golive_db([_owner(retainer_started_at=_iso(started))])
     p = operator.Pass(db, send=True, dry=False)
     p.golive()
-    assert [(v, path) for v, path, *_ in fake.writes()] == [("DELETE", "subscriptions/sub_1")]
-    assert db.rows("clients")[0]["status"] == "churned"
-    assert any("Nothing was charged" in n for n in p.notes)
+    assert db.rows("clients")[0]["status"] == "churned" and golive.expired(db, "c1")
+    assert any("nothing was charged" in n for n in p.notes) and p.warnings == []

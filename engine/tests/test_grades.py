@@ -43,7 +43,7 @@ def test_the_database_admits_exactly_the_one_list():
 
 
 def test_every_grade_the_engine_writes_is_on_the_list():
-    for name in ("measurement.py", "cli.py"):
+    for name in ("measurement.py", "cli.py", "referee.py", "golive.py"):
         text = (SRC / name).read_text()
         for word in re.findall(r"""attribution["']?\s*[:=]\s*["']([a-z_]+)["']""", text):
             assert word in grades.KINDS, f"{name} writes attribution {word!r}"
