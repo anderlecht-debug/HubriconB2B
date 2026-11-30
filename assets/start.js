@@ -283,7 +283,9 @@ $("cost").addEventListener("input", () => {
 
 // ------------------------------------------------------- keeping the reading --
 // Written only when the visitor goes to the card page, so their numbers are here when
-// they come back (the line beside the button says so); kept a day at most, then deleted.
+// they come back (the line beside the button says so). Used for a day at most: a browser runs
+// nothing while the page is closed, so a reading older than a day is deleted the next time this
+// page opens (begin() calls recallReading), and the page and the privacy policy say exactly that.
 // A bank statement or invoices are kept as lib/bank.js read them, never as dropped.
 const IDB = { name: "hubricon-start", store: "reading", key: "current" };
 function idb() {
@@ -430,7 +432,7 @@ async function notPaid(status) {
   show("not-paid");
   $("np-head").textContent = restored ? start.HEADLINES.stillHere : status === "expired" ? start.HEADLINES.expired : start.HEADLINES.open;
   $("np-line").textContent = restored
-    ? "Kept in this browser for a day. No charge was made."
+    ? "Kept in this browser, and used for a day. No charge was made."
     : (status === "expired" ? "No charge was made. Drop your file again." : "Drop your file again to see your numbers.");
 }
 
@@ -448,7 +450,7 @@ async function leftCardPage() {
   const restored = await restore(await recallReading());
   show("not-paid");
   $("np-head").textContent = restored ? start.HEADLINES.stillHere : start.HEADLINES.left;
-  $("np-line").textContent = restored ? "Kept in this browser for a day." : "Drop your file again to see your numbers.";
+  $("np-line").textContent = restored ? "Kept in this browser, and used for a day." : "Drop your file again to see your numbers.";
 }
 
 $("forget").addEventListener("click", async () => {

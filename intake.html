@@ -325,13 +325,13 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
       </div>
     </div>
 
-    <!-- Invoices: any invoicing software's export, read on this page with /lib/bank.js readInvoices
+    <!-- Invoices: an invoicing export as CSV, read on this page with /lib/bank.js readInvoices
          and sent only as its rewrite: Date, Description (the job, or the customer when the file names
          no job; long numbers masked) and Amount. What a price call is graded on: the price paid and
-         the jobs done, before the raise and after it. -->
+         the jobs done, the 6 weeks after the raise against the 6 weeks before. -->
     <div class="card" data-type="invoices" data-platform="any">
       <h2><span class="num"></span>Invoices</h2>
-      <p class="why">Your invoices or jobs for the last 12 months, as CSV: any invoicing software's export with a date, the job or customer, and an amount.</p>
+      <p class="why">Your invoices or jobs for the last 12 months, as CSV: your invoicing software's export with a date, the job or customer, and an amount on each line.</p>
       <p class="hint"><b>What is sent.</b> This page reads the file first and sends three columns: the date, the job (or the customer, when the file names no job) with every long number masked to its last 4, and the amount. Every other column stays on your computer.</p>
       <div class="row">
         <input type="file" accept=".csv,.txt" aria-label="Invoices CSV">

@@ -54,6 +54,27 @@ test("a price is graded on what invoices show, on both pages", () => {
   }
 });
 
+test("/your-data says what the privacy policy says about the files, AI processing and deletion (R24, N2)", () => {
+  const yd = words(read("your-data.html")), p = words(privacy);
+  // the same facts, in each page's words
+  for (const [mine, theirs] of [
+    ["we keep three things from each line: its date, its description and its amount", "we keep three things from each line: its date, its description and its amount"],
+    ["masks every run of six or more digits to its last four", "masks every run of six or more digits in each description to its last four"],
+    ["The rewrite is what reaches us; your original file stays on your computer.", "The rewrite is what reaches us; your original file stays on your computer."],
+    ["a working copy of its lines sits on the founder's own computer with that call's notes, in a folder kept out of our code repository", "a working copy of them sits on the founder's own computer with that call's notes, in a folder kept out of our code repository"],
+    ["Anthropic's Claude helps prepare your calls. It reads the dates, descriptions and amounts in the files you send", "Claude reads the dates, descriptions and amounts in the files you send"],
+    ["The founder reviews every call before it is sent to you.", "The founder reviews every call before it is sent to you."],
+    ["Bank statements and invoicing exports, and the founder's working copy of their lines, are deleted 30 days after you cancel, or at once if you ask.", "Bank statements and invoicing exports are deleted 30 days after you cancel, or at once if you ask"],
+    ["An upload link sent when you check out on the card plan lasts a year; any other upload link expires after ninety days.", "A link sent when you check out on the card plan lasts a year; any other upload link expires after ninety days."],
+  ]) {
+    assert.ok(yd.includes(mine), `/your-data: "${mine}"`);
+    assert.ok(p.includes(theirs), `/privacy: "${theirs}"`);
+  }
+  // what the privacy policy no longer says, /your-data does not say either
+  assert.doesNotMatch(yd, /never sent to an AI provider|Raw reports to an AI provider|One database, one file store, and one person/i);
+  assert.doesNotMatch(read("your-data.html"), /<span class="chip">Scheduling<\/span>/, "nothing is sent to a scheduler since 28 November 2026");
+});
+
 test("the list of grade kinds the terms point to holds every kind the engine writes (R9)", () => {
   // engine/src/hubricon_engine/grades.py KINDS is the one list; the Record prints its words
   const py = read("engine/src/hubricon_engine/grades.py");

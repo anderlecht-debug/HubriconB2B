@@ -400,6 +400,14 @@ test("/honesty leads with how every number on the site is made, and names each k
   assert.ok(text(h).includes(`${silent.brands_silent.toLocaleString("en-US")} of ${silent.brands_modeled.toLocaleString("en-US")}`));
 });
 
+test("the offer promises the moves we find and the ones you send, never every decision (R32)", () => {
+  for (const page of ["offer.html", "index.html", "start.html", "how-it-works.html", "manifesto.html"]) {
+    assert.doesNotMatch(read(page), /every price change|every money decision|referee for every|Every move called/i, `${page} promises no more than is called`);
+  }
+  assert.ok(text(read("offer.html")).includes("Each price change and cost cut we find, and each move you send us, called in dollars before you act, then graded on your own numbers."));
+  assert.match(read("offer.html"), /<p class="wl-t">Each move we find or you send, called in dollars<\/p>/);
+});
+
 test("/offer states the $1,000 price and promises nothing else; /apply is retired and redirects to /start", () => {
   // The guarantee's four layers came off /offer on 2026-11-28 with the booked call: the offer is
   // $1,000 a month, paid on the page, and a guarantee at that price waits for Hagen.

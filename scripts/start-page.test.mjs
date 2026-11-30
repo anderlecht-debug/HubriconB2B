@@ -149,7 +149,10 @@ test("State B: what the file shows beside the button; the button, the payment li
   assert.match(b, /<h3>The calls we'd make first<\/h3>/);
   assert.match(b, /Each call is sealed before you act\. Every move is yours to make\./);
   assert.match(b, /<p class="yours-note">A reading of your file today, in this browser\.<\/p>/, "the store reading says what it is");
-  assert.match(b, /keeps your reading in this browser for a day/, "the page says it keeps the reading before it does");
+  // R22: a browser deletes nothing while the page is closed, so the page says what happens, as privacy does
+  assert.match(b, /Going to it keeps your reading in this browser, so your numbers are here when you come back\. After a day this page no longer uses it, and deletes it the next time it opens\./, "the page says it keeps the reading before it does, and when it goes");
+  assert.doesNotMatch(page + js, /in this browser for a day/, "never a promise that it is gone after a day");
+  assert.ok(read("privacy.html").replace(/\s+/g, " ").includes("after a day it no longer uses them, and deletes them the next time it opens"), "privacy says the same");
   assert.match(b, /Your files upload only after checkout, and only when you send them\./);
   assert.match(b, /Card checkout is run by Stripe\./);
 });
@@ -475,7 +478,9 @@ const invoicesModelOf = (f) => {
 
 test("invoices on State B: dropped in the same box, read in this browser, every figure from the file (R7)", () => {
   // the page offers them, in the same box, and the reader exists that reads them
-  assert.match(band("arrive").body, /<p class="cta-note" id="drop-invoices">Your invoices work too: your invoicing software's CSV, in the same box\.<\/p>/);
+  // R23: it says what it reads, a date, a description and an amount on each line, and claims no bank or tool by name
+  assert.match(band("arrive").body, /<p class="cta-note" id="drop-invoices">It reads a CSV with a date, a description and an amount on each line: your bank's, or your invoices from your invoicing software, in the same box\.<\/p>/);
+  for (const p of ["start.html", "index.html", "intake.html"]) assert.doesNotMatch(read(p), /any bank|every bank|any invoicing/i, `${p} claims no file it has not read`);
   assert.equal(typeof bank.readInvoices, "function");
   assert.ok(band("numbers").body.indexOf('id="invoices"') < band("numbers").body.indexOf('id="pay"'), "beside the button, like the bank file");
   for (const id of ["invoices-from", "invoices-facts", "invoices-read"]) assert.match(band("numbers").body, new RegExp(`id="${id}"`));

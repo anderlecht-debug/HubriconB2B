@@ -1,7 +1,7 @@
 // The pages, v2 (2026-11-30): the referee's words on the visual system's pieces.
 //
 // What Hubricon sells, decided by the founder on 29 Nov 2026 (scratchpad/offer/REFEREE.md): the
-// referee of an owner's money moves. Every move called in dollars before he makes it, and graded on
+// referee of an owner's money moves. Each move we call, in dollars before he makes it, and graded on
 // his own numbers after. The words are the copy chief's (scratchpad/offer/referee-copy.md); where a
 // band needed a word the copy lacked, it keeps that voice and its claim-source rules. The figures are
 // data: the invented A/C shop (data/referee-example.json, "An invented example"), the public store
@@ -276,7 +276,7 @@ ${V.counters([
       "home-jsonld": `<script type="application/ld+json">
 ${JSON.stringify({
         "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
-        description: "The referee of an owner's money moves: every price change and cost cut called in dollars and sealed before the owner makes it, then graded on the owner's own invoices and bank statement.",
+        description: "The referee of an owner's money moves: each price change and cost cut Hubricon finds, and each move the owner sends, called in dollars and sealed before the owner makes it, then graded on the owner's own invoices and bank statement.",
         priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
       }, null, 2)}
 </script>`,
@@ -408,11 +408,11 @@ export function textPageBlocks() {
       screen: { kind: "log", loading: { title: "Your data", done: "✓ yours", steps: ["six answers", "before you ask"] },
         lines: [
           { p: "✓", tone: "ok", t: "We ask for the least the work needs." },
-          { p: "✓", tone: "ok", t: "It lives in one place." },
+          { p: "✓", tone: "ok", t: "Where it lives, and who opens it." },
           { p: "✓", tone: "ok", t: "What we never do, in writing." },
           { p: "✓", tone: "ok", t: "If something goes wrong, you hear it from us." },
           { p: "✓", tone: "ok", t: "It stays yours." },
-          { p: "✓", tone: "ok", t: "Who else touches it, by name." },
+          { p: "✓", tone: "ok", t: "Who else touches it, AI included, by name." },
         ],
         caption: ["Your files hold your margins.", "Here is how they are kept."] } }),
   };
@@ -464,7 +464,7 @@ export function caseBlocks() {
 // referee-copy.md, part 4, /offer: the value stack, the first calls, how it's graded, your part, the trust cards.
 export const BUYS = [
   { t: "Your numbers first", s: "Read on the page, before any card." },
-  { t: "Every price change and cost cut, called in dollars", s: "Before you act." },
+  { t: "Each move we find or you send, called in dollars", s: "Before you act." },
   { t: "Each call sealed with a fingerprint", s: "Anyone holding your Record can check it." },
   { t: "Each call graded on your own invoices and statement", s: "Misses stay on." },
   { t: "Advice you already get, called and graded too", s: "From software, vendors or your own hunch." },
