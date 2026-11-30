@@ -221,7 +221,7 @@ export function refereeReel({ id = "reel-referee", ex = json("data/referee-examp
           { glyph: "receipt", title: b.crept.vendor, sub: `${usd(b.crept.from)} → ${usd(b.crept.to)}` },
         ],
         figure: { value: `+${usd(up)}`, from: 0, money: true, k: "a month" },
-        caption: ["From your bank file:", `one bill crept up ${usd(up)}.`] },
+        caption: ["From its bank file:", `one bill crept up ${usd(up)}.`] },
     ],
   });
 }
@@ -448,7 +448,7 @@ export function caseBlocks() {
 // don't want to read"): one call beside the price, four lines of what it buys, the first moves, your part,
 // where it is written down, and the close.
 export const BUYS = [
-  "Your numbers, free, before any card",
+  "Every call checked by the founder",
   "Each move, ours or yours, in dollars first",
   "Each one checked on your own numbers",
   "Export your Record free, any day",

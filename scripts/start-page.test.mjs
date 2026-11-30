@@ -613,8 +613,8 @@ test("what goes out on repeat: the recurring charges a call can act on plus card
   for (const f of BANKS) {
     const got = start.readExport(f, bankFile(f));
     const a = bank.analyseStatement(got.parsed);
-    const m = start.repeatModel(a, july);
-    const callable = a.recurring.filter((s) => !s.payroll && !s.financing && !s.usage);
+    const m = start.repeatModel(a, { ...july, fileEnd: got.parsed.last });
+    const callable = a.recurring.filter((s) => !s.payroll && !s.financing && !s.usage && !s.processor);
     assert.equal(m.monthCents, callable.reduce((x, s) => x + s.perMonthCents, 0) + a.cardFees.perMonthCents, f);
     assert.equal(m.yearCents, m.monthCents * 12, `${f}: a year is 12 of its months`);
     assert.ok(m.charges.every((c) => !/payroll|gusto|loan|txu|water|shell/i.test(c.payee)), `${f}: payroll, loans, usage bills and fuel stay out`);
@@ -623,8 +623,8 @@ test("what goes out on repeat: the recurring charges a call can act on plus card
   }
   // the made-up A/C shop's checking file, worked by hand: 8 charges and card fees, a year of them
   const chase = start.repeatModel(bank.analyseStatement(start.readExport("x.csv", bankFile("MADE-UP-chase-checking.csv")).parsed), july);
-  assert.equal(chase.charges.length, 8);
-  assert.equal(start.money(chase.yearCents), "$46,886.40");
+  assert.equal(chase.charges.length, 7, "Square's plan is counted once, as card fees");
+  assert.equal(start.money(chase.yearCents), "$46,166.40");
   assert.deepEqual(chase.upcoming[0], { payee: "Lone Star Fleet Ins", date: "2026-07-05", cents: 66800, every: "every month", rose: true });
   // a month's charge on the 31st steps to the last day of a shorter month
   const late = start.repeatModel({ recurring: [{ payee: "X", cadence: "monthly", every: "every month", lastDate: "2026-01-31",
@@ -638,14 +638,14 @@ test("the card-saved screen: his own reading as where we start, $0 today, and th
   assert.equal(start.FIRST_CALL_DAYS, checkout.GOLIVE_DEADLINE_DAYS, "the days a first call has are the checkout's");
   const bankOf = (f) => start.bankModel({ name: f, parsed: start.readExport(f, bankFile(f)).parsed });
   const savedAt = Date.UTC(2026, 10, 30, 15, 0);           // 30 Nov 2026
-  const w = start.paidModel({ bank: bankOf("MADE-UP-chase-checking.csv"), savedAt, today: new Date(savedAt) });
+  const w = start.paidModel({ bank: bankOf("MADE-UP-chase-checking.csv"), savedAt, today: new Date(savedAt), timeZone: "America/Chicago" });
   assert.equal(w.head, start.HEADLINES.paidCall);
   assert.ok(wordCount(w.head) <= 8);
   assert.equal(w.flag, "Card saved · $0 charged today", "checkout saves the card and charges nothing");
   assert.equal(w.dueOn, "December 14", "checkout + 14 days");
   assert.match(w.rail[2].k, /December 14$/);
   assert.match(w.noCall, /^No sealed call by December 14: nothing is charged, and the plan ends\.$/);
-  assert.equal(w.year.figure, "$46,886", "the year leads: it is more than a year of the fee");
+  assert.equal(w.year.figure, "$46,166", "the year leads: it is more than a year of the fee");
   assert.match(w.year.sub, /From your file\./);
   assert.equal(w.first.what, "Lone Star Fleet Ins · $612 → $668");
   assert.equal(w.first.worth, "$56 a month");
@@ -658,4 +658,35 @@ test("the card-saved screen: his own reading as where we start, $0 today, and th
   // the page never prints a guarantee, a refund or a result here
   const all = JSON.stringify(w);
   for (const bad of [/guarantee/i, /refund/i, /proven/i, /you will save/i]) assert.doesNotMatch(all, bad);
+});
+
+test("what goes out on repeat leaves out taxes, a card's own bill, a plan that stopped, and a processor counted twice (red team, R1)", () => {
+  // made-up: six months of one shop, with every case the red team found that once inflated the figure
+  const rows = [];
+  const add = (d, x, a) => rows.push(`${d},"${x}",${a}`);
+  for (const m of ["01", "02", "03", "04", "05", "06"]) {
+    add(`2026-${m}-01`, "OAK PLAZA LLC RENT", "-2000.00");
+    add(`2026-${m}-03`, "SQUARE INC DES:SUBSCR ID:148008015 INDN:MADEUP HVAC LLC", "-60.00");
+    add(`2026-${m}-10`, "CAPITAL ONE ONLINE PMT", "-1500.00");
+    add(`2026-${m}-15`, "SQUARE INC DES:SQ26 DEPOSIT", "4800.00");
+    if (+m <= 3) add(`2026-${m}-20`, "ADOBE CREATIVE CLD", "-55.00");
+  }
+  for (const m of ["01", "04"]) add(`2026-${m}-15`, "IRS USATAXPYMT", "-3000.00");
+  const csv = `Date,Description,Amount\n${rows.join("\n")}\n`;
+  const bm = start.bankModel({ name: "MADE-UP-synthetic.csv", parsed: start.readExport("MADE-UP-synthetic.csv", csv).parsed });
+  const m = start.repeatModel(bm.analysis, { today: new Date(2026, 6, 2), fileEnd: bm.lastDate });
+  assert.deepEqual(m.charges.map((c) => c.payee), ["Oak Plaza LLC Rent"], "the rent repeats; taxes, the card bill, the stopped plan and Square's own series do not count");
+  assert.equal(m.yearCents, (200000 + m.feesCents) * 12, "Square's plan counted once, as card fees");
+  assert.deepEqual(m.upcoming.map((u) => u.payee), ["Oak Plaza LLC Rent"], "a plan that stopped is never listed as coming out");
+});
+
+test("the first call's deadline is the server's, in the buyer's own time zone, and the charge is the day the call reaches him (red team, R3-R4)", () => {
+  const bm = start.bankModel({ name: "x.csv", parsed: start.readExport("x.csv", bankFile("MADE-UP-chase-checking.csv")).parsed });
+  // a Texas evening checkout: the card saved 2026-12-01 03:00 UTC is 30 Nov, 9 pm in Dallas
+  const dueAt = new Date(Date.UTC(2026, 11, 1, 3) + 14 * 86400000).toISOString();
+  const w = start.paidModel({ bank: bm, dueAt, savedAt: Date.UTC(2026, 11, 3), timeZone: "America/Chicago" });
+  assert.equal(w.dueOn, "December 14", "the server's deadline, read in Dallas, not this browser's first sight of paid");
+  assert.match(w.rail[2].v, /is charged the day it reaches you\.$/);
+  assert.match(w.first.worth ?? "", /a month$/);
+  assert.doesNotMatch(JSON.stringify(w), /on your list\.|that day\./);
 });

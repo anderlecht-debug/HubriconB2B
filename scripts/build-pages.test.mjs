@@ -131,7 +131,7 @@ test("the hero sequence is the invented shop's own arithmetic, three screens, on
   const found = screens[2][0], up = b.crept.to - b.crept.from;
   assert.ok(found.includes(`<b>${b.file}</b>`) && found.includes(`<b>${b.crept.vendor}</b><span>${usd(b.crept.from)} → ${usd(b.crept.to)}</span>`), "the file and the bill, from the data");
   assert.ok(found.includes(`<p class="rs-big money" data-v-count data-from="0">+${usd(up)}</p>`));
-  assert.ok(found.includes(`<p class="reel-cap">From your bank file: <b class="money">one bill crept up ${usd(up)}.</b></p>`), "a point that names money is set in the money chip");
+  assert.ok(found.includes(`<p class="reel-cap">From its bank file: <b class="money">one bill crept up ${usd(up)}.</b></p>`), "a point that names money is set in the money chip");
 });
 
 test("the invented shop says only what the code does: its calls count, its range adds up, its check runs (R10, R12 to R15)", async () => {
@@ -451,7 +451,7 @@ test("the offer promises the moves we find and the ones you send, never every de
   const offer = read("offer.html");
   const buys = (offer.match(/<div class="worklist buys"[\s\S]*?<\/div>\s*<!-- \/build:offer-buys -->/) || [""])[0];
   assert.deepEqual([...buys.matchAll(/<p class="wl-t">([^<]+)<\/p>/g)].map(([, t]) => t),
-    ["Your numbers, free, before any card", "Each move, ours or yours, in dollars first", "Each one checked on your own numbers", "Export your Record free, any day"]);
+    ["Every call checked by the founder", "Each move, ours or yours, in dollars first", "Each one checked on your own numbers", "Export your Record free, any day"]);
   assert.doesNotMatch(buys, /class="flag|Status/, "no status column: everything listed is what it buys");
 });
 

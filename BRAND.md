@@ -446,8 +446,20 @@ it, the rules above change in four places, and nowhere else:
   - then the upload, the next 30 days of autopays "expected from your file's pattern", and the
     next calls on the list.
 
-  B leads with the same yearly figure. Nothing on it is new: every figure is the file's. With
-  nothing kept (another device, or a reading over a day old), C is the plain upload screen.
+  B leads with the same yearly figure. Nothing on it is new: every figure is the file's. The
+  figure counts only fixed charges that still repeat. It leaves out:
+  - payroll, loans and bills that move with use;
+  - taxes, and a card's own bill;
+  - a processor's own series, because its fees are counted once, as card fees;
+  - anything that stopped before the file's end.
+
+  The due date is the server's own deadline (`first_call_by`), in the buyer's time zone. C is the
+  plain upload screen in three cases:
+  - nothing was kept (another device, or a reading over a day old);
+  - the server says the card was charged;
+  - the client is no longer waiting for a first call.
+
+  So "$0 charged today" is never printed after a charge.
 - **Numbers.** No figure the visitor's own file did not produce. Each says which file it came
   from, and "estimate". The price is ink; blue only on a figure that is the visitor's money.
   Nothing about a refund or a guarantee until the founder says yes to one at this fee.

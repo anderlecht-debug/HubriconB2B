@@ -207,9 +207,9 @@ function draw() {
   $("numbers-head").innerHTML = head === start.HEADLINES.prices ? esc(head).replace(/ keep\.$/, ' <span class="money">keep</span>.') : esc(head);
   $("numbers-line").textContent = bankM ? start.LINES.bank : invM ? start.LINES.invoices : model ? start.LINES.store : start.LINES.prices;
   // a bank file leads with what goes out on repeat, when that is at least a year of the fee
-  const lead = bankM ? start.yearLead(start.repeatModel(bankM.analysis)) : null;
+  const lead = bankM ? start.yearLead(start.repeatModel(bankM.analysis, { fileEnd: bankM.lastDate })) : null;
   $("b-year").hidden = !lead;
-  if (lead) { $("b-year-num").textContent = lead.figure; $("b-year-sub").textContent = lead.sub.replace(" Every one is on your list.", ""); }
+  if (lead) { $("b-year-num").textContent = lead.figure; $("b-year-sub").textContent = lead.sub; }
 
   // a bank statement, and invoices: each in its own block, read the same way
   for (const [id, m] of [["bank", bankM], ["invoices", invM]]) {
@@ -511,7 +511,7 @@ const afterPayment = (() => {
 
   /** The card-saved screen from the reading this browser kept (lib/start.js paidModel). False
    *  when nothing was kept, and the plain upload screen shows instead. */
-  function drawWin(rec, savedAt) {
+  function drawWin(rec, savedAt, dueAt) {
     const fileOf = (kind) => rec?.files?.find((f) => f.kind === kind && f.parsed?.rows);
     const st = fileOf("bank_statement"), iv = fileOf("invoices");
     let w = null;
@@ -520,7 +520,7 @@ const afterPayment = (() => {
         bank: st ? start.bankModel({ name: st.name, parsed: st.parsed }) : null,
         invoices: iv ? start.invoicesModel({ name: iv.name, parsed: iv.parsed }) : null,
         prices: rec?.prices ? start.pricesModel(rec.prices) : null,
-        savedAt,
+        savedAt, dueAt,
       });
     } catch { w = null; }
     if (!w) { $("paid-win").hidden = true; $("paid-win-2").hidden = true; return false; }
@@ -585,7 +585,9 @@ const afterPayment = (() => {
     }
     const rec = await recallReading();
     if (lane === "bank") {
-      if (drawWin(rec, savedAt)) {
+      // only while the server says nothing is charged and the client still waits for its first
+      // call: a revisit after go-live, or a checkout that charged, gets the plain screen
+      if (answer.charged === false && answer.waiting === true && drawWin(rec, savedAt, answer.first_call_by)) {
         // his own reading, read back as where we start: the win says what the two lines said
         $("paid-head").textContent = start.HEADLINES.paidCall;
         setLine("paid-line-1", "");
