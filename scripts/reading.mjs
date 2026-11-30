@@ -33,6 +33,7 @@ import { analyseStatement, readStatement } from "../lib/bank.js";
 import { applyWords, audit, buildReading } from "../lib/reading.js";
 import { renderReading } from "../lib/reading_page.js";
 import { blackBox } from "../lib/black_box.js";
+import { fingerprint } from "../lib/reading_api.js";
 
 const SITE = process.env.INTAKE_BASE_URL || "https://www.hubricon.com";
 const dir = (code) => {
@@ -41,7 +42,7 @@ const dir = (code) => {
   mkdirSync(d, { recursive: true });
   return d;
 };
-const sha = (snap) => createHash("sha256").update(JSON.stringify(snap)).digest("hex");
+const sha = (snap) => fingerprint(snap);
 
 function args(argv) {
   const a = { _: [] };
@@ -124,7 +125,20 @@ export async function main(argv) {
     // one mistyped id would put this owner's statement behind another owner's link: Hagen sees whose it is first
     const row = await c.from("clients").select("id, company_name").eq("id", client).single();
     if (row.error || !row.data) throw new Error(`no client ${client}`);
-    if (!a.yes) return [`About to publish brands/${x} to ${row.data.company_name} (${client}).`, "Open black-box.html and his page first; if both are right, run again with --yes."];
+    // two steps, always: the first names whose it is and lists every reworded sentence beside the code's
+    // own, and remembers what it showed; --yes goes through only for exactly that client and that reading
+    const shown = { client, sha: sha(JSON.parse(readFileSync(`${d}/reading.json`, "utf8"))) };
+    const pending = existsSync(`${d}/pending.json`) ? JSON.parse(readFileSync(`${d}/pending.json`, "utf8")) : null;
+    if (!a.yes || pending?.client !== shown.client || pending?.sha !== shown.sha) {
+      writeFileSync(`${d}/pending.json`, `${JSON.stringify(shown, null, 2)}\n`);
+      const worded = snap.worded ?? [];
+      return [
+        ...(a.yes ? ["Not sent: run without --yes first, read what it shows, then run with --yes."] : []),
+        `About to publish brands/${x} to ${row.data.company_name} (${client}).`,
+        ...(worded.length ? ["", `Reworded sentences (${worded.length}). The guard checked their numbers, not their meaning: read each against its finding.`,
+          ...worded.flatMap((w) => [`  ${w.id}.${w.key} (by ${w.by})`, `    code:  ${w.code ?? "(none)"}`, `    shown: ${w.text}`])] : []),
+        "", "Open black-box.html and reading.html. If both are right, run again with --yes."];
+    }
     writeFileSync(`${d}/client.json`, `${JSON.stringify({ client, company: row.data.company_name }, null, 2)}\n`);
     const ins = await c.from("readings").insert({ client_id: client, snapshot: snap, sha256: sha(snap) }).select("id").single();
     if (ins.error) throw new Error(ins.error.message);
