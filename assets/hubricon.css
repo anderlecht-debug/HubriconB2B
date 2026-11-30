@@ -33,6 +33,10 @@
   --grid: rgb(10 14 23 / 0.05);      /* grid paper behind a figure */
   --blue: #0b5fff;                   /* money and the leak. Nothing else. 4.9:1 on paper */
   --blue-wash: rgb(11 95 255 / 0.07);
+  /* a call that landed, and one that missed: its ✓ and its ✗, and nothing else (the founder, 2026-11-30:
+     "you can add colors if they make sense"). Money stays blue. 4.7:1 and 5.2:1 on paper. */
+  --hit: #1a7f37;
+  --miss: #c62828;
 
   --night: #070a11;
   --night-2: #0d121c;
@@ -1141,8 +1145,8 @@ html:not(.js) .course-page .pager { display: none; }
 /* the verdict, in ink: never red or green. A hit is a filled mark, a miss an outlined one, the gap printed beside each */
 .verdict { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: var(--t-12); color: var(--ink-3); }
 .verdict i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: 11px; line-height: 1; }
-.verdict.hit i { background: var(--ink); color: var(--paper-3); }
-.verdict.miss i { border: 1.5px solid var(--ink); color: var(--ink); }
+.verdict.hit i { background: var(--hit); color: var(--paper-3); }
+.verdict.miss i { border: 1.5px solid var(--miss); color: var(--miss); }
 .verdict.miss { color: var(--ink); }
 /* on a phone the table keeps its columns and scrolls inside its own frame; the page never scrolls sideways */
 .mock-scroll { overflow-x: auto; }
@@ -1337,6 +1341,8 @@ html:not(.js) .course-page .pager { display: none; }
 /* away: slid below the window's edge, the way it arrives */
 .dock.is-away { visibility: hidden; transform: translate(-50%, calc(100% + 40px)); pointer-events: none; }
 .dock:not(.is-away) { transition: transform 0.55s var(--ease-out); }
+/* on a phone the bar holds the button, so the dock never floats over the page (2026-11-30) */
+@media (max-width: 560px) { .dock { display: none; } }
 
 /* -- frames: brackets, the browser bar, the ruler, callouts, steps --------------------------- */
 .brackets { position: relative; }
@@ -1432,6 +1438,7 @@ html:not(.js) .course-page .pager { display: none; }
 .rs-table td small { display: block; font-size: var(--t-12); color: var(--ink-3); }
 .rs-table .rs-ours { background: var(--paper-2); color: var(--ink); font-weight: var(--strong); }
 .rs-table th.rs-ours { font-weight: var(--regular); color: var(--ink); }
+.rs-table td.money, .rs-table td.rs-ours.money { color: var(--blue); }   /* a table of dollars: its figures in the money blue */
 .rs-table tfoot td { border-bottom: 0; font-weight: var(--strong); color: var(--ink); }
 .rs-table tfoot td:not(.rs-ours) { background: var(--paper); }
 .rs-legend { padding: 9px 16px 2px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.03em; color: var(--ink-3); }
@@ -1473,10 +1480,25 @@ html:not(.js) .course-page .pager { display: none; }
   font-family: var(--font-mono); font-size: 10px; font-weight: var(--regular); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
 .rs-lines td { padding: 9px 16px; border-bottom: 1px solid var(--rule); color: var(--ink-2); }
 .rs-lines th:last-child, .rs-lines td:last-child { text-align: right; white-space: nowrap; }
-.rs-lines td:first-child { display: flex; align-items: center; gap: 9px; color: var(--ink); }
-.rs-lines td .glyph { font-size: 16px; color: var(--ink-3); }
+/* a table cell, never a flex box: a flex cell drops out of the row, and its rule stops short of the next cell's */
+.rs-lines td:first-child { color: var(--ink); }
+.rs-lines td .glyph.mark-hit { color: var(--hit); }
+.rs-lines td .glyph.mark-miss { color: var(--miss); }
+.rs-lines td .glyph { display: inline-block; margin-right: 9px; font-size: 16px; vertical-align: -0.2em; color: var(--ink-3); }
 .rs-lines tfoot td { border-bottom: 0; font-family: var(--font-display); font-size: var(--t-18); color: var(--ink); }
 .rs-lines .money { color: var(--blue); }
+/* the ledger with a line above its figure, and no head: its first row ruled off the figure */
+.rs-figt { margin-bottom: 14px; font-size: var(--t-16); font-weight: var(--strong); line-height: 1.3; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rs-lines:not(:has(thead)) tbody tr:first-child td { border-top: 1px solid var(--rule); }
+/* a screen: the chain (a source, what was found in it, what it is worth), read top to bottom */
+.rs-chain { list-style: none; display: grid; justify-items: center; gap: 26px; padding: 24px 16px 20px; }
+.rs-link { position: relative; display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 9px 14px 9px 10px; border: 1px solid var(--rule-2); border-radius: 10px;
+  background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); white-space: nowrap; }
+.rs-link b { font-size: var(--t-14); font-weight: var(--strong); color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+.rs-link > span:last-child:not(.gtile) { font-size: var(--t-14); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rs-link + .rs-link::before { content: "↓"; position: absolute; left: 50%; top: -23px; translate: -50% 0; font-size: 14px; line-height: 20px; color: var(--ink-3); }
+.rs-link-fig { display: grid; justify-items: center; padding: 2px 0 0; border: 0; background: none; box-shadow: none; }
+.rs-link-fig .rs-bigk { margin-top: 8px; }
 /* a screen: the run log (a typed loading state, a command, lines that print) */
 .rs-logbody { padding: 16px 18px 18px; background: var(--paper); font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: var(--ink-2); }
 .rs-load p { display: flex; justify-content: space-between; gap: var(--s-3); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
@@ -1505,6 +1527,12 @@ html:not(.js) .course-page .pager { display: none; }
   .rs-table td small { display: inline; margin-left: var(--s-2); }
   .rs-table tbody tr td.rs-ours { font-weight: var(--strong); }
   .rs-table tfoot tr { background: var(--paper); }
+  /* a table whose rows are one line: every column stays on the row */
+  .rs-table.rs-one tr { grid-template-columns: minmax(0, 1fr) auto auto 18px; }
+  .rs-table.rs-one thead th:first-child { display: block; }
+  .rs-table.rs-one td:first-child { grid-column: auto; margin-bottom: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rs-table.rs-one th, .rs-table.rs-one td { text-align: right; }
+  .rs-table.rs-one th:first-child, .rs-table.rs-one td:first-child { text-align: left; }
   .rs-cols, .rs-flow { grid-template-columns: 38% 1fr 50%; padding-inline: 12px; }
   .rs-chip { display: none; }
   .rs-src { padding: 10px; }
@@ -1621,6 +1649,12 @@ html:not(.js) .course-page .pager { display: none; }
 .bcard-lead .bc-t > span { color: var(--ink-2); }
 .bc-go-ink { background: var(--ink); color: var(--paper-3); }
 .fb-below { margin-top: var(--s-7); display: flex; justify-content: center; }
+/* the close on the blue: the headline, the one button (ink, as everywhere), one line of what is true today */
+.fb-closein { display: grid; justify-items: center; gap: var(--s-4); text-align: center; }
+.fb-close .fb-head h2 { margin-top: 0; max-width: 16ch; }
+.fb-close .cta { justify-content: center; margin-top: var(--s-2); }
+.fb-close .btn { box-shadow: 0 18px 40px -16px rgb(10 14 23 / 0.6); }
+.fb-close .cta-note { max-width: 44ch; color: var(--on-blue); }
 .v-motion .armed.bcard, .v-motion .armed.fb-head { opacity: 0; }
 .v-motion .v-play.bcard { animation: v-rise 0.7s var(--ease-out) calc(var(--i, 0) * 90ms + 120ms) both; }
 .v-motion .v-play.fb-head { animation: v-rise 0.8s var(--ease-out) both; }
@@ -2032,3 +2066,48 @@ html:not(.v-js) .segmented { display: none; }
 .cc-sub { max-width: 46ch; font-size: var(--t-18); color: var(--ink-2); }
 .closecard .cta { justify-content: center; margin-top: var(--s-4); }
 .closecard .cta-note { margin-top: var(--s-2); }
+
+/* ---- /start, the card-saved screen and the reading's lead figure (2026-11-30) ----
+   The buyer's own yearly figure, his first call, the rail and the next autopays. */
+.pw { display: grid; gap: var(--s-5); }
+.pw-flag { display: inline-flex; align-items: center; gap: var(--s-2); font-family: var(--font-mono); font-size: var(--t-14);
+  letter-spacing: 0.04em; color: var(--ink); }
+.pw-tick { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%;
+  background: var(--hit); color: var(--paper-3); font-size: var(--t-12); }
+.pw.is-live .pw-tick { animation: pw-pop 420ms cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes pw-pop { from { transform: scale(0); } to { transform: scale(1); } }
+.pw-year { display: grid; gap: var(--s-1); }
+.pw-num { font-family: var(--font-display); font-size: var(--t-giant); line-height: 0.95; letter-spacing: -0.02em; }
+.pw-unit { font-family: var(--font-display); font-size: var(--t-display-s); line-height: 1.1; }
+.pw-call { display: grid; gap: var(--s-2); }
+.pw-call-what { font-size: var(--t-18); font-weight: 600; }
+.pw-call-worth { font-family: var(--font-display); font-size: var(--t-display-l); line-height: 1; }
+.pw-call-move { font-size: var(--t-18); }
+.pw-rail { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.pw-rail li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+.pw-rail .n { font-family: var(--font-mono); font-size: var(--t-12); color: var(--ink-3); padding-top: 0.25em; }
+.pw-rail li.done .n { color: var(--hit); font-weight: var(--strong); }
+.pw-rail b { display: block; font-size: var(--t-16); }
+.pw-rail span.v { font-size: var(--t-14); color: var(--ink-2); }
+.pw-more { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s-2); font-size: var(--t-16); }
+.pw-soon h3 { margin-bottom: var(--s-3); }
+.pw-soon td.amt { text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 900px) {
+  .pw { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-8); align-items: center; }
+  .pw-flag, .pw-rail { grid-column: 1 / -1; }
+}
+
+/* ---- the home page's still of the card-saved screen (2026-11-30) ----
+   The same pieces as /start's State C, in a browser frame on the paper /start sits on. Finished in the
+   HTML; the tick pops and the year counts only once the script has armed and played the piece. */
+.saved-frame { max-width: 1000px; margin-inline: auto; }
+.pw-mock { padding: var(--s-7) var(--s-6); background: var(--paper); }
+.pw-mock .pw-num { font-size: clamp(3.25rem, 1.4rem + 7vw, 6.5rem); }
+.pw-mock .pw-call { padding: var(--s-4) var(--s-5) var(--s-5); border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: var(--shadow-lift); }
+.pw-call-k { display: flex; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-2); border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.pw-mock .pw-call-worth { font-size: var(--t-display-m); }
+.v-motion .armed.pw .pw-tick { transform: scale(0); }
+.v-motion .v-play.pw .pw-tick { animation: pw-pop 420ms cubic-bezier(.2,1.4,.4,1) 200ms both; }
+@media (max-width: 560px) { .pw-mock { padding: var(--s-5) var(--s-4); } }

@@ -206,6 +206,10 @@ function draw() {
   // the money word in the five numbers' headline is the copy's one blue word
   $("numbers-head").innerHTML = head === start.HEADLINES.prices ? esc(head).replace(/ keep\.$/, ' <span class="money">keep</span>.') : esc(head);
   $("numbers-line").textContent = bankM ? start.LINES.bank : invM ? start.LINES.invoices : model ? start.LINES.store : start.LINES.prices;
+  // a bank file leads with what goes out on repeat, when that is at least a year of the fee
+  const lead = bankM ? start.yearLead(start.repeatModel(bankM.analysis, { fileEnd: bankM.lastDate })) : null;
+  $("b-year").hidden = !lead;
+  if (lead) { $("b-year-num").textContent = lead.figure; $("b-year-sub").textContent = lead.sub; }
 
   // a bank statement, and invoices: each in its own block, read the same way
   for (const [id, m] of [["bank", bankM], ["invoices", invM]]) {
@@ -505,12 +509,60 @@ const afterPayment = (() => {
   const today = () => new Date().toLocaleDateString("en-CA");
   const csv = (text) => new Blob([text], { type: "text/csv" });
 
+  /** The card-saved screen from the reading this browser kept (lib/start.js paidModel). False
+   *  when nothing was kept, and the plain upload screen shows instead. */
+  function drawWin(rec, savedAt, dueAt) {
+    const fileOf = (kind) => rec?.files?.find((f) => f.kind === kind && f.parsed?.rows);
+    const st = fileOf("bank_statement"), iv = fileOf("invoices");
+    let w = null;
+    try {
+      w = start.paidModel({
+        bank: st ? start.bankModel({ name: st.name, parsed: st.parsed }) : null,
+        invoices: iv ? start.invoicesModel({ name: iv.name, parsed: iv.parsed }) : null,
+        prices: rec?.prices ? start.pricesModel(rec.prices) : null,
+        savedAt, dueAt,
+      });
+    } catch { w = null; }
+    if (!w) { $("paid-win").hidden = true; $("paid-win-2").hidden = true; return false; }
+    $("pw-flag").textContent = w.flag;
+    $("pw-year").hidden = !w.year;
+    if (w.year) {
+      $("pw-year-num").textContent = w.year.figure;
+      $("pw-year-unit").textContent = w.year.unit;
+      $("pw-year-sub").textContent = w.year.sub;
+    }
+    $("pw-call-what").textContent = w.first.what;
+    $("pw-call-worth").textContent = w.first.worth || "";
+    $("pw-call-worth").parentElement.hidden = !w.first.worth;
+    $("pw-call-move").textContent = `The call: ${w.first.move}`;
+    $("pw-call-grade").textContent = w.first.grade;
+    $("pw-rail").innerHTML = w.rail.map((r, i) =>
+      `<li${r.done ? ' class="done"' : ""}><span class="n">${r.done ? "✓" : `0${i + 1}`}</span><span><b>${esc(r.k)}</b><span class="v">${esc(r.v)}</span></span></li>`).join("");
+    $("pw-nocall").textContent = w.noCall;
+    $("pw-more-box").hidden = !w.more.length;
+    $("pw-more").innerHTML = w.more.map((m) => `<li><b>${esc(m.what)}</b>${m.worth ? `, ${esc(m.worth)}` : ""}. ${esc(m.move)}</li>`).join("");
+    $("pw-soon").hidden = !w.upcoming;
+    if (w.upcoming) {
+      $("pw-soon-head").textContent = w.upcoming.head;
+      $("pw-soon-rows").innerHTML = w.upcoming.rows.map((u) =>
+        `<tr><td>${esc(u.when)}</td><td>${esc(u.payee)}${u.rose ? " <span class=\"wbar-tag\">rose</span>" : ""}</td><td class="amt">${esc(u.amount)}</td></tr>`).join("");
+      $("pw-soon-note").textContent = w.upcoming.note;
+    }
+    $("paid-win").hidden = false;
+    $("paid-win").classList.add("is-live");   // the tick pops once; the still frame is the finished one
+    $("paid-win-2").hidden = false;
+    return true;
+  }
+
   async function paid(answer, id) {
     // the server's word first (the route rides on the session), this browser's only if it has none
     const route = answer.route ?? readLS(KEY_SESSION)?.route ?? readLS(KEY_PAID)?.route ?? null;
     platform = answer.platform === "amazon" ? "amazon" : "shopify";
     lane = answer.platform === "any" || route === "bank" || route === "prices" ? "bank" : platform;
-    const kept = writeLS(KEY_PAID, { id, at: Date.now(), route });
+    // the day the card was saved stays the day it was first confirmed here: the due date counts from it
+    const prior = readLS(KEY_PAID);
+    const savedAt = prior?.id === id && prior.at ? prior.at : Date.now();
+    const kept = writeLS(KEY_PAID, { id, at: savedAt, route });
     dropLS(KEY_SESSION);
     if (kept && params.has("session_id")) history.replaceState(null, "", location.pathname);
     try { token = answer.upload_token || new URL(answer.upload_url).searchParams.get("t"); } catch { token = null; }
@@ -533,9 +585,19 @@ const afterPayment = (() => {
     }
     const rec = await recallReading();
     if (lane === "bank") {
-      $("paid-head").textContent = start.HEADLINES.paidBank;
-      setLine("paid-line-1", "Send your file now. Your card is charged the day your first sealed call is delivered.");
-      setLine("paid-line-2", "Every call is checked by the founder before it reaches you.");
+      // only while the server says nothing is charged and the client still waits for its first
+      // call: a revisit after go-live, or a checkout that charged, gets the plain screen
+      if (answer.charged === false && answer.waiting === true && drawWin(rec, savedAt, answer.first_call_by)) {
+        // his own reading, read back as where we start: the win says what the two lines said
+        $("paid-head").textContent = start.HEADLINES.paidCall;
+        setLine("paid-line-1", "");
+        setLine("paid-line-2", "");
+        $("paid-next").hidden = true;
+      } else {
+        $("paid-head").textContent = start.HEADLINES.paidBank;
+        setLine("paid-line-1", "Send your file now. Your card is charged the day your first sealed call is delivered.");
+        setLine("paid-line-2", "Every call is checked by the founder before it reaches you.");
+      }
       const statement = rec?.files?.find((f) => f.kind === "bank_statement" && f.parsed?.rows);
       if (statement) carried[TYPE.bank_statement] = { name: statement.name, blob: csv(start.bankUpload(statement.parsed)), period: { period_start: statement.parsed.first, period_end: statement.parsed.last } };
       const invoiced = rec?.files?.find((f) => f.kind === "invoices" && f.parsed?.rows);

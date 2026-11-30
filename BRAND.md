@@ -9,6 +9,62 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-11-30 (later): a green and a red for the marks; the card-saved band
+
+Hagen Simmons, 30 November 2026, verbatim, on the marks: "you can add colors if they make sense". On the
+home page's third band: "yes follow the recommendation".
+
+Where this section and anything below disagree, this section wins. The honesty rules are not amended.
+
+- **Two colours join the palette, each with one job.** `--hit` #1a7f37, a green, is a call that
+  **landed** (✓); `--miss` #c62828, a red, is a call that **missed** (✗). They sit on hit/miss marks and
+  nowhere else: the reel's and the Record's ✓ and ✗ (`.verdict`), a call card's mark (`.mark-hit`,
+  `.mark-miss`), and /start's done step, the card saved (`.pw-tick`, the rail's ✓). Contrast on the
+  paper (#f8f7f3): 4.7:1 and 5.2:1; the white ✓ on the green: 5.1:1. Blue stays the only money colour:
+  no figure, word or chart is ever green or red. `scripts/visuals.test.mjs` holds each colour to its
+  token and each token to its marks.
+- **The home page gains one band**, between the promise and the close: *The second your card is
+  saved.* A still of /start's card-saved screen (the flag, the yearly figure, the first call as a card,
+  the rail's four steps) in a browser frame labelled "An invented example · a made-up A/C shop's bank
+  file". Every figure is lib/start.js run at build time on the made-up file
+  (`scripts/fixtures/bank/MADE-UP-chase-checking.csv`) on a fixed day, so the page changes only when the
+  code or the file does; none of its figures says "your". Its own words are capped at 77 beside the
+  120 that still hold the rest of the page; its headline at 8, its line at 12.
+
+## Amended by the founder, 2026-11-30: v4, painfully obvious
+
+Hagen Simmons, 30 November 2026, verbatim: "the visuals are not quite what they are on Hyros yet. It
+looks a lot better, but it needs one more run through. There's still so many words that people don't
+want to read, and it's kind of confusing to see what exactly Hubricon does. I want it to be painfully
+obvious."
+
+Where this section and anything below disagree, this section wins. The honesty rules are not amended:
+every figure on the page is the invented example's own arithmetic and says so ("An invented example").
+The reader it is written for: an A/C contractor in DFW who has just hung up on a cold call and opens the
+link on his phone, 390 px wide. He gets what Hubricon does in five seconds or not at all.
+
+- **The home page is two bands**, replacing the six of v2: (1) the promise: a headline of at most eight
+  words, *See the **dollars** before you raise a price.* (the money word in the blue), one plain line of
+  at most thirteen, the reel, and the prompt card ("Free, before any card.", the one button, "How it
+  works →"); on a phone the reel sits between the line and the button, on a desktop beside them; (2) the
+  close on the page's one blue band: a headline, the button, the price line from `data/offer.json`. No
+  eyebrow, no side link, no files strip, no counters (the store study stays on /case-study), no giant
+  words, no routing cards. At most **120 words of its own**, the reel's still screen included
+  (`scripts/build-pages.test.mjs`).
+- **No word he has to look up above the fold.** "Sealed", "graded", "Record" and "called" are not used
+  there; the page says "in writing before" and "checked after". The pages behind the tabs keep the
+  vocabulary, where it is explained.
+- **The reel is three screens, one line a row on a phone**, each labelled "An invented example":
+  BEFORE (a raise and its range, giant, in the blue, and the two lines of arithmetic that make it),
+  AFTER (what we said beside what it made, a mark on each row, the miss kept), FOUND (the bank file, the
+  bill that crept up, what it costs a month). The still frame is BEFORE. Both ends of a range count up
+  together; the panel eases to each screen's height instead of holding the tallest; a caption whose
+  point names money is set in the money chip.
+- **The dock never floats on a phone** (560 px and under): the bar already holds the button, so
+  nothing covers the page.
+- **/offer is its value stack**: one call card beside the price, four lines of what it buys, the first
+  moves, your part's three titles, three trust tiles by title, the close. No lede under a headline.
+
 ## Amended by the founder, 2026-11-29: v3, Hyros's level of visualization
 
 Hagen Simmons, 29 November 2026, verbatim: "The changes look better, but they're not complete yet.
@@ -89,7 +145,7 @@ are not amended: nothing untrue on the page.
   `/apply`. No call to book and no calendar anywhere on the site.
 - **The bar.** The mark, the tabs (Proof · How it works · The offer · Education · Trust), Sign in (to
   /portal), and the ink button. "The guarantee" leaves the Trust panel.
-- **The home page** is six bands, about a third of the words it had: the promise beside the mock; the
+- **The home page** (replaced by v4's two bands, 2026-11-30) is six bands, about a third of the words it had: the promise beside the mock; the
   exports the engine reads, as chips; four counters true today; three giant-word rows on how the Record
   works; a full-bleed band, "Where do you sell?", with a numbered card each for Shopify and Amazon; the
   button again with the price. The course strip moves behind the Education tab. Under 220 words of its
@@ -398,6 +454,34 @@ it, the rules above change in four places, and nowhere else:
   server confirmed. Each state is a headline of at most eight words, at most two short lines
   and one button; what the $1,000 buys and the objections sit below the fold, one line each.
   No bar and no tabs: once someone is paying, nothing else is offered, as on `/apply`.
+- **The second the card is saved (amended by the founder, 2026-11-30).** Hagen: "harp on the
+  instant value that a customer gets as soon as they pay ... instant wow factor and the instant
+  dopamine of what I'm going to be able to do for them." So State C opens on the buyer's own
+  reading, kept in his browser from State B, read back as where we start (`lib/start.js`
+  `paidModel`):
+  - a flag, *Card saved · $0 charged today*;
+  - what goes out on repeat a year, in giant blue (`repeatModel`), but only when it is at least a
+    year of the fee (`yearLead`); otherwise the first call leads;
+  - the first call as a card, with its payee, its dollars and the move;
+  - a four-step rail naming the day the first sealed call is due (checkout + 14 days) and that
+    $1,000 is charged that day;
+  - then the upload, the next 30 days of autopays "expected from your file's pattern", and the
+    next calls on the list.
+
+  B leads with the same yearly figure. Nothing on it is new: every figure is the file's. The
+  figure counts only fixed charges that still repeat. It leaves out:
+  - payroll, loans and bills that move with use;
+  - taxes, and a card's own bill;
+  - a processor's own series, because its fees are counted once, as card fees;
+  - anything that stopped before the file's end.
+
+  The due date is the server's own deadline (`first_call_by`), in the buyer's time zone. C is the
+  plain upload screen in three cases:
+  - nothing was kept (another device, or a reading over a day old);
+  - the server says the card was charged;
+  - the client is no longer waiting for a first call.
+
+  So "$0 charged today" is never printed after a charge.
 - **Numbers.** No figure the visitor's own file did not produce. Each says which file it came
   from, and "estimate". The price is ink; blue only on a figure that is the visitor's money.
   Nothing about a refund or a guarantee until the founder says yes to one at this fee.

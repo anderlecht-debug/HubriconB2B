@@ -32,6 +32,8 @@ const MOVED = {
   "#case-study": "/case-study", "#staircase": "/case-study#staircase", "#problem": "/case-study#problem",
   "#how": "/how-it-works", "#scoreboard": "/how-it-works#record", "#who": "/how-it-works#who", "#faq": "/how-it-works#faq",
   "#trust": "/offer#trust", "#results": "/honesty",
+  // the bands that left on 2026-11-30: the counters, the giant words, the routing cards
+  "#numbers": "/case-study", "#method": "/how-it-works", "#start": "/start",
 };
 if (MOVED[location.hash]) location.replace(MOVED[location.hash]);
 

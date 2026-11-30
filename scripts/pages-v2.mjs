@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
 import { CALL, houseVisual } from "./site-blocks.mjs";
-import { firstMoves } from "../lib/start.js";
+import { firstMoves, readExport, bankModel, paidModel, FIRST_CALL_DAYS } from "../lib/start.js";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -183,59 +183,113 @@ export function refereeCalls(ex = json("data/referee-example.json")) {
   return { rows, hits: rows.filter((r) => r.hit).length, misses: rows.filter((r) => !r.hit).length };
 }
 
-/** The referee at work on the invented shop, four screens: the bank file read, a price move sealed with
-    its dollars and range, every call graded, and the check anyone can run at /verify. Each screen is
-    labelled "An invented example"; the still frame is the grade. */
-export function refereeReel({ id = "reel-referee", ex = json("data/referee-example.json"), still = 2 } = {}) {
+/** The price move as two lines of arithmetic, for the home page's first screen: its count times its raise,
+    and the jobs it assumes are lost, at the new price. The same sums priceLedger checks. */
+function priceSums(pm) {
+  const most = pm.per_month * (pm.to - pm.from), lost = pm.assumed_lost * pm.to;
+  priceLedger(pm);   // throws unless the range is exactly these two sums
+  return [
+    { glyph: "plus", what: `${pm.per_month} jobs × ${usd(pm.to - pm.from)}`, eff: `+${usd(most)}`, money: true },
+    { glyph: "users", what: `${pm.assumed_lost} fewer booked × ${usd(pm.to)}`, eff: `−${usd(lost)}`, money: true },
+  ];
+}
+
+/** The referee at work on the invented shop, three screens a contractor reads in seconds (the founder,
+    2026-11-30: "I want it to be painfully obvious"): BEFORE, a raise sized in dollars before the price
+    changes; AFTER, what each move made beside what we said, the miss kept; FOUND, the bill in his bank
+    file that crept up. Each is labelled "An invented example"; every figure is the example's own
+    arithmetic; the still frame is the first. No sub-labels, so each row is one line on a phone. */
+export function refereeReel({ id = "reel-referee", ex = json("data/referee-example.json"), still = 0 } = {}) {
   const b = ex.bank, pm = ex.price_move, R = refereeCalls(ex);
   const up = b.crept.to - b.crept.from;
-  const first = exampleFirstCalls(ex);
+  if (!ex.calls.every((x) => x.short)) throw new Error("referee example: every call needs its short name for the reel");
   return V.reel({
     id, label: ex.label, fig: "Fig. 01", still,
     screens: [
-      // each line is a kind of thing lib/bank.js finds in a bank file; the count is lib/start.js's
-      { kind: "log", step: "Read", url: "hubricon.com/portal",
-        loading: { title: `Reading ${b.file}`, done: "✓ read", steps: [`${b.months} months`, `${n(b.lines)} lines`, "date · description · amount"] },
-        lines: [
-          { p: "›", t: `${b.recurring.count} recurring charges, ${usd(b.recurring.monthly)} a month` },
-          { p: "↑", tone: "ok", t: `${b.crept.vendor}: ${usd(b.crept.from)} to ${usd(b.crept.to)} a month, up ${usd(up)}` },
-          { p: "›", t: `Card processing: ${usd(b.card_fees.monthly)} a month to ${b.card_fees.processor}` },
-          { p: "›", tone: "quiet", t: `${first.length} calls to make first` },
+      { kind: "ledger", step: "Before", url: "hubricon.com/portal",
+        title: `${pm.job} · ${usd(pm.from)} → ${usd(pm.to)}`,
+        figure: { value: rangeText(pm.range), from: 0, money: true, k: "a month" },
+        lines: priceSums(pm),
+        caption: ["Sized in dollars,", "in writing before a price changes."] },
+      { kind: "table", step: "After", url: "hubricon.com/portal", head: ["Move", "We said", "It made", "Landed?"], money: true, oneLine: true,
+        rows: R.rows.map((r) => ({ what: r.short, a: rangeText(r.range), b: `+${usd(r.graded)}`, mark: r.hit ? "hit" : "miss", gap: "" })),
+        marks: { hit: "Landed in its range", miss: "Missed its range" }, legend: "✓ landed in its range · ✗ missed it",
+        caption: ["Checked on your own numbers.", `The miss${R.misses === 1 ? "" : "es"} stay${R.misses === 1 ? "s" : ""}.`] },
+      { kind: "chain", step: "Found", url: "hubricon.com/start",
+        links: [
+          { glyph: "file", title: b.file, sub: `${b.months} months` },
+          { glyph: "receipt", title: b.crept.vendor, sub: `${usd(b.crept.from)} → ${usd(b.crept.to)}` },
         ],
-        caption: [`${Word(b.recurring.count)} charges come back every month.`, `One crept up ${usd(up)} a month.`] },
-      { kind: "ledger", step: "Sealed", url: "hubricon.com/portal", head: ["Line", "Effect"],
-        figure: { value: rangeText(pm.range), from: 0, money: true, k: "a month, called before the price changed" },
-        lines: priceLedger(pm),
-        total: { what: "Sealed range", value: rangeText(pm.range), money: true },
-        caption: ["Sealed with its dollars and its range,", "before a single price changed."] },
-      { kind: "table", step: "Graded", url: "hubricon.com/portal", head: ["The call", "Called before", "Graded after", "Landed?"],
-        rows: R.rows.map((r) => ({ what: r.call, sub: `${r.kind} · ${r.basis}`, a: rangeText(r.range), b: `+${usd(r.graded)}`, mark: r.hit ? "hit" : "miss", gap: r.gap })),
-        marks: { hit: "Landed in its range", miss: "Missed its range" }, legend: "✓ landed in its range · ✗ missed it · dollars kept a month",
-        caption: [`${Word(R.hits)} of ${word(R.rows.length)} calls landed in range.`, `The miss${R.misses === 1 ? "" : "es"} stay${R.misses === 1 ? "s" : ""} on the Record.`] },
-      { kind: "log", step: "Checked", url: "hubricon.com/verify",
-        loading: { title: `Checking ${RECORD_FILE}`, done: "✓ intact", steps: ["read in this browser", "nothing uploaded"] },
-        lines: checkLines(R),
-        caption: ["Anyone holding the Record can check it", "at hubricon.com/verify."] },
+        figure: { value: `+${usd(up)}`, from: 0, money: true, k: "a month" },
+        caption: ["From its bank file:", `one bill crept up ${usd(up)}.`] },
     ],
   });
 }
 
+/* ------------------------------------------------- the home page: the card-saved screen ---- */
+// The founder, 2026-11-30 ("yes follow the recommendation"): between the promise and the close, a still
+// of what /start shows the second a card is saved. Every figure is lib/start.js run, at build time, on the
+// made-up A/C shop's bank file the tests already read; the day the card is saved is fixed, so the page
+// changes only when the code or the file does (the stale-page test catches either).
+export const SAVED_EXAMPLE = {
+  file: "scripts/fixtures/bank/MADE-UP-chase-checking.csv",
+  savedAt: "2026-11-30T15:00:00Z",
+  timeZone: "America/Chicago",
+  label: "An invented example · a made-up A/C shop's bank file",
+  head: "The second your card is saved.",
+  line: "Your own bank file, read back: what goes out, where we start.",
+};
+/** What /start's State C reads back on the made-up shop's file: lib/start.js paidModel, nothing typed. */
+export function savedModel(ex = SAVED_EXAMPLE) {
+  const name = ex.file.split("/").pop();
+  const { parsed } = readExport(name, read(ex.file));
+  const bank = bankModel({ name, parsed });
+  const at = Date.parse(ex.savedAt);
+  const w = paidModel({ bank, savedAt: at, today: new Date(at), timeZone: ex.timeZone });
+  if (!w || !w.year) throw new Error("the card-saved example: the made-up file no longer leads with a yearly figure; choose the band again");
+  return w;
+}
+/** The card-saved screen, still and finished, in a browser frame: the flag, the yearly figure, the first
+    call as a card, the rail's four steps (their titles; the lines under them are /start's own). */
+export function savedBand(ex = SAVED_EXAMPLE) {
+  const w = savedModel(ex);
+  return `
+<section class="vsec saved" id="saved" aria-labelledby="saved-h">
+  <div class="wrap">
+    <div class="vhead">
+      <h2 id="saved-h">${esc(ex.head)}</h2>
+      <p class="lede">${esc(ex.line)}</p>
+    </div>
+    <figure class="pframe saved-frame"><div class="app">${V.wbar({ url: "hubricon.com/start · card saved", right: '<span class="wbar-tag">Fig. 02</span>' })}
+      <div class="pw pw-mock" data-v-play>
+        <p class="pw-flag"><span class="pw-tick" aria-hidden="true">✓</span><span>${esc(w.flag)}</span></p>
+        <div class="pw-year">
+          <p class="pw-num"><span class="money" data-v-count data-from="0">${esc(w.year.figure)}</span></p>
+          <p class="pw-unit">${esc(w.year.unit)}</p>
+        </div>
+        <div class="pw-call">
+          <p class="pw-call-k"><span>First call</span><span>Draft</span></p>
+          <p class="pw-call-what">${esc(w.first.what)}</p>${w.first.worth ? `
+          <p class="pw-call-worth"><span class="money">${esc(w.first.worth)}</span></p>` : ""}
+          <p class="pw-call-move">${esc(w.first.move)}</p>
+        </div>
+        <ol class="pw-rail">${w.rail.map((r, i) => `
+          <li${r.done ? ' class="done"' : ""}><span class="n">${r.done ? "✓" : `0${i + 1}`}</span><span><b>${esc(i === 2 ? `First sealed call within ${FIRST_CALL_DAYS} days` : r.k)}</b></span></li>`).join("")}
+        </ol>
+      </div>
+      <div class="reel-foot"><span class="label label-box">${esc(ex.label)}</span></div>
+    </div></figure>
+  </div>
+</section>`;
+}
+
 /* ------------------------------------------------------------------ the home page ---- */
-// The copy chief's words, part 2 (scratchpad/offer/referee-copy.md, 2026-11-29)
+// The founder, 2026-11-30: "There's still so many words that people don't want to read, and it's kind of
+// confusing to see what exactly Hubricon does. I want it to be painfully obvious." Two bands: the promise,
+// with the reel between its words and the button, and the close on the blue.
 export const HOME = {
-  giants: [
-    { w: "Before", line: "In dollars, sealed before you act.", tag: "Sealed", tone: true },
-    { w: "After", line: "Graded on your own numbers. Misses stay.", tag: "Graded", tone: true },
-    { w: "Any", line: "A vendor's pitch, your software's tip, your hunch: called and graded.", tag: "Any advice" },
-  ],
-  band: {
-    title: "What do you run?",
-    cards: [
-      { glyph: "truck", title: "A/C & the trades", sub: "Your bank file, or five numbers typed.", href: "/start?kind=trades" },
-      { glyph: "store", title: "Any owner-run shop", sub: "Your bank file, plus your invoices.", href: "/start?kind=owner" },
-      { glyph: "cart", title: "An online store", sub: "Your Shopify or Amazon exports.", href: "/start?kind=store" },
-    ],
-  },
+  prompt: "Free, before any card.",
+  close: "See the dollars first.",
 };
 
 /** What an owner can hand over, from data/inputs.json: an engine export only if the engine has its parsers. */
@@ -251,32 +305,19 @@ export function priceLine(offer = json("data/offer.json")) {
 }
 
 export function homeBlocks() {
-  const offer = json("data/offer.json"), S = storeCalls();
+  const offer = json("data/offer.json");
   const fee = `$${n(offer.monthly_fee_usd)}`;
-  const counters = `
-<p class="fig-k">Fig. 02 · <a href="/case-study">Our calls, graded in public →</a></p>
-${V.counters([
-    { fig: n(S.ss.store.order_lines), what: "order lines from one real store" },
-    // a backtest (red team R31): the engine was given only the orders before the cut, never a call made in 2011
-    // (/case-study says it in full: only the orders up to the cut, June 7, 2011, the weeks after held out)
-    { fig: n(S.c.called), what: `repeat orders predicted for ${S.weeks} held-out weeks. ${n(S.c.measured)} came.` },
-    { fig: `${S.gap(S.q.called, S.q.measured).slice(1)}`, what: "apart over a quarter of best-seller sales" },
-    { fig: S.gap(S.worst.called, S.worst.measured).slice(1), what: "our worst monthly miss, shown" },
-  ], { label: PUBLIC })}`;
   return {
     blocks: {
-      "home-prompt": V.promptCard({ prompt: "Every call is sealed first", glyph: "seal", button: { label: CALL.label, href: CALL.href, cta: "hero" }, ghost: { label: "How it works ↓", href: "#method" } }),
+      "home-prompt": V.promptCard({ prompt: HOME.prompt, glyph: "file", button: { label: CALL.label, href: CALL.href, cta: "hero" }, ghost: { label: "How it works →", href: "/how-it-works" } }),
       "home-reel": refereeReel({ id: "reel-home" }),
-      "home-files": inputChips(),
-      "home-counters": counters,
-      "home-giants": V.giants({ rows: HOME.giants }),
-      "home-band": V.fullbleed({ id: "start", title: HOME.band.title, cards: HOME.band.cards }),
-      "home-close": V.closeCard({ title: `See which one ${V.chip("paid.", { money: true })}`, button: { label: CALL.label, href: CALL.href, cta: "close" }, note: priceLine(offer) }),
+      "home-saved": savedBand(),
+      "home-close": V.fullbleedClose({ id: "close", title: esc(HOME.close), button: { label: CALL.label, href: CALL.href, cta: "close" }, note: priceLine(offer) }),
       "home-dock": V.dock({ label: CALL.label, href: CALL.href }),
       "home-jsonld": `<script type="application/ld+json">
 ${JSON.stringify({
         "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
-        description: "The referee of an owner's money moves: each price change and cost cut Hubricon finds, and each move the owner sends, called in dollars and sealed before the owner makes it, then graded on the owner's own invoices and bank statement.",
+        description: "The referee of an owner's money moves: each price change and cost cut Hubricon finds, and each move the owner sends, sized in dollars before the owner makes it, then checked on the owner's own invoices and bank statement.",
         priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
       }, null, 2)}
 </script>`,
@@ -319,10 +360,10 @@ export function gradeCards(items = GRADES) {
   </article>`).join("")}
 </div>`;
 }
-/** Three steps, each a card with its time and its glyph. */
+/** Three steps, each a card with its time and its glyph; a line under the title only where one is given. */
 export function stepCards(items) {
   return `<ol class="steps vsteps">${items.map((s, i) => `
-  <li data-reveal style="--d: ${i * 120}ms"><span class="vstep-top">${V.gtile(s.glyph, { tone: i === items.length - 1 ? "ink" : "paper", size: "m" })}<span class="step-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span></span><span class="step-time">${esc(s.time)}</span><h3>${esc(s.t)}</h3><p>${s.html}</p></li>`).join("")}
+  <li data-reveal style="--d: ${i * 120}ms"><span class="vstep-top">${V.gtile(s.glyph, { tone: i === items.length - 1 ? "ink" : "paper", size: "m" })}<span class="step-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span></span><span class="step-time">${esc(s.time)}</span><h3>${esc(s.t)}</h3>${s.html ? `<p>${s.html}</p>` : ""}</li>`).join("")}
 </ol>`;
 }
 /** The close every page ends on: the copy chief's line, the one button, the price as the checkout charges it today. */
@@ -461,35 +502,44 @@ export function caseBlocks() {
 }
 
 /* ---------------------------------------------------------------------- /offer ---- */
-// referee-copy.md, part 4, /offer: the value stack, the first calls, how it's graded, your part, the trust cards.
+// /offer, cut to its value stack on 2026-11-30 (the founder: "There's still so many words that people
+// don't want to read"): one call beside the price, four lines of what it buys, the first moves, your part,
+// where it is written down, and the close.
 export const BUYS = [
-  { t: "Your numbers first", s: "Read on the page, before any card." },
-  { t: "Each move we find or you send, called in dollars", s: "Before you act." },
-  { t: "Each call sealed with a fingerprint", s: "Anyone holding your Record can check it." },
-  { t: "Each call graded on your own invoices and statement", s: "Misses stay on." },
-  { t: "Advice you already get, called and graded too", s: "From software, vendors or your own hunch." },
-  { t: "Every call checked by the founder", s: "Before it reaches you." },
-  { t: "Your Record is yours", s: "Export it free, any day." },
+  "Every call checked by the founder",
+  "Each move, ours or yours, in dollars first",
+  "Each one checked on your own numbers",
+  "Export your Record free, any day",
 ];
+/** One call of the invented shop, start to check: the raise, what we said before, what it made after. */
+export function callCard({ ex = json("data/referee-example.json"), fig = "" } = {}) {
+  const pm = ex.price_move, R = refereeCalls(ex);
+  const c = R.rows.find((r) => r.call === `${pm.job}, ${usd(pm.from)} to ${usd(pm.to)}`);
+  if (!c || c.range.join() !== pm.range.join()) throw new Error("referee example: the price move is not one of its calls");
+  return V.frame({ url: "hubricon.com/portal", label: ex.label, fig,
+    screen: { kind: "ledger", title: `${pm.job} · ${usd(pm.from)} → ${usd(pm.to)}`,
+      figure: { value: rangeText(pm.range), money: true, k: "a month, in writing before" },
+      lines: [{ glyph: c.hit ? "check" : "cross", mark: c.hit ? "hit" : "miss", what: `It made, on ${c.basis}`, eff: `+${usd(c.graded)}`, money: true }],
+      caption: [c.hit ? "In its range," : "Outside its range,", "checked on your own numbers."] } });
+}
 export function offerBlocks() {
   const offer = json("data/offer.json");
   return {
-    "offer-record": recordFrame({ fig: "Fig. 01" }),
+    "offer-record": callCard({ fig: "Fig. 01" }),
     "offer-buys": `<div class="worklist buys" data-v-play>
-  <div class="wl-head"><span>No.</span><span>What $${n(offer.monthly_fee_usd)} a month buys</span><span>Status</span></div>
-  <ol>${BUYS.map((b, i) => `
-    <li class="${i === 0 ? "is-cur" : ""}" style="--i:${i}"><span class="mono-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div><p class="wl-t">${esc(b.t)}</p><p class="wl-s">${esc(b.s)}</p></div>${V.flag("Included", { kind: "hit" })}</li>`).join("")}
+  <div class="wl-head"><span>No.</span><span>What $${n(offer.monthly_fee_usd)} a month buys</span></div>
+  <ol>${BUYS.map((t, i) => `
+    <li style="--i:${i}"><span class="mono-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div><p class="wl-t">${esc(t)}</p></div></li>`).join("")}
   </ol>
 </div>`,
-    "offer-first": V.fullbleed({ id: "first", eyebrow: "The first calls", title: "We start where the grade comes fastest.", cards: [
-      { glyph: "receipt", title: "What you charge", sub: "Graded on 4 to 8 weeks of your invoices: the price paid and the jobs done.", href: CALL.href, go: "Start here" },
-      { glyph: "card", title: "What you pay", sub: "Graded on your next statement.", href: CALL.href, go: "Start here" },
+    "offer-first": V.fullbleed({ id: "first", eyebrow: "The first moves", title: "We start where the check comes fastest.", cards: [
+      { glyph: "receipt", title: "What you charge", sub: "Checked on 4–8 weeks of invoices.", href: CALL.href, go: "Start here" },
+      { glyph: "card", title: "What you pay", sub: "Checked on your next statement.", href: CALL.href, go: "Start here" },
     ] }),
-    "offer-grades": gradeCards(),
     "offer-part": stepCards([
-      { glyph: "file", time: "Each month", t: "Send your files.", html: "Through your own upload link. Minutes, not hours." },
-      { glyph: "check", time: "Each call", t: "Make the move, or say no.", html: "Every move is yours to make. Nothing changes in your accounts." },
-      { glyph: "seal", time: "After", t: "Read your Record.", html: "Every call beside what it earned, and how we know." },
+      { glyph: "file", time: "Each month", t: "Send your files." },
+      { glyph: "check", time: "Each call", t: "Make the move, or say no." },
+      { glyph: "seal", time: "After", t: "Read your Record." },
     ]),
     "offer-close": closeBlock("offer-close"),
   };
