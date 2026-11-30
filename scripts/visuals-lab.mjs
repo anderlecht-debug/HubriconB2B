@@ -9,6 +9,7 @@
 // Retail II, UCI, CC BY 4.0), the price from data/offer.json, and everything else is neutral sample
 // content labelled "An invented example", because what Hubricon sells is being decided in parallel.
 import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import * as V from "./visuals.mjs";
 import { build } from "./build-pages.mjs";
 import { siteBlocks, CALL } from "./site-blocks.mjs";
@@ -198,7 +199,7 @@ export function labBlocks() {
 }
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const before = read(LAB);
   const after = build(before, labBlocks(), { name: LAB });
   if (process.argv.includes("--check")) {

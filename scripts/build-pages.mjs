@@ -22,6 +22,7 @@
 // scripts/build-pages.test.mjs runs the --check path, so a stale page fails CI.
 import * as lsFig from "../assets/learn-late-supplier.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import * as fees from "../lib/fees.js";
 import { monteCarloSVG, staircaseSVG, agingSVG, agingStripSVG, fitSVG, profitSVG, cashSVG, lateSVG, parcelSVG, orderSVG, waterfallSVG, responseSVG, paybackSVG, callsSVG, slippingSVG, demandSVG, usd } from "../assets/charts.mjs";
 import * as priceCurve from "../assets/price-curve.mjs";
@@ -781,7 +782,7 @@ export function sitemap(pages = PAGES) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const built = figures(json("ratecard.json"), json("data/montecarlo.json"), json("data/case-study.json"));
   const check = process.argv.includes("--check");
   writeFileSync(new URL("sitemap.xml", root), sitemap());
