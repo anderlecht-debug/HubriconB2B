@@ -2,7 +2,7 @@
 // file (or names typed in), each with a text already written (lib/money.js). Nothing is sent anywhere:
 // this script makes no request but the made-up example file, and keeps only his own name, business and
 // pay link in this browser, for signing his texts.
-import { mailLink, moneyOnTable, readCustomers, readTyped, smsLink, textFor } from "/lib/money.js";
+import { mailLink, moneyOnTable, readCustomers, readShare, readTyped, shareHash, shareText, smsLink, textFor } from "/lib/money.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -87,4 +87,23 @@ $("example").addEventListener("click", async () => {
   try { show(readCustomers(await (await fetch("/assets/examples/MADE-UP-shop-invoices.csv")).text()), { example: true, today: EXAMPLE_DAY }); }
   catch (err) { fail("The example didn't load. Try again."); }
 });
-$("again").addEventListener("click", () => { $("out").hidden = true; $("in").hidden = false; $("file").value = ""; });
+$("again").addEventListener("click", () => { $("out").hidden = true; $("in").hidden = false; $("file").value = ""; history.replaceState(null, "", location.pathname); });
+
+// the list typed on a call, sent on to the owner's phone: it rides after "#", which no server sees
+$("share-send").addEventListener("click", () => {
+  const typed = $("typed").value.trim();
+  if (!typed) return fail('Type who owes them first, one a line: "Johnson 450".');
+  try { readTyped(typed); } catch (err) { return fail(err.message); }
+  const url = `${location.origin}${location.pathname}${shareHash({ typed, ...me() })}`;
+  location.href = smsLink(shareText(url), $("share-to").value);
+});
+
+// opened from such a link: the list is on screen at once, signed with the names it carries
+const shared = readShare(location.hash);
+if (shared) {
+  if (shared.name) $("me-name").value = shared.name;
+  if (shared.business) $("me-business").value = shared.business;
+  if (shared.payLink) $("me-pay").value = shared.payLink;
+  $("typed").value = shared.typed;
+  try { show(readTyped(shared.typed)); } catch (err) { fail(err.message); }
+}
