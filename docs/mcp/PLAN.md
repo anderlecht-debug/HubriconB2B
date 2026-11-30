@@ -107,6 +107,26 @@ Trust stayed at 3 on three answers that still leaned optimistic. In 1.7.0:
 - `get_lines` finds a row by date and amount, since the kept copy is sorted oldest first and its
   line numbers can differ from the owner's own export, which the readings now say.
 
+An eighth fresh grader, on 1.7.0, gave **4 of 5** (breadth 4, depth 4, friction 3, trust 3, wow 4).
+In 1.8.0:
+
+- A supplier whose share of money in grew is "worth asking about, not a call yet": not ranked,
+  totalled or proposed, since its grade would compare different months of the year and the
+  season alone could land it. A year of statements makes it callable.
+- `money_moves` ranks firmest grade first (the bank's own record, then the invoices before and
+  after, then a stated counterfactual), then by the middle; estimates are shown to the $10. A
+  raise's break-even says it counts what comes in only. `this_week` names the next move in that
+  order.
+- Payroll paid twice a month is counted on its days; payroll on no schedule the file shows is
+  named, never left out.
+- `size_a_raise` with `from_upload` takes a what-if by job name alone, and its sentence adds up
+  to the dollar as printed. `propose_move` does not warn "the saving only" when the grade names
+  a second measure. `my_reading` says its line numbers are the kept copy's.
+
+Not done, and Hagen's to decide: keeping the statement's ending balance in the upload, so
+`this_week` can answer payroll without the statement passed again. The upload page promises
+"three columns", and the server checks for exactly them.
+
 A sealed, graded call cannot be shown on the internal test client, which never goes on the chain
 (`seal._internal`): it shows on a real client's Record. How soon Hagen answers a proposal is his
 to state; the connector promises no time.
