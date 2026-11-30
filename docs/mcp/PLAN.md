@@ -1,9 +1,38 @@
 # The Hubricon MCP connector
 
-Written 2026-11-30 for Hagen and for the Claude sessions that build it. Status: **step 2
-built** (the read and maths tools, key sign-in, the migration and the key script); steps 3
-to 5 planned. No page mentions it, and no real client gets a key, until step 4 ships (see
-"What can be said, and when").
+Written 2026-11-30 for Hagen and for the Claude sessions that build it. Status: **steps 2
+and 3 built and live** (step 2 on 2026-11-30; on 2026-12-01 "made useful", below, which
+includes step 3, propose_move); steps 4 and 5 planned. No page mentions it, and no real
+client gets a key, until step 4 ships (see "What can be said, and when").
+
+## Made useful (2026-12-01)
+
+Hagen asked for a usefulness grade, with 4 of 5 as the floor. A fresh red-team grader, who
+did not build it, used the live connector as an A/C shop owner's AI on ten real questions and
+gave it **3 of 5** (breadth 2, depth 3, friction 2, trust 4, wow 2): fast, correct and
+honest, but a client's AI could do most of it alone; it could not read anything Hubricon
+already holds, had no "this week", and no way to send a move to be called. Built in answer:
+
+| Tool | What it answers |
+|---|---|
+| `this_week` | "What do I do this week?": grades due or overdue (and what to send), the move from the owner's reading, the charges coming in the next 7 days, proposals and where each stands |
+| `my_reading` | The reading Hagen published (lib/reading.js): this week's one move, what else the statement shows, what comes next, what needs more data and why. Served only while its fingerprint and wording check, as the reading page does |
+| `my_files` + `from_upload` | "Use the statement I already sent": every reading tool reads the newest file of its kind from the upload page's store, so nothing is passed again. Only files in the key's client's own folder are ever downloaded |
+| `compare_months` | The last whole month against the one before: bank in/out/net and the payees that moved most; invoices by job and every whole month |
+| `get_lines` | "What is line 221?": any line, and how it was read |
+| `propose_move` (step 3) | The owner's or their accountant's advice, sent to be called: checked by `lib/mcp/move.js` exactly as `referee.check` checks a move file (a golden file written by the engine holds the two together), stored for Hagen, never sealed or sent. `npm run mcp-proposals` lists them, writes the move file `hubricon call --file` takes, and marks each called, declined (with a word for the owner) or withdrawn. Ten a day per client |
+| `size_a_raise` what-if | Any raise (`raise_percent`) and jobs lost per job: what comes in, and what is kept, before and after |
+
+Fixed from the grade: a weekly charge is listed every week it falls (also on /start, the same
+bug); a file that ends long before today says so; a charge that rose is asked about and
+quoted, never cancelled (insurance keeps its cover); the "other recurring charges" total is
+listed charge by charge; a grade with no recorded kind or period is never added into a total;
+the invoices reading says why its two monthly figures differ. Migration
+`20261201000002_mcp_useful.sql` also restates the token purposes as all four, so a replay of
+`20261201000001_readings.sql` (which dropped 'mcp') cannot switch connector keys off.
+
+Still on the grader's list, not built: who owes the owner money and the regulars gone quiet
+(`lib/money.js`, on the unmerged `money/*` branches); add it to the connector once that merges.
 
 ## The idea in one paragraph
 
@@ -191,11 +220,10 @@ Each step is its own branch and pull request.
 
 1. The plan. Done (PR #18).
 2. **Read and maths tools, key sign-in, the migration, the key script.** Built.
-3. **`propose_move`**: the client's AI sends a move in the referee's move format; it is
-   checked against the same rules as `referee.check` (one golden file, written by the
-   engine, checked by the Node tests) and stored as a proposal. Nothing is sealed, sent or
-   charged: Hagen reviews it and `hubricon call <client> --proposal <id>` seals and delivers
-   it like any other call. Plus `hubricon proposals`, and a "Referee this" prompt.
+3. **`propose_move`.** Built 2026-12-01 (see "Made useful"): checked against the same rules
+   as `referee.check` through `lib/mcp/move.golden.json`, stored as a proposal, read by Hagen
+   with `npm run mcp-proposals`, which writes the move file `hubricon call <client> --file`
+   seals and delivers. Plus a "Referee this advice" prompt.
 4. **Delivery and the pages.** The key and connect steps go out at go-live through the one
    client-email path; the key is revoked when the plan ends; /offer, /terms, /privacy and
    /your-data get their lines. Hagen looks at the Vercel preview first.
