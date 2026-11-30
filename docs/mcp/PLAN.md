@@ -51,9 +51,10 @@ the two disagree, with the price list's count beside it and the cost share's sou
 file; the bank reading ranks where the money goes, biggest first; the card processor's own plan
 is never on the list to cut; one dollar formatter, so the what-if and its table read alike.
 
-All three graders put the same thing between this and a 4. Still on the graders' list, not built: who owes the owner money and the regulars gone quiet
-(`lib/money.js`, on the other session's open PRs #21 and #22, whose merge the permission check
-kept for Hagen); add it to the connector once they merge. A sealed, graded call cannot be shown
+All three graders put the same thing between this and a 4: who owes the owner money and the regulars gone quiet. Built
+(2026-12-01) as `money_on_the_table` (`lib/mcp/money.js`, on `lib/money.js`, the same reading as hubricon.com/money): from the
+invoices export with customer names (the AI passes csv; uploaded files carry no names, so no from_upload) or names typed in,
+who owes past due and the regulars gone quiet, each with the text the owner sends himself. Nothing stored, nothing sent. A sealed, graded call cannot be shown
 on the internal test client, which never goes on the chain (`seal._internal`): it shows on a
 real client's Record.
 
