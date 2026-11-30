@@ -51,11 +51,34 @@ the two disagree, with the price list's count beside it and the cost share's sou
 file; the bank reading ranks where the money goes, biggest first; the card processor's own plan
 is never on the list to cut; one dollar formatter, so the what-if and its table read alike.
 
-All three graders put the same thing between this and a 4. Still on the graders' list, not built: who owes the owner money and the regulars gone quiet
-(`lib/money.js`, on the other session's open PRs #21 and #22, whose merge the permission check
-kept for Hagen); add it to the connector once they merge. A sealed, graded call cannot be shown
-on the internal test client, which never goes on the chain (`seal._internal`): it shows on a
-real client's Record.
+All three graders put the same thing between this and a 4: who owes the owner money and the
+regulars gone quiet. Built after `lib/money.js` merged: `money_on_the_table` (the same rules as
+/money, a text for each in the owner's voice, nothing stored or sent) and `money_moves` (every
+move the files support, each with a proposal already checked). A fourth grader, on the branch
+`mcp/four`, gave a high 3 (trust 3); a fifth, after it fixed the citations and ranges, a strong
+3 (breadth 4, the rest 3), on four misleading outputs and on grades that flattered themselves.
+In answer, on `mcp/four` (connector 1.5.0):
+
+- An invoicing export with no balance, paid or status column says it cannot show who owes the
+  owner, and never "nothing is past due".
+- `money_moves` ranks by the middle of each range over the next 12 months and says the low and
+  high ends too. A raise's call is the middle of its range, not its best case. A reminder round
+  leaves out invoices under 30 days past due (they often pay with no reminder) and, like a
+  regular's return, is graded `attributable` against a stated counterfactual, never `direct`.
+- `propose_move` takes the export as `invoices_csv`, reads it in memory and checks the lines a
+  proposal cites; no customer name goes into a stored proposal. "My accountant's notes" is no
+  longer read as a bank account.
+- The charges ahead include payroll runs and loan payments, with the total going out and the
+  money in at the file's pace beside them.
+- A supplier bought as needed whose share of the money in grew (rule in `CREEP_RULE`) is read
+  and proposed: ask for contractor pricing and one other quote, graded `isolated` on its share.
+- `what_my_changes_did`: every price the owner raised, and every fixed charge stopped or started,
+  with what followed. Hindsight, not proof.
+- Whole dollars are rounded, not cut; the card-fee row says how its month is counted.
+
+A sealed, graded call cannot be shown on the internal test client, which never goes on the chain
+(`seal._internal`): it shows on a real client's Record. How soon Hagen answers a proposal is his
+to state; the connector promises no time.
 
 ## The idea in one paragraph
 
