@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hubricon — Raise prices. Cut costs. See which one paid.</title>
-<meta name="description" content="Each price change and cost cut we find, and each move you send us, called in dollars before you act, then graded on your own invoices and statement. See your numbers first.">
+<title>Hubricon — See the dollars before you raise a price.</title>
+<meta name="description" content="Each raise or cost cut sized in dollars before you make it, then checked on your own numbers. See your numbers free, before any card.">
 <link rel="canonical" href="https://www.hubricon.com/">
 <meta name="theme-color" content="#f8f7f3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M24.5 21h5v8.5h5V21h5v22h-5v-8.5h-5V43h-5z' fill='%23fff'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.hubricon.com/">
-<meta property="og:title" content="Hubricon — Raise prices. Cut costs. See which one paid.">
-<meta property="og:description" content="Each price change and cost cut we find, and each move you send us, called in dollars before you act, then graded on your own invoices and statement.">
+<meta property="og:title" content="Hubricon — See the dollars before you raise a price.">
+<meta property="og:description" content="Each raise or cost cut sized in dollars before you make it, then checked on your own numbers. See your numbers free, before any card.">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Hubricon — Raise prices. Cut costs. See which one paid.">
-<meta name="twitter:description" content="Each price change and cost cut we find, and each move you send us, called in dollars before you act, then graded on your own invoices and statement.">
+<meta name="twitter:title" content="Hubricon — See the dollars before you raise a price.">
+<meta name="twitter:description" content="Each raise or cost cut sized in dollars before you make it, then checked on your own numbers. See your numbers free, before any card.">
 <meta name="twitter:image" content="https://www.hubricon.com/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,22 +23,21 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
 <style>
-/* The home page, v3 (2026-11-30): the referee, on the visual system's pieces (BRAND.md v3). The promise
-   beside the hero sequence (an invented A/C shop's Record: its bank file read, a price move sealed, every
-   call graded, the check at /verify); what it reads; our own calls, graded in public; how a call works,
-   in three giant words; what you run, on the blue band; the button again. Layout only: every face,
-   colour and line is /assets/hubricon.css's, and every figure comes from data/ through
-   scripts/build-pages.mjs (scripts/pages-v2.mjs). */
+/* The home page, v4 (2026-11-30, the founder: "I want it to be painfully obvious"): two bands. The promise,
+   whose reel (an invented A/C shop: a raise sized before, every move checked after, a bill that crept up)
+   sits beside the words on a desktop and between the words and the button on a phone; then the close on
+   the one blue band. Layout only: every face, colour and line is /assets/hubricon.css's, and every figure
+   comes from data/ through scripts/build-pages.mjs (scripts/pages-v2.mjs). */
 :root { --wide: 1200px; }
-.files { padding-block: var(--s-6) var(--s-8); text-align: center; }
-.files-k { margin-bottom: var(--s-4); font-size: var(--t-16); color: var(--ink-2); }
-#numbers { padding-block: var(--s-8); }
-#numbers .fig-k { margin-bottom: var(--s-5); }
-#numbers .fig-k a, .counters-label a { color: var(--ink); text-underline-offset: 3px; }
-.counters-label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; }
-#method { padding-block: var(--s-8) var(--section); }
-.final { padding-block: var(--section); }
-@media (max-width: 640px) { .files { padding-block: var(--s-4) var(--s-7); } }
+.home-grid { grid-template-areas: "head visual" "act visual"; row-gap: 0; }
+.home-head { grid-area: head; align-self: end; }
+.home-visual { grid-area: visual; }
+.home-act { grid-area: act; align-self: start; }
+.home-head h1 { margin-top: 0; }
+@media (max-width: 960px) {
+  .home-grid { grid-template-areas: "head" "visual" "act"; row-gap: var(--s-6); }
+  .home-act .prompt-card { margin: 0 auto; }
+}
 </style>
 <!-- build:home-jsonld --><script type="application/ld+json">
 {
@@ -46,7 +45,7 @@
   "@type": "ProfessionalService",
   "name": "Hubricon",
   "url": "https://www.hubricon.com/",
-  "description": "The referee of an owner's money moves: each price change and cost cut Hubricon finds, and each move the owner sends, called in dollars and sealed before the owner makes it, then graded on the owner's own invoices and bank statement.",
+  "description": "The referee of an owner's money moves: each price change and cost cut Hubricon finds, and each move the owner sends, sized in dollars before the owner makes it, then checked on the owner's own invoices and bank statement.",
   "priceRange": "$1,000/month",
   "founder": {
     "@type": "Person",
@@ -120,74 +119,66 @@
 
 <main>
 
-<!-- 1 · The promise, and beside it the referee at work: an invented A/C shop's Record -->
+<!-- 1 · The promise: the headline, the reel (between the words and the button on a phone), the button -->
 <section class="vhero hero" id="top" aria-labelledby="headline" data-dock-after>
-  <div class="wrap vhero-grid">
-    <div class="vhero-copy">
-      <span class="label">For owners who set prices</span>
-      <h1 id="headline">Raise prices. Cut costs. <span class="then">See which one <span class="money">paid.</span></span></h1>
-      <p class="lede">Called in dollars before you act. Graded on your own invoices and statement.</p>
-<!-- build:home-prompt -->
-<div class="prompt-card">
-  <p class="prompt-k"><span class="gtile gtile-ink gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><span class="prompt-t" data-type data-v-play>Every call is sealed first</span><span class="caret" aria-hidden="true"></span></p>
-  <div class="prompt-body">
-    <a class="btn btn-lg" href="/start" data-cta="hero">See my numbers <span class="arrow" aria-hidden="true">→</span></a>
-    <a class="btn-ghost" href="#method">How it works ↓</a>
-  </div>
-</div><!-- /build:home-prompt -->
-      <p class="vhero-note"><a href="/verify">See how a Record is checked →</a></p>
+  <div class="wrap vhero-grid home-grid">
+    <div class="vhero-copy home-head">
+      <h1 id="headline">See the <span class="money">dollars</span> before you raise a price.</h1>
+      <p class="lede">We size each raise or cost cut in dollars, then check the result.</p>
     </div>
-    <div class="vhero-visual">
+    <div class="vhero-visual home-visual">
 <!-- build:home-reel -->
-<figure class="reel" id="reel-home" data-reel data-reel-ms="9000" aria-roledescription="sequence" aria-label="Read, Sealed, Graded, Checked">
+<figure class="reel" id="reel-home" data-reel data-reel-ms="9000" aria-roledescription="sequence" aria-label="Before, After, Found">
   <div class="reel-panel">
     <svg class="waves" viewBox="0 0 720 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M-200 31 C-88 -3.1, -32 -3.1, 80 -21.3 C192 28.2, 248 28.2, 360 -52.5 C472 -86.9, 528 -86.9, 640 -99.6 C752 -74.8, 808 -74.8, 920 -153.3" stroke-width="41.6" stroke-opacity="0.6"/><path d="M-200 127.4 C-88 86.6, -32 86.6, 80 85.3 C192 120.4, 248 120.4, 360 37.4 C472 -6.6, 528 -6.6, 640 -8.9 C752 24.5, 808 24.5, 920 -47.4" stroke-width="41.2" stroke-opacity="0.5"/><path d="M-200 214.4 C-88 181.4, -32 181.4, 80 162.9 C192 198.6, 248 198.6, 360 131.1 C472 87.5, 528 87.5, 640 83.4 C752 120.3, 808 120.3, 920 28.5" stroke-width="28.9" stroke-opacity="0.9"/><path d="M-200 289.7 C-88 247.4, -32 247.4, 80 239.6 C192 275.4, 248 275.4, 360 206.2 C472 160, 528 160, 640 162.5 C752 194.9, 808 194.9, 920 104.8" stroke-width="31.9" stroke-opacity="0.8"/><path d="M-200 408.8 C-88 372.4, -32 372.4, 80 366.4 C192 405.5, 248 405.5, 360 310.2 C472 270.2, 528 270.2, 640 267.2 C752 305.4, 808 305.4, 920 233.5" stroke-width="30" stroke-opacity="0.8"/><path d="M-200 483.1 C-88 431.9, -32 431.9, 80 428.1 C192 485.6, 248 485.6, 360 394 C472 337.1, 528 337.1, 640 343.3 C752 422.4, 808 422.4, 920 304.3" stroke-width="24.1" stroke-opacity="0.7"/><path d="M-200 568.5 C-88 521.5, -32 521.5, 80 515.4 C192 561.4, 248 561.4, 360 483.6 C472 414.2, 528 414.2, 640 422.9 C752 477.4, 808 477.4, 920 386.2" stroke-width="41.9" stroke-opacity="0.6"/><path d="M-200 665.2 C-88 599.2, -32 599.2, 80 626.6 C192 697.5, 248 697.5, 360 561.6 C472 506, 528 506, 640 527.3 C752 582.2, 808 582.2, 920 482.6" stroke-width="44.9" stroke-opacity="0.7"/></g></svg>
     <div class="reel-frame">
       <div class="wbar"><span class="wbar-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/portal</span><span class="wbar-r"><span class="wbar-tag">Fig. 01</span><button class="reel-pause" type="button" aria-label="Pause the sequence" hidden><span class="rp-pause" aria-hidden="true">❚❚</span><span class="rp-play" aria-hidden="true">▶</span></button></span></div>
       <div class="reel-screens">
-    <section class="reel-screen rs-k-log" data-url="hubricon.com/portal" aria-label="Read" aria-hidden="true" inert>
-      <div class="reel-body rs-logbody night">
-        <div class="rs-load" data-step style="--i:0"><p><span>Reading business-checking.csv</span><span class="rs-done">✓ read</span></p><i class="rs-bar" aria-hidden="true"><b></b></i><p class="rs-loadsteps">12 months · 1,846 lines · date · description · amount</p></div>
-
-        <ol class="rs-log"><li data-step style="--i:2" class="rs-plain"><span class="rs-p" aria-hidden="true">›</span>14 recurring charges, $2,940 a month</li><li data-step style="--i:3" class="rs-ok"><span class="rs-p" aria-hidden="true">↑</span>Field software: $169 to $249 a month, up $80</li><li data-step style="--i:4" class="rs-plain"><span class="rs-p" aria-hidden="true">›</span>Card processing: $1,180 a month to the card processor</li><li data-step style="--i:5" class="rs-quiet"><span class="rs-p" aria-hidden="true">›</span>3 calls to make first</li></ol>
-      </div>
-      <p class="reel-cap">Fourteen charges come back every month. <b>One crept up $80 a month.</b></p>
-    </section>
-    <section class="reel-screen rs-k-ledger" data-url="hubricon.com/portal" aria-label="Sealed" aria-hidden="true" inert>
+    <section class="reel-screen rs-k-ledger is-on" data-url="hubricon.com/portal" aria-label="Before">
       <div class="reel-body">
-        <div class="rs-fig"><p class="rs-big money" data-v-count data-from="0">+$903–1,200</p><p class="rs-bigk">a month, called before the price changed</p></div>
+        <div class="rs-fig"><p class="rs-figt">Tune-up · $89 → $99</p><p class="rs-big money" data-v-count data-from="0">+$903–1,200</p><p class="rs-bigk">a month</p></div>
         <table class="rs-lines">
-          <thead><tr><th scope="col">Line</th><th scope="col">Effect</th></tr></thead>
-          <tbody><tr data-step style="--i:0"><td><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>120 tune-ups a month</td><td>$89 to $99</td></tr><tr data-step style="--i:1"><td><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>$10 more on each</td><td class="money">+$1,200 at most</td></tr><tr data-step style="--i:2"><td><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 6a3.2 3.2 0 0 1 0 6.2M17.5 14.5c2 .7 3.2 2.4 3.5 5"/></svg>If 3 fewer are booked, at $99</td><td class="money">−$297</td></tr></tbody>
-          <tfoot><tr data-step style="--i:3"><td>Sealed range</td><td class="money">+$903–1,200</td></tr></tfoot>
+          <tbody><tr data-step style="--i:0"><td><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>120 jobs × $10</td><td class="money">+$1,200</td></tr><tr data-step style="--i:1"><td><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 6a3.2 3.2 0 0 1 0 6.2M17.5 14.5c2 .7 3.2 2.4 3.5 5"/></svg>3 fewer booked × $99</td><td class="money">−$297</td></tr></tbody>
         </table>
       </div>
-      <p class="reel-cap">Sealed with its dollars and its range, <b>before a single price changed.</b></p>
+      <p class="reel-cap">Sized in dollars, <b>in writing before a price changes.</b></p>
     </section>
-    <section class="reel-screen rs-k-table is-on" data-url="hubricon.com/portal" aria-label="Graded">
+    <section class="reel-screen rs-k-table" data-url="hubricon.com/portal" aria-label="After" aria-hidden="true" inert>
       <div class="reel-body">
-        <table class="rs-table">
-          <thead><tr><th scope="col">The call</th><th scope="col">Called before</th><th scope="col" class="rs-ours">Graded after</th><th scope="col"><span class="sr">Landed?</span></th></tr></thead>
-          <tbody><tr data-step style="--i:0"><td>Tune-up, $89 to $99<small>Price realised · 6 weeks of invoices</small></td><td>+$903–1,200</td><td class="rs-ours">+$1,010</td><td><span class="verdict hit" title="Landed in its range"><i aria-hidden="true">✓</i><span class="sr">Landed in its range</span></span></td></tr><tr data-step style="--i:1"><td>Service-call fee, $79 to $99<small>Price realised · 6 weeks of invoices</small></td><td>+$600–900</td><td class="rs-ours">+$410</td><td><span class="verdict miss" title="Missed its range"><i aria-hidden="true">✗</i>short $190</span></td></tr><tr data-step style="--i:2"><td>Card processing, new rate<small>Isolated · the next statement: rate × card sales</small></td><td>+$150–220</td><td class="rs-ours">+$185</td><td><span class="verdict hit" title="Landed in its range"><i aria-hidden="true">✓</i><span class="sr">Landed in its range</span></span></td></tr><tr data-step style="--i:3"><td>Field software, back to the old plan<small>Direct · the charge dropped</small></td><td>+$80</td><td class="rs-ours">+$80</td><td><span class="verdict hit" title="Landed in its range"><i aria-hidden="true">✓</i><span class="sr">Landed in its range</span></span></td></tr></tbody>
+        <table class="rs-table rs-one">
+          <thead><tr><th scope="col">Move</th><th scope="col">We said</th><th scope="col" class="rs-ours">It made</th><th scope="col"><span class="sr">Landed?</span></th></tr></thead>
+          <tbody><tr data-step style="--i:0"><td>Tune-up</td><td class="money">+$903–1,200</td><td class="rs-ours money">+$1,010</td><td><span class="verdict hit" title="Landed in its range"><i aria-hidden="true">✓</i><span class="sr">Landed in its range</span></span></td></tr><tr data-step style="--i:1"><td>Service fee</td><td class="money">+$600–900</td><td class="rs-ours money">+$410</td><td><span class="verdict miss" title="Missed its range"><i aria-hidden="true">✗</i><span class="sr">Missed its range</span></span></td></tr><tr data-step style="--i:2"><td>Card rate</td><td class="money">+$150–220</td><td class="rs-ours money">+$185</td><td><span class="verdict hit" title="Landed in its range"><i aria-hidden="true">✓</i><span class="sr">Landed in its range</span></span></td></tr><tr data-step style="--i:3"><td>Software</td><td class="money">+$80</td><td class="rs-ours money">+$80</td><td><span class="verdict hit" title="Landed in its range"><i aria-hidden="true">✓</i><span class="sr">Landed in its range</span></span></td></tr></tbody>
         </table>
-        <p class="rs-legend" data-step style="--i:5">✓ landed in its range · ✗ missed it · dollars kept a month</p>
+        <p class="rs-legend" data-step style="--i:5">✓ landed in its range · ✗ missed it</p>
       </div>
-      <p class="reel-cap">Three of four calls landed in range. <b>The miss stays on the Record.</b></p>
+      <p class="reel-cap">Checked on your own numbers. <b>The miss stays.</b></p>
     </section>
-    <section class="reel-screen rs-k-log" data-url="hubricon.com/verify" aria-label="Checked" aria-hidden="true" inert>
-      <div class="reel-body rs-logbody night">
-        <div class="rs-load" data-step style="--i:0"><p><span>Checking record-seal.json</span><span class="rs-done">✓ intact</span></p><i class="rs-bar" aria-hidden="true"><b></b></i><p class="rs-loadsteps">read in this browser · nothing uploaded</p></div>
-
-        <ol class="rs-log"><li data-step style="--i:2" class="rs-plain"><span class="rs-p" aria-hidden="true">›</span>8 entries: 4 called, 4 measured</li><li data-step style="--i:3" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>each entry matches its seal</li><li data-step style="--i:4" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>each grade answers the call it claims to</li><li data-step style="--i:5" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>in the order sealed, nothing taken out</li><li data-step style="--i:6" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>Intact</li></ol>
+    <section class="reel-screen rs-k-chain" data-url="hubricon.com/start" aria-label="Found" aria-hidden="true" inert>
+      <div class="reel-body">
+        <ol class="rs-chain">
+          <li class="rs-link" data-step style="--i:0"><span class="gtile gtile-ink gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><b>business-checking.csv</b><span>12 months</span></li>
+          <li class="rs-link" data-step style="--i:1"><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><b>Field software</b><span>$169 → $249</span></li>
+          <li class="rs-link rs-link-fig" data-step style="--i:2"><p class="rs-big money" data-v-count data-from="0">+$80</p><p class="rs-bigk">a month</p></li>
+        </ol>
       </div>
-      <p class="reel-cap">Anyone holding the Record can check it <b>at hubricon.com/verify.</b></p>
+      <p class="reel-cap">From your bank file: <b class="money">one bill crept up $80.</b></p>
     </section>
       </div>
       <div class="reel-foot"><span class="label label-box">An invented example</span></div>
     </div>
   </div>
-  <ol class="stepper reel-steps"><li><button type="button" data-reel-go="0"><span class="mono-n" aria-hidden="true">01</span>Read</button></li><li><button type="button" data-reel-go="1"><span class="mono-n" aria-hidden="true">02</span>Sealed</button></li><li class="is-cur"><button type="button" data-reel-go="2" aria-current="step"><span class="mono-n" aria-hidden="true">03</span>Graded</button></li><li><button type="button" data-reel-go="3"><span class="mono-n" aria-hidden="true">04</span>Checked</button></li></ol>
+  <ol class="stepper reel-steps"><li class="is-cur"><button type="button" data-reel-go="0" aria-current="step"><span class="mono-n" aria-hidden="true">01</span>Before</button></li><li><button type="button" data-reel-go="1"><span class="mono-n" aria-hidden="true">02</span>After</button></li><li><button type="button" data-reel-go="2"><span class="mono-n" aria-hidden="true">03</span>Found</button></li></ol>
 </figure><!-- /build:home-reel -->
+    </div>
+    <div class="home-act">
+<!-- build:home-prompt -->
+<div class="prompt-card">
+  <p class="prompt-k"><span class="gtile gtile-ink gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span class="prompt-t" data-type data-v-play>Free, before any card.</span><span class="caret" aria-hidden="true"></span></p>
+  <div class="prompt-body">
+    <a class="btn btn-lg" href="/start" data-cta="hero">See my numbers <span class="arrow" aria-hidden="true">→</span></a>
+    <a class="btn-ghost" href="/how-it-works">How it works →</a>
+  </div>
+</div><!-- /build:home-prompt -->
     </div>
   </div>
 </section>
@@ -203,69 +194,16 @@
   </div>
 </section>
 
-<!-- 2 · What it reads: only what works today (data/inputs.json) -->
-<section class="files" id="files" aria-label="The files it reads">
-  <div class="wrap">
-    <p class="files-k">Reads the files you have:</p>
-<!-- build:home-files --><div class="chips"><span class="chip">Bank CSV: date, description, amount</span><span class="chip">Shopify</span><span class="chip">Amazon</span><span class="chip chip-more">or five prices, typed</span></div><!-- /build:home-files -->
-  </div>
-</section>
-
-<!-- 3 · Our own calls, graded in public: the store study, never a client count -->
-<section class="vsec" id="numbers" aria-label="Our calls, graded in public">
-  <div class="wrap">
-<!-- build:home-counters -->
-<p class="fig-k">Fig. 02 · <a href="/case-study">Our calls, graded in public →</a></p>
-<div class="counters">
-  <div class="counter" data-reveal style="--d:0ms"><span class="mono-n" aria-hidden="true">01</span><b data-count>1,037,081</b><span class="ruler" aria-hidden="true"></span><p>order lines from one real store</p></div>
-  <div class="counter" data-reveal style="--d:90ms"><span class="mono-n" aria-hidden="true">02</span><b data-count>7,671</b><span class="ruler" aria-hidden="true"></span><p>repeat orders predicted for 26 held-out weeks. 7,865 came.</p></div>
-  <div class="counter" data-reveal style="--d:180ms"><span class="mono-n" aria-hidden="true">03</span><b data-count>0.8%</b><span class="ruler" aria-hidden="true"></span><p>apart over a quarter of best-seller sales</p></div>
-  <div class="counter" data-reveal style="--d:270ms"><span class="mono-n" aria-hidden="true">04</span><b data-count>13.9%</b><span class="ruler" aria-hidden="true"></span><p>our worst monthly miss, shown</p></div>
-</div>
-<p class="counters-label"><span class="label label-box">Modeled from public data</span></p><!-- /build:home-counters -->
-  </div>
-</section>
-
-<!-- 4 · How a call works, in three giant words -->
-<section class="vsec" id="method" aria-label="How a call works">
-  <div class="wrap">
-<!-- build:home-giants -->
-<div class="giants">
-  <div class="giant" data-reveal style="--d:0ms"><span class="giant-w tone">Before</span><p class="giant-l">In dollars, sealed before you act.</p><span class="giant-t">Sealed</span></div>
-  <div class="giant" data-reveal style="--d:90ms"><span class="giant-w tone">After</span><p class="giant-l">Graded on your own numbers. Misses stay.</p><span class="giant-t">Graded</span></div>
-  <div class="giant" data-reveal style="--d:180ms"><span class="giant-w">Any</span><p class="giant-l">A vendor&#39;s pitch, your software&#39;s tip, your hunch: called and graded.</p><span class="giant-t">Any advice</span></div>
-</div><!-- /build:home-giants -->
-  </div>
-</section>
-
-<!-- 5 · What do you run? The one blue band: each card starts the page you pay on -->
-<!-- build:home-band -->
-<section class="fullbleed" id="start">
-  <svg class="waves" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M-200 26.4 C-16 -9.4, 76 -9.4, 260 -19.3 C444 19.1, 536 19.1, 720 -60.5 C904 -95.1, 996 -95.1, 1180 -108.2 C1364 -83.1, 1456 -83.1, 1640 -151.1" stroke-width="25" stroke-opacity="0.7"/><path d="M-200 94.9 C-16 54, 76 54, 260 43 C444 89.1, 536 89.1, 720 6.5 C904 -37.8, 996 -37.8, 1180 -53.4 C1364 2.4, 1456 2.4, 1640 -89.4" stroke-width="42.5" stroke-opacity="0.9"/><path d="M-200 199.7 C-16 157.5, 76 157.5, 260 149.5 C444 181.1, 536 181.1, 720 104.8 C904 63.6, 996 63.6, 1180 63.2 C1364 98.7, 1456 98.7, 1640 12.7" stroke-width="21.9" stroke-opacity="0.9"/><path d="M-200 257.4 C-16 230.1, 76 230.1, 260 216.5 C444 230.2, 536 230.2, 720 165.9 C904 140.7, 996 140.7, 1180 120.8 C1364 151.5, 1456 151.5, 1640 69.2" stroke-width="24.8" stroke-opacity="0.7"/><path d="M-200 325.8 C-16 280.2, 76 280.2, 260 288.8 C444 312.4, 536 312.4, 720 232.3 C904 195.7, 996 195.7, 1180 178.9 C1364 234.8, 1456 234.8, 1640 141.1" stroke-width="20" stroke-opacity="0.6"/><path d="M-200 397.2 C-16 361.6, 76 361.6, 260 341.2 C444 408, 536 408, 720 303.4 C904 246.7, 996 246.7, 1180 250.2 C1364 291.5, 1456 291.5, 1640 214.5" stroke-width="27" stroke-opacity="0.8"/><path d="M-200 490.5 C-16 446.8, 76 446.8, 260 453.2 C444 490.3, 536 490.3, 720 407.6 C904 366.9, 996 366.9, 1180 361.6 C1364 392.1, 1456 392.1, 1640 302.8" stroke-width="27.2" stroke-opacity="0.9"/><path d="M-200 592.6 C-16 558, 76 558, 260 547.3 C444 571, 536 571, 720 495.4 C904 468.8, 996 468.8, 1180 460.7 C1364 477.5, 1456 477.5, 1640 415" stroke-width="34.4" stroke-opacity="0.9"/><path d="M-200 646.7 C-16 613.9, 76 613.9, 260 609 C444 634.8, 536 634.8, 720 558 C904 522.8, 996 522.8, 1180 508.3 C1364 558.3, 1456 558.3, 1640 465.2" stroke-width="29.9" stroke-opacity="0.8"/><path d="M-200 706.5 C-16 678.8, 76 678.8, 260 654.1 C444 690.5, 536 690.5, 720 619.2 C904 577.3, 996 577.3, 1180 570 C1364 600.4, 1456 600.4, 1640 525.7" stroke-width="18" stroke-opacity="0.9"/></g></svg>
-  <div class="wrap fb-grid">
-    <div class="fb-head" data-v-play>
-      <h2>What do you run?</h2>
-    </div>
-    <div class="fb-cards">
-      <a class="bcard" href="/start?kind=trades" data-v-play style="--i:1"><span class="mono-n" aria-hidden="true">01</span><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h11v9H3zM14 9.5h3.8l3.2 3.2v2.8H14z"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17.5" cy="17.5" r="1.7"/></svg></span><span class="bc-t"><b>A/C &amp; the trades</b><span>Your bank file, or five numbers typed.</span></span><span class="bc-go"><span class="bc-go-t">Start here</span> <span class="arrow" aria-hidden="true">→</span></span></a>
-      <a class="bcard" href="/start?kind=owner" data-v-play style="--i:2"><span class="mono-n" aria-hidden="true">02</span><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5h16V20H4z"/><path d="M9.5 20v-5.5h5V20"/></svg></span><span class="bc-t"><b>Any owner-run shop</b><span>Your bank file, plus your invoices.</span></span><span class="bc-go"><span class="bc-go-t">Start here</span> <span class="arrow" aria-hidden="true">→</span></span></a>
-      <a class="bcard" href="/start?kind=store" data-v-play style="--i:3"><span class="mono-n" aria-hidden="true">03</span><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.6"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></span><span class="bc-t"><b>An online store</b><span>Your Shopify or Amazon exports.</span></span><span class="bc-go"><span class="bc-go-t">Start here</span> <span class="arrow" aria-hidden="true">→</span></span></a>
-    </div>
-  </div>
-</section><!-- /build:home-band -->
-
-<!-- 6 · The button, again, and the price as the checkout charges it today -->
-<section class="final" id="close" data-dock-hide>
-  <div class="wrap">
+<!-- 2 · The button again, on the one blue band, with the price as the checkout charges it today -->
 <!-- build:home-close -->
-<div class="closecard" data-v-play>
-  <span class="gtile gtile-line gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span>
-  <h2>See which one <span class="chip-money wipe" data-v-play>paid.</span></h2>
-  <div class="cta"><a class="btn btn-lg" href="/start" data-cta="close">See my numbers <span class="arrow" aria-hidden="true">→</span></a></div>
-  <p class="cta-note"><span data-fill="offer_fee">$1,000</span> a month. <span data-fill="charge_line">Charged when your first sealed call arrives. Cancel online.</span></p>
-</div><!-- /build:home-close -->
+<section class="fullbleed fb-close" id="close" data-dock-hide>
+  <svg class="waves" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M-200 26.4 C-16 -9.4, 76 -9.4, 260 -19.3 C444 19.1, 536 19.1, 720 -60.5 C904 -95.1, 996 -95.1, 1180 -108.2 C1364 -83.1, 1456 -83.1, 1640 -151.1" stroke-width="25" stroke-opacity="0.7"/><path d="M-200 94.9 C-16 54, 76 54, 260 43 C444 89.1, 536 89.1, 720 6.5 C904 -37.8, 996 -37.8, 1180 -53.4 C1364 2.4, 1456 2.4, 1640 -89.4" stroke-width="42.5" stroke-opacity="0.9"/><path d="M-200 199.7 C-16 157.5, 76 157.5, 260 149.5 C444 181.1, 536 181.1, 720 104.8 C904 63.6, 996 63.6, 1180 63.2 C1364 98.7, 1456 98.7, 1640 12.7" stroke-width="21.9" stroke-opacity="0.9"/><path d="M-200 257.4 C-16 230.1, 76 230.1, 260 216.5 C444 230.2, 536 230.2, 720 165.9 C904 140.7, 996 140.7, 1180 120.8 C1364 151.5, 1456 151.5, 1640 69.2" stroke-width="24.8" stroke-opacity="0.7"/><path d="M-200 325.8 C-16 280.2, 76 280.2, 260 288.8 C444 312.4, 536 312.4, 720 232.3 C904 195.7, 996 195.7, 1180 178.9 C1364 234.8, 1456 234.8, 1640 141.1" stroke-width="20" stroke-opacity="0.6"/><path d="M-200 397.2 C-16 361.6, 76 361.6, 260 341.2 C444 408, 536 408, 720 303.4 C904 246.7, 996 246.7, 1180 250.2 C1364 291.5, 1456 291.5, 1640 214.5" stroke-width="27" stroke-opacity="0.8"/><path d="M-200 490.5 C-16 446.8, 76 446.8, 260 453.2 C444 490.3, 536 490.3, 720 407.6 C904 366.9, 996 366.9, 1180 361.6 C1364 392.1, 1456 392.1, 1640 302.8" stroke-width="27.2" stroke-opacity="0.9"/><path d="M-200 592.6 C-16 558, 76 558, 260 547.3 C444 571, 536 571, 720 495.4 C904 468.8, 996 468.8, 1180 460.7 C1364 477.5, 1456 477.5, 1640 415" stroke-width="34.4" stroke-opacity="0.9"/><path d="M-200 646.7 C-16 613.9, 76 613.9, 260 609 C444 634.8, 536 634.8, 720 558 C904 522.8, 996 522.8, 1180 508.3 C1364 558.3, 1456 558.3, 1640 465.2" stroke-width="29.9" stroke-opacity="0.8"/><path d="M-200 706.5 C-16 678.8, 76 678.8, 260 654.1 C444 690.5, 536 690.5, 720 619.2 C904 577.3, 996 577.3, 1180 570 C1364 600.4, 1456 600.4, 1640 525.7" stroke-width="18" stroke-opacity="0.9"/></g></svg>
+  <div class="wrap fb-closein fb-head" data-v-play>
+    <h2>See the dollars first.</h2>
+    <div class="cta"><a class="btn btn-lg" href="/start" data-cta="close">See my numbers <span class="arrow" aria-hidden="true">→</span></a></div>
+    <p class="cta-note"><span data-fill="offer_fee">$1,000</span> a month. <span data-fill="charge_line">Charged when your first sealed call arrives. Cancel online.</span></p>
   </div>
-</section>
+</section><!-- /build:home-close -->
 
 </main>
 

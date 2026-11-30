@@ -19,29 +19,33 @@
 
   var $$ = function (sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
   var NUM = /\d[\d,]*(?:\.\d+)?/;
+  var NUMS = /\d[\d,]*(?:\.\d+)?/g;
 
   /* -- counting a figure from where it started to what the page prints -------------------- */
+  // Every number in a figure counts, together: both ends of a range ("+$903–1,200") rise from the same
+  // start on the same curve, and land on what the page prints at the same instant.
+  function figureAt(final, from, e) {
+    return final.replace(NUMS, function (m) {
+      var to = Number(m.replace(/,/g, "")), dec = (m.split(".")[1] || "").length;
+      return (from + (to - from) * e).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    });
+  }
   function countTo(el, ms) {
     var final = el.dataset.vFinal || el.textContent;
-    var m = final.match(NUM);
-    if (!m) return;
-    var to = Number(m[0].replace(/,/g, "")), from = Number(el.dataset.from || 0);
-    var dec = (m[0].split(".")[1] || "").length;
-    var fmt = function (v) { return v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }); };
+    if (!NUM.test(final)) return;
+    var from = Number(el.dataset.from || 0);
     var t0 = performance.now(), dur = ms || 1500;
     (function tick(t) {
       var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4);
-      el.textContent = final.replace(m[0], fmt(from + (to - from) * e));
-      if (p < 1) requestAnimationFrame(tick); else el.textContent = final;
+      el.textContent = p < 1 ? figureAt(final, from, e) : final;
+      if (p < 1) requestAnimationFrame(tick);
     })(t0);
   }
   function countStart(el) {
     if (!el.dataset.vFinal) el.dataset.vFinal = el.textContent;
-    var m = el.dataset.vFinal.match(NUM);
-    if (!m) return;
-    var dec = (m[0].split(".")[1] || "").length;
+    if (!NUM.test(el.dataset.vFinal)) return;
     el.setAttribute("aria-label", el.dataset.vFinal);
-    el.textContent = el.dataset.vFinal.replace(m[0], Number(el.dataset.from || 0).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }));
+    el.textContent = figureAt(el.dataset.vFinal, Number(el.dataset.from || 0), 0);
   }
 
   /* -- typing a line once: a screen reader reads the whole line from the start ------------- */
@@ -104,7 +108,6 @@
   $$("[data-reel]").forEach(function (reel) {
     var screens = $$(".reel-screen", reel);
     var box = reel.querySelector(".reel-screens");
-    var panel = reel.querySelector(".reel-panel");
     var url = reel.querySelector(".wbar-url");
     var steps = $$("[data-reel-go]", reel);
     var pauseBtn = reel.querySelector(".reel-pause");
@@ -114,14 +117,6 @@
     var cur = Math.max(0, screens.findIndex(function (s) { return s.classList.contains("is-on"); }));
     var timers = [], userPaused = false, visible = false, running = false;
     reel.style.setProperty("--reel-ms", MS + "ms");
-
-    // Hold the panel at its tallest screen, so the page never moves while the frame resizes.
-    function holdPanel() {
-      panel.style.removeProperty("--reel-h");
-      var tallest = Math.max.apply(null, screens.map(function (s) { return s.offsetHeight; }));
-      var now = screens[cur].offsetHeight;
-      panel.style.setProperty("--reel-h", Math.ceil(panel.offsetHeight - now + tallest + 24) + "px");
-    }
 
     function clear() { timers.forEach(clearTimeout); timers = []; }
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
@@ -142,7 +137,8 @@
       to.classList.add("is-on"); to.removeAttribute("aria-hidden"); to.inert = false;
       anim(to, [{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease" });
       cur = k;
-      // the frame eases to the new screen's height
+      // the frame, and the panel around it, ease to the new screen's height: never held at the tallest
+      // screen (the founder's run-through, 2026-11-30), so a short screen carries no empty space
       if (motion) {
         var h1 = to.offsetHeight;
         box.style.height = h0 + "px"; box.classList.add("is-sizing");
@@ -232,9 +228,6 @@
         if (userPaused) stop(); else start();
       });
     }
-    var fit = function () { holdPanel(); };
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); else fit();
-    var rt; addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(fit, 200); });
     new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
       if (visible) start(); else { stop(); reel.classList.add("is-paused"); }

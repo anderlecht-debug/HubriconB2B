@@ -64,6 +64,8 @@ test("the store study says it is a backtest, never a call made in 2011 (red team
   assert.doesNotMatch(home, /called \d+ weeks out/);
   assert.match(page, /A backtest\. Dashed: the engine's call, from only the orders/);
   assert.match(page, /A backtest\. For each of September, October and November 2011, the engine was given only the orders up to the end of the month before/);
-  assert.match(home, /repeat orders predicted for \d+ held-out weeks\. [\d,]+ came\./);
+  // the study's counters left the home page on 2026-11-30; where its repeat orders are stated, it is as a backtest
+  assert.doesNotMatch(home, /held-out weeks/, "the home page states no figure of the study");
+  assert.match(page, /held-out weeks of repeat orders/);
   assert.doesNotMatch(page, /On the call we open/);
 });

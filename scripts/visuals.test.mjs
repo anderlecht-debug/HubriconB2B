@@ -29,6 +29,8 @@ const SCREENS = [
     lines: [{ what: "Named", eff: "498" }], total: { what: "Gone", value: "£318,525", money: true }, caption: ["Named.", "Gone."] },
   { kind: "log", step: "Log", url: "example.com/d", loading: { title: "Reading", steps: ["1 line"] }, cmd: "uv run python x.py",
     lines: [{ p: "✓", tone: "ok", t: "called 7,671" }], caption: ["Public data.", "In the file."] },
+  { kind: "chain", step: "Found", url: "example.com/e", links: [{ glyph: "file", title: "orders.csv", sub: "12 months" }, { title: "Postage", sub: "$9 → $12" }],
+    figure: { value: "+$3", from: 0, money: true, k: "an order" }, caption: ["From the file:", "postage crept up $3."] },
 ];
 
 test("the hero sequence's still frame is its first screen, finished, with the others out of reach", () => {
@@ -36,7 +38,7 @@ test("the hero sequence's still frame is its first screen, finished, with the ot
   assert.equal(count(h, /class="reel-screen [^"]*is-on/g), 1, "one screen is on");
   assert.match(h, /<section class="reel-screen rs-k-table is-on"[^>]*data-url="example.com\/a"(?![^>]*aria-hidden)/);
   // a screen's own class never shares a name with the layout inside it
-  for (const k of ["table", "flow", "ledger", "log"]) assert.doesNotMatch(h, new RegExp(`class="reel-screen rs-${k}\\b`));
+  for (const k of ["table", "flow", "ledger", "log", "chain"]) assert.doesNotMatch(h, new RegExp(`class="reel-screen rs-${k}\\b`));
   assert.equal(count(h, /aria-hidden="true" inert>/g), SCREENS.length - 1, "every other screen is hidden from readers and out of the tab order");
   assert.match(h, /<span class="wbar-url">example\.com\/a<\/span>/, "the bar shows the still frame's address");
   assert.equal(count(h, /data-reel-go="/g), SCREENS.length, "a step a reader can pick for every screen");
@@ -44,7 +46,10 @@ test("the hero sequence's still frame is its first screen, finished, with the ot
   assert.match(h, /class="reel-pause" type="button" aria-label="Pause the sequence" hidden/, "the pause button waits for the script");
   assert.match(h, /<span class="label label-box">Modeled from public data<\/span>/);
   // the still frame is finished: every row, figure and log line is in the HTML, at its final value
-  for (const s of ["7,865", "158,807", "£318,525", "called 7,671", "uv run python x.py"]) assert.ok(h.includes(s), s);
+  for (const s of ["7,865", "158,807", "£318,525", "called 7,671", "uv run python x.py", "orders.csv", "$9 → $12", ">+$3<"]) assert.ok(h.includes(s), s);
+  // a point that names money is set in the money chip; any other point in ink
+  assert.match(h, /<p class="reel-cap">From the file: <b class="money">postage crept up \$3\.<\/b><\/p>/);
+  assert.match(h, /<p class="reel-cap">Public data\. <b>In the file\.<\/b><\/p>/);
   assert.doesNotMatch(h, /opacity:\s*0|display:\s*none|visibility:\s*hidden/, "nothing in the markup hides itself");
   assert.throws(() => V.reel({ id: "r", screens: SCREENS }), /needs the label/);
   assert.throws(() => V.reel({ id: "r", label: LABEL, screens: [{ ...SCREENS[0], caption: ["only one half"] }] }), /second half/);
@@ -145,6 +150,18 @@ test("the motion: the script alone sets .v-motion, and not for a visitor who ask
   assert.ok(reel.indexOf('steps.forEach(function (b, i) {') < reel.indexOf("if (!motion) return;"), "the steps work for everyone");
   assert.match(reel, /threshold: 0\.3/); assert.match(reel, /visibilitychange/, "it pauses off screen and in a hidden tab");
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{ animation: none !important; transition: none !important; \}/);
+  // the panel eases to each screen's height, never held at the tallest (the run-through of 2026-11-30)
+  assert.doesNotMatch(reel, /--reel-h|holdPanel/);
+});
+
+test("a figure counts as one: both ends of a range rise together and land on what the page prints", () => {
+  // the function the script counts with, run as it is in the browser
+  const figureAt = vm.runInNewContext(js.slice(js.indexOf("var NUMS"), js.indexOf("function countTo")) + "; figureAt");
+  assert.equal(figureAt("+$903–1,200", 0, 0), "+$0–0", "both ends start together");
+  assert.equal(figureAt("+$903–1,200", 0, 0.5), "+$452–600", "and are the same share of the way at every instant");
+  assert.equal(figureAt("+$903–1,200", 0, 1), "+$903–1,200");
+  assert.equal(figureAt("13.9%", 0, 1), "13.9%", "decimals kept");
+  assert.equal(figureAt("£318,525", 494622, 0), "£494,622", "from where the figure starts");
 });
 
 // The v3 section of the stylesheet, rule by rule (comments and keyframes out)
