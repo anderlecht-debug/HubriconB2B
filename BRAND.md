@@ -9,6 +9,26 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-11-30 (latest): the mark is the Range H
+
+Hagen Simmons, 30 November 2026, verbatim: "improve the logo, Right now its not memorable, but I don't
+want it to be AI slop. It needs to fit well with the business." From four candidates (`lab/logo.html`:
+the old H in a ring, the Range H, a Check H, a seal), he chose the **Range H** and kept the wordmark in
+Inter. The H's two stems are the two ends of a call's range, the bar between them is the range, and the
+dot is where the result landed: the name and the job in one shape.
+
+- **Geometry** (viewBox 0 0 64): one path in `currentColor`
+  (`M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z`),
+  and a dot, `circle.mark-dot` at 36,32, r 7.5. The dot sits right of centre on purpose: a result lands
+  somewhere in its range, not at its middle.
+- **Colour.** Stems and bar take the text colour (ink, or white on dark). The dot is the blue (#0b5fff)
+  on paper. On the ink tile (the tab icon, `brand/stripe-mark-512.png`) it is the lighter #5b8cff. This
+  is the one place blue is not a money figure: the dot is where the money landed.
+- **Where.** Every page's bar and footer, the tab icon (an ink tile with rounded corners, the mark at 80%),
+  `og.png` (the picture a shared link shows, redrawn from `scripts/og.html` with today's hero), and
+  `brand/stripe-mark-512.png` for Stripe's checkout branding (Settings → Branding: icon and logo).
+- The archive keeps the old mark as it was.
+
 ## Amended by the founder, 2026-11-30 (later): a green and a red for the marks; the card-saved band
 
 Hagen Simmons, 30 November 2026, verbatim, on the marks: "you can add colors if they make sense". On the
