@@ -312,7 +312,7 @@ function screenLedger(s) {
         <div class="rs-fig">${s.title ? `<p class="rs-figt">${esc(s.title)}</p>` : ""}<p class="rs-big${f.money ? " money" : ""}"${f.from !== undefined ? ` data-v-count data-from="${esc(f.from)}"` : ""}>${esc(f.value)}</p><p class="rs-bigk">${esc(f.k)}</p></div>
         <table class="rs-lines">${s.head ? `
           <thead><tr><th scope="col">${esc(s.head[0])}</th><th scope="col">${esc(s.head[1])}</th></tr></thead>` : ""}
-          <tbody>${s.lines.map((l, i) => `<tr data-step style="--i:${i}"><td>${l.glyph ? glyph(l.glyph) : ""}${esc(l.what)}</td><td${l.money ? ' class="money"' : ""}>${esc(l.eff)}</td></tr>`).join("")}</tbody>${s.total ? `
+          <tbody>${s.lines.map((l, i) => `<tr data-step style="--i:${i}"><td>${l.glyph ? glyph(l.glyph, { cls: l.mark ? `mark-${l.mark === "hit" ? "hit" : "miss"}` : "" }) : ""}${esc(l.what)}</td><td${l.money ? ' class="money"' : ""}>${esc(l.eff)}</td></tr>`).join("")}</tbody>${s.total ? `
           <tfoot><tr data-step style="--i:${s.lines.length}"><td>${esc(s.total.what)}</td><td${s.total.money ? ' class="money"' : ""}>${esc(s.total.value)}</td></tr></tfoot>` : ""}
         </table>
       </div>`;

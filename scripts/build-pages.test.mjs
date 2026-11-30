@@ -26,6 +26,10 @@ const TAB_PAGES = { "/case-study": "case-study.html", "/how-it-works": "how-it-w
 // be painfully obvious." The product designer's brief that day set 120. Raising it is a decision about
 // the page, not a fix for a test.
 const HOME_WORDS_MAX = 120;
+// The card-saved band (the founder, 2026-11-30: "yes follow the recommendation") is capped on its own, so
+// the 120 still holds the rest of the page: the cap rises by exactly this band's words and no more.
+const SAVED_WORDS_MAX = 77, SAVED_HEAD_MAX = 8, SAVED_LINE_MAX = 12;
+const savedBandOf = (h) => (h.match(/<!-- build:home-saved -->([\s\S]*?)<!-- \/build:home-saved -->/) || [, ""])[1];
 // The hero's own lines, capped the same day: a headline a contractor reads in one look, one plain line under it
 const HEADLINE_WORDS_MAX = 8, SUB_WORDS_MAX = 13;
 // Words a contractor fresh off a cold call does not know yet: never unexplained above the fold
@@ -50,9 +54,12 @@ test("the home page, v4: painfully obvious, two bands, its own words capped, not
   // The promise (headline, one line, the reel, the button), then the close on the one blue band.
   assert.match(html, /<section class="vhero hero" id="top"/, "1 · the promise, with the referee at work in it");
   const order = [...mainOf(html).matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id).filter((id) => id !== "result" && !id.startsWith("reel"));
-  assert.deepEqual(order, ["top", "close"], "the promise, then the button again on the blue: nothing between");
-  const words = homeWords(html);
-  assert.ok(words <= HOME_WORDS_MAX, `the home page's own words: ${words}, capped at ${HOME_WORDS_MAX}`);
+  assert.deepEqual(order, ["top", "saved", "close"], "the promise, the card-saved screen, then the button again on the blue");
+  const band = savedBandOf(html), bandWords = homeWords(`<main>${band}</main>`);
+  const words = homeWords(html.replace(band, ""));
+  assert.ok(words <= HOME_WORDS_MAX, `the home page's own words, the card-saved band aside: ${words}, capped at ${HOME_WORDS_MAX}`);
+  assert.ok(bandWords > 0 && bandWords <= SAVED_WORDS_MAX, `the card-saved band's own words: ${bandWords}, capped at ${SAVED_WORDS_MAX}`);
+  assert.ok(homeWords(html) <= HOME_WORDS_MAX + SAVED_WORDS_MAX, "and the whole page under both");
   // the headline says what Hubricon does in one look, its money word in the blue; the line under it says how
   const h1 = (html.match(/<h1 id="headline">([\s\S]*?)<\/h1>/) || [, ""])[1];
   assert.equal(h1, 'See the <span class="money">dollars</span> before you raise a price.', "the headline, its money word in the blue");
@@ -132,6 +139,46 @@ test("the hero sequence is the invented shop's own arithmetic, three screens, on
   assert.ok(found.includes(`<b>${b.file}</b>`) && found.includes(`<b>${b.crept.vendor}</b><span>${usd(b.crept.from)} → ${usd(b.crept.to)}</span>`), "the file and the bill, from the data");
   assert.ok(found.includes(`<p class="rs-big money" data-v-count data-from="0">+${usd(up)}</p>`));
   assert.ok(found.includes(`<p class="reel-cap">From its bank file: <b class="money">one bill crept up ${usd(up)}.</b></p>`), "a point that names money is set in the money chip");
+});
+
+test("the card-saved band is /start's own screen, run at build time on the made-up file: nothing typed, nothing that moves by itself", async () => {
+  // The founder, 2026-11-30: "yes follow the recommendation". Between the promise and the close, a still of
+  // what /start shows the second a card is saved, built by lib/start.js from the made-up A/C shop's bank file
+  // on a fixed day, so the stale-page test above fails the page the moment the code or the file changes.
+  const { SAVED_EXAMPLE } = await import("./pages-v2.mjs");
+  const start = await import("../lib/start.js");
+  const ex = SAVED_EXAMPLE, name = ex.file.split("/").pop();
+  assert.match(name, /^MADE-UP-/, "the file is the made-up one the tests read, never a client's");
+  const bank = start.bankModel({ name, parsed: start.readExport(name, read(ex.file)).parsed });
+  const at = Date.parse(ex.savedAt);
+  assert.equal(new Date(at).toISOString(), "2026-11-30T15:00:00.000Z", "a fixed day: the page does not change by itself");
+  const w = start.paidModel({ bank, savedAt: at, today: new Date(at), timeZone: ex.timeZone });
+  const band = savedBandOf(html);
+  // every figure and line on it is the model's, in the screen's own pieces
+  assert.ok(band.includes(`<span>${w.flag}</span>`), "the flag");
+  assert.ok(band.includes(`<span class="money" data-v-count data-from="0">${w.year.figure}</span></p>\n          <p class="pw-unit">${w.year.unit}</p>`), "the yearly figure, giant, in the blue");
+  assert.ok(band.includes(`<p class="pw-call-what">${w.first.what}</p>`) && band.includes(`<span class="money">${w.first.worth}</span>`) && band.includes(`<p class="pw-call-move">${w.first.move}</p>`), "the first call");
+  assert.deepEqual([...band.matchAll(/<li[^>]*><span class="n">[^<]+<\/span><span><b>([^<]+)<\/b>/g)].map(([, k]) => k), w.rail.map((r) => r.k), "the rail's four steps");
+  assert.match(band, new RegExp(`<b>First sealed call by ${w.dueOn}</b>`), "the due day, from the fixed day the card was saved");
+  // what it is, on the frame; never the reader's own figure
+  assert.match(band, /<span class="wbar-url">hubricon\.com\/start · card saved<\/span>/);
+  assert.match(band, /<span class="label label-box">An invented example · a made-up A\/C shop&#39;s bank file<\/span>/);
+  // (the rail's step titles are /start's own process words; the figures, the flag and the call never say "your")
+  const figures = band.slice(band.indexOf('<p class="pw-flag">'), band.indexOf('<ol class="pw-rail">'));
+  assert.ok(figures.length > 200);
+  assert.doesNotMatch(text(figures), /\byour\b/i, "the mock's figures are a made-up shop's: none of them says \"your\"");
+  // its head: a headline of at most 8 words and one line of at most 12
+  const head = text((band.match(/<h2 id="saved-h">([\s\S]*?)<\/h2>/) || [, ""])[1]), line = text((band.match(/<p class="lede">([\s\S]*?)<\/p>/) || [, ""])[1]);
+  assert.ok(head && head.split(" ").length <= SAVED_HEAD_MAX, `the band's headline: ${head.split(" ").length} words`);
+  assert.ok(line && line.split(" ").length <= SAVED_LINE_MAX, `the line under it: ${line.split(" ").length} words`);
+  // finished in the HTML; the tick pops and the year counts only in a state the script sets
+  assert.match(band, /<div class="pw pw-mock" data-v-play>/);
+  assert.doesNotMatch(band, /\bis-live\b|\barmed\b|\shidden[\s>]/, "nothing in the markup waits for a script");
+  const css = read("assets/hubricon.css");
+  assert.match(css, /\.v-motion \.armed\.pw \.pw-tick \{ transform: scale\(0\); \}/);
+  assert.match(css, /\.v-motion \.v-play\.pw \.pw-tick \{ animation: pw-pop/);
+  // on a desktop the year and the call sit side by side, as on /start; one column on a phone
+  assert.match(css, /@media \(min-width: 900px\) \{\s*\.pw \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/);
 });
 
 test("the invented shop says only what the code does: its calls count, its range adds up, its check runs (R10, R12 to R15)", async () => {
@@ -217,7 +264,7 @@ test("the price on the page is the checkout's, said as the checkout charges it t
   // that names a sum of money (the bill that crept up)
   for (const [tag, inner] of mainOf(html).matchAll(/<[a-z0-9]+ class="(?:money|chip-money|[^"]* money)[^"]*"[^>]*>([^<]*)</g)) {
     if (/^<b class="money">/.test(tag)) { assert.match(inner, /[$£][\d,]+/, `a money point names its money: "${inner}"`); continue; }
-    assert.match(inner.trim(), /^(paid\.|dollars|[+−-]?[$£][\d,]+(–[\d,]+)?( at most| at worst)?)$/, `blue on money alone: "${inner.trim()}"`);
+    assert.match(inner.trim(), /^(paid\.|dollars|[+−-]?[$£][\d,]+(–[\d,]+)?( at most| at worst| a month)?)$/, `blue on money alone: "${inner.trim()}"`);
   }
   // the close is on the page's one blue band, the price under the button
   assert.match(close, /^<section class="fullbleed fb-close" id="close" data-dock-hide>/);

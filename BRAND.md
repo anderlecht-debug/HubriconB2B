@@ -9,6 +9,28 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-11-30 (later): a green and a red for the marks; the card-saved band
+
+Hagen Simmons, 30 November 2026, verbatim, on the marks: "you can add colors if they make sense". On the
+home page's third band: "yes follow the recommendation".
+
+Where this section and anything below disagree, this section wins. The honesty rules are not amended.
+
+- **Two colours join the palette, each with one job.** `--hit` #1a7f37, a green, is a call that
+  **landed** (✓); `--miss` #c62828, a red, is a call that **missed** (✗). They sit on hit/miss marks and
+  nowhere else: the reel's and the Record's ✓ and ✗ (`.verdict`), a call card's mark (`.mark-hit`,
+  `.mark-miss`), and /start's done step, the card saved (`.pw-tick`, the rail's ✓). Contrast on the
+  paper (#f8f7f3): 4.7:1 and 5.2:1; the white ✓ on the green: 5.1:1. Blue stays the only money colour:
+  no figure, word or chart is ever green or red. `scripts/visuals.test.mjs` holds each colour to its
+  token and each token to its marks.
+- **The home page gains one band**, between the promise and the close: *The second your card is
+  saved.* A still of /start's card-saved screen (the flag, the yearly figure, the first call as a card,
+  the rail's four steps) in a browser frame labelled "An invented example · a made-up A/C shop's bank
+  file". Every figure is lib/start.js run at build time on the made-up file
+  (`scripts/fixtures/bank/MADE-UP-chase-checking.csv`) on a fixed day, so the page changes only when the
+  code or the file does; none of its figures says "your". Its own words are capped at 77 beside the
+  120 that still hold the rest of the page; its headline at 8, its line at 12.
+
 ## Amended by the founder, 2026-11-30: v4, painfully obvious
 
 Hagen Simmons, 30 November 2026, verbatim: "the visuals are not quite what they are on Hyros yet. It

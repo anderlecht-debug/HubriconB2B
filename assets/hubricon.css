@@ -33,6 +33,10 @@
   --grid: rgb(10 14 23 / 0.05);      /* grid paper behind a figure */
   --blue: #0b5fff;                   /* money and the leak. Nothing else. 4.9:1 on paper */
   --blue-wash: rgb(11 95 255 / 0.07);
+  /* a call that landed, and one that missed: its ✓ and its ✗, and nothing else (the founder, 2026-11-30:
+     "you can add colors if they make sense"). Money stays blue. 4.7:1 and 5.2:1 on paper. */
+  --hit: #1a7f37;
+  --miss: #c62828;
 
   --night: #070a11;
   --night-2: #0d121c;
@@ -1141,8 +1145,8 @@ html:not(.js) .course-page .pager { display: none; }
 /* the verdict, in ink: never red or green. A hit is a filled mark, a miss an outlined one, the gap printed beside each */
 .verdict { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: var(--t-12); color: var(--ink-3); }
 .verdict i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: 11px; line-height: 1; }
-.verdict.hit i { background: var(--ink); color: var(--paper-3); }
-.verdict.miss i { border: 1.5px solid var(--ink); color: var(--ink); }
+.verdict.hit i { background: var(--hit); color: var(--paper-3); }
+.verdict.miss i { border: 1.5px solid var(--miss); color: var(--miss); }
 .verdict.miss { color: var(--ink); }
 /* on a phone the table keeps its columns and scrolls inside its own frame; the page never scrolls sideways */
 .mock-scroll { overflow-x: auto; }
@@ -1478,6 +1482,8 @@ html:not(.js) .course-page .pager { display: none; }
 .rs-lines th:last-child, .rs-lines td:last-child { text-align: right; white-space: nowrap; }
 /* a table cell, never a flex box: a flex cell drops out of the row, and its rule stops short of the next cell's */
 .rs-lines td:first-child { color: var(--ink); }
+.rs-lines td .glyph.mark-hit { color: var(--hit); }
+.rs-lines td .glyph.mark-miss { color: var(--miss); }
 .rs-lines td .glyph { display: inline-block; margin-right: 9px; font-size: 16px; vertical-align: -0.2em; color: var(--ink-3); }
 .rs-lines tfoot td { border-bottom: 0; font-family: var(--font-display); font-size: var(--t-18); color: var(--ink); }
 .rs-lines .money { color: var(--blue); }
@@ -2067,7 +2073,7 @@ html:not(.v-js) .segmented { display: none; }
 .pw-flag { display: inline-flex; align-items: center; gap: var(--s-2); font-family: var(--font-mono); font-size: var(--t-14);
   letter-spacing: 0.04em; color: var(--ink); }
 .pw-tick { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%;
-  background: var(--ink); color: var(--paper); font-size: var(--t-12); }
+  background: var(--hit); color: var(--paper-3); font-size: var(--t-12); }
 .pw.is-live .pw-tick { animation: pw-pop 420ms cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes pw-pop { from { transform: scale(0); } to { transform: scale(1); } }
 .pw-year { display: grid; gap: var(--s-1); }
@@ -2080,7 +2086,7 @@ html:not(.v-js) .segmented { display: none; }
 .pw-rail { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--rule); }
 .pw-rail li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
 .pw-rail .n { font-family: var(--font-mono); font-size: var(--t-12); color: var(--ink-3); padding-top: 0.25em; }
-.pw-rail li.done .n { color: var(--ink); }
+.pw-rail li.done .n { color: var(--hit); font-weight: var(--strong); }
 .pw-rail b { display: block; font-size: var(--t-16); }
 .pw-rail span.v { font-size: var(--t-14); color: var(--ink-2); }
 .pw-more { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s-2); font-size: var(--t-16); }
@@ -2091,3 +2097,17 @@ html:not(.v-js) .segmented { display: none; }
   .pw { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-8); align-items: center; }
   .pw-flag, .pw-rail { grid-column: 1 / -1; }
 }
+
+/* ---- the home page's still of the card-saved screen (2026-11-30) ----
+   The same pieces as /start's State C, in a browser frame on the paper /start sits on. Finished in the
+   HTML; the tick pops and the year counts only once the script has armed and played the piece. */
+.saved-frame { max-width: 1000px; margin-inline: auto; }
+.pw-mock { padding: var(--s-7) var(--s-6); background: var(--paper); }
+.pw-mock .pw-num { font-size: clamp(3.25rem, 1.4rem + 7vw, 6.5rem); }
+.pw-mock .pw-call { padding: var(--s-4) var(--s-5) var(--s-5); border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: var(--shadow-lift); }
+.pw-call-k { display: flex; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-2); border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.pw-mock .pw-call-worth { font-size: var(--t-display-m); }
+.v-motion .armed.pw .pw-tick { transform: scale(0); }
+.v-motion .v-play.pw .pw-tick { animation: pw-pop 420ms cubic-bezier(.2,1.4,.4,1) 200ms both; }
+@media (max-width: 560px) { .pw-mock { padding: var(--s-5) var(--s-4); } }

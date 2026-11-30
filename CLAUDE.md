@@ -37,10 +37,15 @@ model change.
   proof that does not exist, and since 2026-11-30 (the founder: "There's still so many words
   that people don't want to read, and it's kind of confusing to see what exactly Hubricon does.
   I want it to be painfully obvious."; recorded in `HUBRICON_SPEC.md`, "Amended by the founder",
-  and `BRAND.md`, "v4") two bands: the promise (a headline of at most 8 words, one line of at
-  most 13, the three-screen reel of an invented shop, the button) and the button again on the
-  one blue band, at most 120 words of its own with the reel, no unexplained "sealed", "graded",
-  "Record" or "called" above the fold, capped by the test.
+  and `BRAND.md`, "v4") the promise (a headline of at most 8 words, one line of at most 13, the
+  three-screen reel of an invented shop, the button) and the button again on the one blue band,
+  at most 120 words of their own with the reel, no unexplained "sealed", "graded", "Record" or
+  "called" above the fold; and between them, since the founder's "yes follow the recommendation"
+  the same day, one band with a still of /start's card-saved screen, built by lib/start.js from
+  the made-up bank file on a fixed day, capped at 77 words of its own. The tests hold all of it.
+- **Colour.** Blue is money and the leak. Since 2026-11-30 ("you can add colors if they make
+  sense") a green (`--hit`) and a red (`--miss`) mark a call that landed or missed, and the
+  card saved on /start; nothing else is ever green or red (`BRAND.md`).
   Every other section lives on the page under its tab: Proof is
   `/case-study`, How it works is `/how-it-works`, The offer is `/offer`, Education is `/learn`,
   Trust opens the pages that say it. No results wall and no Results tab until a client's dated

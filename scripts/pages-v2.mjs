@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
 import { CALL, houseVisual } from "./site-blocks.mjs";
-import { firstMoves } from "../lib/start.js";
+import { firstMoves, readExport, bankModel, paidModel } from "../lib/start.js";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -226,6 +226,63 @@ export function refereeReel({ id = "reel-referee", ex = json("data/referee-examp
   });
 }
 
+/* ------------------------------------------------- the home page: the card-saved screen ---- */
+// The founder, 2026-11-30 ("yes follow the recommendation"): between the promise and the close, a still
+// of what /start shows the second a card is saved. Every figure is lib/start.js run, at build time, on the
+// made-up A/C shop's bank file the tests already read; the day the card is saved is fixed, so the page
+// changes only when the code or the file does (the stale-page test catches either).
+export const SAVED_EXAMPLE = {
+  file: "scripts/fixtures/bank/MADE-UP-chase-checking.csv",
+  savedAt: "2026-11-30T15:00:00Z",
+  timeZone: "America/Chicago",
+  label: "An invented example · a made-up A/C shop's bank file",
+  head: "The second your card is saved.",
+  line: "Your own bank file, read back: what goes out, where we start.",
+};
+/** What /start's State C reads back on the made-up shop's file: lib/start.js paidModel, nothing typed. */
+export function savedModel(ex = SAVED_EXAMPLE) {
+  const name = ex.file.split("/").pop();
+  const { parsed } = readExport(name, read(ex.file));
+  const bank = bankModel({ name, parsed });
+  const at = Date.parse(ex.savedAt);
+  const w = paidModel({ bank, savedAt: at, today: new Date(at), timeZone: ex.timeZone });
+  if (!w || !w.year) throw new Error("the card-saved example: the made-up file no longer leads with a yearly figure; choose the band again");
+  return w;
+}
+/** The card-saved screen, still and finished, in a browser frame: the flag, the yearly figure, the first
+    call as a card, the rail's four steps (their titles; the lines under them are /start's own). */
+export function savedBand(ex = SAVED_EXAMPLE) {
+  const w = savedModel(ex);
+  return `
+<section class="vsec saved" id="saved" aria-labelledby="saved-h">
+  <div class="wrap">
+    <div class="vhead">
+      <h2 id="saved-h">${esc(ex.head)}</h2>
+      <p class="lede">${esc(ex.line)}</p>
+    </div>
+    <figure class="pframe saved-frame"><div class="app">${V.wbar({ url: "hubricon.com/start · card saved", right: '<span class="wbar-tag">Fig. 02</span>' })}
+      <div class="pw pw-mock" data-v-play>
+        <p class="pw-flag"><span class="pw-tick" aria-hidden="true">✓</span><span>${esc(w.flag)}</span></p>
+        <div class="pw-year">
+          <p class="pw-num"><span class="money" data-v-count data-from="0">${esc(w.year.figure)}</span></p>
+          <p class="pw-unit">${esc(w.year.unit)}</p>
+        </div>
+        <div class="pw-call">
+          <p class="pw-call-k"><span>First call</span><span>Draft</span></p>
+          <p class="pw-call-what">${esc(w.first.what)}</p>${w.first.worth ? `
+          <p class="pw-call-worth"><span class="money">${esc(w.first.worth)}</span></p>` : ""}
+          <p class="pw-call-move">${esc(w.first.move)}</p>
+        </div>
+        <ol class="pw-rail">${w.rail.map((r, i) => `
+          <li${r.done ? ' class="done"' : ""}><span class="n">${r.done ? "✓" : `0${i + 1}`}</span><span><b>${esc(r.k)}</b></span></li>`).join("")}
+        </ol>
+      </div>
+      <div class="reel-foot"><span class="label label-box">${esc(ex.label)}</span></div>
+    </div></figure>
+  </div>
+</section>`;
+}
+
 /* ------------------------------------------------------------------ the home page ---- */
 // The founder, 2026-11-30: "There's still so many words that people don't want to read, and it's kind of
 // confusing to see what exactly Hubricon does. I want it to be painfully obvious." Two bands: the promise,
@@ -254,6 +311,7 @@ export function homeBlocks() {
     blocks: {
       "home-prompt": V.promptCard({ prompt: HOME.prompt, glyph: "file", button: { label: CALL.label, href: CALL.href, cta: "hero" }, ghost: { label: "How it works →", href: "/how-it-works" } }),
       "home-reel": refereeReel({ id: "reel-home" }),
+      "home-saved": savedBand(),
       "home-close": V.fullbleedClose({ id: "close", title: esc(HOME.close), button: { label: CALL.label, href: CALL.href, cta: "close" }, note: priceLine(offer) }),
       "home-dock": V.dock({ label: CALL.label, href: CALL.href }),
       "home-jsonld": `<script type="application/ld+json">
@@ -461,7 +519,7 @@ export function callCard({ ex = json("data/referee-example.json"), fig = "" } = 
   return V.frame({ url: "hubricon.com/portal", label: ex.label, fig,
     screen: { kind: "ledger", title: `${pm.job} · ${usd(pm.from)} → ${usd(pm.to)}`,
       figure: { value: rangeText(pm.range), money: true, k: "a month, in writing before" },
-      lines: [{ glyph: "check", what: `It made, on ${c.basis}`, eff: `+${usd(c.graded)}`, money: true }],
+      lines: [{ glyph: c.hit ? "check" : "cross", mark: c.hit ? "hit" : "miss", what: `It made, on ${c.basis}`, eff: `+${usd(c.graded)}`, money: true }],
       caption: [c.hit ? "In its range," : "Outside its range,", "checked on your own numbers."] } });
 }
 export function offerBlocks() {

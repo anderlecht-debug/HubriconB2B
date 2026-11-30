@@ -44,7 +44,7 @@ const CLAIM = /\btrusted by\b|\bas seen (?:in|on)\b|\bour (?:clients|customers)\
 const OTHERS = /\bno report (?:anyone sells|shows you|will say)\b|\banyone sells\b|\bnobody (?:tracks|writes|sees|sells|else|around you|can locate|asks)\b|\bno one (?:else|tracks|sells|writes)\b|\bno (?:other )?tool (?:does|shows|tracks)\b|\bnone of them (?:decides|is graded|is the result)\b|\balmost (?:nobody|none of it)\b/i;
 
 // What a figure can be, said on its own screen. A new kind of figure adds its source here.
-const SOURCE = /^(?:Modeled (?:from public|on published) data|Modeled estimate|Estimate|Simulated|Monte Carlo · Simulated|An invented example|Invented example|USPS's published rates · An invented parcel|Amazon's schedule|Sample Record · invented for this page)$/;
+const SOURCE = /^(?:Modeled (?:from public|on published) data|Modeled estimate|Estimate|Simulated|Monte Carlo · Simulated|An invented example|Invented example|USPS's published rates · An invented parcel|Amazon's schedule|Sample Record · invented for this page|An invented example · a made-up A\/C shop's bank file)$/;
 
 const hits = (rx, s) => {
   const g = new RegExp(rx.source, "gi");

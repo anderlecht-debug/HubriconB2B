@@ -197,10 +197,32 @@ test("nothing in /assets/hubricon.css adds a colour outside its tokens", () => {
   s = s.replace(/@media print\s*\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, "");
   const literals = [...s.matchAll(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi)].map((m) => m[0]);
   assert.ok(literals.length > 30, `colours read: ${literals.length}`);
-  for (const lit of literals) assert.ok(allowed.has(rgb(lit)), `${lit} is not a token's colour`);
+  // the two marks' colours (the founder, 2026-11-30: "you can add colors if they make sense"), each written
+  // once, as its token, and nowhere else
+  const MARKS = { "--hit": "#1a7f37", "--miss": "#c62828" };
+  for (const [token, hex] of Object.entries(MARKS)) {
+    assert.equal([...s.matchAll(new RegExp(hex, "gi"))].length, 1, `${hex} is written once`);
+    assert.match(s, new RegExp(`:root \\{[^}]*${token}: ${hex};`), `${hex} is the ${token} token, on :root`);
+  }
+  for (const lit of literals) assert.ok(allowed.has(rgb(lit)) || Object.values(MARKS).includes(lit.toLowerCase()), `${lit} is not a token's colour`);
   // and no colour by name: currentColor and transparent are not colours
   const named = s.replace(/currentColor|transparent/gi, "").match(/:\s*[^;{}]*\b(white|black|red|green|yellow|orange|purple|gray|grey|navy|teal|silver|pink|violet|indigo)\b/gi);
   assert.equal(named, null, `colours by name: ${named}`);
+});
+
+test("green and red sit on a landed or missed mark and nowhere else; money stays blue", () => {
+  const s = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const uses = [...s.matchAll(/([^{}]+)\{([^{}]*var\(--(?:hit|miss)\)[^{}]*)\}/g)].map(([, sel, body]) => ({ sel: sel.trim(), body }));
+  // the reel's and the Record's ✓ and ✗, a call card's mark, and /start's done step (the card saved)
+  const MARK = /^(\.verdict\.hit i|\.verdict\.miss i|\.rs-lines td \.glyph\.mark-hit|\.rs-lines td \.glyph\.mark-miss|\.pw-tick|\.pw-rail li\.done \.n)$/;
+  assert.ok(uses.length >= 5, `rules read: ${uses.length}`);
+  for (const { sel } of uses) assert.match(sel, MARK, `"${sel}" uses a mark's colour, and is not a mark`);
+  for (const { sel, body } of uses) {
+    if (/var\(--hit\)/.test(body)) assert.doesNotMatch(sel, /miss/, `${sel}: green is for a call that landed`);
+    if (/var\(--miss\)/.test(body)) assert.doesNotMatch(sel, /hit|done|pw-tick/, `${sel}: red is for a call that missed`);
+  }
+  // money is never green or red
+  assert.doesNotMatch(s, /\.money[^{}]*\{[^}]*var\(--(?:hit|miss)\)/);
 });
 
 test("the lab shows every piece, is current, and is never deployed or indexed", () => {
