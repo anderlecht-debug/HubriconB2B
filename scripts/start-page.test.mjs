@@ -209,9 +209,13 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   assert.doesNotMatch(page, /href="\/apply"|calendly/i, "no calendar and no booked call");
   assert.doesNotMatch(page, /_vercel\/insights|googletagmanager|gtag\(|js\.stripe\.com/, "nothing watches the page that reads the file");
   // the only links: the two legal pages (in a new tab, so a tap never throws a reading away),
-  // the contact address when payment is off, and the upload page after payment
+  // the contact address when payment is off, the same address for a photo of the statement (an
+  // owner with no CSV: docs/offer/NO_FILE.md), and the upload page after payment
   const hrefs = [...page.matchAll(/href="([^"]+)"/g)].map(([, h]) => h).filter((h) => !/^https:\/\/fonts\.|^\/assets\/|^data:|^https:\/\/www\.hubricon\.com\/start$/.test(h));
-  assert.deepEqual(hrefs.sort(), ["/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com"].sort());
+  assert.deepEqual(hrefs.sort(), ["/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
+  // the photo goes to a person, by mail, outside this page: nothing on the page uploads it
+  assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your statement to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. The founder reads it himself\.<\/p>/);
+  assert.match(read("privacy.html"), /A statement you text or email as a photo or PDF<\/b> reaches the founder's phone or mailbox/, "and the Privacy Policy says where a photo goes");
   assert.match(page, /<a href="\/privacy" target="_blank" rel="noopener">Privacy<\/a>/);
   assert.match(page, /<script type="module" src="\/assets\/start\.js"><\/script>/);
   // a money word in the headlines is the only blue on the first screen

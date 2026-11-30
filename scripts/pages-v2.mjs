@@ -540,7 +540,7 @@ export function offerBlocks() {
       { glyph: "card", title: "What you pay", sub: "Checked on your next statement.", href: CALL.href, go: "Start here" },
     ] }),
     "offer-part": stepCards([
-      { glyph: "file", time: "Each month", t: "Send your files." },
+      { glyph: "file", time: "Each month", t: "Text a photo of your statement." },
       { glyph: "check", time: "Each call", t: "Make the move, or say no." },
       { glyph: "seal", time: "After", t: "Read your Record." },
     ]),
