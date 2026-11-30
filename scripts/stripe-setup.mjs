@@ -218,7 +218,10 @@ Then, from .env (values never go in chat or in the repo):
 
   2. GitHub (Settings → Environments → Production → secrets): replace
      STRIPE_SECRET_KEY with this account's key, so the hourly operator never
-     reaches the old account.${managedProfit ? `
+     reaches the old account, and add STRIPE_CHECKOUT_PRICE_ID, the price the
+     operator's go-live names when a store client's first sealed call is
+     delivered (without it that go-live refuses and nothing is charged):
+       gh secret set STRIPE_CHECKOUT_PRICE_ID --env Production --body ${cardPrice.id}${managedProfit ? `
        node --env-file=.env -p process.env.STRIPE_SECRET_KEY | gh secret set STRIPE_SECRET_KEY --env Production
        gh secret set STRIPE_PRICE_ID --env Production --body ${price.id}` : ""}
 

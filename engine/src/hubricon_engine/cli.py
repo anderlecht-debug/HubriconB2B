@@ -3137,6 +3137,18 @@ def cmd_call(args):
         sys.exit(1)
 
 
+GOLIVE_HELP = (
+    "Card plan: the client's first sealed call has been delivered, so make the $1,000 monthly subscription on the "
+    "card saved at checkout and charge the first month. It refuses, charging nothing, unless a sealed call was "
+    "delivered inside the 14 days after checkout and the saved card is still there. When it charges: `hubricon "
+    "call` goes live the moment it delivers a call, so on that path the card is charged the day the call is "
+    "delivered, as the terms say; the operator's hourly pass does the same for a store's move notice. This "
+    "command charges on the day it is run, which can be later than the delivery. If it is, it still charges, and "
+    "the record says so: the go-live event keeps charged_on, delivered_on and days_after_delivery, and the line "
+    "printed names both days."
+)
+
+
 def cmd_golive(args):
     """The card plan's go-live: the client's first sealed call has been
     DELIVERED to them, so the $1,000 monthly subscription is made now on the
@@ -3146,8 +3158,14 @@ def cmd_golive(args):
     waiting, a sealed call on their Record was delivered to them (its notice
     reached them: `hubricon call` marks it), the call came inside the
     golive.DEADLINE_DAYS the welcome email names, and the saved card is still
-    there. A call sealed and not delivered never goes live. `hubricon call`
-    and the operator's pass do the same on their own."""
+    there. A call sealed and not delivered never goes live.
+
+    When it charges: `hubricon call` goes live the moment it delivers the call,
+    so the terms' "charged the day your first sealed call is delivered" holds
+    on that path, and the operator's hourly pass does the same for a store's
+    move notice. This command charges on the day it is run, which can be later
+    than the delivery; the go-live event records the charge day, the delivery
+    day and the days between, and the line printed here says both."""
     from . import billing, golive
     db = dbmod.connect()
     found = dbmod.resolve_client(db, args.client)
@@ -4369,7 +4387,9 @@ def main():
 
     p = sub.add_parser("golive", help="card plan: the first sealed call has been delivered, so make the $1,000 "
                                       "monthly subscription and charge the first month (refuses, charging nothing, "
-                                      "unless a delivered call exists and every rule holds)")
+                                      "unless a delivered call exists and every rule holds). It charges the day it "
+                                      "is run; `hubricon call` charges the day it delivers",
+                       description=GOLIVE_HELP)
     p.add_argument("client")
     p.add_argument("--dry", action="store_true",
                    help="check every rule against the Record, and charge nothing")

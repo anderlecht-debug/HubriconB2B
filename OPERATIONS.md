@@ -1361,6 +1361,7 @@ left in `private.stripe_events`) got 200 and a wrongly signed one 400. The old e
 npm run stripe:setup                       # with the live key: product, price, all webhook events, ACH check
 gh secret set STRIPE_SECRET_KEY --env Production
 gh secret set STRIPE_PRICE_ID   --env Production --body price_...
+gh secret set STRIPE_CHECKOUT_PRICE_ID --env Production --body price_...   # the card plan's $1,000 price: the operator's go-live names it
 cd engine
 STRIPE_SECRET_KEY=sk_test_... uv run hubricon stripe-smoke   # every Stripe call, on a TEST key, cleaned up
 uv run hubricon promises                   # every billing promise should read ok

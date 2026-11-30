@@ -218,6 +218,54 @@ def test_go_live_makes_the_subscription_on_the_saved_card_and_charges_the_first_
     assert again["status"] == "already_live" and len(fake.made()) == 1
 
 
+def test_go_live_run_after_the_delivery_day_still_charges_and_the_record_names_both_days(monkeypatch):
+    # `hubricon golive` run three days after the call was delivered charges that
+    # day; the event and the line say the charge day, the delivery day and the gap.
+    fake = _stripe(monkeypatch)
+    delivered = NOW - timedelta(days=3)
+    db = _db(seals=[_seal_row(sealed_at=delivered)], moves=[_move(when=delivered)])
+    res = golive.go_live(db, _client(retainer_started_at=_iso(NOW - timedelta(days=5))), now=NOW)
+    assert res["status"] == "live" and res["charged"] is True and len(fake.made()) == 1
+    [event] = db.rows("funnel_events")
+    assert event["payload"]["charged_on"] == NOW.date().isoformat() == res["charged_on"]
+    assert event["payload"]["delivered_on"] == delivered.date().isoformat() == res["delivered_on"]
+    assert event["payload"]["days_after_delivery"] == 3 == res["days_after_delivery"]
+    assert f"$1,000 charged today, {NOW:%b %-d}, 3 days after the call was delivered on {delivered:%b %-d}" \
+        in res["detail"]
+
+
+def test_go_live_on_the_delivery_day_says_it_was_the_delivery_day():
+    same = golive.charge_dates(NOW.isoformat(), NOW)
+    assert same == {"charged_on": NOW.date().isoformat(), "delivered_on": NOW.date().isoformat(),
+                    "days_after_delivery": 0}
+    assert golive.when_charged(NOW, NOW) == f"today, {NOW:%b %-d}, the day the call was delivered"
+    assert golive.when_charged(NOW - timedelta(days=1), NOW).endswith(
+        f"1 day after the call was delivered on {NOW - timedelta(days=1):%b %-d}")
+
+
+def test_hubricon_golive_help_says_it_charges_the_day_it_runs_and_call_charges_at_delivery():
+    text = cli.GOLIVE_HELP
+    assert f"{golive.DEADLINE_DAYS} days after checkout" in text
+    assert "the card is charged the day the call is delivered, as the terms say" in text
+    assert "This command charges on the day it is run, which can be later than the delivery." in text
+    assert "charged_on, delivered_on and days_after_delivery" in text
+
+
+def test_the_hourly_operator_is_given_every_secret_the_go_live_path_reads():
+    # N1: without STRIPE_CHECKOUT_PRICE_ID every operator go-live refused with
+    # no_price, so a store client was never charged. Each secret the go-live path
+    # reads is passed from the Production environment and named in the comment.
+    yml = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "operator.yml").read_text()
+    assert "environment: Production" in yml
+    head, _, rest = yml.partition("\non:")
+    run_step = rest[rest.index("- name: Run the operator"):]
+    for name in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "RESEND_API_KEY", "STRIPE_SECRET_KEY",
+                 golive.PRICE_ENV):
+        assert f"{name}: ${{{{ secrets.{name} }}}}" in run_step, f"{name} reaches the operator"
+        assert name in head, f"{name} is named in the workflow's comment"
+    assert golive.PRICE_ENV == "STRIPE_CHECKOUT_PRICE_ID"
+
+
 def test_a_subscription_already_made_is_found_and_never_made_twice(monkeypatch):
     # go-live made it, then the row write was lost: the next go-live finds it in Stripe.
     fake = _stripe(monkeypatch, subs={"sub_9": {"id": "sub_9", "status": "active",
@@ -476,6 +524,17 @@ def test_a_dry_pass_asks_stripe_nothing_and_says_what_it_would_do(monkeypatch):
     assert fake.calls == [] and all(c["status"] == "pending" for c in db.rows("clients")) and db.writes == []
     assert any(n.startswith("[dry]") and "charge the first month" in n for n in p.notes)
     assert any("would mark it expired with nothing charged" in n for n in p.notes)
+
+
+def test_a_dry_pass_without_the_card_price_says_go_live_would_refuse(monkeypatch):
+    monkeypatch.delenv(golive.PRICE_ENV)
+    fake = _stripe(monkeypatch)
+    db = _db(seals=[_seal_row()], moves=[_move()])
+    p = operator.Pass(db, send=True, dry=True)
+    p.golive()
+    assert fake.calls == [] and db.writes == []
+    assert any(golive.PRICE_ENV in w and "no_price" in w for w in p.warnings)
+    assert not any("would make" in n for n in p.notes)
 
 
 def test_without_the_stripe_key_a_delivered_call_waits_and_nothing_is_charged(monkeypatch):

@@ -14,9 +14,14 @@ ends the wait one of three ways, and no other:
             monthly subscription is made now on the saved card
             (billing.start_card_subscription), its first invoice charged at
             once, monthly from that day. `hubricon call` asks for it the moment
-            it delivers; `hubricon golive <client>` and the operator's pass ask
-            the same. A call sealed and never delivered is not a go-live: a
-            seal alone charges nothing.
+            it delivers, so its charge falls on the delivery day; the operator's
+            hourly pass asks on the pass after a store's move notice is
+            delivered. `hubricon golive <client>` asks the same on the day it is
+            run, which can be later than the delivery: it still charges then,
+            and the go-live event records both days (charged_on, delivered_on,
+            days_after_delivery), so the record never says the charge fell on
+            the delivery day when it did not. A call sealed and never delivered
+            is not a go-live: a seal alone charges nothing.
   deadline  still waiting DEADLINE_DAYS after the card was saved, with no call
             delivered: the client is marked expired (churned) and the billing
             pass sends the short letter. No subscription was ever made, so
@@ -225,7 +230,8 @@ def go_live(db, client: dict, *, call: dict | None = None, dry: bool = False, vi
         return _no("no_card", f"{name} has no saved card in Stripe (removed at a cancel, or never saved). Nothing "
                               f"was charged.")
     payload = {"via": via, "directive_id": call.get("directive_id"), "leaf": call.get("leaf"),
-               "delivered_at": str(call.get("delivered_at") or ""), "at": now.isoformat()}
+               "delivered_at": str(call.get("delivered_at") or ""), "at": now.isoformat(),
+               **charge_dates(delivered_at, now)}
     try:
         sub = billing.start_card_subscription(client, price_id, card, stripe, day=now.date().isoformat())
     except Exception as err:
@@ -259,13 +265,42 @@ def go_live(db, client: dict, *, call: dict | None = None, dry: bool = False, vi
         "amount_paid_usd": amount,
     })
     out = {"charged": paid and amount > 0, "subscription": sub["id"], "subscription_status": after,
-           "invoice": invoice.get("id"), "amount_paid_usd": amount, "directive_id": call.get("directive_id")}
+           "invoice": invoice.get("id"), "amount_paid_usd": amount, "directive_id": call.get("directive_id"),
+           **charge_dates(delivered_at, now)}
+    when = when_charged(delivered_at, now)
     return {**out, "status": "live",
-            "detail": (f"{name} went live on sealed call {leaf}: ${amount:,.0f} charged, monthly from today."
+            "detail": (f"{name} went live on sealed call {leaf}: ${amount:,.0f} charged {when}, monthly from today."
                        if paid else
                        f"{name} went live on sealed call {leaf}: the first ${FEE_USD:,.0f} invoice is "
-                       f"{invoice.get('status') or 'raised'}, and Stripe collects it from the saved card; the "
-                       f"webhook records the payment. Monthly from today.")}
+                       f"{invoice.get('status') or 'raised'} {when}, and Stripe collects it from the saved card; "
+                       f"the webhook records the payment. Monthly from today.")}
+
+
+def charge_dates(delivered_at, now: datetime) -> dict:
+    """The two days a go-live charge rests on, as the record keeps them: the day
+    it was charged, the day the call was delivered, and the days between. They
+    are the same day when `hubricon call` charges at delivery; `hubricon golive`
+    run later charges on its own day, and this says so. `delivered_at` is a
+    datetime or the database's ISO text."""
+    delivered_at = lifecycle.ts(delivered_at)
+    if not delivered_at:
+        return {"charged_on": now.date().isoformat(), "delivered_on": None, "days_after_delivery": None}
+    return {"charged_on": now.date().isoformat(), "delivered_on": delivered_at.date().isoformat(),
+            "days_after_delivery": (now.date() - delivered_at.date()).days}
+
+
+def when_charged(delivered_at, now: datetime) -> str:
+    """The charge's day in words: "today, Nov 29, the day the call was
+    delivered", or "today, Nov 29, 3 days after the call was delivered on
+    Nov 26"."""
+    delivered_at = lifecycle.ts(delivered_at)
+    days = charge_dates(delivered_at, now)["days_after_delivery"]
+    if days is None:
+        return f"today, {now:%b %-d}"
+    if days <= 0:
+        return f"today, {now:%b %-d}, the day the call was delivered"
+    return (f"today, {now:%b %-d}, {days} day{'s' if days != 1 else ''} after the call was delivered on "
+            f"{delivered_at:%b %-d}")
 
 
 def expire(db, client: dict, *, reason: str = "no_call", dry: bool = False, now: datetime | None = None) -> dict:

@@ -1091,8 +1091,14 @@ class Pass:
                 if tried[-1].date() == now.date():
                     continue            # declined today: the next try is tomorrow's
             if self.dry:
+                if not os.environ.get(golive.PRICE_ENV):
+                    self.warnings.append(f"[dry] {company}: its first sealed call has reached them, but "
+                                         f"{golive.PRICE_ENV} is not set, so go-live would refuse with no_price. "
+                                         f"Nothing was charged.")
+                    continue
                 self.say(f"[dry] {company}: its first sealed call has reached them; would make the "
-                         f"${golive.FEE_USD:,.0f} monthly subscription on the saved card and charge the first month.")
+                         f"${golive.FEE_USD:,.0f} monthly subscription on the saved card and charge the first month "
+                         f"{golive.when_charged(call.get('delivered_at'), now)}.")
                 continue
             if not billing.stripe_configured():
                 self.warnings.append(f"{company}: its first sealed call has reached them, but go-live waits for a "
