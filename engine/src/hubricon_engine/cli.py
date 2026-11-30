@@ -43,7 +43,7 @@ from . import issue
 from . import measurement
 from . import meter
 from . import value as valuemod
-from . import calibration, proof, referral, selfserve, speed
+from . import calibration, grades, proof, referral, selfserve, speed
 from . import loop as loopmod
 from .alerts import DEDUPE_DAYS, compute_alerts, dedupe
 from .briefing import build_memo, build_script, parse_loom_id, period_deltas
@@ -1139,8 +1139,15 @@ def cmd_measure(args):
 
     if not args.directive or args.impact is None:
         sys.exit("Pass --directive and --impact to record one by hand, or --auto to measure from the exports.")
+    # A number typed by hand says what kind of grade it is (grades.py), and is
+    # never stamped `direct`, the strongest kind, because nobody said otherwise.
+    kind = grades.parse(getattr(args, "kind", None))
+    if kind is None:
+        sys.exit("Pass --kind: what this grade rests on, one of "
+                 + ", ".join(f"{k} ({grades.KINDS[k]}: {grades.MEANS[k]})" for k in grades.KINDS)
+                 + ". Nothing was recorded.")
 
-    candidates = (db.table("directives").select("id, status, action_text, measured_at, measurement_notes")
+    candidates = (db.table("directives").select("id, status, action_text, measured_at, measurement_notes, evidence")
                   .eq("client_id", client["id"]).execute().data)
     rows = [r for r in candidates if r["id"].startswith(args.directive.lower())]
     if len(rows) != 1:
@@ -1160,17 +1167,31 @@ def cmd_measure(args):
         notes.append(f"Recorded by hand with --force while {row['status']!r}.")
     if row.get("measured_at"):
         notes.append(f"Remeasured on {_now()[:10]}.")
+    # A sealed call names how it would be graded (referee.py). A grade of
+    # another kind is recorded as what it is, and the note says so.
+    planned = grades.parse(((row.get("evidence") or {}).get("grade") or {}).get("kind"))
+    if planned and planned != kind:
+        notes.append(f"Graded {grades.label(kind)} by hand; the call said it would be graded "
+                     f"{grades.label(planned)}.")
+    notes.append(f"Recorded by hand as {grades.label(kind)}.")
 
     patch = {
         "measured_impact_usd": args.impact,
         "measured_at": _now(),
         "status": "done",
-        "attribution": "direct",   # a founder-recorded number, not an engine measurement
+        "attribution": kind,       # what the number rests on, as the founder named it
     }
     if notes:
         patch["measurement_notes"] = " ".join(notes)
-    db.table("directives").update(patch).eq("id", row["id"]).execute()
-    print(f"Recorded ${args.impact:,.0f} on {row['id'][:8]} ({row['action_text'][:60]}…)")
+    try:
+        db.table("directives").update(patch).eq("id", row["id"]).execute()
+    except Exception as err:
+        if "attribution" in str(err) and kind in ("price_realised", "forecast_check"):
+            sys.exit(f"The database refused the grade {grades.label(kind)!r}: apply "
+                     f"supabase/migrations/{grades.MIGRATION}, then rerun. Nothing was recorded.")
+        raise
+    print(f"Recorded ${args.impact:,.0f} on {row['id'][:8]} ({row['action_text'][:60]}…), "
+          f"graded {grades.label(kind)}")
     # A number typed by hand is sealed as one (`by_hand`), and a correction
     # supersedes the entry before it rather than replacing it.
     from . import seal
@@ -4266,6 +4287,9 @@ def main():
                    help="measure every approved directive from the client's own later exports")
     p.add_argument("--dry-run", action="store_true", help="with --auto: print the verdicts, bank nothing")
     p.add_argument("--notes", help="how the measurement was made")
+    p.add_argument("--kind", metavar="KIND",
+                   help="required with --impact: what the grade rests on, one of "
+                        + ", ".join(grades.KINDS) + " (grades.py); never direct by default")
     p.add_argument("--force", action="store_true",
                    help="bank a directive that was never approved (stamped into the notes)")
     p.add_argument("--remeasure", action="store_true",

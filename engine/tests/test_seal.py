@@ -468,13 +468,14 @@ def test_a_number_recorded_by_hand_is_sealed_as_one_and_a_correction_supersedes(
     monkeypatch.setattr(cli.dbmod, "connect", lambda: db)
     monkeypatch.setattr(cli.dbmod, "resolve_client", lambda _db, _ident: CLIENT)
     args = SimpleNamespace(client="acme", auto=False, directive="d1", impact=150.0, notes=None, force=False,
-                           remeasure=False, dry_run=False)
+                           remeasure=False, dry_run=False, kind="direct")
     cli.cmd_measure(args)
-    cli.cmd_measure(SimpleNamespace(**{**vars(args), "impact": 120.0, "remeasure": True}))
+    cli.cmd_measure(SimpleNamespace(**{**vars(args), "impact": 120.0, "remeasure": True, "kind": "price realised"}))
     rows = sorted(db.rows(seal.TABLE), key=lambda r: r["seq"])
     assert [r["entry"] for r in rows] == ["called", "measured", "measured"]
     first, second = rows[1]["document"], rows[2]["document"]
     assert first["sealed"] == second["sealed"] == seal.BY_HAND
+    assert (first["grade"], second["grade"]) == ("direct", "price realised"), "each grade sealed as the kind it is"
     assert (first["measured_usd"], second["measured_usd"]) == ("150.00", "120.00")
     assert second["supersedes"] == rows[1]["leaf"] and second["called_leaf"] == rows[0]["leaf"]
     assert seal.verify(db, CLIENT["id"])["status"] == "ok"
