@@ -607,3 +607,55 @@ test("the terms are beside the pay button, before any card", () => {
   assert.match(pay, /Paying means you agree to the card plan's <a href="\/terms#card-plan" target="_blank" rel="noopener">terms<\/a>\./);
   assert.match(read("terms.html"), /id="card-plan"/, "the anchor exists");
 });
+
+test("what goes out on repeat: the recurring charges a call can act on plus card fees, × 12, from the file", () => {
+  const july = { today: new Date("2026-07-05T12:00:00Z") };
+  for (const f of BANKS) {
+    const got = start.readExport(f, bankFile(f));
+    const a = bank.analyseStatement(got.parsed);
+    const m = start.repeatModel(a, july);
+    const callable = a.recurring.filter((s) => !s.payroll && !s.financing && !s.usage);
+    assert.equal(m.monthCents, callable.reduce((x, s) => x + s.perMonthCents, 0) + a.cardFees.perMonthCents, f);
+    assert.equal(m.yearCents, m.monthCents * 12, `${f}: a year is 12 of its months`);
+    assert.ok(m.charges.every((c) => !/payroll|gusto|loan|txu|water|shell/i.test(c.payee)), `${f}: payroll, loans, usage bills and fuel stay out`);
+    assert.ok(m.charges.every((c) => c.lines.length > 0), `${f}: every charge names its lines`);
+    assert.ok(m.upcoming.every((u) => u.date >= m.from && u.date <= m.until), `${f}: the next autopays fall in the next 30 days`);
+  }
+  // the made-up A/C shop's checking file, worked by hand: 8 charges and card fees, a year of them
+  const chase = start.repeatModel(bank.analyseStatement(start.readExport("x.csv", bankFile("MADE-UP-chase-checking.csv")).parsed), july);
+  assert.equal(chase.charges.length, 8);
+  assert.equal(start.money(chase.yearCents), "$46,886.40");
+  assert.deepEqual(chase.upcoming[0], { payee: "Lone Star Fleet Ins", date: "2026-07-05", cents: 66800, every: "every month", rose: true });
+  // a month's charge on the 31st steps to the last day of a shorter month
+  const late = start.repeatModel({ recurring: [{ payee: "X", cadence: "monthly", every: "every month", lastDate: "2026-01-31",
+    lastCents: 100, perMonthCents: 100, lines: [2] }], cardFees: { perMonthCents: 0 } }, { today: new Date("2026-02-01T00:00:00Z") });
+  assert.equal(late.upcoming[0].date, "2026-02-28");
+});
+
+test("the card-saved screen: his own reading as where we start, $0 today, and the day the first call is due", () => {
+  const offer = JSON.parse(read("data/offer.json"));
+  assert.equal(start.FEE_MONTHLY_USD, offer.monthly_fee_usd, "the fee is data/offer.json's");
+  assert.equal(start.FIRST_CALL_DAYS, checkout.GOLIVE_DEADLINE_DAYS, "the days a first call has are the checkout's");
+  const bankOf = (f) => start.bankModel({ name: f, parsed: start.readExport(f, bankFile(f)).parsed });
+  const savedAt = Date.UTC(2026, 10, 30, 15, 0);           // 30 Nov 2026
+  const w = start.paidModel({ bank: bankOf("MADE-UP-chase-checking.csv"), savedAt, today: new Date(savedAt) });
+  assert.equal(w.head, start.HEADLINES.paidCall);
+  assert.ok(wordCount(w.head) <= 8);
+  assert.equal(w.flag, "Card saved · $0 charged today", "checkout saves the card and charges nothing");
+  assert.equal(w.dueOn, "December 14", "checkout + 14 days");
+  assert.match(w.rail[2].k, /December 14$/);
+  assert.match(w.noCall, /^No sealed call by December 14: nothing is charged, and the plan ends\.$/);
+  assert.equal(w.year.figure, "$46,886", "the year leads: it is more than a year of the fee");
+  assert.match(w.year.sub, /From your file\./);
+  assert.equal(w.first.what, "Lone Star Fleet Ins · $612 → $668");
+  assert.equal(w.first.worth, "$56 a month");
+  assert.ok(w.more.length >= 1 && w.upcoming.rows.length >= 1);
+  // a small file: the year is below a year of the fee, so the first call leads instead
+  const small = start.paidModel({ bank: bankOf("MADE-UP-capital-one-card.csv"), savedAt, today: new Date(savedAt) });
+  assert.equal(small.year, null);
+  // nothing kept, nothing invented
+  assert.equal(start.paidModel({ savedAt }), null);
+  // the page never prints a guarantee, a refund or a result here
+  const all = JSON.stringify(w);
+  for (const bad of [/guarantee/i, /refund/i, /proven/i, /you will save/i]) assert.doesNotMatch(all, bad);
+});

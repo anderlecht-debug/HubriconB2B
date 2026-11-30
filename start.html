@@ -60,6 +60,7 @@ html.returning #paid { display: block !important; }
 .sp-tiles, .sp-more { margin-top: var(--s-7); }
 
 .sp-c { display: grid; gap: var(--s-5); max-width: 44rem; }
+#paid > .sp-c { max-width: none; }
 .sp-c .stack { margin-bottom: var(--s-3); }
 .sp-foot { padding-block: var(--s-7); }
 
@@ -226,6 +227,12 @@ html.returning #paid { display: block !important; }
     <div class="stack measure">
       <h2 id="numbers-head">Here's what your bank file shows.</h2>
       <p class="lede" id="numbers-line" data-line>Every figure below is from your file, read in this browser.</p>
+      <!-- A bank file leads with what goes out on repeat (lib/start.js repeatModel), the figure the card-saved screen opens on -->
+      <div class="pw-year" id="b-year" hidden>
+        <p class="pw-num"><span class="money" id="b-year-num"></span></p>
+        <p class="pw-unit">a year goes out on repeat</p>
+        <p class="yours-note" id="b-year-sub"></p>
+      </div>
     </div>
 
     <div class="sp-b">
@@ -327,6 +334,24 @@ html.returning #paid { display: block !important; }
         <p class="lede" id="paid-line-2" data-line hidden></p>
       </div>
 
+      <!-- The second the card is saved: his own file, read back as where we start (lib/start.js paidModel). -->
+      <div class="pw" id="paid-win" hidden>
+        <p class="pw-flag"><span class="pw-tick" aria-hidden="true">✓</span><span id="pw-flag">Card saved · $0 charged today</span></p>
+        <div class="pw-year" id="pw-year" hidden>
+          <p class="pw-num"><span class="money" id="pw-year-num"></span></p>
+          <p class="pw-unit" id="pw-year-unit"></p>
+          <p class="yours-note" id="pw-year-sub"></p>
+        </div>
+        <div class="yours pw-call">
+          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">your first call</span><span class="wbar-r"><span class="wbar-tag">Draft</span></span></div>
+          <p class="pw-call-what" id="pw-call-what"></p>
+          <p class="pw-call-worth"><span class="money" id="pw-call-worth"></span></p>
+          <p class="pw-call-move" id="pw-call-move"></p>
+          <p class="yours-note"><span id="pw-call-grade"></span> From your file · an estimate · sealed when the founder signs it.</p>
+        </div>
+        <ol class="pw-rail" id="pw-rail"></ol>
+      </div>
+
       <div class="sp-c" id="paid-files" hidden>
         <div class="sp-c" id="paid-upload" hidden>
           <table class="yours-facts"><tbody id="paid-rows"></tbody></table>
@@ -341,6 +366,19 @@ html.returning #paid { display: block !important; }
           <li><b>SKU economics.</b> Reports, SKU Economics, one month per file.</li>
         </ol>
         <div><a class="btn btn-lg" id="paid-open" href="/intake" hidden>Open my upload page <span class="arrow" aria-hidden="true">→</span></a></div>
+
+        <div class="pw" id="paid-win-2" hidden>
+          <p class="cta-note" id="pw-nocall"></p>
+          <div class="pw-soon" id="pw-soon" hidden>
+            <h3 id="pw-soon-head"></h3>
+            <table class="data"><tbody id="pw-soon-rows"></tbody></table>
+            <p class="yours-note" id="pw-soon-note"></p>
+          </div>
+          <div id="pw-more-box" hidden>
+            <h3>Next on your list</h3>
+            <ul class="pw-more" id="pw-more"></ul>
+          </div>
+        </div>
 
         <div id="paid-next">
           <h3>What happens next</h3>

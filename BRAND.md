@@ -398,6 +398,22 @@ it, the rules above change in four places, and nowhere else:
   server confirmed. Each state is a headline of at most eight words, at most two short lines
   and one button; what the $1,000 buys and the objections sit below the fold, one line each.
   No bar and no tabs: once someone is paying, nothing else is offered, as on `/apply`.
+- **The second the card is saved (amended by the founder, 2026-11-30).** Hagen: "harp on the
+  instant value that a customer gets as soon as they pay ... instant wow factor and the instant
+  dopamine of what I'm going to be able to do for them." So State C opens on the buyer's own
+  reading, kept in his browser from State B, read back as where we start (`lib/start.js`
+  `paidModel`):
+  - a flag, *Card saved · $0 charged today*;
+  - what goes out on repeat a year, in giant blue (`repeatModel`), but only when it is at least a
+    year of the fee (`yearLead`); otherwise the first call leads;
+  - the first call as a card, with its payee, its dollars and the move;
+  - a four-step rail naming the day the first sealed call is due (checkout + 14 days) and that
+    $1,000 is charged that day;
+  - then the upload, the next 30 days of autopays "expected from your file's pattern", and the
+    next calls on the list.
+
+  B leads with the same yearly figure. Nothing on it is new: every figure is the file's. With
+  nothing kept (another device, or a reading over a day old), C is the plain upload screen.
 - **Numbers.** No figure the visitor's own file did not produce. Each says which file it came
   from, and "estimate". The price is ink; blue only on a figure that is the visitor's money.
   Nothing about a refund or a guarantee until the founder says yes to one at this fee.
