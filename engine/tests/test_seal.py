@@ -467,6 +467,11 @@ def test_a_number_recorded_by_hand_is_sealed_as_one_and_a_correction_supersedes(
     db.rows("directives")[0]["status"] = "approved"
     monkeypatch.setattr(cli.dbmod, "connect", lambda: db)
     monkeypatch.setattr(cli.dbmod, "resolve_client", lambda _db, _ident: CLIENT)
+    # Two measurements a second apart, as two real runs of `hubricon measure` are. Back to back
+    # on Windows they can read the same clock tick (it advances every ~15 ms), and a measured
+    # entry is keyed by its measured_at, so the correction would look like the same entry.
+    ticks = iter(range(10_000))
+    monkeypatch.setattr(cli, "_now", lambda: (T + timedelta(seconds=next(ticks))).isoformat())
     args = SimpleNamespace(client="acme", auto=False, directive="d1", impact=150.0, notes=None, force=False,
                            remeasure=False, dry_run=False, kind="direct")
     cli.cmd_measure(args)

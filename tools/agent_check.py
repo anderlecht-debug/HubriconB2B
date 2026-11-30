@@ -809,7 +809,8 @@ def load_register(path: Path | None = None) -> Register:
     if not path.is_file():
         raise ValueError(f"{path}: no such register")
     try:
-        name = str(path.resolve().relative_to(DEFAULT_REGISTER.parent.parent.parent))
+        # A repo path reads the same on every machine: docs/agents/NUMBERS.md, never docs\agents\...
+        name = path.resolve().relative_to(DEFAULT_REGISTER.parent.parent.parent).as_posix()
     except ValueError:
         name = str(path)
     return parse_register(path.read_text(encoding="utf-8"), name)

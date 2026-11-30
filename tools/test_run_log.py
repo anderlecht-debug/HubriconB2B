@@ -654,7 +654,10 @@ class Separation(Case):
 
     def test_a_link_out_of_the_run_folder_fails(self):
         a, b = self.two_clients()
-        os.symlink(a / "inputs" / "input-01.csv", b / "borrowed.csv")
+        try:
+            os.symlink(a / "inputs" / "input-01.csv", b / "borrowed.csv")
+        except OSError as err:  # Windows lets only an administrator or Developer Mode make one
+            self.skipTest(f"this machine cannot make a symlink: {err}")
         self.assertIn("borrowed.csv is a link out of the run folder", [m for _, m in check_run.check(b, write=False).problems])
 
 

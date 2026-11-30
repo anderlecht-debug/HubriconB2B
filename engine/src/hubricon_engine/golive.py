@@ -45,6 +45,7 @@ Every refusal is a named status with a sentence, and charges nothing.
 
 from __future__ import annotations
 
+from .dates import nopad
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -209,13 +210,13 @@ def go_live(db, client: dict, *, call: dict | None = None, dry: bool = False, vi
     delivered_at = lifecycle.ts(call.get("delivered_at"))
     if end and delivered_at and delivered_at > end:
         return _no("past_deadline",
-                   f"{name}'s first sealed call reached them on {delivered_at:%b %-d}, after the {DEADLINE_DAYS} "
-                   f"days the welcome email names (to {end:%b %-d}). That email says nothing is then charged: the "
+                   f"{name}'s first sealed call reached them on {nopad(delivered_at):%b %-d}, after the {DEADLINE_DAYS} "
+                   f"days the welcome email names (to {nopad(end):%b %-d}). That email says nothing is then charged: the "
                    f"operator's pass marks it expired. Nothing was charged.")
     leaf = str(call.get("leaf") or "")[:12]
     if dry:
         return {"status": "dry", "charged": False,
-                "detail": f"{name}: every rule holds (sealed call {leaf}, delivered {delivered_at:%b %-d}). "
+                "detail": f"{name}: every rule holds (sealed call {leaf}, delivered {nopad(delivered_at):%b %-d}). "
                           f"Go-live would make the ${FEE_USD:,.0f} monthly subscription on the saved card and "
                           f"charge the first month now. Nothing was changed."}
     price_id = os.environ.get(PRICE_ENV)
@@ -241,7 +242,7 @@ def go_live(db, client: dict, *, call: dict | None = None, dry: bool = False, vi
             until = retry_until(db, client["id"], now)
             return _no("declined",
                        f"{name}: the bank declined the first ${FEE_USD:,.0f}. No subscription was made and nothing "
-                       f"was charged. The card is tried again once a day until {until:%b %-d}; still declined "
+                       f"was charged. The card is tried again once a day until {nopad(until):%b %-d}; still declined "
                        f"then, the client is marked expired with nothing charged. They are told once.",
                        retry_until=until.isoformat())
         return _no("stripe_error",
@@ -296,11 +297,11 @@ def when_charged(delivered_at, now: datetime) -> str:
     delivered_at = lifecycle.ts(delivered_at)
     days = charge_dates(delivered_at, now)["days_after_delivery"]
     if days is None:
-        return f"today, {now:%b %-d}"
+        return f"today, {nopad(now):%b %-d}"
     if days <= 0:
-        return f"today, {now:%b %-d}, the day the call was delivered"
-    return (f"today, {now:%b %-d}, {days} day{'s' if days != 1 else ''} after the call was delivered on "
-            f"{delivered_at:%b %-d}")
+        return f"today, {nopad(now):%b %-d}, the day the call was delivered"
+    return (f"today, {nopad(now):%b %-d}, {days} day{'s' if days != 1 else ''} after the call was delivered on "
+            f"{nopad(delivered_at):%b %-d}")
 
 
 def expire(db, client: dict, *, reason: str = "no_call", dry: bool = False, now: datetime | None = None) -> dict:
@@ -320,7 +321,7 @@ def expire(db, client: dict, *, reason: str = "no_call", dry: bool = False, now:
     if client.get("stripe_subscription_id") or client.get("status") != WAITING:
         return _no("not_waiting", f"{name} is not waiting for go-live ({client.get('status')}): nothing was marked.")
     if reason == "no_call" and not overdue(client, now):
-        return _no("not_due", f"{name} waits until {deadline(client):%b %-d}.")
+        return _no("not_due", f"{name} waits until {nopad(deadline(client)):%b %-d}.")
     why = ("still no sealed call delivered " + f"{DEADLINE_DAYS} days after checkout" if reason == "no_call" else
            f"the go-live charge declined each day for {RETRY_DAYS} days")
     if dry:

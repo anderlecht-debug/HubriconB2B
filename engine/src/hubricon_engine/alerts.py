@@ -6,6 +6,7 @@ threshold) or has meaningfully worsened since the previous run, and an
 identical message within the dedupe window is never re-sent.
 """
 
+from .dates import nopad
 from . import channels
 
 STOCKOUT_WARNING = 0.25
@@ -318,7 +319,7 @@ def aged_cliff_alerts(health_rows: list[dict] | None, channel: str | None = "ama
         alerts.append({
             "severity": "warning", "module": "inventory",
             "message": (
-                f"{risk['units']:,} units of {risk['sku']} reach 181 days around {risk['on']:%b %-d}; at that age "
+                f"{risk['units']:,} units of {risk['sku']} reach 181 days around {nopad(risk['on']):%b %-d}; at that age "
                 f"Amazon's aged-inventory surcharge starts at ${rate:.2f} per cubic foot a month{per_unit}, and it "
                 f"rises the longer they stay. An estimate from the age bucket's midpoint, at the last "
                 f"{risk['window']} days' pace of {risk['per_day']:.1f} units a day (your Inventory Age report)."

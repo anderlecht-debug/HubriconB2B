@@ -116,7 +116,7 @@ def declined_blocks(until) -> list[dict]:
     return [
         {"p": "Your first sealed call is on your Record. Your bank declined the $1,000 charge for it, so nothing "
               "was charged."},
-        {"p": f"I try the card again once a day until {until:%B %-d}. If it is still declined then, your "
+        {"p": f"I try the card again once a day until {until:%B} {until.day}. If it is still declined then, your "
               f"subscription is cancelled and nothing is charged."},
         {"p": "Reply to this email and it reaches me."},
     ]

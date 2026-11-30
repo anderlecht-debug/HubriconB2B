@@ -8,6 +8,7 @@ Every path runs on the fake database and a fake Stripe that keeps one
 customer's cards and subscriptions. Nothing here reaches Supabase, Stripe or
 Resend."""
 
+from hubricon_engine.dates import nopad
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -230,7 +231,7 @@ def test_go_live_run_after_the_delivery_day_still_charges_and_the_record_names_b
     assert event["payload"]["charged_on"] == NOW.date().isoformat() == res["charged_on"]
     assert event["payload"]["delivered_on"] == delivered.date().isoformat() == res["delivered_on"]
     assert event["payload"]["days_after_delivery"] == 3 == res["days_after_delivery"]
-    assert f"$1,000 charged today, {NOW:%b %-d}, 3 days after the call was delivered on {delivered:%b %-d}" \
+    assert f"$1,000 charged today, {nopad(NOW):%b %-d}, 3 days after the call was delivered on {nopad(delivered):%b %-d}" \
         in res["detail"]
 
 
@@ -238,9 +239,9 @@ def test_go_live_on_the_delivery_day_says_it_was_the_delivery_day():
     same = golive.charge_dates(NOW.isoformat(), NOW)
     assert same == {"charged_on": NOW.date().isoformat(), "delivered_on": NOW.date().isoformat(),
                     "days_after_delivery": 0}
-    assert golive.when_charged(NOW, NOW) == f"today, {NOW:%b %-d}, the day the call was delivered"
+    assert golive.when_charged(NOW, NOW) == f"today, {nopad(NOW):%b %-d}, the day the call was delivered"
     assert golive.when_charged(NOW - timedelta(days=1), NOW).endswith(
-        f"1 day after the call was delivered on {NOW - timedelta(days=1):%b %-d}")
+        f"1 day after the call was delivered on {nopad(NOW - timedelta(days=1)):%b %-d}")
 
 
 def test_hubricon_golive_help_says_it_charges_the_day_it_runs_and_call_charges_at_delivery():
@@ -307,7 +308,7 @@ def test_a_declined_card_makes_nothing_is_logged_and_says_when_it_is_tried_again
     [event] = db.rows("funnel_events")
     assert event["kind"] == golive.DECLINED_EVENT
     assert golive.declines(db, "c1") == [datetime.fromisoformat(NOW.isoformat())]
-    assert f"until {NOW + timedelta(days=golive.RETRY_DAYS):%b %-d}" in res["detail"]
+    assert f"until {nopad(NOW + timedelta(days=golive.RETRY_DAYS)):%b %-d}" in res["detail"]
     assert "No subscription was made and nothing was charged." in res["detail"]
 
 

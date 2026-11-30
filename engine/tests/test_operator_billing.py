@@ -270,15 +270,19 @@ def test_a_data_request_is_named_the_day_it_opens_not_only_when_its_clock_is_sho
     last two days; a request three days old with weeks to run is quiet."""
     from datetime import datetime, timezone
     now = datetime.now(timezone.utc)
+    # Deadlines a minute short of whole days, so "due in" reads the same on every clock. The
+    # pass reads its own now a moment after this one; on Windows the clock can return the same
+    # tick (it advances every ~15 ms), which put "1 day" exactly on the boundary and printed 1d.
+    short = timedelta(minutes=1)
     fresh = {"id": "req-fresh-1", "kind": "access", "requester_email": "dana@acme.test",
              "opened_at": (now - timedelta(hours=1)).isoformat(),
-             "due_at": (now + timedelta(days=7)).isoformat(), "closed_at": None}
+             "due_at": (now + timedelta(days=7) - short).isoformat(), "closed_at": None}
     settled = {"id": "req-settled", "kind": "deletion", "requester_email": "sam@beta.test",
                "opened_at": (now - timedelta(days=3)).isoformat(),
                "due_at": (now + timedelta(days=27)).isoformat(), "closed_at": None}
     closing = {"id": "req-closing", "kind": "correction", "requester_email": "kim@gamma.test",
                "opened_at": (now - timedelta(days=5)).isoformat(),
-               "due_at": (now + timedelta(days=1)).isoformat(), "closed_at": None}
+               "due_at": (now + timedelta(days=1) - short).isoformat(), "closed_at": None}
     done = {"id": "req-done", "kind": "access", "requester_email": "old@delta.test",
             "opened_at": (now - timedelta(hours=2)).isoformat(),
             "due_at": (now + timedelta(days=7)).isoformat(), "closed_at": now.isoformat()}

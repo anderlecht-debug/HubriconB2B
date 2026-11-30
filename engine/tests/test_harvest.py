@@ -6,7 +6,7 @@ import base64
 import urllib.parse
 import urllib.error
 from datetime import date
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -729,7 +729,7 @@ def test_status_text_and_launchd_plist():
     db.store["harvest_sellers"] = _enriched_rows()
     text = run.status_text(db)
     assert "5 sellers on file" in text and "enriched 4" in text and "A Brand" in text
-    plist = run.launchd_plist(Path("/x/engine"), "/opt/homebrew/bin/uv", (6, 18), 10)
+    plist = run.launchd_plist(PurePosixPath("/x/engine"), "/opt/homebrew/bin/uv", (6, 18), 10)  # a Mac's path
     assert plist["ProgramArguments"] == ["/opt/homebrew/bin/uv", "run", "hubricon", "harvest", "all"]
     assert plist["StartCalendarInterval"] == [{"Hour": 6, "Minute": 10}, {"Hour": 18, "Minute": 10}]
     assert plist["WorkingDirectory"] == "/x/engine" and plist["EnvironmentVariables"]["PYTHONUNBUFFERED"] == "1"

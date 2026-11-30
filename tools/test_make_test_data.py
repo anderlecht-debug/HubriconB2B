@@ -37,7 +37,7 @@ class MakeTestData(Case):
         return out
 
     def files(self, out: Path) -> dict[str, bytes]:
-        return {str(p.relative_to(out)): p.read_bytes() for p in sorted(out.rglob("*")) if p.is_file()}
+        return {p.relative_to(out).as_posix(): p.read_bytes() for p in sorted(out.rglob("*")) if p.is_file()}
 
     def test_the_same_seed_writes_the_same_bytes(self):
         self.assertEqual(self.files(self.store("a")), self.files(self.store("b")))

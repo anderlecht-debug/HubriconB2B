@@ -7,6 +7,7 @@ refund owed at the exit runs on a seven-day clock the digest and `hubricon
 promises` count (terms §5). All on the fake database and a fake storage bucket:
 nothing here reaches Supabase, Stripe or Resend."""
 
+from hubricon_engine.dates import nopad
 import io
 import json
 import zipfile
@@ -273,7 +274,7 @@ def test_a_billed_client_is_trued_up_and_told_the_refund_was_issued_inside_the_c
     [mail] = sent
     assert mail["subject"] == "You've left Managed Profit: $6,000.00 refunded"
     text = _text(mail["blocks"])
-    assert f"We issued it on {_utc_today():%B %-d}, within the seven days the terms promise from your email." in text
+    assert f"We issued it on {nopad(_utc_today()):%B %-d}, within the seven days the terms promise from your email." in text
     assert "It cleared, so it stands." in text and "It did not clear, so it is refunded in full." in text
     assert "If the FBA fee on MUG-12OZ goes back up to $4.12 a unit, the $0.26 a unit step returns." in text
     assert db.rows("data_requests")[0]["closed_at"]                         # the clock closed with the letter
