@@ -13,8 +13,9 @@ by hand names its kind (`hubricon measure --kind`, required).
                                       moved: a charge stopped or fell on the next statement, a
                                       reimbursement paid
   price_realised  price realised      the price paid and the jobs done, on the owner's own invoices
-                                      (the invoices upload) before and after the change, or the
-                                      prices and job counts he sends
+                                      (the invoices upload) or the prices and job counts he sends:
+                                      the 6 weeks after the change against the 6 weeks before. The
+                                      season is not taken out (WINDOW below)
   forecast_check  forecast check      the owner's own later numbers landed inside or outside the
                                       sealed range: a check of the call, not dollars separated
                                       from everything else that moved
@@ -47,9 +48,19 @@ KINDS: dict[str, str] = {
     "none": "unmeasurable",
 }
 
+# The price grade's comparison window (red team R8). The invoices upload asks
+# for the last 12 months (lib/intake.js), so the same weeks a year before the
+# 6 weeks after a raise sit at or past the oldest line it holds: a year-earlier
+# comparison is not something the files reliably support. The grade compares
+# the 6 weeks after the change with the 6 weeks before, and says the season is
+# not taken out, so a busy or slow time of year moves it too.
+WINDOW_WEEKS = 6
+WINDOW = (f"the {WINDOW_WEEKS} weeks after the change against the {WINDOW_WEEKS} weeks before, with the season "
+          f"not taken out: a busier or slower time of year moves the grade too")
+
 MEANS: dict[str, str] = {
     "direct": "the platform's or the bank's own record shows the money moved",
-    "price_realised": "the price paid and the jobs done, on his invoices before and after the change",
+    "price_realised": f"the price paid and the jobs done on his invoices, {WINDOW}",
     "forecast_check": "your own later numbers, inside or outside the sealed range",
     "isolated": "the exact line the move named, against its own level before the change: a card-fee rate "
                 "change is the rate on the next statement times card sales",
@@ -61,8 +72,10 @@ MEANS: dict[str, str] = {
 # kind: the founder works it out this way, and the note on the Record says so.
 HAND: dict[str, str] = {
     "direct": "the dollars the next statement or the platform shows stopped or paid, counted in full",
-    "price_realised": "the new price paid less the old, times the jobs done at it, from the invoices after "
-                      "the change against the invoices before; jobs that went away count against it",
+    "price_realised": f"the new price paid less the old, times the jobs done at it, from the invoices in the "
+                      f"{WINDOW_WEEKS} weeks after the change against the invoices in the {WINDOW_WEEKS} weeks "
+                      f"before; jobs that went away count against it, and the season is not taken out, so a "
+                      f"busier or slower time of year moves it too",
     "forecast_check": "the dollars his own later numbers show, set beside the sealed range: inside or outside it",
     "isolated": "the change on the line named, times the volume actually sold: for card fees, the old "
                 "effective rate (fees over card sales) less the new, times card sales on the next statement, "

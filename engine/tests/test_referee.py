@@ -93,6 +93,11 @@ def test_every_problem_in_a_move_is_named_at_once():
         referee.check(_move(rests_on=[]), TODAY)
     with pytest.raises(referee.MoveError, match="within a year"):
         referee.check(_move(grade={**_move()["grade"], "by": (TODAY + timedelta(days=400)).isoformat()}), TODAY)
+    # a price realised grade compares 6 weeks after with 6 before, so it cannot be due sooner
+    soon = (TODAY + timedelta(days=20)).isoformat()
+    with pytest.raises(referee.MoveError, match="at least 6 weeks from today"):
+        referee.check(_move(grade={**_move()["grade"], "by": soon}), TODAY)
+    assert referee.check(_move(grade={"kind": "direct", "on": "the next statement", "by": soon}), TODAY)
     for v in (True, float("nan"), None):
         with pytest.raises(referee.MoveError):
             referee.check(_move(expected_usd=v), TODAY)
@@ -142,6 +147,8 @@ def test_a_bank_or_prices_buyer_gets_a_sealed_call_delivered_and_is_charged_only
     assert f"Its seal is {entry['leaf'][:12]}." in text and "The move: Raise the tune-up from $89 to $99." in text
     assert "in a range of $900 to $1,200 a month" in text
     assert "How it is graded: price realised, on what customers paid for tune-ups" in text
+    assert ("It compares the 6 weeks after the change against the 6 weeks before, with the season not taken out: "
+            "a busier or slower time of year moves the grade too.") in text
     assert "price_list, line 2: Tune-up, $89, 120 a month" in text
     assert "This is your first sealed call, so your card is charged $1,000 for it" in text
     # 4. marked delivered, with the time

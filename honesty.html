@@ -205,7 +205,9 @@
     <div class="ans-head"><h2>How a dollar is counted.</h2><p class="ans-line">By rules agreed before any number is on your Record, so neither of us can bend them.</p></div>
     <div class="ans-body">
       <div class="meters kinds kinds-2">
-<article class="mcard"><p class="mcard-k"><span>Direct</span></p><p class="mcard-t">Counted in full.</p><p class="mcard-l">The platform's own record shows the money moved.</p></article>
+<article class="mcard"><p class="mcard-k"><span>Direct</span></p><p class="mcard-t">Counted in full.</p><p class="mcard-l">The platform's or your bank's own record shows the money moved.</p></article>
+<article class="mcard"><p class="mcard-k"><span>Price realised</span></p><p class="mcard-t">On your own invoices.</p><p class="mcard-l">The price paid and the jobs done, 6 weeks after the change against 6 weeks before, season not taken out.</p></article>
+<article class="mcard"><p class="mcard-k"><span>Forecast check</span></p><p class="mcard-t">Inside the sealed range, or outside it.</p><p class="mcard-l">Your own later numbers, set beside the call.</p></article>
 <article class="mcard"><p class="mcard-k"><span>Isolated</span></p><p class="mcard-t">On the exact line.</p><p class="mcard-l">Against that line's own level before the change.</p></article>
 <article class="mcard"><p class="mcard-k"><span>Attributable</span></p><p class="mcard-t">Against a stated counterfactual.</p><p class="mcard-l">At the least favourable end of its own range.</p></article>
 <article class="mcard mcard-lead night"><p class="mcard-k"><span>Unmeasurable</span></p><p class="mcard-t">Nothing is counted.</p><p class="mcard-l">And the Record says so.</p></article>
@@ -217,8 +219,10 @@
 <p><b>Before.</b> Every move is written down with the dollars we expect it to earn over its first thirty days, before it goes live.</p>
 <p><b>After.</b> It is measured on your own later exports, and every dollar is graded by how we know it:</p>
 <ul>
-  <li><b>Direct.</b> The platform's own record shows the money moved, as when Amazon pays a reimbursement on a claim we filed. Counted in full.</li>
-  <li><b>Isolated.</b> Measured on the exact line the move named, against that line's own level before the change: the change, times the volume you actually sold.</li>
+  <li><b>Direct.</b> The platform's or your bank's own record shows the money moved: a charge that stopped or fell on your next statement, or a reimbursement Amazon paid on a claim we filed. Counted in full.</li>
+  <li><b>Price realised.</b> For a price you charge: the price customers paid and the number of jobs done, on your own invoices or the prices and job counts you send, in the 6 weeks after the change against the 6 weeks before. Jobs that went away count against it. The season is not taken out, so a busier or slower time of year moves the grade too.</li>
+  <li><b>Forecast check.</b> Your own later numbers, set beside the sealed range: the call landed inside it or outside it. It checks the call; it does not separate the dollars from everything else that moved.</li>
+  <li><b>Isolated.</b> Measured on the exact line the move named, against that line's own level before the change: the change, times the volume you actually sold. A card-fee rate change is graded on the rate, the fees over card sales on your next statement, times card sales.</li>
   <li><b>Attributable.</b> Where demand moved too, measured against a stated counterfactual, from the same model that made the promise, at the least favourable end of its own range.</li>
   <li><b>Unmeasurable.</b> Where we cannot separate our move from everything else, nothing is counted, and the Record says so.</li>
 </ul>
@@ -317,6 +321,8 @@ const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
 const SUPABASE_KEY = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
 const HOW = {
   direct: "confirmed by the platform's own record",
+  price_realised: "measured on the price paid and the jobs done, the 6 weeks after the change against the 6 weeks before, with the season not taken out",
+  forecast_check: "the owner's own later numbers, set beside the sealed range",
   isolated: "measured on the exact line the move named",
   attributable: "measured against a stated counterfactual",
   recovered: "paid by Amazon on a claim we filed",

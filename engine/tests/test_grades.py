@@ -29,10 +29,26 @@ def test_isolated_and_price_realised_say_what_they_rest_on_and_how_a_hand_grade_
     assert "rate on the next statement times card sales" in grades.MEANS["isolated"]
     assert "effective rate (fees over card sales)" in grades.HAND["isolated"]
     assert "a slow month is never counted as a saving" in grades.HAND["isolated"]
-    # a price change: the price paid and the jobs done, on the invoices before and after
-    assert "invoices before and after" in grades.MEANS["price_realised"]
-    assert "times the jobs done at it, from the invoices after the change against the invoices before" \
-        in grades.HAND["price_realised"]
+    # a price change: the price paid and the jobs done, the 6 weeks after against the 6 before,
+    # with the season not taken out (R8), said in the description and in the Record's note
+    assert grades.WINDOW_WEEKS == 6
+    assert grades.WINDOW == ("the 6 weeks after the change against the 6 weeks before, with the season not taken "
+                             "out: a busier or slower time of year moves the grade too")
+    assert grades.MEANS["price_realised"].endswith(grades.WINDOW)
+    assert ("times the jobs done at it, from the invoices in the 6 weeks after the change against the invoices "
+            "in the 6 weeks before") in grades.HAND["price_realised"]
+    assert "the season is not taken out" in grades.HAND["price_realised"]
+
+
+def test_the_price_window_is_the_one_the_invoices_upload_can_fill():
+    # The upload asks for the last 12 months of invoices, so the same weeks a year
+    # before the 6 weeks after a raise are at or past its oldest line: the grade
+    # compares the 6 weeks before instead, and says the season is not taken out.
+    intake = (ROOT / "lib" / "intake.js").read_text()
+    assert "Export your invoices for the last 12 months" in intake
+    for page in ("portal.html", "scripts/blocks/attribution.html"):
+        text = " ".join((ROOT / page).read_text().split())
+        assert "6 weeks after" in text and "6 weeks before" in text and "season" in text, page
 
 
 def test_every_grade_the_example_shop_shows_is_on_the_list():
@@ -106,6 +122,14 @@ def test_a_hand_grade_is_stamped_and_sealed_as_the_kind_it_is(monkeypatch, capsy
     assert "graded forecast check" in capsys.readouterr().out
     [called, measured] = sorted(db.rows(seal.TABLE), key=lambda r: r["seq"])
     assert measured["document"]["grade"] == "forecast check" and measured["document"]["sealed"] == seal.BY_HAND
+
+
+def test_a_price_grade_on_the_record_says_its_window_and_that_the_season_is_in_it(monkeypatch):
+    db = _db(evidence={"grade": {"kind": "price_realised", "on": "invoices", "by": "2027-01-15"}})
+    _measure(monkeypatch, db, kind="price realised", impact=1010.0)
+    note = db.rows("directives")[0]["measurement_notes"]
+    assert "in the 6 weeks after the change against the invoices in the 6 weeks before" in note
+    assert "the season is not taken out" in note
 
 
 def test_a_card_fee_rate_graded_isolated_is_recorded_and_sealed_as_isolated(monkeypatch):

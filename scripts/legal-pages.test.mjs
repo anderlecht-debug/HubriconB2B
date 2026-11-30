@@ -49,10 +49,26 @@ test("a price is graded on what invoices show, on both pages", () => {
     const w = words(page);
     // (Managed Profit's month runs from "the day you said yes": that yes is the client's own)
     assert.doesNotMatch(w, /customers said yes|of them said yes|accepted or paid/i, `${name}: an invoice exists only for a job that was done`);
-    assert.ok(w.includes("the price paid and the number of jobs done, before the raise and after it"), name);
+    // R8: the window it compares, and that the season is in it
+    assert.ok(w.includes("the price paid and the number of jobs done in the 6 weeks after the raise against the 6 weeks before it, with the season not taken out"), name);
   }
-  // the card plan names no kind of grade the terms' own list does not hold
-  assert.doesNotMatch(words(terms), /price realised|forecast check/i);
+});
+
+test("the list of grade kinds the terms point to holds every kind the engine writes (R9)", () => {
+  // engine/src/hubricon_engine/grades.py KINDS is the one list; the Record prints its words
+  const py = read("engine/src/hubricon_engine/grades.py");
+  const kinds = [...py.match(/^KINDS: dict\[str, str\] = \{([\s\S]*?)^\}/m)[1].matchAll(/"[a-z_]+": "([a-z ]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(kinds, ["direct", "price realised", "forecast check", "isolated", "attributable", "unmeasurable"]);
+  const block = words(read("scripts/blocks/attribution.html"));
+  for (const kind of kinds) {
+    const title = kind.charAt(0).toUpperCase() + kind.slice(1);
+    assert.ok(block.includes(`${title}.`), `the attribution block names "${title}"`);
+    assert.ok(words(terms).includes(`${title}.`), `the terms name "${title}"`);
+  }
+  // what each of the referee's two kinds measures, in grades.py's words
+  assert.ok(block.includes("in the 6 weeks after the change against the 6 weeks before"));
+  assert.ok(block.includes("The season is not taken out"));
+  assert.ok(block.includes("Your own later numbers, set beside the sealed range"));
 });
 
 test("the privacy policy names Anthropic, says what it reads, and when bank and invoice files are deleted", () => {

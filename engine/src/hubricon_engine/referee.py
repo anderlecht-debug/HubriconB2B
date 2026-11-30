@@ -71,8 +71,7 @@ MOVE_EXAMPLE = {
     "high_usd": 1200,
     "per": "month",
     "grade": {"kind": "price_realised",
-              "on": "what customers paid for tune-ups, and how many you did, in the 6 weeks after the raise "
-                    "against the 6 weeks before",
+              "on": "what customers paid for tune-ups, and how many you did, on your invoices",
               "by": "2027-01-17"},
     "rests_on": [{"file": "price_list", "lines": [2], "says": "Tune-up, $89, 120 a month"}],
 }
@@ -145,6 +144,10 @@ def check(move, today: date | None = None) -> dict:
             problems.append("grade.by: the day the grade is due, YYYY-MM-DD")
         if by and by <= today:
             problems.append("grade.by: a day after today")
+        elif by and g == "price_realised" and by < today + timedelta(weeks=grades.WINDOW_WEEKS):
+            problems.append(f"grade.by: at least {grades.WINDOW_WEEKS} weeks from today, since a price realised "
+                            f"grade compares {grades.WINDOW_WEEKS} weeks after the change with "
+                            f"{grades.WINDOW_WEEKS} weeks before")
         elif by and by > today + timedelta(days=366):
             problems.append("grade.by: within a year")
         clean_grade = {"kind": g, "on": on, "by": by.isoformat() if by else None}
@@ -249,8 +252,10 @@ def call_email(client: dict, move: dict, short: str | None, first: bool,
               "and sealed."},
         {"p": f"The move: {move['move']}"},
         {"p": f"Expected: {expected}, in a range of {_range(move)}."},
-        {"p": f"How it is graded: {grades.label(g['kind'])}, on {g['on']}. The grade is due by {by:%B %-d, %Y}, "
-              f"and it stays on your Record whether the call lands or misses."},
+        {"p": f"How it is graded: {grades.label(g['kind'])}, on {g['on']}. "
+              + (f"It compares {grades.WINDOW}. " if g["kind"] == "price_realised" else "")
+              + f"The grade is due by {by:%B %-d, %Y}, and it stays on your Record whether the call lands or "
+                f"misses."},
         {"p": "What it rests on, from your own files:"},
         {"ol": rows},
         {"p": (f"Its seal is {short}. " if short else "")

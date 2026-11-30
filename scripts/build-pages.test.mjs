@@ -370,6 +370,23 @@ test("the rules claim only the guards the engine enforces", () => {
   assert.match(read("engine/src/hubricon_engine/monthly.py"), /^def measure_month\(/m);
 });
 
+test("the manifesto names every grade kind, says what the terms say about re-measuring, and quotes no one unsourced", () => {
+  const m = text(read("manifesto.html")).replace(/ ([.,:;])/g, "$1");
+  // N9: the kinds from engine/src/hubricon_engine/grades.py, and the rules by name, not a rule the card plan drops
+  assert.ok(m.includes("Every dollar is graded by how we know it: direct, price realised, forecast check, isolated or attributable. Or unmeasurable"));
+  assert.ok(m.includes("by the rules in How a dollar counts. Each call is graded on what it says the grade rests on, by the day the call names. Managed Profit, agreed before 28 November 2026, measures every move again each month."));
+  assert.doesNotMatch(m, /it has to last: every move is measured again each month/);
+  const terms = text(read("terms.html"));
+  assert.ok(terms.includes(`except the two that work month by month, "It has to last" and "Every month stands on its own"`), "the terms still say the card plan drops the monthly rules");
+  // N10, and CONTEXT.md's quote policy: a quote on any page names its source with a year
+  for (const page of ["manifesto.html", "index.html", "offer.html", "how-it-works.html", "case-study.html", "honesty.html"]) {
+    for (const [fig] of read(page).matchAll(/<figure class="quote"[\s\S]*?<\/figure>/g)) {
+      assert.match(fig, /<cite>[^<]*\b(19|20)\d\d\b[^<]*<\/cite>/, `${page}: a quote without a dated source: ${text(fig).slice(0, 80)}`);
+    }
+  }
+  assert.doesNotMatch(m, /Munger|Show me the incentive/);
+});
+
 test("/honesty leads with how every number on the site is made, and names each kind", () => {
   // The founder, 2026-11-29: "I also don't want to tell them that it's not." The page opens on what
   // each figure is; the wall's script swaps in a results headline only when consented rows exist.
