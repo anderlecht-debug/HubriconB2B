@@ -516,7 +516,7 @@ function storeFigures(ss) {
             <tr><th scope="row">${ym(x.month)}</th><td>${day(x.called_on)}</td><td class="num">${n(x.called)}</td><td class="num">${n(x.measured)}</td><td class="num">${x.measured >= x.called ? "+" : "−"}${off(x.called, x.measured)}</td><td class="num">${x.inside_band} of ${x.products}</td></tr>`).join("");
   const table = `
         <div class="table-scroll" role="region" aria-label="Each month the engine called, against what sold" tabindex="0"><table class="data">
-          <thead><tr><th scope="col">Month</th><th scope="col">Called on</th><th scope="col">Called</th><th scope="col">Sold</th><th scope="col">Sold against called</th><th scope="col">Products inside their 80% range</th></tr></thead>
+          <thead><tr><th scope="col">Month</th><th scope="col">Orders up to</th><th scope="col">Called</th><th scope="col">Sold</th><th scope="col">Sold against called</th><th scope="col">Products inside their 80% range</th></tr></thead>
           <tbody>${rows}
           </tbody>
           <tfoot><tr><th scope="row">The quarter</th><td></td><td class="num">${n(q.called)}</td><td class="num">${n(q.measured)}</td><td class="num">${q.measured >= q.called ? "+" : "−"}${off(q.called, q.measured)}</td><td></td></tr></tfoot>

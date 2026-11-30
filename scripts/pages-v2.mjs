@@ -20,7 +20,7 @@ const esc = V.esc;
 
 export const PUBLIC = "Modeled from public data";
 // A call is marked ✓ when what happened landed within this share of it, ✗ when it missed by more.
-// Round, stated beside the marks, and not tuned: at this line two of the store study's five calls miss.
+// Round, stated beside the marks, and not tuned: at this line two of the store study's four calls miss.
 export const CALL_TOLERANCE = 0.10;
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
@@ -29,8 +29,7 @@ const usd = (v) => `$${n(v)}`;
 const gbp = (v) => `£${n(v)}`;
 const word = (k) => WORDS[k] ?? String(k);
 const Word = (k) => { const w = word(k); return w[0].toUpperCase() + w.slice(1); };
-const monthOf = (ym) => MON[Number(ym.slice(5, 7)) - 1];
-const arrow = '<span class="arrow" aria-hidden="true">→</span>';
+const monthOf = (ym) => MON[Number(ym.slice(5, 7)) - 1];const arrow = '<span class="arrow" aria-hidden="true">→</span>';
 
 /** The exports the engine reads: the keys of its PARSERS, less the cost template, which is ours, not a platform's. */
 export function engineExports() {
@@ -51,7 +50,10 @@ export const FILE_CHIPS = [
 ];
 
 /* ------------------------------------------------------------- the store study ---- */
-/** The store study's five calls, measured over called, rounded down to a tenth of a percent, the way /case-study says it. */
+/** The store study's four calls (repeat orders, and three months of best-seller units) and the three months
+    summed, measured over called, rounded down to a tenth of a percent, the way /case-study says it. The sum is
+    a check on the months, not a fifth call: `hits` counts the calls alone (red team N6). Every call is a
+    backtest: the engine was given only the orders before each cut, and called what came after. */
 export function storeCalls(ss = json("data/store-study.json")) {
   const c = ss.customers, d = ss.demand, q = d.quarter;
   const weeks = Math.floor(c.holdout_weeks);
@@ -63,12 +65,15 @@ export function storeCalls(ss = json("data/store-study.json")) {
   }
   const calls = [
     { what: "Repeat orders", short: "Repeat orders", sub: `all customers · ${weeks} weeks`, called: c.called, measured: c.measured },
-    ...d.calls.map((x) => ({ what: `${monthOf(x.month)} units`, short: monthOf(x.month).slice(0, 3), sub: `top ${d.top_n} · called ${monthOf(x.called_on).slice(0, 3)} ${Number(x.called_on.slice(8))}`, called: x.called, measured: x.measured })),
+    ...d.calls.map((x) => ({ what: `${monthOf(x.month)} units`, short: monthOf(x.month).slice(0, 3), sub: `top ${d.top_n} · orders to ${monthOf(x.called_on).slice(0, 3)} ${Number(x.called_on.slice(8))}`, called: x.called, measured: x.measured })),
   ];
   const total = { what: `${monthOf(d.calls[0].month).slice(0, 3)}–${monthOf(d.calls.at(-1).month).slice(0, 3)} units`, short: "Summed", sub: "three months, summed", called: q.called, measured: q.measured };
   const all = [...calls, total];
   const worst = d.calls.reduce((w, x) => (Math.abs(x.measured / x.called - 1) > Math.abs(w.measured / w.called - 1) ? x : w));
-  return { ss, c, d, q, weeks, calls, total, all, gap, gapPct, hit, worst, hits: all.filter((r) => hit(r.called, r.measured)).length };
+  const hits = calls.filter((r) => hit(r.called, r.measured)).length;
+  // "Two of four calls landed within 10%; summed, the three months came 0.8% apart."
+  const summedApart = `${Math.abs(gapPct(q.called, q.measured)).toFixed(1)}%`;
+  return { ss, c, d, q, weeks, calls, total, all, gap, gapPct, hit, worst, hits, misses: calls.length - hits, summedApart };
 }
 
 /** The store study as a hero sequence: four screens of a real store's published orders. The lab shows it;
@@ -79,13 +84,12 @@ export function storeStudyReel({ id = "reel-store", ss = json("data/store-study.
   const src = { text: `${ss.source.name} · UCI · ${ss.source.licence}`, href: "/case-study" };
   const row = (r) => ({ what: r.what, sub: r.sub, a: n(r.called), b: n(r.measured), mark: hit(r.called, r.measured) ? "hit" : "miss", gap: gap(r.called, r.measured) });
   const histUnits = d.history.map((h) => h.units);
-  const misses = S.all.length - S.hits;
   return V.reel({
     id, label: PUBLIC, source: src, fig: "Fig. 01",
     screens: [
       { kind: "table", step: "Called vs measured", url: "hubricon.com/case-study", head: ["The call", "Called before", "Measured after", "Landed?"],
         rows: S.calls.map(row), total: row(S.total), legend: `✓ within ${Math.round(CALL_TOLERANCE * 100)}% of the call · ✗ missed by more`,
-        caption: [`${Word(S.hits)} of ${word(S.all.length)} calls landed within ${Math.round(CALL_TOLERANCE * 100)}%.`, `The ${word(misses)} misses stay on the record.`] },
+        caption: [`${Word(S.hits)} of ${word(S.calls.length)} calls landed within ${Math.round(CALL_TOLERANCE * 100)}%, and the ${word(S.misses)} miss${S.misses === 1 ? "" : "es"} stay on the record.`, `Summed, the three months came ${S.summedApart} apart.`] },
       { kind: "flow", step: "Read, called, graded", url: "hubricon.com/case-study#demand", cols: ["Read", "Called", "Graded"],
         source: { glyph: "receipt", title: `${n(st.order_lines)} order lines`, sub: "one store's orders, read up to each cut" },
         targets: [
@@ -220,7 +224,7 @@ export function refereeReel({ id = "reel-referee", ex = json("data/referee-examp
 // The copy chief's words, part 2 (scratchpad/offer/referee-copy.md, 2026-11-29)
 export const HOME = {
   giants: [
-    { w: "Before", line: "Written down in dollars and sealed before you act.", tag: "Sealed", tone: true },
+    { w: "Before", line: "In dollars, sealed before you act.", tag: "Sealed", tone: true },
     { w: "After", line: "Graded on your own numbers. Misses stay.", tag: "Graded", tone: true },
     { w: "Any", line: "A vendor's pitch, your software's tip, your hunch: called and graded.", tag: "Any advice" },
   ],
@@ -253,7 +257,9 @@ export function homeBlocks() {
 <p class="fig-k">Fig. 02 · <a href="/case-study">Our calls, graded in public →</a></p>
 ${V.counters([
     { fig: n(S.ss.store.order_lines), what: "order lines from one real store" },
-    { fig: n(S.c.called), what: `repeat orders called ${S.weeks} weeks out. ${n(S.c.measured)} came.` },
+    // a backtest (red team R31): the engine was given only the orders before the cut, never a call made in 2011
+    // (/case-study says it in full: only the orders up to the cut, June 7, 2011, the weeks after held out)
+    { fig: n(S.c.called), what: `repeat orders predicted for ${S.weeks} held-out weeks. ${n(S.c.measured)} came.` },
     { fig: `${S.gap(S.q.called, S.q.measured).slice(1)}`, what: "apart over a quarter of best-seller sales" },
     { fig: S.gap(S.worst.called, S.worst.measured).slice(1), what: "our worst monthly miss, shown" },
   ], { label: PUBLIC })}`;

@@ -14,9 +14,9 @@ Every word a visitor reads on hubricon.com's home page, band by band, outside th
 The mock beside it is a page of the Profit Record. Its address bar reads hubricon.com/case-study, the page that holds the whole study. It holds five calls from a real UK online retailer's published orders (Online Retail II, UCI, CC BY 4.0), each with what the store's own later orders measured: [sourced: data/store-study.json source] [count]
 
 - Repeat orders from all customers, next 26 weeks: 7,671 called, 7,865 measured, marked as landed. [measured: data/store-study.json customers.called and customers.measured] [count]
-- September units, top 200 products, called on Aug 31: 144,190 called, 161,804 sold, marked as a miss. [measured: data/store-study.json demand.calls] [count]
-- October units, top 200 products, called on Sep 30: 184,451 called, 158,807 sold, marked as a miss. [measured: data/store-study.json demand.calls] [count]
-- November units, top 200 products, called on Oct 31: 214,340 called, 217,804 sold, marked as landed. [measured: data/store-study.json demand.calls] [count]
+- September units, top 200 products, from the orders up to Aug 31: 144,190 called, 161,804 sold, marked as a miss. [measured: data/store-study.json demand.calls] [count]
+- October units, top 200 products, from the orders up to Sep 30: 184,451 called, 158,807 sold, marked as a miss. [measured: data/store-study.json demand.calls] [count]
+- November units, top 200 products, from the orders up to Oct 31: 214,340 called, 217,804 sold, marked as landed. [measured: data/store-study.json demand.calls] [count]
 - The three months summed: 542,981 units called, 538,415 units sold, marked as landed. [measured: data/store-study.json demand.quarter]
 - Legend: ✓ sold within 10% of the call · ✗ missed by more. The 10% line is a stated presentation rule, round and not tuned; at it, 2 of the 5 rows miss and stay on the page. [sourced: scripts/build-pages.mjs CALL_TOLERANCE] [count]
 - Caption: Summed, the quarter landed within 0.8%. [measured: data/store-study.json demand.quarter, 538,415 units sold against 542,981 units called, 0.84% apart, said to one decimal as /case-study says it]

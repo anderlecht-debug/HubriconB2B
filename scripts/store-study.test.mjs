@@ -46,3 +46,24 @@ test("the source is cited as its licence asks, and nothing names a customer", ()
   assert.match(page, /CC BY 4\.0/);
   assert.match(page, /Chen, D\., 2012/);
 });
+
+test("the hit count counts the calls, never their sum as a call (red team N6)", async () => {
+  const { storeCalls } = await import("./pages-v2.mjs");
+  const S = storeCalls(ss);
+  assert.equal(S.calls.length, 1 + ss.demand.calls.length, "repeat orders, and one call a month");
+  assert.equal(S.hits, S.calls.filter((r) => S.hit(r.called, r.measured)).length, "the summed months are not counted as a call");
+  assert.ok(!S.calls.includes(S.total));
+  const page = read("case-study.html");
+  assert.ok(page.includes(`Two of four calls landed within 10%, and the two misses stay on the record. <b>Summed, the three months came ${S.summedApart} apart.</b>`));
+  assert.doesNotMatch(page, /of five calls|five calls/i);
+});
+
+test("the store study says it is a backtest, never a call made in 2011 (red team R31), and books no call (N7)", () => {
+  const page = read("case-study.html"), home = read("index.html");
+  assert.doesNotMatch(page, /the call, made on|Called on<\/th>|· called (Aug|Sep|Oct) \d/);
+  assert.doesNotMatch(home, /called \d+ weeks out/);
+  assert.match(page, /A backtest\. Dashed: the engine's call, from only the orders/);
+  assert.match(page, /A backtest\. For each of September, October and November 2011, the engine was given only the orders up to the end of the month before/);
+  assert.match(home, /repeat orders predicted for \d+ held-out weeks\. [\d,]+ came\./);
+  assert.doesNotMatch(page, /On the call we open/);
+});

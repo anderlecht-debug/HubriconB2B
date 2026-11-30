@@ -1,5 +1,7 @@
-"""The proof on a real store's own orders: Hubricon's engine, given a real online retailer's order
-history, calls what comes next; the store's own later orders measure every call.
+"""The proof on a real store's own orders, as a backtest: Hubricon's engine, run on a real online
+retailer's published order history and given only the orders before each cut, calls what came after;
+the store's own later orders measure every call. Nothing here was called in 2011: a page says "a
+backtest", "the orders up to" a day, and "held out", never "a call made on" a 2011 date (red team R31).
 
     cd engine && uv run --with openpyxl python scripts/store_case_study.py      # -> ../data/store-study.json
 
@@ -18,9 +20,10 @@ WHAT IS CALLED, AND HOW IT IS MEASURED. Every model is the engine's own, unmodif
   Slipping customers The same fit: regular customers (three or more orders before the cut) the model
                      expected to order less than once more before the end, named at the cut; then who
                      came back.
-  Peak demand        models/forecast.py with models/seasonality.py: at each month-end from August to
-                     October 2011, next month's units for the 200 best sellers to date, called from the
-                     orders before it and nothing after; then the month's real units.
+  Peak demand        models/forecast.py with models/seasonality.py: given only the orders up to each
+                     month-end from August to October 2011, the next month's units for the 200 best
+                     sellers to date; then the month's real units. ("called_on" in the output is that
+                     month-end: the last day of the orders the call was given.)
 
 The store sells wholesale as well as retail, so its price per unit falls with order size; an elasticity
 read from its average prices would measure that discount, not demand, and none is published here.

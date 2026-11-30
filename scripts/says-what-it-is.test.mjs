@@ -39,6 +39,10 @@ const ABSENCE = /\bno (?:paying |real )?(?:clients?|customers)\b|\bnot a client\
 // Claims of clients, results or proof the site does not have.
 const CLAIM = /\btrusted by\b|\bas seen (?:in|on)\b|\bour (?:clients|customers)\b|\b\d[\d,]*\+? (?:happy |paying |active |satisfied )?clients\b|\bclients (?:say|love|saw|see|got|gained|made|saved|earned)\b|\b(?:proven|real|guaranteed|our) results\b|\bresults (?:speak|guaranteed)\b|\bproven (?:method|track record|to (?:work|save|earn|grow))\b|\bpaid on proof\b/i;
 
+// Claims about what no one else does or has (red team N8, 29 Nov 2026): a claim about every report,
+// tool or firm on sale needs a search behind it, and the site says what it does instead.
+const OTHERS = /\bno report (?:anyone sells|shows you|will say)\b|\banyone sells\b|\bnobody (?:tracks|writes|sees|sells|else|around you|can locate|asks)\b|\bno one (?:else|tracks|sells|writes)\b|\bno (?:other )?tool (?:does|shows|tracks)\b|\bnone of them (?:decides|is graded|is the result)\b|\balmost (?:nobody|none of it)\b/i;
+
 // What a figure can be, said on its own screen. A new kind of figure adds its source here.
 const SOURCE = /^(?:Modeled (?:from public|on published) data|Modeled estimate|Estimate|Simulated|Monte Carlo · Simulated|An invented example|Invented example|USPS's published rates · An invented parcel|Amazon's schedule|Sample Record · invented for this page)$/;
 
@@ -70,6 +74,19 @@ test("no page, script or data file announces an absence", () => {
     const s = read(f);
     const found = [...hits(ABSENCE, s), ...hits(ABSENCE, words(s))];
     assert.deepEqual(found, [], `${f} says what it isn't: ${found.join(" | ")}`);
+  }
+});
+
+test("no page, script or data file claims what no one else does (N8)", () => {
+  for (const bad of ["No report anyone sells contains one.", "Nobody tracks your supplier.", "The part nobody tracks",
+    "Why nobody around you sees it", "Nobody writes it down first.", "None of them decides anything.",
+    "Almost nobody it pays writes down what those decisions should earn", "the unit costs no report shows you"]) assert.match(bad, OTHERS, bad);
+  for (const good of ["a move nobody answers lapses after 21 days", "Nobody has ever paid your compare-at price.",
+    "none of them has reviewed or endorsed this page", "Your P&L does not show one."]) assert.doesNotMatch(good, OTHERS, good);
+  for (const f of [...PAGES, ...SERVED]) {
+    const s = read(f);
+    const found = [...hits(OTHERS, s), ...hits(OTHERS, words(s))];
+    assert.deepEqual(found, [], `${f} claims what no one else does: ${found.join(" | ")}`);
   }
 });
 

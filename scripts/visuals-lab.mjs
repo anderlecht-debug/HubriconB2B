@@ -40,14 +40,13 @@ export function labBlocks() {
   const weeks = Math.floor(c.holdout_weeks);
   const src = { text: `${ss.source.name} · UCI · ${ss.source.licence}`, href: "/case-study" };
 
-  // the five calls, as the home page's mock lists them
+  // the four calls and their three months summed, as the home page's mock lists them (the sum is not a call)
   const calls = [
     { what: "Repeat orders", short: "Repeat orders", sub: `all customers · ${weeks} weeks`, called: c.called, measured: c.measured },
-    ...d.calls.map((x) => ({ what: `${monthOf(x.month)} units`, short: monthOf(x.month).slice(0, 3), sub: `top ${d.top_n} · called ${monthOf(x.called_on).slice(0, 3)} ${Number(x.called_on.slice(8))}`, called: x.called, measured: x.measured })),
+    ...d.calls.map((x) => ({ what: `${monthOf(x.month)} units`, short: monthOf(x.month).slice(0, 3), sub: `top ${d.top_n} · orders to ${monthOf(x.called_on).slice(0, 3)} ${Number(x.called_on.slice(8))}`, called: x.called, measured: x.measured })),
   ];
   const total = { what: `${monthOf(d.calls[0].month).slice(0, 3)}–${monthOf(d.calls.at(-1).month).slice(0, 3)} units`, short: "Summed", sub: "three months, summed", called: q.called, measured: q.measured };
   const all = [...calls, total];
-  const hits = all.filter((r) => hit(r.called, r.measured)).length, misses = all.length - hits;
   const row = (r) => ({ what: r.what, sub: r.sub, a: n(r.called), b: n(r.measured), mark: hit(r.called, r.measured) ? "hit" : "miss", gap: gap(r.called, r.measured) });
   const verdictHtml = (r) => (hit(r.called, r.measured)
     ? `<span class="verdict hit"><i aria-hidden="true">✓</i>${gap(r.called, r.measured)}</span>`
@@ -64,7 +63,7 @@ export function labBlocks() {
   /* 02 · name chips: neutral sample */
   const chips = V.chips(["Sales records", "Invoices", "Bank statements", "Payroll", "Stock counts", "Ad spend"], { more: "+ yours" });
 
-  /* 03 · stat cards with gauges: the five calls' gaps on one ruler */
+  /* 03 · stat cards with gauges: the four calls' gaps, and their months summed, on one ruler */
   const pct = (v) => (v === 0 ? "0" : `${v > 0 ? "+" : "−"}${Math.abs(v)}%`);
   const card = (r, extra = {}) => {
     const g = gapPct(r.called, r.measured);
@@ -103,7 +102,7 @@ export function labBlocks() {
       { glyph: "clock", title: "Time", sub: "Hours booked, hours billed.", href: CALL.href },
     ] });
 
-  /* 07 · the blueprint sheet: the repeat-order call, week by week, and the five calls as a worklist */
+  /* 07 · the blueprint sheet: the repeat-order call, week by week, and the four calls as a worklist */
   const pathOpts = (w, h) => ({ w, h, title: "Repeat orders, called and measured, week by week",
     series: [{ values: c.path.called, style: "dash", end: `${n(c.called)} called`, endDy: 14 }, { values: c.path.measured, style: "line", end: `${n(c.measured)} measured`, endDy: -6 }],
     xTicks: [0, 5, 10, 15, 20, 25].map((i) => ({ i, t: `wk ${i}` })), yFmt: (v) => n(v) });

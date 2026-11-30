@@ -176,7 +176,7 @@ function drawAmazon() {
       (state.feePreview ? "The rate is each SKU's size tier, from your Fee Preview. "
         : "Without Fee Preview the size tier is assumed to be small standard, the lowest rate, so no figure here is overstated; add Fee Preview for your own tiers. ") +
       (out.low_exempt ? `${n(out.low_exempt)} SKU${out.low_exempt === 1 ? " is" : "s are"} left out as exempt (under 20 units shipped in 7 days, or marked exempt in your report). ` : "") +
-      "Not checked, because no report shows them: the exemptions for a new seller, a New Selection listing and stock auto-replenished through AWD. Each figure a month is an estimate at the last 30 days' pace.";
+      "Not checked, because the reports read here do not show them: the exemptions for a new seller, a New Selection listing and stock auto-replenished through AWD. Each figure a month is an estimate at the last 30 days' pace.";
     $("rows-low").innerHTML = out.low.slice(0, 15).map((l) => row([
       [esc(l.sku), "sku"], [esc(l.name), "name"], [l.dos.toFixed(1), "num"],
       [`${cents(l.rate)}<span class="basis">${esc(call.SCHEDULE.low_inventory_tier_label[l.tier] || "")}${/assumed/.test(l.tier_basis) ? ", assumed" : ""}</span>`, "num"],
