@@ -52,3 +52,24 @@ create index if not exists reading_events_reading on public.reading_events (read
 alter table public.reading_events enable row level security;
 
 revoke all on public.readings, public.reading_events from anon, authenticated;
+
+-- 4. A lost phone: every reading link a client has stops working at once (scripts/reading.mjs reissue
+--    mints the new one). Upload and consent links are left alone.
+create or replace function public.revoke_reading_tokens(p_client_id uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count integer;
+begin
+  update private.intake_tokens set revoked_at = now()
+   where client_id = p_client_id and purpose = 'reading' and revoked_at is null;
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+
+revoke execute on function public.revoke_reading_tokens(uuid) from public, anon, authenticated;
+grant execute on function public.revoke_reading_tokens(uuid) to service_role;

@@ -28,7 +28,9 @@ arithmetic and the rule. See the invented example at `/reading-example`.
 node scripts/tie-statement.mjs ...                # only when the statement came as photos
 node scripts/reading.mjs draft <statement.csv> --code <code> --owner <first name> [--photo] [--prices "Tune-up=89"]
 # open brands/<code>/black-box.html: his page, every rule, every sentence and who wrote it, what was held back
-node scripts/reading.mjs publish <code> --client <client uuid>   # prints the text to send
+node scripts/reading.mjs publish <code> --client <client uuid>   # names whose it is, and stops
+node scripts/reading.mjs publish <code> --yes     # sends it to that client for good; prints the text to send
+node scripts/reading.mjs reissue <code>           # a lost phone: his old link stops, a new one is printed
 node scripts/reading.mjs box <code>               # later: what he opened and tapped
 ```
 

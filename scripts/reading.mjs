@@ -13,10 +13,15 @@
  *       Lays wording over the code's sentences ({ "<finding id>": { "title": "...", "move": "..." } }),
  *       keeping only what lib/reading.js checkWords passes; prints what it refused and why.
  *
- *   node scripts/reading.mjs publish C --client <uuid>
+ *   node scripts/reading.mjs publish C --client <uuid> [--yes]
  *       Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. Refuses a reading whose sentences fail the
- *       audit. Saves it as the client's reading, mints his link (purpose "reading", 400 days) and
- *       prints the text to send from Hagen's phone. Run it again to send a new month: the link stays.
+ *       audit. Without --yes it names the client the folder is about to go to and stops; with it, saves
+ *       the reading, ties the folder to that client for good (client.json), mints his link (purpose
+ *       "reading", 400 days) and prints the text to send from Hagen's phone. A new month: the link stays.
+ *
+ *   node scripts/reading.mjs reissue C
+ *       A lost phone, or a link sent to the wrong person: every reading link of his stops, and a new one
+ *       is printed to send.
  *
  *   node scripts/reading.mjs box C
  *       Rewrites brands/C/black-box.html; with the env set and the reading published, adds what he
@@ -60,6 +65,25 @@ export function prices(text) {
     .map(([n, v]) => ({ name: n.trim(), cents: Math.round(Number(v) * 100) }));
 }
 
+/** The client row this folder belongs to: fixed at the first publish, never changed by a later --client. */
+function clientOf(d, given) {
+  const kept = existsSync(`${d}/client.json`) ? JSON.parse(readFileSync(`${d}/client.json`, "utf8")).client : null;
+  const asked = given && given !== true ? String(given) : null;
+  if (kept && asked && kept !== asked) throw new Error(`${d} belongs to client ${kept}, not ${asked}`);
+  if (!kept && !asked) throw new Error("--client <uuid> is the client row the link opens");
+  return kept ?? asked;
+}
+
+async function mint(c, client, day) {
+  const token = randomBytes(24).toString("base64url");
+  const r = await c.rpc("create_intake_token", { p_client_id: client, p_token_hash: createHash("sha256").update(token).digest("hex"),
+    p_label: `reading ${day}`, p_expires_at: new Date(Date.now() + 400 * 86400000).toISOString() });
+  if (r.error) throw new Error(r.error.message);
+  return `${SITE}/r/${token}`;
+}
+
+const textFor = (snap, url) => `${snap.owner ? `${snap.owner}, it's` : "It's"} Hagen at Hubricon. Your statement, read: ${url}`;
+
 async function db() {
   const missing = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"].filter((k) => !process.env[k]);
   if (missing.length) throw new Error(`set ${missing.join(" and ")} first`);
@@ -92,27 +116,37 @@ export async function main(argv) {
   }
   if (cmd === "publish") {
     const d = dir(x);
-    if (!a.client || a.client === true) throw new Error("--client <uuid> is the client row the link opens");
-    const snap = { ...JSON.parse(readFileSync(`${d}/reading.json`, "utf8")), approved: new Date().toISOString().slice(0, 10) };
+    const client = clientOf(d, a.client);
+    const snap = { ...JSON.parse(readFileSync(`${d}/reading.json`, "utf8")), sent: new Date().toISOString().slice(0, 10) };
     const problems = audit(snap);
     if (problems.length) return [`Not published: ${problems.length} sentence problem(s).`, ...problems];
     const c = await db();
-    const ins = await c.from("readings").insert({ client_id: a.client, snapshot: snap, sha256: sha(snap) }).select("id").single();
+    // one mistyped id would put this owner's statement behind another owner's link: Hagen sees whose it is first
+    const row = await c.from("clients").select("id, company_name").eq("id", client).single();
+    if (row.error || !row.data) throw new Error(`no client ${client}`);
+    if (!a.yes) return [`About to publish brands/${x} to ${row.data.company_name} (${client}).`, "Open black-box.html and his page first; if both are right, run again with --yes."];
+    writeFileSync(`${d}/client.json`, `${JSON.stringify({ client, company: row.data.company_name }, null, 2)}\n`);
+    const ins = await c.from("readings").insert({ client_id: client, snapshot: snap, sha256: sha(snap) }).select("id").single();
     if (ins.error) throw new Error(ins.error.message);
     const pub = existsSync(`${d}/published.json`) ? JSON.parse(readFileSync(`${d}/published.json`, "utf8")) : null;
-    let url = pub?.client === a.client ? pub.url : null;
-    if (!url) {
-      const token = randomBytes(24).toString("base64url");
-      const mint = await c.rpc("create_intake_token", { p_client_id: a.client, p_token_hash: createHash("sha256").update(token).digest("hex"),
-        p_label: `reading ${snap.approved}`, p_expires_at: new Date(Date.now() + 400 * 86400000).toISOString() });
-      if (mint.error) throw new Error(mint.error.message);
-      url = `${SITE}/r/${token}`;
-    }
-    writeFileSync(`${d}/published.json`, `${JSON.stringify({ client: a.client, reading: ins.data.id, url, sha: sha(snap), approved: snap.approved }, null, 2)}\n`);
-    write(d, snap, { published: { reading: ins.data.id, approved: snap.approved, url } });
-    const hi = snap.owner ? `${snap.owner}, it's` : "It's";
-    return ["Published. Text this from your phone:", "", `${hi} Hagen at Hubricon. Your statement, read: ${url}`, "",
-      `(${d}/published.json holds the link. It is his key: never paste it anywhere else.)`];
+    const url = pub?.client === client ? pub.url : await mint(c, client, snap.sent);
+    const at = new Date().toISOString();
+    writeFileSync(`${d}/published.json`, `${JSON.stringify({ client, reading: ins.data.id, url, sha: sha(snap), sent: snap.sent, at }, null, 2)}\n`);
+    write(d, snap, { published: { reading: ins.data.id, sent: snap.sent, url, at } });
+    return ["Published. Text this from your phone:", "", textFor(snap, url), "",
+      `(${d}/published.json holds the link. It is his key: never paste it anywhere else. Check his page from reading.html, not the link: opening the link counts as him opening it.)`];
+  }
+  if (cmd === "reissue") {
+    // a lost phone, or a link sent to the wrong person: every reading link he has stops, a new one starts
+    const d = dir(x);
+    const pub = JSON.parse(readFileSync(`${d}/published.json`, "utf8"));
+    const c = await db();
+    const off = await c.rpc("revoke_reading_tokens", { p_client_id: pub.client });
+    if (off.error) throw new Error(off.error.message);
+    const snap = JSON.parse(readFileSync(`${d}/reading.json`, "utf8"));
+    const url = await mint(c, pub.client, new Date().toISOString().slice(0, 10));
+    writeFileSync(`${d}/published.json`, `${JSON.stringify({ ...pub, url, at: new Date().toISOString() }, null, 2)}\n`);
+    return [`The old link is off (${off.data} link(s)). Text this from your phone:`, "", textFor(snap, url)];
   }
   if (cmd === "box") {
     const d = dir(x);
