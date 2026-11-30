@@ -108,6 +108,7 @@ html.returning #paid { display: block !important; }
               <span class="yours-drop-state" id="drop-state" role="status">A .csv file from your business checking. Read in this browser.</span>
             </label>
             <p class="cta-note" id="drop-tip">Choose the last 12 months if your bank allows it.</p>
+            <p class="cta-note" id="drop-invoices">Your invoices work too: your invoicing software's CSV, in the same box.</p>
             <noscript><p class="cta-note">This page reads your file with JavaScript. Turn it on to see your numbers.</p></noscript>
           </div>
         </div>
@@ -236,6 +237,13 @@ html.returning #paid { display: block !important; }
           <p class="yours-note" id="bank-read"></p>
         </div>
 
+        <div class="yours" id="invoices" hidden>
+          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · your invoices</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
+          <div class="yours-head"><h3>From your invoices</h3><span class="yours-note" id="invoices-from"></span></div>
+          <table class="yours-facts"><tbody id="invoices-facts"></tbody></table>
+          <p class="yours-note" id="invoices-read"></p>
+        </div>
+
         <div class="yours" id="reading" hidden>
           <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · your store's file</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
           <div class="yours-head"><h3>From your file</h3><span class="yours-note" id="reading-from"></span></div>
@@ -324,7 +332,7 @@ html.returning #paid { display: block !important; }
           <table class="yours-facts"><tbody id="paid-rows"></tbody></table>
           <div><button class="btn btn-lg" id="paid-send" type="button" hidden>Send my files <span class="arrow" aria-hidden="true">→</span></button></div>
           <div id="paid-zone"></div>
-          <p class="cta-note" id="paid-only" hidden>From a bank file, only the dates, descriptions and amounts are sent.</p>
+          <p class="cta-note" id="paid-only" hidden>From a bank file or your invoices, only the dates, descriptions and amounts are sent.</p>
           <p class="cta-note" id="paid-note">Send the .csv itself; unzip a .zip first. <span id="paid-orders-note">Names, addresses and phone numbers in the Orders file are never read.</span> <a id="paid-other" href="/intake">Any other file goes on your upload page.</a></p>
         </div>
 
@@ -368,7 +376,7 @@ html.returning #paid { display: block !important; }
     <div class="measure">
       <h2>Fair questions, short answers.</h2>
       <details class="fold"><summary>I already have ServiceTitan, a price book or a coach.</summary><div class="fold-body"><p>Keep them. Bring us their next tip: we seal it with its dollars and grade it on your numbers.</p></div></details>
-      <details class="fold"><summary>Won't a raise cost me jobs?</summary><div class="fold-body"><p>That's the call. We size it with a range, then count who said yes on your invoices.</p></div></details>
+      <details class="fold"><summary>Won't a raise cost me jobs?</summary><div class="fold-body"><p>That's the call. Sized with a range, then graded on your invoices: price paid and jobs done, before and after.</p></div></details>
       <details class="fold"><summary>Is my bank file safe?</summary><div class="fold-body"><p>Read in this browser until you pay. Then encrypted, used only for your calls, deleted when you ask.</p></div></details>
       <details class="fold"><summary>$1,000 a month is a lot.</summary><div class="fold-body"><p>You see your numbers free first, and pay from your first sealed call. Your Record grades every call after.</p></div></details>
     </div>

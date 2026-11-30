@@ -1,15 +1,15 @@
 // /start: one page, four states (the offer decisions of 27 and 29 Nov 2026: the referee).
-//   A, arrive:        drop the bank's CSV (or a Shopify or Amazon export), or type five numbers.
+//   A, arrive:        drop the bank's CSV (or invoices, or a Shopify or Amazon export), or type five numbers.
 //   B, their numbers: read in this browser, nothing uploaded, beside the pay button. Typed
 //                     numbers appear under the form as they are typed.
 //   C, card saved:    back from Stripe: send the files.
 //   D, not paid:      cancelled, open or expired: their numbers and the button again.
-// A file is read with File.text(): a bank statement by /lib/bank.js, a store's export by
-// /lib/call.js, both through /lib/start.js. A bank file is kept only as lib/bank.js read it
-// (dates, masked descriptions, amounts), never as dropped. Above the marker "after payment"
-// the only requests are the public rate card, the pay button and the payment check, and none
-// carries a file or a typed number; the upload is below it and runs only for a buyer the
-// server has said is paid, and a bank file goes up only as lib/bank.js's rewrite.
+// A file is read with File.text(): a bank statement or invoices by /lib/bank.js, a store's export
+// by /lib/call.js, all through /lib/start.js. A bank file or invoices are kept only as lib/bank.js
+// read them (dates, masked descriptions, amounts), never as dropped. Above the marker "after
+// payment" the only requests are the public rate card, the pay button and the payment check, and
+// none carries a file or a typed number; the upload is below it and runs only for a buyer the
+// server has said is paid, and a bank file or invoices go up only as lib/bank.js's rewrite.
 import * as start from "/lib/start.js";
 
 const $ = (id) => document.getElementById(id);
@@ -20,11 +20,14 @@ const KEY_SESSION = "hubricon_start_session";
 const KEY_PAID = "hubricon_start_paid";
 const DAY = 24 * 60 * 60 * 1000;
 
-const files = {};            // kind -> { name, parsed, text? } (a bank statement keeps no text)
+const files = {};            // kind -> { name, parsed, text? } (a bank statement or invoices keep no text)
+// the kinds kept only as lib/bank.js read them: dates, masked descriptions, amounts
+const READ_ONLY = new Set(["bank_statement", "invoices"]);
 let costShare = null;        // a store's typed cost share
 let pick = null;             // the product the visitor picked
 let model = null;            // a store's reading on screen
 let bankM = null;            // a bank statement's reading on screen
+let invM = null;             // the invoices' reading on screen
 let pricesM = null;          // the typed numbers, sized
 let rcNow = null;            // the rate card, once loaded (a store's reading needs it)
 let view = "arrive";
@@ -35,10 +38,10 @@ const urlKind = String(params.get("kind") || "").toLowerCase();
 /** Where they sell: the file decides once one is read, else the link they came by, else Shopify. */
 const platformNow = () => model?.platform ?? (files.fee_preview || files.inventory_health ? "amazon" : files.shopify_products || files.shopify_orders ? "shopify" : urlPlatform ?? "shopify");
 /** What the page has read: a bank statement, a store's export, or only typed numbers. */
-const routeNow = () => (files.bank_statement ? "bank"
+const routeNow = () => (files.bank_statement || files.invoices ? "bank"
   : files.shopify_products || files.shopify_orders || files.fee_preview || files.inventory_health ? platformNow()
   : pricesM ? "prices" : null);
-const fileRead = () => Boolean(bankM || model);
+const fileRead = () => Boolean(bankM || invM || model);
 
 // ------------------------------------------------------------- the rate card --
 const rateCard = fetch("/ratecard.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error(`rate card ${r.status}`))));
@@ -105,7 +108,9 @@ function place() {
   const slot = first ? "arrive-zone" : "numbers-zone";
   if (drop.parentElement.id !== slot) $(slot).prepend(drop);
   dropLabel.textContent = first ? ARRIVE_LABEL
-    : files.bank_statement ? "Drop a newer statement here to read it instead."
+    : files.bank_statement && !files.invoices ? "Drop your invoices here too, or a newer statement."
+    : files.invoices && !files.bank_statement ? "Drop your bank's CSV here too, or newer invoices."
+    : files.bank_statement ? "Drop a newer statement or newer invoices here."
     : model?.platform === "shopify" ? (files.shopify_orders ? "Drop a newer export here to read it instead." : "Add your Orders export here to see a month.")
     : model?.platform === "amazon" ? (files.inventory_health ? "Drop a newer report here to read it instead." : "Add Manage Inventory Health here to see the monthly fees.")
     : ARRIVE_LABEL;
@@ -143,18 +148,18 @@ async function readFiles(picked) {
     const kind = start.FILE_KINDS[got.kind];
     // One source at a time: a bank file clears a store's, and the other way round.
     for (const k of Object.keys(files)) if (start.FILE_KINDS[k].platform !== kind.platform) delete files[k];
-    // a bank statement is kept only as it was read: dates, masked descriptions, amounts
-    files[got.kind] = got.kind === "bank_statement" ? { name: file.name, parsed: got.parsed } : { name: file.name, text, parsed: got.parsed };
+    // a bank statement or invoices are kept only as read: dates, masked descriptions, amounts
+    files[got.kind] = READ_ONLY.has(got.kind) ? { name: file.name, parsed: got.parsed } : { name: file.name, text, parsed: got.parsed };
     if (kind.primary) pick = null;
     last = { ok: `${file.name}: ${start.doneLine(got.kind, got.parsed)}`, kind: got.kind };
   }
   drop.removeAttribute("aria-busy");
   if (last?.bad && !last.ok) zone(last.bad, "bad");
-  if (!files.shopify_products && !files.fee_preview && !files.bank_statement) {
+  if (!files.shopify_products && !files.fee_preview && !files.bank_statement && !files.invoices) {
     if (last?.ok) zone(`${last.ok}. ${files.shopify_orders ? "Now drop your Products export." : "Now drop your Fee Preview report."}`, "loaded");
     return;
   }
-  if (!files.bank_statement) {
+  if (!files.bank_statement && !files.invoices) {
     try { rcNow = await rateCard; } catch { zone(["This page could not load its rate card.", "Reload and drop the file again."], "bad"); return; }
   }
   if (last?.ok) zone(last.ok, "loaded");
@@ -189,28 +194,30 @@ pricesZone.addEventListener("input", () => {
 $("add-job").addEventListener("click", () => { $("more-jobs").hidden = false; $("add-job").hidden = true; $("job-3").focus(); });
 
 // ------------------------------------------------------------ their numbers --
-let foldsFor = null;          // the statement the folds were drawn for, so typing never closes them
+let foldsFor = null;          // the files the folds were drawn for, so typing never closes them
 function draw() {
   bankM = files.bank_statement ? start.bankModel(files.bank_statement) : null;
-  model = !bankM && rcNow && (files.shopify_products || files.fee_preview) ? start.readingModel(rcNow, files, { costShare, pick }) : null;
+  invM = files.invoices ? start.invoicesModel(files.invoices) : null;
+  model = !bankM && !invM && rcNow && (files.shopify_products || files.fee_preview) ? start.readingModel(rcNow, files, { costShare, pick }) : null;
   if (model) pick = model.pick;
   pricesM = start.pricesModel(readForm());
 
-  const head = bankM ? bankM.headline : model ? model.headline : start.HEADLINES.prices;
+  const head = bankM ? bankM.headline : invM ? invM.headline : model ? model.headline : start.HEADLINES.prices;
   // the money word in the five numbers' headline is the copy's one blue word
   $("numbers-head").innerHTML = head === start.HEADLINES.prices ? esc(head).replace(/ keep\.$/, ' <span class="money">keep</span>.') : esc(head);
-  $("numbers-line").textContent = bankM ? start.LINES.bank : model ? start.LINES.store : start.LINES.prices;
+  $("numbers-line").textContent = bankM ? start.LINES.bank : invM ? start.LINES.invoices : model ? start.LINES.store : start.LINES.prices;
 
-  // a bank statement
-  $("bank").hidden = !bankM;
-  if (bankM) {
-    $("bank-from").textContent = bankM.from;
-    $("bank-facts").innerHTML = facts(bankM.facts);
-    $("bank-read").textContent = `${bankM.read} ${bankM.notes.join(" ")}`;
+  // a bank statement, and invoices: each in its own block, read the same way
+  for (const [id, m] of [["bank", bankM], ["invoices", invM]]) {
+    $(id).hidden = !m;
+    if (!m) continue;
+    $(`${id}-from`).textContent = m.from;
+    $(`${id}-facts`).innerHTML = facts(m.facts);
+    $(`${id}-read`).textContent = `${m.read} ${m.notes.join(" ")}`;
   }
-  if (foldsFor !== files.bank_statement) {
-    foldsFor = files.bank_statement ?? null;
-    $("bank-folds").innerHTML = (bankM?.folds || []).map((f) => `<details class="fold" id="${esc(f.id)}"><summary>${esc(f.title)}</summary>`
+  if (foldsFor?.[0] !== files.bank_statement || foldsFor?.[1] !== files.invoices) {
+    foldsFor = [files.bank_statement, files.invoices];
+    $("bank-folds").innerHTML = [...(bankM?.folds || []), ...(invM?.folds || [])].map((f) => `<details class="fold" id="${esc(f.id)}"><summary>${esc(f.title)}</summary>`
       + `<div class="fold-body"><p>${esc(f.note)}</p><div class="table-scroll" tabindex="0"><table class="data">${table(f.head, f.rows)}</table></div></div></details>`).join("");
   }
 
@@ -229,7 +236,7 @@ function draw() {
   }
 
   // the first calls
-  const calls = start.firstMoves({ bank: bankM, prices: pricesM });
+  const calls = start.firstMoves({ bank: bankM, prices: pricesM, invoices: invM });
   $("calls").hidden = !calls.length;
   $("calls-list").innerHTML = calls.map((c) => `<li>${esc(c.text)} <span class="tone">${esc(c.grade)}</span></li>`).join("");
   place();
@@ -277,7 +284,7 @@ $("cost").addEventListener("input", () => {
 // ------------------------------------------------------- keeping the reading --
 // Written only when the visitor goes to the card page, so their numbers are here when
 // they come back (the line beside the button says so); kept a day at most, then deleted.
-// A bank statement is kept as lib/bank.js read it, never as dropped.
+// A bank statement or invoices are kept as lib/bank.js read them, never as dropped.
 const IDB = { name: "hubricon-start", store: "reading", key: "current" };
 function idb() {
   return new Promise((resolve, reject) => {
@@ -300,7 +307,7 @@ async function idbDo(mode, act) {
 async function keepReading() {
   try {
     await idbDo("readwrite", (s) => s.put({
-      files: Object.entries(files).map(([kind, f]) => (kind === "bank_statement" ? { kind, name: f.name, parsed: f.parsed } : { kind, name: f.name, text: f.text })),
+      files: Object.entries(files).map(([kind, f]) => (READ_ONLY.has(kind) ? { kind, name: f.name, parsed: f.parsed } : { kind, name: f.name, text: f.text })),
       prices: readForm(), costShare, pick, platform: platformNow(), route: routeNow(), saved_at: Date.now(),
     }, IDB.key));
     return true;
@@ -320,9 +327,9 @@ async function forgetReading() { try { await idbDo("readwrite", (s) => s.delete(
 async function restore(rec) {
   if (!rec) return false;
   for (const f of rec.files || []) {
-    if (f.kind === "bank_statement" && f.parsed?.rows) { files.bank_statement = { name: f.name, parsed: f.parsed }; continue; }
+    if (READ_ONLY.has(f.kind) && f.parsed?.rows) { files[f.kind] = { name: f.name, parsed: f.parsed }; continue; }
     const got = start.readExport(f.name, f.text ?? "");
-    if (got.kind && got.kind !== "bank_statement") files[got.kind] = { name: f.name, text: f.text, parsed: got.parsed };
+    if (got.kind && !READ_ONLY.has(got.kind)) files[got.kind] = { name: f.name, text: f.text, parsed: got.parsed };
   }
   if (rec.prices) fillForm(rec.prices);
   costShare = rec.costShare ?? null;
@@ -331,7 +338,7 @@ async function restore(rec) {
   if (files.shopify_products || files.fee_preview) { try { rcNow = await rateCard; } catch { return false; } }
   draw();
   if (!fileRead() && !pricesM) return false;
-  const main = files.bank_statement?.name || files.shopify_products?.name || files.fee_preview?.name;
+  const main = files.bank_statement?.name || files.invoices?.name || files.shopify_products?.name || files.fee_preview?.name;
   if (main) zone(`${main}: kept in this browser from your reading`, "loaded");
   return true;
 }
@@ -472,15 +479,15 @@ queueMicrotask(begin);
 // ---- after payment ----
 // Everything below runs only once GET /api/checkout-session has answered "paid" for this
 // browser's session: the upload of the files they send, to their own upload link. A bank
-// statement goes up only as lib/bank.js's rewrite (date, description with long digit runs
-// masked, amount), never the file as dropped.
+// statement or invoices go up only as lib/bank.js's rewrite (date, description with long
+// numbers masked, amount), never the file as dropped.
 const afterPayment = (() => {
   let token = null, platform = "shopify", lane = "shopify";
   const carried = {};     // report type -> { name, blob, period } kept from the reading
   const sent = {};        // report type -> "sending" | "sent" | an error sentence
   let cards = {};         // the server's word on each file, from GET /api/intake
   let timer = null;
-  const TYPE = { shopify_products: "shopify_products", shopify_orders: "shopify_orders", bank_statement: "bank_statement", price_list: "price_list" };
+  const TYPE = { shopify_products: "shopify_products", shopify_orders: "shopify_orders", bank_statement: "bank_statement", price_list: "price_list", invoices: "invoices" };
   const ROWS = {
     shopify: [
       [TYPE.shopify_products, "1. Products", "The export you already have."],
@@ -488,7 +495,8 @@ const afterPayment = (() => {
     ],
     bank: [
       [TYPE.bank_statement, "1. Bank statement", "Last 12 months, CSV."],
-      [TYPE.price_list, "2. Your five numbers, optional", "Typed on this page."],
+      [TYPE.invoices, "2. Invoices, optional", "Your invoicing software's export, last 12 months, CSV."],
+      [TYPE.price_list, "3. Your five numbers, optional", "Typed on this page."],
     ],
   };
   const MAX_BYTES = 52428800;
@@ -528,6 +536,8 @@ const afterPayment = (() => {
       setLine("paid-line-2", "Every call is checked by the founder before it reaches you.");
       const statement = rec?.files?.find((f) => f.kind === "bank_statement" && f.parsed?.rows);
       if (statement) carried[TYPE.bank_statement] = { name: statement.name, blob: csv(start.bankUpload(statement.parsed)), period: { period_start: statement.parsed.first, period_end: statement.parsed.last } };
+      const invoiced = rec?.files?.find((f) => f.kind === "invoices" && f.parsed?.rows);
+      if (invoiced) carried[TYPE.invoices] = { name: invoiced.name, blob: csv(start.invoicesUpload(invoiced.parsed)), period: { period_start: invoiced.parsed.first, period_end: invoiced.parsed.last } };
       if (rec?.prices && start.readPrices(rec.prices).jobs.length) carried[TYPE.price_list] = { name: "five-numbers.csv", blob: csv(start.pricesCsv(rec.prices)), period: { period_start: today() } };
     } else {
       $("paid-head").textContent = start.HEADLINES.paidShopify;
@@ -541,7 +551,7 @@ const afterPayment = (() => {
     $("paid-amazon").hidden = true;
     $("paid-only").hidden = lane !== "bank";
     $("paid-orders-note").hidden = lane === "bank";
-    moveZone("paid-zone", lane === "bank" ? "Drop your bank's CSV here." : "Drop your Products or Orders export here.");
+    moveZone("paid-zone", lane === "bank" ? "Drop your bank's CSV or your invoices here." : "Drop your Products or Orders export here.");
     // here a dropped file IS sent, and the zone says so (the free reading's promise ends at payment)
     zone("A .csv file. A file dropped here is sent to your own Hubricon upload.");
     render();
@@ -620,8 +630,12 @@ const afterPayment = (() => {
         // the rewrite, never the file as dropped: date, description (digit runs masked), amount
         zone(`${file.name}: ${start.doneLine(got.kind, got.parsed)}`, "loaded");
         await send(TYPE.bank_statement, file.name, csv(start.bankUpload(got.parsed)), { period_start: got.parsed.first, period_end: got.parsed.last });
+      } else if (got.kind === "invoices") {
+        // the same: the rewrite, never the file as dropped (the customer's columns stay here)
+        zone(`${file.name}: ${start.doneLine(got.kind, got.parsed)}`, "loaded");
+        await send(TYPE.invoices, file.name, csv(start.invoicesUpload(got.parsed)), { period_start: got.parsed.first, period_end: got.parsed.last });
       } else if (lane !== "shopify") {
-        zone(["This page takes your bank's CSV.", "Send any other file from your upload page, linked below."], "bad");
+        zone(["This page takes your bank's CSV and your invoices.", "Send any other file from your upload page, linked below."], "bad");
       } else if (got.kind === "shopify_products") {
         zone(`${file.name}: ${start.doneLine(got.kind, got.parsed)}`, "loaded");
         await send(TYPE.shopify_products, file.name, file, { period_start: today() });

@@ -11,6 +11,7 @@
 import { readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
 import { CALL, houseVisual } from "./site-blocks.mjs";
+import { firstMoves } from "../lib/start.js";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -125,6 +126,51 @@ export function storeRunLog(S = storeCalls()) {
 /* ------------------------------------------------------------- the referee, invented ---- */
 const rangeText = ([lo, hi]) => (lo === hi ? `+${usd(lo)}` : `+${usd(lo)}–${n(hi)}`);
 const landed = (call) => call.graded >= call.range[0] && call.graded <= call.range[1];
+// The file every Record export holds, which its own checker reads (engine cli.py, the export's README)
+export const RECORD_FILE = "record-seal.json";
+// What scripts/verify-record.mjs prints when a Record is intact, word for word (the test reads it there)
+export const CHECK_OK = "OK — every entry matches its seal, the chain is unbroken, every measurement answers its promise.";
+
+/**
+ * The calls /start would make first on the invented shop's bank file: lib/start.js firstMoves on the
+ * example's own figures (the charge that crept up, the card fees), so the count the reel states is
+ * the count the page's code makes. Its recurring charges are left out: firstMoves reaches them only
+ * when fewer calls come before.
+ */
+export function exampleFirstCalls(ex = json("data/referee-example.json")) {
+  const b = ex.bank, cents = (d) => Math.round(d * 100);
+  const analysis = {
+    rose: b.crept ? [{ payee: b.crept.vendor, fromCents: cents(b.crept.from), toCents: cents(b.crept.to), every: "every month",
+      perMonthCents: cents(b.crept.to - b.crept.from), lines: [] }] : [],
+    cardFees: { outCents: b.card_fees ? cents(b.card_fees.monthly * b.months) : 0, perMonthCents: b.card_fees ? cents(b.card_fees.monthly) : 0, lines: [] },
+    recurring: [],
+  };
+  return firstMoves({ bank: { analysis } });
+}
+
+/** The sealed price move, line by line: its count times its raise, less the jobs it assumes are lost at the new price. */
+function priceLedger(pm) {
+  const most = pm.per_month * (pm.to - pm.from);
+  const lost = pm.assumed_lost * pm.to;
+  if (most !== pm.range[1]) throw new Error("referee example: the price move's top of range is its count times its raise");
+  if (most - lost !== pm.range[0]) throw new Error("referee example: the price move's bottom of range is its top less the jobs it assumes lost, at the new price");
+  return [
+    { glyph: "receipt", what: `${pm.per_month} ${pm.job.toLowerCase()}s a month`, eff: `${usd(pm.from)} to ${usd(pm.to)}` },
+    { glyph: "plus", what: `${usd(pm.to - pm.from)} more on each`, eff: `+${usd(most)} at most`, money: true },
+    { glyph: "users", what: `If ${pm.assumed_lost} fewer are booked, at ${usd(pm.to)}`, eff: `−${usd(lost)}`, money: true },
+  ];
+}
+
+/** The check of the invented shop's Record, as /verify shows it: one called entry and one measured entry a call. */
+function checkLines(R) {
+  return [
+    { p: "›", t: `${n(R.rows.length * 2)} entries: ${n(R.rows.length)} called, ${n(R.rows.length)} measured` },
+    { p: "✓", tone: "ok", t: "each entry matches its seal" },
+    { p: "✓", tone: "ok", t: "each grade answers the call it claims to" },
+    { p: "✓", tone: "ok", t: "in the order sealed, nothing taken out" },
+    { p: "✓", tone: "ok", t: "Intact" },
+  ];
+}
 /** The invented A/C shop's calls, graded: what each landed, and how many landed in range. A hit's mark
     speaks for itself (the legend says what ✓ means); a miss prints how far it fell. */
 export function refereeCalls(ex = json("data/referee-example.json")) {
@@ -139,28 +185,23 @@ export function refereeCalls(ex = json("data/referee-example.json")) {
 export function refereeReel({ id = "reel-referee", ex = json("data/referee-example.json"), still = 2 } = {}) {
   const b = ex.bank, pm = ex.price_move, R = refereeCalls(ex);
   const up = b.crept.to - b.crept.from;
-  const most = pm.per_month * (pm.to - pm.from);
-  if (most !== pm.range[1]) throw new Error("referee example: the price move's top of range is its count times its raise");
+  const first = exampleFirstCalls(ex);
   return V.reel({
     id, label: ex.label, fig: "Fig. 01", still,
     screens: [
+      // each line is a kind of thing lib/bank.js finds in a bank file; the count is lib/start.js's
       { kind: "log", step: "Read", url: "hubricon.com/portal",
         loading: { title: `Reading ${b.file}`, done: "✓ read", steps: [`${b.months} months`, `${n(b.lines)} lines`, "date · description · amount"] },
         lines: [
           { p: "›", t: `${b.recurring.count} recurring charges, ${usd(b.recurring.monthly)} a month` },
           { p: "↑", tone: "ok", t: `${b.crept.vendor}: ${usd(b.crept.from)} to ${usd(b.crept.to)} a month, up ${usd(up)}` },
-          { p: "›", t: `${b.duplicate.vendor}: ${usd(b.duplicate.monthly)} a month, beside the first` },
           { p: "›", t: `Card processing: ${usd(b.card_fees.monthly)} a month to ${b.card_fees.processor}` },
-          { p: "›", tone: "quiet", t: `${R.rows.length} calls to make first` },
+          { p: "›", tone: "quiet", t: `${first.length} calls to make first` },
         ],
         caption: [`${Word(b.recurring.count)} charges come back every month.`, `One crept up ${usd(up)} a month.`] },
       { kind: "ledger", step: "Sealed", url: "hubricon.com/portal", head: ["Line", "Effect"],
         figure: { value: rangeText(pm.range), from: 0, money: true, k: "a month, called before the price changed" },
-        lines: [
-          { glyph: "receipt", what: `${pm.per_month} ${pm.job.toLowerCase()}s a month`, eff: `${usd(pm.from)} to ${usd(pm.to)}` },
-          { glyph: "plus", what: `${usd(pm.to - pm.from)} more on each`, eff: `+${usd(most)} at most`, money: true },
-          { glyph: "users", what: "A few customers say no", eff: `−${usd(most - pm.range[0])} at worst`, money: true },
-        ],
+        lines: priceLedger(pm),
         total: { what: "Sealed range", value: rangeText(pm.range), money: true },
         caption: ["Sealed with its dollars and its range,", "before a single price changed."] },
       { kind: "table", step: "Graded", url: "hubricon.com/portal", head: ["The call", "Called before", "Graded after", "Landed?"],
@@ -168,14 +209,8 @@ export function refereeReel({ id = "reel-referee", ex = json("data/referee-examp
         marks: { hit: "Landed in its range", miss: "Missed its range" }, legend: "✓ landed in its range · ✗ missed it · dollars kept a month",
         caption: [`${Word(R.hits)} of ${word(R.rows.length)} calls landed in range.`, `The miss${R.misses === 1 ? "" : "es"} stay${R.misses === 1 ? "s" : ""} on the Record.`] },
       { kind: "log", step: "Checked", url: "hubricon.com/verify",
-        loading: { title: `Checking ${ex.record_export}`, done: "✓ intact", steps: ["read in this browser", "nothing uploaded"] },
-        lines: [
-          { p: "›", t: `${R.rows.length} calls, ${R.rows.length} grades` },
-          { p: "✓", tone: "ok", t: "each entry matches its seal" },
-          { p: "✓", tone: "ok", t: "each grade answers the call it claims to" },
-          { p: "✓", tone: "ok", t: "in the order sealed, nothing taken out" },
-          { p: "✓", tone: "ok", t: "Intact" },
-        ],
+        loading: { title: `Checking ${RECORD_FILE}`, done: "✓ intact", steps: ["read in this browser", "nothing uploaded"] },
+        lines: checkLines(R),
         caption: ["Anyone holding the Record can check it", "at hubricon.com/verify."] },
     ],
   });
@@ -256,14 +291,21 @@ export function recordFrame({ ex = json("data/referee-example.json"), fig = "" }
       caption: [`${Word(R.hits)} of ${word(R.rows.length)} calls landed in range.`, `The miss${R.misses === 1 ? "" : "es"} stay${R.misses === 1 ? "s" : ""} on the Record.`] },
   });
 }
-/** The kinds of grade, each saying how it is known (referee-copy.md, part 4). */
+/**
+ * The kinds of grade, each saying how it is known (referee-copy.md, part 4). A price is read from
+ * invoices, which count the price paid and the jobs done; a customer who said no leaves none. A new
+ * card rate is isolated: the fee moves with how much is paid by card, so the grade is the rate on the
+ * next statement (fees over card sales) times the card sales taken, never the bill alone.
+ */
 export const GRADES = [
   { k: "Direct", glyph: "check", t: "The charge stopped.", s: "Read on your next statement: a cut shows as a debit that drops or stops." },
-  { k: "Price realised", glyph: "receipt", t: "What customers paid.", s: "Read from your invoices: what each job sold for, and how many said yes." },
+  { k: "Isolated", glyph: "card", t: "The rate, not the bill.", s: "A new card rate: your next statement's fees over card sales, times the sales you took." },
+  { k: "Price realised", glyph: "receipt", t: "What customers paid.", s: "Read from your invoices: what each job sold for, and how many were done, before and after." },
   { k: "Forecast check", glyph: "scale", t: "Inside the range, or out.", s: "Your numbers landed inside the sealed range, or outside it. Either way it stays." },
 ];
 export function gradeCards(items = GRADES) {
-  return `<div class="meters kinds">${items.map((g, i) => `
+  // three fit the three-column grid; four sit on the stat cards' own four columns
+  return `<div class="meters${items.length === 3 ? " kinds" : ""}">${items.map((g, i) => `
   <article class="mcard" data-v-play style="--i:${i}">
     <p class="mcard-k"><span>${esc(g.k)}</span>${V.gtile(g.glyph, { tone: i === 0 ? "ink" : "paper", size: "s" })}</p>
     <p class="mcard-t">${esc(g.t)}</p>
@@ -281,29 +323,30 @@ export function stepCards(items) {
 export function closeBlock(cta) {
   return V.closeCard({ title: `See which one ${V.chip("paid.", { money: true })}`, button: { label: CALL.label, href: CALL.href, cta }, note: priceLine() });
 }
-/** The check, as a terminal: what /verify and the export's own checker do, on the invented shop's Record. */
+/**
+ * The check, as a terminal: what the export's own checker does, run in an export's folder on the file
+ * every export holds (RECORD_FILE), so the command the button copies is the one that works on any
+ * client's export. Its log is what the checker prints, on the invented shop's Record.
+ */
 export function checkTerminal(ex = json("data/referee-example.json")) {
   const R = refereeCalls(ex);
-  const zip = ex.record_export.replace(/\.json$/, ".zip");
+  const cmd = `node verify-record.mjs ${RECORD_FILE}`;
   return V.terminal({
-    bar: ["verify-record.mjs", ex.record_export, "intact"], about: `node verify-record.mjs ${zip}`,
+    bar: ["verify-record.mjs", RECORD_FILE, "intact"], about: cmd,
     title: "Don't trust us. Check us.",
-    body: "Every Record export carries its own checker. Run it, or drop the export on hubricon.com/verify: each entry against its seal, in the order sealed, nothing taken out.",
-    cmd: `node verify-record.mjs ${zip}`, link: { label: "Check a Record", href: "/verify" },
+    body: "Every Record export carries its own checker. Run it in the export's folder, or drop the export on hubricon.com/verify: each entry against its seal, in the order sealed, nothing taken out.",
+    cmd, link: { label: "Check a Record", href: "/verify" },
     list: { k: "what-it-checks", items: [
       { t: "Each entry against its seal", s: "A call says today what it said the moment it was sealed, before its email went out." },
       { t: "The order it was sealed in", s: "Entries in the order they were sealed, with nothing taken out." },
       { t: "Each grade against its call", s: "Every grade answers the call it claims to, and says how it is known." },
     ] },
+    // the checker's own lines (scripts/verify-record.mjs main): the count, then OK
     log: { k: "check.log", n: `${R.rows.length * 2} entries`, lines: [
-      { p: "›", t: `${ex.record_export}: ${R.rows.length} calls, ${R.rows.length} grades` },
-      { p: "✓", tone: "ok", t: "each entry matches its seal" },
-      { p: "✓", tone: "ok", t: "in the order sealed, nothing taken out" },
-      { p: "✓", tone: "ok", t: "each grade answers the call it claims to" },
-      { p: "✓", tone: "ok", t: `${R.hits} landed in range, ${R.misses} missed, all kept` },
-      { p: "›", tone: "quiet", t: "Intact" },
+      { p: "›", t: `${R.rows.length * 2} entries: ${R.rows.length} called, ${R.rows.length} measured` },
+      { p: "✓", tone: "ok", t: CHECK_OK },
     ] },
-    status: ["INTACT", ex.record_export], label: ex.label,
+    status: ["INTACT", RECORD_FILE], label: ex.label,
   });
 }
 
@@ -312,17 +355,10 @@ export function checkTerminal(ex = json("data/referee-example.json")) {
     page's own facts, beside its head (.vsplit). */
 export function textPageBlocks() {
   const ex = json("data/referee-example.json"), R = refereeCalls(ex), pm = ex.price_move;
-  const most = pm.per_month * (pm.to - pm.from);
   return {
     "verify-visual": V.frame({ url: "hubricon.com/verify", label: ex.label, fig: "Fig. 01",
-      screen: { kind: "log", loading: { title: `Checking ${ex.record_export}`, done: "✓ intact", steps: ["read in this browser", "nothing uploaded"] },
-        lines: [
-          { p: "›", t: `${R.rows.length} calls, ${R.rows.length} grades` },
-          { p: "✓", tone: "ok", t: "each entry matches its seal" },
-          { p: "✓", tone: "ok", t: "each grade answers the call it claims to" },
-          { p: "✓", tone: "ok", t: "in the order sealed, nothing taken out" },
-          { p: "✓", tone: "ok", t: "Intact" },
-        ],
+      screen: { kind: "log", loading: { title: `Checking ${RECORD_FILE}`, done: "✓ intact", steps: ["read in this browser", "nothing uploaded"] },
+        lines: checkLines(R),
         caption: ["Drop in a Record export.", "This page recomputes all of it."] } }),
     "call-visual": V.frame({ url: "hubricon.com/call",
       screen: { kind: "log", loading: { title: "Reading your reports", done: "✓ priced", steps: ["read in this browser", "nothing uploaded"] },
@@ -348,11 +384,7 @@ export function textPageBlocks() {
     "manifesto-visual": V.frame({ url: "hubricon.com/portal", label: ex.label, fig: "Fig. 01",
       screen: { kind: "ledger", head: ["Line", "Effect"],
         figure: { value: `+${usd(pm.range[0])}–${n(pm.range[1])}`, money: true, k: "a month, written down before the price changed" },
-        lines: [
-          { glyph: "receipt", what: `${pm.per_month} ${pm.job.toLowerCase()}s a month`, eff: `${usd(pm.from)} to ${usd(pm.to)}` },
-          { glyph: "plus", what: `${usd(pm.to - pm.from)} more on each`, eff: `+${usd(most)} at most`, money: true },
-          { glyph: "users", what: "A few customers say no", eff: `−${usd(most - pm.range[0])} at worst`, money: true },
-        ],
+        lines: priceLedger(pm),
         total: { what: "Sealed range", value: `+${usd(pm.range[0])}–${n(pm.range[1])}`, money: true },
         caption: ["Written down with its dollars,", "before the move was made."] } }),
     // the manifesto's method, on one of the invented shop's calls: called, made, measured
@@ -444,7 +476,7 @@ export function offerBlocks() {
   </ol>
 </div>`,
     "offer-first": V.fullbleed({ id: "first", eyebrow: "The first calls", title: "We start where the grade comes fastest.", cards: [
-      { glyph: "receipt", title: "What you charge", sub: "Graded on what customers paid, over 4 to 8 weeks of invoices.", href: CALL.href, go: "Start here" },
+      { glyph: "receipt", title: "What you charge", sub: "Graded on 4 to 8 weeks of your invoices: the price paid and the jobs done.", href: CALL.href, go: "Start here" },
       { glyph: "card", title: "What you pay", sub: "Graded on your next statement.", href: CALL.href, go: "Start here" },
     ] }),
     "offer-grades": gradeCards(),

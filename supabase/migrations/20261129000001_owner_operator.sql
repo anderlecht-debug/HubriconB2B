@@ -16,13 +16,18 @@
 --    not written: the webhook answers Stripe with an error and Stripe retries,
 --    so apply this before /start sends "bank" or "prices" to production.
 --
--- 2. uploads.report_type admits their two files:
+-- 2. uploads.report_type admits their three files:
 --      bank_statement  exactly Date,Description,Amount: lib/bank.js's rewrite
---                      of the bank's CSV, every run of 6 or more digits in a
---                      description masked to its last 4
+--                      of the bank's CSV, every long number in a description
+--                      (a run of 6 or more digits, or a card number in groups)
+--                      masked to its last 4
 --      price_list      Job,Price,Jobs a month,Parts and labor share: the
 --                      numbers typed on /start (lib/start.js PRICE_LIST_HEADER)
---    No engine parser reads either. api/intake.js reads each in full the
+--      invoices        exactly Date,Description,Amount: lib/bank.js's rewrite
+--                      of any invoicing export (readInvoices): the day, the job
+--                      or customer, what it came to; what a price call is graded
+--                      on (the price paid and the jobs done, before and after)
+--    No engine parser reads any of them. api/intake.js reads each in full the
 --    moment it lands (lib/intake.js settleByHand): one that passes is marked
 --    'parsed' with its rows; one that does not, a statement with an account
 --    number in it included, is deleted from the store and marked 'failed'
@@ -43,4 +48,4 @@ alter table public.uploads add constraint uploads_report_type_check
                          'shopify_orders', 'shopify_products', 'shopify_inventory',
                          'shopify_payouts',
                          'meta_ads', 'google_ads_campaign', 'google_ads_search_terms',
-                         'bank_statement', 'price_list'));
+                         'bank_statement', 'price_list', 'invoices'));
