@@ -1022,7 +1022,7 @@ const P = (() => {
     }
     return { groups: g, latest, seen };
   }
-  const GRADE = { direct: "direct", isolated: "isolated", attributable: "attributable", none: "unmeasurable" };
+  const GRADE = { direct: "direct", isolated: "isolated", price_realised: "price realised", forecast_check: "forecast check", attributable: "attributable", none: "unmeasurable" };
 
   /* ── yours: the permissions terms §9 and §10 name, each its own yes ── */
   const CHANGE_BY_EMAIL = "Reply to any email from us to change this.";
@@ -1810,6 +1810,8 @@ function renderScore(c){
 const TIER = {
   direct: "confirmed by the platform's own record",
   isolated: "measured on the exact line the move named",
+  price_realised: "measured on the price paid and the jobs done, before and after",
+  forecast_check: "a forecast checked against what happened, nothing banked",
   attributable: "measured against a stated counterfactual",
   none: "not measurable, so nothing banked",
 };

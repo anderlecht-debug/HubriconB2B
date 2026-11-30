@@ -409,7 +409,7 @@ const CHECKS = {
   duplicate: "sealed once", double_entry: "the promise it answers", supersedes: "the correction", evidence: "the evidence",
   evidence_after: "the evidence", global: "the chain across clients", global_count: "the chain across clients", witness: "a witness",
 };
-const GRADE = { direct: "direct", isolated: "isolated", attributable: "attributable", unmeasurable: "unmeasurable" };
+const GRADE = { direct: "direct", isolated: "isolated", price_realised: "price realised", forecast_check: "forecast check", attributable: "attributable", unmeasurable: "unmeasurable" };
 
 /** What a pasted hash means, in words, given the Record and whether it checked out. */
 export function describeFind(state, raw) {

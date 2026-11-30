@@ -7,5 +7,5 @@
     "amazon"
   ],
   "charge_line": "Charged when your first sealed call arrives. Cancel online.",
-  "charge_line_note": "The card is saved at checkout and first charged at go-live, the day the client's first sealed call is delivered (lib/checkout.js trial, `hubricon golive`, the 14-day backstop; terms.html, the card plan). Since 29 Nov 2026."
+  "charge_line_note": "Checkout only saves the card (Stripe setup mode). The $1,000 monthly subscription is created when the client's first sealed call is delivered (`hubricon call`, go-live), so the first charge happens then. No delivered call within 14 days: nothing is ever charged. terms.html, the card plan. Since 29 Nov 2026."
 }
