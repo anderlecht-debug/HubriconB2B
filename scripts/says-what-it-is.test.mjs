@@ -34,13 +34,13 @@ const visible = (s) => words(s.replace(/<script[\s\S]*?<\/script>/g, " ").replac
 // Sentences whose job is to announce an absence. Not caught, on purpose: what we promise and do not
 // promise ("We do not promise a result"), whose data advises whom ("informs no other client"), and
 // the rules a dollar is counted by ("nothing found but not yet measured counts").
-const ABSENCE = /\bno (?:paying |real )?(?:clients?|customers)\b|\bnot a client\b|\bnot a result\b|\bno (?:measured|published|client) results?\b|\bzero (?:paying )?(?:clients|customers|published results)\b|\bhubricon is new\b|\bnew[.,:] no\b|\b(?:we )?says? (?:that|it|so) first\b|\bsaid first\b|\bnone will appear\b|\bwho else uses (?:this|it)\b|\bnobody yet\b|\b(?:clients|customers|results) yet\b|\bno (?:testimonials?|logos?)\b|\bwhy are there no\b|\b(?:isn't|is not|not) true yet\b|\bwhat is not true\b|\bnot real orders\b|\bnothing has been sealed on hubricon\b|\bcannot (?:prove )?yet\b|data-proof-pending/i;
+const ABSENCE = /\bno (?:paying |real )?(?:clients?|customers)\b|\bnot a client\b|\bnone (?:is|are) (?:a )?client\b|\bnot a result\b|\bno (?:measured|published|client) results?\b|\bzero (?:paying )?(?:clients|customers|published results)\b|\bhubricon is new\b|\bnew[.,:] no\b|\b(?:we )?says? (?:that|it|so) first\b|\bsaid first\b|\bnone will appear\b|\bwho else uses (?:this|it)\b|\bnobody yet\b|\b(?:clients|customers|results) yet\b|\bno (?:testimonials?|logos?)\b|\bwhy are there no\b|\b(?:isn't|is not|not) true yet\b|\bwhat is not true\b|\bnot real orders\b|\bnothing has been sealed on hubricon\b|\bcannot (?:prove )?yet\b|data-proof-pending/i;
 
 // Claims of clients, results or proof the site does not have.
 const CLAIM = /\btrusted by\b|\bas seen (?:in|on)\b|\bour (?:clients|customers)\b|\b\d[\d,]*\+? (?:happy |paying |active |satisfied )?clients\b|\bclients (?:say|love|saw|see|got|gained|made|saved|earned)\b|\b(?:proven|real|guaranteed|our) results\b|\bresults (?:speak|guaranteed)\b|\bproven (?:method|track record|to (?:work|save|earn|grow))\b|\bpaid on proof\b/i;
 
 // What a figure can be, said on its own screen. A new kind of figure adds its source here.
-const SOURCE = /^(?:Modeled (?:from public|on published) data|Modeled estimate|Estimate|Simulated(?: · \d+ suppliers)?|Monte Carlo · Simulated|An invented example|Invented example|USPS's published rates · An invented parcel|Amazon's schedule|Sample Record · invented for this page)$/;
+const SOURCE = /^(?:Modeled (?:from public|on published) data|Modeled estimate|Estimate|Simulated|Monte Carlo · Simulated|An invented example|Invented example|USPS's published rates · An invented parcel|Amazon's schedule|Sample Record · invented for this page)$/;
 
 const hits = (rx, s) => {
   const g = new RegExp(rx.source, "gi");
@@ -52,7 +52,8 @@ test("the checks catch what the founder named, and leave the terms alone", () =>
     "No paying client and no measured result on a real brand yet.", "Hubricon has no paying clients and has published no results. We say that first.",
     "Zero paying clients, zero published results", "None will appear until it is real.", "New. No clients or results yet.", "Hubricon is new.",
     "Who else uses this?", "Why are there no testimonials?", "No client results are published yet.", "What is not true yet.", "Nobody yet.",
-    '<span data-proof-pending>', "Simulated · 60 suppliers · Not real orders", "What the Seal proves, and what it cannot yet."]) {
+    '<span data-proof-pending>', "Simulated · 60 suppliers · Not real orders", "What the Seal proves, and what it cannot yet.",
+    "None is a client result."]) {
     assert.match(bad, ABSENCE, `"${bad}" announces an absence`);
   }
   for (const good of ["We do not promise a result.", "your data calibrates nothing and informs no other client", "Never used to advise another client.",
@@ -89,6 +90,28 @@ test("no page claims a client, a client's result, proof billing, a testimonial o
     assert.doesNotMatch(visible(s), /\b(?:client|customer|partner|brand)s?'? logos?\b|\blogo (?:strip|wall|bar|row)\b/i, `${f}: no logo strip`);
     for (const [tag] of s.matchAll(/<img\b[^>]*>/g)) assert.doesNotMatch(tag, /logo|client|customer|testimonial|trusted|partner/i, `${f}: ${tag}`);
   }
+});
+
+test("the lateness page and the late-supplier course show only figures the repo's own simulation makes (N3, N4)", () => {
+  // The pooled forecast (5.7 to 4.5 days, "+20 brands 4.0 days", 60 suppliers, 16,000 orders, −21%, the
+  // 0.67 correlation) was typed in from a simulation outside the repo, and 5.7 to 4.0 is the figure
+  // docs/agents/CONTEXT.md never quotes. assets/lateness-sim.mjs has no forecast and no pooling.
+  const banned = /\b5\.7\b|\b4\.5 ?d|\b4\.0 ?d|\b4\.2 ?d|\b6\.5 ?d|21%|16,000|60 (?:simulated )?suppliers|\b0\.67\b|\bpool(?:s|ed|ing)?\b/i;
+  for (const page of ["lateness.html", "learn/late-supplier.html"]) {
+    const v = visible(read(page));
+    assert.doesNotMatch(v, banned, `${page}: ${(v.match(banned) || [""])[0]}`);
+  }
+  assert.doesNotMatch(read("lateness.html"), /Fig\. 3|Forecast error per order/, "/lateness's pooled Fig. 3 is gone");
+  const js = read("assets/lateness.js");
+  assert.doesNotMatch(js, /MISS_SEASON|MISS_POOLED|o-free/, "the calculator rests only on the simulation's own lateness");
+  assert.doesNotMatch(read("data/learn-late-supplier.json"), /pool|forecast_error|miss/i, "the course's data holds no forecast error");
+  // N4: the page says what its report does: lateness against the promise, by order and by month
+  const l = visible(read("lateness.html"));
+  for (const said of ["each supplier's real ready date against the date it promised, by order and by month",
+    "Send opens an email to Hagen with your rows in it.", "Figures on this page are Simulated"]) assert.ok(l.includes(said), said);
+  assert.doesNotMatch(l, /pooled reading|tested on 60|how well the engine would have called it|prove it with your numbers/i);
+  // N5: no claim about what nobody does, and no chips naming an absence
+  assert.doesNotMatch(l, /\bnobody\b|No tracker|No index|No insurance/);
 });
 
 test("every proof screen names its source, and says nothing else", () => {

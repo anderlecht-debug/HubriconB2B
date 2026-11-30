@@ -68,7 +68,9 @@ test("every simulated figure on the page is labelled as one, and its numbers com
   }
   assert.ok(page.includes(`>${data.typical.on_time}%</span>`), "lesson 1's on-time share is the data's");
   assert.ok(page.includes(data.about) === false && data.about.startsWith("Simulated by "), "the data file says what it is: simulated");
-  assert.match(page, /cut the average forecast miss from 5\.7 days to 4\.5\. That.s a simulation\.<\/p>/, "the pooling result is a simulation, and says so where it is given");
+  // N3 (red team, 29 Nov 2026): the pooled forecast figure was typed in from a simulation outside the
+  // repo, which nobody can re-run. The course keeps only figures this repo's simulation makes.
+  assert.doesNotMatch(page, /forecast miss|5\.7 days|to 4\.5\b|brands pooling|pool their order dates/, "no pooled-forecast figure the repo does not compute");
 });
 
 test("the worksheet the page links to exists", () => {
