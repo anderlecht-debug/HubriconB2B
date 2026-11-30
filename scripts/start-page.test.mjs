@@ -379,9 +379,11 @@ test("a bank statement on State B: every figure from the file, and says so", () 
   assert.deepEqual(chase.facts.map((x) => [x.k, x.v]), [
     ["Recurring charges", "10 charges, $13,618 a month"],
     ["Went up", "2 charges rose, $65 a month more than at the start of your file"],
-    ["Card fees", "$60 a month to Square"],
+    ["Card fees", "Square and Stripe deposited $24,534 a month"],
     ["Biggest payees", "Gusto $53,560 · Acme HVAC Supply $32,117 · Oakcliff Yard $14,400"],
   ]);
+  // Square's $60 is its plan, never its card fees; the per-sale fee comes out before the deposit, so it is named, never counted
+  assert.equal(chase.facts[2].sub, "Square's plan, $60 every month, is billed whatever you sell. Square and Stripe pay out after taking their fee from each payment, so that fee is not a line here: their own statements show it. From your file.");
   assert.equal(chase.facts[1].sub, "The biggest: Lone Star Fleet Ins, $612 to $668 a month, since 04/05/2026. From your file.");
   assert.match(bankModelOf("MADE-UP-credit-union-checking.csv").read, /the account number included\.$/);
   assert.deepEqual(chase.folds.map((x) => x.id), ["fold-recurring", "fold-rose", "fold-processors", "fold-payees", "fold-months"]);
@@ -401,8 +403,9 @@ test("a bank statement on State B: every figure from the file, and says so", () 
   }
   const probe = start.bankModel({ name: "MADE-UP-probe.csv", parsed: bank.readStatement(`${lines.join("\n")}\n`) });
   const fee = probe.facts.find((x) => x.k === "Card fees");
-  assert.match(fee.v, /^\$6\d a month to Square$/, `only the plan: ${fee.v}`);
-  assert.equal(fee.sub, "Payroll and loan paid to a processor are not counted as fees. From your file.");
+  assert.match(fee.v, /^Square deposited \$[\d,]+ a month$/, `the deposits, never the plan as a fee: ${fee.v}`);
+  assert.equal(fee.sub, "Square's plan, $60 every month, is billed whatever you sell. Payroll and loan paid to a processor are not counted as fees. Square pays out after taking its fee from each payment, so that fee is not a line here: its own statement shows it. From your file.");
+  assert.ok(!start.firstMoves({ bank: probe }).some((c) => /new rate/.test(c.text)), "no new rate on a plan");
   assert.deepEqual(probe.facts.find((x) => x.k === "Went up").v, "No fixed charge stepped up and held", "the electric bill moved with use");
   assert.match(probe.folds.find((x) => x.id === "fold-processors").rows[0][2], /^\$33,200 payroll · \$3,600 loan$/);
   assert.ok(probe.folds.find((x) => x.id === "fold-recurring").rows.some((r) => r[0] === "Square Payroll (payroll)"));
@@ -450,20 +453,29 @@ test("the first calls: from the file and the typed numbers, worth what they show
   const both = start.firstMoves({ bank: m, prices: p });
   assert.deepEqual(both.map((c) => c.text), [
     "Lone Star Fleet Ins rose from $612 to $668 a month. The call: back to the old plan or cancel, worth $56 a month.",
-    "Card fees of $60 a month. The call: a new rate, sized against your processor's own statement.",
     "Your A/C tune-up price. The call: a raise sized with a range, $534 to $1,068 a month at the count you typed.",
+    "6 other recurring charges besides payroll, loans and utilities, $3,079 a month. The call: cut the ones you no longer use, each with its dollars.",
   ]);
   assert.deepEqual(both.map((c) => c.grade), ["Graded on your next statement.",
-    "Graded on your processor's next statement: the new rate, times your card sales.",
-    "Graded on invoices: price paid, jobs done, before and after."]);
-  // a card fee moves with how much is paid by card: its grade is the rate realised, never "direct" (R10)
-  assert.deepEqual(both.map((c) => c.kind), ["direct", "isolated", "price realised"]);
+    "Graded on invoices: price paid, jobs done, before and after.", "Graded on your next statement."]);
+  assert.deepEqual(both.map((c) => c.kind), ["direct", "price realised", "direct"]);
   assert.equal(both.length, start.MAX_FIRST_CALLS);
   assert.equal(both[0].lines.length, 4, "the charge before the rise and the three after it");
+  // a card fee moves with how much is paid by card: its grade is the rate realised, never "direct" (R10).
+  // Only per-sale fee lines a merchant account bills make that call; a processor's plan never does.
+  const merchant = ["Date,Description,Amount"];
+  for (const mo of ["01", "02", "03", "04"]) {
+    merchant.push(`2026-${mo}-02,MERCHANT BANKCD DES:DISCOUNT ID:1 INDN:MADEUP HVAC LLC CO ID:2 CCD,-412.00`,
+      `2026-${mo}-11,MERCHANT BANKCD DES:DEPOSIT ID:3 INDN:MADEUP HVAC LLC CO ID:2 CCD,15200.00`);
+  }
+  const fees = start.firstMoves({ bank: start.bankModel({ name: "MADE-UP-merchant.csv", parsed: bank.readStatement(`${merchant.join("\n")}\n`) }) })[0];
+  assert.equal(fees.kind, "isolated");
+  assert.equal(fees.grade, "Graded on your processor's next statement: the new rate, times your card sales.");
+  assert.equal(fees.lines.length, 4, "the four fee lines it rests on");
   // typed numbers alone: a call on each of the two largest jobs
   assert.deepEqual(start.firstMoves({ prices: p }).map((c) => c.kind), ["price realised", "price realised"]);
   // a statement alone: the price call asks for the five numbers
-  assert.match(start.firstMoves({ bank: m })[2].text, /Type five numbers below to size it\.$/);
+  assert.match(start.firstMoves({ bank: m })[1].text, /Type five numbers below to size it\.$/);
   assert.deepEqual(start.firstMoves({}), []);
   for (const c of both) assert.ok(wordCount(`${c.text} ${c.grade}`) <= 32, `"${c.text}" is short`);
 });
@@ -526,10 +538,10 @@ test("the first calls from invoices: a raise sized at the count invoiced, graded
     assert.ok(wordCount(`${c.text} ${c.grade}`) <= 32, `"${c.text}" is short`);
   }
   assert.match(alone[0].text, /^Your A\/C tune-up price\./);
-  // with a statement: the charge that rose, the card fees, then one price, from the invoices
+  // with a statement: the charge that rose, then one price, from the invoices (Square's plan is no card-fee call)
   const both = start.firstMoves({ bank: bankModelOf("MADE-UP-chase-checking.csv"), invoices: inv });
-  assert.deepEqual(both.map((c) => c.kind), ["direct", "isolated", "price realised"]);
-  assert.match(both[2].text, /at the count invoiced\.$/);
+  assert.deepEqual(both.map((c) => c.kind), ["direct", "price realised", "direct"]);
+  assert.match(both[1].text, /at the count invoiced\.$/);
   // typed numbers come first: what the owner typed is what he asked about
   assert.match(start.firstMoves({ invoices: inv, prices: start.pricesModel(TUNE_UP) })[0].text, /at the count you typed\.$/);
   // invoices that name no job: the raise waits for five numbers

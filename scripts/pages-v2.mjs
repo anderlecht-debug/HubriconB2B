@@ -146,7 +146,10 @@ export function exampleFirstCalls(ex = json("data/referee-example.json")) {
   const analysis = {
     rose: b.crept ? [{ payee: b.crept.vendor, fromCents: cents(b.crept.from), toCents: cents(b.crept.to), every: "every month",
       perMonthCents: cents(b.crept.to - b.crept.from), lines: [] }] : [],
-    cardFees: { outCents: b.card_fees ? cents(b.card_fees.monthly * b.months) : 0, perMonthCents: b.card_fees ? cents(b.card_fees.monthly) : 0, lines: [] },
+    // the invented shop's processor bills its per-sale fees as lines (a merchant account), so they are
+    // per-sale card fees, never a plan (lib/bank.js PLAN_WORDS)
+    cardFees: { outCents: b.card_fees ? cents(b.card_fees.monthly * b.months) : 0, perMonthCents: b.card_fees ? cents(b.card_fees.monthly) : 0, lines: [],
+      saleCents: b.card_fees ? cents(b.card_fees.monthly * b.months) : 0, salePerMonthCents: b.card_fees ? cents(b.card_fees.monthly) : 0, saleLines: [] },
     recurring: [],
   };
   return firstMoves({ bank: { analysis } });

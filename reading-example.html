@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>An invented example: a reading — Hubricon</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/hubricon.css">
+<style>
+body { background: var(--paper); color: var(--ink); }
+.rd { width: min(36rem, 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: var(--s-5) var(--s-9); font-size: var(--t-20); line-height: 1.5; }
+.rd-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-6); }
+.rd-top .brand { font-family: var(--font-display); font-size: var(--t-24); color: var(--ink); text-decoration: none; }
+.rd-top small { font-size: var(--t-16); color: var(--ink-3); text-align: right; }
+.rd h1 { font-family: var(--font-display); font-size: clamp(1.75rem, 6vw, 2.25rem); line-height: 1.2; margin: var(--s-3) 0 var(--s-3); }
+.rd h2 { font-family: var(--font-mono); font-size: var(--t-14); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); margin: var(--s-8) 0 var(--s-4); }
+.rd p { margin: 0 0 var(--s-3); }
+.rd .sub { color: var(--ink-2); font-size: var(--t-18); }
+.rd-move { border: 2px solid var(--ink); border-radius: var(--radius-l); padding: var(--s-5); background: var(--paper); }
+.rd-move .k { font-family: var(--font-mono); font-size: var(--t-14); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); margin-bottom: var(--s-3); }
+.rd-move .what { font-size: var(--t-24); line-height: 1.3; font-weight: var(--strong); }
+.rd-move .worth { font-family: var(--font-display); font-size: clamp(2.75rem, 12vw, 3.25rem); line-height: 1.05; color: var(--blue); margin: var(--s-4) 0 var(--s-1); }
+.rd-move .note { color: var(--ink-3); font-size: var(--t-16); margin-bottom: var(--s-4); }
+.rd-move .do { font-size: var(--t-20); margin-bottom: var(--s-5); }
+.rd-btns { display: grid; gap: var(--s-3); margin-bottom: var(--s-4); }
+.rd-btns button { width: 100%; min-height: 56px; font: inherit; font-size: var(--t-20); border-radius: var(--radius); border: 2px solid var(--ink); cursor: pointer; }
+.rd-btns .yes { background: var(--ink); color: var(--paper); }
+.rd-btns .no { background: var(--paper); color: var(--ink); }
+.rd-btns button[disabled] { cursor: default; opacity: 0.55; }
+.rd-btns + .sub { margin-top: calc(-1 * var(--s-2)); }
+.rd-item { border-top: 1px solid var(--rule); padding-top: var(--s-5); margin-top: var(--s-5); }
+.rd-item .what { font-weight: var(--strong); font-size: var(--t-20); }
+.rd-item .todo { margin-top: var(--s-3); padding: var(--s-3) var(--s-4); background: var(--blue-wash); border-radius: var(--radius); }
+.rd details { margin-top: var(--s-3); }
+.rd summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-size: var(--t-18); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.rd details[open] > summary { text-decoration: none; font-weight: var(--strong); }
+.rd .depth { padding: var(--s-3) 0 var(--s-2) var(--s-4); border-left: 3px solid var(--rule-2); font-size: var(--t-18); }
+.rd .rows { list-style: none; margin: 0 0 var(--s-4); padding: 0; }
+.rd .rows li { padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
+.rd .rows .r1 { display: flex; justify-content: space-between; gap: var(--s-3); }
+.rd .rows .amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rd .rows .r2 { font-size: var(--t-14); color: var(--ink-3); overflow-wrap: anywhere; }
+.rd .rows .mark { color: var(--blue); font-weight: var(--strong); }
+.rd .math { font-family: var(--font-mono); font-size: var(--t-16); overflow-wrap: anywhere; }
+.rd .rule { color: var(--ink-2); font-size: var(--t-16); }
+.rd .next li { margin-bottom: var(--s-3); }
+.rd .every h3 { font-size: var(--t-18); margin: var(--s-5) 0 var(--s-2); }
+.rd-foot { margin-top: var(--s-8); color: var(--ink-3); font-size: var(--t-16); }
+.rd-foot a { color: inherit; }
+</style>
+</head>
+<body>
+<main class="rd">
+  <div class="rd-top"><a class="brand" href="/">Hubricon</a><small>Questions? Reply to Hagen's text.</small></div>
+  
+  <p><span class="label label-box">An invented example</span></p><p class="sub">A made-up A/C shop's bank file, read on 2026-07-01. On a real page every figure is from the owner's own statement.</p>
+  <h1>Ray, here's what your bank statement shows.</h1>
+  <p class="sub">Hubricon read all 340 lines, January 1, 2026 to June 30, 2026.</p>
+
+  <h2>This week</h2>
+  <section class="rd-move" id="rose-lone-star-fleet-ins">
+    <p class="what">Lone Star Fleet Ins went from $612 to $668 a month in April.</p>
+    <p class="worth">$672 a year</p><p class="note">if it stays there</p>
+    
+    
+    <p class="do">Call Lone Star Fleet Ins. Ask what changed: the price, or what the bill covers. If it&#39;s the price, ask to go back to $612, then get one other quote.</p>
+    <div class="rd-btns"><button class="yes" type="button" disabled>I'll do it</button><button class="no" type="button" disabled>Not this one</button></div>
+      <p class="sub">On your own page, these tell Hagen.</p>
+    
+      <details><summary>Why we say this</summary><div class="depth"><p>Your statement shows $612 to Lone Star Fleet Ins on Jan 5, Feb 5 and Mar 5.</p><p>Then $668 on Apr 5, May 5 and Jun 5.</p><p>Nothing on the line says why. Asking costs one phone call.</p><p>Send Hagen your next statement and he&#39;ll check it: $612 or less means the move landed.</p></div></details>
+      <details><summary>Show me the lines</summary><div class="depth">
+        <p class="sub">From the made-up shop&#39;s Chase business checking, January 1, 2026 to June 30, 2026.</p>
+        <ul class="rows"><li><div class="r1"><span>Jan 5 · Lone Star Fleet Ins</span><span class="amt">−$612.00</span></div><details class="r2"><summary>Line 333 of your statement</summary>ORIG CO NAME:LONE STAR FLEET INS ORIG ID:****0430 DESC DATE:****0105 CO ENTRY DESCR:INS PREM SEC:PPD TRACE#:****0045 EED:****0105 IND ID:****9890 IND NAME:MADEUP HVAC LLC TRN: ****8240TC</details></li><li><div class="r1"><span>Feb 5 · Lone Star Fleet Ins</span><span class="amt">−$612.00</span></div><details class="r2"><summary>Line 275 of your statement</summary>ORIG CO NAME:LONE STAR FLEET INS ORIG ID:****3197 DESC DATE:****0205 CO ENTRY DESCR:INS PREM SEC:PPD TRACE#:****3553 EED:****0205 IND ID:****1545 IND NAME:MADEUP HVAC LLC TRN: ****7720TC</details></li><li><div class="r1"><span>Mar 5 · Lone Star Fleet Ins</span><span class="amt">−$612.00</span></div><details class="r2"><summary>Line 221 of your statement</summary>ORIG CO NAME:LONE STAR FLEET INS ORIG ID:****7131 DESC DATE:****0305 CO ENTRY DESCR:INS PREM SEC:PPD TRACE#:****2574 EED:****0305 IND ID:****2018 IND NAME:MADEUP HVAC LLC TRN: ****6027TC</details></li><li><div class="r1"><span>Apr 5 · Lone Star Fleet Ins <span class="mark">← went up</span></span><span class="amt">−$668.00</span></div><details class="r2"><summary>Line 158 of your statement</summary>ORIG CO NAME:LONE STAR FLEET INS ORIG ID:****8474 DESC DATE:****0405 CO ENTRY DESCR:INS PREM SEC:PPD TRACE#:****4857 EED:****0405 IND ID:****3787 IND NAME:MADEUP HVAC LLC TRN: ****5101TC</details></li><li><div class="r1"><span>May 5 · Lone Star Fleet Ins</span><span class="amt">−$668.00</span></div><details class="r2"><summary>Line 105 of your statement</summary>ORIG CO NAME:LONE STAR FLEET INS ORIG ID:****4741 DESC DATE:****0505 CO ENTRY DESCR:INS PREM SEC:PPD TRACE#:****8874 EED:****0505 IND ID:****4547 IND NAME:MADEUP HVAC LLC TRN: ****5625TC</details></li><li><div class="r1"><span>Jun 5 · Lone Star Fleet Ins</span><span class="amt">−$668.00</span></div><details class="r2"><summary>Line 43 of your statement</summary>ORIG CO NAME:LONE STAR FLEET INS ORIG ID:****8720 DESC DATE:****0605 CO ENTRY DESCR:INS PREM SEC:PPD TRACE#:****6676 EED:****0605 IND ID:****0965 IND NAME:MADEUP HVAC LLC TRN: ****4517TC</details></li></ul>
+        <p class="k">The arithmetic</p><p class="math">$668.00 − $612.00 = $56.00 a month.</p><p class="math">$56.00 × 12 = $672 a year, if it stays there.</p>
+        <p class="rule">The rule: A charge rose when the same amount came at least twice, then stepped up and held at least twice; bills that move with use (power, water, fuel), payroll and loans never count.</p>
+        
+      </div></details>
+  </section>
+
+  <h2>What your statement shows</h2><div class="rd-item" id="short-month">
+      <p class="what">In May, $7,458 more went out than came in.</p>
+      <p>May had three Gusto paydays, your biggest month at Acme HVAC Supply ($8,547) and your slowest deposits.</p>
+      
+      <p>The next month with three paydays is October 2026, if Gusto keeps paying every 2 weeks. That&#39;s $4,120 more payroll than a month with two.</p>
+      <p class="todo">Put $4,120 aside before October.</p>
+      
+      
+      <details><summary>Why we say this</summary><div class="depth"><p>May: $21,286 came in and $28,744 went out.</p><p>Money you moved to your own accounts is left out: it&#39;s still yours.</p><p>The paydays ahead are counted from your own Gusto dates, every 2 weeks.</p></div></details>
+      <details><summary>Show me the lines</summary><div class="depth">
+        <p class="sub">From the made-up shop&#39;s Chase business checking, January 1, 2026 to June 30, 2026.</p>
+        <ul class="rows"><li><div class="r1"><span>May 1 · Acme HVAC Supply</span><span class="amt">−$1,087.63</span></div><details class="r2"><summary>Line 110 of your statement</summary>CARD PURCHASE 05/01 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>May 1 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 112 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****5091 DESC DATE:****0501 CO ENTRY DESCR:NET SEC:PPD TRACE#:****7011 EED:****0501 IND ID:****7307 IND NAME:MADEUP HVAC LLC TRN: ****0038TC</details></li><li><div class="r1"><span>May 10 · Acme HVAC Supply</span><span class="amt">−$2,078.73</span></div><details class="r2"><summary>Line 97 of your statement</summary>CARD PURCHASE 05/10 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>May 15 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 88 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****0144 DESC DATE:****0515 CO ENTRY DESCR:NET SEC:PPD TRACE#:****6552 EED:****0515 IND ID:****8091 IND NAME:MADEUP HVAC LLC TRN: ****7019TC</details></li><li><div class="r1"><span>May 16 · Acme HVAC Supply</span><span class="amt">−$1,473.42</span></div><details class="r2"><summary>Line 84 of your statement</summary>CARD PURCHASE 05/16 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>May 22 · Acme HVAC Supply</span><span class="amt">−$2,544.52</span></div><details class="r2"><summary>Line 74 of your statement</summary>CARD PURCHASE 05/22 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>May 25 · Acme HVAC Supply</span><span class="amt">−$1,362.98</span></div><details class="r2"><summary>Line 71 of your statement</summary>CARD PURCHASE 05/25 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>May 29 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 59 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****3004 DESC DATE:****0529 CO ENTRY DESCR:NET SEC:PPD TRACE#:****4741 EED:****0529 IND ID:****3864 IND NAME:MADEUP HVAC LLC TRN: ****4347TC</details></li></ul>
+        <p class="k">The arithmetic</p><p class="math">$21,286.49 in − $28,744.33 out = −$7,457.84.</p><p class="math">Gusto paid on May 1, May 15 and May 29: $12,360.00.</p><p class="math">Acme HVAC Supply in May: $8,547.28, against $5,352.87 in an average month here.</p><p class="math">Money in, May: $21,286.49, against $27,727.69 in an average month here.</p>
+        <p class="rule">The rule: A whole month where money out (moves to his own accounts left out) beat money in by $500 or more and by 5% of that month&#39;s deposits; the worst one. Spending more than came in, never a claim that the account ran short.</p>
+        
+      </div></details>
+    </div><div class="rd-item" id="card-deposits">
+      <p class="what">Most of your money comes in through Square and Stripe.</p>
+      <p>$145,895 came in through Square and Stripe: $88 of every $100. They pay out after taking their fee from each payment, so that fee is on their own statements.</p>
+      
+      
+      
+      <p class="todo">Text Hagen your Square statement. He&#39;ll tell you where it is in your Square account.</p>
+      
+      <details><summary>Why we say this</summary><div class="depth"><p>Your bank gets what&#39;s left after the fee. The fee itself is on the processor&#39;s statement, and that&#39;s where your card rate is.</p></div></details>
+      <details><summary>Show me the lines</summary><div class="depth">
+        <p class="sub">From the made-up shop&#39;s Chase business checking, January 1, 2026 to June 30, 2026.</p>
+        <ul class="rows"><li><div class="r1"><span>Jan 1 · Square</span><span class="amt">$1,347.79</span></div><details class="r2"><summary>Line 339 of your statement</summary>ORIG CO NAME:SQUARE INC ORIG ID:****7244 DESC DATE:****0101 CO ENTRY DESCR:SQ****0101 SEC:CCD TRACE#:****4153 EED:****0101 IND ID:****8233 IND NAME:MADEUP HVAC LLC TRN: ****3200TC</details></li><li><div class="r1"><span>Jan 2 · Square</span><span class="amt">$1,670.72</span></div><details class="r2"><summary>Line 337 of your statement</summary>ORIG CO NAME:SQUARE INC ORIG ID:****1333 DESC DATE:****0102 CO ENTRY DESCR:SQ****0102 SEC:CCD TRACE#:****3255 EED:****0102 IND ID:****4521 IND NAME:MADEUP HVAC LLC TRN: ****2464TC</details></li><li><div class="r1"><span>Jan 5 · Square</span><span class="amt">$1,575.59</span></div><details class="r2"><summary>Line 332 of your statement</summary>ORIG CO NAME:SQUARE INC ORIG ID:****9346 DESC DATE:****0105 CO ENTRY DESCR:SQ****0105 SEC:CCD TRACE#:****7661 EED:****0105 IND ID:****7296 IND NAME:MADEUP HVAC LLC TRN: ****6779TC</details></li><li><div class="r1"><span>Jan 6 · Square</span><span class="amt">$1,545.03</span></div><details class="r2"><summary>Line 329 of your statement</summary>ORIG CO NAME:SQUARE INC ORIG ID:****6518 DESC DATE:****0106 CO ENTRY DESCR:SQ****0106 SEC:CCD TRACE#:****5290 EED:****0106 IND ID:****3824 IND NAME:MADEUP HVAC LLC TRN: ****1983TC</details></li><li><div class="r1"><span>Jan 7 · Stripe</span><span class="amt">$1,546.54</span></div><details class="r2"><summary>Line 327 of your statement</summary>ORIG CO NAME:STRIPE ORIG ID:****0636 DESC DATE:****0107 CO ENTRY DESCR:TRANSFER SEC:CCD TRACE#:****4887 EED:****0107 IND ID:****2378 IND NAME:MADEUP HVAC LLC TRN: ****5112TC</details></li><li><div class="r1"><span>Jan 7 · Square</span><span class="amt">$403.45</span></div><details class="r2"><summary>Line 328 of your statement</summary>ORIG CO NAME:SQUARE INC ORIG ID:****5763 DESC DATE:****0107 CO ENTRY DESCR:SQ****0107 SEC:CCD TRACE#:****1555 EED:****0107 IND ID:****0752 IND NAME:MADEUP HVAC LLC TRN: ****1514TC</details></li><li><div class="r1"><span>Jan 12 · Square</span><span class="amt">$1,277.87</span></div><details class="r2"><summary>Line 322 of your statement</summary>ORIG CO NAME:SQUARE INC ORIG ID:****5872 DESC DATE:****0112 CO ENTRY DESCR:SQ****0112 SEC:CCD TRACE#:****3169 EED:****0112 IND ID:****9114 IND NAME:MADEUP HVAC LLC TRN: ****8356TC</details></li><li><div class="r1"><span>Jan 13 · Square</span><span class="amt">$569.29</span></div><details class="r2"><summary>Line 320 of your statement</summary>ORIG CO NAME:SQUARE INC ORIG ID:****7100 DESC DATE:****0113 CO ENTRY DESCR:SQ****0113 SEC:CCD TRACE#:****7168 EED:****0113 IND ID:****3946 IND NAME:MADEUP HVAC LLC TRN: ****1215TC</details></li><li><div class="r1"><span>Jan 14 · Stripe</span><span class="amt">$1,779.98</span></div><details class="r2"><summary>Line 317 of your statement</summary>ORIG CO NAME:STRIPE ORIG ID:****4642 DESC DATE:****0114 CO ENTRY DESCR:TRANSFER SEC:CCD TRACE#:****9191 EED:****0114 IND ID:****0031 IND NAME:MADEUP HVAC LLC TRN: ****4325TC</details></li><li><div class="r1"><span>Jan 14 · Square</span><span class="amt">$438.71</span></div><details class="r2"><summary>Line 318 of your statement</summary>ORIG CO NAME:SQUARE INC ORIG ID:****3235 DESC DATE:****0114 CO ENTRY DESCR:SQ****0114 SEC:CCD TRACE#:****2759 EED:****0114 IND ID:****0498 IND NAME:MADEUP HVAC LLC TRN: ****3874TC</details></li><li><div class="r1"><span>Jan 15 · Square</span><span class="amt">$1,043.23</span></div><details class="r2"><summary>Line 314 of your statement</summary>ORIG CO NAME:SQUARE INC ORIG ID:****7663 DESC DATE:****0115 CO ENTRY DESCR:SQ****0115 SEC:CCD TRACE#:****8900 EED:****0115 IND ID:****0260 IND NAME:MADEUP HVAC LLC TRN: ****6498TC</details></li><li><div class="r1"><span>Jan 16 · Square</span><span class="amt">$614.67</span></div><details class="r2"><summary>Line 311 of your statement</summary>ORIG CO NAME:SQUARE INC ORIG ID:****1483 DESC DATE:****0116 CO ENTRY DESCR:SQ****0116 SEC:CCD TRACE#:****4391 EED:****0116 IND ID:****7038 IND NAME:MADEUP HVAC LLC TRN: ****8454TC</details></li></ul><p class="sub">And 114 more lines like these.</p>
+        <p class="k">The arithmetic</p><p class="math">Square $113,037.54 + Stripe $32,857.67 = $145,895.21.</p><p class="math">$145,895.21 ÷ $166,366.16 money in = 87.7%.</p>
+        <p class="rule">The rule: Deposits from Square or Stripe, which pay out after taking their fee from each payment (lib/bank.js PAYS_OUT_NET).</p>
+        
+      </div></details>
+    </div><div class="rd-item" id="supply-house">
+      <p class="what">Of every $100 that came in, $19 went to Acme HVAC Supply.</p>
+      <p>$32,117 over 22 purchases.</p>
+      
+      
+      
+      
+      
+      <details><summary>Why we say this</summary><div class="depth"><p>Only Gusto got more of your money.</p><p>Your bank shows what you paid, not what each part cost. Your supply house bills show that.</p></div></details>
+      <details><summary>Show me the lines</summary><div class="depth">
+        <p class="sub">From the made-up shop&#39;s Chase business checking, January 1, 2026 to June 30, 2026.</p>
+        <ul class="rows"><li><div class="r1"><span>Jan 3 · Acme HVAC Supply</span><span class="amt">−$1,897.92</span></div><details class="r2"><summary>Line 336 of your statement</summary>CARD PURCHASE 01/03 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>Jan 15 · Acme HVAC Supply</span><span class="amt">−$629.20</span></div><details class="r2"><summary>Line 316 of your statement</summary>CARD PURCHASE 01/15 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>Jan 22 · Acme HVAC Supply</span><span class="amt">−$1,042.17</span></div><details class="r2"><summary>Line 300 of your statement</summary>CARD PURCHASE 01/22 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>Feb 2 · Acme HVAC Supply</span><span class="amt">−$2,510.80</span></div><details class="r2"><summary>Line 282 of your statement</summary>CARD PURCHASE 02/02 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>Feb 10 · Acme HVAC Supply</span><span class="amt">−$1,211.55</span></div><details class="r2"><summary>Line 266 of your statement</summary>CARD PURCHASE 02/10 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>Feb 21 · Acme HVAC Supply</span><span class="amt">−$371.56</span></div><details class="r2"><summary>Line 243 of your statement</summary>CARD PURCHASE 02/21 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>Mar 1 · Acme HVAC Supply</span><span class="amt">−$2,085.19</span></div><details class="r2"><summary>Line 229 of your statement</summary>CARD PURCHASE 03/01 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>Mar 6 · Acme HVAC Supply</span><span class="amt">−$1,269.30</span></div><details class="r2"><summary>Line 218 of your statement</summary>CARD PURCHASE 03/06 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>Mar 18 · Acme HVAC Supply</span><span class="amt">−$2,531.24</span></div><details class="r2"><summary>Line 194 of your statement</summary>CARD PURCHASE 03/18 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>Mar 26 · Acme HVAC Supply</span><span class="amt">−$1,770.36</span></div><details class="r2"><summary>Line 180 of your statement</summary>CARD PURCHASE 03/26 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>Apr 4 · Acme HVAC Supply</span><span class="amt">−$477.29</span></div><details class="r2"><summary>Line 159 of your statement</summary>CARD PURCHASE 04/04 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li><li><div class="r1"><span>Apr 10 · Acme HVAC Supply</span><span class="amt">−$2,500.02</span></div><details class="r2"><summary>Line 151 of your statement</summary>CARD PURCHASE 04/10 ACME HVAC SUPPLY #0412 GARLAND TX CARD 4417</details></li></ul><p class="sub">And 10 more lines like these.</p>
+        <p class="k">The arithmetic</p><p class="math">$32,117.19 ÷ $166,366.16 money in = 19.3%.</p>
+        <p class="rule">The rule: A supply house (by name, or named by the owner) with 3 purchases or more and 5% of money in or more.</p>
+        
+      </div></details>
+    </div>
+
+  <h2>Coming next</h2><ul class="next"><li><b>Your card rate.</b> From your Square statement. A photo by text is enough.</li><li><b>What Acme HVAC Supply charges you for each part.</b> From a few of their bills. A photo by text is enough.</li><li><b>Your prices.</b> From the five you tell Hagen. A photo by text is enough.</li></ul>
+
+  <h2>More from your statement</h2><div class="rd-item" id="rose-intuit">
+      <p class="what">Intuit went from $90 to $99 a month in March.</p>
+      
+      <p>$108 a year, if it stays there.</p>
+      
+      <p class="todo">Call Intuit. Ask what changed: the price, or what the bill covers. If it&#39;s the price, ask to go back to $90, then get one other quote.</p>
+      
+      
+      <details><summary>Why we say this</summary><div class="depth"><p>Your statement shows $90 to Intuit on Jan 20 and Feb 20.</p><p>Then $99 on Mar 20, Apr 20, May 20 and Jun 20.</p><p>Nothing on the line says why. Asking costs one phone call.</p><p>Send Hagen your next statement and he&#39;ll check it: $90 or less means the move landed.</p></div></details>
+      <details><summary>Show me the lines</summary><div class="depth">
+        <p class="sub">From the made-up shop&#39;s Chase business checking, January 1, 2026 to June 30, 2026.</p>
+        <ul class="rows"><li><div class="r1"><span>Jan 20 · Intuit</span><span class="amt">−$90.00</span></div><details class="r2"><summary>Line 305 of your statement</summary>RECURRING CARD PURCHASE 01/20 INTUIT *QBOOKS ONLINE CL.INTUIT.COM CA CARD 4417</details></li><li><div class="r1"><span>Feb 20 · Intuit</span><span class="amt">−$90.00</span></div><details class="r2"><summary>Line 245 of your statement</summary>RECURRING CARD PURCHASE 02/20 INTUIT *QBOOKS ONLINE CL.INTUIT.COM CA CARD 4417</details></li><li><div class="r1"><span>Mar 20 · Intuit <span class="mark">← went up</span></span><span class="amt">−$99.00</span></div><details class="r2"><summary>Line 188 of your statement</summary>RECURRING CARD PURCHASE 03/20 INTUIT *QBOOKS ONLINE CL.INTUIT.COM CA CARD 4417</details></li><li><div class="r1"><span>Apr 20 · Intuit</span><span class="amt">−$99.00</span></div><details class="r2"><summary>Line 133 of your statement</summary>RECURRING CARD PURCHASE 04/20 INTUIT *QBOOKS ONLINE CL.INTUIT.COM CA CARD 4417</details></li><li><div class="r1"><span>May 20 · Intuit</span><span class="amt">−$99.00</span></div><details class="r2"><summary>Line 78 of your statement</summary>RECURRING CARD PURCHASE 05/20 INTUIT *QBOOKS ONLINE CL.INTUIT.COM CA CARD 4417</details></li><li><div class="r1"><span>Jun 20 · Intuit</span><span class="amt">−$99.00</span></div><details class="r2"><summary>Line 16 of your statement</summary>RECURRING CARD PURCHASE 06/20 INTUIT *QBOOKS ONLINE CL.INTUIT.COM CA CARD 4417</details></li></ul>
+        <p class="k">The arithmetic</p><p class="math">$99.00 − $90.00 = $9.00 a month.</p><p class="math">$9.00 × 12 = $108 a year, if it stays there.</p>
+        <p class="rule">The rule: A charge rose when the same amount came at least twice, then stepped up and held at least twice; bills that move with use (power, water, fuel), payroll and loans never count.</p>
+        
+      </div></details>
+    </div><div class="rd-item" id="payroll">
+      <p class="what">Of every $100 that came in, $32 went to payroll through Gusto.</p>
+      <p>$4,120 every 2 weeks, the same each payday.</p>
+      
+      
+      
+      
+      
+      <details><summary>Why we say this</summary><div class="depth"><p>Each payday is the same in a slow month as a busy one.</p></div></details>
+      <details><summary>Show me the lines</summary><div class="depth">
+        <p class="sub">From the made-up shop&#39;s Chase business checking, January 1, 2026 to June 30, 2026.</p>
+        <ul class="rows"><li><div class="r1"><span>Jan 9 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 325 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****8225 DESC DATE:****0109 CO ENTRY DESCR:NET SEC:PPD TRACE#:****4345 EED:****0109 IND ID:****3420 IND NAME:MADEUP HVAC LLC TRN: ****5041TC</details></li><li><div class="r1"><span>Jan 23 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 298 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****8283 DESC DATE:****0123 CO ENTRY DESCR:NET SEC:PPD TRACE#:****3369 EED:****0123 IND ID:****2957 IND NAME:MADEUP HVAC LLC TRN: ****8090TC</details></li><li><div class="r1"><span>Feb 6 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 272 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****5994 DESC DATE:****0206 CO ENTRY DESCR:NET SEC:PPD TRACE#:****5358 EED:****0206 IND ID:****6946 IND NAME:MADEUP HVAC LLC TRN: ****3220TC</details></li><li><div class="r1"><span>Feb 20 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 247 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****9799 DESC DATE:****0220 CO ENTRY DESCR:NET SEC:PPD TRACE#:****9825 EED:****0220 IND ID:****2714 IND NAME:MADEUP HVAC LLC TRN: ****8438TC</details></li><li><div class="r1"><span>Mar 6 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 219 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****2748 DESC DATE:****0306 CO ENTRY DESCR:NET SEC:PPD TRACE#:****7441 EED:****0306 IND ID:****3073 IND NAME:MADEUP HVAC LLC TRN: ****8220TC</details></li><li><div class="r1"><span>Mar 20 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 189 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****1429 DESC DATE:****0320 CO ENTRY DESCR:NET SEC:PPD TRACE#:****4481 EED:****0320 IND ID:****5224 IND NAME:MADEUP HVAC LLC TRN: ****9313TC</details></li><li><div class="r1"><span>Apr 3 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 163 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****0118 DESC DATE:****0403 CO ENTRY DESCR:NET SEC:PPD TRACE#:****6039 EED:****0403 IND ID:****7789 IND NAME:MADEUP HVAC LLC TRN: ****5338TC</details></li><li><div class="r1"><span>Apr 17 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 138 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****6820 DESC DATE:****0417 CO ENTRY DESCR:NET SEC:PPD TRACE#:****3077 EED:****0417 IND ID:****2990 IND NAME:MADEUP HVAC LLC TRN: ****2939TC</details></li><li><div class="r1"><span>May 1 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 112 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****5091 DESC DATE:****0501 CO ENTRY DESCR:NET SEC:PPD TRACE#:****7011 EED:****0501 IND ID:****7307 IND NAME:MADEUP HVAC LLC TRN: ****0038TC</details></li><li><div class="r1"><span>May 15 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 88 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****0144 DESC DATE:****0515 CO ENTRY DESCR:NET SEC:PPD TRACE#:****6552 EED:****0515 IND ID:****8091 IND NAME:MADEUP HVAC LLC TRN: ****7019TC</details></li><li><div class="r1"><span>May 29 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 59 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****3004 DESC DATE:****0529 CO ENTRY DESCR:NET SEC:PPD TRACE#:****4741 EED:****0529 IND ID:****3864 IND NAME:MADEUP HVAC LLC TRN: ****4347TC</details></li><li><div class="r1"><span>Jun 12 · Gusto</span><span class="amt">−$4,120.00</span></div><details class="r2"><summary>Line 31 of your statement</summary>ORIG CO NAME:GUSTO ORIG ID:****3287 DESC DATE:****0612 CO ENTRY DESCR:NET SEC:PPD TRACE#:****1928 EED:****0612 IND ID:****4821 IND NAME:MADEUP HVAC LLC TRN: ****2903TC</details></li></ul><p class="sub">And 1 more lines like these.</p>
+        <p class="k">The arithmetic</p><p class="math">$53,560.00 ÷ $166,366.16 money in = 32.2%.</p>
+        <p class="rule">The rule: A payroll payee paid 3 times or more over 2 whole months or more.</p>
+        
+      </div></details>
+    </div><div class="rd-item" id="swing">
+      <p class="what">Your best month brought in $12,589 more than your slowest.</p>
+      <p>January: $33,875.50. May: $21,286.49.</p>
+      
+      
+      
+      
+      
+      <details><summary>Why we say this</summary><div class="depth"><p>Over the same months, money out ran from $19,459 to $28,744 a month.</p></div></details>
+      <details><summary>Show me the lines</summary><div class="depth">
+        <p class="sub">From the made-up shop&#39;s Chase business checking, January 1, 2026 to June 30, 2026.</p>
+        
+        <p class="k">The arithmetic</p><p class="math">$33,875.50 − $21,286.49 = $12,589.01.</p>
+        <p class="rule">The rule: 3 whole months or more, and the best month&#39;s deposits beat the slowest by 20% of an average month or more.</p>
+        
+      </div></details>
+    </div>
+
+  <h2>Everything we read</h2>
+  <details class="every"><summary>Open everything we read</summary><div class="depth">
+    <h3>Bills that repeat (8)</h3><ul class="rows"><li><div class="r1"><span>Oakcliff Yard</span><span class="amt">$2,400.00 every month</span></div><div class="r2">Lines 341, 285, 230, 169, 111, 55</div></li><li><div class="r1"><span>Lone Star Fleet Ins</span><span class="amt">$612.00 to $668.00 every month</span></div><div class="r2">Lines 333, 275, 221, 158, 105, 43</div></li><li><div class="r1"><span>Fieldpro Software</span><span class="amt">$249.00 every month</span></div><div class="r2">Lines 315, 256, 200, 143, 87, 27</div></li><li><div class="r1"><span>Verizon Wireless</span><span class="amt">$189.43 every month</span></div><div class="r2">Lines 323, 260, 206, 148, 93, 30</div></li><li><div class="r1"><span>Cintas</span><span class="amt">$38.50 every week</span></div><div class="r2">Lines 330, 321, 304, 294, 278, 264, 253, 239, 225, 212, 195, 184 and 14 more</div></li><li><div class="r1"><span>Intuit</span><span class="amt">$90.00 to $99.00 every month</span></div><div class="r2">Lines 305, 245, 188, 133, 78, 16</div></li><li><div class="r1"><span>Square</span><span class="amt">$60.00 every month</span></div><div class="r2">Lines 334, 279, 226, 162, 106, 49</div></li><li><div class="r1"><span>Google Gsuite</span><span class="amt">$14.40 every month</span></div><div class="r2">Lines 340, 283, 228, 168, 109, 53</div></li></ul><h3>Payroll and loans</h3><ul class="rows"><li><div class="r1"><span>Gusto</span><span class="amt">$4,120.00 every 2 weeks</span></div><div class="r2">Lines 325, 298, 272, 247, 219, 189, 163, 138, 112, 88, 59, 31 and 1 more</div></li><li><div class="r1"><span>Madeup Auto Finance</span><span class="amt">$845.17 every month</span></div><div class="r2">Lines 296, 237, 183, 122, 70, 10</div></li></ul><h3>Where the money went</h3><ul class="rows"><li><div class="r1"><span>Gusto</span><span class="amt">$53,560.00</span></div><div class="r2">Lines 325, 298, 272, 247, 219, 189, 163, 138, 112, 88, 59, 31 and 1 more</div></li><li><div class="r1"><span>Acme HVAC Supply</span><span class="amt">$32,117.19</span></div><div class="r2">Lines 336, 316, 300, 282, 266, 243, 229, 218, 194, 180, 159, 151 and 10 more</div></li><li><div class="r1"><span>Oakcliff Yard</span><span class="amt">$14,400.00</span></div><div class="r2">Lines 341, 285, 230, 169, 111, 55</div></li><li><div class="r1"><span>Shell Oil</span><span class="amt">$7,239.42</span></div><div class="r2">Lines 338, 335, 331, 324, 319, 312, 309, 308, 306, 299, 295, 291 and 67 more</div></li><li><div class="r1"><span>Madeup Auto Finance</span><span class="amt">$5,071.02</span></div><div class="r2">Lines 296, 237, 183, 122, 70, 10</div></li><li><div class="r1"><span>Lone Star Fleet Ins</span><span class="amt">$3,840.00</span></div><div class="r2">Lines 333, 275, 221, 158, 105, 43</div></li><li><div class="r1"><span>Fieldpro Software</span><span class="amt">$1,494.00</span></div><div class="r2">Lines 315, 256, 200, 143, 87, 27</div></li><li><div class="r1"><span>TX Comptroller</span><span class="amt">$1,250.00</span></div><div class="r2">Lines 52</div></li><li><div class="r1"><span>Verizon Wireless</span><span class="amt">$1,136.58</span></div><div class="r2">Lines 323, 260, 206, 148, 93, 30</div></li><li><div class="r1"><span>Cintas</span><span class="amt">$1,001.00</span></div><div class="r2">Lines 330, 321, 304, 294, 278, 264, 253, 239, 225, 212, 195, 184 and 14 more</div></li></ul><h3>Money in and out, by month</h3><ul class="rows"><li><div class="r1"><span>January 2026</span><span class="amt">$33,875.50 in · $19,459.02 out</span></div></li><li><div class="r1"><span>February 2026</span><span class="amt">$23,877.88 in · $20,477.28 out</span></div></li><li><div class="r1"><span>March 2026</span><span class="amt">$32,668.12 in · $24,249.62 out</span></div></li><li><div class="r1"><span>April 2026</span><span class="amt">$31,497.77 in · $20,733.91 out</span></div></li><li><div class="r1"><span>May 2026</span><span class="amt">$21,286.49 in · $28,744.33 out</span></div></li><li><div class="r1"><span>June 2026</span><span class="amt">$23,160.40 in · $21,095.44 out</span></div></li></ul><h3>Kept apart</h3><ul class="rows"><li><div class="r1"><span>Moves to your own accounts</span><span class="amt">$6,000.00</span></div><div class="r2">Lines 292, 231, 175, 119, 61, 6</div></li></ul>
+  </div></details>
+
+  <div class="rd-foot">
+    <p>Every dollar here is from your statement. Tap "Show me the lines" under any of them to see where.</p>
+    
+    <p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+  </div>
+</main>
+
+</body>
+</html>
