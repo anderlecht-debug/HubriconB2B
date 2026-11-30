@@ -43,7 +43,15 @@ and a kept value not found apart from a Record that does not hold; exact cents i
 `get_lines`; the what-if's break-even at the raise asked about; card fees as a row, so the
 repeat table adds up to its headline; payee names said once.
 
-Still on the graders' list, not built: who owes the owner money and the regulars gone quiet
+A third fresh grader, after #24, gave a "strong 3" (breadth 4, depth 3, friction 4, trust 4,
+wow 3): the citation check and the files put against each other were its "huh" moments. In
+answer (#25): a raise from the uploaded prices is sized on what the invoices show was done when
+the two disagree, with the price list's count beside it and the cost share's source named;
+`compare_months` says when its file is old; `my_reading` stops waiting on prices already on
+file; the bank reading ranks where the money goes, biggest first; the card processor's own plan
+is never on the list to cut; one dollar formatter, so the what-if and its table read alike.
+
+All three graders put the same thing between this and a 4. Still on the graders' list, not built: who owes the owner money and the regulars gone quiet
 (`lib/money.js`, on the other session's open PRs #21 and #22, whose merge the permission check
 kept for Hagen); add it to the connector once they merge. A sealed, graded call cannot be shown
 on the internal test client, which never goes on the chain (`seal._internal`): it shows on a
