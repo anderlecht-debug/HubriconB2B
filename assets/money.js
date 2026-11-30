@@ -57,7 +57,9 @@ function show(read, { example = false, today = new Date() } = {}) {
   $("quiet-block").hidden = !m.quiet.length;
   $("quiet-head").textContent = `${m.quiet.length} ${m.quiet.length === 1 ? "regular hasn't" : "regulars haven't"} been back`;
   $("quiet-total").textContent = `${usd(m.quietCents)} a year`;
-  $("quiet-sub").textContent = `At each one's usual pace, never more than each was billed the year before. Counted to the end of your file, ${day(m.fileEnd)}.`;
+  $("quiet-sub").textContent = `At each one's usual pace, never more than each was billed the year before. Counted to the end of your file, ${day(m.fileEnd)}.`
+    + `${m.underAYear ? " Your file covers under a year, so a customer who only comes in season can show here." : ""}`
+    + " Check each name before you send: one customer under two spellings shows twice.";
   $("quiet-list").innerHTML = m.quiet.map((q) => row(q.customer, `${usd(q.yearCents)} a year`,
     `Came ${rhythm(q.every)}, ${q.visits} visits. Last: ${day(q.last)}, ${q.since} days before your file ends.`, textFor("quiet", q, sign), q.phone)).join("");
 
