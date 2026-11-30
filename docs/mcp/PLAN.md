@@ -93,6 +93,20 @@ the first 4. What kept trust and depth at 3, and what 1.6.0 does about it:
   leads with a smaller, surer one. `size_a_raise` names every job and the raise asked about,
   and its tables round alike. One "recurring" total per meaning.
 
+A seventh fresh grader, on 1.6.0, gave **4 of 5** (breadth 4, depth 4, friction 4, trust 3, wow 4).
+Trust stayed at 3 on three answers that still leaned optimistic. In 1.7.0:
+
+- The payroll answer leads with what happens if nothing comes in: short by how much, and how
+  much must come in by payday. The figure at the file's pace comes second and says it counts on
+  money not yet in. A file passed with no balance column is told so.
+- Every move's range starts at $0, a bill that rose included (they can say no; the call is still
+  that it goes back). A raise's range says from how many jobs lost it goes below $0. "Surest" is
+  gone; the answer names the quickest to grade instead.
+- `propose_move` takes a newer statement as `bank_csv`, checked in memory, and its refusal asks
+  for one when a charge may be newer than the statement on file.
+- `get_lines` finds a row by date and amount, since the kept copy is sorted oldest first and its
+  line numbers can differ from the owner's own export, which the readings now say.
+
 A sealed, graded call cannot be shown on the internal test client, which never goes on the chain
 (`seal._internal`): it shows on a real client's Record. How soon Hagen answers a proposal is his
 to state; the connector promises no time.
