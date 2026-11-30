@@ -31,8 +31,23 @@ the invoices reading says why its two monthly figures differ. Migration
 `20261201000002_mcp_useful.sql` also restates the token purposes as all four, so a replay of
 `20261201000001_readings.sql` (which dropped 'mcp') cannot switch connector keys off.
 
-Still on the grader's list, not built: who owes the owner money and the regulars gone quiet
-(`lib/money.js`, on the unmerged `money/*` branches); add it to the connector once that merges.
+A second fresh grader, on the live connector after #23, still gave **3 of 5** (breadth 4,
+depth 3, friction 4, trust 4, wow 2), and found that `propose_move` stored a move "resting on
+line 221, AnswerFirst $240" when line 221 is an $845.17 loan payment. Built in answer (#24):
+`propose_move` reads every line a move cites from the owner's file on hand and refuses a
+citation the file does not bear out, showing the line's real words; `check_my_files` puts the
+price list against the invoices (count and price per job) and invoiced against money in over
+the same whole months, and `size_a_raise` and `this_week` say where the files disagree;
+`this_week` leads with an old statement; `check_seal` tells an empty Record, a chain not read
+and a kept value not found apart from a Record that does not hold; exact cents in
+`get_lines`; the what-if's break-even at the raise asked about; card fees as a row, so the
+repeat table adds up to its headline; payee names said once.
+
+Still on the graders' list, not built: who owes the owner money and the regulars gone quiet
+(`lib/money.js`, on the other session's open PRs #21 and #22, whose merge the permission check
+kept for Hagen); add it to the connector once they merge. A sealed, graded call cannot be shown
+on the internal test client, which never goes on the chain (`seal._internal`): it shows on a
+real client's Record.
 
 ## The idea in one paragraph
 
