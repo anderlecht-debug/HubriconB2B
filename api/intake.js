@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
-import { dispatchOperator, intakeView } from "../lib/intake.js";
+import { maskDigits } from "../lib/bank.js";
+import { BY_HAND_MAX_BYTES, dispatchOperator, intakeView, isByHand, settleByHand } from "../lib/intake.js";
 import { resolveTokenFor } from "../lib/token.js";
 
 /**
@@ -7,7 +8,7 @@ import { resolveTokenFor } from "../lib/token.js";
  *
  *   GET  /api/intake?t=<token>                     -> { ok, company, platform, uploads, cards, status } | 403
  *   POST { t, action: "init", files: [...] }       -> { ok, files: [{ upload_id, signed_url }] }
- *   POST { t, action: "complete", upload_ids: [] } -> { ok, completed: [...] }
+ *   POST { t, action: "complete", upload_ids: [] } -> { ok, completed: [...], refused: [{ upload_id, problem }] }
  *
  * Files never pass through this function: "init" registers them and returns
  * Supabase Storage signed upload URLs the browser PUTs to directly, which
@@ -18,6 +19,16 @@ import { resolveTokenFor } from "../lib/token.js";
  * parser's own words), and the status line from the call to the first move
  * notices. "complete" wakes the operator through GitHub's workflow_dispatch
  * when GITHUB_DISPATCH_TOKEN and GITHUB_DISPATCH_REPO are set.
+ *
+ * Three kinds are read here, on arrival, because no engine parser reads them:
+ * a bank statement and invoices (each exactly Date,Description,Amount,
+ * lib/bank.js's rewrite of the bank's CSV or of any invoicing export) and a
+ * price list (lib/start.js PRICE_LIST_HEADER), all from an owner-operator on
+ * the referee offer. "complete" downloads each from the client's store and
+ * reads it with lib/bank.js (lib/intake.js settleByHand): one that passes is
+ * marked read; one that does not, a file with an account or card number in it
+ * included, is deleted from the store and its sentence comes back in
+ * `refused`. Their file names have every long number masked.
  */
 
 const BUCKET = "intake";
@@ -46,6 +57,11 @@ const REPORT_TYPES = new Set([
   "meta_ads",
   "google_ads_campaign",
   "google_ads_search_terms",
+  // the owner-operator's files (the referee offer), read on arrival and never
+  // by an engine parser: lib/intake.js BY_HAND
+  "bank_statement",
+  "price_list",
+  "invoices",
 ]);
 // business/economics/ppc exports and the row-level bleed reports cover a
 // date range; the two inventory reports are snapshots (period_start only);
@@ -66,12 +82,15 @@ const RANGE_SCOPED = new Set([
   "meta_ads",
   "google_ads_campaign",
   "google_ads_search_terms",
+  "bank_statement",
+  "invoices",
 ]);
 const SNAPSHOT_SCOPED = new Set([
   "fba_inventory",
   "inventory_health",
   "shopify_products",
   "shopify_inventory",
+  "price_list",
 ]);
 
 function getDb() {
@@ -102,16 +121,25 @@ function sanitizeFilename(name) {
   return clean || "upload.csv";
 }
 
+// A bank's file name can carry the account number: an owner-operator's file is
+// stored under its name with every long number masked to its last 4.
+function fileNameOf(spec) {
+  return sanitizeFilename(isByHand(spec.report_type) ? maskDigits(spec.filename) : spec.filename);
+}
+
 function validateFileSpec(spec) {
   if (!spec || typeof spec !== "object") return "each file must be an object";
   if (!REPORT_TYPES.has(spec.report_type)) return `unknown report_type: ${spec.report_type}`;
-  const filename = sanitizeFilename(spec.filename);
+  const filename = fileNameOf(spec);
   if (!ALLOWED_EXTENSIONS.some((ext) => filename.toLowerCase().endsWith(ext))) {
     return `"${filename}" must be a ${ALLOWED_EXTENSIONS.join("/")} export`;
   }
   const size = Number(spec.size);
-  if (!Number.isFinite(size) || size <= 0 || size > MAX_FILE_BYTES) {
-    return `"${filename}" exceeds the ${Math.floor(MAX_FILE_BYTES / 1048576)}MB limit`;
+  const cap = BY_HAND_MAX_BYTES[spec.report_type] ?? MAX_FILE_BYTES;
+  if (!Number.isFinite(size) || size <= 0 || size > cap) {
+    return cap < 1048576
+      ? `"${filename}" is over ${Math.floor(cap / 1024)}KB, larger than a price list can be`
+      : `"${filename}" exceeds the ${Math.floor(cap / 1048576)}MB limit`;
   }
   if (RANGE_SCOPED.has(spec.report_type)) {
     if (!isIsoDate(spec.period_start) || !isIsoDate(spec.period_end)) {
@@ -170,7 +198,7 @@ export async function POST(request) {
 
     const results = [];
     for (const spec of specs) {
-      const filename = sanitizeFilename(spec.filename);
+      const filename = fileNameOf(spec);
       const row = {
         client_id: identity.client_id,
         report_type: spec.report_type,
@@ -204,12 +232,13 @@ export async function POST(request) {
     }
     const { data: rows, error } = await db
       .from("uploads")
-      .select("id, storage_path, status")
+      .select("id, report_type, storage_path, status")
       .eq("client_id", identity.client_id)
       .in("id", ids.map(String).slice(0, MAX_FILES_PER_REQUEST));
     if (error) return Response.json({ ok: false, error: "Lookup failed" }, { status: 500 });
 
     const completed = [];
+    const refused = [];
     for (const row of rows ?? []) {
       if (row.status !== "pending") continue;
       // Trust nothing from the browser: confirm the object actually landed.
@@ -217,6 +246,13 @@ export async function POST(request) {
       const name = row.storage_path.split("/").pop();
       const { data: objects } = await db.storage.from(BUCKET).list(dir);
       if (!objects?.some((o) => o.name === name)) continue;
+      if (isByHand(row.report_type)) {
+        // Read in full now: read, or refused and deleted (lib/intake.js settleByHand).
+        const got = await settleByHand(db, BUCKET, row);
+        if (got.ok) completed.push(row.id);
+        else if (got.problem) refused.push({ upload_id: row.id, problem: got.problem });
+        continue;
+      }
       const { error: updateError } = await db
         .from("uploads")
         .update({ status: "uploaded", uploaded_at: new Date().toISOString() })
@@ -230,7 +266,7 @@ export async function POST(request) {
       const woke = await dispatchOperator(process.env);
       if (!woke.dispatched && woke.reason !== "not configured") console.warn(`operator dispatch: ${woke.reason}`);
     }
-    return Response.json({ ok: true, completed });
+    return Response.json({ ok: true, completed, refused });
   }
 
   return Response.json({ ok: false, error: "Unknown action" }, { status: 400 });

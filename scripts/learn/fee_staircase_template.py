@@ -849,9 +849,9 @@ def start_here(wb, rc):
         ("The cards", f"Amazon's US FBA fulfilment fees for 2026: non-peak (Jan 15 to Oct 14) and holiday peak (Oct 15, 2026 to Jan 14, 2027), with the 3.5% fuel and logistics surcharge. Storage and the aged-inventory surcharge as in force from Jan 15, 2026. Loaded {rc['generated']}."),
         ("What it is", "Arithmetic off published cards, and estimates where it says so. It is not Amazon's bill. For your own SKUs, the Fee Preview report in Seller Central is the ground truth: compare it on the Catalogue sheet."),
         ("When it goes stale", "Amazon reprices about once a year. When it does, check the Rate card sheet against the new schedule, or download the template again."),
-        ("The example rows", "Invented, to show how a filled sheet reads. Not a client, not a real listing."),
+        ("The example rows", "Invented, to show how a filled sheet reads."),
         ("", ""),
-        ("Made by", "Hubricon, which runs this arithmetic on whole catalogues every week, and is paid only in months it earns more than its fee. Free to use and share with the name left on."),
+        ("Made by", "Hubricon, whose engine runs this same arithmetic across a whole catalogue. Free to use and share with the name left on."),
     ]
     for i, (k, v) in enumerate(rows):
         r = 5 + i

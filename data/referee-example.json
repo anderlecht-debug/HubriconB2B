@@ -1,0 +1,29 @@
+{
+  "about": "An A/C and heating shop's first two months on a Record, invented to show how the referee works: its bank file read, a price move sealed with its dollars and a range that adds up from a stated assumption, every call graded on what its own numbers show (a cut on the statement, a card rate on the next statement's rate times card sales, a price on the invoices: the price paid and the jobs done), and the check anyone holding the Record can run at /verify. The shop, its vendors and every figure here are invented. Each line on the reel's first screen is a kind of thing lib/bank.js finds in a bank file; the calls to make first are lib/start.js firstMoves on these figures. Read by scripts/pages-v2.mjs (the home page's hero, /how-it-works, /offer, /verify and /manifesto); the copy is scratchpad/offer/referee-copy.md, 2026-11-29, amended for the red team's rows R10 and R12 to R15 on 2026-11-29.",
+  "label": "An invented example",
+  "shop": "An A/C and heating shop",
+  "bank": {
+    "file": "business-checking.csv",
+    "months": 12,
+    "lines": 1846,
+    "recurring": { "count": 14, "monthly": 2940 },
+    "crept": { "vendor": "Field software", "from": 169, "to": 249 },
+    "card_fees": { "processor": "the card processor", "monthly": 1180 }
+  },
+  "price_move": {
+    "job": "Tune-up",
+    "from": 89,
+    "to": 99,
+    "per_month": 120,
+    "assumed_lost": 3,
+    "range": [903, 1200],
+    "grade_kind": "Price realised",
+    "graded_over_weeks": 6
+  },
+  "calls": [
+    { "call": "Tune-up, $89 to $99", "kind": "Price realised", "basis": "6 weeks of invoices", "range": [903, 1200], "graded": 1010 },
+    { "call": "Service-call fee, $79 to $99", "kind": "Price realised", "basis": "6 weeks of invoices", "range": [600, 900], "graded": 410 },
+    { "call": "Card processing, new rate", "kind": "Isolated", "basis": "the next statement: rate × card sales", "range": [150, 220], "graded": 185 },
+    { "call": "Field software, back to the old plan", "kind": "Direct", "basis": "the charge dropped", "range": [80, 80], "graded": 80 }
+  ]
+}

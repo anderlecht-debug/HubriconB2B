@@ -2,5 +2,10 @@
   "about": "The self-serve offer as the home page states it. The fee is the founder's (docs/agents/CONTEXT.md, 27 Nov 2026: \"Painless set up $1000/mo pricing\") and the checkout's (lib/checkout.js MONTHLY_FEE_USD on the branch offer/checkout); scripts/build-pages.test.mjs fails if the two ever differ. Read by scripts/build-pages.mjs, so no price is typed into a page.",
   "monthly_fee_usd": 1000,
   "start": "/start",
-  "platforms": ["shopify", "amazon"]
+  "platforms": [
+    "shopify",
+    "amazon"
+  ],
+  "charge_line": "Charged when your first sealed call arrives. Cancel online.",
+  "charge_line_note": "Checkout only saves the card (Stripe setup mode). The $1,000 monthly subscription is created when the client's first sealed call is delivered (`hubricon call`, go-live), so the first charge happens then. No delivered call within 14 days: nothing is ever charged. terms.html, the card plan. Since 29 Nov 2026."
 }

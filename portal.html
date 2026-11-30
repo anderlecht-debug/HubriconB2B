@@ -504,8 +504,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 <p><b>Before.</b> Every move is written down with the dollars we expect it to earn over its first thirty days, before it goes live.</p>
 <p><b>After.</b> It is measured on your own later exports, and every dollar is graded by how we know it:</p>
 <ul>
-  <li><b>Direct.</b> The platform's own record shows the money moved, as when Amazon pays a reimbursement on a claim we filed. Counted in full.</li>
-  <li><b>Isolated.</b> Measured on the exact line the move named, against that line's own level before the change: the change, times the volume you actually sold.</li>
+  <li><b>Direct.</b> The platform's or your bank's own record shows the money moved: a charge that stopped or fell on your next statement, or a reimbursement Amazon paid on a claim we filed. Counted in full.</li>
+  <li><b>Price realised.</b> For a price you charge: the price customers paid and the number of jobs done, on your own invoices or the prices and job counts you send, in the 6 weeks after the change against the 6 weeks before. Jobs that went away count against it. The season is not taken out, so a busier or slower time of year moves the grade too.</li>
+  <li><b>Forecast check.</b> Your own later numbers, set beside the sealed range: the call landed inside it or outside it. It checks the call; it does not separate the dollars from everything else that moved.</li>
+  <li><b>Isolated.</b> Measured on the exact line the move named, against that line's own level before the change: the change, times the volume you actually sold. A card-fee rate change is graded on the rate, the fees over card sales on your next statement, times card sales.</li>
   <li><b>Attributable.</b> Where demand moved too, measured against a stated counterfactual, from the same model that made the promise, at the least favourable end of its own range.</li>
   <li><b>Unmeasurable.</b> Where we cannot separate our move from everything else, nothing is counted, and the Record says so.</li>
 </ul>
@@ -675,7 +677,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
       Your data is yours: a complete export of everything we hold, raw files, tables, results and your whole Profit Record, free, any day.
       <span id="export-wrap"><button class="link" id="export-link" type="button">Request your export</button> and it lands in your inbox within one working day.</span><br>
       Reply to any Hubricon email to reach the person who builds your models. <a href="/your-data">How we handle your data</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
-      <span class="kept" id="kept">Kept by Hubricon · Paid on proof</span>
+      <span class="kept" id="kept">Kept by Hubricon · Written down first</span>
     </footer>
 
     <!-- the one page (Print one page): filled by renderPrint(), shown only in print -->
@@ -1022,7 +1024,7 @@ const P = (() => {
     }
     return { groups: g, latest, seen };
   }
-  const GRADE = { direct: "direct", isolated: "isolated", attributable: "attributable", none: "unmeasurable" };
+  const GRADE = { direct: "direct", isolated: "isolated", price_realised: "price realised", forecast_check: "forecast check", attributable: "attributable", none: "unmeasurable" };
 
   /* ── yours: the permissions terms §9 and §10 name, each its own yes ── */
   const CHANGE_BY_EMAIL = "Reply to any email from us to change this.";
@@ -1049,8 +1051,8 @@ const P = (() => {
 
   /* ── the one page: the Record and its method, nothing unproven ── */
   const PRINT_FOOT = (head) => head
-    ? `Kept by Hubricon · Paid on proof · Record head <span class="hash head-hash">${esc(grouped(head))}</span> · Check this Record's export at hubricon.com/verify`
-    : "Kept by Hubricon · Paid on proof · Nothing is sealed on this Record yet";
+    ? `Kept by Hubricon · Written down first · Record head <span class="hash head-hash">${esc(grouped(head))}</span> · Check this Record's export at hubricon.com/verify`
+    : "Kept by Hubricon · Written down first · Nothing is sealed on this Record yet";
   const PRINT_METHOD = [
     "Every move is written down with the dollars we expect it to earn before it goes live, and sealed on the Record.",
     "It is measured on the brand's own later exports and graded direct, isolated or attributable: never above the promise, nothing under $25, each dollar once.",
@@ -1081,7 +1083,8 @@ const P = (() => {
      follow it (measurement.measure_price_step, on the Orders export's own units and prices). */
   function channelsOf(platform) {
     const p = String(platform || "amazon").toLowerCase();
-    return p === "both" ? ["amazon", "shopify"] : p === "shopify" ? ["shopify"] : ["amazon"];
+    // 'any' is an owner-operator with no store: a bank statement or their prices (engine selfserve.BY_HAND)
+    return p === "any" ? [] : p === "both" ? ["amazon", "shopify"] : p === "shopify" ? ["shopify"] : ["amazon"];
   }
   const STORE = { amazon: "Amazon", shopify: "Shopify" };
   const STEP_READ = {
@@ -1809,6 +1812,8 @@ function renderScore(c){
 const TIER = {
   direct: "confirmed by the platform's own record",
   isolated: "measured on the exact line the move named",
+  price_realised: "measured on the price paid and the jobs done, the 6 weeks after the change against the 6 weeks before, with the season not taken out",
+  forecast_check: "a forecast checked against what happened, nothing banked",
   attributable: "measured against a stated counterfactual",
   none: "not measurable, so nothing banked",
 };
@@ -2325,7 +2330,7 @@ async function loadNow(){
   renderWorkspaces(clients, client);
   $("#company").textContent = client.company_name || "Your workspace";
   document.title = `${client.company_name || "Your workspace"} · Hubricon`;
-  $("#plat").textContent = { shopify: " · Shopify", both: " · Amazon and Shopify" }[client.platform] || " · Amazon";
+  $("#plat").textContent = { shopify: " · Shopify", both: " · Amazon and Shopify", any: "" }[client.platform] ?? " · Amazon";
   $("#objective").classList.toggle("hidden", !client.goals);
   $("#objective-text").textContent = client.goals || "";
   $("#login").classList.add("hidden");

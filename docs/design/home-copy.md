@@ -9,19 +9,19 @@ Every word a visitor reads on hubricon.com's home page, band by band, outside th
 - Subline: Every move we find, called before you make it, and graded on your later reports. (On the card plan the owner makes every move; nothing goes live on its own.)
 - The button: See my numbers →, to /start, where an owner pays on the page. No call and no calendar.
 - The softer link beside it: How it works ↓, down to the Record's three giant words.
-- Under them: New, no clients yet. Check a sample Record →, to /verify, which checks an invented sample Record in the browser.
+- Under them: See how a Record is checked →, to /verify, which checks an invented sample Record in the browser. (Until 2026-11-29 it opened "New, no clients yet."; the founder took every absence off the site that day: CLAUDE.md, "Each thing says what it is".)
 
 The mock beside it is a page of the Profit Record. Its address bar reads hubricon.com/case-study, the page that holds the whole study. It holds five calls from a real UK online retailer's published orders (Online Retail II, UCI, CC BY 4.0), each with what the store's own later orders measured: [sourced: data/store-study.json source] [count]
 
 - Repeat orders from all customers, next 26 weeks: 7,671 called, 7,865 measured, marked as landed. [measured: data/store-study.json customers.called and customers.measured] [count]
-- September units, top 200 products, called on Aug 31: 144,190 called, 161,804 sold, marked as a miss. [measured: data/store-study.json demand.calls] [count]
-- October units, top 200 products, called on Sep 30: 184,451 called, 158,807 sold, marked as a miss. [measured: data/store-study.json demand.calls] [count]
-- November units, top 200 products, called on Oct 31: 214,340 called, 217,804 sold, marked as landed. [measured: data/store-study.json demand.calls] [count]
+- September units, top 200 products, from the orders up to Aug 31: 144,190 called, 161,804 sold, marked as a miss. [measured: data/store-study.json demand.calls] [count]
+- October units, top 200 products, from the orders up to Sep 30: 184,451 called, 158,807 sold, marked as a miss. [measured: data/store-study.json demand.calls] [count]
+- November units, top 200 products, from the orders up to Oct 31: 214,340 called, 217,804 sold, marked as landed. [measured: data/store-study.json demand.calls] [count]
 - The three months summed: 542,981 units called, 538,415 units sold, marked as landed. [measured: data/store-study.json demand.quarter]
 - Legend: ✓ sold within 10% of the call · ✗ missed by more. The 10% line is a stated presentation rule, round and not tuned; at it, 2 of the 5 rows miss and stay on the page. [sourced: scripts/build-pages.mjs CALL_TOLERANCE] [count]
 - Caption: Summed, the quarter landed within 0.8%. [measured: data/store-study.json demand.quarter, 538,415 units sold against 542,981 units called, 0.84% apart, said to one decimal as /case-study says it]
 - Caption, continued: Per product, misses averaged 42–50%. [measured: data/store-study.json demand.calls, each month's mae.engine divided by the units the average product sold that month: 42% in September, 48% in October, 50% in November]
-- Label, on the mock: Modeled from public data · Not a client · Not a result (CLAUDE.md's label, word for word)
+- Label, on the mock: Modeled from public data (CLAUDE.md's label, word for word, since 2026-11-29)
 - Credit, on the mock, linking to /case-study: Online Retail II · UCI · CC BY 4.0 → [sourced: data/store-study.json source.licence] [count]
 
 ## 2. The files it reads

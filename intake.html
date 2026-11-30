@@ -36,7 +36,10 @@ a { color: var(--ink); text-underline-offset: 3px; }
 input[type=file] { color: var(--ink-2); font: var(--regular) var(--t-14) / 1.4 var(--font); max-width: 100%; }
 input[type=file]::file-selector-button { font: var(--strong) var(--t-14) / 1 var(--font); color: var(--ink); background: var(--paper); border: 1px solid var(--rule-2); border-radius: 8px; padding: var(--s-2) var(--s-3); margin-right: var(--s-3); cursor: pointer; }
 input[type=file]::file-selector-button:hover { border-color: var(--ink-3); }
-input[type=month], input[type=date], select { font: var(--regular) var(--t-14) / 1 var(--font); color: var(--ink); background: var(--paper); border: 1px solid var(--rule-2); border-radius: 8px; padding: var(--s-2) var(--s-3); min-height: 40px; }
+input[type=month], input[type=date], input[type=text], input[type=number], select { font: var(--regular) var(--t-14) / 1 var(--font); color: var(--ink); background: var(--paper); border: 1px solid var(--rule-2); border-radius: 8px; padding: var(--s-2) var(--s-3); min-height: 40px; }
+.price-rows { display: grid; gap: var(--s-2); margin-bottom: var(--s-3); }
+.price-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2); }
+.price-row input { min-width: 0; width: 100%; }
 .add-row, .add-range { font: var(--regular) var(--t-14) / 1 var(--font); color: var(--ink-2); background: none; border: 1px dashed var(--rule-2); border-radius: 8px; padding: var(--s-2) var(--s-3); cursor: pointer; }
 .add-row:hover, .add-range:hover { border-color: var(--ink-3); color: var(--ink); }
 
@@ -141,7 +144,7 @@ input[type=month], input[type=date], select { font: var(--regular) var(--t-14) /
     <section class="files" aria-labelledby="files-h">
       <div class="files-head"><h2 id="files-h">Your files</h2><span class="files-count" id="files-count"></span></div>
       <ul class="checklist" id="checklist"></ul>
-      <p class="note">We read your files on our next pass. Each one shows <b>Read</b> here once we have, or says
+      <p class="note" id="read-note">We read your files on our next pass. Each one shows <b>Read</b> here once we have, or says
       what to fix.</p>
     </section>
 
@@ -308,6 +311,50 @@ input[type=month], input[type=date], select { font: var(--regular) var(--t-14) /
       </div>
     </div>
 
+    <!-- An owner-operator (platform 'any', the referee offer): a bank statement and the prices they
+         charge. The statement is read on this page with /lib/bank.js and only its rewrite is sent:
+         Date, Description (every run of 6 or more digits masked to its last 4) and Amount. The
+         server reads both files the moment they land (lib/intake.js settleByHand). -->
+    <div class="card" data-type="bank_statement" data-platform="any">
+      <h2><span class="num"></span>Bank statement</h2>
+      <p class="why">Your business account's activity for the last 12 months, as CSV. Each bank has a Download or Export button on the account's activity page: choose CSV.</p>
+      <p class="hint"><b>What is sent.</b> This page reads the file first and sends three columns: the date, the description with every run of 6 or more digits masked to its last 4, and the amount. Every other column, the account number included, stays on your computer.</p>
+      <div class="row">
+        <input type="file" accept=".csv,.txt" aria-label="Bank statement CSV">
+        <span class="status"></span>
+      </div>
+    </div>
+
+    <!-- Invoices: an invoicing export as CSV, read on this page with /lib/bank.js readInvoices
+         and sent only as its rewrite: Date, Description (the job, or the customer when the file names
+         no job; long numbers masked) and Amount. What a price call is graded on: the price paid and
+         the jobs done, the 6 weeks after the raise against the 6 weeks before. -->
+    <div class="card" data-type="invoices" data-platform="any">
+      <h2><span class="num"></span>Invoices</h2>
+      <p class="why">Your invoices or jobs for the last 12 months, as CSV: your invoicing software's export with a date, the job or customer, and an amount on each line.</p>
+      <p class="hint"><b>What is sent.</b> This page reads the file first and sends three columns: the date, the job (or the customer, when the file names no job) with every long number masked to its last 4, and the amount. Every other column stays on your computer.</p>
+      <div class="row">
+        <input type="file" accept=".csv,.txt" aria-label="Invoices CSV">
+        <span class="status"></span>
+      </div>
+    </div>
+
+    <div class="card" data-type="price_list" data-platform="any">
+      <h2><span class="num"></span>Your prices</h2>
+      <p class="why">Your most common jobs, what you charge for each and how many you do in a month. Up to five.</p>
+      <div class="price-rows">
+        <div class="price-row"><input type="text" data-role="job" maxlength="60" placeholder="Job, e.g. AC tune-up" aria-label="Job 1"><input type="number" data-role="price" min="0" step="0.01" inputmode="decimal" placeholder="Price, $" aria-label="Price of job 1"><input type="number" data-role="count" min="0" step="0.1" inputmode="decimal" placeholder="Jobs a month" aria-label="Jobs a month, job 1"></div>
+        <div class="price-row"><input type="text" data-role="job" maxlength="60" placeholder="Job" aria-label="Job 2"><input type="number" data-role="price" min="0" step="0.01" inputmode="decimal" placeholder="Price, $" aria-label="Price of job 2"><input type="number" data-role="count" min="0" step="0.1" inputmode="decimal" placeholder="Jobs a month" aria-label="Jobs a month, job 2"></div>
+        <div class="price-row"><input type="text" data-role="job" maxlength="60" placeholder="Job" aria-label="Job 3"><input type="number" data-role="price" min="0" step="0.01" inputmode="decimal" placeholder="Price, $" aria-label="Price of job 3"><input type="number" data-role="count" min="0" step="0.1" inputmode="decimal" placeholder="Jobs a month" aria-label="Jobs a month, job 3"></div>
+        <div class="price-row"><input type="text" data-role="job" maxlength="60" placeholder="Job" aria-label="Job 4"><input type="number" data-role="price" min="0" step="0.01" inputmode="decimal" placeholder="Price, $" aria-label="Price of job 4"><input type="number" data-role="count" min="0" step="0.1" inputmode="decimal" placeholder="Jobs a month" aria-label="Jobs a month, job 4"></div>
+        <div class="price-row"><input type="text" data-role="job" maxlength="60" placeholder="Job" aria-label="Job 5"><input type="number" data-role="price" min="0" step="0.01" inputmode="decimal" placeholder="Price, $" aria-label="Price of job 5"><input type="number" data-role="count" min="0" step="0.1" inputmode="decimal" placeholder="Jobs a month" aria-label="Jobs a month, job 5"></div>
+      </div>
+      <div class="row">
+        <input type="number" id="price-share" min="0" max="99" step="1" inputmode="decimal" placeholder="Parts and labor, %" aria-label="Parts and labor, as a share of the price (optional)">
+        <span class="status"></span>
+      </div>
+    </div>
+
     <div class="card" data-type="cogs" data-platform="both">
       <h2><span class="num"></span>Your costs</h2>
       <p class="why">No platform knows what you actually pay for your product — margin math is impossible without this.
@@ -389,6 +436,13 @@ input[type=month], input[type=date], select { font: var(--regular) var(--t-14) /
   </div>
 </div>
 
+<script type="module">
+// The owner-operator's two files, read here before anything is sent: a bank statement
+// leaves this page only as /lib/bank.js's rewrite, the typed prices as /start's own CSV.
+import { readStatement, readInvoices, rewrite, maskDigits } from "/lib/bank.js";
+import { pricesCsv, readPrices } from "/lib/start.js";
+window.hubriconByHand = { readStatement, readInvoices, rewrite, maskDigits, pricesCsv, readPrices };
+</script>
 <script>
 "use strict";
 
@@ -506,15 +560,19 @@ for (const card of document.querySelectorAll(".card[data-scope=range]")){
    fill is removed, not just hidden, so nothing collects a file from it and
    nobody wonders whether they were meant to find it. The Shopify primer is
    tagged the same way and disappears with its cards. */
-const PLATFORM_LABEL = { amazon: "Amazon", shopify: "Shopify", both: "Amazon and Shopify" };
+const PLATFORM_LABEL = { amazon: "Amazon", shopify: "Shopify", both: "Amazon and Shopify", any: "Bank statement, invoices and prices" };
+/* An owner-operator (platform 'any') sees their own two cards and nothing else; every
+   other client never sees those two. */
+const keepCard = (want, p) => (p === "any" ? want === "any"
+  : want !== "any" && (want === "both" || p === "both" || want === p));
 function applyPlatform(platform){
   const p = PLATFORM_LABEL[platform] ? platform : "amazon";
   PLATFORM = p;
   document.querySelectorAll("[data-platform]").forEach((el) => {
-    const want = el.dataset.platform;
-    if (want !== "both" && p !== "both" && want !== p) el.remove();
+    if (!keepCard(el.dataset.platform, p)) el.remove();
   });
-  if (p !== "amazon") $("#cogs-shopify").classList.remove("hidden");
+  if (p !== "amazon" && p !== "any") $("#cogs-shopify").classList.remove("hidden");
+  if (p === "any") $("#read-note").textContent = "We read each file the moment it arrives. It shows Read here, or says what to fix.";
   // Numbered over the cards that survived, counting only cards that carry a
   // number — the primer sits among them and must not consume one.
   let n = 0;
@@ -522,7 +580,7 @@ function applyPlatform(platform){
     const num = $(".num", card);
     if (num) num.textContent = ++n + " · ";
   });
-  $("#plat-text").textContent = "Selling on " + PLATFORM_LABEL[p];
+  $("#plat-text").textContent = p === "any" ? PLATFORM_LABEL.any : "Selling on " + PLATFORM_LABEL[p];
 }
 
 /* --- what the page remembers ---------------------------------------------
@@ -548,6 +606,9 @@ const GIVES = {
   inventory_ledger: "units lost or damaged in Amazon's warehouses",
   inventory_health: "aged-stock and low-inventory fees before they are charged",
   transactions: "every fee line Amazon charged, checked by type",
+  bank_statement: "what you pay: recurring charges, the ones that rose, card fees and your largest payees",
+  price_list: "what you charge: a raise sized on your own prices and counts",
+  invoices: "what you charge: the price customers paid and the jobs done, the 6 weeks after a raise against the 6 before",
 };
 const STATE_WORD = { parsed: "Read", received: "Received", failed: "Needs a fix", none: "Not yet" };
 
@@ -590,10 +651,16 @@ function renderLine(status){
   }
   const f = status.files;
   const allIn = f.count >= f.of;
-  step("Files", allIn ? "Core files in" : `${f.count} of ${f.of} core files in`, allIn ? "done" : "now");
+  if (f.either) step("Files", allIn ? "Your file is in" : "A bank statement, your invoices or your prices", allIn ? "done" : "now");
+  else step("Files", allIn ? "Core files in" : `${f.count} of ${f.of} core files in`, allIn ? "done" : "now");
   if (status.first_read){
     if (status.first_read.published_at) step("First full read", `Published ${shortDay(status.first_read.published_at)}`, "done", "in Hubricon");
     else step("First full read", status.card_plan ? "After your files are read" : "When your core files are in, or 24 hours after your last upload", allIn ? "now" : "next");
+  }
+  if (status.first_call){
+    const done = status.first_call.delivered;
+    step("First sealed call", done ? "Delivered" : "Prepared from your file", done ? "done" : allIn ? "now" : "next",
+      done ? null : "checked by the founder before it reaches you");
   }
   if (status.proving_month){
     const pm = status.proving_month;
@@ -669,6 +736,12 @@ const CORE_DEFAULT = { amazon: ["business_report", "sku_economics"], shopify: ["
 CORE_DEFAULT.both = [...CORE_DEFAULT.amazon, ...CORE_DEFAULT.shopify];
 const and = (xs) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 function renderCore(core, platform, cardPlan){
+  if (platform === "any"){
+    $("#core-note").innerHTML = "";
+    $("#core-note").append(el("b", null, "Your bank statement starts your first call, or your invoices or prices if those are what you have."),
+      document.createTextNode(" Each file is read the moment it arrives. Send your statement and your invoices and your calls cover what you charge and what you pay; your invoices are what a price call is graded on."));
+    return;
+  }
   const list = (core && core.length ? core : CORE_DEFAULT[platform] || CORE_DEFAULT.amazon).filter((t) => CORE_NAMES[t]);
   const amazon = list.filter((t) => !t.startsWith("shopify_")), shopify = list.filter((t) => t.startsWith("shopify_"));
   const named = amazon.length && shopify.length
@@ -811,11 +884,45 @@ function judge(headerRows, type, onPage){
     "we'll tell you if it doesn't parse." };
 }
 
+/* A bank statement, or invoices, is read here in full, with /lib/bank.js, the moment it is picked:
+   what is sent is its rewrite (Date, Description with long numbers masked, Amount) under a name
+   with the same numbers masked, never the file as picked. A file that does not read is held back. */
+const prepared = new WeakMap();
+const BY_READER = {
+  bank_statement: { read: "readStatement", one: "transaction", many: "transactions", not: "not a statement" },
+  invoices: { read: "readInvoices", one: "invoice", many: "invoices", not: "not read as invoices" },
+};
+async function readBank(input, statusEl, type = "bank_statement"){
+  const file = input.files[0];
+  const how = BY_READER[type];
+  prepared.delete(input);
+  if (!file) return setStatus(statusEl, "");
+  const reader = window.hubriconByHand;
+  if (!reader){
+    verdicts.set(input, { kind: "wrong", message: "This page could not load its file reader. Reload it and pick the file again." });
+    setStatus(statusEl, "not read", "err");
+    return showBanner(verdicts.get(input).message, true);
+  }
+  try {
+    const read = reader[how.read](await file.text());
+    prepared.set(input, { file: new File([reader.rewrite(read)], reader.maskDigits(file.name), { type: "text/csv" }),
+      period_start: read.first, period_end: read.last });
+    verdicts.set(input, { kind: "ok" });
+    setStatus(statusEl, `${plural(read.rows.length, how.one, how.many)} read ✓`, "");
+    clearSettledBanner();
+  } catch (err) {
+    verdicts.set(input, { kind: "wrong", message: `${file.name}: ${err.message}` });
+    setStatus(statusEl, how.not, "err");
+    showBanner(verdicts.get(input).message, true);
+  }
+}
+
 async function inspect(input){
   const file = input.files[0];
   const type = reportTypeOf(input);
   const statusEl = $(".status", input.closest(".row"));
   verdicts.delete(input);
+  if (type === "bank_statement" || type === "invoices") return readBank(input, statusEl, type);
   if (!file || !type || !SIGNATURES[type]) return setStatus(statusEl, "");
   let verdict;
   try {
@@ -911,6 +1018,29 @@ function collectJobs(){
         spec: { report_type: card.dataset.type, period_start: day } });
     }
   }
+  /* The owner-operator's cards: the statement and the invoices as they were read on pick, and
+     the typed prices as /start's CSV (lib/start.js pricesCsv). */
+  for (const kind of ["bank_statement", "invoices"]){
+    const bankInput = $(`.card[data-type=${kind}] input[type=file]`);
+    if (!bankInput?.files[0]) continue;
+    const ready = prepared.get(bankInput);
+    if (ready) jobs.push({ file: ready.file, statusEl: $(".status", bankInput.closest(".row")),
+      spec: { report_type: kind, period_start: ready.period_start, period_end: ready.period_end } });
+    else if (verdicts.get(bankInput)?.kind !== "wrong") problems.push(`"${bankInput.files[0].name}" is still being read. Press Upload files again in a moment.`);
+  }
+  const priceCard = $(".card[data-type=price_list]");
+  if (priceCard){
+    const typed = { jobs: [...priceCard.querySelectorAll(".price-row")].map((row) => ({
+      name: $("[data-role=job]", row).value, price: $("[data-role=price]", row).value, perMonth: $("[data-role=count]", row).value })),
+      share: $("#price-share").value };
+    const reader = window.hubriconByHand;
+    if (typed.jobs.some((j) => j.name || j.price || j.perMonth)){
+      if (!reader) problems.push("This page could not load its price reader. Reload it and type your prices again.");
+      else if (!reader.readPrices(typed).jobs.length) problems.push("Give at least one job its price and how many you do a month.");
+      else jobs.push({ file: new File([reader.pricesCsv(typed)], "five-numbers.csv", { type: "text/csv" }),
+        statusEl: $(".row .status", priceCard), spec: { report_type: "price_list", period_start: iso(TODAY) } });
+    }
+  }
   // A file sitting on the wrong card is the one mistake worth stopping for:
   // it uploads cleanly, parses into nothing, and costs a day to discover.
   for (const card of document.querySelectorAll(".card")){
@@ -937,7 +1067,7 @@ $("#submit").addEventListener("click", async () => {
   btn.disabled = true;
   banner.style.display = "none";
 
-  let sent = 0, failed = 0;
+  let sent = 0, failed = 0, why = null;
   // the API takes at most 12 files per call
   for (let i = 0; i < todo.length; i += 12){
     const batch = todo.slice(i, i + 12);
@@ -974,9 +1104,11 @@ $("#submit").addEventListener("click", async () => {
 
     if (uploaded.length){
       try {
-        const { completed } = await api({ action: "complete", upload_ids: uploaded.map((u) => u.id) });
+        const { completed, refused = [] } = await api({ action: "complete", upload_ids: uploaded.map((u) => u.id) });
         for (const u of uploaded){
-          if (completed.includes(u.id)){ u.job.done = true; setStatus(u.job.statusEl, "received ✓", "done"); sent++; }
+          const no = refused.find((r) => r.upload_id === u.id);
+          if (completed.includes(u.id)){ u.job.done = true; setStatus(u.job.statusEl, ["bank_statement", "price_list", "invoices"].includes(u.job.spec.report_type) ? "read ✓" : "received ✓", "done"); sent++; }
+          else if (no){ setStatus(u.job.statusEl, "refused", "err"); failed++; why = no.problem; }
           else { setStatus(u.job.statusEl, "failed", "err"); failed++; }
         }
       } catch {
@@ -987,8 +1119,11 @@ $("#submit").addEventListener("click", async () => {
   }
 
   btn.disabled = false;
-  if (failed === 0) showBanner(`Received: ${sent} file${sent === 1 ? "" : "s"}. We read your files on our next pass; ` +
+  if (failed === 0 && PLATFORM === "any") showBanner(`Received and read: ${sent} file${sent === 1 ? "" : "s"}. ` +
+    "Your files show above. You can close this page, and add more with the same link.");
+  else if (failed === 0) showBanner(`Received: ${sent} file${sent === 1 ? "" : "s"}. We read your files on our next pass; ` +
     "this page shows each one as Read once we have, or says what to fix. You can close it, and add more with the same link.");
+  else if (why) showBanner(why, true);
   else showBanner(`${sent} received, ${failed} failed — hit “Upload files” again to retry the failed ones.`, true);
   // The checklist and the status line catch up with what just landed.
   if (sent) refresh().then((data) => { if (data) render(data); }).catch(() => {});

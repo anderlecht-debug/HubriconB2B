@@ -174,7 +174,7 @@ function memo(r, e, name, fitChart, profitChart) {
       <tr><th>A ${pct(d.rate, 0)} discount</th><td>${d.needed == null ? "Loses money on every unit sold." : `Must sell ${pct(d.needed, 0)} more; the elasticity says ${pct(d.implied, 0)} more: ${dollars(d.delta)} a month.`}</td></tr>
     </tbody></table>
     <div class="memo-charts"><div>${fitChart}</div><div>${profitChart}</div></div>
-    <p class="memo-foot">One SKU's own history is read here without pooling it with its catalogue, correcting for prices set because demand moved, or putting a range on the profit change. Measure the step before taking the next. Hubricon · Paid on proof.</p>`;
+    <p class="memo-foot">One SKU's own history is read here without pooling it with its catalogue, correcting for prices set because demand moved, or putting a range on the profit change. Measure the step before taking the next. Hubricon · Write the number down first.</p>`;
 }
 
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }

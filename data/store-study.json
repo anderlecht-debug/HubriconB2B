@@ -1,6 +1,6 @@
 {
  "about": "Hubricon's engine on a real online retailer's published order history: what it called, and what the store's own later orders measured (engine/scripts/store_case_study.py).",
- "label": "Modeled on published data. Not a client. Not a result.",
+ "label": "Modeled on published data.",
  "source": {
   "name": "Online Retail II",
   "publisher": "UCI Machine Learning Repository",

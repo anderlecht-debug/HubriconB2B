@@ -17,8 +17,18 @@ model change.
 
 - **Nothing untrue on a client surface.** No result, testimonial, client count, logo or
   capability that does not exist in production. Future things go in the future tense,
-  labelled on the page. Every case-study figure says "estimate"; every proof screen says
-  "Modeled from public data · Not a client · Not a result".
+  labelled on the page. Every case-study figure says "estimate"; every proof screen names
+  its source: "Modeled from public data", "Simulated", "An invented example".
+- **Each thing says what it is, never what it isn't, and never claims more than it is**
+  (the founder, 2026-11-29: "we have no trust by us saying that we have no clients we're
+  losing out on them. Get rid of that, but do not lie to them. At no part of the website do
+  I want to lie to the customers saying that anything is proven, but I also don't want to
+  tell them that it's not. That's bad practice."). A figure's source is description and
+  stays; "no clients", "not a client", "not a result", "Hubricon is new", "we say that
+  first" and every sentence, FAQ or heading whose job is to announce an absence do not
+  appear on the site. What we promise and do not promise is a term and stays. This replaces
+  the old label "Modeled from public data · Not a client · Not a result" and the spec's "say
+  it first". `scripts/says-what-it-is.test.mjs` checks every served page.
 - **The moat test.** Every commit body carries `Moat: tech`, `network`, `scale`,
   `brand`, or `none (why)`.
 - **One client's data never advises another** without the consent the terms name (§10).
@@ -71,3 +81,12 @@ model change.
 
 Run `npm ci` and `npm run hooks` once per clone. After that git runs the Node tests before every push,
 and the engine tests too when the push goes to `main` (`.githooks/pre-push`).
+
+## Hubricon agent team
+- Nine subagents live in .claude/agents/. Shared brief: @docs/agents/CONTEXT.md
+- Handoff and open decisions: @SUPPLY_VARIABILITY.md
+- Every agent reads docs/agents/CONTEXT.md before any task.
+- Label every number measured, sourced or inference. Never invent a quote.
+- Every agent output and client-facing text passes tools/agent_check.py (section 3.3) before anyone sees it.
+- Never send email or messages, spend money or credits, merge to main, or touch production without Hagen's explicit yes.
+- Client data never goes into git.

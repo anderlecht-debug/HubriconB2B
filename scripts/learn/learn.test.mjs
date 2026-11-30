@@ -236,9 +236,9 @@ test("the invitation is one quiet call to the call; nothing inside a lesson sell
 test("every case-study figure in the course wears its label; every invented example says so", () => {
   const figures = [...course.matchAll(/<figure[\s\S]*?<\/figure>/g)].map(([f]) => f);
   assert.ok(figures.length >= 3);
-  for (const f of figures) assert.match(f, /Modeled from public data · Not a client · Not a result/);
+  for (const f of figures) assert.match(f, /<span class="label label-box">Modeled from public data<\/span>/);
   const worked = [...course.matchAll(/<div class="worked">[\s\S]*?<\/div>/g)].map(([w]) => w);
-  for (const w of worked) assert.match(w, /Modeled from public data · Not a client · Not a result|an invented listing/);
+  for (const w of worked) assert.match(w, /Modeled from public data|an invented listing/);
 });
 
 test("/learn is in every footer and the Education tab; on the home page it is never a button", () => {

@@ -4,6 +4,12 @@
  *   npm install
  *   npm run stripe:setup          (reads STRIPE_SECRET_KEY from .env)
  *
+ * On a fresh account (since 2026-11-29, when the business moved to a new Stripe
+ * account) it sets up the $1,000 card plan only: its product and price, the
+ * webhook, and the checks the card plan needs. The retired $6,000 Managed Profit
+ * product is touched only when the account already has it, or with
+ * --managed-profit.
+ *
  * Idempotent: reuses the product, price and webhook endpoint when they exist,
  * and brings an existing endpoint's events up to what the handler reads.
  * STRIPE_PRICE_ID and a new endpoint's STRIPE_WEBHOOK_SECRET are written into
@@ -13,7 +19,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import Stripe from "stripe";
 import { WEBHOOK_EVENTS } from "../lib/stripe_events.js";
-import { CARD_PRODUCT, portalProblems } from "../lib/checkout.js";
+import { CARD_PRODUCT, GOLIVE_DEADLINE_DAYS, portalProblems } from "../lib/checkout.js";
 
 const ENV_FILE = new URL("../.env", import.meta.url);
 
@@ -29,9 +35,10 @@ function remember(name, value) {
 
 const key = process.env.STRIPE_SECRET_KEY;
 if (!key) {
-  console.error("Set STRIPE_SECRET_KEY before running. A restricted key needs write access to Products, " +
-                "Prices, Webhook Endpoints, Customers, Subscriptions, Invoices, Credit Notes, Checkout " +
-                "Sessions and Customer portal, and read access to Payment Method Configurations.");
+  console.error("Set STRIPE_SECRET_KEY in .env before running: the account's secret key (Developers → API keys → " +
+                "Secret key) works. A restricted key needs write access to Products, Prices, Webhook Endpoints, " +
+                "Customers, Payment Methods, Setup Intents, Subscriptions, Invoices, Credit Notes, Checkout Sessions and Customer portal, and read " +
+                "access to Payment Method Configurations.");
   process.exit(1);
 }
 const stripe = new Stripe(key);
@@ -56,35 +63,45 @@ const check = (ok, what) => checks.push(`${ok ? "  ok  " : "  !!  "} ${what}`);
 console.log(`Stripe account in ${live ? "LIVE" : "TEST"} mode.\n`);
 
 const products = (await stripe.products.list({ active: true, limit: 100 })).data;
-let product = products.find((p) => p.name === PRODUCT_NAME) || products.find((p) => p.name === LEGACY_PRODUCT_NAME);
-if (!product) {
-  product = await stripe.products.create({ name: PRODUCT_NAME, description: PRODUCT_DESCRIPTION });
-  console.log("Created product:", product.id);
-} else if (product.name !== PRODUCT_NAME || product.description !== PRODUCT_DESCRIPTION) {
-  product = await stripe.products.update(product.id, { name: PRODUCT_NAME, description: PRODUCT_DESCRIPTION });
-  console.log("Renamed product in place:", product.id);
-} else {
-  console.log("Product already exists:", product.id);
-}
-check(product.name === PRODUCT_NAME, `product "${product.name}" (${product.id})`);
+// Managed Profit ($6,000, ACH, the month gate) is retired for new clients since 2026-11-28. A new
+// account gets the card plan only; an account that already has the product keeps it in shape.
+const hasManagedProfit = products.some((p) => p.name === PRODUCT_NAME || p.name === LEGACY_PRODUCT_NAME);
+const managedProfit = hasManagedProfit || process.argv.includes("--managed-profit");
+let product = null, price = null;
+if (managedProfit) {
+  product = products.find((p) => p.name === PRODUCT_NAME) || products.find((p) => p.name === LEGACY_PRODUCT_NAME);
+  if (!product) {
+    product = await stripe.products.create({ name: PRODUCT_NAME, description: PRODUCT_DESCRIPTION });
+    console.log("Created product:", product.id);
+  } else if (product.name !== PRODUCT_NAME || product.description !== PRODUCT_DESCRIPTION) {
+    product = await stripe.products.update(product.id, { name: PRODUCT_NAME, description: PRODUCT_DESCRIPTION });
+    console.log("Renamed product in place:", product.id);
+  } else {
+    console.log("Product already exists:", product.id);
+  }
+  check(product.name === PRODUCT_NAME, `product "${product.name}" (${product.id})`);
 
-let price = (await stripe.prices.list({ product: product.id, active: true, limit: 100 })).data.find(
-  (p) => p.unit_amount === MONTHLY_USD_CENTS && p.recurring?.interval === "month" && p.currency === "usd"
-);
-if (!price) {
-  price = await stripe.prices.create({
-    product: product.id,
-    unit_amount: MONTHLY_USD_CENTS,
-    currency: "usd",
-    recurring: { interval: "month" },
-    nickname: "Managed Profit — monthly",
-  });
-  console.log("Created price:", price.id);
+  price = (await stripe.prices.list({ product: product.id, active: true, limit: 100 })).data.find(
+    (p) => p.unit_amount === MONTHLY_USD_CENTS && p.recurring?.interval === "month" && p.currency === "usd"
+  );
+  if (!price) {
+    price = await stripe.prices.create({
+      product: product.id,
+      unit_amount: MONTHLY_USD_CENTS,
+      currency: "usd",
+      recurring: { interval: "month" },
+      nickname: "Managed Profit — monthly",
+    });
+    console.log("Created price:", price.id);
+  } else {
+    console.log("Price already exists:", price.id);
+  }
+  check(true, `price ${price.id}: $6,000.00 a month`);
+  if (remember("STRIPE_PRICE_ID", price.id)) console.log("STRIPE_PRICE_ID written to .env");
 } else {
-  console.log("Price already exists:", price.id);
+  checks.push("  --   Managed Profit ($6,000) skipped: not in this account, and retired for new clients. " +
+              "STRIPE_PRICE_ID stays unset; nothing reads it without a Managed Profit client.");
 }
-check(true, `price ${price.id}: $6,000.00 a month`);
-if (remember("STRIPE_PRICE_ID", price.id)) console.log("STRIPE_PRICE_ID written to .env");
 
 // The card offer on /start (plan self_serve, lib/checkout.js): its own product,
 // because Stripe's card page prints the product's name and description, and the
@@ -172,18 +189,20 @@ for (const old of unpinned) {
               `${old.status}): delete it once the site verifies with the new secret`);
 }
 
-// Invoices go out as ACH only: each subscription and invoice names
-// us_bank_account itself, so what decides it is the account's capability, not
-// the payment-method settings page (which governs Checkout and Elements and
-// may show ACH as off while invoices take it).
-try {
-  const account = await stripe.accounts.retrieve();
-  const ach = account.capabilities?.us_bank_account_ach_payments;
-  check(ach === "active", ach === "active" ? "ACH Direct Debit is active on the account"
-        : `ACH Direct Debit is ${ach ?? "missing"}: Settings → Payment methods → ACH Direct Debit → Turn on`);
-} catch (err) {
-  checks.push(`  ??   could not read the account (${err.message.slice(0, 80)}); ` +
-              "confirm ACH Direct Debit is on under Settings → Payment methods");
+if (managedProfit) {
+  // Invoices go out as ACH only: each subscription and invoice names
+  // us_bank_account itself, so what decides it is the account's capability, not
+  // the payment-method settings page (which governs Checkout and Elements and
+  // may show ACH as off while invoices take it).
+  try {
+    const account = await stripe.accounts.retrieve();
+    const ach = account.capabilities?.us_bank_account_ach_payments;
+    check(ach === "active", ach === "active" ? "ACH Direct Debit is active on the account"
+          : `ACH Direct Debit is ${ach ?? "missing"}: Settings → Payment methods → ACH Direct Debit → Turn on`);
+  } catch (err) {
+    checks.push(`  ??   could not read the account (${err.message.slice(0, 80)}); ` +
+                "confirm ACH Direct Debit is on under Settings → Payment methods");
+  }
 }
 
 console.log(`
@@ -192,31 +211,39 @@ ${checks.join("\n")}
 
 Then, from .env (values never go in chat or in the repo):
 
-  1. The hourly operator is the only code that starts, sends, voids or refunds a
-     bill. Give it the key and the price, in GitHub's Production environment:
-
-       node --env-file=.env -p process.env.STRIPE_SECRET_KEY | gh secret set STRIPE_SECRET_KEY --env Production
-       gh secret set STRIPE_PRICE_ID --env Production --body ${price.id}
-
-  2. Vercel (hubricon-b2-b, Production): STRIPE_SECRET_KEY (it places the hold,
-     so it needs Invoices: write), STRIPE_WEBHOOK_SECRET, and for the card offer
+  1. Vercel (hubricon-b2-b, Production): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
      STRIPE_CHECKOUT_PRICE_ID and CHECKOUT_TOKEN_SECRET, then a redeploy
      (npm run vercel:stripe copies all four). The pay button answers "not
      switched on" until every one of them is there.
 
-  3. Then: cd engine && uv run hubricon promises
+  2. GitHub (Settings → Environments → Production → secrets): replace
+     STRIPE_SECRET_KEY with this account's key, so the hourly operator never
+     reaches the old account, and add STRIPE_CHECKOUT_PRICE_ID, the price the
+     operator's go-live names when a store client's first sealed call is
+     delivered (without it that go-live refuses and nothing is charged):
+       gh secret set STRIPE_CHECKOUT_PRICE_ID --env Production --body ${cardPrice.id}${managedProfit ? `
+       node --env-file=.env -p process.env.STRIPE_SECRET_KEY | gh secret set STRIPE_SECRET_KEY --env Production
+       gh secret set STRIPE_PRICE_ID --env Production --body ${price.id}` : ""}
 
-  4. Stripe's own customer emails, in the dashboard (no API reaches them):
-     Settings → Billing → Subscriptions and emails: trial-ending and
-     upcoming-renewal reminders OFF (each would announce a $6,000 bill before
-     the Record has judged the month); Settings → Customer emails: successful
-     payments and refunds ON; Settings → Branding: brand/stripe-mark-512.png
-     as icon and logo, brand colour #0a0e17, accent #0b5fff (buttons: money);
-     Settings → Public details: support email.
+  3. Stripe dashboard (no API reaches these):
+     Settings → Billing → Customer portal: Cancel subscriptions ON, at the end
+       of the billing period; Switch plans OFF; Save.
+     Settings → Billing → Subscriptions and emails → Manage failed payments:
+       Smart Retries ON, failed-payment emails to customers ON, and if all
+       retries fail: Cancel the subscription (terms, the card plan).
+     Settings → Customer emails: successful payments, refunds and failed card
+       payments ON.
+     Settings → Public details: business name, statement descriptor, support email.
+     Settings → Branding: brand/stripe-mark-512.png as icon and logo, brand
+       colour #0a0e17, accent #0b5fff.
 
-Never create a subscription or an invoice by hand in the dashboard. Record the
-client's yes with \`hubricon retainer <client>\`; the operator's day-30 pass
-checks the Profit Record and starts billing only if it clears, and every later
-invoice waits at draft until the gate has judged it. \`hubricon cancel <client>\`
-ends one.
+  4. A live account takes real cards only once Stripe has activated it
+     (business details, identity, bank account for payouts).
+
+The card plan only saves the card at checkout (Stripe setup mode). The $1,000
+monthly subscription is created when the client's first sealed call is
+delivered (\`hubricon call <client> --file move.json\`); a declined first charge
+is tried once a day for 7 days. No call delivered within ${GOLIVE_DEADLINE_DAYS} days
+of checkout: nothing is ever charged, and \`hubricon cancel <client>\` ends it sooner.
+
 `);

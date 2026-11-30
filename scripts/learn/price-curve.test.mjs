@@ -50,7 +50,7 @@ test("eight lessons in the list's order, the spreadsheet directly under each hea
 });
 
 test("the invented listing says so wherever it shows, and no figure in the page is typed", () => {
-  for (const [f] of page.matchAll(/<figure[\s\S]*?<\/figure>/g)) assert.match(f, /An invented listing · Not a client · Not a result/);
+  for (const [f] of page.matchAll(/<figure[\s\S]*?<\/figure>/g)) assert.match(f, /<span class="label label-box">An invented example<\/span>/);
   for (const [w] of page.matchAll(/<div class="worked">[\s\S]*?<\/div>/g)) assert.match(w, /invented listing/i);
   const lessons = page.slice(page.indexOf('<article class="lesson"'), page.lastIndexOf("</article>"));
   const prose = lessons.replace(/<!-- build:[\s\S]*?<!-- \/build:[^>]*-->/g, "").replace(/<span[^>]*data-fill[^>]*>[^<]*<\/span>/g, "FILL");

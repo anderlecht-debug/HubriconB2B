@@ -157,6 +157,79 @@ def cancel_subscription(subscription_id: str, stripe=None) -> dict:
                 method="DELETE")
 
 
+def get_subscription(subscription_id: str, stripe=None) -> dict:
+    """The subscription as Stripe has it now (the card plan's go-live asks
+    before it charges anything: golive.py)."""
+    call = stripe or _stripe
+    return call(f"subscriptions/{subscription_id}")
+
+
+def saved_card(customer_id: str, stripe=None) -> str | None:
+    """The card saved at checkout (Checkout in setup mode, lib/checkout.js): the
+    customer's default payment method, which the webhook sets from the
+    session's SetupIntent, else the card on the customer. None when there is
+    none: a deleted customer, or a cancel before go-live that removed it."""
+    call = stripe or _stripe
+    customer = call(f"customers/{customer_id}")
+    if customer.get("deleted"):
+        return None
+    pm = (customer.get("invoice_settings") or {}).get("default_payment_method")
+    if isinstance(pm, dict):
+        pm = pm.get("id")
+    if pm:
+        return pm
+    listed = call(f"customers/{customer_id}/payment_methods?{urllib.parse.urlencode({'type': 'card', 'limit': 1})}")
+    return ((listed.get("data") or [{}])[0]).get("id")
+
+
+def start_card_subscription(client: dict, price_id: str, payment_method: str, stripe=None,
+                            day: str | None = None) -> dict:
+    """The card plan's go-live (golive.py): the $1,000 monthly subscription,
+    made now on the card saved at checkout. Nothing like it exists before this
+    call, so before go-live nothing in Stripe can charge the card.
+
+    The first invoice is charged at once, off session, and the monthly cycle
+    runs from this moment. payment_behavior=error_if_incomplete: if the bank
+    declines, Stripe answers HTTP 402 and makes no subscription at all, so a
+    declined go-live leaves nothing behind that could charge later. Never twice:
+    a live subscription already carrying this client's id is returned instead
+    (with `_existing`), and the create carries an idempotency key per client and
+    day, so a go-live asked twice in a day (the founder's command and the
+    operator's pass) is one request; a decline is tried again the next day, on
+    the next day's key."""
+    call = stripe or _stripe
+    customer = client["stripe_customer_id"]
+    listed = call(f"subscriptions?{urllib.parse.urlencode({'customer': customer, 'status': 'all', 'limit': 100})}")
+    for s in listed.get("data") or []:
+        if ((s.get("metadata") or {}).get("hubricon_client_id") == client["id"]
+                and s.get("status") not in ("canceled", "incomplete_expired")):
+            return {**s, "_existing": True}
+    day = day or date.today().isoformat()
+    return call("subscriptions", {
+        "customer": customer,
+        "items[0][price]": price_id,
+        "default_payment_method": payment_method,
+        "collection_method": "charge_automatically",
+        "payment_behavior": "error_if_incomplete",
+        "off_session": "true",
+        "metadata[hubricon_client_id]": client["id"],
+        "metadata[hubricon_plan]": "self_serve",
+        "expand[]": "latest_invoice",
+    }, idempotency_key=f"golive-{client['id']}-{day}")
+
+
+def detach_cards(customer_id: str, stripe=None) -> int:
+    """A cancel before go-live: every card saved on the customer is detached,
+    so nothing can ever charge it. Returns how many were removed."""
+    call = stripe or _stripe
+    listed = call(f"customers/{customer_id}/payment_methods?{urllib.parse.urlencode({'type': 'card', 'limit': 100})}")
+    n = 0
+    for pm in listed.get("data") or []:
+        call(f"payment_methods/{pm['id']}/detach", {})
+        n += 1
+    return n
+
+
 def started_email_blocks(first_month: dict, fee: float, portal_url: str) -> list[dict]:
     """The free months are over; from here a month is billed only if it clears the fee."""
     ends = first_month["end"].strftime("%B %-d")
@@ -629,14 +702,31 @@ def _watch_blocks(watch: tuple[str | None, list[str]]) -> list[dict]:
 
 
 def self_serve_exit_letter(export: dict | None,
-                           watch: tuple[str | None, list[str]]) -> tuple[str, list[dict]]:
+                           watch: tuple[str | None, list[str]],
+                           charged: bool | None = True,
+                           expired_days: int | None = None,
+                           declined_days: int | None = None) -> tuple[str, list[dict]]:
     """The exit letter of the card plan (selfserve.py): (subject, blocks). The
-    card was charged each month whatever the month measured, so there is no
-    month to judge, no invoice to void and no refund to state. It says what is
-    true (the subscription has ended, nothing more is written, the Record is
-    theirs) and nothing about Managed Profit, a seat or a bank account."""
+    card was charged each month from go-live whatever the month measured, so
+    there is no month to judge, no invoice to void and no refund to state. It
+    says what is true (the subscription has ended, what the card was charged,
+    nothing more is written, the Record is theirs) and nothing about Managed
+    Profit, a seat or a bank account.
+
+    `charged` is whether go-live ever charged the card (True, False, or None
+    when that could not be read). `expired_days` is set when go-live never
+    came and the deadline cancelled it (golive.py): then the letter is the
+    short one that says so, with the standing export offer. `declined_days` is
+    set when the bank declined the go-live charge every day for that many
+    days: the same short letter, saying that instead."""
     from . import selfserve
-    blocks = selfserve.exit_opening() + _export_blocks(export) + _watch_blocks(watch)
+    if declined_days:
+        blocks = selfserve.declined_out_opening(declined_days) + _export_blocks(None)
+        return selfserve.DECLINED_OUT_SUBJECT, blocks + [selfserve.EXIT_CLOSE]
+    if expired_days:
+        blocks = selfserve.expired_opening(expired_days) + _export_blocks(None)
+        return selfserve.EXPIRED_SUBJECT, blocks + [selfserve.EXIT_CLOSE]
+    blocks = selfserve.exit_opening(charged) + _export_blocks(export) + _watch_blocks(watch)
     blocks.append(selfserve.EXIT_CLOSE)
     return selfserve.EXIT_SUBJECT, blocks
 

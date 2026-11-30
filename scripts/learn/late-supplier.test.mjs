@@ -63,12 +63,14 @@ test("every simulated figure on the page is labelled as one, and its numbers com
   const figs = [...page.matchAll(/<figure class="ls-fig[^"]*" data-fig="([a-z]+)"[\s\S]*?<\/figure>/g)];
   assert.equal(figs.length, 7);
   for (const [f, name] of figs) {
-    if (["promise", "line", "busy", "calendar"].includes(name)) assert.match(f, /Simulated · Not a client · Not a result/, `${name} is simulated and says so`);
+    if (["promise", "line", "busy", "calendar"].includes(name)) assert.match(f, /<span class="ls-tag">Simulated<\/span>/, `${name} is simulated and says so`);
     else if (name !== "measure") assert.match(f, /Arithmetic/, `${name} is arithmetic on the reader's numbers and says so`);
   }
   assert.ok(page.includes(`>${data.typical.on_time}%</span>`), "lesson 1's on-time share is the data's");
-  assert.ok(page.includes(data.about) === false && data.about.includes("Not a client"));
-  assert.match(page, /That.s a simulation; none from real orders is published yet/, "the pooling result is a simulation, and the page says no real one is out");
+  assert.ok(page.includes(data.about) === false && data.about.startsWith("Simulated by "), "the data file says what it is: simulated");
+  // N3 (red team, 29 Nov 2026): the pooled forecast figure was typed in from a simulation outside the
+  // repo, which nobody can re-run. The course keeps only figures this repo's simulation makes.
+  assert.doesNotMatch(page, /forecast miss|5\.7 days|to 4\.5\b|brands pooling|pool their order dates/, "no pooled-forecast figure the repo does not compute");
 });
 
 test("the worksheet the page links to exists", () => {

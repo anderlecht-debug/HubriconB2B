@@ -41,7 +41,7 @@ test("registered where a sign-up and the library look for it, lesson for lesson"
 });
 
 test("the examples say they are invented, the engine's estimate stands beside the truth, and no figure in a lesson is typed", () => {
-  for (const [f] of page.matchAll(/<figure[\s\S]*?<\/figure>/g)) assert.match(f, /An invented (store|campaign) · Not a client · Not a result/);
+  for (const [f] of page.matchAll(/<figure[\s\S]*?<\/figure>/g)) assert.match(f, /<span class="label label-box">An invented example<\/span>/);
   for (const [w] of page.matchAll(/<div class="worked">[\s\S]*?<\/div>/g)) assert.match(text(w), /invented/i);
   assert.match(page, /data-fill="learn_om_repeats_truth"/, "the simulation's truth is printed beside the engine's estimate");
   const lessons = page.slice(page.indexOf('<article class="lesson"'), page.lastIndexOf("</article>"));

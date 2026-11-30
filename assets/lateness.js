@@ -29,10 +29,10 @@ let W = 0, H = 0, data = null, t0 = 0, raf = 0, tEnd = 430;
 const DUR = 14000;                      // one year in fourteen seconds
 let mine = [];                          // orders the visitor placed, plus one placed for them just after Lunar New Year
 
-// The forecast a pooled reading makes on the day you order: production time plus the backlog
-// waiting ahead of you, plus the usual material and inspection delay (10th to 90th percentile).
-// In this simulation the backlog is known exactly; from real pooled orders it is estimated,
-// which is why Fig. 3's real-world-style errors are wider.
+// The forecast box on the day you order: production time plus the backlog waiting ahead of you,
+// plus the usual material and inspection delay (its 10th to 90th percentile). In this simulation
+// the backlog is known exactly, and the ready date lands inside the box 75% to 82% of the time
+// across loads 50% to 95% and seeds 7, 55, 101 and 133: "about 8 times in 10" on the page.
 function placeOrder(d) {
   d = Math.max(0, Math.min(364, Math.round(d)));
   const os = data.orders; let best = os[0];
@@ -254,20 +254,19 @@ if (!calm && "IntersectionObserver" in window) {
 }
 
 // ---------------------------------------------------------------- What to expect at your size
-// Modeled, not measured: the 1-in-10 lateness comes from the Monte Carlo above; the forecast
-// misses are the simulation's (Fig. 3): 6.5 days knowing only the season, 4.5 with 5 brands pooled.
-// Extra stock covers the miss 9 times in 10: 1.28 standard deviations, and a standard deviation is
-// about 1.25 average misses, so 1.6 average misses.
-const COVER = 1.28 * 1.25, MISS_SEASON = 6.5, MISS_POOLED = 4.5;
+// Modeled, not measured: the 1-in-10 lateness is the typical supplier's in the Monte Carlo above,
+// at the busy level on the slider. Sales lost: that many days of the supplier's sales. Extra stock:
+// the same days of those sales held at product cost, so a 1-in-10 late order does not run you out.
+// Every figure comes from ./lateness-sim.mjs; none is typed in.
 const REV_MIN = 250e3, REV_SPAN = 200;                  // $250k to $50M on a log slider
 const revOf = v => REV_MIN * Math.pow(REV_SPAN, v / 1000);
 const money = v => v >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, "")}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}k` : `$${Math.round(v)}`;
 function expect(rev, share, cogs, busy) {
   const day = rev / 365 * share;
-  const risk = mc.p50[LOADS.indexOf(busy)] * day;
-  const park = COVER * MISS_SEASON * day * cogs;
-  const free = COVER * (MISS_SEASON - MISS_POOLED) * day * cogs;
-  return { risk, park, free };
+  const late = Math.max(0, mc.p50[LOADS.indexOf(busy)]);
+  const risk = late * day;
+  const park = late * day * cogs;
+  return { risk, park };
 }
 const lad = $("ladder");
 const LX0 = 56, LX1 = 600, LY0 = 20, LY1 = 262, VMIN = 300, VMAX = 3e6;
@@ -283,21 +282,19 @@ function ladder() {
   const xs = Array.from({ length: 41 }, (_, i) => REV_MIN * Math.pow(REV_SPAN, i / 40));
   const path = f => xs.map((r, i) => `${i ? "L" : "M"}${lx(r).toFixed(1)},${ly(f(r)).toFixed(1)}`).join("");
   const f = k => r => expect(r, share, cogs, busy)[k];
-  E("path", { d: path(f("free")) + `L${lx(xs.at(-1))},${LY1}L${lx(xs[0])},${LY1}Z`, class: "a-free" });
   E("path", { d: path(f("risk")), class: "l-risk" });
   E("path", { d: path(f("park")), class: "l-park" });
-  E("path", { d: path(f("free")), class: "l-free" });
   const x = lx(rev), o = expect(rev, share, cogs, busy);
   E("line", { x1: x, x2: x, y1: LY0, y2: LY1, class: "you" });
   E("text", { x, y: LY0 - 6, "text-anchor": "middle", class: "key" }).textContent = `You: ${money(rev)}`;
   const right = x < LX1 - 140, anchor = right ? "start" : "end", dx = right ? 12 : -12;
-  [["risk", "dot-risk", "at risk"], ["park", "dot-park", "parked"], ["free", "dot-free", "freed"]].forEach(([k, c, w]) => {
-    E("circle", { cx: x, cy: ly(o[k]), r: k === "free" ? 6 : 4.5, class: c });
+  [["risk", "dot-risk", "at risk"], ["park", "dot-park", "parked"]].forEach(([k, c, w]) => {
+    E("circle", { cx: x, cy: ly(o[k]), r: 4.5, class: c });
     E("text", { x: x + dx, y: ly(o[k]) + 4, "text-anchor": anchor, class: "key" }).textContent = `${money(o[k])} ${w}`;
   });
   $("rev-out").textContent = money(rev); $("share-out").textContent = `${$("share").value}%`;
   $("cogs-out").textContent = `${$("cogs").value}%`; $("busy-out").textContent = `${busy}%`;
-  $("o-risk").textContent = money(o.risk); $("o-park").textContent = money(o.park); $("o-free").textContent = money(o.free);
+  $("o-risk").textContent = money(o.risk); $("o-park").textContent = money(o.park);
 }
 ["rev", "share", "cogs"].forEach(id => $(id).addEventListener("input", ladder));
 $("busy").addEventListener("input", e => { $("load").value = e.target.value; $("load").dispatchEvent(new Event("input")); });

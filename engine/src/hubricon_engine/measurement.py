@@ -1529,6 +1529,8 @@ def measure_branded_pause(d: dict, search_terms: list[dict], margins: list[dict]
 # ── the dispatcher, and the guards no family may skip ────────────────────────
 
 MEASURABLE_STATUSES = ("approved", "done")
+# The kinds referee.py writes (referee_price, referee_cost, referee_other).
+REFEREE_PREFIX = "referee_"
 
 
 def _sku_of(d: dict) -> str | None:
@@ -1640,7 +1642,11 @@ def measure(directives: list[dict], data: dict, margins: list[dict], ads_rows: l
            # kind and no evidence. There is nothing to measure it against, and
            # closing it would silently retire work that is genuinely pending —
            # so it is left exactly as it is, for a person to settle.
-           and d.get("kind")]
+           and d.get("kind")
+           # A call sealed by hand (referee.py) is graded by hand, on the kind
+           # its file named (`hubricon measure --kind`): no export here can
+           # read a bank statement or a price list, so it is never closed here.
+           and not str(d.get("kind")).startswith(REFEREE_PREFIX)]
     realisation = volume_realisation(due, margins, _acted_on)
     negated = negated_daily_spend(directives, today)
     verdicts = []

@@ -39,7 +39,7 @@ test("registered where a sign-up and the library look for it, for Shopify seller
 });
 
 test("the examples say they are invented, no figure in a lesson is typed, and the FTC rule is quoted from its source", () => {
-  for (const [f] of page.matchAll(/<figure[\s\S]*?<\/figure>/g)) assert.match(f, /An invented (listing|parcel)|USPS's published rates · An invented parcel/);
+  for (const [f] of page.matchAll(/<figure[\s\S]*?<\/figure>/g)) assert.match(f, /An invented (example|parcel)|USPS's published rates · An invented parcel/);
   for (const [w] of page.matchAll(/<div class="worked">[\s\S]*?<\/div>/g)) assert.match(text(w), /invented/i);
   const lessons = page.slice(page.indexOf('<article class="lesson"'), page.lastIndexOf("</article>"));
   const prose = lessons.replace(/<!-- build:[\s\S]*?<!-- \/build:[^>]*-->/g, "").replace(/<div class="check">[\s\S]*?<\/ol>\s*<\/div>/g, "")

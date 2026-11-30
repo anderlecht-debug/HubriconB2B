@@ -2,8 +2,30 @@ name: Hourly operator
 
 # The funnel runs itself: outbound through Instantly, replies triaged and
 # answered (the Calendly bookings step is off since 2026-11-28), stalled clients
-# nudged, first teardowns published, and a daily digest to the founder at
-# 13:17 UTC (8:17 am Chicago). See OPERATIONS.md.
+# nudged, first teardowns published, the card plan's go-live charged, and a
+# daily digest to the founder at 13:17 UTC (8:17 am Chicago). See OPERATIONS.md.
+#
+# Every secret the operator reads, all from the Production environment's secrets
+# (Settings -> Environments -> Production). The "Check secrets" step names each
+# one that is missing:
+#
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY  required: the database. The run fails without them.
+#   RESEND_API_KEY      every client and founder email, the go-live decline letter included
+#   ALERT_FROM          the sender of the founder's alerts
+#   FOUNDER_EMAIL       where the digest goes
+#   INSTANTLY_API_KEY   outbound
+#   POSTAL_ADDRESS      the campaign's mailing address (CAN-SPAM)
+#   ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID  questions answered in the run
+#   STRIPE_SECRET_KEY   every Stripe call: billing, refunds, the exit true-up and the card plan's go-live
+#   STRIPE_PRICE_ID     the retainer's price (the day-30 pass and the rolling gate)
+#   STRIPE_CHECKOUT_PRICE_ID  the card plan's $1,000 monthly price. Go-live names
+#                       it when it makes the subscription on the saved card, so a
+#                       store client's first sealed call is charged on the pass
+#                       after its notice is delivered. Without it every go-live
+#                       refuses with no_price and nothing is charged.
+#
+# Read with a default and not passed here, so the default holds: EMAIL_FROM,
+# EMAIL_REPLY_TO, INTAKE_BASE_URL, EXECUTION_EMAIL. COLD_DRY_RUN is set below.
 
 on:
   schedule:
@@ -43,11 +65,15 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
           FOUNDER_EMAIL: ${{ secrets.FOUNDER_EMAIL }}
           INSTANTLY_API_KEY: ${{ secrets.INSTANTLY_API_KEY }}
           POSTAL_ADDRESS: ${{ secrets.POSTAL_ADDRESS }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_PRICE_ID: ${{ secrets.STRIPE_PRICE_ID }}
+          STRIPE_CHECKOUT_PRICE_ID: ${{ secrets.STRIPE_CHECKOUT_PRICE_ID }}
         run: |
           missing=""
           for k in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY; do
@@ -58,6 +84,7 @@ jobs:
             exit 1
           fi
           [ -n "$RESEND_API_KEY" ]     || echo "::warning::RESEND_API_KEY is not set — no client or founder email will go out."
+          [ -n "$ALERT_FROM" ]         || echo "::warning::ALERT_FROM is not set — the founder's alerts have no sender."
           [ -n "$FOUNDER_EMAIL" ]      || echo "::warning::FOUNDER_EMAIL is not set — the digest has nowhere to go."
           [ -n "$INSTANTLY_API_KEY" ]  || echo "::warning::INSTANTLY_API_KEY is not set — outbound is OFF until it is."
           [ -n "$POSTAL_ADDRESS" ]     || echo "::warning::POSTAL_ADDRESS is not set — the campaign cannot be created (CAN-SPAM)."
@@ -65,6 +92,9 @@ jobs:
           if [ -n "$ANTHROPIC_API_KEY" ] && [ -z "$ANTHROPIC_WORKSPACE_ID" ]; then
             echo "::warning::ANTHROPIC_WORKSPACE_ID is not set — an identity-linked key is refused without it, so questions still wait for the routine."
           fi
+          [ -n "$STRIPE_SECRET_KEY" ]  || echo "::warning::STRIPE_SECRET_KEY is not set — nothing is billed, refunded or charged at go-live; each is flagged in the digest."
+          [ -n "$STRIPE_PRICE_ID" ]    || echo "::warning::STRIPE_PRICE_ID is not set — a retainer client who clears the bar is flagged instead of billed."
+          [ -n "$STRIPE_CHECKOUT_PRICE_ID" ] || echo "::warning::STRIPE_CHECKOUT_PRICE_ID is not set — a card client's go-live refuses with no_price and nothing is charged."
       - name: Run the operator
         working-directory: engine
         env:
@@ -84,6 +114,11 @@ jobs:
           # voided either, and index.html Layer 2 says it is.
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_PRICE_ID: ${{ secrets.STRIPE_PRICE_ID }}
+          # The card plan's go-live (golive.py) makes the $1,000 monthly
+          # subscription on the card saved at checkout, and names this price to
+          # do it. A store client's first sealed call is delivered by its move
+          # notice (issue.py); this pass is what charges it.
+          STRIPE_CHECKOUT_PRICE_ID: ${{ secrets.STRIPE_CHECKOUT_PRICE_ID }}
           # The cold engine's safety flag defaults to on, and it is checked once
           # per teardown: without this line every approved teardown is denied at
           # dispatch with "COLD_DRY_RUN is on" while the campaign, the mailboxes

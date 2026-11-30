@@ -4,23 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works — Hubricon</title>
-<meta name="description" content="Pay on the page, upload your exports, then every move written down with its expected dollars before you make it and measured on your own reports after. Who runs it, and the questions worth asking before you pay.">
+<meta name="description" content="Each price change and cost cut we find, and each move you send us, written down in dollars and sealed before you act, then graded on your own numbers. See your numbers, pay on the page, read your Record.">
 <link rel="canonical" href="https://www.hubricon.com/how-it-works">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.hubricon.com/how-it-works">
 <meta property="og:title" content="How it works — Hubricon">
-<meta property="og:description" content="Pay on the page, upload your exports, then every move written down with its expected dollars before you make it and measured on your own reports after. Who runs it, and the questions worth asking before you pay.">
+<meta property="og:description" content="Each price change and cost cut we find, and each move you send us, written down in dollars and sealed before you act, then graded on your own numbers.">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f8f7f3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M24.5 21h5v8.5h5V21h5v22h-5v-8.5h-5V43h-5z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
 <style>
-/* /how-it-works: the three steps, the Profit Record, who runs it and the questions worth asking. */
-#steps { padding-top: var(--s-5); }
+/* /how-it-works, v3 (2026-11-30): the referee, step by step (scratchpad/offer/referee-copy.md, part 4), on
+   the visual system's pieces: the layer stack, the steps, a sealed call on the blueprint sheet, how a grade
+   is known, who runs it, the check as a terminal, the questions. Layout only. */
+:root { --wide: 1200px; }
+.who-grid { align-items: center; }
+#who .brackets { padding: 14px; }
+#who .titleblock { margin: 0; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#who .titleblock div:nth-child(3) { border-left: 0; }
+#who .titleblock div:nth-child(n + 3) { border-top: 1px solid var(--rule-2); }
+#who .titleblock dd { font-family: var(--font-display); font-size: var(--t-24); white-space: normal; }
+#faq .fold summary { font-size: var(--t-18); }
 </style>
 <!-- build:faq-jsonld -->
 <script type="application/ld+json">
@@ -30,66 +39,34 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "How do you know which dollars you made?",
+      "name": "How do you know a move paid?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Every move is written down with its expected dollars before you make it. Afterwards each dollar is graded on your own reports: direct (a reimbursement Amazon paid), isolated (on the exact line the move named), attributable (against a stated counterfactual), or unmeasurable, which banks nothing. A dollar counts once, never above what we promised, and only in a month it is still there: every move is measured again each month."
+        "text": "Each grade names how it's known: the charge stopped, a new rate times your sales, what customers paid and the jobs done, or whether your numbers landed in the sealed range."
       }
     },
     {
       "@type": "Question",
-      "name": "What counts as profit?",
+      "name": "What if a call misses?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Money that reaches your payout because of a move: a fee you stopped paying, ad spend that stopped burning, a price that keeps more per unit, stock that sold instead of aging, and on Amazon, a claim Amazon paid. Misses stay on the Record at what they actually earned."
+        "text": "It stays on your Record at what it earned."
       }
     },
     {
       "@type": "Question",
-      "name": "I sell on Shopify, not Amazon. Is this for me?",
+      "name": "What do you need from me?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. The same engine reads a Shopify store from its own exports: orders, products, inventory, payouts, and your Meta and Google ad spend. It prices every SKU, times every reorder, and finds ad spend that brings no sales. It reads your Products export and prices what it shows: prices under their own compare-at, parcels just past a pound line. Two things are Amazon's alone: reimbursement claims and Amazon's fee cards."
+        "text": "Your bank's CSV, and your invoicing export if you have one. Or five numbers to start."
       }
     },
     {
       "@type": "Question",
-      "name": "How much of my time does it take?",
+      "name": "Can you touch my bank account?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "About an hour to upload your exports, then fresh exports monthly. No call. After that, each move the engine finds comes in a notice with its expected dollars, before you make it. Nothing moves unless you move it."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can you touch my bank account or my settings?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Hubricon holds no seat in your store: it reads the exports you upload and changes nothing in your account. What we can see, and what we can't."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What if you find nothing worth fixing?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Then the first read says so. Most brands we model show nothing worth fixing: 1,473 of the 1,856 Amazon brands we've read from public pages. Saying so is part of the job."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How is this different from an agency or a dashboard?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "An agency is paid on your ad spend, so it is paid whether or not you keep more. A dashboard reports what happened and decides nothing. We work out the money decisions, price, ads, reorders and fees, and write down what each should earn before you make it."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Who is it for, and who isn't it for?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Private-label brands doing $1M to $30M a year on Amazon, Shopify or both, with ten or more SKUs and no finance function. Not for wholesale or arbitrage, and not for anyone who wants creative campaign management or another dashboard."
+        "text": "We read only the files you send. Every move is yours to make. What we can see, and what we can't ."
       }
     },
     {
@@ -97,23 +74,7 @@
       "name": "How do I cancel?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Open the link in your welcome email and confirm. It stops the next charge, and your Record is yours to export, free, the day you cancel included."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Why are there no testimonials?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Because there are no client results to publish yet. When a client's Record has one, it goes on this site with their own words, if they say yes. We won't write testimonials for anyone."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What happens to my data?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "We ask only for the reports the work needs, through your upload link. Never sold, never shared with another client. Export it any day; ask and it's deleted within thirty days. How we handle it."
+        "text": "Online, from the link in your welcome email. Your Record is yours to export, free."
       }
     }
   ]
@@ -184,123 +145,209 @@
 
 <main>
 
-<section class="wrap page-head" aria-labelledby="hw-h">
-  <span class="label">How it works</span>
-  <h1 id="hw-h">No call. <span class="tone">Pay on the page, then upload your exports.</span></h1>
-  <p class="lede">Then every move is written down with its expected dollars before you make it, and measured on your own reports after.</p>
+<!-- Called before. Graded after: the layer stack beside it -->
+<section class="vhero" id="top" aria-labelledby="hw-h" data-dock-after>
+  <div class="wrap vhero-grid">
+    <div class="vhero-copy">
+      <span class="label">How it works</span>
+      <h1 id="hw-h">Called before. <span class="then"><span class="chip-ink wipe" data-v-play>Graded after.</span></span></h1>
+      <p class="lede">Each price change and cost cut we find, and each move you send us, written down in dollars and sealed before you act, then graded on your own numbers.</p>
+      <div class="cta"><a class="btn btn-lg" href="/start" data-cta="how-hero">See my numbers <span class="arrow" aria-hidden="true">→</span></a><a class="btn-ghost" href="#steps">The three steps <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <div class="vhero-visual">
+<!-- build:how-iso -->
+<figure class="iso" data-v-play>
+  <svg class="iso-svg" viewBox="0 0 640 623" role="img" aria-label="Graded on your numbers, Sealed before you act, Each move, sized in dollars, Read and joined, Your own records">
+  <g class="iso-slab iso-base" style="--i:0">
+    <g transform="matrix(0.866 0.5 0 1 60.2 423)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Your own records</text></g>
+    <g transform="matrix(0.866 -0.5 0 1 320 573)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">BASE</text></g>
+    <g transform="matrix(0.866 0.5 -0.866 0.5 320 273)"><rect class="iso-t" width="300" height="300"/></g>
+  </g>
+  <g class="iso-slab" style="--i:1">
+    <g transform="matrix(0.866 0.5 0 1 60.2 380)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Read and joined</text></g>
+    <g transform="matrix(0.866 -0.5 0 1 320 530)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">L1</text></g>
+    <g transform="matrix(0.866 0.5 -0.866 0.5 320 230)"><rect class="iso-t" width="300" height="300"/></g>
+  </g>
+  <g class="iso-slab" style="--i:2">
+    <g transform="matrix(0.866 0.5 0 1 60.2 337)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Each move, sized in dollars</text></g>
+    <g transform="matrix(0.866 -0.5 0 1 320 487)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">L2</text></g>
+    <g transform="matrix(0.866 0.5 -0.866 0.5 320 187)"><rect class="iso-t" width="300" height="300"/></g>
+  </g>
+  <g class="iso-slab iso-strong" style="--i:3">
+    <g transform="matrix(0.866 0.5 0 1 60.2 294)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Sealed before you act</text></g>
+    <g transform="matrix(0.866 -0.5 0 1 320 444)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">L3</text></g>
+    <g transform="matrix(0.866 0.5 -0.866 0.5 320 144)"><rect class="iso-t" width="300" height="300"/></g>
+  </g>
+  <g class="iso-slab" style="--i:4">
+    <g transform="matrix(0.866 0.5 0 1 60.2 251)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Graded on your numbers</text></g>
+    <g transform="matrix(0.866 -0.5 0 1 320 401)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">L4</text></g>
+    <g transform="matrix(0.866 0.5 -0.866 0.5 320 101)"><rect class="iso-t" width="300" height="300"/></g>
+  </g><g class="iso-tile" style="--j:0"><path class="iso-tl" d="M255.9,142 L320,179 L320,188 L255.9,151Z"/><path class="iso-tr" d="M384.1,142 L320,179 L320,188 L384.1,151Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="13" y="13" width="74" height="74" rx="4"/><g transform="translate(22 22) scale(0.78)" class="iso-g"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></g><text class="iso-tx" x="23" y="62">Bank</text><text class="iso-tx" x="23" y="75">file</text></g></g><g class="iso-tile" style="--j:1"><path class="iso-tl" d="M342.5,192 L406.6,229 L406.6,238 L342.5,201Z"/><path class="iso-tr" d="M470.7,192 L406.6,229 L406.6,238 L470.7,201Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="113" y="13" width="74" height="74" rx="4"/><g transform="translate(122 22) scale(0.78)" class="iso-g"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></g><text class="iso-tx" x="123" y="75">Invoices</text></g></g><g class="iso-tile" style="--j:2"><path class="iso-tl" d="M169.3,192 L233.4,229 L233.4,238 L169.3,201Z"/><path class="iso-tr" d="M297.5,192 L233.4,229 L233.4,238 L297.5,201Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="13" y="113" width="74" height="74" rx="4"/><g transform="translate(22 122) scale(0.78)" class="iso-g"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5h16V20H4z"/><path d="M9.5 20v-5.5h5V20"/></g><text class="iso-tx" x="23" y="175">Shopify</text></g></g><g class="iso-tile" style="--j:3"><path class="iso-tl" d="M429.1,242 L493.2,279 L493.2,288 L429.1,251Z"/><path class="iso-tr" d="M557.3,242 L493.2,279 L493.2,288 L557.3,251Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="213" y="13" width="74" height="74" rx="4"/><g transform="translate(222 22) scale(0.78)" class="iso-g"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M6.5 15h4"/></g><text class="iso-tx" x="223" y="75">Prices</text></g></g><g class="iso-tile iso-lead" style="--j:4"><path class="iso-tl" d="M255.9,220 L320,257 L320,288 L255.9,251Z"/><path class="iso-tr" d="M384.1,220 L320,257 L320,288 L384.1,251Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 70)"><rect class="iso-tt" x="113" y="113" width="74" height="74" rx="4"/><g transform="translate(133 133) scale(0.531)" class="iso-mark"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="5"/><path d="M22.5 18h6.5v11h6V18h6.5v28H35V35.5h-6V46h-6.5z" fill="currentColor" stroke="none"/></g></g></g><g class="iso-tile" style="--j:5"><path class="iso-tl" d="M82.7,242 L146.8,279 L146.8,288 L82.7,251Z"/><path class="iso-tr" d="M210.9,242 L146.8,279 L146.8,288 L210.9,251Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="13" y="213" width="74" height="74" rx="4"/><g transform="translate(22 222) scale(0.78)" class="iso-g"><path d="M4 10v4h3l7 4.5v-13L7 10z"/><path d="M17 9.3a3.5 3.5 0 0 1 0 5.4"/></g><text class="iso-tx" x="23" y="262">Vendor</text><text class="iso-tx" x="23" y="275">pitch</text></g></g><g class="iso-tile" style="--j:6"><path class="iso-tl" d="M342.5,292 L406.6,329 L406.6,338 L342.5,301Z"/><path class="iso-tr" d="M470.7,292 L406.6,329 L406.6,338 L470.7,301Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="213" y="113" width="74" height="74" rx="4"/><g transform="translate(222 122) scale(0.78)" class="iso-g"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></g><text class="iso-tx" x="223" y="175">Amazon</text></g></g><g class="iso-tile" style="--j:7"><path class="iso-tl" d="M169.3,292 L233.4,329 L233.4,338 L169.3,301Z"/><path class="iso-tr" d="M297.5,292 L233.4,329 L233.4,338 L297.5,301Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="113" y="213" width="74" height="74" rx="4"/><g transform="translate(122 222) scale(0.78)" class="iso-g"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/></g><text class="iso-tx" x="123" y="262">Software</text><text class="iso-tx" x="123" y="275">tip</text></g></g><g class="iso-tile" style="--j:8"><path class="iso-tl" d="M255.9,342 L320,379 L320,388 L255.9,351Z"/><path class="iso-tr" d="M384.1,342 L320,379 L320,388 L384.1,351Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="213" y="213" width="74" height="74" rx="4"/><g transform="translate(222 222) scale(0.78)" class="iso-g"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></g><text class="iso-tx" x="223" y="262">Your</text><text class="iso-tx" x="223" y="275">hunch</text></g></g><path class="iso-leader" d="M320 220V48H478"/><circle class="iso-dot fade" style="--after:1900ms" cx="320" cy="220" r="3.5"/><g class="iso-scale"><path d="M619.8 251V457"/><path d="M615.8 440h8"/><path d="M615.8 397h8"/><path d="M615.8 354h8"/><path d="M615.8 311h8"/><path d="M615.8 268h8"/><text transform="translate(635.8 354) rotate(90)" text-anchor="middle">Five layers · file to grade</text></g></svg>
+  <div class="iso-callout" style="left:74.7%;top:4.2%"><div class="callout"><p class="callout-k"><i aria-hidden="true"></i>All refereed on</p><p class="callout-t">Your Record</p><p class="callout-s">every call sealed before, graded after</p></div></div>
+</figure><!-- /build:how-iso -->
+    </div>
+  </div>
 </section>
 
-<section class="section" id="steps">
+<!-- Three steps -->
+<section class="vsec" id="steps">
   <div class="wrap">
-    <ol class="steps">
-      <li data-reveal><span class="step-n">01</span><span class="step-time">Today</span><h3>Pay on the page.</h3><p>$1,000 a month, by card. Your upload link comes by email.</p></li>
-      <li data-reveal style="--d: 120ms"><span class="step-n">02</span><span class="step-time">Monthly</span><h3>Upload your exports.</h3><p>From Shopify admin or Seller Central, through your own upload link. Each file shows Received, then Read, or says what to fix.</p></li>
-      <li data-reveal style="--d: 240ms"><span class="step-n">03</span><span class="step-time">Every move</span><h3>You move. The Record measures.</h3><p>Every move is written down with its expected dollars before you make it, then measured on your own reports.</p></li>
-    </ol>
+    <div class="vhead">
+      <p class="eyebrow-rule"><span>Three steps</span></p>
+      <h2>See it. Pay on the page. <span class="chip-ink wipe" data-v-play>We call it.</span></h2>
+      <p class="lede">Two steps today, then one for every call.</p>
+    </div>
+<!-- build:how-steps --><ol class="steps vsteps">
+  <li data-reveal style="--d: 0ms"><span class="vstep-top"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span class="step-n" aria-hidden="true">01</span></span><span class="step-time">Today</span><h3>See your numbers.</h3><p>Drop your file on the page. Read in this browser.</p></li>
+  <li data-reveal style="--d: 120ms"><span class="vstep-top"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M6.5 15h4"/></svg></span><span class="step-n" aria-hidden="true">02</span></span><span class="step-time">Today</span><h3>Pay on the page.</h3><p><span data-fill="offer_fee">$1,000</span> a month. <span data-fill="charge_line">Charged when your first sealed call arrives. Cancel online.</span></p></li>
+  <li data-reveal style="--d: 240ms"><span class="vstep-top"><span class="gtile gtile-ink gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><span class="step-n" aria-hidden="true">03</span></span><span class="step-time">Every call</span><h3>We call it. You make it.</h3><p>Each call sealed with its dollars before you act, then graded. Misses stay on.</p></li>
+</ol><!-- /build:how-steps -->
   </div>
 </section>
 
-<section class="section" id="record">
-  <div class="wrap board-grid">
-    <div data-reveal>
-      <span class="label">The Profit Record</span>
-      <h2>Called before. <span class="tone">Measured after.</span></h2>
-      <p class="lede">Every move gets a receipt: the dollars we expect, written down before you make it, then the dollars it earned, measured on your own reports.</p>
-      <div class="cta">
-        <a class="btn btn-lg" href="/start" data-cta="record">See my numbers <span class="arrow" aria-hidden="true">→</span></a>
-        <span class="cta-note">$1,000 a month, by card. Cancel any time, online.</span>
+<!-- The Record: a sealed call, graded, on the blueprint sheet -->
+<section class="vsec flush" id="record">
+<!-- build:how-sheet -->
+<section class="blueprint">
+  <div class="bp-top" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+  <div class="bp-side" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+  <i class="bp-x bp-x1" aria-hidden="true"></i><i class="bp-x bp-x2" aria-hidden="true"></i><i class="bp-x bp-x3" aria-hidden="true"></i><i class="bp-x bp-x4" aria-hidden="true"></i>
+  <div class="bp-in">
+    <div class="vhead"><p class="eyebrow-rule"><span>Sheet 1 · Every call, sealed then graded</span></p>
+      <h2>Your Record: every call, <span class="chip-ink wipe" data-v-play>graded.</span></h2>
+      <p class="lede">The move, what it should earn, what it earned, and how we know.</p>
+    </div>
+    <div class="bp-grid">
+<figure class="pframe rs-k-table"><div class="app"><div class="wbar"><span class="wbar-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/portal</span><span class="wbar-r"></span></div><nav class="app-tabs" aria-label="Views"><span class="is-cur">Your Record</span><span>Calls</span><span>Grades</span><span class="app-status"><span class="flag flag-live"><i aria-hidden="true"></i>2 months</span></span></nav>
+      <div class="reel-body">
+        <table class="rs-table">
+          <thead><tr><th scope="col">The call</th><th scope="col">Called before</th><th scope="col" class="rs-ours">Graded after</th><th scope="col"><span class="sr">Landed?</span></th></tr></thead>
+          <tbody><tr data-step style="--i:0"><td>Tune-up, $89 to $99<small>Price realised · 6 weeks of invoices</small></td><td>+$903–1,200</td><td class="rs-ours">+$1,010</td><td><span class="verdict hit" title="Landed in its range"><i aria-hidden="true">✓</i><span class="sr">Landed in its range</span></span></td></tr><tr data-step style="--i:1"><td>Service-call fee, $79 to $99<small>Price realised · 6 weeks of invoices</small></td><td>+$600–900</td><td class="rs-ours">+$410</td><td><span class="verdict miss" title="Missed its range"><i aria-hidden="true">✗</i>short $190</span></td></tr><tr data-step style="--i:2"><td>Card processing, new rate<small>Isolated · the next statement: rate × card sales</small></td><td>+$150–220</td><td class="rs-ours">+$185</td><td><span class="verdict hit" title="Landed in its range"><i aria-hidden="true">✓</i><span class="sr">Landed in its range</span></span></td></tr><tr data-step style="--i:3"><td>Field software, back to the old plan<small>Direct · the charge dropped</small></td><td>+$80</td><td class="rs-ours">+$80</td><td><span class="verdict hit" title="Landed in its range"><i aria-hidden="true">✓</i><span class="sr">Landed in its range</span></span></td></tr></tbody>
+        </table>
+        <p class="rs-legend" data-step style="--i:5">✓ landed in its range · ✗ missed it · dollars kept a month</p>
       </div>
+  <p class="reel-cap">Three of four calls landed in range. <b>The miss stays on the Record.</b></p>
+  <div class="reel-foot"><span class="label label-box">An invented example</span></div>
+</div></figure>
+<div class="worklist" data-v-play>
+  <div class="wl-head"><span>No.</span><span>The calls</span><span>Status</span></div>
+  <ol>
+    <li class="" style="--i:0"><span class="mono-n">01</span><div><p class="wl-t">Tune-up, $89 to $99</p><p class="wl-s">+$903–1,200 called · +$1,010 graded · price realised</p></div><span class="flag flag-hit"><i aria-hidden="true"></i>Landed</span></li>
+    <li class="is-cur" style="--i:1"><span class="mono-n">02</span><div><p class="wl-t">Service-call fee, $79 to $99</p><p class="wl-s">+$600–900 called · +$410 graded · price realised</p></div><span class="flag flag-miss"><i aria-hidden="true"></i>Missed</span></li>
+    <li class="" style="--i:2"><span class="mono-n">03</span><div><p class="wl-t">Card processing, new rate</p><p class="wl-s">+$150–220 called · +$185 graded · isolated</p></div><span class="flag flag-hit"><i aria-hidden="true"></i>Landed</span></li>
+    <li class="" style="--i:3"><span class="mono-n">04</span><div><p class="wl-t">Field software, back to the old plan</p><p class="wl-s">+$80 called · +$80 graded · direct</p></div><span class="flag flag-hit"><i aria-hidden="true"></i>Landed</span></li>
+  </ol>
+  <ol class="stepper"><li><span><span class="mono-n" aria-hidden="true">01</span>Tune-up</span></li><li class="is-cur"><span aria-current="step"><span class="mono-n" aria-hidden="true">02</span>Service-call fee</span></li><li><span><span class="mono-n" aria-hidden="true">03</span>Card processing</span></li><li><span><span class="mono-n" aria-hidden="true">04</span>Field software</span></li></ol>
+  <p class="wl-label"><span class="label label-box">An invented example</span></p>
+</div></div>
+    <dl class="titleblock"><div><dt>Project</dt><dd>An A/C and heating shop</dd></div><div><dt>Fig.</dt><dd>02 · Sealed, then graded</dd></div><div><dt>Data</dt><dd>An invented example</dd></div><div><dt>Sheet</dt><dd>1 of 2</dd></div></dl>
+  </div>
+  <p class="bp-div"><span>Sheet 2 · How a grade is known</span></p>
+</section><!-- /build:how-sheet -->
+</section>
+
+<!-- How a grade is known -->
+<section class="vsec" id="grades">
+  <div class="wrap">
+    <div class="vhead">
+      <p class="eyebrow-rule"><span>The grades</span></p>
+      <h2>Every grade says how it's <span class="chip-ink wipe" data-v-play>known.</span></h2>
+      <p class="lede">Direct means the charge stopped on your statement. Isolated means a new rate, times the sales you actually had. Price realised means what customers paid, on your invoices. A forecast check means your numbers landed inside or outside the sealed range.</p>
     </div>
-    <figure class="exhibit" aria-label="An invented example of a Profit Record: not a client, not a result" data-reveal style="--d: 120ms">
-      <div class="exhibit-head"><span>Your Profit Record</span><span class="label-box">Invented example · Not a client · Not a result</span></div>
-<!-- build:board -->
-<div class="board">
-  <p class="board-k">Proven since day one</p>
-  <p class="board-big money" data-count>$48,210</p>
-  <p class="board-line">Your Record shows what it counted beside our bill.</p>
-  <div class="bar" role="img" aria-label="Counted $9,140 against a $1,000 bill" data-reveal><span class="bar-fill" style="width: 100.0%"></span><span class="bar-bill" style="left: 10.9%"></span></div>
-  <div class="bar-keys"><span class="k-bill" style="left: 10.9%">Our bill</span><span class="k-measured">Counted</span></div>
-  <details class="fold receipts">
-    <summary><span>This month's receipts <span class="tone">· 7 moves, each called before it was made</span></span></summary>
-    <div class="fold-body">
-      <table class="rcpt">
-        <thead><tr><th>Move</th><th>How we know</th><th class="num">Called before</th><th class="num">Measured after</th><th class="num">Counts</th></tr></thead>
-        <tbody>
-          <tr><td>Amazon: reorder moved up three weeks, ahead of the 271-day surcharge<span class="rcpt-why">Never above the promise: $160 more shown, not added</span></td><td data-k="How we know">Isolated</td><td class="num" data-k="Called before">$3,100</td><td class="num" data-k="Measured after">$3,260</td><td class="num money" data-k="Counts">$3,100</td></tr>
-          <tr><td>Amazon: case pack re-spec&#39;d to land under a weight edge<span class="rcpt-why">A miss stays at what it earned</span></td><td data-k="How we know">Isolated</td><td class="num" data-k="Called before">$2,400</td><td class="num" data-k="Measured after">$2,380</td><td class="num money" data-k="Counts">$2,380</td></tr>
-          <tr><td>Shopify: price raised 4% on a best seller its own sales said could carry it<span class="rcpt-why">Never above the promise: $8 more shown, not added</span></td><td data-k="How we know">Isolated</td><td class="num" data-k="Called before">$1,500</td><td class="num" data-k="Measured after">$1,508</td><td class="num money" data-k="Counts">$1,500</td></tr>
-          <tr><td>Price raised 50 cents on one SKU<span class="rcpt-why">Never above the promise: $140 more shown, not added</span></td><td data-k="How we know">Isolated</td><td class="num" data-k="Called before">$1,200</td><td class="num" data-k="Measured after">$1,340</td><td class="num money" data-k="Counts">$1,200</td></tr>
-          <tr><td>Google Ads stopped on search terms with no sales in sixty days<span class="rcpt-why">A miss stays at what it earned</span></td><td data-k="How we know">Attributable</td><td class="num" data-k="Called before">$800</td><td class="num" data-k="Measured after">$610</td><td class="num money" data-k="Counts">$610</td></tr>
-          <tr><td>Amazon: claim filed for units lost in a fulfilment centre<span class="rcpt-why">What Amazon paid</span></td><td data-k="How we know">Direct</td><td class="num" data-k="Called before">$310</td><td class="num" data-k="Measured after">$350</td><td class="num money" data-k="Counts">$350</td></tr>
-          <tr><td>Coupon removed on a SKU that sold the same without it<span class="rcpt-why">Under $25 counts nothing</span></td><td data-k="How we know">Attributable</td><td class="num" data-k="Called before">$90</td><td class="num" data-k="Measured after">$18</td><td class="num money" data-k="Counts">$0</td></tr>
-        </tbody>
-        <tfoot><tr><td colspan="4">This month, counted once</td><td class="num money" data-k="This month">$9,140</td></tr></tfoot>
-      </table>
-    </div>
-  </details>
-</div>
-<!-- /build:board -->
-    </figure>
+<!-- build:how-grades --><div class="meters">
+  <article class="mcard" data-v-play style="--i:0">
+    <p class="mcard-k"><span>Direct</span><span class="gtile gtile-ink gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></p>
+    <p class="mcard-t">The charge stopped.</p>
+    <p class="mcard-l">Read on your next statement: a cut shows as a debit that drops or stops.</p>
+  </article>
+  <article class="mcard" data-v-play style="--i:1">
+    <p class="mcard-k"><span>Isolated</span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M6.5 15h4"/></svg></span></p>
+    <p class="mcard-t">The rate, not the bill.</p>
+    <p class="mcard-l">A new card rate: your next statement&#39;s fees over card sales, times the sales you took.</p>
+  </article>
+  <article class="mcard" data-v-play style="--i:2">
+    <p class="mcard-k"><span>Price realised</span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span></p>
+    <p class="mcard-t">What customers paid.</p>
+    <p class="mcard-l">Read from your invoices: what each job sold for, and how many were done, before and after.</p>
+  </article>
+  <article class="mcard" data-v-play style="--i:3">
+    <p class="mcard-k"><span>Forecast check</span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 8h14"/><path d="M5 8l-2.5 5.5h5zM19 8l-2.5 5.5h5z"/></svg></span></p>
+    <p class="mcard-t">Inside the range, or out.</p>
+    <p class="mcard-l">Your numbers landed inside the sealed range, or outside it. Either way it stays.</p>
+  </article>
+</div><!-- /build:how-grades -->
   </div>
 </section>
 
-<section class="section" id="who">
+<!-- Who runs it -->
+<section class="vsec" id="who">
   <div class="wrap who-grid">
-    <div data-reveal>
-      <span class="label">Who runs it</span>
-      <h2>One operator. No photo. The math has no age.</h2>
+    <div class="vhead" style="text-align: left; margin: 0">
+      <p class="label">Who runs it</p>
+      <h2 style="margin-left: 0">The founder checks every call.</h2>
+      <p class="lede" style="margin-left: 0">An applied mathematician in Dallas reads every call before it reaches you.</p>
     </div>
-    <div class="stack" data-reveal style="--d: 120ms">
-      <p>Hubricon is founder-operated. An applied mathematician builds the models and answers for every move.</p>
-      <p>One operator means a limited number of accounts at once.</p>
-      <p>Everything we hold of yours, and your whole Record, exports free within one working day. Any day, including the day you leave.</p>
-      <p class="who-honest">And most brands we model show nothing worth fixing: <span data-fill="brands_silent">1,473</span> of <span data-fill="brands_modeled">1,856</span> Amazon brands, from public pages. We say so.</p>
-    </div>
+<!-- build:how-who --><div class="brackets"><dl class="titleblock"><div><dt>Founder</dt><dd>Hagen Simmons</dd></div><div><dt>Trained</dt><dd>Applied mathematics</dd></div><div><dt>Based</dt><dd>Dallas</dd></div><div><dt>Reads</dt><dd>Every call, before it reaches you</dd></div></dl></div><!-- /build:how-who -->
   </div>
 </section>
 
-<section class="section" id="faq">
+<!-- The check, as a terminal -->
+<!-- build:how-check -->
+<section class="terminal night" data-v-play>
+  <div class="term-bar"><span><b>verify-record.mjs</b>record-seal.json</span><span class="flag flag-live"><i aria-hidden="true"></i>intact</span></div>
+  <div class="term-in">
+    <p class="term-about"><span aria-hidden="true">$</span> node verify-record.mjs record-seal.json</p>
+    <h2 class="term-h">Don&#39;t trust us. Check us.<span class="caret" aria-hidden="true"></span></h2>
+    <div class="term-row">
+      <p class="term-body">Every Record export carries its own checker. Run it in the export&#39;s folder, or drop the export on hubricon.com/verify: each entry against its seal, in the order sealed, nothing taken out.</p>
+      <div class="term-actions"><a class="term-link" href="/verify">[ Check a Record ]</a><div class="term-cmd"><code><span aria-hidden="true">$ </span>node verify-record.mjs record-seal.json</code><button type="button" data-copy="node verify-record.mjs record-seal.json" aria-label="Copy the command"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button></div></div>
+    </div>
+    <div class="term-panes">
+      <div class="term-pane"><p class="term-pk"><span>1</span>what-it-checks</p><ol class="term-list"><li><span class="mono-n">01</span><div><b>Each entry against its seal</b><p>A call says today what it said the moment it was sealed, before its email went out.</p></div></li><li><span class="mono-n">02</span><div><b>The order it was sealed in</b><p>Entries in the order they were sealed, with nothing taken out.</p></div></li><li><span class="mono-n">03</span><div><b>Each grade against its call</b><p>Every grade answers the call it claims to, and says how it is known.</p></div></li></ol></div>
+      <div class="term-pane"><p class="term-pk"><span>2</span>check.log<em>8 entries</em></p><ol class="term-log"><li class="tl-plain" style="--i:0"><span class="mono-n">001</span><span class="tl-p" aria-hidden="true">›</span><span>8 entries: 4 called, 4 measured</span></li><li class="tl-ok" style="--i:1"><span class="mono-n">002</span><span class="tl-p" aria-hidden="true">✓</span><span>OK — every entry matches its seal, the chain is unbroken, every measurement answers its promise.</span></li></ol></div>
+    </div>
+  </div>
+  <div class="term-status"><span><b>INTACT</b>record-seal.json</span><span class="label label-box">An invented example</span></div>
+</section><!-- /build:how-check -->
+
+<!-- Questions -->
+<section class="vsec" id="faq">
   <div class="wrap faq-grid">
-    <div data-reveal>
+    <div>
       <span class="label">Questions</span>
       <h2>Worth asking before you pay.</h2>
     </div>
-    <div data-reveal style="--d: 120ms">
-      <details class="fold" data-q="attribution"><summary>How do you know which dollars you made?</summary>
-        <div class="fold-body"><p>Every move is written down with its expected dollars before you make it. Afterwards each dollar is graded on your own reports: direct (a reimbursement Amazon paid), isolated (on the exact line the move named), attributable (against a stated counterfactual), or unmeasurable, which banks nothing. A dollar counts once, never above what we promised, and only in a month it is still there: every move is measured again each month.</p></div></details>
-      <details class="fold" data-q="profit"><summary>What counts as profit?</summary>
-        <div class="fold-body"><p>Money that reaches your payout because of a move: a fee you stopped paying, ad spend that stopped burning, a price that keeps more per unit, stock that sold instead of aging, and on Amazon, a claim Amazon paid. Misses stay on the Record at what they actually earned.</p></div></details>
-      <details class="fold" data-q="shopify"><summary>I sell on Shopify, not Amazon. Is this for me?</summary>
-        <div class="fold-body"><p>Yes. The same engine reads a Shopify store from its own exports: orders, products, inventory, payouts, and your Meta and Google ad spend. It prices every SKU, times every reorder, and finds ad spend that brings no sales. It reads your Products export and prices what it shows: prices under their own compare-at, parcels just past a pound line. Two things are Amazon's alone: reimbursement claims and Amazon's fee cards.</p></div></details>
-      <details class="fold" data-q="time"><summary>How much of my time does it take?</summary>
-        <div class="fold-body"><p>About an hour to upload your exports, then fresh exports monthly. No call. After that, each move the engine finds comes in a notice with its expected dollars, before you make it. Nothing moves unless you move it.</p></div></details>
-      <details class="fold" data-q="access"><summary>Can you touch my bank account or my settings?</summary>
-        <div class="fold-body"><p>No. Hubricon holds no seat in your store: it reads the exports you upload and changes nothing in your account. <a href="/your-data">What we can see, and what we can't.</a></p></div></details>
-      <details class="fold" data-q="nothing-found"><summary>What if you find nothing worth fixing?</summary>
-        <div class="fold-body"><p>Then the first read says so. Most brands we model show nothing worth fixing: <span data-fill="brands_silent">1,473</span> of the <span data-fill="brands_modeled">1,856</span> Amazon brands we've read from public pages. Saying so is part of the job.</p></div></details>
-      <details class="fold" data-q="different"><summary>How is this different from an agency or a dashboard?</summary>
-        <div class="fold-body"><p>An agency is paid on your ad spend, so it is paid whether or not you keep more. A dashboard reports what happened and decides nothing. We work out the money decisions, price, ads, reorders and fees, and write down what each should earn before you make it.</p></div></details>
-      <details class="fold" data-q="who-for"><summary>Who is it for, and who isn't it for?</summary>
-        <div class="fold-body"><p>Private-label brands doing $1M to $30M a year on Amazon, Shopify or both, with ten or more SKUs and no finance function. Not for wholesale or arbitrage, and not for anyone who wants creative campaign management or another dashboard.</p></div></details>
+    <div>
+      <details class="fold" data-q="paid"><summary>How do you know a move paid?</summary>
+        <div class="fold-body"><p>Each grade names how it's known: the charge stopped, a new rate times your sales, what customers paid and the jobs done, or whether your numbers landed in the sealed range.</p></div></details>
+      <details class="fold" data-q="miss"><summary>What if a call misses?</summary>
+        <div class="fold-body"><p>It stays on your Record at what it earned.</p></div></details>
+      <details class="fold" data-q="need"><summary>What do you need from me?</summary>
+        <div class="fold-body"><p>Your bank's CSV, and your invoicing export if you have one. Or five numbers to start.</p></div></details>
+      <details class="fold" data-q="access"><summary>Can you touch my bank account?</summary>
+        <div class="fold-body"><p>We read only the files you send. Every move is yours to make. <a href="/your-data">What we can see, and what we can't</a>.</p></div></details>
       <details class="fold" data-q="cancel"><summary>How do I cancel?</summary>
-        <div class="fold-body"><p>Open the link in your welcome email and confirm. It stops the next charge, and your Record is yours to export, free, the day you cancel included.</p></div></details>
-      <details class="fold" data-q="testimonials"><summary>Why are there no testimonials?</summary>
-        <div class="fold-body"><p>Because there are no client results to publish yet. When a client's Record has one, it goes on this site with their own words, if they say yes. We won't write testimonials for anyone.</p></div></details>
-      <details class="fold" data-q="data"><summary>What happens to my data?</summary>
-        <div class="fold-body"><p>We ask only for the reports the work needs, through your upload link. Never sold, never shared with another client. Export it any day; ask and it's deleted within thirty days. <a href="/your-data">How we handle it.</a></p></div></details>
+        <div class="fold-body"><p>Online, from the link in your welcome email. Your Record is yours to export, free.</p></div></details>
     </div>
   </div>
 </section>
 
-<section class="section close night" id="book">
+<!-- The close -->
+<section class="final vsec" id="book" data-dock-hide>
   <div class="wrap">
-    <h2 data-reveal>Every move called before you make it. Measured after.</h2>
-    <div class="cta" data-reveal style="--d: 200ms"><a class="btn btn-lg" href="/start" data-cta="how">See my numbers <span class="arrow" aria-hidden="true">→</span></a></div>
-    <p class="cta-note close-note">$1,000 a month, paid on the page. Cancel any time, online.</p>
+<!-- build:how-close -->
+<div class="closecard" data-v-play>
+  <span class="gtile gtile-line gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span>
+  <h2>See which one <span class="chip-money wipe" data-v-play>paid.</span></h2>
+  <div class="cta"><a class="btn btn-lg" href="/start" data-cta="how">See my numbers <span class="arrow" aria-hidden="true">→</span></a></div>
+  <p class="cta-note"><span data-fill="offer_fee">$1,000</span> a month. <span data-fill="charge_line">Charged when your first sealed call arrives. Cancel online.</span></p>
+</div><!-- /build:how-close -->
   </div>
 </section>
 
 </main>
+
+<!-- build:home-dock --><a class="dock" href="/start" data-dock data-cta="dock" hidden><svg class="glyph" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="5"/><path d="M22.5 18h6.5v11h6V18h6.5v28H35V35.5h-6V46h-6.5z" fill="currentColor" stroke="none"/></svg><span>See my numbers</span> <span class="arrow" aria-hidden="true">→</span></a><!-- /build:home-dock -->
 
 <!-- build:foot -->
 <footer class="site-foot night">
@@ -315,11 +362,13 @@
       <div class="foot-col"><p class="foot-k">Trust</p><a href="/terms#how-a-dollar-counts">How a dollar counts</a><a href="/honesty">What is true today</a><a href="/your-data">Your data</a><a href="/verify">Check a Profit Record</a></div>
       <div class="foot-col"><p class="foot-k">Legal</p><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/portal">Sign in</a></div>
     </div>
-    <p class="foot-legal"><span data-proof-pending>No client results are published yet. </span>Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
+    <p class="foot-legal">Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
   </div>
 </footer>
 <!-- /build:foot -->
+
 <script type="module" src="/assets/site.js"></script>
+<script defer src="/assets/visuals.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

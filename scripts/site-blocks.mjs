@@ -35,7 +35,7 @@ const TABS = [["Proof", "/case-study"], ["How it works", "/how-it-works"], ["The
 /** Where every promise is written down. */
 const TRUST = [
   ["How a dollar counts", "/terms#how-a-dollar-counts", "The rules your Record is kept by, agreed before any number is on it."],
-  ["What is true today", "/honesty", "No client results yet, and every number we publish labelled for what it is."],
+  ["What is true today", "/honesty", "How every number here is made, each one labelled for what it is."],
   ["Your data", "/your-data", "What we ask for, where it lives, and how you take it back."],
 ];
 // "The guarantee" left the bar on 2026-11-28: at $1,000 a month no guarantee is on offer until the founder says yes.
@@ -139,7 +139,7 @@ function foot(lib) {
       ${col("Trust", [...TRUST.map(([t, h]) => [t, h]), ["Check a Profit Record", "/verify"]])}
       ${col("Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Sign in", SIGN_IN]])}
     </div>
-    <p class="foot-legal"><span data-proof-pending>No client results are published yet. </span>Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
+    <p class="foot-legal">Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
   </div>
 </footer>
 `;
@@ -246,9 +246,34 @@ function lessonVideos(lib) {
 function courseTrailers(lib) {
   const out = {};
   for (const c of lib.courses.filter((x) => x.status === "live")) {
+    // Until the trailer exists, the slot opens the course on its own house visual, large on night (the
+    // visual system v3: every page opens on a visual), and says what will play there.
     out[`trailer-${c.slug}`] = c.trailer && c.trailer.src
       ? `\n<div class="lesson-video">${video(c.trailer, `${c.title}: trailer`, `trailer:${c.slug}`)}</div>\n`
-      : `\n<p class="lesson-video-waiting"><span class="label">Trailer</span><span>A two-minute trailer of the whole course will play here.</span></p>\n`;
+      : `
+<div class="course-visual tile-cover night" data-play>
+  <span class="cover-k">${esc([c.audience, `${lessonCount(c)} lessons`].filter(Boolean).join(" · "))}</span>${cover(c.cover, `cv-hero-${c.slug}`)}
+  <p class="lesson-video-waiting"><span class="label">Trailer</span><span>A two-minute trailer of the whole course will play here.</span></p>
+</div>
+`;
+  }
+  return out;
+}
+
+/** A house visual on its own, large on night: a page that tells a course's story opens on it. */
+export function houseVisual(kind, id, k) {
+  return `<div class="course-visual tile-cover night" data-play><span class="cover-k">${esc(k)}</span>${cover(kind, id)}</div>`;
+}
+
+/* Each course's one-page card opens on the same house visual, small, beside its header; on paper it is left off. */
+function cardVisuals(lib) {
+  const out = {};
+  for (const c of lib.courses.filter((x) => x.status === "live")) {
+    out[`card-visual-${c.slug}`] = `
+<div class="card-visual tile-cover night" data-play aria-hidden="true">
+  <span class="cover-k">${esc(c.title)}</span>${cover(c.cover, `cv-card-${c.slug}`)}
+</div>
+`;
   }
   return out;
 }
@@ -503,7 +528,7 @@ export function board(il) {
   const sentence = "Your Record shows what it counted beside our bill.";
   return `
 <div class="board">
-  <p class="board-k">Proven since day one</p>
+  <p class="board-k">Counted since day one</p>
   <p class="board-big money" data-count>${usd(proven)}</p>
   <p class="board-line">${sentence}</p>
   <div class="bar" role="img" aria-label="Counted ${usd(month)} against a ${usd(il.fee)} bill" data-reveal><span class="bar-fill" style="width: ${fill}%"></span><span class="bar-bill" style="left: ${bill}%"></span></div>
@@ -537,6 +562,13 @@ export function siteBlocks() {
     "film-store": film(lib.films.store_study, "store_film"),
     ...lessonVideos(lib),
     ...courseTrailers(lib),
+    ...cardVisuals(lib),
+    // /learn opens on every live course's cover, each a link to its course (a planned one links nowhere, so it is not here)
+    "hub-visual": `
+<div class="hub-mosaic">${lib.courses.filter((c) => c.status === "live").map((c) => `
+  <a class="tile-cover night" href="${c.path}" data-play><span class="cover-k">${esc(c.title)}</span>${cover(c.cover, `cv-mosaic-${c.slug}`)}</a>`).join("")}
+</div>
+`,
     ...optins(lib),
     wall: wall(json("data/testimonials.json").testimonials),
     board: board(json("data/scoreboard-illustration.json")),

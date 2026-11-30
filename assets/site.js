@@ -292,8 +292,10 @@ document.querySelectorAll("video[data-track]").forEach((v) => {
   v.addEventListener("play", () => track("video_play", { v: v.dataset.track }), { once: true });
 });
 
-/* -- The footer's one live line ---------------------------------------------------- */
+/* -- Published results, for a page that carries the wall ------------------------- */
 // The two anon-callable functions in the schema; both re-check consent on every read.
+// The footer says what each kind of figure is and nothing more (the founder, 2026-11-29:
+// each thing says what it is, never what it isn't), so only a wall asks for results.
 const PUBLISHABLE = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
 export async function rpc(name) {
   try {
@@ -304,7 +306,4 @@ export async function rpc(name) {
     return res.ok ? await res.json() : null;
   } catch (e) { return null; }
 }
-export const results = document.querySelector("[data-proof-pending], [data-wall]") ? rpc("public_results") : Promise.resolve(null);
-results.then((rows) => {
-  if (Array.isArray(rows) && rows.length) document.querySelectorAll("[data-proof-pending]").forEach((n) => { n.hidden = true; });
-});
+export const results = document.querySelector("[data-wall]") ? rpc("public_results") : Promise.resolve(null);

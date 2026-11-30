@@ -1,12 +1,15 @@
-// /start: one page, four states (the offer decision of 27 Nov 2026).
-//   A, arrive:        drop one export.
-//   B, their numbers: the file read in this browser, nothing uploaded, beside the pay button.
-//   C, paid:          back from Stripe, the upload zone for their files.
+// /start: one page, four states (the offer decisions of 27 and 29 Nov 2026: the referee).
+//   A, arrive:        drop the bank's CSV (or invoices, or a Shopify or Amazon export), or type five numbers.
+//   B, their numbers: read in this browser, nothing uploaded, beside the pay button. Typed
+//                     numbers appear under the form as they are typed.
+//   C, card saved:    back from Stripe: send the files.
 //   D, not paid:      cancelled, open or expired: their numbers and the button again.
-// The file is read with File.text() and priced by /lib/start.js on /lib/call.js, the reader
-// /call uses. Above the marker "after payment" the only requests are the public rate card,
-// the pay button and the payment check, and none carries a file; the upload is below it and
-// runs only for a buyer the server has said is paid.
+// A file is read with File.text(): a bank statement or invoices by /lib/bank.js, a store's export
+// by /lib/call.js, all through /lib/start.js. A bank file or invoices are kept only as lib/bank.js
+// read them (dates, masked descriptions, amounts), never as dropped. Above the marker "after
+// payment" the only requests are the public rate card, the pay button and the payment check, and
+// none carries a file or a typed number; the upload is below it and runs only for a buyer the
+// server has said is paid, and a bank file or invoices go up only as lib/bank.js's rewrite.
 import * as start from "/lib/start.js";
 
 const $ = (id) => document.getElementById(id);
@@ -17,21 +20,32 @@ const KEY_SESSION = "hubricon_start_session";
 const KEY_PAID = "hubricon_start_paid";
 const DAY = 24 * 60 * 60 * 1000;
 
-const files = {};            // kind -> { name, text, parsed }
-let costShare = null;        // the one typed number, as a share of price
+const files = {};            // kind -> { name, parsed, text? } (a bank statement or invoices keep no text)
+// the kinds kept only as lib/bank.js read them: dates, masked descriptions, amounts
+const READ_ONLY = new Set(["bank_statement", "invoices"]);
+let costShare = null;        // a store's typed cost share
 let pick = null;             // the product the visitor picked
-let model = null;            // the reading on screen
+let model = null;            // a store's reading on screen
+let bankM = null;            // a bank statement's reading on screen
+let invM = null;             // the invoices' reading on screen
+let pricesM = null;          // the typed numbers, sized
+let rcNow = null;            // the rate card, once loaded (a store's reading needs it)
 let view = "arrive";
-let paid = null;             // the server's answer for a paid session
 
 const urlPlatform = ["shopify", "amazon"].includes(String(params.get("platform") || params.get("p") || "").toLowerCase())
   ? String(params.get("platform") || params.get("p")).toLowerCase() : null;
+const urlKind = String(params.get("kind") || "").toLowerCase();
 /** Where they sell: the file decides once one is read, else the link they came by, else Shopify. */
 const platformNow = () => model?.platform ?? (files.fee_preview || files.inventory_health ? "amazon" : files.shopify_products || files.shopify_orders ? "shopify" : urlPlatform ?? "shopify");
+/** What the page has read: a bank statement, a store's export, or only typed numbers. */
+const routeNow = () => (files.bank_statement || files.invoices ? "bank"
+  : files.shopify_products || files.shopify_orders || files.fee_preview || files.inventory_health ? platformNow()
+  : pricesM ? "prices" : null);
+const fileRead = () => Boolean(bankM || invM || model);
 
 // ------------------------------------------------------------- the rate card --
 const rateCard = fetch("/ratecard.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error(`rate card ${r.status}`))));
-rateCard.catch(() => {});
+rateCard.then((rc) => { rcNow = rc; }).catch(() => {});
 
 // --------------------------------------------------------------- small pieces --
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -39,18 +53,26 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const readLS = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 const writeLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const dropLS = (k) => { try { localStorage.removeItem(k); } catch {} };
+const table = (head, rows) => `<thead><tr>${head.map((h, i) => `<th${i ? ' class="num"' : ""}>${esc(h)}</th>`).join("")}</tr></thead>`
+  + `<tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+const facts = (list) => list.map((f) => `<tr><th scope="row">${esc(f.k)}</th><td>${esc(f.v)}<span class="yours-sub">${esc(f.sub ?? f.source)}</span></td></tr>`).join("");
 
-/** Show the bands of one view; every other band is hidden. */
-function show(name, { restored = false } = {}) {
+/**
+ * Show the bands of one view; every other band is hidden. Typed numbers show under the first
+ * screen as they are typed; a file read replaces the first screen with its numbers.
+ */
+function show(name) {
   view = name;
   const on = {
-    arrive: ["arrive", "stack", "objections"],
-    numbers: ["numbers", "stack", "objections"],
+    arrive: ["arrive", ...(pricesM ? ["numbers"] : [])],
+    numbers: ["numbers"],
     paid: ["paid"],
-    "not-paid": ["not-paid", restored ? "numbers" : "arrive", "stack", "objections"],
+    "not-paid": ["not-paid", ...(fileRead() ? ["numbers"] : ["arrive", ...(pricesM ? ["numbers"] : [])])],
   }[name];
+  if (name !== "paid") on.push("stack", "objections");
   for (const b of BANDS) $(b).hidden = !on.includes(b);
   html.classList.remove("returning");
+  place();
 }
 
 function setLine(id, text) {
@@ -64,6 +86,9 @@ const drop = $("drop");
 const dropInput = $("drop-file");
 const dropState = $("drop-state");
 const dropLabel = $("drop-label");
+const pricesZone = $("prices-zone");
+const ARRIVE_LABEL = dropLabel.textContent;
+const PRICES_HEAD = $("prices-h").textContent;
 
 function zone(text, kind = "") {
   drop.classList.remove("loaded", "bad");
@@ -74,6 +99,24 @@ function zone(text, kind = "") {
 function moveZone(slot, label) {
   $(slot).append(drop);
   dropLabel.textContent = label;
+}
+
+/** The drop zone and the five-numbers form sit on the first screen while it shows, else under the numbers. */
+function place() {
+  if (view === "paid") return;
+  const first = !$("arrive").hidden;
+  const slot = first ? "arrive-zone" : "numbers-zone";
+  if (drop.parentElement.id !== slot) $(slot).prepend(drop);
+  dropLabel.textContent = first ? ARRIVE_LABEL
+    : files.bank_statement && !files.invoices ? "Drop your invoices here too, or a newer statement."
+    : files.invoices && !files.bank_statement ? "Drop your bank's CSV here too, or newer invoices."
+    : files.bank_statement ? "Drop a newer statement or newer invoices here."
+    : model?.platform === "shopify" ? (files.shopify_orders ? "Drop a newer export here to read it instead." : "Add your Orders export here to see a month.")
+    : model?.platform === "amazon" ? (files.inventory_health ? "Drop a newer report here to read it instead." : "Add Manage Inventory Health here to see the monthly fees.")
+    : ARRIVE_LABEL;
+  const formSlot = first ? "arrive-prices" : "numbers-prices";
+  if (pricesZone.parentElement.id !== formSlot) $(formSlot).append(pricesZone);
+  $("prices-h").textContent = first ? PRICES_HEAD : "Your prices: type five numbers.";
 }
 
 drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
@@ -99,40 +142,112 @@ async function readFiles(picked) {
   for (const file of picked) {
     zone(`Reading ${file.name}…`);
     let text;
-    try { text = await file.text(); } catch { last = { bad: [`${file.name} could not be opened.`, "Save it again as .csv or .txt and drop it here."] }; continue; }
+    try { text = await file.text(); } catch { last = { bad: [`${file.name} could not be opened.`, "Save it again as .csv and drop it here."] }; continue; }
     const got = start.readExport(file.name, text);
     if (got.error) { last = { bad: [got.error, got.detail] }; continue; }
     const kind = start.FILE_KINDS[got.kind];
-    // One store at a time: a Shopify file clears the Amazon ones, and the other way round.
+    // One source at a time: a bank file clears a store's, and the other way round.
     for (const k of Object.keys(files)) if (start.FILE_KINDS[k].platform !== kind.platform) delete files[k];
-    files[got.kind] = { name: file.name, text, parsed: got.parsed };
+    // a bank statement or invoices are kept only as read: dates, masked descriptions, amounts
+    files[got.kind] = READ_ONLY.has(got.kind) ? { name: file.name, parsed: got.parsed } : { name: file.name, text, parsed: got.parsed };
     if (kind.primary) pick = null;
     last = { ok: `${file.name}: ${start.doneLine(got.kind, got.parsed)}`, kind: got.kind };
   }
   drop.removeAttribute("aria-busy");
   if (last?.bad && !last.ok) zone(last.bad, "bad");
-  let rc;
-  try { rc = await rateCard; } catch { zone(["This page could not load its rate card.", "Reload and drop the file again."], "bad"); return; }
-  if (!files.shopify_products && !files.fee_preview) {
+  if (!files.shopify_products && !files.fee_preview && !files.bank_statement && !files.invoices) {
     if (last?.ok) zone(`${last.ok}. ${files.shopify_orders ? "Now drop your Products export." : "Now drop your Fee Preview report."}`, "loaded");
     return;
   }
+  if (!files.bank_statement && !files.invoices) {
+    try { rcNow = await rateCard; } catch { zone(["This page could not load its rate card.", "Reload and drop the file again."], "bad"); return; }
+  }
   if (last?.ok) zone(last.ok, "loaded");
-  draw(rc);
-  if ($("numbers").hidden) {
-    show(view === "not-paid" ? "not-paid" : "numbers", { restored: true });
+  draw();
+  if (view !== "numbers") {
+    show(view === "not-paid" ? "not-paid" : "numbers");
     $(view === "not-paid" ? "not-paid" : "numbers").scrollIntoView({ block: "start" });
   }
 }
 
-// ------------------------------------------------------------ their numbers --
-function draw(rc) {
-  model = start.readingModel(rc, files, { costShare, pick });
-  if (!model) return;
-  pick = model.pick;
-  $("numbers-head").textContent = model.headline;
-  $("reading-from").textContent = model.from;
+// ------------------------------------------------------------ the five numbers --
+function readForm() {
+  const jobs = [];
+  for (let i = 1; i <= start.MAX_JOBS; i++) jobs.push({ name: $(`job-${i}`).value, price: $(`price-${i}`).value, perMonth: $(`count-${i}`).value });
+  return { jobs, share: $("share").value };
+}
+function fillForm(input) {
+  (input?.jobs || []).slice(0, start.MAX_JOBS).forEach((j, i) => {
+    $(`job-${i + 1}`).value = j.name ?? "";
+    $(`price-${i + 1}`).value = j.price ?? "";
+    $(`count-${i + 1}`).value = j.perMonth ?? "";
+  });
+  $("share").value = input?.share ?? "";
+  if ((input?.jobs || []).slice(2).some((j) => j.price || j.perMonth || j.name)) { $("more-jobs").hidden = false; $("add-job").hidden = true; }
+}
 
+pricesZone.addEventListener("input", () => {
+  const had = Boolean(pricesM);
+  draw();
+  if (Boolean(pricesM) !== had && view !== "numbers") show(view);
+});
+$("add-job").addEventListener("click", () => { $("more-jobs").hidden = false; $("add-job").hidden = true; $("job-3").focus(); });
+
+// ------------------------------------------------------------ their numbers --
+let foldsFor = null;          // the files the folds were drawn for, so typing never closes them
+function draw() {
+  bankM = files.bank_statement ? start.bankModel(files.bank_statement) : null;
+  invM = files.invoices ? start.invoicesModel(files.invoices) : null;
+  model = !bankM && !invM && rcNow && (files.shopify_products || files.fee_preview) ? start.readingModel(rcNow, files, { costShare, pick }) : null;
+  if (model) pick = model.pick;
+  pricesM = start.pricesModel(readForm());
+
+  const head = bankM ? bankM.headline : invM ? invM.headline : model ? model.headline : start.HEADLINES.prices;
+  // the money word in the five numbers' headline is the copy's one blue word
+  $("numbers-head").innerHTML = head === start.HEADLINES.prices ? esc(head).replace(/ keep\.$/, ' <span class="money">keep</span>.') : esc(head);
+  $("numbers-line").textContent = bankM ? start.LINES.bank : invM ? start.LINES.invoices : model ? start.LINES.store : start.LINES.prices;
+
+  // a bank statement, and invoices: each in its own block, read the same way
+  for (const [id, m] of [["bank", bankM], ["invoices", invM]]) {
+    $(id).hidden = !m;
+    if (!m) continue;
+    $(`${id}-from`).textContent = m.from;
+    $(`${id}-facts`).innerHTML = facts(m.facts);
+    $(`${id}-read`).textContent = `${m.read} ${m.notes.join(" ")}`;
+  }
+  if (foldsFor?.[0] !== files.bank_statement || foldsFor?.[1] !== files.invoices) {
+    foldsFor = [files.bank_statement, files.invoices];
+    $("bank-folds").innerHTML = [...(bankM?.folds || []), ...(invM?.folds || [])].map((f) => `<details class="fold" id="${esc(f.id)}"><summary>${esc(f.title)}</summary>`
+      + `<div class="fold-body"><p>${esc(f.note)}</p><div class="table-scroll" tabindex="0"><table class="data">${table(f.head, f.rows)}</table></div></div></details>`).join("");
+  }
+
+  // a store's export
+  drawStore();
+
+  // the typed numbers
+  $("prices").hidden = !pricesM;
+  $("prices-live").textContent = pricesM ? `${pricesM.revenueLine} ${pricesM.raiseLine}` : "";
+  if (pricesM) {
+    $("prices-revenue").textContent = pricesM.revenueLine;
+    $("prices-raise").textContent = pricesM.raiseLine;
+    $("prices-facts").innerHTML = facts(pricesM.facts);
+    $("prices-table").innerHTML = table(pricesM.table.head, pricesM.table.rows);
+    $("prices-note").textContent = pricesM.note;
+  }
+
+  // the first calls
+  const calls = start.firstMoves({ bank: bankM, prices: pricesM, invoices: invM });
+  $("calls").hidden = !calls.length;
+  $("calls-list").innerHTML = calls.map((c) => `<li>${esc(c.text)} <span class="tone">${esc(c.grade)}</span></li>`).join("");
+  place();
+}
+
+function drawStore() {
+  $("reading").hidden = !model;
+  $("tiles").hidden = !model;
+  $("maths").hidden = !model || !model.table.rows.length;
+  if (!model) return;
+  $("reading-from").textContent = model.from;
   // the one typed number: always on Amazon, on Shopify only when the file carries no cost
   // (and, once typed, it stays where it can be changed)
   const askCost = model.needsCost || model.platform === "amazon" || costShare != null;
@@ -156,28 +271,22 @@ function draw(rc) {
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   $("tiles").innerHTML = model.tiles.map((t) => `<div><dt class="${t.money ? "money" : t.empty ? "tone" : ""}">${esc(t.v)}</dt><dd>${esc(t.k)}. <span class="tone">${esc(cap(t.source))}.</span></dd></div>`).join("");
   $("maths-note").textContent = model.note;
-  $("maths-table").innerHTML = model.table.rows.length
-    ? `<thead><tr>${model.table.head.map((h, i) => `<th${i ? ' class="num"' : ""}>${esc(h)}</th>`).join("")}</tr></thead>`
-      + `<tbody>${model.table.rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`
-    : "";
-  $("maths").hidden = !model.table.rows.length;
-
-  const more = model.platform === "shopify"
-    ? (files.shopify_orders ? "Drop a newer export here to read it instead." : "Add your Orders export here to see a month.")
-    : (files.inventory_health ? "Drop a newer report here to read it instead." : "Add Manage Inventory Health here to see the monthly fees.");
-  if (view !== "paid") moveZone("numbers-zone", more);
+  $("maths-table").innerHTML = model.table.rows.length ? table(model.table.head, model.table.rows) : "";
 }
 
-$("pick").addEventListener("change", () => { pick = $("pick").value; rateCard.then(draw).catch(() => {}); });
+$("pick").addEventListener("change", () => { pick = $("pick").value; draw(); });
 $("cost").addEventListener("input", () => {
   const v = parseFloat($("cost").value);
   costShare = Number.isFinite(v) && v >= 1 && v <= 95 ? v / 100 : null;
-  rateCard.then(draw).catch(() => {});
+  draw();
 });
 
 // ------------------------------------------------------- keeping the reading --
 // Written only when the visitor goes to the card page, so their numbers are here when
-// they come back (the line beside the button says so); kept a day at most, then deleted.
+// they come back (the line beside the button says so). Used for a day at most: a browser runs
+// nothing while the page is closed, so a reading older than a day is deleted the next time this
+// page opens (begin() calls recallReading), and the page and the privacy policy say exactly that.
+// A bank statement or invoices are kept as lib/bank.js read them, never as dropped.
 const IDB = { name: "hubricon-start", store: "reading", key: "current" };
 function idb() {
   return new Promise((resolve, reject) => {
@@ -200,8 +309,8 @@ async function idbDo(mode, act) {
 async function keepReading() {
   try {
     await idbDo("readwrite", (s) => s.put({
-      files: Object.entries(files).map(([kind, f]) => ({ kind, name: f.name, text: f.text })),
-      costShare, pick, platform: platformNow(), saved_at: Date.now(),
+      files: Object.entries(files).map(([kind, f]) => (READ_ONLY.has(kind) ? { kind, name: f.name, parsed: f.parsed } : { kind, name: f.name, text: f.text })),
+      prices: readForm(), costShare, pick, platform: platformNow(), route: routeNow(), saved_at: Date.now(),
     }, IDB.key));
     return true;
   } catch { return false; }
@@ -216,19 +325,23 @@ async function recallReading() {
 }
 async function forgetReading() { try { await idbDo("readwrite", (s) => s.delete(IDB.key)); } catch {} }
 
-/** Put a kept reading back on the page: the same files, the same typed number, the same product. */
+/** Put a kept reading back on the page: the same files, the same typed numbers, the same product. */
 async function restore(rec) {
   if (!rec) return false;
   for (const f of rec.files || []) {
-    const got = start.readExport(f.name, f.text);
-    if (got.kind) files[got.kind] = { name: f.name, text: f.text, parsed: got.parsed };
+    if (READ_ONLY.has(f.kind) && f.parsed?.rows) { files[f.kind] = { name: f.name, parsed: f.parsed }; continue; }
+    const got = start.readExport(f.name, f.text ?? "");
+    if (got.kind && !READ_ONLY.has(got.kind)) files[got.kind] = { name: f.name, text: f.text, parsed: got.parsed };
   }
-  if (!files.shopify_products && !files.fee_preview) return false;
+  if (rec.prices) fillForm(rec.prices);
   costShare = rec.costShare ?? null;
   pick = rec.pick ?? null;
   if (costShare != null) $("cost").value = String(Math.round(costShare * 1000) / 10);
-  try { draw(await rateCard); } catch { return false; }
-  zone(`${files.shopify_products?.name || files.fee_preview?.name}: kept in this browser from your reading`, "loaded");
+  if (files.shopify_products || files.fee_preview) { try { rcNow = await rateCard; } catch { return false; } }
+  draw();
+  if (!fileRead() && !pricesM) return false;
+  const main = files.bank_statement?.name || files.invoices?.name || files.shopify_products?.name || files.fee_preview?.name;
+  if (main) zone(`${main}: kept in this browser from your reading`, "loaded");
   return true;
 }
 
@@ -250,7 +363,8 @@ pay.addEventListener("click", async () => {
     res = await fetch("/api/checkout", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ platform: platformNow(), from: "/start" }),
+      // the route this page read: a bank statement, typed prices, or the store a file came from
+      body: JSON.stringify({ platform: routeNow() ?? platformNow(), from: "/start" }),
       signal: ctl.signal,
     });
     body = await res.json().catch(() => ({}));
@@ -269,7 +383,7 @@ pay.addEventListener("click", async () => {
     back();
     return setLine("pay-msg", body.message || "The card page did not open. Nothing was charged. Press the button again.");
   }
-  writeLS(KEY_SESSION, { id: body.session_id, at: Date.now() });
+  writeLS(KEY_SESSION, { id: body.session_id, at: Date.now(), route: routeNow() });
   await keepReading();
   location.assign(body.url);
 });
@@ -315,11 +429,11 @@ function paidHead(head, lines) {
 async function notPaid(status) {
   dropLS(KEY_SESSION);
   const restored = await restore(await recallReading());
-  show("not-paid", { restored });
-  $("np-head").textContent = status === "expired" ? start.HEADLINES.expired : start.HEADLINES.open;
-  $("np-line").textContent = status === "expired"
-    ? (restored ? "No charge was made. Your numbers are still here." : "No charge was made. Drop your file again.")
-    : (restored ? "Your numbers and the button are still here." : "Drop your file again to see your numbers.");
+  show("not-paid");
+  $("np-head").textContent = restored ? start.HEADLINES.stillHere : status === "expired" ? start.HEADLINES.expired : start.HEADLINES.open;
+  $("np-line").textContent = restored
+    ? "Kept in this browser, and used for a day. No charge was made."
+    : (status === "expired" ? "No charge was made. Drop your file again." : "Drop your file again to see your numbers.");
 }
 
 async function notFound(from) {
@@ -334,9 +448,9 @@ async function notFound(from) {
 /** Back with ?cancelled=1 and no session this browser kept: the address alone proves nothing. */
 async function leftCardPage() {
   const restored = await restore(await recallReading());
-  show("not-paid", { restored });
-  $("np-head").textContent = start.HEADLINES.left;
-  $("np-line").textContent = restored ? "Your numbers and the button are still here." : "Drop your file again to see your numbers.";
+  show("not-paid");
+  $("np-head").textContent = restored ? start.HEADLINES.stillHere : start.HEADLINES.left;
+  $("np-line").textContent = restored ? "Kept in this browser, and used for a day." : "Drop your file again to see your numbers.";
 }
 
 $("forget").addEventListener("click", async () => {
@@ -347,6 +461,8 @@ $("forget").addEventListener("click", async () => {
 
 // ---------------------------------------------------------------- the start --
 async function begin() {
+  // a seller's link opens the store steps: /start?platform=amazon|shopify, or /start?kind=store
+  if (urlPlatform || urlKind === "store") $("sell-online").open = true;
   if (urlPlatform === "amazon") { $("steps-amazon").open = true; $("steps-shopify").open = false; }
   const fromAddress = params.get("session_id");
   const keptPaid = readLS(KEY_PAID);
@@ -364,19 +480,37 @@ queueMicrotask(begin);
 // ============================================================================
 // ---- after payment ----
 // Everything below runs only once GET /api/checkout-session has answered "paid" for this
-// browser's session: the upload of the files they drop here, to their own upload link.
+// browser's session: the upload of the files they send, to their own upload link. A bank
+// statement or invoices go up only as lib/bank.js's rewrite (date, description with long
+// numbers masked, amount), never the file as dropped.
 const afterPayment = (() => {
-  let token = null, platform = "shopify", carried = null;
+  let token = null, platform = "shopify", lane = "shopify";
+  const carried = {};     // report type -> { name, blob, period } kept from the reading
   const sent = {};        // report type -> "sending" | "sent" | an error sentence
   let cards = {};         // the server's word on each file, from GET /api/intake
   let timer = null;
-  const TYPE = { shopify_products: "shopify_products", shopify_orders: "shopify_orders" };
+  const TYPE = { shopify_products: "shopify_products", shopify_orders: "shopify_orders", bank_statement: "bank_statement", price_list: "price_list", invoices: "invoices" };
+  const ROWS = {
+    shopify: [
+      [TYPE.shopify_products, "1. Products", "The export you already have."],
+      [TYPE.shopify_orders, "2. Orders, last 6 months", "Orders, Export, Orders by date, set the range, Plain CSV file, Export orders. Shopify emails this one."],
+    ],
+    bank: [
+      [TYPE.bank_statement, "1. Bank statement", "Last 12 months, CSV."],
+      [TYPE.invoices, "2. Invoices, optional", "Your invoicing software's export, last 12 months, CSV."],
+      [TYPE.price_list, "3. Your five numbers, optional", "Typed on this page."],
+    ],
+  };
   const MAX_BYTES = 52428800;
   const today = () => new Date().toLocaleDateString("en-CA");
+  const csv = (text) => new Blob([text], { type: "text/csv" });
 
   async function paid(answer, id) {
+    // the server's word first (the route rides on the session), this browser's only if it has none
+    const route = answer.route ?? readLS(KEY_SESSION)?.route ?? readLS(KEY_PAID)?.route ?? null;
     platform = answer.platform === "amazon" ? "amazon" : "shopify";
-    const kept = writeLS(KEY_PAID, { id, at: Date.now() });
+    lane = answer.platform === "any" || route === "bank" || route === "prices" ? "bank" : platform;
+    const kept = writeLS(KEY_PAID, { id, at: Date.now(), route });
     dropLS(KEY_SESSION);
     if (kept && params.has("session_id")) history.replaceState(null, "", location.pathname);
     try { token = answer.upload_token || new URL(answer.upload_url).searchParams.get("t"); } catch { token = null; }
@@ -386,28 +520,42 @@ const afterPayment = (() => {
     $("paid-files").hidden = false;
     $("paid-open").href = answer.upload_url || "/intake";
     $("paid-other").href = answer.upload_url || "/intake";
-    if (platform === "amazon" || !token) {
-      $("paid-head").textContent = start.HEADLINES.paidAmazon;
+    if (lane === "amazon" || !token) {
+      $("paid-head").textContent = lane === "bank" ? start.HEADLINES.paidBank : start.HEADLINES.paidAmazon;
       setLine("paid-line-1", `We are emailing the link${email}.`);
-      setLine("paid-line-2", platform === "amazon" ? "Send two reports there, one file per month for the last 6 months." : "Send your Products and Orders exports there.");
+      setLine("paid-line-2", lane === "amazon" ? "Send two reports there, one file per month for the last 6 months."
+        : lane === "bank" ? "Send your bank statement there, the last 12 months, as CSV." : "Send your Products and Orders exports there.");
       $("paid-open").hidden = false;
       $("paid-upload").hidden = true;
-      $("paid-amazon").hidden = platform !== "amazon";
+      $("paid-amazon").hidden = lane !== "amazon";
       await forgetReading();
       return;
     }
-    $("paid-head").textContent = start.HEADLINES.paidShopify;
-    setLine("paid-line-1", `We are emailing your upload link${email}.`);
-    setLine("paid-line-2", "Profit Brief No. 001 is written once both are in, at hubricon.com/portal.");
+    const rec = await recallReading();
+    if (lane === "bank") {
+      $("paid-head").textContent = start.HEADLINES.paidBank;
+      setLine("paid-line-1", "Send your file now. Your card is charged the day your first sealed call is delivered.");
+      setLine("paid-line-2", "Every call is checked by the founder before it reaches you.");
+      const statement = rec?.files?.find((f) => f.kind === "bank_statement" && f.parsed?.rows);
+      if (statement) carried[TYPE.bank_statement] = { name: statement.name, blob: csv(start.bankUpload(statement.parsed)), period: { period_start: statement.parsed.first, period_end: statement.parsed.last } };
+      const invoiced = rec?.files?.find((f) => f.kind === "invoices" && f.parsed?.rows);
+      if (invoiced) carried[TYPE.invoices] = { name: invoiced.name, blob: csv(start.invoicesUpload(invoiced.parsed)), period: { period_start: invoiced.parsed.first, period_end: invoiced.parsed.last } };
+      if (rec?.prices && start.readPrices(rec.prices).jobs.length) carried[TYPE.price_list] = { name: "five-numbers.csv", blob: csv(start.pricesCsv(rec.prices)), period: { period_start: today() } };
+    } else {
+      $("paid-head").textContent = start.HEADLINES.paidShopify;
+      setLine("paid-line-1", `We are emailing your upload link${email}.`);
+      setLine("paid-line-2", "Profit Brief No. 001 is written once both are in, at hubricon.com/portal.");
+      const products = rec?.files?.find((f) => f.kind === "shopify_products");
+      if (products) carried[TYPE.shopify_products] = { name: products.name, blob: csv(products.text), period: { period_start: today() } };
+    }
     $("paid-open").hidden = true;
     $("paid-upload").hidden = false;
     $("paid-amazon").hidden = true;
-    moveZone("paid-zone", "Drop your Products or Orders export here.");
+    $("paid-only").hidden = lane !== "bank";
+    $("paid-orders-note").hidden = lane === "bank";
+    moveZone("paid-zone", lane === "bank" ? "Drop your bank's CSV or your invoices here." : "Drop your Products or Orders export here.");
     // here a dropped file IS sent, and the zone says so (the free reading's promise ends at payment)
     zone("A .csv file. A file dropped here is sent to your own Hubricon upload.");
-    const rec = await recallReading();
-    const products = rec?.files?.find((f) => f.kind === "shopify_products");
-    carried = products ? { name: products.name, text: products.text } : null;
     render();
     refresh();
     timer = setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 20000);
@@ -420,14 +568,14 @@ const afterPayment = (() => {
     if (card?.status) return card.status === "failed" ? `${WORD.failed}: ${card.problems?.[card.problems.length - 1]?.problem ?? "send it again"}` : WORD[card.status];
     if (sent[type] === "sent") return "Received";
     if (typeof sent[type] === "string") return sent[type];
-    if (type === TYPE.shopify_products && carried) return "Here from your reading. Not sent yet.";
+    if (carried[type]) return type === TYPE.price_list ? "Here from this page. Not sent yet." : "Here from your reading. Not sent yet.";
     return "Not sent yet.";
   }
   function render() {
-    $("paid-products").textContent = status(TYPE.shopify_products);
-    $("paid-orders").textContent = status(TYPE.shopify_orders);
-    const offer = carried && !sent[TYPE.shopify_products] && !cards[TYPE.shopify_products]?.status;
-    $("paid-send").hidden = !offer;
+    $("paid-rows").innerHTML = (ROWS[lane] || ROWS.shopify).map(([type, k, sub]) => `<tr><th scope="row">${esc(k)}<span class="yours-sub">${esc(sub)}</span></th><td>${esc(status(type))}</td></tr>`).join("");
+    const waiting = Object.keys(carried).filter((t) => !sent[t] && !cards[t]?.status);
+    $("paid-send").hidden = !waiting.length;
+    $("paid-send").innerHTML = `${lane === "bank" ? "Send my files" : "Send my Products file"} <span class="arrow" aria-hidden="true">→</span>`;
   }
 
   async function refresh() {
@@ -458,9 +606,13 @@ const afterPayment = (() => {
       const put = await fetch(target.signed_url, { method: "PUT", headers: { "content-type": "text/csv" }, body: blob });
       if (!put.ok) throw new Error(`The store refused the file (${put.status}). Drop it again.`);
       const done = await intake({ t: token, action: "complete", upload_ids: [target.upload_id] });
+      // a bank statement or price list is read as it lands; one refused comes back with its sentence
+      const no = (done.refused || []).find((r) => r.upload_id === target.upload_id);
+      if (no) throw new Error(no.problem);
       if (!(done.completed || []).includes(target.upload_id)) throw new Error("The file did not arrive. Drop it again.");
       sent[type] = "sent";
-      if (type === TYPE.shopify_products) { carried = null; await forgetReading(); }
+      delete carried[type];
+      if (!Object.keys(carried).length) await forgetReading();
     } catch (err) {
       sent[type] = `Not sent: ${err.message}`;
     }
@@ -476,7 +628,17 @@ const afterPayment = (() => {
       try { text = await file.text(); } catch { zone([`${file.name} could not be opened.`], "bad"); continue; }
       const got = start.readExport(file.name, text);
       if (got.error) { zone([got.error, got.detail], "bad"); continue; }
-      if (got.kind === "shopify_products") {
+      if (got.kind === "bank_statement") {
+        // the rewrite, never the file as dropped: date, description (digit runs masked), amount
+        zone(`${file.name}: ${start.doneLine(got.kind, got.parsed)}`, "loaded");
+        await send(TYPE.bank_statement, file.name, csv(start.bankUpload(got.parsed)), { period_start: got.parsed.first, period_end: got.parsed.last });
+      } else if (got.kind === "invoices") {
+        // the same: the rewrite, never the file as dropped (the customer's columns stay here)
+        zone(`${file.name}: ${start.doneLine(got.kind, got.parsed)}`, "loaded");
+        await send(TYPE.invoices, file.name, csv(start.invoicesUpload(got.parsed)), { period_start: got.parsed.first, period_end: got.parsed.last });
+      } else if (lane !== "shopify") {
+        zone(["This page takes your bank's CSV and your invoices.", "Send any other file from your upload page, linked below."], "bad");
+      } else if (got.kind === "shopify_products") {
         zone(`${file.name}: ${start.doneLine(got.kind, got.parsed)}`, "loaded");
         await send(TYPE.shopify_products, file.name, file, { period_start: today() });
       } else if (got.kind === "shopify_orders") {
@@ -488,9 +650,8 @@ const afterPayment = (() => {
     }
   }
 
-  $("paid-send").addEventListener("click", () => {
-    if (!carried) return;
-    send(TYPE.shopify_products, carried.name, new Blob([carried.text], { type: "text/csv" }), { period_start: today() });
+  $("paid-send").addEventListener("click", async () => {
+    for (const [type, c] of Object.entries(carried)) if (!sent[type]) await send(type, c.name, c.blob, c.period);
   });
 
   return { paid, took, stop: () => clearInterval(timer) };

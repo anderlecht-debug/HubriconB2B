@@ -59,6 +59,16 @@ PARSERS = {
     "google_ads_search_terms": google_ads_search_terms,
 }
 
+# The owner-operator's three uploads (the referee offer, 29 Nov 2026): a bank
+# statement and an invoicing export, each rewritten in the browser to
+# Date,Description,Amount (lib/bank.js), and the prices typed on /start. The
+# intake admits all three and no parser here reads any, on purpose:
+# api/intake.js reads each in full when it lands (lib/intake.js BY_HAND and
+# settleByHand), and the moves they lead to are prepared by hand through the
+# inner loop (docs/agents/INNER_LOOP.md), delivered with `hubricon call` and
+# graded by hand (`hubricon measure --kind`). Ingest leaves them where they are.
+BY_HAND_KINDS = frozenset({"bank_statement", "price_list", "invoices"})
+
 
 def parse_all(report_type: str, df: pd.DataFrame, upload: dict) -> list[tuple[str, list[dict], str]]:
     """Run the parser for report_type and return its output as a list of

@@ -3,14 +3,19 @@ import { createClient } from "@supabase/supabase-js";
 import { handleBilling } from "../lib/checkout_routes.js";
 
 /**
- * The cancel link a card client is emailed the minute they pay.
+ * The cancel link a card client is emailed the minute their card is saved.
  *
  *   GET  /api/billing?c=<client id>&k=<key>
- *     303 to Stripe's customer portal, opened on "cancel this subscription".
- *     If Stripe will not open one, 200 with a one-button page that POSTs here.
+ *     Before go-live (card saved, no subscription, nothing charged): 200 with
+ *     our one-button page.
+ *     After: 303 to Stripe's customer portal, opened on "cancel this
+ *     subscription"; if Stripe will not open one, the same one-button page.
  *   POST /api/billing   form or JSON { c, k, action: "cancel" }
- *     The subscription ends with the month already paid: no further charge.
- *     200 page, or { ok: true, cancel_at_period_end: true, ends_at } for JSON.
+ *     Before go-live: the client is cancelled and the saved card detached,
+ *     nothing charged, ever
+ *     ({ ok: true, cancel_at_period_end: false, ends_at, charged: false, card_removed }).
+ *     After: the subscription ends with the month already paid, no further
+ *     charge ({ ok: true, cancel_at_period_end: true, ends_at }).
  *
  *   404 a link that does not verify · 503 not configured · 502 Stripe refused
  *

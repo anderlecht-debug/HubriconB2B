@@ -16,8 +16,9 @@ Each move gets two entries, a double entry:
   measured  sealed when the measurement pass banks or closes it (the IO wrapper
             cli._measure_for_run; measurement.py itself stays pure), or when a
             number is recorded by hand: the measured dollars, how we know
-            (direct, isolated, attributable, unmeasurable), and the leaf of the
-            called entry it answers.
+            (the one list in grades.py: direct, price realised, forecast check,
+            isolated, attributable, unmeasurable), and the leaf of the called
+            entry it answers.
 
 An entry's document is canonical JSON — RFC 8785: sorted keys, no whitespace,
 UTF-8, numbers as ECMAScript prints them — so it hashes to the same leaf here and
@@ -60,6 +61,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
+from . import grades
 from .replay import _promise_band
 
 TABLE = "record_seals"
@@ -91,8 +93,10 @@ POST_ISSUE_EVIDENCE = ("after",)
 TARGET_FIELDS = ("sku", "asin", "campaign_name", "scope", "item_id", "metric", "supplier", "family",
                  "skus", "claim_keys", "brand_terms")
 
-# The attribution column's words, in the client's vocabulary (HUBRICON.md).
-GRADES = {"direct": "direct", "isolated": "isolated", "attributable": "attributable", "none": "unmeasurable"}
+# The attribution column's words, in the client's vocabulary: the one list
+# (grades.py), so a referee's "price realised" is sealed as that, never as a
+# raw key or as "direct".
+GRADES = grades.KINDS
 
 # What a seal attempt reports: a name, never a number.
 SEALED = "sealed"                 # every entry asked for is on the chain now
@@ -420,6 +424,17 @@ def _fetch(db, client_id: str | None = None, columns: str = "*") -> list[dict]:
             break
         start += PAGE
     return sorted(out, key=lambda r: int(r[order]))
+
+
+def called_entries(db, client_id: str) -> list[dict]:
+    """The client's sealed calls: every `called` entry on their Record, in
+    chain order, read as everything here reads it (paged, by seq). Raises when
+    the table is missing or cannot be read, so a caller never mistakes "could
+    not look" for "nothing sealed" (golive.py charges a card on this)."""
+    ready = table_status(db)
+    if ready["status"] != "ready":
+        raise SealError(ready["reason"])
+    return [r for r in _fetch(db, client_id) if r.get("entry") == "called"]
 
 
 def _global_tip(db) -> tuple[int, str]:

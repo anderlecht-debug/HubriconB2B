@@ -80,6 +80,9 @@ def _text(blocks) -> str:
 
 
 def _no_old_words(text: str) -> None:
+    # "Sealed call" is the card plan's own word for a move called and sealed
+    # (go-live, 29 Nov 2026), not the phone call the old offer sold.
+    text = re.sub(r"\bsealed calls?\b", "", text, flags=re.IGNORECASE)
     for word in UNTRUE:
         whole = r"(?<![A-Za-z0-9])" + re.escape(word) + r"(?![A-Za-z0-9])"
         assert not re.search(whole, text, re.IGNORECASE), f"“{word}” is untrue on the card plan: {text}"
@@ -153,7 +156,10 @@ def test_no_month_row_is_written_for_the_card_plan():
 
 def test_a_card_client_who_leaves_gets_one_true_letter_and_no_stripe_call(monkeypatch):
     sent = _mail(monkeypatch)
-    db = _db(clients=[_client(status="churned")])
+    # Charged on go-live, as the invoice mirror shows: the letter says "not charged again".
+    paid = {"id": "i1", "client_id": "c1", "stripe_invoice_id": "in_1", "status": "paid", "amount_due": 1000,
+            "amount_paid": 1000, "stripe_customer_id": "cus_1", "period_start": START.isoformat()}
+    db = _db(clients=[_client(status="churned")], invoices=[paid])
     for _ in range(3):
         p = operator.Pass(db, send=True, dry=False)
         p.billing()
@@ -221,11 +227,28 @@ def test_the_exit_clock_of_a_cancelled_card_client_closes_with_the_letter(monkey
 def test_the_exit_letter_reads_true_with_a_stored_export_and_with_none():
     until = datetime(2026, 12, 5, tzinfo=timezone.utc)
     for export in ({"url": "https://store.test/x.zip", "expires_at": until}, {"pending": True}, None):
-        subject, blocks = billing.self_serve_exit_letter(export, (None, []))
-        text = _text(blocks)
-        assert subject == selfserve.EXIT_SUBJECT and blocks[-1] == selfserve.EXIT_CLOSE
-        assert "Profit Record" in text
-        _no_old_words(subject + " " + text)
+        for charged in (True, False, None):
+            subject, blocks = billing.self_serve_exit_letter(export, (None, []), charged=charged)
+            text = _text(blocks)
+            assert subject == selfserve.EXIT_SUBJECT and blocks[-1] == selfserve.EXIT_CLOSE
+            assert "Profit Record" in text
+            _no_old_words(subject + " " + text)
+    # Go-live never came: the short letter, as true.
+    subject, blocks = billing.self_serve_exit_letter(None, (None, []), charged=False, expired_days=14)
+    assert subject == selfserve.EXPIRED_SUBJECT and blocks[-1] == selfserve.EXIT_CLOSE
+    _no_old_words(subject + " " + _text(blocks))
+
+
+def test_a_card_client_who_leaves_before_go_live_is_told_nothing_was_charged(monkeypatch):
+    sent = _mail(monkeypatch)
+    trial = {"id": "i0", "client_id": "c1", "stripe_invoice_id": "in_0", "status": "paid", "amount_due": 0,
+             "amount_paid": 0, "stripe_customer_id": "cus_1", "period_start": START.isoformat()}
+    db = _db(clients=[_client(status="churned")], invoices=[trial])
+    operator.Pass(db, send=True, dry=False).billing()
+    [mail] = sent
+    assert mail["subject"] == selfserve.EXIT_SUBJECT
+    assert "Your card was not charged, and it will not be." in _text(mail["blocks"])
+    assert "not charged again" not in _text(mail["blocks"])
 
 
 # -- no Proving Month, no call, no ask priced in free months ----------------------------------

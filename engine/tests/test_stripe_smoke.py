@@ -3,15 +3,18 @@ run needs a test-mode key; this proves the harness itself walks every step,
 cleans up, and fails loudly when Stripe answers wrong."""
 
 import itertools
+import urllib.parse
 
 from hubricon_engine import billing, stripe_smoke
 
 
 class FakeStripe:
-    def __init__(self, credit_note_refunds=True):
+    def __init__(self, credit_note_refunds=True, golive_charges=True):
         self.invoices, self.subs, self.calls = {}, {}, []
         self.ids = itertools.count(1)
         self.credit_note_refunds = credit_note_refunds
+        self.golive_charges = golive_charges
+        self.cards, self.default = [], None        # the customer's saved cards
 
     def _new_invoice(self, **kw):
         inv = {"id": f"in_{next(self.ids)}", "status": "draft", "amount_due": 0, "amount_paid": 0, "total": 0,
@@ -25,13 +28,46 @@ class FakeStripe:
         if path.startswith("subscriptions?"):
             return {"data": list(self.subs.values())}
         if path.startswith("invoices?"):
-            return {"data": [dict(i) for i in self.invoices.values()]}
+            sub = dict(urllib.parse.parse_qsl(path.split("?", 1)[1])).get("subscription")
+            return {"data": [dict(i) for i in self.invoices.values() if not sub or i.get("subscription") == sub]}
         if path.startswith("customers?"):
             return {"data": []}
         if path == "customers":
             return {"id": "cus_t"}
+        if path.startswith("customers/cus_t/payment_methods"):
+            return {"data": [{"id": c} for c in self.cards]}
+        if path == "customers/cus_t" and method != "DELETE":
+            if "invoice_settings[default_payment_method]" in data:
+                self.default = data["invoice_settings[default_payment_method]"]
+            return {"id": "cus_t", "invoice_settings": {"default_payment_method": self.default}}
         if path == "prices":
             return {"id": "price_t", "product": "prod_t"}
+        if path.startswith("payment_methods/pm_card_") and path.endswith("/attach"):
+            pm = "pm_fail" if "chargeCustomerFail" in path else "pm_t"
+            self.cards.append(pm)
+            return {"id": pm}
+        if path.startswith("payment_methods/") and path.endswith("/detach"):
+            pm = path.split("/")[1]
+            self.cards.remove(pm)
+            self.default = None if self.default == pm else self.default
+            return {"id": pm}
+        if path == "subscriptions" and data.get("payment_behavior") == "error_if_incomplete":
+            # The card plan's go-live: made now on the saved card, the first month charged at once.
+            assert data["off_session"] == "true" and idempotency_key.startswith("golive-")
+            if data["default_payment_method"] == "pm_fail":
+                raise RuntimeError('Stripe subscriptions: HTTP 402 {"error": {"code": "card_declined"}}')
+            sub = {"id": f"sub_c{next(self.ids)}", "status": "active",
+                   "metadata": {"hubricon_plan": "self_serve", "hubricon_client_id": data["metadata[hubricon_client_id]"]}}
+            paid = 100000 if self.golive_charges else 0
+            sub["latest_invoice"] = self._new_invoice(subscription=sub["id"], amount_due=100000, total=100000,
+                                                      status="paid" if paid else "open", amount_paid=paid)
+            self.subs[sub["id"]] = sub
+            return dict(sub)
+        if path.startswith("subscriptions/sub_c"):
+            sub = self.subs[path.split("/")[1]]
+            if method == "DELETE":
+                sub["status"] = "canceled"
+            return dict(sub)
         if path == "subscriptions":
             first = self._new_invoice(amount_due=600000, total=600000)
             sub = {"id": "sub_t", "status": "active", "latest_invoice": first["id"],
@@ -68,8 +104,6 @@ class FakeStripe:
                 if fields:
                     inv["custom_fields"] = fields
             return dict(inv)
-        if path == "payment_methods/pm_card_visa/attach":
-            return {"id": "pm_t"}
         if path == "credit_notes":
             return {"amount": data["amount"], "refunds": [{"amount": data.get("refund_amount")}]}
         if path.startswith("credit_notes?"):
@@ -85,7 +119,22 @@ def test_the_smoke_run_walks_every_step_and_cleans_up(monkeypatch, capsys):
     assert "FAIL" not in out and "Every Stripe call the billing path makes worked." in out
     assert ("DELETE", "customers/cus_t") in fake.calls and ("DELETE", "subscriptions/sub_t") in fake.calls
     assert ("POST", "invoices/in_1/send") in fake.calls          # the held first invoice was released
-    assert fake.calls.count(("POST", "subscriptions")) == 1        # asked twice, created once
+    # The retainer's subscription: asked for twice, created once. The card plan's: asked for
+    # twice, created once, and the declined card's asked once and never made.
+    assert fake.calls.count(("POST", "subscriptions")) == 3
+    assert "PASS  saved_card: the card the buyer saved, and no subscription yet" in out
+    assert "PASS  start_card_subscription (go-live): made now, the first $1,000 paid at once" in out
+    assert "PASS  a declined go-live: HTTP 402, no subscription made, nothing charged" in out
+    assert "PASS  detach_cards (a cancel before go-live): every saved card removed" in out
+    live = [s for s in fake.subs.values() if s["id"].startswith("sub_c")]
+    assert len(live) == 1 and live[0]["status"] == "canceled"      # cleaned up
+    assert fake.cards == []
+
+
+def test_a_go_live_that_charges_nothing_is_a_named_failure(monkeypatch, capsys):
+    monkeypatch.setattr(billing, "_stripe", FakeStripe(golive_charges=False))
+    assert stripe_smoke.run("sk_test_x") == 1
+    assert "FAIL  start_card_subscription (go-live)" in capsys.readouterr().out
 
 
 def test_a_wrong_answer_from_stripe_is_a_named_failure(monkeypatch, capsys):

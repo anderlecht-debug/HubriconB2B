@@ -9,6 +9,48 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-11-29: v3, Hyros's level of visualization
+
+Hagen Simmons, 29 November 2026, verbatim: "The changes look better, but they're not complete yet.
+Really harp on the level of visualization that he adds. I really want it to look just like that. On all
+levels of the site."
+
+Where this section and anything below disagree, this section wins. The honesty rules are not amended:
+every number a piece shows comes from `data/` or is labelled for what it is ("Modeled from public data",
+"Simulated", "An invented example"), and the generators refuse to draw figures without that label.
+
+- **Two rules relaxed, by his instruction, and only these two.**
+  (a) *The hero sequence may cycle.* A hero's sequence of product screens (`.reel`) cycles while it is on
+  screen, as hyros.com's does, and a headline word bound to it (`.rotor`) changes with its screens. It
+  pauses when it is off screen or the tab is hidden, carries a pause button and steps a reader can pick,
+  and shows one still frame, its first screen finished, under `prefers-reduced-motion` or without script.
+  Everything else still plays once and stays still.
+  (b) *One full-bleed band a page may use the blue as its ground* (`.fullbleed`), with soft waves a step
+  lighter. Everywhere else the blue stays on money and the leak; where Hyros sets its accent on any word
+  (a headline chip, a featured card, a centre tile), we set **ink** (`.chip-ink`, `.mcard-lead`, the lead
+  tile), so the blue keeps meaning money.
+- **Still the rule:** the finished still frame is in the HTML; nothing is blank before it plays; a rule
+  that hides or moves anything names a state only the script sets (`.armed`, `.v-play`, `.is-live`,
+  `.is-build`, `.is-point`); colours are the tokens and nothing else (`scripts/visuals.test.mjs`).
+- **The pieces** (one generator each in `scripts/visuals.mjs`, styles in `/assets/hubricon.css`, motion in
+  `/assets/visuals.js`, every one shown in `lab/visuals.html`, which is never deployed): the hero sequence
+  in a browser frame on a waved panel, its screens a table (their number, ours, a mark), a flow (a source,
+  wires carrying figures, where they land), a ledger (a big figure counting to its total as the lines
+  add up) and a run log (a typed loading state, a command, lines that print), each ending on a caption
+  whose second half is the point, set in a chip as the screen lands; the rotor; the prompt card around
+  the button; name chips; the ruled eyebrow; the headline chip that wipes in; stat cards with ruler
+  gauges inside corner brackets; the isometric layer stack with tiles, a leader line and a callout; giant
+  rows; counters; the full-bleed band with numbered routing cards; the blueprint sheet (grid paper,
+  numbered and lettered rulers, registration crosshairs, a title block) with an app frame, a night console
+  and a worklist; the dashboard (KPI tiles with sparklines, a chart with the reader's own toggle, a
+  table); the terminal (prompt, display headline with a block caret, a copyable command, a numbered list
+  and a log that prints once, a status bar); the close card; the dock, the one button docked at the
+  window's foot once the hero has gone by; glyphs (one line set, 24 × 24), glyph tiles, flags, steps and
+  the split button.
+- **Content-agnostic.** Every piece takes its rows, captions, tiles and labels as data, because what
+  Hubricon sells is being decided in parallel; a page bakes its pieces from its own data the way
+  `scripts/build-pages.mjs` bakes the house charts.
+
 ## Amended by the founder, 2026-11-28: v2, the Hyros pattern
 
 Hagen Simmons, 28 November 2026, verbatim: "I really need us to change the UI. Right now it's just
@@ -316,8 +358,10 @@ Built from data in `scripts/site-blocks.mjs` (since 2026-10-01):
 
 ### Labels that never come off
 
-Every proof screen carries **Modeled from public data · Not a client · Not a result**.
-Every estimate says "estimate" beside it. Ranges, never points, rounded down. An
+Every proof screen names its source: **Modeled from public data**, **Simulated**, **An invented
+example**. It says what the figure is, never what it isn't (the founder, 2026-11-29: "I also
+don't want to tell them that it's not"; `CLAUDE.md`, "Each thing says what it is"), so the old
+"· Not a client · Not a result" halves are gone. Every estimate says "estimate" beside it. Ranges, never points, rounded down. An
 illustration says it is one.
 
 ### Email (since 2026-10-01)
@@ -329,27 +373,31 @@ radius; 520px wide; Hagen's signature. No blue except on money. The values live 
 per language: `lib/tool_email.js` (EMAIL_*) and `engine/src/hubricon_engine/onboarding.py`
 (EMAIL_*).
 
-### /start: read free, pay, upload (amended 2026-11-28)
+### /start: read free, pay, upload (amended 2026-11-28; the referee, 2026-11-29)
 
 The founder's goal of 27 Nov 2026, in his words (`docs/agents/CONTEXT.md`): "we will need to
 have a landing page without calendly where they just pay on the spot and get instant set up
-and value." `/start` is that page (`start.html`, `assets/start.js`, `lib/start.js`). On it,
-the rules above change in four places, and nowhere else:
+and value." `/start` is that page (`start.html`, `assets/start.js`, `lib/start.js`, and
+`lib/bank.js` for a bank statement). On 29 Nov 2026 the founder made Hubricon the referee of an
+owner's money moves, starting with what he charges and what he pays; /start now reads the
+owner's bank CSV first, his five typed numbers second, and a Shopify or Amazon export third. On
+it, the rules above change in four places, and nowhere else:
 
-- **The button.** On /start the one button reads **Start my Profit Record →** and opens
-  Stripe's card page (`POST /api/checkout`). It does not read "Book your call →" and does not
-  go to `/apply`: there is no calendar and no booked call anywhere in the flow. After payment
-  the one button is the upload's own (**Send my Products file →**, or **Open my upload page →**
-  for Amazon). Every other page's button leads here; its words are the reskin's amendment of
-  the same day.
-- **One page, four states, one button each.** A, arrive: the headline, one promise line, the
-  label *New. No clients or results yet.*, one drop zone and the three clicks that export the
-  file. B, their numbers: the file read in this browser, nothing uploaded, beside the button
-  and *$1,000 a month. Cancel any time, online.* C, paid: the upload zone. D, not paid: their
-  numbers and the button again, under one line that says only what the server confirmed. Each
-  state is a headline of at most eight words, at most two short lines and one button; what
-  the $1,000 buys and the objections sit below the fold, one line each. No bar and no tabs:
-  once someone is paying, nothing else is offered, as on `/apply`.
+- **The button.** On /start the one button reads **Start my Record →** and opens Stripe's card
+  page (`POST /api/checkout`); under it, word for word: *$1,000 a month. Your card is charged when your first sealed call arrives. Cancel online.* It does not read "Book your call →"
+  and does not go to `/apply`: there is no calendar and no booked call anywhere in the flow.
+  After checkout the one button is the upload's own (**Send my files →** for a bank statement,
+  **Send my Products file →** for Shopify, or **Open my upload page →** for Amazon). Every other
+  page's button leads here.
+- **One page, four states, one button each.** A, arrive: the headline, two short lines, one drop
+  zone with the three clicks for the big banks, the five numbers, and a store's export one fold
+  down. B, their numbers: what the file or the typed numbers show, read in this browser and
+  nothing uploaded, with the calls Hubricon would make first, beside the button and the payment
+  line. C, card saved: the files, sent (a bank file only as its dates, descriptions and amounts).
+  D, not paid: their numbers and the button again, under one line that says only what the
+  server confirmed. Each state is a headline of at most eight words, at most two short lines
+  and one button; what the $1,000 buys and the objections sit below the fold, one line each.
+  No bar and no tabs: once someone is paying, nothing else is offered, as on `/apply`.
 - **Numbers.** No figure the visitor's own file did not produce. Each says which file it came
   from, and "estimate". The price is ink; blue only on a figure that is the visitor's money.
   Nothing about a refund or a guarantee until the founder says yes to one at this fee.

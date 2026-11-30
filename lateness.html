@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hubricon — Know when your stock will really be ready</title>
-<meta name="description" content="Your supplier promised a date. Hubricon pools order dates from brands that use the same suppliers to forecast the real one, before you order. Free lateness report on your own suppliers.">
+<title>Hubricon — How late your supplier really runs</title>
+<meta name="description" content="Your supplier promised a date. A free lateness report scores each supplier's real ready date against its promise, by order and by month, from three dates per order.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M24.5 21h5v8.5h5V21h5v22h-5v-8.5h-5V43h-5z' fill='%23fff'/%3E%3C/svg%3E">
-<meta property="og:title" content="Your supplier promised a date. Know the real one before you order.">
+<meta property="og:title" content="Your supplier promised a date. See how late it really runs.">
 <meta property="og:description" content="A free lateness report on your own suppliers. Three dates per order.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,19 +74,14 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .tl.dark .chip { border-color: #2c3443; color: var(--night-ink-3); background: transparent; }
 
 /* 3 · why it is predictable */
-.why { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-8); align-items: start; margin-top: var(--s-7); }
-.why-points { list-style: none; display: grid; }
-.why-points li { padding: var(--s-5) 0; border-top: 1px solid var(--rule-2); }
-.why-points li:last-child { border-bottom: 1px solid var(--rule-2); }
-.why-points b { display: block; font-size: var(--t-20); letter-spacing: -0.018em; line-height: 1.3; }
-.why-points span { display: block; margin-top: var(--s-2); font-size: var(--t-16); color: var(--ink-2); }
-.eb { list-style: none; display: grid; gap: var(--s-4); }
-.eb-row { display: grid; grid-template-columns: 15ch minmax(0, 1fr) 6ch; align-items: center; gap: var(--s-3); font-size: var(--t-14); }
-.eb-row .who { color: var(--ink-2); line-height: 1.3; }
-.eb-track { height: 28px; background: var(--paper-2); border-radius: 4px; overflow: hidden; }
-.eb-fill { display: block; height: 100%; background: var(--ink-4); }
-.eb-row.pool .eb-fill { background: var(--ink); }
-.eb-row .v { text-align: right; font-weight: var(--strong); color: var(--ink); font-variant-numeric: tabular-nums; }
+/* the three reasons as numbered cards in a row, the two figures side by side under them */
+.why { display: grid; gap: var(--s-6); margin-top: var(--s-7); }
+.why-points { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.why-points li { position: relative; display: grid; align-content: start; gap: var(--s-3); padding: var(--s-5); border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); }
+.why-points .mono-n { position: absolute; top: var(--s-5); right: var(--s-5); font-size: 11px; color: var(--ink-3); }
+.why-points b { display: block; margin-top: var(--s-2); font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-24); letter-spacing: -0.015em; line-height: 1.15; }
+.why-points span:not(.gtile):not(.mono-n) { display: block; font-size: var(--t-16); color: var(--ink-2); }
+.why .figs { grid-template-columns: minmax(0, 1fr); align-items: start; }
 
 /* 4 · the free report */
 .offer-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--s-8); align-items: start; }
@@ -105,8 +100,10 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .sample tr:last-child td { border-bottom: 0; }
 .sample-cap { padding: var(--s-2) var(--s-3); font-size: var(--t-12); color: var(--ink-3); border-top: 1px solid var(--rule); }
 .honest { margin-top: var(--s-6); padding: var(--s-5); border: 1px solid var(--rule-2); border-radius: var(--radius); }
-.honest p { font-size: var(--t-16); color: var(--ink-2); }
-.honest p + p { margin-top: var(--s-3); }
+.honest p { position: relative; padding-left: 42px; font-size: var(--t-16); color: var(--ink-2); }
+.honest p > .gtile { position: absolute; left: 0; top: 0; }
+.honest p + p { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+.honest p + p > .gtile { top: var(--s-4); }
 .offer-go { margin-top: var(--s-6); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-6); }
 .offer-go .cta { margin-top: 0; }
 
@@ -118,19 +115,19 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .foot-min a { color: var(--ink-3); }
 
 @media (max-width: 960px) {
-  .hero-grid, .why, .offer-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+  .hero-grid, .offer-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+  .why-points, .why .figs { grid-template-columns: minmax(0, 1fr); }
   .timeline { grid-template-columns: minmax(0, 1fr); }
   .tl + .tl { border-left: 0; border-top: 1px solid var(--rule); }
   .tl { min-height: 0; }
 }
 @media (max-width: 560px) {
   .sim-read dt { font-size: var(--t-24); }
-  .eb-row { grid-template-columns: 11ch minmax(0, 1fr) 5ch; }
   .sample { overflow-x: auto; }
 }
 
 /* Fig. 1 · the stage: the showpiece, full width and dark */
-.hero-grid { align-items: end; }
+.hero-grid { align-items: center; }
 .stage { padding-block: var(--s-8); }
 .stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-4); }
 .stage-head h2 { margin-top: var(--s-3); font-size: var(--t-display-s); max-width: 24ch; }
@@ -185,10 +182,8 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 #ladder .grid { stroke: var(--rule); }
 #ladder .l-risk { fill: none; stroke: var(--ink-4); stroke-width: 2; stroke-dasharray: 4 4; }
 #ladder .l-park { fill: none; stroke: var(--ink); stroke-width: 2; }
-#ladder .a-free { fill: var(--blue-wash); }
-#ladder .l-free { fill: none; stroke: var(--blue); stroke-width: 3; }
 #ladder .you { stroke: var(--ink); stroke-dasharray: 2 3; }
-#ladder .dot-risk { fill: var(--ink-4); } #ladder .dot-park { fill: var(--ink); } #ladder .dot-free { fill: var(--blue); stroke: var(--paper); stroke-width: 2; }
+#ladder .dot-risk { fill: var(--ink-4); } #ladder .dot-park { fill: var(--ink); }
 #ladder .key { font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
 .calc-cap { margin-top: var(--s-4); font-size: var(--t-14); line-height: 1.6; color: var(--ink-3); }
 .calc-cap .label-box { margin-right: var(--s-2); }
@@ -244,15 +239,21 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
   <div class="wrap hero-grid">
     <div>
       <p class="label">For ecommerce brands that outsource production</p>
-      <h1 id="headline">Your supplier promised a date. <span class="tone">Know the real one before you order.</span></h1>
-    </div>
-    <div>
-      <p class="lede">A late order means stockouts, rushed air freight, and cash tied up in extra stock just in case. You can track a shipment once it leaves your supplier, but the weeks before that are a guess. Hubricon pools order dates from brands that use the same suppliers, so you can see the delay coming.</p>
+      <h1 id="headline">Your supplier promised a date. <span class="tone">See how late it really runs.</span></h1>
+      <p class="lede">A late order means stockouts, rushed air freight, and cash tied up in extra stock just in case. Your forwarder tracks a shipment once it leaves your supplier. Your free lateness report scores the weeks before that: each supplier's real ready date against the date it promised, by order and by month.</p>
       <div class="cta">
         <a class="btn btn-lg" href="#yours">Get your free lateness report <span class="arrow" aria-hidden="true">→</span></a>
         <a class="text-link" href="/start">See my numbers →</a>
       </div>
       <p class="cta-note" style="margin-top:var(--s-3)">Free. Three dates per order, nothing else.</p>
+    </div>
+    <div class="vsplit-visual">
+<!-- build:lateness-visual --><div class="course-visual tile-cover night" data-play><span class="cover-k">The Late Supplier · how busy runs late</span><svg class="cover-art" viewBox="0 0 320 180" aria-hidden="true">
+      <path class="cv-grid" d="M20 160 H300"/>
+      <path class="cv-guide" d="M206 160 V24"/>
+      <path class="cv-line draw" pathLength="1" style="--delay:0ms" d="M20 152 C 120 150, 180 142, 206 122"/>
+      <path class="cv-leak draw" pathLength="1" style="--delay:900ms" d="M206 122 C 238 98, 262 64, 286 20"/>
+      <circle class="cv-bluedot fade" style="--after:1500ms" cx="286" cy="20" r="5"/></svg></div><!-- /build:lateness-visual -->
     </div>
   </div>
 </section>
@@ -264,7 +265,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
         <p class="label">Fig. 1 · A year of orders at one supplier, replayed</p>
         <h2 id="sim-title">Same supplier, same promise. <span class="tone">Watch orders slip when it gets busy.</span></h2>
       </div>
-      <span class="label label-box">Simulated · Not a client · Not a result</span>
+      <span class="label label-box">Simulated</span>
     </div>
     <div class="stage-ctl">
       <div class="sim-ctl">
@@ -284,19 +285,19 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
       <div class="leak"><dt id="r-max">–</dt><dd>the latest order of the year</dd></div>
       <div class="leak"><dt id="r-mc">–</dt><dd>the same 1-in-10 figure for the typical supplier, out of 200 simulated this busy</dd></div>
     </dl>
-    <p class="stage-cap"><b>Click or tap anywhere on the year to place your own order.</b> The blue box is the forecast made on the day you order, from the backlog ahead of you and the Lunar New Year calendar, next to the date the supplier promised. In this simulation the real ready date lands inside the box about 8 times in 10. Each thin line below is one order, from the day it was placed to the day the supplier had it ready. It turns blue once it passes the date the supplier promised. Underneath is the backlog at the supplier: every brand's orders waiting ahead of a new one, in days of work. Each finished order drops into the tally on the right. In this model, the supplier promises 20 days, production itself takes 12, and the rest is waiting in line plus material and inspection delays. Suppliers all close for Lunar New Year at once, so even a quiet one runs late in February. This runs in your browser on Hubricon's supplier simulation, the same model behind Fig. 2 and Fig. 3. <a href="/assets/lateness-sim.mjs">Read its code</a>.</p>
+    <p class="stage-cap"><b>Click or tap anywhere on the year to place your own order.</b> The blue box is the forecast made on the day you order, from the backlog ahead of you and the Lunar New Year calendar, next to the date the supplier promised. In this simulation the real ready date lands inside the box about 8 times in 10. Each thin line below is one order, from the day it was placed to the day the supplier had it ready. It turns blue once it passes the date the supplier promised. Underneath is the backlog at the supplier: every brand's orders waiting ahead of a new one, in days of work. Each finished order drops into the tally on the right. In this model, the supplier promises 20 days, production itself takes 12, and the rest is waiting in line plus material and inspection delays. Suppliers all close for Lunar New Year at once, so even a quiet one runs late in February. This runs in your browser on Hubricon's supplier simulation, the same model behind Fig. 2. <a href="/assets/lateness-sim.mjs">Read its code</a>.</p>
   </div>
 </section>
 
 <!-- 2 · the dark weeks -->
 <section class="section band" id="dark">
   <div class="wrap">
-    <p class="label">The part nobody tracks</p>
-    <h2>Your forwarder tracks the boat. <span class="tone">Nobody tracks your supplier.</span></h2>
-    <p class="lede">Once your goods are ready, there are trackers, delay indexes and even insurance for late cargo. Before that, all you have is the date your supplier promised. Production usually takes 15 to 30 days, and that's where a stockout quietly starts.</p>
+    <p class="label">What the report scores</p>
+    <h2>Your forwarder tracks the boat. <span class="tone">Your report scores your supplier's ready date.</span></h2>
+    <p class="lede">Once your goods are ready, your forwarder, the carrier, the port and your 3PL track them. The weeks before run from your PO to the day your supplier has the goods ready, and your report scores that ready date against the date it promised. Production usually takes 15 to 30 days, and that's where a stockout quietly starts.</p>
     <div class="timeline" role="list">
       <div class="tl lit" role="listitem"><div><span class="tl-k">Day 0</span><b>You place the PO</b><p>Deposit paid. Your supplier promises a ready date.</p></div></div>
-      <div class="tl dark" role="listitem"><div><span class="tl-k">The dark weeks</span><b>Your order waits its turn at your supplier, then gets made</b><p>How long it waits depends on every other brand's orders at the same supplier, and you can't see any of them.</p></div><div class="tl-who"><span class="chip">No tracker</span><span class="chip">No index</span><span class="chip">No insurance</span></div></div>
+      <div class="tl dark" role="listitem"><div><span class="tl-k">The dark weeks</span><b>Your order waits its turn at your supplier, then gets made</b><p>How long it waits depends on every other order at the same supplier: the backlog in Fig. 1.</p></div><div class="tl-who"><span class="chip">PO date</span><span class="chip">Promised date</span><span class="chip">Ready date</span></div></div>
       <div class="tl lit" role="listitem"><div><span class="tl-k">Cargo ready</span><b>Shipped, sailed, landed, received</b><p>Tracked from here on by your forwarder, the carrier, the port and your 3PL.</p></div><div class="tl-who"><span class="chip">Tracking</span><span class="chip">Delay indexes</span><span class="chip">Cargo-delay insurance</span></div></div>
     </div>
   </div>
@@ -305,19 +306,13 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 <!-- 3 · why it is predictable -->
 <section class="section band" id="why">
   <div class="wrap">
-    <p class="label">Why the delay can be forecast</p>
-    <h2>Late suppliers are busy suppliers. <span class="tone">You can't see how busy. A group of brands can.</span></h2>
-    <dl class="numbers built">
-      <div><dt>60</dt><dd>suppliers simulated over four years, every order queued day by day</dd></div>
-      <div><dt>16,000</dt><dd>orders forecast with and without other brands' data, and scored</dd></div>
-      <div><dt class="leak">&minus;21%</dt><dd>forecast error when 5 brands share a supplier's order dates (5.7 to 4.5 days)</dd></div>
-      <div><dt>Shared</dt><dd>suppliers among small brands, found in public US customs records</dd></div>
-    </dl>
+    <p class="label">Why busy suppliers run late</p>
+    <h2>Late suppliers are busy suppliers. <span class="tone">The wait grows much faster than the workload.</span></h2>
     <div class="why">
       <ol class="why-points">
-        <li><b>Your supplier makes product for many brands besides you.</b><span>When their orders pile up, yours waits. The waiting grows much faster than the workload: at 90% busy, an order waits about nine times as long as at 50%. Move the slider in Fig. 1 and watch it happen, or see it across 200 factories in Fig. 2.</span></li>
-        <li><b>No single brand can see how busy a supplier is.</b><span>Small brands often share suppliers, and US customs records show it. When those brands pool their order dates, the backlog shows up in the data. You don't need to visit a factory or know anyone there. Your order dates are enough.</span></li>
-        <li><b>A supplier that's running late stays late.</b><span>In our simulation, a supplier above 80% busy was still about as late three months later (correlation 0.67). Below 70% busy, a reading told you nothing after a month. So the suppliers that hurt you most are the ones that can be forecast.</span></li>
+        <li><span class="mono-n" aria-hidden="true">01</span><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 6a3.2 3.2 0 0 1 0 6.2M17.5 14.5c2 .7 3.2 2.4 3.5 5"/></svg></span><b>Your supplier makes product for many brands besides you.</b><span>When their orders pile up, yours waits. The waiting grows much faster than the workload: at 90% busy, an order waits about nine times as long as at 50%. Move the slider in Fig. 1 and watch it happen, or see it across 200 factories in Fig. 2.</span></li>
+        <li><span class="mono-n" aria-hidden="true">02</span><span class="gtile gtile-ink gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg></span><b>Your date is set by the line ahead of you.</b><span>Your order waits behind every order already at your supplier, then gets made. In Fig. 1, the forecast box is drawn from that backlog and the Lunar New Year calendar, and in the simulation the real ready date lands inside it about 8 times in 10.</span></li>
+        <li><span class="mono-n" aria-hidden="true">03</span><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><b>The calendar runs everyone late at once.</b><span>In the simulation every supplier closes for Lunar New Year at the same time, so even a quiet one runs late in February. Set the slider low in Fig. 1 and the February orders still turn blue.</span></li>
       </ol>
       <div class="figs">
       <figure class="exhibit fan">
@@ -329,22 +324,6 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
           <svg id="fan" viewBox="0 0 560 300" role="img" aria-label="For 200 simulated suppliers, how late the worst 1 in 10 orders ran at each level of busy. Flat until about 70 percent busy, then climbing steeply."></svg>
         </div>
         <figcaption class="exhibit-cap">Each faint line is one simulated supplier: how late its worst 1 in 10 orders ran, at every level from 50% to 95% busy. The band holds the middle 80% of suppliers and the blue line is the typical one. The marker follows the slider in Fig. 1. Nothing much happens until about 70%. Then it climbs fast.</figcaption>
-      </figure>
-      <figure class="exhibit">
-        <div class="exhibit-head">
-          <span class="label">Fig. 3 · Forecast error per order</span>
-          <span class="label label-box">Simulated · 60 suppliers · Not real orders</span>
-        </div>
-        <div class="exhibit-body">
-          <ul class="eb" id="bars">
-            <li class="eb-row"><span class="who">Season only</span><span class="eb-track"><span class="eb-fill" style="width:100%"></span></span><span class="v">6.5 d</span></li>
-            <li class="eb-row"><span class="who">Your own past orders</span><span class="eb-track"><span class="eb-fill" style="width:87.7%"></span></span><span class="v">5.7 d</span></li>
-            <li class="eb-row pool"><span class="who">+ 5 brands at the same supplier</span><span class="eb-track"><span class="eb-fill" style="width:69.2%"></span></span><span class="v">4.5 d</span></li>
-            <li class="eb-row pool"><span class="who">+ 10 brands</span><span class="eb-track"><span class="eb-fill" style="width:64.6%"></span></span><span class="v">4.2 d</span></li>
-            <li class="eb-row pool"><span class="who">+ 20 brands</span><span class="eb-track"><span class="eb-fill" style="width:61.5%"></span></span><span class="v">4.0 d</span></li>
-          </ul>
-        </div>
-        <figcaption class="exhibit-cap">Average miss, in days, when forecasting how late your order will be ready. Shorter is better. Most of the gain comes from the first 5 to 10 brands. Adding customs shipment volume alone barely helped (5.7 days either way), because shipments can't show the queue behind them. These numbers come from the simulation. Real orders are scored the same way, one report at a time.</figcaption>
       </figure>
       </div>
     </div>
@@ -367,11 +346,10 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
       <div class="calc-out">
         <dl class="calc-big" aria-live="polite">
           <div><dt id="o-risk">–</dt><dd>in sales lost to a stockout when a 1-in-10 late order arrives and there's no extra stock</dd></div>
-          <div><dt id="o-park">–</dt><dd>of cash tied up in extra stock, held just in case the order is late</dd></div>
-          <div class="leak"><dt id="o-free">–</dt><dd>of that cash freed up when you can see the delay coming</dd></div>
+          <div><dt id="o-park">–</dt><dd>of cash tied up in extra stock that covers a 1-in-10 late order</dd></div>
         </dl>
-        <svg id="ladder" viewBox="0 0 640 300" role="img" aria-label="The same three figures for brands from $250k to $50M a year, on a log scale, with your revenue marked."></svg>
-        <p class="calc-cap"><span class="label label-box">Modeled estimate · Not a client result</span> Sales lost is how late the worst 1 in 10 orders runs at a supplier this busy (typical of 200 simulated), times a day of the sales that supplier makes for you. Extra stock is sized to cover the forecast miss 9 times in 10 (1.6 × the average miss): 10.4 days of product cost when you only know the season, 7.2 days with 5 brands pooled (Fig. 3). Your own orders replace these assumptions in your report.</p>
+        <svg id="ladder" viewBox="0 0 640 300" role="img" aria-label="The same two figures for brands from $250k to $50M a year, on a log scale, with your revenue marked."></svg>
+        <p class="calc-cap"><span class="label label-box">Modeled estimate</span> Sales lost is how late the worst 1 in 10 orders runs at a supplier this busy (the typical one of the 200 simulated in Fig. 2), times a day of the sales that supplier makes for you. Extra stock is the same number of days of those sales, held at product cost, so a 1-in-10 late order does not run you out.</p>
       </div>
     </div>
   </div>
@@ -395,7 +373,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
       </div>
       <div class="mine-out" id="mine-out" aria-live="polite"><p class="mine-empty">Your report appears here as soon as there's a row to read.</p></div>
     </div>
-    <div class="mine-go"><a class="btn btn-lg" id="mine-send" hidden href="#">Send it for the pooled reading <span class="arrow" aria-hidden="true">→</span></a><p class="cta-note">Send opens an email to Hagen with your rows in it. The pooled reading adds what other brands' orders say about the same suppliers.</p></div>
+    <div class="mine-go"><a class="btn btn-lg" id="mine-send" hidden href="#">Send it to Hagen <span class="arrow" aria-hidden="true">→</span></a><p class="cta-note">Send opens an email to Hagen with your rows in it.</p></div>
   </div>
 </section>
 
@@ -403,12 +381,12 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 <section class="section night" id="report">
   <div class="wrap offer-grid">
     <div>
-      <p class="label">The offer · We built it. We prove it with your numbers.</p>
+      <p class="label">The offer · A free report on your own orders</p>
       <h2>A free lateness report on your own suppliers.</h2>
-      <p class="lede">Send three dates for each of your recent orders. You get back how late each supplier really runs against what it promised, when in the year it slips, and, where other brands use the same supplier, how backed up it is right now.</p>
+      <p class="lede">Paste three dates for each of your recent orders. You get back how late each supplier really runs against what it promised, order by order, and the months it slips.</p>
       <div class="honest">
-        <p><b>We built it. We prove it with your numbers.</b> The engine is built and was tested on 60 simulated suppliers. Every report is then scored against what your orders really did, so the proof comes from real orders, not from us. Your report starts from your own orders. A pooled reading appears where enough brands share a supplier, and the report says which one you're getting.</p>
-        <p><b>Your data.</b> Your orders, your brand's name and who your suppliers are are never shown or sold to anyone. Your dates only go into an anonymous combined reading for each supplier, and that reading appears only once at least three brands contribute, so no one can work backwards to yours. Ask, and we delete your data.</p>
+        <p><span class="gtile gtile-line gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><b>Built from your own orders.</b> The report on this page reads the dates you paste, in your browser: the share of each supplier's orders ready by the promised date, how late the late ones ran, the latest order, and the months each supplier slips.</p>
+        <p><span class="gtile gtile-line gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span><b>Your data.</b> Your rows stay on this page unless you press Send, which opens an email to Hagen with them in it. Your orders, your brand's name and who your suppliers are are never shown or sold to anyone. Ask, and we delete your data.</p>
       </div>
       <div class="offer-go">
         <div class="cta"><a class="btn btn-lg" href="#yours">Build your report now <span class="arrow" aria-hidden="true">→</span></a></div>
@@ -418,7 +396,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
     <div>
       <ol class="flow">
         <li><span class="n">01</span><b>Send three dates per order</b><span>When you ordered, the date your supplier promised, the date it was actually ready, and the supplier. A spreadsheet, an export or a pasted list all work.</span></li>
-        <li><span class="n">02</span><b>We build your report</b><span>Each supplier's lateness against what it promised, by order and by season, and how well the engine would have called it.</span></li>
+        <li><span class="n">02</span><b>Read your report</b><span>Each supplier's lateness against what it promised, by order and by the month it was placed.</span></li>
       </ol>
       <div class="sample">
         <table>
@@ -429,7 +407,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
             <tr><td>Supplier B</td><td>2026-08-18</td><td>2026-09-22</td><td>2026-10-09</td></tr>
           </tbody>
         </table>
-        <p class="sample-cap">What to send. Example rows, not real orders. <a href="/lateness-template.csv" download>Download the template (.csv)</a></p>
+        <p class="sample-cap">What to send, in invented example rows. <a href="/lateness-template.csv" download>Download the template (.csv)</a></p>
       </div>
     </div>
   </div>
@@ -450,12 +428,13 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 
 <footer class="foot-min">
   <div class="wrap">
-    <span>Figures on this page come from Hubricon's supplier simulation or are modeled estimates, as labelled. None is a client result. © 2026 Hubricon</span>
+    <span>Figures on this page are Simulated, by Hubricon's supplier simulation running in your browser, or Modeled estimates built on it, as labelled. © 2026 Hubricon</span>
     <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span>
   </div>
 </footer>
 
 <script type="module" src="/assets/lateness.js"></script>
+<script defer src="/assets/visuals.js"></script>
 <script type="module" src="/assets/lateness-report.js"></script>
 </body>
 </html>
