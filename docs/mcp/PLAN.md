@@ -133,6 +133,15 @@ are Hubricon's own; the raise break-even is said as a percent; `propose_move` po
 expected figure at the top of an uncertain range and a price graded `direct`; `this_week` names
 the largest move beside the next.
 
+A tenth fresh grader, on 1.9.0, gave **4 of 5 with every sub-score 4** (breadth, depth,
+friction, trust, wow): the bar Hagen set. Before merging, 1.9.1 fixed the three small things it
+named: `what_my_changes_did` with no change of the owner's own says what it looked for and names
+the charges that rose on him (it had said everything "held steady"); a bill that rose is shown
+as the one-figure call its proposal carries; `money_on_the_table` always says something about
+regulars. Its ideas toward a 5, not built: a typed balance for the payroll answer, a scoreboard of
+called against graded dollars in `this_week` for a real client, `today` on every tool, and a
+payee search in `get_lines`.
+
 Not done, and Hagen's to decide: keeping the statement's ending balance in the upload, so
 `this_week` can answer payroll without the statement passed again. The upload page promises
 "three columns", and the server checks for exactly them.
