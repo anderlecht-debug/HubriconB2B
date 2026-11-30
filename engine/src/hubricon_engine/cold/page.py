@@ -22,6 +22,7 @@ teardown the page asks for.
 
 from __future__ import annotations
 
+from ..dates import nopad
 import html
 from datetime import date
 
@@ -339,7 +340,7 @@ footer{{ margin-top: 28px; font-size: 12.5px; color: var(--ink-faint); line-heig
   <div class="masthead">
     <span class="label">Profit Teardown</span>
     <h1>{_e(brand)}</h1>
-    <p class="sub">Built on {generated_on:%B %-d, %Y} from pages {_e(brand)} published.
+    <p class="sub">Built on {nopad(generated_on):%B %-d, %Y} from pages {_e(brand)} published.
        No account access, no seat, nothing you sent us.</p>
   </div>
 
@@ -387,7 +388,7 @@ footer{{ margin-top: 28px; font-size: 12.5px; color: var(--ink-faint); line-heig
   <footer>
     Hubricon &middot; margin math for {"founder-run Shopify brands" if snap.platform == "shopify"
                                       else "Amazon private-label brands"}.<br>
-    This page was built for {_e(brand)} and expires on {expires_on:%B %-d, %Y}.
+    This page was built for {_e(brand)} and expires on {nopad(expires_on):%B %-d, %Y}.
     It is not indexed and the link is not shared with anyone.<br>
     Reply to the email that brought you here with the word STOP and we will not write again.
   </footer>

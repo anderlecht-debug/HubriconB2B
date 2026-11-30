@@ -4,7 +4,9 @@ only on a Mac. Nothing here touches the real machine: a temp home and a fake
 runner."""
 
 import plistlib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+
+import pytest
 
 from hubricon_engine import scheduling
 from hubricon_engine.harvest import run as harvest
@@ -22,7 +24,8 @@ class Runner:
 
 def test_the_timer_runs_the_command_at_each_hour_and_catches_up_after_the_machine_was_off():
     service, timer = scheduling.systemd_units("hubricon-sourcing", "Hubricon Shopify lead sourcing",
-                                              ["source", "all"], (7, 19), 40, Path("/x/engine"), "/usr/bin/uv")
+                                              ["source", "all"], (7, 19), 40, PurePosixPath("/x/engine"),
+                                              "/usr/bin/uv")  # a Linux unit file: a POSIX path on any test machine
     assert "ExecStart=/usr/bin/uv run hubricon source all" in service
     assert "WorkingDirectory=/x/engine" in service and "Type=oneshot" in service
     assert "OnCalendar=*-*-* 07:40:00" in timer and "OnCalendar=*-*-* 19:40:00" in timer
@@ -44,7 +47,8 @@ def test_on_linux_install_writes_the_units_and_enables_the_timer(tmp_path):
     assert ["systemctl", "--user", "disable", "--now", "hubricon-sourcing.timer"] in r.calls
 
 
-def test_on_a_mac_install_is_the_launchd_agent_it_always_was(tmp_path):
+def test_on_a_mac_install_is_the_launchd_agent_it_always_was(tmp_path, monkeypatch):
+    monkeypatch.setattr(scheduling.os, "getuid", lambda: 501, raising=False)  # Windows has no getuid
     r = Runner()
     scheduling.install("hubricon-harvest", "Hubricon free lead harvest", ["harvest", "all"], (6, 18), 10,
                        runner=r, platform="darwin", home=tmp_path)
@@ -63,3 +67,13 @@ def test_both_jobs_install_through_the_one_scheduler(monkeypatch):
     assert seen == [("hubricon-harvest", ["harvest", "all"], harvest.RUN_HOURS, 10),
                     ("hubricon-sourcing", ["source", "all"], sourcing.RUN_HOURS, 40)]
     assert harvest.install_launchd is harvest.install and sourcing.install_launchd is sourcing.install
+
+
+def test_on_windows_install_says_it_cannot_rather_than_half_installing(tmp_path):
+    r = Runner()
+    with pytest.raises(SystemExit, match="macOS .* or Linux"):
+        scheduling.install("hubricon-sourcing", "Hubricon Shopify lead sourcing", ["source", "all"],
+                           (7, 19), 40, runner=r, platform="win32", home=tmp_path)
+    with pytest.raises(SystemExit):
+        scheduling.uninstall("hubricon-sourcing", runner=r, platform="win32", home=tmp_path)
+    assert r.calls == [] and not (tmp_path / ".config").exists()

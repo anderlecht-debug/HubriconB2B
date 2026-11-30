@@ -29,6 +29,7 @@ promised to a client as "within the hour".
 Everything is idempotent, so a pass that finds nothing does nothing.
 """
 
+from .dates import nopad
 import os
 import re
 import sys
@@ -1799,7 +1800,7 @@ class Pass:
                                      f"tries again.")
                 return False
             self.say(f"{company}: export emailed to {c['contact_email']} ({len(blob) / 1_000_000:.1f} MB, link "
-                     f"good to {pub['expires_at']:%b %-d}).")
+                     f"good to {nopad(pub['expires_at']):%b %-d}).")
         self.db.table("data_requests").update({
             "closed_at": _iso(),
             "outcome": f"emailed a {storage.EXPORT_LINK_DAYS}-day download link to {c['contact_email']}"}) \
@@ -1814,7 +1815,7 @@ class Pass:
                   f"computed from them, your whole Profit Record, and the seal file with the verifier that lets "
                   f"anyone check it."},
             {"button": "Download your export", "url": pub["url"]},
-            {"p": f"The link works for seven days, until {pub['expires_at']:%B %-d}, and anyone holding it can "
+            {"p": f"The link works for seven days, until {nopad(pub['expires_at']):%B %-d}, and anyone holding it can "
                   f"download the file, so forward it with care. MANIFEST.txt in the zip lists every file, and "
                   f"HOW-TO-VERIFY.txt says how to check your Record yourself."},
             {"p": "When the link runs out, ask again any day, in Hubricon or by replying here, and a fresh one is "
@@ -1858,7 +1859,7 @@ class Pass:
                 return          # closed by _exit_true_up
         due = datetime.fromisoformat(str(r["due_at"]).replace("Z", "+00:00"))
         opened = self._day(r.get("opened_at"))
-        who = f"{company} left" + (f" on {opened:%b %-d}" if opened else "")
+        who = f"{company} left" + (f" on {nopad(opened):%b %-d}" if opened else "")
         if c.get("exit_trued_up_at"):
             # The money is done, so the terms' clock is kept; only the letter is still to go.
             (self.warnings.append if due < now else self.say)(
@@ -1867,10 +1868,10 @@ class Pass:
         owed = billing.exit_refund_owed(self._record_months(c), cli._fetch_invoices(self.db, c["id"]), c)
         what = f"${owed:,.2f} to refund" if owed else "the true-up"
         if due < now:
-            self.warnings.append(f"OVERDUE by {(now - due).days}d: {who}; {what} was due by {due:%b %-d}. Terms §5: "
+            self.warnings.append(f"OVERDUE by {(now - due).days}d: {who}; {what} was due by {nopad(due):%b %-d}. Terms §5: "
                                  f"a refund is issued within seven days of their email.")
         else:
-            self.say(f"{who}: {what} due by {due:%b %-d} ({(due - now).days}d left).")
+            self.say(f"{who}: {what} due by {nopad(due):%b %-d} ({(due - now).days}d left).")
 
     def promises(self) -> None:
         """Every promise the machine cannot currently keep, in the daily digest.

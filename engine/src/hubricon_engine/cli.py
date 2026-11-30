@@ -21,6 +21,7 @@
 <client> is a client uuid, uuid prefix, or contact email.
 """
 
+from .dates import nopad
 import argparse
 import json
 import os
@@ -3255,11 +3256,11 @@ def cmd_cancel(args):
                         "exit letter",
                 "opened_at": opened.isoformat(), "due_at": due.isoformat(),
             }).execute()
-            print(f"  Exit clock started: any refund the true-up owes is issued by {due:%a %b %-d} "
+            print(f"  Exit clock started: any refund the true-up owes is issued by {nopad(due):%a %b %-d} "
                   f"(terms §5, seven days from their email).")
     except Exception as err:
         print(f"  Exit clock NOT started ({str(err)[:80]}): apply "
-              f"supabase/migrations/20261001000005_exit_and_export.sql. Any refund is still due by {due:%a %b %-d}, "
+              f"supabase/migrations/20261001000005_exit_and_export.sql. Any refund is still due by {nopad(due):%a %b %-d}, "
               f"and nothing counts it until then"
               + (". The next operator pass still trues up and writes." if client.get("stripe_customer_id") else
                  "; this client was never billed, so their exit letter waits for the migration."))

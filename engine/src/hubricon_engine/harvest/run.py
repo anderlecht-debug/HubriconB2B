@@ -935,13 +935,39 @@ def acquire_lock(path: Path | None = None) -> Path | None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         try:
-            pid = int(path.read_text().strip() or 0)
-            os.kill(pid, 0)  # raises when the process is gone
-            return None
-        except (ValueError, ProcessLookupError, PermissionError):
+            if _alive(int(path.read_text().strip() or 0)):
+                return None
+        except ValueError:
             pass
     path.write_text(str(os.getpid()))
     return path
+
+
+def _alive(pid: int) -> bool:
+    """Whether a process with this id is running and ours to see, without touching it.
+
+    On macOS and Linux that is `os.kill(pid, 0)`. On Windows os.kill is not a probe: any
+    signal but the two console events calls TerminateProcess, so the same line would end
+    whatever process now holds a stale lock's id (found 2026-11-30, on the desktop). There
+    the process is opened for a query and its exit code read instead."""
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return False  # gone, or not ours to open: as PermissionError is read below
+        try:
+            code = ctypes.c_ulong()
+            return bool(kernel32.GetExitCodeProcess(handle, ctypes.byref(code))) and code.value == 259  # STILL_ACTIVE
+        finally:
+            kernel32.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)  # signal 0 only checks: raises when the process is gone
+    except (ProcessLookupError, PermissionError):
+        return False
+    return True
 
 
 def run_all(db, fetcher: Fetcher | None = None, dry: bool = False, max_products: int = MAX_PRODUCTS,

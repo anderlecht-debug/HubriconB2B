@@ -41,6 +41,7 @@ The move file (one JSON object; MOVE_EXAMPLE below):
 
 from __future__ import annotations
 
+from .dates import nopad
 import hashlib
 import json
 import math
@@ -254,7 +255,7 @@ def call_email(client: dict, move: dict, short: str | None, first: bool,
         {"p": f"Expected: {expected}, in a range of {_range(move)}."},
         {"p": f"How it is graded: {grades.label(g['kind'])}, on {g['on']}. "
               + (f"It compares {grades.WINDOW}. " if g["kind"] == "price_realised" else "")
-              + f"The grade is due by {by:%B %-d, %Y}, and it stays on your Record whether the call lands or "
+              + f"The grade is due by {nopad(by):%B %-d, %Y}, and it stays on your Record whether the call lands or "
                 f"misses."},
         {"p": "What it rests on, from your own files:"},
         {"ol": rows},
@@ -313,7 +314,7 @@ def deliver(db, client: dict, move: dict, *, dry: bool = False, charge: bool = T
     waiting = golive.is_waiting(row)
     if waiting and golive.overdue(row, now):
         return _no("past_deadline", f"{name}'s {golive.DEADLINE_DAYS} days after checkout ended on "
-                                    f"{golive.deadline(row):%b %-d}: the welcome email says nothing is then charged, "
+                                    f"{nopad(golive.deadline(row)):%b %-d}: the welcome email says nothing is then charged, "
                                     f"and the operator's pass marks it expired. Nothing was written.")
     if not row.get("contact_email"):
         return _no("no_email", f"{name} has no email on file to deliver a call to. Nothing was written.")

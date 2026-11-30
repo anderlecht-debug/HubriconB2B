@@ -7,6 +7,7 @@ the single biggest dollar outcome inside 15 seconds, three numbers, one
 "why" story, the actions waiting below the video, ledger close.
 """
 
+from .dates import nopad
 import re
 
 
@@ -368,7 +369,7 @@ def _month_label(row: dict) -> str:
     from datetime import date
     start = date.fromisoformat(str(row["month_start"])[:10])
     end = date.fromisoformat(str(row["month_end"])[:10])
-    return f"{start.strftime('%b %-d')} – {end.strftime('%b %-d, %Y')}"
+    return f"{nopad(start).strftime('%b %-d')} – {nopad(end).strftime('%b %-d, %Y')}"
 
 
 def live_moves(directives: list[dict]) -> list[dict]:
@@ -424,10 +425,10 @@ def note_holding_lines(directives: list[dict], months: list[dict] | None, client
             day = made.date() if made else None
             span = next((s for s in spans if day and s["start"] <= day <= s["end"]), None)
             if day and span:
-                parts.append(f"live since {day.strftime('%b %-d')}; first on your Record when the month "
-                             f"ending {span['end'].strftime('%b %-d')} closes")
+                parts.append(f"live since {nopad(day).strftime('%b %-d')}; first on your Record when the month "
+                             f"ending {nopad(span['end']).strftime('%b %-d')} closes")
             elif day:
-                parts.append(f"live since {day.strftime('%b %-d')}")
+                parts.append(f"live since {nopad(day).strftime('%b %-d')}")
             else:
                 parts.append("live")
         if seals.get(d.get("id")):

@@ -35,6 +35,7 @@ not: that they have left, the true-up, their export, and what to keep watching.
 reimbursements Amazon actually paid on claims we filed, invoiced at month end.
 """
 
+from .dates import nopad
 import hashlib
 import json
 import os
@@ -232,7 +233,7 @@ def detach_cards(customer_id: str, stripe=None) -> int:
 
 def started_email_blocks(first_month: dict, fee: float, portal_url: str) -> list[dict]:
     """The free months are over; from here a month is billed only if it clears the fee."""
-    ends = first_month["end"].strftime("%B %-d")
+    ends = nopad(first_month["end"]).strftime("%B %-d")
     return [
         {"p": "Your Proving Month is over. From today, every month is judged on its own number."},
         {"p": f"When a month ends, your Profit Record measures what every move earned in it, on that month's "
@@ -306,7 +307,7 @@ def month_verdict(rows: list[dict], month: dict, client: dict) -> dict:
 
 
 def month_label(month: dict) -> str:
-    return f"{month['start'].strftime('%b %-d')} – {month['end'].strftime('%b %-d, %Y')}"
+    return f"{nopad(month['start']).strftime('%b %-d')} – {nopad(month['end']).strftime('%b %-d, %Y')}"
 
 
 # -- what an invoice says about itself ----------------------------------------------------
@@ -675,7 +676,7 @@ def _export_blocks(export: dict | None) -> list[dict]:
             {"p": "Everything we hold on you is in one file: the exports you sent, every table we computed from "
                   "them, your whole Profit Record, and the seal file with the verifier that lets anyone check it."},
             {"button": "Download your full Profit Record", "url": export["url"]},
-            {"p": f"The link works for seven days, until {export['expires_at']:%B %-d}, and anyone holding it can "
+            {"p": f"The link works for seven days, until {nopad(export['expires_at']):%B %-d}, and anyone holding it can "
                   f"download the file, so forward it with care. After that, reply any day and a fresh one is made, "
                   f"free."},
         ]
@@ -749,7 +750,7 @@ def exit_letter(f: dict, left_on: date, export: dict | None, watch: tuple[str | 
     stored export, {"pending": True} when an export request was opened instead,
     or None. `issued_on` is the day the refund was issued, `refund_due` the
     exit clock's date (seven days from their email), when known."""
-    blocks = [{"p": f"You have left Managed Profit, as of {left_on:%B %-d}. Nothing more will be invoiced, the month "
+    blocks = [{"p": f"You have left Managed Profit, as of {nopad(left_on):%B %-d}. Nothing more will be invoiced, the month "
                     f"in progress included, and from that day we make no changes in your account. The seat we used "
                     f"is yours to revoke whenever you like."}]
     if not f["billed"]:
@@ -785,12 +786,12 @@ def exit_letter(f: dict, left_on: date, export: dict | None, watch: tuple[str | 
         if f["refunded"]:
             when = ""
             if issued_on:
-                when = f" We issued it on {issued_on:%B %-d}"
+                when = f" We issued it on {nopad(issued_on):%B %-d}"
                 if refund_due:
                     when += (f", within the seven days the terms promise from your email."
                              if issued_on <= refund_due else
                              f". That is later than the seven days the terms promise from your email "
-                             f"({refund_due:%B %-d}), and I am sorry it was late.")
+                             f"({nopad(refund_due):%B %-d}), and I am sorry it was late.")
                 else:
                     when += "."
             blocks.append({"p": f"${f['refunded']:,.2f} is refunded to the bank account it was paid from, with a "
@@ -854,7 +855,7 @@ def recovery_memo(due: dict) -> str:
     """The invoice's own account of itself, as the letter gives it: what landed, on how many claims, the share."""
     start, end = (date.fromisoformat(str(due[k])[:10]) for k in ("period_start", "period_end"))
     return (f"Amazon paid ${due['recovered']:,.2f} on {due['n_claims']} claim(s) we filed between "
-            f"{start:%B %-d} and {end:%B %-d, %Y}. This invoice is our {due['share'] * 100:.0f}% of what "
+            f"{nopad(start):%B %-d} and {nopad(end):%B %-d, %Y}. This invoice is our {due['share'] * 100:.0f}% of what "
             f"landed. There is no monthly fee on this plan.")
 
 
@@ -914,7 +915,7 @@ def invoice_recovery_share(client: dict, due: dict, stripe=None) -> dict:
 def recovery_email_blocks(due: dict, invoice_url: str | None, portal_url: str) -> list[dict]:
     return [
         {"p": f"Amazon paid ${due['recovered']:,.2f} on {due['n_claims']} claim(s) we filed between "
-              f"{due['period_start']:%B %-d} and {due['period_end']:%B %-d, %Y}."},
+              f"{nopad(due['period_start']):%B %-d} and {nopad(due['period_end']):%B %-d, %Y}."},
         {"p": f"Our share is {due['share'] * 100:.0f}% of what landed: ${due['amount']:,.2f}. That is the whole "
               f"invoice — there is no monthly fee on this plan, and a month in which nothing lands produces no "
               f"invoice at all. ACH, net seven days, no card on file."},

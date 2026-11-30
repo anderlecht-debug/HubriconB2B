@@ -5,6 +5,7 @@ still land in the portal), so the sweep runs fine before email is set up.
 ALERT_FROM must be a sender on a domain verified in Resend.
 """
 
+from .dates import nopad
 import json
 import os
 import sys
@@ -153,7 +154,7 @@ def directive_email_body(client: dict, directives: list[dict], closes_at, portal
     blocks = [{"p": f"Here is what we plan to do next{f' in your {place}' if place else ''}, and what each one "
                     "is worth. Nothing below has happened yet."}]
     if standing:
-        when = closes_at.strftime("%A %-d %B at %-I%p").replace("AM", "am").replace("PM", "pm")             if hasattr(closes_at, "strftime") else str(closes_at)
+        when = nopad(closes_at).strftime("%A %-d %B at %-I%p").replace("AM", "am").replace("PM", "pm")             if hasattr(closes_at, "strftime") else str(closes_at)
         blocks.append({"p": f"Inside your standing mandate — we go ahead after {when} unless you say no:"})
         blocks.append({"ol": [line(d) for d in standing]})
     if explicit:

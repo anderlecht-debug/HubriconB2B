@@ -1,3 +1,4 @@
+from hubricon_engine.dates import nopad
 from hubricon_engine.alerts import (
     buybox_alerts,
     compute_alerts,
@@ -86,7 +87,7 @@ def test_a_sku_whose_pace_will_not_clear_its_91_to_180_day_stock_is_flagged_befo
     assert set(by) == {"SLOW", "BEHIND", "FEW"}
     slow = by["SLOW"]
     assert slow["severity"] == "warning" and slow["module"] == "inventory"
-    assert slow["message"].startswith(f"208 units of SLOW reach 181 days around {SNAP + timedelta(days=46):%b %-d}; ")
+    assert slow["message"].startswith(f"208 units of SLOW reach 181 days around {nopad(SNAP + timedelta(days=46)):%b %-d}; ")
     assert ("Amazon's aged-inventory surcharge starts at $0.50 per cubic foot a month (about $0.04 a unit"
             in slow["message"])
     assert "An estimate from the age bucket's midpoint" in slow["message"]

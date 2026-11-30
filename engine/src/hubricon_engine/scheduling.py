@@ -75,12 +75,22 @@ def launchd_plist(label: str, args: list[str], hours: tuple[int, ...], minute: i
     }
 
 
+def _refuse_windows(platform: str) -> None:
+    """Since 2026-11-30 the founder's machine is a Windows desktop. Neither scheduler exists
+    there, and the Linux branch below would write units nothing reads and call a systemctl
+    that is not installed, so say so instead of half-installing."""
+    if platform.startswith("win"):
+        raise SystemExit("Scheduling a job on this machine needs macOS (launchd) or Linux (systemd). "
+                         "On Windows, run the command by hand, or add it to Task Scheduler yourself.")
+
+
 def install(name: str, description: str, args: list[str], hours: tuple[int, ...], minute: int,
             engine_dir: Path = ENGINE_DIR, runner=subprocess.run, platform: str | None = None,
             home: Path | None = None) -> str:
     """Schedule `uv run hubricon <args>` on this machine. `name` is the unit name
     on Linux (hubricon-sourcing) and becomes com.<name with dots> on a Mac."""
     platform = platform or sys.platform
+    _refuse_windows(platform)
     home = home or Path.home()
     when = " and ".join(f"{h:02d}:{minute:02d}" for h in hours)
     command = f"uv run hubricon {' '.join(args)}"
@@ -109,6 +119,7 @@ def install(name: str, description: str, args: list[str], hours: tuple[int, ...]
 
 def uninstall(name: str, runner=subprocess.run, platform: str | None = None, home: Path | None = None) -> str:
     platform = platform or sys.platform
+    _refuse_windows(platform)
     home = home or Path.home()
     if platform == "darwin":
         label = "com." + name.replace("-", ".")

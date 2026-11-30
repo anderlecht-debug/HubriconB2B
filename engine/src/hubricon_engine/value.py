@@ -29,6 +29,7 @@ The ROI thresholds are the ones the research set — a visible ≥ 5× makes chu
 irrational, under 3× is the signal to deepen the work.
 """
 
+from .dates import nopad
 from datetime import date
 
 from .models.common import num
@@ -252,7 +253,7 @@ def first_close(client: dict) -> date | None:
 def _close_phrase(close: date | None, today: date) -> str | None:
     if close is None:
         return None
-    return f"your first month {'closes' if close >= today else 'closed'} {close.strftime('%B %-d')}"
+    return f"your first month {'closes' if close >= today else 'closed'} {nopad(close).strftime('%B %-d')}"
 
 
 def proven_from(client: dict, ledger: dict, months: list[dict] | None, today: date | None = None) -> dict:
