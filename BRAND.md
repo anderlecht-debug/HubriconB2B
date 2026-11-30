@@ -9,6 +9,40 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-11-30: v4, painfully obvious
+
+Hagen Simmons, 30 November 2026, verbatim: "the visuals are not quite what they are on Hyros yet. It
+looks a lot better, but it needs one more run through. There's still so many words that people don't
+want to read, and it's kind of confusing to see what exactly Hubricon does. I want it to be painfully
+obvious."
+
+Where this section and anything below disagree, this section wins. The honesty rules are not amended:
+every figure on the page is the invented example's own arithmetic and says so ("An invented example").
+The reader it is written for: an A/C contractor in DFW who has just hung up on a cold call and opens the
+link on his phone, 390 px wide. He gets what Hubricon does in five seconds or not at all.
+
+- **The home page is two bands**, replacing the six of v2: (1) the promise: a headline of at most eight
+  words, *See the **dollars** before you raise a price.* (the money word in the blue), one plain line of
+  at most thirteen, the reel, and the prompt card ("Free, before any card.", the one button, "How it
+  works →"); on a phone the reel sits between the line and the button, on a desktop beside them; (2) the
+  close on the page's one blue band: a headline, the button, the price line from `data/offer.json`. No
+  eyebrow, no side link, no files strip, no counters (the store study stays on /case-study), no giant
+  words, no routing cards. At most **120 words of its own**, the reel's still screen included
+  (`scripts/build-pages.test.mjs`).
+- **No word he has to look up above the fold.** "Sealed", "graded", "Record" and "called" are not used
+  there; the page says "in writing before" and "checked after". The pages behind the tabs keep the
+  vocabulary, where it is explained.
+- **The reel is three screens, one line a row on a phone**, each labelled "An invented example":
+  BEFORE (a raise and its range, giant, in the blue, and the two lines of arithmetic that make it),
+  AFTER (what we said beside what it made, a mark on each row, the miss kept), FOUND (the bank file, the
+  bill that crept up, what it costs a month). The still frame is BEFORE. Both ends of a range count up
+  together; the panel eases to each screen's height instead of holding the tallest; a caption whose
+  point names money is set in the money chip.
+- **The dock never floats on a phone** (560 px and under): the bar already holds the button, so
+  nothing covers the page.
+- **/offer is its value stack**: one call card beside the price, four lines of what it buys, the first
+  moves, your part's three titles, three trust tiles by title, the close. No lede under a headline.
+
 ## Amended by the founder, 2026-11-29: v3, Hyros's level of visualization
 
 Hagen Simmons, 29 November 2026, verbatim: "The changes look better, but they're not complete yet.
@@ -89,7 +123,7 @@ are not amended: nothing untrue on the page.
   `/apply`. No call to book and no calendar anywhere on the site.
 - **The bar.** The mark, the tabs (Proof · How it works · The offer · Education · Trust), Sign in (to
   /portal), and the ink button. "The guarantee" leaves the Trust panel.
-- **The home page** is six bands, about a third of the words it had: the promise beside the mock; the
+- **The home page** (replaced by v4's two bands, 2026-11-30) is six bands, about a third of the words it had: the promise beside the mock; the
   exports the engine reads, as chips; four counters true today; three giant-word rows on how the Record
   works; a full-bleed band, "Where do you sell?", with a numbered card each for Shopify and Amazon; the
   button again with the price. The course strip moves behind the Education tab. Under 220 words of its

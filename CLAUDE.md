@@ -34,10 +34,13 @@ model change.
 - **One client's data never advises another** without the consent the terms name (§10).
 - **The home page meets the Hormozi standard:** one action ("See my numbers →", to
   `/start`, the only button; no call to book and no calendar anywhere since 2026-11-28), no
-  proof that does not exist, and since 2026-11-28 (the founder's call, recorded in
-  `HUBRICON_SPEC.md`, "Amended by the founder", and `BRAND.md`, "v2") the Hyros pattern: six
-  bands (the promise beside a product mock of real calls, the files, four counters, the giant
-  words, where you sell, the button again), under 220 words of its own, capped by the test.
+  proof that does not exist, and since 2026-11-30 (the founder: "There's still so many words
+  that people don't want to read, and it's kind of confusing to see what exactly Hubricon does.
+  I want it to be painfully obvious."; recorded in `HUBRICON_SPEC.md`, "Amended by the founder",
+  and `BRAND.md`, "v4") two bands: the promise (a headline of at most 8 words, one line of at
+  most 13, the three-screen reel of an invented shop, the button) and the button again on the
+  one blue band, at most 120 words of its own with the reel, no unexplained "sealed", "graded",
+  "Record" or "called" above the fold, capped by the test.
   Every other section lives on the page under its tab: Proof is
   `/case-study`, How it works is `/how-it-works`, The offer is `/offer`, Education is `/learn`,
   Trust opens the pages that say it. No results wall and no Results tab until a client's dated
