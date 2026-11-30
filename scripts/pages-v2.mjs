@@ -183,59 +183,56 @@ export function refereeCalls(ex = json("data/referee-example.json")) {
   return { rows, hits: rows.filter((r) => r.hit).length, misses: rows.filter((r) => !r.hit).length };
 }
 
-/** The referee at work on the invented shop, four screens: the bank file read, a price move sealed with
-    its dollars and range, every call graded, and the check anyone can run at /verify. Each screen is
-    labelled "An invented example"; the still frame is the grade. */
-export function refereeReel({ id = "reel-referee", ex = json("data/referee-example.json"), still = 2 } = {}) {
+/** The price move as two lines of arithmetic, for the home page's first screen: its count times its raise,
+    and the jobs it assumes are lost, at the new price. The same sums priceLedger checks. */
+function priceSums(pm) {
+  const most = pm.per_month * (pm.to - pm.from), lost = pm.assumed_lost * pm.to;
+  priceLedger(pm);   // throws unless the range is exactly these two sums
+  return [
+    { glyph: "plus", what: `${pm.per_month} jobs × ${usd(pm.to - pm.from)}`, eff: `+${usd(most)}`, money: true },
+    { glyph: "users", what: `${pm.assumed_lost} fewer booked × ${usd(pm.to)}`, eff: `−${usd(lost)}`, money: true },
+  ];
+}
+
+/** The referee at work on the invented shop, three screens a contractor reads in seconds (the founder,
+    2026-11-30: "I want it to be painfully obvious"): BEFORE, a raise sized in dollars before the price
+    changes; AFTER, what each move made beside what we said, the miss kept; FOUND, the bill in his bank
+    file that crept up. Each is labelled "An invented example"; every figure is the example's own
+    arithmetic; the still frame is the first. No sub-labels, so each row is one line on a phone. */
+export function refereeReel({ id = "reel-referee", ex = json("data/referee-example.json"), still = 0 } = {}) {
   const b = ex.bank, pm = ex.price_move, R = refereeCalls(ex);
   const up = b.crept.to - b.crept.from;
-  const first = exampleFirstCalls(ex);
+  if (!ex.calls.every((x) => x.short)) throw new Error("referee example: every call needs its short name for the reel");
   return V.reel({
     id, label: ex.label, fig: "Fig. 01", still,
     screens: [
-      // each line is a kind of thing lib/bank.js finds in a bank file; the count is lib/start.js's
-      { kind: "log", step: "Read", url: "hubricon.com/portal",
-        loading: { title: `Reading ${b.file}`, done: "✓ read", steps: [`${b.months} months`, `${n(b.lines)} lines`, "date · description · amount"] },
-        lines: [
-          { p: "›", t: `${b.recurring.count} recurring charges, ${usd(b.recurring.monthly)} a month` },
-          { p: "↑", tone: "ok", t: `${b.crept.vendor}: ${usd(b.crept.from)} to ${usd(b.crept.to)} a month, up ${usd(up)}` },
-          { p: "›", t: `Card processing: ${usd(b.card_fees.monthly)} a month to ${b.card_fees.processor}` },
-          { p: "›", tone: "quiet", t: `${first.length} calls to make first` },
+      { kind: "ledger", step: "Before", url: "hubricon.com/portal",
+        title: `${pm.job} · ${usd(pm.from)} → ${usd(pm.to)}`,
+        figure: { value: rangeText(pm.range), from: 0, money: true, k: "a month" },
+        lines: priceSums(pm),
+        caption: ["Sized in dollars,", "in writing before a price changes."] },
+      { kind: "table", step: "After", url: "hubricon.com/portal", head: ["Move", "We said", "It made", "Landed?"], money: true, oneLine: true,
+        rows: R.rows.map((r) => ({ what: r.short, a: rangeText(r.range), b: `+${usd(r.graded)}`, mark: r.hit ? "hit" : "miss", gap: "" })),
+        marks: { hit: "Landed in its range", miss: "Missed its range" }, legend: "✓ landed in its range · ✗ missed it",
+        caption: ["Checked on your own numbers.", `The miss${R.misses === 1 ? "" : "es"} stay${R.misses === 1 ? "s" : ""}.`] },
+      { kind: "chain", step: "Found", url: "hubricon.com/start",
+        links: [
+          { glyph: "file", title: b.file, sub: `${b.months} months` },
+          { glyph: "receipt", title: b.crept.vendor, sub: `${usd(b.crept.from)} → ${usd(b.crept.to)}` },
         ],
-        caption: [`${Word(b.recurring.count)} charges come back every month.`, `One crept up ${usd(up)} a month.`] },
-      { kind: "ledger", step: "Sealed", url: "hubricon.com/portal", head: ["Line", "Effect"],
-        figure: { value: rangeText(pm.range), from: 0, money: true, k: "a month, called before the price changed" },
-        lines: priceLedger(pm),
-        total: { what: "Sealed range", value: rangeText(pm.range), money: true },
-        caption: ["Sealed with its dollars and its range,", "before a single price changed."] },
-      { kind: "table", step: "Graded", url: "hubricon.com/portal", head: ["The call", "Called before", "Graded after", "Landed?"],
-        rows: R.rows.map((r) => ({ what: r.call, sub: `${r.kind} · ${r.basis}`, a: rangeText(r.range), b: `+${usd(r.graded)}`, mark: r.hit ? "hit" : "miss", gap: r.gap })),
-        marks: { hit: "Landed in its range", miss: "Missed its range" }, legend: "✓ landed in its range · ✗ missed it · dollars kept a month",
-        caption: [`${Word(R.hits)} of ${word(R.rows.length)} calls landed in range.`, `The miss${R.misses === 1 ? "" : "es"} stay${R.misses === 1 ? "s" : ""} on the Record.`] },
-      { kind: "log", step: "Checked", url: "hubricon.com/verify",
-        loading: { title: `Checking ${RECORD_FILE}`, done: "✓ intact", steps: ["read in this browser", "nothing uploaded"] },
-        lines: checkLines(R),
-        caption: ["Anyone holding the Record can check it", "at hubricon.com/verify."] },
+        figure: { value: `+${usd(up)}`, from: 0, money: true, k: "a month" },
+        caption: ["From your bank file:", `one bill crept up ${usd(up)}.`] },
     ],
   });
 }
 
 /* ------------------------------------------------------------------ the home page ---- */
-// The copy chief's words, part 2 (scratchpad/offer/referee-copy.md, 2026-11-29)
+// The founder, 2026-11-30: "There's still so many words that people don't want to read, and it's kind of
+// confusing to see what exactly Hubricon does. I want it to be painfully obvious." Two bands: the promise,
+// with the reel between its words and the button, and the close on the blue.
 export const HOME = {
-  giants: [
-    { w: "Before", line: "In dollars, sealed before you act.", tag: "Sealed", tone: true },
-    { w: "After", line: "Graded on your own numbers. Misses stay.", tag: "Graded", tone: true },
-    { w: "Any", line: "A vendor's pitch, your software's tip, your hunch: called and graded.", tag: "Any advice" },
-  ],
-  band: {
-    title: "What do you run?",
-    cards: [
-      { glyph: "truck", title: "A/C & the trades", sub: "Your bank file, or five numbers typed.", href: "/start?kind=trades" },
-      { glyph: "store", title: "Any owner-run shop", sub: "Your bank file, plus your invoices.", href: "/start?kind=owner" },
-      { glyph: "cart", title: "An online store", sub: "Your Shopify or Amazon exports.", href: "/start?kind=store" },
-    ],
-  },
+  prompt: "Free, before any card.",
+  close: "See the dollars first.",
 };
 
 /** What an owner can hand over, from data/inputs.json: an engine export only if the engine has its parsers. */
@@ -251,32 +248,18 @@ export function priceLine(offer = json("data/offer.json")) {
 }
 
 export function homeBlocks() {
-  const offer = json("data/offer.json"), S = storeCalls();
+  const offer = json("data/offer.json");
   const fee = `$${n(offer.monthly_fee_usd)}`;
-  const counters = `
-<p class="fig-k">Fig. 02 · <a href="/case-study">Our calls, graded in public →</a></p>
-${V.counters([
-    { fig: n(S.ss.store.order_lines), what: "order lines from one real store" },
-    // a backtest (red team R31): the engine was given only the orders before the cut, never a call made in 2011
-    // (/case-study says it in full: only the orders up to the cut, June 7, 2011, the weeks after held out)
-    { fig: n(S.c.called), what: `repeat orders predicted for ${S.weeks} held-out weeks. ${n(S.c.measured)} came.` },
-    { fig: `${S.gap(S.q.called, S.q.measured).slice(1)}`, what: "apart over a quarter of best-seller sales" },
-    { fig: S.gap(S.worst.called, S.worst.measured).slice(1), what: "our worst monthly miss, shown" },
-  ], { label: PUBLIC })}`;
   return {
     blocks: {
-      "home-prompt": V.promptCard({ prompt: "Every call is sealed first", glyph: "seal", button: { label: CALL.label, href: CALL.href, cta: "hero" }, ghost: { label: "How it works ↓", href: "#method" } }),
+      "home-prompt": V.promptCard({ prompt: HOME.prompt, glyph: "file", button: { label: CALL.label, href: CALL.href, cta: "hero" }, ghost: { label: "How it works →", href: "/how-it-works" } }),
       "home-reel": refereeReel({ id: "reel-home" }),
-      "home-files": inputChips(),
-      "home-counters": counters,
-      "home-giants": V.giants({ rows: HOME.giants }),
-      "home-band": V.fullbleed({ id: "start", title: HOME.band.title, cards: HOME.band.cards }),
-      "home-close": V.closeCard({ title: `See which one ${V.chip("paid.", { money: true })}`, button: { label: CALL.label, href: CALL.href, cta: "close" }, note: priceLine(offer) }),
+      "home-close": V.fullbleedClose({ id: "close", title: esc(HOME.close), button: { label: CALL.label, href: CALL.href, cta: "close" }, note: priceLine(offer) }),
       "home-dock": V.dock({ label: CALL.label, href: CALL.href }),
       "home-jsonld": `<script type="application/ld+json">
 ${JSON.stringify({
         "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
-        description: "The referee of an owner's money moves: each price change and cost cut Hubricon finds, and each move the owner sends, called in dollars and sealed before the owner makes it, then graded on the owner's own invoices and bank statement.",
+        description: "The referee of an owner's money moves: each price change and cost cut Hubricon finds, and each move the owner sends, sized in dollars before the owner makes it, then checked on the owner's own invoices and bank statement.",
         priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
       }, null, 2)}
 </script>`,

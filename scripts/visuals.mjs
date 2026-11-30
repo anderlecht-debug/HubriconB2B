@@ -258,11 +258,13 @@ export function lineChart(opts, narrow = {}) {
    caption whose second half is the point. The first screen, finished, is the still frame: it is all
    a visitor sees without scripts, or after asking for less motion; the steps under the frame are its
    controls (and the pause button in its bar), so the sequence never runs away from a reader.
-   Screen kinds, each from data: table, flow, ledger, log. */
+   Screen kinds, each from data: table, flow, ledger, log, chain. */
 const cap = (s) => {
   const c = s.caption;
   if (!Array.isArray(c) || c.length !== 2) throw new Error("a screen's caption is [plain, point]: the point is its second half");
-  return `<p class="reel-cap">${esc(c[0])} <b${s.pointIsMoney ? ' class="money"' : ""}>${esc(c[1])}</b></p>`;
+  // a point that names a sum of money (the leak, what a move made) is set in the money chip, unless the screen says otherwise
+  const money = s.pointIsMoney ?? /[$£€]\d/.test(c[1]);
+  return `<p class="reel-cap">${esc(c[0])} <b${money ? ' class="money"' : ""}>${esc(c[1])}</b></p>`;
 };
 // a mark is drawn for the eye; its meaning is read aloud (and shown on hover) in words
 const verdict = (mark, gap, tol, words = null) => {
@@ -272,10 +274,12 @@ const verdict = (mark, gap, tol, words = null) => {
 
 function screenTable(s) {
   const tol = s.tolerance || "10%";
-  const row = (r, i, tag = "td") => `<tr data-step style="--i:${i}"><${tag}>${esc(r.what)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</${tag}><td>${esc(r.a)}</td><td class="rs-ours">${esc(r.b)}</td><td>${verdict(r.mark, r.gap, tol, s.marks)}</td></tr>`;
+  // `money`: the two figure columns are dollars, so they take the blue; `oneLine`: each row stays one line on a phone
+  const m = s.money ? ' class="money"' : "", mo = s.money ? " money" : "";
+  const row = (r, i, tag = "td") => `<tr data-step style="--i:${i}"><${tag}>${esc(r.what)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</${tag}><td${m}>${esc(r.a)}</td><td class="rs-ours${mo}">${esc(r.b)}</td><td>${verdict(r.mark, r.gap, tol, s.marks)}</td></tr>`;
   return `
       <div class="reel-body">
-        <table class="rs-table">
+        <table class="rs-table${s.oneLine ? " rs-one" : ""}">
           <thead><tr><th scope="col">${esc(s.head[0])}</th><th scope="col">${esc(s.head[1])}</th><th scope="col" class="rs-ours">${esc(s.head[2])}</th><th scope="col"><span class="sr">${esc(s.head[3] || "Landed?")}</span></th></tr></thead>
           <tbody>${s.rows.map((r, i) => row(r, i)).join("")}</tbody>${s.total ? `
           <tfoot>${row(s.total, s.rows.length)}</tfoot>` : ""}
@@ -305,11 +309,11 @@ function screenLedger(s) {
   const f = s.figure;
   return `
       <div class="reel-body">
-        <div class="rs-fig"><p class="rs-big${f.money ? " money" : ""}"${f.from !== undefined ? ` data-v-count data-from="${esc(f.from)}"` : ""}>${esc(f.value)}</p><p class="rs-bigk">${esc(f.k)}</p></div>
-        <table class="rs-lines">
-          <thead><tr><th scope="col">${esc(s.head[0])}</th><th scope="col">${esc(s.head[1])}</th></tr></thead>
-          <tbody>${s.lines.map((l, i) => `<tr data-step style="--i:${i}"><td>${l.glyph ? glyph(l.glyph) : ""}${esc(l.what)}</td><td${l.money ? ' class="money"' : ""}>${esc(l.eff)}</td></tr>`).join("")}</tbody>
-          <tfoot><tr data-step style="--i:${s.lines.length}"><td>${esc(s.total.what)}</td><td${s.total.money ? ' class="money"' : ""}>${esc(s.total.value)}</td></tr></tfoot>
+        <div class="rs-fig">${s.title ? `<p class="rs-figt">${esc(s.title)}</p>` : ""}<p class="rs-big${f.money ? " money" : ""}"${f.from !== undefined ? ` data-v-count data-from="${esc(f.from)}"` : ""}>${esc(f.value)}</p><p class="rs-bigk">${esc(f.k)}</p></div>
+        <table class="rs-lines">${s.head ? `
+          <thead><tr><th scope="col">${esc(s.head[0])}</th><th scope="col">${esc(s.head[1])}</th></tr></thead>` : ""}
+          <tbody>${s.lines.map((l, i) => `<tr data-step style="--i:${i}"><td>${l.glyph ? glyph(l.glyph) : ""}${esc(l.what)}</td><td${l.money ? ' class="money"' : ""}>${esc(l.eff)}</td></tr>`).join("")}</tbody>${s.total ? `
+          <tfoot><tr data-step style="--i:${s.lines.length}"><td>${esc(s.total.what)}</td><td${s.total.money ? ' class="money"' : ""}>${esc(s.total.value)}</td></tr></tfoot>` : ""}
         </table>
       </div>`;
 }
@@ -321,7 +325,18 @@ ${s.cmd ? `        <p class="rs-cmd" data-step style="--i:1"><span aria-hidden="
         <ol class="rs-log">${s.lines.map((l, i) => `<li data-step style="--i:${i + 2}" class="rs-${l.tone || "plain"}"><span class="rs-p" aria-hidden="true">${esc(l.p || "›")}</span>${esc(l.t)}</li>`).join("")}</ol>
       </div>`;
 }
-const SCREENS = { table: screenTable, flow: screenFlow, ledger: screenLedger, log: screenLog };
+/* a screen: the chain (a source, what was found in it, what it is worth), stacked so it reads top to bottom at any width */
+function screenChain(s) {
+  const f = s.figure;
+  return `
+      <div class="reel-body">
+        <ol class="rs-chain">${s.links.map((l, i) => `
+          <li class="rs-link" data-step style="--i:${i}">${l.glyph ? gtile(l.glyph, { tone: i === 0 ? "ink" : "paper", size: "s" }) : ""}<b>${esc(l.title)}</b>${l.sub ? `<span>${esc(l.sub)}</span>` : ""}</li>`).join("")}
+          <li class="rs-link rs-link-fig" data-step style="--i:${s.links.length}"><p class="rs-big${f.money ? " money" : ""}"${f.from !== undefined ? ` data-v-count data-from="${esc(f.from)}"` : ""}>${esc(f.value)}</p><p class="rs-bigk">${esc(f.k)}</p></li>
+        </ol>
+      </div>`;
+}
+const SCREENS = { table: screenTable, flow: screenFlow, ledger: screenLedger, log: screenLog, chain: screenChain };
 
 export function reel({ id, label, source = null, fig = "Fig. 01", screens, ms = 9000, still = 0 }) {
   if (!id) throw new Error("reel: an id, so a headline word can follow it");
@@ -522,6 +537,20 @@ export function fullbleed({ id = "", eyebrow = "", title, quiet = "", lead = nul
     </div>
   </div>${below ? `
   <div class="wrap fb-below">${below}</div>` : ""}
+</section>`;
+}
+
+/** The close, on the page's one blue band (the home page since 2026-11-30): the headline, the one
+    button and one line of what is true the day it ships, centred on the blue. `title` is HTML. */
+export function fullbleedClose({ id = "close", title, button, note = "" }) {
+  return `
+<section class="fullbleed fb-close"${id ? ` id="${esc(id)}"` : ""} data-dock-hide>
+  ${wavesSVG({ w: 1440, h: 760, bands: 10, seed: 23, tilt: 0.1 })}
+  <div class="wrap fb-closein fb-head" data-v-play>
+    <h2>${title}</h2>
+    <div class="cta"><a class="btn btn-lg" href="${esc(button.href)}"${button.cta ? ` data-cta="${esc(button.cta)}"` : ""}>${esc(button.label)} ${ARROW}</a></div>${note ? `
+    <p class="cta-note">${note}</p>` : ""}
+  </div>
 </section>`;
 }
 

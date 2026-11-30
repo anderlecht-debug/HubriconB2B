@@ -712,7 +712,7 @@ export function mainWords(html) {
 export function homeWords(html) {
   const h = html
     .replace(/<div class="(?:mock-bar|wbar)">[\s\S]*?<\/div>/g, " ")
-    .replace(/<table class="(?:mock-table|rs-table)">[\s\S]*?<\/table>/g, " ")
+    .replace(/<table class="(?:mock-table|rs-table)(?: [^"]*)?">[\s\S]*?<\/table>/g, " ")
     .replace(/<section class="reel-screen[^"]*"[^>]*aria-hidden="true" inert>[\s\S]*?<\/section>/g, " ")
     .replace(/<(span|div)\b[^>]*\baria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g, " ");
   return mainWords(h);

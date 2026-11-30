@@ -20,10 +20,16 @@ const section = (h, id) => (h.match(new RegExp(`<section[^>]*\\bid="${id}"[\\s\\
 const mainOf = (h) => h.slice(h.indexOf("<main"), h.indexOf("</main>"));
 // The pages behind the tabs (HUBRICON_SPEC.md, "A short first page", 2026-10-01 evening)
 const TAB_PAGES = { "/case-study": "case-study.html", "/how-it-works": "how-it-works.html", "/offer": "offer.html" };
-// The home page's own words, capped. The founder, 2026-11-28: "Not eye-catching, too many words";
-// the brief for v2 set "under 220 visible words outside nav, footer and mock data". Raising it is a
-// decision about the page, not a fix for a test.
-const HOME_WORDS_MAX = 219;
+// The home page's own words, capped, the reel's still screen included. The founder, 2026-11-28: "Not
+// eye-catching, too many words" (the cap was 219); and 2026-11-30: "There's still so many words that
+// people don't want to read, and it's kind of confusing to see what exactly Hubricon does. I want it to
+// be painfully obvious." The product designer's brief that day set 120. Raising it is a decision about
+// the page, not a fix for a test.
+const HOME_WORDS_MAX = 120;
+// The hero's own lines, capped the same day: a headline a contractor reads in one look, one plain line under it
+const HEADLINE_WORDS_MAX = 8, SUB_WORDS_MAX = 13;
+// Words a contractor fresh off a cold call does not know yet: never unexplained above the fold
+const JARGON = /\b(seal(ed)?|grade[ds]?|graded|Record|called)\b/;
 // The one button, everywhere since 2026-11-28 (scripts/site-blocks.mjs CALL): no call, no calendar.
 const CALL_TEXT = `${CALL.label} →`;
 // The hero's picture since 2026-11-30: the referee's sequence, on an invented A/C shop's Record
@@ -37,17 +43,33 @@ for (const page of PAGES) {
   });
 }
 
-test("the home page, v3: the referee on the Hyros pattern, its own words capped, nothing it cannot back", () => {
-  // The founder, 2026-11-29: the referee of an owner's money moves (scratchpad/offer/REFEREE.md), with
-  // visuals at hyros.com's level on every page. The promise beside the referee at work, what it reads,
-  // our own calls graded in public, how a call works in three giant words, what you run, the button again.
-  assert.match(html, /<section class="vhero hero" id="top"/, "1 · the promise, with the referee at work beside it");
+test("the home page, v4: painfully obvious, two bands, its own words capped, nothing it cannot back", () => {
+  // The founder, 2026-11-30: "the visuals are not quite what they are on Hyros yet. It looks a lot better,
+  // but it needs one more run through. There's still so many words that people don't want to read, and it's
+  // kind of confusing to see what exactly Hubricon does. I want it to be painfully obvious." (BRAND.md, v4.)
+  // The promise (headline, one line, the reel, the button), then the close on the one blue band.
+  assert.match(html, /<section class="vhero hero" id="top"/, "1 · the promise, with the referee at work in it");
   const order = [...mainOf(html).matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id).filter((id) => id !== "result" && !id.startsWith("reel"));
-  assert.deepEqual(order, ["top", "files", "numbers", "method", "start", "close"], "the promise, the files, the numbers, the giant words, what you run, the button");
+  assert.deepEqual(order, ["top", "close"], "the promise, then the button again on the blue: nothing between");
   const words = homeWords(html);
   assert.ok(words <= HOME_WORDS_MAX, `the home page's own words: ${words}, capped at ${HOME_WORDS_MAX}`);
-  assert.match(html, /<h1 id="headline">Raise prices\. Cut costs\. <span class="then">See which one <span class="money">paid\.<\/span><\/span><\/h1>/, "the copy chief's headline, the money word in the blue");
-  assert.ok(reel, "the hero's picture is the product at work: an invented shop's Record");
+  // the headline says what Hubricon does in one look, its money word in the blue; the line under it says how
+  const h1 = (html.match(/<h1 id="headline">([\s\S]*?)<\/h1>/) || [, ""])[1];
+  assert.equal(h1, 'See the <span class="money">dollars</span> before you raise a price.', "the headline, its money word in the blue");
+  assert.ok(text(h1).split(" ").length <= HEADLINE_WORDS_MAX, `the headline: ${text(h1).split(" ").length} words, capped at ${HEADLINE_WORDS_MAX}`);
+  // the whole hero band: from its own tag to the next band (its reel's screens are sections of their own)
+  const top = html.slice(html.indexOf('<section class="vhero hero" id="top"'), html.indexOf('<section class="section" id="result"'));
+  const sub = text((top.match(/<p class="lede">([\s\S]*?)<\/p>/) || [, ""])[1]);
+  assert.ok(sub && sub.split(" ").length <= SUB_WORDS_MAX, `the line under it: ${sub.split(" ").length} words, capped at ${SUB_WORDS_MAX}`);
+  // nothing between the visitor and the point: no eyebrow, no side link, no strip, no counters, no giant words, no routing cards
+  assert.doesNotMatch(top, /<span class="label">|class="vhero-note"/, "no eyebrow and no second link in the hero");
+  assert.doesNotMatch(mainOf(html), /class="(chips|counters|giants|bcard)\b/, "the files, the counters, the giant words and the routing cards are off the home page");
+  // above the fold the words are a contractor's: what he reads before he scrolls carries no word he must look up
+  const fold = text(top.replace(/<section class="reel-screen[^"]*"[^>]*aria-hidden="true" inert>[\s\S]*?<\/section>/g, " ").replace(/<[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/[a-z]+>/g, " "));
+  assert.doesNotMatch(fold, JARGON, `no unexplained word above the fold: "${(fold.match(JARGON) || [])[0]}"`);
+  // on a phone the reel sits between the line and the button: in the HTML the words, the reel, then the button
+  assert.ok(top.indexOf('class="lede"') < top.indexOf('<figure class="reel"') && top.indexOf('<figure class="reel"') < top.indexOf('data-cta="hero"'), "the words, the reel, the button, in that order");
+  assert.ok(reel, "the hero's picture is the product at work: an invented shop's figures");
   // every address in the frame is a page the site serves
   for (const [, u] of reel.matchAll(/data-url="hubricon\.com\/([a-z-]*)[^"]*"/g)) assert.ok(existsSync(new URL(`${u || "index"}.html`, root)), `hubricon.com/${u} is a page`);
   assert.match(reel, /<span class="label label-box">An invented example<\/span>/, "the example says what it is, on the frame itself");
@@ -60,10 +82,8 @@ test("the home page, v3: the referee on the Hyros pattern, its own words capped,
   assert.doesNotMatch(seen, /trusted by|\bclients? (include|like)|\d[\d,]*\+? (brands|clients|customers|shops|owners) (use|trust)|tracking \$|\+ ?[\d,]+ more (brands|clients|shops)/i, "no client count, no logo strip, no tracked-dollars counter");
   assert.doesNotMatch(seen, /guarantee|or you don't pay|money back|risk[- ]free|refund/i, "no guarantee: the founder said no, for now (REFEREE.md)");
   assert.doesNotMatch(seen, /\bproven\b|nobody (else )?grades|paid on proof/i, "a grade says what it rests on; nothing claims more (referee-copy.md, kept off every page)");
-  // under the button, the link that shows how a Record is checked: the page says what it is, never what it lacks
-  assert.match(html, /<p class="vhero-note"><a href="\/verify">See how a Record is checked →<\/a><\/p>/);
   // every move is the owner's: nothing on the page goes live on its own
-  assert.doesNotMatch(html, /goes live|went live/i, "every move is called before the owner makes it");
+  assert.doesNotMatch(html, /goes live|went live/i, "every move is sized before the owner makes it");
   assert.doesNotMatch(html, /<form\b/, "no form on the home page: the button is the only thing it asks for");
   assert.doesNotMatch(html, /calendly|\/apply\b|Book your call/i, "no call to book and no calendar, anywhere on it");
   // the pages behind the tabs keep the sections the short first page moved there
@@ -73,31 +93,45 @@ test("the home page, v3: the referee on the Hyros pattern, its own words capped,
   for (const id of ["customers", "slipping", "demand", "method", "problem", "staircase", "case-study"]) assert.ok(section(cs, id), `/case-study has #${id}`);
 });
 
-test("the hero sequence is the invented shop's own figures, and they add up: every miss marked and kept", () => {
-  const ex = json("data/referee-example.json");
+test("the hero sequence is the invented shop's own arithmetic, three screens, one line a row: every miss marked and kept", () => {
+  const ex = json("data/referee-example.json"), pm = ex.price_move, b = ex.bank;
+  const usd = (v) => `$${v.toLocaleString("en-US")}`;
+  const range = ([lo, hi]) => (lo === hi ? `+${usd(lo)}` : `+${usd(lo)}–${hi.toLocaleString("en-US")}`);
   assert.equal(ex.label, "An invented example");
-  // the still frame a visitor reads without scripts is the grade, the copy chief's mock
-  const grade = onScreen(reel);
-  assert.match(grade, /data-url="hubricon\.com\/portal"/);
-  const rows = [...grade.matchAll(/<tr data-step[^>]*><td>([^<]+)<small>([^<]+)<\/small><\/td><td>([^<]+)<\/td><td class="rs-ours">\+\$([\d,]+)<\/td><td><span class="verdict (hit|miss)"/g)]
-    .map(([, call, sub, called, graded, mark]) => ({ call, sub, called, graded: Number(graded.replace(/,/g, "")), mark }));
-  assert.deepEqual(rows.map((r) => r.call), ex.calls.map((x) => x.call), "the data's calls, in its order");
+  // three screens: BEFORE (a raise sized), AFTER (what each move made beside what we said), FOUND (the bill that crept up)
+  const screens = [...reel.matchAll(/<section class="reel-screen rs-k-([a-z]+)[^"]*"[^>]*aria-label="([^"]+)"[\s\S]*?<\/section>/g)];
+  assert.deepEqual(screens.map(([, k, step]) => `${k}:${step}`), ["ledger:Before", "table:After", "chain:Found"]);
+  assert.doesNotMatch(reel, /<small>/, "no sub-labels: every row one line on a phone");
+  // the still frame a visitor reads without scripts, or after asking for less motion, is BEFORE
+  const before = onScreen(reel);
+  assert.ok(before.includes('aria-label="Before"'), "the still frame is the first screen");
+  assert.ok(before.includes(`<p class="rs-figt">${pm.job} · ${usd(pm.from)} → ${usd(pm.to)}</p>`), "the raise, from the data");
+  assert.ok(before.includes(`<p class="rs-big money" data-v-count data-from="0">${range(pm.range)}</p><p class="rs-bigk">a month</p>`), "the range, giant, in the blue");
+  // the price move adds up: its top is its count times its raise, its bottom that less the jobs it assumes lost, at the new price
+  const most = pm.per_month * (pm.to - pm.from), lost = pm.assumed_lost * pm.to;
+  assert.equal(most, pm.range[1]);
+  assert.equal(most - lost, pm.range[0]);
+  assert.match(before, new RegExp(`${pm.per_month} jobs × \\${usd(pm.to - pm.from)}</td><td class="money">\\+\\${usd(most)}</td>`));
+  assert.match(before, new RegExp(`${pm.assumed_lost} fewer booked × \\${usd(pm.to)}</td><td class="money">−\\${usd(lost)}</td>`));
+  assert.match(before, /<p class="reel-cap">Sized in dollars, <b>in writing before a price changes\.<\/b><\/p>/);
+  // AFTER: one row a move, what we said beside what it made, both in the blue, a mark on each, the miss kept
+  const after = screens[1][0];
+  const rows = [...after.matchAll(/<tr data-step[^>]*><td>([^<]+)<\/td><td class="money">([^<]+)<\/td><td class="rs-ours money">\+\$([\d,]+)<\/td><td><span class="verdict (hit|miss)"/g)]
+    .map(([, what, said, made, mark]) => ({ what, said, made: Number(made.replace(/,/g, "")), mark }));
+  assert.deepEqual(rows.map((r) => r.what), ex.calls.map((x) => x.short), "the data's moves, by their short names, in its order");
   for (const [i, x] of ex.calls.entries()) {
-    assert.equal(rows[i].graded, x.graded);
-    assert.equal(rows[i].sub, `${x.kind} · ${x.basis}`, "each grade says how it is known");
-    assert.equal(rows[i].mark, x.graded >= x.range[0] && x.graded <= x.range[1] ? "hit" : "miss", `${x.call}: marked by its own sealed range`);
+    assert.equal(rows[i].said, range(x.range));
+    assert.equal(rows[i].made, x.graded);
+    assert.equal(rows[i].mark, x.graded >= x.range[0] && x.graded <= x.range[1] ? "hit" : "miss", `${x.call}: marked by its own range`);
   }
   assert.ok(rows.some((r) => r.mark === "miss"), "a miss is shown, never hidden");
-  const hits = rows.filter((r) => r.mark === "hit").length;
-  assert.match(grade, new RegExp(`<p class="reel-cap">${["No", "One", "Two", "Three", "Four", "Five"][hits]} of ${["no", "one", "two", "three", "four", "five"][rows.length]} calls landed in range\\. <b>The miss stays on the Record\\.</b></p>`));
-  // the price move adds up: its top of range is its count times its raise, and the grade is the first row
-  const pm = ex.price_move;
-  assert.equal(pm.per_month * (pm.to - pm.from), pm.range[1]);
-  assert.deepEqual(ex.calls[0].range, pm.range);
-  // the four screens: the bank file read, the move sealed, the grade, the check; the check's address is /verify
-  assert.deepEqual([...reel.matchAll(/<section class="reel-screen rs-k-([a-z]+)/g)].map(([, k]) => k), ["log", "ledger", "table", "log"]);
-  assert.match(reel, /data-url="hubricon\.com\/verify"[\s\S]*?Intact/, "the check reads as /verify's own verdict");
-  assert.match(reel, new RegExp(`${ex.bank.crept.vendor}: \\$${ex.bank.crept.from} to \\$${ex.bank.crept.to} a month, up \\$${ex.bank.crept.to - ex.bank.crept.from}`), "the charge that crept up, from the data");
+  assert.match(after, /<th scope="col">We said<\/th><th scope="col" class="rs-ours">It made<\/th>/);
+  assert.match(after, /<p class="reel-cap">Checked on your own numbers\. <b>The miss stays\.<\/b><\/p>/);
+  // FOUND: the bank file, the bill that crept up, what it costs a month
+  const found = screens[2][0], up = b.crept.to - b.crept.from;
+  assert.ok(found.includes(`<b>${b.file}</b>`) && found.includes(`<b>${b.crept.vendor}</b><span>${usd(b.crept.from)} → ${usd(b.crept.to)}</span>`), "the file and the bill, from the data");
+  assert.ok(found.includes(`<p class="rs-big money" data-v-count data-from="0">+${usd(up)}</p>`));
+  assert.ok(found.includes(`<p class="reel-cap">From your bank file: <b class="money">one bill crept up ${usd(up)}.</b></p>`), "a point that names money is set in the money chip");
 });
 
 test("the invented shop says only what the code does: its calls count, its range adds up, its check runs (R10, R12 to R15)", async () => {
@@ -114,15 +148,19 @@ test("the invented shop says only what the code does: its calls count, its range
   // R12: the sealed range is its count times its raise, less the jobs it assumes lost at the new price
   const pm = ex.price_move;
   assert.equal(pm.per_month * (pm.to - pm.from) - pm.assumed_lost * pm.to, pm.range[0]);
-  assert.match(reel, new RegExp(`If ${pm.assumed_lost} fewer are booked, at \\$${pm.to}</td><td class="money">−\\$${pm.assumed_lost * pm.to}</td>`));
+  assert.match(reel, new RegExp(`${pm.assumed_lost} fewer booked × \\$${pm.to}</td><td class="money">−\\$${pm.assumed_lost * pm.to}</td>`));
   for (const [p, h] of pages) assert.doesNotMatch(h, /customers say no|at worst/, p);
   // R13: every line of the bank file's screen is a kind of thing lib/bank.js finds; no duplicate-plan finder exists
   for (const [p, h] of pages) assert.doesNotMatch(h, /GPS|beside the first/, p);
   assert.equal(ex.bank.duplicate, undefined);
-  // R14: the calls to make first are /start's own, counted by its code
+  // R14: the calls to make first are /start's own, counted by its code; the home page's reel names no count
+  // it has not made (since 2026-11-30 it shows the one bill that crept up, not the list)
   const first = exampleFirstCalls(ex);
   assert.equal(first.length, start.MAX_FIRST_CALLS);
-  assert.ok(reel.includes(`${first.length} calls to make first`));
+  for (const [p, h] of pages) {
+    const said = h.match(/(\d+) calls to make first/);
+    if (said) assert.equal(Number(said[1]), first.length, `${p}: the count is /start's own`);
+  }
   // R15: no example file is named that does not exist; the command copied is the one every export answers
   for (const [p, h] of pages) assert.doesNotMatch(h, /record-ac-shop/, p);
   assert.equal(ex.record_export, undefined);
@@ -135,15 +173,15 @@ test("the invented shop says only what the code does: its calls count, its range
   assert.match(read("engine/src/hubricon_engine/cli.py"), new RegExp(`node verify-record\\.mjs ${RECORD_FILE.replace(".", "\\.")}`), "the export's own README names the same file");
 });
 
-test("the strip names only what works today: the engine's parsers for its exports", () => {
+test("what an owner can hand over names only what works today: the engine's parsers for its exports", async () => {
+  // The strip left the home page on 2026-11-30 (the founder: "so many words that people don't want to
+  // read"); data/inputs.json stays, and still names only exports the engine reads.
+  const { inputChips } = await import("./pages-v2.mjs");
   const exports = engineExports();
   const inputs = json("data/inputs.json").inputs;
-  const strip = section(html, "files");
-  for (const i of inputs) {
-    assert.ok(strip.replace(/&#39;/g, "'").includes(`>${i.chip}</span>`), `${i.chip} is on the strip`);
-    if (i.read_by === "engine") for (const k of i.parsers) assert.ok(exports.includes(k), `${i.chip}: the engine has no parser called ${k}`);
-  }
-  assert.equal([...strip.matchAll(/<span class="chip[ "]/g)].length, inputs.length, "nothing else on the strip");
+  for (const i of inputs) if (i.read_by === "engine") for (const k of i.parsers) assert.ok(exports.includes(k), `${i.chip}: the engine has no parser called ${k}`);
+  assert.equal([...inputChips(inputs).matchAll(/<span class="chip[ "]/g)].length, inputs.length, "the chips are the data's, nothing else");
+  assert.ok(!section(html, "files"), "no files strip on the home page");
 });
 
 // A file /start reads in the browser (the bank statement, the five prices) is on the strip by the
@@ -155,16 +193,14 @@ test("every file on the strip that /start reads in the browser, /start reads", {
   for (const i of json("data/inputs.json").inputs.filter((x) => x.read_by === "start")) assert.ok(startReads(i.marker), `${i.chip}: /start reads it`);
 });
 
-test("the four counters are the store study's own figures, and none counts clients or dollars earned", () => {
-  const ss = json("data/store-study.json");
-  const figs = [...section(html, "numbers").matchAll(/<b data-count>([^<]+)<\/b>/g)].map(([, f]) => f);
-  const worst = Math.max(...ss.demand.calls.map((x) => Math.abs(x.measured / x.called - 1)));
-  const q = Math.abs(ss.demand.quarter.measured / ss.demand.quarter.called - 1);
-  assert.deepEqual(figs, [ss.store.order_lines.toLocaleString("en-US"), ss.customers.called.toLocaleString("en-US"),
-    `${(Math.floor(q * 1000) / 10).toFixed(1)}%`, `${(Math.floor(worst * 1000) / 10).toFixed(1)}%`]);
-  assert.match(section(html, "numbers"), new RegExp(`${ss.customers.measured.toLocaleString("en-US")} came\\.`), "the call beside what came");
-  assert.match(section(html, "numbers"), /<span class="label label-box">Modeled from public data<\/span>/, "the band names its source");
-  assert.doesNotMatch(text(section(html, "numbers")), /client|revenue|profit|\$/i);
+test("the store study lives on /case-study: the home page carries no counter of it, and counts no clients or dollars earned", () => {
+  // The counters band left the home page on 2026-11-30 (the founder: "it's kind of confusing to see what
+  // exactly Hubricon does"); the study, its source and its misses stay on the Proof tab.
+  const ss = json("data/store-study.json"), cs = read("case-study.html");
+  assert.ok(!section(html, "numbers"), "no counters band on the home page");
+  assert.doesNotMatch(text(mainOf(html)), /order lines|held-out weeks|Modeled from public data/, "no store-study figure on the home page");
+  assert.ok(text(cs).includes(ss.store.order_lines.toLocaleString("en-US")), "/case-study still states the study's size");
+  assert.match(cs, /<span class="label label-box">Modeled from public data<\/span>/, "and names its source");
 });
 
 test("the price on the page is the checkout's, said as the checkout charges it today, and blue sits on money alone", () => {
@@ -177,10 +213,15 @@ test("the price on the page is the checkout's, said as the checkout charges it t
     assert.equal(Number((read("lib/checkout.js").match(/MONTHLY_FEE_USD = (\d+)/) || [])[1]), offer.monthly_fee_usd, "data/offer.json and the checkout charge the same fee");
   }
   assert.ok(html.includes(`"priceRange": "$${offer.monthly_fee_usd.toLocaleString("en-US")}/month"`), "the structured data states the same price");
-  // the accent is only ever money: the money word, or a dollar figure in the example
-  for (const [, inner] of mainOf(html).matchAll(/class="(?:money|chip-money)[^"]*"[^>]*>([^<]*)</g)) {
-    assert.match(inner.trim(), /^(paid\.|[+−-]?[$£][\d,]+(–[\d,]+)?( at most| at worst)?)$/, `blue on money alone: "${inner.trim()}"`);
+  // the accent is only ever money: the money word, a dollar figure in the example, or a caption's point
+  // that names a sum of money (the bill that crept up)
+  for (const [tag, inner] of mainOf(html).matchAll(/<[a-z0-9]+ class="(?:money|chip-money|[^"]* money)[^"]*"[^>]*>([^<]*)</g)) {
+    if (/^<b class="money">/.test(tag)) { assert.match(inner, /[$£][\d,]+/, `a money point names its money: "${inner}"`); continue; }
+    assert.match(inner.trim(), /^(paid\.|dollars|[+−-]?[$£][\d,]+(–[\d,]+)?( at most| at worst)?)$/, `blue on money alone: "${inner.trim()}"`);
   }
+  // the close is on the page's one blue band, the price under the button
+  assert.match(close, /^<section class="fullbleed fb-close" id="close" data-dock-hide>/);
+  assert.equal((html.match(/<section class="fullbleed/g) || []).length, 1, "one blue band");
 });
 
 test("one action on the home page and in the bar: every button says \"See my numbers →\" and goes to /start", () => {
@@ -198,10 +239,12 @@ test("one action on the home page and in the bar: every button says \"See my num
     if (x.startsWith("#")) { assert.ok(html.includes(`id="${x.slice(1)}"`), `${x}: an anchor to a band on this page`); continue; }
     assert.match(x, /^\/(#[a-z-]+|start\?(platform=(shopify|amazon)|kind=(trades|owner|store))|portal|learn(\/[a-z-]+(#[a-z-]+)?|\/files\/[a-z-]+\.xlsx)?|honesty|your-data|verify|manifesto|case-study(#[a-z-]+)?|how-it-works(#[a-z-]+)?|offer(#[a-z-]+)?|privacy(#[a-z-]+)?|terms(#[a-z-]+)?)?$/, `${x}: every other link is the site's own page, a section of one, a free course, or where an owner starts`);
   }
-  // the blue band's cards are links to where each kind of owner starts, never a second button
-  const route = (html.match(/<section class="fullbleed" id="start">[\s\S]*?<\/section>/) || [""])[0];
-  assert.deepEqual([...route.matchAll(/<a class="bcard" href="([^"]+)"/g)].map(([, h]) => h), ["/start?kind=trades", "/start?kind=owner", "/start?kind=store"], "a card for each kind of owner, each to where it starts");
-  assert.doesNotMatch(route, /class="btn/);
+  // the blue band holds the one button again and nothing else that links: no routing cards since 2026-11-30
+  const band = section(html, "close");
+  assert.deepEqual([...band.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, h]) => h), [CALL.href], "the band's one link is the button");
+  assert.doesNotMatch(band, /class="bcard/);
+  // on a phone the bar holds the button: the dock never floats over the page there
+  assert.match(read("assets/hubricon.css"), /@media \(max-width: 560px\) \{ \.dock \{ display: none; \} \}/);
   // The bar: the mark, the tabs, Sign in, and the button. Built once, the same on every page.
   const nav = siteBlocks().nav;
   assert.match(nav, new RegExp(`<a class="nav-sign" href="${SIGN_IN}">Sign in</a>\\s*<a class="btn btn-nav" href="${CALL.href}" data-cta="nav">${CALL.label} <span class="arrow"`));
@@ -270,8 +313,8 @@ test("the home page has no form; the course's optional email lives on /learn, an
 });
 
 test("the proof has its own page and the home page opens it; the sitemap and robots name the public site", () => {
-  // the hero's example is invented and says so; our own calls, graded in public, open the whole study
-  assert.match(section(html, "numbers"), /href="\/case-study"/, "the numbers link the whole study");
+  // the hero's example is invented and says so; the whole store study is one click away, under the Proof tab
+  assert.match(html, /<a class="nav-tab" href="\/case-study">Proof<\/a>/, "the bar opens the whole study");
   const map = read("sitemap.xml");
   for (const p of ["/", "/case-study", "/how-it-works", "/offer", "/learn", "/learn/capital-and-cash", "/verify", "/manifesto"]) assert.ok(map.includes(`<loc>https://www.hubricon.com${p}</loc>`), `sitemap: ${p}`);
   for (const p of ["/portal", "/apply", "/call", "/intake", "/welcome"]) assert.ok(!map.includes(`hubricon.com${p}<`), `sitemap leaves out ${p}`);
