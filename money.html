@@ -68,6 +68,13 @@ body { background: var(--paper); color: var(--ink); }
       <label class="f">Type who owes you, one a line
         <textarea id="typed" placeholder="Johnson 450&#10;Linda Ortiz 640 tune-up"></textarea></label>
       <button class="go" type="button" id="show">Show me</button>
+      <details id="share"><summary>Typing this for someone? Send the list to their phone</summary>
+        <div class="mt-in" style="margin-top: var(--s-3)">
+          <label class="f">Their cell<input type="text" id="share-to" inputmode="tel" autocomplete="off" placeholder="214 555 0100"></label>
+          <button class="go" type="button" id="share-send">Text them this list</button>
+          <p class="fine">The names travel inside the link, from your phone to theirs. Hubricon's server never sees them.</p>
+        </div>
+      </details>
       <button class="go ghost" type="button" id="example">See it with a made-up shop</button>
       <p class="err" id="err" role="alert" hidden></p>
     </div>

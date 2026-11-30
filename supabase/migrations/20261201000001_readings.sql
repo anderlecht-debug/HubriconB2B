@@ -10,9 +10,11 @@
 --    link preview never counts), yes or no on a move.
 -- Both tables are read and written by the service role only (RLS on, no policies).
 
+-- Applied to production on 30 Nov 2026 with 'mcp' kept in the list: the MCP connector migration
+-- (20261130191900, applied before this one) added that purpose, and dropping it would break MCP keys.
 alter table private.intake_tokens drop constraint if exists intake_tokens_purpose_check;
 alter table private.intake_tokens add constraint intake_tokens_purpose_check
-  check (purpose in ('upload', 'consent', 'reading'));
+  check (purpose in ('upload', 'consent', 'mcp', 'reading'));
 
 create or replace function private.intake_token_purpose()
 returns trigger
