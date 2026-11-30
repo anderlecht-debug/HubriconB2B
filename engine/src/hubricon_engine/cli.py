@@ -43,7 +43,7 @@ from . import issue
 from . import measurement
 from . import meter
 from . import value as valuemod
-from . import calibration, proof, referral, selfserve, speed
+from . import calibration, grades, proof, referral, selfserve, speed
 from . import loop as loopmod
 from .alerts import DEDUPE_DAYS, compute_alerts, dedupe
 from .briefing import build_memo, build_script, parse_loom_id, period_deltas
@@ -154,7 +154,7 @@ def cmd_clients(_args):
 def _ingest_client(db, client: dict, reparse: bool = False, upload_id: str | None = None) -> tuple[int, int]:
     """Parse this client's pending uploads; returns (parsed, failed).
 
-    A bank statement or a price list (ingest.BY_HAND_KINDS) is left exactly
+    A bank statement, an invoicing export or a price list (ingest.BY_HAND_KINDS) is left exactly
     as it is: the intake read it when it landed, no parser here reads it, and
     re-parsing it would only mark a file the client already saw as Read as
     one that needs a fix."""
@@ -1139,8 +1139,14 @@ def cmd_measure(args):
 
     if not args.directive or args.impact is None:
         sys.exit("Pass --directive and --impact to record one by hand, or --auto to measure from the exports.")
+    # A number typed by hand says what kind of grade it is (grades.py), and is
+    # never stamped `direct`, the strongest kind, because nobody said otherwise.
+    kind = grades.parse(getattr(args, "kind", None))
+    if kind is None:
+        sys.exit("Pass --kind: what this grade rests on. Nothing was recorded. The kinds, and what --impact is "
+                 "for each:\n" + "\n".join(f"  {k} ({grades.KINDS[k]}): {grades.HAND[k]}" for k in grades.KINDS))
 
-    candidates = (db.table("directives").select("id, status, action_text, measured_at, measurement_notes")
+    candidates = (db.table("directives").select("id, status, action_text, measured_at, measurement_notes, evidence")
                   .eq("client_id", client["id"]).execute().data)
     rows = [r for r in candidates if r["id"].startswith(args.directive.lower())]
     if len(rows) != 1:
@@ -1160,17 +1166,31 @@ def cmd_measure(args):
         notes.append(f"Recorded by hand with --force while {row['status']!r}.")
     if row.get("measured_at"):
         notes.append(f"Remeasured on {_now()[:10]}.")
+    # A sealed call names how it would be graded (referee.py). A grade of
+    # another kind is recorded as what it is, and the note says so.
+    planned = grades.parse(((row.get("evidence") or {}).get("grade") or {}).get("kind"))
+    if planned and planned != kind:
+        notes.append(f"Graded {grades.label(kind)} by hand; the call said it would be graded "
+                     f"{grades.label(planned)}.")
+    notes.append(f"Recorded by hand as {grades.label(kind)}: {grades.HAND[kind]}.")
 
     patch = {
         "measured_impact_usd": args.impact,
         "measured_at": _now(),
         "status": "done",
-        "attribution": "direct",   # a founder-recorded number, not an engine measurement
+        "attribution": kind,       # what the number rests on, as the founder named it
     }
     if notes:
         patch["measurement_notes"] = " ".join(notes)
-    db.table("directives").update(patch).eq("id", row["id"]).execute()
-    print(f"Recorded ${args.impact:,.0f} on {row['id'][:8]} ({row['action_text'][:60]}…)")
+    try:
+        db.table("directives").update(patch).eq("id", row["id"]).execute()
+    except Exception as err:
+        if "attribution" in str(err) and kind in ("price_realised", "forecast_check"):
+            sys.exit(f"The database refused the grade {grades.label(kind)!r}: apply "
+                     f"supabase/migrations/{grades.MIGRATION}, then rerun. Nothing was recorded.")
+        raise
+    print(f"Recorded ${args.impact:,.0f} on {row['id'][:8]} ({row['action_text'][:60]}…), "
+          f"graded {grades.label(kind)}")
     # A number typed by hand is sealed as one (`by_hand`), and a correction
     # supersedes the entry before it rather than replacing it.
     from . import seal
@@ -3090,27 +3110,53 @@ def _ended_in_trial(sub: dict | None) -> bool:
     return bool(ended) and int(ended) <= int(sub["trial_end"])
 
 
-def cmd_golive(args):
-    """The card plan's go-live: the client's first sealed call is delivered,
-    so the trial ends now and Stripe charges the first $1,000 to the card saved
-    at checkout, monthly from today (golive.py).
+def cmd_call(args):
+    """The referee's delivery path (referee.py): one move, from a JSON file,
+    written on the client's Record, sealed, emailed to them and marked
+    delivered, then go-live for a card client still waiting, so the card is
+    charged the day the call is delivered. `--dry` checks the file and prints
+    the email, writing nothing. Run again with the same file to resume."""
+    from . import referee
+    db = dbmod.connect()
+    found = dbmod.resolve_client(db, args.client)
+    client = (db.table("clients").select("*").eq("id", found["id"]).execute().data or [found])[0]
+    try:
+        move = referee.read_move(args.file)
+    except referee.MoveError as err:
+        sys.exit("The move file cannot be sealed. Nothing was written:\n" + "\n".join(f"  - {p}" for p in err.problems))
+    res = referee.deliver(db, client, move, dry=args.dry)
+    if res["status"] == "dry":
+        from .notify import letter
+        text, _ = letter(client.get("contact_name"), res["blocks"])
+        print(f"Subject: {res['subject']}\n\n{text}\n")
+    print(res["detail"])
+    if res["status"] not in ("delivered", "already_delivered", "dry"):
+        sys.exit(1)
+    gl = (res.get("golive") or {}).get("status")
+    if gl and gl not in ("live", "already_live"):
+        sys.exit(1)
 
-    It refuses, charging nothing, unless the client is on the card plan with a
-    subscription, their Record holds a sealed call, the call came inside the
-    golive.DEADLINE_DAYS the welcome email names, and Stripe says the
-    subscription is still in its trial and not cancelled or set to cancel. The
-    operator's pass does the same on its own once a sealed call's notice has
-    reached them; this is for a call delivered another way."""
+
+def cmd_golive(args):
+    """The card plan's go-live: the client's first sealed call has been
+    DELIVERED to them, so the $1,000 monthly subscription is made now on the
+    card saved at checkout and its first month charged (golive.py).
+
+    It refuses, charging nothing, unless the client is on the card plan and
+    waiting, a sealed call on their Record was delivered to them (its notice
+    reached them: `hubricon call` marks it), the call came inside the
+    golive.DEADLINE_DAYS the welcome email names, and the saved card is still
+    there. A call sealed and not delivered never goes live. `hubricon call`
+    and the operator's pass do the same on their own."""
     from . import billing, golive
     db = dbmod.connect()
     found = dbmod.resolve_client(db, args.client)
     client = (db.table("clients").select("*").eq("id", found["id"]).execute().data or [found])[0]
-    if not billing.stripe_configured():
-        sys.exit("STRIPE_SECRET_KEY is not set, so Stripe cannot be asked where the subscription stands. "
-                 "Nothing was charged.")
+    if not args.dry and not billing.stripe_configured():
+        sys.exit("STRIPE_SECRET_KEY is not set, so Stripe cannot be asked. Nothing was charged.")
     res = golive.go_live(db, client, dry=args.dry, via="cli")
     print(res["detail"])
-    if res["status"] not in ("live", "charge_failed", "already_live", "dry"):
+    if res["status"] not in ("live", "already_live", "dry"):
         sys.exit(1)
 
 
@@ -3141,6 +3187,18 @@ def cmd_cancel(args):
     # subscription looks like none and keeps raising invoices.
     client = (db.table("clients").select("*").eq("id", found["id"]).execute().data or [found])[0]
     name = client.get("company_name") or client["contact_email"]
+    from . import golive, outbound
+    if golive.is_waiting(client) and not client.get("stripe_subscription_id") and client.get("stripe_customer_id"):
+        # The card plan before go-live (golive.py): no subscription exists, so
+        # nothing was charged; the saved card is detached so nothing ever is.
+        if not billing.stripe_configured():
+            sys.exit(f"{name}'s saved card cannot be removed: STRIPE_SECRET_KEY is not set. Nothing was charged, "
+                     f"and nothing can be (no subscription exists). Set the key and rerun to remove the card.")
+        removed = billing.detach_cards(client["stripe_customer_id"])
+        outbound.log_event(db, golive.CANCELLED_EVENT, note=client["stripe_customer_id"], client_id=client["id"],
+                           payload={"via": "cli", "cards_removed": removed})
+        print(f"{name}: still waiting for its first sealed call, so nothing was charged and nothing will be. "
+              f"{removed} saved card(s) removed in Stripe.")
     if client.get("stripe_subscription_id"):
         if not billing.stripe_configured():
             sys.exit(f"{name}'s subscription cannot be ended: STRIPE_SECRET_KEY is not set, and left running it "
@@ -4266,6 +4324,9 @@ def main():
                    help="measure every approved directive from the client's own later exports")
     p.add_argument("--dry-run", action="store_true", help="with --auto: print the verdicts, bank nothing")
     p.add_argument("--notes", help="how the measurement was made")
+    p.add_argument("--kind", metavar="KIND",
+                   help="required with --impact: what the grade rests on, one of "
+                        + ", ".join(grades.KINDS) + " (grades.py); never direct by default")
     p.add_argument("--force", action="store_true",
                    help="bank a directive that was never approved (stamped into the notes)")
     p.add_argument("--remeasure", action="store_true",
@@ -4306,12 +4367,22 @@ def main():
                    help="day the cancel email arrived; the refund clock runs seven days from it (default: today)")
     p.set_defaults(fn=cmd_cancel)
 
-    p = sub.add_parser("golive", help="card plan: the first sealed call is delivered, so end the trial and charge "
-                                      "the first $1,000 (refuses, charging nothing, unless every rule holds)")
+    p = sub.add_parser("golive", help="card plan: the first sealed call has been delivered, so make the $1,000 "
+                                      "monthly subscription and charge the first month (refuses, charging nothing, "
+                                      "unless a delivered call exists and every rule holds)")
     p.add_argument("client")
     p.add_argument("--dry", action="store_true",
-                   help="check every rule against the Record and Stripe, and charge nothing")
+                   help="check every rule against the Record, and charge nothing")
     p.set_defaults(fn=cmd_golive)
+
+    p = sub.add_parser("call", help="the referee's delivery path: seal one move from a JSON file on the client's "
+                                    "Record, email it, mark it delivered, then go-live for a waiting card client")
+    p.add_argument("client")
+    p.add_argument("--file", required=True, metavar="MOVE.json",
+                   help="the move: kind, move, expected_usd, low_usd, high_usd, per, grade {kind, on, by}, "
+                        "rests_on [{file, lines, says}] (engine referee.py)")
+    p.add_argument("--dry", action="store_true", help="check the file and print the email; write nothing")
+    p.set_defaults(fn=cmd_call)
 
     p = sub.add_parser("dispute", help="take a disputed dollar the record cannot defend off a measured month; "
                                        "the next operator pass judges the month again")

@@ -26,6 +26,19 @@ factory-physicist ──> stein-estimation-scientist ──> checker ──> sea
 | 5 | jobs-product-designer | `client_view.md` | `python3 tools/agent_check.py <run>/client_view.md --client --log <run>/checker.txt --json <run>/numbers.json`, then `python3 tools/check_run.py <run> --trace` |
 | 6 | the operator | `outcome.json` | `python3 tools/record_run.py <run> outcome --actual DOLLARS` |
 | 7 | the operator | the finished `run.json` | `python3 tools/record_run.py <run> finish`, then `python3 tools/check_run.py <run> --clean` |
+| 8 | Hagen, for a real client only | `<run>/move.json`, then the call on the client's Record | `hubricon call <client> --file <run>/move.json --dry`, read it, then `hubricon call <client> --file <run>/move.json` |
+
+Step 8 is how a real client receives the call. The seal in step 3 is the run folder's, a hash
+nobody but Hagen can see. `hubricon call` (engine `referee.py`) writes the move on the client's
+Record, seals it there with `seal.py` before anything is sent, emails it, and marks it
+delivered with the time. For a card client still waiting, it then charges the card: go-live
+fires on the first delivered call, never on a seal alone. `--dry` prints the email and writes
+nothing; that is the review before anything reaches the client. Rerun the same file and it
+resumes, never writing, sealing or sending twice. The file names the move's kind (`price`,
+`cost` or `other`), the move in words, `expected_usd` with `low_usd` and `high_usd`, `per`
+(`month` or `once`), the grade (`kind` from `engine/src/hubricon_engine/grades.py`, what it
+is measured `on`, and the day it is due `by`) and the rows it `rests_on`; `referee.py` holds an
+example. Made-up data never goes to step 8.
 
 After each agent finishes, the operator records it:
 

@@ -6,8 +6,9 @@ in four ways, and every one of them is a sentence the old letters would get wron
 
   1. Stripe charges the card each month from go-live, the day the client's
      first sealed call is delivered (golive.py), whatever the month measured.
-     Until then the row waits (status 'pending') and nothing is charged. There
-     is no Proving Month, no free month, no fee a month must clear, no invoice
+     Until then the row waits (status 'pending'): Checkout saved the card and
+     made no subscription, so nothing exists that could charge it. There is
+     no Proving Month, no free month, no fee a month must clear, no invoice
      held at draft, nothing voided and nothing refunded by this code.
   2. There was no call. The yes is the card saved at checkout
      (retainer_started_at), so nothing here waits on a booking.
@@ -39,12 +40,14 @@ def is_self_serve(client: dict | None) -> bool:
 # sweep, the issue job and the operator's first read, each saying so in its log
 # rather than failing. Their files are read by the intake when they land
 # (lib/intake.js settleByHand); their moves are prepared by hand through the
-# inner loop (docs/agents/INNER_LOOP.md) and sealed with seal.py. Go-live and
+# inner loop (docs/agents/INNER_LOOP.md), then written on the Record, sealed,
+# emailed and marked delivered by `hubricon call` (referee.py). Go-live and
 # the 14-day backstop (golive.py) read the plan and the Record, never the
 # platform, so they work for them unchanged.
 BY_HAND = "any"
 BY_HAND_NOTE = ("a bank statement or typed prices and no store, so no Amazon or Shopify model runs; "
-                "its moves are prepared by hand through the inner loop (docs/agents/INNER_LOOP.md)")
+                "its moves are prepared by hand through the inner loop (docs/agents/INNER_LOOP.md) "
+                "and delivered with `hubricon call`")
 
 
 def by_hand(platform_or_client) -> bool:
@@ -98,6 +101,43 @@ def expired_opening(days: int) -> list[dict]:
               f"cancelled your subscription."},
         {"p": _CARD_LINE[False]},
     ]
+
+
+# The bank declined the go-live charge (golive.py). Nothing was charged and no
+# subscription was made; the card is tried once a day until the day named.
+DECLINED_KIND = "self_serve_golive_declined"
+DECLINED_SUBJECT = "Your card was declined: nothing was charged"
+DECLINED_OUT_SUBJECT = "Your Hubricon subscription is cancelled: your card was declined, nothing was charged"
+
+
+def declined_blocks(until) -> list[dict]:
+    """The one letter after the first decline: what happened, what is tried
+    next and until when, and what happens if it never goes through."""
+    return [
+        {"p": "Your first sealed call is on your Record. Your bank declined the $1,000 charge for it, so nothing "
+              "was charged."},
+        {"p": f"I try the card again once a day until {until:%B %-d}. If it is still declined then, your "
+              f"subscription is cancelled and nothing is charged."},
+        {"p": "Reply to this email and it reaches me."},
+    ]
+
+
+def declined_out_opening(days: int) -> list[dict]:
+    """The short letter when every daily try was declined for `days` days."""
+    return [
+        {"p": f"Your bank declined the $1,000 charge for your first sealed call each day for {days} days, so I "
+              f"have cancelled your subscription."},
+        {"p": _CARD_LINE[False]},
+    ]
+
+
+# -- the call (referee.py) ----------------------------------------------------------
+
+def first_call_line(fee: float = MONTHLY_FEE_USD) -> str:
+    """Printed in a card client's first sealed call: the charge it starts, as
+    the welcome email said it would."""
+    return (f"This is your first sealed call, so your card is charged ${fee:,.0f} for it, as your welcome email "
+            f"said, then once a month from the day it arrived. Cancel online any time with the link in that email.")
 
 
 EXIT_CLOSE = {"p": "If anything here looks wrong, reply and it reaches me."}

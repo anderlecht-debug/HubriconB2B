@@ -6,8 +6,9 @@ Stripe. This runs the real functions — billing.start_billing, release_invoice,
 waive_invoice, refund_invoice, invoice_recovery_share, cancel_subscription —
 against Stripe itself with a throwaway customer, and says PASS or FAIL for
 each. It refuses a live key. The card plan's go-live is in it too
-(billing.end_trial on a subscription in its trial, and a cancel inside the
-trial that charges nothing), with a test card standing in for the buyer's.
+(billing.saved_card, start_card_subscription charging the first month at
+once, a declined card that makes nothing, and detach_cards for a cancel before
+go-live), with test cards standing in for the buyer's.
 
 Two stand-ins, both named in the output: the refunded invoice is paid with a
 test card, because a test ACH payment needs a bank-verification flow no
@@ -145,46 +146,60 @@ def run(key: str) -> int:
         step("refund_invoice for part of it (the exit true-up)",
              lambda: expect(billing.refund_invoice(_inv(partly), 25.0, "exit").get("amount") == 2500, "wrong amount"))
 
-    # The card plan's go-live (golive.py): a subscription in its trial charges
-    # nothing; end_trial charges the first month at once; one cancelled inside
-    # its trial is never charged.
+    # The card plan's go-live (golive.py). Checkout in setup mode saves a card
+    # and makes no subscription; a test card stands in for it. Go-live makes the
+    # subscription on it and charges the first month at once; a declined card
+    # makes nothing; a cancel before go-live removes the card.
     card = step("a $1,000/month card price (throwaway)", lambda: call("prices", {
         "unit_amount": 100000, "currency": "usd", "recurring[interval]": "month",
         "product_data[name]": f"Hubricon smoke card {stamp}"}))
     if card:
         made["card_price"], made["card_product"] = card["id"], card["product"]
+        buyer = {**client, "id": f"{client['id']}-card"}
 
-        def in_trial() -> dict:
+        def saved() -> str:
             pm = call("payment_methods/pm_card_visa/attach", {"customer": made["customer"]})
-            sub = call("subscriptions", {"customer": made["customer"], "items[0][price]": card["id"],
-                                         "trial_period_days": "730", "default_payment_method": pm["id"],
-                                         "metadata[hubricon_plan]": "self_serve"})
-            expect(sub.get("status") == "trialing", f"status {sub.get('status')}")
-            return sub
+            call(f"customers/{made['customer']}", {"invoice_settings[default_payment_method]": pm["id"]})
+            found = billing.saved_card(made["customer"])
+            expect(found == pm["id"], f"saved_card found {found}, not {pm['id']}")
+            return found
 
-        def charged(sub_id: str) -> int:
-            listed = call(f"invoices?{urllib.parse.urlencode({'subscription': sub_id, 'limit': 100})}")
-            return sum(int(i.get("amount_paid") or 0) for i in listed.get("data") or [])
-
-        waiting = step("a card subscription in its go-live trial, card saved, nothing charged", in_trial)
-        if waiting:
+        pm = step("saved_card: the card the buyer saved, and no subscription yet", saved)
+        if pm:
             def went_live():
-                live = billing.end_trial(waiting["id"])
+                live = billing.start_card_subscription(buyer, card["id"], pm)
                 inv = live.get("latest_invoice") or {}
                 expect(live.get("status") == "active", f"status {live.get('status')}")
                 expect(isinstance(inv, dict) and inv.get("status") == "paid" and inv.get("amount_paid") == 100000,
                        f"first invoice {inv.get('status') if isinstance(inv, dict) else inv}")
                 return live
-            if step("end_trial (go-live): the trial ends now and the first $1,000 is paid", went_live):
-                step("cancel the live card subscription (cleanup)",
-                     lambda: billing.cancel_subscription(waiting["id"]))
-        never = step("a second card subscription in its trial", in_trial)
-        if never:
-            def nothing_charged():
-                ended = billing.cancel_subscription(never["id"])
-                expect(ended.get("status") == "canceled", f"status {ended.get('status')}")
-                expect(charged(never["id"]) == 0, f"{charged(never['id'])} cents charged")
-            step("cancel_subscription inside the trial: ended, and nothing charged", nothing_charged)
+            live = step("start_card_subscription (go-live): made now, the first $1,000 paid at once", went_live)
+            if live:
+                step("start_card_subscription again returns the same subscription, never a second",
+                     lambda: expect(billing.start_card_subscription(buyer, card["id"], pm)["id"] == live["id"],
+                                    "a second subscription"))
+                step("cancel the live card subscription (cleanup)", lambda: billing.cancel_subscription(live["id"]))
+
+        def declined():
+            bad = call("payment_methods/pm_card_chargeCustomerFail/attach", {"customer": made["customer"]})
+            refused = {**client, "id": f"{client['id']}-declined"}
+            try:
+                billing.start_card_subscription(refused, card["id"], bad["id"])
+            except RuntimeError as err:
+                expect("HTTP 402" in str(err), f"refused, but not as a decline: {str(err)[:120]}")
+            else:
+                raise AssertionError("a card that fails was charged")
+            listed = call(f"subscriptions?{urllib.parse.urlencode({'customer': made['customer'], 'status': 'all'})}")
+            left = [s for s in listed.get("data") or [] if (s.get("metadata") or {}).get("hubricon_client_id")
+                    == refused["id"]]
+            expect(not left, f"{len(left)} subscription(s) left behind")
+        step("a declined go-live: HTTP 402, no subscription made, nothing charged", declined)
+
+        def removed():
+            n = billing.detach_cards(made["customer"])
+            expect(n >= 1, "no card removed")
+            expect(billing.saved_card(made["customer"]) is None, "a card is still saved")
+        step("detach_cards (a cancel before go-live): every saved card removed", removed)
 
     due = {"share": 0.25, "recovered": 400.0, "amount": 100.0, "n_claims": 1,
            "period_start": "2026-08-01", "period_end": "2026-08-31", "claims": [{"id": f"smoke-{stamp}"}]}
