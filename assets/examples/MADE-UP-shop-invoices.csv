@@ -1,0 +1,96 @@
+Invoice #,Client name,Subject,Issued date,Due date,Total,Balance,Status
+2001,Made-up Customer 06,Maintenance visit,"Dec 03, 2025","Dec 17, 2025",$149.00,$0.00,Paid
+2002,Made-up Customer 14,Maintenance visit,"Dec 03, 2025","Dec 17, 2025",$149.00,$0.00,Paid
+2003,Made-up Customer 05,Maintenance visit,"Dec 04, 2025","Dec 18, 2025",$149.00,$0.00,Paid
+2004,Made-up Customer 10,Maintenance visit,"Dec 04, 2025","Dec 18, 2025",$149.00,$0.00,Paid
+2005,Made-up Customer 28,Refrigerant recharge,"Dec 09, 2025","Dec 23, 2025",$310.00,$0.00,Paid
+2006,Made-up Customer 13,Maintenance visit,"Dec 12, 2025","Dec 26, 2025",$149.00,$0.00,Paid
+2007,Made-up Customer 49,Drain line clear,"Dec 12, 2025","Dec 26, 2025",$175.00,$0.00,Paid
+2008,Made-up Customer 04,Maintenance visit,"Dec 14, 2025","Dec 28, 2025",$149.00,$0.00,Paid
+2009,Made-up Customer 54,Refrigerant recharge,"Dec 17, 2025","Dec 31, 2025",$310.00,$0.00,Paid
+2010,Made-up Customer 03,Maintenance visit,"Dec 21, 2025","Jan 04, 2026",$149.00,$0.00,Paid
+2011,Made-up Customer 09,Maintenance visit,"Dec 22, 2025","Jan 05, 2026",$149.00,$0.00,Paid
+2012,Made-up Customer 07,Maintenance visit,"Dec 23, 2025","Jan 06, 2026",$149.00,$0.00,Paid
+2013,Made-up Customer 01,Maintenance visit,"Dec 26, 2025","Jan 09, 2026",$149.00,$0.00,Paid
+2014,Made-up Customer 08,Maintenance visit,"Dec 26, 2025","Jan 09, 2026",$149.00,$0.00,Paid
+2015,Made-up Customer 12,Maintenance visit,"Dec 26, 2025","Jan 09, 2026",$149.00,$0.00,Paid
+2016,Made-up Customer 02,Maintenance visit,"Jan 03, 2026","Jan 17, 2026",$149.00,$0.00,Paid
+2017,Made-up Customer 32,Thermostat install,"Jan 03, 2026","Jan 17, 2026",$220.00,$0.00,Paid
+2018,Made-up Customer 11,Maintenance visit,"Jan 05, 2026","Jan 19, 2026",$149.00,$0.00,Paid
+2019,Made-up Customer 25,Refrigerant recharge,"Jan 06, 2026","Jan 20, 2026",$310.00,$0.00,Paid
+2020,Made-up Customer 19,Refrigerant recharge,"Jan 23, 2026","Feb 06, 2026",$310.00,$0.00,Paid
+2021,Made-up Customer 40,Service call,"Jan 30, 2026","Feb 13, 2026",$89.00,$0.00,Paid
+2022,Made-up Customer 30,Refrigerant recharge,"Feb 05, 2026","Feb 19, 2026",$310.00,$0.00,Paid
+2023,Made-up Customer 50,Service call,"Feb 18, 2026","Mar 04, 2026",$89.00,$0.00,Paid
+2024,Made-up Customer 21,Service call,"Feb 22, 2026","Mar 08, 2026",$89.00,$0.00,Paid
+2025,Made-up Customer 14,Maintenance visit,"Feb 23, 2026","Mar 09, 2026",$149.00,$0.00,Paid
+2026,Made-up Customer 06,Maintenance visit,"Feb 26, 2026","Mar 12, 2026",$149.00,$0.00,Paid
+2027,Made-up Customer 05,Maintenance visit,"Mar 04, 2026","Mar 18, 2026",$149.00,$0.00,Paid
+2028,Made-up Customer 44,Thermostat install,"Mar 06, 2026","Mar 20, 2026",$220.00,$220.00,Awaiting payment
+2029,Made-up Customer 10,Maintenance visit,"Mar 09, 2026","Mar 23, 2026",$149.00,$0.00,Paid
+2030,Made-up Customer 13,Maintenance visit,"Mar 09, 2026","Mar 23, 2026",$149.00,$0.00,Paid
+2031,Made-up Customer 09,Maintenance visit,"Mar 14, 2026","Mar 28, 2026",$149.00,$0.00,Paid
+2032,Made-up Customer 03,Maintenance visit,"Mar 18, 2026","Apr 01, 2026",$149.00,$0.00,Paid
+2033,Made-up Customer 15,Drain line clear,"Mar 20, 2026","Apr 03, 2026",$175.00,$0.00,Paid
+2034,Made-up Customer 12,Maintenance visit,"Mar 22, 2026","Apr 05, 2026",$149.00,$0.00,Paid
+2035,Made-up Customer 18,Thermostat install,"Mar 22, 2026","Apr 05, 2026",$220.00,$0.00,Paid
+2036,Made-up Customer 39,Thermostat install,"Mar 29, 2026","Apr 12, 2026",$220.00,$0.00,Paid
+2037,Made-up Customer 01,Maintenance visit,"Apr 04, 2026","Apr 18, 2026",$149.00,$0.00,Paid
+2038,Made-up Customer 08,Maintenance visit,"Apr 04, 2026","Apr 18, 2026",$149.00,$0.00,Paid
+2039,Made-up Customer 04,Maintenance visit,"Apr 06, 2026","Apr 20, 2026",$149.00,$0.00,Paid
+2040,Made-up Customer 17,Service call,"Apr 08, 2026","Apr 22, 2026",$89.00,$0.00,Paid
+2041,Made-up Customer 11,Maintenance visit,"Apr 09, 2026","Apr 23, 2026",$149.00,$0.00,Paid
+2042,Made-up Customer 07,Maintenance visit,"Apr 19, 2026","May 03, 2026",$149.00,$0.00,Paid
+2043,Made-up Customer 45,Capacitor replacement,"Apr 19, 2026","May 03, 2026",$245.00,$0.00,Paid
+2044,Made-up Customer 02,Maintenance visit,"May 03, 2026","May 17, 2026",$149.00,$0.00,Paid
+2045,Made-up Customer 16,Thermostat install,"May 13, 2026","May 27, 2026",$220.00,$220.00,Past due
+2046,Made-up Customer 14,Maintenance visit,"May 16, 2026","May 30, 2026",$149.00,$0.00,Paid
+2047,Made-up Customer 43,Drain line clear,"May 21, 2026","Jun 04, 2026",$175.00,$0.00,Paid
+2048,Made-up Customer 06,Maintenance visit,"May 23, 2026","Jun 06, 2026",$149.00,$0.00,Paid
+2049,Made-up Customer 20,Service call,"May 25, 2026","Jun 08, 2026",$89.00,$0.00,Paid
+2050,Made-up Customer 31,Service call,"May 26, 2026","Jun 09, 2026",$89.00,$89.00,Awaiting payment
+2051,Made-up Customer 41,Drain line clear,"May 26, 2026","Jun 09, 2026",$175.00,$0.00,Paid
+2052,Made-up Customer 46,Thermostat install,"May 29, 2026","Jun 12, 2026",$220.00,$0.00,Paid
+2053,Made-up Customer 09,Maintenance visit,"Jun 05, 2026","Jun 19, 2026",$149.00,$0.00,Paid
+2054,Made-up Customer 48,Thermostat install,"Jun 05, 2026","Jun 19, 2026",$220.00,$0.00,Paid
+2055,Made-up Customer 05,Maintenance visit,"Jun 06, 2026","Jun 20, 2026",$149.00,$0.00,Paid
+2056,Made-up Customer 13,Maintenance visit,"Jun 06, 2026","Jun 20, 2026",$149.00,$0.00,Paid
+2057,Made-up Customer 35,Refrigerant recharge,"Jun 10, 2026","Jun 24, 2026",$310.00,$0.00,Paid
+2058,Made-up Customer 12,Maintenance visit,"Jun 11, 2026","Jun 25, 2026",$149.00,$0.00,Paid
+2059,Made-up Customer 10,Maintenance visit,"Jun 12, 2026","Jun 26, 2026",$149.00,$0.00,Paid
+2060,Made-up Customer 03,Maintenance visit,"Jun 13, 2026","Jun 27, 2026",$149.00,$0.00,Paid
+2061,Made-up Customer 29,Drain line clear,"Jun 18, 2026","Jul 02, 2026",$175.00,$0.00,Paid
+2062,Made-up Customer 23,Thermostat install,"Jun 30, 2026","Jul 14, 2026",$220.00,$0.00,Paid
+2063,Made-up Customer 38,Refrigerant recharge,"Jul 04, 2026","Jul 18, 2026",$310.00,$0.00,Paid
+2064,Made-up Customer 53,Service call,"Jul 05, 2026","Jul 19, 2026",$89.00,$0.00,Paid
+2065,Made-up Customer 51,Service call,"Jul 06, 2026","Jul 20, 2026",$89.00,$0.00,Paid
+2066,Made-up Customer 37,Drain line clear,"Jul 07, 2026","Jul 21, 2026",$175.00,$175.00,Awaiting payment
+2067,Made-up Customer 01,Maintenance visit,"Jul 08, 2026","Jul 22, 2026",$149.00,$0.00,Paid
+2068,Made-up Customer 34,Capacitor replacement,"Jul 09, 2026","Jul 23, 2026",$245.00,$0.00,Paid
+2069,Made-up Customer 08,Maintenance visit,"Jul 13, 2026","Jul 27, 2026",$149.00,$0.00,Paid
+2070,Made-up Customer 11,Maintenance visit,"Jul 13, 2026","Jul 27, 2026",$149.00,$0.00,Paid
+2071,Made-up Customer 27,Refrigerant recharge,"Jul 19, 2026","Aug 02, 2026",$310.00,$120.00,Past due
+2072,Made-up Customer 47,Thermostat install,"Jul 22, 2026","Aug 05, 2026",$220.00,$0.00,Paid
+2073,Made-up Customer 04,Maintenance visit,"Jul 25, 2026","Aug 08, 2026",$149.00,$0.00,Paid
+2074,Made-up Customer 33,Service call,"Jul 27, 2026","Aug 10, 2026",$89.00,$0.00,Paid
+2075,Made-up Customer 07,Maintenance visit,"Aug 13, 2026","Aug 27, 2026",$149.00,$0.00,Paid
+2076,Made-up Customer 26,Capacitor replacement,"Aug 13, 2026","Aug 27, 2026",$245.00,$0.00,Paid
+2077,Made-up Customer 06,Maintenance visit,"Aug 14, 2026","Aug 28, 2026",$149.00,$0.00,Paid
+2078,Made-up Customer 09,Maintenance visit,"Aug 31, 2026","Sep 14, 2026",$149.00,$0.00,Paid
+2079,Made-up Customer 13,Maintenance visit,"Sep 02, 2026","Sep 16, 2026",$149.00,$0.00,Paid
+2080,Made-up Customer 02,Maintenance visit,"Sep 04, 2026","Sep 18, 2026",$149.00,$0.00,Paid
+2081,Made-up Customer 05,Maintenance visit,"Sep 09, 2026","Sep 23, 2026",$149.00,$0.00,Paid
+2082,Made-up Customer 36,Capacitor replacement,"Sep 11, 2026","Sep 25, 2026",$245.00,$0.00,Paid
+2083,Made-up Customer 03,Maintenance visit,"Sep 13, 2026","Sep 27, 2026",$149.00,$149.00,Awaiting payment
+2084,Made-up Customer 11,Maintenance visit,"Oct 12, 2026","Oct 26, 2026",$149.00,$0.00,Paid
+2085,Made-up Customer 01,Maintenance visit,"Oct 17, 2026","Oct 31, 2026",$149.00,$0.00,Paid
+2086,Made-up Customer 22,Thermostat install,"Oct 18, 2026","Nov 01, 2026",$220.00,$220.00,Past due
+2087,Made-up Customer 08,Maintenance visit,"Oct 21, 2026","Nov 04, 2026",$149.00,$0.00,Paid
+2088,Made-up Customer 24,Thermostat install,"Oct 22, 2026","Nov 05, 2026",$220.00,$0.00,Paid
+2089,Made-up Customer 42,Capacitor replacement,"Oct 23, 2026","Nov 06, 2026",$245.00,$0.00,Paid
+2090,Made-up Customer 52,Thermostat install,"Oct 31, 2026","Nov 14, 2026",$220.00,$0.00,Paid
+2091,Made-up Customer 06,Maintenance visit,"Nov 04, 2026","Nov 18, 2026",$149.00,$0.00,Paid
+2092,Made-up Customer 04,Maintenance visit,"Nov 17, 2026","Dec 01, 2026",$149.00,$0.00,Paid
+2093,Made-up Customer 09,Maintenance visit,"Nov 25, 2026","Dec 09, 2026",$149.00,$0.00,Paid
+2094,Made-up Customer 55,Service call,"Mar 02, 2026","Mar 16, 2026",$89.00,$0.00,Void
+2095,Made-up Customer 56,Thermostat install,"Nov 28, 2026","Dec 12, 2026",$220.00,$220.00,Draft
