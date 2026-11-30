@@ -130,6 +130,9 @@ def test_the_deadline_is_the_number_the_buyer_is_told():
     told = re.search(r"export const GOLIVE_DEADLINE_DAYS = (\d+);", js)
     assert told and int(told.group(1)) == golive.DEADLINE_DAYS == 14
     assert golive.WAITING == "pending" and golive.WAITING_LABEL == "waiting for its first sealed call"
+    assert 'mode: "setup"' in js, "Checkout saves the card and makes no subscription"
+    assert "trial_period_days" not in js and "trial_end" not in js, "no trial exists that could charge"
+    assert f'"{golive.PRICE_ENV}"' in js, "go-live's price is the one the pay button requires"
 
 
 # -- go-live fires on a DELIVERED call, never on a seal alone ---------------------------------
