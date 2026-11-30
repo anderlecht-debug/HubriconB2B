@@ -39,9 +39,11 @@ def _owner(**kw):
 
 # -- their two files --------------------------------------------------------------------------
 
-def test_the_two_kinds_have_no_parser():
-    assert BY_HAND_KINDS == {"bank_statement", "price_list"}
+def test_the_three_kinds_have_no_parser_and_the_database_admits_them():
+    assert BY_HAND_KINDS == {"bank_statement", "price_list", "invoices"}
     assert not BY_HAND_KINDS & set(PARSERS)
+    migration = (ROOT / "supabase" / "migrations" / "20261129000001_owner_operator.sql").read_text()
+    assert "'bank_statement', 'price_list', 'invoices'" in migration
 
 
 def test_ingest_leaves_a_statement_and_a_price_list_as_the_intake_left_them(monkeypatch):
@@ -53,13 +55,16 @@ def test_ingest_leaves_a_statement_and_a_price_list_as_the_intake_left_them(monk
         {"id": "u3", "client_id": "c1", "report_type": "bank_statement", "original_filename": "old.csv",
          "status": "failed", "parse_error": "refused: Line 4 holds a run of 6 or more digits.",
          "storage_path": "c1/u3/old.csv", "created_at": "2026-11-30T09:00:00Z"},
+        {"id": "u4", "client_id": "c1", "report_type": "invoices", "original_filename": "jobber.csv",
+         "status": "parsed", "row_count": 118, "storage_path": "c1/u4/jobber.csv", "created_at": "2026-11-30T10:02:00Z"},
     ]
     db = FakeDB(uploads=uploads)
     monkeypatch.setattr(storage, "download", lambda *_a, **_k: pytest.fail("never downloaded"))
     for reparse in (False, True):
         assert cli._ingest_client(db, {"id": "c1"}, reparse=reparse) == (0, 0)
     assert [w for w in db.writes if w[0] == "uploads"] == [], "no row is touched"
-    assert {u["id"]: u["status"] for u in db.rows("uploads")} == {"u1": "parsed", "u2": "uploaded", "u3": "failed"}
+    assert {u["id"]: u["status"] for u in db.rows("uploads")} == \
+        {"u1": "parsed", "u2": "uploaded", "u3": "failed", "u4": "parsed"}
 
 
 # -- the platform: 'any', and no model ever runs for it ----------------------------------------

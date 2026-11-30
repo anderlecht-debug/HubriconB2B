@@ -20,8 +20,26 @@ def test_the_one_list_names_the_referee_three_and_the_store_four():
                             "isolated": "isolated", "attributable": "attributable", "none": "unmeasurable"}
     assert grades.REFEREE == ("direct", "price_realised", "forecast_check")
     assert "none" not in grades.CALLABLE and set(grades.CALLABLE) | {"none"} == set(grades.KINDS)
-    assert set(grades.MEANS) == set(grades.KINDS)
+    assert set(grades.MEANS) == set(grades.KINDS) == set(grades.HAND)
     assert seal.GRADES is grades.KINDS, "the Seal prints the same words"
+
+
+def test_isolated_and_price_realised_say_what_they_rest_on_and_how_a_hand_grade_records_them():
+    # a card-fee rate change: the rate on the next statement times card sales, never the fee alone (R10)
+    assert "rate on the next statement times card sales" in grades.MEANS["isolated"]
+    assert "effective rate (fees over card sales)" in grades.HAND["isolated"]
+    assert "a slow month is never counted as a saving" in grades.HAND["isolated"]
+    # a price change: the price paid and the jobs done, on the invoices before and after
+    assert "invoices before and after" in grades.MEANS["price_realised"]
+    assert "times the jobs done at it, from the invoices after the change against the invoices before" \
+        in grades.HAND["price_realised"]
+
+
+def test_every_grade_the_example_shop_shows_is_on_the_list():
+    example = __import__("json").loads((ROOT / "data" / "referee-example.json").read_text())
+    kinds = [c["kind"] for c in example["calls"]]
+    assert kinds and all(grades.parse(k) in grades.CALLABLE for k in kinds), kinds
+    assert grades.parse("Isolated") == "isolated" and "isolated" not in grades.REFEREE
 
 
 def test_a_key_or_its_word_reads_back_as_the_key():
@@ -83,11 +101,21 @@ def test_a_hand_grade_is_stamped_and_sealed_as_the_kind_it_is(monkeypatch, capsy
     _measure(monkeypatch, db, kind="forecast check")
     row = db.rows("directives")[0]
     assert row["attribution"] == "forecast_check" and row["status"] == "done"
-    assert "Recorded by hand as forecast check." in row["measurement_notes"]
+    assert f"Recorded by hand as forecast check: {grades.HAND['forecast_check']}." in row["measurement_notes"]
     assert "the call said it would be graded price realised" in row["measurement_notes"]
     assert "graded forecast check" in capsys.readouterr().out
     [called, measured] = sorted(db.rows(seal.TABLE), key=lambda r: r["seq"])
     assert measured["document"]["grade"] == "forecast check" and measured["document"]["sealed"] == seal.BY_HAND
+
+
+def test_a_card_fee_rate_graded_isolated_is_recorded_and_sealed_as_isolated(monkeypatch):
+    db = _db(evidence={"grade": {"kind": "isolated", "on": "the rate on the next statement", "by": "2027-01-15"}})
+    _measure(monkeypatch, db, kind="Isolated", impact=185.0)
+    row = db.rows("directives")[0]
+    assert row["attribution"] == "isolated" and "the call said" not in row["measurement_notes"]
+    assert "times card sales on the next statement" in row["measurement_notes"]
+    measured = [r for r in db.rows(seal.TABLE) if r["entry"] == "measured"][0]
+    assert measured["document"]["grade"] == "isolated"
 
 
 def test_the_database_refusing_a_referee_grade_names_the_migration(monkeypatch):

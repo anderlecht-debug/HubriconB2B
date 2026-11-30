@@ -154,7 +154,7 @@ def cmd_clients(_args):
 def _ingest_client(db, client: dict, reparse: bool = False, upload_id: str | None = None) -> tuple[int, int]:
     """Parse this client's pending uploads; returns (parsed, failed).
 
-    A bank statement or a price list (ingest.BY_HAND_KINDS) is left exactly
+    A bank statement, an invoicing export or a price list (ingest.BY_HAND_KINDS) is left exactly
     as it is: the intake read it when it landed, no parser here reads it, and
     re-parsing it would only mark a file the client already saw as Read as
     one that needs a fix."""
@@ -1143,9 +1143,8 @@ def cmd_measure(args):
     # never stamped `direct`, the strongest kind, because nobody said otherwise.
     kind = grades.parse(getattr(args, "kind", None))
     if kind is None:
-        sys.exit("Pass --kind: what this grade rests on, one of "
-                 + ", ".join(f"{k} ({grades.KINDS[k]}: {grades.MEANS[k]})" for k in grades.KINDS)
-                 + ". Nothing was recorded.")
+        sys.exit("Pass --kind: what this grade rests on. Nothing was recorded. The kinds, and what --impact is "
+                 "for each:\n" + "\n".join(f"  {k} ({grades.KINDS[k]}): {grades.HAND[k]}" for k in grades.KINDS))
 
     candidates = (db.table("directives").select("id, status, action_text, measured_at, measurement_notes, evidence")
                   .eq("client_id", client["id"]).execute().data)
@@ -1173,7 +1172,7 @@ def cmd_measure(args):
     if planned and planned != kind:
         notes.append(f"Graded {grades.label(kind)} by hand; the call said it would be graded "
                      f"{grades.label(planned)}.")
-    notes.append(f"Recorded by hand as {grades.label(kind)}.")
+    notes.append(f"Recorded by hand as {grades.label(kind)}: {grades.HAND[kind]}.")
 
     patch = {
         "measured_impact_usd": args.impact,
