@@ -161,11 +161,18 @@ pasted.
 
 ## Switching it on
 
-1. Apply `supabase/migrations/20261130000001_mcp_connector.sql` (or say yes to applying it
-   through the Supabase connector). Until then `/mcp` answers 503 "not switched on".
-2. Merge, so `/mcp` is deployed.
-3. On a test client (Hagen's own): `npm run mcp-key -- --client <email>`, paste the link
-   into Claude, ask "Where do my Hubricon calls stand?".
+1. Done 2026-11-30, on Hagen's go: the migration is applied to production
+   (cgqvdnhgbfxikzdqqaws) and read back. Functions are the service role's only; `mcp_log`
+   is closed to anon and signed-in users; the one existing upload link was untouched.
+2. Done 2026-11-30: a key for the internal test client, Dry Run Co, is in the main
+   checkout's `.env` as `MCP_TEST_KEY` (ignored by git). With it, the real handler on this
+   machine, the production database and the official MCP SDK client read all 10 of its calls,
+   opened one, ran the seal check and read an invoices file. Two wordings that read badly on
+   real rows were fixed.
+3. Merge, so `/mcp` is deployed. Then open `https://www.hubricon.com/mcp` in a browser: a
+   short JSON message saying the server answers POST only means the function runs on Vercel.
+4. Paste `https://www.hubricon.com/mcp/<MCP_TEST_KEY>` into Claude (Settings → Connectors →
+   Add custom connector) and ask "Where do my Hubricon calls stand?".
 
 ## What can be said, and when
 
