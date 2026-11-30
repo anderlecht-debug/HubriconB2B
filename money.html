@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money on the table — Hubricon</title>
+<meta name="description" content="Who owes you, and which regulars stopped coming, from the invoices file you already have. Each with a text already written that you send from your own phone. Read on your phone; nothing is uploaded.">
+<link rel="canonical" href="https://www.hubricon.com/money">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Cg transform='translate(6.4 6.4) scale(.8)'%3E%3Cpath d='M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z' fill='%23fff'/%3E%3Ccircle cx='36' cy='32' r='7.5' fill='%235b8cff'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:title" content="Money on the table — Hubricon">
+<meta property="og:image" content="https://www.hubricon.com/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/hubricon.css">
+<style>
+/* /money: layout only; every colour and face is /assets/hubricon.css's. Phone first, large type,
+   full-width buttons (the reading page's sizes, council/jobs.md). */
+[hidden] { display: none !important; }
+body { background: var(--paper); color: var(--ink); }
+.mt { width: min(36rem, 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: var(--s-5) var(--s-9); font-size: var(--t-20); line-height: 1.5; }
+.mt-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-6); }
+.mt-top .brand { font-family: var(--font-display); font-size: var(--t-24); color: var(--ink); text-decoration: none; }
+.mt-top small { font-size: var(--t-16); color: var(--ink-3); text-align: right; }
+.mt h1 { font-family: var(--font-display); font-size: clamp(1.75rem, 6vw, 2.25rem); line-height: 1.2; margin: 0 0 var(--s-3); }
+.mt h2 { font-family: var(--font-display); font-size: clamp(1.5rem, 5vw, 1.875rem); line-height: 1.25; margin: var(--s-8) 0 var(--s-2); }
+.mt .k { font-family: var(--font-mono); font-size: var(--t-14); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); margin: var(--s-7) 0 var(--s-3); }
+.mt p { margin: 0 0 var(--s-3); }
+.mt .sub { color: var(--ink-2); font-size: var(--t-18); }
+.mt .fine { color: var(--ink-3); font-size: var(--t-16); }
+.mt-in { display: grid; gap: var(--s-4); }
+.mt-drop { display: grid; place-items: center; text-align: center; min-height: 120px; padding: var(--s-5); border: 2px dashed var(--ink-3); border-radius: var(--radius-l); cursor: pointer; }
+.mt-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mt textarea { width: 100%; min-height: 7.5rem; font: inherit; font-size: var(--t-18); padding: var(--s-3); border: 2px solid var(--rule-2); border-radius: var(--radius); }
+.mt input[type="text"], .mt input[type="url"] { width: 100%; font: inherit; font-size: var(--t-18); min-height: 52px; padding: 0 var(--s-3); border: 2px solid var(--rule-2); border-radius: var(--radius); }
+.mt label.f { display: grid; gap: var(--s-1); font-size: var(--t-16); color: var(--ink-2); }
+.mt .go { width: 100%; min-height: 56px; font: inherit; font-size: var(--t-20); border-radius: var(--radius); border: 2px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; }
+.mt .ghost { background: var(--paper); color: var(--ink); }
+.mt .big { font-family: var(--font-display); font-size: clamp(2.5rem, 11vw, 3.25rem); line-height: 1.05; color: var(--blue); margin: var(--s-2) 0 var(--s-3); }
+.mt .row { border-top: 1px solid var(--rule); padding: var(--s-4) 0; display: grid; gap: var(--s-2); }
+.mt .row .r1 { display: flex; justify-content: space-between; gap: var(--s-3); font-weight: var(--strong); }
+.mt .row .amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mt .row .why { font-size: var(--t-16); color: var(--ink-3); }
+.mt .send { display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: var(--radius); background: var(--ink); color: var(--paper); text-decoration: none; font-size: var(--t-20); }
+.mt .send.sent { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); }
+.mt .mail { font-size: var(--t-16); color: var(--ink-2); }
+.mt details { margin-top: var(--s-5); }
+.mt summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.mt .err { color: var(--miss); font-weight: var(--strong); }
+.mt-foot { margin-top: var(--s-8); }
+.mt-foot a { color: inherit; }
+</style>
+</head>
+<body>
+<main class="mt">
+  <div class="mt-top"><a class="brand" href="/">Hubricon</a><small>Your file stays on this phone.</small></div>
+
+  <section id="in">
+    <h1>Who owes you, and who stopped coming.</h1>
+    <p class="sub">From the invoices file your app already makes. Each name comes with a text already written. You send it from your own phone.</p>
+
+    <div class="mt-in">
+      <label class="mt-drop" id="drop"><input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"><span><b>Choose your invoices file</b><br><span class="fine">The CSV from Jobber, QuickBooks, Square, Housecall Pro or any app that lists your invoices.</span></span></label>
+      <p class="fine" style="text-align:center">or</p>
+      <label class="f">Type who owes you, one a line
+        <textarea id="typed" placeholder="Johnson 450&#10;Linda Ortiz 640 tune-up"></textarea></label>
+      <button class="go" type="button" id="show">Show me</button>
+      <button class="go ghost" type="button" id="example">See it with a made-up shop</button>
+      <p class="err" id="err" role="alert" hidden></p>
+    </div>
+
+    <details><summary>Sign your texts (optional)</summary>
+      <div class="mt-in" style="margin-top: var(--s-3)">
+        <label class="f">Your first name<input type="text" id="me-name" autocomplete="given-name"></label>
+        <label class="f">Your business<input type="text" id="me-business" autocomplete="organization"></label>
+        <label class="f">Your pay link, if you have one (Square, Stripe, Venmo, PayPal)<input type="url" id="me-pay" placeholder="https://"></label>
+        <p class="fine">Kept on this phone only, for your texts.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="out" hidden>
+    <p id="label" hidden><span class="label label-box">An invented example</span> <span class="fine">A made-up shop's year of invoices, read on December 1, 2026.</span></p>
+
+    <div id="owed-block">
+      <p class="k">Owed to you</p>
+      <h2 id="owed-head"></h2>
+      <p class="big" id="owed-total"></p>
+      <p class="sub">Tap Text. Your Messages app opens with the note written. Pick the person and send.</p>
+      <div id="owed-list"></div>
+    </div>
+
+    <div id="quiet-block">
+      <p class="k">Regulars who stopped coming</p>
+      <h2 id="quiet-head"></h2>
+      <p class="big" id="quiet-total"></p>
+      <p class="sub" id="quiet-sub"></p>
+      <div id="quiet-list"></div>
+    </div>
+
+    <details><summary>How these lists are made</summary>
+      <p class="fine" id="rule-owed"></p>
+      <p class="fine" id="rule-quiet"></p>
+      <p class="fine" id="read-note"></p>
+    </details>
+
+    <button class="go ghost" type="button" id="again" style="margin-top: var(--s-6)">Start over</button>
+  </section>
+
+  <div class="mt-foot fine">
+    <p>Your file is read by this page on your phone. Nothing in it is sent anywhere: not the names, not the amounts.</p>
+    <p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+  </div>
+</main>
+<script type="module" src="/assets/money.js"></script>
+</body>
+</html>
