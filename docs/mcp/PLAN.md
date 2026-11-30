@@ -76,6 +76,23 @@ In answer, on `mcp/four` (connector 1.5.0):
   with what followed. Hindsight, not proof.
 - Whole dollars are rounded, not cut; the card-fee row says how its month is counted.
 
+A sixth fresh grader, on 1.5.0, gave **4 of 5** (breadth 4, depth 3, friction 4, trust 3, wow 4):
+the first 4. What kept trust and depth at 3, and what 1.6.0 does about it:
+
+- The structured answers carry each move's low, middle and high (`usd_next_12_months`), never
+  one end of the range as "the" figure, and say the middle is a middle, not a forecast.
+- Money owed and regulars gone quiet run from $0: nobody paying is as possible as everybody,
+  so no low end assumes a recovery. The supplier's share is graded `forecast_check`, "the
+  season not taken out", never `isolated`. The look-back says what its control cannot rule out.
+- `propose_move` says when a cut is graded on the saving only, and when the statement on file
+  never shows the payee a move names.
+- What goes out counts what is bought as needed (supplies, fuel) at the file's pace, and a
+  statement passed with its own Balance column says what is left after the next payroll run
+  (the kept copy has no balance column, so `this_week` says how to get the answer).
+- `money_moves` names the surest move beside the biggest, and `this_week` says why its reading
+  leads with a smaller, surer one. `size_a_raise` names every job and the raise asked about,
+  and its tables round alike. One "recurring" total per meaning.
+
 A sealed, graded call cannot be shown on the internal test client, which never goes on the chain
 (`seal._internal`): it shows on a real client's Record. How soon Hagen answers a proposal is his
 to state; the connector promises no time.
