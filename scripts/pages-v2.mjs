@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
 import { CALL, houseVisual } from "./site-blocks.mjs";
-import { firstMoves, readExport, bankModel, paidModel } from "../lib/start.js";
+import { firstMoves, readExport, bankModel, paidModel, FIRST_CALL_DAYS } from "../lib/start.js";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -274,7 +274,7 @@ export function savedBand(ex = SAVED_EXAMPLE) {
           <p class="pw-call-move">${esc(w.first.move)}</p>
         </div>
         <ol class="pw-rail">${w.rail.map((r, i) => `
-          <li${r.done ? ' class="done"' : ""}><span class="n">${r.done ? "✓" : `0${i + 1}`}</span><span><b>${esc(r.k)}</b></span></li>`).join("")}
+          <li${r.done ? ' class="done"' : ""}><span class="n">${r.done ? "✓" : `0${i + 1}`}</span><span><b>${esc(i === 2 ? `First sealed call within ${FIRST_CALL_DAYS} days` : r.k)}</b></span></li>`).join("")}
         </ol>
       </div>
       <div class="reel-foot"><span class="label label-box">${esc(ex.label)}</span></div>

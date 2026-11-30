@@ -158,8 +158,10 @@ test("the card-saved band is /start's own screen, run at build time on the made-
   assert.ok(band.includes(`<span>${w.flag}</span>`), "the flag");
   assert.ok(band.includes(`<span class="money" data-v-count data-from="0">${w.year.figure}</span></p>\n          <p class="pw-unit">${w.year.unit}</p>`), "the yearly figure, giant, in the blue");
   assert.ok(band.includes(`<p class="pw-call-what">${w.first.what}</p>`) && band.includes(`<span class="money">${w.first.worth}</span>`) && band.includes(`<p class="pw-call-move">${w.first.move}</p>`), "the first call");
-  assert.deepEqual([...band.matchAll(/<li[^>]*><span class="n">[^<]+<\/span><span><b>([^<]+)<\/b>/g)].map(([, k]) => k), w.rail.map((r) => r.k), "the rail's four steps");
-  assert.match(band, new RegExp(`<b>First sealed call by ${w.dueOn}</b>`), "the due day, from the fixed day the card was saved");
+  // the rail's four steps; on a public page the deadline is the rule, never a date that goes stale
+  assert.deepEqual([...band.matchAll(/<li[^>]*><span class="n">[^<]+<\/span><span><b>([^<]+)<\/b>/g)].map(([, k]) => k),
+    w.rail.map((r, i) => (i === 2 ? "First sealed call within 14 days" : r.k)), "the rail's four steps");
+  assert.doesNotMatch(band, /First sealed call by /, "no dated deadline on the home page: it would be in the past after that day");
   // what it is, on the frame; never the reader's own figure
   assert.match(band, /<span class="wbar-url">hubricon\.com\/start · card saved<\/span>/);
   assert.match(band, /<span class="label label-box">An invented example · a made-up A\/C shop&#39;s bank file<\/span>/);
