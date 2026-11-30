@@ -28,8 +28,9 @@ function rhythm(days) {
   return m <= 1 ? "about every month" : `about every ${m} months`;
 }
 
-function show(read, { example = false, today = new Date() } = {}) {
+function show(read, { example = false, shared = false, today = new Date() } = {}) {
   $("err").hidden = true;
+  $("shared").hidden = !shared;
   const m = moneyOnTable(read, { today });
   const sign = me();
   const typed = read.columns.customer === "typed";
@@ -47,7 +48,7 @@ function show(read, { example = false, today = new Date() } = {}) {
     $("owed-total").textContent = usd(m.owedCents);
     $("owed-tap").hidden = !m.owed.length;
     $("owed-list").innerHTML = m.owed.map((o) => row(o.customer, usd(o.cents),
-      typed ? "As you typed it." : `${o.invoices.length === 1 ? "Due" : `${o.invoices.length} invoices, the first due`} ${day(o.due)}: ${o.days} days ago.`,
+      typed ? (shared ? "As typed on your call." : "As you typed it.") : `${o.invoices.length === 1 ? "Due" : `${o.invoices.length} invoices, the first due`} ${day(o.due)}: ${o.days} days ago.`,
       textFor("owed", o, sign), o.phone)).join("");
     $("notdue-block").hidden = !m.notDue.length;
     $("notdue-head").textContent = `Billed, not due yet: ${usd(m.notDueCents)} from ${m.notDue.length} ${m.notDue.length === 1 ? "customer" : "customers"}`;
@@ -67,7 +68,7 @@ function show(read, { example = false, today = new Date() } = {}) {
   $("unread").textContent = read.unread?.length ? `Not read, so not on the list: ${read.unread.map((l) => `"${l}"`).join(", ")}. Write each as a name, then the amount.` : "";
   $("rule-owed").textContent = m.rules.owed;
   $("rule-quiet").textContent = m.rules.quiet;
-  $("read-note").textContent = typed ? "Read from what you typed."
+  $("read-note").textContent = typed ? (shared ? "Read from the list typed on your call and sent to you in the link." : "Read from what you typed.")
     : `Read from ${read.rows.length} lines, ${day(read.first)} to ${day(read.last)}: names from "${read.columns.customer}"${read.columns.owed ? `, what is owed from "${read.columns.owed}"` : read.columns.status ? `, what is owed from "${read.columns.status}"` : ""}${read.columns.due ? `, due dates from "${read.columns.due}"` : ""}. ${read.notes.join(" ")}`;
   $("label").hidden = !example;
   $("in").hidden = true;
@@ -89,21 +90,34 @@ $("example").addEventListener("click", async () => {
 });
 $("again").addEventListener("click", () => { $("out").hidden = true; $("in").hidden = false; $("file").value = ""; history.replaceState(null, "", location.pathname); });
 
-// the list typed on a call, sent on to the owner's phone: it rides after "#", which no server sees
-$("share-send").addEventListener("click", () => {
+// the list typed on a call, sent on to the owner's phone: it rides after "#", which no server sees.
+// Only the list travels: never the sender's own name, business or pay link.
+function shareUrl() {
   const typed = $("typed").value.trim();
-  if (!typed) return fail('Type who owes them first, one a line: "Johnson 450".');
-  try { readTyped(typed); } catch (err) { return fail(err.message); }
-  const url = `${location.origin}${location.pathname}${shareHash({ typed, ...me() })}`;
+  if (!typed) { fail('Type who owes them first, one a line: "Johnson 450".'); return null; }
+  try { readTyped(typed); return `${location.origin}${location.pathname}${shareHash({ typed })}`; } catch (err) { fail(err.message); return null; }
+}
+$("share-send").addEventListener("click", () => {
+  const url = shareUrl();
+  if (!url) return;
+  $("share-url").value = url;
+  $("share-copy-row").hidden = false;
   location.href = smsLink(shareText(url), $("share-to").value);
 });
+$("share-copy").addEventListener("click", async () => {
+  const url = $("share-url").value || shareUrl();
+  if (!url) return;
+  $("share-url").value = url;
+  $("share-copy-row").hidden = false;
+  try { await navigator.clipboard.writeText(shareText(url)); $("share-copy").textContent = "Copied: paste it into a text"; }
+  catch (e) { $("share-url").select(); $("share-copy").textContent = "Select the link above and copy it"; }
+});
 
-// opened from such a link: the list is on screen at once, signed with the names it carries
+// opened from such a link: the list is on screen at once, marked as typed on his call. His own
+// signature fields stay his: nothing from the link is filled into them or saved.
 const shared = readShare(location.hash);
-if (shared) {
-  if (shared.name) $("me-name").value = shared.name;
-  if (shared.business) $("me-business").value = shared.business;
-  if (shared.payLink) $("me-pay").value = shared.payLink;
+if (shared?.broken) fail("This link arrived cut short. Reply to the text and ask for it again.");
+else if (shared) {
   $("typed").value = shared.typed;
-  try { show(readTyped(shared.typed)); } catch (err) { fail(err.message); }
+  try { show(readTyped(shared.typed), { shared: true }); } catch (err) { fail(err.message); }
 }
