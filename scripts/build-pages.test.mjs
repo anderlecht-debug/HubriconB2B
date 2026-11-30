@@ -100,6 +100,41 @@ test("the hero sequence is the invented shop's own figures, and they add up: eve
   assert.match(reel, new RegExp(`${ex.bank.crept.vendor}: \\$${ex.bank.crept.from} to \\$${ex.bank.crept.to} a month, up \\$${ex.bank.crept.to - ex.bank.crept.from}`), "the charge that crept up, from the data");
 });
 
+test("the invented shop says only what the code does: its calls count, its range adds up, its check runs (R10, R12 to R15)", async () => {
+  const { exampleFirstCalls, RECORD_FILE, CHECK_OK } = await import("./pages-v2.mjs");
+  const start = await import("../lib/start.js");
+  const ex = json("data/referee-example.json");
+  const pages = ["index.html", "how-it-works.html", "offer.html", "verify.html", "manifesto.html"].map((p) => [p, read(p)]);
+  // R10: a card rate is graded as the rate realised, times card sales, never "direct"
+  const card = ex.calls.find((x) => /^Card processing/.test(x.call));
+  assert.equal(card.kind, "Isolated");
+  assert.match(card.basis, /rate × card sales/);
+  assert.ok(text(read("scripts/blocks/attribution.html")).includes("Isolated."), "a grade name the rules already define");
+  for (const [p, h] of pages) assert.doesNotMatch(h, /Card processing, new rate<small>Direct/, p);
+  // R12: the sealed range is its count times its raise, less the jobs it assumes lost at the new price
+  const pm = ex.price_move;
+  assert.equal(pm.per_month * (pm.to - pm.from) - pm.assumed_lost * pm.to, pm.range[0]);
+  assert.match(reel, new RegExp(`If ${pm.assumed_lost} fewer are booked, at \\$${pm.to}</td><td class="money">−\\$${pm.assumed_lost * pm.to}</td>`));
+  for (const [p, h] of pages) assert.doesNotMatch(h, /customers say no|at worst/, p);
+  // R13: every line of the bank file's screen is a kind of thing lib/bank.js finds; no duplicate-plan finder exists
+  for (const [p, h] of pages) assert.doesNotMatch(h, /GPS|beside the first/, p);
+  assert.equal(ex.bank.duplicate, undefined);
+  // R14: the calls to make first are /start's own, counted by its code
+  const first = exampleFirstCalls(ex);
+  assert.equal(first.length, start.MAX_FIRST_CALLS);
+  assert.ok(reel.includes(`${first.length} calls to make first`));
+  // R15: no example file is named that does not exist; the command copied is the one every export answers
+  for (const [p, h] of pages) assert.doesNotMatch(h, /record-ac-shop/, p);
+  assert.equal(ex.record_export, undefined);
+  const how = read("how-it-works.html");
+  assert.ok(how.includes(`data-copy="node verify-record.mjs ${RECORD_FILE}"`));
+  const checker = read("scripts/verify-record.mjs");
+  assert.ok(checker.includes(`"${CHECK_OK.slice(0, -1)}"`) && checker.includes(`: "."`), "the terminal's OK line is the one the checker prints");
+  assert.ok(how.includes(CHECK_OK));
+  assert.doesNotMatch(how, /landed in range, \d+ missed, all kept/, "the checker prints no count of calls that landed");
+  assert.match(read("engine/src/hubricon_engine/cli.py"), new RegExp(`node verify-record\\.mjs ${RECORD_FILE.replace(".", "\\.")}`), "the export's own README names the same file");
+});
+
 test("the strip names only what works today: the engine's parsers for its exports", () => {
   const exports = engineExports();
   const inputs = json("data/inputs.json").inputs;
