@@ -240,19 +240,24 @@ test("nothing leaves the browser before payment: no file and no typed number in 
   assert.match(beforePay, /if \(res && res\.ok && body\.status === "paid"\) return afterPayment\.paid\(body, id\);/);
 });
 
-test("a bank file is kept and sent only as lib/bank.js's rewrite: dates, descriptions, amounts", () => {
-  // kept in memory and in the browser as it was read, never as dropped
-  assert.match(beforePay, /files\[got\.kind\] = got\.kind === "bank_statement" \? \{ name: file\.name, parsed: got\.parsed \} :/);
-  assert.match(beforePay, /kind === "bank_statement" \? \{ kind, name: f\.name, parsed: f\.parsed \}/);
-  // sent after payment only through start.bankUpload, never the File itself
+test("a bank file or invoices are kept and sent only as lib/bank.js's rewrite: dates, descriptions, amounts", () => {
+  // kept in memory and in the browser as they were read, never as dropped
+  assert.match(beforePay, /const READ_ONLY = new Set\(\["bank_statement", "invoices"\]\);/);
+  assert.match(beforePay, /files\[got\.kind\] = READ_ONLY\.has\(got\.kind\) \? \{ name: file\.name, parsed: got\.parsed \} :/);
+  assert.match(beforePay, /READ_ONLY\.has\(kind\) \? \{ kind, name: f\.name, parsed: f\.parsed \}/);
+  // sent after payment only through start.bankUpload and start.invoicesUpload, never the File itself
   const sends = [...afterPay.matchAll(/send\(TYPE\.bank_statement, ([^)]*\)[^)]*\))/g)].map(([, args]) => args);
   assert.equal(sends.length, 1);
   assert.match(sends[0], /csv\(start\.bankUpload\(got\.parsed\)\)/);
+  const invSends = [...afterPay.matchAll(/send\(TYPE\.invoices, ([^)]*\)[^)]*\))/g)].map(([, args]) => args);
+  assert.equal(invSends.length, 1);
+  assert.match(invSends[0], /csv\(start\.invoicesUpload\(got\.parsed\)\)/);
   assert.match(afterPay, /carried\[TYPE\.bank_statement\] = \{ name: statement\.name, blob: csv\(start\.bankUpload\(statement\.parsed\)\)/);
-  assert.doesNotMatch(afterPay, /send\(TYPE\.bank_statement, file\.name, file\b/);
+  assert.match(afterPay, /carried\[TYPE\.invoices\] = \{ name: invoiced\.name, blob: csv\(start\.invoicesUpload\(invoiced\.parsed\)\)/);
+  assert.doesNotMatch(afterPay, /send\(TYPE\.(bank_statement|invoices), file\.name, file\b/);
   assert.equal(start.bankUpload, start.bankUpload, "one function");
   // and the page says so, in one line, where it happens
-  assert.match(band("paid").body, /<p class="cta-note" id="paid-only" hidden>From a bank file, only the dates, descriptions and amounts are sent\.<\/p>/);
+  assert.match(band("paid").body, /<p class="cta-note" id="paid-only" hidden>From a bank file or your invoices, only the dates, descriptions and amounts are sent\.<\/p>/);
   assert.match(afterPay, /\$\("paid-only"\)\.hidden = lane !== "bank";/);
   // what bankUpload produces, on every made-up statement: exactly the three columns, digit runs masked
   for (const f of BANKS) {
@@ -283,7 +288,7 @@ test("the checkout contract, built to exactly", () => {
   // the button sends the route the page read: a bank statement, typed prices, or the store a file came from,
   // and the server takes each one (lib/checkout.js ROUTES), filing a bank statement or prices as platform 'any'
   assert.match(beforePay, /const platformNow = \(\) => model\?\.platform \?\? \(files\.fee_preview \|\| files\.inventory_health \? "amazon" : files\.shopify_products \|\| files\.shopify_orders \? "shopify" : urlPlatform \?\? "shopify"\);/);
-  assert.match(beforePay, /const routeNow = \(\) => \(files\.bank_statement \? "bank"\s*: files\.shopify_products \|\| files\.shopify_orders \|\| files\.fee_preview \|\| files\.inventory_health \? platformNow\(\)\s*: pricesM \? "prices" : null\);/);
+  assert.match(beforePay, /const routeNow = \(\) => \(files\.bank_statement \|\| files\.invoices \? "bank"\s*: files\.shopify_products \|\| files\.shopify_orders \|\| files\.fee_preview \|\| files\.inventory_health \? platformNow\(\)\s*: pricesM \? "prices" : null\);/);
   for (const route of ["bank", "prices", "shopify", "amazon"]) assert.ok(checkout.parsePlatform(route).ok, `the server takes ${route}`);
   assert.equal(checkout.parsePlatform("bank").platform, "any");
   assert.equal(checkout.parsePlatform("prices").platform, "any");
@@ -378,6 +383,27 @@ test("a bank statement on State B: every figure from the file, and says so", () 
   assert.match(bankModelOf("MADE-UP-credit-union-checking.csv").read, /the account number included\.$/);
   assert.deepEqual(chase.folds.map((x) => x.id), ["fold-recurring", "fold-rose", "fold-processors", "fold-payees", "fold-months"]);
   assert.equal(chase.folds[0].rows.find((r) => r[0] === "Cintas")[3], "$166.83 ($38.50 × 52 ÷ 12)", "the arithmetic of a month, shown");
+  // the rule a charge that rose is held to, in one line where the rises are shown (R18)
+  assert.ok(chase.folds.find((x) => x.id === "fold-rose").note.endsWith(bank.ROSE_RULE));
+  // a processor's fee lines are its card fees; what else it was paid is named beside them (R17)
+  const procs = chase.folds.find((x) => x.id === "fold-processors");
+  assert.deepEqual(procs.head, ["Processor", "Fees to it", "Other payments to it", "Deposits from it", "Lines"]);
+  assert.deepEqual(procs.rows.find((r) => r[0] === "Square").slice(0, 3), ["Square", "$360", "none"]);
+  // a statement with Square Payroll, a Square Capital loan and a usage bill: the fees stay the fees
+  const lines = ["Date,Description,Amount"];
+  for (const m of ["01", "02", "03", "04"]) {
+    lines.push(`2026-${m}-03,SQUARE INC DES:SUBSCR ID:1 INDN:MADEUP HVAC LLC CO ID:2 PPD,-60.00`, `2026-${m}-02,SQUARE INC DES:PAYROLL ID:3 INDN:MADEUP HVAC LLC CO ID:2 CCD,-8300.00`,
+      `2026-${m}-20,SQUARE CAPITAL DES:LOAN PMT ID:4 INDN:MADEUP HVAC LLC CO ID:5 CCD,-900.00`, `2026-${m}-11,SQUARE INC DES:SQ26 ID:6 INDN:MADEUP HVAC LLC CO ID:2 CCD,5200.00`,
+      `2026-${m}-12,TXU ENERGY DES:PAYMENT ID:7,${m < "03" ? "-300.00" : "-360.00"}`);
+  }
+  const probe = start.bankModel({ name: "MADE-UP-probe.csv", parsed: bank.readStatement(`${lines.join("\n")}\n`) });
+  const fee = probe.facts.find((x) => x.k === "Card fees");
+  assert.match(fee.v, /^\$6\d a month to Square$/, `only the plan: ${fee.v}`);
+  assert.equal(fee.sub, "Payroll and loan paid to a processor are not counted as fees. From your file.");
+  assert.deepEqual(probe.facts.find((x) => x.k === "Went up").v, "No fixed charge stepped up and held", "the electric bill moved with use");
+  assert.match(probe.folds.find((x) => x.id === "fold-processors").rows[0][2], /^\$33,200 payroll · \$3,600 loan$/);
+  assert.ok(probe.folds.find((x) => x.id === "fold-recurring").rows.some((r) => r[0] === "Square Payroll (payroll)"));
+  assert.ok(!start.firstMoves({ bank: probe }).some((c) => /TXU|Payroll|Capital/i.test(c.text) && /rose/.test(c.text)));
 });
 
 test("the five numbers: what a raise is worth, as a range, with its arithmetic and one stated assumption", () => {
@@ -385,7 +411,9 @@ test("the five numbers: what a raise is worth, as a range, with its arithmetic a
   // the copy chief's worked example: 120 × $89 + 60 × $79, a 10% raise at 60% parts and labor
   assert.equal(p.revenue, 15420);
   assert.equal(p.revenueLine, "Your two jobs bring in $15,420 a month. From your numbers.");
-  assert.equal(p.raiseLine, "Raise A/C tune-up by 10%: you keep more as long as fewer than 1 in 5 customers say no. From your numbers.");
+  assert.equal(p.raiseLine, "Raise A/C tune-up by 10%: you keep more as long as you lose fewer than 1 in 5 of those jobs. From your numbers.");
+  // said in jobs, which invoices count; never in customers who said no, whom no invoice counts (R8)
+  assert.doesNotMatch(JSON.stringify(p), /say(s)? (yes|no)|said (yes|no)|customers who/i);
   assert.equal(p.breakEven.oneIn, 5);
   assert.match(p.breakEven.arithmetic, /^10% ÷ \(1 − 60% \+ 10%\) = 20\.0%/);
   // the range is the stated raise on the stated counts, and nothing more
@@ -393,16 +421,17 @@ test("the five numbers: what a raise is worth, as a range, with its arithmetic a
   assert.equal(p.low, 89 * 0.05 * 120 + 79 * 0.05 * 60);
   assert.equal(p.high, 89 * 0.1 * 120 + 79 * 0.1 * 60);
   assert.equal(p.facts[1].v, "$771 to $1,542 a month");
-  assert.match(p.facts[1].sub, /^Estimate, at the counts you typed, if the same number say yes\./);
+  assert.match(p.facts[1].sub, /^Estimate, at the counts you typed, if you do as many jobs\./);
+  assert.equal(p.facts[2].k, "Jobs you can lose");
   assert.match(p.note, /\$89\.00 × 5% × 120 = \$534; \$89\.00 × 10% × 120 = \$1,068/, "the arithmetic, shown");
-  assert.match(p.note, /assumes the same number of jobs a month at the new price/);
+  assert.match(p.note, /assumes the same number of jobs a month at the new price\. The Record grades it on your invoices: the price customers paid and the jobs done, before and after\./);
   assert.match(p.note, /Every figure here is an estimate\.$/);
   assert.doesNotMatch(JSON.stringify(p), /elastic|will lose|customers will|expect/i, "no claim about what customers will do");
   for (const x of p.facts) assert.match(x.sub, /From your numbers\.$/);
   // with no share typed, the break-even is on what comes in, and says so
   const bare = start.pricesModel({ jobs: [{ name: "", price: "$1,250", perMonth: "4" }] });
   assert.equal(bare.revenueLine, "Your one job brings in $5,000 a month. From your numbers.");
-  assert.match(bare.raiseLine, /you take in more as long as fewer than 1 in 11 customers say no/);
+  assert.match(bare.raiseLine, /you take in more as long as you lose fewer than 1 in 11 of those jobs/);
   // an incomplete row is left out; nothing is sized until a job has a price and a count; five at most
   assert.equal(start.pricesModel({ jobs: [{ name: "Tune-up", price: "89" }] }), null);
   assert.equal(start.pricesModel({}), null);
@@ -421,8 +450,12 @@ test("the first calls: from the file and the typed numbers, worth what they show
     "Card fees of $60 a month. The call: a new rate, sized against your processor's own statement.",
     "Your A/C tune-up price. The call: a raise sized with a range, $534 to $1,068 a month at the count you typed.",
   ]);
-  assert.deepEqual(both.map((c) => c.grade), ["Graded on your next statement.", "Graded on your next statement.", "Graded on what customers paid over 4 to 8 weeks."]);
-  assert.deepEqual(both.map((c) => c.kind), ["direct", "direct", "price realised"]);
+  assert.deepEqual(both.map((c) => c.grade), ["Graded on your next statement.",
+    "Graded on your processor's next statement: the new rate, times your card sales.",
+    "Graded on invoices: price paid, jobs done, before and after."]);
+  // a card fee moves with how much is paid by card: its grade is the rate realised, never "direct" (R10)
+  assert.deepEqual(both.map((c) => c.kind), ["direct", "isolated", "price realised"]);
+  assert.equal(both.length, start.MAX_FIRST_CALLS);
   assert.equal(both[0].lines.length, 4, "the charge before the rise and the three after it");
   // typed numbers alone: a call on each of the two largest jobs
   assert.deepEqual(start.firstMoves({ prices: p }).map((c) => c.kind), ["price realised", "price realised"]);
@@ -430,6 +463,72 @@ test("the first calls: from the file and the typed numbers, worth what they show
   assert.match(start.firstMoves({ bank: m })[2].text, /Type five numbers below to size it\.$/);
   assert.deepEqual(start.firstMoves({}), []);
   for (const c of both) assert.ok(wordCount(`${c.text} ${c.grade}`) <= 32, `"${c.text}" is short`);
+});
+
+const INVOICES = readdirSync(new URL("./fixtures/invoices/", import.meta.url)).filter((f) => f.endsWith(".csv")).sort();
+const invoiceFile = (f) => read(`scripts/fixtures/invoices/${f}`);
+const invoicesModelOf = (f) => {
+  const got = start.readExport(f, invoiceFile(f));
+  assert.equal(got.kind, "invoices", f);
+  return start.invoicesModel({ name: f, parsed: got.parsed });
+};
+
+test("invoices on State B: dropped in the same box, read in this browser, every figure from the file (R7)", () => {
+  // the page offers them, in the same box, and the reader exists that reads them
+  assert.match(band("arrive").body, /<p class="cta-note" id="drop-invoices">Your invoices work too: your invoicing software's CSV, in the same box\.<\/p>/);
+  assert.equal(typeof bank.readInvoices, "function");
+  assert.ok(band("numbers").body.indexOf('id="invoices"') < band("numbers").body.indexOf('id="pay"'), "beside the button, like the bank file");
+  for (const id of ["invoices-from", "invoices-facts", "invoices-read"]) assert.match(band("numbers").body, new RegExp(`id="${id}"`));
+  for (const f of INVOICES) {
+    const got = start.readExport(f, invoiceFile(f));
+    assert.equal(start.doneLine(got.kind, got.parsed), "120 invoices read, 01/05/2026 to 06/26/2026", f);
+    const m = invoicesModelOf(f);
+    assert.equal(m.headline, start.HEADLINES.invoices);
+    assert.ok(m.facts.length >= 3);
+    for (const x of m.facts) assert.match(x.sub, /From your file\.$/, `${f}: "${x.k}" says where it came from`);
+    for (const fold of m.folds) assert.match(fold.note, new RegExp(`^From your file\\. Lines are the line numbers in ${f.replace(/\./g, "\\.")}\\.`));
+    assert.equal(m.facts[0].v, "120 invoices, $14,714", f);
+    assert.match(m.read, /^Columns read: /);
+  }
+  // a file that names its jobs: each job's count and middle price, and a raise sized on its counts
+  const st = invoicesModelOf("MADE-UP-servicetitan-like-invoices.csv");
+  assert.equal(st.facts[2].v, "A/C tune-up 60 × $89 · Capacitor replacement 14 × $245 · Refrigerant recharge 10 × $310");
+  assert.match(st.read, /the customer's name included\.$/, "the customer's column is skipped, and the page says so");
+  assert.equal(st.sized.lead, "A/C tune-up");
+  const tune = st.sized.jobs.find((j) => j.name === "A/C tune-up");
+  assert.equal(tune.price, 89);
+  assert.equal(tune.perMonth, Math.round((60 / (173 / bank.MONTH_DAYS)) * 10) / 10, "the count a month is the file's own: 60 over its 173 days");
+  assert.equal(st.facts[3].k, "A 5% to 10% raise on A/C tune-up");
+  // a file that names only customers: what they came to, and no job's price
+  const qb = invoicesModelOf("MADE-UP-quickbooks-like-invoice-list.csv");
+  assert.equal(qb.facts[2].k, "Average invoice");
+  assert.equal(qb.facts[2].v, "$122.62");
+  assert.equal(qb.sized, null);
+  // which file is which: no bank statement is read as invoices, and no invoices as a statement
+  for (const f of BANKS) assert.equal(start.readExport(f, bankFile(f)).kind, "bank_statement", f);
+  assert.match(start.readExport("x.csv", "Invoice #,Customer\n1001,Made-up Customer 01\n").error, /looks like your invoices/);
+});
+
+test("the first calls from invoices: a raise sized at the count invoiced, graded on invoices", () => {
+  const inv = invoicesModelOf("MADE-UP-servicetitan-like-invoices.csv");
+  const alone = start.firstMoves({ invoices: inv });
+  assert.equal(alone.length, 2, "the two largest jobs");
+  for (const c of alone) {
+    assert.equal(c.kind, "price realised");
+    assert.equal(c.grade, start.GRADED.priceRealised);
+    assert.match(c.text, /a month at the count invoiced\.$/);
+    assert.ok(c.lines.length >= start.SIZE_FROM.minCount, "the invoices it rests on");
+    assert.ok(wordCount(`${c.text} ${c.grade}`) <= 32, `"${c.text}" is short`);
+  }
+  assert.match(alone[0].text, /^Your A\/C tune-up price\./);
+  // with a statement: the charge that rose, the card fees, then one price, from the invoices
+  const both = start.firstMoves({ bank: bankModelOf("MADE-UP-chase-checking.csv"), invoices: inv });
+  assert.deepEqual(both.map((c) => c.kind), ["direct", "isolated", "price realised"]);
+  assert.match(both[2].text, /at the count invoiced\.$/);
+  // typed numbers come first: what the owner typed is what he asked about
+  assert.match(start.firstMoves({ invoices: inv, prices: start.pricesModel(TUNE_UP) })[0].text, /at the count you typed\.$/);
+  // invoices that name no job: the raise waits for five numbers
+  assert.match(start.firstMoves({ invoices: invoicesModelOf("MADE-UP-quickbooks-like-invoice-list.csv") })[0].text, /Type five numbers below to size it\.$/);
 });
 
 test("every figure on State B from a store's export comes from the visitor's own file, and says so", () => {

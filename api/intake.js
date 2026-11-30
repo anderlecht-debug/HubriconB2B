@@ -20,14 +20,15 @@ import { resolveTokenFor } from "../lib/token.js";
  * notices. "complete" wakes the operator through GitHub's workflow_dispatch
  * when GITHUB_DISPATCH_TOKEN and GITHUB_DISPATCH_REPO are set.
  *
- * Two kinds are read here, on arrival, because no engine parser reads them: a
- * bank statement (exactly Date,Description,Amount, lib/bank.js's rewrite) and
- * a price list (lib/start.js PRICE_LIST_HEADER), both from an owner-operator
- * on the referee offer. "complete" downloads each from the client's store and
+ * Three kinds are read here, on arrival, because no engine parser reads them:
+ * a bank statement and invoices (each exactly Date,Description,Amount,
+ * lib/bank.js's rewrite of the bank's CSV or of any invoicing export) and a
+ * price list (lib/start.js PRICE_LIST_HEADER), all from an owner-operator on
+ * the referee offer. "complete" downloads each from the client's store and
  * reads it with lib/bank.js (lib/intake.js settleByHand): one that passes is
- * marked read; one that does not, a statement with an account number in it
+ * marked read; one that does not, a file with an account or card number in it
  * included, is deleted from the store and its sentence comes back in
- * `refused`. Their file names have every run of 6 or more digits masked.
+ * `refused`. Their file names have every long number masked.
  */
 
 const BUCKET = "intake";
@@ -56,10 +57,11 @@ const REPORT_TYPES = new Set([
   "meta_ads",
   "google_ads_campaign",
   "google_ads_search_terms",
-  // the owner-operator's two files (the referee offer), read on arrival and
-  // never by an engine parser: lib/intake.js BY_HAND
+  // the owner-operator's files (the referee offer), read on arrival and never
+  // by an engine parser: lib/intake.js BY_HAND
   "bank_statement",
   "price_list",
+  "invoices",
 ]);
 // business/economics/ppc exports and the row-level bleed reports cover a
 // date range; the two inventory reports are snapshots (period_start only);
@@ -81,6 +83,7 @@ const RANGE_SCOPED = new Set([
   "google_ads_campaign",
   "google_ads_search_terms",
   "bank_statement",
+  "invoices",
 ]);
 const SNAPSHOT_SCOPED = new Set([
   "fba_inventory",
@@ -119,7 +122,7 @@ function sanitizeFilename(name) {
 }
 
 // A bank's file name can carry the account number: an owner-operator's file is
-// stored under its name with every run of 6 or more digits masked to its last 4.
+// stored under its name with every long number masked to its last 4.
 function fileNameOf(spec) {
   return sanitizeFilename(isByHand(spec.report_type) ? maskDigits(spec.filename) : spec.filename);
 }

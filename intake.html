@@ -325,6 +325,20 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
       </div>
     </div>
 
+    <!-- Invoices: any invoicing software's export, read on this page with /lib/bank.js readInvoices
+         and sent only as its rewrite: Date, Description (the job, or the customer when the file names
+         no job; long numbers masked) and Amount. What a price call is graded on: the price paid and
+         the jobs done, before the raise and after it. -->
+    <div class="card" data-type="invoices" data-platform="any">
+      <h2><span class="num"></span>Invoices</h2>
+      <p class="why">Your invoices or jobs for the last 12 months, as CSV: any invoicing software's export with a date, the job or customer, and an amount.</p>
+      <p class="hint"><b>What is sent.</b> This page reads the file first and sends three columns: the date, the job (or the customer, when the file names no job) with every long number masked to its last 4, and the amount. Every other column stays on your computer.</p>
+      <div class="row">
+        <input type="file" accept=".csv,.txt" aria-label="Invoices CSV">
+        <span class="status"></span>
+      </div>
+    </div>
+
     <div class="card" data-type="price_list" data-platform="any">
       <h2><span class="num"></span>Your prices</h2>
       <p class="why">Your most common jobs, what you charge for each and how many you do in a month. Up to five.</p>
@@ -425,9 +439,9 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
 <script type="module">
 // The owner-operator's two files, read here before anything is sent: a bank statement
 // leaves this page only as /lib/bank.js's rewrite, the typed prices as /start's own CSV.
-import { readStatement, rewrite, maskDigits } from "/lib/bank.js";
+import { readStatement, readInvoices, rewrite, maskDigits } from "/lib/bank.js";
 import { pricesCsv, readPrices } from "/lib/start.js";
-window.hubriconByHand = { readStatement, rewrite, maskDigits, pricesCsv, readPrices };
+window.hubriconByHand = { readStatement, readInvoices, rewrite, maskDigits, pricesCsv, readPrices };
 </script>
 <script>
 "use strict";
@@ -546,7 +560,7 @@ for (const card of document.querySelectorAll(".card[data-scope=range]")){
    fill is removed, not just hidden, so nothing collects a file from it and
    nobody wonders whether they were meant to find it. The Shopify primer is
    tagged the same way and disappears with its cards. */
-const PLATFORM_LABEL = { amazon: "Amazon", shopify: "Shopify", both: "Amazon and Shopify", any: "Bank statement and prices" };
+const PLATFORM_LABEL = { amazon: "Amazon", shopify: "Shopify", both: "Amazon and Shopify", any: "Bank statement, invoices and prices" };
 /* An owner-operator (platform 'any') sees their own two cards and nothing else; every
    other client never sees those two. */
 const keepCard = (want, p) => (p === "any" ? want === "any"
@@ -594,6 +608,7 @@ const GIVES = {
   transactions: "every fee line Amazon charged, checked by type",
   bank_statement: "what you pay: recurring charges, the ones that rose, card fees and your largest payees",
   price_list: "what you charge: a raise sized on your own prices and counts",
+  invoices: "what you charge: the price customers paid and the jobs done, before and after a raise",
 };
 const STATE_WORD = { parsed: "Read", received: "Received", failed: "Needs a fix", none: "Not yet" };
 
@@ -636,7 +651,7 @@ function renderLine(status){
   }
   const f = status.files;
   const allIn = f.count >= f.of;
-  if (f.either) step("Files", allIn ? "Your file is in" : "A bank statement or your prices", allIn ? "done" : "now");
+  if (f.either) step("Files", allIn ? "Your file is in" : "A bank statement, your invoices or your prices", allIn ? "done" : "now");
   else step("Files", allIn ? "Core files in" : `${f.count} of ${f.of} core files in`, allIn ? "done" : "now");
   if (status.first_read){
     if (status.first_read.published_at) step("First full read", `Published ${shortDay(status.first_read.published_at)}`, "done", "in Hubricon");
@@ -723,8 +738,8 @@ const and = (xs) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")}
 function renderCore(core, platform, cardPlan){
   if (platform === "any"){
     $("#core-note").innerHTML = "";
-    $("#core-note").append(el("b", null, "Your bank statement starts your first call, or your prices if those are what you have."),
-      document.createTextNode(" Each file is read the moment it arrives. Send both and your calls cover what you charge and what you pay."));
+    $("#core-note").append(el("b", null, "Your bank statement starts your first call, or your invoices or prices if those are what you have."),
+      document.createTextNode(" Each file is read the moment it arrives. Send your statement and your invoices and your calls cover what you charge and what you pay; your invoices are what a price call is graded on."));
     return;
   }
   const list = (core && core.length ? core : CORE_DEFAULT[platform] || CORE_DEFAULT.amazon).filter((t) => CORE_NAMES[t]);
@@ -869,30 +884,35 @@ function judge(headerRows, type, onPage){
     "we'll tell you if it doesn't parse." };
 }
 
-/* A bank statement is read here in full, with /lib/bank.js, the moment it is picked: what is
-   sent is its rewrite (Date, Description with long digit runs masked, Amount) under a name with
-   the same runs masked, never the file as picked. A file that is not a statement is held back. */
+/* A bank statement, or invoices, is read here in full, with /lib/bank.js, the moment it is picked:
+   what is sent is its rewrite (Date, Description with long numbers masked, Amount) under a name
+   with the same numbers masked, never the file as picked. A file that does not read is held back. */
 const prepared = new WeakMap();
-async function readBank(input, statusEl){
+const BY_READER = {
+  bank_statement: { read: "readStatement", one: "transaction", many: "transactions", not: "not a statement" },
+  invoices: { read: "readInvoices", one: "invoice", many: "invoices", not: "not read as invoices" },
+};
+async function readBank(input, statusEl, type = "bank_statement"){
   const file = input.files[0];
+  const how = BY_READER[type];
   prepared.delete(input);
   if (!file) return setStatus(statusEl, "");
   const reader = window.hubriconByHand;
   if (!reader){
-    verdicts.set(input, { kind: "wrong", message: "This page could not load its statement reader. Reload it and pick the file again." });
+    verdicts.set(input, { kind: "wrong", message: "This page could not load its file reader. Reload it and pick the file again." });
     setStatus(statusEl, "not read", "err");
     return showBanner(verdicts.get(input).message, true);
   }
   try {
-    const read = reader.readStatement(await file.text());
+    const read = reader[how.read](await file.text());
     prepared.set(input, { file: new File([reader.rewrite(read)], reader.maskDigits(file.name), { type: "text/csv" }),
       period_start: read.first, period_end: read.last });
     verdicts.set(input, { kind: "ok" });
-    setStatus(statusEl, `${plural(read.rows.length, "transaction", "transactions")} read ✓`, "");
+    setStatus(statusEl, `${plural(read.rows.length, how.one, how.many)} read ✓`, "");
     clearSettledBanner();
   } catch (err) {
     verdicts.set(input, { kind: "wrong", message: `${file.name}: ${err.message}` });
-    setStatus(statusEl, "not a statement", "err");
+    setStatus(statusEl, how.not, "err");
     showBanner(verdicts.get(input).message, true);
   }
 }
@@ -902,7 +922,7 @@ async function inspect(input){
   const type = reportTypeOf(input);
   const statusEl = $(".status", input.closest(".row"));
   verdicts.delete(input);
-  if (type === "bank_statement") return readBank(input, statusEl);
+  if (type === "bank_statement" || type === "invoices") return readBank(input, statusEl, type);
   if (!file || !type || !SIGNATURES[type]) return setStatus(statusEl, "");
   let verdict;
   try {
@@ -998,13 +1018,14 @@ function collectJobs(){
         spec: { report_type: card.dataset.type, period_start: day } });
     }
   }
-  /* The owner-operator's two cards: the statement as it was read on pick, and the typed
-     prices as /start's CSV (lib/start.js pricesCsv). */
-  const bankInput = $(".card[data-type=bank_statement] input[type=file]");
-  if (bankInput?.files[0]){
+  /* The owner-operator's cards: the statement and the invoices as they were read on pick, and
+     the typed prices as /start's CSV (lib/start.js pricesCsv). */
+  for (const kind of ["bank_statement", "invoices"]){
+    const bankInput = $(`.card[data-type=${kind}] input[type=file]`);
+    if (!bankInput?.files[0]) continue;
     const ready = prepared.get(bankInput);
     if (ready) jobs.push({ file: ready.file, statusEl: $(".status", bankInput.closest(".row")),
-      spec: { report_type: "bank_statement", period_start: ready.period_start, period_end: ready.period_end } });
+      spec: { report_type: kind, period_start: ready.period_start, period_end: ready.period_end } });
     else if (verdicts.get(bankInput)?.kind !== "wrong") problems.push(`"${bankInput.files[0].name}" is still being read. Press Upload files again in a moment.`);
   }
   const priceCard = $(".card[data-type=price_list]");
@@ -1086,7 +1107,7 @@ $("#submit").addEventListener("click", async () => {
         const { completed, refused = [] } = await api({ action: "complete", upload_ids: uploaded.map((u) => u.id) });
         for (const u of uploaded){
           const no = refused.find((r) => r.upload_id === u.id);
-          if (completed.includes(u.id)){ u.job.done = true; setStatus(u.job.statusEl, u.job.spec.report_type === "bank_statement" || u.job.spec.report_type === "price_list" ? "read ✓" : "received ✓", "done"); sent++; }
+          if (completed.includes(u.id)){ u.job.done = true; setStatus(u.job.statusEl, ["bank_statement", "price_list", "invoices"].includes(u.job.spec.report_type) ? "read ✓" : "received ✓", "done"); sent++; }
           else if (no){ setStatus(u.job.statusEl, "refused", "err"); failed++; why = no.problem; }
           else { setStatus(u.job.statusEl, "failed", "err"); failed++; }
         }
