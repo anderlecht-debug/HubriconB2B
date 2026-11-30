@@ -302,10 +302,10 @@ export function gradeCards(items = GRADES) {
   </article>`).join("")}
 </div>`;
 }
-/** Three steps, each a card with its time and its glyph. */
+/** Three steps, each a card with its time and its glyph; a line under the title only where one is given. */
 export function stepCards(items) {
   return `<ol class="steps vsteps">${items.map((s, i) => `
-  <li data-reveal style="--d: ${i * 120}ms"><span class="vstep-top">${V.gtile(s.glyph, { tone: i === items.length - 1 ? "ink" : "paper", size: "m" })}<span class="step-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span></span><span class="step-time">${esc(s.time)}</span><h3>${esc(s.t)}</h3><p>${s.html}</p></li>`).join("")}
+  <li data-reveal style="--d: ${i * 120}ms"><span class="vstep-top">${V.gtile(s.glyph, { tone: i === items.length - 1 ? "ink" : "paper", size: "m" })}<span class="step-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span></span><span class="step-time">${esc(s.time)}</span><h3>${esc(s.t)}</h3>${s.html ? `<p>${s.html}</p>` : ""}</li>`).join("")}
 </ol>`;
 }
 /** The close every page ends on: the copy chief's line, the one button, the price as the checkout charges it today. */
@@ -444,35 +444,44 @@ export function caseBlocks() {
 }
 
 /* ---------------------------------------------------------------------- /offer ---- */
-// referee-copy.md, part 4, /offer: the value stack, the first calls, how it's graded, your part, the trust cards.
+// /offer, cut to its value stack on 2026-11-30 (the founder: "There's still so many words that people
+// don't want to read"): one call beside the price, four lines of what it buys, the first moves, your part,
+// where it is written down, and the close.
 export const BUYS = [
-  { t: "Your numbers first", s: "Read on the page, before any card." },
-  { t: "Each move we find or you send, called in dollars", s: "Before you act." },
-  { t: "Each call sealed with a fingerprint", s: "Anyone holding your Record can check it." },
-  { t: "Each call graded on your own invoices and statement", s: "Misses stay on." },
-  { t: "Advice you already get, called and graded too", s: "From software, vendors or your own hunch." },
-  { t: "Every call checked by the founder", s: "Before it reaches you." },
-  { t: "Your Record is yours", s: "Export it free, any day." },
+  "Your numbers, free, before any card",
+  "Each move, ours or yours, in dollars first",
+  "Each one checked on your own numbers",
+  "Export your Record free, any day",
 ];
+/** One call of the invented shop, start to check: the raise, what we said before, what it made after. */
+export function callCard({ ex = json("data/referee-example.json"), fig = "" } = {}) {
+  const pm = ex.price_move, R = refereeCalls(ex);
+  const c = R.rows.find((r) => r.call === `${pm.job}, ${usd(pm.from)} to ${usd(pm.to)}`);
+  if (!c || c.range.join() !== pm.range.join()) throw new Error("referee example: the price move is not one of its calls");
+  return V.frame({ url: "hubricon.com/portal", label: ex.label, fig,
+    screen: { kind: "ledger", title: `${pm.job} · ${usd(pm.from)} → ${usd(pm.to)}`,
+      figure: { value: rangeText(pm.range), money: true, k: "a month, in writing before" },
+      lines: [{ glyph: "check", what: `It made, on ${c.basis}`, eff: `+${usd(c.graded)}`, money: true }],
+      caption: [c.hit ? "In its range," : "Outside its range,", "checked on your own numbers."] } });
+}
 export function offerBlocks() {
   const offer = json("data/offer.json");
   return {
-    "offer-record": recordFrame({ fig: "Fig. 01" }),
+    "offer-record": callCard({ fig: "Fig. 01" }),
     "offer-buys": `<div class="worklist buys" data-v-play>
-  <div class="wl-head"><span>No.</span><span>What $${n(offer.monthly_fee_usd)} a month buys</span><span>Status</span></div>
-  <ol>${BUYS.map((b, i) => `
-    <li class="${i === 0 ? "is-cur" : ""}" style="--i:${i}"><span class="mono-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div><p class="wl-t">${esc(b.t)}</p><p class="wl-s">${esc(b.s)}</p></div>${V.flag("Included", { kind: "hit" })}</li>`).join("")}
+  <div class="wl-head"><span>No.</span><span>What $${n(offer.monthly_fee_usd)} a month buys</span></div>
+  <ol>${BUYS.map((t, i) => `
+    <li style="--i:${i}"><span class="mono-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div><p class="wl-t">${esc(t)}</p></div></li>`).join("")}
   </ol>
 </div>`,
-    "offer-first": V.fullbleed({ id: "first", eyebrow: "The first calls", title: "We start where the grade comes fastest.", cards: [
-      { glyph: "receipt", title: "What you charge", sub: "Graded on 4 to 8 weeks of your invoices: the price paid and the jobs done.", href: CALL.href, go: "Start here" },
-      { glyph: "card", title: "What you pay", sub: "Graded on your next statement.", href: CALL.href, go: "Start here" },
+    "offer-first": V.fullbleed({ id: "first", eyebrow: "The first moves", title: "We start where the check comes fastest.", cards: [
+      { glyph: "receipt", title: "What you charge", sub: "Checked on 4–8 weeks of invoices.", href: CALL.href, go: "Start here" },
+      { glyph: "card", title: "What you pay", sub: "Checked on your next statement.", href: CALL.href, go: "Start here" },
     ] }),
-    "offer-grades": gradeCards(),
     "offer-part": stepCards([
-      { glyph: "file", time: "Each month", t: "Send your files.", html: "Through your own upload link. Minutes, not hours." },
-      { glyph: "check", time: "Each call", t: "Make the move, or say no.", html: "Every move is yours to make. Nothing changes in your accounts." },
-      { glyph: "seal", time: "After", t: "Read your Record.", html: "Every call beside what it earned, and how we know." },
+      { glyph: "file", time: "Each month", t: "Send your files." },
+      { glyph: "check", time: "Each call", t: "Make the move, or say no." },
+      { glyph: "seal", time: "After", t: "Read your Record." },
     ]),
     "offer-close": closeBlock("offer-close"),
   };

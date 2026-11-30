@@ -447,8 +447,41 @@ test("the offer promises the moves we find and the ones you send, never every de
   for (const page of ["offer.html", "index.html", "start.html", "how-it-works.html", "manifesto.html"]) {
     assert.doesNotMatch(read(page), /every price change|every money decision|referee for every|Every move called/i, `${page} promises no more than is called`);
   }
-  assert.ok(text(read("offer.html")).includes("Each price change and cost cut we find, and each move you send us, called in dollars before you act, then graded on your own numbers."));
-  assert.match(read("offer.html"), /<p class="wl-t">Each move we find or you send, called in dollars<\/p>/);
+  // since 2026-11-30 the value stack says it in four lines: each move, ours or yours, never every move
+  const offer = read("offer.html");
+  const buys = (offer.match(/<div class="worklist buys"[\s\S]*?<\/div>\s*<!-- \/build:offer-buys -->/) || [""])[0];
+  assert.deepEqual([...buys.matchAll(/<p class="wl-t">([^<]+)<\/p>/g)].map(([, t]) => t),
+    ["Your numbers, free, before any card", "Each move, ours or yours, in dollars first", "Each one checked on your own numbers", "Export your Record free, any day"]);
+  assert.doesNotMatch(buys, /class="flag|Status/, "no status column: everything listed is what it buys");
+});
+
+test("/offer, cut to its value stack: its own words cut by two thirds, one call beside the price, nothing said twice", () => {
+  // The founder, 2026-11-30: "There's still so many words that people don't want to read." Counted the way
+  // the home page's are (homeWords: <main> on load, less the frames' bars and tables and what is drawn for
+  // the eye alone), the page went from 550 words to under 180: no lede under a headline, one call card in
+  // place of the hero's grade table, four lines of what it buys, the first moves' two lines, your part's
+  // three titles, three trust tiles by title, and the kinds of grade left to /how-it-works, which carries them.
+  const offer = read("offer.html");
+  const words = homeWords(offer);
+  assert.ok(words <= 180, `/offer's own words: ${words}, capped at 180`);
+  assert.doesNotMatch(offer, /<p class="lede">/, "no lede: each band is its headline and its piece");
+  assert.ok(!section(offer, "grades"), "the kinds of grade live on /how-it-works");
+  assert.ok(section(read("how-it-works.html"), "grades") || read("how-it-works.html").includes("<!-- build:how-grades -->"), "and /how-it-works has them");
+  // the hero's picture is one call of the invented shop, labelled so, its figures the example's own
+  const ex = json("data/referee-example.json"), pm = ex.price_move, call = ex.calls[0];
+  const card = (offer.match(/<!-- build:offer-record -->([\s\S]*?)<!-- \/build:offer-record -->/) || [, ""])[1];
+  assert.match(card, /<span class="label label-box">An invented example<\/span>/);
+  assert.doesNotMatch(card, /<table class="rs-table/, "one call, not the table of every call");
+  assert.ok(card.includes(`${pm.job} · $${pm.from} → $${pm.to}`) && card.includes(`+$${pm.range[0]}–${pm.range[1].toLocaleString("en-US")}`) && card.includes(`+$${call.graded.toLocaleString("en-US")}`));
+  // the first moves say how each is checked, and nothing more
+  const first = section(offer, "first");
+  assert.deepEqual([...first.matchAll(/<span class="bc-t"><b>[^<]+<\/b><span>([^<]+)<\/span>/g)].map(([, s]) => s), ["Checked on 4–8 weeks of invoices.", "Checked on your next statement."]);
+  // your part: three titles, no paragraphs; the trust band: three tiles, titles only
+  const part = section(offer, "part");
+  assert.deepEqual([...part.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([, t]) => t), ["Send your files.", "Make the move, or say no.", "Read your Record."]);
+  assert.doesNotMatch(part, /<li[^>]*>[\s\S]*?<p>/, "no paragraph under a step");
+  const trust = section(offer, "trust");
+  assert.deepEqual([...trust.matchAll(/<a class="go-card trust-tile" href="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)<\/h3><\/a>/g)].map(([, h, t]) => `${t} ${h}`), ["The terms /terms#card-plan", "Your data /your-data", "Check a Record /verify"]);
 });
 
 test("/offer states the $1,000 price and promises nothing else; /apply is retired and redirects to /start", () => {
