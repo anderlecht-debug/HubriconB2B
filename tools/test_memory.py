@@ -5,7 +5,7 @@
     python3 -m unittest discover -s tools -p 'test_*.py'
 
 They hold three things still. Every number in docs/agents/CONTEXT.md and in section 1 of
-SUPPLY_VARIABILITY.md is a row of docs/agents/NUMBERS.md. Every row marked `proved` is
+the handoff (docs/agents/handoff-2026-11-27.md) is a row of docs/agents/NUMBERS.md. Every row marked `proved` is
 recomputed here, and every engine figure is recounted from the engine's own source. Every
 entry in agents/CORRECTIONS.md has its six fields, and every golden answer still passes.
 
@@ -31,7 +31,7 @@ import agent_check  # noqa: E402
 import check_golden  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-BRIEF = ROOT / "SUPPLY_VARIABILITY.md"
+BRIEF = ROOT / "docs" / "agents" / "handoff-2026-11-27.md"
 CONTEXT = ROOT / "docs" / "agents" / "CONTEXT.md"
 NUMBERS = ROOT / "docs" / "agents" / "NUMBERS.md"
 CORRECTIONS = ROOT / "agents" / "CORRECTIONS.md"
