@@ -70,7 +70,7 @@ html.returning #paid { display: block !important; }
 /* opened from the call link: the button and its price first on a phone, his numbers under it */
 .from-call .sp-b > .sp-pay { order: -1; }
 /* and on a phone the whole pay block sits above his numbers' sums, so the button is on the first screen */
-.from-call #numbers:not([hidden]) { display: flex; flex-direction: column; }
+.from-call #numbers:not([hidden]) { display: grid; }
 .from-call #numbers > .sp-b { order: -1; }
 .from-call #numbers-zone, .from-call #call-send { display: none; }
 #call-send { margin-top: var(--s-5); }
