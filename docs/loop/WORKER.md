@@ -33,6 +33,9 @@ SET UP (once per job)
    the job names. The honesty rules in CLAUDE.md and HUBRICON.md override everything here.
 
 DO THE WORK
+   Run every subagent (graders, the red team, the agents you consult) in the FOREGROUND and wait
+   for its answer. A worker that hands back while a subagent is still running leaves its job
+   unfinished (jobs 11, 14 and 16 did).
 5. Grade before: spawn one fresh general-purpose subagent with docs/loop/GRADER.md and the
    surface name only (not this job, not your plan). Keep its nine scores.
 6. Build the smallest change that raises the lens, using the agents named above. One change.
