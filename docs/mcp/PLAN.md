@@ -150,6 +150,11 @@ A sealed, graded call cannot be shown on the internal test client, which never g
 (`seal._internal`): it shows on a real client's Record. How soon Hagen answers a proposal is his
 to state; the connector promises no time.
 
+`money_on_the_table` was first built apart as `lib/mcp/money.js` (#27, merged to main the same day). The
+branch `mcp/four` built it again inside `lib/mcp/moves.js`, with money owed by age, the reminder round
+and `money_moves`; when the two met, the graded one was kept, #27's typed input (names and amounts
+typed in) and its https-only pay link carried into it, and `lib/mcp/money.js` moved to `archive/`.
+
 ## The idea in one paragraph
 
 A card-plan client who already uses an AI (Claude, ChatGPT, Cursor) connects that AI to
