@@ -88,6 +88,12 @@ figure built on the guess as if it were read. Two rules answer it, for every tra
   reading (gross profit per payroll dollar), on a yardstick (10% on weekend jobs) or on a count the
   owner gives (jobs per lead service) is worth knowing, and says what it rests on.
 
+Money in is read the same way: a lender's draw is never earned; an insurer that pays again and
+again (a roofer's carriers) is paying for work; a deposit that bounced is taken off what was
+earned; and `reclassify` takes money in as earned, loan or other. A truck or equipment note and
+fuel are what the trucks cost, so they are in the price of a job; a working-capital loan is not.
+A bill that rose and held is money found, read off the statement.
+
 Examples in the advice follow the trade the invoices name (lawn, pool, pest, cleaning, garage
 door, roofing, electrical, plumbing, HVAC), never one trade's work offered to another's customers.
 
