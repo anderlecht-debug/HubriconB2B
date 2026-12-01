@@ -12,7 +12,8 @@
     "new-client": "node --env-file-if-exists=.env scripts/new-client.mjs",
     "invite-user": "node --env-file-if-exists=.env scripts/invite-user.mjs",
     "mcp-key": "node --env-file-if-exists=.env scripts/mcp-key.mjs",
-    "mcp-proposals": "node --env-file-if-exists=.env scripts/mcp-proposals.mjs"
+    "mcp-proposals": "node --env-file-if-exists=.env scripts/mcp-proposals.mjs",
+    "call-log": "node scripts/call-log.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
