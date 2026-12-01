@@ -46,6 +46,32 @@ tools/test_source_dfw_ac.py`.
 - **No phone, no row.** A business with no published number on a confirmed site is counted and
   left off the list. Nothing is padded.
 
+## What one run yields
+
+The first full run on the whole metro (every county in `METRO`), on 30 Nov 2026, gave these counts [measured: the run's
+own counts]. The list itself stays in `leads/`.
+
+| Step | Businesses |
+|---|---|
+| Active A/C businesses (trade name within a county) | 4,561 [count] [measured] |
+| Dropped: process-cooling licence only | 130 [count] [measured] |
+| Dropped: national brand or franchise | 28 [count] [measured] |
+| Dropped: three or more licence holders | 18 [count] [measured] |
+| Left off: no confirmed site with a published phone | 3,953 [count] [measured] |
+| Left off: name-only match with a number outside DFW | 17 [count] [measured] |
+| Left off: same number as a row above | 5 [count] [measured] |
+| **Dialable rows** | **410 [count] [measured]** |
+
+The dialable rows break down as follows:
+
+- 289 confirmed by the licence number on the page, 121 by name plus a DFW place [count] [measured];
+- 400 local numbers [count] [measured];
+- 98 in answer tier A, 161 in need tier A, 26 in both [count] [measured];
+- 82 marked as random picks [count] [measured].
+
+That is under two days of first dials at the 300-dial daily goal [count] [inference]. The list grows
+through more ways to find a shop's site, not looser matching.
+
 ## Dropped, not scored
 
 - National brands and franchises (the name list is in the code).
