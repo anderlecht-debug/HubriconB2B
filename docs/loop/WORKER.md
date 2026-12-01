@@ -46,10 +46,15 @@ DO THE WORK
 8. Spawn the feynman-red-team agent on the diff. Fix every "fix first" row it gives you, at most
    two rounds.
 9. Grade after: TWO NEW fresh subagents, same brief as step 5 (neither the one from step 5).
-   Scores move about ±1 from grader to grader (job 4), so keep the lower of the two on each lens.
+   Scores move about ±1 from grader to grader (job 4). Report both, and the lower of the two as
+   the surface's score.
 
 KEEP OR KILL
-10. Keep only if the lens you set out to raise went up, no lens went down, and the tests pass.
+10. Keep only if the tests pass, BOTH after-graders score the lens you set out to raise above its
+    before score, and no lens is below its before score with BOTH after-graders. (Until job 15 a
+    lens counted as fallen if either grader put it lower. One noisy grader against a single
+    before score then killed real gains: job 15 raised True 1 to 4 and Sound 2 to 4 with both
+    graders, and was killed on four lenses that only one grader lowered, by one point each.)
 11. Kept: commit with a body that ends with a `Moat:` line (CLAUDE.md), push auto/{slug}, and
     open a DRAFT pull request:
       gh pr create --draft --base loop/autopilot --title "<what the owner gets>" --body <file>
