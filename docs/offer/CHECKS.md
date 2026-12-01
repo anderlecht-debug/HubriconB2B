@@ -214,6 +214,24 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   prices are quoted, and says so.
 - **Line numbers**: bank line numbers are those of the copy Hubricon keeps, sorted oldest first,
   and the answer says so; each finding also gives its date and amount, which `get_lines` finds.
+- **One payee per company**: a bank's trace code on the end of one or two lines ("SCP
+  DISTRIBUTORS PAYMENT KJSXAGE") belongs to the payee with three or more lines under the rest of
+  the name; a name the bank cut short ("FERGUSON ENTERPR") is the one longer name it starts.
+- **Discounts**: a discount column on the invoices is read as a discount given, counted apart
+  from credits and write-offs. A job billed each month under its month's name ("Weekly Pool
+  Service - Nov 2025") is one job.
+- **Savings and the owner's own money**: in can I afford this, money moved to or from a savings
+  account is left out both ways (savings is a reserve); a Zelle from the account holder (named on
+  the statement's ACH lines) is money moved in, never money earned.
+- **Regulars**: an install, a replacement or a system is a one-off, never a visit a regular
+  makes; what a regular brings a visit is their middle visit.
+- **Short files**: under 60 days of statement, a bill that rose and two tools doing one job say
+  they cannot be told.
+- **The other tools agree with every check**: money moves lists a payment made twice as its
+  firmest move, from the same check; money on the table takes the invoices as `invoices_csv`, as
+  the other tools do; a price raise most customers paid is a raise though a few kept the old price,
+  and no raise is proposed on rows with no job named; the cut list never names a charge that has
+  stopped.
 
 ## What would add the most next
 
