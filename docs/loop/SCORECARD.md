@@ -42,7 +42,7 @@ number. Code moves the odds. So the loop works in this order, and a lower tier i
 when every surface above it is at 4 or better or is waiting on Hagen:
 
 0. **The service itself** (Hagen, 2026-11-30: "the issue is the service itself... create a service
-   worth that much money, while still giving them what we've already built... What features will
+   worth that much money. while still giving them what we've already built... What features will
    make it worth $1,000 a month?"). Jobs 3, 4, 5 and 11 showed no page lifts Offer past 2 while the
    money the service finds for a typical shop is under the fee. So the first tier is now features
    that find, collect and prove more than $1,000 a month from the owner's own customers and
