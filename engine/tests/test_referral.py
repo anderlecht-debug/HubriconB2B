@@ -25,7 +25,9 @@ def test_ask_due_at_three_times_or_a_recovered_dollar_and_never_twice():
 
 
 def _db(**extra):
-    db = FakeDB(clients=[{"id": "c1", "company_name": "Alpha", "contact_email": "a@alpha.com"}],
+    db = FakeDB(clients=[{"id": "c1", "company_name": "Alpha", "contact_email": "a@alpha.com", "plan": "retainer",
+                          "created_at": "2026-10-01T00:00:00+00:00", "status": "active",
+                          "retainer_started_at": "2026-10-05T00:00:00+00:00"}],
                 consents=[], client_touches=[], funnel_events=[], **extra)
     db.rpcs["create_intake_token"] = lambda **kw: []
     db.rpcs["revoke_intake_tokens"] = lambda **kw: []

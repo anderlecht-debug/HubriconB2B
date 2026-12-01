@@ -163,7 +163,7 @@ def draft_weekly_note(db, client: dict, portal_url: str, fresh_alerts: list[dict
     proven = value.proven_from(client, ledger, months, today)
     seals = called_seals(db, cid)
 
-    found = briefing.note_found_lines(directives, since, seals, card=selfserve.is_self_serve(client))
+    found = briefing.note_found_lines(directives, since, seals, card=not selfserve.managed_plan(db, client))
     holding = briefing.note_holding_lines(directives, months, client, seals, today)
     watching = briefing.note_watching_lines(alerts)
     record = value.record_line(ledger, proven)
