@@ -16,3 +16,7 @@ scripts/case-study/listing.json
 # (SUPPLY_VARIABILITY.md section 8.3). `python3 tools/check_run.py --tracked` fails if any is tracked.
 runs/
 brands/
+# Call lists name real people and their phone numbers, and the repo is public. The sourcer
+# writes them here and they never go into git (docs/loop/SCORECARD.md, "Sourcing").
+leads/
+.claude/worktrees/
