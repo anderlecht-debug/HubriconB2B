@@ -71,7 +71,7 @@ A score only counts when a fresh grader that did not see the work gave it (secti
 | Surface | Want | Offer | Words | Obvious | Deleted | Sound | Honest maths | Ours | True | Score | Graded |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Sourcing | — | — | — | — | — | — | — | — | — | — | — |
-| The call | — | — | — | — | — | — | — | — | — | — | — |
+| The call | 3 | 2 | 3 | 2 | 2 | 4 | 3 | 2 | 2 | 2 | job 3, 2026-11-30 (True 2: /start says the founder alone reads photos; /privacy says Claude helps) |
 | The call log | — | — | — | — | — | — | — | — | — | — | — |
 | / | 3 | 2 | 3 | 3 | 3 | 4 | 3 | 3 | 4 | 2 | job 5, 2026-11-30 |
 | /start | — | — | — | — | — | — | — | — | — | — | — |
