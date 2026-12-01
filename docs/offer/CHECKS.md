@@ -94,6 +94,13 @@ earned; and `reclassify` takes money in as earned, loan or other. A truck or equ
 fuel are what the trucks cost, so they are in the price of a job; a working-capital loan is not.
 A bill that rose and held is money found, read off the statement.
 
+The afford test reads the statement day by day, never only at month ends: a payroll run and a
+tax payment before the month's receipts can take the account lower than any month end shows. It
+names the day of the low. Fixed costs are said by the hour when the crew's billable hours are
+given, and a short job is never judged by an average over every job. A month that invoiced well
+over what came in is money that came in late, never payroll that rose. A line-item export is
+grouped into invoices by its invoice number. A correction that matches nothing is said.
+
 Examples in the advice follow the trade the invoices name (lawn, pool, pest, cleaning, garage
 door, roofing, electrical, plumbing, HVAC), never one trade's work offered to another's customers.
 
