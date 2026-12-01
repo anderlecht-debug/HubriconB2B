@@ -194,7 +194,11 @@ let fromCall = false;         // opened from that link
 let editedHere = false;       // a number changed since, so the words stop saying "in your link"
 const onCall = () => fromCall && !editedHere && !fileRead();
 function callUrl() {
-  try { return `${/^(www\.)?hubricon\.com$/.test(location.hostname) ? "https://www.hubricon.com" : location.origin}${location.pathname}${start.callHash(readForm())}`; }
+  if (!/^(www\.)?hubricon\.com$/.test(location.hostname)) {
+    $("call-msg").textContent = "Open hubricon.com/start to text a link: this address would not open on their phone.";
+    return null;
+  }
+  try { return `https://www.hubricon.com${location.pathname}${start.callHash(readForm())}`; }
   catch (err) { $("call-msg").textContent = err.message; return null; }
 }
 function showCallUrl(url) { $("call-url").value = url; $("call-copy-row").hidden = false; $("call-msg").textContent = ""; }

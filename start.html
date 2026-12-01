@@ -69,11 +69,15 @@ html.returning #paid { display: block !important; }
 }
 /* opened from the call link: the button and its price first on a phone, his numbers under it */
 .from-call .sp-b > .sp-pay { order: -1; }
+/* and on a phone the whole pay block sits above his numbers' sums, so the button is on the first screen */
+.from-call #numbers:not([hidden]) { display: flex; flex-direction: column; }
+.from-call #numbers > .sp-b { order: -1; }
 .from-call #numbers-zone, .from-call #call-send { display: none; }
 #call-send { margin-top: var(--s-5); }
 #call-send .cta { margin-top: var(--s-4); }
 @media (min-width: 900px) {
   .from-call .sp-b > .sp-pay { order: 0; }
+  .from-call #numbers > .sp-b { order: 0; }
   .sp-a { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: var(--s-8); }
   .sp-b { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-7); }
   .sp-pay { position: sticky; top: var(--s-5); }
@@ -212,7 +216,7 @@ html.returning #paid { display: block !important; }
           </div>
           <p id="call-copy-row" hidden><input type="text" id="call-url" readonly aria-label="The link to send"></p>
           <p class="yours-note" id="call-msg" role="status"></p>
-          <p class="yours-note">Only the numbers travel, inside the link, from your phone to theirs. The link itself never reaches Hubricon's server. It opens this page with their numbers filled in and the button to start.</p>
+          <p class="yours-note">Only the numbers travel, inside the link, after its #. The link itself never reaches Hubricon's server. It opens this page with their numbers filled in and the button to start.</p>
         </details>
       </div>
     </div>
