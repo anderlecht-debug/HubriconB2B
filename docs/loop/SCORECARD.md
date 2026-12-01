@@ -73,9 +73,9 @@ A score only counts when a fresh grader that did not see the work gave it (secti
 | Sourcing | — | — | — | — | — | — | — | — | — | — | — |
 | The call | — | — | — | — | — | — | — | — | — | — | — |
 | The call log | — | — | — | — | — | — | — | — | — | — | — |
-| / | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 3 | job 4, 2026-11-30 |
+| / | 3 | 2 | 3 | 3 | 3 | 4 | 3 | 3 | 4 | 2 | job 5, 2026-11-30 |
 | /start | — | — | — | — | — | — | — | — | — | — | — |
-| /offer | 3 | 2 | 2 | 2 | 3 | 2 | 2 | 3 | 3 | 2 | job 4, 2026-11-30 |
+| /offer | 3 | 2 | 2 | 3 | 3 | 2 | 2 | 3 | 1 | 1 | job 5, 2026-11-30 (True 1: "4–8 weeks" against the terms' 6) |
 | /money | — | — | — | — | — | — | — | — | — | — | — |
 | /reading-example | 3 | 2 | 3 | 3 | 3 | 5 | 4 | 3 | 4 | 2 | job 4, 2026-11-30 |
 | /how-it-works | — | — | — | — | — | — | — | — | — | — | — |
