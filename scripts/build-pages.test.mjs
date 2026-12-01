@@ -119,7 +119,7 @@ test("the hero sequence is the invented shop's own arithmetic, three screens, on
   assert.equal(most, pm.range[1]);
   assert.equal(most - lost, pm.range[0]);
   assert.match(before, new RegExp(`${pm.per_month} jobs × \\${usd(pm.to - pm.from)}</td><td class="money">\\+\\${usd(most)}</td>`));
-  assert.match(before, new RegExp(`${pm.assumed_lost} fewer booked × \\${usd(pm.to)}</td><td class="money">−\\${usd(lost)}</td>`));
+  assert.match(before, new RegExp(`If ${pm.assumed_lost} fewer book × \\${usd(pm.to)}</td><td class="money">−\\${usd(lost)}</td>`));
   assert.match(before, /<p class="reel-cap">Sized in dollars, <b>in writing before a price changes\.<\/b><\/p>/);
   // AFTER: one row a move, what we said beside what it made, both in the blue, a mark on each, the miss kept
   const after = screens[1][0];
@@ -132,7 +132,7 @@ test("the hero sequence is the invented shop's own arithmetic, three screens, on
     assert.equal(rows[i].mark, x.graded >= x.range[0] && x.graded <= x.range[1] ? "hit" : "miss", `${x.call}: marked by its own range`);
   }
   assert.ok(rows.some((r) => r.mark === "miss"), "a miss is shown, never hidden");
-  assert.match(after, /<th scope="col">We said<\/th><th scope="col" class="rs-ours">It made<\/th>/);
+  assert.match(after, /<th scope="col">We said<\/th><th scope="col" class="rs-ours">Measured<\/th>/);
   assert.match(after, /<p class="reel-cap">Checked on your own numbers\. <b>The miss stays\.<\/b><\/p>/);
   // FOUND: the bank file, the bill that crept up, what it costs a month
   const found = screens[2][0], up = b.crept.to - b.crept.from;
@@ -197,7 +197,7 @@ test("the invented shop says only what the code does: its calls count, its range
   // R12: the sealed range is its count times its raise, less the jobs it assumes lost at the new price
   const pm = ex.price_move;
   assert.equal(pm.per_month * (pm.to - pm.from) - pm.assumed_lost * pm.to, pm.range[0]);
-  assert.match(reel, new RegExp(`${pm.assumed_lost} fewer booked × \\$${pm.to}</td><td class="money">−\\$${pm.assumed_lost * pm.to}</td>`));
+  assert.match(reel, new RegExp(`If ${pm.assumed_lost} fewer book × \\$${pm.to}</td><td class="money">−\\$${pm.assumed_lost * pm.to}</td>`));
   for (const [p, h] of pages) assert.doesNotMatch(h, /customers say no|at worst/, p);
   // R13: every line of the bank file's screen is a kind of thing lib/bank.js finds; no duplicate-plan finder exists
   for (const [p, h] of pages) assert.doesNotMatch(h, /GPS|beside the first/, p);
