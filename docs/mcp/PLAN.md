@@ -51,12 +51,109 @@ the two disagree, with the price list's count beside it and the cost share's sou
 file; the bank reading ranks where the money goes, biggest first; the card processor's own plan
 is never on the list to cut; one dollar formatter, so the what-if and its table read alike.
 
-All three graders put the same thing between this and a 4: who owes the owner money and the regulars gone quiet. Built
-(2026-12-01) as `money_on_the_table` (`lib/mcp/money.js`, on `lib/money.js`, the same reading as hubricon.com/money): from the
-invoices export with customer names (the AI passes csv; uploaded files carry no names, so no from_upload) or names typed in,
-who owes past due and the regulars gone quiet, each with the text the owner sends himself. Nothing stored, nothing sent. A sealed, graded call cannot be shown
-on the internal test client, which never goes on the chain (`seal._internal`): it shows on a
-real client's Record.
+All three graders put the same thing between this and a 4: who owes the owner money and the
+regulars gone quiet. Built after `lib/money.js` merged: `money_on_the_table` (the same rules as
+/money, a text for each in the owner's voice, nothing stored or sent) and `money_moves` (every
+move the files support, each with a proposal already checked). A fourth grader, on the branch
+`mcp/four`, gave a high 3 (trust 3); a fifth, after it fixed the citations and ranges, a strong
+3 (breadth 4, the rest 3), on four misleading outputs and on grades that flattered themselves.
+In answer, on `mcp/four` (connector 1.5.0):
+
+- An invoicing export with no balance, paid or status column says it cannot show who owes the
+  owner, and never "nothing is past due".
+- `money_moves` ranks by the middle of each range over the next 12 months and says the low and
+  high ends too. A raise's call is the middle of its range, not its best case. A reminder round
+  leaves out invoices under 30 days past due (they often pay with no reminder) and, like a
+  regular's return, is graded `attributable` against a stated counterfactual, never `direct`.
+- `propose_move` takes the export as `invoices_csv`, reads it in memory and checks the lines a
+  proposal cites; no customer name goes into a stored proposal. "My accountant's notes" is no
+  longer read as a bank account.
+- The charges ahead include payroll runs and loan payments, with the total going out and the
+  money in at the file's pace beside them.
+- A supplier bought as needed whose share of the money in grew (rule in `CREEP_RULE`) is read
+  and proposed: ask for contractor pricing and one other quote, graded `isolated` on its share.
+- `what_my_changes_did`: every price the owner raised, and every fixed charge stopped or started,
+  with what followed. Hindsight, not proof.
+- Whole dollars are rounded, not cut; the card-fee row says how its month is counted.
+
+A sixth fresh grader, on 1.5.0, gave **4 of 5** (breadth 4, depth 3, friction 4, trust 3, wow 4):
+the first 4. What kept trust and depth at 3, and what 1.6.0 does about it:
+
+- The structured answers carry each move's low, middle and high (`usd_next_12_months`), never
+  one end of the range as "the" figure, and say the middle is a middle, not a forecast.
+- Money owed and regulars gone quiet run from $0: nobody paying is as possible as everybody,
+  so no low end assumes a recovery. The supplier's share is graded `forecast_check`, "the
+  season not taken out", never `isolated`. The look-back says what its control cannot rule out.
+- `propose_move` says when a cut is graded on the saving only, and when the statement on file
+  never shows the payee a move names.
+- What goes out counts what is bought as needed (supplies, fuel) at the file's pace, and a
+  statement passed with its own Balance column says what is left after the next payroll run
+  (the kept copy has no balance column, so `this_week` says how to get the answer).
+- `money_moves` names the surest move beside the biggest, and `this_week` says why its reading
+  leads with a smaller, surer one. `size_a_raise` names every job and the raise asked about,
+  and its tables round alike. One "recurring" total per meaning.
+
+A seventh fresh grader, on 1.6.0, gave **4 of 5** (breadth 4, depth 4, friction 4, trust 3, wow 4).
+Trust stayed at 3 on three answers that still leaned optimistic. In 1.7.0:
+
+- The payroll answer leads with what happens if nothing comes in: short by how much, and how
+  much must come in by payday. The figure at the file's pace comes second and says it counts on
+  money not yet in. A file passed with no balance column is told so.
+- Every move's range starts at $0, a bill that rose included (they can say no; the call is still
+  that it goes back). A raise's range says from how many jobs lost it goes below $0. "Surest" is
+  gone; the answer names the quickest to grade instead.
+- `propose_move` takes a newer statement as `bank_csv`, checked in memory, and its refusal asks
+  for one when a charge may be newer than the statement on file.
+- `get_lines` finds a row by date and amount, since the kept copy is sorted oldest first and its
+  line numbers can differ from the owner's own export, which the readings now say.
+
+An eighth fresh grader, on 1.7.0, gave **4 of 5** (breadth 4, depth 4, friction 3, trust 3, wow 4).
+In 1.8.0:
+
+- A supplier whose share of money in grew is "worth asking about, not a call yet": not ranked,
+  totalled or proposed, since its grade would compare different months of the year and the
+  season alone could land it. A year of statements makes it callable.
+- `money_moves` ranks firmest grade first (the bank's own record, then the invoices before and
+  after, then a stated counterfactual), then by the middle; estimates are shown to the $10. A
+  raise's break-even says it counts what comes in only. `this_week` names the next move in that
+  order.
+- Payroll paid twice a month is counted on its days; payroll on no schedule the file shows is
+  named, never left out.
+- `size_a_raise` with `from_upload` takes a what-if by job name alone, and its sentence adds up
+  to the dollar as printed. `propose_move` does not warn "the saving only" when the grade names
+  a second measure. `my_reading` says its line numbers are the kept copy's.
+
+A ninth fresh grader, on 1.8.0, gave **4 of 5** (breadth, depth, friction and wow 4; trust 3) on
+one wrong answer: `size_a_raise` from the upload, given one job by name, raised every job on
+file, and "AC" matched "Capacitor". In 1.9.0 only the named jobs are sized, names match by whole
+word (an ambiguous name is refused with the jobs on file), and the what-if never says "−$184
+less". Also: rent, a lease or a mortgage is off the list to cut and out of its total; the seal
+says a check without a kept value shows the chain is consistent with itself, and that its times
+are Hubricon's own; the raise break-even is said as a percent; `propose_move` points out an
+expected figure at the top of an uncertain range and a price graded `direct`; `this_week` names
+the largest move beside the next.
+
+A tenth fresh grader, on 1.9.0, gave **4 of 5 with every sub-score 4** (breadth, depth,
+friction, trust, wow): the bar Hagen set. Before merging, 1.9.1 fixed the three small things it
+named: `what_my_changes_did` with no change of the owner's own says what it looked for and names
+the charges that rose on him (it had said everything "held steady"); a bill that rose is shown
+as the one-figure call its proposal carries; `money_on_the_table` always says something about
+regulars. Its ideas toward a 5, not built: a typed balance for the payroll answer, a scoreboard of
+called against graded dollars in `this_week` for a real client, `today` on every tool, and a
+payee search in `get_lines`.
+
+Not done, and Hagen's to decide: keeping the statement's ending balance in the upload, so
+`this_week` can answer payroll without the statement passed again. The upload page promises
+"three columns", and the server checks for exactly them.
+
+A sealed, graded call cannot be shown on the internal test client, which never goes on the chain
+(`seal._internal`): it shows on a real client's Record. How soon Hagen answers a proposal is his
+to state; the connector promises no time.
+
+`money_on_the_table` was first built apart as `lib/mcp/money.js` (#27, merged to main the same day). The
+branch `mcp/four` built it again inside `lib/mcp/moves.js`, with money owed by age, the reminder round
+and `money_moves`; when the two met, the graded one was kept, #27's typed input (names and amounts
+typed in) and its https-only pay link carried into it, and `lib/mcp/money.js` moved to `archive/`.
 
 ## The idea in one paragraph
 

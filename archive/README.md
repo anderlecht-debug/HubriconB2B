@@ -19,3 +19,8 @@ deleted. Nothing here is deployed (`.vercelignore`), and `/teardown` redirects h
 | `welcome-loom-script.md` | `reports/welcome-loom-script.md`, the narration for `welcome.mp4`, the welcome video | Retired 2026-11-28 with Calendly: its kickoff scene circled a date on the Calendly scheduler /welcome no longer embeds. The video it narrates was already retired (above), and the Teardown it promised is killed |
 
 `/method`, `/how-it-works` and `/sample-teardown` redirect home (`vercel.json`).
+
+| File | What it was | Why it was retired |
+|---|---|---|
+| `mcp/money-2026-12-01.js` | `lib/mcp/money.js` (#27): the first `money_on_the_table`, the connector's "who owes me, and who stopped coming" | Built the same day, apart from the branch `mcp/four`, which built the tool again inside `lib/mcp/moves.js` (money owed by age, the reminder round, `money_moves`) and was graded to 4 of 5 on every score. When the two met, that one was kept; this file's typed input and https-only pay link were carried into it |
+| `mcp/money-test-2026-12-01.mjs` | `lib/mcp/money.test.mjs`, its tests | Retired with it on 2026-12-01; its cases (typed names, the https pay link, the made-up year's $1,193) run against the kept tool in `lib/mcp/moves.test.mjs`. Renamed so `node --test` does not pick it up |
