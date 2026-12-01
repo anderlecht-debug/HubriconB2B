@@ -83,7 +83,7 @@ A score only counts when a fresh grader that did not see the work gave it (secti
 | / | 3 | 2 | 3 | 3 | 3 | 4 | 3 | 3 | 4 | 2 | job 7, 2026-11-30 |
 | /start | 3 | 2 | 3 | 2 | 2 | 3 | 4 | 3 | 3 | 2 | job 9 before-grade, 2026-11-30 (on #33) |
 | /offer | 3 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 4 | 2 | job 11, 2026-11-30 (#35, draft) |
-| /money | 3 | 3 | 3 | 3 | 3 | 4 | 4 | 2 | 3 | 2 | job 18, 2026-12-01 (#44, draft) |
+| /money | 3 | 2 | 3 | 3 | 3 | 4 | 4 | 2 | 4 | 2 | job 26 before-grade, 2026-12-01 (#44) |
 | /reading-example | 3 | 2 | 3 | 3 | 3 | 5 | 4 | 3 | 4 | 2 | job 4, 2026-11-30 |
 | /how-it-works | — | — | — | — | — | — | — | — | — | — | — |
 | /case-study | — | — | — | — | — | — | — | — | — | — | — |
