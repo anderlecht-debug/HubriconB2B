@@ -11,6 +11,7 @@
 // none carries a file or a typed number; the upload is below it and runs only for a buyer the
 // server has said is paid, and a bank file or invoices go up only as lib/bank.js's rewrite.
 import * as start from "/lib/start.js";
+import { smsLink } from "/lib/money.js";
 
 const $ = (id) => document.getElementById(id);
 const html = document.documentElement;
@@ -186,7 +187,37 @@ function fillForm(input) {
   if ((input?.jobs || []).slice(2).some((j) => j.price || j.perMonth || j.name)) { $("more-jobs").hidden = false; $("add-job").hidden = true; }
 }
 
-pricesZone.addEventListener("input", () => {
+// ------------------------------------------------------------- the call link --
+// Hagen types the numbers the owner says aloud, then texts them to the owner's phone as one link
+// that opens this page filled (lib/start.js callHash). They ride after "#", which no server sees.
+let fromCall = false;         // opened from that link
+let editedHere = false;       // a number changed since, so the words stop saying "in your link"
+const onCall = () => fromCall && !editedHere && !fileRead();
+function callUrl() {
+  if (!/^(www\.)?hubricon\.com$/.test(location.hostname)) {
+    $("call-msg").textContent = "Open hubricon.com/start to text a link: this address would not open on their phone.";
+    return null;
+  }
+  try { return `https://www.hubricon.com${location.pathname}${start.callHash(readForm())}`; }
+  catch (err) { $("call-msg").textContent = err.message; return null; }
+}
+function showCallUrl(url) { $("call-url").value = url; $("call-copy-row").hidden = false; $("call-msg").textContent = ""; }
+$("call-text").addEventListener("click", () => {
+  const url = callUrl();
+  if (!url) return;
+  showCallUrl(url);
+  location.href = smsLink(start.callText(url), $("call-to").value);
+});
+$("call-copy").addEventListener("click", async () => {
+  const url = callUrl();
+  if (!url) return;
+  showCallUrl(url);
+  try { await navigator.clipboard.writeText(start.callText(url)); $("call-copy").textContent = "Copied: paste it into a text"; }
+  catch { $("call-url").select(); $("call-copy").textContent = "Select the link above and copy it"; }
+});
+
+pricesZone.addEventListener("input", (e) => {
+  if (fromCall && e.target.closest?.(".yours-fields") && e.target.id !== "call-to") editedHere = true;
   const had = Boolean(pricesM);
   draw();
   if (Boolean(pricesM) !== had && view !== "numbers") show(view);
@@ -201,11 +232,12 @@ function draw() {
   model = !bankM && !invM && rcNow && (files.shopify_products || files.fee_preview) ? start.readingModel(rcNow, files, { costShare, pick }) : null;
   if (model) pick = model.pick;
   pricesM = start.pricesModel(readForm());
+  if (onCall()) pricesM = start.saidOnCall(pricesM);
 
   const head = bankM ? bankM.headline : invM ? invM.headline : model ? model.headline : start.HEADLINES.prices;
   // the money word in the five numbers' headline is the copy's one blue word
   $("numbers-head").innerHTML = head === start.HEADLINES.prices ? esc(head).replace(/ keep\.$/, ' <span class="money">keep</span>.') : esc(head);
-  $("numbers-line").textContent = bankM ? start.LINES.bank : invM ? start.LINES.invoices : model ? start.LINES.store : start.LINES.prices;
+  $("numbers-line").textContent = bankM ? start.LINES.bank : invM ? start.LINES.invoices : model ? start.LINES.store : onCall() ? start.LINES.call : start.LINES.prices;
   // a bank file leads with what goes out on repeat, when that is at least a year of the fee
   const lead = bankM ? start.yearLead(start.repeatModel(bankM.analysis, { fileEnd: bankM.lastDate })) : null;
   $("b-year").hidden = !lead;
@@ -238,9 +270,14 @@ function draw() {
     $("prices-table").innerHTML = table(pricesM.table.head, pricesM.table.rows);
     $("prices-note").textContent = pricesM.note;
   }
+  $("prices-src").textContent = onCall() ? "Estimates, from the numbers in your link" : "Estimates, from the numbers you typed";
+  // opened from the call link: what it is, and the sum above the button
+  $("from-call").hidden = !(onCall() && pricesM);
+  $("from-call-sum").textContent = onCall() ? start.callSum(pricesM) : "";
 
   // the first calls
-  const calls = start.firstMoves({ bank: bankM, prices: pricesM, invoices: invM });
+  const moves = start.firstMoves({ bank: bankM, prices: pricesM, invoices: invM });
+  const calls = onCall() ? start.saidOnCall(moves) : moves;
   $("calls").hidden = !calls.length;
   $("calls-list").innerHTML = calls.map((c) => `<li>${esc(c.text)} <span class="tone">${esc(c.grade)}</span></li>`).join("");
   place();
@@ -314,7 +351,7 @@ async function keepReading() {
   try {
     await idbDo("readwrite", (s) => s.put({
       files: Object.entries(files).map(([kind, f]) => (READ_ONLY.has(kind) ? { kind, name: f.name, parsed: f.parsed } : { kind, name: f.name, text: f.text })),
-      prices: readForm(), costShare, pick, platform: platformNow(), route: routeNow(), saved_at: Date.now(),
+      prices: readForm(), fromCall: onCall(), costShare, pick, platform: platformNow(), route: routeNow(), saved_at: Date.now(),
     }, IDB.key));
     return true;
   } catch { return false; }
@@ -338,6 +375,7 @@ async function restore(rec) {
     if (got.kind && !READ_ONLY.has(got.kind)) files[got.kind] = { name: f.name, text: f.text, parsed: got.parsed };
   }
   if (rec.prices) fillForm(rec.prices);
+  fromCall = rec.fromCall === true;   // numbers from the call link keep saying so after the card page
   costShare = rec.costShare ?? null;
   pick = rec.pick ?? null;
   if (costShare != null) $("cost").value = String(Math.round(costShare * 1000) / 10);
@@ -475,6 +513,16 @@ async function begin() {
   const from = fromAddress ? "address" : keptPaid?.id ? "paid" : keptSession?.id ? "stored" : null;
   if (id) return checkPayment(id, from);
   if (params.get("cancelled") === "1") return leftCardPage();
+  // opened from the link Hagen texted on the call: his numbers, filled, the button first
+  const link = start.readCallHash(location.hash);
+  if (link && !link.broken) {
+    fromCall = true;
+    html.classList.add("from-call");
+    fillForm(link.input);
+    draw();
+    return show("numbers");
+  }
+  if (link?.broken) $("prices-live").textContent = "This link arrived incomplete or changed. Ask for it again, or type your numbers here.";
   await recallReading();   // deletes a kept reading older than a day; shows nothing
   show("arrive");
 }
