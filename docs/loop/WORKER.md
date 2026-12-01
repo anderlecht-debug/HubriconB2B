@@ -65,6 +65,8 @@ NEVER
   a connector. The guard hook refuses these; do not try to get around it.
 - Send any message outside this machine, spend money, or touch a client's data.
 - Put a call list or a person's phone number in git. Lists go in leads/, which is gitignored.
+- On Windows Git Bash, prefix gh commands whose title or body starts with "/" with
+  MSYS_NO_PATHCONV=1, or "/offer" becomes "C:/Program Files/Git/offer".
 - Claim a client, a result or a number that has not been measured. Never announce an absence.
 ````
 

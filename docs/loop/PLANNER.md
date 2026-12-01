@@ -27,6 +27,14 @@ You wake when a worker's `HUBRICON-LOOP-REPORT` arrives, or on the two-hour fall
    A worker should never need to ask what you meant.
 6. **Go idle.** The next report wakes you.
 
+## When no sessions are open
+
+If `ListAgents` shows no other session, the planner runs workers as background subagents
+(the Agent tool, general-purpose), one per job, each given the filled-in `WORKER.md` prompt.
+They report by returning their `HUBRICON-LOOP-REPORT` as their final message instead of
+SendMessage. At most four run at once. A worker that cannot spawn its own fresh graders says so,
+and the planner spawns them.
+
 ## Limits
 
 - **Open drafts:** at 8 open loop PRs, no new PRs. Workers improve existing drafts, grade
