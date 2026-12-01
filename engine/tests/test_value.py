@@ -181,7 +181,8 @@ MONTH_ROWS = [
      "attributed_usd": 870.0, "disputed_usd": 0, "moves": [
          {"directive_id": "d4", "verdict": "measured", "usd": 870.0, "attribution": "attributable"}]},
 ]
-YES = {"id": "c1", "retainer_started_at": "2026-07-01T00:00:00Z", "monthly_fee_usd": 6000, "free_months": 1}
+YES = {"id": "c1", "retainer_started_at": "2026-07-01T00:00:00Z", "monthly_fee_usd": 6000, "free_months": 1,
+       "plan": "retainer"}
 
 
 def test_proven_since_day_one_is_the_closed_months_once_there_are_any():

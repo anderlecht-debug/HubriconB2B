@@ -478,11 +478,15 @@ class Pass:
                 continue
             age = (now - start).days
             amazon = (c.get("platform") or "amazon") in ("amazon", "both")
+            # The downsell is a smaller door beside Managed Profit's $6,000, and the
+            # files letter names that fee: both only where its terms hold
+            # (selfserve.plan_of), never to a 'retainer' row that is only the default.
+            managed = selfserve.is_managed(c, call)
             if (age >= DOWNSELL_AFTER_DAYS and "downsell" not in touches and amazon
-                    and (c.get("plan") or "retainer") == "retainer" and lifecycle.may_send(stage, "downsell")):
+                    and managed and lifecycle.may_send(stage, "downsell")):
                 self._reonboard(c, "downsell", stage=stage)
             elif age >= FILES_AFTER_DAYS and "files" not in touches and lifecycle.may_send(stage, "files"):
-                self._reonboard(c, "files", stage=stage)
+                self._reonboard(c, "files", stage=stage, managed=managed)
             elif age >= NUDGE_AFTER_DAYS and "nudge" not in touches and lifecycle.may_send(stage, "nudge"):
                 self._reonboard(c, "nudge", stage=stage)
 
@@ -516,7 +520,7 @@ class Pass:
             else:
                 self.warnings.append(f"Agreed letter to {c['contact_email']} not sent: {why}.")
 
-    def _reonboard(self, client: dict, kind: str, stage: str | None = None) -> None:
+    def _reonboard(self, client: dict, kind: str, stage: str | None = None, **ctx) -> None:
         if self.dry:
             self.say(f"[dry] would send {kind} to {client['contact_email']}")
             return
@@ -524,7 +528,7 @@ class Pass:
             return      # no link is minted for an email that cannot go
         token = onboarding.mint_token(self.db, client["id"], f"{kind} link", rotate=False)
         link = f"{onboarding.INTAKE_BASE_URL}/intake?t={token}"
-        if self._touch(client, kind, link, stage=stage):
+        if self._touch(client, kind, link, stage=stage, **ctx):
             self.say(f"Sent {kind} email to {client['contact_email']} (no uploads yet).")
 
     def _can_send(self, client: dict, kind: str) -> bool:
@@ -800,7 +804,7 @@ class Pass:
 
     @staticmethod
     def _first_read_letter(memo: str, missing: list[str], stage: str, extra: list[str] | None = None,
-                           opening: str | None = None, card: bool = False) -> str:
+                           opening: str | None = None, card: bool = False, managed: bool = True) -> str:
         """Issue 001's letter, told where the client stands and what the read
         could not see. The stock line "Nothing needs your decision this period
         — the watch continues either way" is true of a client mid-service and
@@ -821,9 +825,12 @@ class Pass:
                    "before anything in your account changes. Moves inside your standing yes go live when the "
                    "notice's window closes unless you say no; anything else waits for your yes. If the notice "
                    "does not reach you, nothing in it goes live.")
-        else:
+        elif managed:
             nxt = ("Nothing in this read changes anything in your account. Moves are made only after you say yes "
                    "to Managed Profit, and each is listed with its expected dollars before it goes live.")
+        else:
+            # Neither plan's terms hold (selfserve.plan_of): say only what is true of every Record.
+            nxt = "Nothing in this read changes anything in your account."
         stock = "Nothing needs your decision this period — the watch continues either way."
         if opening:
             hello = re.search(r"^Dear [^\n]*,\n", memo, flags=re.M)
@@ -895,9 +902,15 @@ class Pass:
         channel = channel or channels.client_channel(c) or "amazon"
         call = lifecycle.call_at(self.db, c["id"])
         stage = lifecycle.stage(c, call)
-        # The card plan's letter is the template's: the narrator is briefed on
-        # Managed Profit, whose moves are made for the client in their account.
-        card = selfserve.is_self_serve(c)
+        # Only Managed Profit's letter is narrated (selfserve.plan_of): the narrator
+        # is briefed on it, whose moves are made for the client in their account.
+        # The card plan's is the template's, and its next step is the owner's to
+        # take; so is an unknown plan's once agreed (no mandate: every move is the
+        # owner's). An unknown plan before a yes is told only that nothing changes,
+        # since no move is sent before a yes (issue.issue_drafts).
+        plan = selfserve.plan_of(c, call)
+        managed = plan == selfserve.MANAGED
+        card = plan == selfserve.CARD or (not managed and stage == "agreed")
         run_id = cli._run_models(self.db, c, set(cli.ALL_MODELS), 20000, 42, channel=channel)
         findings = self._shopify_findings(c, cli, run_id) if channel == "shopify" else None
         drafted = cli._draft_for_run(self.db, c, run_id)
@@ -911,7 +924,7 @@ class Pass:
         deltas = period_deltas(margins)
         memo = build_memo(company, first_name, deltas, [], [], elasticity, 0.0, 0, issue_number=issue_no,
                           channel=channel, card=card)
-        if narrate.available() and not card:
+        if narrate.available() and managed:
             outputs = cli._load_outputs(self.db, run_id)
             try:
                 facts = narrate.build_facts(
@@ -928,7 +941,8 @@ class Pass:
                 print(f"  narrated letter skipped: {err}")
         extra = self._shopify_extras(findings, margins, drafted) if channel == "shopify" else []
         memo = self._first_read_letter(memo, missing, stage, extra=extra,
-                                       opening=self._platform_opening(channel, siblings), card=card)
+                                       opening=self._platform_opening(channel, siblings), card=card,
+                                       managed=managed)
 
         video_path = None
         with tempfile.TemporaryDirectory() as tmp:
@@ -965,6 +979,7 @@ class Pass:
         reads = ({channel: issue_no, **{x: n for x, n in (siblings or {}).items() if n}} if both else None)
         sent = (self._touch(c, "teardown_ready", PORTAL_URL, force=True, stage=stage, call_at=call,
                             missing=missing if email_missing is None else email_missing, card_plan=card,
+                            managed_plan=managed,
                             **({"reads": reads} if reads else {}))
                 if notify else False)
         outbound.log_event(self.db, "teardown_delivered", client_id=c["id"],
@@ -1161,6 +1176,16 @@ class Pass:
             # at draft, no gate, nothing voided or refunded, and none of the
             # guarantee's letters, which would each say something untrue here.
             if selfserve.is_self_serve(c):
+                continue
+            # Managed Profit's machinery (the free months, the month that must clear
+            # its fee, the letters) holds only where its terms do (selfserve.plan_of).
+            # A 'retainer' row made since 28 November 2026 is the column's default,
+            # not a yes to it: nothing is started, judged or written to them here.
+            if not selfserve.is_managed(c):
+                if c.get("stripe_subscription_id"):
+                    self.warnings.append(
+                        f"{company}: a Stripe subscription is on file but the row is not on Managed Profit's terms "
+                        f"(selfserve.plan_of), so no month gate ran. Look at it by hand before any invoice goes.")
                 continue
             if c.get("stripe_subscription_id"):
                 try:

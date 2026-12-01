@@ -82,14 +82,19 @@ def close_veto_windows(db, client: dict, channel: str, dry: bool = False) -> dic
     """
     now = _now()
     out = {"auto_approved": 0, "lapsed": 0}
+    # Silence is a yes only inside Managed Profit's standing mandate, which holds
+    # only where its terms do (selfserve.plan_of). For anyone else a move notified
+    # as "standing" is read as what it is for them: waiting for a yes.
+    holds = selfserve.managed_plan(db, client)
 
     ready = (db.table("directives")
              .select("id, action_text, mandate, veto_closes_at, notified_at, issued_at")
              .eq("client_id", client["id"]).eq("channel", channel).eq("status", "issued")
              .execute().data)
     for d in ready:
+        mandate = d.get("mandate") if holds or d.get("mandate") != "standing" else "explicit"
         # notified_at is the proof we told them. Without it the window is void.
-        if d.get("mandate") == "standing" and d.get("notified_at") and d.get("veto_closes_at") \
+        if mandate == "standing" and d.get("notified_at") and d.get("veto_closes_at") \
                 and datetime.fromisoformat(str(d["veto_closes_at"])) <= now:
             if not dry:
                 db.table("directives").update({
@@ -99,7 +104,7 @@ def close_veto_windows(db, client: dict, channel: str, dry: bool = False) -> dic
                 }).eq("id", d["id"]).execute()
             out["auto_approved"] += 1
             continue
-        if d.get("mandate") == "explicit" and d.get("issued_at") \
+        if mandate == "explicit" and d.get("issued_at") \
                 and datetime.fromisoformat(str(d["issued_at"])) <= now - timedelta(days=EXPLICIT_LAPSE_DAYS):
             if not dry:
                 db.table("directives").update({
@@ -163,10 +168,12 @@ def issue_drafts(db, client: dict, channel: str, portal_url: str,
         return {"issued": 0, "notified": False, "held": len(drafts), "ranking": None, "order": [],
                 "gated": stage}
     mandate = load_mandate(db, client["id"])
-    # The card plan (selfserve.py): Hubricon holds no seat in the store and makes
-    # no move, so nothing is standing. Every move waits for the owner to make it,
-    # no window ever opens on silence, and the notice says so.
-    card = selfserve.is_self_serve(row)
+    # A standing mandate is Managed Profit's (terms §6), and holds only where its
+    # terms do (selfserve.plan_of). The card plan, and a row whose plan is unknown
+    # (a 'retainer' default made since 28 November 2026), have none: Hubricon makes
+    # no move for them, so nothing is standing. Every move waits for the owner to
+    # make it, no window ever opens on silence, and the notice says so.
+    card = not selfserve.is_managed(row)
     if card:
         mandate = selfserve.no_standing(mandate)
     # A directive drafted as "standing" is only standing if THIS client's
@@ -317,11 +324,11 @@ def overdue_executions(db, client: dict, channel: str, today=None) -> list[dict]
     The client was told this would go live in their first week. Nothing tracked
     whether it did, so the only way a slip surfaced was the client noticing.
 
-    Never for the card plan (selfserve.py): the owner makes every move and says
-    yes when they have, so an approved move is already made and nobody at
-    Hubricon has anything to execute."""
+    Only on Managed Profit (selfserve.plan_of). On the card plan, or with the plan
+    unknown, the owner makes every move and says yes when they have, so an
+    approved move is already made and nobody at Hubricon has anything to execute."""
     from datetime import date as _date
-    if selfserve.on_card_plan(db, client):
+    if not selfserve.managed_plan(db, client):
         return []
     today = today or _date.today()
     rows = (db.table("directives")

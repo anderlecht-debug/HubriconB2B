@@ -290,7 +290,8 @@ def test_the_measured_figure_carries_no_first_month_clock():
     ledger = {"value_total": 420.0, "as_of": date.today().isoformat()}
     card = value.proven_from(_client(retainer_started_at=date.today().isoformat()), ledger, [])
     assert card["label"] == value.MEASURED_LABEL and card["usd"] == 420.0
-    held = value.proven_from(_client(plan="retainer", retainer_started_at=date.today().isoformat()), ledger, [])
+    held = value.proven_from(_client(plan="retainer", created_at="2026-10-01T00:00:00+00:00",
+                                   retainer_started_at=date.today().isoformat()), ledger, [])
     assert "your first month closes" in held["label"]
 
 

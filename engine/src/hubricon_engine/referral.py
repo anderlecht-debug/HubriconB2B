@@ -165,10 +165,11 @@ def ask_if_due(db, client: dict, ledger: dict, claims: list[dict], send: bool) -
     """The blocks to append to this Issue's email, or []. Mints the consent
     token only when the mail will actually go, so a rehearsal leaves no
     stray links behind."""
-    if selfserve.is_self_serve(client):
+    if not selfserve.managed_plan(db, client):
         # The ask is written for the old offer: it prices the reward as "your
-        # free month" and promises "your next month is on us". The card plan
-        # has neither, and nothing here credits a card subscription.
+        # free month" and promises "your next month is on us" (terms §9). Only
+        # Managed Profit has either (selfserve.plan_of): not the card plan, and
+        # not a row whose plan is unknown; nothing here credits anyone else.
         return []
     consents = db.table("consents").select("*").eq("client_id", client["id"]).execute().data
     if not ask_due(ledger, claims, consents) or touched(db, client["id"]):

@@ -284,8 +284,10 @@ def proven_from(client: dict, ledger: dict, months: list[dict] | None, today: da
                 # once dollars came off, so they are offered only while none have.
                 "by_attribution": tiers if not disputed else None}
     # "your first month closes ..." is the guarantee's clock: the day a month
-    # is judged against the fee. The card plan has no such day.
-    phrase = None if (client.get("plan") or "") == "self_serve" else _close_phrase(close, today)
+    # is judged against the fee. Only Managed Profit has such a day
+    # (selfserve.plan_of): not the card plan, and not a row whose plan is unknown.
+    from .selfserve import is_managed
+    phrase = _close_phrase(close, today) if is_managed(client) else None
     return {"usd": round(float(ledger.get("value_total") or 0), 2), "basis": "measured",
             "label": MEASURED_LABEL + (f" · {phrase}" if phrase else ""),
             "as_of": ledger.get("as_of") or today.isoformat(),

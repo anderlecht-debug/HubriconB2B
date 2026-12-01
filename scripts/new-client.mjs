@@ -16,7 +16,10 @@
  *
  * The emails follow the journey (engine/src/hubricon_engine/lifecycle.py):
  *   call_prep  before the call: what it is, what to have ready, and the
- *              upload link as an option, never a condition
+ *              upload link as an option, never a condition. Drafted and sent
+ *              only for a client on Managed Profit's terms (managedTerms: a
+ *              row made or started before 28 November 2026), since it says
+ *              the call is booked and names that plan's fee
  *   nudge      after the call: the upload page again
  *   files      after the call: the export list in full
  * The yes is recorded with `hubricon retainer`, which sends the letter that
@@ -65,6 +68,27 @@ export function exportsFor(platform) {
     return [...AMAZON_EXPORTS.map((e) => `Amazon — ${e}`), ...SHOPIFY_EXPORTS.map((e) => `Shopify — ${e}`), COSTS];
   }
   return [...AMAZON_EXPORTS, COSTS];
+}
+
+/* Which plan's terms hold: the rule of planOf (PR #40, portal.html) and the engine's
+   selfserve.plan_of. Managed Profit's hold only for a 'retainer' row made,
+   or started, before 28 November 2026, and, until the yes is recorded, with a call on the
+   books. A row made since is the column's default, not a booking: call_prep says "Your call
+   is booked" and names Managed Profit's fee, so it is drafted and sent only where both are true. */
+const MANAGED_BEFORE_DAY = "2026-11-28";
+const MANAGED_BEFORE_AT = Date.parse("2026-11-28T06:00:00Z");
+export function managedTerms(client, call) {
+  if (!client || client.plan !== "retainer") return false;
+  const madeBefore = !!client.created_at && Date.parse(client.created_at) < MANAGED_BEFORE_AT;
+  const startedBefore = !!client.retainer_started_at && String(client.retainer_started_at).slice(0, 10) < MANAGED_BEFORE_DAY;
+  if (!madeBefore && !startedBefore) return false;
+  const status = String(client.status || "pending").toLowerCase();
+  const yes = !!client.retainer_started_at || ["active", "past_due", "churned", "declined"].includes(status);
+  return yes || !!call;
+}
+/** The kinds that may be drafted for this client: call_prep only on Managed Profit's terms. */
+export function draftable(client, call) {
+  return EMAIL_KINDS.filter((k) => k !== "call_prep" || managedTerms(client, call));
 }
 
 const OFFER =
@@ -194,7 +218,7 @@ async function main() {
 
   let { data: client, error: findError } = await db
     .from("clients")
-    .select("id, company_name, contact_name, status, platform, retainer_started_at")
+    .select("id, company_name, contact_name, status, platform, retainer_started_at, plan, created_at")
     .eq("contact_email", email)
     .maybeSingle();
   if (findError) {
@@ -217,7 +241,7 @@ async function main() {
     const insert = { contact_email: email, status: "pending", platform: args.platform ?? "amazon" };
     if (args.company) insert.company_name = args.company;
     if (args.name) insert.contact_name = args.name;
-    const { data, error } = await db.from("clients").insert(insert).select("id, company_name, platform, status").single();
+    const { data, error } = await db.from("clients").insert(insert).select("id, company_name, platform, status, retainer_started_at, plan, created_at").single();
     if (error) {
       console.error("Client creation failed:", error.message);
       process.exit(1);
@@ -228,8 +252,16 @@ async function main() {
 
   // Where they stand, the way lifecycle.py reads it: what may be sent depends on it.
   const { data: bookings } = await db.from("bookings").select("starts_at, event_type, created_at").eq("client_id", client.id);
-  const where = stage(client, callAt(bookings ?? []));
+  const call = callAt(bookings ?? []);
+  const where = stage(client, call);
   console.log(`Stage: ${where}.`);
+  const kinds = draftable(client, call);
+  if (args.send && !kinds.includes(args.send)) {
+    // Not even with --force: the email would say a call is booked and name terms that do not hold.
+    console.error(`A ${args.send} email says a call is booked and names Managed Profit's terms, which hold only for a ` +
+      "client who booked or agreed before 28 November 2026. This client is not one, so it is not sent.");
+    process.exit(1);
+  }
   if (args.send && !maySend(where, args.send) && !args.force) {
     console.error(`A ${args.send} email is not sent at the ${where} stage (lifecycle.py). Add --force if you mean to.`);
     process.exit(1);
@@ -283,11 +315,11 @@ Upload link (valid ${TOKEN_LIFETIME_DAYS} days, not stored anywhere — copy it 
       process.exit(1);
     }
   } else {
-    for (const [kind, spec] of Object.entries(EMAILS)) {
+    for (const [kind, spec] of Object.entries(EMAILS).filter(([k]) => kinds.includes(k))) {
       const note = maySend(where, kind) ? "" : `  (not for the ${where} stage)`;
       console.log(`${spec.when}${note}\n${RULE}\nSubject: ${spec.subject}\n\n${renderText(spec)}\n${RULE}\n`);
     }
-    console.log("Add `--send call_prep` (or nudge / files) to deliver one through Resend instead.");
+    console.log(`Add --send with one of ${kinds.join(", ")} to deliver one through Resend instead.`);
   }
 }
 

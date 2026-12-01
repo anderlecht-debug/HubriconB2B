@@ -103,11 +103,17 @@ def test_the_downsell_email_goes_once_at_day_14_to_an_amazon_seller_only(monkeyp
     monkeypatch.setattr(operator.Pass, "_agreed_letters", lambda self: None)
     old = (date.today() - timedelta(days=15)).isoformat() + "T00:00:00Z"
     db = FakeDB(
-        clients=[{"id": "a", "contact_email": "a@x.com", "status": "pending", "platform": "amazon", "created_at": old},
-                 {"id": "s", "contact_email": "s@y.com", "status": "pending", "platform": "shopify", "created_at": old},
+        # "a" and "s" booked before 28 Nov 2026 (Managed Profit's terms hold, selfserve.plan_of);
+        # "n" is a 'retainer' row made since, the column's default: no $6,000 door to downsell from.
+        clients=[{"id": "a", "contact_email": "a@x.com", "status": "pending", "platform": "amazon", "plan": "retainer",
+                  "created_at": "2026-10-01T00:00:00Z"},
+                 {"id": "s", "contact_email": "s@y.com", "status": "pending", "platform": "shopify", "plan": "retainer",
+                  "created_at": "2026-10-01T00:00:00Z"},
+                 {"id": "n", "contact_email": "n@w.com", "status": "pending", "platform": "amazon", "plan": "retainer",
+                  "created_at": "2026-11-28T06:00:00Z"},
                  {"id": "r", "contact_email": "r@z.com", "status": "pending", "platform": "amazon", "plan": "recovery",
                   "created_at": old}],
-        bookings=_calls(old, "a", "s", "r"),
+        bookings=_calls(old, "a", "s", "r", "n"),
         uploads=[],
         client_touches=[{"client_id": "a", "kind": "welcome", "sent_at": old},
                         {"client_id": "a", "kind": "nudge", "sent_at": old},
@@ -115,10 +121,14 @@ def test_the_downsell_email_goes_once_at_day_14_to_an_amazon_seller_only(monkeyp
                         {"client_id": "s", "kind": "welcome", "sent_at": old},
                         {"client_id": "s", "kind": "nudge", "sent_at": old},
                         {"client_id": "r", "kind": "welcome", "sent_at": old},
-                        {"client_id": "r", "kind": "nudge", "sent_at": old}],
+                        {"client_id": "r", "kind": "nudge", "sent_at": old},
+                        {"client_id": "n", "kind": "welcome", "sent_at": old},
+                        {"client_id": "n", "kind": "nudge", "sent_at": old},
+                        {"client_id": "n", "kind": "files", "sent_at": old}],
     )
     operator.Pass(db, send=False, dry=False).nudges()
     assert ("a", "downsell") in sent
+    assert ("n", "downsell") not in sent                                   # not on Managed Profit's terms
     assert ("s", "files") in sent and ("s", "downsell") not in sent        # Shopify has no smaller door
     assert ("r", "files") in sent and ("r", "downsell") not in sent        # already on it
 
