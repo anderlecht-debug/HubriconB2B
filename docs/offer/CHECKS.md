@@ -83,12 +83,17 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   amounts under $25, round amounts under $100, and two payments naming two different account
   numbers at the payee are left out, and so are lead services (they bill per lead) and cities and
   counties (a permit per job). A supply house is held closer: nothing under $250, the same day
-  only under $500.
+  only under $500. A refund of the same amount from the same company, under any of its names on
+  the statement, means nothing is owed.
 - **Fixed costs per job**: the charges that come back on their own at a regular interval, with
   payroll, people paid by Zelle or cheque on a schedule (most often techs, named so the owner can
   say otherwise), parts suppliers, lead services, taxes, loan and credit-line payments (debt,
   named apart) and charges that stopped before the statement ends left out, over the jobs a month
-  in the months both files cover. It needs 2 months of statement: on a shorter one, rent and insurance
+  in the months both files cover. Online lenders (OnDeck, BlueVine and the like) are loans, and a
+  card issuer paid from checking (Capital One, Amex, Chase Card) is a card bill, never a fixed
+  cost. Two payments of different amounts are not yet a fixed charge. Plan and membership
+  billings (an autopay charge) are not jobs: the visits carry the fixed costs, and the plans are
+  said apart. It needs 2 months of statement: on a shorter one, rent and insurance
   show once and are never read as fixed, so the check and `check_a_deal` say so instead. A number worth knowing, never ranked as money to win, because a tune-up sold to
   find repairs is paid for by the repairs.
 - **The invoices' shape**: the checks that count or price jobs refuse a line-item export (a tenth
@@ -108,7 +113,9 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
 - **Weekend price**: service-sized jobs (a weekday middle within the lower three quarters of all
   invoices) dated on a weekend whose middle price is within 2% of the same job's weekday middle or
   below it. Memberships, plans, scheduled big work (a repipe dated on a Saturday) and jobs already
-  sold as after-hours or emergency work are left out.
+  sold as after-hours or emergency work are left out. A shop whose Saturdays run like a weekday
+  (half a weekday's jobs or more) has only its Sundays read, and the answer says how many Sundays
+  already carry an after-hours charge.
 - **Credits given**: amounts below zero in the invoices, and invoices written off as bad debt, said
   apart, with what their own descriptions say (a blank job column falls back to the next text
   column, Summary or Memo). A written-off invoice is read as billed (the work was done) and given back, and the kept
@@ -125,13 +132,15 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   The answer names the suppliers it counted (supply houses the bank cuts short, "SUPP", "DIST",
   "WHSL", and the electrical and plumbing houses included; `materials_payees` adds to them), the
   people paid on a schedule it did not, what the statement pays by cheque and card bill (parts
-  bought that way are not in materials), and the deposits it left out of money earned: an
-  insurance claim, a rebate or a tax refund, and a deposit far bigger than its payer's usual.
+  bought that way are not in materials), the deposits it left out of money earned (an insurance
+  claim, a rebate, a refund), and the deposits far bigger than their payer's usual, which stay in
+  (a batch of customers' cheques looks like a truck sold) and are named so the owner can say.
 - **Lead cost**: payees that are lead services or ad platforms, by the payee or by the line
   ("GOOGLE *ADS…" is keyed as Google). What they cost is worth knowing; it counts as money to win
   only when the owner's own count of jobs per service shows a job won costs more than an average
   invoice brings in (installs and builder work included, the most generous test, and said so).
-  Each service with a count gets its share of an average invoice. A count that matches no service
+  Each service with a count gets its share of an average invoice. A service last charged over 45
+  days before the statement ends is said apart as stopped; a year is twelve of the monthly figure. A count that matches no service
   is said, never dropped.
 - **Slow months**: whole months under two thirds of the busiest, from 6 whole months of invoices.
 - **Best, returning and late-paying customers**: from the export with names. Builders and other
@@ -142,7 +151,9 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   against the worst run of one to three whole months and this month and the next two as they ran a
   year ago. Under 3 whole months, or with no statement and no worst month given, it vouches only
   for the day of payment, and it always says the most that can be paid now. Coming months the
-  statement does not hold a year back are named as not tested. The statement on file is read
+  statement does not hold a year back are named as not tested. A charge that started since (a new
+  loan's payments) is added to every month replayed from before it; a lender's deposit in the last
+  120 days is named as money owed back; under 6 whole months the most that can be paid is not said. The statement on file is read
   unless the owner's AI says not to; a passed CSV's Balance column gives the balance.
 - **Check a deal**: `quantity` prices many of one job (a builder's 20 installs), with the share of
   a month's billable hours they take; `per_month` starts them a month apart and `rough_in_percent`
@@ -151,7 +162,10 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   Without `cost_per_hour`, it is estimated as the statement's payroll a month (techs named in
   `payroll_payees` included) over the billable hours given; in a full week without
   `usual_per_hour`, the usual take an hour is estimated from the statement's whole months. Both
-  are said to be estimates.
+  are said to be estimates. `job` puts the price against the owner's own middle price for the same
+  job on the invoices. "Back above zero" is the day the running total climbs back for good.
+- **Prices before tax**: an export with a subtotal and a tax column is read at the subtotal, as
+  prices are quoted, and says so.
 - **Line numbers**: bank line numbers are those of the copy Hubricon keeps, sorted oldest first,
   and the answer says so; each finding also gives its date and amount, which `get_lines` finds.
 
