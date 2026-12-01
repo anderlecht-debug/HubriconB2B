@@ -66,7 +66,10 @@ ANSWER = {
     "one_licence": 2, "owner_in_name": 2, "class_b": 1, "local_number": 1, "toll_free": -2,
     "family_owned": 1, "open_24_7": 0, "dispatch_staff": -2, "hiring_page": -2, "many_locations": -2,
 }
-NEED = {"maintenance_plan": 2, "commercial_work": 1, "older_licence": 1, "financing": -1}
+NEED = {"maintenance_plan": 2, "commercial_work": 1, "older_licence": 1, "financing": -1,
+        # size proxies, added 2026-11-30 before the metro list was read (planner, job 1 addendum): a shop too
+        # small for a 5% raise to clear $1,000 a month is a poor fit however likely it is to answer [inference]
+        "class_a": 1, "two_licences": 1}
 # Points are log-odds-like (1 point ~ 0.5 log-odds, stein-estimation-scientist), each signal -2..+2,
 # so they add. The caller sees only A/B/C; no percentage until the call log calibrates one.
 ANSWER_CUTS, NEED_CUTS = (2, 5), (1, 3)       # C below the first cut, A at or above the second
@@ -345,6 +348,12 @@ def score(b: dict, rank: float | None, site: dict | None) -> dict:
         a += ANSWER["owner_in_name"]; why_a.append("licence holder's name is in the business name [measured]")
     if any(s.startswith("B") for s in b["subtypes"]) and not any(s.startswith("A") for s in b["subtypes"]):
         a += ANSWER["class_b"]; why_a.append("class B licence, capped at 25 tons: smaller jobs [measured; size is inference]")
+    if any(s.startswith("A") for s in b["subtypes"]):
+        n += NEED["class_a"]
+        why_n.append("class A licence, no tonnage cap: bigger jobs, more likely to clear the fee [measured; size is inference]")
+    if len(b["licences"]) == 2:
+        n += NEED["two_licences"]
+        why_n.append("two licence holders under this name: more than one licensed person, more likely to clear the fee [measured; size is inference]")
     if rank is not None and rank <= 0.5:
         n += NEED["older_licence"]
         why_n.append(f"licence older than {min(99, round((1 - rank) * 100))}% of the metro's other A/C contractors "
@@ -387,7 +396,7 @@ def two_second_line(row: dict) -> str:
     tags = (("holder's name", "owner's own name"), ("one A/C licence", "one licence"), ("toll-free", "toll-free only"),
             ("dispatch", "has dispatch"), ("hiring", "hiring"), ("several locations", "several locations"),
             ("maintenance plan", "sells plans"), ("commercial", "commercial"), ("older than", "long-licensed"),
-            ("financing", "offers financing"))
+            ("financing", "offers financing"), ("class A licence", "class A"), ("two licence holders", "two licensed"))
     text = " ".join(row["why_answer"] + row["why_need"])
     return ", ".join(t for k, t in tags if k in text) or "no strong signal"
 

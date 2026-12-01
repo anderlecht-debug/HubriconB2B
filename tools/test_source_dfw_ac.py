@@ -261,7 +261,7 @@ class Scores(unittest.TestCase):
     def test_points_stay_small_and_scores_stay_apart(self):
         for w in list(s.ANSWER.values()) + list(s.NEED.values()):
             self.assertLessEqual(abs(w), 2)
-        self.assertEqual(s.score(by_key()["invented cooling|ROCKWALL"], 1.0, None)["need"], 0)
+        self.assertEqual(s.score(by_key()[K], 1.0, None)["need"], 0)  # class B, one licence, no site: no need points
 
     def test_score_version_covers_signal_definitions(self):
         old = s.SITE["open_24_7"]
@@ -314,6 +314,13 @@ class Build(unittest.TestCase):
         rows, _ = s.build(bs, {K: site}, seed="t")
         self.assertIn("toll-free only", rows[0]["why_this_one"])
         self.assertEqual(s.FIELDS[:2], ["rank", "phone"])
+
+    def test_size_proxies_raise_need(self):
+        small = s.score(by_key()[K], 1.0, None)["need"]                         # class B, one licence
+        big = s.score(by_key()["invented cooling|ROCKWALL"], 1.0, None)["need"]  # class A
+        self.assertEqual(big - small, s.NEED["class_a"])
+        two = dict(by_key()[K], licences=["1", "2"], owners=["A, B", "C, D"])
+        self.assertEqual(s.score(two, 1.0, None)["need"] - small, s.NEED["two_licences"])
 
     def test_oldest_licence_never_reads_100_percent(self):
         r = s.score(by_key()[K], 0.0, None)

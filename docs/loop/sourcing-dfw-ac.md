@@ -88,6 +88,14 @@ only tiers A, B and C. No percentage is shown until the call log has calibrated 
 | Does commercial work: billed on terms, so money is owed | +1 point | the site [inference] |
 | Licence older than the metro median by licence number (ranked on the whole metro, even under `--county`) | +1 point | the licence; a lower number means an older licence [inference] |
 | Offers financing: a lender pays part of the job | −1 point | the site [inference] |
+| Class A licence, with no tonnage cap: bigger jobs, so more likely to clear the fee | +1 point | the licence; that it means size is [inference] |
+| Two licence holders under this name: more than one licensed person | +1 point | the licence; that it means size is [inference] |
+
+The two size rows were added on 30 Nov 2026, before the metro list was read.
+A shop too small for the low end of a raise to clear the monthly fee is a poor fit, however likely
+it is to answer [inference: the planner's job-one addendum]. The exact threshold is a later job.
+These two pull against the answer score's one-licence and class B points. That pull is deliberate: the two scores stay apart, so the call
+log can show which one matters.
 
 The county is not scored. It is for routing only. The narrowest first market proposed is Rockwall
 County, class B, one licence [inference: thiel-monopoly-strategist]. Run it with
