@@ -536,7 +536,7 @@ export function offerBlocks() {
   </ol>
 </div>`,
     "offer-first": V.fullbleed({ id: "first", eyebrow: "The first moves", title: "We start where the check comes fastest.", cards: [
-      { glyph: "receipt", title: "What you charge", sub: "Checked on 4–8 weeks of invoices.", href: CALL.href, go: "Start here" },
+      { glyph: "receipt", title: "What you charge", sub: "Checked on invoices, 6 weeks before and after.", href: CALL.href, go: "Start here" },
       { glyph: "card", title: "What you pay", sub: "Checked on your next statement.", href: CALL.href, go: "Start here" },
     ] }),
     "offer-part": stepCards([
