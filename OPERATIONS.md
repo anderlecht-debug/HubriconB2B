@@ -1,7 +1,8 @@
 # Operations: the machine that looks for product-market fit
 
 Nothing here needs a person at Hubricon during the week. The only thing the
-founder still does by hand is show up to a call a prospect booked.
+founder still does by hand is make the calls: he dials the numbers on a list himself, and nobody books
+a time (terms §2 covers only a call booked before 28 November 2026).
 
 Internal names: issue = Profit Brief (client-facing), directive = move, ledger/value ledger = Profit Record, desk/portal = Hubricon. DB columns and CLI verbs keep the internal names.
 
@@ -57,8 +58,13 @@ https://hubricon.com/money in the text (asking him to load his invoices file the
 text, and logs the step; "Not sent? Take it back" removes it. A computer with no app for `sms:` links
 opens nothing (this Windows PC has none registered, while `tel:` has one [measured 2026-11-30]): paste
 the copied text into a text to him, or take it back. The list number may be a landline, so ask for his
-cell. It sends the page, not a list: the link that carries the names Hagen typed is made on /money
-itself ("Text them this list"), and this log never holds those names. "Not the owner" puts "Owner in: ..." times on its notice for a few seconds; one tap sets a
+cell: the one "His cell" field on the open call is where it goes. The text goes to that number when it is
+10 digits, else to the list number, and the page says which of the two it is texting before the tap. The
+link texts the page, not a list: the link that carries the names Hagen typed is made on /money itself
+("Text them this list"), and those names are not in this log. What this log does hold, in this browser
+and in its CSV exports and nowhere else: the owner's words as typed (opener B can put a customer's name
+in them), the one customer name the "sent" step stores in `who`, and the cell the owner gave. Treat an
+export like the list: it stays out of git. "Not the owner" puts "Owner in: ..." times on its notice for a few seconds; one tap sets a
 callback on that call. Under the business name: who to ask for (a licence holder, owner or contact
 column), the city or county, and why the lead is on the list, when the list has those columns (the
 sourcing tool's `licence_holder`, `county` and `why_this_one` do). Keys: Space, G, B,
@@ -105,8 +111,15 @@ and 300 small made-up logs cleared one to three times). Each cleared ring is, on
 CSVs saved before the clearing that removed it; later exports carry it as counts in the summary, so an
 import into a fresh browser picks up where this one is. Import works for one computer's own exports:
 it does not combine two computers' logs. The log and its summary are one value in storage, so a
-clearing fits whenever the rings it drops outweigh the summary it adds, as in every run so far, and a call log page built before the clearing finds a
-log it cannot read and writes nothing.
+clearing fits whenever the rings it drops outweigh the summary it adds, as in every run so far, and the clearing lives with the log under the new storage key.
+Where the log lives: under the key `hubricon.calllog.v3`. In Chrome and Edge every page opened from disk shares
+one storage, so a copy of the page built earlier can still be open or be opened later. The first load of this
+build moves a log kept under the old key `hubricon.calllog.v2` into the new key once, without loss (calls
+an older page logged there since are folded in by call id), and leaves in the old key a note that is not a
+log. An older build that reads that note takes it for a log it cannot read and writes nothing; one whose
+clear step writes the old key without reading it (the build of b4e115f) overwrites only the note, never the
+new key, and this build folds whatever it wrote into the log on its next load (`lib/call_log_storage.test.mjs`
+runs a model of both builds' storage code against a made-up storage; no older page was opened in a real browser for this). Moving the log needs room for a second copy while the first is still there: if the browser has none, the page says so, writes nothing, and the log stays whole under the old key, for the page that made it to export. A cell typed as more than one number is read as its first number; the number is also placed in the `sms:` link the page opens.
 How long it lasts: before the clearing, two graders filled Edge's storage with made-up calls in 45 and
 87 days of 300 dials, depending on how much was typed per call [measured, job 2]. Owner calls and
 after-call answers are kept whole, so the cleared log still grows. In made-up runs with a fifth of
