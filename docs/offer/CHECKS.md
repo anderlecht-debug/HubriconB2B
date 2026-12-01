@@ -1,0 +1,105 @@
+# The checks: forty books, mapped to what Hubricon runs
+
+Hagen, 2026-12-01: "The problem with the business remains, its not worth $1000/mo. But I found ideas
+that might make it." He pasted forty ideas, one per operations or pricing book, and asked for all of
+them to be built, "worth the money & compute".
+
+This file says what became of each. Each idea was built where the owner's own files can carry it:
+the bank statement, the invoices, the invoicing export with customer names, or a few numbers the
+owner types. Where an idea needs data the owner does not send, or needs Hubricon to act inside the
+owner's accounts, this file names what it needs. Hubricon changes nothing in an owner's accounts
+(lib/mcp/server.js, the instructions).
+
+**The list's figures are not used.** The pasted list states outcomes such as "cutting changeovers by
+30–50%", "$5,000–$25,000 of overdue cash in week one" and "raising average deal size by 22–35%".
+None names a source, so none appears in code, on the site or in a connector answer. Each check uses
+the book's idea and the owner's own numbers only (HUBRICON.md, the honesty rules).
+
+## Where they run
+
+- **`every_check`** (connector 1.10.0, `lib/checks.js`): eleven checks on the files on hand. Each
+  check either finds money and names the lines, gives a number worth knowing, says it ran clean, or
+  names the file or number it needs.
+- **`check_a_deal`** and **`can_i_afford_this`** (`lib/deal.js`): a job or a buyer's ask before the
+  owner says yes, and a big payment against the owner's own worst month.
+- A payment made twice and a job billed at many prices each carry a proposal for the referee,
+  checked against the rules a call must meet and against the owner's own lines, like
+  `money_moves`'.
+
+## The forty
+
+| # | Book | Idea | What runs | What the rest needs |
+|---|---|---|---|---|
+| 1 | Church, *The Proper Distribution of Expense Burden* (1908) | Fixed costs carried by the work | `every_check`: fixed costs per job, and the jobs billed below them; `check_a_deal`: the full-cost floor | Square footage and machine hours per product |
+| 2 | Taylor, *The Principles of Scientific Management* (1911) | Fewer changeovers by sequencing | Not built | A production or pick queue with setup times |
+| 3 | Beckman, *Credits and Collections* (1924) | Terms by how each customer pays | `every_check`: customers who pay late every time (needs a paid-date column); `money_on_the_table`: who owes, past due | Revoking terms automatically acts in the owner's software |
+| 4 | Ohno, *Toyota Production System* (1978) | Pull, not bulk buying | The engine's inventory models, for Amazon and Shopify sellers | Daily stock counts from a contractor's shop |
+| 5 | Gerber, *The E-Myth* (1986) | Daily cash against the work | `read_bank_statement`, the reading, `compare_months` (before) | Blocking a payment needs a bank feed and acting on the account |
+| 6 | Nagle, *The Strategy and Tactics of Pricing* (1987) | Price by sensitivity; stop blanket discounts | `size_a_raise`, `what_my_changes_did` (before) | An order export with a discount column |
+| 7 | Goldratt, *The Haystack Syndrome* (1990) | Price a deal on the cash it adds | `check_a_deal`: the cash floor, and the counter-offer in a full week | |
+| 8 | Stack, *The Great Game of Business* (1992) | Find the money given away | `every_check`: credits given, with the biggest and their lines | Dollar limits on staff act in the owner's software |
+| 9 | Maister, *Managing the Professional Service Firm* (1993) | Quoted against done | Not built | The estimates export beside the invoices |
+| 10 | Reichheld, *The Loyalty Effect* (1996) | Catch a regular before they drift | `money_on_the_table`: regulars past their own usual gap (before) | |
+| 11 | Hopp and Spearman, *Factory Physics* (1996) | Buffers sized to measured lead times | The engine, for importers (lateness spreadsheet partly read) | Purchase orders with two dates each |
+| 12 | Wells, *Occupational Fraud and Abuse* (1997) | Pay each bill once | `every_check`: paid twice, with a proposal | Receiving logs, carrier weights and vendor bank details |
+| 13 | Kaplan and Cooper, *Cost and Effect* (1998) | Profit by customer | `every_check`: the customers who carry the business | A cost per visit to net each customer |
+| 14 | Corbett, *Throughput Accounting* (1998) | Cash per minute of the constraint | `check_a_deal`: what a job keeps an hour, against the owner's usual | Hours per job type, to rank every job |
+| 15 | Dunn and Baker, *The Firm of the Future* (2003) | Fixed prices, not cost-plus | `every_check`: one price per job, with a proposal | Writing tiers into checkout acts in the owner's software |
+| 16 | Kaplan and Anderson, *Time-Driven Activity-Based Costing* (2007) | Costs by the minute | `check_a_deal`: fixed costs by the hour from the statement | Minutes per task, and checkout surcharges |
+| 17 | Crabtree, *Simple Numbers, Straight Talk, Big Profits!* (2011) | Gross profit per payroll dollar | `every_check`: month by month, payroll and card payouts spread over the days they cover | Hours from a timeclock |
+| 18 | Michalowicz, *Profit First* (2014) | Set money aside before spending | Not built ("where the money goes" in the reading shows the split, before) | Owner pay and tax lines told apart, and an account to move money |
+| 19 | Simon, *Confessions of the Pricing Man* (2015) | The price actually kept | Card fees in `read_bank_statement` (before) | Discounts and shipping subsidies per order |
+| 20 | Abraham, *Getting Everything You Can Out of All You've Got* (2000) | Sell idle capacity | `every_check`: the slow months, with payroll per job | Offcut and surplus stock |
+| 21 | Sugars, *Instant Cashflow* (2005) | Collect what is stuck | `money_on_the_table` (before) | An estimates export for stalled quotes; failed card payments |
+| 22 | Brodsky and Burlingham, *The Knack* (2008) | Days to cash before signing | `check_a_deal`: days out of pocket, and the deposit that covers it | |
+| 23 | Carpenter, *Work the System* (2008) | Fix the cause of remakes | `every_check`: credits given, biggest first | A return-reason column |
+| 24 | Weiss, *Value-Based Fees* (2008) | Charge for urgency | `every_check`: weekend jobs at the weekday price | |
+| 25 | Warrillow, *Built to Sell* (2010) | Custom work into standard kits | Not built | The specs of custom orders |
+| 26 | Enns, *The Win Without Pitching Manifesto* (2010) | Paid samples and specs | Not built | A policy; there is nothing in the files to check |
+| 27 | Kennedy and Marrs, *No B.S. Price Strategy* (2011) | A premium reserved tier | Not built | A policy; there is nothing in the files to check |
+| 28 | Michalowicz, *The Pumpkin Plan* (2012) | Grow the best customers | `every_check`: the customers who carry the business | Hours per account |
+| 29 | Warrillow, *The Automatic Customer* (2015) | Standing orders | `every_check`: customers who come back on their own | |
+| 30 | Cunningham, *The Road Less Stupid* (2017) | Test a big payment first | `can_i_afford_this`: against the owner's own worst month, not assumed percentages | |
+| 31 | Stark, *Hourly Billing Is Nuts* (2018) | Flat prices | `every_check`: one price per job | |
+| 32 | Enns, *Pricing Creativity* (2018) | Three options on every quote | Not built | Writing quotes; can follow `check_a_deal` |
+| 33 | Michalowicz, *Clockwork* (2018) | Exceptions only | Not built | Acting on the owner's behalf |
+| 34 | Jarvis, *Company of One* (2019) | Prune channels | `every_check`: what the lead services cost | Headcount, for profit per person |
+| 35 | Michalowicz, *Fix This Next* (2020) | One fix first | `this_week`, `money_moves` (before) | |
+| 36 | Hormozi, *$100M Offers* (2021) | A stock-swap guarantee for wholesale | Not built | A wholesale account's sell-through |
+| 37 | Mello, *Home Service Millionaire* (2021) | Quote fast, take a deposit | Not built | Sending quotes and charging in the owner's name |
+| 38 | Martell, *Buy Back Your Time* (2023) | Hand off the admin | Not built | Doing the admin work itself |
+| 39 | Walling, *The SaaS Playbook* (2023) | Failed payments recovered | Not built | A subscription billing export |
+| 40 | Hormozi, *$100M Money Models* (2025) | First job pays for the lead | `every_check`: lead cost, a job won when the owner gives jobs per service | |
+
+## What each new check counts
+
+The rules are in `lib/checks.js`, each beside its check, and every answer names its lines.
+
+- **Paid twice**: the same payee and amount to the cent, twice within 5 days, when the statement
+  shows that amount at most three times. Payroll, loans, fuel, card fees, moves between the
+  owner's own accounts, amounts under $25 and round amounts under $100 are left out.
+- **Fixed costs per job**: the charges that come back on their own at a regular interval, payroll
+  left out, over the jobs a month in the months both files cover. A number worth knowing, never
+  ranked as money to win, because a tune-up sold to find repairs is paid for by the repairs.
+- **One price per job**: a job done 6 or more times at 3 or more prices; what billing every one
+  below the middle at the middle would have added.
+- **Weekend price**: jobs dated on a weekend whose middle price is within 2% of the same job's
+  weekday middle.
+- **Credits given**: amounts below zero in the invoices.
+- **Gross profit per payroll dollar**: payroll runs, and deposits that come on a schedule, spread
+  over the days since the one before, so a month with three biweekly runs or five weekly payouts
+  does not look worse or better than it is.
+- **Lead cost**: payees that are lead services or ad platforms.
+- **Slow months**: whole months under two thirds of the busiest, from 6 whole months of invoices.
+- **Best, returning and late-paying customers**: from the export with names; late payers need a
+  paid-date column.
+
+## What would add the most next
+
+Two exports would let more of the forty run: the **estimates export** (Maister, Sugars' stalled
+quotes, Enns' three options) and **hours per job type** (Corbett's ranking, Kaplan and Anderson by
+the minute). Both are worth asking for on calls before building.
+
+None of this is graded by a fresh grader yet. The connector's other tools reached 4 of 5 on every
+score only after ten graders (docs/mcp/PLAN.md); these three should go through the same before any
+claim is made about them.
