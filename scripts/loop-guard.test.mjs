@@ -63,6 +63,12 @@ test('a command is refused, prose that mentions it is not', () => {
   assert.equal(decide(bash('cd x; git push origin main'), false).block, true);
 });
 
+test('a loop session may write about production scripts, not run them', () => {
+  assert.equal(decide(bash("python - <<'X'\ns = 'tie-statement.mjs should write tied.json and reading.mjs publish require it'\nX"), true).block, false);
+  assert.equal(decide(bash('node scripts/tie-statement.mjs brands/x/a.csv'), true).block, true);
+  assert.equal(decide(bash('cd engine && uv run hubricon call --client x'), true).block, true);
+});
+
 test('the ordinary work of a loop session goes through', () => {
   for (const c of ['npm test', 'node --test', 'git commit -m "x"', 'gh pr create --draft --base loop/autopilot --fill',
     'node scripts/build-pages.mjs', 'uv run pytest -q', 'git rebase origin/loop/autopilot']) {

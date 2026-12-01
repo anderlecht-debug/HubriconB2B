@@ -41,9 +41,9 @@ const ALWAYS = [
 const LOOP_ONLY = [
   [/(^|[\s"'=/\\])\.env(?![.\w]*example)(\.[\w-]+)?(\s|$|["'])/i, 'loop sessions never read secrets (.env)'],
   [/api\.stripe\.com|api\.instantly\.ai|api\.resend\.com|\.supabase\.co|api\.vercel\.com/i, 'loop sessions never call live services'],
-  [/stripe[-:]setup|vercel-stripe-env|invite-user\.mjs|mcp-key\.mjs|reading\.mjs\s+(publish|reissue)|tie-statement\.mjs/i, 'loop sessions never run production scripts'],
-  [/\bhubricon\s+(call|operator(?![^\n]*--dry-run)|teardown|harvest)\b/i, 'loop sessions never run the live operator, calls or harvests'],
-  [/\bsupabase\s+(db\s+push|migration\s+up|link)\b/i, 'loop sessions never touch the production database'],
+  [cmd(String.raw`(?:node|npx|npm\s+run|bun|deno\s+run)\s+[^\n;&|]*?(stripe[-:]setup|vercel-stripe-env|invite-user\.mjs|mcp-key\.mjs|reading\.mjs\s+(publish|reissue)|tie-statement\.mjs)`), 'loop sessions never run production scripts'],
+  [cmd(String.raw`(?:uv\s+run\s+(?:--\S+\s+)*)?hubricon\s+(call|operator(?![^\n]*--dry-run)|teardown|harvest)\b`), 'loop sessions never run the live operator, calls or harvests'],
+  [cmd(String.raw`(?:npx\s+)?supabase\s+(db\s+push|migration\s+up|link)\b`), 'loop sessions never touch the production database'],
   [/\bgh\s+(issue|pr)\s+comment\b[^\n]*@/i, 'loop sessions never @-mention anyone'],
   [/\bgh\s+(repo|secret|variable|release|workflow\s+run)\b/i, 'loop sessions never change repo settings, secrets, releases or run workflows'],
 ];
