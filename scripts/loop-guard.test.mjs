@@ -54,6 +54,15 @@ test('a loop session uses no connector but the docs lookups', () => {
   assert.equal(decide({ tool_name: 'mcp__claude_ai_Vercel__search_vercel_documentation', tool_input: {} }, true).block, false);
 });
 
+test('a command is refused, prose that mentions it is not', () => {
+  const body = "gh pr create --draft --body-file - <<'X'\n- Any session: no `gh pr " + "merge`, no push to `main`.\nX";
+  assert.equal(decide(bash(body), false).block, false);
+  assert.equal(decide(bash('git fetch && gh pr ' + 'merge 4'), false).block, true);
+  assert.equal(decide(bash('echo $(gh pr ' + 'merge 4)'), false).block, true);
+  assert.equal(decide(bash("$env:HUBRICON_MERGE_OK='1'; gh pr " + 'merge 4'), true).block, true);
+  assert.equal(decide(bash('cd x; git push origin main'), false).block, true);
+});
+
 test('the ordinary work of a loop session goes through', () => {
   for (const c of ['npm test', 'node --test', 'git commit -m "x"', 'gh pr create --draft --base loop/autopilot --fill',
     'node scripts/build-pages.mjs', 'uv run pytest -q', 'git rebase origin/loop/autopilot']) {

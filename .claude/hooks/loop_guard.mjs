@@ -25,10 +25,15 @@ import { fileURLToPath } from 'node:url';
 
 export const MARKERS = ['HUBRICON-LOOP-' + 'WORKER', 'HUBRICON-LOOP-' + 'PLANNER'];
 
+// A command starts a line or follows ; & | ( or $( , after any VAR=value prefixes. Prose that
+// only mentions a command (a PR body in a heredoc) is not a command.
+const AT = String.raw`(?:^|[;&|(\n]\s*|\$\(\s*)(?:[A-Za-z_]\w*=\S*\s+|\$env:\w+\s*=\s*\S+;?\s*)*`;
+const cmd = (body) => new RegExp(AT + body, 'im');
+
 const ALWAYS = [
-  [/\bgh\s+pr\s+merge\b/i, 'merging waits for Hagen ("Without merging anything until I say so", 2026-11-30)', true],
-  [/\bgh\s+api\b[^\n]*\/(merges|pulls\/\d+\/merge)\b/i, 'merging through the API waits for Hagen', true],
-  [/\bgit\s+push\b[^;&|\n]*(\s|:|refs\/heads\/)main(\s|$|;|&|\|)/i, 'nothing is pushed to main: pushing main deploys production (CLAUDE.md)'],
+  [cmd(String.raw`gh\s+pr\s+merge\b`), 'merging waits for Hagen ("Without merging anything until I say so", 2026-11-30)', true],
+  [cmd(String.raw`gh\s+api\b[^\n]*\/(merges|pulls\/\d+\/merge)\b`), 'merging through the API waits for Hagen', true],
+  [cmd(String.raw`git\s+push\b[^;&|\n]*(\s|:|refs\/heads\/)main(\s|$|;|&|\|)`), 'nothing is pushed to main: pushing main deploys production (CLAUDE.md)'],
   [/\bgit\s+merge\b[^;&|\n]*\b(origin\/)?main\b[^;&|\n]*&&[^\n]*\bgit\s+push\b/i, 'no merge-and-push toward main'],
   [/\b(npx\s+)?vercel\s+(deploy|promote|alias|rollback|remove|rm|env)\b|\bvercel\s+--prod\b/i, 'no Vercel deploys from the command line'],
 ];
