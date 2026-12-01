@@ -79,7 +79,7 @@ A score only counts when a fresh grader that did not see the work gave it (secti
 | The service: worth $1,000 a month | — | — | — | — | — | — | — | — | — | — | — |
 | Sourcing | 3 | 3 | 3 | 4 | 4 | 4 | 4 | 3 | 4 | 3 | job 1, 2026-11-30 (#36, draft) |
 | The call | 3 | 2 | 3 | 2 | 2 | 4 | 3 | 2 | 2 | 2 | job 3, 2026-11-30 (True 2: /start says the founder alone reads photos; /privacy says Claude helps) |
-| The call log | 4 | 3 | 4 | 4 | 3 | 4 | 3 | 3 | 1 | 1 | job 15, 2026-12-01 (#34; True 1: two untrue sentences, a data-loss path; job 22 on it) |
+| The call log | 4 | 3 | 4 | 4 | 3 | 4 | 3 | 3 | 4 | 3 | job 22, 2026-12-01 (#34, draft) |
 | / | 3 | 2 | 3 | 3 | 3 | 4 | 3 | 3 | 4 | 2 | job 7, 2026-11-30 |
 | /start | 3 | 2 | 3 | 2 | 2 | 3 | 4 | 3 | 3 | 2 | job 9 before-grade, 2026-11-30 (on #33) |
 | /offer | 3 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 4 | 2 | job 11, 2026-11-30 (#35, draft) |
