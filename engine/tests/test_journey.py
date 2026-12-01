@@ -19,7 +19,8 @@ def _ago(days: float) -> str:
 
 def _client(cid="c1", **kw):
     return {"id": cid, "contact_email": f"{cid}@brand.com", "contact_name": "Ana Alpha", "company_name": "Alpha",
-            "status": "pending", "platform": "amazon", "created_at": _ago(30), **kw}
+            "status": "pending", "platform": "amazon", "plan": "retainer",
+            "created_at": "2026-10-01T00:00:00+00:00", **kw}   # booked before 28 Nov 2026: Managed Profit
 
 
 def _call(cid="c1", days_ago=4.0, **kw):
@@ -34,7 +35,7 @@ def _touch(cid, kind, days_ago=6.0):
 
 def _nudged(monkeypatch, db) -> list:
     sent = []
-    monkeypatch.setattr(operator.Pass, "_reonboard", lambda self, c, kind, stage=None: sent.append((c["id"], kind, stage)))
+    monkeypatch.setattr(operator.Pass, "_reonboard", lambda self, c, kind, stage=None, **_k: sent.append((c["id"], kind, stage)))
     operator.Pass(db, send=True, dry=False).nudges()
     return sent
 

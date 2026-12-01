@@ -295,7 +295,7 @@ def test_a_recovery_invoice_a_failed_run_left_behind_is_finished_never_duplicate
 
 # -- per month ----------------------------------------------------------------------
 
-CLIENT = {"id": "c1", "retainer_started_at": "2026-08-02", "free_months": 1, "monthly_fee_usd": 6000,
+CLIENT = {"id": "c1", "retainer_started_at": "2026-08-02", "free_months": 1, "monthly_fee_usd": 6000, "plan": "retainer",
           "platform": "amazon"}
 
 

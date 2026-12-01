@@ -87,6 +87,10 @@ def due_to_start(client: dict, today: date | None = None) -> tuple[bool, str, di
         return False, "on the card plan: Stripe bills the card itself", None
     if not client.get("retainer_started_at"):
         return False, "no retainer start date on file — record the yes with `hubricon retainer`", None
+    if not selfserve.is_managed(client):
+        # The monthly fee and its free months are Managed Profit's terms, which
+        # hold only for a client who agreed to them before 28 November 2026.
+        return False, "not on Managed Profit's terms (selfserve.plan_of), so no monthly fee is started", None
     if client.get("stripe_subscription_id"):
         return False, "already billing", None
     months = monthly.billing_months(client, today)
