@@ -2,7 +2,7 @@
 // his own browser from his invoices and quotes files (or names typed in), each with a text already
 // written (lib/money.js). Nothing is sent anywhere: this script makes no request but the made-up example
 // files, and keeps only his own name, business and pay link in this browser, for signing his texts.
-import { mailLink, mergeReads, moneyOnTable, QUOTE_RULE, QUOTE_WORD, readCustomers, readShare, readTyped, shareHash, shareText, smsLink, textFor } from "/lib/money.js";
+import { cleanFrom, mailLink, mergeReads, moneyOnTable, QUOTE_RULE, QUOTE_WORD, readCustomers, readShare, readTyped, shareHash, shareText, smsLink, textFor } from "/lib/money.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -52,7 +52,7 @@ function show(read, { example = false, shared = false, today = new Date(), files
   $("quotes-sub").textContent = "Tap Text: a short check-in in your words, with the price left to the quote they have. Check each one before you send: a job won some other way can show here.";
   const range = (q) => (q.options > 1 && q.top !== q.cents ? `${usd(q.cents)} to ${usd(q.top)}` : usd(q.top));
   $("quotes-list").innerHTML = m.quotes.map((q) => row(q.customer, range(q),
-    [q.typed ? (shared ? "As typed on your call." : "As you typed it.") : `Quoted ${day(q.date)}: ${q.days} days ago.`,
+    [q.typed ? (shared ? "As typed for you." : "As you typed it.") : `Quoted ${day(q.date)}: ${q.days} days ago.`,
       q.options > 1 ? `${q.options} options.` : "", q.job && !q.typed ? q.job : ""].filter(Boolean).join(" "),
     textFor("quote", q, sign), q.phone)).join("");
 
@@ -65,7 +65,7 @@ function show(read, { example = false, shared = false, today = new Date(), files
     $("owed-total").textContent = usd(m.owedCents);
     $("owed-tap").hidden = !m.owed.length;
     $("owed-list").innerHTML = m.owed.map((o) => row(o.customer, usd(o.cents),
-      typed ? (shared ? "As typed on your call." : "As you typed it.") : `${o.invoices.length === 1 ? "Due" : `${o.invoices.length} invoices, the first due`} ${day(o.due)}: ${o.days} days ago.`,
+      typed ? (shared ? "As typed for you." : "As you typed it.") : `${o.invoices.length === 1 ? "Due" : `${o.invoices.length} invoices, the first due`} ${day(o.due)}: ${o.days} days ago.`,
       textFor("owed", o, sign), o.phone)).join("");
     $("notdue-block").hidden = !m.notDue.length;
     $("notdue-head").textContent = `Billed, not due yet: ${usd(m.notDueCents)} from ${m.notDue.length} ${m.notDue.length === 1 ? "customer" : "customers"}`;
@@ -89,7 +89,7 @@ function show(read, { example = false, shared = false, today = new Date(), files
   $("rule-quiet").textContent = m.rules.quiet;
   const nq = read.quotes?.length ?? 0;
   const what = [invoices ? `${read.rows.length} invoice lines` : "", nq ? `${nq} open ${nq === 1 ? "quote" : "quotes"} before the checks below` : ""].filter(Boolean).join(" and ");
-  $("read-note").textContent = typed ? (shared ? "Read from the list typed on your call and sent to you in the link." : "Read from what you typed.")
+  $("read-note").textContent = typed ? (shared ? "Read from the list typed for you and sent to you in the link." : "Read from what you typed.")
     : `Read from ${what}, ${day(read.first)} to ${day(read.last)}: names from "${read.columns.customer}"${invoices && read.columns.owed ? `, what is owed from "${read.columns.owed}"` : invoices && read.columns.status ? `, what is owed from "${read.columns.status}"` : ""}${invoices && read.columns.due ? `, due dates from "${read.columns.due}"` : ""}. ${read.notes.join(" ")}`;
   $("label").hidden = !example;
   $("in").hidden = true;
@@ -133,12 +133,21 @@ $("example").addEventListener("click", async () => {
 });
 $("again").addEventListener("click", () => { $("out").hidden = true; $("in").hidden = false; $("file").value = ""; history.replaceState(null, "", location.pathname); });
 
-// the list typed on a call, sent on to the owner's phone: it rides after "#", which no server sees.
-// Only the list travels: never the sender's own name, business or pay link.
+// the list typed by the caller, sent on to the owner's phone: it rides after "#", which no server sees.
+// Only the list and the sender's own typed name travel: never his business or pay link.
+// the box is the caller's tool: it shows only on /money#call, never to an owner who opens the page
+const FROM_KEY = "hubricon_money_from";
+if (location.hash === "#call") {
+  $("share").hidden = false;
+  try { $("share-from").value = localStorage.getItem(FROM_KEY) ?? ""; } catch (e) {}
+}
+const from = () => cleanFrom($("share-from").value);
 function shareUrl() {
+  if (!from()) { fail("Type your name first, so they know who sent it."); return null; }
+  try { localStorage.setItem(FROM_KEY, from()); } catch (e) {}
   const typed = typedList();
   if (!typed) { fail('Type who owes them, or the quotes they gave, first, one a line: "Johnson 450".'); return null; }
-  try { readTyped(typed, new Date(), { needOwed: false }); return `${location.origin}${location.pathname}${shareHash({ typed })}`; } catch (err) { fail(err.message); return null; }
+  try { readTyped(typed, new Date(), { needOwed: false }); return `${location.origin}${location.pathname}${shareHash({ typed, from: from() })}`; } catch (err) { fail(err.message); return null; }
 }
 const holds = () => { const ls = typedList().split("\n").filter(Boolean); return { quotes: ls.some((l) => QUOTE_WORD.test(l)), owed: ls.some((l) => !QUOTE_WORD.test(l)) }; };
 $("share-send").addEventListener("click", () => {
@@ -146,14 +155,14 @@ $("share-send").addEventListener("click", () => {
   if (!url) return;
   $("share-url").value = url;
   $("share-copy-row").hidden = false;
-  location.href = smsLink(shareText(url, undefined, holds()), $("share-to").value);
+  location.href = smsLink(shareText(url, from(), holds()), $("share-to").value);
 });
 $("share-copy").addEventListener("click", async () => {
-  const url = $("share-url").value || shareUrl();
+  const url = shareUrl();
   if (!url) return;
   $("share-url").value = url;
   $("share-copy-row").hidden = false;
-  try { await navigator.clipboard.writeText(shareText(url, undefined, holds())); $("share-copy").textContent = "Copied: paste it into a text"; }
+  try { await navigator.clipboard.writeText(shareText(url, from(), holds())); $("share-copy").textContent = "Copied: paste it into a text"; }
   catch (e) { $("share-url").select(); $("share-copy").textContent = "Select the link above and copy it"; }
 });
 
@@ -165,5 +174,6 @@ else if (shared) {
   const lines = shared.typed.split(/\r?\n/);
   $("typed").value = lines.filter((l) => !QUOTE_WORD.test(l)).join("\n");
   $("typed-quotes").value = lines.filter((l) => QUOTE_WORD.test(l)).join("\n");
+  $("shared-by").textContent = shared.from ? `The text that sent you here is signed ${shared.from}.` : "A list typed for you.";
   try { show(readTyped(shared.typed, new Date(), { needOwed: false }), { shared: true }); } catch (err) { fail(err.message); }
 }

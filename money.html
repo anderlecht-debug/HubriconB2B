@@ -70,13 +70,14 @@ body { background: var(--paper); color: var(--ink); }
       <label class="f">Type the quotes you gave that didn't close, one a line
         <textarea id="typed-quotes" placeholder="Garcia 7200&#10;Ann Lee 8400 new system"></textarea></label>
       <button class="go" type="button" id="show">Show me</button>
-      <details id="share"><summary>Typing this for someone? Send the list to their phone</summary>
+      <details id="share" hidden><summary>Typing this for someone? Send the list to their phone</summary>
         <div class="mt-in" style="margin-top: var(--s-3)">
+          <label class="f">Your name, as they will see it<input type="text" id="share-from" maxlength="40" autocomplete="off"></label>
           <label class="f">Their cell<input type="text" id="share-to" inputmode="tel" autocomplete="off" placeholder="214 555 0100"></label>
           <button class="go" type="button" id="share-send">Text them this list</button>
           <button class="go ghost" type="button" id="share-copy">Copy the link instead</button>
           <p id="share-copy-row" hidden><input type="text" id="share-url" readonly aria-label="The link to send"></p>
-          <p class="fine">Only the list travels, inside the link, from your phone to theirs: Hubricon's server never sees it. Your own name and pay link stay on this phone.</p>
+          <p class="fine">Only the list travels, inside the link, from your phone to theirs: Hubricon's server never sees it. Your name travels with it, so they know who typed it. Your business and pay link stay on this phone.</p>
         </div>
       </details>
       <button class="go ghost" type="button" id="example">See it with a made-up shop</button>
@@ -96,7 +97,7 @@ body { background: var(--paper); color: var(--ink); }
   <section id="out" hidden>
     <p id="label" hidden><span class="label label-box">An invented example</span> <span class="fine">A made-up shop's invoices and quotes, read on December 1, 2026.</span></p>
 
-    <p class="sub" id="shared" hidden><b>Typed by Hagen at Hubricon on your call.</b> Check each name and amount before you send. To sign your texts and add your pay link: tap Start over, open "Sign your texts", then Show me.</p>
+    <p class="sub" id="shared" hidden><b id="shared-by">A list typed for you.</b> Check each name and amount before you send. To sign your texts and add your pay link: tap Start over, open "Sign your texts", then Show me.</p>
     <p class="err" id="unread" hidden></p>
     <div class="mt-in" id="as-quotes" hidden></div>
 
