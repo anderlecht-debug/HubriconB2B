@@ -42,7 +42,8 @@ DO THE WORK
    uv run python tools/agent_check.py <file> --client on any new client-facing text.
 8. Spawn the feynman-red-team agent on the diff. Fix every "fix first" row it gives you, at most
    two rounds.
-9. Grade after: a NEW fresh subagent, same brief as step 5 (it must not be the one from step 5).
+9. Grade after: TWO NEW fresh subagents, same brief as step 5 (neither the one from step 5).
+   Scores move about ±1 from grader to grader (job 4), so keep the lower of the two on each lens.
 
 KEEP OR KILL
 10. Keep only if the lens you set out to raise went up, no lens went down, and the tests pass.
