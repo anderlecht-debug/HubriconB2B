@@ -51,37 +51,57 @@ shown on the phone by hand) and logs each call at the furthest stage it reached.
 the owner and a bad number are one tap each, and the page moves on and dials the next number. An
 owner reached (said no, heard the opener, opened /money or /start on the call, card saved) is one tap,
 then the call stays on screen for whether the owner named an amount or a person, their words, the amount,
-the reason for a no, what they take cards with and a callback time, until Next. Keys: Space, G, B,
-1 to 4, M for named, W for the owner's words, N for next, Z to undo the last call (while its notice shows),
+the reason for a no, what they take cards with, a callback time and "Texted him the /money link",
+until Next. "Not the owner" puts "Owner in: ..." times on its notice for a few seconds; one tap sets a
+callback on that call. Under the business name: who to ask for (a licence holder, owner or contact
+column), the city or county, and why the lead is on the list, when the list has those columns (the
+sourcing tool's `licence_holder`, `county` and `why_this_one` do). Keys: Space, G, B,
+1 to 4, M for named, T for texted, W for the owner's words, N for next, Z to undo the last call (while its notice shows),
 F for the evening view, E to export. The opener is A on 2026-12-01 and then turns B, C, A by day
 (`docs/offer/MONEY.md`); tap to change it.
+
+After the call, each step is one tap on the same page, under "Due today" at the top when it comes
+due: texted the /money link, then "Who did you text from that list?" the next day [inference], then "Did any of
+them pay or book? Who, and how much or what day?" 14 days after the link (MONEY.md's 14 days), then
+the card, then go-live 7 days after the card [inference] (a card is never charged 14 days after checkout,
+`lib/checkout.js`), then "did his second month clear?" a month after go-live. Each has Yes, No (his
+words go with it) and not yet (asked again tomorrow; three times and it ends as not reached). A yes
+on the text or the money counts only with a name. A card saved on the call goes straight to go-live,
+so every owner past the card has a due day. Callbacks set for today are listed there too. The card
+folds for the rest of the day.
 
 Who comes next: a callback when its time comes (it stays on the list until the owner is reached
 again, or 6 rings go unanswered), then leads never dialled, then the ones that rang out, at most
 3 tries, 2 hours apart.
 
-The evening view (F) counts owners, not dials: an owner called twice is one owner, at the
-furthest the calls got. It shows dials and the answer rate, the owner steps with the rate at each and,
+The evening view (F) opens with "Renewed past month one: n of 3" (the PMF bar) and the owners at
+each step: on the call (reached, texted the link), used it (sent a text, money in or a booking, both
+named), paid us (card saved, charged at go-live, renewed). Every count is what was tapped; Stripe
+holds the charges. A paid step counts only on the one before it (no go-live without a card). Under it the calls, Today or All, count owners, not
+dials: an owner called twice is one owner, at the furthest the calls got. It shows dials and the answer rate, the owner steps with the rate at each and,
 from 10 owners on, the biggest drop; how many owners named an amount or a person; each opener on
 the owners who first heard it, against MONEY.md's 1-in-3 pass mark (judged from 30 owners an
 opener, the first-customers agent's proposal); on all calls, the pivot counter (of the first 100
 owners reached, how many named more than $2,000 owed, and once the 100 are in, whether the list
 moves, with how many of them heard opener A, the only one that asks what is owed); reasons for no,
-card tools, calls that reached an owner by hour, and the owners' words, those with a dollar figure
-first.
+card tools, calls that reached an owner by hour, and the owners' words (on the calls and on an
+after-call no), those with a dollar figure first, all folded under one "Openers, reasons..." line.
 
 The log lives in that browser's storage on that computer: months of 300 dials a day, not a year
 (two graders filled Edge's storage with made-up calls and measured 45 and 87 days, depending on
 how much was typed per call). Export it (E) every evening: the CSV is the only other copy, and
-Import reads it back, merging each call once. After an export, "clear calls older than 30 days"
-makes room; it keeps every call that decides who comes next, so no closed lead is dialled again.
+Import reads it back, merging each call once. After an export, "clear rings older than 30 days that no longer decide anything"
+makes room; it keeps every call that decides who comes next (so no closed lead is dialled again),
+every call that reached an owner and every after-call step, so the owner counts, the pivot counter
+and the PMF line never change. Only old rings and gatekeepers go, so from then on All counts dials, the answer rate and the hours
+from the clearing day and says so; importing the export brings the rings back, each call once.
 Every write re-reads the log first, so a second open tab never overwrites it; a write the browser
 refuses puts up a red banner and stops the dialling until the log is exported and cleared. In Chrome and Edge, every page opened
 from disk shares one storage, so open no downloaded HTML file in the browser profile that holds
 the log. A lead is known by its 10-digit number, so tomorrow's list in another order keeps its
 history. `leads/` is gitignored and in `.vercelignore`: no list, record or number goes into git
-or onto the site. The code is `lib/call_log.js` (tested in `lib/call_log.test.mjs`),
-`lib/call_log_page.js` and `scripts/call-log.mjs` (tested in `scripts/call-log.test.mjs`).
+or onto the site. The code is `lib/call_log.js` (tested in `lib/call_log.test.mjs` and
+`lib/call_log_after.test.mjs`), `lib/call_log_page.js` and `scripts/call-log.mjs` (tested in `scripts/call-log.test.mjs`).
 
 ## The journey, stage by stage (since 2026-10-01)
 
