@@ -546,7 +546,7 @@ class OnTheBrief(unittest.TestCase):
     """The acceptance check of build step 3: run on section 1.3 and list the unlabelled numbers."""
 
     def test_section_1_3_lists_its_unlabelled_numbers(self):
-        text = (ROOT / "SUPPLY_VARIABILITY.md").read_text(encoding="utf-8")
+        text = (ROOT / "docs" / "agents" / "handoff-2026-11-27.md").read_text(encoding="utf-8")
         failures = agent_check.check(text, section="1.3", only=("label",))
         self.assertTrue(failures)
         listed = " ".join(f.message for f in failures)
