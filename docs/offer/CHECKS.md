@@ -89,7 +89,7 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   payroll, people paid by Zelle or cheque on a schedule (most often techs, named so the owner can
   say otherwise), parts suppliers, lead services, taxes, loan and credit-line payments (debt,
   named apart) and charges that stopped before the statement ends left out, over the jobs a month
-  in the months both files cover. Online lenders (OnDeck, BlueVine and the like) are loans, and a
+  in the months both files cover, counting an invoice for "(4 visits)" as four. Online lenders (OnDeck, BlueVine and the like) are loans, and a
   card issuer paid from checking (Capital One, Amex, Chase Card) is a card bill, never a fixed
   cost. Two payments of different amounts are not yet a fixed charge. Plan and membership
   billings (an autopay charge) are not jobs: the visits carry the fixed costs, and the plans are
@@ -101,7 +101,8 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   read like customer names. Since round 1 of the fresh grader, an export whose only description
   is the customer column is kept with "Invoice (customer name not kept)" on each row, so the copy
   holds no names and reads back as naming customers; copies kept before then are read from their
-  rows.
+  rows. A description column that holds people's names ("Nguyen, Robert") is read as a customer
+  column on upload and never kept.
 - **Yearly figures**: from 3 months of file, a year at the file's pace, marked as an estimate;
   under 3 months, the file's own span only.
 - **One price per job**: a job done 6 or more times at 3 or more prices around a usual price (the
@@ -115,7 +116,8 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   below it. Memberships, plans, scheduled big work (a repipe dated on a Saturday) and jobs already
   sold as after-hours or emergency work are left out. A shop whose Saturdays run like a weekday
   (half a weekday's jobs or more) has only its Sundays read, and the answer says how many Sundays
-  already carry an after-hours charge.
+  already carry an after-hours charge. A job billed on a set day each month (the month's first or
+  last) or whose name counts its visits ("(4 visits)") is a bill's date, never a day worked.
 - **Credits given**: amounts below zero in the invoices, and invoices written off as bad debt, said
   apart, with what their own descriptions say (a blank job column falls back to the next text
   column, Summary or Memo). A written-off invoice is read as billed (the work was done) and given back, and the kept
@@ -128,7 +130,11 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   Only months whose payroll rose above the middle month's count as money found; months where the
   work fell and the crew held are the season, said as worth knowing, since keeping a crew through
   them is a choice the statement cannot judge. The second of a payment made twice is never counted
-  as materials. Techs paid by Zelle or cheque count once the owner names them (`payroll_payees`).
+  as materials. A named person paid by Zelle or the like every week or two, whatever the amounts,
+  is counted as payroll and named, unless the owner says they are not wages
+  (`not_payroll_payees`, for the owner's own draw); others count once named (`payroll_payees`).
+  A crew hired since (a seasonal crew) never drops the months before it. Money in includes any
+  sales tax collected, and the answer says so.
   The answer names the suppliers it counted (supply houses the bank cuts short, "SUPP", "DIST",
   "WHSL", and the electrical and plumbing houses included; `materials_payees` adds to them), the
   people paid on a schedule it did not, what the statement pays by cheque and card bill (parts
@@ -140,11 +146,15 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   only when the owner's own count of jobs per service shows a job won costs more than an average
   invoice brings in (installs and builder work included, the most generous test, and said so).
   Each service with a count gets its share of an average invoice. A service last charged over 45
-  days before the statement ends is said apart as stopped; a year is twelve of the monthly figure. A count that matches no service
+  days before the statement ends is said apart as stopped. A service charged one amount on a steady
+  cycle is that amount a month; any other is its average over the months it was paid, with the last
+  90 days' rate beside it. A count that matches no service
   is said, never dropped.
-- **Slow months**: whole months under two thirds of the busiest, from 6 whole months of invoices.
+- **Slow months**: whole months that invoiced under two thirds of the busiest month's dollars (one
+  invoice can be a month of visits, so invoices are never counted), from 6 whole months.
 - **Best, returning and late-paying customers**: from the export with names. Builders and other
-  business accounts are not counted as customers who come back on their own. Late payers need a
+  business accounts, and customers billed for one job in 4 or more months (already on a
+  schedule), are not counted as customers who come back on their own. Late payers need a
   paid-date column, and are measured from the due date when the export has one.
 - **Can I afford this**: every dollar that leaves the account counts, owner draws and moves to
   savings included; loan draws are not money in. The payment is tested on the day it is paid, then
@@ -152,7 +162,8 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   year ago. Under 3 whole months, or with no statement and no worst month given, it vouches only
   for the day of payment, and it always says the most that can be paid now. Coming months the
   statement does not hold a year back are named as not tested. A charge that started since (a new
-  loan's payments) is added to every month replayed from before it; a lender's deposit in the last
+  loan's payments, a new fixed bill, never wages, a supplier, a lead service or a payee already
+  charging under another amount) is added to every month replayed from before it; a lender's deposit in the last
   120 days is named as money owed back; under 6 whole months the most that can be paid is not said. The statement on file is read
   unless the owner's AI says not to; a passed CSV's Balance column gives the balance.
 - **Check a deal**: `quantity` prices many of one job (a builder's 20 installs), with the share of
@@ -163,7 +174,9 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   `payroll_payees` included) over the billable hours given; in a full week without
   `usual_per_hour`, the usual take an hour is estimated from the statement's whole months. Both
   are said to be estimates. `job` puts the price against the owner's own middle price for the same
-  job on the invoices. "Back above zero" is the day the running total climbs back for good.
+  job on the invoices, a visit against a visit when the job's name counts its visits, and refuses
+  when the invoices bill the job in parts (a deposit and a final). "Back above zero" is the day the
+  running total climbs back for good.
 - **Prices before tax**: an export with a subtotal and a tax column is read at the subtotal, as
   prices are quoted, and says so.
 - **Line numbers**: bank line numbers are those of the copy Hubricon keeps, sorted oldest first,
