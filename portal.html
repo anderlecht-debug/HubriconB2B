@@ -397,7 +397,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 
     <!-- 1 · the monitor: everything we have proven, the bill, the difference -->
     <section class="score" id="score">
-      <span class="label" id="score-label">Proven on your Profit Record since day one</span>
+      <span class="label" id="score-label">Your Profit Record</span>
       <div class="score-total" id="score-total">$0</div>
       <span class="sr-only" id="score-sr" aria-live="polite"></span>
       <p class="score-line" id="score-line"></p>
@@ -412,7 +412,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 
     <!-- waiting on you: the veto, before anything goes live -->
     <section class="block" id="desk-sect">
-      <div class="block-head"><h2>Before it goes live</h2><span class="hint" id="desk-hint" data-managed="Every move is written down with its expected dollars before it happens. Decline any of them.">Every move is written down with its expected dollars before it happens. Decline any of them.</span></div>
+      <div class="block-head"><h2>Before it goes live</h2><span class="hint" id="desk-hint" data-managed="Every move is written down with its expected dollars before it happens. Decline any of them.">Every move is written down with its expected dollars before it is made.</span></div>
       <div id="desk"></div>
     </section>
 
@@ -440,7 +440,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
         <p class="report-link hidden" id="report-link-wrap">The full written report: <a href="#" id="report-link">open</a></p>
       </div>
       <div id="issue-pending">
-        <div id="pending-agreed">
+        <div id="pending-agreed" hidden>
           <p class="next-delivery"><b>Your first full read, Profit Brief No. 001, is in preparation.</b> It lands once your data is complete and the models have run: a written letter, your recorded walkthrough, and the full report.</p>
           <div class="onboard">
             <div class="step"><span class="when">Days 0–1</span><span>Data ingested, models calibrated, and your baseline recorded before anything is touched. Every later move is measured against it, so a good month is never mistaken for our work.</span></div>
@@ -541,7 +541,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
           </div>
         </section>
 
-        <section id="plan-panel">
+        <section id="plan-panel" hidden>
           <h3>The plan</h3>
           <div id="plan-body" class="hidden">
             <div class="issue-head"><span class="issue-no" id="plan-label"></span><span class="hint" id="plan-window"></span></div>
@@ -788,8 +788,8 @@ const P = (() => {
   function provenLabel(proven, client, stage, now) {
     if (beforeYes(stage) || stage === "declined") return "Your Profit Record";
     if (proven.basis === "record") return "Proven on your Profit Record since day one";
-    /* the first month's close is the guarantee's clock; the card plan has none (cardPlan below) */
-    if (String((client && client.plan) || "") === "self_serve") return "Measured so far";
+    /* the first month's close is Managed Profit's clock; no other plan has one (planOf below) */
+    if (planOf(client) !== "managed") return "Measured so far";
     const end = firstMonthEnd(client && client.retainer_started_at);
     if (!end) return "Measured so far";
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1168,6 +1168,64 @@ const P = (() => {
   const PRINT_METHOD_CARD = [PRINT_METHOD[0], PRINT_METHOD[1],
     "Misses stay on the Record at what they earned, and a disputed dollar comes off."];
 
+  /* ── which plan's terms this page may show ──
+     'card' is the card plan above. 'managed' is Managed Profit, whose terms (terms §1 to §9)
+     hold only for a client who agreed to it, or booked a call, before 28 November 2026: a row
+     with plan 'retainer' made, or started, before that day, and, until the yes is recorded, a
+     call on the books. A 'retainer' row made since is the column's default
+     (onboarding.provision, scripts/new-client.mjs), not a yes to Managed Profit; 'recovery'
+     has no terms on this page; and a row read without its plan says nothing. All of these are
+     null, and the page then shows neither plan's terms.
+     created_at is a moment, compared with midnight in Dallas (CST, UTC-6) on 28 November;
+     retainer_started_at is the date of the yes (cli.py writes it as that date's UTC midnight). */
+  const MANAGED_BEFORE_DAY = "2026-11-28", MANAGED_BEFORE_AT = Date.parse("2026-11-28T06:00:00Z");
+  function planOf(client, callAt) {
+    if (cardPlan(client)) return "card";
+    if (!client || client.plan !== "retainer") return null;
+    const madeBefore = !!client.created_at && Date.parse(client.created_at) < MANAGED_BEFORE_AT;
+    const startedBefore = !!client.retainer_started_at && String(client.retainer_started_at).slice(0, 10) < MANAGED_BEFORE_DAY;
+    if (!madeBefore && !startedBefore) return null;
+    const status = String(client.status || "pending").toLowerCase();
+    const yes = !!client.retainer_started_at || ["active", "past_due", "churned", "declined"].includes(status);
+    return yes || callAt ? "managed" : null;
+  }
+  /* Which of the page's plan-bound blocks show, for a plan and a stage. */
+  function shownFor(plan, stage) {
+    const managed = plan === "managed", pre = beforeYes(stage) || stage === "declined";
+    return { agreed: managed && !pre, before: managed && pre, card: plan === "card" && stage !== "churned" && stage !== "declined", planPanel: managed,
+             ref: managed, months: managed && !pre, monthRules: managed, print: plan !== null };
+  }
+  /* The line under the number, as HTML. Unknown plan: what every plan's Record does. */
+  const ANY_PLAN_LINE = "Every move is written down with its expected dollars before it is made, and graded on your own later exports, misses included.";
+  const ANY_PLAN_ENDED = "Your Record stands as it was, and nothing new is measured.";
+  /* The desk's hint for an unknown plan: no yes, no decline, no window, since the page shows none. */
+  const ANY_PLAN_HINT = "Every move is written down with its expected dollars before it is made.";
+  function scoreLine(c) {
+    if (c.stage === "declined") return "You decided not to go ahead. Nothing here is measured or billed.";
+    const plan = planOf(c.client, c.callAt);
+    if (plan === "card") return esc(cardLine(c.stage));
+    if (plan !== "managed") return esc(c.stage === "churned" ? ANY_PLAN_ENDED : ANY_PLAN_LINE);
+    const last = c.months[c.months.length - 1] || null;
+    if (beforeYes(c.stage)) {
+      const when = c.callAt ? asDate(c.callAt) : null;
+      return esc(c.stage === "booked" && when
+        ? `Your call is ${fwhen(when)}. Your Proving Month starts the day you say yes after the call, and your Profit Record starts with it.`
+        : c.stage === "called" && when
+          ? `Your call was ${fdate(when)}. Your Proving Month starts the day you say yes, and your Profit Record starts with it.`
+          : "Your Proving Month starts the day you say yes after the call, and your Profit Record starts with it.");
+    }
+    if (last) return monthSentence(last, outcomeOf(last, invoiceFor(last, c.invoices, c.sched)))
+      + (c.stage === "churned" ? " Managed Profit has ended: your Record stands as it was, and nothing new is measured or billed." : "");
+    if (c.stage === "churned") return "Managed Profit has ended. Nothing new is measured or billed.";
+    const end = firstMonthEnd(c.client.retainer_started_at);
+    const today = new Date(c.now.getFullYear(), c.now.getMonth(), c.now.getDate());
+    return esc(!end
+      ? "Each month is measured on its own about a week after it ends; its number appears here before any invoice exists."
+      : end >= today
+        ? `Your Proving Month runs to ${fdate(end)}: free, whatever it measures. It is measured about a week after it ends, and its number appears here before any invoice exists.`
+        : `Your Proving Month ended ${fdate(end)}. It is measured about a week after it ends, and its number appears here before any invoice exists.`);
+  }
+
   return { channelsOf, STORE, STEP_READ, testChannel, priceTestColumn, priceTestCell, pricingHint, invNote, anomTitle,
            anomNote, directLine, foundNote, packsByChannel, packLabel,
            esc, clip, asDate, fdate, fmonth, fday, fwhen, money, usd, monthLabel, stageOf, beforeYes, schedule,
@@ -1176,7 +1234,7 @@ const P = (() => {
            ago, heartbeat, freshAlert, sealsByMove, grouped, sealHtml, leakName, groupMoves, GRADE, CHANGE_BY_EMAIL,
            consentRows, referralUrl, PRINT_FOOT, printHtml,
            CARD_FEE, cardPlan, cardLine, CARD_STAMP, CARD_HINT, cardMadeMeta, CARD_NOT_KEPT, CARD_RULES_HEAD,
-           PRINT_METHOD_CARD };
+           PRINT_METHOD_CARD, planOf, shownFor, scoreLine, ANY_PLAN_LINE, ANY_PLAN_ENDED, ANY_PLAN_HINT };
 })();
 /* /portal:pure */
 
@@ -1370,8 +1428,11 @@ $("#export-link").addEventListener("click", async () => {
 /* terms.html §6 sells a veto, so the desk has to say plainly what happens if
    you do nothing. A standing-mandate item with an open window says when it
    goes ahead; anything else waits for a yes and says so. */
-function vetoLine(d, card){
+function vetoLine(d, plan){
+  const card = plan === "card";
   if (card) return `<p class="stamp">${esc(P.CARD_STAMP)}</p>`;
+  /* a window and a mandate are Managed Profit's: with the plan unknown, no stamp */
+  if (plan !== "managed") return "";
   if (d.mandate !== "standing") {
     return `<p class="stamp">This one waits for your explicit yes — nothing happens until you approve it.</p>`;
   }
@@ -1725,35 +1786,11 @@ function renderScore(c){
   showProven(total, c.proven, c.client.id);
 
   const last = c.months[c.months.length - 1] || null;
-  const line = $("#score-line");
-  if (P.beforeYes(c.stage)){
-    const when = c.callAt ? P.asDate(c.callAt) : null;
-    line.textContent = c.stage === "booked" && when
-      ? `Your call is ${P.fwhen(when)}. Your Proving Month starts the day you say yes after the call, and your Profit Record starts with it.`
-      : c.stage === "called" && when
-        ? `Your call was ${fdate(when)}. Your Proving Month starts the day you say yes, and your Profit Record starts with it.`
-        : "Your Proving Month starts the day you say yes after the call, and your Profit Record starts with it.";
-  } else if (c.stage === "declined"){
-    line.textContent = "You decided not to go ahead. Nothing here is measured or billed.";
-  } else if (P.cardPlan(c.client)){
-    line.textContent = P.cardLine(c.stage);
-  } else if (last){
-    line.innerHTML = P.monthSentence(last, P.outcomeOf(last, P.invoiceFor(last, c.invoices, c.sched)))
-      + (c.stage === "churned" ? " Managed Profit has ended: your Record stands as it was, and nothing new is measured or billed." : "");
-  } else if (c.stage === "churned"){
-    line.textContent = "Managed Profit has ended. Nothing new is measured or billed.";
-  } else {
-    const end = P.firstMonthEnd(c.client.retainer_started_at);
-    const today = new Date(c.now.getFullYear(), c.now.getMonth(), c.now.getDate());
-    line.textContent = !end
-      ? "Each month is measured on its own about a week after it ends; its number appears here before any invoice exists."
-      : end >= today
-        ? `Your Proving Month runs to ${fdate(end)}: free, whatever it measures. It is measured about a week after it ends, and its number appears here before any invoice exists.`
-        : `Your Proving Month ended ${fdate(end)}. It is measured about a week after it ends, and its number appears here before any invoice exists.`;
-  }
+  const shown = P.shownFor(c.plan, c.stage);
+  $("#score-line").innerHTML = P.scoreLine(c);
 
-  /* The bar, every time a month is on the Record: what it measured against the bill. */
-  const showBar = !!last && !pre;
+  /* The bar, every time a month is on the Record: what it measured against Managed Profit's fee. */
+  const showBar = !!last && shown.months;
   $("#score-bar").hidden = !showBar; $("#bar-keys").hidden = !showBar;
   if (showBar){
     const fill = Math.max(0, last.total), fee = last.free ? 0 : last.fee;
@@ -1793,7 +1830,7 @@ function renderScore(c){
 
   /* Month by month, oldest first: each month's number, the fee, and what became of its invoice. */
   const table = $("#months");
-  if (c.months.length && !pre){
+  if (c.months.length && shown.months){
     table.innerHTML = `<div class="scroll"><table><tr><th>Month</th><th class="num">Measured</th><th class="num">Fee</th><th>Outcome</th></tr>`
       + c.months.map((m) => {
         const inv = P.invoiceFor(m, c.invoices, c.sched);
@@ -1834,9 +1871,10 @@ function leakRow(d, kind, c){
     meta = `<b>Amazon paid ${usd(m)}</b>` + (tier ? ` · ${esc(tier)}` : "") + " · paid once, not a monthly figure";
   } else if (kind === "called"){
     amount = `<span class="usd quiet">${exp ? `${exp} expected` : "—"}</span>`;
-    meta = d.status === "issued" ? "<b>Waiting on your answer</b> in Before it goes live"
+    meta = d.status === "issued" ? (c.plan ? "<b>Waiting on your answer</b> in Before it goes live" : "<b>In Before it goes live</b>")
       : d.executed_at ? `<b>Made ${fdate(d.executed_at)}</b> · measured on your next exports`
-      : P.cardPlan(c.client) ? P.cardMadeMeta(d)
+      : c.plan === "card" ? P.cardMadeMeta(d)
+      : c.plan !== "managed" ? `<b>Approved ${fdate(d.auto_approved_at || d.responded_at || d.issued_at)}</b>`
       : d.auto_approved_at ? `<b>Approved ${fdate(d.auto_approved_at)}</b>, inside your standing mandate, when the veto window closed`
       : `<b>Approved ${fdate(d.responded_at || d.issued_at)}</b> · going in`;
   } else if (kind === "stopped"){
@@ -1878,7 +1916,7 @@ function renderLeaks(c){
   const shown = LEAK_GROUPS.filter(([k]) => groups[k].length);
   $("#leaks").innerHTML = shown.length
     ? shown.map(([k, label]) => `<span class="label group-label">${label}</span>` + groups[k].map((d) => leakRow(d, k, ctx)).join("")).join("")
-    : `<p class="hint">${P.beforeYes(c.stage) || c.stage === "declined"
+    : `<p class="hint">${P.shownFor(c.plan, c.stage).before
         ? "Once you say yes, every move appears here the day it is called, and its dollars the day your own exports measure them."
         : "Your moves appear here the day they are called, and their dollars the day your own exports measure them."}</p>`;
   /* The honest miss: a measured move that came in under what we said, shown beside the wins. */
@@ -1917,8 +1955,9 @@ function renderYours(c){
   wrap.querySelectorAll("button.withdraw").forEach((b) => b.addEventListener("click", () => setConsent(b, false)));
   const url = P.referralUrl(c.client.referral_code);
   /* nothing asked and no link yet: the section waits rather than listing four "not asked" */
-  $("#yours").hidden = !url && !(c.consents || []).length;
-  $("#ref").hidden = !url;
+  $("#yours").hidden = !(url && P.shownFor(c.plan, c.stage).ref) && !(c.consents || []).length;
+  /* the link's credit is Managed Profit's (terms §9): no other plan is shown it */
+  $("#ref").hidden = !url || !P.shownFor(c.plan, c.stage).ref;
   $("#ref-link").textContent = url || "";
 }
 async function setConsent(button, granted){
@@ -1947,7 +1986,11 @@ async function setConsent(button, granted){
 
 /* ── the one page: rebuilt with every load, shown only in print ── */
 function renderPrint(c){
-  $("#print").hidden = !(c.stage === "agreed" || c.stage === "churned");
+  /* The print's months and method are a plan's. With the plan unknown there is no print,
+     from the button or from the browser's own print. */
+  const known = P.shownFor(c.plan, c.stage).print;
+  $("#print").hidden = !(c.stage === "agreed" || c.stage === "churned") || !known;
+  if (!known){ $("#print-page").innerHTML = ""; return; }
   $("#print-page").innerHTML = P.printHtml({
     company: c.client.company_name || "Your workspace",
     now: c.now,
@@ -1960,7 +2003,7 @@ function renderPrint(c){
     seals: c.seals,
     names: c.names,
     head: c.head,
-    card: P.cardPlan(c.client),
+    card: c.plan !== "managed",
   });
 }
 $("#print").addEventListener("click", () => window.print());
@@ -2316,8 +2359,9 @@ async function load(){
 
 async function loadNow(){
   const now = new Date();
+  /* The plan decides which plan's terms the page shows. Read without it (the full read
+     failed), the row says no plan, and the page shows neither plan's terms (P.planOf). */
   const clients = await maybe("/rest/v1/clients?select=id,company_name,goals,created_at,platform,status,retainer_started_at,referral_code,free_months,plan&order=created_at.asc")
-    ?? await maybe("/rest/v1/clients?select=id,company_name,goals,created_at,platform,status,retainer_started_at,referral_code,free_months&order=created_at.asc")
     ?? await rest("/rest/v1/clients?select=id,company_name,goals,created_at,platform&order=created_at.asc");
   if (!clients.length){
     return showLogin("Your login isn't linked to a workspace yet — reply to your Hubricon email and we'll connect it.", true);
@@ -2333,6 +2377,9 @@ async function loadNow(){
   $("#plat").textContent = { shopify: " · Shopify", both: " · Amazon and Shopify", any: "" }[client.platform] ?? " · Amazon";
   $("#objective").classList.toggle("hidden", !client.goals);
   $("#objective-text").textContent = client.goals || "";
+  /* Until the plan is known, the page keeps only what every plan's Record does: the two
+     month-by-month rules are Managed Profit's, so they wait with the rest (cardRules). */
+  cardRules(true);
   $("#login").classList.add("hidden");
   $("#app").classList.remove("hidden");
 
@@ -2379,13 +2426,14 @@ async function loadNow(){
     ? await maybe(`/rest/v1/model_runs?select=id,params&${f}&id=in.(${runIds.join(",")})`) : null;
   const reads = P.packsByChannel(packRows || [], runs || [], client.platform);
   const stage = P.stageOf(client, caps?.call_at || null, now);
+  const which = P.planOf(client, caps?.call_at || null);
   const seals = P.sealsByMove(sealRows || []);
   /* The head printed is the latest global head, which every later export of
      this Record passes through; with nothing of theirs sealed, there is none. */
   const head = (sealRows || []).length ? (recordHead?.head && /^[0-9a-f]{64}$/.test(recordHead.head) ? recordHead.head
     : [...sealRows].reverse().find((r) => r.global_head)?.global_head || null) : null;
   const ctx = {
-    now, client, stage, months, directives, briefs, alerts, invoices: invoices || [], seals, head,
+    now, client, stage, plan: which, months, directives, briefs, alerts, invoices: invoices || [], seals, head,
     callAt: caps?.call_at || null, caps: caps && Array.isArray(caps.consent_kinds) ? caps : null,
     packs: packs || (pack ? [{ run_id: pack.run_id, created_at: pack.created_at }] : []),
     value: pack?.payload?.value || null,
@@ -2408,15 +2456,19 @@ async function loadNow(){
 
   /* what comes next, said for the stage they are in */
   const pre = P.beforeYes(stage) || stage === "declined";
-  const card = P.cardPlan(client);
-  $("#pending-agreed").hidden = pre || card;
-  $("#pending-before").hidden = !pre || card;
-  $("#pending-card").hidden = !card;
+  const card = which === "card";
+  /* Each plan's blocks start hidden in the HTML and show only for a plan the row names:
+     Managed Profit's for a client who agreed to it before 28 November 2026, the card
+     plan's for a card client, and neither when the plan is unknown. */
+  const shown = P.shownFor(which, stage);
+  $("#pending-agreed").hidden = !shown.agreed;
+  $("#pending-before").hidden = !shown.before;
+  $("#pending-card").hidden = !shown.card;
   $("#plan-lead").textContent = pre ? "If you go ahead, your" : "Your";
-  /* The 90-day plan is presented on a kickoff call, and the card plan has none. */
-  $("#plan-panel").hidden = card;
-  $("#desk-hint").textContent = card ? P.CARD_HINT : $("#desk-hint").dataset.managed;
-  cardRules(card);
+  /* The 90-day plan is presented on Managed Profit's kickoff call; no other plan has one. */
+  $("#plan-panel").hidden = !shown.planPanel;
+  $("#desk-hint").textContent = card ? P.CARD_HINT : which === "managed" ? $("#desk-hint").dataset.managed : P.ANY_PLAN_HINT;
+  cardRules(!shown.monthRules);
 
   /* briefing + archive: a refresh shows a new brief, and otherwise leaves the one being read */
   if (briefs.length && briefs[0].id !== STATE.briefId){ STATE.briefId = briefs[0].id; renderIssue(briefs[0]); }
@@ -2455,13 +2507,13 @@ async function loadNow(){
         <span class="mod">${esc(d.module)}</span>
         ${d.initiative_id && initTitle[d.initiative_id] ? `<span class="part">Part of: ${esc(initTitle[d.initiative_id])}</span>` : ""}
         <p class="text">${esc(d.action_text)}</p>
-        <div class="row">
+        <div class="row"${which ? "" : " hidden"}>
           <button class="primary">${card ? "I made it" : "Approve"}</button>
           <button class="decline">Decline</button>
           <span class="stake">${d.expected_impact_usd ? "expected " + money(d.expected_impact_usd) : ""}</span>
         </div>
         <p class="stamp">Issued by Hubricon, ${fdate(d.issued_at || d.created_at)}.</p>
-        ${vetoLine(d, card)}
+        ${vetoLine(d, which)}
       </div>`;
     row.querySelector(".primary").addEventListener("click", () => respond(d.id, true, row));
     row.querySelector(".decline").addEventListener("click", () => respond(d.id, false, row));
@@ -2573,7 +2625,9 @@ async function loadNow(){
   for (const d of directives.filter((x) => x.issued_at).slice(0, 5)) events.push({ t: d.issued_at, what: `Move called: ${clip(d.action_text, 80)}` });
   /* An auto-approval is not a click, and the log should never imply one. */
   for (const d of directives.filter((x) => x.auto_approved_at).slice(0, 5))
-    events.push({ t: d.auto_approved_at, what: `Approved inside your standing mandate when the veto window closed: ${clip(d.action_text, 70)}` });
+    events.push({ t: d.auto_approved_at, what: which === "managed"
+      ? `Approved inside your standing mandate when the veto window closed: ${clip(d.action_text, 70)}`
+      : `Approved: ${clip(d.action_text, 70)}` });
   for (const d of directives.filter((x) => x.executed_at).slice(0, 5))
     events.push({ t: d.executed_at, what: `Made in your account: ${clip(d.action_text, 70)}` });
   for (const t of ptests.filter((t) => t.start_date)){

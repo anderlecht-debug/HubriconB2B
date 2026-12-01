@@ -67,10 +67,6 @@ export function exportsFor(platform) {
   return [...AMAZON_EXPORTS, COSTS];
 }
 
-const OFFER =
-  "Managed Profit is $6,000 a month, flat. The first month, the Proving Month, is free; after it, a month is " +
-  "invoiced only if your Profit Record shows it cleared the fee.";
-
 /** The emails, one definition each; lib/email.mjs renders each as HTML and as text. */
 export function emailsFor({ firstName, platform = "amazon", link }) {
   const greeting = `Hi ${firstName || "there"},`;
@@ -109,7 +105,6 @@ export function emailsFor({ firstName, platform = "amazon", link }) {
             "exports. Nothing waits on it.",
         },
         { button: "Open your upload page", url: link },
-        { p: OFFER },
       ],
     },
     nudge: {
