@@ -77,32 +77,54 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
 
 - **Paid twice**: the same named payee and amount to the cent, twice within 5 days, when the
   statement shows that amount at most three times and no credit of that amount came back from
-  that payee within 30 days. Payroll, loans, fuel, card fees, moves between the owner's own
-  accounts, cheques and other nameless lines, amounts under $25 and round amounts under $100 are
-  left out.
+  that payee within 30 days. Payroll, loans and lenders, fuel, card fees, moves between the owner's
+  own accounts, cheques and other nameless lines, amounts under $25, round amounts under $100, and
+  two payments naming two different account numbers at the payee are left out.
 - **Fixed costs per job**: the charges that come back on their own at a regular interval, with
-  payroll, parts suppliers and lead services left out, over the jobs a month in the months both
-  files cover. A number worth knowing, never ranked as money to win, because a tune-up sold to
+  payroll, people paid by Zelle or cheque on a schedule (most often techs, named so the owner can
+  say otherwise), parts suppliers, lead services and taxes left out, over the jobs a month in the
+  months both files cover. It needs 2 months of statement: on a shorter one, rent and insurance
+  show once and are never read as fixed, so the check and `check_a_deal` say so instead. A number worth knowing, never ranked as money to win, because a tune-up sold to
   find repairs is paid for by the repairs.
 - **The invoices' shape**: the checks that count or price jobs refuse a line-item export (a tenth
   or more of rows are Labor, Trip charge, Parts, Tax and the like) and a file whose descriptions
-  read like customer names (the copy on file drops the column name, so this is read from the rows).
+  read like customer names. Since round 1 of the fresh grader, an export whose only description
+  is the customer column is kept with "Invoice (customer name not kept)" on each row, so the copy
+  holds no names and reads back as naming customers; copies kept before then are read from their
+  rows.
 - **Yearly figures**: from 3 months of file, a year at the file's pace, marked as an estimate;
   under 3 months, the file's own span only.
-- **One price per job**: a job done 6 or more times at 3 or more prices; what billing every one
-  below the middle at the middle would have added.
+- **One price per job**: a job done 6 or more times at 3 or more prices around a usual price (the
+  most common price on over a third of them, under half the prices one-offs, the highest no more
+  than 2.5 times the lowest); what billing every one below the middle at the middle would have
+  added. Installs quoted per house, refrigerant by the pound and work of very different sizes
+  under one name are left out and named. Every job over $250 a year is shown, up to eight.
 - **Weekend price**: jobs dated on a weekend whose middle price is within 2% of the same job's
-  weekday middle.
+  weekday middle. Memberships and plans are sold, not worked, so they are left out.
 - **Credits given**: amounts below zero in the invoices.
-- **Gross profit per payroll dollar**: payroll runs, and deposits that come on a schedule, spread
-  over the days since the one before, so a month with three biweekly runs or five weekly payouts
-  does not look worse or better than it is.
-- **Lead cost**: payees that are lead services or ad platforms. What they cost is worth knowing;
-  it counts as money to win only when the owner's own count of jobs per service shows a job won
-  costs more than a middle invoice brings in.
+- **Gross profit per payroll dollar**: payroll runs, and a card processor's payouts, spread over
+  the days since the one before, so a month with three biweekly runs or five weekly payouts does
+  not look worse or better than it is. The yardstick is the owner's middle month, never the best.
+  Only months whose payroll rose above the middle month's count as money found; months where the
+  work fell and the crew held are the season, said as worth knowing, since keeping a crew through
+  them is a choice the statement cannot judge. The second of a payment made twice is never counted
+  as materials. Techs paid by Zelle or cheque count once the owner names them (`payroll_payees`).
+- **Lead cost**: payees that are lead services or ad platforms, by the payee or by the line
+  ("GOOGLE *ADS…" is keyed as Google). What they cost is worth knowing; it counts as money to win
+  only when the owner's own count of jobs per service shows a job won costs more than an average
+  invoice brings in (installs included, the most generous test). A count that matches no service
+  is said, never dropped.
 - **Slow months**: whole months under two thirds of the busiest, from 6 whole months of invoices.
-- **Best, returning and late-paying customers**: from the export with names; late payers need a
-  paid-date column.
+- **Best, returning and late-paying customers**: from the export with names. Builders and other
+  business accounts are not counted as customers who come back on their own. Late payers need a
+  paid-date column, and are measured from the due date when the export has one.
+- **Can I afford this**: every dollar that leaves the account counts, owner draws and moves to
+  savings included; loan draws are not money in. The payment is tested on the day it is paid, then
+  against the worst run of one to three whole months and the coming months as they ran a year ago.
+  Under 3 whole months it vouches only for the day of payment. The statement on file is read
+  unless the owner's AI says not to; a passed CSV's Balance column gives the balance.
+- **Check a deal**: `quantity` prices many of one job (a builder's 20 installs), with the share of
+  a month's billable hours they take.
 
 ## What would add the most next
 
