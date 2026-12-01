@@ -2,7 +2,7 @@
 /**
  * node scripts/fixtures/money/make.mjs
  *
- * Writes MADE-UP-jobber-like-year.csv: an invented service shop's year of invoices (Dec 2025 to
+ * Writes MADE-UP-jobber-like-year.csv (and MADE-UP-shop-quotes.csv, below): an invented service shop's year of invoices (Dec 2025 to
  * Nov 2026), seeded so it never changes. Some customers come back on a rhythm (quarterly upkeep);
  * some of those stopped; a few invoices are still unpaid. Every name is "Made-up Customer NN" and
  * every figure is invented: it exists to test lib/money.js and to draw the example page, never as a
@@ -54,3 +54,28 @@ writeFileSync(new URL("MADE-UP-jobber-like-year.csv", import.meta.url), `${csv.j
 // the same file, served, for the example on /money (scripts/ is not served: .vercelignore)
 writeFileSync(new URL("../../../assets/examples/MADE-UP-shop-invoices.csv", import.meta.url), `${csv.join("\n")}\n`);
 console.log(`wrote ${rows.length} invoices`);
+
+// MADE-UP-shop-quotes.csv: the same invented shop's quotes for new systems, as an estimates export
+// lists them (no balance, no due date). Seven still open, one of them two options a day apart; one
+// approved, one turned into a job, one declined, one archived, one draft; one over a year old. Every
+// name and figure is invented, to test the quotes list and draw the example, never as a result.
+const quotes = [
+  ["2025-11-10", 61, "New 3-ton system", 7400, "Awaiting response"],
+  ["2026-03-18", 62, "New 4-ton heat pump", 11800, "Expired"],
+  ["2026-05-06", 63, "Condenser replacement", 4600, "Awaiting response"],
+  ["2026-06-22", 64, "New 3-ton system, good", 6900, "Sent"],
+  ["2026-06-23", 64, "New 3-ton system, best", 9800, "Sent"],
+  ["2026-07-09", 65, "New 2.5-ton system", 6200, "Approved"],
+  ["2026-07-15", 66, "New 5-ton system", 12400, "Changes requested"],
+  ["2026-08-02", 67, "Furnace and coil", 5800, "Converted"],
+  ["2026-08-19", 68, "New 3-ton system", 7600, "Awaiting response"],
+  ["2026-09-04", 69, "Ductwork and new system", 9300, "Declined"],
+  ["2026-09-30", 70, "New 4-ton system", 8900, "Sent"],
+  ["2026-10-14", 71, "Mini-split, two zones", 5400, "Archived"],
+  ["2026-11-20", 72, "New 3-ton system", 7200, "Draft"],
+];
+const quoteCsv = ["Quote #,Client name,Title,Created date,Total,Status",
+  ...quotes.map(([date, n, job, usd, status], i) => [501 + i, name(n), `"${job}"`, `"${us(date)}"`, money(usd * 100), status].join(","))];
+writeFileSync(new URL("MADE-UP-shop-quotes.csv", import.meta.url), `${quoteCsv.join("\n")}\n`);
+writeFileSync(new URL("../../../assets/examples/MADE-UP-shop-quotes.csv", import.meta.url), `${quoteCsv.join("\n")}\n`);
+console.log(`wrote ${quotes.length} quotes`);
