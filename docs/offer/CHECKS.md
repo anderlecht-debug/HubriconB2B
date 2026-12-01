@@ -75,12 +75,20 @@ the book's idea and the owner's own numbers only (HUBRICON.md, the honesty rules
 
 The rules are in `lib/checks.js`, each beside its check, and every answer names its lines.
 
-- **Paid twice**: the same payee and amount to the cent, twice within 5 days, when the statement
-  shows that amount at most three times. Payroll, loans, fuel, card fees, moves between the
-  owner's own accounts, amounts under $25 and round amounts under $100 are left out.
-- **Fixed costs per job**: the charges that come back on their own at a regular interval, payroll
-  left out, over the jobs a month in the months both files cover. A number worth knowing, never
-  ranked as money to win, because a tune-up sold to find repairs is paid for by the repairs.
+- **Paid twice**: the same named payee and amount to the cent, twice within 5 days, when the
+  statement shows that amount at most three times and no credit of that amount came back from
+  that payee within 30 days. Payroll, loans, fuel, card fees, moves between the owner's own
+  accounts, cheques and other nameless lines, amounts under $25 and round amounts under $100 are
+  left out.
+- **Fixed costs per job**: the charges that come back on their own at a regular interval, with
+  payroll, parts suppliers and lead services left out, over the jobs a month in the months both
+  files cover. A number worth knowing, never ranked as money to win, because a tune-up sold to
+  find repairs is paid for by the repairs.
+- **The invoices' shape**: the checks that count or price jobs refuse a line-item export (a tenth
+  or more of rows are Labor, Trip charge, Parts, Tax and the like) and a file whose descriptions
+  read like customer names (the copy on file drops the column name, so this is read from the rows).
+- **Yearly figures**: from 3 months of file, a year at the file's pace, marked as an estimate;
+  under 3 months, the file's own span only.
 - **One price per job**: a job done 6 or more times at 3 or more prices; what billing every one
   below the middle at the middle would have added.
 - **Weekend price**: jobs dated on a weekend whose middle price is within 2% of the same job's
@@ -89,7 +97,9 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
 - **Gross profit per payroll dollar**: payroll runs, and deposits that come on a schedule, spread
   over the days since the one before, so a month with three biweekly runs or five weekly payouts
   does not look worse or better than it is.
-- **Lead cost**: payees that are lead services or ad platforms.
+- **Lead cost**: payees that are lead services or ad platforms. What they cost is worth knowing;
+  it counts as money to win only when the owner's own count of jobs per service shows a job won
+  costs more than a middle invoice brings in.
 - **Slow months**: whole months under two thirds of the busiest, from 6 whole months of invoices.
 - **Best, returning and late-paying customers**: from the export with names; late payers need a
   paid-date column.
@@ -100,6 +110,12 @@ Two exports would let more of the forty run: the **estimates export** (Maister, 
 quotes, Enns' three options) and **hours per job type** (Corbett's ranking, Kaplan and Anderson by
 the minute). Both are worth asking for on calls before building.
 
-None of this is graded by a fresh grader yet. The connector's other tools reached 4 of 5 on every
+One feynman-red-team pass (2026-12-01) said "fix first" with twelve findings. All twelve are
+fixed, each with a test: a customer-named copy read as job names, line-item exports, cheques and
+refunded payments called paid twice, a payment judged affordable while the account went below
+zero that day, ranges that did not start at $0, yearly figures from five weeks of file, lead
+spend ranked as money to win, payroll wording that said "held" when it rose, months the spread
+series did not cover, suppliers counted as fixed costs, overlapping figures, and "It pays" said
+without fixed costs. None of this is graded by a fresh grader yet. The connector's other tools reached 4 of 5 on every
 score only after ten graders (docs/mcp/PLAN.md); these three should go through the same before any
 claim is made about them.
