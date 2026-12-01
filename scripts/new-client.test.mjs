@@ -48,3 +48,13 @@ test("the first read's timing is the rule, named with the client's own core file
   assert.match(files, /core files are in \(Orders, Products & costs\), or 24 hours after your last upload/);
   assert.equal(exportsFor("both").filter((e) => e.startsWith("Amazon — ")).length, 4);
 });
+
+test("no email states Managed Profit's price, free month or fee rule, which ended for anyone after 28 November 2026 (terms §1)", () => {
+  // A row this script makes carries the column's default plan, 'retainer', and is not a yes to Managed Profit.
+  for (const platform of ["amazon", "shopify", "both"]) {
+    for (const [kind, spec] of Object.entries(emailsFor({ firstName: "Jane", platform, link: LINK }))) {
+      const text = `${spec.subject}\n${renderText(spec)}`;
+      assert.doesNotMatch(text, /Managed Profit|Proving Month|6,000|cleared the fee|invoiced only/i, `${platform} ${kind}`);
+    }
+  }
+});

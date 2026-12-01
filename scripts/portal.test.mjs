@@ -33,7 +33,7 @@ const row = (o) => ({ channel: "amazon", fee_usd: 6000, disputed_usd: 0, free: f
 const JUN = { month_index: 0, month_start: "2026-06-03", month_end: "2026-07-02", free: true };
 const JUL = { month_index: 1, month_start: "2026-07-03", month_end: "2026-08-02" };
 const AUG = { month_index: 2, month_start: "2026-08-03", month_end: "2026-09-02" };
-const agreed = { id: "c1", status: "pending", retainer_started_at: "2026-06-03T15:00:00Z" };
+const agreed = { id: "c1", status: "pending", plan: "retainer", created_at: "2026-05-28T15:00:00Z", retainer_started_at: "2026-06-03T15:00:00Z" };
 const mv = (directive_id, usd, attribution, kind, verdict = "measured") => ({ directive_id, usd, attribution, kind, verdict });
 
 // ── proven since day one: one number, one basis at a time ────────────────────
@@ -148,7 +148,9 @@ test("the stage is read the way the engine reads it (lifecycle.stage)", () => {
   assert.equal(P.stageOf({ status: "churned", retainer_started_at: "2026-06-03" }, null, now), "churned");
   assert.equal(P.provenLabel({ basis: "measured", value: 0 }, { status: "pending" }, "booked", now), "Your Profit Record");
   // the copy before a yes is about the call and the yes, never a month that has not begun
-  assert.match(script, /Your call is \$\{P\.fwhen\(when\)\}\. Your Proving Month starts the day you say yes after the call/);
+  const booked = { client: { status: "pending", plan: "retainer", created_at: "2026-09-20T15:00:00Z" }, stage: "booked",
+    callAt: "2026-10-06T15:00:00Z", months: [], invoices: [], sched: [], now };
+  assert.match(P.scoreLine(booked), /^Your call is Tuesday, October 6\b.*\. Your Proving Month starts the day you say yes after the call/);
   assert.match(script, /"Client since"|Client since \$\{fmonth\(c\.client\.retainer_started_at\)\}/);
   assert.doesNotMatch(script, /fmonth\(client\.created_at\)/, "'Client since' is the yes, not the booking");
 });
@@ -476,8 +478,10 @@ test("the card plan is read from the row, and its line says what the card pays f
 test("a card client's number carries no first-month clock, and their print names no fee to clear", () => {
   const measured = P.provenOf([], { value_total: 420 }, []);
   assert.equal(P.provenLabel(measured, CARD, "agreed", at(2026, 12, 10)), "Measured so far");
-  assert.equal(P.provenLabel(measured, { ...CARD, plan: "retainer" }, "agreed", at(2026, 12, 10)),
-    "Measured so far · your first month closes Dec 29");
+  assert.equal(P.provenLabel(measured, { ...CARD, plan: "retainer", retainer_started_at: "2026-11-20T15:00:00Z" }, "agreed", at(2026, 12, 10)),
+    "Measured so far · your first month closes Dec 19");
+  // a 'retainer' row started after Managed Profit ended is the column's default, not Managed Profit: no clock
+  assert.equal(P.provenLabel(measured, { ...CARD, plan: "retainer" }, "agreed", at(2026, 12, 10)), "Measured so far");
   const out = P.printHtml({ company: "Store", now: at(2026, 12, 10), lastAt: null, label: "Measured so far",
     proven: measured, months: [], outcome: () => "", sealed: [], seals: {}, names: {}, head: null, card: true });
   assert.equal((out.match(/<li>/g) || []).length, 3, "a three-line method");
@@ -498,7 +502,7 @@ test("a card client's move is theirs to make: no window, no mandate, and their y
   assert.doesNotMatch(P.CARD_HINT, MANAGED_ONLY);
   const meta = strip(P.cardMadeMeta({ responded_at: "2026-12-04T10:00:00Z" }));
   assert.equal(meta, "You made it Dec 4 · measured on your next exports");
-  assert.match(script, /: P\.cardPlan\(c\.client\) \? P\.cardMadeMeta\(d\)\n\s*: d\.auto_approved_at/, "before 'going in' is said");
+  assert.match(script, /: c\.plan === "card" \? P\.cardMadeMeta\(d\)\n\s*: c\.plan !== "managed" \? [^\n]*\n\s*: d\.auto_approved_at/, "before 'going in' is said");
 });
 
 test("the card plan's next steps promise no time, no free month and no call, and the kickoff plan is hidden", () => {
@@ -510,10 +514,34 @@ test("the card plan's next steps promise no time, no free month and no call, and
   assert.match(text, /written down before you make it/);
   const load = script.slice(script.indexOf("async function loadNow"), script.indexOf("/* ── freshness"));
   assert.match(load, /clients\?select=[^"]*,plan&/, "the plan is read with the client");
-  assert.match(load, /\$\("#pending-agreed"\)\.hidden = pre \|\| card;/);
-  assert.match(load, /\$\("#pending-card"\)\.hidden = !card;/);
-  assert.match(load, /\$\("#plan-panel"\)\.hidden = card;/);
-  assert.match(load, /cardRules\(card\);/);
+  assert.match(load, /\$\("#pending-agreed"\)\.hidden = !shown\.agreed;/);
+  assert.match(load, /\$\("#pending-card"\)\.hidden = !shown\.card;/);
+  assert.match(load, /\$\("#plan-panel"\)\.hidden = !shown\.planPanel;/);
+  assert.match(load, /cardRules\(!shown\.monthRules\);/);
+  same({ ...P.shownFor("card", "agreed") }, { agreed: false, before: false, card: true, planPanel: false, ref: false,
+    months: false, monthRules: false, print: true });
+});
+
+test("every fee term only Managed Profit has names its plan, and sits where only a Managed Profit client sees it", () => {
+  // The live offer is $1,000 a month by card, whatever a month measured (terms, the card plan). A month
+  // "invoiced only if it cleared the fee" and a referral "credited against your next invoice" are Managed
+  // Profit's terms (§3, §9), kept for a client who agreed before 28 November 2026, so each line says so.
+  const lines = html.split("\n").filter((l) => /cleared the fee|clears the fee|invoiced only|credited against your next invoice/i.test(l));
+  assert.equal(lines.length, 4, "the two next-step lines, the print's method line and the referral hint");
+  for (const l of lines) assert.match(l, /On Managed Profit, /, l.trim().slice(0, 80));
+  const agreed = html.match(/<div id="pending-agreed" hidden>([\s\S]*?)<\/div>\s*<\/div>\s*<!--/);
+  const before = html.match(/<div id="pending-before" hidden>([\s\S]*?)<\/div>\s*<\/div>/);
+  for (const [name, b] of [["agreed", agreed], ["before", before]]) {
+    assert.ok(b, `the ${name} panel`);
+    assert.match(strip(b[1]).replace(/\s+/g, " "),
+      /On Managed Profit, each month is measured on its own about a week after it ends, and invoiced only if it cleared the fee \(terms §3\)\./);
+  }
+  // The card plan sees neither panel, nor the managed print method, nor a referral code (referral.py mints none for it).
+  const load = script.slice(script.indexOf("async function loadNow"), script.indexOf("/* ── freshness"));
+  assert.match(load, /\$\("#pending-before"\)\.hidden = !shown\.before;/);
+  assert.match(script, /\$\("#ref"\)\.hidden = !url \|\| !P\.shownFor\(c\.plan, c\.stage\)\.ref;/);
+  assert.match(script, /\(c\.card \? PRINT_METHOD_CARD : PRINT_METHOD\)/);
+  assert.doesNotMatch(P.PRINT_METHOD_CARD.join(" "), MANAGED_ONLY);
 });
 
 test("the two rules a card plan's Record does not keep are found by the words they open with", () => {
@@ -526,4 +554,209 @@ test("the two rules a card plan's Record does not keep are found by the words th
   const fold = html.slice(html.indexOf('<details class="fold" id="method-fold">'), html.indexOf('<details class="fold" id="full-read">'));
   const rules = fold.slice(fold.indexOf("Four rules"), fold.indexOf("</ul>", fold.indexOf("Four rules")));
   assert.equal((rules.match(/<li>/g) || []).length - 1, 3, "with one rule hidden, three remain, as the heading then says");
+});
+
+// ── a plan's terms only for the plan the row names; unknown shows neither ─────
+//
+// Managed Profit's terms (terms §1 to §9) hold only for a client who agreed to it, or booked a
+// call, before 28 November 2026. A 'retainer' row made since is the column's default
+// (onboarding.provision, scripts/new-client.mjs); 'recovery' has no terms on this page; and a row
+// read without its plan says nothing. Each of those shows neither plan's terms.
+
+const MANAGED = { id: "m1", status: "active", plan: "retainer", created_at: "2026-09-01T15:00:00Z", retainer_started_at: "2026-09-03T15:00:00Z" };
+
+test("the plan is read from the row: card, Managed Profit agreed before 28 November, or unknown", () => {
+  assert.equal(P.planOf(CARD), "card");
+  assert.equal(P.planOf(MANAGED), "managed");
+  assert.equal(P.planOf({ ...MANAGED, created_at: "2026-11-27T23:59:00Z", retainer_started_at: null }), "managed");
+  // "before 28 November" is midnight in Dallas, whatever the timestamp's own offset says
+  assert.equal(P.planOf({ ...MANAGED, created_at: "2026-11-28T05:59:00Z", retainer_started_at: null }), "managed");
+  assert.equal(P.planOf({ ...MANAGED, created_at: "2026-11-27T23:59:00-06:00", retainer_started_at: null }), "managed");
+  assert.equal(P.planOf({ ...MANAGED, created_at: "2026-11-28T06:00:00Z", retainer_started_at: null }), null);
+  // the yes is a date: the 27th counts, the 28th does not
+  assert.equal(P.planOf({ ...MANAGED, created_at: null, retainer_started_at: "2026-11-27T00:00:00+00:00" }), "managed");
+  assert.equal(P.planOf({ ...MANAGED, created_at: null, retainer_started_at: "2026-11-28T00:00:00+00:00" }), null);
+  // before a yes, Managed Profit is only for a call on the books (terms §2)
+  const prospect = { status: "pending", plan: "retainer", created_at: "2026-10-01T15:00:00Z", retainer_started_at: null };
+  assert.equal(P.planOf(prospect), null);
+  assert.equal(P.planOf(prospect, "2026-12-02T15:00:00Z"), "managed");
+  assert.equal(P.planOf({ ...prospect, status: "declined" }), "managed");
+  // the database default on a row made after Managed Profit ended
+  assert.equal(P.planOf({ status: "pending", plan: "retainer", created_at: "2026-11-28T06:00:00Z" }, "2026-12-02T15:00:00Z"), null);
+  assert.equal(P.planOf({ status: "pending", plan: "retainer", created_at: "2026-11-30T15:00:00Z" }), null);
+  assert.equal(P.planOf({ ...MANAGED, plan: "recovery" }), null);
+  // read without its plan: the fallback select names none
+  assert.equal(P.planOf({ id: "x", created_at: "2026-09-01T15:00:00Z", platform: "amazon" }), null);
+  assert.equal(P.planOf(null), null);
+  for (const stage of ["booked", "called", "agreed", "declined", "churned"])
+    same({ ...P.shownFor(null, stage) }, { agreed: false, before: false, card: false, planPanel: false, ref: false,
+      months: false, monthRules: false, print: false }, stage);
+  // a card plan that ended or was declined is promised no first read
+  assert.equal(P.shownFor("card", "churned").card, false);
+  assert.equal(P.shownFor("card", "declined").card, false);
+  same({ ...P.shownFor("managed", "agreed") }, { agreed: true, before: false, card: false, planPanel: true, ref: true,
+    months: true, monthRules: true, print: true });
+  assert.equal(P.shownFor("managed", "booked").before, true);
+});
+
+test("with the plan unknown, the line under the number says only what every plan's Record does", () => {
+  const months = P.monthsOf([row({ ...JUN, attributed_usd: 900 }), row({ ...JUL, attributed_usd: 7000 })]);
+  const unknown = [{ id: "x" }, { ...MANAGED, plan: undefined },
+    { ...MANAGED, created_at: "2026-11-30T15:00:00Z", retainer_started_at: null, status: "pending" }];
+  for (const client of unknown) {
+    for (const stage of ["booked", "called", "agreed", "declined", "churned"]) {
+      const line = strip(P.scoreLine({ client, stage, callAt: "2026-12-02T15:00:00Z", months, invoices: [], sched: [], now: at(2026, 12, 1) }));
+      assert.doesNotMatch(line, MANAGED_ONLY, `${stage}: ${line}`);
+      assert.doesNotMatch(line, /Managed Profit|\$1,000|card/, `${stage}: neither plan's terms`);
+    }
+  }
+  assert.equal(P.scoreLine({ client: { id: "x" }, stage: "agreed", months: [], now: at(2026, 12, 1) }), P.ANY_PLAN_LINE);
+  assert.equal(P.scoreLine({ client: { id: "x" }, stage: "churned", months: [], now: at(2026, 12, 1) }), P.ANY_PLAN_ENDED);
+  // a decline is said as a decline, on any plan
+  for (const client of [CARD, MANAGED, { id: "x" }])
+    assert.equal(P.scoreLine({ client: { ...client, status: "declined" }, stage: "declined", months, now: at(2026, 12, 1) }),
+      "You decided not to go ahead. Nothing here is measured or billed.");
+  // a card client whose row still reads 'pending' gets the card line, never the call and the Proving Month
+  assert.match(P.scoreLine({ client: { ...CARD, status: "pending" }, stage: "booked", months: [], now: at(2026, 12, 1) }),
+    /^Your Profit Record is \$1,000 a month/);
+});
+
+test("Managed Profit's blocks start hidden in the page, so a slow or failed read shows none of them", () => {
+  for (const id of ["pending-agreed", "pending-before", "plan-panel", "ref", "months", "score-bar"]) {
+    const tag = html.match(new RegExp(`<[a-z]+[^>]*\\sid="${id}"[^>]*>`));
+    assert.ok(tag, id);
+    assert.match(tag[0], /\shidden[\s>]/, `#${id} starts hidden`);
+  }
+});
+
+// The page itself, run in node:vm on a stub DOM and a stub fetch: what it shows when a read fails.
+// Each element starts as the HTML has it (hidden or not); every text the script writes is kept.
+function runPortal(route) {
+  const tags = new Map();
+  for (const m of html.matchAll(/<[a-z]+[^>]*\sid="([\w-]+)"[^>]*>/g)) tags.set(m[1], m[0]);
+  const els = new Map(), writes = [], noop = () => {};
+  const make = (id) => {
+    const tag = (id && tags.get(id)) || "";
+    const classes = new Set(((tag.match(/class="([^"]*)"/) || [])[1] || "").split(/\s+/).filter(Boolean));
+    const dataset = Object.fromEntries([...tag.matchAll(/data-([a-z-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+    const state = { id, hidden: /\shidden[\s>]/.test(tag), textContent: "", innerHTML: "", value: "", dataset, style: {},
+      classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c),
+        toggle: (c, f) => { const on = f === undefined ? !classes.has(c) : !!f; if (on) classes.add(c); else classes.delete(c); return on; } } };
+    return new Proxy(state, {
+      get(t, p) {
+        if (p in t) return t[p];
+        if (p === "then" || typeof p === "symbol") return undefined;
+        if (p === "querySelector" || p === "closest") return () => make(null);
+        if (p === "querySelectorAll") return () => [];
+        if (p === "insertAdjacentHTML") return (_, h) => writes.push({ id, v: String(h) });
+        return noop;
+      },
+      set(t, p, v) { t[p] = v; if (p === "textContent" || p === "innerHTML") writes.push({ id, v: String(v) }); return true; },
+    });
+  };
+  const byId = (id) => { if (!els.has(id)) els.set(id, make(id)); return els.get(id); };
+  // the method fold's rules, as elements with their text: cardRules hides two of them by their opening words
+  const fold = html.slice(html.indexOf('<details class="fold" id="method-fold">'), html.indexOf('<details class="fold" id="full-read">'));
+  const rules = [...fold.matchAll(/<(li|p)>([\s\S]*?)<\/\1>/g)].map((m) => {
+    const e = make(null);
+    Object.assign(e, { tagName: m[1].toUpperCase() });
+    e.textContent = strip(m[2]);
+    return e;
+  });
+  writes.length = 0;
+  const document = { title: "", visibilityState: "visible", addEventListener: noop, createElement: () => make(null),
+    querySelector: (s) => /^#[\w-]+$/.test(s) ? byId(s.slice(1)) : make(null),
+    querySelectorAll: (s) => s.includes("#method-fold") ? rules.filter((e) => s.includes(`#method-fold ${e.tagName.toLowerCase()}`)) : [] };
+  const store = { hubricon_session: JSON.stringify({ access_token: "t" }) };
+  const fetch = async (url) => {
+    const r = route(String(url).replace(/^https:\/\/[^/]+/, ""));
+    const status = r === 500 ? 500 : 200, body = r === 500 ? "" : JSON.stringify(r ?? []);
+    return { ok: status === 200, status, text: async () => body, json: async () => JSON.parse(body || "null") };
+  };
+  const ctx = vm.createContext({ document, fetch, URLSearchParams, Intl, PORTAL_LOCALE: "en-US",
+    location: { hash: "", pathname: "/portal", origin: "https://www.hubricon.com", search: "" },
+    history: { replaceState: noop },
+    localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } },
+    matchMedia: () => ({ matches: true, addEventListener: noop }), requestAnimationFrame: noop, cancelAnimationFrame: noop,
+    setInterval: noop, setTimeout: noop, clearTimeout: noop, performance: { now: () => 0 },
+    console: { error: noop, log: noop, warn: noop }, window: { open: noop, print: noop } });
+  vm.runInContext(html.slice(html.indexOf("<script>") + "<script>".length, html.lastIndexOf("</script>")), ctx);
+  const rule = (start) => rules.find((e) => e.textContent.startsWith(start));
+  return { byId, writes, rule, settle: async () => { for (let i = 0; i < 50; i++) await new Promise((r) => setImmediate(r)); } };
+}
+const MANAGED_BLOCKS = ["pending-agreed", "pending-before", "plan-panel", "ref", "months", "score-bar"];
+const MONTH_RULES = ["It has to last.", "Every month stands on its own."];
+// Everything a Managed Profit client would have: a month on the Record, a move waiting inside a standing
+// mandate, one approved when its veto window closed, and one approved and not yet made.
+const managedData = (path) =>
+  path.startsWith("/rest/v1/directives") ? [
+    { id: "d1", status: "issued", module: "pricing", action_text: "Raise the price", mandate: "standing",
+      veto_closes_at: "2099-01-01T00:00:00Z", issued_at: "2026-11-20T00:00:00Z", created_at: "2026-11-20T00:00:00Z" },
+    { id: "d2", status: "approved", module: "ads", action_text: "Cut the ad", mandate: "standing", expected_impact_usd: 400,
+      auto_approved_at: "2026-11-22T00:00:00Z", issued_at: "2026-11-19T00:00:00Z", created_at: "2026-11-19T00:00:00Z" },
+    { id: "d3", status: "approved", module: "fees", action_text: "Fix the shipping rate", expected_impact_usd: 300,
+      responded_at: "2026-11-23T00:00:00Z", issued_at: "2026-11-18T00:00:00Z", created_at: "2026-11-18T00:00:00Z" }]
+  : path.startsWith("/rest/v1/record_months") ? [row({ ...JUN, attributed_usd: 900 }), row({ ...JUL, attributed_usd: 7000 })]
+  : [];
+
+test("when the read that names the plan fails (a 500), the page shows neither plan's terms", async () => {
+  const page = runPortal((path) => /^\/rest\/v1\/clients\?select=[^&]*,plan&/.test(path) ? 500
+    : path.startsWith("/rest/v1/clients") ? [{ id: "c1", company_name: "Shop", goals: null, created_at: "2026-09-01T15:00:00Z", platform: "amazon" }]
+    : managedData(path));
+  await page.settle();
+  assert.equal(page.writes.find((w) => w.id === "company")?.v, "Shop", "the page loaded from the fallback read");
+  for (const id of [...MANAGED_BLOCKS, "pending-card"]) assert.equal(page.byId(id).hidden, true, `#${id} stays hidden`);
+  assert.equal(page.byId("print").hidden, true, "no print of a plan's months");
+  const said = page.writes.map((w) => strip(w.v)).join("\n");
+  assert.doesNotMatch(said, MANAGED_ONLY);
+  assert.doesNotMatch(said, /Managed Profit|under the fee|the fee|Fee \$|\$1,000/i);
+  // no answer is asked for, and no decline offered, where the page shows no button to give it
+  assert.doesNotMatch(said, /Decline any|Waiting on your answer/);
+  assert.equal(page.writes.find((w) => w.id === "desk-hint")?.v, P.ANY_PLAN_HINT);
+  assert.equal(page.writes.find((w) => w.id === "print-page")?.v, "", "the browser's own print has no months to print");
+  assert.equal(page.writes.find((w) => w.id === "score-line")?.v, P.ANY_PLAN_LINE);
+  for (const r of MONTH_RULES) assert.equal(page.rule(r).hidden, true, r);
+  const desk = page.writes.find((w) => w.v.includes('class="no"'));
+  assert.ok(desk, "the waiting move is shown");
+  assert.match(desk.v, /<div class="row" hidden>/, "with no yes button whose meaning the page does not know");
+});
+
+test("when a later read throws, every plan's terms stay hidden", async () => {
+  const page = runPortal((path) => path.startsWith("/rest/v1/directives") ? 500
+    : path.startsWith("/rest/v1/clients") ? [{ ...CARD, company_name: "Shop", platform: "amazon", created_at: "2026-11-30T15:00:00Z" }] : []);
+  await page.settle();
+  assert.equal(page.writes.find((w) => w.id === "company")?.v, "Shop");
+  for (const id of [...MANAGED_BLOCKS, "pending-card"]) assert.equal(page.byId(id).hidden, true, `#${id} stays hidden`);
+  for (const r of MONTH_RULES) assert.equal(page.rule(r).hidden, true, `the card plan never sees "${r}"`);
+});
+
+test("each plan sees its own blocks: Managed Profit agreed before 28 November, the card plan, and a row made since", async () => {
+  const run = async (client) => {
+    const page = runPortal((path) => path.startsWith("/rest/v1/clients")
+      ? [{ company_name: "Shop", goals: null, platform: "amazon", referral_code: "abcd1234", ...client }] : managedData(path));
+    await page.settle();
+    return page;
+  };
+  const managed = await run(MANAGED);
+  for (const id of ["pending-agreed", "plan-panel", "months", "score-bar", "ref"]) assert.equal(managed.byId(id).hidden, false, `managed #${id}`);
+  for (const id of ["pending-before", "pending-card"]) assert.equal(managed.byId(id).hidden, true, `managed #${id}`);
+  for (const r of MONTH_RULES) assert.equal(managed.rule(r).hidden, false, `Managed Profit keeps "${r}"`);
+  // the same moves, said as Managed Profit says them: the fixtures reach the lines the unknown plan must not
+  assert.match(managed.writes.map((w) => strip(w.v)).join("\n"), /inside your standing mandate[\s\S]*going in|going in[\s\S]*inside your standing mandate/);
+  const card = await run(CARD);
+  assert.equal(card.byId("pending-card").hidden, false);
+  for (const id of MANAGED_BLOCKS) assert.equal(card.byId(id).hidden, true, `card #${id}`);
+  // made after 28 November with the column's default plan: neither plan's terms
+  const since = await run({ id: "n1", status: "pending", plan: "retainer", created_at: "2026-11-30T15:00:00Z", retainer_started_at: null });
+  for (const id of [...MANAGED_BLOCKS, "pending-card"]) assert.equal(since.byId(id).hidden, true, `since #${id}`);
+  assert.doesNotMatch(since.writes.map((w) => strip(w.v)).join("\n"), MANAGED_ONLY);
+  assert.equal(since.byId("yours").hidden, true, "no referral section for a plan with no credit");
+  // a prospect who booked before 28 November keeps Managed Profit's next steps: the call on the books is read
+  const p = runPortal((path) => path.startsWith("/rest/v1/rpc/my_portal") ? { call_at: "2099-01-02T15:00:00Z", consent_kinds: [] }
+    : path.startsWith("/rest/v1/clients") ? [{ id: "p1", company_name: "Shop", goals: null, platform: "amazon", status: "pending",
+        plan: "retainer", created_at: "2026-10-01T15:00:00Z", retainer_started_at: null }] : []);
+  await p.settle();
+  assert.equal(p.byId("pending-before").hidden, false, "the booked prospect's next steps show");
+  assert.equal(p.byId("pending-agreed").hidden, true);
+  assert.equal(p.byId("plan-panel").hidden, false);
 });
