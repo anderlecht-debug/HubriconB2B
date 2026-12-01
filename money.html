@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Money on the table — Hubricon</title>
-<meta name="description" content="Who owes you, and which regulars stopped coming, from the invoices file you already have. Each with a text already written that you send from your own phone. Read on your phone; nothing is uploaded.">
+<meta name="description" content="The quotes you gave that didn't close, who owes you, and which regulars stopped coming, from the invoices and quotes files you already have. Each with a text already written that you send from your own phone. Read on your phone; nothing is uploaded.">
 <link rel="canonical" href="https://www.hubricon.com/money">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
@@ -59,22 +59,25 @@ body { background: var(--paper); color: var(--ink); }
   <div class="mt-top"><a class="brand" href="/">Hubricon</a><small>Your file stays on this phone.</small></div>
 
   <section id="in">
-    <h1>Who owes you, and who stopped coming.</h1>
-    <p class="sub">From the invoices file your app already makes. Each name comes with a text already written. You send it from your own phone.</p>
+    <h1>Who didn't sign, who owes you, who stopped coming.</h1>
+    <p class="sub">From the invoices and quotes files your app already makes. Each name comes with a text already written. You send it from your own phone.</p>
 
     <div class="mt-in">
-      <label class="mt-drop" id="drop"><input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"><span><b>Choose your invoices file</b><br><span class="fine">The CSV list of invoices your app exports: a customer, a date and an amount on each line, and best with the balance still owed.</span></span></label>
+      <label class="mt-drop" id="drop"><input type="file" id="file" multiple accept=".csv,.txt,text/csv,text/plain"><span><b>Choose your invoices file, and your quotes file if you have one</b><br><span class="fine">The CSV lists your app exports: a customer, a date and an amount on each line. Invoices read best with the balance still owed.</span></span></label>
       <p class="fine" style="text-align:center">or</p>
       <label class="f">Type who owes you, one a line
         <textarea id="typed" placeholder="Johnson 450&#10;Linda Ortiz 640 tune-up"></textarea></label>
+      <label class="f">Type the quotes you gave that didn't close, one a line
+        <textarea id="typed-quotes" placeholder="Garcia 7200&#10;Ann Lee 8400 new system"></textarea></label>
       <button class="go" type="button" id="show">Show me</button>
-      <details id="share"><summary>Typing this for someone? Send the list to their phone</summary>
+      <details id="share" hidden><summary>Typing this for someone? Send the list to their phone</summary>
         <div class="mt-in" style="margin-top: var(--s-3)">
+          <label class="f">Your name, as they will see it<input type="text" id="share-from" maxlength="40" autocomplete="off"></label>
           <label class="f">Their cell<input type="text" id="share-to" inputmode="tel" autocomplete="off" placeholder="214 555 0100"></label>
           <button class="go" type="button" id="share-send">Text them this list</button>
           <button class="go ghost" type="button" id="share-copy">Copy the link instead</button>
           <p id="share-copy-row" hidden><input type="text" id="share-url" readonly aria-label="The link to send"></p>
-          <p class="fine">Only the list travels, inside the link, from your phone to theirs: Hubricon's server never sees it. Your own name and pay link stay on this phone.</p>
+          <p class="fine">Only the list travels, inside the link, from your phone to theirs: Hubricon's server never sees it. Your name travels with it, so they know who typed it. Your business and pay link stay on this phone.</p>
         </div>
       </details>
       <button class="go ghost" type="button" id="example">See it with a made-up shop</button>
@@ -92,10 +95,19 @@ body { background: var(--paper); color: var(--ink); }
   </section>
 
   <section id="out" hidden>
-    <p id="label" hidden><span class="label label-box">An invented example</span> <span class="fine">A made-up shop's year of invoices, read on December 1, 2026.</span></p>
+    <p id="label" hidden><span class="label label-box">An invented example</span> <span class="fine">A made-up shop's invoices and quotes, read on December 1, 2026.</span></p>
 
-    <p class="sub" id="shared" hidden><b>Typed by Hagen at Hubricon on your call.</b> Check each name and amount before you send. To sign your texts and add your pay link: tap Start over, open "Sign your texts", then Show me.</p>
+    <p class="sub" id="shared" hidden><b id="shared-by">A list typed for you.</b> Check each name and amount before you send. To sign your texts and add your pay link: tap Start over, open "Sign your texts", then Show me.</p>
     <p class="err" id="unread" hidden></p>
+    <div class="mt-in" id="as-quotes" hidden></div>
+
+    <div id="quotes-block" hidden>
+      <p class="k">Quotes that didn't close</p>
+      <h2 id="quotes-head"></h2>
+      <p class="big" id="quotes-total"></p>
+      <p class="sub" id="quotes-sub"></p>
+      <div id="quotes-list"></div>
+    </div>
 
     <div id="owed-block">
       <p class="k">Owed to you</p>
@@ -120,6 +132,7 @@ body { background: var(--paper); color: var(--ink); }
     </div>
 
     <details><summary>How these lists are made</summary>
+      <p class="fine" id="rule-quotes"></p>
       <p class="fine" id="rule-owed"></p>
       <p class="fine" id="rule-quiet"></p>
       <p class="fine" id="read-note"></p>
@@ -129,7 +142,7 @@ body { background: var(--paper); color: var(--ink); }
   </section>
 
   <div class="mt-foot fine">
-    <p>Your file is read by this page on your phone. Nothing in it is sent anywhere: not the names, not the amounts.</p>
+    <p>Your files are read by this page on your phone. Nothing in them is sent anywhere: not the names, not the amounts.</p>
     <p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
   </div>
 </main>

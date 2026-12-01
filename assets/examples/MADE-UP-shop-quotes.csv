@@ -1,0 +1,14 @@
+Quote #,Client name,Title,Created date,Total,Status
+501,Made-up Customer 61,"New 3-ton system","Nov 10, 2025",$7400.00,Awaiting response
+502,Made-up Customer 62,"New 4-ton heat pump","Mar 18, 2026",$11800.00,Expired
+503,Made-up Customer 63,"Condenser replacement","May 06, 2026",$4600.00,Awaiting response
+504,Made-up Customer 64,"New 3-ton system, good","Jun 22, 2026",$6900.00,Sent
+505,Made-up Customer 64,"New 3-ton system, best","Jun 23, 2026",$9800.00,Sent
+506,Made-up Customer 65,"New 2.5-ton system","Jul 09, 2026",$6200.00,Approved
+507,Made-up Customer 66,"New 5-ton system","Jul 15, 2026",$12400.00,Changes requested
+508,Made-up Customer 67,"Furnace and coil","Aug 02, 2026",$5800.00,Converted
+509,Made-up Customer 68,"New 3-ton system","Aug 19, 2026",$7600.00,Awaiting response
+510,Made-up Customer 69,"Ductwork and new system","Sep 04, 2026",$9300.00,Declined
+511,Made-up Customer 70,"New 4-ton system","Sep 30, 2026",$8900.00,Sent
+512,Made-up Customer 71,"Mini-split, two zones","Oct 14, 2026",$5400.00,Archived
+513,Made-up Customer 72,"New 3-ton system","Nov 20, 2026",$7200.00,Draft
