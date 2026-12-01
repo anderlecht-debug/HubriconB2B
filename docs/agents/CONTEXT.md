@@ -14,7 +14,7 @@ This section is newer than everything below it. Where the two disagree, this sec
 - "The initial target audience will be us niching down in increments when we're finding the numbers. The client we will be looking to call will be operators who answer their phone. We need zero onboarding friction and they must not need a committe approval."
 - "Before we make that happen we need to fix the way I've been engeering to ship better code FASTER."
 - "Don't tell me what we can and cant do or what is acheiveable. Nothing will change the fact that the 300 cold calls will be happening."
-- Hagen gets the phone numbers himself. Agents do not source them.
+- Hagen gets the phone numbers himself. Agents do not source them. (Amended 30 Nov 2026: Hagen asked the loop to source "more likely to answer, and more likely to need our product" lists from public data; they live in the gitignored `leads/` folder. See `docs/loop/SCORECARD.md`.)
 
 What this replaces: the $6,000 a month offer sold on a booked call (still on the live site until the new pages ship), and the first-customers agent's "20 to 40 brands by hand" plan. The buyer is now one person who answers their own phone and can pay on that call without asking anyone.
 
