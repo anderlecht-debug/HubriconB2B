@@ -51,8 +51,14 @@ shown on the phone by hand) and logs each call at the furthest stage it reached.
 the owner and a bad number are one tap each, and the page moves on and dials the next number. An
 owner reached (said no, heard the opener, opened /money or /start on the call, card saved) is one tap,
 then the call stays on screen for whether the owner named an amount or a person, their words, the amount,
-the reason for a no, what they take cards with, a callback time and "Texted him the /money link",
-until Next. "Not the owner" puts "Owner in: ..." times on its notice for a few seconds; one tap sets a
+the reason for a no, what they take cards with, a callback time and "Text him the /money link (logs it
+as texted)", until Next. That one tap opens Messages to the lead's number with
+https://hubricon.com/money in the text (asking him to load his invoices file there), copies the same
+text, and logs the step; "Not sent? Take it back" removes it. A computer with no app for `sms:` links
+opens nothing (this Windows PC has none registered, while `tel:` has one [measured 2026-11-30]): paste
+the copied text into a text to him, or take it back. The list number may be a landline, so ask for his
+cell. It sends the page, not a list: the link that carries the names Hagen typed is made on /money
+itself ("Text them this list"), and this log never holds those names. "Not the owner" puts "Owner in: ..." times on its notice for a few seconds; one tap sets a
 callback on that call. Under the business name: who to ask for (a licence holder, owner or contact
 column), the city or county, and why the lead is on the list, when the list has those columns (the
 sourcing tool's `licence_holder`, `county` and `why_this_one` do). Keys: Space, G, B,
@@ -87,21 +93,36 @@ moves, with how many of them heard opener A, the only one that asks what is owed
 card tools, calls that reached an owner by hour, and the owners' words (on the calls and on an
 after-call no), those with a dollar figure first, all folded under one "Openers, reasons..." line.
 
-The log lives in that browser's storage on that computer: months of 300 dials a day, not a year
-(two graders filled Edge's storage with made-up calls and measured 45 and 87 days, depending on
-how much was typed per call). Export it (E) every evening: the CSV is the only other copy, and
-Import reads it back, merging each call once. After an export, "clear rings older than 30 days that no longer decide anything"
-makes room; it keeps every call that decides who comes next (so no closed lead is dialled again),
-every call that reached an owner and every after-call step, so the owner counts, the pivot counter
-and the PMF line never change. Only old rings and gatekeepers go, so from then on All counts dials, the answer rate and the hours
-from the clearing day and says so; importing the export brings the rings back, each call once.
-Every write re-reads the log first, so a second open tab never overwrites it; a write the browser
+The log lives in that browser's storage on that computer. Export it (E) every evening and keep every
+evening's CSV: it is the only other copy, and Import reads it back, merging each call once. After an
+export, "clear rings older than 30 days (owner calls and answers stay)" removes every no answer, not
+the owner and bad number older than 30 days (one with words or an amount typed on it stays), and keeps
+a small summary with the log: for each lead, what those rings decided (tries, the last ring, closed or
+not, an open callback), and the dials, owners reached and hours they added up to. Who comes next, every
+count in the evening view and the PMF line stay what the whole log gives (`lib/call_log_clear.test.mjs`:
+60 made-up days of 300 dials, cleared each evening, then exported and imported into an empty browser;
+and 300 small made-up logs cleared one to three times). Each cleared ring is, one by one, only in the
+CSVs saved before the clearing that removed it; later exports carry it as counts in the summary, so an
+import into a fresh browser picks up where this one is. Import works for one computer's own exports:
+it does not combine two computers' logs. The log and its summary are one value in storage, so a
+clearing fits whenever the rings it drops outweigh the summary it adds, as in every run so far, and a call log page built before the clearing finds a
+log it cannot read and writes nothing.
+How long it lasts: before the clearing, two graders filled Edge's storage with made-up calls in 45 and
+87 days of 300 dials, depending on how much was typed per call [measured, job 2]. Owner calls and
+after-call answers are kept whole, so the cleared log still grows. In made-up runs with a fifth of
+dials reaching the owner, it was 2.7 to 3.2 million characters at day 60 (light or heavy typing), then
+grew about 25,000 a day with light typing, against a store of 5,242,272 characters for a page opened
+from disk in Edge [measured 2026-11-30]. So it fills near day 120 to 160 of dialling every day at the
+typing simulated, against day 73 to 83 uncleared in the same runs; at the graders' heavier typing (45
+days uncleared) it could fill near day 50 [inference from the simulation; real typing sets it]. At the fill the page asks for an export; if the clearing after it frees nothing (only owner calls and
+answers are left), the page stays stopped with a red banner. Clearing old owner calls is the next thing
+to build. Every write re-reads the log first, so a second open tab never overwrites it; a write the browser
 refuses puts up a red banner and stops the dialling until the log is exported and cleared. In Chrome and Edge, every page opened
 from disk shares one storage, so open no downloaded HTML file in the browser profile that holds
 the log. A lead is known by its 10-digit number, so tomorrow's list in another order keeps its
 history. `leads/` is gitignored and in `.vercelignore`: no list, record or number goes into git
 or onto the site. The code is `lib/call_log.js` (tested in `lib/call_log.test.mjs` and
-`lib/call_log_after.test.mjs`), `lib/call_log_page.js` and `scripts/call-log.mjs` (tested in `scripts/call-log.test.mjs`).
+`lib/call_log_after.test.mjs` and `lib/call_log_clear.test.mjs`), `lib/call_log_page.js` and `scripts/call-log.mjs` (tested in `scripts/call-log.test.mjs`).
 
 ## The journey, stage by stage (since 2026-10-01)
 
