@@ -516,6 +516,27 @@ test("the card plan's next steps promise no time, no free month and no call, and
   assert.match(load, /cardRules\(card\);/);
 });
 
+test("every fee term only Managed Profit has names its plan, and sits where only a Managed Profit client sees it", () => {
+  // The live offer is $1,000 a month by card, whatever a month measured (terms, the card plan). A month
+  // "invoiced only if it cleared the fee" and a referral "credited against your next invoice" are Managed
+  // Profit's terms (§3, §9), kept for a client who agreed before 28 November 2026, so each line says so.
+  const lines = html.split("\n").filter((l) => /cleared the fee|clears the fee|invoiced only|credited against your next invoice/i.test(l));
+  assert.equal(lines.length, 4, "the two next-step lines, the print's method line and the referral hint");
+  for (const l of lines) assert.match(l, /On Managed Profit, /, l.trim().slice(0, 80));
+  const agreed = html.match(/<div id="pending-agreed">([\s\S]*?)<\/div>\s*<\/div>\s*<!--/);
+  const before = html.match(/<div id="pending-before" hidden>([\s\S]*?)<\/div>\s*<\/div>/);
+  for (const [name, b] of [["agreed", agreed], ["before", before]]) {
+    assert.ok(b, `the ${name} panel`);
+    assert.match(strip(b[1]).replace(/\s+/g, " "),
+      /On Managed Profit, each month is measured on its own about a week after it ends, and invoiced only if it cleared the fee \(terms §3\)\./);
+  }
+  // The card plan sees neither panel, nor the managed print method, nor a referral code (referral.py mints none for it).
+  const load = script.slice(script.indexOf("async function loadNow"), script.indexOf("/* ── freshness"));
+  assert.match(load, /\$\("#pending-before"\)\.hidden = !pre \|\| card;/);
+  assert.match(script, /\(c\.card \? PRINT_METHOD_CARD : PRINT_METHOD\)/);
+  assert.doesNotMatch(P.PRINT_METHOD_CARD.join(" "), MANAGED_ONLY);
+});
+
 test("the two rules a card plan's Record does not keep are found by the words they open with", () => {
   // cardRules hides these by their opening words: they must stay word for word in the fold.
   assert.match(html, /<li><b>It has to last\.<\/b>/);
