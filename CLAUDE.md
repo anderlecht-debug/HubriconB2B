@@ -87,6 +87,16 @@ model change.
 5. Look at the Vercel preview link on the pull request before asking for the merge.
 6. Hagen merges to `main`. That merge deploys production.
 
+### The loop (since 2026-11-30)
+
+Claude Code prompts Claude Code (`docs/loop/README.md`): a planner session grades the business
+against `docs/loop/SCORECARD.md`, writes each job's prompt and sends it to the other open
+sessions, which build it as draft pull requests into `loop/autopilot`. Nothing merges until Hagen
+says so ("Without merging anything until I say so"), and `.claude/hooks/loop_guard.mjs` refuses
+every merge, every push to `main` and every command-line deploy. Vercel builds nothing on `auto/**`
+or `loop/**` branches, so loop PRs have no preview; step 5 applies to the `loop/autopilot` → `main`
+pull request.
+
 Run `npm ci` and `npm run hooks` once per clone. After that git runs the Node tests before every push,
 and the engine tests too when the push goes to `main` (`.githooks/pre-push`).
 
