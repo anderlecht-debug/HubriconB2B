@@ -112,7 +112,7 @@ first step above. **YOU** must do the test there; I did not call Stripe or the l
 
 1. He sees "Card saved". Say: "My first move for you comes by email. Text me last month's bank
    statement tonight, a photo of every page." Send him: "Hagen at Hubricon. Text me a photo of each
-   page of last month's business bank statement. I'll read it myself and send your first call by
+   page of last month's business bank statement. I'll go through it and send your first call by
    email." (docs/offer/NO_FILE.md)
 2. **YOU, tonight:** read the statement (skill `statement-photo`), then seal and send the first move
    with `hubricon call <client> --file <run>/move.json --dry`, read it, then the same without
