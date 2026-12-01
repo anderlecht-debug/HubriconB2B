@@ -77,9 +77,12 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
 
 - **Paid twice**: the same named payee and amount to the cent, twice within 5 days, when the
   statement shows that amount at most three times and no credit of that amount came back from
-  that payee within 30 days. Payroll, loans and lenders, fuel, card fees, moves between the owner's
-  own accounts, cheques and other nameless lines, amounts under $25, round amounts under $100, and
-  two payments naming two different account numbers at the payee are left out.
+  that payee within 30 days. A bill paid on a steady cycle of 20 days or longer counts when it is
+  charged twice inside one cycle, however often its amount recurs. Payroll, loans and lenders,
+  fuel, card fees, moves between the owner's own accounts, cheques and other nameless lines,
+  amounts under $25, round amounts under $100, and two payments naming two different account
+  numbers at the payee are left out. A supply house is held closer: nothing under $250, the same
+  day only under $500.
 - **Fixed costs per job**: the charges that come back on their own at a regular interval, with
   payroll, people paid by Zelle or cheque on a schedule (most often techs, named so the owner can
   say otherwise), parts suppliers, lead services and taxes left out, over the jobs a month in the
@@ -96,19 +99,27 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   under 3 months, the file's own span only.
 - **One price per job**: a job done 6 or more times at 3 or more prices around a usual price (the
   most common price on over a third of them, under half the prices one-offs, the highest no more
-  than 2.5 times the lowest); what billing every one below the middle at the middle would have
-  added. Installs quoted per house, refrigerant by the pound and work of very different sizes
+  than 2.5 times the lowest). The move is a floor at the job's own middle price: only the jobs
+  below it move and the higher prices stay, so the figure is what the move as worded adds and is
+  never below $0. One finding, every job in a table. Installs quoted per house, refrigerant by the pound and work of very different sizes
   under one name are left out and named. Every job over $250 a year is shown, up to eight.
-- **Weekend price**: jobs dated on a weekend whose middle price is within 2% of the same job's
-  weekday middle. Memberships and plans are sold, not worked, so they are left out.
-- **Credits given**: amounts below zero in the invoices.
-- **Gross profit per payroll dollar**: payroll runs, and a card processor's payouts, spread over
-  the days since the one before, so a month with three biweekly runs or five weekly payouts does
+- **Weekend price**: service-sized jobs (a weekday middle within the lower three quarters of all
+  invoices) dated on a weekend whose middle price is within 2% of the same job's weekday middle or
+  below it. Memberships, plans and scheduled big work (a repipe dated on a Saturday) are left out.
+- **Credits given**: amounts below zero in the invoices, and invoices written off as bad debt, said
+  apart. A written-off invoice is read as billed (the work was done) and given back, and the kept
+  copy says so on its line.
+- **Gross profit per payroll dollar**: each payroll payee's runs, and a card processor's payouts,
+  spread over the days since that payee's one before (a payroll service's fee and tax deposits to
+  the IRS or the state are not runs, and payroll under a tenth of money in is never read as the
+  crew's), so a month with three biweekly runs or five weekly payouts does
   not look worse or better than it is. The yardstick is the owner's middle month, never the best.
   Only months whose payroll rose above the middle month's count as money found; months where the
   work fell and the crew held are the season, said as worth knowing, since keeping a crew through
   them is a choice the statement cannot judge. The second of a payment made twice is never counted
   as materials. Techs paid by Zelle or cheque count once the owner names them (`payroll_payees`).
+  The answer names the suppliers it counted (supply houses the bank cuts short, "SUPP", "DIST",
+  "WHSL", included; `materials_payees` adds to them) and the people paid on a schedule it did not.
 - **Lead cost**: payees that are lead services or ad platforms, by the payee or by the line
   ("GOOGLE *ADS…" is keyed as Google). What they cost is worth knowing; it counts as money to win
   only when the owner's own count of jobs per service shows a job won costs more than an average
@@ -120,11 +131,13 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   paid-date column, and are measured from the due date when the export has one.
 - **Can I afford this**: every dollar that leaves the account counts, owner draws and moves to
   savings included; loan draws are not money in. The payment is tested on the day it is paid, then
-  against the worst run of one to three whole months and the coming months as they ran a year ago.
-  Under 3 whole months it vouches only for the day of payment. The statement on file is read
+  against the worst run of one to three whole months and this month and the next two as they ran a
+  year ago. Under 3 whole months, or with no statement and no worst month given, it vouches only
+  for the day of payment, and it always says the most that can be paid now. The statement on file is read
   unless the owner's AI says not to; a passed CSV's Balance column gives the balance.
 - **Check a deal**: `quantity` prices many of one job (a builder's 20 installs), with the share of
-  a month's billable hours they take.
+  a month's billable hours they take. Without `cost_per_hour`, it is estimated as the statement's
+  payroll a month over the billable hours given, and said to be an estimate.
 
 ## What would add the most next
 
