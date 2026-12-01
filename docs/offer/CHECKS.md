@@ -71,6 +71,26 @@ the book's idea and the owner's own numbers only (HUBRICON.md, the honesty rules
 | 39 | Walling, *The SaaS Playbook* (2023) | Failed payments recovered | Not built | A subscription billing export |
 | 40 | Hormozi, *$100M Money Models* (2025) | First job pays for the lead | `every_check`: lead cost, a job won when the owner gives jobs per service | |
 
+## Two rules every answer keeps
+
+After five fresh graders scored trust at 2, 2, 3, 2 and 2, the same cause sat under every trust
+finding: a check guessed what a payee was (rent, a supplier, a lender, a tech), then stated a
+figure built on the guess as if it were read. Two rules answer it, for every trade at once:
+
+- **Every assumption is shown.** `every_check` opens with how the statement was read: every line
+  in one group (earned, payroll, parts and materials, fixed bills, loan payments, lead services,
+  taxes, fuel and vehicles, card bills, moves between the owner's accounts, cheques, not
+  classified), with what each group comes to a month and its biggest payees. The groups add up to
+  the statement. A payee in the wrong group is put right with `reclassify: [{ payee, as }]`, and
+  every check, and `check_a_deal`'s fixed costs and crew cost, run again on it.
+- **Only figures read off the files are money found.** A payment made twice, the prices on the
+  invoices and what was given back are ranked and can carry a proposal. A figure that rests on the
+  reading (gross profit per payroll dollar), on a yardstick (10% on weekend jobs) or on a count the
+  owner gives (jobs per lead service) is worth knowing, and says what it rests on.
+
+Examples in the advice follow the trade the invoices name (lawn, pool, pest, cleaning, garage
+door, roofing, electrical, plumbing, HVAC), never one trade's work offered to another's customers.
+
 ## What each new check counts
 
 The rules are in `lib/checks.js`, each beside its check, and every answer names its lines.
