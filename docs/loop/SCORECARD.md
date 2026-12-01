@@ -75,7 +75,7 @@ A score only counts when a fresh grader that did not see the work gave it (secti
 | The call log | 3 | 3 | 4 | 4 | 3 | 3 | 4 | 3 | 4 | 3 | job 2, 2026-11-30 (#34, draft) |
 | / | 3 | 2 | 3 | 3 | 3 | 4 | 3 | 3 | 4 | 2 | job 7, 2026-11-30 |
 | /start | — | — | — | — | — | — | — | — | — | — | — |
-| /offer | 3 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 4 | 2 | job 7, 2026-11-30 (#35, draft) |
+| /offer | 3 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 4 | 2 | job 11, 2026-11-30 (#35, draft) |
 | /money | — | — | — | — | — | — | — | — | — | — | — |
 | /reading-example | 3 | 2 | 3 | 3 | 3 | 5 | 4 | 3 | 4 | 2 | job 4, 2026-11-30 |
 | /how-it-works | — | — | — | — | — | — | — | — | — | — | — |
