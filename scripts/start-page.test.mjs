@@ -169,11 +169,13 @@ test("nothing untrue: no client count, no refund, no guarantee, no clock, no sca
   assert.doesNotMatch(page, /Paid on proof|proven/i);
 });
 
-test("the only things typed are the five numbers and a store's cost share; Stripe collects the email", () => {
+test("the only things typed are the five numbers, a store's cost share, and the owner's cell to text them to; Stripe collects the email", () => {
   const inputs = [...page.matchAll(/<input\b[^>]*>/g)].map(([t]) => t);
   const ids = inputs.map((t) => t.match(/id="([^"]+)"/)[1]);
   const jobs = Array.from({ length: start.MAX_JOBS }, (_, i) => [`job-${i + 1}`, `price-${i + 1}`, `count-${i + 1}`]).flat();
-  assert.deepEqual(ids.sort(), ["drop-file", ...jobs, "share", "cost"].sort());
+  // call-to: the cell the call link is texted to, read only into an sms: link on this device; call-url: the link, shown, read-only
+  assert.deepEqual(ids.sort(), ["drop-file", ...jobs, "share", "cost", "call-to", "call-url"].sort());
+  assert.match(inputs.find((t) => /id="call-url"/.test(t)), /\breadonly\b/);
   for (const t of inputs) {
     assert.match(t, /type="(file|number|text)"/);
     assert.doesNotMatch(t, /placeholder="[^"]*\d/, "no number on the page the visitor did not give it, not even a placeholder");
@@ -201,7 +203,7 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   assert.match(page, /family=Inter:opsz,wght@14\.\.32/);
   assert.doesNotMatch(style, /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i, "no colour of its own");
   const LAYOUT = new Set(["display", "grid-template-columns", "gap", "align-items", "align-content", "justify-content",
-    "padding-block", "padding-top", "padding-bottom", "margin-top", "margin-bottom", "max-width", "position", "top"]);
+    "padding-block", "padding-top", "padding-bottom", "margin-top", "margin-bottom", "max-width", "position", "top", "order"]);
   const props = [...style.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([a-z-]+)\s*:\s*[^;{}]+;/g)].map(([, p]) => p);
   assert.ok(props.length > 10);
   for (const p of props) assert.ok(LAYOUT.has(p), `"${p}" is layout; faces, sizes, colours and lines belong in /assets/hubricon.css`);
@@ -713,4 +715,51 @@ test("the first call's deadline is the server's, in the buyer's own time zone, a
   assert.match(w.rail[2].v, /is charged the day it reaches you\.$/);
   assert.match(w.first.worth ?? "", /a month$/);
   assert.doesNotMatch(JSON.stringify(w), /on your list\.|that day\./);
+});
+
+test("the call link: the numbers said on the call open /start filled, carried only after the #, never cut or changed", () => {
+  const h = start.callHash(TUNE_UP);
+  assert.match(h, /^#n=[A-Za-z0-9_-]+$/, "a fragment: browsers never send it to the server");
+  const back = start.readCallHash(h);
+  assert.deepEqual(start.readPrices(back.input), start.readPrices(TUNE_UP), "the same jobs, prices, counts and share come back");
+  assert.equal(start.readCallHash("#s=abc"), null, "/money's list is not ours");
+  assert.equal(start.readCallHash(""), null);
+  assert.deepEqual(start.readCallHash("#n=not*ours"), { broken: true });
+  // every cut, and every one-character change, reads as broken: never as other numbers
+  const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  const body = h.slice(3);
+  for (let n = 0; n < body.length; n++) assert.deepEqual(start.readCallHash(`#n=${body.slice(0, n)}`), { broken: true });
+  let changed = 0;
+  for (let i = 0; i < body.length; i++) for (const ch of ALPHABET) {
+    if (ch === body[i]) continue;
+    const r = start.readCallHash(`#n=${body.slice(0, i)}${ch}${body.slice(i + 1)}`);
+    if (r && !r.broken) assert.deepEqual(start.readPrices(r.input), start.readPrices(TUNE_UP), "a changed link that still reads must carry the same numbers");
+    changed++;
+  }
+  assert.ok(changed > 1000);
+  // too long for one text: refused, never cut; the longest five plain names still fit
+  assert.throws(() => start.callHash({ jobs: [{ name: "Tune-up" }] }), { message: start.CALL_EMPTY });
+  const five = (name) => ({ jobs: Array.from({ length: 5 }, (_, i) => ({ name: `${name}`.slice(0, 59) + i, price: "999999.99", perMonth: "99999" })), share: "33.3" });
+  assert.ok(start.readCallHash(start.callHash(five("x".repeat(60)))).input, "five 60-character plain names fit");
+  assert.throws(() => start.callHash(five("é".repeat(60))), { message: start.CALL_TOO_LONG });
+  // the words say where the numbers came from, and the text names nobody
+  const said = start.saidOnCall(start.pricesModel(back.input));
+  assert.match(said.facts[1].sub, /at the counts in your link/);
+  assert.doesNotMatch(JSON.stringify(said), /you typed/);
+  assert.match(start.saidOnCall(start.firstMoves({ prices: start.pricesModel(back.input) }))[0].text, /at the count in your link\.$/);
+  assert.match(start.callText(`https://www.hubricon.com/start${h}`), /^Here are the numbers from our call, .*https:\/\/www\.hubricon\.com\/start#n=/);
+  assert.doesNotMatch(start.callText("x"), /Hagen|Hubricon/, "anyone can make a link, so the text names nobody");
+  // above the button, every number to check: each job's count and price, the total, the raise as a range
+  assert.equal(start.callSum(start.pricesModel(TUNE_UP)),
+    "A/C tune-up: 120 × $89.00. Service call: 60 × $79.00. Your two jobs bring in $15,420 a month. A 5% to 10% raise: $771 to $1,542 a month more coming in, if you keep as many jobs. Estimate.");
+  // the page that opens it says only what it knows
+  const page = read("start.html");
+  assert.match(page, /These numbers came in the link you were texted\.<\/b> Check each one\./);
+  assert.doesNotMatch(page, /Typed by Hagen/, "anyone on /start can make a link");
+  assert.match(page, /The link itself never reaches Hubricon's server\./);
+  assert.match(read("privacy.html"), /The numbers you give on a call/);
+  // the label goes when he changes a number, or once a file is read (assets/start.js onCall)
+  const js = read("assets/start.js");
+  assert.match(js, /const onCall = \(\) => fromCall && !editedHere && !fileRead\(\);/);
+  assert.match(js, /\$\("from-call"\)\.hidden = !\(onCall\(\) && pricesM\);/);
 });
