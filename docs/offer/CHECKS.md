@@ -232,6 +232,42 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   the other tools do; a price raise most customers paid is a raise though a few kept the old price,
   and no raise is proposed on rows with no job named; the cut list never names a charge that has
   stopped.
+- **A bill whose amount moves**: one payee charged once a month at amounts that come again
+  (workers' comp billed on payroll, a lead plan sized by season) is one bill at its last amount,
+  never a charge that "stopped" and another that started. A loan or credit line paid down is never
+  a charge stopped; a charge that both started and stopped inside the file is named as having run
+  part of the file, with no saving counted; a charge is called stopped only after three payments.
+  Every series of one payee still paid (three truck notes to one lender) is a fixed cost.
+- **Chargebacks** (and their fees) are a customer's dispute, never a card fee, and no new rate is
+  proposed on card fees under $50 a month.
+- **The owner's family**: the holder's last name, or the family name a business is named for
+  ("INDN:BOYD RIDGELINE ROOFIN"), marks a Zelle to it as the owner's draw (a spouse included),
+  never wages and never a payment made twice. A payee named as a crew is labor, paid whenever.
+  Cheques with no payee at one amount every week or two, four times or more, are wages by cheque.
+- **Paid twice, read tighter**: a crew paid per job by Zelle or cheque, a set price in whole $25s
+  under $1,000 to a payee paid often, and three or more payments on one even gap (a draw every two
+  weeks) are never paid twice unless the same day; a round amount under $100 on a steady monthly
+  cycle is a subscription, and two inside one cycle are caught.
+- **Jobs priced by size**: a size in a job's name ("38 sq", "180 lf", "6 pallets") is not the
+  job: the sizes are one job, "(priced by size)", with its middle price per unit. No raise is sized
+  on it or on a job with no usual price, in every tool; check a deal compares by the unit when the
+  job names its size, and asks for the size when it does not.
+- **Raises across tiers**: one job at several customers' prices raised together is a raise, read
+  at the cleanest month; the one-price floor counts only the bills since the owner's own raise, and
+  a seasonal job's year is the months it is billed. A raise on a seasonal job is graded in its
+  season, and a "before" that falls in the off season says so.
+- **Seasons**: money in ahead is the lower of the last 13 weeks' pace and the same days a year
+  ago, when the file holds them, both named; loan and credit-line draws are never money in. A
+  supplier's share of money in says the two halves are different times of year. A last month whose
+  month-end bills have not landed yet is left out of the slow months, and said.
+- **Customers**: late payers are ranked by the cash kept waiting (dollars late times days late);
+  a roofer's insurer-paid jobs get the carrier's paperwork as the fix. Customers left out of "came
+  back on their own" are named by why (a plan, a schedule, an insurance claim). An export whose
+  description is "Name - address" reads the customer from it.
+- **Invoices**: a sales-tax line in a line-item export is not the job's price; a round billed in
+  one batch on a Sunday is the day the bills went out, not weekend work; a CRM and a job-photo app
+  are not two of one tool. A lead service named longer than its payee ("Google Ads") is matched,
+  and one that stopped is said to have stopped.
 
 ## What would add the most next
 
