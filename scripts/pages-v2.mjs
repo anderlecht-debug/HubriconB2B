@@ -193,7 +193,7 @@ function priceSums(pm) {
   priceLedger(pm);   // throws unless the range is exactly these two sums
   return [
     { glyph: "plus", what: `${pm.per_month} jobs × ${usd(pm.to - pm.from)}`, eff: `+${usd(most)}`, money: true },
-    { glyph: "users", what: `${pm.assumed_lost} fewer booked × ${usd(pm.to)}`, eff: `−${usd(lost)}`, money: true },
+    { glyph: "users", what: `If ${pm.assumed_lost} fewer book × ${usd(pm.to)}`, eff: `−${usd(lost)}`, money: true },
   ];
 }
 
@@ -214,7 +214,7 @@ export function refereeReel({ id = "reel-referee", ex = json("data/referee-examp
         figure: { value: rangeText(pm.range), from: 0, money: true, k: "a month" },
         lines: priceSums(pm),
         caption: ["Sized in dollars,", "in writing before a price changes."] },
-      { kind: "table", step: "After", url: "hubricon.com/portal", head: ["Move", "We said", "It made", "Landed?"], money: true, oneLine: true,
+      { kind: "table", step: "After", url: "hubricon.com/portal", head: ["Move", "We said", "Measured", "Landed?"], money: true, oneLine: true,
         rows: R.rows.map((r) => ({ what: r.short, a: rangeText(r.range), b: `+${usd(r.graded)}`, mark: r.hit ? "hit" : "miss", gap: "" })),
         marks: { hit: "Landed in its range", miss: "Missed its range" }, legend: "✓ landed in its range · ✗ missed it",
         caption: ["Checked on your own numbers.", `The miss${R.misses === 1 ? "" : "es"} stay${R.misses === 1 ? "s" : ""}.`] },
@@ -522,8 +522,10 @@ export function callCard({ ex = json("data/referee-example.json"), fig = "" } = 
   return V.frame({ url: "hubricon.com/portal", label: ex.label, fig,
     screen: { kind: "ledger", title: `${pm.job} · ${usd(pm.from)} → ${usd(pm.to)}`,
       figure: { value: rangeText(pm.range), money: true, k: "a month, in writing before" },
-      lines: [{ glyph: c.hit ? "check" : "cross", mark: c.hit ? "hit" : "miss", what: `It made, on ${c.basis}`, eff: `+${usd(c.graded)}`, money: true }],
-      caption: [c.hit ? "In its range," : "Outside its range,", "checked on your own numbers."] } });
+      // the working: the two sums the range is, its low end an assumption ("If"); then what the invoices
+      // measured, a month, on the comparison the terms grade a price on, the season left in (job 7)
+      lines: [...priceSums(pm), { glyph: c.hit ? "check" : "cross", mark: c.hit ? "hit" : "miss", what: "Then measured", eff: `+${usd(c.graded)} a month`, money: true }],
+      caption: [`On ${c.basis},`, "season not taken out."] } });
 }
 export function offerBlocks() {
   const offer = json("data/offer.json");
@@ -536,8 +538,8 @@ export function offerBlocks() {
   </ol>
 </div>`,
     "offer-first": V.fullbleed({ id: "first", eyebrow: "The first moves", title: "We start where the check comes fastest.", cards: [
-      { glyph: "receipt", title: "What you charge", sub: "Checked on 4–8 weeks of invoices.", href: CALL.href, go: "Start here" },
-      { glyph: "card", title: "What you pay", sub: "Checked on your next statement.", href: CALL.href, go: "Start here" },
+      { glyph: "receipt", title: "What you charge", sub: "Checked on invoices, 6 weeks before and after.", href: CALL.href, go: "" },
+      { glyph: "card", title: "What you pay", sub: "Checked on your next statement.", href: CALL.href, go: "" },
     ] }),
     "offer-part": stepCards([
       { glyph: "file", time: "Each month", t: "Text a photo of your statement." },

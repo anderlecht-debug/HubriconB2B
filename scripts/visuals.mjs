@@ -520,10 +520,11 @@ export function fullbleed({ id = "", eyebrow = "", title, quiet = "", lead = nul
   // the words fold away on a phone; the arrow (→, or the label's own ↓) always stays
   const go = (t, cls = "") => {
     const down = /\s*↓$/.test(t);
-    return `<span class="bc-go${cls}"><span class="bc-go-t">${esc(t.replace(/\s*↓$/, ""))}</span> <span class="arrow" aria-hidden="true">${down ? "↓" : "→"}</span></span>`;
+    // an empty label leaves the arrow alone: the card's title already says where it goes
+    return `<span class="bc-go${cls}">${t ? `<span class="bc-go-t">${esc(t.replace(/\s*↓$/, ""))}</span> ` : ""}<span class="arrow" aria-hidden="true">${down ? "↓" : "→"}</span></span>`;
   };
   const card = (c, i) => `
-      <a class="bcard" href="${esc(c.href)}" data-v-play style="--i:${i + 1}"><span class="mono-n" aria-hidden="true">${pad2(i + 1)}</span>${gtile(c.glyph || "arrow", { tone: "paper", size: "m" })}<span class="bc-t"><b>${esc(c.title)}</b><span>${esc(c.sub)}</span></span>${go(c.go || "Start here")}</a>`;
+      <a class="bcard" href="${esc(c.href)}" data-v-play style="--i:${i + 1}"><span class="mono-n" aria-hidden="true">${pad2(i + 1)}</span>${gtile(c.glyph || "arrow", { tone: "paper", size: "m" })}<span class="bc-t"><b>${esc(c.title)}</b><span>${esc(c.sub)}</span></span>${go(c.go ?? "Start here")}</a>`;
   return `
 <section class="fullbleed"${id ? ` id="${esc(id)}"` : ""}>
   ${wavesSVG({ w: 1440, h: 760, bands: 10, seed: 23, tilt: 0.1 })}

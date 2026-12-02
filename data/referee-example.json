@@ -21,8 +21,8 @@
     "graded_over_weeks": 6
   },
   "calls": [
-    { "call": "Tune-up, $89 to $99", "short": "Tune-up", "kind": "Price realised", "basis": "6 weeks of invoices", "range": [903, 1200], "graded": 1010 },
-    { "call": "Service-call fee, $79 to $99", "short": "Service fee", "kind": "Price realised", "basis": "6 weeks of invoices", "range": [600, 900], "graded": 410 },
+    { "call": "Tune-up, $89 to $99", "short": "Tune-up", "kind": "Price realised", "basis": "invoices, 6 weeks before and after", "range": [903, 1200], "graded": 1010 },
+    { "call": "Service-call fee, $79 to $99", "short": "Service fee", "kind": "Price realised", "basis": "invoices, 6 weeks before and after", "range": [600, 900], "graded": 410 },
     { "call": "Card processing, new rate", "short": "Card rate", "kind": "Isolated", "basis": "the next statement: rate × card sales", "range": [150, 220], "graded": 185 },
     { "call": "Field software, back to the old plan", "short": "Software", "kind": "Direct", "basis": "the charge dropped", "range": [80, 80], "graded": 80 }
   ]
