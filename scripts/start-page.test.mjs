@@ -214,7 +214,15 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   const hrefs = [...page.matchAll(/href="([^"]+)"/g)].map(([, h]) => h).filter((h) => !/^https:\/\/fonts\.|^\/assets\/|^data:|^https:\/\/www\.hubricon\.com\/start$/.test(h));
   assert.deepEqual(hrefs.sort(), ["/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
   // the photo goes to a person, by mail, outside this page: nothing on the page uploads it
-  assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your statement to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. The founder reads it himself\.<\/p>/);
+  assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your statement to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. We copy out each line, and use the copy only once its lines add up from the opening balance printed on the statement to the closing one, to the cent\.<\/p>/);
+  // who reads a photo is said on /privacy (Claude helps read it); /start says only what is done with it,
+  // never a claim that a person alone reads it
+  assert.doesNotMatch(band("arrive").body, /\b(himself|by hand|a person|human|founder reads|reads it)\b/i);
+  // and /your-data, linked from every page, says the same about the photo route as /privacy
+  assert.match(read("your-data.html"), /A statement you text or email as a photo or PDF instead reaches the founder's phone or mailbox as the paper shows it, your account number included/);
+  assert.match(read("your-data.html"), /A statement sent as a photo or PDF it reads as the paper shows it, account number included\./);
+  assert.match(read("your-data.html"), /only that copy is uploaded to our storage\. The photo stays on the founder's phone, in his mailbox and on his computer/);
+  assert.doesNotMatch(read("your-data.html"), /only that copy is stored/);
   assert.match(read("privacy.html"), /A statement you text or email as a photo or PDF<\/b> reaches the founder's phone or mailbox/, "and the Privacy Policy says where a photo goes");
   assert.match(page, /<a href="\/privacy" target="_blank" rel="noopener">Privacy<\/a>/);
   assert.match(page, /<script type="module" src="\/assets\/start\.js"><\/script>/);
