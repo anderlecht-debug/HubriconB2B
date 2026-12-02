@@ -524,7 +524,7 @@ test("/offer, cut to its value stack: its own words cut by two thirds, one call 
   assert.ok(card.includes(`${pm.job} · $${pm.from} → $${pm.to}`) && card.includes(`+$${pm.range[0]}–${pm.range[1].toLocaleString("en-US")}`) && card.includes(`+$${call.graded.toLocaleString("en-US")}`));
   // the first moves say how each is checked, and nothing more
   const first = section(offer, "first");
-  assert.deepEqual([...first.matchAll(/<span class="bc-t"><b>[^<]+<\/b><span>([^<]+)<\/span>/g)].map(([, s]) => s), ["Checked on 4–8 weeks of invoices.", "Checked on your next statement."]);
+  assert.deepEqual([...first.matchAll(/<span class="bc-t"><b>[^<]+<\/b><span>([^<]+)<\/span>/g)].map(([, s]) => s), ["Checked on invoices, 6 weeks before and after.", "Checked on your next statement."]);
   // your part: three titles, no paragraphs; the trust band: three tiles, titles only
   const part = section(offer, "part");
   assert.deepEqual([...part.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([, t]) => t), ["Text a photo of your statement.", "Make the move, or say no.", "Read your Record."]);
