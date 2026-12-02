@@ -48,3 +48,19 @@ test("the first read's timing is the rule, named with the client's own core file
   assert.match(files, /core files are in \(Orders, Products & costs\), or 24 hours after your last upload/);
   assert.equal(exportsFor("both").filter((e) => e.startsWith("Amazon — ")).length, 4);
 });
+
+test("call_prep says a call is booked and names Managed Profit's fee, so it goes only where both are true", async () => {
+  const { managedTerms, draftable } = await import("./new-client.mjs");
+  const call = "2026-11-27T18:00:00Z";
+  const before = { plan: "retainer", status: "pending", created_at: "2026-11-28T05:59:59Z", retainer_started_at: null };
+  const at = { ...before, created_at: "2026-11-28T06:00:00Z" };
+  assert.equal(managedTerms(before, call), true, "booked before midnight in Dallas");
+  assert.equal(managedTerms(at, call), false, "a row made since is the column's default");
+  assert.equal(managedTerms(before, null), false, "before a yes, only a call on the books");
+  assert.equal(managedTerms({ ...before, plan: undefined }, call), false, "a row read without its plan says nothing");
+  assert.equal(managedTerms({ ...at, retainer_started_at: "2026-11-27" }, null), true, "a yes dated before the day");
+  assert.deepEqual(draftable(at, call), ["nudge", "files"]);
+  assert.deepEqual(draftable(before, call), ["call_prep", "nudge", "files"]);
+  const src = readFileSync(new URL("./new-client.mjs", import.meta.url), "utf8");
+  assert.match(src, /select\("id, company_name, contact_name, status, platform, retainer_started_at, plan, created_at"\)/);
+});

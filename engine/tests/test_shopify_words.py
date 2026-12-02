@@ -215,7 +215,7 @@ def test_issue_drafts_puts_the_store_in_the_subject(monkeypatch):
     monkeypatch.setattr(notify, "email_configured", lambda: True)
     monkeypatch.setattr(notify, "send_email", lambda to, subject, text, html=None, **k: sent.append(subject) or True)
     client = {"id": "c1", "contact_email": "dana@acme.com", "contact_name": "Dana", "platform": "both",
-              "status": "active", "retainer_started_at": "2026-09-01T00:00:00Z"}
+              "status": "active", "retainer_started_at": "2026-09-01T00:00:00Z", "plan": "retainer"}
     db = FakeDB(clients=[dict(client)], mandates=[], directives=[
         {**m, "client_id": "c1", "status": "draft", "module": "pricing", "kind": "price_step"} for m in MOVES],
         record_seals=[], record_months=[], recovery_claims=[], invoices=[])

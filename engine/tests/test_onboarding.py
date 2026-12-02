@@ -50,12 +50,14 @@ def test_the_proving_month_is_dated_the_way_the_billing_gate_dates_it():
     months from the day of the yes. One arithmetic now, the gate's own."""
     from hubricon_engine import monthly
     for started, free in (("2026-10-01", 1), ("2027-01-31", 1), ("2026-02-15", 2), ("2028-01-30", 1)):
-        c = {"retainer_started_at": f"{started}T00:00:00+00:00", "free_months": free}
+        c = {"retainer_started_at": f"{started}T00:00:00+00:00", "free_months": free, "plan": "retainer",
+             "created_at": "2026-10-01T00:00:00+00:00"}
         pm = onboarding.proving_month(c)
         months = monthly.billing_months(c, date(2030, 1, 1))
         assert (pm["start"], pm["end"]) == (months[0]["start"], months[0]["end"])
         assert pm["free_end"] == months[free - 1]["end"] and months[free - 1]["free"] and not months[free]["free"]
-    jan31 = onboarding.proving_month({"retainer_started_at": "2027-01-31T00:00:00+00:00"})
+    jan31 = onboarding.proving_month({"retainer_started_at": "2027-01-31T00:00:00+00:00", "plan": "retainer",
+                                      "created_at": "2026-10-01T00:00:00+00:00"})
     assert jan31["end"] == date(2027, 2, 27)          # Feb 28 is month 1's first day, not +30 (Mar 2)
     assert onboarding.proving_month({"status": "pending"}) is None
 

@@ -910,11 +910,13 @@ def _close_months(db, client: dict, run_id: str, channel: str, today: date | Non
     one line and nothing else happens: billing simply waits for the months."""
     from . import monthly, selfserve
     today = today or date.today()
-    if selfserve.is_self_serve(client):
-        # The card plan has no fee for a month to clear and no free month: a
-        # row here is read by Hubricon as "Free: the Proving Month", "Cleared"
-        # or "Under the fee: free", each untrue for a card charged every month.
-        # Its moves are still measured one by one, and the Record carries them.
+    if not selfserve.managed_plan(db, client):
+        # Only Managed Profit has a fee for a month to clear and a free month
+        # (selfserve.plan_of): a row here is read by Hubricon as "Free: the
+        # Proving Month", "Cleared" or "Under the fee: free", each untrue for a
+        # card charged every month and for a client who never agreed to those
+        # terms. Their moves are still measured one by one, and the Record
+        # carries them.
         return []
     months = [m for m in monthly.billing_months(client, today) if m["closed"]]
     if not months:
@@ -2057,7 +2059,7 @@ def cmd_script(args):
                       channel=_run_channel(client, run),
                       ledger_found=float(ledger.get("identified_unbanked") or 0),
                       fees_billed=valuemod.billed_to_date(ledger), proven=proven,
-                      card=selfserve.is_self_serve(client))
+                      card=not selfserve.managed_plan(db, client))
 
     folder = REPO_ROOT / "reports" / (client["company_name"] or client["id"][:8]).lower().replace(" ", "-")
     folder.mkdir(parents=True, exist_ok=True)
@@ -2212,10 +2214,11 @@ def _publish_issue(db, client: dict, channel: str, send: bool, today: date) -> d
     proven = valuemod.proven_since_day_one(db, client, ledger, today)
     deltas = period_deltas(margins)
 
-    # The card plan (selfserve.py) has no mandate and no seat: its letter is the
-    # template's, because the narrator is briefed on Managed Profit, whose moves
-    # are made for the client inside their account.
-    card = selfserve.is_self_serve(client)
+    # Only Managed Profit has a mandate and a seat (selfserve.plan_of): the card
+    # plan's letter, and an unknown plan's, is the template's, because the narrator
+    # is briefed on Managed Profit, whose moves are made for the client inside
+    # their account.
+    card = not selfserve.managed_plan(db, client)
     memo = build_memo(company, first, deltas, directives, alerts, elasticity,
                       float(ledger["measured"] or 0), int(ledger["measured_count"] or 0),
                       issue_number=issue_no, channel=channel,
@@ -2982,6 +2985,14 @@ def cmd_retainer(args):
         return
 
     started = date.fromisoformat(args.started) if args.started else date.today()
+    # A yes dated before 28 November 2026 puts a row on Managed Profit's terms
+    # (selfserve.plan_of). A row made since never booked or agreed to them, so its
+    # yes cannot be backdated onto them.
+    made = selfserve._moment(client.get("created_at"))
+    if (started.isoformat() < selfserve.MANAGED_BEFORE_DAY and made and made >= selfserve.MANAGED_BEFORE_AT
+            and not selfserve.is_self_serve(client)):
+        sys.exit(f"{name}: this row was made {made.date().isoformat()}, after Managed Profit closed to new "
+                 f"clients, so its yes cannot be dated {started.isoformat()}. Record the day it was given.")
     patch = {
         "retainer_started_at": datetime.combine(started, datetime.min.time(), tzinfo=timezone.utc).isoformat(),
         "retainer_source": args.source,
@@ -2999,7 +3010,10 @@ def cmd_retainer(args):
                            payload={"started": started.isoformat(), "source": args.source})
     except Exception as err:
         print(f"  funnel event not logged ({err})")
-    print(f"{name}: Managed Profit starts {started.isoformat()} ({args.source}).")
+    plan = selfserve.plan_of(client)
+    print(f"{name}: " + (f"Managed Profit starts {started.isoformat()} ({args.source})." if plan == selfserve.MANAGED
+                         else f"yes recorded {started.isoformat()} ({args.source}); plan "
+                              f"{plan or 'unknown'}, so no Managed Profit terms (selfserve.plan_of)."))
     _print_proving_month(client)
 
     sent, why = onboarding.deliver_agreed(db, client)

@@ -280,8 +280,10 @@ def proving_month(client: dict) -> dict | None:
     ends the day before the same date next month. None before a yes."""
     from . import monthly
     started = client.get("retainer_started_at")
-    if not started or selfserve.is_self_serve(client):
-        return None         # the card plan has no Proving Month and no free month
+    if not started or not selfserve.is_managed(client):
+        # Only Managed Profit has a Proving Month (selfserve.plan_of): the card plan
+        # has none and no free month, and an unknown plan has none of its terms.
+        return None
     start = date.fromisoformat(str(started)[:10])
     free = selfserve.free_months(client)
     if free < 1:
@@ -332,6 +334,9 @@ def deliver_agreed(db, client: dict, live: bool = True, now: datetime | None = N
         return False, "on Recovery Only, so there is no Proving Month to confirm"
     if selfserve.is_self_serve(client):
         return False, "on the card plan, so there is no Proving Month to confirm"
+    if not selfserve.is_managed(client):
+        return False, ("not on Managed Profit's terms (selfserve.plan_of: a 'retainer' row made and started since "
+                       "28 November 2026), so there is no Proving Month to confirm")
     st = lifecycle.stage(client, None, now)
     if not lifecycle.may_send(st, "agreed"):
         return False, f"their stage is {st}, not agreed"
@@ -567,11 +572,15 @@ def _agreed_blocks(c: dict, p: str, link: str, welcome: str, portal: str) -> lis
     return blocks
 
 
-def _read_ready_close(stage: str | None, call_at, card: bool = False) -> str:
+def _read_ready_close(stage: str | None, call_at, card: bool = False, managed: bool = True) -> str:
     """The first read's last line, for where the client stands. The card plan
     (selfserve.py) was never on a call and Hubricon changes nothing for them."""
     if card:
         return selfserve.READ_READY_CLOSE
+    if not managed:
+        # Neither plan's terms (selfserve.plan_of): no call to go through it on,
+        # and no move notice before a yes.
+        return "Read it, then tell me where you disagree; a reply reaches me."
     if stage == "booked":
         return ("We go through it together on your call"
                 + (f", {fmt_when(call_at)}." if call_at else ".")
@@ -634,8 +643,11 @@ def email_spec(kind: str, first_name: str | None, link: str, portal_url: str | N
                 *([{"p": note}] if note else []),
                 {"p": f"Your first full read, Profit Brief No. 001, is written on our next pass after {FIRST_READ_WHEN}, "
                       "and you get an email when it is in Hubricon."},
-                {"p": "Managed Profit is $6,000 a month, flat, and month one is free. If we don't find you more than we cost, "
-      "walk away owing nothing — and after that, any invoice your Profit Record hasn't covered is void."},
+                # Managed Profit's terms, said only to a client they hold for
+                # (selfserve.plan_of); the operator passes managed=True for them.
+                *([{"p": "Managed Profit is $6,000 a month, flat, and month one is free. If we don't find you more "
+                         "than we cost, walk away owing nothing — and after that, any invoice your Profit Record "
+                         "hasn't covered is void."}] if ctx.get("managed") else []),
             ],
         }
     if kind == "nudge":
@@ -664,7 +676,8 @@ def email_spec(kind: str, first_name: str | None, link: str, portal_url: str | N
                        "Your Profit Record starts today at $0: the baseline is recorded before anything is "
                        "touched, so every later move is measured against it.")},
                 *([{"p": missing}] if missing else []),
-                {"p": _read_ready_close(ctx.get("stage"), ctx.get("call_at"), bool(ctx.get("card_plan")))},
+                {"p": _read_ready_close(ctx.get("stage"), ctx.get("call_at"), bool(ctx.get("card_plan")),
+                                        ctx.get("managed_plan", True))},
             ],
         }
     if kind == "downsell":
@@ -685,8 +698,9 @@ def email_spec(kind: str, first_name: str | None, link: str, portal_url: str | N
                       f"reimbursement Amazon owes you. You pay {pct} of what actually lands in your account — "
                       f"nothing else, nothing up front, and nothing at all in a month where nothing lands."},
                 {"button": "Open your secure upload page", "url": link},
-                {"p": "Reply RECOVERY and I will set you up on that plan. Managed Profit stays open to you "
-                      "whenever the numbers make the case for it, and your Profit Record will say when they do."},
+                # Sent only where Managed Profit's terms hold (operator: selfserve.plan_of).
+                # No promise that it "stays open": it is no longer offered to anyone new.
+                {"p": "Reply RECOVERY and I will set you up on that plan."},
             ],
         }
     if kind == "recovery_welcome":
@@ -707,8 +721,6 @@ def email_spec(kind: str, first_name: str | None, link: str, portal_url: str | N
                 {"button": "Open your secure upload page", "url": link},
                 {"p": "Reply to this email to confirm and I will put your account on that plan. Nothing is "
                       "invoiced before you do."},
-                {"p": "Managed Profit stays open to you whenever the numbers make the case for it, and your "
-                      "Profit Record will say when they do."},
             ],
         }
     raise ValueError(f"unknown email kind {kind!r}")

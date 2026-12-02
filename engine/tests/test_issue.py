@@ -63,7 +63,8 @@ class FakeDB:
 
 # A client who said yes: since 2026-10-01 nobody else is sent a move (the stage gate below).
 CLIENT = {"id": "c1", "contact_email": "dana@acme.test", "contact_name": "Dana Reyes", "status": "pending",
-          "retainer_started_at": "2026-09-01T00:00:00+00:00"}
+          "retainer_started_at": "2026-09-01T00:00:00+00:00", "plan": "retainer",
+          "created_at": "2026-08-20T00:00:00+00:00"}
 
 
 def _d(i, **kw):

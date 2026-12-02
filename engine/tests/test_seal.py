@@ -48,7 +48,7 @@ needs_node = pytest.mark.skipif(NODE is None, reason="node is not on PATH")
 CLIENT = {"id": "c0000001-0000-4000-8000-000000000001", "contact_email": "dana@acme.test",
           "contact_name": "Dana Reyes", "company_name": "Acme"}
 # Moves are issued only to a client who said yes (issue.issue_drafts' stage gate).
-YES = {**CLIENT, "retainer_started_at": "2026-09-01T00:00:00+00:00"}
+YES = {**CLIENT, "retainer_started_at": "2026-09-01T00:00:00+00:00", "plan": "retainer"}
 OTHER = {"id": "c0000002-0000-4000-8000-000000000002", "contact_email": "sam@other.test",
          "contact_name": "Sam", "company_name": "Other"}
 T = datetime(2026, 9, 28, 11, 4, 12, 123400, tzinfo=timezone.utc)
