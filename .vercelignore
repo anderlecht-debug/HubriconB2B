@@ -27,3 +27,6 @@ brand
 /.claude
 # The visual system's gallery (scripts/visuals-lab.mjs, BRAND.md v3): a lab page, never deployed.
 /lab
+# Call lists, the call log page and client files stay on the machine that has them (also gitignored).
+/leads
+/brands

@@ -1,7 +1,8 @@
 # Operations: the machine that looks for product-market fit
 
 Nothing here needs a person at Hubricon during the week. The only thing the
-founder still does by hand is show up to a call a prospect booked.
+founder still does by hand is make the calls: he dials the numbers on a list himself, and nobody books
+a time (terms §2 covers only a call booked before 28 November 2026).
 
 Internal names: issue = Profit Brief (client-facing), directive = move, ledger/value ledger = Profit Record, desk/portal = Hubricon. DB columns and CLI verbs keep the internal names.
 
@@ -35,6 +36,106 @@ Three components, each doing only what it is placed to do:
 The routine never sends email. The operator never reads the inbox. Both talk
 through Supabase (`bookings`, `prospect_messages`, `funnel_events`,
 `operator_state`).
+
+## The call log: each dial logged where it happens
+
+The calls are where PMF is measured (`docs/loop/SCORECARD.md`, "The call log"), so each dial is
+logged as it happens, on one computer:
+
+```
+npm run call-log -- leads/dfw-ac-<date>.csv    # writes leads/call-log.html with that list in it
+```
+
+Open `leads/call-log.html` in the browser on that computer. It shows the next lead with a dial
+button (a `tel:` link: the computer hands it to whatever places calls there, or dial the number
+shown on the phone by hand) and logs each call at the furthest stage it reached. No answer, not
+the owner and a bad number are one tap each, and the page moves on and dials the next number. An
+owner reached (said no, heard the opener, opened /money or /start on the call, card saved) is one tap,
+then the call stays on screen for whether the owner named an amount or a person, their words, the amount,
+the reason for a no, what they take cards with, a callback time and "Text him the /money link (logs it
+as texted)", until Next. That one tap opens Messages to the lead's number with
+https://hubricon.com/money in the text (asking him to load his invoices file there), copies the same
+text, and logs the step; "Not sent? Take it back" removes it. A computer with no app for `sms:` links
+opens nothing (this Windows PC has none registered, while `tel:` has one [measured 2026-11-30]): paste
+the copied text into a text to him, or take it back. The list number may be a landline, so ask for his
+cell: the one "His cell" field on the open call is where it goes. The text goes to that number when it is
+10 digits, else to the list number, and the page says which of the two it is texting before the tap. The
+link texts the page, not a list: the link that carries the names Hagen typed is made on /money itself
+("Text them this list"), and those names are not in this log. What this log does hold, in this browser
+and in its CSV exports and nowhere else: the owner's words as typed (opener B can put a customer's name
+in them), the one customer name the "sent" step stores in `who`, and the cell the owner gave. Treat an
+export like the list: it stays out of git. "Not the owner" puts "Owner in: ..." times on its notice for a few seconds; one tap sets a
+callback on that call. Under the business name: who to ask for (a licence holder, owner or contact
+column), the city or county, and why the lead is on the list, when the list has those columns (the
+sourcing tool's `licence_holder`, `county` and `why_this_one` do). Keys: Space, G, B,
+1 to 4, M for named, T for texted, W for the owner's words, N for next, Z to undo the last call (while its notice shows),
+F for the evening view, E to export. The opener is A on 2026-12-01 and then turns B, C, A by day
+(`docs/offer/MONEY.md`); tap to change it.
+
+After the call, each step is one tap on the same page, under "Due today" at the top when it comes
+due: texted the /money link, then "Who did you text from that list?" the next day [inference], then "Did any of
+them pay or book? Who, and how much or what day?" 14 days after the link (MONEY.md's 14 days), then
+the card, then go-live 7 days after the card [inference] (a card is never charged 14 days after checkout,
+`lib/checkout.js`), then "did his second month clear?" a month after go-live. Each has Yes, No (his
+words go with it) and not yet (asked again tomorrow; three times and it ends as not reached). A yes
+on the text or the money counts only with a name. A card saved on the call goes straight to go-live,
+so every owner past the card has a due day. Callbacks set for today are listed there too. The card
+folds for the rest of the day.
+
+Who comes next: a callback when its time comes (it stays on the list until the owner is reached
+again, or 6 rings go unanswered), then leads never dialled, then the ones that rang out, at most
+3 tries, 2 hours apart.
+
+The evening view (F) opens with "Renewed past month one: n of 3" (the PMF bar) and the owners at
+each step: on the call (reached, texted the link), used it (sent a text, money in or a booking, both
+named), paid us (card saved, charged at go-live, renewed). Every count is what was tapped; Stripe
+holds the charges. A paid step counts only on the one before it (no go-live without a card). Under it the calls, Today or All, count owners, not
+dials: an owner called twice is one owner, at the furthest the calls got. It shows dials and the answer rate, the owner steps with the rate at each and,
+from 10 owners on, the biggest drop; how many owners named an amount or a person; each opener on
+the owners who first heard it, against MONEY.md's 1-in-3 pass mark (judged from 30 owners an
+opener, the first-customers agent's proposal); on all calls, the pivot counter (of the first 100
+owners reached, how many named more than $2,000 owed, and once the 100 are in, whether the list
+moves, with how many of them heard opener A, the only one that asks what is owed); reasons for no,
+card tools, calls that reached an owner by hour, and the owners' words (on the calls and on an
+after-call no), those with a dollar figure first, all folded under one "Openers, reasons..." line.
+
+The log lives in that browser's storage on that computer. Export it (E) every evening and keep every
+evening's CSV: it is the only other copy, and Import reads it back, merging each call once. After an
+export, "clear rings older than 30 days (owner calls and answers stay)" removes every no answer, not
+the owner and bad number older than 30 days (one with words or an amount typed on it stays), and keeps
+a small summary with the log: for each lead, what those rings decided (tries, the last ring, closed or
+not, an open callback), and the dials, owners reached and hours they added up to. Who comes next, every
+count in the evening view and the PMF line stay what the whole log gives (`lib/call_log_clear.test.mjs`:
+60 made-up days of 300 dials, cleared each evening, then exported and imported into an empty browser;
+and 300 small made-up logs cleared one to three times). Each cleared ring is, one by one, only in the
+CSVs saved before the clearing that removed it; later exports carry it as counts in the summary, so an
+import into a fresh browser picks up where this one is. Import works for one computer's own exports:
+it does not combine two computers' logs. The log and its summary are one value in storage, so a
+clearing fits whenever the rings it drops outweigh the summary it adds, as in every run so far, and the clearing lives with the log under the new storage key.
+Where the log lives: under the key `hubricon.calllog.v3`. In Chrome and Edge every page opened from disk shares
+one storage, so a copy of the page built earlier can still be open or be opened later. The first load of this
+build moves a log kept under the old key `hubricon.calllog.v2` into the new key once, without loss (calls
+an older page logged there since are folded in by call id), and leaves in the old key a note that is not a
+log. An older build that reads that note takes it for a log it cannot read and writes nothing; one whose
+clear step writes the old key without reading it (the build of b4e115f) overwrites only the note, never the
+new key, and this build folds whatever it wrote into the log on its next load (`lib/call_log_storage.test.mjs`
+runs a model of both builds' storage code against a made-up storage; no older page was opened in a real browser for this). Moving the log needs room for a second copy while the first is still there: if the browser has none, the page says so, writes nothing, and the log stays whole under the old key, for the page that made it to export. A cell typed as more than one number is read as its first number; the number is also placed in the `sms:` link the page opens.
+How long it lasts: before the clearing, two graders filled Edge's storage with made-up calls in 45 and
+87 days of 300 dials, depending on how much was typed per call [measured, job 2]. Owner calls and
+after-call answers are kept whole, so the cleared log still grows. In made-up runs with a fifth of
+dials reaching the owner, it was 2.7 to 3.2 million characters at day 60 (light or heavy typing), then
+grew about 25,000 a day with light typing, against a store of 5,242,272 characters for a page opened
+from disk in Edge [measured 2026-11-30]. So it fills near day 120 to 160 of dialling every day at the
+typing simulated, against day 73 to 83 uncleared in the same runs; at the graders' heavier typing (45
+days uncleared) it could fill near day 50 [inference from the simulation; real typing sets it]. At the fill the page asks for an export; if the clearing after it frees nothing (only owner calls and
+answers are left), the page stays stopped with a red banner. Clearing old owner calls is the next thing
+to build. Every write re-reads the log first, so a second open tab never overwrites it; a write the browser
+refuses puts up a red banner and stops the dialling until the log is exported and cleared. In Chrome and Edge, every page opened
+from disk shares one storage, so open no downloaded HTML file in the browser profile that holds
+the log. A lead is known by its 10-digit number, so tomorrow's list in another order keeps its
+history. `leads/` is gitignored and in `.vercelignore`: no list, record or number goes into git
+or onto the site. The code is `lib/call_log.js` (tested in `lib/call_log.test.mjs` and
+`lib/call_log_after.test.mjs` and `lib/call_log_clear.test.mjs`), `lib/call_log_page.js` and `scripts/call-log.mjs` (tested in `scripts/call-log.test.mjs`).
 
 ## The journey, stage by stage (since 2026-10-01)
 
