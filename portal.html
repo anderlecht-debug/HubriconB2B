@@ -445,7 +445,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
           <div class="onboard">
             <div class="step"><span class="when">Days 0–1</span><span>Data ingested, models calibrated, and your baseline recorded before anything is touched. Every later move is measured against it, so a good month is never mistaken for our work.</span></div>
             <div class="step"><span class="when">Days 1–30</span><span>Profit Brief No. 001. First moves emailed before they go live. A Profit Brief every two weeks from there, and the weekly watch begins.</span></div>
-            <div class="step"><span class="when">Every month after</span><span>Each month is measured on its own a week after it ends, and invoiced only if it cleared the fee.</span></div>
+            <div class="step"><span class="when">Every month after</span><span>On Managed Profit, each month is measured on its own about a week after it ends, and invoiced only if it cleared the fee (<a href="/terms#proving-month">terms §3</a>).</span></div>
           </div>
         </div>
         <!-- the card plan (P.cardPlan): paid on the page, no call, no Proving Month, no fee a month
@@ -463,7 +463,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
           <div class="onboard">
             <div class="step"><span class="when">The call</span><span>Your exports are opened live and the leaks public pages cannot see are priced on screen, in your own dollars.</span></div>
             <div class="step"><span class="when">If you say yes</span><span>Your Proving Month starts that day: a month of the full service, free. Your Profit Record starts with it.</span></div>
-            <div class="step"><span class="when">Every month after</span><span>Each month is measured on its own about a week after it ends, and invoiced only if it cleared the fee.</span></div>
+            <div class="step"><span class="when">Every month after</span><span>On Managed Profit, each month is measured on its own about a week after it ends, and invoiced only if it cleared the fee (<a href="/terms#proving-month">terms §3</a>).</span></div>
           </div>
         </div>
       </div>
@@ -490,7 +490,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
       <div id="ref" hidden style="margin-top: var(--s-6)">
         <span class="label sect-label">Your link</span>
         <span class="reflink" id="ref-link"></span>
-        <p class="hint" style="margin-top: var(--s-2); max-width: 72ch">If a brand you send through it stays past its own thirtieth day, one month of your fee is credited against your next invoice, or added as a free month if you are not invoiced yet (terms §9).</p>
+        <p class="hint" style="margin-top: var(--s-2); max-width: 72ch">On Managed Profit, if a brand you send through it stays past its own thirtieth day, one month of your fee is credited against your next invoice, or added as a free month if you are not invoiced yet (terms §9).</p>
       </div>
     </section>
 
@@ -1056,7 +1056,7 @@ const P = (() => {
   const PRINT_METHOD = [
     "Every move is written down with the dollars we expect it to earn before it goes live, and sealed on the Record.",
     "It is measured on the brand's own later exports and graded direct, isolated or attributable: never above the promise, nothing under $25, each dollar once.",
-    "Each month stands on its own, measured about a week after it ends and invoiced only if it cleared the fee; a disputed dollar comes off.",
+    "On Managed Profit, each month stands on its own, measured about a week after it ends and invoiced only if it cleared the fee; a disputed dollar comes off.",
   ];
   function printHtml(c) {
     const rows = (c.months || []).slice(-12);
