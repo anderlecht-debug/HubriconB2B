@@ -268,6 +268,33 @@ The rules are in `lib/checks.js`, each beside its check, and every answer names 
   one batch on a Sunday is the day the bills went out, not weekend work; a CRM and a job-photo app
   are not two of one tool. A lead service named longer than its payee ("Google Ads") is matched,
   and one that stopped is said to have stopped.
+- **Supply houses and doubles**: a payee bought from often at varying amounts hides no fixed bill
+  in a few near-equal orders (only the same amount to the cent, 4 times or more); a payee still
+  paid near the file's end, at any amount, has not stopped; a bill charged twice stays one bill in
+  its series. "Not paid since" counts the charges that would have come, at the last amount.
+- **Account numbers**: two payments naming two IDs at one payee are two accounts, unless the
+  payee's lines show the ID is a reference that changes every time (three or more, never repeated).
+- **No payroll service**: sales tax, franchise tax and the owner's estimated income tax (an IRS
+  line in the holder's name, or one half again the usual deposit on the 15th of January, April,
+  June or September) are never payroll tax; a correction saying a payee is not payroll reaches the
+  month table. Cheques with no payee at about one amount (within 12%) every week or two are wages.
+- **The holder's name** stops before the bank's own tags ("TRN:"); a person paid the same twice,
+  10 to 16 days apart, on a file under two months is paid twice a month, never paid twice.
+- **One reading across tools**: read_bank_statement and the cash forecast call people paid by
+  Zelle or cheque every week or two payroll and the family's Zelles draws, as every_check does,
+  and name a lead plan as leads, never fixed. A correction on a card bill is said not to apply,
+  and why. Fixed costs count only lead services still paid, and the family is never wages there.
+- **Customers**: a line-item export that repeats the invoice's total on every line counts it
+  once. Regulars are read service by service: a plan still on its own schedule, or a service out
+  of season (barely billed in the same weeks a year ago), is not gone quiet, and a quiet service is
+  valued at its own price and pace. Bills merge into one visit only when they are one job's.
+- **Prices**: prices on one even step of a third of the lowest or more (a call fee and an hour)
+  are priced by the hour, never held to one price. A job priced by its size that brings in more
+  than any other gets its raise by the unit ("Interior repaint, a room: $896 → $963, at 33.6
+  rooms a month"). size_a_raise with from_upload uses the invoices on file when no price list was
+  sent. A point-of-sale export's gross sales are read before tax, as they are.
+- **Money owed**: a balance over 90 days past due is in the high end of the range only, never
+  the middle.
 
 ## What would add the most next
 
