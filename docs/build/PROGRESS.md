@@ -2,6 +2,12 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-02 · 5c-1 passing · the engine charges once $1,000 is proven; the 14-day expiry is gone
+Verified: engine 1,543 passed, 1 skipped (the go-live, referee and owner-operator tests rewritten to
+  the new rule, none weakened; a bug the rewrite found, `hubricon call` exiting 1 on a first
+  delivery, fixed); npm test 809
+Next: 5c-2, the charge line in the offer, terms, checkout and welcome email; DEADLINE_DAYS deleted
+
 2026-12-02 · checkpoint · tasks 1 to 4, 5a and 5b passing; merged into the build branch through #61
 Open: #62 (5b, seal and grade), its CI to check and merge. Branch build/task-5c-billing is cut from
   build/task-5b-seal and holds nothing yet.

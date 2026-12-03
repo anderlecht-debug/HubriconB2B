@@ -679,12 +679,11 @@ class Pass:
         read = [u for u in rows if u.get("status") == "parsed"]
         self.say(f"{company}: {selfserve.BY_HAND_NOTE}. {len(read)} file(s) read on arrival; no model ran.")
         if read and golive.is_waiting(c):
-            due = golive.deadline(c)
             self.human.append(
                 f"{company} paid on /start with a bank statement or prices and has {len(read)} file(s) in: "
                 f"prepare its first call through the inner loop (docs/agents/INNER_LOOP.md) and deliver it with "
-                f"`hubricon call <client> --file move.json`. Go-live charges the card once it reaches them"
-                + (f"; with none by {due:%a %b %d} the backstop marks it expired with nothing charged." if due else "."))
+                f"`hubricon call <client> --file move.json`. The card is charged once "
+                f"${golive.PROVEN_TO_CHARGE_USD:,.0f} is proven on its own files, and not before.")
 
     # -- the first read, per platform ----------------------------------------------
     FIRST_READ_TITLE = "Your first full read"
@@ -1044,15 +1043,15 @@ class Pass:
     # -- 5b. the card plan's go-live (golive.py) ------------------------------
     def golive(self) -> None:
         """The card plan saves the card at checkout (no subscription) and
-        charges it on go-live. Each pass, for every card client still waiting:
+        charges it on go-live, once $1,000 is proven (golive.py). Each pass, for
+        every card client still waiting:
 
-          - a sealed call delivered to them: make the subscription and charge
-            the first $1,000 (golive.go_live), unless a decline today already
-            answered; a decline is told to the client once, and tried again
-            each day for golive.RETRY_DAYS, then the client is marked expired;
-          - none delivered golive.DEADLINE_DAYS after checkout: marked expired
-            with nothing charged (the billing pass sends the letter that says
-            so). Nothing exists in Stripe to cancel, so this needs no key.
+          - $1,000 or more proven on its own files (golive.proven_total): make
+            the subscription and charge the first $1,000 (golive.go_live),
+            unless a decline today already answered; a decline is told to the
+            client once, and tried again each day for golive.RETRY_DAYS, then
+            the client is marked expired;
+          - less proven: it waits, charged nothing. There is no deadline.
 
         A dry pass asks Stripe nothing and writes nothing, and says what it
         would do."""
@@ -1073,15 +1072,13 @@ class Pass:
                     self._golive_said(golive.go_live(self.db, c, via="operator", now=now))
                 continue
             try:
-                call = golive.first_delivered_call(self.db, c)
-            except seal.SealError as err:
-                # Neither charged nor expired blind: a call may have reached them.
-                self.warnings.append(f"{company}: waiting for go-live, and its Record cannot be read ({err}). "
-                                     f"Nothing was charged or marked.")
+                proven = golive.proven_total(self.db, c)
+            except Exception as err:
+                # Never charged blind: the graded calls could not be read.
+                self.warnings.append(f"{company}: waiting for go-live, and its graded calls cannot be read ({err}). "
+                                     f"Nothing was charged.")
                 continue
-            if not call:
-                if golive.overdue(c, now):
-                    self._golive_said(golive.expire(self.db, c, reason="no_call", dry=self.dry, now=now))
+            if proven["crossed_at"] is None:
                 continue
             tried = golive.declines(self.db, c["id"])
             if tried:
@@ -1093,24 +1090,22 @@ class Pass:
                     continue            # declined today: the next try is tomorrow's
             if self.dry:
                 if not os.environ.get(golive.PRICE_ENV):
-                    self.warnings.append(f"[dry] {company}: its first sealed call has reached them, but "
+                    self.warnings.append(f"[dry] {company}: ${proven['usd']:,.2f} proven, but "
                                          f"{golive.PRICE_ENV} is not set, so go-live would refuse with no_price. "
                                          f"Nothing was charged.")
                     continue
-                self.say(f"[dry] {company}: its first sealed call has reached them; would make the "
+                self.say(f"[dry] {company}: ${proven['usd']:,.2f} proven; would make the "
                          f"${golive.FEE_USD:,.0f} monthly subscription on the saved card and charge the first month "
-                         f"{golive.when_charged(call.get('delivered_at'), now)}.")
+                         f"{golive.when_charged(proven['crossed_at'], now)}.")
                 continue
             if not billing.stripe_configured():
-                self.warnings.append(f"{company}: its first sealed call has reached them, but go-live waits for a "
-                                     f"pass with STRIPE_SECRET_KEY. Nothing was charged.")
+                self.warnings.append(f"{company}: ${proven['usd']:,.2f} proven, but go-live waits for a pass with "
+                                     f"STRIPE_SECRET_KEY. Nothing was charged.")
                 continue
-            res = golive.go_live(self.db, c, call=call, via="operator", now=now)
+            res = golive.go_live(self.db, c, proven=proven, via="operator", now=now)
             self._golive_said(res)
             if res["status"] == "declined":
                 self._tell_declined(c, golive.retry_until(self.db, c["id"], now))
-            elif res["status"] == "past_deadline":
-                self._golive_said(golive.expire(self.db, c, reason="no_call", now=now))
 
     def _tell_declined(self, c: dict, until) -> None:
         """The one letter after a declined go-live charge (once per client)."""

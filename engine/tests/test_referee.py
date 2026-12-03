@@ -1,7 +1,8 @@
 """`hubricon call <client> --file move.json` (referee.py): the red team's R1 and
 R4. A buyer who paid on /start with a bank statement or typed prices receives a
-sealed call: written on the Record, sealed before anything is sent, emailed,
-marked delivered, and only then charged.
+sealed call: written on the Record, sealed before anything is sent, emailed
+and marked delivered. Delivering it charges nothing: the card is charged once
+$1,000 is proven on the client's own files (golive.py, 2 Dec 2026).
 
 Fakes for everything: the database (fakedb), Stripe (test_golive.FakeStripe)
 and the email path (cli._send_client_email). Nothing leaves the process."""
@@ -15,6 +16,7 @@ from types import SimpleNamespace
 import pytest
 from fakedb import FakeDB
 from test_golive import NOW, FakeStripe, _iso, _mail
+from test_golive import _proven as _graded
 
 from hubricon_engine import billing, cli, golive, grades, measurement, referee, seal
 
@@ -51,6 +53,12 @@ def _env(monkeypatch):
     monkeypatch.setenv(golive.PRICE_ENV, "price_card")
     monkeypatch.setenv("RESEND_API_KEY", "re_test")
     monkeypatch.setattr(billing, "_stripe", lambda *a, **k: pytest.fail(f"no Stripe call expected: {a}"))
+
+
+def _proven_db(client=None, usd=1000.0):
+    """A waiting client with `usd` already proven on an earlier graded call."""
+    return _db(client, directives=[_graded(usd, measured=NOW - timedelta(hours=3), directive_id="d0",
+                                           when=NOW - timedelta(days=1))])
 
 
 def _stripe(monkeypatch, **kw):
@@ -119,13 +127,13 @@ def test_a_file_that_is_not_json_or_not_there_is_refused(tmp_path):
 
 # -- delivery ---------------------------------------------------------------------------------
 
-def test_a_bank_or_prices_buyer_gets_a_sealed_call_delivered_and_is_charged_only_then(monkeypatch):
+def test_a_bank_or_prices_buyer_gets_a_sealed_call_delivered_and_is_charged_nothing_for_it(monkeypatch):
     sent = _mail(monkeypatch)
     fake = _stripe(monkeypatch)
     db = _db()
     move = referee.check(_move(), TODAY)
     res = referee.deliver(db, _owner(), move, now=NOW)
-    assert res["status"] == "delivered" and res["delivered"] is True and res["charged"] is True
+    assert res["status"] == "delivered" and res["delivered"] is True and res["charged"] is False
 
     # 1. on the Record: issued, explicit, the owner-operator's channel, the range as the sealed band
     [d] = db.rows("directives")
@@ -150,15 +158,28 @@ def test_a_bank_or_prices_buyer_gets_a_sealed_call_delivered_and_is_charged_only
     assert ("It compares the 6 weeks after the change against the 6 weeks before, with the season not taken out: "
             "a busier or slower time of year moves the grade too.") in text
     assert "price_list, line 2: Tune-up, $89, 120 a month" in text
-    assert "This is your first sealed call, so your card is charged $1,000 for it" in text
+    assert ("This is your first sealed call. Your card is not charged for it: it is charged once $1,000 is "
+            "proven on your own files, then once a month.") in text
+    assert "charged $1,000 for it" not in text
     # 4. marked delivered, with the time
     assert d["notified_at"] == NOW.isoformat() and res["delivered_at"] == NOW.isoformat()
     assert any(e["kind"] == referee.DELIVERED_EVENT for e in db.rows("funnel_events"))
-    # 5. then go-live: the subscription on the saved card, the first month charged
-    assert len(fake.made()) == 1 and res["golive"]["status"] == "live"
+    # 5. then go-live is asked, and charges nothing: nothing is proven yet, and Stripe is not asked
+    assert res["golive"]["status"] == "not_proven" and res["golive"]["proven_usd"] == 0 and fake.calls == []
+    assert "$0.00 proven so far" in res["detail"]
+    assert db.rows("clients")[0]["status"] == "pending" and db.rows("clients")[0]["stripe_subscription_id"] is None
+    assert not [e for e in db.rows("funnel_events") if e["kind"] == golive.GOLIVE_EVENT]
+    # 6. once the call is graded and $1,000 is proven, go-live charges, once, on that call
+    db.rows("directives")[0].update(measured_impact_usd=1050.0, measured_at=(NOW + timedelta(days=45)).isoformat(),
+                                    attribution="price_realised")
+    later = NOW + timedelta(days=46)
+    live = golive.go_live(db, db.rows("clients")[0], now=later)
+    assert live["status"] == "live" and live["charged"] is True and len(fake.made()) == 1
     assert db.rows("clients")[0]["status"] == "active" and db.rows("clients")[0]["stripe_subscription_id"] == "sub_1"
     [golive_event] = [e for e in db.rows("funnel_events") if e["kind"] == golive.GOLIVE_EVENT]
-    assert golive_event["payload"]["delivered_at"] == NOW.isoformat() and golive_event["payload"]["via"] == "call"
+    assert golive_event["payload"]["directive_id"] == d["id"] and golive_event["payload"]["proven_usd"] == 1050.0
+    assert golive_event["payload"]["days_after_proven"] == 1
+    assert golive.go_live(db, db.rows("clients")[0], now=later)["status"] == "already_live" and len(fake.made()) == 1
     # what a store's sweep measures never closes it: it is graded by hand
     assert measurement.measure([{**d, "status": "approved"}], {}, [], [], [], today=TODAY) == []
 
@@ -172,7 +193,23 @@ def test_running_it_again_resumes_and_never_writes_seals_sends_or_charges_twice(
     again = referee.deliver(db, db.rows("clients")[0], move, now=NOW + timedelta(hours=1))
     assert again["status"] == "already_delivered"
     assert len(db.rows("directives")) == 1 and len(db.rows(seal.TABLE)) == 1 and len(sent) == 1
-    assert len(fake.made()) == 1 and db.rows("directives")[0]["notified_at"] == NOW.isoformat()
+    assert fake.calls == [] and db.rows("directives")[0]["notified_at"] == NOW.isoformat()
+
+
+def test_a_call_delivered_once_a_thousand_is_already_proven_goes_live_once_and_never_twice(monkeypatch):
+    sent = _mail(monkeypatch)
+    fake = _stripe(monkeypatch)
+    db = _proven_db()
+    move = referee.check(_move(), TODAY)
+    res = referee.deliver(db, _owner(), move, now=NOW)
+    assert res["status"] == "delivered" and res["charged"] is True and res["golive"]["status"] == "live"
+    assert len(fake.made()) == 1 and db.rows("clients")[0]["status"] == "active"
+    [golive_event] = [e for e in db.rows("funnel_events") if e["kind"] == golive.GOLIVE_EVENT]
+    assert golive_event["payload"]["via"] == "call" and golive_event["payload"]["directive_id"] == "d0"
+    assert "$1,000 charged" in res["detail"]
+    again = referee.deliver(db, db.rows("clients")[0], move, now=NOW + timedelta(hours=1))
+    assert again["status"] == "already_delivered" and again["charged"] is False
+    assert len(fake.made()) == 1 and len(sent) == 1 and len(db.rows(seal.TABLE)) == 1
 
 
 def test_a_call_that_cannot_be_sealed_is_never_sent_and_goes_back_to_a_draft(monkeypatch):
@@ -193,46 +230,56 @@ def test_a_call_that_cannot_be_sealed_is_never_sent_and_goes_back_to_a_draft(mon
     assert d["status"] == "draft" and not d.get("notified_at")
 
 
-def test_an_email_that_does_not_go_out_is_not_a_delivery_and_charges_nothing_until_it_does(monkeypatch):
+def test_an_email_that_does_not_go_out_is_not_a_delivery_and_charges_nothing_and_neither_does_the_delivery(monkeypatch):
     fake = _stripe(monkeypatch)
     monkeypatch.setattr(cli, "_send_client_email", lambda *a, **k: False)
     db = _db()
     move = referee.check(_move(), TODAY)
     res = referee.deliver(db, _owner(), move, now=NOW)
     assert res["status"] == "not_sent" and res["charged"] is False and fake.calls == []
+    assert "golive" not in res
     assert len(db.rows(seal.TABLE)) == 1 and not db.rows("directives")[0].get("notified_at")
-    # golive itself agrees: a sealed call that was not delivered is no go-live
-    assert golive.go_live(db, db.rows("clients")[0])["status"] == "no_delivered_call"
+    # golive itself agrees: a sealed call proves no dollars
+    assert golive.go_live(db, db.rows("clients")[0])["status"] == "not_proven"
     sent = _mail(monkeypatch)
     later = NOW + timedelta(hours=2)
-    assert referee.deliver(db, db.rows("clients")[0], move, now=later)["status"] == "delivered"
-    assert len(sent) == 1 and len(db.rows(seal.TABLE)) == 1 and len(fake.made()) == 1
+    done = referee.deliver(db, db.rows("clients")[0], move, now=later)
+    assert done["status"] == "delivered" and done["charged"] is False and done["golive"]["status"] == "not_proven"
+    assert len(sent) == 1 and len(db.rows(seal.TABLE)) == 1 and fake.calls == []
     assert db.rows("directives")[0]["notified_at"] == later.isoformat()
 
 
-def test_nothing_is_written_when_the_charge_or_the_email_could_not_follow(monkeypatch):
-    _mail(monkeypatch)
+def test_without_the_stripe_keys_a_call_is_still_delivered_and_without_email_nothing_is_written(monkeypatch):
+    # Delivering charges nothing, so it needs no Stripe key or price; go-live,
+    # asked after, refuses with not_proven before it would ask Stripe anything.
+    sent = _mail(monkeypatch)
     move = referee.check(_move(), TODAY)
     monkeypatch.delenv("STRIPE_SECRET_KEY")
+    monkeypatch.delenv(golive.PRICE_ENV)
     db = _db()
     res = referee.deliver(db, _owner(), move, now=NOW)
-    assert res["status"] == "no_stripe" and "Nothing was written." in res["detail"] and db.writes == []
+    assert res["status"] == "delivered" and res["charged"] is False and res["golive"]["status"] == "not_proven"
+    assert len(sent) == 1 and db.rows("clients")[0]["status"] == "pending"
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_x")
     monkeypatch.delenv("RESEND_API_KEY")
+    db = _db()
     res = referee.deliver(db, _owner(), move, now=NOW)
-    assert res["status"] == "cannot_send" and db.writes == []
+    assert res["status"] == "cannot_send" and "Nothing was written." in res["detail"] and db.writes == []
 
 
 def test_who_may_receive_a_call(monkeypatch):
     _mail(monkeypatch)
     move = referee.check(_move(), TODAY)
     for c, status in ((_owner(status="churned"), "not_agreed"), (_owner(status="declined"), "not_agreed"),
-                      (_owner(retainer_started_at=_iso(NOW - timedelta(days=golive.DEADLINE_DAYS, hours=1))),
-                       "past_deadline"),
                       (_owner(contact_email=None), "no_email")):
         db = _db(c)
         assert referee.deliver(db, c, move, now=NOW)["status"] == status
         assert db.writes == []
+    # No deadline: a card saved long before the old 14 days still receives its call, charged nothing.
+    long_ago = _owner(retainer_started_at=_iso(NOW - timedelta(days=golive.DEADLINE_DAYS * 3)))
+    db = _db(long_ago)
+    res = referee.deliver(db, long_ago, move, now=NOW)
+    assert res["status"] == "delivered" and res["charged"] is False and res["golive"]["status"] == "not_proven"
 
 
 def test_a_dry_run_writes_nothing_and_shows_the_email(monkeypatch):
@@ -241,15 +288,17 @@ def test_a_dry_run_writes_nothing_and_shows_the_email(monkeypatch):
     res = referee.deliver(db, _owner(), referee.check(_move(), TODAY), dry=True, now=NOW)
     assert res["status"] == "dry" and db.writes == [] and sent == []
     assert res["subject"] == "Your sealed call: $1,050 a month expected"
-    assert "charge $1,000" in res["detail"] and "Nothing was written." in res["detail"]
+    assert "Delivering it charges nothing: the card is charged once $1,000 is proven." in res["detail"]
+    assert "Nothing was written." in res["detail"]
 
 
 def test_a_declined_card_still_delivers_the_call_and_charges_nothing(monkeypatch):
     _mail(monkeypatch)
     fake = _stripe(monkeypatch, declined=True)
-    db = _db()
+    db = _proven_db()                                           # $1,000 proven, so go-live asks the card
     res = referee.deliver(db, _owner(), referee.check(_move(), TODAY), now=NOW)
     assert res["status"] == "delivered" and res["charged"] is False and res["golive"]["status"] == "declined"
+    assert len(fake.made()) == 1
     assert fake.subs == {} and db.rows("clients")[0]["status"] == "pending"
 
 
@@ -302,7 +351,7 @@ def test_hubricon_call_names_every_problem_and_writes_nothing(monkeypatch, tmp_p
     assert db.writes == []
 
 
-def test_hubricon_call_delivers_and_goes_live(monkeypatch, tmp_path, capsys):
+def test_hubricon_call_delivers_and_charges_nothing_until_a_thousand_is_proven(monkeypatch, tmp_path, capsys):
     _mail(monkeypatch)
     fake = _stripe(monkeypatch)
     path = tmp_path / "move.json"
@@ -310,6 +359,18 @@ def test_hubricon_call_delivers_and_goes_live(monkeypatch, tmp_path, capsys):
     db = _db()
     _run(monkeypatch, db, file=str(path), dry=True)
     assert db.writes == [] and "Subject: Your sealed call" in capsys.readouterr().out
+    _run(monkeypatch, db, file=str(path), dry=False)            # a delivery is a success, not a refusal
+    out = capsys.readouterr().out
+    assert "sealed, emailed to owner@coolair.com and marked delivered" in out and "$0.00 proven so far" in out
+    assert fake.calls == [] and db.rows("clients")[0]["status"] == "pending"
+
+
+def test_hubricon_call_delivers_and_goes_live_when_a_thousand_is_already_proven(monkeypatch, tmp_path, capsys):
+    _mail(monkeypatch)
+    fake = _stripe(monkeypatch)
+    path = tmp_path / "move.json"
+    path.write_text(json.dumps(_move()))
+    db = _proven_db()
     _run(monkeypatch, db, file=str(path), dry=False)
     out = capsys.readouterr().out
     assert "sealed, emailed to owner@coolair.com and marked delivered" in out and "$1,000 charged" in out

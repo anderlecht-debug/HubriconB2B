@@ -134,10 +134,11 @@ def declined_out_opening(days: int) -> list[dict]:
 # -- the call (referee.py) ----------------------------------------------------------
 
 def first_call_line(fee: float = MONTHLY_FEE_USD) -> str:
-    """Printed in a card client's first sealed call: the charge it starts, as
-    the welcome email said it would."""
-    return (f"This is your first sealed call, so your card is charged ${fee:,.0f} for it, as your welcome email "
-            f"said, then once a month from the day it arrived. Cancel online any time with the link in that email.")
+    """Printed in a card client's first sealed call: what it does and does not
+    start. The card is charged once the fee is proven, never for a call."""
+    return (f"This is your first sealed call. Your card is not charged for it: it is charged once ${fee:,.0f} is "
+            f"proven on your own files, then once a month. Cancel online any time with the link in your welcome "
+            f"email.")
 
 
 EXIT_CLOSE = {"p": "If anything here looks wrong, reply and it reaches me."}

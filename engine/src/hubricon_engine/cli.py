@@ -3114,9 +3114,11 @@ def _ended_in_trial(sub: dict | None) -> bool:
 def cmd_call(args):
     """The referee's delivery path (referee.py): one move, from a JSON file,
     written on the client's Record, sealed, emailed to them and marked
-    delivered, then go-live for a card client still waiting, so the card is
-    charged the day the call is delivered. `--dry` checks the file and prints
-    the email, writing nothing. Run again with the same file to resume."""
+    delivered. For a card client still waiting it then asks go-live, which
+    charges only once $1,000 is proven: delivering a call charges nothing, and
+    "not proven yet" is a delivery done, not a failure. `--dry` checks the file
+    and prints the email, writing nothing. Run again with the same file to
+    resume."""
     from . import referee
     db = dbmod.connect()
     found = dbmod.resolve_client(db, args.client)
@@ -3134,39 +3136,33 @@ def cmd_call(args):
     if res["status"] not in ("delivered", "already_delivered", "dry"):
         sys.exit(1)
     gl = (res.get("golive") or {}).get("status")
-    if gl and gl not in ("live", "already_live"):
+    if gl and gl not in ("live", "already_live", "not_proven"):
         sys.exit(1)
 
 
 GOLIVE_HELP = (
-    "Card plan: the client's first sealed call has been delivered, so make the $1,000 monthly subscription on the "
-    "card saved at checkout and charge the first month. It refuses, charging nothing, unless a sealed call was "
-    "delivered inside the 14 days after checkout and the saved card is still there. When it charges: `hubricon "
-    "call` goes live the moment it delivers a call, so on that path the card is charged the day the call is "
-    "delivered, as the terms say; the operator's hourly pass does the same for a store's move notice. This "
-    "command charges on the day it is run, which can be later than the delivery. If it is, it still charges, and "
-    "the record says so: the go-live event keeps charged_on, delivered_on and days_after_delivery, and the line "
+    "Card plan: once $1,000 is proven on the client's own files, make the $1,000 monthly subscription on the card "
+    "saved at checkout and charge the first month. It refuses, charging nothing and saying how much is proven so "
+    "far, until then, and unless the saved card is still there. There is no deadline. The operator's hourly pass "
+    "asks the same each pass. This command charges on the day it is run, which can be later than the day the "
+    "total reached $1,000: the go-live event keeps charged_on, proven_on and days_after_proven, and the line "
     "printed names both days."
 )
 
 
 def cmd_golive(args):
-    """The card plan's go-live: the client's first sealed call has been
-    DELIVERED to them, so the $1,000 monthly subscription is made now on the
-    card saved at checkout and its first month charged (golive.py).
+    """The card plan's go-live: $1,000 has been proven on the client's own
+    files, so the $1,000 monthly subscription is made now on the card saved at
+    checkout and its first month charged (golive.py). Until then it refuses,
+    charging nothing, and says how much is proven so far.
 
     It refuses, charging nothing, unless the client is on the card plan and
-    waiting, a sealed call on their Record was delivered to them (its notice
-    reached them: `hubricon call` marks it), the call came inside the
-    golive.DEADLINE_DAYS the welcome email names, and the saved card is still
-    there. A call sealed and not delivered never goes live.
+    waiting, $1,000 is proven (golive.proven_total), and the saved card is
+    still there. Delivering a call charges nothing.
 
-    When it charges: `hubricon call` goes live the moment it delivers the call,
-    so the terms' "charged the day your first sealed call is delivered" holds
-    on that path, and the operator's hourly pass does the same for a store's
-    move notice. This command charges on the day it is run, which can be later
-    than the delivery; the go-live event records the charge day, the delivery
-    day and the days between, and the line printed here says both."""
+    When it charges: on the day it is run, which can be later than the day the
+    proven total reached $1,000; the go-live event records the charge day, the
+    day of proof and the days between, and the line printed here says both."""
     from . import billing, golive
     db = dbmod.connect()
     found = dbmod.resolve_client(db, args.client)
@@ -3216,7 +3212,7 @@ def cmd_cancel(args):
         removed = billing.detach_cards(client["stripe_customer_id"])
         outbound.log_event(db, golive.CANCELLED_EVENT, note=client["stripe_customer_id"], client_id=client["id"],
                            payload={"via": "cli", "cards_removed": removed})
-        print(f"{name}: still waiting for its first sealed call, so nothing was charged and nothing will be. "
+        print(f"{name}: still waiting for its first $1,000 proven, so nothing was charged and nothing will be. "
               f"{removed} saved card(s) removed in Stripe.")
     if client.get("stripe_subscription_id"):
         if not billing.stripe_configured():
@@ -3227,7 +3223,7 @@ def cmd_cancel(args):
         # The card plan before go-live (golive.py): ended inside its trial, so
         # nothing was charged, and the exit letter says so.
         if _ended_in_trial(ended):
-            print(f"  It was still waiting for its first sealed call: ended inside its trial, so nothing was "
+            print(f"  It was still waiting for its first $1,000 proven: ended inside its trial, so nothing was "
                   f"charged and nothing will be.")
     db.table("clients").update({"status": "churned"}).eq("id", client["id"]).execute()
     print(f"{name}: marked churned — no further changes are made in their account.")

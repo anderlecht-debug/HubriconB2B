@@ -111,14 +111,15 @@ Checks:
 Notes:
 
 ## 5c-1. The billing trigger in the engine
-Status: failing
+Status: passing
 Spec: sections 5, 7.7
 Branch: build/task-5c-billing
 Checks:
-- [ ] golive.proven_total(db, client): the credited dollars of graded calls (directives measured since the card was saved, attribution not unmeasurable), plus tool and hours credits
-- [ ] go_live charges only once proven_total reaches $1,000: exactly one Stripe test charge, and the subscription starts
-- [ ] The 14-day expiry is gone (DEADLINE_DAYS, overdue, expire(reason="no_call") and the operator's call to it); the decline retry stays
-- [ ] Pause, cancel and failed-card recovery work; engine/tests/test_golive.py and test_operator_billing.py hold the new rule
+- [x] golive.proven_total(db, client): the credited dollars of graded calls (directives measured since the card was saved, attribution not unmeasurable); tool and hours credits arrive as graded directives
+- [x] go_live charges only once proven_total reaches $1,000: exactly one Stripe test charge, and the subscription starts
+- [x] The 14-day expiry is gone (overdue, deadline, first_delivered_call, expire(reason="no_call") and the operator's and referee's calls to them); the decline retry stays
+- [x] Cancel and failed-card recovery work; test_golive.py, test_referee.py and test_owner_operator.py hold the new rule (engine 1,543 pass)
+Notes: pause arrives with The Wiring (task 7). DEADLINE_DAYS and the old expired letter are deleted in 5c-2 with the checkout's 14-day line (Hagen: drop an old rule that blocks growth).
 Notes: callers: engine/src/hubricon_engine/operator.py (around lines 1050 to 1115, and 1394), cli.py (around 3176). Today's rule is in golive.py's docstring.
 
 ## 5c-2. The charge line everywhere it is said

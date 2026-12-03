@@ -1,8 +1,11 @@
 """Go-live: Checkout saves the card in setup mode and makes no subscription; the
-$1,000 monthly subscription is made, and its first month charged, the day the
-client's first sealed call is DELIVERED (Hagen, 29 Nov 2026). A client with no
-call delivered golive.DEADLINE_DAYS after checkout is marked expired with
-nothing charged, and that needs no Stripe call at all: nothing exists to cancel.
+$1,000 monthly subscription is made, and its first month charged, once the
+dollars proven for the client since the card was saved reach
+golive.PROVEN_TO_CHARGE_USD (Hagen, 2 Dec 2026: "You pay nothing until we've
+made you $1,000."). Delivering a call charges nothing. There is no deadline: a
+waiting client with nothing proven is left alone, however long it has been. A
+card declined every day for golive.RETRY_DAYS is marked expired with nothing
+charged, and that needs no Stripe call at all: nothing exists to cancel.
 
 Every path runs on the fake database and a fake Stripe that keeps one
 customer's cards and subscriptions. Nothing here reaches Supabase, Stripe or
@@ -17,7 +20,7 @@ from urllib.parse import parse_qsl
 
 import pytest
 
-from hubricon_engine import billing, cli, golive, operator, seal, selfserve
+from hubricon_engine import billing, cli, golive, lifecycle, operator, seal, selfserve
 from fakedb import FakeDB
 
 NOW = datetime.now(timezone.utc)
@@ -98,10 +101,22 @@ def _seal_row(directive_id="d1", seq=1, sealed_at=None):
             "sealed_at": _iso(sealed_at or NOW - timedelta(days=1))}
 
 
-def _move(directive_id="d1", notified=True, when=None):
+def _move(directive_id="d1", notified=True, when=None, proven=None, measured=None, attribution="direct",
+          client_id="c1"):
+    """A call on the Record. With `proven`, it has been graded: `proven`
+    dollars credited (measured_impact_usd), measured at `measured` (default:
+    the day it was delivered), with `attribution` as the grade."""
     when = when or NOW - timedelta(days=1)
-    return {"id": directive_id, "client_id": "c1", "status": "issued", "issued_at": _iso(when),
-            "notified_at": _iso(when) if notified else None}
+    row = {"id": directive_id, "client_id": client_id, "status": "issued", "issued_at": _iso(when),
+           "notified_at": _iso(when) if notified else None}
+    if proven is not None:
+        row.update(measured_impact_usd=proven, measured_at=_iso(measured or when), attribution=attribution)
+    return row
+
+
+def _proven(usd=1000.0, measured=None, directive_id="d1", **kw):
+    """A delivered call graded with `usd` proven: by default the whole fee."""
+    return _move(directive_id, proven=usd, measured=measured, **kw)
 
 
 def _db(clients=None, seals=(), moves=(), **tables):
@@ -126,81 +141,112 @@ def _stripe(monkeypatch, **kw) -> FakeStripe:
 
 # -- the constants ----------------------------------------------------------------------------
 
-def test_the_deadline_is_the_number_the_buyer_is_told():
+def test_the_constants_are_the_numbers_checkout_and_the_buyer_are_told():
     js = (Path(__file__).resolve().parents[2] / "lib" / "checkout.js").read_text()
     told = re.search(r"export const GOLIVE_DEADLINE_DAYS = (\d+);", js)
     assert told and int(told.group(1)) == golive.DEADLINE_DAYS == 14
-    assert golive.WAITING == "pending" and golive.WAITING_LABEL == "waiting for its first sealed call"
+    assert golive.PROVEN_TO_CHARGE_USD == 1000 == golive.FEE_USD, "charged once the fee itself is proven"
+    assert golive.WAITING == "pending" and golive.WAITING_LABEL == "waiting for its first $1,000 proven"
     assert 'mode: "setup"' in js, "Checkout saves the card and makes no subscription"
     assert "trial_period_days" not in js and "trial_end" not in js, "no trial exists that could charge"
     assert f'"{golive.PRICE_ENV}"' in js, "go-live's price is the one the pay button requires"
 
 
-# -- go-live fires on a DELIVERED call, never on a seal alone ---------------------------------
+# -- go-live fires once $1,000 is PROVEN, never on a call alone --------------------------------
 
-def test_no_sealed_call_on_the_record_is_no_go_live(monkeypatch):
+def test_nothing_on_the_record_is_not_proven_and_stripe_is_not_asked(monkeypatch):
     fake = _stripe(monkeypatch)
     res = golive.go_live(_db(), _client())
-    assert res["status"] == "no_delivered_call" and res["charged"] is False
-    assert "`hubricon call <client> --file move.json`" in res["detail"] and "Nothing was charged." in res["detail"]
+    assert res["status"] == "not_proven" and res["charged"] is False and res["proven_usd"] == 0
+    assert "$0.00 proven so far" in res["detail"] and "once $1,000 is proven" in res["detail"]
+    assert "Nothing was charged." in res["detail"]
     assert fake.calls == []                                     # Stripe is not even asked
 
 
-def test_a_sealed_call_that_was_never_delivered_charges_nothing(monkeypatch):
+def test_a_delivered_call_charges_nothing_until_its_dollars_are_proven(monkeypatch):
+    # Sealed and delivered, sealed and not delivered, or graded with nothing yet
+    # measured: none of them charges the card.
     fake = _stripe(monkeypatch)
-    db = _db(seals=[_seal_row()], moves=[_move(notified=False)])
-    assert golive.first_delivered_call(db, _client()) is None
+    db = _db(seals=[_seal_row()], moves=[_move(), _move("d2", notified=False)])
+    assert golive.proven_total(db, _client()) == {"usd": 0, "crossed_at": None, "directive_id": None}
     res = golive.go_live(db, _client())
-    assert res["status"] == "no_delivered_call" and "sealed and not delivered charges nothing" in res["detail"]
-    assert fake.calls == []
+    assert res["status"] == "not_proven" and res["charged"] is False and fake.calls == []
 
 
-def test_a_call_delivered_before_the_card_was_saved_does_not_count(monkeypatch):
-    # A client who left and paid again: the old delivered call is not this wait's.
-    _stripe(monkeypatch)
-    old = NOW - timedelta(days=40)
-    db = _db(seals=[_seal_row(sealed_at=old)], moves=[_move(when=old)])
-    assert golive.first_delivered_call(db, _client()) is None
-    assert golive.go_live(db, _client())["status"] == "no_delivered_call"
-
-
-def test_a_record_that_cannot_be_read_is_never_taken_for_nothing_delivered(monkeypatch):
+def test_below_a_thousand_proven_is_refused_and_the_call_that_reaches_it_charges_exactly_once(monkeypatch):
     fake = _stripe(monkeypatch)
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    first, second = NOW - timedelta(days=1, hours=2), NOW - timedelta(days=1)
+    db = _db(seals=[_seal_row()], moves=[_proven(600, measured=first)])
+    res = golive.go_live(db, _client(), now=NOW)
+    assert res["status"] == "not_proven" and res["proven_usd"] == 600 and fake.calls == []
+    assert "$600.00 proven so far" in res["detail"] and db.writes == []
+
+    db.rows("directives").append(_proven(400, measured=second, directive_id="d2"))
+    total = golive.proven_total(db, _client())
+    assert total["usd"] == 1000 and total["directive_id"] == "d2", "the call that took it to $1,000"
+    assert total["crossed_at"] == second
+    assert golive.go_live(db, _client(), now=NOW)["status"] == "live" and len(fake.made()) == 1
+    again = golive.go_live(db, db.rows("clients")[0], now=NOW)
+    assert again["status"] == "already_live" and len(fake.made()) == 1, "charged once"
+
+
+def test_only_graded_positive_dollars_measured_since_the_card_was_saved_count(monkeypatch):
+    # A client who left and paid again: dollars measured before this card was
+    # saved are not this wait's. Unmeasurable grades, losses and calls with no
+    # measurement add nothing.
+    fake = _stripe(monkeypatch)
+    saved = NOW - timedelta(days=2)
+    old = NOW - timedelta(days=40)
+    db = _db(moves=[_proven(5000, measured=old, directive_id="d_old", when=old),
+                    _proven(5000, directive_id="d_unmeasurable", attribution="unmeasurable"),
+                    _proven(-300, directive_id="d_loss"),
+                    _proven(0, directive_id="d_zero"),
+                    _move("d_open"),
+                    _proven(999.99, directive_id="d_real")])
+    client = _client(retainer_started_at=_iso(saved))
+    assert golive.proven_total(db, client) == {"usd": 999.99, "crossed_at": None, "directive_id": None}
+    assert golive.go_live(db, client)["status"] == "not_proven" and fake.calls == []
+
+
+def test_a_record_that_cannot_be_read_is_never_taken_for_nothing_proven(monkeypatch):
+    fake = _stripe(monkeypatch)
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     real = db.table
 
     def table(name):
-        if name == seal.TABLE:
-            raise RuntimeError('relation "public.record_seals" does not exist')
+        if name == "directives":
+            raise RuntimeError('relation "public.directives" does not exist')
         return real(name)
 
     db.table = table
+    with pytest.raises(RuntimeError):
+        golive.proven_total(db, _client())
     res = golive.go_live(db, _client())
     assert res["status"] == "record_unreadable" and res["charged"] is False and fake.calls == []
 
 
 def test_not_the_card_plan_not_waiting_or_no_card_is_refused_without_a_charge(monkeypatch):
     fake = _stripe(monkeypatch)
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     assert golive.go_live(db, _client(plan="retainer"))["status"] == "not_card"
     assert golive.go_live(db, _client(status="churned"))["status"] == "not_waiting"
     assert golive.go_live(db, _client(stripe_customer_id=None))["status"] == "no_card"
     assert fake.calls == []
 
 
-def test_a_call_delivered_after_the_deadline_is_not_a_go_live(monkeypatch):
-    started = NOW - timedelta(days=20)
+def test_there_is_no_deadline_a_thousand_proven_long_after_checkout_still_goes_live(monkeypatch):
+    started = NOW - timedelta(days=60)
     fake = _stripe(monkeypatch)
-    late = NOW - timedelta(days=2)                              # 18 days after checkout
+    late = NOW - timedelta(days=2)                              # 58 days after checkout
     db = _db(clients=[_client(retainer_started_at=_iso(started))], seals=[_seal_row(sealed_at=late)],
-             moves=[_move(when=late)])
-    res = golive.go_live(db, db.rows("clients")[0])
-    assert res["status"] == "past_deadline" and res["charged"] is False and fake.calls == []
+             moves=[_proven(when=late)])
+    res = golive.go_live(db, db.rows("clients")[0], now=NOW)
+    assert res["status"] == "live" and res["charged"] is True and len(fake.made()) == 1
 
 
 def test_go_live_makes_the_subscription_on_the_saved_card_and_charges_the_first_thousand_once(monkeypatch):
     fake = _stripe(monkeypatch)
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     res = golive.go_live(db, _client(), now=NOW)
     assert res["status"] == "live" and res["charged"] is True and res["amount_paid_usd"] == 1000
     [(verb, path, data, key)] = fake.made()
@@ -211,45 +257,50 @@ def test_go_live_makes_the_subscription_on_the_saved_card_and_charges_the_first_
     [event] = db.rows("funnel_events")
     assert event["kind"] == golive.GOLIVE_EVENT and event["payload"]["amount_paid_usd"] == 1000
     assert event["payload"]["directive_id"] == "d1" and event["payload"]["via"] == "cli"
-    assert event["payload"]["delivered_at"] == db.rows("directives")[0]["notified_at"], "the charge logs its delivery"
-    assert "$1,000 charged" in res["detail"]
+    assert event["payload"]["proven_usd"] == 1000 == res["proven_usd"]
+    assert lifecycle.ts(event["payload"]["proven_at"]) == \
+        lifecycle.ts(db.rows("directives")[0]["measured_at"]), "the charge logs when $1,000 was proven"
+    assert "with $1,000.00 proven: $1,000 charged" in res["detail"]
 
     # Asked again: the row holds the subscription, Stripe says it is live, nothing more is made.
     again = golive.go_live(db, db.rows("clients")[0])
     assert again["status"] == "already_live" and len(fake.made()) == 1
 
 
-def test_go_live_run_after_the_delivery_day_still_charges_and_the_record_names_both_days(monkeypatch):
-    # `hubricon golive` run three days after the call was delivered charges that
-    # day; the event and the line say the charge day, the delivery day and the gap.
+def test_go_live_run_after_the_day_of_proof_still_charges_and_the_record_names_both_days(monkeypatch):
+    # `hubricon golive` run three days after the $1,000 was proven charges that
+    # day; the event and the line say the charge day, the day of proof and the gap.
     fake = _stripe(monkeypatch)
-    delivered = NOW - timedelta(days=3)
-    db = _db(seals=[_seal_row(sealed_at=delivered)], moves=[_move(when=delivered)])
+    proven = NOW - timedelta(days=3)
+    db = _db(seals=[_seal_row(sealed_at=proven)], moves=[_proven(when=proven)])
     res = golive.go_live(db, _client(retainer_started_at=_iso(NOW - timedelta(days=5))), now=NOW)
     assert res["status"] == "live" and res["charged"] is True and len(fake.made()) == 1
     [event] = db.rows("funnel_events")
     assert event["payload"]["charged_on"] == NOW.date().isoformat() == res["charged_on"]
-    assert event["payload"]["delivered_on"] == delivered.date().isoformat() == res["delivered_on"]
-    assert event["payload"]["days_after_delivery"] == 3 == res["days_after_delivery"]
-    assert f"$1,000 charged today, {nopad(NOW):%b %-d}, 3 days after the call was delivered on {nopad(delivered):%b %-d}" \
-        in res["detail"]
+    assert event["payload"]["proven_on"] == proven.date().isoformat() == res["proven_on"]
+    assert event["payload"]["days_after_proven"] == 3 == res["days_after_proven"]
+    assert (f"$1,000 charged today, {nopad(NOW):%b %-d}, 3 days after the first $1,000 was proven on "
+            f"{nopad(proven):%b %-d}") in res["detail"]
 
 
-def test_go_live_on_the_delivery_day_says_it_was_the_delivery_day():
+def test_go_live_on_the_day_of_proof_says_it_was_that_day():
     same = golive.charge_dates(NOW.isoformat(), NOW)
-    assert same == {"charged_on": NOW.date().isoformat(), "delivered_on": NOW.date().isoformat(),
-                    "days_after_delivery": 0}
-    assert golive.when_charged(NOW, NOW) == f"today, {nopad(NOW):%b %-d}, the day the call was delivered"
+    assert same == {"charged_on": NOW.date().isoformat(), "proven_on": NOW.date().isoformat(),
+                    "days_after_proven": 0}
+    assert golive.charge_dates(None, NOW) == {"charged_on": NOW.date().isoformat(), "proven_on": None,
+                                              "days_after_proven": None}
+    assert golive.when_charged(NOW, NOW) == f"today, {nopad(NOW):%b %-d}, the day the first $1,000 was proven"
     assert golive.when_charged(NOW - timedelta(days=1), NOW).endswith(
-        f"1 day after the call was delivered on {nopad(NOW - timedelta(days=1)):%b %-d}")
+        f"1 day after the first $1,000 was proven on {nopad(NOW - timedelta(days=1)):%b %-d}")
 
 
-def test_hubricon_golive_help_says_it_charges_the_day_it_runs_and_call_charges_at_delivery():
+def test_hubricon_golive_help_says_it_charges_once_a_thousand_is_proven_and_names_the_day_it_runs():
     text = cli.GOLIVE_HELP
-    assert f"{golive.DEADLINE_DAYS} days after checkout" in text
-    assert "the card is charged the day the call is delivered, as the terms say" in text
-    assert "This command charges on the day it is run, which can be later than the delivery." in text
-    assert "charged_on, delivered_on and days_after_delivery" in text
+    assert "once $1,000 is proven on the client's own files" in text
+    assert "There is no deadline." in text
+    assert "This command charges on the day it is run, which can be later than the day the total reached $1,000" in text
+    assert "charged_on, proven_on and days_after_proven" in text
+    assert "delivered" not in text and "14 days" not in text, "the old rule is gone from the help"
 
 
 def test_the_hourly_operator_is_given_every_secret_the_go_live_path_reads():
@@ -271,7 +322,7 @@ def test_a_subscription_already_made_is_found_and_never_made_twice(monkeypatch):
     # go-live made it, then the row write was lost: the next go-live finds it in Stripe.
     fake = _stripe(monkeypatch, subs={"sub_9": {"id": "sub_9", "status": "active",
                                                   "metadata": {"hubricon_client_id": "c1"}}})
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     res = golive.go_live(db, _client())
     assert res["status"] == "already_live" and fake.made() == []
     assert db.rows("clients")[0]["stripe_subscription_id"] == "sub_9" and db.rows("funnel_events") == []
@@ -279,7 +330,7 @@ def test_a_subscription_already_made_is_found_and_never_made_twice(monkeypatch):
 
 def test_the_default_card_is_used_and_a_customer_card_is_the_fallback(monkeypatch):
     fake = _stripe(monkeypatch, card="pm_only", default=False)
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     assert golive.go_live(db, _client())["status"] == "live"
     assert fake.made()[0][2]["default_payment_method"] == "pm_only"
 
@@ -287,20 +338,20 @@ def test_the_default_card_is_used_and_a_customer_card_is_the_fallback(monkeypatc
 def test_no_saved_card_or_a_deleted_customer_charges_nothing(monkeypatch):
     for kw in ({"card": None}, {"deleted": True}):
         fake = _stripe(monkeypatch, **kw)
-        res = golive.go_live(_db(seals=[_seal_row()], moves=[_move()]), _client())
+        res = golive.go_live(_db(seals=[_seal_row()], moves=[_proven()]), _client())
         assert res["status"] == "no_card" and res["charged"] is False and fake.made() == [], kw
 
 
 def test_without_the_price_nothing_is_charged(monkeypatch):
     monkeypatch.delenv(golive.PRICE_ENV)
     fake = _stripe(monkeypatch)
-    res = golive.go_live(_db(seals=[_seal_row()], moves=[_move()]), _client())
+    res = golive.go_live(_db(seals=[_seal_row()], moves=[_proven()]), _client())
     assert res["status"] == "no_price" and fake.calls == []
 
 
 def test_a_declined_card_makes_nothing_is_logged_and_says_when_it_is_tried_again(monkeypatch):
     fake = _stripe(monkeypatch, declined=True)
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     res = golive.go_live(db, _client(), now=NOW)
     assert res["status"] == "declined" and res["charged"] is False
     assert fake.subs == {} and db.rows("clients")[0]["status"] == "pending"
@@ -314,7 +365,7 @@ def test_a_declined_card_makes_nothing_is_logged_and_says_when_it_is_tried_again
 
 def test_a_stripe_failure_charges_nothing_and_says_a_rerun_is_the_same_request(monkeypatch):
     _stripe(monkeypatch, fail="POST")
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     res = golive.go_live(db, _client())
     assert res["status"] == "stripe_error" and "charges once at most" in res["detail"]
     assert db.rows("funnel_events") == [] and db.rows("clients")[0]["status"] == "pending"
@@ -322,7 +373,7 @@ def test_a_stripe_failure_charges_nothing_and_says_a_rerun_is_the_same_request(m
 
 def test_a_dry_go_live_asks_stripe_nothing_and_writes_nothing(monkeypatch):
     fake = _stripe(monkeypatch)
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     res = golive.go_live(db, _client(), dry=True)
     assert res["status"] == "dry" and fake.calls == [] and db.rows("clients")[0]["status"] == "pending"
     assert db.rows("funnel_events") == []
@@ -335,20 +386,27 @@ def test_a_row_that_lags_stripe_is_brought_in_step_without_a_charge(monkeypatch)
     assert db.rows("clients")[0]["status"] == "active" and fake.writes() == []
 
 
-# -- the deadline: marked expired, no Stripe call at all ---------------------------------------
+# -- no deadline: only a card declined every day ends the wait, with no Stripe call -------------
 
-def test_the_deadline_marks_the_client_expired_with_no_stripe_call(monkeypatch):
-    monkeypatch.delenv("STRIPE_SECRET_KEY")                    # the backstop needs no key
-    started = NOW - timedelta(days=golive.DEADLINE_DAYS, hours=1)
+def test_no_deadline_ends_a_wait_and_only_a_declined_card_is_marked_expired_with_no_stripe_call(monkeypatch):
+    monkeypatch.delenv("STRIPE_SECRET_KEY")                    # marking it needs no key
+    started = NOW - timedelta(days=golive.DEADLINE_DAYS * 4)
     db = _db(clients=[_client(retainer_started_at=_iso(started))])
-    res = golive.expire(db, db.rows("clients")[0], now=NOW)
-    assert res["status"] == "expired" and res["charged"] is False
-    assert db.rows("clients")[0]["status"] == "churned" and golive.expired(db, "c1")
-    assert "No subscription was ever made and nothing was charged" in res["detail"]
-    # Not yet due, not waiting, or with a subscription: nothing is marked.
+    # The old 14-day deadline is gone: however long ago the card was saved, it is not due.
+    old = golive.expire(db, db.rows("clients")[0], reason="no_call", now=NOW)
+    assert old["status"] == "not_due" and old["charged"] is False and "there is no deadline" in old["detail"]
+    assert db.writes == [] and db.rows("clients")[0]["status"] == "pending"
+
+    res = golive.expire(db, db.rows("clients")[0], now=NOW)    # reason="declined" is the default
+    assert res["status"] == "declined_out" and res["charged"] is False
+    assert db.rows("clients")[0]["status"] == "churned"
+    assert golive.declined_out(db, "c1") and not golive.expired(db, "c1")
+    assert "No subscription was made and nothing was charged" in res["detail"]
+    # A dry run, not waiting, or with a subscription: nothing is marked.
     fresh = _db()
-    assert golive.expire(fresh, _client(), now=NOW)["status"] == "not_due"
+    assert golive.expire(fresh, _client(), dry=True, now=NOW)["status"] == "dry"
     assert golive.expire(fresh, _client(stripe_subscription_id="sub_1"), now=NOW)["status"] == "not_waiting"
+    assert golive.expire(fresh, _client(plan="retainer"), now=NOW)["status"] == "not_card"
     assert fresh.writes == []
 
 
@@ -361,24 +419,27 @@ def _run(monkeypatch, cmd, db, **args):
     cmd(SimpleNamespace(client="owner@coolair.com", **args))
 
 
-def test_hubricon_golive_refuses_without_a_delivered_call_and_charges_once_with_one(monkeypatch, capsys):
+def test_hubricon_golive_refuses_below_a_thousand_proven_and_charges_once_at_it(monkeypatch, capsys):
     fake = _stripe(monkeypatch)
-    for db in (_db(), _db(seals=[_seal_row()], moves=[_move(notified=False)])):
+    for db, said in ((_db(), "$0.00 proven so far"),
+                     (_db(seals=[_seal_row()], moves=[_move()]), "$0.00 proven so far"),
+                     (_db(seals=[_seal_row()], moves=[_proven(999)]), "$999.00 proven so far")):
         with pytest.raises(SystemExit) as stop:
             _run(monkeypatch, cli.cmd_golive, db, dry=False)
-        assert stop.value.code == 1 and "no sealed call delivered to them yet" in capsys.readouterr().out
+        out = capsys.readouterr().out
+        assert stop.value.code == 1 and said in out and "Nothing was charged." in out
     assert fake.calls == []
 
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     _run(monkeypatch, cli.cmd_golive, db, dry=False)
-    assert "went live on sealed call abababababab: $1,000 charged" in capsys.readouterr().out
+    assert "went live with $1,000.00 proven: $1,000 charged" in capsys.readouterr().out
     assert len(fake.made()) == 1 and db.rows("clients")[0]["status"] == "active"
 
 
 def test_hubricon_golive_without_the_stripe_key_charges_nothing(monkeypatch):
     monkeypatch.delenv("STRIPE_SECRET_KEY")
     with pytest.raises(SystemExit) as stop:
-        _run(monkeypatch, cli.cmd_golive, _db(seals=[_seal_row()], moves=[_move()]), dry=False)
+        _run(monkeypatch, cli.cmd_golive, _db(seals=[_seal_row()], moves=[_proven()]), dry=False)
     assert "Nothing was charged." in str(stop.value.code)
 
 
@@ -393,16 +454,16 @@ def test_hubricon_cancel_before_go_live_removes_the_card_and_nothing_is_charged(
     assert "nothing was charged and nothing will be" in capsys.readouterr().out
 
 
-def test_hubricon_clients_says_who_is_waiting_for_their_first_sealed_call(monkeypatch, capsys):
+def test_hubricon_clients_says_who_is_waiting_for_their_first_thousand_proven(monkeypatch, capsys):
     db = _db(clients=[_client(created_at="1"), _client(id="c2", status="active", created_at="2",
                                                         contact_email="live@x.com")])
     monkeypatch.setattr(cli.dbmod, "connect", lambda: db)
     cli.cmd_clients(SimpleNamespace())
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].endswith("(waiting for its first sealed call)") and "waiting" not in lines[1]
+    assert lines[0].endswith("(waiting for its first $1,000 proven)") and "waiting" not in lines[1]
 
 
-# -- the operator's pass: go-live on delivery, expiry at the deadline --------------------------
+# -- the operator's pass: go-live once $1,000 is proven, never a deadline ----------------------
 
 def _mail(monkeypatch):
     sent = []
@@ -424,39 +485,53 @@ def _text(blocks) -> str:
     return " ".join(b.get("p", "") + " ".join(b.get("ol", [])) + b.get("button", "") for b in blocks)
 
 
-def test_the_pass_charges_a_waiting_client_once_their_first_sealed_call_has_reached_them(monkeypatch):
+def test_the_pass_charges_a_waiting_client_once_their_proven_dollars_reach_a_thousand(monkeypatch):
     fake = _stripe(monkeypatch)
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     p = operator.Pass(db, send=True, dry=False)
     p.golive()
     assert db.rows("clients")[0]["status"] == "active" and len(fake.made()) == 1
-    assert any("went live" in n for n in p.notes) and p.warnings == []
-    assert db.rows("funnel_events")[0]["payload"]["via"] == "operator"
+    assert any("went live with $1,000.00 proven" in n for n in p.notes) and p.warnings == []
+    event = db.rows("funnel_events")[0]["payload"]
+    assert event["via"] == "operator" and event["directive_id"] == "d1" and event["proven_usd"] == 1000
     operator.Pass(db, send=True, dry=False).golive()           # no longer waiting: nothing more
     assert len(fake.made()) == 1
 
 
-def test_the_pass_leaves_a_client_inside_the_deadline_with_no_call_alone(monkeypatch):
+def test_the_pass_leaves_a_client_below_a_thousand_proven_alone(monkeypatch):
+    # A delivered call, one not delivered, and $999.99 proven: the card waits.
     fake = _stripe(monkeypatch)
-    db = _db(clients=[_client(retainer_started_at=_iso(NOW - timedelta(days=golive.DEADLINE_DAYS - 1)))],
-             seals=[_seal_row()], moves=[_move(notified=False)])
+    db = _db(seals=[_seal_row()], moves=[_move(notified=False), _proven(999.99, directive_id="d2")])
     p = operator.Pass(db, send=True, dry=False)
     p.golive()
-    assert fake.calls == [] and p.notes == [] and db.rows("clients")[0]["status"] == "pending"
+    assert fake.calls == [] and p.notes == [] and p.warnings == [] and db.writes == []
+    assert db.rows("clients")[0]["status"] == "pending"
 
 
-def test_at_the_deadline_the_pass_marks_it_expired_with_no_stripe_key_and_the_letter_says_so(monkeypatch):
-    monkeypatch.delenv("STRIPE_SECRET_KEY")                    # the 25 Sep gap: the backstop still holds
-    started = NOW - timedelta(days=golive.DEADLINE_DAYS, hours=1)
+def test_a_waiting_client_with_nothing_proven_however_long_after_checkout_is_left_alone(monkeypatch):
+    # No deadline: no Stripe key, no call and two months since the card was saved,
+    # and the pass neither charges nor expires nor writes anything.
+    monkeypatch.delenv("STRIPE_SECRET_KEY")
+    started = NOW - timedelta(days=60)
     sent = _mail(monkeypatch)
     db = _db(clients=[_client(retainer_started_at=_iso(started))])
     p = operator.Pass(db, send=True, dry=False)
     p.golive()
-    assert db.rows("clients")[0]["status"] == "churned" and p.warnings == []
-    assert db.rows("funnel_events")[0]["kind"] == golive.EXPIRED_EVENT
-    assert any("nothing was charged" in n for n in p.notes)
+    assert db.rows("clients")[0]["status"] == "pending" and db.writes == []
+    assert p.notes == [] and p.warnings == [] and sent == []
+    assert not golive.expired(db, "c1") and not golive.declined_out(db, "c1")
 
-    # The same pass's billing step sends the short letter, once.
+
+def test_a_client_the_old_deadline_expired_still_gets_the_letter_that_says_so_once(monkeypatch):
+    # Clients the 14-day rule ended before 2 Dec 2026 carry its event; the
+    # billing pass still sends them the short letter, once, and needs no Stripe key.
+    monkeypatch.delenv("STRIPE_SECRET_KEY")
+    sent = _mail(monkeypatch)
+    started = NOW - timedelta(days=golive.DEADLINE_DAYS + 5)
+    db = _db(clients=[_client(retainer_started_at=_iso(started), status="churned")],
+             funnel_events=[{"id": "e1", "client_id": "c1", "kind": golive.EXPIRED_EVENT,
+                             "payload": {"reason": "no_call", "deadline_days": golive.DEADLINE_DAYS}}])
+    assert golive.expired(db, "c1")
     for _ in range(2):
         operator.Pass(db, send=True, dry=False).billing()
     [mail] = sent
@@ -470,20 +545,21 @@ def test_at_the_deadline_the_pass_marks_it_expired_with_no_stripe_key_and_the_le
     assert db.rows("clients")[0]["exit_trued_up_at"]
 
 
-def test_a_call_that_reached_them_late_is_expired_not_charged(monkeypatch):
+def test_a_thousand_proven_twenty_days_after_checkout_is_charged_not_expired(monkeypatch):
     started = NOW - timedelta(days=20)
     fake = _stripe(monkeypatch)
     late = NOW - timedelta(days=1)
     db = _db(clients=[_client(retainer_started_at=_iso(started))], seals=[_seal_row(sealed_at=late)],
-             moves=[_move(when=late)])
+             moves=[_proven(when=late)])
     operator.Pass(db, send=True, dry=False).golive()
-    assert fake.made() == [] and db.rows("clients")[0]["status"] == "churned"
+    assert len(fake.made()) == 1 and db.rows("clients")[0]["status"] == "active"
+    assert not golive.expired(db, "c1")
 
 
 def test_a_declined_go_live_is_told_once_tried_daily_and_expired_after_the_retry_days(monkeypatch):
     sent = _mail(monkeypatch)
     fake = _stripe(monkeypatch, declined=True)
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     p = operator.Pass(db, send=True, dry=False)
     p.golive()
     assert db.rows("clients")[0]["status"] == "pending" and len(fake.made()) == 1
@@ -519,18 +595,20 @@ def test_a_dry_pass_asks_stripe_nothing_and_says_what_it_would_do(monkeypatch):
     fake = _stripe(monkeypatch)
     db = _db(clients=[_client(), _client(id="c2", contact_email="late@x.com", stripe_customer_id="cus_2",
                                          retainer_started_at=_iso(NOW - timedelta(days=30)))],
-             seals=[_seal_row()], moves=[_move()])
+             seals=[_seal_row()], moves=[_proven()])
     p = operator.Pass(db, send=True, dry=True)
     p.golive()
     assert fake.calls == [] and all(c["status"] == "pending" for c in db.rows("clients")) and db.writes == []
-    assert any(n.startswith("[dry]") and "charge the first month" in n for n in p.notes)
-    assert any("would mark it expired with nothing charged" in n for n in p.notes)
+    [said] = p.notes                                            # c1 only: c2, nothing proven, waits unmentioned
+    assert said.startswith("[dry] Cool Air Co: $1,000.00 proven") and "charge the first month" in said
+    assert "1 day after the first $1,000 was proven on" in said    # proven yesterday (_proven's default)
+    assert not any("expired" in n for n in p.notes + p.warnings)
 
 
 def test_a_dry_pass_without_the_card_price_says_go_live_would_refuse(monkeypatch):
     monkeypatch.delenv(golive.PRICE_ENV)
     fake = _stripe(monkeypatch)
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     p = operator.Pass(db, send=True, dry=True)
     p.golive()
     assert fake.calls == [] and db.writes == []
@@ -538,13 +616,31 @@ def test_a_dry_pass_without_the_card_price_says_go_live_would_refuse(monkeypatch
     assert not any("would make" in n for n in p.notes)
 
 
-def test_without_the_stripe_key_a_delivered_call_waits_and_nothing_is_charged(monkeypatch):
+def test_without_the_stripe_key_a_thousand_proven_waits_and_nothing_is_charged(monkeypatch):
     monkeypatch.delenv("STRIPE_SECRET_KEY")
-    db = _db(seals=[_seal_row()], moves=[_move()])
+    db = _db(seals=[_seal_row()], moves=[_proven()])
     p = operator.Pass(db, send=True, dry=False)
     p.golive()
-    assert any("STRIPE_SECRET_KEY" in w and "Nothing was charged" in w for w in p.warnings)
+    assert any("$1,000.00 proven" in w and "STRIPE_SECRET_KEY" in w and "Nothing was charged" in w
+               for w in p.warnings)
     assert db.rows("clients")[0]["status"] == "pending"
+
+
+def test_the_pass_never_charges_blind_when_the_graded_calls_cannot_be_read(monkeypatch):
+    fake = _stripe(monkeypatch)
+    db = _db(seals=[_seal_row()], moves=[_proven()])
+    real = db.table
+
+    def table(name):
+        if name == "directives":
+            raise RuntimeError("connection reset")
+        return real(name)
+
+    db.table = table
+    p = operator.Pass(db, send=True, dry=False)
+    p.golive()
+    assert fake.calls == [] and db.rows("clients")[0]["status"] == "pending"
+    assert any("graded calls cannot be read" in w and "Nothing was charged." in w for w in p.warnings)
 
 
 def test_the_go_live_step_runs_before_billing_in_every_pass():
