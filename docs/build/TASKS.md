@@ -49,13 +49,25 @@ Checks:
 - [x] npm test is green (633 pass, 8 todo)
 Notes:
 
-## 2. Importer and first-run mode
-Status: failing
-Spec: sections 6, 7.1
+## 2a. The importer
+Status: passing
+Spec: section 6 (the data contract, one importer), section 0.4
+Branch: build/task-2a-importer
 Checks:
-- [ ] Henderson's export in three shapes (accounting CSV, plain spreadsheet, statement photo) lands as the same contract rows
-- [ ] First-run returns the stacked total and ranked finds in under ten seconds
-- [ ] A file missing a column gets the plain-sentence ask
+- [x] Henderson's export in three shapes (accounting CSV, plain spreadsheet, a report copied from a photo) lands as the same contract rows (lib/importer.test.mjs)
+- [x] A file missing a column gets the plain-sentence ask, naming the column
+- [x] npm test is green
+Notes: a photo copy is used only when its lines tie to the report's printed total, as lib/photo_statement.js does for statements.
+
+## 2b. First-run mode
+Status: failing
+Spec: section 7.1, section 7 (the shape of a find, the named rules), section 5 (the cost of waiting)
+Branch: build/task-2b-first-run
+Checks:
+- [ ] First-run returns the stacked yearly total (a range, labelled an estimate) and ranked finds in under ten seconds
+- [ ] It finds Henderson's planted slipping, lapsed and old-price accounts and the slow payer, each a find of the shape in section 7 with its named rule
+- [ ] The weekly cost-of-waiting line, worked out from the slipping accounts' rhythm
+- [ ] A file whose middle is under $12,000 a year gets the honest note and no demo
 Notes:
 
 ## 3. Infrastructure savings and defense
