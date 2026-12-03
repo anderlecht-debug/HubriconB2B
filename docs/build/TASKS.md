@@ -81,14 +81,15 @@ Checks:
 Notes: hours saved is measured from orders on the ordering page (task 11 supplies the count).
 
 ## 4. Attack and outreach
-Status: failing
+Status: passing
 Spec: sections 7.4, 7.6, 8
+Branch: build/task-4-attack
 Checks:
-- [ ] The planted slipping and lapsed accounts are found and ranked
-- [ ] Cross-sell suggestions are produced
-- [ ] Email routes to Hagen in test mode; the share button opens a prepared message
-- [ ] Each house rule has a test that it cannot be broken
-Notes:
+- [x] The planted slipping and lapsed accounts are found and ranked (lib/attack.test.mjs)
+- [x] Cross-sell suggestions are produced (Joe's Diner and fryer oil)
+- [x] Email routes to Hagen in test mode; the share button opens a prepared message
+- [x] Each house rule has a test that it cannot be broken
+Notes: the scheduled run's learned rhythm (engine models/clv.py) is wired in task 5's agent; first-run's rule serves until then. The consented holdout of 7.6 waits for clients who consent.
 
 ## 5. Seal, grade, rosettes, billing, agent
 Status: failing

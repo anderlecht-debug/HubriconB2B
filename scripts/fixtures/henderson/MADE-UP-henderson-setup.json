@@ -23,7 +23,7 @@
   "rebates": [
     {
       "supplier": "GULF COAST POULTRY",
-      "quarter_threshold_usd": 39000,
+      "quarter_threshold_usd": 37000,
       "rate": 0.02,
       "since": "2026-04-01"
     }

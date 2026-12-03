@@ -2,6 +2,13 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-02 · task 4 passing · attack and outreach
+Verified: lib/attack.test.mjs on Henderson: Acme slipping and Blue Door lost, ranked; Marigold won
+  back; Joe's Diner offered fryer oil; a win credited above the own-history come-back rate; email to
+  a buyer goes to FOUNDER_EMAIL in test mode with an unsubscribe link; the share button opens a
+  written message; each house rule holds; npm test 800
+Next: task 5, seal, grade, rosettes, billing and the agent
+
 2026-12-02 · task 3 passing · defense and infrastructure savings
 Verified: lib/defense.test.mjs on Henderson: the three accounts on 2025 prices (within 15% of the
   planted $659 a month), the two small drops, Northside, the 2026 Q3 poultry rebate never credited,

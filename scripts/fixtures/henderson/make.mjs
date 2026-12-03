@@ -119,6 +119,9 @@ export function build() {
     const pool = PRODUCTS.filter((p) => !(a.noOil && p[0] === "FRY35"));
     // a small drop buys one cheap thing a week: flour, two or three bags
     const items = a.plant === "small drop" ? [PRODUCTS.find((p) => p[0] === "FLR50")] : pickN(pool, 3 + Math.floor(r() * 4));
+    // the kitchens that fry buy fryer oil, all but Joe's Diner: the cross-sell bud the tree shows
+    const fries = ["restaurant", "diner", "grill", "taqueria", "restaurant group"].includes(a.kind) && !a.noOil && a.plant !== "small drop";
+    if (fries && !items.some((p) => p[0] === "FRY35")) items[items.length - 1] = PRODUCTS.find((p) => p[0] === "FRY35");
     if (a.name === "Acme Foods" && !items.some((p) => p[0] === "FRY35")) items[0] = PRODUCTS.find((p) => p[0] === "FRY35");
     const weights = items.map(() => 0.5 + r());
     const total = weights.reduce((s, w) => s + w, 0);

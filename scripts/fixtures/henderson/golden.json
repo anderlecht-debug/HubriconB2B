@@ -5,7 +5,7 @@
     "accounts": 40,
     "invoices": 1750,
     "invoice_lines": 7195,
-    "supplier_bill_lines": 1399,
+    "supplier_bill_lines": 1385,
     "bank_lines": 2375
   },
   "slipping": {
@@ -15,9 +15,9 @@
     "days_since_last": 18,
     "days_late": 9,
     "last_three_usd": [
-      1861,
-      1511,
-      1356
+      1890,
+      1481,
+      1372
     ]
   },
   "healthy": {
@@ -81,10 +81,10 @@
   "rebate": {
     "supplier": "GULF COAST POULTRY",
     "quarter": "2026-Q3",
-    "purchases_usd": 49091,
-    "tier_usd": 39000,
+    "purchases_usd": 46224,
+    "tier_usd": 37000,
     "rate": 0.02,
-    "credit_missing_usd": 982
+    "credit_missing_usd": 924
   },
   "tool": {
     "name": "FRESHO PTY LTD SUBSCRIPTION",
