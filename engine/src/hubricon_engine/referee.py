@@ -19,8 +19,9 @@ person happened to run it. This is the one path that does, in this order:
   5. mark it delivered: directives.notified_at, the moment the email was
      accepted for delivery.
 
-Then, for a card client still waiting, go-live (golive.go_live) at once: the
-card is charged the day the call is delivered, never on a seal alone.
+Then, for a card client still waiting, it asks go-live (golive.go_live), which
+charges only once $1,000 is proven on the client's own files: delivering a call
+charges nothing.
 
 Run again with the same file and it resumes where it stopped: the call is found
 by its fingerprint (dedupe_key), never written twice, sealed once and sent
@@ -300,7 +301,7 @@ def deliver(db, client: dict, move: dict, *, dry: bool = False, charge: bool = T
     """Write, seal, email and mark delivered one checked call (check), then go
     live a waiting card client. Returns {status, delivered, charged, detail,
     ...}: delivered, already_delivered or dry; or a refusal that sends and
-    charges nothing: not_agreed, past_deadline, no_email, no_stripe, cannot_send,
+    charges nothing: not_agreed, no_email, cannot_send,
     not_written, not_sealed, not_sent."""
     from . import billing, cli, seal
     from .notify import email_configured
@@ -312,10 +313,6 @@ def deliver(db, client: dict, move: dict, *, dry: bool = False, charge: bool = T
         return _no("not_agreed", f"{name} is {stage}: a call goes only to a client who said yes (a card saved, or "
                                  f"a retainer). Nothing was written.")
     waiting = golive.is_waiting(row)
-    if waiting and golive.overdue(row, now):
-        return _no("past_deadline", f"{name}'s {golive.DEADLINE_DAYS} days after checkout ended on "
-                                    f"{nopad(golive.deadline(row)):%b %-d}: the welcome email says nothing is then charged, "
-                                    f"and the operator's pass marks it expired. Nothing was written.")
     if not row.get("contact_email"):
         return _no("no_email", f"{name} has no email on file to deliver a call to. Nothing was written.")
 
@@ -330,12 +327,8 @@ def deliver(db, client: dict, move: dict, *, dry: bool = False, charge: bool = T
                 "directive_id": d.get("id"),
                 "detail": (f"{name}: the call checks out" + (" (already written; a run resumes it)" if found else "")
                            + f". It would be sealed on the Record, emailed to {row['contact_email']} and marked "
-                             f"delivered" + (f", and go-live would charge ${golive.FEE_USD:,.0f}" if first else "")
-                           + ". Nothing was written.")}
-    if first and charge and not (billing.stripe_configured() and os.environ.get(golive.PRICE_ENV)):
-        return _no("no_stripe", f"{name} is waiting for its first sealed call, and go-live charges the card the "
-                                f"moment this one is delivered: set STRIPE_SECRET_KEY and {golive.PRICE_ENV}, then "
-                                f"run this again. Nothing was written.")
+                             f"delivered. Delivering it charges nothing: the card is charged once "
+                             f"${golive.PROVEN_TO_CHARGE_USD:,.0f} is proven. Nothing was written.")}
     if not email_configured():
         return _no("cannot_send", "RESEND_API_KEY is not set: a call that cannot be emailed is not delivered. "
                                   "Nothing was written.")

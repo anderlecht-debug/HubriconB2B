@@ -5,7 +5,8 @@ Their platform is 'any' (lib/checkout.js; migration 20261129000001). No Amazon
 or Shopify model runs for them: the run refuses, the sweep, the issue job and
 the operator's first read each say so in the log rather than failing, and the
 founder is told the first call is theirs to prepare through the inner loop.
-Go-live and the 14-day backstop (golive.py) work for them unchanged.
+Go-live (golive.py) works for them unchanged: the card is charged once $1,000
+is proven on their own files, and there is no deadline.
 
 Their two files (ingest.BY_HAND_KINDS) are read by the intake when they land
 (lib/intake.js settleByHand) and by no parser here: ingest leaves them exactly
@@ -19,7 +20,7 @@ from types import SimpleNamespace
 
 import pytest
 from fakedb import FakeDB
-from test_golive import NOW, FakeStripe, _iso, _move, _seal_row
+from test_golive import NOW, FakeStripe, _iso, _move, _proven, _seal_row
 
 from hubricon_engine import billing, cli, golive, operator, seal, selfserve, storage
 from hubricon_engine.ingest import BY_HAND_KINDS, PARSERS
@@ -153,7 +154,8 @@ def test_the_first_read_pass_says_so_and_tells_the_founder_what_is_theirs(monkey
     [todo] = p.human
     assert ("prepare its first call through the inner loop (docs/agents/INNER_LOOP.md) and deliver it with "
             "`hubricon call <client> --file move.json`") in todo
-    assert f"with none by {golive.deadline(_owner()):%a %b %d} the backstop marks it expired with nothing charged" in todo
+    assert "The card is charged once $1,000 is proven on its own files, and not before." in todo
+    assert "expired" not in todo and "backstop" not in todo
     assert db.writes == []
 
     # nothing in yet, or live already: nothing for the founder; a dry pass writes nothing either
@@ -166,7 +168,7 @@ def test_the_first_read_pass_says_so_and_tells_the_founder_what_is_theirs(monkey
     assert dry.writes == []
 
 
-# -- go-live and the 14-day backstop, unchanged for them --------------------------------------
+# -- go-live once $1,000 is proven, unchanged for them; no deadline ----------------------------
 
 def _golive_db(clients, seals=(), moves=()):
     return FakeDB(clients=clients, record_seals=list(seals), directives=list(moves), funnel_events=[], invoices=[],
@@ -181,25 +183,35 @@ def _stripe(monkeypatch, **kw):
     return fake
 
 
-def test_go_live_charges_an_owner_operator_once_their_first_sealed_call_reaches_them(monkeypatch):
+def test_go_live_charges_an_owner_operator_once_a_thousand_is_proven_on_their_files(monkeypatch):
+    # A delivered call alone charges nothing; the same call graded at $1,000 does, once.
     fake = _stripe(monkeypatch)
     db = _golive_db([_owner()], seals=[_seal_row()], moves=[_move()])
     p = operator.Pass(db, send=True, dry=False)
     p.golive()
+    assert db.rows("clients")[0]["status"] == "pending" and fake.calls == [] and p.notes == []
+    db.rows("directives")[0].update(measured_impact_usd=1000, measured_at=_iso(NOW - timedelta(hours=1)),
+                                    attribution="direct")
+    p = operator.Pass(db, send=True, dry=False)
+    p.golive()
     assert db.rows("clients")[0]["status"] == "active" and len(fake.made()) == 1
-    assert any("went live" in n for n in p.notes) and p.warnings == []
+    assert any("went live with $1,000.00 proven" in n for n in p.notes) and p.warnings == []
+    operator.Pass(db, send=True, dry=False).golive()
+    assert len(fake.made()) == 1, "charged once"
     # `hubricon golive` makes the same call
     fake2 = _stripe(monkeypatch)
-    res = golive.go_live(_golive_db([_owner()], seals=[_seal_row()], moves=[_move()]), _owner())
+    res = golive.go_live(_golive_db([_owner()], seals=[_seal_row()], moves=[_proven()]), _owner())
     assert res["status"] == "live" and res["charged"] is True and len(fake2.made()) == 1
 
 
-def test_the_backstop_marks_an_owner_operator_expired_with_nothing_charged_and_no_stripe_call(monkeypatch):
+def test_an_owner_operator_with_nothing_proven_however_long_after_checkout_is_left_alone(monkeypatch):
+    # No deadline: past the old 14 days, with a delivered call and nothing proven,
+    # nothing is charged, nothing is expired and Stripe is never asked.
     monkeypatch.delenv("STRIPE_SECRET_KEY", raising=False)
-    monkeypatch.setattr(billing, "_stripe", lambda *a, **k: pytest.fail("no Stripe call: nothing exists to cancel"))
-    started = NOW - timedelta(days=golive.DEADLINE_DAYS, hours=1)
-    db = _golive_db([_owner(retainer_started_at=_iso(started))])
+    monkeypatch.setattr(billing, "_stripe", lambda *a, **k: pytest.fail("no Stripe call: nothing is proven"))
+    started = NOW - timedelta(days=golive.DEADLINE_DAYS * 3)
+    db = _golive_db([_owner(retainer_started_at=_iso(started))], seals=[_seal_row()], moves=[_move()])
     p = operator.Pass(db, send=True, dry=False)
     p.golive()
-    assert db.rows("clients")[0]["status"] == "churned" and golive.expired(db, "c1")
-    assert any("nothing was charged" in n for n in p.notes) and p.warnings == []
+    assert db.rows("clients")[0]["status"] == "pending" and not golive.expired(db, "c1")
+    assert db.writes == [] and p.notes == [] and p.warnings == []

@@ -110,14 +110,25 @@ Checks:
 - [x] The engine and the browser seal the same call to the same leaf (lib/calls.golden.json, written by engine/scripts/calls_golden.py)
 Notes:
 
-## 5c. The billing trigger
-Status: failing
+## 5c-1. The billing trigger in the engine
+Status: passing
 Spec: sections 5, 7.7
+Branch: build/task-5c-billing
 Checks:
-- [ ] Crossing $1,000 proven fires exactly one Stripe test charge and starts the subscription
-- [ ] Pause, cancel and failed-card recovery work
-- [ ] data/offer.json, terms.html and their tests say "charged once $1,000 is proven"
-Notes:
+- [x] golive.proven_total(db, client): the credited dollars of graded calls (directives measured since the card was saved, attribution not unmeasurable); tool and hours credits arrive as graded directives
+- [x] go_live charges only once proven_total reaches $1,000: exactly one Stripe test charge, and the subscription starts
+- [x] The 14-day expiry is gone (overdue, deadline, first_delivered_call, expire(reason="no_call") and the operator's and referee's calls to them); the decline retry stays
+- [x] Cancel and failed-card recovery work; test_golive.py, test_referee.py and test_owner_operator.py hold the new rule (engine 1,543 pass)
+Notes: pause arrives with The Wiring (task 7). DEADLINE_DAYS and the old expired letter are deleted in 5c-2 with the checkout's 14-day line (Hagen: drop an old rule that blocks growth).
+Notes: callers: engine/src/hubricon_engine/operator.py (around lines 1050 to 1115, and 1394), cli.py (around 3176). Today's rule is in golive.py's docstring.
+
+## 5c-2. The charge line everywhere it is said
+Status: failing
+Spec: sections 5, 7.7, 14
+Checks:
+- [ ] data/offer.json, terms.html, lib/checkout.js (SETUP_DESCRIPTION, GOLIVE_DEADLINE_DAYS), lib/provision.js's welcome email and selfserve.py's letters say the card is charged once $1,000 is proven, with no 14-day rule
+- [ ] Their tests hold the new words; the changed card plan is listed in HAGEN.md for the lawyer
+Notes: the generated pages (index, how-it-works, case-study, learn) still say "first sealed call"; they are rebuilt in task 10.
 
 ## 5d. The agent
 Status: failing
