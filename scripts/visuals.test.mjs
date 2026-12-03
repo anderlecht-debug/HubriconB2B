@@ -6,6 +6,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import * as V from "./visuals.mjs";
 import { build, PAGES } from "./build-pages.mjs";
@@ -192,37 +194,91 @@ test("nothing in /assets/hubricon.css adds a colour outside its tokens", () => {
     throw new Error(`a colour this test cannot read: ${lit} (write it as hex or rgb, from a token)`);
   };
   const allowed = new Set(BRAND.map(rgb));
+  assert.ok(!/--hit|--miss/.test(css), "the green and red tokens are gone (docs/build/SPEC.md 9.2)");
   // print is paper, not the screen: its own black and greys are out of scope; masks' data URIs draw no colour
   let s = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/url\("data:[^"]*"\)/g, "url()");
   s = s.replace(/@media print\s*\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, "");
   const literals = [...s.matchAll(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi)].map((m) => m[0]);
   assert.ok(literals.length > 30, `colours read: ${literals.length}`);
-  // the two marks' colours (the founder, 2026-11-30: "you can add colors if they make sense"), each written
-  // once, as its token, and nowhere else
-  const MARKS = { "--hit": "#1a7f37", "--miss": "#c62828" };
-  for (const [token, hex] of Object.entries(MARKS)) {
-    assert.equal([...s.matchAll(new RegExp(hex, "gi"))].length, 1, `${hex} is written once`);
-    assert.match(s, new RegExp(`:root \\{[^}]*${token}: ${hex};`), `${hex} is the ${token} token, on :root`);
-  }
-  for (const lit of literals) assert.ok(allowed.has(rgb(lit)) || Object.values(MARKS).includes(lit.toLowerCase()), `${lit} is not a token's colour`);
+  for (const lit of literals) assert.ok(allowed.has(rgb(lit)), `${lit} is not a token's colour`);
   // and no colour by name: currentColor and transparent are not colours
   const named = s.replace(/currentColor|transparent/gi, "").match(/:\s*[^;{}]*\b(white|black|red|green|yellow|orange|purple|gray|grey|navy|teal|silver|pink|violet|indigo)\b/gi);
   assert.equal(named, null, `colours by name: ${named}`);
 });
 
-test("green and red sit on a landed or missed mark and nowhere else; money stays blue", () => {
-  const s = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  const uses = [...s.matchAll(/([^{}]+)\{([^{}]*var\(--(?:hit|miss)\)[^{}]*)\}/g)].map(([, sel, body]) => ({ sel: sel.trim(), body }));
-  // the reel's and the Record's ✓ and ✗, a call card's mark, and /start's done step (the card saved)
-  const MARK = /^(\.verdict\.hit i|\.verdict\.miss i|\.rs-lines td \.glyph\.mark-hit|\.rs-lines td \.glyph\.mark-miss|\.pw-tick|\.pw-rail li\.done \.n)$/;
-  assert.ok(uses.length >= 5, `rules read: ${uses.length}`);
-  for (const { sel } of uses) assert.match(sel, MARK, `"${sel}" uses a mark's colour, and is not a mark`);
-  for (const { sel, body } of uses) {
-    if (/var\(--hit\)/.test(body)) assert.doesNotMatch(sel, /miss/, `${sel}: green is for a call that landed`);
-    if (/var\(--miss\)/.test(body)) assert.doesNotMatch(sel, /hit|done|pw-tick/, `${sel}: red is for a call that missed`);
+// no red and no green anywhere (docs/build/SPEC.md 9.2, 2026-12-02): blue stays the only colour the eye
+// goes to, and it always means money. A colour counts as red or green by its hue, so a new shade of
+// either fails too; the greys, the paper and the blues pass.
+const NOT_SERVED = /^(node_modules|scripts|supabase|engine|reports|teardowns|research|archive|brand|tools|agents|docs|runs|lab|\.githooks|\.github|\.claude|\.vscode)\//;
+const hueOf = ([r, g, b]) => {
+  [r, g, b] = [r, g, b].map((x) => x / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  if (!d) return { h: 0, s: 0, l };
+  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: h * 60, s: d / (1 - Math.abs(2 * l - 1)), l };
+};
+const rgbOf = (lit) => {
+  let m = lit.match(/^#([0-9a-f]{3,8})$/i);
+  if (m) { let h = m[1]; if (h.length <= 4) h = [...h].map((c) => c + c).join(""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+  m = lit.match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i);
+  return m ? [+m[1], +m[2], +m[3]] : null;
+};
+/** "red", "green" or null: a colour with any real saturation whose hue sits in either band. */
+export const redOrGreen = (lit) => {
+  const hsl = lit.match(/^hsla?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/i);
+  const c = hsl ? null : rgbOf(lit);
+  if (!hsl && !c) return null;
+  const { h, s, l } = hsl ? { h: +hsl[1] % 360, s: hsl[2] / 100, l: hsl[3] / 100 } : hueOf(c);
+  if (s < 0.2 || l < 0.08 || l > 0.96) return null;
+  return h <= 20 || h >= 340 ? "red" : h >= 75 && h <= 165 ? "green" : null;
+};
+
+test("no red and no green anywhere: not in the stylesheet, and not in any file the site serves", () => {
+  assert.equal(redOrGreen("#c62828"), "red");
+  assert.equal(redOrGreen("#1a7f37"), "green");
+  assert.equal(redOrGreen("rgb(46 160 67)"), "green");
+  assert.equal(redOrGreen("hsl(0 70% 45%)"), "red");
+  assert.equal(redOrGreen("hsl(40 96% 33%)"), null, "an amber is neither");
+  for (const ok of ["#0b5fff", "#5b94ff", "#0a0e17", "#9aa1ae", "#f8f7f3", "#d3cfc4", "rgb(11 95 255 / 0.07)"]) assert.equal(redOrGreen(ok), null, ok);
+  const files = execSync("git ls-files", { cwd: fileURLToPath(root), encoding: "utf8" }).split("\n")
+    .filter((f) => /\.(html|css|js|mjs|svg)$/.test(f) && !NOT_SERVED.test(f) && !/\.test\.mjs$/.test(f));
+  assert.ok(files.includes("index.html") && files.includes("assets/hubricon.css") && files.length > 100, `files read: ${files.length}`);
+  const found = [];
+  for (const f of files) {
+    const s = read(f);
+    // a colour value: a hex code (not part of a word, a path or an entity) or an rgb() call
+    for (const m of s.matchAll(/(?<![\w&/-])#[0-9a-f]{3}(?:[0-9a-f]{3})?(?:[0-9a-f]{2})?\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi)) {
+      const k = redOrGreen(m[0]);
+      if (k) found.push(`${f}: ${m[0]} is ${k}`);
+    }
+    // and by name, where a colour is set
+    for (const m of s.matchAll(/(?:color|background(?:-color)?|fill|stroke|border(?:-[a-z]+)?)\s*[:=]\s*["']?[^;"'{}]*\b(red|green|lime|crimson|maroon|darkred|darkgreen|forestgreen|seagreen|olive|tomato|firebrick)\b/gi)) found.push(`${f}: ${m[0]}`);
   }
-  // money is never green or red
-  assert.doesNotMatch(s, /\.money[^{}]*\{[^}]*var\(--(?:hit|miss)\)/);
+  assert.deepEqual(found, []);
+});
+
+test("a landed mark is blue, a missed mark is ink, and the card-saved tick is ink", () => {
+  const s = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = (sel) => (s.match(new RegExp(`(?:^|\\})\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`)) || [, ""])[1];
+  assert.match(rule(".verdict.hit i"), /background: var\(--blue\)/);
+  assert.match(rule(".verdict.miss i"), /border: 1\.5px solid var\(--ink\); color: var\(--ink\)/);
+  assert.match(rule(".rs-lines td .glyph.mark-hit"), /color: var\(--blue\)/);
+  assert.match(rule(".rs-lines td .glyph.mark-miss"), /color: var\(--ink\)/);
+  assert.match(rule(".pw-tick"), /background: var\(--ink\)/);
+  assert.match(rule(".pw-rail li.done .n"), /color: var\(--ink\)/);
+  // motion has no bounce or overshoot: no timing curve outside 0 to 1
+  for (const m of s.matchAll(/cubic-bezier\(([^)]*)\)/g)) {
+    const [, y1, , y2] = m[1].split(",").map(Number);
+    assert.ok(y1 >= 0 && y1 <= 1 && y2 >= 0 && y2 <= 1, `${m[0]} overshoots`);
+  }
+  // the engraving lines (docs/build/SPEC.md 9.2), beside the hairline
+  assert.match(css, /--line-fine: 0\.5px;\s*--line-branch: 1px;\s*--line-trunk: 1\.5px;/);
+  // the three faces, and only through their tokens: Newsreader, Inter, Geist Mono
+  assert.match(css, /--font: "Inter",/);
+  assert.match(css, /--font-display: "Newsreader",/);
+  assert.match(css, /--font-mono: "Geist Mono",/);
+  const families = [...s.matchAll(/font-family:\s*([^;}]+)/g)].map((m) => m[1].trim());
+  assert.ok(families.length > 20 && families.every((f) => /^(var\(--font(-display|-mono)?\)|inherit)$/.test(f)), `a face outside the tokens: ${families.filter((f) => !/^(var\(--font(-display|-mono)?\)|inherit)$/.test(f))}`);
 });
 
 test("the lab shows every piece, is current, and is never deployed or indexed", () => {

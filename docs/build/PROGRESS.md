@@ -2,6 +2,12 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-03 · 6a passing · no red and no green anywhere; the engraving line tokens
+Verified: scripts/visuals.test.mjs 12 pass (every served file read by hue: none red or green; a
+  landed ✓ blue, a missed ✗ ink, the card-saved tick ink; no overshooting curve; the three faces only
+  through their tokens); npm test all pass
+Next: 6b, the tree's still frame of Henderson Supply at three levels of detail, for Hagen's look
+
 2026-12-03 · 5e passing · every kind of call is measured on the client's own files after it
 Verified: lib/agent_measure.test.mjs 8 pass on Henderson with made-up rows after the call (a price
   realised, a small drop with and without a delivery fee, a rebate on the bills and on the statement,
