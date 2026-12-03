@@ -163,13 +163,17 @@ Checks:
 Notes: split from task 6 on 2026-12-03, so the tree's still frame is its own pull request.
 
 ## 6b. The tree's still frame
-Status: failing
+Status: passing
 Spec: sections 9, 10.2
 Checks:
-- [ ] Still-frame screenshots at all three levels of detail in `docs/review/`, noted in HAGEN.md
-- [ ] The still frame's checklist (section 10.2) passes; nothing from the avoid list appears
-- [ ] Drawing Henderson Supply twice gives the same SVG
-Notes:
+- [x] Still-frame screenshots at all three levels of detail in `docs/review/`, noted in HAGEN.md
+- [x] The still frame's checklist (section 10.2) passes; nothing from the avoid list appears
+- [x] Drawing Henderson Supply twice gives the same SVG
+Notes: lib/tree_data.js reads the tree from the client's files, lib/tree.js draws it, assets/tapestry.js
+holds the fixed ornaments; `node scripts/tapestry-still.mjs` re-takes the screenshots. lib/tree.test.mjs
+holds the checklist: same SVG twice, no branch crossing a branch, limb or the trunk, each state drawn as
+itself, every root named, blue a small share, path budgets, the list in words. Hagen's look decides the
+rest before task 16 adds motion.
 
 ## 7. Owner app
 Status: failing

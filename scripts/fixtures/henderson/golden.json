@@ -6,7 +6,7 @@
     "invoices": 1750,
     "invoice_lines": 7195,
     "supplier_bill_lines": 1385,
-    "bank_lines": 2375
+    "bank_lines": 2392
   },
   "slipping": {
     "account": "Acme Foods",
@@ -90,6 +90,12 @@
     "name": "FRESHO PTY LTD SUBSCRIPTION",
     "monthly_usd": 499,
     "months_on_statement": 18
+  },
+  "taken_over": {
+    "name": "Dunwell",
+    "monthly_usd": 79,
+    "on": "2026-11-01",
+    "last_charge": "2026-10-07"
   },
   "order_entry": {
     "hours_a_day": 3,

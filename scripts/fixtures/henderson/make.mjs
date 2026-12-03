@@ -9,8 +9,8 @@
  * labelled "An invented example".
  *
  * It plants one known answer for each module (the slipping, the lost, the won back, prices left
- * behind, a supplier's rise, a slow payer, small drops, a missed rebate, an ordering app, order
- * entry by hand, six sealed calls and three bookings) and writes those answers, worked out from
+ * behind, a supplier's rise, a slow payer, small drops, a missed rebate, an ordering app, a payment
+ * reminder service already taken over, order entry by hand, six sealed calls and three bookings) and writes those answers, worked out from
  * the files it wrote, to golden.json. No expected figure is typed into a test.
  *
  *   build()  -> { files: { name: text }, golden }   (pure: the same every time)
@@ -22,6 +22,7 @@ import path from "node:path";
 
 export const FIXED_DAY = "2026-11-30"; // a Monday
 export const PREFIX = "MADE-UP-henderson-";
+const TAKEN_OVER = "2026-11-01"; // the day Hubris took over the payment reminders
 
 // ------------------------------------------------------------------ helpers --
 const dayNo = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86400000;
@@ -237,6 +238,8 @@ export function build() {
   for (let d = "2025-06-05"; d <= FIXED_DAY; d = plus(d, 0)) {
     // the ordering app, the rent and the insurance, each month
     bank.push({ date: d, desc: "FRESHO PTY LTD SUBSCRIPTION", cents: -49900 });
+    // the payment reminders Hubris took over in November 2026: its last charge is October's
+    if (d < TAKEN_OVER) bank.push({ date: plus(d, 2), desc: "DUNWELL REMINDERS", cents: -7900 });
     bank.push({ date: plus(d, -4), desc: "TRINITY INDUSTRIAL PARK RENT", cents: -320000 });
     bank.push({ date: plus(d, 5), desc: "TEXAS MUTUAL INS PREMIUM", cents: -61500 });
     const [y, m] = d.split("-").map(Number);
@@ -256,8 +259,10 @@ export function build() {
   // ------------------------------------------------------------ setup, calls, bookings --
   const setup = {
     business: "Henderson Supply", city: "Dallas", time_zone: "America/Chicago", label: "An invented example", fixed_day: FIXED_DAY,
-    tools: [{ name: "Fresho", monthly_usd: 499, does: "buyer ordering" }],
+    tools: [{ name: "Fresho", monthly_usd: 499, does: "buyer ordering" }, { name: "Dunwell", monthly_usd: 79, does: "payment reminders", taken_over: TAKEN_OVER }],
     order_entry: { hours_a_day: 3, hourly_usd: 20, minutes_per_order: 5 },
+    // what is plugged in besides the files: Hubricon's ordering page, and the owner's own AI (the tree's roots)
+    connections: [{ kind: "ordering_page", since: "2026-11-02" }, { kind: "llm", since: "2026-11-16" }],
     delivery: { cost_per_drive_minute_usd: 1.1, round_trip: true },
     rebates: [{ supplier: "GULF COAST POULTRY", quarter_threshold_usd: tier / 100, rate: rebateRate, since: "2026-04-01" }],
     house_rules: { max_raise_without_asking_pct: 5, top_accounts_heads_up: 5, win_back_discount_cap_pct: 10, max_messages_per_buyer_per_week: 1 },
@@ -312,6 +317,7 @@ export function build() {
     small_drops: drops,
     rebate: { supplier: "GULF COAST POULTRY", quarter: "2026-Q3", purchases_usd: Math.round(q3 / 100), tier_usd: tier / 100, rate: rebateRate, credit_missing_usd: Math.round((q3 * rebateRate) / 100) },
     tool: { name: "FRESHO PTY LTD SUBSCRIPTION", monthly_usd: 499, months_on_statement: bankRows.filter((b) => /FRESHO/.test(b[1])).length },
+    taken_over: { name: "Dunwell", monthly_usd: 79, on: TAKEN_OVER, last_charge: bankRows.find((b) => /DUNWELL/.test(b[1]))[0] },
     order_entry: setup.order_entry,
     calls: { sealed: calls.length, landed: calls.filter((c) => c.outcome === "landed").length, missed: calls.filter((c) => c.outcome === "missed").length },
     bookings: bookings.map((b) => b.date),

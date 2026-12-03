@@ -9,6 +9,12 @@
       "name": "Fresho",
       "monthly_usd": 499,
       "does": "buyer ordering"
+    },
+    {
+      "name": "Dunwell",
+      "monthly_usd": 79,
+      "does": "payment reminders",
+      "taken_over": "2026-11-01"
     }
   ],
   "order_entry": {
@@ -16,6 +22,16 @@
     "hourly_usd": 20,
     "minutes_per_order": 5
   },
+  "connections": [
+    {
+      "kind": "ordering_page",
+      "since": "2026-11-02"
+    },
+    {
+      "kind": "llm",
+      "since": "2026-11-16"
+    }
+  ],
   "delivery": {
     "cost_per_drive_minute_usd": 1.1,
     "round_trip": true
