@@ -71,13 +71,14 @@ Checks:
 Notes:
 
 ## 3. Infrastructure savings and defense
-Status: failing
+Status: passing
 Spec: sections 7.2, 7.3
+Branch: build/task-3-defense
 Checks:
-- [ ] Each module finds the answer planted in Henderson's data
-- [ ] A module with missing inputs stays silent
-- [ ] A stopped tool charge is credited in full
-Notes:
+- [x] Each module finds the answer planted in Henderson's data (lib/defense.test.mjs)
+- [x] A module with missing inputs stays silent, and says what it needs
+- [x] A stopped tool charge is credited in full
+Notes: hours saved is measured from orders on the ordering page (task 11 supplies the count).
 
 ## 4. Attack and outreach
 Status: failing
