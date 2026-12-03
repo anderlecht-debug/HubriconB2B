@@ -101,12 +101,13 @@ Checks:
 Notes: woven guilloché bands; the inner band's density is refined in task 6's design pass.
 
 ## 5b. Seal and grade a distributor's call
-Status: failing
+Status: passing
 Spec: sections 7, 7.5
 Checks:
-- [ ] A find becomes a call sealed before its action, and the existing verifier passes
-- [ ] Each grading rule (never above the promise, nothing under $25, credited once, it has to last) has a test
-- [ ] The call's states (coming up, needs your yes, called, out, due, landed, missed, stopped) move only forward
+- [x] A find becomes a call sealed before its action, and the existing verifier passes (lib/calls.test.mjs)
+- [x] Each grading rule (never above the promise, nothing under $25, credited once, it has to last) has a test
+- [x] The call's states (coming up, needs your yes, called, out, due, landed, missed, stopped) move only forward
+- [x] The engine and the browser seal the same call to the same leaf (lib/calls.golden.json, written by engine/scripts/calls_golden.py)
 Notes:
 
 ## 5c. The billing trigger

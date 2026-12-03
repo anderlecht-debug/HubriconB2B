@@ -91,7 +91,7 @@ POST_ISSUE_EVIDENCE = ("after",)
 # evidence. Lists of rows (search terms, campaigns) keep their names only; the
 # whole evidence is bound by its digest anyway.
 TARGET_FIELDS = ("sku", "asin", "campaign_name", "scope", "item_id", "metric", "supplier", "family",
-                 "skus", "claim_keys", "brand_terms")
+                 "skus", "claim_keys", "brand_terms", "account")
 
 # The attribution column's words, in the client's vocabulary: the one list
 # (grades.py), so a referee's "price realised" is sealed as that, never as a
