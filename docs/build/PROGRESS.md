@@ -2,6 +2,14 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-03 · 5e passing · every kind of call is measured on the client's own files after it
+Verified: lib/agent_measure.test.mjs 8 pass on Henderson with made-up rows after the call (a price
+  realised, a small drop with and without a delivery fee, a rebate on the bills and on the statement,
+  a price held, a slow payer paying faster, a cross-sell bought; each waits while its file ends too
+  soon; the agent keeps a due call waiting, then grades and seals it once and the Record verifies);
+  npm test all pass
+Next: task 6, the design system and the tree's still frame
+
 2026-12-03 · 5d passing · the agent: a file or an order runs it at once; each client runs on its own
 Verified: lib/agent.test.mjs 9 pass on Henderson (sealed before action, Record verifies, house rules,
   nothing sent, Fresho graded landed at $499, a broken client reaches the Forest while the others run,
