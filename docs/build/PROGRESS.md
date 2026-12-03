@@ -2,6 +2,14 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-02 · 1c passing · Henderson Supply of Dallas, the made-up distributor, and scripts/init.sh
+Verified: scripts/henderson.test.mjs finds every planted fact in the raw rows (Acme 9 days late,
+  Joe's every 7 days with no fryer oil, Blue Door gone since June, Marigold's ten-week pause, three
+  accounts on 2025 prices, fryer oil up 6% on Nov 2, Northside paying in about 58 days, two small
+  drops at about $61 against an $88 delivery, the missing third-quarter rebate, Fresho at $499 a
+  month, six calls and three bookings); built twice, byte-identical; npm test 632 green
+Next: 1d, the golden-path test
+
 2026-12-02 · 1b passing · TEST_MODE, stacked on 1a (the loop guard refuses merges into the build branch)
 Verified: npm test 627 green; engine 1538 passed, 1 skipped; lib/test_mode.test.mjs and
   engine/tests/test_test_mode.py hold the three rules

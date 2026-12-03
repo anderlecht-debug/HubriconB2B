@@ -1,0 +1,56 @@
+[
+  {
+    "sealed": "2026-09-08",
+    "account": "Marigold Café",
+    "move": "A win-back note to Marigold Café",
+    "low_usd": 1500,
+    "high_usd": 3000,
+    "outcome": "missed",
+    "made_usd": 0
+  },
+  {
+    "sealed": "2026-10-02",
+    "account": "Marigold Café",
+    "move": "A second note to Marigold Café, with its usual order attached",
+    "low_usd": 1500,
+    "high_usd": 3000,
+    "outcome": "landed",
+    "made_usd": 2160
+  },
+  {
+    "sealed": "2026-10-14",
+    "account": "Elm Fork Barbecue",
+    "move": "Offer Elm Fork Barbecue the fryer oil its neighbours buy",
+    "low_usd": 200,
+    "high_usd": 600,
+    "outcome": "landed",
+    "made_usd": 420
+  },
+  {
+    "sealed": "2026-10-27",
+    "account": "Blue Door Catering",
+    "move": "A win-back note to Blue Door Catering",
+    "low_usd": 1200,
+    "high_usd": 2900,
+    "outcome": "missed",
+    "made_usd": 0
+  },
+  {
+    "sealed": "2026-11-04",
+    "account": "Acme Foods",
+    "move": "A reorder reminder to Acme Foods",
+    "low_usd": 1800,
+    "high_usd": 2400,
+    "outcome": "landed",
+    "made_usd": 1900
+  },
+  {
+    "sealed": "2026-11-09",
+    "account": "Knox Street Café",
+    "move": "Reprice Knox Street Café to current cost",
+    "low_usd": 60,
+    "high_usd": 140,
+    "outcome": "landed",
+    "made_usd": 96
+  }
+]

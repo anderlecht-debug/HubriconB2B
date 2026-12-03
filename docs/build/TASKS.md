@@ -29,14 +29,14 @@ Checks:
 Notes:
 
 ## 1c. Henderson Supply, the made-up distributor, and init.sh
-Status: failing
+Status: passing
 Spec: section 6 ("Sample data", "Henderson Supply, exactly")
 Branch: build/task-1c-henderson
 Checks:
-- [ ] `scripts/fixtures/henderson/make.mjs` writes every MADE-UP file and a golden file of planted answers, built on Monday 30 November 2026
-- [ ] Every planted fact in the section 6 table is in the files, each with a test that finds it in the raw rows
-- [ ] Running it twice gives byte-identical files
-- [ ] `scripts/init.sh` runs npm ci, npm run hooks, the Henderson script and npm test from a clean checkout
+- [x] `scripts/fixtures/henderson/make.mjs` writes every MADE-UP file and a golden file of planted answers, built on Monday 30 November 2026
+- [x] Every planted fact in the section 6 table is in the files, each with a test that finds it in the raw rows (scripts/henderson.test.mjs)
+- [x] Running it twice gives byte-identical files
+- [x] `scripts/init.sh` runs npm ci, npm run hooks, the Henderson script and npm test from a clean checkout
 Notes:
 
 ## 1d. The golden-path test
