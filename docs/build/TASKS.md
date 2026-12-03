@@ -110,14 +110,24 @@ Checks:
 - [x] The engine and the browser seal the same call to the same leaf (lib/calls.golden.json, written by engine/scripts/calls_golden.py)
 Notes:
 
-## 5c. The billing trigger
+## 5c-1. The billing trigger in the engine
 Status: failing
 Spec: sections 5, 7.7
+Branch: build/task-5c-billing
 Checks:
-- [ ] Crossing $1,000 proven fires exactly one Stripe test charge and starts the subscription
-- [ ] Pause, cancel and failed-card recovery work
-- [ ] data/offer.json, terms.html and their tests say "charged once $1,000 is proven"
-Notes:
+- [ ] golive.proven_total(db, client): the credited dollars of graded calls (directives measured since the card was saved, attribution not unmeasurable), plus tool and hours credits
+- [ ] go_live charges only once proven_total reaches $1,000: exactly one Stripe test charge, and the subscription starts
+- [ ] The 14-day expiry is gone (DEADLINE_DAYS, overdue, expire(reason="no_call") and the operator's call to it); the decline retry stays
+- [ ] Pause, cancel and failed-card recovery work; engine/tests/test_golive.py and test_operator_billing.py hold the new rule
+Notes: callers: engine/src/hubricon_engine/operator.py (around lines 1050 to 1115, and 1394), cli.py (around 3176). Today's rule is in golive.py's docstring.
+
+## 5c-2. The charge line everywhere it is said
+Status: failing
+Spec: sections 5, 7.7, 14
+Checks:
+- [ ] data/offer.json, terms.html, lib/checkout.js (SETUP_DESCRIPTION, GOLIVE_DEADLINE_DAYS), lib/provision.js's welcome email and selfserve.py's letters say the card is charged once $1,000 is proven, with no 14-day rule
+- [ ] Their tests hold the new words; the changed card plan is listed in HAGEN.md for the lawyer
+Notes: the generated pages (index, how-it-works, case-study, learn) still say "first sealed call"; they are rebuilt in task 10.
 
 ## 5d. The agent
 Status: failing
