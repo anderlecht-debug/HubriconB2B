@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+// The agent's hourly catch-up (docs/build/SPEC.md section 7.8): every client with files, each on its
+// own, so one client's failure never stops another's (lib/agent.js runAll). Files and orders are run
+// the moment they arrive (api/hubris.js); this pass only catches what that missed.
+//   node --env-file=.env scripts/hubris-catchup.mjs
+// Exits 1 when any client's run failed, after every client has had its run; each failure is in that
+// client's log and the Forest's outbox.
+import { createClient } from "@supabase/supabase-js";
+import { runAll } from "../lib/agent.js";
+import { supabaseStore } from "../lib/agent_store.js";
+
+const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  console.error("hubris-catchup: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are needed.");
+  process.exit(1);
+}
+const store = supabaseStore(createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } }));
+const res = await runAll({ store, trigger: "catch_up" });
+for (const r of res.results) {
+  console.log(r.ok ? `${r.clientId}: ${r.sealed.length} sealed, ${r.called.length} called, ${r.graded.length} graded${r.stopped ? " (another run was sealing)" : ""}`
+    : `${r.clientId}: FAILED: ${r.error}`);
+}
+console.log(`${res.ran} client(s) run, ${res.failed.length} failed.`);
+process.exit(res.failed.length ? 1 : 0);

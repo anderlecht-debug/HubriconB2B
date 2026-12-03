@@ -36,6 +36,23 @@ The routine never sends email. The operator never reads the inbox. Both talk
 through Supabase (`bookings`, `prospect_messages`, `funnel_events`,
 `operator_state`).
 
+## The agent: Hubris on each new file or order (since 2026-12-03)
+
+`lib/agent.js` runs one client at a time: it reads the client's files, finds (attack, defense, the
+tools on the statement), ranks, seals each new call on the Record before anything is done about it,
+lets the house rules decide "coming up" or "needs your yes", calls a planned move once its 24-hour
+stop window has passed (queueing its message, never sending it), and grades what is due. Every step
+goes to `hubris_log`; feed lines, push notices, the tree's states, queued messages and anything broken
+go to `hubris_outbox` for the owner app and the Forest.
+
+- **At once:** `POST /api/hubris` with `HUBRIS_AGENT_SECRET`, called from the server when a file or an
+  order arrives.
+- **Catch-up:** the `hubris` job in `operator.yml`, hourly, only while the repository variable
+  `HUBRIS_AGENT` is `on`. Every client runs on its own: one failure is reported and the rest run.
+- **By hand:** `node --env-file=.env scripts/hubris-catchup.mjs`.
+- **Off until:** the migration `20261203000001_hubris_agent.sql` is applied and the secret is set
+  (docs/build/HAGEN.md).
+
 ## The journey, stage by stage (since 2026-10-01)
 
 Hagen's brief that day: at every rung from 1 to 11, find what the customer gets that costs us
