@@ -142,13 +142,15 @@ Checks:
 Notes: the tables (supabase/migrations/20261203000001_hubris_agent.sql) are written, not applied; switching on is in HAGEN.md. The outbox is delivered by the owner app (task 7). Measuring the defense kinds is task 5e.
 
 ## 5e. Measuring every kind of call
-Status: failing
+Status: passing
 Spec: sections 7.2, 7.5
 Checks:
-- [ ] A price call (stale price, small drop, cost to serve) is measured on the invoices after it: the price realised on the account's next orders
-- [ ] A supplier call (rebate, price creep) is measured on the bills or statement after it: the credit received, the price held
-- [ ] A slow payer is measured on the paid dates after it
-Notes: the agent marks such a call due and waits (lib/agent.js measure returns null); slipping, lapsed and tool calls are measured already.
+- [x] A price call (stale price, small drop, cost to serve) is measured on the invoices after it: the price realised on the account's next orders (lib/agent_measure.test.mjs)
+- [x] A supplier call (rebate, price creep) is measured on the bills or statement after it: the credit received, the price held
+- [x] A slow payer is measured on the paid dates after it
+- [x] A cross-sell is measured on what the account bought of the offered product after it
+- [x] A due call whose files do not yet reach the end of its thirty days waits, and is graded and sealed once when they do
+Notes: re-measuring a graded call every month ("it has to last", section 7.5) is not built yet; it belongs with the monthly proven total (section 7.7).
 
 ## 6. Design system and the tree's still frame
 Status: failing
