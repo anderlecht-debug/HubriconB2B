@@ -2,6 +2,14 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-03 · 6b passing · the tree's still frame of Henderson Supply, for Hagen's look
+Verified: lib/tree.test.mjs 11 pass (the same SVG twice at every level and on a phone; no branch
+  crosses another, a limb or the trunk in any view; Acme slipping, Blue Door lost, Marigold won back,
+  Joe's Diner healthy, each drawn as itself; five roots named, Dunwell's plaque, Fresho's grey root
+  at $499 a month; blue under 15% of what is drawn and none on a paused tree; path budgets; no red or
+  green; the list in words); npm test all pass. Six stills in docs/review/
+Next: task 7, the owner app; task 16 (motion) waits on Hagen's look at the stills
+
 2026-12-03 · 6a passing · no red and no green anywhere; the engraving line tokens
 Verified: scripts/visuals.test.mjs 12 pass (every served file read by hue: none red or green; a
   landed ✓ blue, a missed ✗ ink, the card-saved tick ink; no overshooting curve; the three faces only

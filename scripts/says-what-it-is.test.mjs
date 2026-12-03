@@ -52,7 +52,7 @@ test("the checks catch what the founder named, and leave the terms alone", () =>
     assert.match(bad, ABSENCE, `"${bad}" announces an absence`);
   }
   for (const good of ["We do not promise a result.", "your data calibrates nothing and informs no other client", "Never used to advise another client.",
-    "nothing found but not yet measured counts", "Modeled from public data", "An invented example.", "Simulated", "Show a testimonial nobody gave us.",
+    "nothing found but not yet measured counts", "Modeled from public data", "An invented example.", "Simulated", "Show a testimonial nobody gave us.", "Bold enough to say it first.",
     "and nothing has been sealed since.", "Card payment is not switched on yet. Nothing was charged."]) {
     assert.doesNotMatch(good, ABSENCE, `"${good}" is a term or a description, not an absence`);
   }
