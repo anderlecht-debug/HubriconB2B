@@ -2,6 +2,13 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-03 · 5d passing · the agent: a file or an order runs it at once; each client runs on its own
+Verified: lib/agent.test.mjs 9 pass on Henderson (sealed before action, Record verifies, house rules,
+  nothing sent, Fresho graded landed at $499, a broken client reaches the Forest while the others run,
+  two runs at once seal once, the route needs the secret, the Supabase store keeps clients apart);
+  npm test all pass
+Next: 5e, measuring the defense kinds of call; then task 6, the design system and the tree's still frame
+
 2026-12-03 · 5c-2 passing · the card plan says "charged once $1,000 is proven" everywhere; the 14-day rule's code is gone
 Verified: npm test 809 pass, 0 fail; engine 1,542 passed, 1 skipped (one test, the old expired letter, deleted with its rule); no "first sealed call arrives", "within 14 days
   of checkout" or GOLIVE_DEADLINE left outside archive/ and the plan itself

@@ -132,12 +132,23 @@ Checks:
 Notes: no lawyer item (Hagen, 2 Dec: no money for legal review). The pages are still the A/C-shop and store pages until task 10 rebuilds them; only their charge line changed here.
 
 ## 5d. The agent
-Status: failing
+Status: passing
 Spec: section 7.8
 Checks:
-- [ ] A new file or order triggers the agent at once
-- [ ] One client's failure does not stop another's
-Notes:
+- [x] A new file or order triggers the agent at once (POST /api/hubris runs it inside the request; lib/agent.test.mjs)
+- [x] One client's failure does not stop another's (runAll runs each client on its own; the broken one reaches the Forest's outbox)
+- [x] Every call is sealed before its action and the Record verifies; two runs for one client cannot both seal
+- [x] The house rules decide "coming up" or "needs your yes"; nothing is sent from the agent (messages are queued in the outbox)
+Notes: the tables (supabase/migrations/20261203000001_hubris_agent.sql) are written, not applied; switching on is in HAGEN.md. The outbox is delivered by the owner app (task 7). Measuring the defense kinds is task 5e.
+
+## 5e. Measuring every kind of call
+Status: failing
+Spec: sections 7.2, 7.5
+Checks:
+- [ ] A price call (stale price, small drop, cost to serve) is measured on the invoices after it: the price realised on the account's next orders
+- [ ] A supplier call (rebate, price creep) is measured on the bills or statement after it: the credit received, the price held
+- [ ] A slow payer is measured on the paid dates after it
+Notes: the agent marks such a call due and waits (lib/agent.js measure returns null); slipping, lapsed and tool calls are measured already.
 
 ## 6. Design system and the tree's still frame
 Status: failing
