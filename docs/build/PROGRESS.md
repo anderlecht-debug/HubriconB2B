@@ -2,6 +2,12 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-02 · task 2 passing · 2b, first-run mode: the finds, the stacked range, the cost of waiting
+Verified: lib/firstrun.test.mjs on Henderson: exactly the planted finds (Acme 9 days late, Blue Door
+  lapsed, the three on old prices, Northside slow), none for Joe's or Marigold; $27,000 to $61,000 a
+  year, $1,560 a week of waiting; the healthy account alone gets the honest note; npm test 789
+Next: task 3, infrastructure savings and defense (tools cancelled, hours saved, the six defense modules)
+
 2026-12-02 · 2a passing · the importer: any invoice export to the four-column contract
 Verified: lib/importer.test.mjs, Henderson's 7,195 lines in three shapes give identical contract
   rows; a copy one line short does not tie; a missing column is asked for by name; npm test 784
