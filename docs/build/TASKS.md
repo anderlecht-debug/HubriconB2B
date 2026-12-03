@@ -60,14 +60,14 @@ Checks:
 Notes: a photo copy is used only when its lines tie to the report's printed total, as lib/photo_statement.js does for statements.
 
 ## 2b. First-run mode
-Status: failing
+Status: passing
 Spec: section 7.1, section 7 (the shape of a find, the named rules), section 5 (the cost of waiting)
 Branch: build/task-2b-first-run
 Checks:
-- [ ] First-run returns the stacked yearly total (a range, labelled an estimate) and ranked finds in under ten seconds
-- [ ] It finds Henderson's planted slipping, lapsed and old-price accounts and the slow payer, each a find of the shape in section 7 with its named rule
-- [ ] The weekly cost-of-waiting line, worked out from the slipping accounts' rhythm
-- [ ] A file whose middle is under $12,000 a year gets the honest note and no demo
+- [x] First-run returns the stacked yearly total (a range, labelled an estimate) and ranked finds in under ten seconds
+- [x] It finds Henderson's planted slipping, lapsed and old-price accounts and the slow payer, each a find of the shape in section 7 with its named rule
+- [x] The weekly cost-of-waiting line, worked out from the slipping accounts' rhythm
+- [x] A file whose middle is under $12,000 a year gets the honest note and no demo
 Notes:
 
 ## 3. Infrastructure savings and defense
