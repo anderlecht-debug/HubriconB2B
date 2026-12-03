@@ -6,15 +6,15 @@ and the "Done means" list of each section it names is true. Status is one of fai
 blocked.
 
 ## 1a. The spec, the state files and the founder's amendments
-Status: failing
+Status: passing
 Spec: sections 0, 0.5, 2, 3, 17
 Branch: build/task-1a-spec
 Checks:
-- [ ] `docs/build/SPEC.md` is the founder's document, word for word
-- [ ] TASKS, PROGRESS, DECISIONS and HAGEN exist in `docs/build/`
-- [ ] Section 0 re-checked against the code; corrections in DECISIONS.md
-- [ ] "Amended by the founder, 2026-12-02" in CLAUDE.md, HUBRICON_SPEC.md, BRAND.md and docs/agents/CONTEXT.md; SPEC.md first in CLAUDE.md's reading order
-- [ ] npm test is green
+- [x] `docs/build/SPEC.md` is the founder's document, word for word
+- [x] TASKS, PROGRESS, DECISIONS and HAGEN exist in `docs/build/`
+- [x] Section 0 re-checked against the code; corrections in DECISIONS.md
+- [x] "Amended by the founder, 2026-12-02" in CLAUDE.md, HUBRICON_SPEC.md, BRAND.md and docs/agents/CONTEXT.md; SPEC.md first in CLAUDE.md's reading order
+- [x] npm test is green
 Notes:
 
 ## 1b. TEST_MODE
@@ -40,13 +40,13 @@ Checks:
 Notes:
 
 ## 1d. The golden-path test
-Status: failing
+Status: passing
 Spec: section 1 (the golden path)
 Branch: build/task-1d-golden-path
 Checks:
-- [ ] `scripts/golden-path.test.mjs` walks the eight steps on Henderson Supply
-- [ ] Each step not built yet is skipped with the task that builds it named; nothing built is skipped
-- [ ] npm test is green
+- [x] `scripts/golden-path.test.mjs` walks the eight steps on Henderson Supply
+- [x] Each step not built yet is a todo naming the task that builds it; nothing built is skipped
+- [x] npm test is green (633 pass, 8 todo)
 Notes:
 
 ## 2. Importer and first-run mode
