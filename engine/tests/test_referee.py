@@ -276,7 +276,7 @@ def test_who_may_receive_a_call(monkeypatch):
         assert referee.deliver(db, c, move, now=NOW)["status"] == status
         assert db.writes == []
     # No deadline: a card saved long before the old 14 days still receives its call, charged nothing.
-    long_ago = _owner(retainer_started_at=_iso(NOW - timedelta(days=golive.DEADLINE_DAYS * 3)))
+    long_ago = _owner(retainer_started_at=_iso(NOW - timedelta(days=42)))
     db = _db(long_ago)
     res = referee.deliver(db, long_ago, move, now=NOW)
     assert res["status"] == "delivered" and res["charged"] is False and res["golive"]["status"] == "not_proven"

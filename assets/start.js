@@ -511,7 +511,7 @@ const afterPayment = (() => {
 
   /** The card-saved screen from the reading this browser kept (lib/start.js paidModel). False
    *  when nothing was kept, and the plain upload screen shows instead. */
-  function drawWin(rec, savedAt, dueAt) {
+  function drawWin(rec) {
     const fileOf = (kind) => rec?.files?.find((f) => f.kind === kind && f.parsed?.rows);
     const st = fileOf("bank_statement"), iv = fileOf("invoices");
     let w = null;
@@ -520,7 +520,6 @@ const afterPayment = (() => {
         bank: st ? start.bankModel({ name: st.name, parsed: st.parsed }) : null,
         invoices: iv ? start.invoicesModel({ name: iv.name, parsed: iv.parsed }) : null,
         prices: rec?.prices ? start.pricesModel(rec.prices) : null,
-        savedAt, dueAt,
       });
     } catch { w = null; }
     if (!w) { $("paid-win").hidden = true; $("paid-win-2").hidden = true; return false; }
@@ -538,7 +537,6 @@ const afterPayment = (() => {
     $("pw-call-grade").textContent = w.first.grade;
     $("pw-rail").innerHTML = w.rail.map((r, i) =>
       `<li${r.done ? ' class="done"' : ""}><span class="n">${r.done ? "✓" : `0${i + 1}`}</span><span><b>${esc(r.k)}</b><span class="v">${esc(r.v)}</span></span></li>`).join("");
-    $("pw-nocall").textContent = w.noCall;
     $("pw-more-box").hidden = !w.more.length;
     $("pw-more").innerHTML = w.more.map((m) => `<li><b>${esc(m.what)}</b>${m.worth ? `, ${esc(m.worth)}` : ""}. ${esc(m.move)}</li>`).join("");
     $("pw-soon").hidden = !w.upcoming;
@@ -559,7 +557,7 @@ const afterPayment = (() => {
     const route = answer.route ?? readLS(KEY_SESSION)?.route ?? readLS(KEY_PAID)?.route ?? null;
     platform = answer.platform === "amazon" ? "amazon" : "shopify";
     lane = answer.platform === "any" || route === "bank" || route === "prices" ? "bank" : platform;
-    // the day the card was saved stays the day it was first confirmed here: the due date counts from it
+    // the day the card was saved stays the day it was first confirmed here
     const prior = readLS(KEY_PAID);
     const savedAt = prior?.id === id && prior.at ? prior.at : Date.now();
     const kept = writeLS(KEY_PAID, { id, at: savedAt, route });
@@ -587,7 +585,7 @@ const afterPayment = (() => {
     if (lane === "bank") {
       // only while the server says nothing is charged and the client still waits for its first
       // call: a revisit after go-live, or a checkout that charged, gets the plain screen
-      if (answer.charged === false && answer.waiting === true && drawWin(rec, savedAt, answer.first_call_by)) {
+      if (answer.charged === false && answer.waiting === true && drawWin(rec)) {
         // his own reading, read back as where we start: the win says what the two lines said
         $("paid-head").textContent = start.HEADLINES.paidCall;
         setLine("paid-line-1", "");
@@ -595,7 +593,7 @@ const afterPayment = (() => {
         $("paid-next").hidden = true;
       } else {
         $("paid-head").textContent = start.HEADLINES.paidBank;
-        setLine("paid-line-1", "Send your file now. Your card is charged the day your first sealed call is delivered.");
+        setLine("paid-line-1", "Send your file now. Your card is charged once $1,000 is proven on your own numbers.");
         setLine("paid-line-2", "Every call is checked by the founder before it reaches you.");
       }
       const statement = rec?.files?.find((f) => f.kind === "bank_statement" && f.parsed?.rows);

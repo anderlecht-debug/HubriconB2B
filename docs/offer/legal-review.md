@@ -1,5 +1,11 @@
 # Legal review: the card plan's terms and privacy policy
 
+> **Superseded on billing, 2 Dec 2026.** The card is now charged once $1,000 is proven on the
+> client's own numbers, with no 14-day wait (docs/build/SPEC.md 7.7; tasks 5c-1 and 5c-2).
+> Where this review describes a charge on the first sealed call delivered or a 14-day wait, it
+> describes the earlier plan. Kept for the record; Hagen decided on 2 Dec 2026 there is no lawyer
+> review.
+
 A draft for Hagen, and for an attorney if one can read it, written on 29 Nov 2026 on the branch
 `fix/referee-legal` (from `origin/launch/v2`). It changes `terms.html` and `privacy.html` to match
 Hagen's three decisions of 29 Nov 2026 and the red team's table

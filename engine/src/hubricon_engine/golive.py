@@ -27,9 +27,8 @@ as WAITING ('pending'). This module ends the wait one of three ways, and no othe
             tried again once a day, and still declined RETRY_DAYS after the
             first decline, the client is marked expired.
 
-There is no deadline: the old card plan's 14 days (charged at the first sealed
-call delivered, or nothing) ended on 2 Dec 2026. A client waits, charged
-nothing, until $1,000 is proven or they cancel.
+There is no deadline. A client waits, charged nothing, until $1,000 is proven
+or they cancel.
 
 Every refusal is a named status with a sentence, and charges nothing.
 """
@@ -42,10 +41,6 @@ from datetime import datetime, timedelta, timezone
 
 from . import lifecycle, selfserve
 
-# The old card plan's wait (charged at the first sealed call delivered, or nothing after 14 days),
-# ended 2 Dec 2026. Kept only to word the letter to a client that rule ended before then
-# (expired(), the billing pass); nothing ends a wait by it now.
-DEADLINE_DAYS = 14
 # The card is charged once this much is proven on the client's own files (docs/build/SPEC.md 7.7).
 PROVEN_TO_CHARGE_USD = 1000.0
 # A declined go-live is tried once a day for this many days, then expired.
@@ -53,7 +48,6 @@ RETRY_DAYS = 7
 WAITING = "pending"
 WAITING_LABEL = "waiting for its first $1,000 proven"
 GOLIVE_EVENT = "self_serve_golive"
-EXPIRED_EVENT = "self_serve_golive_expired"
 DECLINED_EVENT = "self_serve_golive_declined"
 DECLINED_OUT_EVENT = "self_serve_golive_declined_out"
 CANCELLED_EVENT = "self_serve_cancelled_before_golive"
@@ -291,8 +285,8 @@ def when_charged(proven_at, now: datetime) -> str:
 
 def expire(db, client: dict, *, reason: str = "declined", dry: bool = False, now: datetime | None = None) -> dict:
     """End the wait with nothing charged: the go-live charge declined every day
-    for RETRY_DAYS (reason 'declined'). The old deadline (reason 'no_call')
-    ended with the old card plan on 2 Dec 2026 and is refused. No subscription
+    for RETRY_DAYS (reason 'declined'). Any other reason is refused: there is
+    no deadline. No subscription
     exists, so nothing is cancelled in Stripe and no key is needed: the row is
     marked churned and the event names why, so the billing pass sends the letter
     that says so.
@@ -315,7 +309,7 @@ def expire(db, client: dict, *, reason: str = "declined", dry: bool = False, now
     db.table("clients").update({"status": "churned"}).eq("id", client["id"]).execute()
     outbound.log_event(db, DECLINED_OUT_EVENT,
                        note=client.get("stripe_customer_id"), client_id=client["id"], payload={
-                           "reason": reason, "deadline_days": DEADLINE_DAYS, "retry_days": RETRY_DAYS,
+                           "reason": reason, "retry_days": RETRY_DAYS,
                            "started_at": str(started_at(client) or ""), "expired_at": now.isoformat(),
                        })
     return _no("declined_out", f"{name}: the go-live charge was declined each day for {RETRY_DAYS} days, so it is "
@@ -350,11 +344,6 @@ def _has_event(db, client_id: str, kind: str) -> bool:
                     .eq("kind", kind).limit(1).execute().data)
     except Exception:
         return False
-
-
-def expired(db, client_id: str) -> bool:
-    """Was this client ended by the old card plan's deadline (before 2 Dec 2026), rather than by a person?"""
-    return _has_event(db, client_id, EXPIRED_EVENT)
 
 
 def declined_out(db, client_id: str) -> bool:

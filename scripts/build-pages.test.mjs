@@ -88,7 +88,8 @@ test("the home page, v4: painfully obvious, two bands, its own words capped, not
   assert.doesNotMatch(mainOf(html), /<blockquote|frame-said|data-wall|<img\b/, "no testimonial, no wall, no logos");
   assert.doesNotMatch(seen, /trusted by|\bclients? (include|like)|\d[\d,]*\+? (brands|clients|customers|shops|owners) (use|trust)|tracking \$|\+ ?[\d,]+ more (brands|clients|shops)/i, "no client count, no logo strip, no tracked-dollars counter");
   assert.doesNotMatch(seen, /guarantee|or you don't pay|money back|risk[- ]free|refund/i, "no guarantee: the founder said no, for now (REFEREE.md)");
-  assert.doesNotMatch(seen, /\bproven\b|nobody (else )?grades|paid on proof/i, "a grade says what it rests on; nothing claims more (referee-copy.md, kept off every page)");
+  // "proven" appears only as the charge term ("once $1,000 is proven": when the card is charged), never as a result
+  assert.doesNotMatch(seen.replace(/once \$1,000 is proven/g, ""), /\bproven\b|nobody (else )?grades|paid on proof/i, "a grade says what it rests on; nothing claims more (referee-copy.md, kept off every page)");
   // every move is the owner's: nothing on the page goes live on its own
   assert.doesNotMatch(html, /goes live|went live/i, "every move is sized before the owner makes it");
   assert.doesNotMatch(html, /<form\b/, "no form on the home page: the button is the only thing it asks for");
@@ -152,16 +153,16 @@ test("the card-saved band is /start's own screen, run at build time on the made-
   const bank = start.bankModel({ name, parsed: start.readExport(name, read(ex.file)).parsed });
   const at = Date.parse(ex.savedAt);
   assert.equal(new Date(at).toISOString(), "2026-11-30T15:00:00.000Z", "a fixed day: the page does not change by itself");
-  const w = start.paidModel({ bank, savedAt: at, today: new Date(at), timeZone: ex.timeZone });
+  const w = start.paidModel({ bank, today: new Date(at) });
   const band = savedBandOf(html);
   // every figure and line on it is the model's, in the screen's own pieces
   assert.ok(band.includes(`<span>${w.flag}</span>`), "the flag");
   assert.ok(band.includes(`<span class="money" data-v-count data-from="0">${w.year.figure}</span></p>\n          <p class="pw-unit">${w.year.unit}</p>`), "the yearly figure, giant, in the blue");
   assert.ok(band.includes(`<p class="pw-call-what">${w.first.what}</p>`) && band.includes(`<span class="money">${w.first.worth}</span>`) && band.includes(`<p class="pw-call-move">${w.first.move}</p>`), "the first call");
-  // the rail's four steps; on a public page the deadline is the rule, never a date that goes stale
+  // the rail's four steps, /start's own words; no deadline and no date that goes stale
   assert.deepEqual([...band.matchAll(/<li[^>]*><span class="n">[^<]+<\/span><span><b>([^<]+)<\/b>/g)].map(([, k]) => k),
-    w.rail.map((r, i) => (i === 2 ? "First sealed call within 14 days" : r.k)), "the rail's four steps");
-  assert.doesNotMatch(band, /First sealed call by /, "no dated deadline on the home page: it would be in the past after that day");
+    w.rail.map((r) => r.k), "the rail's four steps");
+  assert.doesNotMatch(band, /First sealed call (by|within) /, "no deadline on the home page: the card waits for $1,000 proven");
   // what it is, on the frame; never the reader's own figure
   assert.match(band, /<span class="wbar-url">hubricon\.com\/start · card saved<\/span>/);
   assert.match(band, /<span class="label label-box">An invented example · a made-up A\/C shop&#39;s bank file<\/span>/);
@@ -255,9 +256,9 @@ test("the store study lives on /case-study: the home page carries no counter of 
 test("the price on the page is the checkout's, said as the checkout charges it today, and blue sits on money alone", () => {
   const offer = json("data/offer.json");
   const close = section(html, "close");
-  assert.match(close, new RegExp(`<span data-fill="offer_fee">\\$${offer.monthly_fee_usd.toLocaleString("en-US")}</span> a month\\. <span data-fill="charge_line">${offer.charge_line.replace(/[.]/g, "\\.")}</span>`));
-  // the referee's line ("charged the day your first sealed call is delivered") ships only with the trial and its terms
-  if (!/trial_period_days|trial_end/.test(read("lib/checkout.js"))) assert.equal(offer.charge_line, "Charged when your first sealed call arrives. Cancel online.", "the checkout charges on the day you pay, and the page says so");
+  assert.match(close, new RegExp(`<span data-fill="offer_fee">\\$${offer.monthly_fee_usd.toLocaleString("en-US")}</span> a month\\. <span data-fill="charge_line">${offer.charge_line.replace(/[.$]/g, "\\$&")}</span>`));
+  // the card is charged once $1,000 is proven (engine golive.py), and the page says so in those words
+  assert.equal(offer.charge_line, "Charged once $1,000 is proven on your own numbers. Cancel online.", "the line says when go-live charges");
   if (existsSync(new URL("lib/checkout.js", root))) {
     assert.equal(Number((read("lib/checkout.js").match(/MONTHLY_FEE_USD = (\d+)/) || [])[1]), offer.monthly_fee_usd, "data/offer.json and the checkout charge the same fee");
   }

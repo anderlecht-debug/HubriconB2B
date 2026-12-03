@@ -123,12 +123,13 @@ Notes: pause arrives with The Wiring (task 7). DEADLINE_DAYS and the old expired
 Notes: callers: engine/src/hubricon_engine/operator.py (around lines 1050 to 1115, and 1394), cli.py (around 3176). Today's rule is in golive.py's docstring.
 
 ## 5c-2. The charge line everywhere it is said
-Status: failing
+Status: passing
 Spec: sections 5, 7.7, 14
 Checks:
-- [ ] data/offer.json, terms.html, lib/checkout.js (SETUP_DESCRIPTION, GOLIVE_DEADLINE_DAYS), lib/provision.js's welcome email and selfserve.py's letters say the card is charged once $1,000 is proven, with no 14-day rule
-- [ ] Their tests hold the new words; the changed card plan is listed in HAGEN.md for the lawyer
-Notes: the generated pages (index, how-it-works, case-study, learn) still say "first sealed call"; they are rebuilt in task 10.
+- [x] data/offer.json, terms.html, privacy.html, lib/checkout.js (GOLIVE_NOTE, SETUP_DESCRIPTION), lib/provision.js's welcome email, /start's card-saved screen and selfserve.py's letters say the card is charged once $1,000 is proven, with no 14-day rule
+- [x] The 14-day rule's code is deleted, not kept as legacy: GOLIVE_DEADLINE_DAYS, firstCallBy and first_call_by, FIRST_CALL_DAYS, golive.DEADLINE_DAYS, EXPIRED_EVENT, expired(), selfserve.expired_opening and EXPIRED_SUBJECT, and billing's expired_days
+- [x] Their tests hold the new words (npm test 809, engine all pass); every page that typed the old charge line says the new one
+Notes: no lawyer item (Hagen, 2 Dec: no money for legal review). The pages are still the A/C-shop and store pages until task 10 rebuilds them; only their charge line changed here.
 
 ## 5d. The agent
 Status: failing

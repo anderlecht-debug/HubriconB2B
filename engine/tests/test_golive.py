@@ -143,8 +143,7 @@ def _stripe(monkeypatch, **kw) -> FakeStripe:
 
 def test_the_constants_are_the_numbers_checkout_and_the_buyer_are_told():
     js = (Path(__file__).resolve().parents[2] / "lib" / "checkout.js").read_text()
-    told = re.search(r"export const GOLIVE_DEADLINE_DAYS = (\d+);", js)
-    assert told and int(told.group(1)) == golive.DEADLINE_DAYS == 14
+    assert "DEADLINE" not in js and not hasattr(golive, "DEADLINE_DAYS"), "there is no deadline"
     assert golive.PROVEN_TO_CHARGE_USD == 1000 == golive.FEE_USD, "charged once the fee itself is proven"
     assert golive.WAITING == "pending" and golive.WAITING_LABEL == "waiting for its first $1,000 proven"
     assert 'mode: "setup"' in js, "Checkout saves the card and makes no subscription"
@@ -390,7 +389,7 @@ def test_a_row_that_lags_stripe_is_brought_in_step_without_a_charge(monkeypatch)
 
 def test_no_deadline_ends_a_wait_and_only_a_declined_card_is_marked_expired_with_no_stripe_call(monkeypatch):
     monkeypatch.delenv("STRIPE_SECRET_KEY")                    # marking it needs no key
-    started = NOW - timedelta(days=golive.DEADLINE_DAYS * 4)
+    started = NOW - timedelta(days=56)
     db = _db(clients=[_client(retainer_started_at=_iso(started))])
     # The old 14-day deadline is gone: however long ago the card was saved, it is not due.
     old = golive.expire(db, db.rows("clients")[0], reason="no_call", now=NOW)
@@ -400,7 +399,7 @@ def test_no_deadline_ends_a_wait_and_only_a_declined_card_is_marked_expired_with
     res = golive.expire(db, db.rows("clients")[0], now=NOW)    # reason="declined" is the default
     assert res["status"] == "declined_out" and res["charged"] is False
     assert db.rows("clients")[0]["status"] == "churned"
-    assert golive.declined_out(db, "c1") and not golive.expired(db, "c1")
+    assert golive.declined_out(db, "c1")
     assert "No subscription was made and nothing was charged" in res["detail"]
     # A dry run, not waiting, or with a subscription: nothing is marked.
     fresh = _db()
@@ -519,30 +518,7 @@ def test_a_waiting_client_with_nothing_proven_however_long_after_checkout_is_lef
     p.golive()
     assert db.rows("clients")[0]["status"] == "pending" and db.writes == []
     assert p.notes == [] and p.warnings == [] and sent == []
-    assert not golive.expired(db, "c1") and not golive.declined_out(db, "c1")
-
-
-def test_a_client_the_old_deadline_expired_still_gets_the_letter_that_says_so_once(monkeypatch):
-    # Clients the 14-day rule ended before 2 Dec 2026 carry its event; the
-    # billing pass still sends them the short letter, once, and needs no Stripe key.
-    monkeypatch.delenv("STRIPE_SECRET_KEY")
-    sent = _mail(monkeypatch)
-    started = NOW - timedelta(days=golive.DEADLINE_DAYS + 5)
-    db = _db(clients=[_client(retainer_started_at=_iso(started), status="churned")],
-             funnel_events=[{"id": "e1", "client_id": "c1", "kind": golive.EXPIRED_EVENT,
-                             "payload": {"reason": "no_call", "deadline_days": golive.DEADLINE_DAYS}}])
-    assert golive.expired(db, "c1")
-    for _ in range(2):
-        operator.Pass(db, send=True, dry=False).billing()
-    [mail] = sent
-    assert mail["subject"] == selfserve.EXPIRED_SUBJECT == "Your Hubricon subscription is cancelled: nothing was charged"
-    text = _text(mail["blocks"])
-    assert text.startswith(f"No sealed call reached you in the first {golive.DEADLINE_DAYS} days after you saved "
-                           f"your card, so I have cancelled your subscription.")
-    assert "Your card was not charged, and it will not be." in text
-    assert "export stays free" in text and len(mail["blocks"]) == 4          # short: two lines, export, close
-    assert not re.search(r"\b(refund|invoice|Managed Profit|Proving Month|\$6,000)\b", text, re.I)
-    assert db.rows("clients")[0]["exit_trued_up_at"]
+    assert not golive.declined_out(db, "c1")
 
 
 def test_a_thousand_proven_twenty_days_after_checkout_is_charged_not_expired(monkeypatch):
@@ -553,7 +529,6 @@ def test_a_thousand_proven_twenty_days_after_checkout_is_charged_not_expired(mon
              moves=[_proven(when=late)])
     operator.Pass(db, send=True, dry=False).golive()
     assert len(fake.made()) == 1 and db.rows("clients")[0]["status"] == "active"
-    assert not golive.expired(db, "c1")
 
 
 def test_a_declined_go_live_is_told_once_tried_daily_and_expired_after_the_retry_days(monkeypatch):
@@ -567,7 +542,8 @@ def test_a_declined_go_live_is_told_once_tried_daily_and_expired_after_the_retry
     [mail] = sent
     assert mail["subject"] == selfserve.DECLINED_SUBJECT == "Your card was declined: nothing was charged"
     text = _text(mail["blocks"])
-    assert "Your bank declined the $1,000 charge for it, so nothing was charged." in text
+    assert "Your Record has proven $1,000 for you, so your card was due its first $1,000 charge." in text
+    assert "Your bank declined it, so nothing was charged." in text
     assert "I try the card again once a day until" in text
 
     # The same day: no second try, no second letter.
@@ -584,7 +560,7 @@ def test_a_declined_go_live_is_told_once_tried_daily_and_expired_after_the_retry
         e["payload"]["at"] = _iso(NOW - timedelta(days=golive.RETRY_DAYS, hours=1))
     operator.Pass(db, send=True, dry=False).golive()
     assert len(fake.made()) == 2 and db.rows("clients")[0]["status"] == "churned"
-    assert golive.declined_out(db, "c1") and not golive.expired(db, "c1")
+    assert golive.declined_out(db, "c1")
     subject, blocks = billing.self_serve_exit_letter(None, (None, []), charged=False,
                                                      declined_days=golive.RETRY_DAYS)
     assert subject == selfserve.DECLINED_OUT_SUBJECT

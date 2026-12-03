@@ -2,6 +2,11 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-03 · 5c-2 passing · the card plan says "charged once $1,000 is proven" everywhere; the 14-day rule's code is gone
+Verified: npm test 809 pass, 0 fail; engine 1,542 passed, 1 skipped (one test, the old expired letter, deleted with its rule); no "first sealed call arrives", "within 14 days
+  of checkout" or GOLIVE_DEADLINE left outside archive/ and the plan itself
+Next: 5d, the agent (event-triggered runs, client isolation)
+
 2026-12-02 · 5c-1 passing · the engine charges once $1,000 is proven; the 14-day expiry is gone
 Verified: engine 1,543 passed, 1 skipped (the go-live, referee and owner-operator tests rewritten to
   the new rule, none weakened; a bug the rewrite found, `hubricon call` exiting 1 on a first
