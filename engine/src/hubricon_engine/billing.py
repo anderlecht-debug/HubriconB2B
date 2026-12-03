@@ -36,6 +36,7 @@ reimbursements Amazon actually paid on claims we filed, invoiced at month end.
 """
 
 from .dates import nopad
+from . import test_mode
 import hashlib
 import json
 import os
@@ -56,12 +57,15 @@ TIMEOUT = 30
 
 
 def stripe_configured() -> bool:
-    return bool(os.environ.get("STRIPE_SECRET_KEY"))
+    # in TEST_MODE only a test key counts (test_mode.py)
+    return bool(test_mode.stripe_key())
 
 
 def _stripe(path: str, data: dict | None = None, idempotency_key: str | None = None,
             method: str | None = None) -> dict:
-    key = os.environ["STRIPE_SECRET_KEY"]
+    key = test_mode.stripe_key()
+    if not key:
+        raise RuntimeError("No Stripe key this mode allows: in TEST_MODE only a test key (sk_test_) is used.")
     url = f"{STRIPE_API}/{path}"
     body = urllib.parse.urlencode(data, doseq=True).encode() if data is not None else None
     req = urllib.request.Request(url, data=body, method=method or ("POST" if body is not None else "GET"))

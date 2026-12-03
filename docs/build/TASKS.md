@@ -18,14 +18,14 @@ Checks:
 Notes:
 
 ## 1b. TEST_MODE
-Status: failing
+Status: passing
 Spec: section 3
 Branch: build/task-1b-test-mode
 Checks:
-- [ ] One `TEST_MODE` setting, on unless set to exactly "off"; `lib/test_mode.js` and the engine read the same value
-- [ ] With it on, every outgoing email goes to FOUNDER_EMAIL, Stripe refuses a live key, COLD_DRY_RUN stays on
-- [ ] A test for each of the three
-- [ ] npm run check is green
+- [x] One `TEST_MODE` setting, on unless set to exactly "off"; `lib/test_mode.js` and the engine read the same value
+- [x] With it on, every outgoing email goes to FOUNDER_EMAIL, Stripe refuses a live key, COLD_DRY_RUN stays on
+- [x] A test for each of the three
+- [x] npm run check is green (627 Node, 1538 engine)
 Notes:
 
 ## 1c. Henderson Supply, the made-up distributor, and init.sh
