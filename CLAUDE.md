@@ -2,6 +2,10 @@
 
 Read these before changing anything, in this order:
 
+0. `docs/build/SPEC.md`: the founder's master build plan of 2026-12-02 for wholesale
+   distributors. It is the newest direction: where it and any document below disagree, it wins,
+   except that the honesty rules override it too. The build's state is in `docs/build/`
+   (`PROGRESS.md` first, then `TASKS.md`).
 1. `HUBRICON_SPEC.md`: the rebuild's source of truth (2026-09-27). Where it and the repo
    disagree, the spec wins, except that nothing in it licenses an untrue claim.
 2. `HUBRICON.md`: what Hubricon is, the honesty rules and the client vocabulary. The
@@ -12,6 +16,28 @@ Read these before changing anything, in this order:
 
 `OPERATIONS.md` says how the machine runs. Read `engine/MATH_SCORECARD.md` before any
 model change.
+
+## Amended by the founder, 2026-12-02
+
+Hagen handed over the master build plan (`docs/build/SPEC.md`) and said: "continue and use this
+new plan for the future of the business". On the same day, seeing the old rules conflict with it,
+he said: "not all rules are meant to not be broken. We can break those rules. Now it's time to do
+that." What changes, each as the plan's section 0.5 records it:
+
+- The buyer is a wholesale distributor or a maker selling to businesses, not an A/C shop or an
+  Amazon or Shopify brand. Hubricon is infrastructure, its engine is Hubris, and the card is
+  charged when the first $1,000 is proven, not when the first sealed call is delivered.
+- Hagen books a Google Meet on a cold call, and "See my numbers" may offer one after the numbers.
+  The software builds the lead list. The software sends no text messages.
+- The home-page standard below (one button, the word caps, the reel and the card-saved band) is
+  replaced by the plan's section 14.1, and the green and red marks by its section 9.2: no red and
+  no green anywhere. Each is changed, with its test, in the task that rebuilds it (tasks 6 and 10).
+- The build runs on `build/hubris-distributors`; Claude merges task pull requests into it and never
+  into `main`. TEST_MODE stays on until Hagen flips it.
+
+What does not change: the honesty rules, client data out of git, one client's data never advising
+another without the consent the terms name, and nothing sent, spent, merged to `main` or changed in
+production without Hagen's yes.
 
 ## Non-negotiables
 

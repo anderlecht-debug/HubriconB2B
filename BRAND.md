@@ -9,6 +9,24 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-12-02: the engraved world, and no red or green
+
+The design system is now section 9 of `docs/build/SPEC.md`, on the same paper, ink, blue and
+three typefaces as today. What changes:
+
+- **No red and no green anywhere.** A problem is shown by texture and words, so blue stays the only
+  colour the eye goes to, and it always means money. A landed call gets a ✓ in the blue, a missed
+  one a ✗ in ink, and the card-saved tick is ink. This replaces the green and red of 30 November
+  (the section below); `--hit` and `--miss` leave the stylesheet in task 6, with the visuals test.
+- **Engraving on things of value only:** the tree, seals and money. The rosette (one per sealed
+  call, drawn from its seal), the Hubricon band, and the seal mark (the Range H, engraved, in a
+  ring reading HUBRICON and SEALED). The plain Range H stays the logo.
+- **The world tree** (the Tapestry) is the home of the owner app: roots are the infrastructure,
+  the trunk is Hubris, the branches are accounts.
+- **Hubris's voice:** first person, short, a name, a dollar figure and a date in almost every line;
+  called, sealed, landed, missed, the verdict; never the word "AI".
+- **The home page** is rebuilt to the plan's section 14.1; the v4 caps below give way to it.
+
 ## Amended by the founder, 2026-11-30 (latest): the mark is the Range H
 
 Hagen Simmons, 30 November 2026, verbatim: "improve the logo, Right now its not memorable, but I don't

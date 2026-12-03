@@ -1,0 +1,171 @@
+# Tasks
+
+The build order of `docs/build/SPEC.md` section 16, split into sub-tasks that each ship one working
+thing in one pull request into `build/hubris-distributors`. A task passes when all its checks pass
+and the "Done means" list of each section it names is true. Status is one of failing, passing or
+blocked.
+
+## 1a. The spec, the state files and the founder's amendments
+Status: failing
+Spec: sections 0, 0.5, 2, 3, 17
+Branch: build/task-1a-spec
+Checks:
+- [ ] `docs/build/SPEC.md` is the founder's document, word for word
+- [ ] TASKS, PROGRESS, DECISIONS and HAGEN exist in `docs/build/`
+- [ ] Section 0 re-checked against the code; corrections in DECISIONS.md
+- [ ] "Amended by the founder, 2026-12-02" in CLAUDE.md, HUBRICON_SPEC.md, BRAND.md and docs/agents/CONTEXT.md; SPEC.md first in CLAUDE.md's reading order
+- [ ] npm test is green
+Notes:
+
+## 1b. TEST_MODE
+Status: failing
+Spec: section 3
+Branch: build/task-1b-test-mode
+Checks:
+- [ ] One `TEST_MODE` setting, on unless set to exactly "off"; `lib/test_mode.js` and the engine read the same value
+- [ ] With it on, every outgoing email goes to FOUNDER_EMAIL, Stripe refuses a live key, COLD_DRY_RUN stays on
+- [ ] A test for each of the three
+- [ ] npm run check is green
+Notes:
+
+## 1c. Henderson Supply, the made-up distributor, and init.sh
+Status: failing
+Spec: section 6 ("Sample data", "Henderson Supply, exactly")
+Branch: build/task-1c-henderson
+Checks:
+- [ ] `scripts/fixtures/henderson/make.mjs` writes every MADE-UP file and a golden file of planted answers, built on Monday 30 November 2026
+- [ ] Every planted fact in the section 6 table is in the files, each with a test that finds it in the raw rows
+- [ ] Running it twice gives byte-identical files
+- [ ] `scripts/init.sh` runs npm ci, npm run hooks, the Henderson script and npm test from a clean checkout
+Notes:
+
+## 1d. The golden-path test
+Status: failing
+Spec: section 1 (the golden path)
+Branch: build/task-1d-golden-path
+Checks:
+- [ ] `scripts/golden-path.test.mjs` walks the eight steps on Henderson Supply
+- [ ] Each step not built yet is skipped with the task that builds it named; nothing built is skipped
+- [ ] npm test is green
+Notes:
+
+## 2. Importer and first-run mode
+Status: failing
+Spec: sections 6, 7.1
+Checks:
+- [ ] Henderson's export in three shapes (accounting CSV, plain spreadsheet, statement photo) lands as the same contract rows
+- [ ] First-run returns the stacked total and ranked finds in under ten seconds
+- [ ] A file missing a column gets the plain-sentence ask
+Notes:
+
+## 3. Infrastructure savings and defense
+Status: failing
+Spec: sections 7.2, 7.3
+Checks:
+- [ ] Each module finds the answer planted in Henderson's data
+- [ ] A module with missing inputs stays silent
+- [ ] A stopped tool charge is credited in full
+Notes:
+
+## 4. Attack and outreach
+Status: failing
+Spec: sections 7.4, 7.6, 8
+Checks:
+- [ ] The planted slipping and lapsed accounts are found and ranked
+- [ ] Cross-sell suggestions are produced
+- [ ] Email routes to Hagen in test mode; the share button opens a prepared message
+- [ ] Each house rule has a test that it cannot be broken
+Notes:
+
+## 5. Seal, grade, rosettes, billing, agent
+Status: failing
+Spec: sections 5, 7.5, 7.7, 7.8, 9.3
+Checks:
+- [ ] A call is sealed before its action and the existing verifier passes
+- [ ] The same seal always draws the same rosette; a changed call draws a different one
+- [ ] Each grading rule has a test
+- [ ] Crossing $1,000 fires exactly one Stripe test charge and starts the subscription
+- [ ] Pause, cancel and failed-card recovery work
+- [ ] A new file or order triggers the agent; one client's failure does not stop another's
+Notes:
+
+## 6. Design system and the tree's still frame
+Status: failing
+Spec: sections 9, 10.2
+Checks:
+- [ ] Tokens and fonts come from the repo; no red or green anywhere (visuals test rewritten)
+- [ ] Still-frame screenshots at all three levels of detail in `docs/review/`, noted in HAGEN.md
+- [ ] The still frame's checklist (section 10.2) passes; nothing from the avoid list appears
+Notes:
+
+## 7. Owner app
+Status: failing
+Spec: sections 10, 9.5
+Checks:
+- [ ] Section 10's "Done means" list is true, apart from motion
+Notes:
+
+## 8. The Forest
+Status: failing
+Spec: section 12
+Checks:
+- [ ] Section 12's "Done means" list is true
+Notes:
+
+## 9. List engine and caller dashboard
+Status: failing
+Spec: section 13
+Checks:
+- [ ] Section 13's "Done means" list is true
+Notes: start from `lib/call_log.js` on `auto/2026-11-30-call-log-want`.
+
+## 10. Website, See my numbers, booking, demo mode
+Status: failing
+Spec: sections 14.1 to 14.4
+Checks:
+- [ ] Section 14's "Done means" list is true, apart from the course
+Notes:
+
+## 11. Buyer ordering page, part one
+Status: failing
+Spec: section 11
+Checks:
+- [ ] Section 11's "Done means" list is true
+Notes:
+
+## 12. Golden path
+Status: failing
+Spec: section 1
+Checks:
+- [ ] The whole golden-path test passes in test mode
+Notes:
+
+## 13. Connect your LLM
+Status: failing
+Spec: section 15
+Checks:
+- [ ] Section 15's "Done means" list is true
+Notes:
+
+## 14. Education
+Status: failing
+Spec: section 14.5
+Checks:
+- [ ] The old courses are archived; The Account Rhythm is complete with its spreadsheet; the other five are written
+Notes:
+
+## 15. Buyer ordering part two, and The Audience
+Status: failing
+Spec: sections 11, 10.6
+Checks:
+- [ ] Standing orders, and invoices and notifications to both sides, work
+- [ ] A buyer books from their ordering link, and the booking appears on the path
+Notes:
+
+## 16. The tree's motion
+Status: failing
+Spec: section 10.2
+Checks:
+- [ ] Starts only when HAGEN.md shows the still frame approved
+- [ ] Every animation in the motion table plays on its real event; the reduced-motion version works
+Notes:

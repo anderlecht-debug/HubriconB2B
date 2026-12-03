@@ -15,6 +15,16 @@ This doc is the source of truth for the Hubricon rebuild. Where it and the repo 
 - **Open decisions** are the only blanks; leave a marked `TODO` in code rather than guessing.
 - **Done, phase 1:** one landing page that states the offer, plays the one video, shows the public-data proof with the Monte Carlo animation, and books a call, responsive, no placeholder copy. Explicitly out of phase 1: `/learn`, the portal scoreboard, `results.html` and `intake.html`, those come after the landing page is live. Build the Monte Carlo against its sample JSON so the page is finishable before the case study brand is chosen.
 
+## Amended by the founder, 2026-12-02
+
+The newest direction is `docs/build/SPEC.md`, the master build plan for wholesale distributors.
+Where this document and it disagree, it wins (the honesty rules still override both). The buyer is
+a distributor or a maker selling to businesses; the pitch is "We find the money you're losing and
+build the system that keeps it. You pay nothing until we've made you $1,000."; the card is saved at
+$0 and charged once the first $1,000 is proven; a cold call books a same-day Google Meet; and the
+home page is rebuilt to the plan's section 14.1. The sections below describe earlier offers and
+stay for the record.
+
 ## Amended by the founder (2026-10-01)
 
 Decided by Hagen Simmons after the first build of the landing page, in his words, and carried through the repo. Where these lines and a line below disagree, these win. The honesty rails above are unchanged.
