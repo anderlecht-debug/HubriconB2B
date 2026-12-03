@@ -234,18 +234,19 @@ export function build() {
   for (let d = "2025-06-05"; d <= FIXED_DAY; d = plus(d, 0)) {
     // the ordering app, the rent and the insurance, each month
     bank.push({ date: d, desc: "FRESHO PTY LTD SUBSCRIPTION", cents: -49900 });
-    bank.push({ date: plus(d, -4), desc: "TRINITY INDUSTRIAL PARK RENT", cents: -820000 });
+    bank.push({ date: plus(d, -4), desc: "TRINITY INDUSTRIAL PARK RENT", cents: -320000 });
     bank.push({ date: plus(d, 5), desc: "TEXAS MUTUAL INS PREMIUM", cents: -61500 });
     const [y, m] = d.split("-").map(Number);
     d = `${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}-05`;
   }
   for (let d = "2025-06-06"; d <= FIXED_DAY; d = plus(d, 14)) {
-    bank.push({ date: d, desc: "GUSTO PAYROLL NET", cents: -2860000 });
-    bank.push({ date: d, desc: "GUSTO PAYROLL TAX", cents: -690000 });
+    bank.push({ date: d, desc: "GUSTO PAYROLL NET", cents: -460000 });
+    bank.push({ date: d, desc: "GUSTO PAYROLL TAX", cents: -110000 });
   }
-  for (let d = "2025-06-03"; d <= FIXED_DAY; d = plus(d, 7)) bank.push({ date: d, desc: "WEX FLEET FUEL", cents: -Math.round(140000 + r() * 30000) });
+  for (let d = "2025-06-03"; d <= FIXED_DAY; d = plus(d, 7)) bank.push({ date: d, desc: "WEX FLEET FUEL", cents: -Math.round(30000 + r() * 10000) });
   bank.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.desc.localeCompare(y.desc)));
-  let balance = 18500000;
+  // a distributor this size: about $21,000 a month of gross profit, and costs sized to it
+  let balance = 8500000;
   const bankRows = bank.filter((b) => b.date >= "2025-06-01" && b.date <= FIXED_DAY).map((b) => { balance += b.cents; return [b.date, b.desc, usd(b.cents), usd(balance)]; });
   const bankCsv = csv(["Posting Date", "Description", "Amount", "Balance"], bankRows.reverse());
 
@@ -255,7 +256,7 @@ export function build() {
     tools: [{ name: "Fresho", monthly_usd: 499, does: "buyer ordering" }],
     order_entry: { hours_a_day: 3, hourly_usd: 20, minutes_per_order: 5 },
     delivery: { cost_per_drive_minute_usd: 1.1, round_trip: true },
-    rebates: [{ supplier: "GULF COAST POULTRY", quarter_threshold_usd: tier / 100, rate: rebateRate }],
+    rebates: [{ supplier: "GULF COAST POULTRY", quarter_threshold_usd: tier / 100, rate: rebateRate, since: "2026-04-01" }],
     house_rules: { max_raise_without_asking_pct: 5, top_accounts_heads_up: 5, win_back_discount_cap_pct: 10, max_messages_per_buyer_per_week: 1 },
     accounts: accounts.map((a) => ({ name: a.name, no: a.no, kind: a.kind, terms_days: 30, drive_minutes: a.drive, email: a.email, phone: a.phone })),
   };

@@ -24,7 +24,8 @@
     {
       "supplier": "GULF COAST POULTRY",
       "quarter_threshold_usd": 39000,
-      "rate": 0.02
+      "rate": 0.02,
+      "since": "2026-04-01"
     }
   ],
   "house_rules": {

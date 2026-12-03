@@ -2,6 +2,13 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-02 · task 3 passing · defense and infrastructure savings
+Verified: lib/defense.test.mjs on Henderson: the three accounts on 2025 prices (within 15% of the
+  planted $659 a month), the two small drops, Northside, the 2026 Q3 poultry rebate never credited,
+  fryer oil up 6% on Nov 2, Fresho a $5,988-a-year takeover and, once cancelled, credited in full;
+  hours saved measured; every module silent without its inputs; npm test 794
+Next: task 4, attack and outreach (slipping, lapsed, cross-sell, the share button, house rules)
+
 2026-12-02 · task 2 passing · 2b, first-run mode: the finds, the stacked range, the cost of waiting
 Verified: lib/firstrun.test.mjs on Henderson: exactly the planted finds (Acme 9 days late, Blue Door
   lapsed, the three on old prices, Northside slow), none for Joe's or Marigold; $27,000 to $61,000 a
