@@ -12,6 +12,7 @@ most:
 
 from __future__ import annotations
 
+from .. import test_mode
 import os
 
 
@@ -74,7 +75,8 @@ def domain_daily_cap() -> int:
 
 
 def dry_run() -> bool:
-    return _b("COLD_DRY_RUN", True)
+    # TEST_MODE keeps cold email in dry run whatever COLD_DRY_RUN says (test_mode.py)
+    return _b("COLD_DRY_RUN", True) or test_mode.is_test_mode()
 
 
 def teardown_ttl_days() -> int:

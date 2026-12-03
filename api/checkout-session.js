@@ -1,3 +1,4 @@
+import { stripeEnv, stripeKey } from "../lib/test_mode.js";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import { handleCheckoutSession } from "../lib/checkout_routes.js";
@@ -25,8 +26,8 @@ import { handleCheckoutSession } from "../lib/checkout_routes.js";
  */
 export function GET(request) {
   return handleCheckoutSession(request, {
-    env: process.env,
-    makeStripe: () => new Stripe(process.env.STRIPE_SECRET_KEY),
+    env: stripeEnv(process.env),
+    makeStripe: () => new Stripe(stripeKey(process.env)),
     makeDb: () => createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
     }),

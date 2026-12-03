@@ -1,3 +1,4 @@
+import { stripeEnv, stripeKey } from "../lib/test_mode.js";
 import Stripe from "stripe";
 import { handleCheckout } from "../lib/checkout_routes.js";
 
@@ -25,7 +26,7 @@ import { handleCheckout } from "../lib/checkout_routes.js";
  */
 export function POST(request) {
   return handleCheckout(request, {
-    env: process.env,
-    makeStripe: () => new Stripe(process.env.STRIPE_SECRET_KEY),
+    env: stripeEnv(process.env),
+    makeStripe: () => new Stripe(stripeKey(process.env)),
   });
 }

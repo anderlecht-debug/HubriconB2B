@@ -56,3 +56,11 @@ def _no_network(monkeypatch):
     monkeypatch.setattr(discovermod.subprocess, "run", refuse)
     monkeypatch.setattr(discovermod, "_open", refuse)
     monkeypatch.setattr(sheetmod.urllib.request, "urlopen", refuse)
+
+
+@pytest.fixture(autouse=True)
+def _live_paths(monkeypatch):
+    """The suite tests the live paths: a prospect that clears every gate, a charge, an email. TEST_MODE
+    (test_mode.py) is on by default everywhere else, so here it is off unless a test turns it on;
+    tests/test_test_mode.py tests test mode itself."""
+    monkeypatch.setenv("TEST_MODE", "off")

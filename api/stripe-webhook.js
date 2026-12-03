@@ -1,3 +1,4 @@
+import { stripeEnv, stripeKey } from "../lib/test_mode.js";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import { handleStripeEvent } from "../lib/stripe_events.js";
@@ -18,17 +19,19 @@ import { handleStripeEvent } from "../lib/stripe_events.js";
  * session never arrives here without them.
  */
 export async function POST(request) {
+  // in TEST_MODE only a Stripe test key is used (lib/test_mode.js)
+  const env = stripeEnv(process.env);
   const missing = [
     "STRIPE_SECRET_KEY",
     "STRIPE_WEBHOOK_SECRET",
     "SUPABASE_URL",
     "SUPABASE_SERVICE_ROLE_KEY",
-  ].filter((name) => !process.env[name]);
+  ].filter((name) => !env[name]);
   if (missing.length > 0) {
     return new Response(`Server not configured: missing ${missing.join(", ")}`, { status: 500 });
   }
 
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+  const stripe = new Stripe(env.STRIPE_SECRET_KEY);
   const signature = request.headers.get("stripe-signature");
   const payload = await request.text();
 
@@ -49,7 +52,7 @@ export async function POST(request) {
     { auth: { persistSession: false } }
   );
 
-  const failure = await handleStripeEvent(event, { db, stripe, env: process.env });
+  const failure = await handleStripeEvent(event, { db, stripe, env });
   if (failure) {
     // 500 makes Stripe retry later rather than dropping the event.
     return new Response(failure, { status: 500 });

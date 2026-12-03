@@ -6,6 +6,7 @@ ALERT_FROM must be a sender on a domain verified in Resend.
 """
 
 from .dates import nopad
+from . import test_mode
 import json
 import os
 import sys
@@ -26,6 +27,10 @@ def send_email(to: str, subject: str, text: str, html: str | None = None,
                sender: str | None = None, reply_to: str | None = None) -> bool:
     key = os.environ.get("RESEND_API_KEY")
     if not key or not to:
+        return False
+    # TEST_MODE: to FOUNDER_EMAIL, naming who it was meant for; with none set, nothing is sent
+    to, subject = test_mode.route_email(to, subject)
+    if not to:
         return False
     payload = {
         "from": sender or os.environ.get("ALERT_FROM", "Hubricon <alerts@hubricon.com>"),
