@@ -155,6 +155,14 @@ branch `mcp/four` built it again inside `lib/mcp/moves.js`, with money owed by a
 and `money_moves`; when the two met, the graded one was kept, #27's typed input (names and amounts
 typed in) and its https-only pay link carried into it, and `lib/mcp/money.js` moved to `archive/`.
 
+**1.10.0 (2026-12-01), the checks.** Three tools from the books Hagen chose (docs/offer/CHECKS.md
+maps all forty): `every_check` runs eleven checks on the files on hand (lib/checks.js) and says,
+for each, what it found with its lines, that it ran clean, or the file or number it needs; a
+payment made twice and a job billed at many prices carry a proposal checked like `money_moves`'.
+`check_a_deal` gives a job's cash floor and full-cost floor and its days to cash, and
+`can_i_afford_this` weighs a big payment against the owner's worst month (lib/deal.js). One
+prompt, `run_every_check`. Not yet graded by a fresh grader.
+
 ## The idea in one paragraph
 
 A card-plan client who already uses an AI (Claude, ChatGPT, Cursor) connects that AI to
