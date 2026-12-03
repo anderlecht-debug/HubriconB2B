@@ -17,7 +17,11 @@ three typefaces as today. What changes:
 - **No red and no green anywhere.** A problem is shown by texture and words, so blue stays the only
   colour the eye goes to, and it always means money. A landed call gets a ✓ in the blue, a missed
   one a ✗ in ink, and the card-saved tick is ink. This replaces the green and red of 30 November
-  (the section below); `--hit` and `--miss` leave the stylesheet in task 6, with the visuals test.
+  (the section below). `--hit` and `--miss` left the stylesheet on 2026-12-03 (task 6a), and
+  `scripts/visuals.test.mjs` fails any red or green value in the stylesheet or a served file.
+- **Engraving lines** have three tokens beside `--line-hair`: `--line-fine` 0.5px for hatching,
+  `--line-branch` 1px for branches, `--line-trunk` 1.5px for the trunk and roots, all in ink.
+- **Motion has no bounce or overshoot:** `--ease-out` everywhere (the card-saved tick's pop too).
 - **Engraving on things of value only:** the tree, seals and money. The rosette (one per sealed
   call, drawn from its seal), the Hubricon band, and the seal mark (the Range H, engraved, in a
   ring reading HUBRICON and SEALED). The plain Range H stays the logo.

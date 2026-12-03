@@ -152,13 +152,23 @@ Checks:
 - [x] A due call whose files do not yet reach the end of its thirty days waits, and is graded and sealed once when they do
 Notes: re-measuring a graded call every month ("it has to last", section 7.5) is not built yet; it belongs with the monthly proven total (section 7.7).
 
-## 6. Design system and the tree's still frame
+## 6a. Design system: the tokens, and no red or green
+Status: passing
+Spec: section 9.2
+Checks:
+- [x] Tokens and fonts come from the repo; no red or green anywhere (visuals test rewritten: scripts/visuals.test.mjs reads every colour in the stylesheet and in every file the site serves, by hue)
+- [x] A landed call's ✓ is blue, a missed call's ✗ is ink, the card-saved tick is ink
+- [x] The engraving line tokens (`--line-fine`, `--line-branch`, `--line-trunk`) are in assets/hubricon.css
+- [x] No timing curve bounces or overshoots
+Notes: split from task 6 on 2026-12-03, so the tree's still frame is its own pull request.
+
+## 6b. The tree's still frame
 Status: failing
 Spec: sections 9, 10.2
 Checks:
-- [ ] Tokens and fonts come from the repo; no red or green anywhere (visuals test rewritten)
 - [ ] Still-frame screenshots at all three levels of detail in `docs/review/`, noted in HAGEN.md
 - [ ] The still frame's checklist (section 10.2) passes; nothing from the avoid list appears
+- [ ] Drawing Henderson Supply twice gives the same SVG
 Notes:
 
 ## 7. Owner app

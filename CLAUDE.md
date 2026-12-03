@@ -69,9 +69,9 @@ production without Hagen's yes.
   "called" above the fold; and between them, since the founder's "yes follow the recommendation"
   the same day, one band with a still of /start's card-saved screen, built by lib/start.js from
   the made-up bank file on a fixed day, capped at 77 words of its own. The tests hold all of it.
-- **Colour.** Blue is money and the leak. Since 2026-11-30 ("you can add colors if they make
-  sense") a green (`--hit`) and a red (`--miss`) mark a call that landed or missed, and the
-  card saved on /start; nothing else is ever green or red (`BRAND.md`).
+- **Colour.** Blue is money and the leak. No red and no green anywhere (the master build plan's
+  section 9.2, 2026-12-02, replacing the green and red marks of 2026-11-30): a landed call's ✓
+  is blue, a missed call's ✗ is ink, the card-saved tick is ink (`BRAND.md`).
   Every other section lives on the page under its tab: Proof is
   `/case-study`, How it works is `/how-it-works`, The offer is `/offer`, Education is `/learn`,
   Trust opens the pages that say it. No results wall and no Results tab until a client's dated
