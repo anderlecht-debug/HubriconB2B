@@ -2,6 +2,11 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-02 · 2a passing · the importer: any invoice export to the four-column contract
+Verified: lib/importer.test.mjs, Henderson's 7,195 lines in three shapes give identical contract
+  rows; a copy one line short does not tie; a missing column is asked for by name; npm test 784
+Next: 2b, first-run mode
+
 2026-12-02 · task 1 passing · 1d, the golden-path test, eight steps as todos naming their tasks
 Verified: npm test 633 pass, 8 todo
 Next: task 2, the importer and first-run mode
