@@ -2,6 +2,11 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-02 · 5a passing · the rosette, a woven guilloché drawn from a call's seal fingerprint
+Verified: lib/rosette.test.mjs (same seal, same rosette; a changed call, a different one; landed
+  carries the blue thread); looked at in Edge headless, two fingerprints side by side, ink and landed
+Next: 5b, sealing and grading a distributor's call
+
 2026-12-02 · task 4 passing · attack and outreach
 Verified: lib/attack.test.mjs on Henderson: Acme slipping and Blue Door lost, ranked; Marigold won
   back; Joe's Diner offered fryer oil; a win credited above the own-history come-back rate; email to
