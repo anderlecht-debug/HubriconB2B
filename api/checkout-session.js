@@ -13,8 +13,8 @@ import { handleCheckoutSession } from "../lib/checkout_routes.js";
  *     200 { status: "expired" }
  *
  * "paid" means the card is saved (Checkout runs in setup mode: no subscription
- * exists until go-live). `charged` is false: the card is charged $1,000 the day
- * the client's first sealed call is delivered (lib/checkout.js), not at checkout.
+ * exists until go-live). `charged` is false: the card is charged $1,000 once
+ * $1,000 is proven on the client's own files (lib/checkout.js), not at checkout.
  *     404 { error: "not_found" }    unknown or malformed session id
  *     503 / 502 { error, message }  status cannot be checked right now
  *

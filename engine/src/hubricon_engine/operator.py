@@ -1384,14 +1384,12 @@ class Pass:
         stamp and a stamped row is never tried again."""
         from . import golive, selfserve
         company = c.get("company_name") or c["contact_email"]
-        # Go-live never came (the deadline, or a card declined every day): the
+        # Go-live never came because the card was declined every day: the
         # short letter that says so, with the standing export offer (golive.py).
-        expired_days = golive.DEADLINE_DAYS if golive.expired(self.db, c["id"]) else None
         declined_days = golive.RETRY_DAYS if golive.declined_out(self.db, c["id"]) else None
-        short = expired_days or declined_days
+        short = declined_days
         if self.dry:
-            subject = (selfserve.DECLINED_OUT_SUBJECT if declined_days else
-                       selfserve.EXPIRED_SUBJECT if expired_days else selfserve.EXIT_SUBJECT)
+            subject = selfserve.DECLINED_OUT_SUBJECT if declined_days else selfserve.EXIT_SUBJECT
             self.say(f"[dry] {company}: the card plan ended. Nothing is voided or refunded; the exit letter "
                      f"“{subject}” would go" + ("." if short else " with the full export."))
             return
@@ -1401,7 +1399,6 @@ class Pass:
                 return
             if short:
                 subject, blocks = billing.self_serve_exit_letter(None, (None, []), charged=False,
-                                                                 expired_days=expired_days,
                                                                  declined_days=declined_days)
             else:
                 try:

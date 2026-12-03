@@ -31,7 +31,7 @@ const sections = [...page.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section>/g)].
 }));
 const band = (name) => sections.find((s) => s.band === name);
 const [beforePay, afterPay] = js.split("// ---- after payment ----");
-const PAY_LINE = "$1,000 a month. Your card is charged when your first sealed call arrives. Cancel online.";
+const PAY_LINE = "$1,000 a month. Your card is charged once $1,000 is proven on your own numbers. Cancel online.";
 const TUNE_UP = { jobs: [{ name: "A/C tune-up", price: "89", perMonth: "120" }, { name: "Service call", price: "79", perMonth: "60" }], share: "60" };
 
 function filesFrom(...names) {
@@ -166,7 +166,8 @@ test("nothing untrue: no client count, no refund, no guarantee, no clock, no sca
   // the files named are the files that read today: a bank's CSV, Shopify, Amazon, or typed numbers
   const offered = text(["arrive", "numbers", "paid", "stack"].map((x) => band(x).body).join(" "));
   assert.doesNotMatch(offered, /QuickBooks|Jobber|Housecall|ServiceTitan|invoicing export|\bPDF\b|\bOFX\b|\bQFX\b/i);
-  assert.doesNotMatch(page, /Paid on proof|proven/i);
+  // "proven" only as the charge term (when the card is charged), never as a claimed result
+  assert.doesNotMatch(page.replace(/(once|until) \$1,000 is proven/g, ""), /Paid on proof|proven/i);
 });
 
 test("the only things typed are the five numbers and a store's cost share; Stripe collects the email", () => {
@@ -325,7 +326,7 @@ test("the checkout contract, built to exactly", () => {
   assert.match(afterPay, /answer\.email/);
   assert.match(afterPay, /if \(kept && params\.has\("session_id"\)\) history\.replaceState\(null, "", location\.pathname\);/);
   assert.match(afterPay, /report_type: type/);
-  assert.match(afterPay, /\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidBank;\s*setLine\("paid-line-1", "Send your file now\. Your card is charged the day your first sealed call is delivered\."\);/);
+  assert.match(afterPay, /\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidBank;\s*setLine\("paid-line-1", "Send your file now\. Your card is charged once \$1,000 is proven on your own numbers\."\);/);
   assert.match(band("paid").body, /<h3>What happens next<\/h3>/);
   // after payment a dropped file IS sent, so the zone stops saying it is not
   assert.match(afterPay, /zone\("A \.csv file\. A file dropped here is sent to your own Hubricon upload\."\);/);
@@ -648,31 +649,32 @@ test("what goes out on repeat: the recurring charges a call can act on plus card
   assert.equal(late.upcoming[0].date, "2026-02-28");
 });
 
-test("the card-saved screen: his own reading as where we start, $0 today, and the day the first call is due", () => {
+test("the card-saved screen: his own reading as where we start, $0 today, and charged once $1,000 is proven", () => {
   const offer = JSON.parse(read("data/offer.json"));
   assert.equal(start.FEE_MONTHLY_USD, offer.monthly_fee_usd, "the fee is data/offer.json's");
-  assert.equal(start.FIRST_CALL_DAYS, checkout.GOLIVE_DEADLINE_DAYS, "the days a first call has are the checkout's");
+  assert.equal(checkout.MONTHLY_FEE_USD, start.FEE_MONTHLY_USD, "and the checkout's");
   const bankOf = (f) => start.bankModel({ name: f, parsed: start.readExport(f, bankFile(f)).parsed });
   const savedAt = Date.UTC(2026, 10, 30, 15, 0);           // 30 Nov 2026
-  const w = start.paidModel({ bank: bankOf("MADE-UP-chase-checking.csv"), savedAt, today: new Date(savedAt), timeZone: "America/Chicago" });
+  const w = start.paidModel({ bank: bankOf("MADE-UP-chase-checking.csv"), today: new Date(savedAt) });
   assert.equal(w.head, start.HEADLINES.paidCall);
   assert.ok(wordCount(w.head) <= 8);
   assert.equal(w.flag, "Card saved · $0 charged today", "checkout saves the card and charges nothing");
-  assert.equal(w.dueOn, "December 14", "checkout + 14 days");
-  assert.match(w.rail[2].k, /December 14$/);
-  assert.match(w.noCall, /^No sealed call by December 14: nothing is charged, and the plan ends\.$/);
+  assert.deepEqual(w.rail.map((r) => r.k), ["Card saved", "Send your file", "Your first sealed call", "Charged once $1,000 is proven"]);
+  assert.match(w.rail[2].v, /A call alone charges nothing\.$/);
+  assert.match(w.rail[3].v, /Then \$1,000 a month\.$/);
+  assert.ok(!("dueOn" in w) && !("noCall" in w), "no deadline: the card waits for $1,000 proven");
   assert.equal(w.year.figure, "$46,166", "the year leads: it is more than a year of the fee");
   assert.match(w.year.sub, /From your file\./);
   assert.equal(w.first.what, "Lone Star Fleet Ins · $612 → $668");
   assert.equal(w.first.worth, "$56 a month");
   assert.ok(w.more.length >= 1 && w.upcoming.rows.length >= 1);
   // a small file: the year is below a year of the fee, so the first call leads instead
-  const small = start.paidModel({ bank: bankOf("MADE-UP-capital-one-card.csv"), savedAt, today: new Date(savedAt) });
+  const small = start.paidModel({ bank: bankOf("MADE-UP-capital-one-card.csv"), today: new Date(savedAt) });
   assert.equal(small.year, null);
   // nothing kept, nothing invented
-  assert.equal(start.paidModel({ savedAt }), null);
-  // the page never prints a guarantee, a refund or a result here
-  const all = JSON.stringify(w);
+  assert.equal(start.paidModel({}), null);
+  // the page never prints a guarantee, a refund or a result here (the charge rule is a term, not a result)
+  const all = JSON.stringify(w).replace(start.CHARGED_ONCE, "");
   for (const bad of [/guarantee/i, /refund/i, /proven/i, /you will save/i]) assert.doesNotMatch(all, bad);
 });
 
@@ -696,13 +698,10 @@ test("what goes out on repeat leaves out taxes, a card's own bill, a plan that s
   assert.deepEqual(m.upcoming.map((u) => u.payee), ["Oak Plaza LLC Rent"], "a plan that stopped is never listed as coming out");
 });
 
-test("the first call's deadline is the server's, in the buyer's own time zone, and the charge is the day the call reaches him (red team, R3-R4)", () => {
+test("the card-saved screen names no deadline and no charge for a call: the card waits for $1,000 proven (red team, R3-R4)", () => {
   const bm = start.bankModel({ name: "x.csv", parsed: start.readExport("x.csv", bankFile("MADE-UP-chase-checking.csv")).parsed });
-  // a Texas evening checkout: the card saved 2026-12-01 03:00 UTC is 30 Nov, 9 pm in Dallas
-  const dueAt = new Date(Date.UTC(2026, 11, 1, 3) + 14 * 86400000).toISOString();
-  const w = start.paidModel({ bank: bm, dueAt, savedAt: Date.UTC(2026, 11, 3), timeZone: "America/Chicago" });
-  assert.equal(w.dueOn, "December 14", "the server's deadline, read in Dallas, not this browser's first sight of paid");
-  assert.match(w.rail[2].v, /is charged the day it reaches you\.$/);
+  const w = start.paidModel({ bank: bm, today: new Date(Date.UTC(2026, 11, 3)) });
+  assert.doesNotMatch(JSON.stringify(w), /charged the day|reaches you\.|\bby (January|February|March|April|May|June|July|August|September|October|November|December) \d/);
   assert.match(w.first.worth ?? "", /a month$/);
   assert.doesNotMatch(JSON.stringify(w), /on your list\.|that day\./);
 });

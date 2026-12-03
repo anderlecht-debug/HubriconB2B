@@ -478,7 +478,7 @@ owner's bank CSV first, his five typed numbers second, and a Shopify or Amazon e
 it, the rules above change in four places, and nowhere else:
 
 - **The button.** On /start the one button reads **Start my Record →** and opens Stripe's card
-  page (`POST /api/checkout`); under it, word for word: *$1,000 a month. Your card is charged when your first sealed call arrives. Cancel online.* It does not read "Book your call →"
+  page (`POST /api/checkout`); under it, word for word: *$1,000 a month. Your card is charged once $1,000 is proven on your own numbers. Cancel online.* It does not read "Book your call →"
   and does not go to `/apply`: there is no calendar and no booked call anywhere in the flow.
   After checkout the one button is the upload's own (**Send my files →** for a bank statement,
   **Send my Products file →** for Shopify, or **Open my upload page →** for Amazon). Every other
@@ -501,8 +501,8 @@ it, the rules above change in four places, and nowhere else:
   - what goes out on repeat a year, in giant blue (`repeatModel`), but only when it is at least a
     year of the fee (`yearLead`); otherwise the first call leads;
   - the first call as a card, with its payee, its dollars and the move;
-  - a four-step rail naming the day the first sealed call is due (checkout + 14 days) and that
-    $1,000 is charged that day;
+  - a four-step rail: card saved, send your file, the first sealed call (which charges nothing),
+    and the card charged once $1,000 is proven, with no deadline;
   - then the upload, the next 30 days of autopays "expected from your file's pattern", and the
     next calls on the list.
 
@@ -513,7 +513,7 @@ it, the rules above change in four places, and nowhere else:
   - a processor's own series, because its fees are counted once, as card fees;
   - anything that stopped before the file's end.
 
-  The due date is the server's own deadline (`first_call_by`), in the buyer's time zone. C is the
+  It names no date: there is no deadline, and the card waits for $1,000 proven. C is the
   plain upload screen in three cases:
   - nothing was kept (another device, or a reading over a day old);
   - the server says the card was charged;

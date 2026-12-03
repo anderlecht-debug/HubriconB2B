@@ -6,6 +6,6 @@
     "shopify",
     "amazon"
   ],
-  "charge_line": "Charged when your first sealed call arrives. Cancel online.",
-  "charge_line_note": "Checkout only saves the card (Stripe setup mode). The $1,000 monthly subscription is created when the client's first sealed call is delivered (`hubricon call`, go-live), so the first charge happens then. No delivered call within 14 days: nothing is ever charged. terms.html, the card plan. Since 29 Nov 2026."
+  "charge_line": "Charged once $1,000 is proven on your own numbers. Cancel online.",
+  "charge_line_note": "Checkout only saves the card (Stripe setup mode). The $1,000 monthly subscription is created once the client's graded calls since the card was saved have proven $1,000 on their own files (engine golive.py proven_total), so the first charge happens then. There is no deadline. terms.html, the card plan. Since 2 Dec 2026."
 }

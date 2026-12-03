@@ -10,7 +10,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { GOLIVE_DEADLINE_DAYS } from "../lib/checkout.js";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -29,16 +28,18 @@ test("neither page carries a note for the founder: its only comments are the bui
   assert.ok(read(".vercelignore").split("\n").includes("/docs"), "docs/ is never deployed");
 });
 
-test("the terms give the wait for the first call in the checkout's own days", () => {
+test("the terms charge the card once $1,000 is proven, as the engine does, with no deadline", () => {
   const t = words(terms);
-  assert.ok(t.includes(`If no sealed call reaches you within ${GOLIVE_DEADLINE_DAYS} days of checkout, nothing is ever charged and the plan ends.`));
-  assert.ok(words(privacy).includes(`within ${GOLIVE_DEADLINE_DAYS} days of checkout, the card is never charged`));
-  for (const day of t.matchAll(/(\d+) days of checkout/g)) assert.equal(Number(day[1]), GOLIVE_DEADLINE_DAYS);
+  assert.ok(words(privacy).includes("first once $1,000 is proven on your own numbers, then once a month. Until then the card is never charged."));
+  for (const page of [t, words(privacy)]) {
+    assert.doesNotMatch(page, /\d+ days of checkout|first sealed call is delivered|14-day/, "the old 14-day rule is gone");
+  }
   // the charge, in what happens, whatever Stripe does underneath
   for (const clause of [
     "Your card is saved at checkout, and nothing is charged that day.",
-    "The first $1,000 is charged on the day your first sealed call is delivered to you.",
-    "If you cancel before your first sealed call is delivered, nothing is charged.",
+    "The first $1,000 is charged once the calls graded on your Record since that day have proven $1,000 between them",
+    "A call that lost money or could not be measured adds nothing. Delivering a call charges nothing.",
+    "If you cancel before $1,000 is proven, nothing is charged.",
     "the next charge stops: the month already paid for runs to its end",
     "If a charge fails, it is tried again over the following days, and you are emailed. If it still fails, the plan ends and nothing more is charged.",
   ]) assert.ok(t.includes(clause), `the terms no longer say "${clause}"`);

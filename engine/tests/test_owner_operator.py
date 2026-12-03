@@ -209,9 +209,9 @@ def test_an_owner_operator_with_nothing_proven_however_long_after_checkout_is_le
     # nothing is charged, nothing is expired and Stripe is never asked.
     monkeypatch.delenv("STRIPE_SECRET_KEY", raising=False)
     monkeypatch.setattr(billing, "_stripe", lambda *a, **k: pytest.fail("no Stripe call: nothing is proven"))
-    started = NOW - timedelta(days=golive.DEADLINE_DAYS * 3)
+    started = NOW - timedelta(days=42)
     db = _golive_db([_owner(retainer_started_at=_iso(started))], seals=[_seal_row()], moves=[_move()])
     p = operator.Pass(db, send=True, dry=False)
     p.golive()
-    assert db.rows("clients")[0]["status"] == "pending" and not golive.expired(db, "c1")
+    assert db.rows("clients")[0]["status"] == "pending"
     assert db.writes == [] and p.notes == [] and p.warnings == []

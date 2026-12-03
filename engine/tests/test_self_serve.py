@@ -233,10 +233,12 @@ def test_the_exit_letter_reads_true_with_a_stored_export_and_with_none():
             assert subject == selfserve.EXIT_SUBJECT and blocks[-1] == selfserve.EXIT_CLOSE
             assert "Profit Record" in text
             _no_old_words(subject + " " + text)
-    # Go-live never came: the short letter, as true.
-    subject, blocks = billing.self_serve_exit_letter(None, (None, []), charged=False, expired_days=14)
-    assert subject == selfserve.EXPIRED_SUBJECT and blocks[-1] == selfserve.EXIT_CLOSE
-    _no_old_words(subject + " " + _text(blocks))
+    # Go-live never came because the card was declined every day: the short letter, as true.
+    subject, blocks = billing.self_serve_exit_letter(None, (None, []), charged=False, declined_days=7)
+    assert subject == selfserve.DECLINED_OUT_SUBJECT and blocks[-1] == selfserve.EXIT_CLOSE
+    text = _text(blocks)
+    assert "first sealed call" not in text and "Your bank declined your first $1,000 charge" in text
+    assert not re.search(r"\b(refund|invoice|Managed Profit|Proving Month|\$6,000)\b", text, re.I)
 
 
 def test_a_card_client_who_leaves_before_go_live_is_told_nothing_was_charged(monkeypatch):

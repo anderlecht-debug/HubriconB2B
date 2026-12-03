@@ -19,7 +19,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import Stripe from "stripe";
 import { WEBHOOK_EVENTS } from "../lib/stripe_events.js";
-import { CARD_PRODUCT, GOLIVE_DEADLINE_DAYS, portalProblems } from "../lib/checkout.js";
+import { CARD_PRODUCT, portalProblems } from "../lib/checkout.js";
 
 const ENV_FILE = new URL("../.env", import.meta.url);
 
@@ -219,8 +219,8 @@ Then, from .env (values never go in chat or in the repo):
   2. GitHub (Settings → Environments → Production → secrets): replace
      STRIPE_SECRET_KEY with this account's key, so the hourly operator never
      reaches the old account, and add STRIPE_CHECKOUT_PRICE_ID, the price the
-     operator's go-live names when a store client's first sealed call is
-     delivered (without it that go-live refuses and nothing is charged):
+     operator's go-live names once a client's first $1,000 is proven
+     (without it that go-live refuses and nothing is charged):
        gh secret set STRIPE_CHECKOUT_PRICE_ID --env Production --body ${cardPrice.id}${managedProfit ? `
        node --env-file=.env -p process.env.STRIPE_SECRET_KEY | gh secret set STRIPE_SECRET_KEY --env Production
        gh secret set STRIPE_PRICE_ID --env Production --body ${price.id}` : ""}
@@ -241,9 +241,9 @@ Then, from .env (values never go in chat or in the repo):
      (business details, identity, bank account for payouts).
 
 The card plan only saves the card at checkout (Stripe setup mode). The $1,000
-monthly subscription is created when the client's first sealed call is
-delivered (\`hubricon call <client> --file move.json\`); a declined first charge
-is tried once a day for 7 days. No call delivered within ${GOLIVE_DEADLINE_DAYS} days
-of checkout: nothing is ever charged, and \`hubricon cancel <client>\` ends it sooner.
+monthly subscription is created once the client's graded calls have proven
+$1,000 on their own files (the operator's hourly pass, or \`hubricon golive <client>\`);
+a declined first charge is tried once a day for 7 days. There is no deadline:
+until then nothing is charged, and \`hubricon cancel <client>\` ends it.
 
 `);

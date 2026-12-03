@@ -173,7 +173,7 @@ export function labBlocks() {
   /* 11 · the close, and the dock */
   const fee = `$${n(offer.monthly_fee_usd)}`;
   const close = V.closeCard({ eyebrow: "The Profit Record", title: `Write the number down ${V.chip("first.")}`, sub: "Every move, with its dollars, before it goes live.",
-    button: { label: CALL.label, href: CALL.href, cta: "lab-close" }, ghost: { label: "Check a Record", href: "/verify" }, note: `${fee} a month. Charged when your first sealed call arrives. Cancel online.` });
+    button: { label: CALL.label, href: CALL.href, cta: "lab-close" }, ghost: { label: "Check a Record", href: "/verify" }, note: `${fee} a month. Charged once $1,000 is proven on your own numbers. Cancel online.` });
   const dock = V.dock({ label: CALL.label, href: CALL.href });
 
   /* 12 · the small parts */

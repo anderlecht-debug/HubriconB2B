@@ -4382,10 +4382,9 @@ def main():
                    help="day the cancel email arrived; the refund clock runs seven days from it (default: today)")
     p.set_defaults(fn=cmd_cancel)
 
-    p = sub.add_parser("golive", help="card plan: the first sealed call has been delivered, so make the $1,000 "
-                                      "monthly subscription and charge the first month (refuses, charging nothing, "
-                                      "unless a delivered call exists and every rule holds). It charges the day it "
-                                      "is run; `hubricon call` charges the day it delivers",
+    p = sub.add_parser("golive", help="card plan: once $1,000 is proven, make the $1,000 monthly subscription "
+                                      "and charge the first month (refuses, charging nothing and saying how much is "
+                                      "proven so far, until then). It charges the day it is run",
                        description=GOLIVE_HELP)
     p.add_argument("client")
     p.add_argument("--dry", action="store_true",
