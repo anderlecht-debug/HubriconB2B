@@ -2,6 +2,10 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-02 · task 1 passing · 1d, the golden-path test, eight steps as todos naming their tasks
+Verified: npm test 633 pass, 8 todo
+Next: task 2, the importer and first-run mode
+
 2026-12-02 · 1c passing · Henderson Supply of Dallas, the made-up distributor, and scripts/init.sh
 Verified: scripts/henderson.test.mjs finds every planted fact in the raw rows (Acme 9 days late,
   Joe's every 7 days with no fryer oil, Blue Door gone since June, Marigold's ten-week pause, three
