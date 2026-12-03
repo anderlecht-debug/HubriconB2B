@@ -2,6 +2,15 @@
 
 Read this before any task. It is the brief every agent on the team shares.
 
+## Amended by the founder, 2026-12-02
+
+This section is newer than everything below it. The founder's master build plan is
+`docs/build/SPEC.md`: the buyer is a wholesale distributor or a maker selling to businesses (Texas
+first), Hubricon is infrastructure with an engine called Hubris, the card is saved on the call and
+charged once the first proven dollars reach the fee, a good cold call ends in a same-day Google
+Meet, and the software builds the lead list. Agents read the plan before any task about the offer,
+the niche, the product or the design. The honesty rules still override it.
+
 ## Current state (27 Nov 2026)
 
 This section is newer than everything below it. Where the two disagree, this section wins.
