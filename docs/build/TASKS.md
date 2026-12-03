@@ -91,16 +91,39 @@ Checks:
 - [x] Each house rule has a test that it cannot be broken
 Notes: the scheduled run's learned rhythm (engine models/clv.py) is wired in task 5's agent; first-run's rule serves until then. The consented holdout of 7.6 waits for clients who consent.
 
-## 5. Seal, grade, rosettes, billing, agent
-Status: failing
-Spec: sections 5, 7.5, 7.7, 7.8, 9.3
+## 5a. The rosette
+Status: passing
+Spec: section 9.3
+Branch: build/task-5a-rosette
 Checks:
-- [ ] A call is sealed before its action and the existing verifier passes
-- [ ] The same seal always draws the same rosette; a changed call draws a different one
-- [ ] Each grading rule has a test
-- [ ] Crossing $1,000 fires exactly one Stripe test charge and starts the subscription
+- [x] The same seal always draws the same rosette; a changed call draws a different one (lib/rosette.test.mjs)
+- [x] A landed call carries the blue thread; a missed one stays ink
+Notes: woven guilloché bands; the inner band's density is refined in task 6's design pass.
+
+## 5b. Seal and grade a distributor's call
+Status: failing
+Spec: sections 7, 7.5
+Checks:
+- [ ] A find becomes a call sealed before its action, and the existing verifier passes
+- [ ] Each grading rule (never above the promise, nothing under $25, credited once, it has to last) has a test
+- [ ] The call's states (coming up, needs your yes, called, out, due, landed, missed, stopped) move only forward
+Notes:
+
+## 5c. The billing trigger
+Status: failing
+Spec: sections 5, 7.7
+Checks:
+- [ ] Crossing $1,000 proven fires exactly one Stripe test charge and starts the subscription
 - [ ] Pause, cancel and failed-card recovery work
-- [ ] A new file or order triggers the agent; one client's failure does not stop another's
+- [ ] data/offer.json, terms.html and their tests say "charged once $1,000 is proven"
+Notes:
+
+## 5d. The agent
+Status: failing
+Spec: section 7.8
+Checks:
+- [ ] A new file or order triggers the agent at once
+- [ ] One client's failure does not stop another's
 Notes:
 
 ## 6. Design system and the tree's still frame
