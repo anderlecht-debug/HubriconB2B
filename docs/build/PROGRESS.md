@@ -2,6 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 11a passing · Ordering rules and the buyer's link
+Verified: lib/ordering.test.mjs 8 pass, on Henderson Supply's invented invoices. Joe's Diner's usuals are its five
+  items of the last six months, most frequent first, each at the price Joe's last paid; its last order repeats at
+  those prices, without anything hidden or out of stock (and says what was left out); the one suggestion is
+  Hubris's cross-sell, "Places like yours also order fryer oil." An order placed at 3 p.m. on a Wednesday, past a
+  2 p.m. cut-off, arrives Monday and says Thursday moved. Five times the usual quantity asks "Did you mean 20?";
+  the same order within the hour asks "You placed this same order at 6:02 AM. Send it again?". A price the page
+  sends is never read. A placed order becomes invoice rows, one more order on Joe's branch. A buyer's link is
+  signed for one account: another account's name under it, a changed signature, a revoked or replaced link, or
+  ordering switched off all fail. npm test 952 pass, 0 fail
+Next: 11b, the ordering page
+
 2026-12-04 · 10e passing · Legal pages
 Verified: scripts/legal-pages.test.mjs 10 pass (4 new). The terms' card plan is the distributor offer: Hubris
   runs the accounts, the ordering page and the moves inside the house rules; the first $1,000 is charged once
