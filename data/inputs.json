@@ -4,6 +4,6 @@
     { "chip": "Bank CSV: date, description, amount", "read_by": "start", "marker": "bank" },
     { "chip": "Shopify", "read_by": "engine", "parsers": ["shopify_orders", "shopify_products"] },
     { "chip": "Amazon", "read_by": "engine", "parsers": ["business_report", "sku_economics"] },
-    { "chip": "or five prices, typed", "read_by": "start", "marker": "five" }
+    { "chip": "Invoice export: customer, date, product, amount", "read_by": "start", "marker": "invoice_lines" }
   ]
 }

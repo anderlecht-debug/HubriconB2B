@@ -36,6 +36,7 @@ reimbursements Amazon actually paid on claims we filed, invoiced at month end.
 """
 
 from .dates import nopad
+from . import test_mode
 import hashlib
 import json
 import os
@@ -56,12 +57,15 @@ TIMEOUT = 30
 
 
 def stripe_configured() -> bool:
-    return bool(os.environ.get("STRIPE_SECRET_KEY"))
+    # in TEST_MODE only a test key counts (test_mode.py)
+    return bool(test_mode.stripe_key())
 
 
 def _stripe(path: str, data: dict | None = None, idempotency_key: str | None = None,
             method: str | None = None) -> dict:
-    key = os.environ["STRIPE_SECRET_KEY"]
+    key = test_mode.stripe_key()
+    if not key:
+        raise RuntimeError("No Stripe key this mode allows: in TEST_MODE only a test key (sk_test_) is used.")
     url = f"{STRIPE_API}/{path}"
     body = urllib.parse.urlencode(data, doseq=True).encode() if data is not None else None
     req = urllib.request.Request(url, data=body, method=method or ("POST" if body is not None else "GET"))
@@ -705,7 +709,6 @@ def _watch_blocks(watch: tuple[str | None, list[str]]) -> list[dict]:
 def self_serve_exit_letter(export: dict | None,
                            watch: tuple[str | None, list[str]],
                            charged: bool | None = True,
-                           expired_days: int | None = None,
                            declined_days: int | None = None) -> tuple[str, list[dict]]:
     """The exit letter of the card plan (selfserve.py): (subject, blocks). The
     card was charged each month from go-live whatever the month measured, so
@@ -715,18 +718,13 @@ def self_serve_exit_letter(export: dict | None,
     Profit, a seat or a bank account.
 
     `charged` is whether go-live ever charged the card (True, False, or None
-    when that could not be read). `expired_days` is set when go-live never
-    came and the deadline cancelled it (golive.py): then the letter is the
-    short one that says so, with the standing export offer. `declined_days` is
-    set when the bank declined the go-live charge every day for that many
-    days: the same short letter, saying that instead."""
+    when that could not be read). `declined_days` is set when the bank declined
+    the go-live charge every day for that many days (golive.py): then the
+    letter is the short one that says so, with the standing export offer."""
     from . import selfserve
     if declined_days:
         blocks = selfserve.declined_out_opening(declined_days) + _export_blocks(None)
         return selfserve.DECLINED_OUT_SUBJECT, blocks + [selfserve.EXIT_CLOSE]
-    if expired_days:
-        blocks = selfserve.expired_opening(expired_days) + _export_blocks(None)
-        return selfserve.EXPIRED_SUBJECT, blocks + [selfserve.EXIT_CLOSE]
     blocks = selfserve.exit_opening(charged) + _export_blocks(export) + _watch_blocks(watch)
     blocks.append(selfserve.EXIT_CLOSE)
     return selfserve.EXIT_SUBJECT, blocks

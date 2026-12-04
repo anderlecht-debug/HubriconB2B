@@ -1,0 +1,132 @@
+{
+  "note": "Written by scripts/golden-path.test.mjs: an invented client and Hubris's calls for it. Not a client's.",
+  "client": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "company_name": "Blackland Paper Goods Wholesale",
+    "contact_email": "luis@blacklandpapergoodswholesale.com",
+    "contact_name": "Luis Reyes",
+    "status": "pending",
+    "plan": "self_serve",
+    "platform": "any",
+    "monthly_fee_usd": 1000,
+    "free_months": 0,
+    "retainer_started_at": "2026-11-30T20:15:00.000Z",
+    "retainer_source": "first_invoice",
+    "stripe_customer_id": "cus_golden",
+    "stripe_subscription_id": null
+  },
+  "graded_at": "2027-01-04T08:20:00.000Z",
+  "hubris_calls": [
+    {
+      "id": "h-0da1b4dd1811bd28",
+      "client_id": "00000000-0000-4000-8000-000000000001",
+      "state": "landed",
+      "call": {
+        "credited_cents": 49900,
+        "measured": {
+          "says": "Fresho stopped charging after Nov 5: $499 a month, 1 month so far.",
+          "at": "2027-01-04T08:20:00.000Z"
+        },
+        "kind": "tool"
+      }
+    },
+    {
+      "id": "h-127957dc1f8b3b6f",
+      "client_id": "00000000-0000-4000-8000-000000000001",
+      "state": "missed",
+      "call": {
+        "credited_cents": 0,
+        "measured": {
+          "says": "Not enough history yet to tell a win from an account that would have come back anyway.",
+          "at": "2027-01-04T08:20:00.000Z"
+        },
+        "kind": "lapsed"
+      }
+    },
+    {
+      "id": "h-25b17bc5b9a67622",
+      "client_id": "00000000-0000-4000-8000-000000000001",
+      "state": "coming_up",
+      "call": {
+        "credited_cents": null,
+        "measured": null,
+        "kind": "slipping"
+      }
+    },
+    {
+      "id": "h-2db7b573a2536f72",
+      "client_id": "00000000-0000-4000-8000-000000000001",
+      "state": "missed",
+      "call": {
+        "credited_cents": 0,
+        "measured": {
+          "says": "Northside Grill has paid nothing since the call.",
+          "at": "2027-01-04T08:20:00.000Z"
+        },
+        "kind": "slow_payer"
+      }
+    },
+    {
+      "id": "h-88368337d4521fd6",
+      "client_id": "00000000-0000-4000-8000-000000000001",
+      "state": "landed",
+      "call": {
+        "credited_cents": 17421,
+        "measured": {
+          "says": "Trinity Taqueria paid $174 more at the new prices since the call.",
+          "at": "2027-01-04T08:20:00.000Z"
+        },
+        "kind": "stale_price"
+      }
+    },
+    {
+      "id": "h-a11a678f9874280a",
+      "client_id": "00000000-0000-4000-8000-000000000001",
+      "state": "due",
+      "call": {
+        "credited_cents": null,
+        "measured": null,
+        "kind": "price_creep"
+      }
+    },
+    {
+      "id": "h-a38ede65750c2757",
+      "client_id": "00000000-0000-4000-8000-000000000001",
+      "state": "landed",
+      "call": {
+        "credited_cents": 18844,
+        "measured": {
+          "says": "Pecan Street Kitchen paid $188 more at the new prices since the call.",
+          "at": "2027-01-04T08:20:00.000Z"
+        },
+        "kind": "stale_price"
+      }
+    },
+    {
+      "id": "h-a56d3c507b0e15c8",
+      "client_id": "00000000-0000-4000-8000-000000000001",
+      "state": "missed",
+      "call": {
+        "credited_cents": 12100,
+        "measured": {
+          "says": "Credited above the 96% of quiet spells in your own files that ended with no reminder: $121.",
+          "at": "2027-01-04T08:20:00.000Z"
+        },
+        "kind": "slipping"
+      }
+    },
+    {
+      "id": "h-ab2e78e8e9e94e06",
+      "client_id": "00000000-0000-4000-8000-000000000001",
+      "state": "landed",
+      "call": {
+        "credited_cents": 21268,
+        "measured": {
+          "says": "Cedar Creek Café paid $212 more at the new prices since the call.",
+          "at": "2027-01-04T08:20:00.000Z"
+        },
+        "kind": "stale_price"
+      }
+    }
+  ]
+}

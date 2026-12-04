@@ -3,20 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Costs that crept up. What a raise keeps. — Hubricon</title>
-<meta name="description" content="Drop your bank's CSV or type five numbers: your recurring charges, the ones that rose, your card fees, and what a raise would keep. Read in your browser. $1,000 a month, charged when your first sealed call arrives.">
+<title>See the money in your invoices. — Hubricon</title>
+<meta name="description" content="Drop your invoice export: the accounts slipping, the prices left behind and who pays late, read in your browser. $1,000 a month, charged once $1,000 is proven on your own numbers.">
 <link rel="canonical" href="https://www.hubricon.com/start">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Cg transform='translate(6.4 6.4) scale(.8)'%3E%3Cpath d='M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z' fill='%23fff'/%3E%3Ccircle cx='36' cy='32' r='7.5' fill='%235b8cff'/%3E%3C/g%3E%3C/svg%3E">
-<meta property="og:title" content="Costs that crept up. What a raise keeps. — Hubricon">
+<meta property="og:title" content="See the money in your invoices. — Hubricon">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
+<!-- Every module the page's script imports before a file is dropped, asked for at once rather than one import at a
+     time, so a phone waits one round trip for them instead of four (scripts/start-page.test.mjs holds the list). -->
+<link rel="modulepreload" href="/assets/start.js">
+<link rel="modulepreload" href="/lib/start.js">
+<link rel="modulepreload" href="/lib/found.js">
+<link rel="modulepreload" href="/lib/book.js">
+<link rel="modulepreload" href="/lib/call.js">
+<link rel="modulepreload" href="/lib/fees.js">
+<link rel="modulepreload" href="/lib/bank.js">
+<link rel="modulepreload" href="/lib/importer.js">
+<link rel="modulepreload" href="/lib/firstrun.js">
+<link rel="modulepreload" href="/lib/rules.js">
+<link rel="modulepreload" href="/lib/meet.js">
+<link rel="modulepreload" href="/lib/phone.js">
+<link rel="modulepreload" href="/lib/ratelimit.js">
 <script>
 /* A buyer coming back from the card page sees "Checking your payment…" from the first paint,
    never a flash of the first screen. assets/start.js takes the class off once it knows. */
@@ -28,7 +43,7 @@ try {
 </script>
 <style>
 /* /start: layout only. Every colour, face, size and line is /assets/hubricon.css's, and the
-   pieces are the shared ones (.yours, .yours-drop, .yours-fields and .yours-facts from the course
+   pieces are the shared ones (.yours, .yours-drop and .yours-facts from the course
    pages' "your numbers", .steps, .numbers, .scope, .fold, .data, .btn, .cta), so the site's
    reskin lands here untouched. */
 [hidden] { display: none !important; }
@@ -45,11 +60,10 @@ html.returning #paid { display: block !important; }
 .sp-steps h2 { margin-bottom: var(--s-4); }
 .sp-steps .steps { margin-bottom: var(--s-5); }
 .sp-steps .cta-note { margin-top: var(--s-4); }
-.sp-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-2); }
 .sp-field { display: flex; align-items: center; gap: var(--s-2); }
 .sp-field input { max-width: 8rem; }
-.sp-more-jobs { display: grid; gap: var(--s-4); }
 .sp-sell { margin-top: var(--s-7); }
+.sp-sell + .sp-sell { margin-top: var(--s-3); }
 
 .sp-b { display: grid; gap: var(--s-6); margin-top: var(--s-6); align-items: start; }
 .sp-read { display: grid; gap: var(--s-6); align-content: start; }
@@ -64,13 +78,11 @@ html.returning #paid { display: block !important; }
 .sp-c .stack { margin-bottom: var(--s-3); }
 .sp-foot { padding-block: var(--s-7); }
 
-@media (min-width: 600px) {
-  #prices-zone .yours-fields { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-}
 @media (min-width: 900px) {
   .sp-a { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: var(--s-8); }
   .sp-b { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-7); }
   .sp-pay { position: sticky; top: var(--s-5); }
+  #columns .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 </style>
 </head>
@@ -96,21 +108,27 @@ html.returning #paid { display: block !important; }
       <div class="sp-a-copy">
         <div class="stack">
           <span class="label">See your numbers first</span>
-          <h1>Costs that crept up. What a raise <span class="money">keeps</span>.</h1>
-          <p class="lede" data-line>On a computer, drop your bank's CSV. On a phone, type five numbers.</p>
-          <p class="lede" data-line>Read in this browser. Your file stays here until you pay.</p>
+          <h1>See the <span class="money">money</span> in your invoices.</h1>
+          <p class="lede" data-line>Drop your invoice export. Hubris shows what's slipping, in seconds.</p>
+          <p class="lede" data-line>Read in this browser. Your file stays here.</p>
         </div>
         <div class="dropcard">
-          <p class="dropcard-k" aria-hidden="true"><span class="gtile gtile-ink gtile-s"><svg class="glyph" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span>Your bank file, read here</span><span class="caret"></span></p>
+          <p class="dropcard-k" aria-hidden="true"><span class="gtile gtile-ink gtile-s"><svg class="glyph" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span>Your invoice export, read here</span><span class="caret"></span></p>
           <div id="arrive-zone">
             <label class="yours-drop" id="drop">
               <input type="file" id="drop-file" multiple accept=".csv,.txt,.tsv,text/csv,text/plain" aria-describedby="drop-state">
-              <b id="drop-label">Drop your bank's CSV here, or tap to choose it.</b>
-              <span class="yours-drop-state" id="drop-state" role="status">A .csv file from your business checking. Read in this browser.</span>
+              <b id="drop-label">Drop your invoice export here, or tap to choose it.</b>
+              <span class="yours-drop-state" id="drop-state" role="status">A CSV of your invoice lines. Read in this browser.</span>
             </label>
-            <p class="cta-note" id="drop-tip">Choose the last 12 months if your bank allows it.</p>
-            <p class="cta-note" id="drop-photo">No CSV? Email a photo of each page of your statement to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>. The founder reads it himself.</p>
-            <p class="cta-note" id="drop-invoices">It reads a CSV with a date, a description and an amount on each line: your bank's, or your invoices from your invoicing software, in the same box.</p>
+            <p class="cta-note" id="drop-tip">Export the last 12 months of invoice lines, with the customer, the date, the product and the amount on each.</p>
+            <div class="sp-consent" id="drop-consent">
+              <label for="drop-phone">Your mobile, if you'd like Hagen to text you about your numbers</label>
+              <input id="drop-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">
+              <label class="sp-check" for="drop-ok"><input type="checkbox" id="drop-ok"> <span>Text me about my numbers. Hagen sends it himself, from his phone.</span></label>
+              <p class="cta-note" id="drop-kept">When your file is read, Hagen sees the total Hubris found and how many accounts it counted, with your number if you ticked the box. The file itself stays in this browser.</p>
+            </div>
+            <p class="cta-note" id="drop-photo">No CSV? Email a photo of each page of your invoice report or bank statement to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>. The founder reads it himself.</p>
+            <p class="cta-note" id="drop-invoices">The same box reads a CSV with a date, a description and an amount on each line, such as your bank's.</p>
             <noscript><p class="cta-note">This page reads your file with JavaScript. Turn it on to see your numbers.</p></noscript>
           </div>
         </div>
@@ -121,86 +139,69 @@ html.returning #paid { display: block !important; }
       <div class="reel-body">
         <div class="rs-cols" data-step style="--i:0"><span>Your file</span><span>Read here</span><span>Found</span></div>
         <div class="rs-flow">
-          <div class="rs-src" data-step style="--i:0"><span class="gtile gtile-ink gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><b>business-checking.csv</b><span>12 months · 1,846 lines</span></div>
+          <div class="rs-src" data-step style="--i:0"><span class="gtile gtile-ink gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><b>henderson-supply-invoices.csv</b><span>18 months · 7,195 lines</span></div>
           <div class="rs-wires" aria-hidden="true">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="rs-wire" style="--i:0" d="M0 50 C 55 50, 45 16.7, 100 16.7" vector-effect="non-scaling-stroke"/><path class="rs-wire" style="--i:1" d="M0 50 C 55 50, 45 50, 100 50" vector-effect="non-scaling-stroke"/><path class="rs-wire" style="--i:2" d="M0 50 C 55 50, 45 83.3, 100 83.3" vector-effect="non-scaling-stroke"/></svg>
-            <span class="rs-chip" data-step style="--i:2;top:33.4%">monthly</span><span class="rs-chip" data-step style="--i:3;top:50%">+$80</span><span class="rs-chip" data-step style="--i:4;top:66.7%">fees</span>
+            <span class="rs-chip" data-step style="--i:2;top:33.4%">late</span><span class="rs-chip" data-step style="--i:3;top:50%">quiet</span><span class="rs-chip" data-step style="--i:4;top:66.7%">price</span>
           </div>
           <div class="rs-dests">
-            <div class="rs-dest" data-step style="--i:1"><p><b>Recurring charges</b></p><span>14 charges, $2,940 a month</span></div>
-            <div class="rs-dest" data-step style="--i:2"><p><b>Went up</b></p><span>Field software: $169 to $249</span></div>
-            <div class="rs-dest" data-step style="--i:3"><p><b>Card fees</b></p><span>$1,180 a month to the card processor</span></div>
+            <div class="rs-dest" data-step style="--i:1"><p><b>Account slipping</b></p><span>Acme Foods: $20,339 to $40,678 a year</span></div>
+            <div class="rs-dest" data-step style="--i:2"><p><b>Account gone quiet</b></p><span>Blue Door Catering: $4,057 to $13,389 a year</span></div>
+            <div class="rs-dest" data-step style="--i:3"><p><b>Price left behind</b></p><span>Cedar Creek Café: $1,410 to $2,820 a year</span></div>
           </div>
         </div>
       </div>
-  <p class="reel-cap">Read in this browser, line by line. <b>What comes back, and what crept up.</b></p>
+  <p class="reel-cap">Read in this browser, line by line. <b>Who&#39;s slipping, and what it&#39;s worth.</b></p>
   <div class="reel-foot"><span class="label label-box">An invented example</span></div>
 </div></figure><!-- /build:start-visual -->
       </div>
     </div>
 
-    <div class="sp-steps" id="banks">
-      <h2>From your bank, three clicks</h2>
-      <details class="fold" id="steps-chase" open>
-        <summary>Chase</summary>
-        <ol class="steps">
-          <li><span class="step-n">1</span><b>Your account</b><p>Open the checking account you run the business from.</p></li>
-          <li><span class="step-n">2</span><b>Download account activity</b><p>The arrow above your transactions.</p></li>
-          <li><span class="step-n">3</span><b>Spreadsheet (Excel, CSV)</b><p>Pick the dates, then Download.</p></li>
-        </ol>
-      </details>
-      <details class="fold" id="steps-bofa">
-        <summary>Bank of America</summary>
-        <ol class="steps">
-          <li><span class="step-n">1</span><b>Your account</b><p>Open the checking account you run the business from.</p></li>
-          <li><span class="step-n">2</span><b>Download</b><p>Above your transactions.</p></li>
-          <li><span class="step-n">3</span><b>Microsoft Excel</b><p>Pick the dates, then Download transactions. It saves a .csv.</p></li>
-        </ol>
-      </details>
-      <details class="fold" id="steps-wells">
-        <summary>Wells Fargo</summary>
-        <ol class="steps">
-          <li><span class="step-n">1</span><b>Your account</b><p>Open the checking account you run the business from.</p></li>
-          <li><span class="step-n">2</span><b>Download Account Activity</b><p>On your account's page.</p></li>
-          <li><span class="step-n">3</span><b>Comma Delimited</b><p>Pick the dates, then Download.</p></li>
-        </ol>
-      </details>
-      <p class="cta-note" id="steps-other">Any other bank: look for Download or Export near your transactions, then choose CSV.</p>
+    <div class="sp-steps" id="columns">
+      <h2>The four columns Hubris reads</h2>
+      <ol class="steps">
+        <li><span class="step-n">1</span><b>Customer</b><p>Or Account, Bill to, Sold to or Company.</p></li>
+        <li><span class="step-n">2</span><b>Invoice date</b><p>Or Date, Order date or Txn date.</p></li>
+        <li><span class="step-n">3</span><b>Product</b><p>Or Item, Description, SKU or Item code.</p></li>
+        <li><span class="step-n">4</span><b>Amount</b><p>Or Line amount, Line total, Extended price or Sales.</p></li>
+      </ol>
+      <p class="cta-note" id="columns-more">One line per product sold. Quantity, unit price, invoice number, due date and paid date are read too, when your file has them.</p>
     </div>
 
-    <div class="sp-steps" id="arrive-prices">
-      <div class="yours" id="prices-zone" role="group" aria-labelledby="prices-h">
-        <div class="yours-head"><h3 id="prices-h">No file handy? Type five numbers.</h3><span class="yours-note">Your numbers appear as you type.</span></div>
-        <div class="yours-fields">
-          <label for="job-1">Your most common job, and its price.
-            <span class="sp-pair"><input id="job-1" type="text" autocomplete="off" maxlength="60" placeholder="A/C tune-up"><input id="price-1" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
-          <label for="count-1">How many of those a month.<input id="count-1" type="number" inputmode="decimal" min="0" step="any"></label>
-          <label for="job-2">Your next most common job, and its price.
-            <span class="sp-pair"><input id="job-2" type="text" autocomplete="off" maxlength="60" placeholder="Service call"><input id="price-2" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
-          <label for="count-2">How many of those a month.<input id="count-2" type="number" inputmode="decimal" min="0" step="any"></label>
-        </div>
-        <div class="yours-fields" id="more-jobs" hidden>
-          <label for="job-3">Another job, and its price.
-            <span class="sp-pair"><input id="job-3" type="text" autocomplete="off" maxlength="60"><input id="price-3" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
-          <label for="count-3">How many of those a month.<input id="count-3" type="number" inputmode="decimal" min="0" step="any"></label>
-          <label for="job-4">Another job, and its price.
-            <span class="sp-pair"><input id="job-4" type="text" autocomplete="off" maxlength="60"><input id="price-4" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
-          <label for="count-4">How many of those a month.<input id="count-4" type="number" inputmode="decimal" min="0" step="any"></label>
-          <label for="job-5">Another job, and its price.
-            <span class="sp-pair"><input id="job-5" type="text" autocomplete="off" maxlength="60"><input id="price-5" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
-          <label for="count-5">How many of those a month.<input id="count-5" type="number" inputmode="decimal" min="0" step="any"></label>
-        </div>
-        <div class="yours-fields">
-          <label for="share">Parts and labor, as a share of the price. <span class="hint">A rough guess is fine.</span>
-            <span class="sp-field"><input id="share" type="number" inputmode="decimal" min="0" max="99" step="any"><span>%</span></span></label>
-        </div>
-        <div><button class="link-btn" id="add-job" type="button">Add another job</button></div>
-        <p class="yours-note" id="prices-live" role="status"></p>
+    <details class="fold sp-sell" id="banks">
+      <summary>A bank statement reads here too.</summary>
+      <div class="fold-body">
+        <p>Drop your bank's CSV in the same box. Three clicks from the big banks:</p>
+        <details class="fold" id="steps-chase" open>
+          <summary>Chase</summary>
+          <ol class="steps">
+            <li><span class="step-n">1</span><b>Your account</b><p>Open the checking account you run the business from.</p></li>
+            <li><span class="step-n">2</span><b>Download account activity</b><p>The arrow above your transactions.</p></li>
+            <li><span class="step-n">3</span><b>Spreadsheet (Excel, CSV)</b><p>Pick the dates, then Download.</p></li>
+          </ol>
+        </details>
+        <details class="fold" id="steps-bofa">
+          <summary>Bank of America</summary>
+          <ol class="steps">
+            <li><span class="step-n">1</span><b>Your account</b><p>Open the checking account you run the business from.</p></li>
+            <li><span class="step-n">2</span><b>Download</b><p>Above your transactions.</p></li>
+            <li><span class="step-n">3</span><b>Microsoft Excel</b><p>Pick the dates, then Download transactions. It saves a .csv.</p></li>
+          </ol>
+        </details>
+        <details class="fold" id="steps-wells">
+          <summary>Wells Fargo</summary>
+          <ol class="steps">
+            <li><span class="step-n">1</span><b>Your account</b><p>Open the checking account you run the business from.</p></li>
+            <li><span class="step-n">2</span><b>Download Account Activity</b><p>On your account's page.</p></li>
+            <li><span class="step-n">3</span><b>Comma Delimited</b><p>Pick the dates, then Download.</p></li>
+          </ol>
+        </details>
+        <p class="cta-note" id="steps-other">Any other bank: look for Download or Export near your transactions, then choose CSV.</p>
       </div>
-    </div>
+    </details>
 
     <details class="fold sp-sell" id="sell-online">
-      <summary>Sell online? Your Shopify or Amazon export works too.</summary>
+      <summary>A Shopify or Amazon export reads here too.</summary>
       <div class="fold-body">
         <p>Drop it in the same box. It is read in this browser and stays here until you pay.</p>
         <details class="fold" id="steps-shopify" open>
@@ -221,6 +222,56 @@ html.returning #paid { display: block !important; }
         </details>
       </div>
     </details>
+  </section>
+
+  <!-- State F: a distributor's invoice export, read here (docs/build/SPEC.md section 14.2, lib/found.js). The page
+       changes in place the moment the file is read: the total, the cost of waiting, the three biggest finds,
+       their tree, and the two ways forward. Under the bar, the honest note and nothing after it. -->
+  <section id="found" data-band="found" class="section" hidden>
+    <div class="stack measure">
+      <h2 id="found-head">Here's what your invoices show.</h2>
+    </div>
+    <div class="fd-band">
+      <p class="fd-total"><span class="money" id="found-total"></span></p>
+      <p class="fd-under" id="found-under"></p>
+      <p class="fd-wait" id="found-wait" hidden></p>
+    </div>
+    <p class="lede fd-note" id="found-note" hidden></p>
+    <div class="fd-more" id="found-more">
+      <ol class="fd-finds" id="found-top"></ol>
+      <details class="fold fd-all" id="found-all" hidden><summary id="found-all-k"></summary><div class="fold-body"><ol class="fd-finds fd-small" id="found-rest"></ol></div></details>
+      <figure class="fd-tree"><p class="fig-k" id="found-tree-k">YOUR TREE, FROM THIS FILE</p><div class="fd-tree-svg" id="found-tree"></div></figure>
+      <div class="fd-ways">
+        <div class="fd-way">
+          <button class="btn" id="found-card" type="button">Save my card. $0 today.</button>
+          <p class="cta-note"><span data-fill="charge_line">Charged once $1,000 is proven on your own numbers. Cancel online.</span></p>
+          <p class="cta-note" id="found-msg" role="status" hidden></p>
+          <p class="cta-note" id="found-off" role="status" hidden><b>Card payment is not switched on yet. Nothing was charged.</b> To start today, email <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p>
+          <p class="cta-note">Saving your card means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
+        </div>
+        <div class="fd-way">
+          <button class="btn-ghost" id="found-walk" type="button" aria-expanded="false" aria-controls="found-meet">Walk me through it</button>
+          <p class="cta-note">Twenty minutes on a Google Meet, today if you like.</p>
+        </div>
+      </div>
+      <form class="fd-meet" id="found-meet" hidden novalidate>
+        <p class="fig-k">WANT ME TO WALK YOU THROUGH IT?</p>
+        <fieldset class="bk-times" id="found-times"><legend class="cta-note">Open times, Central time.</legend></fieldset>
+        <div class="bk-fields">
+          <label class="bk-field"><span>Your first name</span><input type="text" name="first" maxlength="60" autocomplete="given-name"></label>
+          <label class="bk-field"><span>Your business</span><input type="text" name="business" maxlength="120" autocomplete="organization"></label>
+          <label class="bk-field"><span>Email, for the invite</span><input type="email" name="email" maxlength="200" autocomplete="email"></label>
+          <label class="bk-field"><span>City</span><input type="text" name="city" maxlength="80" autocomplete="address-level2"></label>
+          <label class="bk-field"><span>How many active accounts do you have?</span><input type="number" name="accounts" min="1" max="100000" step="1" inputmode="numeric"></label>
+          <label class="bk-field"><span>Which tools do you pay for now?</span><input type="text" name="tools" maxlength="200"></label>
+          <input class="bk-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+        <button class="btn" type="submit" id="found-book">Book it <span class="arrow" aria-hidden="true">→</span></button>
+        <p class="cta-note" id="found-said" role="status"></p>
+      </form>
+      <p class="cta-note fd-caption" id="found-caption">Read in your browser. Nothing was uploaded.</p>
+    </div>
+    <div class="sp-more" id="found-zone"></div>
   </section>
 
   <!-- State B: their numbers, read here, beside the pay button. -->
@@ -277,16 +328,6 @@ html.returning #paid { display: block !important; }
           <p class="yours-note">A reading of your file today, in this browser.</p>
         </div>
 
-        <div class="yours" id="prices" hidden>
-          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · your five numbers</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
-          <div class="yours-head"><h3>From your numbers</h3><span class="yours-note">Estimates, from the numbers you typed</span></div>
-          <p class="yours-status" id="prices-revenue"></p>
-          <p class="yours-status" id="prices-raise"></p>
-          <table class="yours-facts"><tbody id="prices-facts"></tbody></table>
-          <div class="table-scroll" tabindex="0"><table class="data" id="prices-table"></table></div>
-          <p class="yours-note" id="prices-note"></p>
-        </div>
-
         <div class="yours" id="calls" hidden>
           <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · the calls, before you act</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
           <div class="yours-head"><h3>The calls we'd make first</h3></div>
@@ -301,7 +342,7 @@ html.returning #paid { display: block !important; }
         <p class="cc-title">Every call sealed before you act.</p>
         <div class="cta">
           <button class="btn btn-lg" id="pay" type="button">Start my Record <span class="arrow" aria-hidden="true">→</span></button>
-          <p class="lede" data-line><b>$1,000 a month.</b> Your card is charged when your first sealed call arrives. Cancel online.</p>
+          <p class="lede" data-line><b>$1,000 a month.</b> Your card is charged once $1,000 is proven on your own numbers. Cancel online.</p>
         </div>
         <p class="cta-note" id="pay-terms">Paying means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
         <p class="cta-note" id="pay-msg" role="status" hidden></p>
@@ -323,7 +364,6 @@ html.returning #paid { display: block !important; }
     </details>
 
     <div class="sp-more" id="numbers-zone"></div>
-    <div class="sp-more" id="numbers-prices"></div>
   </section>
 
   <!-- State C: card saved. Also where a returning buyer waits for the server's answer. -->
@@ -369,7 +409,6 @@ html.returning #paid { display: block !important; }
         <div><a class="btn btn-lg" id="paid-open" href="/intake" hidden>Open my upload page <span class="arrow" aria-hidden="true">→</span></a></div>
 
         <div class="pw" id="paid-win-2" hidden>
-          <p class="cta-note" id="pw-nocall"></p>
           <div class="pw-soon" id="pw-soon" hidden>
             <h3 id="pw-soon-head"></h3>
             <table class="data"><tbody id="pw-soon-rows"></tbody></table>
@@ -390,7 +429,7 @@ html.returning #paid { display: block !important; }
           </ol>
         </div>
 
-        <p class="cta-note">Your Record opens at hubricon.com/portal. Sign in with the email you paid with. <button class="link-btn" id="forget" type="button">Not you? Clear this browser.</button></p>
+        <p class="cta-note">Your Record opens at hubricon.com/app. Sign in with the email you paid with. <button class="link-btn" id="forget" type="button">Not you? Clear this browser.</button></p>
       </div>
     </div>
   </section>
@@ -414,10 +453,10 @@ html.returning #paid { display: block !important; }
   <section id="objections" data-band="objections" class="section">
     <div class="measure">
       <h2>Fair questions, short answers.</h2>
-      <details class="fold"><summary>I already have ServiceTitan, a price book or a coach.</summary><div class="fold-body"><p>Keep them. Bring us their next tip: we seal it with its dollars and grade it on your numbers.</p></div></details>
-      <details class="fold"><summary>Won't a raise cost me jobs?</summary><div class="fold-body"><p>That's the call. Sized with a range, then graded on your invoices: price paid and jobs done, before and after.</p></div></details>
-      <details class="fold"><summary>Is my bank file safe?</summary><div class="fold-body"><p>Read in this browser until you pay. Then encrypted, used only for your calls, deleted when you ask.</p></div></details>
-      <details class="fold"><summary>$1,000 a month is a lot.</summary><div class="fold-body"><p>You see your numbers free first, and pay from your first sealed call. Your Record grades every call after.</p></div></details>
+      <details class="fold"><summary>I already have Fresho, my accounting system and my reps.</summary><div class="fold-body"><p>Keep them. Hubris reads the invoice export your accounting system already makes.</p></div></details>
+      <details class="fold"><summary>Will a price change cost me an account?</summary><div class="fold-body"><p>Sized as a range before you act, then graded on your invoices: price paid and orders, before and after.</p></div></details>
+      <details class="fold"><summary>Is my invoice file safe?</summary><div class="fold-body"><p>Read in this browser. Hagen sees what it found, never the file. Kept after sign-up: encrypted, deleted when you ask.</p></div></details>
+      <details class="fold"><summary>$1,000 a month is a lot.</summary><div class="fold-body"><p>You see your numbers free first. Nothing is charged until $1,000 is proven on your own numbers.</p></div></details>
     </div>
   </section>
 

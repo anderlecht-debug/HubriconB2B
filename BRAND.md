@@ -9,6 +9,37 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-12-02: the engraved world, and no red or green
+
+The design system is now section 9 of `docs/build/SPEC.md`, on the same paper, ink, blue and
+three typefaces as today. What changes:
+
+- **No red and no green anywhere.** A problem is shown by texture and words, so blue stays the only
+  colour the eye goes to, and it always means money. A landed call gets a ✓ in the blue, a missed
+  one a ✗ in ink, and the card-saved tick is ink. This replaces the green and red of 30 November
+  (the section below). `--hit` and `--miss` left the stylesheet on 2026-12-03 (task 6a), and
+  `scripts/visuals.test.mjs` fails any red or green value in the stylesheet or a served file.
+- **Engraving lines** have three tokens beside `--line-hair`: `--line-fine` 0.5px for hatching,
+  `--line-branch` 1px for branches, `--line-trunk` 1.5px for the trunk and roots, all in ink.
+- **Motion has no bounce or overshoot:** `--ease-out` everywhere (the card-saved tick's pop too).
+- **Engraving on things of value only:** the tree, seals and money. The rosette (one per sealed
+  call, drawn from its seal), the Hubricon band, and the seal mark (the Range H, engraved, in a
+  ring reading HUBRICON and SEALED). The plain Range H stays the logo.
+- **The world tree** (the Tapestry) is the home of the owner app: roots are the infrastructure,
+  the trunk is Hubris, the branches are accounts.
+- **Hubris's voice:** first person, short, a name, a dollar figure and a date in almost every line;
+  called, sealed, landed, missed, the verdict; never the word "AI".
+- **The home page** is the plan's section 14.1 (task 10c, 2026-12-04), and the v4 caps, the reel and
+  the card-saved band below give way to it (the v4 page is `archive/index-2026-12-04.html`). The
+  headline is the pitch in full, *We find the **money** you're losing and build the system that keeps
+  it.*, the money word in the blue; under it *You pay nothing until we've made you $1,000.*; "See my
+  numbers →" as the main button and "Book a Meet" as the quieter ghost beside it; then a live sample
+  tree of Henderson Supply (An invented example), drawn whole and finished in the HTML at build time
+  from `assets/demo-henderson.json`, with four stops under it that a visitor taps: the whole tree, a
+  slipping branch, a stitched-back one and a grey root. A stop glides the camera to the close level
+  (`assets/home-tree.js`), or cuts there when the reader asks for less motion. The close is the one
+  blue band: the headline again, the button, the price line.
+
 ## Amended by the founder, 2026-11-30 (latest): the mark is the Range H
 
 Hagen Simmons, 30 November 2026, verbatim: "improve the logo, Right now its not memorable, but I don't
@@ -455,19 +486,22 @@ The founder's goal of 27 Nov 2026, in his words (`docs/agents/CONTEXT.md`): "we 
 have a landing page without calendly where they just pay on the spot and get instant set up
 and value." `/start` is that page (`start.html`, `assets/start.js`, `lib/start.js`, and
 `lib/bank.js` for a bank statement). On 29 Nov 2026 the founder made Hubricon the referee of an
-owner's money moves, starting with what he charges and what he pays; /start now reads the
-owner's bank CSV first, his five typed numbers second, and a Shopify or Amazon export third. On
-it, the rules above change in four places, and nowhere else:
+owner's money moves, starting with what he charges and what he pays. Since 4 Dec 2026 (task 10
+fix) /start speaks to a wholesale distributor: it reads his invoice export first and names the
+four columns Hubris reads (the customer, the invoice date, the product and the amount), with a
+bank's CSV and a Shopify or Amazon export each one fold down. The five typed numbers, an A/C
+shop's, are in `archive/start-five-numbers-2026-12-04.html`. On it, the rules above change in
+four places, and nowhere else:
 
 - **The button.** On /start the one button reads **Start my Record →** and opens Stripe's card
-  page (`POST /api/checkout`); under it, word for word: *$1,000 a month. Your card is charged when your first sealed call arrives. Cancel online.* It does not read "Book your call →"
+  page (`POST /api/checkout`); under it, word for word: *$1,000 a month. Your card is charged once $1,000 is proven on your own numbers. Cancel online.* It does not read "Book your call →"
   and does not go to `/apply`: there is no calendar and no booked call anywhere in the flow.
   After checkout the one button is the upload's own (**Send my files →** for a bank statement,
   **Send my Products file →** for Shopify, or **Open my upload page →** for Amazon). Every other
   page's button leads here.
 - **One page, four states, one button each.** A, arrive: the headline, two short lines, one drop
-  zone with the three clicks for the big banks, the five numbers, and a store's export one fold
-  down. B, their numbers: what the file or the typed numbers show, read in this browser and
+  zone, the four columns it reads, and a bank's CSV and a store's export, each one fold down.
+  B, their numbers: what the file shows, read in this browser and
   nothing uploaded, with the calls Hubricon would make first, beside the button and the payment
   line. C, card saved: the files, sent (a bank file only as its dates, descriptions and amounts).
   D, not paid: their numbers and the button again, under one line that says only what the
@@ -483,8 +517,8 @@ it, the rules above change in four places, and nowhere else:
   - what goes out on repeat a year, in giant blue (`repeatModel`), but only when it is at least a
     year of the fee (`yearLead`); otherwise the first call leads;
   - the first call as a card, with its payee, its dollars and the move;
-  - a four-step rail naming the day the first sealed call is due (checkout + 14 days) and that
-    $1,000 is charged that day;
+  - a four-step rail: card saved, send your file, the first sealed call (which charges nothing),
+    and the card charged once $1,000 is proven, with no deadline;
   - then the upload, the next 30 days of autopays "expected from your file's pattern", and the
     next calls on the list.
 
@@ -495,7 +529,7 @@ it, the rules above change in four places, and nowhere else:
   - a processor's own series, because its fees are counted once, as card fees;
   - anything that stopped before the file's end.
 
-  The due date is the server's own deadline (`first_call_by`), in the buyer's time zone. C is the
+  It names no date: there is no deadline, and the card waits for $1,000 proven. C is the
   plain upload screen in three cases:
   - nothing was kept (another device, or a reading over a day old);
   - the server says the card was charged;

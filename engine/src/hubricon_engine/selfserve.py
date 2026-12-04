@@ -5,7 +5,8 @@ when a Stripe Checkout Session completes) differs from a Managed Profit client
 in four ways, and every one of them is a sentence the old letters would get wrong:
 
   1. Stripe charges the card each month from go-live, the day the client's
-     first sealed call is delivered (golive.py), whatever the month measured.
+     graded calls have first proven $1,000 (golive.py), whatever later months
+     measure.
      Until then the row waits (status 'pending'): Checkout saved the card and
      made no subscription, so nothing exists that could charge it. There is
      no Proving Month, no free month, no fee a month must clear, no invoice
@@ -67,8 +68,6 @@ def free_months(client: dict | None, default: int = 1) -> int:
 
 EXIT_SUBJECT = "Your Hubricon subscription has ended"
 EXIT_OUTCOME = "card plan ended: nothing voided or refunded; exit letter sent"
-# The letter to a client whose go-live never came (golive.py's deadline).
-EXPIRED_SUBJECT = "Your Hubricon subscription is cancelled: nothing was charged"
 
 # The card line of the letter, by what Stripe charged: True (go-live charged
 # the card), False (it never did: cancelled before go-live), None (the
@@ -92,17 +91,6 @@ def exit_opening(charged: bool | None = True) -> list[dict]:
     ]
 
 
-def expired_opening(days: int) -> list[dict]:
-    """The short letter when go-live never came: the deadline the welcome
-    email named (lib/provision.js) has passed, the subscription is cancelled,
-    and the card was never charged."""
-    return [
-        {"p": f"No sealed call reached you in the first {days} days after you saved your card, so I have "
-              f"cancelled your subscription."},
-        {"p": _CARD_LINE[False]},
-    ]
-
-
 # The bank declined the go-live charge (golive.py). Nothing was charged and no
 # subscription was made; the card is tried once a day until the day named.
 DECLINED_KIND = "self_serve_golive_declined"
@@ -114,8 +102,8 @@ def declined_blocks(until) -> list[dict]:
     """The one letter after the first decline: what happened, what is tried
     next and until when, and what happens if it never goes through."""
     return [
-        {"p": "Your first sealed call is on your Record. Your bank declined the $1,000 charge for it, so nothing "
-              "was charged."},
+        {"p": "Your Record has proven $1,000 for you, so your card was due its first $1,000 charge. Your bank "
+              "declined it, so nothing was charged."},
         {"p": f"I try the card again once a day until {until:%B} {until.day}. If it is still declined then, your "
               f"subscription is cancelled and nothing is charged."},
         {"p": "Reply to this email and it reaches me."},
@@ -125,8 +113,8 @@ def declined_blocks(until) -> list[dict]:
 def declined_out_opening(days: int) -> list[dict]:
     """The short letter when every daily try was declined for `days` days."""
     return [
-        {"p": f"Your bank declined the $1,000 charge for your first sealed call each day for {days} days, so I "
-              f"have cancelled your subscription."},
+        {"p": f"Your bank declined your first $1,000 charge each day for {days} days, so I have cancelled "
+              f"your subscription."},
         {"p": _CARD_LINE[False]},
     ]
 
@@ -134,10 +122,11 @@ def declined_out_opening(days: int) -> list[dict]:
 # -- the call (referee.py) ----------------------------------------------------------
 
 def first_call_line(fee: float = MONTHLY_FEE_USD) -> str:
-    """Printed in a card client's first sealed call: the charge it starts, as
-    the welcome email said it would."""
-    return (f"This is your first sealed call, so your card is charged ${fee:,.0f} for it, as your welcome email "
-            f"said, then once a month from the day it arrived. Cancel online any time with the link in that email.")
+    """Printed in a card client's first sealed call: what it does and does not
+    start. The card is charged once the fee is proven, never for a call."""
+    return (f"This is your first sealed call. Your card is not charged for it: it is charged once ${fee:,.0f} is "
+            f"proven on your own files, then once a month. Cancel online any time with the link in your welcome "
+            f"email.")
 
 
 EXIT_CLOSE = {"p": "If anything here looks wrong, reply and it reaches me."}

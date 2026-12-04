@@ -1,0 +1,53 @@
+{
+  "label": "An invented example",
+  "directive": {
+    "id": "golden-1",
+    "client_id": "henderson",
+    "channel": "hubris",
+    "module": "slipping",
+    "kind": "slipping",
+    "action_text": "A reorder reminder to Acme Foods, with its usual order attached.",
+    "expected_impact_usd": 2488.5,
+    "mandate": "house_rules",
+    "issued_at": "2026-11-30T09:02:00Z",
+    "dedupe_key": "slipping:Acme Foods",
+    "evidence": {
+      "rule": "SLIPPING_LATE",
+      "file": "MADE-UP-henderson-invoice-lines.csv",
+      "lines": [
+        101,
+        202,
+        303
+      ],
+      "account": "Acme Foods",
+      "delta_p5": 1659.25,
+      "delta_p95": 3318.5
+    }
+  },
+  "sealed_at": "2026-11-30T09:02:00Z",
+  "document": {
+    "v": 1,
+    "entry": "called",
+    "client_id": "henderson",
+    "directive_id": "golden-1",
+    "channel": "hubris",
+    "module": "slipping",
+    "kind": "slipping",
+    "target": {
+      "account": "Acme Foods"
+    },
+    "dedupe_key": "slipping:Acme Foods",
+    "action_text": "A reorder reminder to Acme Foods, with its usual order attached.",
+    "expected_usd": "2488.50",
+    "band_usd": {
+      "p5": "1659.25",
+      "p95": "3318.50"
+    },
+    "mandate": "house_rules",
+    "issued_at": "2026-11-30T09:02:00.000000Z",
+    "evidence_sha256": "f3a4fa25cb0480aa7ecb210fa85febfcd57fb0621d7430006de0ce3e35dcc289",
+    "sealed": "at_issue",
+    "sealed_at": "2026-11-30T09:02:00.000000Z"
+  },
+  "leaf": "a5d20092be4c91e7a837184d2d40467e22254f0e8a0e3d9b15eb0eb81f4dd0eb"
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a Meet on your numbers — Hubricon</title>
+<meta name="description" content="Pick a time, drop your invoice export and answer two questions. Hubris reads the file in your browser, so Hagen has your numbers before you talk.">
+<link rel="canonical" href="https://www.hubricon.com/book">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f8f7f3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Cg transform='translate(6.4 6.4) scale(.8)'%3E%3Cpath d='M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z' fill='%23fff'/%3E%3Ccircle cx='36' cy='32' r='7.5' fill='%235b8cff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/hubricon.css">
+<style>
+/* /book (docs/build/SPEC.md section 14.3, task 10a): layout only. Every face, colour and line is
+   /assets/hubricon.css's; the times are The Audience's stepping stones (lib/tree.js drawPath). */
+[hidden] { display: none !important; }
+.sp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-5); }
+.sp-foot { padding-block: var(--s-7); }
+</style>
+</head>
+<body>
+
+<header class="wrap sp-top">
+  <span class="nav-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff"/></svg>Hubricon</span>
+</header>
+
+<main class="wrap course-page bk">
+  <section class="section bk-intro">
+    <div class="stack measure">
+      <span class="label">Book a Meet</span>
+      <h1>Twenty minutes on your own <span class="money">numbers</span>.</h1>
+      <p class="lede">Pick a time, drop your invoice export, and answer two questions. Hubris reads the file in this browser, so I have your numbers before we talk.</p>
+    </div>
+  </section>
+
+  <form class="bk-form" id="book" novalidate>
+    <section class="bk-step" aria-labelledby="bk-time-h">
+      <p class="fig-k" id="bk-time-h">1 · PICK A TIME</p>
+      <figure class="au-path bk-path" id="bk-path" aria-hidden="true"></figure>
+      <fieldset class="bk-times" id="bk-times"><legend class="cta-note">Open times, Central time. Each is a 20-minute Google Meet with Hagen.</legend></fieldset>
+      <noscript><p class="cta-note">This page reads your file and shows the open times with JavaScript. Turn it on to book.</p></noscript>
+    </section>
+
+    <section class="bk-step" aria-labelledby="bk-file-h">
+      <p class="fig-k" id="bk-file-h">2 · DROP YOUR INVOICE EXPORT</p>
+      <label class="yours-drop" id="bk-drop">
+        <input type="file" id="bk-file" accept=".csv,.txt,.tsv,text/csv,text/plain" aria-describedby="bk-file-state">
+        <b id="bk-file-label">Drop your invoice export here, or tap to choose it.</b>
+        <span class="yours-drop-state" id="bk-file-state" role="status">A CSV of your invoice lines: the customer, the date, the product and the amount on each. Read in this browser.</span>
+      </label>
+      <div class="bk-found" id="bk-found" hidden aria-live="polite"></div>
+    </section>
+
+    <div id="bk-rest">
+      <section class="bk-step" aria-labelledby="bk-q-h">
+        <p class="fig-k" id="bk-q-h">3 · TWO QUESTIONS</p>
+        <div class="bk-fields">
+          <label class="bk-field"><span data-q="accounts">How many active accounts do you have?</span><input type="number" name="accounts" min="1" max="100000" step="1" inputmode="numeric" required></label>
+          <label class="bk-field"><span data-q="tools">Which tools do you pay for now?</span><input type="text" name="tools" maxlength="200" placeholder="QuickBooks, an ordering app, none" required></label>
+        </div>
+      </section>
+
+      <section class="bk-step" aria-labelledby="bk-you-h">
+        <p class="fig-k" id="bk-you-h">4 · WHO I'M MEETING</p>
+        <div class="bk-fields">
+          <label class="bk-field"><span>Your first name</span><input type="text" name="first" maxlength="60" autocomplete="given-name" required></label>
+          <label class="bk-field"><span>Your business</span><input type="text" name="business" maxlength="120" autocomplete="organization" required></label>
+          <label class="bk-field"><span>City</span><input type="text" name="city" maxlength="80" autocomplete="address-level2"></label>
+          <label class="bk-field"><span>Email, for the invite</span><input type="email" name="email" maxlength="200" autocomplete="email" required></label>
+          <label class="bk-field"><span>Mobile, if you'd like a text</span><input type="tel" name="phone" maxlength="20" autocomplete="tel"></label>
+          <label class="bk-check"><input type="checkbox" name="okToText"> <span>Text me about this Meet at that number.</span></label>
+          <input class="bk-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+      </section>
+
+      <div class="bk-go">
+        <button class="btn" type="submit" id="bk-submit">Book my Meet <span class="arrow" aria-hidden="true">→</span></button>
+        <p class="cta-note" id="bk-said" role="status"></p>
+        <p class="cta-note">Your file stays in this browser. What I keep: your answers and the figures Hubris found, so I have them on the call.</p>
+      </div>
+    </div>
+  </form>
+
+  <section class="section bk-done" id="bk-done" hidden aria-live="polite">
+    <div class="stack measure">
+      <span class="label">Booked</span>
+      <h2 id="bk-done-h">Booked.</h2>
+      <p class="lede" id="bk-done-line"></p>
+      <p><a class="btn-ghost" id="bk-ics" download="hubricon-meet.ics" href="#">Add it to my calendar</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap sp-foot">
+  <p class="cta-note">Hubricon · <a href="/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a></p>
+</footer>
+<script type="module" src="/assets/book.js"></script>
+</body>
+</html>

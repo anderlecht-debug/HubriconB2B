@@ -49,7 +49,7 @@ TABLE = "usage_events"
 ANTHROPIC, ELEVENLABS, RESEND, ENGINE = "anthropic", "elevenlabs", "resend", "engine"
 # The commands .github/workflows runs on a schedule. Each one's wall time is an
 # event of its own when it ends; the runner-minute estimate is built from them.
-SCHEDULED = ("operator", "sweep", "issue", "watch", "calibrate")
+SCHEDULED = ("operator", "sweep", "issue", "watch", "calibrate", "leads")
 QUIET_AFTER = 3
 # usage_events.unit <- the attribute the Anthropic SDK reports it under
 TOKEN_UNITS = (("input_tokens", "input_tokens"), ("output_tokens", "output_tokens"),

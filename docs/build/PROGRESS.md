@@ -1,0 +1,832 @@
+# Progress
+
+Newest first. What was done, what was verified, what comes next.
+
+DONE · 2026-12-04 · every task passing
+
+What works, on the build branch (build/hubris-distributors, not on main, TEST_MODE on): tasks 1 to 16.
+- Hubris reads a distributor's invoice export, supplier bills and bank statement, and finds slipping, lost and
+  won-back accounts, cross-sells, prices left behind, small drops, cost to serve, slow payers, forgotten rebates,
+  a supplier's price creep and tools to take over. Each find becomes a call sealed on the Record before it goes
+  out and is graded on the client's own files later; the card is charged once $1,000 is proven.
+- The owner app: Home with the tree, The Calls, The Verdict, The Audience, The Wiring, Ask Hubris, setup on the
+  call, push alerts, and Connect your LLM. Every name and figure on the tree reads at a glance on a phone (#111).
+- The buyer ordering page: a two-tap reorder from a signed, revocable link, standing orders placed before the
+  cut-off, bookings onto The Audience's path, and confirmations with an invoice to buyers who leave an email.
+- The site: the home page (section 14.1), /start for a distributor (four columns, the stacked total, measured at
+  0.62 s unthrottled and 5.22 s on an emulated mid-range phone on Slow 4G, #112), /book, demo mode on the
+  prospect's own figures (a Meet booked on a call carries them since #110), six distributor courses with their
+  worksheets, and the legal pages.
+- Hagen's Forest: the north star, the caller dashboard on the nightly call list, Meets, and every client's tree.
+- The tree moves: a pulse up the trunk at rest, a half-second camera glide, and each real change played once, the
+  first time the owner sees it: a new order's leaf, a slip, a loss, a win back, a tool taken over, and Hubris's
+  ring when it sends a call. With less motion asked for, nothing moves.
+- Tests: npm test 1106 pass, 0 fail, 3 skipped; the engine tests in CI; the golden path end to end on fakes.
+
+Waiting in HAGEN.md: a look at the tree's motion, every frame in docs/review/: motion-pulse-1 to -6,
+  motion-ring-1 to -3, motion-glide-in-1 to -4, motion-glide-out-1 and -2, motion-calm and motion-calm-cut
+  (task 16a); motion-order-1 to -5, motion-slip-1 to -5, motion-lost-1 to -5, motion-wonback-1 to -5,
+  motion-takeover-1 to -5 and motion-acted-1 to -3 (task 16b); the
+  migrations to apply once the build reaches main (agent, bookings, push, founders, call list, caller, Meets,
+  buyer orders, standing orders, MCP); production keys (VAPID, Stripe test price and customer portal, ORDER_LINK_SECRET
+  as a GitHub secret, the Resend sending domains); the looks at every room, course and page, each with its stills;
+  a read of the legal pages and of Hubris's notes to buyers; and the live switch (TEST_MODE off).
+
+Left for Hagen's judgement, not changed: the $25 grading floor against a slow payer's credit; owners have no way
+  yet to enter their suppliers' rebate tiers; two buyers booking one slot at the same instant (no unique index).
+
+2026-12-04 · 16b · The tree moves on its real events; task 16 passing
+The events: lib/tree_events.js compares the view with a small snapshot of what the owner last saw of Home (kept
+  in the browser's localStorage per business, saved on every Home draw before anything plays) and returns the
+  new orders, slips, losses, wins back, tools taken over and calls Hubris sent. No snapshot plays nothing, and a
+  refresh plays nothing. stepsOf puts them in a calm order; assets/owner-tree.js play stages each one.
+The drawing stays a pure function of the data: lib/tree.js only marks the parts that move (the newest order's
+  leaf, the soot, the won-back stitch, each account's thread). For a change of state the old drawing comes from
+  the same function (treeBefore) and gives way to the new; each moving line is split per subpath so its stroke is
+  timed along the branch. When a step ends the marks are removed and the tree is its still frame exactly; the
+  capture script checks that for every kind. With less motion nothing plays.
+Hubris acting: the top-bar pulse gives one brighter ring (.is-acting, 1.2 s) and a short line beside it, "Wrote to
+  Uptown Breakfast Club, and 9 more" on the sample; the line shows with less motion too, the ring does not.
+Frames: docs/review/motion-order-*, -slip-*, -lost-*, -wonback-*, -takeover-* and -acted-* (node scripts/owner-still.mjs
+  --motion), each looked at. Four older stills were retaken because they were stale against earlier tasks (the
+  Verdict's rebate call now reads $924, the caller's Meet screen its demo line). npm test: 1106 pass, 0 fail, 3 skipped.
+
+2026-12-04 · 16a · The tree at rest breathes, and the camera glides; task 16 still failing (16b next)
+The pulse: a faint blue dash rises from the money roots up the trunk every 6 s, on the money thread itself and
+  cut around every name, figure and the shield (lib/tree.js, the tp-rise group; CSS keyframes in hubricon.css).
+  It plays only once the script makes the tree live (lib/motion.js breathe), pauses in a hidden tab, and rests off
+  its path, so every still frame is unchanged. On the owner app, the home sample tree and the demo. The top-bar
+  Hubris ring breathes outward every 4 s.
+The glide: lib/motion.js glide moves the viewBox in 0.5 s on --ease-out, shared by the owner app, home-tree.js
+  (0.7 s before) and the demo (1.4 s before). The owner tree had no camera, so assets/owner-tree.js adds scroll and
+  pinch zoom, a drag when zoomed, + and −, "The whole tree" and "Go to an account"; a tapped branch glides in
+  before its page opens, and coming back glides out. The tree is redrawn at the level the zoom shows (levelAt).
+Less motion: no pulse travels and every glide is an instant cut; both paths are tested.
+Verified: npm test 1096 pass, 0 fail, 3 skipped. Frames from `node scripts/owner-still.mjs --motion` looked at:
+  motion-pulse-1..6, motion-ring-1..3, motion-glide-in-1..4, motion-glide-out-1..2, motion-calm and -calm-cut
+  (with reduced motion emulated: 0 animations, the jump cut at once to the close level). The owner, demo and
+  visitor stills retaken (Home now shows the camera controls; visitor stills hold the pulse at rest).
+Next: 16b, the five event animations (new order, slips, lost, won back, takeover) and the ring's brighter pulse
+  when Hubris acts.
+
+2026-12-04 · 10 fix · /start speaks to a distributor, and the minute is measured; task 10 passing
+/start in a distributor's words: the "No file handy? Type five numbers." panel was an A/C shop's (jobs, their
+  prices, how many a month, parts and labor). A distributor's prices live on invoice lines, which five typed numbers
+  cannot stand in for, so the panel and its result block are retired to archive/start-five-numbers-2026-12-04.html
+  and .mjs (README rows added). In its place the first screen names the four columns Hubris reads, Customer, Invoice
+  date, Product and Amount, each with the other headers lib/importer.js takes for it (NEEDED now exported); and a
+  file it cannot read is answered with what it missed plus "Hubris reads four: the customer, the invoice date, the
+  product and the amount." (lib/start.js COLUMNS_LINE). A bank's CSV and a Shopify or Amazon export are each one fold
+  down, worded neutrally ("A bank statement reads here too.", "A Shopify or Amazon export reads here too."). The
+  objections are a distributor's: Fresho, the accounting system and the reps; whether a price change costs an
+  account; whether the invoice file is safe; and $1,000 a month. "Jobs done" became "orders" in the grade line. The
+  start-visual is now Henderson Supply's invented export flowing to its top three finds (scripts/pages-v2.mjs
+  startExample, labelled "An invented example"); how-it-works and data/inputs.json say the invoice export. BRAND.md's
+  /start section says it.
+The minute: measured, on this PC (AMD Ryzen 7 2700, 16 GB, Windows 11, Microsoft Edge headless), with
+  `node scripts/visitor-still.mjs start-timed [--phone]`: the home page opened cold (no cache, a fresh profile,
+  compressed as Vercel sends it), "See my numbers →" pressed, Henderson's invented export dropped on /start, the clock
+  stopped when the stacked total shows; the middle of 3 visits. Measured: 0.62 s unthrottled (0.76 s before this
+  change); 5.22 s on a mid-range phone on 4G, emulated as DevTools' "Slow 4G" with the CPU slowed 4 times at 390 by
+  844 (6.36 s before): landed 2.5 s, /start ready 4.4 s, drop to total 0.8 s. The script's own run does not count the
+  seconds a person takes to find their export. Cut: the tree's code (lib/tree.js, lib/tree_data.js, about 117 KB)
+  loads when a file is dropped, and the figure stays hidden until it is drawn; lib/meet.js takes digits from a new
+  lib/phone.js instead of lib/caller.js (21.6 KB); every module of the first screen is hinted by modulepreload. The
+  first screen's module graph went from 19 files and 441,918 bytes to 13 and 302,358.
+The budget (scripts/start-page.test.mjs, "the minute"): the first screen (the page, its stylesheet, its static module
+  graph and the rate card) measures 582,215 bytes, 156,764 gzipped, in 16 requests; the budget is 640,000 bytes,
+  175,000 gzipped and 18 requests. Estimate, not measured: on Slow 4G that is about 0.8 s on the wire plus three
+  round trips, under 2 seconds to a working page. The test fails if the tree's code or caller.js joins the first
+  screen, or the modulepreload hints stop matching the graph.
+Task 10: section 14's "Done means", apart from the course, is true: the minute above; the $12,000 bar's honest note
+  (10a, 10b); a Meet booked from the caller or the site shows the prospect's name, city and file figures (#110,
+  verified again here: lib/meet_token.test.mjs 5 pass and golden path steps 2, 3 and 8 pass); every figure says where
+  it came from and every invented example is labelled (says-what-it-is passes). Task 10 is marked passing.
+Verified: npm test 1088 tests, 1085 pass, 0 fail, 3 skipped. scripts/says-what-it-is.test.mjs, build-pages,
+  site-blocks and start-page pass; node scripts/build-pages.mjs leaves index.html unchanged. Stills retaken:
+  docs/review/start-desktop.png and start-phone.png (the result of Henderson's drop); State A looked at on a desktop
+  and a narrow screen, and the four columns set four across on a desktop.
+Next: task 16, the tree's motion
+
+2026-12-04 · 7 fix · Every name and figure on the tree reads at a glance on a phone and a laptop; task 7 passing
+Verified: npm test 1081 pass, 0 fail, 3 skipped (lib/tree.test.mjs 2 new, each failing on the code before it: the
+  phone's Home named 2 of 8 accounts, "FRESHO · $499/MO" read 10.5px on the home page). The new tests read every text
+  of the drawing for a 366×695 phone at the far level and a 1120×773 laptop at the middle (Home), the laptop far, the
+  three whole-tree stills and the home page's sample on a desktop and a 390px phone: the names drawn are min(8 or 12,
+  accounts), also for a five-account business; no name or figure box meets another text; a name or a text holding
+  "$" is 11px or more on screen, a small capital label 9px or more. Before, on the 366px phone: 2 names, figures
+  10.1px, "$499/MO" 9px, "RECORDS FROM JUNE 2025" 6.3px; on the 1120px laptop's middle: 11 names, the plaque's
+  "$79/MO KEPT" 8.5px and it touched the Fresho label. After: 8 and 12 names, every figure 11px or more (names 13px on
+  a phone, 15px on a laptop), every small capital 9px or more. lib/tree.js places the name strips after every branch,
+  the largest account first, clear of the title scroll, the crest and pulse, the medallions, the root labels and the
+  plaque; one with no room by its tip lies level farther out on rings from the tip, traced back by the dotted
+  hairline. The plaque reads on two lines, the dollars kept in blue at a figure's size, on a plate set where it covers
+  no other label. drawTapestry takes `screen`, the width a page shows it at, so the home page's sample (drawn at
+  1200 and shown narrower) is sized for its frame; assets/home-tree.js redraws it for the frame it finds, a phone's
+  at the frame's own width. Not covered: a phone drawn at the middle level (only the setup seedling uses it) names 6
+  of 12; start.js's found tree and the demo page's close view were not measured.
+  Stills retaken: docs/review/tapestry-*.png, owner-desktop-{live,quiet,loading,broken,stale,ask}.png,
+  owner-phone-{live,ask,setup-mid}.png, home-desktop.png, home-phone.png, home-stop-desktop.png, home-stop-phone.png.
+Next: Hagen's look at the still frame (HAGEN.md), then task 16, the tree's motion
+2026-12-04 · 10 fix · A Meet booked on a call shows the prospect's own figures
+The gap (an audit of section 14's "Done means"): a Meet booked from the caller had the prospect's name and city, but
+  its demo always showed the sample's figures, because the file link Hagen texts was a bare /start, so a file
+  dropped there was never tied to the Meet. Now the link is the Meet's own, https://hubricon.com/start?meet=<token>
+  (lib/meet_token.js): the Meet's id and the day the link stops (a week after the Meet), sealed with AES-256-GCM
+  under a key derived from CHECKOUT_TOKEN_SECRET, so the id never shows in the link and a changed, made-up or expired
+  token opens nothing. /start (assets/start.js) reads ?meet= and sends it back, as it came, with the drop notice it
+  already sends (lib/found.js dropNotice), adding the figures it already shows the visitor (keptOf: the stacked
+  total, the cost of waiting and the finds, never a row). POST /api/book opens the token (lib/book.js dropAnswer,
+  given meetOf by api/book.js, since book.js also runs in the browser) and writes the figures onto that Meet's
+  existing public.meets.figures column and no other; a token that does not open is ignored and the drop is noted as
+  before. The demo (lib/demo.js figuresFor, unchanged) then shows them under "FOUND IN THE FILE YOU SENT", and the
+  strip says "Their own file"; without a drop it still shows the sample's under "FOUND IN THE SAMPLE FILE". The
+  caller's booked panel shows the text with the Meet's own link to copy and says the link is this Meet's, shows the
+  range under THEIR FILE, BEFORE THE CALL once a file lands, and Hagen's drop alert opens that Meet's panel. Without
+  CHECKOUT_TOKEN_SECRET the text carries the bare /start, as before. No migration, and no new setting.
+Verified: npm test 1084 pass, 0 fail, 3 skipped. lib/meet_token.test.mjs (5 new, each failing on the code before it,
+  where lib/meet_token.js did not exist): the link round-trips and shows no raw id; a flipped character, another
+  secret, a wrong length or a day past the week opens nothing; the text carries the Meet's own link; a forged token
+  writes nothing; the drop with the token writes the figures to that Meet and not to a second one; the demo of that
+  Meet shows them as theirs, and before the drop the sample's, labelled as the sample's; /start without the
+  parameter sends what it sent before. Golden path step 2 checks the link is the Meet's own and its id sealed;
+  step 3 drops Henderson's invented export on it and the Meet's demo shows the figures, and Hagen hears "A file was
+  dropped" (step 8's list of alerts gains it). scripts/start-page.test.mjs holds the token in the drop notice. The
+  hand-off files did not change.
+Next: the other task 10 fix still owed, measuring the minute on /start; then task 16, the tree's motion
+
+2026-12-04 · 15b built · Standing orders, and the buyer's confirmation, invoice and receipts; task 15 passing
+Verified: npm test 1079 pass, 0 fail, 3 skipped (lib/standing.test.mjs 9 new and lib/standing_route.test.mjs 14 new,
+  each failing on the code before it: neither lib/standing.js nor lib/order_place.js existed). From the done screen,
+  "Make this a standing order" opens the usuals with the order's amounts and asks when: every delivery day, or every
+  week on one of them; on the page, STANDING ORDERS shows each with its next run and the moment it can still be
+  changed, and Skip next, Don't skip, Pause, Resume, Change and Stop (asked once). Only the link's own account's are
+  seen or changed. lib/standing.js (pure, tested on fixed dates) places the run for delivery day D six hours before
+  the cut-off on the day before, so the hourly catch-up (scripts/hubris-catchup.mjs) has six passes at it; after the
+  cut-off it is said missed to the owner and the Forest, never placed late. lib/order_place.js places it as an
+  ordinary order at that day's prices, drops and names an item marked out or hidden, refuses to double the buyer's own
+  same order, and the store refuses a second run for one delivery day. A buyer may leave an email (shown masked); then
+  each order brings a confirmation with its invoice from the distributor (lines at the account's prices, total, order
+  number, placed and delivery days, the distributor's name, postal address and phone, "Payable on your usual terms
+  with Henderson Supply."; Hubricon is not named), each booking a receipt, a standing order a reminder a day before it
+  goes in, and a note if the owner stops it; every one carries the postal address and a one-click unsubscribe
+  (RFC 8058 headers), and none goes, nor is offered, until The Wiring has the postal address. The distributor gets an
+  email for each booking and each standing-order change, and the feed and The Wiring show them, with Stop. All of it
+  through the outbox: claimed, never twice, to FOUNDER_EMAIL while TEST_MODE is on. Found and fixed on the way: the
+  memory store gave orders no id, so with two orders waiting the delivery pass could email the first one twice.
+  Taking the stills: the bar's button ran off a phone, so it reads "Save it" in the editor, and the stills pin the
+  fixed bar to the shot's width. Migration supabase/migrations/20261204000011_standing_orders.sql, not applied.
+  Stills: docs/review/order-standing-phone.png, order-standing-done-phone.png, order-standing-new-phone.png,
+  order-standing-stop-phone.png, order-invoice-desktop.png, order-invoice-phone.png,
+  owner-desktop-wiring-standing.png, owner-phone-wiring-standing.png; order-done-phone.png and owner-*-wiring.png retaken.
+Next: task 16, the tree's motion
+
+2026-12-04 · 15a built · A buyer books a time from their ordering link, and it stands on The Audience's path
+Verified: npm test 1056 pass, 0 fail, 3 skipped (lib/order_route.test.mjs 6 new, lib/owner_audience.test.mjs 2 new; each
+  fails on the code before it). Under the usuals on Joe's Diner's ordering page, behind a hairline and below the reorder,
+  BOOKINGS lists the account's own bookings ahead and "Book a time" opens one of Henderson Supply's booking types, a day,
+  a time and a note; "Booked." follows with the day, time and type and the distributor's phone for changes. The view
+  carries the open days and times (lib/owner_audience.js buyerBookView) and only this account's bookings, never a note;
+  POST /api/order { do: "book" } (lib/order_route.js) writes by "buyer" for the signed link's own account, whatever the
+  body names, and refuses a day gone by, a day or time not offered, a slot already booked and a fifth booking ahead.
+  With the bookings unreadable the order page goes on without the section, and a booking that fails is the phone-number
+  fallback ("Call Henderson Supply to book this."), reported to the Forest as before. The owner sees it on The
+  Audience's path and day list, its stone naming the buyer and their note, moves or cancels it as their own, and finds
+  it in the feed as a BOOKING row (lib/owner_calls.js bookingFeedRow), read from the same store as the room. Taking the
+  stills found that four stones close together on the path wrote their labels over each other; lib/tree.js drawPath now
+  tries the other side, then beside, before a label runs into another (test in lib/owner_audience.test.mjs; the
+  three-stone stills are unchanged). Stills: docs/review/order-book-phone.png, order-booked-phone.png,
+  owner-desktop-audience-buyer.png, owner-phone-audience-buyer.png; order-full-phone.png and book-*.png retaken.
+Next: 15b, standing orders, invoices and notifications
+
+2026-12-04 · 14 fix · Each order's margin is its own lines'
+Verified: npm test 1048 pass, 0 fail, 3 skipped. lib/defense.js serveLedger looked an order's lines up by account and
+  invoice, but orders from ordersOf carry no invoice, so it fell back to every line the account had that day: two
+  invoices to one account on one day were each credited the whole day's margin, overstating both the small-drop and
+  the cost-to-serve figures. An order's margin now comes from its own line numbers (lib/defense.test.mjs, which fails
+  on the old code). Henderson has no such day, so no find, course figure or stamp changes.
+Next: task 15
+
+2026-12-04 · 14g built · Cost to Serve, the sixth distributor course; task 14 passing
+Verified: scripts/learn/cost-to-serve.test.mjs 6 pass; lib/defense.test.mjs 8 pass; npm test 1047 pass, 0 fail, 3
+  skipped. Eight lessons, each asking one question, run Henderson Supply's invented invoice lines (the 3,308 of its six
+  months, June 1 to November 30, 2026), bills and drive times through Hubris's own cost-to-serve rule (lib/defense.js:
+  six months' margin, less a drive for each delivery and the cost of waiting for the money at 8% a year, read from 3
+  deliveries; below zero is a find unless the account is already a small drop; worth twice the six months' loss).
+  lib/defense.js now exports serveLedger(), the per-account book both delivery rules decide on; defense() reads it,
+  its finds are unchanged, and two new tests hold the helper's net to the rule's decision (on Henderson, and on a
+  made-up account whose wait sinks it). Henderson's book: 39 of 40 accounts read (Blue Door Catering had 1 delivery),
+  $230,133.45 of margin, $37,452.80 of drives, $5,094.79 of waiting, $187,585.86 left. The only two below zero,
+  Rowlett Bait & Grill (−$2,065.47) and Lakeview Snack Bar (−$2,005.54), are small drops, reported once, so Hubris
+  makes no cost-to-serve call on the book; no costly account was invented and the fixtures are unchanged. The course
+  shows the whole book, the two counted once, the account closest to the line (Rockwall Harbor Kitchen, $1,020.06
+  left: it would tip at 23 deliveries for the same buying, at a 120-minute drive or at a 5.5% margin), and says the
+  example has no cost-to-serve call to show or to judge. Joe's Diner is walked through lessons 1 to 3. Every figure
+  is a fill from data/learn-cost-to-serve.json; the script checks every account against serveLedger and defense()
+  before it writes, and every chart, table and worked box says "An invented example". The worksheet
+  (learn/files/hubricon-cost-to-serve.xlsx, Excel 2010 functions only) was recalculated with the formulas package
+  (about eight minutes) and agrees with Hubris on all 40 accounts; its stamp fails the test if the sheet, its
+  generator, the example or the fixtures change. The new chart (serveBookSVG) draws the book in ink and the two below
+  zero in blue. With every shelf course live, the hub, the library and the menu draw no Planned section. Stills:
+  docs/review/cts-course-desktop.png, cts-course-phone.png, cts-lesson-desktop.png, cts-lesson-phone.png
+Next: 15, Buyer ordering part two, and The Audience
+
+2026-12-04 · 14 fix · A forgotten rebate is expected whole, its quarter is never skipped, and its feed says it is the owner's
+Verified: npm test 1037 pass, 0 fail, 3 skipped. Four bugs the Forgotten Rebate course turned up in Hubris, each with a
+  test that fails on the old code. lib/calls.js callFromFind expected a twelfth of every find's worth in a call's 30
+  days, so a $924 rebate credit was called at $77 and grade() capped it there; a find marked once (a rebate) is now
+  expected whole (lib/calls.test.mjs). lib/defense.js stepped rebate quarters by three months from the tier's start
+  date, so a tier entered from March 31 skipped the second quarter; it now steps from each quarter's first day, and
+  matches a supplier's name however the owner cased or spaced it (lib/defense.test.mjs). lib/agent.js feedLineOut:
+  once a call is out, an internal move the owner makes (a rebate claim, a supplier's price) reads "Yours to send:"
+  instead of "On it:" (lib/agent.test.mjs). The demo (assets/demo-henderson.json) now shows the rebate called at
+  $924; the course's fills, worksheet stamp and page were regenerated.
+Next: the last distributor course, Cost to Serve
+
+2026-12-04 · 14f built · The Forgotten Rebate, the fifth distributor course
+Verified: scripts/learn/forgotten-rebate.test.mjs 6 pass; npm test 1034 pass, 0 fail, 3 skipped. Eight lessons, each
+  asking one question, run Henderson Supply's invented supplier bills (1,385 lines on 547 bills from 7 suppliers) and
+  the one tier its owner told Hubris about (Gulf Coast Poultry, 2% on a quarter's purchases once they reach $37,000,
+  from April 1, 2026) through Hubris's own unclaimed-rebate rule (lib/defense.js: a quarter that reached the tier,
+  and no credit from the supplier within 60 days of its end; worth the credit itself). The second quarter of 2026
+  ($39,109.76) was credited $782.20 on July 20, a credit memo on the bills; the third ($46,224.48) had no credit 61
+  days after it ended, worth $924; the fourth is open, $2,164.16 short of the tier with 31 days to go. Lesson 4 shows
+  the bank statement: no deposit from the supplier, and each of the 19 payments to it after the credit was one bill
+  in full, so the memo had not yet come off a payment. Lesson 8 is the claim to the supplier's rep, the paperwork,
+  and what Hubris does: the move is internal, writes to no one, waits 24 hours under Coming up and then reads "Yours to send";
+  the claim is the owner's to send. It is judged by running Hubris's own measure as if the call had gone out on
+  October 31 ("No credit from GULF COAST POULTRY since the call.", credited $0) and over the 30 days after the second
+  quarter ended (its $782 credit). Every figure is a fill from data/learn-forgotten-rebate.json; the script checks
+  every quarter against defense() and findAll before it writes, and every chart, table and worked box says "An
+  invented example". The worksheet (learn/files/hubricon-forgotten-rebate.xlsx, Excel 2010 functions only) was
+  recalculated with the formulas package and agrees with Hubris on every quarter's purchases, state, credit, what
+  the tier owes and worth, and on every other supplier's third quarter; its stamp fails the test if the sheet, its
+  generator, the example or the fixtures change. The new chart (rebateQuartersSVG) draws the quarters in ink, the
+  forgotten one blue and the open one in outline, under the dashed tier. The course ends, after lesson 8 only, with
+  the same close as the other courses. Stills: docs/review/fr-course-desktop.png, fr-course-phone.png,
+  fr-lesson-desktop.png, fr-lesson-phone.png
+Next: the last distributor course, Cost to Serve
+
+2026-12-04 · 14 fix · Buyer emails meet their own move's house rules; phone stills show the phone's own bar
+Verified: npm test passes. lib/attack.test.mjs: a 6% price note waits for a yes, a price note to a top account needs
+  the heads-up, a price note still counts against one message a week, and each subject says what the note is about.
+  The phone stills now show the bar a phone shows (the wordmark, See my numbers and the menu); Sign in over the
+  wordmark was the still harness, not the site. All visitor stills re-taken
+Next: 14f, The Forgotten Rebate
+
+2026-12-04 · 14e built · The Slow Payer, the fourth distributor course
+Verified: scripts/learn/slow-payer.test.mjs 6 pass; npm test 1025 pass, 0 fail, 3 skipped. Eight lessons, each asking
+  one question, run Henderson Supply's invented invoices (their due and paid dates) through Hubris's own slow-payer
+  rule (lib/firstrun.js: over an account's last six paid invoices, a middle days to pay 15 or more past the middle of
+  its terms, 30-day terms where an invoice has no due date; worth the cost of the cash kept waiting, at 5% to 10% a
+  year). Northside Grill, number 17 of 40 accounts, pays in a middle of 57 days on 30-day terms, 27 days past, and every
+  one of its 61 paid invoices took 54 to 62 days; at $124.31 a day of invoices over the last year ($45,374 on 46
+  invoices) that keeps about $3,356 waiting, worth $167 to $335 a year. On the file's last day it has 8 invoices open,
+  $7,703.75, 4 of them past due ($3,822.50). Every other account of the 39 with six paid invoices pays inside its terms
+  (the next slowest, Trinity Groves Noodle House, in 27 days; Joe's Diner in 22.5). Lesson 6 weighs a 2% discount for
+  paying in 10 days ($907 a year on Northside) against the wait. Lesson 1 shows the bank statement agreeing with the
+  invoice file's paid dates. Lesson 8 shows the house rules letting the call through, the 24 hours under Coming up,
+  the note Hubris writes (quoted from messageFor itself) and how the call is judged, by running Hubris's own measure as
+  if it had gone out on October 31: "pays no faster since the call", credited $0. Every figure is a fill from
+  data/learn-slow-payer.json; the script checks every account in the book against findAll and every bank deposit
+  against its invoice before it writes, and every chart, table and worked box says "An invented example". The worksheet
+  (learn/files/hubricon-slow-payer.xlsx, Excel 2010 functions only) was recalculated with the formulas package and
+  agrees with Hubris on every account's invoices, paid count, days to pay, terms, days past, year, money waiting,
+  state, worth, open and past-due invoices; its stamp fails the test if the sheet, its generator, the example or the
+  fixtures change. The new charts (payDaysSVG, payBookSVG) draw the days inside terms in ink and the days past them in
+  blue. The course ends, after lesson 8 only, with the same close as the other courses. Stills:
+  docs/review/spay-course-desktop.png, spay-course-phone.png, spay-lesson-desktop.png, spay-lesson-phone.png
+Next: the next distributor course, The Forgotten Rebate
+
+2026-12-04 · 14 fix · Each call goes out with its own note
+Verified: npm test 1017 pass, 0 fail. lib/agent.test.mjs now holds every queued message to the note written for
+  its own kind; against the old lib/outreach.js it fails ("small_drop is not a reorder reminder"), with the fix it
+  passes. A stale price, a small drop, a costly account and a slow payer each have their own note; a rebate, a
+  supplier's rise or a tool has none, and sendBuyerEmail holds rather than sending nothing in particular
+Next: 14e, The Slow Payer
+
+2026-12-04 · 14d built · The Small Drop, the third distributor course
+Verified: scripts/learn/small-drop.test.mjs 6 pass; npm test 1016 pass, 0 fail, 3 skipped. Eight lessons, each asking
+  one question, run Henderson Supply's invented invoice lines, supplier bills and drive times through Hubris's own
+  small-drop rule (lib/defense.js: a drop is short when its margin, at each line's cost that day, is under the drive
+  there and back at $1.10 a minute; three short in the last six is a small drop). Lakeview Snack Bar (40 minutes away,
+  $88.00 a drive) and Rowlett Bait & Grill (41 minutes, $90.20) each take two bags of flour a week that earn $13.96, so
+  every one of their last six drops is short; they are worth $1,930 to $3,860 and $1,987 to $3,975 a year, $3,917 to
+  $7,835 together, and last year their drops cost $3,940 and $4,011 more than they earned. Joe's Diner, 12 minutes away,
+  earns $133.06 or more on every drop. Lesson 6 sizes the order that pays for its stop (13 bags, $393.90; $382.01 in
+  sales at Lakeview's margin share) and the fee that closes the gap ($74.04). Lesson 8 shows the house rule (the call
+  is Coming up for 24 hours, since Lakeview is not in the top five), the call Hubris makes and how it is judged, by
+  running Hubris's own measure on the file's last 30 days as if a call had gone out on October 31: it credits $0 and the
+  page says no call was made. Every figure is a fill from data/learn-small-drop.json, the script checks every account
+  in the book against defense() and findAll before it writes, and every chart, table and worked box says "An invented
+  example". The worksheet (learn/files/hubricon-small-drop.xlsx, Excel 2010 functions only) was recalculated with the
+  formulas package and agrees with Hubris on every drive, delivery date, margin, count, shortfall, state, worth and
+  margin share checked, and on the course's smallest order that pays; its stamp fails the test if the sheet, its
+  generator, the example or the fixtures change. The new charts (dropsSVG, bookSVG) draw what a drop earned in ink
+  and the shortfall in blue. The course ends, after lesson 8 only, with the same close as The Account Rhythm. Stills:
+  docs/review/sd-course-desktop.png, sd-course-phone.png, sd-lesson-desktop.png, sd-lesson-phone.png
+Next: the next distributor course, The Slow Payer
+
+2026-12-04 · 14c built · The Stale Price, the second distributor course
+Verified: scripts/learn/stale-price.test.mjs 6 pass; npm test 1008 pass, 0 fail, 3 skipped. Eight lessons, each asking
+  one question, run Henderson Supply's invented invoice lines and supplier bills through Hubris's own two rules (the
+  check against the other accounts in lib/firstrun.js and the check against cost in lib/defense.js): every cost rose
+  6% on the March 2 bills, Henderson repriced on March 16, and Cedar Creek Café, Pecan Street Kitchen and Trinity
+  Taqueria kept last year's prices. They are $287, $235 and $231 a month behind their cost ($235, $201 and $189
+  behind the others), worth $4,528 to $9,056 a year together, and each 6% rise waits for the owner's yes under the
+  5% house rule; Joe's Diner kept up. Every figure is a fill from data/learn-stale-price.json, the script checks each
+  account against defense() and findAll before it writes, and every chart, table and worked box says "An invented
+  example". The worksheet (learn/files/hubricon-stale-price.xlsx, Excel 2010 functions only) was recalculated with
+  the formulas package and agrees with Hubris on every price, state, month and worth checked; its stamp fails the
+  test if the sheet, its generator, the example or the fixtures change. The new chart (priceGapSVG) draws the
+  account's price in ink and the gap in blue. The course ends, after lesson 8 only, with the same close as The Account
+  Rhythm. Stills: docs/review/sp-course-desktop.png, sp-course-phone.png, sp-lesson-desktop.png, sp-lesson-phone.png
+Next: 14d, the next distributor course (The Small Drop)
+
+2026-12-04 · 14b built · The shelf swap
+Verified: npm test 1000 pass, 0 fail. /learn's shelf is the plan's six distributor courses in its order: The Account
+  Rhythm (live, featured) and The Stale Price, The Small Drop, The Slow Payer, The Forgotten Rebate and Cost to Serve,
+  each Planned with its lesson plan and a "do it tonight" lesson, linking nowhere, each with its own engraved rosette
+  (the hub's mosaic shows the six as a set). The eight old entries carry shelf "archive": the six written ones keep
+  their URLs and are listed on /learn/archive, and leave the Education panel, the phone menu, the footer and the hub,
+  which links to the archive once at its foot. /learn's heading and description speak to distributors. Stills:
+  docs/review/learn-desktop.png, learn-phone.png, archive-desktop.png
+Next: 14c, The Stale Price written in full
+
+2026-12-04 · 14a built · The Account Rhythm, the first distributor course
+Verified: scripts/learn/account-rhythm.test.mjs 6 pass; npm test passes. Eight lessons, each asking one question, run
+  Henderson Supply's invented invoices through Hubris's own rules: Joe's Diner on its 7-day rhythm, Acme Foods 9 days
+  late and three orders at 73% of the nine before, Blue Door Catering lost after 174 quiet days, Marigold Café back
+  after a 70-day pause, and 96% of quiet spells ending in an order anyway. Every figure is a fill from
+  data/learn-account-rhythm.json and every chart and worked box says "An invented example". The worksheet
+  (learn/files/hubricon-account-rhythm.xlsx) was recalculated with the formulas package and agrees with Hubris on
+  every value checked; its stamp fails the test if the sheet, its generator or the example changes. The course ends,
+  after lesson 8 only, with "That's how to do it by hand. Or drop your file and Hubris does it in seconds." and See
+  my numbers. Stills: docs/review/learn-desktop.png, course-desktop.png, course-phone.png, course-late-desktop.png,
+  course-late-phone.png, course-end-desktop.png, course-card-desktop.png
+Next: 14b, the shelf swap (the six distributor courses on /learn, the old six to /learn/archive)
+
+2026-12-04 · task 13 passing · 13c: the connector in the Forest, the YOUR LLM root and the pages
+Verified: npm test 989 pass. The Forest's activity log says "The owner made a key for their LLM." and "The owner
+  turned their LLM's key off." beside each question the LLM asks (lib/forest.test.mjs). In lib/owner_mcp.test.mjs
+  a client's tree has no YOUR LLM root with no key, with a key alone, or after only tools/list; the first question
+  grows it ("since" its day), another client's question grows nothing on this one's tree, and turning the key off
+  takes it away. /offer's fourth step is "Connect your LLM." (Optional); /terms (card-llm), /privacy (#llm) and
+  /your-data say what the key reaches, what is logged and that nothing the LLM sends seals, sends or charges.
+  Section 15's three "Done means" are true on fakes
+Next: task 14, Education
+
+2026-12-04 · 13b built · Connect your LLM: the button, its panel and the setup file
+Verified: lib/owner_mcp.test.mjs 6 pass on fakes. "Connect your LLM" with "Claude, ChatGPT, and others." under it
+  sits in The Wiring's YOUR LLM panel and beside the Ask Hubris bar in every room, and opens one panel. Make my
+  key keeps only the key's hash, for the owner's own business, and logs it without the key; a second key turns
+  the first off. The Claude line's link, sent as Claude sends it, lists the tools and answers slipping_accounts
+  for Henderson Supply (Acme Foods, Blue Door Catering); turned off, the same link answers 401. Another client's
+  key reads only its own business. The setup file carries the goal, the steps and the checkpoints and passes the
+  says-what-it-is check. Stills: docs/review/owner-desktop-connect.png, owner-phone-connect.png
+Next: 13c, the connector's actions in the Forest
+
+2026-12-04 · 13a built · The distributor tools of the MCP connector (1.11.0)
+Verified: lib/mcp/hubris.test.mjs 8 pass through POST /mcp on the fake database. Client A, holding Henderson
+  Supply's invented files, asks slipping_accounts and is told Acme Foods (slipping, with the reminder already
+  out) and Blue Door Catering (lost), each with an estimate, its assumption and its invoice lines, and that
+  Marigold Café came back; account_rhythm shows Acme's 9-day gap, usual order, margin after freight, days to
+  pay, last 12 orders and the two it missed; stale_prices finds the three accounts on old prices against the
+  supplier bills; todays_orders lists the ordering-page orders placed and delivering on Nov 30, Dallas time.
+  Client B's marker never reaches A's answers and A's accounts never reach B's. Every answer passes the
+  says-what-it-is check. npm test 974 pass, 0 fail
+Next: 13b, the "Connect your LLM" button, its panel and the setup file
+
+2026-12-04 · 12 passing · The golden path
+Verified: scripts/golden-path.test.mjs 9 pass (the 8 todos are real checks now), engine/tests/test_golden_path.py 3
+  pass, and 3 new go-live tests. One invented story on fakes, in test mode. The list engine's first lead of an
+  invented night on Testville (Blackland Paper Goods Wholesale, its competitor and why) is on the caller at 9 a.m.;
+  Meet booked makes the invite, the text with the Meet link and the export link, and the demo under the lead's name
+  and city, and Hagen's phone gets "A Meet was booked". The sample export reads in about 0.15 s into one yearly
+  range and ranked finds. The card is saved at $0 ("A card was saved" to the phone), setup runs on the call (sales
+  file, bank, bills, house rules), the tree opens with its roots and the first run's moves under Coming up, all
+  sealed on a Record that verifies. The house rules hold the top account's reminder and three reprices for a yes;
+  the owner says yes; a month on the next files grade them: Fresho stopped ($499) and three reprices paid ($212,
+  $188, $174) land, $1,074.33 proven, each with its rosette's blue thread; Acme's reorder is credited only $121
+  above how often quiet accounts came back anyway, under its range, so it counts nothing. "First $1,000 proven"
+  goes to the phone. The engine reads the hand-off and charges the saved card once, on a fake Stripe with a test
+  key, and not before the call that crossed $1,000; the paid invoice mirrors in and the Forest shows the client
+  Paying. A buyer's link from The Wiring repeats Joe's Diner's last order in two taps: order 1001 joins the
+  invoice rows, the tree and the feed, the Forest's funnel hears order_placed, and the order email reaches Hagen
+  marked "[TEST, meant for ...]". npm test 974 pass, 0 fail
+Fixed on the way: engine golive.proven_total read only `directives`, which Hubris never writes, so a distributor's
+  card would never have been charged; it now adds Hubris's graded calls (public.hubris_calls) too
+Next: 13, Connect your LLM
+
+2026-12-04 · 11c passing, so 11 passing · Turning ordering on, and the buyers' links
+Verified: lib/owner_ordering.test.mjs 5 pass, through the owner route on Henderson Supply's invented files. Before
+  ordering is on, The Wiring's YOUR ORDERING PAGE panel is one form (delivery days, the cut-off, the phone buyers
+  call, items to hide) and says "No buyer link exists until you turn it on."; asking for a link answers 409.
+  Turned on for Mon and Thu by 2 p.m., it says "Delivering Mon and Thu. Orders in by 2:00 PM go on the next
+  delivery day from tomorrow." and the tree grows its ORDERING PAGE root. Joe's Diner's link comes with the text
+  the owner sends from their own phone ("Hi, it's Henderson Supply. You can order from us here any time, in two
+  taps: ..."), is the same link each time it is asked for, opens Joe's page without the hidden item, and after
+  Revoke opens nothing (410); the next link is version 2 and opens. Out of stock on eggs takes them off every
+  buyer's page and back with one tap. The orders download as a .csv with invoice-export columns that the
+  importer reads back as the same lines, and a buyer's note starting "=" is written so it never runs as a
+  formula. Stills docs/review/owner-desktop-wiring.png and owner-phone-wiring.png. npm test 966 pass, 0 fail
+Next: 12, the golden path
+
+2026-12-04 · 11b passing · The ordering page and where an order goes
+Verified: lib/order_route.test.mjs 9 pass. Joe's Diner opens its link at 6 a.m. on Monday 30 November and sees
+  "Henderson Supply", "ORDER FOR JOE'S DINER", its last order ($577.20, five lines), "Arrives Thursday 3 December"
+  and "Repeat last order" on the first screen of a 390 by 844 phone, then the fryer-oil suggestion and its five
+  usuals at its own prices. Two taps place order 1001: it is in the store, it is one more order on Joe's branch,
+  the feed says "Joe's Diner ordered on your ordering page: $577, for Thursday 3 December.", the Forest gets an
+  order_placed event, and the delivery pass emails the owner "New order from Joe's Diner: $577.20, delivery
+  Thursday 3 December" (to Hagen while TEST_MODE is on; an email that can't go waits for the catch-up). Through
+  the route: 20 sacks of potatoes ask "Did you mean 20?", the same order 20 minutes later asks "Send it again?",
+  a sold-out item stops showing, a price the page sends is ignored, and on Wednesday at 3 p.m. it asks before
+  moving the delivery to Monday. With the database refusing connections, both screens answer "Call Henderson
+  Supply to place this order." with the number, and the Forest hears of each. A forged, revoked or replaced link
+  opens nothing; 61 tries a minute from one address are refused. Stills docs/review/order-phone.png,
+  order-full-phone.png, order-review-phone.png and order-done-phone.png (node scripts/visitor-still.mjs order,
+  order-full, order-review, order-done). npm test 961 pass, 0 fail
+Next: 11c, turning ordering on in The Wiring
+
+2026-12-04 · 11a passing · Ordering rules and the buyer's link
+Verified: lib/ordering.test.mjs 8 pass, on Henderson Supply's invented invoices. Joe's Diner's usuals are its five
+  items of the last six months, most frequent first, each at the price Joe's last paid; its last order repeats at
+  those prices, without anything hidden or out of stock (and says what was left out); the one suggestion is
+  Hubris's cross-sell, "Places like yours also order fryer oil." An order placed at 3 p.m. on a Wednesday, past a
+  2 p.m. cut-off, arrives Monday and says Thursday moved. Five times the usual quantity asks "Did you mean 20?";
+  the same order within the hour asks "You placed this same order at 6:02 AM. Send it again?". A price the page
+  sends is never read. A placed order becomes invoice rows, one more order on Joe's branch. A buyer's link is
+  signed for one account: another account's name under it, a changed signature, a revoked or replaced link, or
+  ordering switched off all fail. npm test 952 pass, 0 fail
+Next: 11b, the ordering page
+
+2026-12-04 · 10e passing · Legal pages
+Verified: scripts/legal-pages.test.mjs 10 pass (4 new). The terms' card plan is the distributor offer: Hubris
+  runs the accounts, the ordering page and the moves inside the house rules; the first $1,000 is charged once
+  what Hubris has proven reaches $1,000, with no deadline, and four kinds of dollars count toward it, each by
+  the Record's rules; buyers' data is the distributor's, held for them; email sent for a client carries their
+  postal address and an unsubscribe link, at most once a week to a buyer and never to a top account without a
+  heads-up; the software sends no texts; pause or cancel in two clicks; ordering links run 30 days after
+  cancelling, the tree waits 90. The privacy policy adds Booking a Meet, the distributor's invoice export (the
+  customer, product, amount and date of each line, kept because Hubris needs them), the buyers and the ordering
+  page, email sent on a client's behalf and push notifications, and the providers' rows for them. /your-data
+  says the same in fewer words. A price is graded on "the number of orders", not "jobs done", on all three
+  pages and in the attribution block. npm test 944 pass, 0 fail
+Next: 11, the buyer ordering page
+
+2026-12-04 · 10d passing · Demo mode
+Verified: lib/demo.test.mjs 8 pass. The caller's booked panel opens the demo (#demo=<Meet>, the window Hagen
+  shares) and the presenter (#present=<Meet>, the window he keeps): the six steps (2, 5, 7, one line, 3 and 3
+  minutes, the reveal in three beats), the minutes left, the next line, and the discovery fields. The arrow keys
+  and a clicker's page keys move both windows. Typing Fresho at $499 and three hours a day grows a grey root
+  "FRESHO · $499/MO" and puts "About $1,800 a month we replace" on the shared screen in the blue. The reveal's
+  second beat glides to Acme Foods and shows the prospect's own range when they booked from the site, or the
+  sample's ($28,000 to $61,000 a year from Henderson's invented invoices). Then the LLM panel in the future
+  tense, the cost of waiting alone, one rosette gaining its thread, and the setup screen welcoming them by name.
+  "Save the answers" keeps them for the Forest's learning room. Fixed on the way: a welcome line doubled the
+  period after a name ending "Co." (lib/owner.js). Still frames docs/review/forest-desktop-demo-*.png and
+  forest-presenter.png (node scripts/forest-still.mjs). npm test 940 pass, 0 fail
+Next: 10e, the legal pages
+
+2026-12-04 · 10c passing · Home page
+Verified: scripts/build-pages.test.mjs 49 pass. The home page is section 14.1: "We find the money you're losing
+  and build the system that keeps it." (money in the blue), "You pay nothing until we've made you $1,000." (from
+  data/offer.json, held to the engine's proven-to-charge amount), "See my numbers →" to /start and "Book a Meet"
+  to /book; then Henderson Supply's tree (An invented example), whole and finished in the HTML, with four stops:
+  the whole tree (40 accounts), Acme Foods slipping (every 9 days, last order 18 days ago), Marigold Café won
+  back (ten weeks away, back since October 12, the blue stitch) and Fresho's grey root ($499 a month). A stop glides
+  the camera there; with less motion asked for, it cuts. The close is the headline, the button and the price line
+  on the blue. The reel and the card-saved band are in archive/. Still frames docs/review/home-desktop.png,
+  home-phone.png, home-stop-desktop.png and home-stop-phone.png (node scripts/visitor-still.mjs home and
+  home-stop). npm test 932 pass, 0 fail
+Next: 10d, demo mode
+
+2026-12-04 · 10b passing · See my numbers
+Verified: lib/found.test.mjs 6 pass, scripts/start-page.test.mjs 29 pass. /start leads with the invoice export
+  ("See the money in your invoices."); Henderson Supply's invented export (7,195 lines) is read in the browser and
+  the page changes in place to "Here's what your invoices show.": $28,000 to $61,000 a year, the weekly cost of
+  waiting ($1,620), the three biggest finds with their lines behind a fold, "See all 6", their tree from the file,
+  "Save my card. $0 today." (the same card page as the pay button) and "Walk me through it" (today's Meet times,
+  booked through /api/book with the figures). Under the $12,000 bar: the honest note and nothing after it. The
+  drop tells Hagen at once with the figures only, and the visitor's number only if they ticked the box; his push
+  opens /forest#drop=<id> with the follow-up text prepared. A file dropped before the page finished starting is
+  no longer covered by State A. An unreadable file is asked for by its four columns. Still frames
+  docs/review/start-desktop.png and start-phone.png (node scripts/visitor-still.mjs start). npm test 933 pass, 0 fail
+Next: 10c, the home page
+
+2026-12-04 · 10a passing · Booking a Meet from the site
+Verified: lib/book.test.mjs 6 pass. /book offers up to six 20-minute Meets an hour or more out, today first, in
+  Hagen's zone, none within 20 minutes of a Meet already booked, drawn as The Audience's stones; Henderson
+  Supply's invented invoice export is read in the browser and only its totals and finds are sent, never a row;
+  a file under $12,000 a year gets the honest note and no booking; a booking writes the Meet (source site, the
+  two answers, the figures), a meet_booked event and Hagen's push at once, which names the range and opens the
+  same booked panel as a call's (/forest#meet=<id>), with the text prepared only when they said yes to it; a time
+  taken in between comes back with the open ones; five tries an hour per address. Still frames
+  docs/review/book-desktop.png and book-phone.png (node scripts/visitor-still.mjs book). npm test 927 pass, 0 fail
+Next: 10b, See my numbers
+
+2026-12-04 · 9c passing, task 9 passing · Meet booked
+Verified: lib/meet.test.mjs 6 pass. The times offered are 2 and 4 this afternoon in the lead's time zone, or the
+  next weekday's; booking one through the Forest's door writes the Meet, a meet_booked funnel event the Forest
+  counts as Booked, and returns the invite (a calendar file and a Google Calendar link with the guest, the time
+  and the Meet link), the text for Hagen to send (an sms: link only with the lead's yes) and the demo link;
+  the demo is Henderson Supply's sample screens with the prospect's name everywhere, never Henderson's, and their
+  city in the SAMPLE DATA tag; a Meet with no time or a bad email writes nothing. The sample screens file is
+  checked fresh against scripts/demo-view.mjs. Still frames forest-desktop-caller-meet.png,
+  forest-desktop-caller-booked.png and forest-desktop-demo.png. npm test 921 pass, 0 fail
+Next: 10, the website, See my numbers, booking and demo mode
+
+2026-12-04 · 9b passing · The caller dashboard and the script
+Verified: lib/caller.test.mjs 12 pass. Every quoted line of SPEC sections 13.3 and 13.4 is in the caller, read
+  from the spec itself; step 3's clients line stays off until an invoice is paid, and the door refuses to
+  turn it on before then; due callbacks come first, then new leads by priority, never a do-not-call number,
+  never outside the lead's business hours; each outcome sets what happens next (no answer: the next weekday,
+  four dials at most; do not call: on the list at once and never offered again); a name given on a no goes
+  into the list; an objection reaches the Learning room; the day's dials, pickups, conversations and Meets,
+  by block, with where calls end and which objections come up. With nobody answering: Enter dials, one key
+  saves, and the next lead with its whole script is already in the browser. The QR code decodes in OpenCV
+  and its matrix is pinned. Still frames docs/review/forest-desktop-caller.png, forest-laptop-caller.png and
+  forest-desktop-caller-objection.png fit one screen at 1440x900 and 1280x720. npm test 915 pass, 0 fail
+Next: 9c, Meet booked
+
+2026-12-04 · 9a passing · The list engine
+Verified: engine/tests/test_leads.py 17 pass on an invented metro of 600 wholesale outlets in the permit
+  list's shape, each with an invented website: one night adds at least 300 qualified leads, no phone or
+  site twice, none on the do-not-call list, each with the biggest same-kind business in the metro as its
+  competitor and one fact read from that competitor's own site; a national giant, retail-only shops,
+  franchises, businesses over 200 employees and ones with no website stay off; the next night reads only
+  businesses it has not read; a lead with no competitor yet waits and is matched later; the permit query,
+  the Places cap and a directory CSV each read as they should; a guessed domain counts only when the page
+  names the business and its place; the site's direct line beats its main one. lib/forest.test.mjs: under
+  five days of buffer the Forest warns. npm test 903 pass, 0 fail
+Next: 9b, the caller dashboard and the script
+
+2026-12-04 · 8c passing, and with it 8 · Push to Hagen
+Verified: lib/founder_push.test.mjs 7 pass on an invented book of three clients on a fixed day (the
+  seven alerts of the last two days are built from rows that already exist: a Meet booked, a card saved,
+  the ordering fallback, a pause, a cancel, a broken run from the agent's outbox, and the landed call that
+  carried a client past $1,000 proven, once; each reaches both of Hagen's invented devices in test mode,
+  sealed so only that browser opens it, oldest first, with no [TEST] prefix since they are his; a second
+  pass sends nothing; a device the push service says is gone is forgotten and the alert comes by email to
+  FOUNDER_EMAIL; with neither, it waits for the next pass; /api/forest turns a device's alerts on and
+  off for Hagen alone and still refuses every other write; an arrival tells Hagen even when the run
+  broke); npm test 902 pass, 0 fail. Still docs/review/forest-desktop.png shows the switch under ALERTS
+Next: 9, the list engine and caller dashboard
+
+2026-12-04 · 8b passing · The Forest's deeper views
+Verified: lib/forest_rooms.test.mjs 8 pass on an invented business on a fixed day (Attack counts the
+  accounts saved and won back and sums cross-sell landed this month; Defense counts the leaks sealed and
+  landed and sums the dollars kept; Infrastructure counts fresh files, tools taken over, ordering-page
+  orders and the clients' own AI's MCP requests; Money's MRR counts clients who have paid and are not
+  paused, six months of proven against billed, each cancellation with its exit answer, an invoice open
+  past a week or given up on, and cost per client from Hagen's logged minutes and the model's tokens at
+  cost_config's rates, saying when a rate is a placeholder; Learning keeps the buyers' own words and
+  counts where they stop ordering; the activity log merges Hubris's actions, MCP requests and funnel
+  events, newest first, and a search matches the client, the words or the kind; each room sits behind
+  the same founder gate); npm test 895 pass, 0 fail. Stills docs/review/forest-desktop.png (with the
+  three columns), forest-desktop-money.png, forest-desktop-learning.png, forest-desktop-activity.png and
+  forest-phone-money.png
+Next: 8c, push to Hagen
+
+2026-12-04 · 8a passing · The Forest's page and its door
+Verified: lib/forest.test.mjs 14 pass on an invented book of clients on a fixed day (the north star sums
+  the calls graded as landed in Hagen's month, America/Chicago, so a call graded at 11pm on 30 November in
+  Texas is November's; billed counts this month's invoices that are neither drafts nor void; each client
+  is a tree oldest first, a sapling under $1,000 proven, frayed when two of its last three graded calls in
+  sixty days missed, grey while a pause holds, gone once churned; the pipeline counts Meets booked, demos,
+  cards saved, first $1,000 and paying; alerts come worst first, each with its client and a button to the
+  fix; the door answers only when public.forest_access() says "ok": a non-founder gets 403 and Hagen
+  without his second factor is asked for the code, and in neither case is anything read; a tree opens
+  that client's own screens read-only; forest.hubricon.com's "/" is the Forest; /forest is never
+  crawled); npm test 887 pass, 0 fail. Stills docs/review/forest-desktop.png, forest-phone.png and
+  forest-desktop-viewing.png (`node scripts/forest-still.mjs`)
+Next: 8b, the Forest's deeper views
+
+2026-12-04 · 7g-3 passing · The portal retired
+Verified: portal.html is archive/portal-2026-12-04.html and scripts/portal.test.mjs is
+  archive/portal-test-2026-12-04.mjs, each with its row in archive/README.md; /portal leads to /app
+  (vercel.json); every page's "Sign in" opens /app (scripts/site-blocks.mjs SIGN_IN, pages rebuilt); the
+  welcome email, the consent page, start, Stripe's return link, invite-user and the MCP connector's words
+  send clients to /app; robots keeps /app out, the sitemap leaves out /app and /portal; app.html is now held
+  by the palette and says-what-it-is checks every served page meets; npm test 873 pass, 0 fail (the 31
+  portal tests went with the page)
+Next: 8, the Forest
+
+2026-12-04 · 7g-2 passing · Push
+Verified: lib/owner_push.test.mjs 11 pass on Henderson Supply's made-up files (the sealing reproduces
+  RFC 8291's worked example byte for byte, and was also opened by the reference http_ece library in a
+  scratch folder; the VAPID signature checks with the public key; Fresho's landed call reaches Dale's
+  phone as "A call landed" with its own rosette, opened with the phone's private key, and every push
+  the agent wrote has a feed line for the same call; in test mode only Hagen's devices get it, titled
+  "[TEST, meant for Henderson Supply]"; with no device the same message is emailed with the rosette, in
+  test mode to FOUNDER_EMAIL; a device the push service says is gone is forgotten; an alert that reaches
+  nobody waits for the next pass, and two passes at once send each event once; a file sent from the app
+  pushes its alerts in the same request; a device is kept only at a known push service's address);
+  the rosette refactor leaves every SVG unchanged (same hash); npm test 904 pass, 0 fail. Stills
+  docs/review/owner-desktop-wiring.png and owner-phone-wiring.png (ALERTS), owner-desktop-setup-done.png
+  (the Home Screen taps)
+Next: 7g-3, the portal retired
+
+2026-12-04 · 7g passing · Ask Hubris
+Verified: lib/owner_ask.test.mjs 6 pass on Henderson's made-up files ("Why did Acme order less this
+  month?" is answered with Acme's 30 days against its usual month, its 9-day rhythm, its last order and
+  the days late, and its three shrinking orders, naming the invoice export and lines that are Acme's
+  own; "Who's late?", "What are my biggest accounts?" and "How much has Hubris made me?" ($4,576 from 4
+  landed calls, as The Verdict says) each name their file and lines; a question the files cannot answer
+  is said plainly with what can be asked; the wording model stays off unless HUBRIS_ASK_MODEL is "on",
+  and a rewording with a figure of its own is thrown away; the route answers only from the owner's own
+  files, keeps each question in the log for Hagen, and stops at 40 a day; the bar sits under every room
+  but setup); npm test 893 pass, 0 fail. Stills docs/review/owner-desktop-ask.png and owner-phone-ask.png;
+  every owner still re-taken with the bar
+Next: 7g-2, push
+
+2026-12-04 · 7f-2 passing · The Audience
+Verified: lib/owner_audience.test.mjs 6 pass on Henderson's made-up bookings (the next two weeks from the
+  owner's own day in Dallas, soonest first, past, cancelled and later ones left off; the path draws a
+  stone a booking, the soonest nearest and largest, today's on a darker strip tagged TODAY, the same every
+  time; each stone and line opens its booking with Move and Cancel; "Add a booking" takes an account from
+  the owner's list or a new one, a type, a day and a time, and says the one thing to fix; with nothing
+  booked there is no path and the room says "Nothing booked. Buyers book from their ordering link.";
+  what buyers can book is saved on change; another owner can move or cancel none of them; the Supabase
+  store keeps each client's bookings apart); Home's tree draws the same bookings as its stones, now the
+  soonest largest; the rail shows each room's Hubris name over its plain label; npm test 887 pass,
+  0 fail. Stills docs/review/owner-desktop-audience.png (one booking open) and owner-phone-audience.png;
+  Home's and the tapestry's stills re-taken with the stones
+Next: 7g, Ask Hubris, push, and the portal retired
+
+2026-12-04 · 7f passing · The Wiring
+Verified: lib/owner_wiring.test.mjs 6 pass on Henderson's made-up files (below the ground line each
+  source is a root with its plate: a live file says "Live. Last file yesterday, 7,195 lines.", one 12
+  days old is a thin dashed root with "Send the new file", one the agent could not read is snapped with
+  "Fix this"; Fresho, still on the bank statement, is a grey root with "$499 a month on your bank
+  statement." and "Take this over" in two sentences; Dunwell has its plaque; "Add a source" is a dotted
+  root; the house rules are edited in place and saved on change; YOUR PLAN reads the fee, the card and
+  the next charge from Stripe, opens Stripe's card page, pauses a live plan for a month, and cancels in
+  two clicks with "What didn't work for you?", the answer kept as an exit_answer event; before go-live
+  there is nothing to pause and a cancel removes the saved card; another owner reaches only their own
+  plan); the phone rail now fits every room; npm test 881 pass, 0 fail. Stills
+  docs/review/owner-desktop-wiring.png and owner-phone-wiring.png
+Next: 7f-2, The Audience
+
+2026-12-04 · 7e passing · The Verdict
+Verified: lib/owner_verdict.test.mjs 6 pass on Henderson's made-up sealed calls (the band's line, "6 calls.
+  4 landed. 2 missed. $4,576 proven since September 2026.", counts only graded calls and says how many
+  more are sealed and waiting; one ring a month from the first call to today, the newest outside, an empty
+  month bare; each call its own rosette from its seal on its month's ring, blue-threaded only if it landed,
+  the misses drawn too; the list newest first; a missed call's certificate as complete as a landed one:
+  the words, when sealed, the fingerprint, the range, what it made, the grade, the lines it rests on, the
+  days it was graded on and how the dollars are known; "Download my Record" sends a .zip of the owner's
+  own Record with verify-record.mjs and how to run it, and it passes the same check /verify runs; another
+  owner gets only their own); npm test 875 pass, 0 fail. Stills docs/review/owner-desktop-verdict.png and
+  owner-phone-verdict.png
+Next: 7f, The Audience and The Wiring
+
+2026-12-04 · 7d passing · The Accounts
+Verified: lib/owner_account.test.mjs 6 pass on Henderson (a tap on a branch opens that account: its
+  branch runs left to right through time, a leaf at each order's date naming its date, total and items,
+  a dotted leaf at each order expected and not seen, an acorn with its rosette at each call, the months
+  beneath; WHAT I SEE says the rhythm and the days late in two or three sentences; THE FACTS give the
+  yearly value in blue, the usual gap, the usual order, the margin after freight, days to pay against
+  terms and when its prices last changed; WHAT YOU CAN DO shows the prepared message in full above
+  "Send to" the account's own number, with email beside it; a healthy account gets a check-in; a name
+  that is not this client's opens nothing, and another owner asking for it gets nothing); a new guard test
+  checks the browser script answers every control the pages draw; npm test 869 pass, 0 fail. Stills
+  docs/review/owner-desktop-account.png and owner-phone-account.png
+Next: 7e, The Verdict
+
+2026-12-04 · 7c passing · The Calls
+Verified: lib/owner_calls.test.mjs 6 pass on Henderson (before anything goes out the feed says "Nothing
+  called yet. Your first call follows your first file." and Coming up holds every planned move, those
+  waiting for a yes first with Yes solid and No in outline, the rest with "Stop this" and the hours
+  left; a day later one row a call, newest first under its day, what it noticed then what it did then the
+  dollars in blue, with its rosette from its own seal, its badge and SENT, opening to the file and lines
+  it rests on; the cards tell a story and keep the month's counted dollars and each account's share
+  behind "See what it made you"; the feed stops at 30 rows before "Earlier"; Stop and No end a move, Yes
+  sends it at once, nothing is answered twice, and a tap on a card is kept in the log); the rail gains
+  Calls; npm test 862 pass, 0 fail. Stills docs/review/owner-desktop-calls.png and owner-phone-calls.png
+Next: 7d, The Accounts
+
+2026-12-04 · 7b passing · setup, on the call
+Verified: lib/owner.test.mjs 18 pass (a business that has sent nothing opens on the one setup screen:
+  the welcome, "01 YOUR SALES", "02 YOUR BANK", "03 YOUR RULES", the sales panel on the lifted sheet, no
+  rail, the seedling with no root, "Open my tree" held; each panel finished says what arrived beside an
+  ink tick, such as "7,195 invoice lines, June 2025 to November 2026.", and grows its own root toward
+  it; the tools, the order-entry numbers and the house rules are kept where the agent reads them; a rule
+  out of range is answered in plain words; the bank and the rules can be left for later, the sales file
+  cannot; opening the tree brings the rooms); npm test 856 pass, 0 fail. Four more stills in
+  docs/review/owner-*-setup-*.png
+Next: 7c, The Calls
+
+2026-12-03 · 7a passing · the owner app's frame, Home and every state
+Verified: lib/owner.test.mjs 13 pass on Henderson (live names Acme 9 days late and the moves waiting for
+  a yes; empty draws a seedling; loading counts the lines; broken snaps the root and asks for the file
+  again; stale says 12 days and dries the root; quiet says all accounts on rhythm; the greeting counts
+  only landed money this week; no engineering word on any state; the route shows an owner only their
+  own business; a file sent is told apart and read at once; the app installs); npm test all pass.
+  Seven stills in docs/review/owner-*.png
+Next: 7b, setup on the call
+
+2026-12-03 · 6b passing · the tree's still frame of Henderson Supply, for Hagen's look
+Verified: lib/tree.test.mjs 11 pass (the same SVG twice at every level and on a phone; no branch
+  crosses another, a limb or the trunk in any view; Acme slipping, Blue Door lost, Marigold won back,
+  Joe's Diner healthy, each drawn as itself; five roots named, Dunwell's plaque, Fresho's grey root
+  at $499 a month; blue under 15% of what is drawn and none on a paused tree; path budgets; no red or
+  green; the list in words); npm test all pass. Six stills in docs/review/
+Next: task 7, the owner app; task 16 (motion) waits on Hagen's look at the stills
+
+2026-12-03 · 6a passing · no red and no green anywhere; the engraving line tokens
+Verified: scripts/visuals.test.mjs 12 pass (every served file read by hue: none red or green; a
+  landed ✓ blue, a missed ✗ ink, the card-saved tick ink; no overshooting curve; the three faces only
+  through their tokens); npm test all pass
+Next: 6b, the tree's still frame of Henderson Supply at three levels of detail, for Hagen's look
+
+2026-12-03 · 5e passing · every kind of call is measured on the client's own files after it
+Verified: lib/agent_measure.test.mjs 8 pass on Henderson with made-up rows after the call (a price
+  realised, a small drop with and without a delivery fee, a rebate on the bills and on the statement,
+  a price held, a slow payer paying faster, a cross-sell bought; each waits while its file ends too
+  soon; the agent keeps a due call waiting, then grades and seals it once and the Record verifies);
+  npm test all pass
+Next: task 6, the design system and the tree's still frame
+
+2026-12-03 · 5d passing · the agent: a file or an order runs it at once; each client runs on its own
+Verified: lib/agent.test.mjs 9 pass on Henderson (sealed before action, Record verifies, house rules,
+  nothing sent, Fresho graded landed at $499, a broken client reaches the Forest while the others run,
+  two runs at once seal once, the route needs the secret, the Supabase store keeps clients apart);
+  npm test all pass
+Next: 5e, measuring the defense kinds of call; then task 6, the design system and the tree's still frame
+
+2026-12-03 · 5c-2 passing · the card plan says "charged once $1,000 is proven" everywhere; the 14-day rule's code is gone
+Verified: npm test 809 pass, 0 fail; engine 1,542 passed, 1 skipped (one test, the old expired letter, deleted with its rule); no "first sealed call arrives", "within 14 days
+  of checkout" or GOLIVE_DEADLINE left outside archive/ and the plan itself
+Next: 5d, the agent (event-triggered runs, client isolation)
+
+2026-12-02 · 5c-1 passing · the engine charges once $1,000 is proven; the 14-day expiry is gone
+Verified: engine 1,543 passed, 1 skipped (the go-live, referee and owner-operator tests rewritten to
+  the new rule, none weakened; a bug the rewrite found, `hubricon call` exiting 1 on a first
+  delivery, fixed); npm test 809
+Next: 5c-2, the charge line in the offer, terms, checkout and welcome email; DEADLINE_DAYS deleted
+
+2026-12-02 · checkpoint · tasks 1 to 4, 5a and 5b passing; merged into the build branch through #61
+Open: #62 (5b, seal and grade), its CI to check and merge. Branch build/task-5c-billing is cut from
+  build/task-5b-seal and holds nothing yet.
+Next: 5c-1, the engine's billing trigger (TASKS.md names the callers), then 5c-2, the words, then 5d,
+  the agent; then task 6, the design system and the tree's still frame
+
+2026-12-02 · 5b passing · sealing and grading a distributor's call
+Verified: lib/calls.test.mjs: Acme's find sealed, measured and verified "ok" by assets/verify.js; an
+  edit breaks it; every grading rule; states only forward; the engine's golden leaf matches;
+  npm test 809; engine seal tests 83
+Next: 5c, the billing trigger (charged once $1,000 is proven)
+
+2026-12-02 · 5a passing · the rosette, a woven guilloché drawn from a call's seal fingerprint
+Verified: lib/rosette.test.mjs (same seal, same rosette; a changed call, a different one; landed
+  carries the blue thread); looked at in Edge headless, two fingerprints side by side, ink and landed
+Next: 5b, sealing and grading a distributor's call
+
+2026-12-02 · task 4 passing · attack and outreach
+Verified: lib/attack.test.mjs on Henderson: Acme slipping and Blue Door lost, ranked; Marigold won
+  back; Joe's Diner offered fryer oil; a win credited above the own-history come-back rate; email to
+  a buyer goes to FOUNDER_EMAIL in test mode with an unsubscribe link; the share button opens a
+  written message; each house rule holds; npm test 800
+Next: task 5, seal, grade, rosettes, billing and the agent
+
+2026-12-02 · task 3 passing · defense and infrastructure savings
+Verified: lib/defense.test.mjs on Henderson: the three accounts on 2025 prices (within 15% of the
+  planted $659 a month), the two small drops, Northside, the 2026 Q3 poultry rebate never credited,
+  fryer oil up 6% on Nov 2, Fresho a $5,988-a-year takeover and, once cancelled, credited in full;
+  hours saved measured; every module silent without its inputs; npm test 794
+Next: task 4, attack and outreach (slipping, lapsed, cross-sell, the share button, house rules)
+
+2026-12-02 · task 2 passing · 2b, first-run mode: the finds, the stacked range, the cost of waiting
+Verified: lib/firstrun.test.mjs on Henderson: exactly the planted finds (Acme 9 days late, Blue Door
+  lapsed, the three on old prices, Northside slow), none for Joe's or Marigold; $27,000 to $61,000 a
+  year, $1,560 a week of waiting; the healthy account alone gets the honest note; npm test 789
+Next: task 3, infrastructure savings and defense (tools cancelled, hours saved, the six defense modules)
+
+2026-12-02 · 2a passing · the importer: any invoice export to the four-column contract
+Verified: lib/importer.test.mjs, Henderson's 7,195 lines in three shapes give identical contract
+  rows; a copy one line short does not tie; a missing column is asked for by name; npm test 784
+Next: 2b, first-run mode
+
+2026-12-02 · task 1 passing · 1d, the golden-path test, eight steps as todos naming their tasks
+Verified: npm test 633 pass, 8 todo
+Next: task 2, the importer and first-run mode
+
+2026-12-02 · 1c passing · Henderson Supply of Dallas, the made-up distributor, and scripts/init.sh
+Verified: scripts/henderson.test.mjs finds every planted fact in the raw rows (Acme 9 days late,
+  Joe's every 7 days with no fryer oil, Blue Door gone since June, Marigold's ten-week pause, three
+  accounts on 2025 prices, fryer oil up 6% on Nov 2, Northside paying in about 58 days, two small
+  drops at about $61 against an $88 delivery, the missing third-quarter rebate, Fresho at $499 a
+  month, six calls and three bookings); built twice, byte-identical; npm test 632 green
+Next: 1d, the golden-path test
+
+2026-12-02 · 1b passing · TEST_MODE, stacked on 1a (the loop guard refuses merges into the build branch)
+Verified: npm test 627 green; engine 1538 passed, 1 skipped; lib/test_mode.test.mjs and
+  engine/tests/test_test_mode.py hold the three rules
+Next: 1c, Henderson Supply and init.sh
+
+2026-12-02 · 1a ready · the spec, the state files and the founder's amendments
+Verified: section 0 re-checked against `main` at 5482b72 (DECISIONS.md); npm test green (624);
+  `tools/agent_check.py docs/agents/CONTEXT.md --only numbers` passes
+Next: merge PR #52 (the readers from levers/forty-books) into the build branch, then 1b, TEST_MODE

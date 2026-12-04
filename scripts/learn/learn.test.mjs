@@ -29,16 +29,28 @@ const library = JSON.parse(read("data/library.json"));
 const isLs = (page) => page.includes('<article class="ls-lesson"');
 const lessonsOf = (page) => [...page.matchAll(/<article class="(ls-)?lesson( ls-end)?" id="([^"]+)"[\s\S]*?<\/article>/g)].map(([whole, , end, id]) => ({ whole, id, end: Boolean(end) }));
 
-test("the hub links every live course and only those; a planned one says so and goes nowhere", () => {
+// The shelf since task 14b (2026-12-04, the master build plan's section 14.5): the distributor courses.
+// The courses written for Amazon and Shopify sellers carry shelf "archive" and live on /learn/archive.
+const onShelf = library.courses.filter((c) => c.shelf !== "archive");
+const archivedLive = library.courses.filter((c) => c.shelf === "archive" && c.status === "live");
+
+test("the hub links every live course on the shelf and only those; a planned one says so and goes nowhere", () => {
   const main = hub.slice(hub.indexOf("<main"), hub.indexOf("</main>"));
   const links = [...new Set([...main.matchAll(/<a\b[^>]*href="(\/learn\/[a-z-]+)"/g)].map(([, h]) => h))];
-  assert.deepEqual(links.sort(), Object.values(COURSES).map((c) => c.path).sort());
+  assert.deepEqual(links.sort(), [...onShelf.filter((c) => c.status === "live").map((c) => c.path), "/learn/archive"].sort());
   // Since the hub was rebuilt around its featured course (2026-11-22) a planned course is a
   // div.hub-plan inside section.hub-planned, one for each planned course in data/library.json.
-  const shelf = main.match(/<section class="hub-planned"[\s\S]*?<\/section>/)[0];
-  const planned = shelf.split('<div class="hub-plan">').slice(1);
-  assert.ok(planned.length >= 1);
-  assert.equal(planned.length, library.courses.filter((c) => c.status !== "live").length, "one tile for each planned course");
+  // Since task 14g (2026-12-04) every course on the shelf is live, so no planned section shows;
+  // when a planned course returns to the shelf, its tile must come back with it.
+  const plannedOnShelf = onShelf.filter((c) => c.status !== "live").length;
+  const section = main.match(/<section class="hub-planned"[\s\S]*?<\/section>/);
+  if (plannedOnShelf === 0) assert.equal(section, null, "no planned section when nothing on the shelf is planned");
+  else assert.ok(section, "a planned section when something on the shelf is planned");
+  const planned = section ? section[0].split('<div class="hub-plan">').slice(1) : [];
+  assert.equal(planned.length, plannedOnShelf, "one tile for each planned course on the shelf");
+  if (plannedOnShelf === 0) assert.doesNotMatch(text(hub), /Planned for the library/, "no empty Planned heading");
+  const fly = hub.match(/<div class="nav-fly" id="fly-education">[\s\S]*?<\/div>\s*<\/div>/);
+  if (fly && plannedOnShelf === 0) assert.doesNotMatch(fly[0], /fly-k">Planned</, "no empty Planned column in the menu");
   for (const t of planned) {
     assert.doesNotMatch(t, /<a\b/, "a planned course links nowhere");
     assert.match(t, /^\s*<span class="hp-k">Planned\b/, "and says Planned before anything else");
@@ -47,6 +59,31 @@ test("the hub links every live course and only those; a planned one says so and 
   assert.doesNotMatch(text(hub), /coming soon|\bsoon\b|waitlist|launching/i);
   const own = main.replace(/<!-- build:library-hub -->[\s\S]*?<!-- \/build:library-hub -->/, "");
   assert.ok(text(own).split(" ").length < 80, "the hub's own copy stays short; the library speaks for itself");
+});
+
+test("the earlier courses keep their URLs on /learn/archive, off the bar and the shelf", () => {
+  const archive = read("learn/archive.html");
+  const main = archive.slice(archive.indexOf("<main"), archive.indexOf("</main>"));
+  const links = [...main.matchAll(/<a class="hub-card" href="([^"]+)"/g)].map(([, h]) => h);
+  assert.deepEqual(links, archivedLive.map((c) => c.path), "every archived course that was written, and only those");
+  assert.ok(archivedLive.length >= 6, "the six courses written for Amazon and Shopify sellers");
+  const hubMain = hub.slice(hub.indexOf("<main"), hub.indexOf("</main>"));
+  for (const c of archivedLive) {
+    assert.ok(read(`${c.path.slice(1)}.html`).includes("<!-- build:foot -->"), `${c.path} still builds at its URL`);
+    assert.ok(!hubMain.includes(`href="${c.path}"`), `${c.path} is off the shelf`);
+  }
+  assert.ok(main.includes('href="/learn"'), "the archive points back to the shelf");
+  assert.ok(archive.includes('<link rel="canonical" href="https://www.hubricon.com/learn/archive">'));
+});
+
+test("the shelf is the plan's six distributor courses, each with its own engraved rosette", () => {
+  assert.deepEqual(onShelf.map((c) => c.title), ["The Account Rhythm", "The Stale Price", "The Small Drop", "The Slow Payer", "The Forgotten Rebate", "Cost to Serve"]);
+  for (const c of onShelf) {
+    assert.equal(c.cover, `rosette:${c.slug}`, `${c.title}: its own rosette`);
+    assert.equal(c.audience, "For wholesale distributors");
+    assert.ok(c.lessons.some((l) => /tonight/i.test(l.title)), `${c.title}: one "do it tonight" lesson`);
+    if (c.status !== "live") assert.ok(!c.path, `${c.title} is planned: no page to link`);
+  }
 });
 
 test("no hype furniture anywhere in /learn", () => {
@@ -248,7 +285,8 @@ test("/learn is in every footer and the Education tab; on the home page it is ne
   // Since v2 (2026-11-28, the founder's Hyros call) the strip is off the home page, which keeps deep
   // content behind the bar: every course opens from the bar's Education panel, on the home page as everywhere.
   const bar = home.match(/<header class="nav"[\s\S]*?<\/header>/)[0];
-  for (const c of Object.values(COURSES)) assert.ok(bar.includes(`<a class="fly-big" href="${c.path}"`), `${c.path} opens from the bar's Education panel`);
+  for (const c of onShelf.filter((x) => x.status === "live")) assert.ok(bar.includes(`<a class="fly-big" href="${c.path}"`), `${c.path} opens from the bar's Education panel`);
+  for (const c of archivedLive) assert.ok(!bar.includes(`href="${c.path}"`), `${c.path} is archived: off the bar`);
   assert.match(bar, /<a class="nav-tab" href="\/learn"[^>]*>Education/);
   // the featured course and its optional email live on /learn since the home page went short (2026-10-01 evening)
   const hub = read("learn/index.html");
@@ -256,7 +294,7 @@ test("/learn is in every footer and the Education tab; on the home page it is ne
   const featured = library.courses.find((c) => c.status === "live");
   assert.ok(hub.includes(`<h2 class="hf-title" id="hf-${featured.slug}"><a href="${featured.path}">`), "the featured course links to its page");
   assert.ok(hub.includes(`<form class="join-tile" data-join="${featured.slug}"`), "and carries the optional email, where Acquisition.com asks for it");
-  for (const page of ["index.html", "honesty.html", "your-data.html", "terms.html", "privacy.html", "learn/index.html", ...Object.values(COURSES).map((c) => `${c.path.slice(1)}.html`)]) {
+  for (const page of ["index.html", "honesty.html", "your-data.html", "terms.html", "privacy.html", "learn/index.html", "learn/archive.html", ...Object.values(COURSES).map((c) => `${c.path.slice(1)}.html`)]) {
     const h = read(page);
     const foot = h.slice(h.lastIndexOf("<footer"));
     assert.match(foot, /href="\/learn"/, `${page}'s footer`);

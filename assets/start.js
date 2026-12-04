@@ -1,34 +1,46 @@
 // /start: one page, four states (the offer decisions of 27 and 29 Nov 2026: the referee).
-//   A, arrive:        drop the bank's CSV (or invoices, or a Shopify or Amazon export), or type five numbers.
-//   B, their numbers: read in this browser, nothing uploaded, beside the pay button. Typed
-//                     numbers appear under the form as they are typed.
+//   A, arrive:        drop the invoice export (or a bank's CSV, or a Shopify or Amazon export); the four columns
+//                     it reads are named under the box, and again beside any file it cannot read.
+//   F, found:         a distributor's invoice export, read here (section 14.2, lib/found.js): the total, the
+//                     cost of waiting, the three biggest finds, their tree, "Save my card" or "Walk me through it".
+//   B, their numbers: a bank statement, an invoice list or a store's export, read in this browser,
+//                     nothing uploaded, beside the pay button.
 //   C, card saved:    back from Stripe: send the files.
 //   D, not paid:      cancelled, open or expired: their numbers and the button again.
 // A file is read with File.text(): a bank statement or invoices by /lib/bank.js, a store's export
 // by /lib/call.js, all through /lib/start.js. A bank file or invoices are kept only as lib/bank.js
 // read them (dates, masked descriptions, amounts), never as dropped. Above the marker "after
-// payment" the only requests are the public rate card, the pay button and the payment check, and
-// none carries a file or a typed number; the upload is below it and runs only for a buyer the
-// server has said is paid, and a bank file or invoices go up only as lib/bank.js's rewrite.
+// payment" the requests are the public rate card, the pay button, the payment check, and since 4 Dec 2026
+// (section 14.2) the invoice result's two notes to /api/book: the figures Hubris found, so Hagen hears of a
+// drop at once (with the Meet's token, as it came, when the page was opened from a Meet's own file link, so
+// the figures land on that Meet's demo), and a Meet when the visitor books one. None carries a file or a row; the
+// upload is below it and runs only for a buyer the server has said is paid, and a bank file or invoices go
+// up only as lib/bank.js's rewrite.
 import * as start from "/lib/start.js";
+import { dropNotice, foundModel, linesOf } from "/lib/found.js";
+import { bookTimes } from "/lib/book.js";
+// Their tree's code (lib/tree.js and lib/tree_data.js, about a third of this page's script) loads once a file is
+// dropped, never before the first screen: scripts/start-page.test.mjs holds the first screen to its budget.
+let treeCode = null;
+const loadTree = () => (treeCode ??= Promise.all([import("/lib/tree_data.js"), import("/lib/tree.js")]));
 
 const $ = (id) => document.getElementById(id);
 const html = document.documentElement;
 const params = new URLSearchParams(location.search);
-const BANDS = ["arrive", "numbers", "paid", "not-paid", "stack", "objections"];
+const meetToken = params.get("meet");   // a Meet's own file link (lib/meet_token.js); dropNotice drops anything else
+const BANDS = ["arrive", "found", "numbers", "paid", "not-paid", "stack", "objections"];
 const KEY_SESSION = "hubricon_start_session";
 const KEY_PAID = "hubricon_start_paid";
 const DAY = 24 * 60 * 60 * 1000;
 
 const files = {};            // kind -> { name, parsed, text? } (a bank statement or invoices keep no text)
 // the kinds kept only as lib/bank.js read them: dates, masked descriptions, amounts
-const READ_ONLY = new Set(["bank_statement", "invoices"]);
+const READ_ONLY = new Set(["bank_statement", "invoices", "invoice_lines"]);
 let costShare = null;        // a store's typed cost share
 let pick = null;             // the product the visitor picked
 let model = null;            // a store's reading on screen
 let bankM = null;            // a bank statement's reading on screen
 let invM = null;             // the invoices' reading on screen
-let pricesM = null;          // the typed numbers, sized
 let rcNow = null;            // the rate card, once loaded (a store's reading needs it)
 let view = "arrive";
 
@@ -37,10 +49,10 @@ const urlPlatform = ["shopify", "amazon"].includes(String(params.get("platform")
 const urlKind = String(params.get("kind") || "").toLowerCase();
 /** Where they sell: the file decides once one is read, else the link they came by, else Shopify. */
 const platformNow = () => model?.platform ?? (files.fee_preview || files.inventory_health ? "amazon" : files.shopify_products || files.shopify_orders ? "shopify" : urlPlatform ?? "shopify");
-/** What the page has read: a bank statement, a store's export, or only typed numbers. */
-const routeNow = () => (files.bank_statement || files.invoices ? "bank"
+/** What the page has read: a distributor's invoices or a bank statement, or a store's export. */
+const routeNow = () => (files.bank_statement || files.invoices || files.invoice_lines ? "bank"
   : files.shopify_products || files.shopify_orders || files.fee_preview || files.inventory_health ? platformNow()
-  : pricesM ? "prices" : null);
+  : null);
 const fileRead = () => Boolean(bankM || invM || model);
 
 // ------------------------------------------------------------- the rate card --
@@ -57,17 +69,15 @@ const table = (head, rows) => `<thead><tr>${head.map((h, i) => `<th${i ? ' class
   + `<tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
 const facts = (list) => list.map((f) => `<tr><th scope="row">${esc(f.k)}</th><td>${esc(f.v)}<span class="yours-sub">${esc(f.sub ?? f.source)}</span></td></tr>`).join("");
 
-/**
- * Show the bands of one view; every other band is hidden. Typed numbers show under the first
- * screen as they are typed; a file read replaces the first screen with its numbers.
- */
+/** Show the bands of one view; every other band is hidden. A file read replaces the first screen with its numbers. */
 function show(name) {
   view = name;
   const on = {
-    arrive: ["arrive", ...(pricesM ? ["numbers"] : [])],
+    arrive: ["arrive"],
+    found: ["found"],
     numbers: ["numbers"],
     paid: ["paid"],
-    "not-paid": ["not-paid", ...(fileRead() ? ["numbers"] : ["arrive", ...(pricesM ? ["numbers"] : [])])],
+    "not-paid": ["not-paid", ...(fileRead() ? ["numbers"] : ["arrive"])],
   }[name];
   if (name !== "paid") on.push("stack", "objections");
   for (const b of BANDS) $(b).hidden = !on.includes(b);
@@ -86,9 +96,7 @@ const drop = $("drop");
 const dropInput = $("drop-file");
 const dropState = $("drop-state");
 const dropLabel = $("drop-label");
-const pricesZone = $("prices-zone");
 const ARRIVE_LABEL = dropLabel.textContent;
-const PRICES_HEAD = $("prices-h").textContent;
 
 function zone(text, kind = "") {
   drop.classList.remove("loaded", "bad");
@@ -101,22 +109,20 @@ function moveZone(slot, label) {
   dropLabel.textContent = label;
 }
 
-/** The drop zone and the five-numbers form sit on the first screen while it shows, else under the numbers. */
+/** The drop zone sits on the first screen while it shows, else under the numbers. */
 function place() {
   if (view === "paid") return;
   const first = !$("arrive").hidden;
-  const slot = first ? "arrive-zone" : "numbers-zone";
+  const slot = view === "found" ? "found-zone" : first ? "arrive-zone" : "numbers-zone";
   if (drop.parentElement.id !== slot) $(slot).prepend(drop);
-  dropLabel.textContent = first ? ARRIVE_LABEL
+  dropLabel.textContent = view === "found" ? "Drop a newer export here to read it instead."
+    : first ? ARRIVE_LABEL
     : files.bank_statement && !files.invoices ? "Drop your invoices here too, or a newer statement."
     : files.invoices && !files.bank_statement ? "Drop your bank's CSV here too, or newer invoices."
     : files.bank_statement ? "Drop a newer statement or newer invoices here."
     : model?.platform === "shopify" ? (files.shopify_orders ? "Drop a newer export here to read it instead." : "Add your Orders export here to see a month.")
     : model?.platform === "amazon" ? (files.inventory_health ? "Drop a newer report here to read it instead." : "Add Manage Inventory Health here to see the monthly fees.")
     : ARRIVE_LABEL;
-  const formSlot = first ? "arrive-prices" : "numbers-prices";
-  if (pricesZone.parentElement.id !== formSlot) $(formSlot).append(pricesZone);
-  $("prices-h").textContent = first ? PRICES_HEAD : "Your prices: type five numbers.";
 }
 
 drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
@@ -138,13 +144,15 @@ function took(list) {
 /** Read each dropped file here, in this browser. A new main file replaces the old one. */
 async function readFiles(picked) {
   drop.setAttribute("aria-busy", "true");
+  loadTree().catch(() => {});
   let last = null;
   for (const file of picked) {
     zone(`Reading ${file.name}…`);
     let text;
     try { text = await file.text(); } catch { last = { bad: [`${file.name} could not be opened.`, "Save it again as .csv and drop it here."] }; continue; }
     const got = start.readExport(file.name, text);
-    if (got.error) { last = { bad: [got.error, got.detail] }; continue; }
+    // a file it cannot read is asked for by the four columns, all four named (section 14.2)
+    if (got.error) { last = { bad: got.ask ? [got.ask, start.COLUMNS_LINE] : [got.error, got.detail] }; continue; }
     const kind = start.FILE_KINDS[got.kind];
     // One source at a time: a bank file clears a store's, and the other way round.
     for (const k of Object.keys(files)) if (start.FILE_KINDS[k].platform !== kind.platform) delete files[k];
@@ -155,6 +163,15 @@ async function readFiles(picked) {
   }
   drop.removeAttribute("aria-busy");
   if (last?.bad && !last.ok) zone(last.bad, "bad");
+  // a distributor's invoice export: the page changes in place to what Hubris found (section 14.2)
+  if (last?.kind === "invoice_lines") {
+    zone(start.doneLine("invoice_lines", files.invoice_lines.parsed), "loaded");
+    drawFound();
+    show("found");
+    $("found").scrollIntoView({ block: "start" });
+    tellHagen();
+    return;
+  }
   if (!files.shopify_products && !files.fee_preview && !files.bank_statement && !files.invoices) {
     if (last?.ok) zone(`${last.ok}. ${files.shopify_orders ? "Now drop your Products export." : "Now drop your Fee Preview report."}`, "loaded");
     return;
@@ -170,42 +187,102 @@ async function readFiles(picked) {
   }
 }
 
-// ------------------------------------------------------------ the five numbers --
-function readForm() {
-  const jobs = [];
-  for (let i = 1; i <= start.MAX_JOBS; i++) jobs.push({ name: $(`job-${i}`).value, price: $(`price-${i}`).value, perMonth: $(`count-${i}`).value });
-  return { jobs, share: $("share").value };
+// ------------------------------------------------------- what the invoices show --
+let foundM = null, told = null;
+const lineTable = (rows) => `<div class="table-scroll" tabindex="0"><table class="data"><thead><tr><th>Line</th><th>Date</th><th>Account</th><th>Product</th><th class="num">Amount</th></tr></thead>`
+  + `<tbody>${rows.map((l) => `<tr><td>${l.line}</td><td>${esc(l.when)}</td><td>${esc(l.who)}</td><td>${esc(l.what)}</td><td class="num">${esc(l.amount)}</td></tr>`).join("")}</tbody></table></div>`;
+function findRow(x, rows) {
+  return `<li class="fd-find"><span class="fig-k">${esc(x.tag)}</span><b class="fd-who">${esc(x.who)}</b><span class="fd-why">${esc(x.why)}</span>`
+    + `<span class="money fd-range">${esc(x.range)}</span>`
+    + `<details class="fd-lines"><summary>Show the lines</summary>${lineTable(linesOf(rows, x.lines))}</details></li>`;
 }
-function fillForm(input) {
-  (input?.jobs || []).slice(0, start.MAX_JOBS).forEach((j, i) => {
-    $(`job-${i + 1}`).value = j.name ?? "";
-    $(`price-${i + 1}`).value = j.price ?? "";
-    $(`count-${i + 1}`).value = j.perMonth ?? "";
-  });
-  $("share").value = input?.share ?? "";
-  if ((input?.jobs || []).slice(2).some((j) => j.price || j.perMonth || j.name)) { $("more-jobs").hidden = false; $("add-job").hidden = true; }
+function drawFound() {
+  const f = files.invoice_lines;
+  const rows = f.parsed.rows;
+  foundM = foundModel(rows, { file: f.name });
+  $("found-total").textContent = foundM.total;
+  $("found-under").textContent = foundM.under;
+  $("found-wait").hidden = !foundM.waiting;
+  $("found-wait").textContent = foundM.waiting ?? "";
+  // under the bar: the honest note, and nothing after it
+  $("found-note").hidden = foundM.clears;
+  $("found-note").textContent = foundM.note ?? "";
+  for (const el of document.querySelectorAll("#found .fd-band, #found-more")) el.hidden = !foundM.clears;
+  if (!foundM.clears) return;
+  $("found-top").innerHTML = foundM.top.map((x) => findRow(x, rows)).join("");
+  $("found-all").hidden = !foundM.rest.length;
+  $("found-all-k").textContent = `See all ${foundM.count}`;
+  $("found-rest").innerHTML = foundM.rest.map((x) => findRow(x, rows)).join("");
+  // their own tree, from this file, at the far level: shown once it is drawn, so it is never blank
+  const fig = $("found-tree").closest("figure");
+  fig.hidden = true;
+  loadTree().then(([{ treeFrom }, { drawTapestry }]) => {
+    if (files.invoice_lines !== f) return;   // a newer file was dropped meanwhile
+    const tree = treeFrom({ rows, setup: { business: "Your business" }, files: { invoices: f.name } });
+    const phone = innerWidth <= 640;
+    $("found-tree").innerHTML = drawTapestry(tree, { level: "far", width: phone ? 390 : 880, height: phone ? 560 : 600, phone });
+    fig.hidden = false;
+  }).catch(() => {});
+}
+/** Hagen hears of the drop at once: the figures only, and the number only with the box ticked. */
+function tellHagen() {
+  const key = `${files.invoice_lines.name}|${files.invoice_lines.parsed.rows.length}`;
+  if (told === key || !foundM) return;
+  told = key;
+  const body = dropNotice(foundM, { phone: $("drop-phone").value, okToText: $("drop-ok").checked, meet: meetToken });
+  fetch("/api/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
 }
 
-pricesZone.addEventListener("input", () => {
-  const had = Boolean(pricesM);
-  draw();
-  if (Boolean(pricesM) !== had && view !== "numbers") show(view);
+// Walk me through it: today's Meet times (or the next weekday's), and the booking with the figures (lib/book.js)
+let walkAt = null;
+function drawTimes(times) {
+  const day = times[0]?.day;
+  const same = times.filter((t) => t.day === day);
+  $("found-times").innerHTML = $("found-times").querySelector("legend").outerHTML + (same.length
+    ? same.map((t) => `<label class="bk-time"><input type="radio" name="at" value="${esc(t.at)}"${t.at === walkAt ? " checked" : ""}> <span>${esc(t.day)} · ${esc(t.when)}</span></label>`).join("")
+    : `<p class="cta-note">No open times in the next few days. Come back tomorrow for new ones.</p>`);
+}
+$("found-walk").addEventListener("click", () => {
+  const open = $("found-meet").hidden;
+  $("found-meet").hidden = !open;
+  $("found-walk").setAttribute("aria-expanded", String(open));
+  if (open) { drawTimes(bookTimes(new Date())); $("found-meet").scrollIntoView({ block: "nearest" }); }
 });
-$("add-job").addEventListener("click", () => { $("more-jobs").hidden = false; $("add-job").hidden = true; $("job-3").focus(); });
+$("found-times").addEventListener("change", (e) => { if (e.target.name === "at") walkAt = e.target.value; });
+$("found-meet").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!walkAt) return setLine("found-said", "Pick a time first.");
+  const field = (k) => $("found-meet").elements.namedItem(k).value;
+  const booking = { at: walkAt, figures: foundM.kept, accounts: Number(field("accounts")), tools: field("tools"), first: field("first"), business: field("business"),
+    city: field("city"), email: field("email"), phone: $("drop-phone").value, okToText: $("drop-ok").checked, website: field("website"),
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone };
+  $("found-book").disabled = true;
+  setLine("found-said", "Booking…");
+  let res, data = {};
+  try { res = await fetch("/api/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(booking) }); data = await res.json(); }
+  catch { res = { status: 0 }; }
+  $("found-book").disabled = false;
+  if (res.status !== 200) {
+    setLine("found-said", data.say ?? "That didn't go through. Try again in a minute.");
+    if (data.times) { walkAt = null; drawTimes(data.times); }
+    return;
+  }
+  const b = data.booked;
+  const ics = URL.createObjectURL(new Blob([b.ics], { type: "text/calendar" }));
+  $("found-meet").innerHTML = `<p class="fig-k">BOOKED</p><p class="lede">${esc(b.label ?? "")}. I'll send the Google Meet invite to ${esc(booking.email)}, and I'll have your numbers open when we start.</p>`
+    + `<p><a class="btn-ghost" href="${ics}" download="hubricon-meet.ics">Add it to my calendar</a></p>`;
+});
 
 // ------------------------------------------------------------ their numbers --
-let foldsFor = null;          // the files the folds were drawn for, so typing never closes them
+let foldsFor = null;          // the files the folds were drawn for, so a redraw never closes them
 function draw() {
   bankM = files.bank_statement ? start.bankModel(files.bank_statement) : null;
   invM = files.invoices ? start.invoicesModel(files.invoices) : null;
   model = !bankM && !invM && rcNow && (files.shopify_products || files.fee_preview) ? start.readingModel(rcNow, files, { costShare, pick }) : null;
   if (model) pick = model.pick;
-  pricesM = start.pricesModel(readForm());
 
-  const head = bankM ? bankM.headline : invM ? invM.headline : model ? model.headline : start.HEADLINES.prices;
-  // the money word in the five numbers' headline is the copy's one blue word
-  $("numbers-head").innerHTML = head === start.HEADLINES.prices ? esc(head).replace(/ keep\.$/, ' <span class="money">keep</span>.') : esc(head);
-  $("numbers-line").textContent = bankM ? start.LINES.bank : invM ? start.LINES.invoices : model ? start.LINES.store : start.LINES.prices;
+  $("numbers-head").textContent = bankM ? bankM.headline : invM ? invM.headline : model ? model.headline : start.HEADLINES.bank;
+  $("numbers-line").textContent = bankM ? start.LINES.bank : invM ? start.LINES.invoices : start.LINES.store;
   // a bank file leads with what goes out on repeat, when that is at least a year of the fee
   const lead = bankM ? start.yearLead(start.repeatModel(bankM.analysis, { fileEnd: bankM.lastDate })) : null;
   $("b-year").hidden = !lead;
@@ -228,19 +305,8 @@ function draw() {
   // a store's export
   drawStore();
 
-  // the typed numbers
-  $("prices").hidden = !pricesM;
-  $("prices-live").textContent = pricesM ? `${pricesM.revenueLine} ${pricesM.raiseLine}` : "";
-  if (pricesM) {
-    $("prices-revenue").textContent = pricesM.revenueLine;
-    $("prices-raise").textContent = pricesM.raiseLine;
-    $("prices-facts").innerHTML = facts(pricesM.facts);
-    $("prices-table").innerHTML = table(pricesM.table.head, pricesM.table.rows);
-    $("prices-note").textContent = pricesM.note;
-  }
-
   // the first calls
-  const calls = start.firstMoves({ bank: bankM, prices: pricesM, invoices: invM });
+  const calls = start.firstMoves({ bank: bankM, invoices: invM });
   $("calls").hidden = !calls.length;
   $("calls-list").innerHTML = calls.map((c) => `<li>${esc(c.text)} <span class="tone">${esc(c.grade)}</span></li>`).join("");
   place();
@@ -314,7 +380,7 @@ async function keepReading() {
   try {
     await idbDo("readwrite", (s) => s.put({
       files: Object.entries(files).map(([kind, f]) => (READ_ONLY.has(kind) ? { kind, name: f.name, parsed: f.parsed } : { kind, name: f.name, text: f.text })),
-      prices: readForm(), costShare, pick, platform: platformNow(), route: routeNow(), saved_at: Date.now(),
+      costShare, pick, platform: platformNow(), route: routeNow(), saved_at: Date.now(),
     }, IDB.key));
     return true;
   } catch { return false; }
@@ -329,7 +395,7 @@ async function recallReading() {
 }
 async function forgetReading() { try { await idbDo("readwrite", (s) => s.delete(IDB.key)); } catch {} }
 
-/** Put a kept reading back on the page: the same files, the same typed numbers, the same product. */
+/** Put a kept reading back on the page: the same files, the same product. */
 async function restore(rec) {
   if (!rec) return false;
   for (const f of rec.files || []) {
@@ -337,13 +403,12 @@ async function restore(rec) {
     const got = start.readExport(f.name, f.text ?? "");
     if (got.kind && !READ_ONLY.has(got.kind)) files[got.kind] = { name: f.name, text: f.text, parsed: got.parsed };
   }
-  if (rec.prices) fillForm(rec.prices);
   costShare = rec.costShare ?? null;
   pick = rec.pick ?? null;
   if (costShare != null) $("cost").value = String(Math.round(costShare * 1000) / 10);
   if (files.shopify_products || files.fee_preview) { try { rcNow = await rateCard; } catch { return false; } }
   draw();
-  if (!fileRead() && !pricesM) return false;
+  if (!fileRead()) return false;
   const main = files.bank_statement?.name || files.invoices?.name || files.shopify_products?.name || files.fee_preview?.name;
   if (main) zone(`${main}: kept in this browser from your reading`, "loaded");
   return true;
@@ -351,15 +416,16 @@ async function restore(rec) {
 
 // ----------------------------------------------------------- the pay button --
 const pay = $("pay");
-const PAY_LABEL = pay.innerHTML;
 
-pay.addEventListener("click", async () => {
-  if (pay.disabled) return;
-  pay.disabled = true;
-  pay.setAttribute("aria-busy", "true");
-  pay.textContent = "Opening the card page…";
-  setLine("pay-msg", "");
-  const back = () => { pay.disabled = false; pay.removeAttribute("aria-busy"); pay.innerHTML = PAY_LABEL; };
+/** The card page, from the pay button or from the invoice result's "Save my card": the same request either way. */
+async function checkout(btn, { msg, off }) {
+  if (btn.disabled) return;
+  const label = btn.innerHTML;
+  btn.disabled = true;
+  btn.setAttribute("aria-busy", "true");
+  btn.textContent = "Opening the card page…";
+  setLine(msg, "");
+  const back = () => { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.innerHTML = label; };
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 10000);
   let res, body;
@@ -367,7 +433,7 @@ pay.addEventListener("click", async () => {
     res = await fetch("/api/checkout", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
-      // the route this page read: a bank statement, typed prices, or the store a file came from
+      // the route this page read: a distributor's invoices or a bank statement, or the store a file came from
       body: JSON.stringify({ platform: routeNow() ?? platformNow(), from: "/start" }),
       signal: ctl.signal,
     });
@@ -375,22 +441,24 @@ pay.addEventListener("click", async () => {
   } catch {
     clearTimeout(timer);
     back();
-    return setLine("pay-msg", "The card page did not open. Nothing was charged. Press the button again.");
+    return setLine(msg, "The card page did not open. Nothing was charged. Press the button again.");
   }
   clearTimeout(timer);
   if (res.status === 503) {
-    pay.hidden = true;
-    $("pay-off").hidden = false;
+    btn.hidden = true;
+    $(off).hidden = false;
     return;
   }
   if (!res.ok || !body.url) {
     back();
-    return setLine("pay-msg", body.message || "The card page did not open. Nothing was charged. Press the button again.");
+    return setLine(msg, body.message || "The card page did not open. Nothing was charged. Press the button again.");
   }
   writeLS(KEY_SESSION, { id: body.session_id, at: Date.now(), route: routeNow() });
   await keepReading();
   location.assign(body.url);
-});
+}
+pay.addEventListener("click", () => checkout(pay, { msg: "pay-msg", off: "pay-off" }));
+$("found-card").addEventListener("click", () => checkout($("found-card"), { msg: "found-msg", off: "found-off" }));
 
 // ------------------------------------------------------- back from the card --
 /** The server's word on one Checkout Session, asked until it is final. */
@@ -476,7 +544,8 @@ async function begin() {
   if (id) return checkPayment(id, from);
   if (params.get("cancelled") === "1") return leftCardPage();
   await recallReading();   // deletes a kept reading older than a day; shows nothing
-  show("arrive");
+  // a file dropped while that was looked up has already changed the page: keep what it shows
+  if (view === "arrive") show("arrive");
 }
 // once this module has finished loading, so every part of it below exists
 queueMicrotask(begin);
@@ -493,7 +562,7 @@ const afterPayment = (() => {
   const sent = {};        // report type -> "sending" | "sent" | an error sentence
   let cards = {};         // the server's word on each file, from GET /api/intake
   let timer = null;
-  const TYPE = { shopify_products: "shopify_products", shopify_orders: "shopify_orders", bank_statement: "bank_statement", price_list: "price_list", invoices: "invoices" };
+  const TYPE = { shopify_products: "shopify_products", shopify_orders: "shopify_orders", bank_statement: "bank_statement", invoices: "invoices" };
   const ROWS = {
     shopify: [
       [TYPE.shopify_products, "1. Products", "The export you already have."],
@@ -502,7 +571,6 @@ const afterPayment = (() => {
     bank: [
       [TYPE.bank_statement, "1. Bank statement", "Last 12 months, CSV."],
       [TYPE.invoices, "2. Invoices, optional", "Your invoicing software's export, last 12 months, CSV."],
-      [TYPE.price_list, "3. Your five numbers, optional", "Typed on this page."],
     ],
   };
   const MAX_BYTES = 52428800;
@@ -511,7 +579,7 @@ const afterPayment = (() => {
 
   /** The card-saved screen from the reading this browser kept (lib/start.js paidModel). False
    *  when nothing was kept, and the plain upload screen shows instead. */
-  function drawWin(rec, savedAt, dueAt) {
+  function drawWin(rec) {
     const fileOf = (kind) => rec?.files?.find((f) => f.kind === kind && f.parsed?.rows);
     const st = fileOf("bank_statement"), iv = fileOf("invoices");
     let w = null;
@@ -519,8 +587,6 @@ const afterPayment = (() => {
       w = start.paidModel({
         bank: st ? start.bankModel({ name: st.name, parsed: st.parsed }) : null,
         invoices: iv ? start.invoicesModel({ name: iv.name, parsed: iv.parsed }) : null,
-        prices: rec?.prices ? start.pricesModel(rec.prices) : null,
-        savedAt, dueAt,
       });
     } catch { w = null; }
     if (!w) { $("paid-win").hidden = true; $("paid-win-2").hidden = true; return false; }
@@ -538,7 +604,6 @@ const afterPayment = (() => {
     $("pw-call-grade").textContent = w.first.grade;
     $("pw-rail").innerHTML = w.rail.map((r, i) =>
       `<li${r.done ? ' class="done"' : ""}><span class="n">${r.done ? "✓" : `0${i + 1}`}</span><span><b>${esc(r.k)}</b><span class="v">${esc(r.v)}</span></span></li>`).join("");
-    $("pw-nocall").textContent = w.noCall;
     $("pw-more-box").hidden = !w.more.length;
     $("pw-more").innerHTML = w.more.map((m) => `<li><b>${esc(m.what)}</b>${m.worth ? `, ${esc(m.worth)}` : ""}. ${esc(m.move)}</li>`).join("");
     $("pw-soon").hidden = !w.upcoming;
@@ -558,8 +623,9 @@ const afterPayment = (() => {
     // the server's word first (the route rides on the session), this browser's only if it has none
     const route = answer.route ?? readLS(KEY_SESSION)?.route ?? readLS(KEY_PAID)?.route ?? null;
     platform = answer.platform === "amazon" ? "amazon" : "shopify";
+    // "prices" is the route of a card page opened from the typed prices the page took before 4 Dec 2026: the bank lane
     lane = answer.platform === "any" || route === "bank" || route === "prices" ? "bank" : platform;
-    // the day the card was saved stays the day it was first confirmed here: the due date counts from it
+    // the day the card was saved stays the day it was first confirmed here
     const prior = readLS(KEY_PAID);
     const savedAt = prior?.id === id && prior.at ? prior.at : Date.now();
     const kept = writeLS(KEY_PAID, { id, at: savedAt, route });
@@ -587,7 +653,7 @@ const afterPayment = (() => {
     if (lane === "bank") {
       // only while the server says nothing is charged and the client still waits for its first
       // call: a revisit after go-live, or a checkout that charged, gets the plain screen
-      if (answer.charged === false && answer.waiting === true && drawWin(rec, savedAt, answer.first_call_by)) {
+      if (answer.charged === false && answer.waiting === true && drawWin(rec)) {
         // his own reading, read back as where we start: the win says what the two lines said
         $("paid-head").textContent = start.HEADLINES.paidCall;
         setLine("paid-line-1", "");
@@ -595,18 +661,17 @@ const afterPayment = (() => {
         $("paid-next").hidden = true;
       } else {
         $("paid-head").textContent = start.HEADLINES.paidBank;
-        setLine("paid-line-1", "Send your file now. Your card is charged the day your first sealed call is delivered.");
+        setLine("paid-line-1", "Send your file now. Your card is charged once $1,000 is proven on your own numbers.");
         setLine("paid-line-2", "Every call is checked by the founder before it reaches you.");
       }
       const statement = rec?.files?.find((f) => f.kind === "bank_statement" && f.parsed?.rows);
       if (statement) carried[TYPE.bank_statement] = { name: statement.name, blob: csv(start.bankUpload(statement.parsed)), period: { period_start: statement.parsed.first, period_end: statement.parsed.last } };
       const invoiced = rec?.files?.find((f) => f.kind === "invoices" && f.parsed?.rows);
       if (invoiced) carried[TYPE.invoices] = { name: invoiced.name, blob: csv(start.invoicesUpload(invoiced.parsed)), period: { period_start: invoiced.parsed.first, period_end: invoiced.parsed.last } };
-      if (rec?.prices && start.readPrices(rec.prices).jobs.length) carried[TYPE.price_list] = { name: "five-numbers.csv", blob: csv(start.pricesCsv(rec.prices)), period: { period_start: today() } };
     } else {
       $("paid-head").textContent = start.HEADLINES.paidShopify;
       setLine("paid-line-1", `We are emailing your upload link${email}.`);
-      setLine("paid-line-2", "Profit Brief No. 001 is written once both are in, at hubricon.com/portal.");
+      setLine("paid-line-2", "Profit Brief No. 001 is written once both are in, at hubricon.com/app.");
       const products = rec?.files?.find((f) => f.kind === "shopify_products");
       if (products) carried[TYPE.shopify_products] = { name: products.name, blob: csv(products.text), period: { period_start: today() } };
     }
@@ -630,7 +695,7 @@ const afterPayment = (() => {
     if (card?.status) return card.status === "failed" ? `${WORD.failed}: ${card.problems?.[card.problems.length - 1]?.problem ?? "send it again"}` : WORD[card.status];
     if (sent[type] === "sent") return "Received";
     if (typeof sent[type] === "string") return sent[type];
-    if (carried[type]) return type === TYPE.price_list ? "Here from this page. Not sent yet." : "Here from your reading. Not sent yet.";
+    if (carried[type]) return "Here from your reading. Not sent yet.";
     return "Not sent yet.";
   }
   function render() {

@@ -155,6 +155,33 @@ branch `mcp/four` built it again inside `lib/mcp/moves.js`, with money owed by a
 and `money_moves`; when the two met, the graded one was kept, #27's typed input (names and amounts
 typed in) and its https-only pay link carried into it, and `lib/mcp/money.js` moved to `archive/`.
 
+**1.10.0 (2026-12-01), the checks.** Three tools from the books Hagen chose (docs/offer/CHECKS.md
+maps all forty): `every_check` runs eleven checks on the files on hand (lib/checks.js) and says,
+for each, what it found with its lines, that it ran clean, or the file or number it needs; a
+payment made twice and a job billed at many prices carry a proposal checked like `money_moves`'.
+`check_a_deal` gives a job's cash floor and full-cost floor and its days to cash, and
+`can_i_afford_this` weighs a big payment against the owner's worst month (lib/deal.js). One
+prompt, `run_every_check`. Not yet graded by a fresh grader.
+
+**1.11.0 (2026-12-04), the distributor tools** (docs/build/SPEC.md section 15, task 13a). Four tools
+read what Hubris holds for a wholesale distributor, the invoice export, the supplier bills and the
+orders buyers place on the ordering page, through one database function, `mcp_hubris`
+(`20261204000010_mcp_hubris.sql`), which, like every function here, takes the key's hash and returns
+only that key's client's rows. `slipping_accounts` lists the accounts late on their own rhythm,
+ordering less, or lost, each with its estimate, its move, any call already out on it and its lines;
+`account_rhythm` shows one account's gap, usual order, margin, days to pay, last orders and missed
+ones, and calls; `stale_prices` the accounts whose prices stood still while costs rose;
+`todays_orders` the orders placed and delivering on a day. Each answer is worked out by the code the
+owner app and Hubris already run (lib/mcp/hubris.js), names its file, and calls a range an estimate.
+`lib/mcp/hubris.test.mjs` holds the two clients apart: client B's marker never reaches client A's
+answers, and client A's accounts never reach client B's.
+
+**The owner makes the key (2026-12-04, task 13b).** SPEC section 15 puts a "Connect your LLM" button in the
+owner app's Wiring and beside its Ask Hubris bar. It opens a panel that makes the key (`mcp_issue_key`,
+replacing any key before it), shows the address with a copy button, one line each for Claude, ChatGPT, Cursor
+and Claude Code, and a setup file the owner hands their AI (`lib/owner_mcp.js`). This replaces the key emailed
+at go-live in "Who gets it, and when" and step 4 below; `npm run mcp-key` still issues one by hand.
+
 ## The idea in one paragraph
 
 A card-plan client who already uses an AI (Claude, ChatGPT, Cursor) connects that AI to
@@ -244,6 +271,7 @@ seal works and how to check it without Hubricon, and the rules behind the readin
 | `lib/mcp/server.js` | What the AI is told, the tools, prompts and documents |
 | `lib/mcp/routes.js` | Sign-in, the plan's state, the switch, the rate limit (120 a minute a key) |
 | `lib/mcp/maths.js`, `lib/mcp/record.js` | The answers |
+| `lib/mcp/hubris.js` | The distributor tools: slipping accounts, an account's rhythm, stale prices, the day's orders, from what Hubris holds |
 | `lib/mcp/keys.js` | Key format, hashing, the connect steps for every app |
 | `lib/mcp/schema.js` | The argument check: every problem named at once, with its path |
 | `lib/mcp/grades.golden.json` | The grade kinds, written by `engine/scripts/grades_golden.py`; `engine/tests/test_grades_golden.py` fails when `grades.py` changes and it was not regenerated |
@@ -326,14 +354,16 @@ pasted.
 
 ## What can be said, and when
 
-- **Now:** nothing on the site, and keys for test clients only. The reading tools read a
+- **Until task 13c (2026-12-04):** nothing on the site, and keys for test clients only. The reading tools read a
   file on Hubricon's server (in memory, never stored) where /start reads it in the browser,
   and /privacy and /terms do not describe that yet. `npm run mcp-key` says so each time.
 - **On a call,** if an owner asks whether it works with their AI, the true answer is in the
   future tense: "We're building a connector so your own AI can read your Record and send us
   moves to grade. When it's live, card clients get it."
 - **When step 4 ships:** one line on /offer in the present tense, and paragraphs in /terms,
-  /privacy and /your-data, in the same pull request.
+  /privacy and /your-data, in the same pull request. Done 2026-12-04 (build task 13c, on the
+  build branch): the owner makes the key in the owner app ("Connect your LLM"), and the four
+  pages say so in the present tense. They go live when the build reaches `main`.
 
 ## Build order
 
@@ -358,7 +388,7 @@ step 4 preview. No new paid tool: it runs on the Vercel and Supabase accounts al
 - `run_model`: run one of the engine's models on files the client uploads, answered through
   the same aggregates the portal shows. This needs the engine to run somewhere other than
   Hagen's machine, so it waits.
-- With the `network` consent and after a lawyer reviews terms section 10: which kinds of AI
+- With the `network` consent that terms section 10 names: which kinds of AI
   advice land and miss across clients, as counts and never as another client's figures.
 
 ## Moat

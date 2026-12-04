@@ -1,0 +1,436 @@
+{
+  "business": "Henderson Supply",
+  "city": "Dallas",
+  "time_zone": "America/Chicago",
+  "label": "An invented example",
+  "fixed_day": "2026-11-30",
+  "tools": [
+    {
+      "name": "Fresho",
+      "monthly_usd": 499,
+      "does": "buyer ordering"
+    },
+    {
+      "name": "Dunwell",
+      "monthly_usd": 79,
+      "does": "payment reminders",
+      "taken_over": "2026-11-01"
+    }
+  ],
+  "order_entry": {
+    "hours_a_day": 3,
+    "hourly_usd": 20,
+    "minutes_per_order": 5
+  },
+  "connections": [
+    {
+      "kind": "ordering_page",
+      "since": "2026-11-02"
+    },
+    {
+      "kind": "llm",
+      "since": "2026-11-16"
+    }
+  ],
+  "phone": "214-555-0100",
+  "ordering": {
+    "since": "2026-11-02",
+    "days": [
+      1,
+      4
+    ],
+    "cutoff": "14:00",
+    "hidden": [],
+    "out": [],
+    "buyers": {
+      "Joe's Diner": {
+        "v": 1,
+        "since": "2026-11-02T15:00:00.000Z"
+      },
+      "Marigold Café": {
+        "v": 1,
+        "since": "2026-11-03T15:00:00.000Z"
+      }
+    }
+  },
+  "delivery": {
+    "cost_per_drive_minute_usd": 1.1,
+    "round_trip": true
+  },
+  "rebates": [
+    {
+      "supplier": "GULF COAST POULTRY",
+      "quarter_threshold_usd": 37000,
+      "rate": 0.02,
+      "since": "2026-04-01"
+    }
+  ],
+  "house_rules": {
+    "max_raise_without_asking_pct": 5,
+    "top_accounts_heads_up": 5,
+    "win_back_discount_cap_pct": 10,
+    "max_messages_per_buyer_per_week": 1
+  },
+  "accounts": [
+    {
+      "name": "Acme Foods",
+      "no": "C-1001",
+      "kind": "restaurant group",
+      "terms_days": 30,
+      "drive_minutes": 18,
+      "email": "",
+      "phone": "214-555-5327"
+    },
+    {
+      "name": "Joe's Diner",
+      "no": "C-1002",
+      "kind": "diner",
+      "terms_days": 30,
+      "drive_minutes": 12,
+      "email": "",
+      "phone": "214-555-2203"
+    },
+    {
+      "name": "Blue Door Catering",
+      "no": "C-1003",
+      "kind": "caterer",
+      "terms_days": 30,
+      "drive_minutes": 25,
+      "email": "",
+      "phone": "214-555-6056"
+    },
+    {
+      "name": "Marigold Café",
+      "no": "C-1004",
+      "kind": "café",
+      "terms_days": 30,
+      "drive_minutes": 15,
+      "email": "",
+      "phone": "214-555-4267"
+    },
+    {
+      "name": "Pecan Street Kitchen",
+      "no": "C-1005",
+      "kind": "restaurant",
+      "terms_days": 30,
+      "drive_minutes": 20,
+      "email": "orders@pecanstreetkitchen.example",
+      "phone": "214-555-7480"
+    },
+    {
+      "name": "Trinity Taqueria",
+      "no": "C-1006",
+      "kind": "taqueria",
+      "terms_days": 30,
+      "drive_minutes": 14,
+      "email": "orders@trinitytaqueria.example",
+      "phone": "214-555-8147"
+    },
+    {
+      "name": "Cedar Creek Café",
+      "no": "C-1007",
+      "kind": "café",
+      "terms_days": 30,
+      "drive_minutes": 22,
+      "email": "",
+      "phone": "214-555-9720"
+    },
+    {
+      "name": "Northside Grill",
+      "no": "C-1008",
+      "kind": "grill",
+      "terms_days": 30,
+      "drive_minutes": 16,
+      "email": "orders@northsidegrill.example",
+      "phone": "214-555-2742"
+    },
+    {
+      "name": "Lakeview Snack Bar",
+      "no": "C-1009",
+      "kind": "snack bar",
+      "terms_days": 30,
+      "drive_minutes": 40,
+      "email": "orders@lakeviewsnackbar.example",
+      "phone": "214-555-1812"
+    },
+    {
+      "name": "Rowlett Bait & Grill",
+      "no": "C-1010",
+      "kind": "grill",
+      "terms_days": 30,
+      "drive_minutes": 41,
+      "email": "",
+      "phone": "214-555-5740"
+    },
+    {
+      "name": "Elm Fork Barbecue",
+      "no": "C-1011",
+      "kind": "restaurant",
+      "terms_days": 30,
+      "drive_minutes": 21,
+      "email": "orders@elmforkbarbecue.example",
+      "phone": "214-555-3099"
+    },
+    {
+      "name": "Bishop Arts Bistro",
+      "no": "C-1012",
+      "kind": "café",
+      "terms_days": 30,
+      "drive_minutes": 19,
+      "email": "",
+      "phone": "214-555-2785"
+    },
+    {
+      "name": "Greenville Avenue Tacos",
+      "no": "C-1013",
+      "kind": "grill",
+      "terms_days": 30,
+      "drive_minutes": 21,
+      "email": "orders@greenvilleavenuetacos.example",
+      "phone": "214-555-3863"
+    },
+    {
+      "name": "Lower Greenville Pizza",
+      "no": "C-1014",
+      "kind": "deli",
+      "terms_days": 30,
+      "drive_minutes": 18,
+      "email": "orders@lowergreenvillepizza.example",
+      "phone": "214-555-8726"
+    },
+    {
+      "name": "White Rock Grill",
+      "no": "C-1015",
+      "kind": "caterer",
+      "terms_days": 30,
+      "drive_minutes": 15,
+      "email": "orders@whiterockgrill.example",
+      "phone": "214-555-6649"
+    },
+    {
+      "name": "Oak Lawn Deli",
+      "no": "C-1016",
+      "kind": "diner",
+      "terms_days": 30,
+      "drive_minutes": 31,
+      "email": "orders@oaklawndeli.example",
+      "phone": "214-555-6384"
+    },
+    {
+      "name": "Cedar Springs Kitchen",
+      "no": "C-1017",
+      "kind": "taqueria",
+      "terms_days": 30,
+      "drive_minutes": 29,
+      "email": "orders@cedarspringskitchen.example",
+      "phone": "214-555-6653"
+    },
+    {
+      "name": "Lakewood Burger Bar",
+      "no": "C-1018",
+      "kind": "school cafeteria",
+      "terms_days": 30,
+      "drive_minutes": 20,
+      "email": "orders@lakewoodburgerbar.example",
+      "phone": "214-555-7637"
+    },
+    {
+      "name": "Knox Street Café",
+      "no": "C-1019",
+      "kind": "restaurant",
+      "terms_days": 30,
+      "drive_minutes": 28,
+      "email": "orders@knoxstreetcaf.example",
+      "phone": "214-555-9830"
+    },
+    {
+      "name": "Trinity Groves Noodle House",
+      "no": "C-1020",
+      "kind": "café",
+      "terms_days": 30,
+      "drive_minutes": 29,
+      "email": "orders@trinitygrovesnoodlehouse.example",
+      "phone": "214-555-4457"
+    },
+    {
+      "name": "Design District Diner",
+      "no": "C-1021",
+      "kind": "grill",
+      "terms_days": 30,
+      "drive_minutes": 9,
+      "email": "orders@designdistrictdiner.example",
+      "phone": "214-555-4805"
+    },
+    {
+      "name": "Uptown Breakfast Club",
+      "no": "C-1022",
+      "kind": "deli",
+      "terms_days": 30,
+      "drive_minutes": 12,
+      "email": "orders@uptownbreakfastclub.example",
+      "phone": "214-555-5522"
+    },
+    {
+      "name": "Preston Hollow Catering",
+      "no": "C-1023",
+      "kind": "caterer",
+      "terms_days": 30,
+      "drive_minutes": 29,
+      "email": "orders@prestonhollowcatering.example",
+      "phone": "214-555-6949"
+    },
+    {
+      "name": "Garland Road Tex-Mex",
+      "no": "C-1024",
+      "kind": "diner",
+      "terms_days": 30,
+      "drive_minutes": 16,
+      "email": "orders@garlandroadtexmex.example",
+      "phone": "214-555-1587"
+    },
+    {
+      "name": "Irving Family Restaurant",
+      "no": "C-1025",
+      "kind": "taqueria",
+      "terms_days": 30,
+      "drive_minutes": 18,
+      "email": "orders@irvingfamilyrestaurant.example",
+      "phone": "214-555-4171"
+    },
+    {
+      "name": "Mesquite Smokehouse",
+      "no": "C-1026",
+      "kind": "school cafeteria",
+      "terms_days": 30,
+      "drive_minutes": 26,
+      "email": "",
+      "phone": "214-555-7081"
+    },
+    {
+      "name": "Richardson Pho",
+      "no": "C-1027",
+      "kind": "restaurant",
+      "terms_days": 30,
+      "drive_minutes": 8,
+      "email": "orders@richardsonpho.example",
+      "phone": "214-555-8091"
+    },
+    {
+      "name": "Plano Station Grill",
+      "no": "C-1028",
+      "kind": "café",
+      "terms_days": 30,
+      "drive_minutes": 21,
+      "email": "",
+      "phone": "214-555-2432"
+    },
+    {
+      "name": "Carrollton Kolache",
+      "no": "C-1029",
+      "kind": "grill",
+      "terms_days": 30,
+      "drive_minutes": 11,
+      "email": "orders@carrolltonkolache.example",
+      "phone": "214-555-2541"
+    },
+    {
+      "name": "Addison Sandwich Co",
+      "no": "C-1030",
+      "kind": "deli",
+      "terms_days": 30,
+      "drive_minutes": 10,
+      "email": "orders@addisonsandwichco.example",
+      "phone": "214-555-3173"
+    },
+    {
+      "name": "Farmers Branch Taqueria",
+      "no": "C-1031",
+      "kind": "caterer",
+      "terms_days": 30,
+      "drive_minutes": 18,
+      "email": "orders@farmersbranchtaqueria.example",
+      "phone": "214-555-4787"
+    },
+    {
+      "name": "Las Colinas Lunch Box",
+      "no": "C-1032",
+      "kind": "diner",
+      "terms_days": 30,
+      "drive_minutes": 19,
+      "email": "",
+      "phone": "214-555-9065"
+    },
+    {
+      "name": "Duncanville Chicken Shack",
+      "no": "C-1033",
+      "kind": "taqueria",
+      "terms_days": 30,
+      "drive_minutes": 29,
+      "email": "orders@duncanvillechickenshack.example",
+      "phone": "214-555-4736"
+    },
+    {
+      "name": "Cedar Hill Café",
+      "no": "C-1034",
+      "kind": "school cafeteria",
+      "terms_days": 30,
+      "drive_minutes": 23,
+      "email": "orders@cedarhillcaf.example",
+      "phone": "214-555-7871"
+    },
+    {
+      "name": "Lancaster Soul Food",
+      "no": "C-1035",
+      "kind": "restaurant",
+      "terms_days": 30,
+      "drive_minutes": 32,
+      "email": "",
+      "phone": "214-555-6128"
+    },
+    {
+      "name": "Grand Prairie Grill",
+      "no": "C-1036",
+      "kind": "café",
+      "terms_days": 30,
+      "drive_minutes": 35,
+      "email": "",
+      "phone": "214-555-9140"
+    },
+    {
+      "name": "Arlington Ballpark Eats",
+      "no": "C-1037",
+      "kind": "grill",
+      "terms_days": 30,
+      "drive_minutes": 33,
+      "email": "orders@arlingtonballparkeats.example",
+      "phone": "214-555-7333"
+    },
+    {
+      "name": "Rockwall Harbor Kitchen",
+      "no": "C-1038",
+      "kind": "deli",
+      "terms_days": 30,
+      "drive_minutes": 27,
+      "email": "orders@rockwallharborkitchen.example",
+      "phone": "214-555-8364"
+    },
+    {
+      "name": "Sachse Coffee House",
+      "no": "C-1039",
+      "kind": "caterer",
+      "terms_days": 30,
+      "drive_minutes": 9,
+      "email": "orders@sachsecoffeehouse.example",
+      "phone": "214-555-6624"
+    },
+    {
+      "name": "Wylie Main Street Diner",
+      "no": "C-1040",
+      "kind": "diner",
+      "terms_days": 30,
+      "drive_minutes": 28,
+      "email": "",
+      "phone": "214-555-9531"
+    }
+  ]
+}

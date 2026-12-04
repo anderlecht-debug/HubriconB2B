@@ -143,18 +143,19 @@ test("every trust tile points at the paragraph that says it", () => {
   assert.match(read("your-data.html"), /Never used to advise another client/);
 });
 
-test("the course strip links every live course, and only live ones; since v2 it lives behind the Education tab", () => {
+test("the course strip links every live course on the shelf, and only those; since v2 it lives behind the Education tab", () => {
   const lib = json("data/library.json");
+  const shelf = lib.courses.filter((c) => c.shelf !== "archive");
   const strip = siteBlocks()["library-strip"];
   const hrefs = [...strip.matchAll(/<a class="strip-tile" href="([^"]+)"/g)].map(([, h]) => h);
-  assert.deepEqual(hrefs, lib.courses.filter((c) => c.status === "live").map((c) => c.path));
-  for (const c of lib.courses.filter((x) => x.status !== "live")) assert.ok(!strip.includes(c.title), `${c.title} is planned: not on the strip`);
+  assert.deepEqual(hrefs, shelf.filter((c) => c.status === "live").map((c) => c.path));
+  for (const c of lib.courses.filter((x) => x.status !== "live" || x.shelf === "archive")) assert.ok(!strip.includes(`>${c.title}<`), `${c.title} is planned or archived: not on the strip`);
   // The brief of 2026-11-28: "The library strip leaves the home page (Hyros keeps deep content behind
   // the nav); Education stays a tab." Every live course is still one click from the bar.
   const home = read("index.html");
   assert.ok(!home.includes('class="lib-strip"'), "the home page carries no library strip");
   const nav = siteBlocks().nav;
-  for (const c of lib.courses.filter((x) => x.status === "live")) assert.ok(nav.includes(`href="${c.path}"`), `${c.title}: one click from the bar`);
+  for (const c of shelf.filter((x) => x.status === "live")) assert.ok(nav.includes(`href="${c.path}"`), `${c.title}: one click from the bar`);
 });
 
 test("the bar since v2: the mark, the tabs, Sign in and the one button; the footer claims only what is true at this price", () => {

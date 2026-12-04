@@ -15,6 +15,8 @@
 // client's consent, its date and the Record month it speaks to; and the
 // illustration's dollars are counted by the same rules the terms set.
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { rosetteStrokes } from "../lib/rosette.js";
 
 const root = new URL("../", import.meta.url);
 const json = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
@@ -43,8 +45,8 @@ const WRITING = [["The terms", "/terms"], ["Privacy", "/privacy"]];
 /** The one button, everywhere (fixed on 2026-11-28 so every page, and both agents building them, match):
     it reads "See my numbers →" and goes to /start, where an owner pays on the page. No call, no calendar. */
 export const CALL = { label: "See my numbers", href: "/start" };
-/** Where a client signs in: the portal's magic link. */
-export const SIGN_IN = "/portal";
+/** Where a client signs in: the owner app's magic link (/portal leads there too). */
+export const SIGN_IN = "/app";
 const PROOF = [["The case study", "/case-study"], ["Check a Profit Record", "/verify"]];
 
 // ------------------------------------------------------------------ the nav ----
@@ -67,17 +69,23 @@ const SWITCH = `<script>
 })(document.documentElement);
 </script>`;
 
+/* The shelf: the distributor courses (the master build plan's section 14.5). The courses written for
+   Amazon and Shopify sellers carry shelf "archive": they keep their pages and URLs, off the nav and
+   the hub, listed on /learn/archive. */
+const shelf = (lib) => lib.courses.filter((c) => c.shelf !== "archive");
+const archived = (lib) => lib.courses.filter((c) => c.shelf === "archive" && c.status === "live");
+
 function nav(lib) {
-  const live = lib.courses.filter((c) => c.status === "live");
-  const planned = lib.courses.filter((c) => c.status === "planned");
+  const live = shelf(lib).filter((c) => c.status === "live");
+  const planned = shelf(lib).filter((c) => c.status === "planned");
   const big = ([t, h]) => `<a class="fly-big" href="${h}">${esc(t)}</a>`;
   const small = ([t, h]) => `<a class="fly-small" href="${h}">${esc(t)}</a>`;
   const education = `
         <div class="nav-fly" id="fly-education">
           <div class="fly-in">
             <div class="fly-col"><p class="fly-k">Education</p>${big(["All courses", "/learn"])}${live.map((c) => big([c.title, c.path])).join("")}</div>
-            <div class="fly-col"><p class="fly-k">Planned</p>${planned.map((c) => `<span class="fly-planned">${esc(c.title)}</span>`).join("")}</div>
-            <div class="fly-col"><p class="fly-k">Start tonight</p>${live.map((c) => small([c.start.text, c.start.href]) + small([`${c.title} spreadsheet (.xlsx)`, c.template])).join("")}</div>
+${planned.length ? `            <div class="fly-col"><p class="fly-k">Planned</p>${planned.map((c) => `<span class="fly-planned">${esc(c.title)}</span>`).join("")}</div>
+` : ""}            <div class="fly-col"><p class="fly-k">Start tonight</p>${live.map((c) => small([c.start.text, c.start.href]) + small([`${c.title} spreadsheet (.xlsx)`, c.template])).join("")}</div>
           </div>
         </div>`;
   const trust = `
@@ -124,7 +132,7 @@ ${SWITCH}
 
 // --------------------------------------------------------------- the footer ----
 function foot(lib) {
-  const live = lib.courses.filter((c) => c.status === "live");
+  const live = shelf(lib).filter((c) => c.status === "live");
   const col = (k, links) => `<div class="foot-col"><p class="foot-k">${k}</p>${links.map(([t, h]) => `<a href="${h}">${esc(t)}</a>`).join("")}</div>`;
   return `
 <footer class="site-foot night">
@@ -149,6 +157,10 @@ function foot(lib) {
 /* Each course's cover is a house visual in miniature, drawn once on scroll-in: ink for
    the structure, blue only on the money or the leak. 320 × 180, the shape of a video. */
 function cover(kind, id) {
+  // The distributor shelf (SPEC section 14.5): each cover is its own engraved rosette, drawn from the
+  // course's name by the same guilloché a sealed call wears (lib/rosette.js), so the shelf reads as a set
+  // of certificates. "rosette:<slug>" names it; every placement of one course draws the same rosette.
+  if (kind.startsWith("rosette:")) return rosetteCover(kind.slice(8));
   const draw = (d, cls = "cv-line", delay = 0) => `<path class="${cls} draw" pathLength="1" style="--delay:${delay}ms" d="${d}"/>`;
   const art = {
     staircase: () => `
@@ -204,6 +216,16 @@ function cover(kind, id) {
   }[kind];
   if (!art) throw new Error(`no cover called ${kind}`);
   return `<svg class="cover-art" viewBox="0 0 320 180" aria-hidden="true">${art()}</svg>`;
+}
+
+/** A course's rosette in the cover's 320 × 180: fine ink strands, every fourth point, centred. */
+function rosetteCover(slug) {
+  const size = 168, dx = (320 - size) / 2, dy = (180 - size) / 2;
+  const fp = createHash("sha256").update(`course:${slug}`).digest("hex").slice(0, 32);
+  const f = (v) => Math.round(v * 10) / 10;
+  const { ink } = rosetteStrokes(fp, { size });
+  const paths = ink.map((pts) => `M${pts.filter((_, i) => i % 4 === 0).map(([x, y]) => `${f(x + dx)} ${f(y + dy)}`).join("L")}Z`);
+  return `<svg class="cover-art" viewBox="0 0 320 180" aria-hidden="true"><path class="cv-engrave draw" pathLength="1" d="${paths.join("")}"/></svg>`;
 }
 
 // ------------------------------------------------------------- video slots ----
@@ -369,8 +391,8 @@ function plannedTile(c, { hub }) {
 }
 
 function library(lib, { hub }) {
-  const live = lib.courses.filter((c) => c.status === "live");
-  const planned = lib.courses.filter((c) => c.status === "planned");
+  const live = shelf(lib).filter((c) => c.status === "live");
+  const planned = shelf(lib).filter((c) => c.status === "planned");
   // One featured course, the way Acquisition.com features one, with the opt-in under it; every
   // other live course is a tile that opens its own page. Every lesson is open, no email asked.
   const [first, ...more] = live;
@@ -381,12 +403,12 @@ function library(lib, { hub }) {
     </div>
   </div>` : "";
   return `
-<div class="lib">${liveTile(first, 0, { feature: true })}${others}
+<div class="lib">${liveTile(first, 0, { feature: true })}${others}${planned.length ? `
   <div class="lib-planned">
     <p class="lib-k">Planned for the library <span>· free and open when each is complete</span></p>
     <div class="${hub ? "lib-grid" : "rail"}">${planned.map((c) => plannedTile(c, { hub })).join("")}
     </div>
-  </div>
+  </div>` : ""}
 </div>
 `;
 }
@@ -399,8 +421,8 @@ function library(lib, { hub }) {
    course as a compact card. Every lesson is open; a planned course links nowhere and names no date. */
 const pad2 = (n) => String(n).padStart(2, "0");
 function libraryHub(lib) {
-  const live = lib.courses.filter((c) => c.status === "live");
-  const planned = lib.courses.filter((c) => c.status === "planned");
+  const live = shelf(lib).filter((c) => c.status === "live");
+  const planned = shelf(lib).filter((c) => c.status === "planned");
   const [f, ...more] = live;
   const mins = f.lessons.reduce((t, l) => t + (l.minutes || 0), 0);
   const lessons = f.lessons.map((l, i) => `
@@ -439,22 +461,42 @@ function libraryHub(lib) {
     </ol>
   </article>
   <ol class="hub-how" aria-label="How every lesson works">
-    <li><span class="hh-n">1</span><b>Guess first.</b> Every lesson opens with one question. Commit to an answer, then see the real one.</li>
-    <li><span class="hh-n">2</span><b>Play with it.</b> Move a slider or type your own numbers. The figures redraw from a working supplier simulation.</li>
-    <li><span class="hh-n">3</span><b>Do it on yours.</b> Every lesson ends with one task on your own orders, most under ten minutes.</li>
+    <li><span class="hh-n">1</span><b>One question.</b> Every lesson answers one question in about five minutes of reading.</li>
+    <li><span class="hh-n">2</span><b>Worked on a distributor.</b> Henderson Supply, an invented distributor, runs through every lesson, read by the same rules Hubricon runs.</li>
+    <li><span class="hh-n">3</span><b>Do it on yours.</b> Every lesson ends with one task on your own invoices, and one lesson is the whole worksheet, tonight.</li>
   </ol>
   <div class="hub-join">${joinForm(f)}
   </div>
+${more.length ? `
   <section class="hub-more" aria-labelledby="hub-more-h">
-    <div class="hub-more-head"><h2 id="hub-more-h">More from the library</h2><p>Complete courses on the money side of an online store: fees, prices, cash and margin. Every lesson open, each with its spreadsheet.</p></div>
+    <div class="hub-more-head"><h2 id="hub-more-h">More from the library</h2><p>Complete courses for wholesale distributors. Every lesson open, each with its worksheet.</p></div>
     <div class="hub-grid">${more.map(card).join("")}
     </div>
-  </section>${planned.length ? `
+  </section>` : ""}${planned.length ? `
   <section class="hub-planned" aria-labelledby="hub-planned-h">
     <h2 id="hub-planned-h" class="lib-k">Planned for the library <span>· free and open when each is complete</span></h2>
     <div class="hub-plans">${planned.map(plan).join("")}
     </div>
-  </section>` : ""}
+  </section>` : ""}${archived(lib).length ? `
+  <p class="hub-archive"><a href="/learn/archive">Earlier courses, for Amazon and Shopify sellers ${ARROW}</a></p>` : ""}
+</div>
+`;
+}
+
+/* /learn/archive: the courses written for Amazon and Shopify sellers before the distributor shelf,
+   complete and open at the URLs they always had, each a card that opens it. */
+function libraryArchive(lib) {
+  return `
+<div class="hub-grid">${archived(lib).map((c) => `
+  <a class="hub-card" href="${c.path}" data-play>
+    <span class="tile-cover night"><span class="cover-k">${esc(c.title)}</span>${cover(c.cover, `cv-archive-${c.slug}`)}</span>
+    <span class="hc-body">
+      <span class="hc-a">${esc([c.audience, `${lessonCount(c)} lessons`].filter(Boolean).join(" · "))}</span>
+      <span class="hc-t">${esc(c.title)}</span>
+      <span class="hc-s">${esc(c.summary)}</span>
+      <span class="hc-go">Open the course ${ARROW}</span>
+    </span>
+  </a>`).join("")}
 </div>
 `;
 }
@@ -462,7 +504,7 @@ function libraryHub(lib) {
 /* The home page's education band: every live course as a small cover that opens it, and
    nothing else. The featured card and its opt-in live on /learn, so the home page stays short. */
 function libraryStrip(lib) {
-  const live = lib.courses.filter((c) => c.status === "live");
+  const live = shelf(lib).filter((c) => c.status === "live");
   return `
 <div class="lib-strip">${live.map((c, i) => `
   <a class="strip-tile" href="${c.path}" data-play>
@@ -563,12 +605,15 @@ export function siteBlocks() {
     ...lessonVideos(lib),
     ...courseTrailers(lib),
     ...cardVisuals(lib),
-    // /learn opens on every live course's cover, each a link to its course (a planned one links nowhere, so it is not here)
+    // /learn opens on the shelf's covers, a set of engraved rosettes: a written course's links to it, a
+    // planned one says Planned and links nowhere
     "hub-visual": `
-<div class="hub-mosaic">${lib.courses.filter((c) => c.status === "live").map((c) => `
-  <a class="tile-cover night" href="${c.path}" data-play><span class="cover-k">${esc(c.title)}</span>${cover(c.cover, `cv-mosaic-${c.slug}`)}</a>`).join("")}
+<div class="hub-mosaic">${shelf(lib).map((c) => c.status === "live" ? `
+  <a class="tile-cover night" href="${c.path}" data-play><span class="cover-k">${esc(c.title)}</span>${cover(c.cover, `cv-mosaic-${c.slug}`)}</a>` : `
+  <span class="tile-cover night tile-cover-planned"><span class="cover-k">${esc(c.title)} · Planned</span>${cover(c.cover, `cv-mosaic-${c.slug}`)}</span>`).join("")}
 </div>
 `,
+    "library-archive": libraryArchive(lib),
     ...optins(lib),
     wall: wall(json("data/testimonials.json").testimonials),
     board: board(json("data/scoreboard-illustration.json")),

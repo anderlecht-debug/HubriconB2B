@@ -858,3 +858,399 @@ export function demandSVG(d, opts) {
   }));
   return frame(w, h, "demand", { id: `${id}-t`, text: "Monthly units of the store's 200 best sellers, and the three months the engine called ahead" }, { id: `${id}-d`, text: desc }, body, scrub);
 }
+
+// ---------------------------------------------------------------- The Account Rhythm
+
+/**
+ * One account's orders over the half year to the file's last day (The Account Rhythm): a bar on each
+ * order's day, as tall as the order; a hollow dot where its rhythm expected an order and none came; and,
+ * once it has gone quiet past its rule, the quiet days in blue, the leak. `pause` marks its longest quiet
+ * spell, the one it came back from. a: an account in data/learn-account-rhythm.json; opts.end: the file's last day.
+ */
+export function rhythmSVG(a, opts) {
+  const { id, w, h, m, font = 13, end, days = 182, pause = false } = opts;
+  const DAY = 86400000, dn = (iso) => Date.parse(`${iso}T00:00:00Z`) / DAY;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const e = dn(end), s = e - days;
+  const X = scale(s, e, m.l, w - m.r), base = h - m.b;
+  const top = Math.max(a.usual_cents, ...a.strip.map((o) => o.cents), 1);
+  const Y = scale(0, top, base, m.t + font + 14);
+  const bw = Math.max(2, Math.min(6, (w - m.l - m.r) / days * 2.2));
+  let body = `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${base}" y2="${base}"/>`;
+  for (let d = s; d <= e; d++) {
+    const iso = new Date(d * DAY).toISOString().slice(0, 10);
+    if (iso.slice(8) !== "01") continue;
+    const mo = +iso.slice(5, 7) - 1;
+    body += `<line class="tick" x1="${r1(X(d))}" x2="${r1(X(d))}" y1="${base}" y2="${base + 5}"/>`;
+    if (w > 400 || mo % 2 === 0) body += `<text x="${r1(X(d))}" y="${base + font + 8}" font-size="${font}" text-anchor="middle">${MON[mo]}</text>`;
+  }
+  a.strip.forEach((o, i) => {
+    body += `<rect class="ink fade" style="--after:${i * 30}ms" x="${r1(X(dn(o.when)) - bw / 2)}" y="${r1(Y(o.cents))}" width="${r1(bw)}" height="${r1(base - Y(o.cents))}"/>`;
+  });
+  const after = a.strip.length * 30 + 200;
+  for (const d of a.expected.filter((x) => dn(x) >= s)) body += `<circle class="dot-hollow fade" style="--after:${after}ms" cx="${r1(X(dn(d)))}" cy="${r1(Y(a.usual_cents))}" r="${font < 13 ? 3.5 : 4.5}"/>`;
+  if (pause && a.longest.from && dn(a.longest.from) >= s) {
+    const x0 = X(dn(a.longest.from)), x1 = X(dn(a.longest.to)), y = m.t + font + 2;
+    body += `<g class="fade" style="--after:${after}ms"><line class="step-alt" x1="${r1(x0)}" x2="${r1(x1)}" y1="${r1(y + 8)}" y2="${r1(y + 8)}"/>`;
+    body += `<text class="ink" x="${r1((x0 + x1) / 2)}" y="${r1(y)}" font-size="${font}" text-anchor="middle">${a.longest.days} days quiet, then back</text></g>`;
+  }
+  const quiet = a.state === "slipping" || a.state === "lost";
+  if (quiet) {
+    const x0 = X(Math.max(s, dn(a.last))), x1 = X(e);
+    body += `<g class="fade" style="--after:${after + 200}ms"><line class="leak" x1="${r1(x0)}" x2="${r1(x1)}" y1="${r1(base - 1)}" y2="${r1(base - 1)}"/>`;
+    body += `<text class="leak-text" x="${r1(x1)}" y="${r1(m.t + font)}" font-size="${font}" text-anchor="end">${a.since} days quiet</text></g>`;
+  }
+  const said = { healthy: "on its rhythm", "won back": "back on its rhythm", slipping: "slipping", lost: "lost" }[a.state] ?? a.state;
+  const desc = `${a.name}: ${a.strip.length} orders in the half year to ${end}, usually every ${a.gap} days. ` +
+    (quiet ? `Its last order was ${a.last}; ${a.since} days quiet, ${said}.` : `It is ${said}.`) +
+    (pause ? ` Its longest quiet spell ran ${a.longest.days} days, from ${a.longest.from} to ${a.longest.to}.` : "");
+  return frame(w, h, "rhythm", { id: `${id}-t`, text: `${a.name}'s orders over half a year, each bar one order` }, { id: `${id}-d`, text: desc }, body);
+}
+
+// ---------------------------------------------------------------- The Stale Price
+
+/**
+ * One account's price for one product over the file (The Stale Price), against the line it should have
+ * kept up with: what the other accounts pay, or the price that keeps its markup as the cost rose. The
+ * account's price is ink; the line it fell behind is ink, dashed; the gap between them, from the day they
+ * part to the file's last day, is blue, the leak, with what it comes to on each unit at the end.
+ * p: { mine: [{ from, cents }], ref: [{ from, cents }], start, end, who, refLabel, unit, product }, steps in
+ * date order, each holding until the next.
+ */
+export function priceGapSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const DAY = 86400000, dn = (iso) => Date.parse(`${iso}T00:00:00Z`) / DAY;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const money = (c) => `$${(c / 100).toFixed(2)}`;
+  const s = dn(p.start), e = dn(p.end);
+  const at = (steps, d) => steps.reduce((v, x) => (dn(x.from) <= d ? x.cents : v), steps[0].cents);
+  const all = [...p.mine, ...p.ref].map((x) => x.cents);
+  // room under the account's price for its name, clear of the dates, and over the top line for its name
+  const yt = niceTicks((Math.min(...all) * 0.93) / 100, (Math.max(...all) * 1.05) / 100, 4);
+  const lo = Math.min(yt[0], Math.min(...all) / 100), hi = Math.max(yt[yt.length - 1], Math.max(...all) / 100);
+  const X = scale(s, e, m.l, w - m.r), Y = scale(lo, hi, h - m.b, m.t);
+  const Yc = (c) => Y(c / 100);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">$${t}</text>`;
+  }
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${h - m.b}" y2="${h - m.b}"/>`;
+  for (let d = s; d <= e; d++) {
+    const iso = new Date(d * DAY).toISOString().slice(0, 10);
+    const mo = +iso.slice(5, 7) - 1;
+    if (iso.slice(8) !== "01" || mo % 3 !== 0) continue;
+    body += `<line class="tick" x1="${r1(X(d))}" x2="${r1(X(d))}" y1="${h - m.b}" y2="${h - m.b + 5}"/>`;
+    if (!narrow || mo % 6 === 0) body += `<text x="${r1(X(d))}" y="${h - m.b + font + 8}" font-size="${font}" text-anchor="middle">${MON[mo]} ${iso.slice(0, 4)}</text>`;
+  }
+  // every day either line changes, and the file's two ends
+  const days = [...new Set([s, e, ...[...p.mine, ...p.ref].map((x) => dn(x.from)).filter((d) => d > s && d < e)])].sort((a, b) => a - b);
+  const path = (steps) => {
+    const out = [];
+    days.forEach((d, i) => {
+      if (i) out.push(`${r1(X(d))},${r1(Yc(at(steps, days[i - 1])))}`);
+      out.push(`${r1(X(d))},${r1(Yc(at(steps, d)))}`);
+    });
+    return line(out);
+  };
+  // the gap, segment by segment, wherever the line it fell behind sits above its price
+  let band = "";
+  days.slice(0, -1).forEach((d, i) => {
+    const a = at(p.ref, d), b = at(p.mine, d);
+    if (a > b) band += `<rect class="gap-band" x="${r1(X(d))}" y="${r1(Yc(a))}" width="${r1(X(days[i + 1]) - X(d))}" height="${r1(Yc(b) - Yc(a))}"/>`;
+  });
+  const part = days.find((d) => at(p.ref, d) > at(p.mine, d));
+  const endRef = at(p.ref, e), endMine = at(p.mine, e);
+  body += `<g class="fade" style="--after:calc(var(--mc-draw-ms) * .5)">${band}</g>`;
+  body += `<path class="step-alt fade" style="--after:0ms" d="${path(p.ref)}"/>`;
+  body += `<path class="step draw" pathLength="1" d="${path(p.mine)}"/>`;
+  // the lines' names beside them, where they have parted; the gap's figure in blue at the end
+  // each name sits by its own line where they part, kept inside the frame (a rough width: 0.56 em a letter)
+  const fit = (x, label) => Math.max(m.l + 4, Math.min(x, w - m.r - 4 - label.length * font * 0.56));
+  const lx = part != null ? X(part) + 8 : m.l + 8;
+  const refAt = at(p.ref, part ?? s), mineAt = at(p.mine, part ?? s);
+  body += `<text class="ink fade" style="--after:calc(var(--mc-draw-ms) * .6)" x="${r1(fit(lx, p.refLabel))}" y="${r1(Yc(refAt) - 8)}" font-size="${font}">${esc(p.refLabel)}</text>`;
+  body += `<text class="ink fade" style="--after:calc(var(--mc-draw-ms) * .6)" x="${r1(fit(lx, p.who))}" y="${r1(Yc(mineAt) + font + 6)}" font-size="${font}">${esc(p.who)}</text>`;
+  if (endRef > endMine) {
+    const x = X(e) - 1;
+    body += `<g class="fade" style="--after:var(--mc-draw-ms)"><line class="leak" x1="${r1(x)}" x2="${r1(x)}" y1="${r1(Yc(endRef))}" y2="${r1(Yc(endMine))}"/>`;
+    // the gap's figure near the top of the blue line, above wherever the line it fell behind stepped up from
+    body += `<text class="leak-text halo" x="${r1(x - 9)}" y="${r1(Math.min(Yc(endRef) + font + 2, (Yc(endRef) + Yc(endMine)) / 2))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${money(endRef - endMine)} ${esc(p.unit)}</text></g>`;
+  }
+  const said = (steps) => steps.map((x) => `${money(x.cents)} from ${x.from}`).join(", ");
+  const desc = `${p.product}, ${p.start} to ${p.end}. ${p.who}: ${said(p.mine)}. ${p.refLabel}: ${said(p.ref)}.` +
+    (endRef > endMine ? ` By the file's last day it is ${money(endRef - endMine)} ${p.unit} behind.` : "");
+  return frame(w, h, "price", { id: `${id}-t`, text: `${p.who}'s price for ${p.product}, against ${p.refLabel.toLowerCase()}` }, { id: `${id}-d`, text: desc }, body);
+}
+
+// ---------------------------------------------------------------- The Small Drop
+
+/**
+ * One account's last deliveries (The Small Drop): a bar for each, as tall as the margin the drop earned,
+ * in ink; the cost of the drive to it as a blue line across them; and on every drop that earned less than
+ * the drive, the shortfall between its bar and the line, blue, the leak. p: { who, drops: [{ when, margin_cents }],
+ * delivery_cents }.
+ */
+export function dropsSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const money = (c) => `$${(c / 100).toFixed(2)}`;
+  const hiC = Math.max(p.delivery_cents, ...p.drops.map((d) => d.margin_cents));
+  const yt = niceTicks(0, (hiC * 1.18) / 100, 4);
+  const top = Math.max(yt[yt.length - 1], (hiC * 1.18) / 100);
+  const base = h - m.b, Y = scale(0, top, base, m.t);
+  const Yc = (c) => Y(c / 100);
+  const n = p.drops.length, slot = (w - m.l - m.r) / n, bw = Math.min(narrow ? 30 : 56, slot * 0.56);
+  const cx = (i) => m.l + slot * (i + 0.5);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">$${t}</text>`;
+  }
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${base}" y2="${base}"/>`;
+  let band = "";
+  p.drops.forEach((d, i) => {
+    const x = cx(i) - bw / 2;
+    body += `<rect class="ink fade" style="--after:${i * 90}ms" x="${r1(x)}" y="${r1(Yc(d.margin_cents))}" width="${r1(bw)}" height="${r1(base - Yc(d.margin_cents))}"/>`;
+    if (d.margin_cents < p.delivery_cents) band += `<rect class="gap-band" x="${r1(x)}" y="${r1(Yc(p.delivery_cents))}" width="${r1(bw)}" height="${r1(Yc(d.margin_cents) - Yc(p.delivery_cents))}"/>`;
+    const day = `${MON[+d.when.slice(5, 7) - 1]} ${+d.when.slice(8)}`;
+    body += `<text x="${r1(cx(i))}" y="${base + font + 8}" font-size="${font}" text-anchor="middle">${narrow ? +d.when.slice(8) : day}</text>`;
+  });
+  const after = n * 90 + 200;
+  body += `<g class="fade" style="--after:${after}ms">${band}</g>`;
+  body += `<g class="fade" style="--after:${after}ms"><line class="leak" x1="${m.l}" x2="${w - m.r}" y1="${r1(Yc(p.delivery_cents))}" y2="${r1(Yc(p.delivery_cents))}"/>`;
+  body += `<text class="leak-text halo" x="${w - m.r}" y="${r1(Yc(p.delivery_cents) - 8)}" font-size="${font}" text-anchor="end">The drive, ${money(p.delivery_cents)}</text></g>`;
+  const first = p.drops[0];
+  body += `<text class="ink fade halo" style="--after:${after}ms" x="${r1(cx(0) - bw / 2)}" y="${r1(Yc(first.margin_cents) - 8)}" font-size="${font}">${narrow ? "" : "Each drop earned "}${money(first.margin_cents)}</text>`;
+  if (narrow) body += `<text x="${r1(m.l)}" y="${h - 2}" font-size="${font}">${MON[+first.when.slice(5, 7) - 1]} to ${MON[+p.drops.at(-1).when.slice(5, 7) - 1]}</text>`;
+  const short = p.drops.filter((d) => d.margin_cents < p.delivery_cents).length;
+  const desc = `${p.who}'s last ${n} deliveries, ${first.when} to ${p.drops.at(-1).when}: each earned ${p.drops.map((d) => money(d.margin_cents)).join(", ")} of margin, ` +
+    `against ${money(p.delivery_cents)} for the drive. ${short} of ${n} earned less than the drive cost.`;
+  return frame(w, h, "drops", { id: `${id}-t`, text: `${p.who}'s last ${n} deliveries: what each earned, against what the drive cost` }, { id: `${id}-d`, text: desc }, body);
+}
+
+/**
+ * Every account's usual drop, after the drive (The Small Drop): a bar for each account, ranked, as tall as
+ * the middle margin of its last deliveries less what the drive to it costs. Above the line in ink; under it,
+ * the accounts whose drops cost more than they earn, in blue, named. p: { accounts: [{ name, after_cents }] },
+ * largest first.
+ */
+export function bookSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const money = (c) => `${c < 0 ? "−" : ""}$${Math.abs(Math.round(c / 100)).toLocaleString("en-US")}`;
+  const vals = p.accounts.map((a) => a.after_cents / 100);
+  const lo = Math.min(0, ...vals) * 1.6, hi = Math.max(...vals) * 1.05;
+  const yt = niceTicks(lo, hi, narrow ? 3 : 4);
+  const Y = scale(Math.min(lo, yt[0]), Math.max(hi, yt[yt.length - 1]), h - m.b, m.t);
+  const n = p.accounts.length, slot = (w - m.l - m.r) / n, bw = Math.max(2, slot * 0.7);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${t < 0 ? "−" : ""}$${Math.abs(t).toLocaleString("en-US")}</text>`;
+  }
+  const zero = Y(0);
+  const under = [];
+  p.accounts.forEach((a, i) => {
+    const v = a.after_cents / 100, x = m.l + slot * i + (slot - bw) / 2;
+    const y = Math.min(Y(v), zero), hgt = Math.abs(Y(v) - zero);
+    body += `<rect class="${v < 0 ? "bar-leak" : "ink"} fade" style="--after:${i * 25}ms" x="${r1(x)}" y="${r1(y)}" width="${r1(bw)}" height="${r1(Math.max(1, hgt))}"/>`;
+    if (v < 0) under.push({ a, x: x + bw, y: Y(v) });
+  });
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${r1(zero)}" y2="${r1(zero)}"/>`;
+  const after = n * 25 + 200;
+  under.forEach((u, k) => {
+    const y = r1(u.y + (k - under.length + 1) * (font + 4) + font / 2 - 2);
+    body += `<text class="leak-text halo fade" style="--after:${after}ms" x="${r1(u.x - bw - 6)}" y="${y}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${esc(u.a.name)}, ${money(u.a.after_cents)}</text>`;
+  });
+  body += `<text class="fade" style="--after:${after}ms" x="${m.l + 4}" y="${h - m.b + font + 8}" font-size="${font}">${narrow ? "Each bar is one account" : "Each bar is one account, from the most a drop earns after its drive to the least"}</text>`;
+  const desc = `${n} accounts, each one's usual drop after the drive: from ${money(p.accounts[0].after_cents)} for ${p.accounts[0].name} down to ` +
+    `${money(p.accounts.at(-1).after_cents)} for ${p.accounts.at(-1).name}. ${under.length} cost more to deliver to than their drops earn: ${under.map((u) => `${u.a.name}, ${money(u.a.after_cents)}`).join("; ")}.`;
+  return frame(w, h, "book", { id: `${id}-t`, text: `What a usual drop earns after its drive, for every account` }, { id: `${id}-d`, text: desc }, body);
+}
+
+// ---------------------------------------------------------------- The Slow Payer
+
+/**
+ * One account's last paid invoices (The Slow Payer): a bar for each, as tall as the days it took to pay; the
+ * days inside its terms in ink, the days past them blue, the leak; the terms a dashed line across. p: { who,
+ * terms, invoices: [{ when, days }] }.
+ */
+export function payDaysSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const hi = Math.max(p.terms, ...p.invoices.map((d) => d.days));
+  const yt = niceTicks(0, hi * 1.2, 4);
+  const top = Math.max(yt[yt.length - 1], hi * 1.2);
+  const base = h - m.b, Y = scale(0, top, base, m.t);
+  const n = p.invoices.length, slot = (w - m.l - m.r) / n, bw = Math.min(narrow ? 30 : 56, slot * 0.56);
+  const cx = (i) => m.l + slot * (i + 0.5);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${t}</text>`;
+  }
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${base}" y2="${base}"/>`;
+  let band = "", days = "";
+  p.invoices.forEach((d, i) => {
+    const x = cx(i) - bw / 2, inside = Math.min(d.days, p.terms);
+    body += `<rect class="ink fade" style="--after:${i * 90}ms" x="${r1(x)}" y="${r1(Y(inside))}" width="${r1(bw)}" height="${r1(base - Y(inside))}"/>`;
+    if (d.days > p.terms) band += `<rect class="bar-leak" x="${r1(x)}" y="${r1(Y(d.days))}" width="${r1(bw)}" height="${r1(Y(p.terms) - Y(d.days))}"/>`;
+    days += `<text class="leak-text halo" x="${r1(cx(i))}" y="${r1(Y(d.days) - 6)}" font-size="${font}" text-anchor="middle">${d.days}</text>`;
+    const day = `${MON[+d.when.slice(5, 7) - 1]} ${+d.when.slice(8)}`;
+    body += `<text x="${r1(cx(i))}" y="${base + font + 8}" font-size="${font}" text-anchor="middle">${narrow ? +d.when.slice(8) : day}</text>`;
+  });
+  const after = n * 90 + 200;
+  body += `<g class="fade" style="--after:${after}ms">${band}${days}</g>`;
+  body += `<g class="fade" style="--after:${after}ms"><line class="step-alt" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(p.terms))}" y2="${r1(Y(p.terms))}"/>`;
+  // the label sits in the right margin, beside the line, clear of the bars
+  body += `<text x="${w - m.r + 6}" y="${r1(Y(p.terms) - 3)}" font-size="${font}">${narrow ? "Terms" : "Its terms,"}</text><text x="${w - m.r + 6}" y="${r1(Y(p.terms) + font)}" font-size="${font}">${p.terms} days</text></g>`;
+  body += `<text x="${r1(m.l)}" y="${h - 2}" font-size="${font}">${narrow ? `Days to pay, invoices of ${MON[+p.invoices[0].when.slice(5, 7) - 1]} to ${MON[+p.invoices.at(-1).when.slice(5, 7) - 1]}` : "Days from the invoice to its payment, by the invoice's date"}</text>`;
+  const past = p.invoices.filter((d) => d.days > p.terms).length;
+  const desc = `${p.who}'s last ${n} paid invoices, dated ${p.invoices[0].when} to ${p.invoices.at(-1).when}: paid in ${p.invoices.map((d) => d.days).join(", ")} days, ` +
+    `on ${p.terms}-day terms. ${past} of ${n} were paid past their terms.`;
+  return frame(w, h, "paydays", { id: `${id}-t`, text: `${p.who}'s last ${n} paid invoices: the days each took to pay, against its terms` }, { id: `${id}-d`, text: desc }, body);
+}
+
+/**
+ * Every account's middle days to pay (The Slow Payer): a bar for each account, quickest first, as tall as the
+ * middle days its last paid invoices took; in ink, and blue for the accounts at or past the rule's line, named;
+ * the terms and the line dashed across. p: { terms, line, accounts: [{ name, to_pay }] }, quickest first.
+ */
+export function payBookSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const hi = Math.max(p.line, ...p.accounts.map((a) => a.to_pay));
+  const yt = niceTicks(0, hi * 1.15, narrow ? 3 : 4);
+  const top = Math.max(yt[yt.length - 1], hi * 1.15);
+  const base = h - m.b, Y = scale(0, top, base, m.t);
+  const n = p.accounts.length, slot = (w - m.l - m.r) / n, bw = Math.max(2, slot * 0.7);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${t}</text>`;
+  }
+  const over = [];
+  p.accounts.forEach((a, i) => {
+    const x = m.l + slot * i + (slot - bw) / 2, slowOne = a.to_pay >= p.line;
+    body += `<rect class="${slowOne ? "bar-leak" : "ink"} fade" style="--after:${i * 25}ms" x="${r1(x)}" y="${r1(Y(a.to_pay))}" width="${r1(bw)}" height="${r1(base - Y(a.to_pay))}"/>`;
+    if (slowOne) over.push({ a, x, y: Y(a.to_pay) });
+  });
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${base}" y2="${base}"/>`;
+  const after = n * 25 + 200;
+  body += `<g class="fade" style="--after:${after}ms"><line class="step-alt" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(p.terms))}" y2="${r1(Y(p.terms))}"/>`;
+  body += `<text class="halo" x="${m.l + 4}" y="${r1(Y(p.terms) - 6)}" font-size="${font}">Terms, ${p.terms} days</text>`;
+  body += `<line class="step-alt" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(p.line))}" y2="${r1(Y(p.line))}"/>`;
+  body += `<text class="halo" x="${m.l + 4}" y="${r1(Y(p.line) - 6)}" font-size="${font}">The line, ${p.line} days</text></g>`;
+  over.forEach((o, k) => {
+    body += `<text class="leak-text halo fade" style="--after:${after}ms" x="${r1(o.x - 6)}" y="${r1(o.y + font / 2 + k * (font + 4))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${esc(o.a.name)}, ${o.a.to_pay} days</text>`;
+  });
+  body += `<text class="fade" style="--after:${after}ms" x="${m.l + 4}" y="${h - m.b + font + 8}" font-size="${font}">${narrow ? "Each bar is one account" : "Each bar is one account, from the quickest to pay to the slowest"}</text>`;
+  const desc = `${n} accounts, each one's middle days to pay over its last paid invoices: from ${p.accounts[0].to_pay} days for ${p.accounts[0].name} to ` +
+    `${p.accounts.at(-1).to_pay} days for ${p.accounts.at(-1).name}, on ${p.terms}-day terms. ${over.length} pay${over.length === 1 ? "s" : ""} ${p.line} days or more after the invoice: ${over.map((o) => `${o.a.name}, ${o.a.to_pay} days`).join("; ")}.`;
+  return frame(w, h, "paybook", { id: `${id}-t`, text: `How long each account takes to pay, against its terms` }, { id: `${id}-d`, text: desc }, body);
+}
+
+// ---------------------------------------------------------------- The Forgotten Rebate
+
+/**
+ * One supplier's purchases, quarter by quarter (The Forgotten Rebate): a bar for each quarter, as tall as what
+ * was bought; in ink, the quarter whose credit never came blue, the leak; the quarter still open drawn in
+ * outline; the tier dashed across the quarters it applies to. p: { supplier, tier, quarters: [{ name, spent,
+ * state }] }, dollars, oldest first; state as scripts/learn/forgotten_rebate.mjs names it.
+ */
+export function rebateQuartersSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const hi = Math.max(p.tier, ...p.quarters.map((q) => q.spent));
+  const yt = niceTicks(0, hi * 1.25, 4);
+  const top = Math.max(yt[yt.length - 1], hi * 1.25);
+  const base = h - m.b, Y = scale(0, top, base, m.t);
+  const n = p.quarters.length, slot = (w - m.l - m.r) / n, bw = Math.min(narrow ? 30 : 56, slot * 0.6);
+  const cx = (i) => m.l + slot * (i + 0.5);
+  const k = (v, d) => (v === 0 ? "$0" : `$${(v / 1000).toFixed(d)}k`);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${k(t, 0)}</text>`;
+  }
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${base}" y2="${base}"/>`;
+  let notes = "";
+  p.quarters.forEach((q, i) => {
+    const x = cx(i) - bw / 2, leak = q.state === "unclaimed";
+    const cls = leak ? "bar-leak" : q.state === "still open" ? "bar-open" : "ink";
+    body += `<rect class="${cls} fade" style="--after:${i * 90}ms" x="${r1(x)}" y="${r1(Y(q.spent))}" width="${r1(bw)}" height="${r1(base - Y(q.spent))}"/>`;
+    const tone = leak ? "leak-text halo" : "halo";
+    notes += `<text class="${tone}" x="${r1(cx(i))}" y="${r1(Y(q.spent) - 6)}" font-size="${font}" text-anchor="middle">${k(q.spent, narrow ? 0 : 1)}</text>`;
+    const word = leak ? (narrow ? "none" : "no credit") : q.state === "credited" ? (narrow ? "paid" : "credited") : q.state === "still open" ? "so far" : "";
+    if (word) notes += `<text class="${tone}" x="${r1(cx(i))}" y="${r1(Y(q.spent) - 10 - font)}" font-size="${font}" text-anchor="middle">${word}</text>`;
+    const [y, qn] = q.name.split(" ");
+    body += `<text x="${r1(cx(i))}" y="${base + font + 8}" font-size="${font}" text-anchor="middle">${narrow ? qn : `${qn} ${y}`}</text>`;
+  });
+  const after = n * 90 + 200;
+  const from = p.quarters.findIndex((q) => q.state !== "before the tier");
+  const x0 = m.l + slot * from;
+  // the tier first, so the figures' halos sit over the dashed line where a quarter ends near it
+  body += `<g class="fade" style="--after:${after}ms"><line class="step-alt" x1="${r1(x0)}" x2="${w - m.r}" y1="${r1(Y(p.tier))}" y2="${r1(Y(p.tier))}"/>`;
+  // the label sits in the right margin, beside the line, clear of the bars
+  body += `<text x="${w - m.r + 6}" y="${r1(Y(p.tier) - 3)}" font-size="${font}">${narrow ? "Tier" : "The tier,"}</text><text x="${w - m.r + 6}" y="${r1(Y(p.tier) + font)}" font-size="${font}">${narrow ? k(p.tier, 0) : `$${p.tier.toLocaleString("en-US")}`}</text></g>`;
+  body += `<g class="fade" style="--after:${after}ms">${notes}</g>`;
+  const span = `${p.quarters[0].name.replace(/^(\d+) (Q\d)$/, "$2 $1")} to ${p.quarters.at(-1).name.replace(/^(\d+) (Q\d)$/, "$2 $1")}`;
+  body += `<text x="${r1(m.l)}" y="${h - 2}" font-size="${font}">${narrow ? span : `Bought each quarter, on the supplier's bills, ${span}`}</text>`;
+  const desc = `What was bought from ${esc(p.supplier)} each quarter: ${p.quarters.map((q) => `${q.name} $${Math.round(q.spent).toLocaleString("en-US")} (${q.state})`).join("; ")}. ` +
+    `The tier, $${p.tier.toLocaleString("en-US")} a quarter, applies from ${p.quarters[from].name}.`;
+  return frame(w, h, "rebates", { id: `${id}-t`, text: `${esc(p.supplier)}: what was bought each quarter, against the rebate tier` }, { id: `${id}-d`, text: desc }, body);
+}
+
+// ---------------------------------------------------------------- Cost to Serve
+
+/**
+ * Every account over six months (Cost to Serve): a bar for each account the rule reads, ranked, as tall as its
+ * margin less its deliveries and the cost of waiting for its money. Above the line in ink; under it, the
+ * accounts that cost more than they pay, in blue, named; the account closest to the line above it named in ink.
+ * p: { accounts: [{ name, net_cents }], near }, largest first; near is the name of the account closest above.
+ */
+export function serveBookSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const money = (c) => `${c < 0 ? "−" : ""}$${Math.floor(Math.abs(c) / 100).toLocaleString("en-US")}`;
+  const tick = (t) => (t === 0 ? "$0" : `${t < 0 ? "−" : ""}$${Math.abs(t / 1000)}k`);
+  const vals = p.accounts.map((a) => a.net_cents / 100);
+  // room under the line for the bars below zero and their two names, one under the other
+  const hi = Math.max(...vals) * 1.08, lo = Math.min(Math.min(0, ...vals) * 1.2, -hi * (3.6 * font) / (h - m.t - m.b - 3.6 * font));
+  const yt = niceTicks(lo, hi, narrow ? 3 : 4);
+  const Y = scale(Math.min(lo, yt[0]), Math.max(hi, yt[yt.length - 1]), h - m.b, m.t);
+  const n = p.accounts.length, slot = (w - m.l - m.r) / n, bw = Math.max(2, slot * 0.7);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${tick(t)}</text>`;
+  }
+  const zero = Y(0);
+  const under = [];
+  let near = null;
+  p.accounts.forEach((a, i) => {
+    const v = a.net_cents / 100, x = m.l + slot * i + (slot - bw) / 2;
+    const y = Math.min(Y(v), zero), hgt = Math.abs(Y(v) - zero);
+    body += `<rect class="${v < 0 ? "bar-leak" : "ink"} fade" style="--after:${i * 25}ms" x="${r1(x)}" y="${r1(y)}" width="${r1(bw)}" height="${r1(Math.max(1, hgt))}"/>`;
+    if (v < 0) under.push({ a, x, y: Y(v) });
+    if (a.name === p.near) near = { a, x, y: Y(v) };
+  });
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${r1(zero)}" y2="${r1(zero)}"/>`;
+  const after = n * 25 + 200;
+  // under the line: the names to the left of the blue bars, below the axis, the higher one first
+  const left = Math.min(...under.map((u) => u.x));
+  [...under].sort((p1, p2) => p1.y - p2.y).forEach((u, k) => {
+    body += `<text class="leak-text halo fade" style="--after:${after}ms" x="${r1(left - 6)}" y="${r1(zero + (k + 0.9) * (font + 4))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${esc(u.a.name)}, ${money(u.a.net_cents)}</text>`;
+  });
+  if (near) {
+    // the account closest above the line, named above every bar its label passes over, the label ending at its bar
+    const label = narrow ? `${esc(near.a.name.split(" ")[0])}, ${money(near.a.net_cents)}` : `Closest above the line: ${esc(near.a.name)}, ${money(near.a.net_cents)}`;
+    const cx = near.x + bw / 2, span = label.replace(/&[a-z]+;/g, "&").length * font * 0.56;
+    const over = p.accounts.map((a, i) => ({ x: m.l + slot * i + (slot - bw) / 2, y: Y(a.net_cents / 100) })).filter((b) => b.x + bw >= cx + 4 - span && b.x <= cx + 4);
+    const top = Math.max(m.t + font, Math.min(near.y - 2.4 * font, ...over.map((b) => b.y - 0.9 * font)));
+    body += `<line class="tick fade" style="--after:${after}ms" x1="${r1(cx)}" x2="${r1(cx)}" y1="${r1(near.y - 4)}" y2="${r1(top)}"/>`;
+    body += `<text class="ink halo fade" style="--after:${after}ms" x="${r1(cx + 4)}" y="${r1(top - 4)}" font-size="${font}" text-anchor="end">${label}</text>`;
+  }
+  body += `<text class="fade" style="--after:${after}ms" x="${m.l + 4}" y="${h - 4}" font-size="${font}">${narrow ? "Each bar is one account, six months" : "Each bar is one account: six months' margin, less its deliveries and the cost of waiting for its money"}</text>`;
+  const desc = `${n} accounts over six months, each one's margin less its deliveries and the cost of waiting for its money: from ${money(p.accounts[0].net_cents)} for ${p.accounts[0].name} down to ` +
+    `${money(p.accounts.at(-1).net_cents)} for ${p.accounts.at(-1).name}. ${under.length} cost more than they pay: ${under.map((u) => `${u.a.name}, ${money(u.a.net_cents)}`).join("; ")}.` +
+    (near ? ` The closest above the line is ${near.a.name}, ${money(near.a.net_cents)}.` : "");
+  return frame(w, h, "serve", { id: `${id}-t`, text: "What each account left after its deliveries and its wait, over six months" }, { id: `${id}-d`, text: desc }, body);
+}

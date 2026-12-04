@@ -28,6 +28,12 @@ import { monteCarloSVG, staircaseSVG, agingSVG, agingStripSVG, fitSVG, profitSVG
 import * as priceCurve from "../assets/price-curve.mjs";
 import { STORAGE } from "./case-study.mjs";
 import { siteBlocks } from "./site-blocks.mjs";
+import { accountRhythmFigures } from "./learn/account-rhythm-figures.mjs";
+import { stalePriceFigures } from "./learn/stale-price-figures.mjs";
+import { smallDropFigures } from "./learn/small-drop-figures.mjs";
+import { slowPayerFigures } from "./learn/slow-payer-figures.mjs";
+import { forgottenRebateFigures } from "./learn/forgotten-rebate-figures.mjs";
+import { costToServeFigures } from "./learn/cost-to-serve-figures.mjs";
 import { homeBlocks, offerBlocks, howBlocks, caseBlocks, textPageBlocks, startBlocks, honestyBlocks } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -79,6 +85,12 @@ export function figures(rc, mc, cs) {
   const cc = capitalCashFigures(json("data/learn-capital-cash.json"));
   const sm = shopifyMarginFigures(json("data/learn-shopify-margin.json"), rc);
   const om = operatorsMathFigures(json("data/learn-operators-math.json"), rc);
+  const ar = accountRhythmFigures(json("data/learn-account-rhythm.json"));
+  const sp = stalePriceFigures(json("data/learn-stale-price.json"));
+  const sd = smallDropFigures(json("data/learn-small-drop.json"));
+  const spay = slowPayerFigures(json("data/learn-slow-payer.json"));
+  const fr = forgottenRebateFigures(json("data/learn-forgotten-rebate.json"));
+  const cts = costToServeFigures(json("data/learn-cost-to-serve.json"));
   const st = storeFigures(json("data/store-study.json"));
   const home = homeBlocks();
   const lsup = lateSupplierFigures(json("data/learn-late-supplier.json"));
@@ -89,6 +101,12 @@ export function figures(rc, mc, cs) {
     ...cc.blocks,
     ...sm.blocks,
     ...om.blocks,
+    ...ar.blocks,
+    ...sp.blocks,
+    ...sd.blocks,
+    ...spay.blocks,
+    ...fr.blocks,
+    ...cts.blocks,
     ...st.blocks,
     ...home.blocks,
     ...offerBlocks(),
@@ -169,6 +187,12 @@ export function figures(rc, mc, cs) {
       ...cc.fill,
       ...sm.fill,
       ...om.fill,
+      ...ar.fill,
+      ...sp.fill,
+      ...sd.fill,
+      ...spay.fill,
+      ...fr.fill,
+      ...cts.fill,
       ...st.fill,
       ...home.fill,
       ...lsup.fill,
@@ -754,8 +778,20 @@ export const PAGES = [
   { file: "how-it-works.html" },
   { file: "offer.html" },
   { file: "manifesto.html" },
-  { file: "portal.html" },
   { file: "learn/index.html" },
+  { file: "learn/archive.html" },
+  { file: "learn/account-rhythm.html" },
+  { file: "learn/account-rhythm-card.html" },
+  { file: "learn/stale-price.html" },
+  { file: "learn/stale-price-card.html" },
+  { file: "learn/small-drop.html" },
+  { file: "learn/small-drop-card.html" },
+  { file: "learn/slow-payer.html" },
+  { file: "learn/slow-payer-card.html" },
+  { file: "learn/forgotten-rebate.html" },
+  { file: "learn/forgotten-rebate-card.html" },
+  { file: "learn/cost-to-serve.html" },
+  { file: "learn/cost-to-serve-card.html" },
   { file: "learn/late-supplier.html" },
   { file: "learn/fee-staircase.html" },
   { file: "learn/price-curve.html" },
@@ -777,7 +813,7 @@ export const PAGES = [
 /** The sitemap: every public page the build knows, by its clean URL. The client's own pages and the noindex ones stay out. */
 export function sitemap(pages = PAGES) {
   const url = (f) => `https://www.hubricon.com/${f.replace(/(^|\/)index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "")}`;
-  const urls = pages.filter((p) => p.sitemap !== false).map((p) => p.file).filter((f) => f !== "portal.html" && !/<meta name="robots" content="noindex">/.test(read(f)))
+  const urls = pages.filter((p) => p.sitemap !== false).map((p) => p.file).filter((f) => !/<meta name="robots" content="noindex">/.test(read(f)))
     .map((f) => `  <url><loc>${url(f)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }

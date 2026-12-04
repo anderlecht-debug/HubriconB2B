@@ -30,6 +30,480 @@
   },
   "courses": [
     {
+      "slug": "account-rhythm",
+      "status": "live",
+      "title": "The Account Rhythm",
+      "path": "/learn/account-rhythm",
+      "cover": "rosette:account-rhythm",
+      "audience": "For wholesale distributors",
+      "fees": false,
+      "summary": "Spot a slipping account from your own invoices, before it is gone.",
+      "detail": "Every account's own rhythm, the day it turns late, the day it is lost, the accounts that come back on their own, what a slipping one is worth, and a worksheet that reads your own invoice list tonight.",
+      "extras": [
+        "1 worksheet",
+        "About 40 minutes"
+      ],
+      "template": "/learn/files/hubricon-account-rhythm.xlsx",
+      "start": {
+        "text": "Lesson 7: find your own slipping accounts tonight",
+        "href": "/learn/account-rhythm#tonight"
+      },
+      "trailer": null,
+      "lessons": [
+        {
+          "id": "rhythm",
+          "title": "Every account has a rhythm",
+          "minutes": 5,
+          "question": "How often does each of your accounts usually order?",
+          "video": null
+        },
+        {
+          "id": "late",
+          "title": "Late is measured against its own gap",
+          "minutes": 5,
+          "question": "When is an account late?",
+          "video": null
+        },
+        {
+          "id": "smaller",
+          "title": "Slipping while still ordering",
+          "minutes": 5,
+          "question": "What if it still orders, but less?",
+          "video": null
+        },
+        {
+          "id": "lost",
+          "title": "Lost is a different call from late",
+          "minutes": 5,
+          "question": "When is an account lost, not just late?",
+          "video": null
+        },
+        {
+          "id": "quiet",
+          "title": "Most quiet accounts come back on their own",
+          "minutes": 5,
+          "question": "How many quiet accounts would have ordered anyway?",
+          "video": null
+        },
+        {
+          "id": "worth",
+          "title": "What a slipping account is worth",
+          "minutes": 5,
+          "question": "How much is one slipping account worth to you?",
+          "video": null
+        },
+        {
+          "id": "tonight",
+          "title": "Do it tonight: your own accounts",
+          "minutes": 5,
+          "question": "Which of your accounts are slipping right now?",
+          "video": null
+        },
+        {
+          "id": "call",
+          "title": "What to do with the list",
+          "minutes": 5,
+          "question": "What do you say to a slipping account?",
+          "video": null
+        }
+      ]
+    },
+    {
+      "slug": "stale-price",
+      "status": "live",
+      "title": "The Stale Price",
+      "path": "/learn/stale-price",
+      "cover": "rosette:stale-price",
+      "audience": "For wholesale distributors",
+      "fees": false,
+      "summary": "Repricing accounts after your costs rise, without losing them.",
+      "detail": "How a price gets left behind, the two checks that find it (your other accounts and your own cost), what it costs you a month and is worth a year, what a rise risks, a worksheet that reads your own invoice lines tonight, and how to tell an account its price is rising.",
+      "extras": [
+        "1 worksheet",
+        "About 40 minutes"
+      ],
+      "template": "/learn/files/hubricon-stale-price.xlsx",
+      "start": {
+        "text": "Lesson 7: find your own stale prices tonight",
+        "href": "/learn/stale-price#prices-tonight"
+      },
+      "trailer": null,
+      "lessons": [
+        {
+          "id": "left-behind",
+          "title": "How a price gets left behind",
+          "minutes": 5,
+          "question": "How does a price go stale when nobody decided to keep it?",
+          "video": null
+        },
+        {
+          "id": "others-pay",
+          "title": "Check it against your other accounts",
+          "minutes": 5,
+          "question": "Does this account pay less than your other accounts pay for the same thing?",
+          "video": null
+        },
+        {
+          "id": "your-cost",
+          "title": "Check it against your cost",
+          "minutes": 5,
+          "question": "Has its price kept up with what the product costs you?",
+          "video": null
+        },
+        {
+          "id": "a-month",
+          "title": "What a stale price costs you a month",
+          "minutes": 5,
+          "question": "How much does one stale account cost you each month?",
+          "video": null
+        },
+        {
+          "id": "price-worth",
+          "title": "What moving them is worth",
+          "minutes": 5,
+          "question": "What is moving a stale account to the current price worth over a year?",
+          "video": null
+        },
+        {
+          "id": "the-risk",
+          "title": "What a rise risks against what it earns",
+          "minutes": 5,
+          "question": "How much buying could an account drop before a rise stops paying?",
+          "video": null
+        },
+        {
+          "id": "prices-tonight",
+          "title": "Do it tonight: your own stale prices",
+          "minutes": 5,
+          "question": "Which of your prices are stale right now?",
+          "video": null
+        },
+        {
+          "id": "say-it",
+          "title": "Telling an account its price is rising",
+          "minutes": 5,
+          "question": "How do you tell an account its price is going up?",
+          "video": null
+        }
+      ]
+    },
+    {
+      "slug": "small-drop",
+      "status": "live",
+      "title": "The Small Drop",
+      "path": "/learn/small-drop",
+      "cover": "rosette:small-drop",
+      "audience": "For wholesale distributors",
+      "fees": false,
+      "summary": "When a delivery costs more than the order earns.",
+      "detail": "What one delivery really costs you, what an order earns, the rule that finds the drops that cost more than they earn, the accounts that order small and often, what fixing them is worth, the smallest order that pays for its stop, a worksheet that reads your own invoice lines tonight, and how to tell an account about a minimum.",
+      "extras": [
+        "1 worksheet",
+        "About 40 minutes"
+      ],
+      "template": "/learn/files/hubricon-small-drop.xlsx",
+      "start": {
+        "text": "Lesson 7: find your own small drops tonight",
+        "href": "/learn/small-drop#drops-tonight"
+      },
+      "trailer": null,
+      "lessons": [
+        {
+          "id": "drop-cost",
+          "title": "What one delivery really costs you",
+          "minutes": 5,
+          "question": "What does one drive to an account cost you?",
+          "video": null
+        },
+        {
+          "id": "order-margin",
+          "title": "What an order earns you",
+          "minutes": 5,
+          "question": "What does one order actually earn you?",
+          "video": null
+        },
+        {
+          "id": "under-water",
+          "title": "The drop that costs more than it earns",
+          "minutes": 5,
+          "question": "When does a delivery cost more than the order earns?",
+          "video": null
+        },
+        {
+          "id": "small-often",
+          "title": "The accounts that order small and often",
+          "minutes": 5,
+          "question": "Which of your accounts are small drops?",
+          "video": null
+        },
+        {
+          "id": "drop-worth",
+          "title": "What fixing a small drop is worth",
+          "minutes": 5,
+          "question": "What is fixing a small drop worth over a year?",
+          "video": null
+        },
+        {
+          "id": "minimum",
+          "title": "The smallest order that pays for its stop",
+          "minutes": 5,
+          "question": "How big must an order be to pay for its stop?",
+          "video": null
+        },
+        {
+          "id": "drops-tonight",
+          "title": "Do it tonight: your own small drops",
+          "minutes": 5,
+          "question": "Which of your deliveries cost more than they earn right now?",
+          "video": null
+        },
+        {
+          "id": "minimum-talk",
+          "title": "Telling an account about a minimum",
+          "minutes": 5,
+          "question": "How do you tell an account about a minimum order without losing it?",
+          "video": null
+        }
+      ]
+    },
+    {
+      "slug": "slow-payer",
+      "status": "live",
+      "title": "The Slow Payer",
+      "path": "/learn/slow-payer",
+      "cover": "rosette:slow-payer",
+      "audience": "For wholesale distributors",
+      "fees": false,
+      "summary": "What 30-day terms paid in 60 really cost.",
+      "detail": "How long each account takes to pay you, what a late payment keeps waiting, the rule that finds the accounts that pay past their terms by habit, every account side by side, what the wait costs you a year, the terms, deposits, cards and discounts that change it, a worksheet that reads your own invoices tonight, and the call to an account that pays late.",
+      "extras": [
+        "1 worksheet",
+        "About 40 minutes"
+      ],
+      "template": "/learn/files/hubricon-slow-payer.xlsx",
+      "start": {
+        "text": "Lesson 7: find your own slow payers tonight",
+        "href": "/learn/slow-payer#payers-tonight"
+      },
+      "trailer": null,
+      "lessons": [
+        {
+          "id": "days-to-pay",
+          "title": "Days to pay, account by account",
+          "minutes": 5,
+          "question": "How long does each account take to pay you?",
+          "video": null
+        },
+        {
+          "id": "cash-waiting",
+          "title": "What a late payment keeps waiting",
+          "minutes": 5,
+          "question": "How much of your money does a late payer hold?",
+          "video": null
+        },
+        {
+          "id": "past-terms",
+          "title": "The account that pays past its terms",
+          "minutes": 5,
+          "question": "When is paying late a habit, not a slip?",
+          "video": null
+        },
+        {
+          "id": "every-payer",
+          "title": "Every account's days to pay",
+          "minutes": 5,
+          "question": "Which of your accounts are slow payers?",
+          "video": null
+        },
+        {
+          "id": "wait-worth",
+          "title": "What the wait costs you a year",
+          "minutes": 5,
+          "question": "What is a slow payer costing you a year?",
+          "video": null
+        },
+        {
+          "id": "terms-fixes",
+          "title": "Terms, deposits, cards and discounts",
+          "minutes": 5,
+          "question": "Which fix costs less than the wait?",
+          "video": null
+        },
+        {
+          "id": "payers-tonight",
+          "title": "Do it tonight: your own slow payers",
+          "minutes": 5,
+          "question": "Which of your accounts pay past their terms right now?",
+          "video": null
+        },
+        {
+          "id": "late-call",
+          "title": "The call to an account that pays late",
+          "minutes": 5,
+          "question": "How do you ask an account to pay on its terms without losing it?",
+          "video": null
+        }
+      ]
+    },
+    {
+      "slug": "forgotten-rebate",
+      "status": "live",
+      "title": "The Forgotten Rebate",
+      "path": "/learn/forgotten-rebate",
+      "cover": "rosette:forgotten-rebate",
+      "audience": "For wholesale distributors",
+      "fees": false,
+      "summary": "Volume discounts you qualified for but never claimed.",
+      "detail": "What you bought from each supplier quarter by quarter, the tier a volume rebate pays on and what it owes, the rule that finds a quarter whose credit never came, where a rebate turns up on your bills and your bank, what a forgotten quarter costs, the quarter still open and close to its tier, a worksheet that reads your own supplier bills tonight, and the claim to the supplier's rep.",
+      "extras": [
+        "1 worksheet",
+        "About 40 minutes"
+      ],
+      "template": "/learn/files/hubricon-forgotten-rebate.xlsx",
+      "start": {
+        "text": "Lesson 7: check your own rebate tiers tonight",
+        "href": "/learn/forgotten-rebate#tiers-tonight"
+      },
+      "trailer": null,
+      "lessons": [
+        {
+          "id": "supplier-quarters",
+          "title": "What you bought from each supplier",
+          "minutes": 5,
+          "question": "How much did you buy from each supplier last quarter?",
+          "video": null
+        },
+        {
+          "id": "rebate-tier",
+          "title": "The tier and what it pays",
+          "minutes": 5,
+          "question": "What does a volume rebate owe you once you pass its tier?",
+          "video": null
+        },
+        {
+          "id": "forgotten-quarter",
+          "title": "The quarter whose credit never came",
+          "minutes": 5,
+          "question": "When is a rebate forgotten, not just slow?",
+          "video": null
+        },
+        {
+          "id": "credit-memo",
+          "title": "Where a rebate turns up",
+          "minutes": 5,
+          "question": "How do you know a rebate was paid?",
+          "video": null
+        },
+        {
+          "id": "rebate-worth",
+          "title": "What a forgotten quarter costs",
+          "minutes": 5,
+          "question": "What is a forgotten rebate worth?",
+          "video": null
+        },
+        {
+          "id": "near-tier",
+          "title": "The quarter still open",
+          "minutes": 5,
+          "question": "Is a quarter close to its tier worth a bigger order?",
+          "video": null
+        },
+        {
+          "id": "tiers-tonight",
+          "title": "Do it tonight: your own rebate tiers",
+          "minutes": 5,
+          "question": "Which of your suppliers owe you a rebate right now?",
+          "video": null
+        },
+        {
+          "id": "rebate-claim",
+          "title": "Claiming the rebate from the supplier",
+          "minutes": 5,
+          "question": "How do you claim a rebate without a fight?",
+          "video": null
+        }
+      ]
+    },
+    {
+      "slug": "cost-to-serve",
+      "status": "live",
+      "title": "Cost to Serve",
+      "path": "/learn/cost-to-serve",
+      "cover": "rosette:cost-to-serve",
+      "audience": "For wholesale distributors",
+      "fees": false,
+      "summary": "Customers who cost more than they pay.",
+      "detail": "What each account earned you over six months at what each product cost you that day, what its deliveries cost, what waiting for its money costs, the whole book after its costs and the accounts left below zero, the account closest to the line and what would tip it, what fixing a costly account is worth, a worksheet that reads your own invoices tonight, and how to fix one without losing it.",
+      "extras": [
+        "1 worksheet",
+        "About 40 minutes"
+      ],
+      "template": "/learn/files/hubricon-cost-to-serve.xlsx",
+      "start": {
+        "text": "Lesson 7: read your own book tonight",
+        "href": "/learn/cost-to-serve#book-tonight"
+      },
+      "trailer": null,
+      "lessons": [
+        {
+          "id": "serve-margin",
+          "title": "What each account earned you",
+          "minutes": 5,
+          "question": "What did an account earn you over the last six months?",
+          "video": null
+        },
+        {
+          "id": "serve-deliveries",
+          "title": "What its deliveries cost",
+          "minutes": 5,
+          "question": "What does delivering to an account cost you?",
+          "video": null
+        },
+        {
+          "id": "serve-wait",
+          "title": "What waiting for its money costs",
+          "minutes": 5,
+          "question": "What does waiting to be paid cost you?",
+          "video": null
+        },
+        {
+          "id": "serve-ledger",
+          "title": "The whole book, after its costs",
+          "minutes": 5,
+          "question": "Which accounts cost more than they pay?",
+          "video": null
+        },
+        {
+          "id": "serve-line",
+          "title": "The account closest to the line",
+          "minutes": 5,
+          "question": "What would tip a paying account under water?",
+          "video": null
+        },
+        {
+          "id": "serve-worth",
+          "title": "What a costly account is worth",
+          "minutes": 5,
+          "question": "What is fixing a costly account worth?",
+          "video": null
+        },
+        {
+          "id": "book-tonight",
+          "title": "Do it tonight: your own book",
+          "minutes": 5,
+          "question": "What does each of your accounts leave you after its costs?",
+          "video": null
+        },
+        {
+          "id": "serve-fix",
+          "title": "Fixing a costly account without losing it",
+          "minutes": 5,
+          "question": "How do you fix an account that costs more than it pays, and keep it?",
+          "video": null
+        }
+      ]
+    },
+    {
       "slug": "late-supplier",
       "status": "live",
       "title": "The Late Supplier",
@@ -92,7 +566,8 @@
           "question": "How early should your next PO go out?",
           "video": null
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "fee-staircase",
@@ -153,7 +628,8 @@
           "title": "Every SKU, in order",
           "video": null
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "price-curve",
@@ -214,7 +690,8 @@
           "title": "Every SKU, in order",
           "video": null
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "money-you-cant-see",
@@ -248,7 +725,8 @@
         {
           "title": "Shopify's quiet margin killer: the shipping subsidy"
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "capital-and-cash",
@@ -304,7 +782,8 @@
           "title": "The cost of reordering two weeks late",
           "video": null
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "shopify-margin",
@@ -355,7 +834,8 @@
           "title": "Every variant, from your own export",
           "video": null
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "decisions-under-uncertainty",
@@ -383,7 +863,8 @@
         {
           "title": "Monte Carlo, on one real business decision"
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "operators-math",
@@ -429,7 +910,8 @@
           "title": "The numbers that mislead, ranked",
           "video": null
         }
-      ]
+      ],
+      "shelf": "archive"
     }
   ]
 }

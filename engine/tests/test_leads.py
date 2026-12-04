@@ -1,0 +1,310 @@
+"""The list engine (docs/build/SPEC.md section 13.1, task 9a), on an invented metro.
+
+"Done means: the nightly refill adds at least 300 qualified, de-duplicated leads from a test metro,
+each with a competitor and its fact." Testville is made up: six hundred invented wholesale outlets in
+the shape of the Texas Comptroller's permit list, each with an invented website served by a fake
+fetcher, among them the ones the plan says to leave off (a national giant, retail-only shops,
+franchises, businesses too big, ones with no website), duplicates, and numbers on the do-not-call
+list. Nothing here reaches the network.
+"""
+
+from __future__ import annotations
+
+import random
+from datetime import datetime, timezone
+
+import pytest
+
+from hubricon_engine.leads import criteria, sources, website
+from hubricon_engine.leads.refill import WAITING, competitor_for, refill
+from hubricon_engine.leads.store import MemoryStore, digits
+
+NOW = datetime(2026, 12, 5, 7, 0, tzinfo=timezone.utc)
+METRO = {"key": "testville", "name": "Testville", "state": "TX", "tz": "America/Chicago",
+         "counties": {"999": "Test"}, "places_area": "Testville, Texas"}
+KINDS = [("424480", "Produce"), ("424460", "Seafood"), ("424470", "Meats"), ("424690", "Janitorial Supply"),
+         ("424130", "Paper Goods"), ("424490", "Bakery Supply"), ("424490", "Coffee Roasters"), ("424810", "Beverage")]
+PLACES = ["Brazos", "Pecan", "Cedar", "Trinity", "Llano", "Comal", "Blackland", "Gulf", "Lone Oak", "Mesquite",
+          "Caddo", "Sabine", "Frio", "Nueces", "Bosque", "Lampasas", "Pedernales", "Guadalupe", "Medina", "Navasota",
+          "Hondo", "Concho", "Paluxy", "Leon", "Lavaca"]
+FIRST = ["Mike", "Dale", "Rosa", "Tom", "Ana", "Luis", "Kim", "Ray", "June", "Hank"]
+LAST = ["Garza", "Henderson", "Nguyen", "Patel", "Brooks", "Ortiz", "Walker", "Reyes", "Cole", "Shah"]
+APPS = ["fresho.com", "choco.com", "usepepper.com", None, None, None]
+
+
+def invented_metro(n=600, seed=7):
+    """Permit rows, and the websites behind them, for an invented metro."""
+    rng = random.Random(seed)
+    permits, sites, suppressed = [], {}, []
+    for i in range(n):
+        code, kind = KINDS[i % len(KINDS)]
+        place = PLACES[(i // len(KINDS)) % len(PLACES)]
+        extra = ["", " Wholesale", " Company", " Distributors", " Supply Co"][(i // (len(KINDS) * len(PLACES))) % 5]
+        name = f"{place} {kind}{extra}"
+        kind_of = rng.random()
+        row = {"taxpayer_number": f"{10000000000 + i}", "outlet_number": "1", "outlet_name": f"{name.upper()}, LLC",
+               "taxpayer_name": f"{name.upper()}, LLC", "taxpayer_organization_type": "CL",
+               "outlet_city": "TESTVILLE", "outlet_state": "TX", "outlet_naics_code": code}
+        if i % 9 == 0:   # a sole owner, named on the permit, first name first
+            who = f"{FIRST[i % 10]} {LAST[(i // 10) % 10]}"
+            row.update(taxpayer_name=who.upper(), taxpayer_organization_type="IS")
+        permits.append(row)
+        domain = website.guesses(name)[0]
+        phone = f"214555{i:04d}"
+        app = APPS[i % len(APPS)]
+        owner = f"<p>{FIRST[(i + 3) % 10]} {LAST[(i + 5) % 10]}, Owner</p>" if i % 3 == 0 else ""
+        direct = f"<p>Owner's cell: (469) 555-{i:04d}</p>" if i % 4 == 0 else ""
+        size = f"<p>Our {5 + i % 90} employees</p>" if i % 5 == 0 else ""
+        if kind_of < 0.07:
+            continue   # no website
+        if kind_of < 0.11:
+            body = f"<h1>{name}</h1><p>Testville, TX</p><a href='/cart'>Shop now</a><p>Add to cart</p>"
+        elif kind_of < 0.14:
+            body = f"<h1>{name}</h1><p>Testville, Texas. Wholesale. Franchise opportunities available.</p>"
+        elif kind_of < 0.17:
+            body = f"<h1>{name}</h1><p>Testville, TX. Wholesale foodservice with 450 employees.</p>"
+        else:
+            body = (f"<h1>{name}</h1><p>Wholesale {kind.lower()} for restaurants and schools in Testville, TX. "
+                    f"We deliver six days a week. Open an account today.</p>{size}"
+                    + (f"<a href='https://{app}/order/{i}'>Order here</a>" if app else ""))
+        sites[f"https://{domain}/"] = (f"<html><body>{body}<a href='tel:{phone}'>Call</a>"
+                                       f"<a href='/contact'>Contact us</a></body></html>")
+        sites[f"https://{domain}/contact"] = f"<html><body>{owner}{direct}<p>Testville, TX</p></body></html>"
+        if i % 50 == 1:
+            suppressed.append(phone)
+    # a national giant with a Testville outlet, and the same business listed twice under two outlets
+    permits.append({**permits[20], "taxpayer_number": "99999999999", "outlet_name": "SYSCO TESTVILLE, INC.",
+                    "taxpayer_name": "SYSCO CORPORATION"})
+    sites[f"https://{website.guesses('Sysco Testville')[0]}/"] = "<p>Sysco Testville. Wholesale foodservice, Testville TX.</p>"
+    permits.append({**permits[40], "outlet_number": "2"})
+    return permits, sites, suppressed
+
+
+class FakeWeb:
+    def __init__(self, sites):
+        self.sites, self.calls = sites, []
+
+    def get(self, url, headers=None):
+        self.calls.append(url)
+        return self.sites.get(url)
+
+    def resolves(self, host):
+        return any(u.startswith(f"https://{host}/") for u in self.sites)
+
+
+def permit_source(permits):
+    def get_json(url, params):
+        assert url == sources.PERMITS_URL
+        off, lim = int(params["$offset"]), int(params["$limit"])
+        return permits[off:off + lim]
+    return ("tx_permits", lambda cur: sources.texas_permits(METRO, int(cur or 0), limit=100, get_json=get_json))
+
+
+def night(store, permits, web, want=300, workers=1):
+    return refill(store, METRO, [permit_source(permits)], web.get, resolve=web.resolves, now=NOW, want=want, log=lambda *_: None,
+                  workers=workers)
+
+
+def test_a_night_adds_300_qualified_deduplicated_leads_each_with_a_competitor_and_its_fact():
+    permits, sites, suppressed = invented_metro()
+    store, web = MemoryStore(suppressed=suppressed), FakeWeb(sites)
+    report = night(store, permits, web)
+    leads = [r for r in store.rows.values() if r["qualified"]]
+    assert report["added"] >= 300 and len(leads) == report["added"]
+    phones = [r["phone"] for r in leads]
+    assert len(set(phones)) == len(phones)
+    assert len({r["domain"] for r in leads}) == len(leads)
+    assert not set(phones) & {digits(p) for p in suppressed}
+    for r in leads:
+        assert r["competitor"] and r["competitor_fact"] and r["competitor"] != r["business"]
+        rival = next(x for x in store.rows.values() if x["business"] == r["competitor"])
+        assert rival["category"] == r["category"]
+        # the fact is the rival's own site's: an app it links to, or what its pages say
+        page = " ".join(v for k, v in sites.items() if rival["domain"] in k)
+        if "through" in r["competitor_fact"]:
+            assert r["competitor_fact"].split("through ")[1] in {"Fresho", "Choco", "Pepper"}
+            assert any(a in page for a in ("fresho.com", "choco.com", "usepepper.com"))
+        elif r["competitor_fact"] == "lets new accounts apply on its website":
+            assert "Open an account" in page
+        # what a lead card shows
+        assert r["why"] and r["sells"] and r["city"] == "Testville" and r["tz"] == "America/Chicago"
+        assert len(r["phone"]) == 10
+    assert report["buffer"] == len(leads)
+    assert report["buffer_days"] == round(len(leads) / 300, 1)
+
+
+def test_the_plan_s_exclusions_stay_off_the_list():
+    permits, sites, suppressed = invented_metro()
+    store, web = MemoryStore(suppressed=suppressed), FakeWeb(sites)
+    night(store, permits, web, want=2000)
+    rows = list(store.rows.values())
+    reasons = {r["out_reason"] for r in rows if not r["qualified"]}
+    for said in ("a national giant", "retail only", "a franchise location", "about 450 employees, over 200",
+                 "no website found", "on the do-not-call list", "a duplicate of a business already read"):
+        assert said in reasons, said
+    assert not any(r["qualified"] and "sysco" in r["business"].lower() for r in rows)
+
+
+def test_the_next_night_reads_only_what_is_new_and_adds_more():
+    permits, sites, suppressed = invented_metro()
+    store, web = MemoryStore(suppressed=suppressed), FakeWeb(sites)
+    first = night(store, permits, web, want=150)
+    seen = len(web.calls)
+    second = night(store, permits, web, want=150)
+    assert second["added"] >= 150
+    assert second["buffer"] == first["buffer"] + second["added"]
+    # no business is read twice: the second night's rows are all new ones, and none takes a site the first night found
+    assert len(store.rows) == first["read"] + second["read"]
+    first_sites = {r["domain"] for r in list(store.rows.values())[:first["read"]] if r["domain"]}
+    assert not first_sites & {r["domain"] for r in list(store.rows.values())[first["read"]:] if r["qualified"]}
+    assert len(web.calls) > seen
+    assert store.cursor("tx_permits", "testville") > 0
+
+
+def test_reading_in_parallel_gives_the_same_list_as_one_at_a_time():
+    permits, sites, suppressed = invented_metro()
+    one, many = MemoryStore(suppressed=suppressed), MemoryStore(suppressed=suppressed)
+    a = night(one, permits, FakeWeb(sites), want=200)
+    b = night(many, permits, FakeWeb(sites), want=200, workers=8)
+    assert b["added"] >= 200
+    lead = lambda s: {k: (r["phone"], r["competitor"]) for k, r in s.rows.items() if r["qualified"]}  # noqa: E731
+    shared = set(lead(one)) & set(lead(many))
+    assert len(shared) >= 200 and all(lead(one)[k][0] == lead(many)[k][0] for k in shared)
+    assert a["added"] >= 200
+
+
+def test_a_night_that_stops_inside_a_page_resumes_at_the_first_business_it_did_not_read():
+    permits, sites, suppressed = invented_metro()
+    store, web = MemoryStore(suppressed=suppressed), FakeWeb(sites)
+    night(store, permits, web, want=10)
+    cur = store.cursor("tx_permits", "testville")
+    assert cur == len(store.rows)   # every permit before the cursor was read, none after it
+    night(store, permits, web, want=10)
+    assert store.cursor("tx_permits", "testville") == len(store.rows)
+
+
+def test_a_lead_whose_kind_has_no_competitor_waits_and_is_matched_later():
+    lone = {"source_key": "a", "business": "Frio Ice", "category": "ice", "domain": "frioice.com", "fact": "delivers to its customers"}
+    assert competitor_for(lone, [lone]) is None
+    store = MemoryStore(rows=[{**lone, "metro": "testville", "qualified": False, "out_reason": WAITING, "phone": "2145550000",
+                               "status": "new"}])
+    rival = {"source_key": "b", "business": "Gulf Coast Ice", "category": "ice", "domain": "gulfcoastice.com",
+             "fact": "takes orders online", "employees": 40, "website": "https://gulfcoastice.com/", "metro": "testville",
+             "qualified": False, "out_reason": "about 450 employees, over 200"}
+    store.rows["b"] = rival
+    report = refill(store, METRO, [], lambda u: None, now=NOW, log=lambda *_: None)
+    assert store.rows["a"]["qualified"] and store.rows["a"]["competitor"] == "Gulf Coast Ice"
+    assert store.rows["a"]["competitor_fact"] == "takes orders online"
+    assert report["added"] == 1
+
+
+def test_the_biggest_local_competitor_is_chosen_and_an_app_breaks_a_tie():
+    lead = {"source_key": "x", "business": "Brazos Produce", "category": "produce", "domain": "brazosproduce.com"}
+    pool = [lead,
+            {"source_key": "1", "business": "Small Produce", "category": "produce", "fact": "takes orders online", "employees": 8},
+            {"source_key": "2", "business": "Big Produce", "category": "produce", "fact": "delivers to its customers", "employees": 90},
+            {"source_key": "3", "business": "Bigger Seafood", "category": "seafood", "fact": "takes orders online", "employees": 150},
+            {"source_key": "4", "business": "Even Produce", "category": "produce", "fact": "takes orders online through Fresho", "employees": 90}]
+    assert competitor_for(lead, pool)[:2] == ("Even Produce", "takes orders online through Fresho")
+
+
+def test_names_from_the_state_s_permit_list():
+    assert sources.clean_name("B. C. WILLIAMS BAKERY SERVICE, INC.") == "B. C. Williams Bakery Service"
+    assert sources.clean_name("COMMUNITY COFFEE COMPANY, L.L.C.") == "Community Coffee"
+    assert sources.clean_name("DISTRIBUCION DE LOS CUATES LLC") == "Distribucion de los Cuates"
+    assert sources.clean_name("JOHN SMITH DBA SEAFOOD SUPPLY HOUSE") == "Seafood Supply House"
+    # the state's list cuts a name at 35 characters; the site's full name still matches it
+    cut = {"name": sources.clean_name("ARLINGTON FASTENER & INDUSTRIAL SUP"), "city": "Arlington"}
+    assert website.names_business("Arlington Fastener & Industrial Supply, Arlington TX", cut)
+    assert not website.names_business("Blackland Bakery Supply, Testville TX", {"name": "Blackland Bakery Supply Wholesale", "city": "Testville"})
+    assert sources.person_of("JONATHAN PECK", "IS") == "Jonathan Peck"
+    assert sources.person_of("FRED KNOPP AND TAMMIE KNOPP", "PI") == "Fred Knopp"
+    assert sources.person_of("OM GLOBAL FOODS LLC", "CL") is None
+
+
+def test_the_permit_query_asks_for_the_metro_s_423_and_424_outlets_in_a_fixed_order():
+    asked = {}
+
+    def get_json(url, params):
+        asked.update(params)
+        return [{"taxpayer_number": "1", "outlet_number": "2", "outlet_name": "SEAFOOD SUPPLY HOUSE", "taxpayer_name": "JONATHAN PECK",
+                 "taxpayer_organization_type": "IS", "outlet_city": "DALLAS", "outlet_state": "TX", "outlet_naics_code": "424460"}]
+    dfw = {"key": "dfw", "state": "TX", "counties": {"057": "Dallas", "220": "Tarrant"}}
+    got, cur, done = sources.texas_permits(dfw, 1000, limit=500, get_json=get_json)
+    assert asked["$where"] == "outlet_naics_code between 423000 and 424999 AND outlet_county_code in('057','220')"
+    assert asked["$order"] == "taxpayer_number, outlet_number" and asked["$offset"] == "1000"
+    assert got[0] == {"source": "tx_permits", "source_key": "tx:1:2", "name": "Seafood Supply House", "legal_name": "Jonathan Peck",
+                      "owner": "Jonathan Peck", "phone": None, "website": None, "city": "Dallas", "state": "TX",
+                      "naics": "424460", "employees": None}
+    assert (cur, done) == (1001, True)
+
+
+def test_places_stays_inside_its_nightly_cap_and_resumes_where_it_stopped():
+    sent = []
+
+    def post_json(url, body, headers):
+        sent.append(body)
+        assert headers["X-Goog-Api-Key"] == "k" and "nationalPhoneNumber" in headers["X-Goog-FieldMask"]
+        return {"places": [{"id": f"p{len(sent)}", "displayName": {"text": "Trinity Produce"}, "businessStatus": "OPERATIONAL",
+                            "formattedAddress": "1 Main St, Dallas, TX 75201, USA", "nationalPhoneNumber": "(214) 555-0101",
+                            "websiteUri": "https://trinityproduce.com/"}], "nextPageToken": "t" if len(sent) % 2 else None}
+    dfw = {"key": "dfw", "state": "TX", "places_area": "Dallas-Fort Worth, Texas"}
+    got, state, done = sources.places(dfw, "k", None, calls=3, post_json=post_json)
+    assert len(sent) == 3 and not done
+    assert sent[0]["textQuery"] == "wholesale food distributor in Dallas-Fort Worth, Texas"
+    assert sent[1]["pageToken"] == "t" and "pageToken" not in sent[2]
+    assert got[0]["phone"] == "(214) 555-0101" and got[0]["city"] == "Dallas"
+    _, state2, _ = sources.places(dfw, "k", state, calls=1, post_json=post_json)
+    assert sent[3]["textQuery"] == sent[2]["textQuery"] and state2["term"] >= state["term"]
+
+
+def test_a_directory_csv_is_read_by_its_headers(tmp_path):
+    f = tmp_path / "tx-produce-association.csv"
+    f.write_text("Company Name,Main Phone,Website,City,Primary Contact,Employees\n"
+                 "Hill Country Produce Inc.,(512) 555-0110,hillcountryproduce.com,Austin,Rosa Garza,25\n,,,,,\n")
+    got = sources.directory(f, {"key": "austin", "state": "TX"})
+    assert got == [{"source": "dir:tx-produce-association", "source_key": "dir:tx-produce-association:2", "name": "Hill Country Produce",
+                    "legal_name": None, "owner": "Rosa Garza", "phone": "(512) 555-0110", "website": "hillcountryproduce.com",
+                    "city": "Austin", "state": "TX", "naics": None, "employees": 25}]
+
+
+def test_a_website_is_found_only_when_it_names_the_business_and_its_place():
+    web = FakeWeb({"https://brazosproduce.com/": "<p>Brazos Produce, wholesale to restaurants. Dallas, TX</p>",
+                   "https://pecanseafood.com/": "<p>Pecan Seafood of Seattle, Washington</p>"})
+    assert website.guesses("Brazos Produce Company")[:2] == ["brazosproduce.com", "brazosproduce.net"]
+    assert website.find_site(web.get, {"name": "Brazos Produce", "city": "Dallas"}, web.resolves) == "https://brazosproduce.com/"
+    assert website.find_site(web.get, {"name": "Pecan Seafood", "city": "Dallas"}, web.resolves) is None
+    assert website.find_site(web.get, {"name": "Nowhere Foods", "city": "Dallas"}, web.resolves) is None
+    # a guess that does not resolve costs no request
+    assert not any("nowhere" in u for u in web.calls)
+
+
+def test_reading_a_site_keeps_what_it_publishes_the_direct_line_first():
+    web = FakeWeb({
+        "https://brazosproduce.com/": "<a href='tel:2145550100'>Call</a><a href='/about-us'>About</a>"
+                                      "<a href='https://brazos.fresho.com/login'>Order</a><p>Our 35 employees deliver.</p>",
+        "https://brazosproduce.com/about-us": "<p>Mike Garza, Owner, started us in 1998.</p><p>Mike's cell: 469-555-0199</p>",
+    })
+    s = website.read_site(web.get, "https://brazosproduce.com/")
+    assert (s["phone"], s["phone_kind"], s["owner"], s["employees"], s["app"]) == ("4695550199", "direct", "Mike Garza", 35, "Fresho")
+
+
+@pytest.mark.parametrize("text,emp,out", [
+    ("Wholesale produce for restaurants, Dallas TX", None, None),
+    ("Shop now. Add to cart. Dallas TX", None, "retail only"),
+    ("Wholesale. Franchise opportunities. Dallas TX", None, "a franchise location"),
+    ("Wholesale produce. Dallas TX", 3, "about 3 employees, outside 5 to 100"),
+    ("Wholesale produce. Dallas TX", 250, "about 250 employees, over 200"),
+])
+def test_qualify(text, emp, out):
+    q = criteria.qualify({"name": "Brazos Produce", "naics": "424480", "employees": emp}, {"text": text})
+    assert q["out"] == out and q["ok"] is (out is None)
+    if q["ok"]:
+        assert q["sells"] == "Produce to restaurants"
+        assert q["why"].startswith("Produce wholesaler (NAICS 424480); its site says \"wholesale\"")
+
+
+def test_every_threshold_is_in_one_table():
+    assert criteria.CRITERIA["naics_prefixes"] == ("423", "424")
+    assert (criteria.CRITERIA["employees_min"], criteria.CRITERIA["employees_max"], criteria.CRITERIA["employees_never"]) == (5, 100, 200)
+    assert "sysco" in criteria.CRITERIA["giants"]

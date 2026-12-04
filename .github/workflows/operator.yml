@@ -19,10 +19,17 @@ name: Hourly operator
 #   STRIPE_SECRET_KEY   every Stripe call: billing, refunds, the exit true-up and the card plan's go-live
 #   STRIPE_PRICE_ID     the retainer's price (the day-30 pass and the rolling gate)
 #   STRIPE_CHECKOUT_PRICE_ID  the card plan's $1,000 monthly price. Go-live names
-#                       it when it makes the subscription on the saved card, so a
-#                       store client's first sealed call is charged on the pass
-#                       after its notice is delivered. Without it every go-live
-#                       refuses with no_price and nothing is charged.
+#                       it when it makes the subscription on the saved card, on
+#                       the first pass after the client's first $1,000 is proven.
+#                       Without it every go-live refuses with no_price and
+#                       nothing is charged.
+#
+# The second job, hubris, is the agent's hourly catch-up (scripts/hubris-catchup.mjs,
+# docs/build/SPEC.md 7.8). Files and orders run the agent the moment they arrive
+# (api/hubris.js); this only catches what that missed. It runs only while the
+# repository variable HUBRIS_AGENT is "on" (Settings -> Variables), which waits
+# for the tables of supabase/migrations/20261203000001_hubris_agent.sql. It is
+# its own job, so a failure in one never stops the other.
 #
 # Read with a default and not passed here, so the default holds: EMAIL_FROM,
 # EMAIL_REPLY_TO, INTAKE_BASE_URL, EXECUTION_EMAIL. COLD_DRY_RUN is set below.
@@ -116,8 +123,7 @@ jobs:
           STRIPE_PRICE_ID: ${{ secrets.STRIPE_PRICE_ID }}
           # The card plan's go-live (golive.py) makes the $1,000 monthly
           # subscription on the card saved at checkout, and names this price to
-          # do it. A store client's first sealed call is delivered by its move
-          # notice (issue.py); this pass is what charges it.
+          # do it, on the first pass after the client's first $1,000 is proven.
           STRIPE_CHECKOUT_PRICE_ID: ${{ secrets.STRIPE_CHECKOUT_PRICE_ID }}
           # The cold engine's safety flag defaults to on, and it is checked once
           # per teardown: without this line every approved teardown is denied at
@@ -133,3 +139,35 @@ jobs:
           # One digest a day, on the 13:17 UTC run (8:17 am Chicago).
           if [ "$(date -u +%H)" = "13" ]; then flags="$flags --digest"; fi
           uv run hubricon operator $flags
+
+  hubris:
+    if: vars.HUBRIS_AGENT == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: Production
+    concurrency:
+      group: hubris-agent
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: The agent's catch-up, every client on its own
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # the owners' alerts that could not go out at once (lib/owner_push.js); unset TEST_MODE means test mode
+          TEST_MODE: ${{ vars.TEST_MODE }}
+          FOUNDER_EMAIL: ${{ secrets.FOUNDER_EMAIL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+          # the standing orders and the buyers' emails (task 15b): every buyer email carries a one-click
+          # unsubscribe link signed with it; without it no buyer email goes, and the catch-up logs why
+          ORDER_LINK_SECRET: ${{ secrets.ORDER_LINK_SECRET }}
+          BUYER_EMAIL_FROM: ${{ vars.BUYER_EMAIL_FROM }}
+        run: node scripts/hubris-catchup.mjs

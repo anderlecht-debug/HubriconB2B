@@ -1,0 +1,43 @@
+# The list engine's nightly refill (docs/build/SPEC.md section 13.1, task 9a): Hagen's call list gains
+# at least 300 qualified wholesale distributors every night, so his day never stops for want of numbers.
+#
+# It reads public listings (the Texas Comptroller's sales-tax permit holders; the Google Places API only
+# when GOOGLE_PLACES_API_KEY is set, inside PLACES_DAILY_CALLS) and each business's own website, and
+# writes public.call_leads. It contacts no one. The metro is the repository variable LEADS_METRO
+# (default dfw; engine/src/hubricon_engine/leads/metros.py).
+#
+# Secrets: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, in the Production environment like the operator's.
+# Optional: GOOGLE_PLACES_API_KEY (secret), PLACES_DAILY_CALLS (variable).
+
+name: leads
+
+on:
+  schedule:
+    - cron: "5 7 * * *"   # 1:05 or 2:05 in the morning, Central
+  workflow_dispatch:
+    inputs:
+      want:
+        description: "Leads to add"
+        default: "300"
+
+jobs:
+  refill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    environment: Production
+    concurrency:
+      group: hubricon-leads
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Refill the call list
+        working-directory: engine
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          PLACES_DAILY_CALLS: ${{ vars.PLACES_DAILY_CALLS }}
+        run: uv run hubricon leads refill --metro "${{ vars.LEADS_METRO || 'dfw' }}" --want "${{ inputs.want || '300' }}" --minutes 300

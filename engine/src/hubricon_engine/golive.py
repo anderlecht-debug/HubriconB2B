@@ -1,44 +1,34 @@
-"""Go-live: the card plan's first charge, the day the client's first sealed call
-is delivered.
+"""Go-live: the card plan's first charge, the day the client's first $1,000 is
+proven on their own files.
 
-Hagen, 29 Nov 2026, for the referee offer: "card now, charged at go-live".
-Stripe Checkout (lib/checkout.js) runs in setup mode: it saves the card and
-makes no subscription, so before go-live nothing exists in Stripe that could
-charge it. lib/provision.js files the client as WAITING ('pending'), which every
-reader of the row already takes to mean "has not started paying". This module
-ends the wait one of three ways, and no other:
+Hagen, 2 Dec 2026, the master build plan (docs/build/SPEC.md section 7.7): "You
+pay nothing until we've made you $1,000." Stripe Checkout (lib/checkout.js) runs
+in setup mode: it saves the card and makes no subscription, so before go-live
+nothing exists in Stripe that could charge it. lib/provision.js files the client
+as WAITING ('pending'). This module ends the wait one of three ways, and no other:
 
-  go-live   the client's first sealed call has been DELIVERED: its notice
-            reached them (directives.notified_at, written by `hubricon call`,
-            referee.py, or by a store's move notice, issue.py). The $1,000
-            monthly subscription is made now on the saved card
+  go-live   the dollars Hubricon has proven for the client since the card was
+            saved first reach the fee: every graded call's credited dollars
+            (proven_total), in the order they were measured. The $1,000 monthly
+            subscription is made now on the saved card
             (billing.start_card_subscription), its first invoice charged at
-            once, monthly from that day. `hubricon call` asks for it the moment
-            it delivers, so its charge falls on the delivery day; the operator's
-            hourly pass asks on the pass after a store's move notice is
-            delivered. `hubricon golive <client>` asks the same on the day it is
-            run, which can be later than the delivery: it still charges then,
-            and the go-live event records both days (charged_on, delivered_on,
-            days_after_delivery), so the record never says the charge fell on
-            the delivery day when it did not. A call sealed and never delivered
-            is not a go-live: a seal alone charges nothing.
-  deadline  still waiting DEADLINE_DAYS after the card was saved, with no call
-            delivered: the client is marked expired (churned) and the billing
-            pass sends the short letter. No subscription was ever made, so
-            there is nothing to cancel and no Stripe call: the backstop needs no
-            key, no webhook and no hourly job, because nothing could charge.
+            once, monthly from that day. The operator's hourly pass asks for it
+            each pass; `hubricon golive <client>` asks the same on the day it is
+            run. The go-live event records the charge day, the day the total
+            crossed the fee and the days between, so the record never says the
+            charge fell on the day of proof when it did not. Delivering a call
+            charges nothing: only proven dollars do.
+  cancel    the client cancels before go-live (api/billing.js, `hubricon
+            cancel`): marked churned, the card detached, nothing charged.
   declined  the bank declined the go-live charge. With
             payment_behavior=error_if_incomplete Stripe makes no subscription,
             so nothing was charged and nothing is left that could charge later.
             The client is told once (selfserve.declined_blocks), the card is
             tried again once a day, and still declined RETRY_DAYS after the
-            first decline, the client is marked expired the same way.
+            first decline, the client is marked expired.
 
-A cancel before go-live (api/billing.js, `hubricon cancel`) marks the client
-churned and detaches the card. A call delivered after the deadline is not a
-go-live either: the welcome email promised that case is cancelled with
-nothing charged. A call delivered before the card was saved (a client who left
-and paid again) does not count for the new wait.
+There is no deadline. A client waits, charged nothing, until $1,000 is proven
+or they cancel.
 
 Every refusal is a named status with a sentence, and charges nothing.
 """
@@ -51,14 +41,13 @@ from datetime import datetime, timedelta, timezone
 
 from . import lifecycle, selfserve
 
-# lib/checkout.js GOLIVE_DEADLINE_DAYS tells the buyer the same number; a test holds them equal.
-DEADLINE_DAYS = 14
+# The card is charged once this much is proven on the client's own files (docs/build/SPEC.md 7.7).
+PROVEN_TO_CHARGE_USD = 1000.0
 # A declined go-live is tried once a day for this many days, then expired.
 RETRY_DAYS = 7
 WAITING = "pending"
-WAITING_LABEL = "waiting for its first sealed call"
+WAITING_LABEL = "waiting for its first $1,000 proven"
 GOLIVE_EVENT = "self_serve_golive"
-EXPIRED_EVENT = "self_serve_golive_expired"
 DECLINED_EVENT = "self_serve_golive_declined"
 DECLINED_OUT_EVENT = "self_serve_golive_declined_out"
 CANCELLED_EVENT = "self_serve_cancelled_before_golive"
@@ -91,36 +80,50 @@ def started_at(client: dict) -> datetime | None:
     return lifecycle.ts(client.get("retainer_started_at"))
 
 
-def deadline(client: dict) -> datetime | None:
+def proven_total(db, client: dict) -> dict:
+    """What Hubricon has proven for this client since the card was saved: the
+    credited dollars of every graded call, added in the order they were
+    measured. A graded call is a directive with a measurement, any grade but
+    unmeasurable (the engine's Record), or one of Hubris's calls in
+    public.hubris_calls graded landed, at the dollars it credited (lib/agent.js
+    grades them on the client's own files; a missed call counts nothing, as the
+    owner's feed and the Forest say). Returns
+    {usd, crossed_at, directive_id}: crossed_at is when the running total first
+    reached PROVEN_TO_CHARGE_USD, and directive_id the call that took it there;
+    both None until it does. A read that fails raises, so "could not look" is
+    never taken for "nothing proven"."""
+    rows = (db.table("directives").select("id, measured_impact_usd, attribution, measured_at")
+            .eq("client_id", client["id"]).execute().data) or []
     start = started_at(client)
-    return start + timedelta(days=DEADLINE_DAYS) if start else None
-
-
-def overdue(client: dict, now: datetime | None = None) -> bool:
-    """Waiting, and the deadline has passed."""
-    end = deadline(client)
-    return is_waiting(client) and end is not None and (now or _now()) >= end
-
-
-def first_delivered_call(db, client: dict) -> dict | None:
-    """The client's first sealed call that has been delivered, with
-    `delivered_at`: a `called` entry on the Record whose notice reached them
-    (directives.notified_at) on or after the card was saved. A call sealed and
-    never delivered is not one. Raises seal.SealError when the Record cannot be
-    read, so "could not look" is never taken for "nothing delivered"."""
-    from . import seal
-    calls = seal.called_entries(db, client["id"])
-    if not calls:
-        return None
-    ids = [str(c["directive_id"]) for c in calls if c.get("directive_id")]
-    rows = (db.table("directives").select("id, notified_at").in_("id", ids).execute().data) if ids else []
-    told = {str(r["id"]): r["notified_at"] for r in rows or [] if r.get("notified_at")}
-    start = started_at(client)
-    for c in calls:
-        when = told.get(str(c.get("directive_id")))
-        if when and (start is None or lifecycle.ts(when) >= start):
-            return {**c, "delivered_at": when}
-    return None
+    graded = []
+    for r in rows:
+        when = lifecycle.ts(r.get("measured_at"))
+        usd = r.get("measured_impact_usd")
+        if when is None or usd is None or r.get("attribution") == "unmeasurable":
+            continue
+        if start is not None and when < start:
+            continue
+        if float(usd) > 0:
+            graded.append((when, float(usd), str(r["id"])))
+    # Hubris's calls (docs/build/SPEC.md 7.5 and 7.7): a distributor's dollars are proven here
+    calls = (db.table("hubris_calls").select("id, state, call").eq("client_id", client["id"]).execute().data) or []
+    for r in calls:
+        call = r.get("call") or {}
+        if r.get("state") != "landed":
+            continue
+        when = lifecycle.ts((call.get("measured") or {}).get("at"))
+        cents = call.get("credited_cents")
+        if when is None or cents is None or (start is not None and when < start):
+            continue
+        if int(cents) > 0:
+            graded.append((when, int(cents) / 100, str(r["id"])))
+    graded.sort()
+    total, crossed, did = 0.0, None, None
+    for when, usd, i in graded:
+        total += usd
+        if crossed is None and total >= PROVEN_TO_CHARGE_USD:
+            crossed, did = when, i
+    return {"usd": round(total, 2), "crossed_at": crossed, "directive_id": did}
 
 
 def _no(status: str, detail: str, **extra) -> dict:
@@ -157,7 +160,7 @@ def retry_until(db, client_id: str, now: datetime | None = None) -> datetime:
     return (seen[0] if seen else (now or _now())) + timedelta(days=RETRY_DAYS)
 
 
-def go_live(db, client: dict, *, call: dict | None = None, dry: bool = False, via: str = "cli",
+def go_live(db, client: dict, *, proven: dict | None = None, dry: bool = False, via: str = "cli",
             stripe=None, now: datetime | None = None) -> dict:
     """Make the $1,000 monthly subscription on the saved card and charge the
     first month, if and only if every rule holds.
@@ -167,8 +170,8 @@ def go_live(db, client: dict, *, call: dict | None = None, dry: bool = False, vi
       already_live    a subscription already exists: nothing more is charged
       dry             every rule holds; nothing was changed
     or a refusal that charges nothing: not_card, not_waiting, no_card, record_unreadable,
-    no_delivered_call, past_deadline, no_price, declined, stripe_error, cancelled."""
-    from . import billing, outbound, seal
+    not_proven, no_price, declined, stripe_error, cancelled."""
+    from . import billing, outbound
     now = now or _now()
     name = _name(client)
     if not selfserve.is_self_serve(client):
@@ -190,35 +193,28 @@ def go_live(db, client: dict, *, call: dict | None = None, dry: bool = False, vi
                 "detail": f"{name} already has its subscription {sub_id} ({status}): go-live has happened. "
                           f"Nothing more was charged."}
     if client.get("status") != WAITING:
-        return _no("not_waiting", f"{name} is {client.get('status')}, not waiting for its first sealed call. "
+        return _no("not_waiting", f"{name} is {client.get('status')}, not waiting for its first $1,000 proven. "
                                   f"Nothing was charged.")
     customer = client.get("stripe_customer_id")
     if not customer:
         return _no("no_card", f"{name} has no saved card on file. Nothing was charged.")
-    if call is None:
+    if proven is None:
         try:
-            call = first_delivered_call(db, client)
-        except seal.SealError as err:
-            return _no("record_unreadable", f"{name}'s Record cannot be read ({err}), so no delivered call can be "
-                                            f"shown. Nothing was charged.")
-    if not call:
-        return _no("no_delivered_call",
-                   f"{name} has no sealed call delivered to them yet. Go-live is the day the first sealed call is "
-                   f"delivered: `hubricon call <client> --file move.json` seals one, emails it and marks it "
-                   f"delivered. A call that is sealed and not delivered charges nothing. Nothing was charged.")
-    end = deadline(client)
-    delivered_at = lifecycle.ts(call.get("delivered_at"))
-    if end and delivered_at and delivered_at > end:
-        return _no("past_deadline",
-                   f"{name}'s first sealed call reached them on {nopad(delivered_at):%b %-d}, after the {DEADLINE_DAYS} "
-                   f"days the welcome email names (to {nopad(end):%b %-d}). That email says nothing is then charged: the "
-                   f"operator's pass marks it expired. Nothing was charged.")
-    leaf = str(call.get("leaf") or "")[:12]
+            proven = proven_total(db, client)
+        except Exception as err:
+            return _no("record_unreadable", f"{name}'s graded calls cannot be read ({err}), so what is proven "
+                                            f"cannot be shown. Nothing was charged.")
+    if proven["usd"] < PROVEN_TO_CHARGE_USD or proven.get("crossed_at") is None:
+        return _no("not_proven",
+                   f"{name} has ${proven['usd']:,.2f} proven so far. The card is charged once "
+                   f"${PROVEN_TO_CHARGE_USD:,.0f} is proven on {name}'s own files, and not before. Nothing was charged.",
+                   proven_usd=proven["usd"])
+    proven_at = lifecycle.ts(proven["crossed_at"])
     if dry:
         return {"status": "dry", "charged": False,
-                "detail": f"{name}: every rule holds (sealed call {leaf}, delivered {nopad(delivered_at):%b %-d}). "
-                          f"Go-live would make the ${FEE_USD:,.0f} monthly subscription on the saved card and "
-                          f"charge the first month now. Nothing was changed."}
+                "detail": f"{name}: every rule holds (${proven['usd']:,.2f} proven, the fee reached "
+                          f"{nopad(proven_at):%b %-d}). Go-live would make the ${FEE_USD:,.0f} monthly subscription "
+                          f"on the saved card and charge the first month now. Nothing was changed."}
     price_id = os.environ.get(PRICE_ENV)
     if not price_id:
         return _no("no_price", f"{PRICE_ENV} is not set, so the ${FEE_USD:,.0f} price cannot be named. Nothing "
@@ -230,9 +226,9 @@ def go_live(db, client: dict, *, call: dict | None = None, dry: bool = False, vi
     if not card:
         return _no("no_card", f"{name} has no saved card in Stripe (removed at a cancel, or never saved). Nothing "
                               f"was charged.")
-    payload = {"via": via, "directive_id": call.get("directive_id"), "leaf": call.get("leaf"),
-               "delivered_at": str(call.get("delivered_at") or ""), "at": now.isoformat(),
-               **charge_dates(delivered_at, now)}
+    payload = {"via": via, "directive_id": proven.get("directive_id"), "proven_usd": proven["usd"],
+               "proven_at": proven_at.isoformat() if proven_at else "", "at": now.isoformat(),
+               **charge_dates(proven_at, now)}
     try:
         sub = billing.start_card_subscription(client, price_id, card, stripe, day=now.date().isoformat())
     except Exception as err:
@@ -266,53 +262,53 @@ def go_live(db, client: dict, *, call: dict | None = None, dry: bool = False, vi
         "amount_paid_usd": amount,
     })
     out = {"charged": paid and amount > 0, "subscription": sub["id"], "subscription_status": after,
-           "invoice": invoice.get("id"), "amount_paid_usd": amount, "directive_id": call.get("directive_id"),
-           **charge_dates(delivered_at, now)}
-    when = when_charged(delivered_at, now)
+           "invoice": invoice.get("id"), "amount_paid_usd": amount, "directive_id": proven.get("directive_id"),
+           "proven_usd": proven["usd"], **charge_dates(proven_at, now)}
+    when = when_charged(proven_at, now)
     return {**out, "status": "live",
-            "detail": (f"{name} went live on sealed call {leaf}: ${amount:,.0f} charged {when}, monthly from today."
+            "detail": (f"{name} went live with ${proven['usd']:,.2f} proven: ${amount:,.0f} charged {when}, monthly "
+                       f"from today."
                        if paid else
-                       f"{name} went live on sealed call {leaf}: the first ${FEE_USD:,.0f} invoice is "
+                       f"{name} went live with ${proven['usd']:,.2f} proven: the first ${FEE_USD:,.0f} invoice is "
                        f"{invoice.get('status') or 'raised'} {when}, and Stripe collects it from the saved card; "
                        f"the webhook records the payment. Monthly from today.")}
 
 
-def charge_dates(delivered_at, now: datetime) -> dict:
+def charge_dates(proven_at, now: datetime) -> dict:
     """The two days a go-live charge rests on, as the record keeps them: the day
-    it was charged, the day the call was delivered, and the days between. They
-    are the same day when `hubricon call` charges at delivery; `hubricon golive`
-    run later charges on its own day, and this says so. `delivered_at` is a
-    datetime or the database's ISO text."""
-    delivered_at = lifecycle.ts(delivered_at)
-    if not delivered_at:
-        return {"charged_on": now.date().isoformat(), "delivered_on": None, "days_after_delivery": None}
-    return {"charged_on": now.date().isoformat(), "delivered_on": delivered_at.date().isoformat(),
-            "days_after_delivery": (now.date() - delivered_at.date()).days}
+    it was charged, the day the proven total first reached the fee, and the days
+    between. `proven_at` is a datetime or the database's ISO text."""
+    proven_at = lifecycle.ts(proven_at)
+    if not proven_at:
+        return {"charged_on": now.date().isoformat(), "proven_on": None, "days_after_proven": None}
+    return {"charged_on": now.date().isoformat(), "proven_on": proven_at.date().isoformat(),
+            "days_after_proven": (now.date() - proven_at.date()).days}
 
 
-def when_charged(delivered_at, now: datetime) -> str:
-    """The charge's day in words: "today, Nov 29, the day the call was
-    delivered", or "today, Nov 29, 3 days after the call was delivered on
-    Nov 26"."""
-    delivered_at = lifecycle.ts(delivered_at)
-    days = charge_dates(delivered_at, now)["days_after_delivery"]
+def when_charged(proven_at, now: datetime) -> str:
+    """The charge's day in words: "today, Dec 9, the day the first $1,000 was
+    proven", or "today, Dec 9, 2 days after the first $1,000 was proven on
+    Dec 7"."""
+    proven_at = lifecycle.ts(proven_at)
+    days = charge_dates(proven_at, now)["days_after_proven"]
     if days is None:
         return f"today, {nopad(now):%b %-d}"
     if days <= 0:
-        return f"today, {nopad(now):%b %-d}, the day the call was delivered"
-    return (f"today, {nopad(now):%b %-d}, {days} day{'s' if days != 1 else ''} after the call was delivered on "
-            f"{nopad(delivered_at):%b %-d}")
+        return f"today, {nopad(now):%b %-d}, the day the first ${PROVEN_TO_CHARGE_USD:,.0f} was proven"
+    return (f"today, {nopad(now):%b %-d}, {days} day{'s' if days != 1 else ''} after the first "
+            f"${PROVEN_TO_CHARGE_USD:,.0f} was proven on {nopad(proven_at):%b %-d}")
 
 
-def expire(db, client: dict, *, reason: str = "no_call", dry: bool = False, now: datetime | None = None) -> dict:
-    """End the wait with nothing charged: no call delivered in DEADLINE_DAYS
-    (reason 'no_call'), or the go-live charge declined every day for
-    RETRY_DAYS (reason 'declined'). No subscription exists, so nothing is
-    cancelled in Stripe and no key is needed: the row is marked churned and the
-    event names why, so the billing pass sends the letter that says so.
+def expire(db, client: dict, *, reason: str = "declined", dry: bool = False, now: datetime | None = None) -> dict:
+    """End the wait with nothing charged: the go-live charge declined every day
+    for RETRY_DAYS (reason 'declined'). Any other reason is refused: there is
+    no deadline. No subscription
+    exists, so nothing is cancelled in Stripe and no key is needed: the row is
+    marked churned and the event names why, so the billing pass sends the letter
+    that says so.
 
-    Returns {status, charged: False, detail}: expired, declined_out, dry,
-    not_due, not_waiting or not_card."""
+    Returns {status, charged: False, detail}: declined_out, dry, not_due,
+    not_waiting or not_card."""
     from . import outbound
     now = now or _now()
     name = _name(client)
@@ -320,22 +316,18 @@ def expire(db, client: dict, *, reason: str = "no_call", dry: bool = False, now:
         return _no("not_card", f"{name} is not on the card plan.")
     if client.get("stripe_subscription_id") or client.get("status") != WAITING:
         return _no("not_waiting", f"{name} is not waiting for go-live ({client.get('status')}): nothing was marked.")
-    if reason == "no_call" and not overdue(client, now):
-        return _no("not_due", f"{name} waits until {nopad(deadline(client)):%b %-d}.")
-    why = ("still no sealed call delivered " + f"{DEADLINE_DAYS} days after checkout" if reason == "no_call" else
-           f"the go-live charge declined each day for {RETRY_DAYS} days")
+    if reason != "declined":
+        return _no("not_due", f"{name} waits, charged nothing, until ${PROVEN_TO_CHARGE_USD:,.0f} is proven or they "
+                              f"cancel: there is no deadline.")
+    why = f"the go-live charge declined each day for {RETRY_DAYS} days"
     if dry:
         return _no("dry", f"{name}: {why}; would mark it expired with nothing charged. Nothing was changed.")
     db.table("clients").update({"status": "churned"}).eq("id", client["id"]).execute()
-    outbound.log_event(db, EXPIRED_EVENT if reason == "no_call" else DECLINED_OUT_EVENT,
+    outbound.log_event(db, DECLINED_OUT_EVENT,
                        note=client.get("stripe_customer_id"), client_id=client["id"], payload={
-                           "reason": reason, "deadline_days": DEADLINE_DAYS, "retry_days": RETRY_DAYS,
+                           "reason": reason, "retry_days": RETRY_DAYS,
                            "started_at": str(started_at(client) or ""), "expired_at": now.isoformat(),
                        })
-    if reason == "no_call":
-        return _no("expired", f"{name}: no sealed call reached them in the {DEADLINE_DAYS} days after checkout, so "
-                              f"it is marked expired. No subscription was ever made and nothing was charged; the "
-                              f"exit letter says so.")
     return _no("declined_out", f"{name}: the go-live charge was declined each day for {RETRY_DAYS} days, so it is "
                                f"marked expired. No subscription was made and nothing was charged; the exit "
                                f"letter says so.")
@@ -368,11 +360,6 @@ def _has_event(db, client_id: str, kind: str) -> bool:
                     .eq("kind", kind).limit(1).execute().data)
     except Exception:
         return False
-
-
-def expired(db, client_id: str) -> bool:
-    """Was this client ended by the deadline (expire), rather than by a person?"""
-    return _has_event(db, client_id, EXPIRED_EVENT)
 
 
 def declined_out(db, client_id: str) -> bool:

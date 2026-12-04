@@ -1,0 +1,270 @@
+{
+ "about": "Worked on Henderson Supply's invented supplier bills, setup, invoice lines and bank statement (scripts/fixtures/henderson/), an invented example, by Hubris's own rules: lib/defense.js, lib/rules.js, lib/agent.js, lib/house_rules.js, lib/calls.js.",
+ "generated_by": "scripts/learn/forgotten_rebate.mjs",
+ "file": {
+  "bills": "MADE-UP-henderson-supplier-bills.csv",
+  "setup": "MADE-UP-henderson-setup.json",
+  "bank": "MADE-UP-henderson-bank-statement.csv",
+  "bill_lines": 1385,
+  "bill_count": 547,
+  "suppliers": 7,
+  "first": "2025-06-09",
+  "last": "2026-11-30"
+ },
+ "rules": {
+  "days": 60,
+  "says": "I call a rebate unclaimed when a quarter's purchases from a supplier passed the tier you told me about and no credit came within 60 days.",
+  "worth": [
+   1,
+   1
+  ],
+  "assumption": "the credit the supplier's own tier owes, once claimed",
+  "measure_days": 30,
+  "stop_hours": 24,
+  "floor_cents": 2500
+ },
+ "tier": {
+  "supplier": "GULF COAST POULTRY",
+  "threshold_cents": 3700000,
+  "rate": 0.02,
+  "since": "2026-04-01"
+ },
+ "quarters": [
+  {
+   "name": "2025 Q2",
+   "start": "2025-04-01",
+   "end": "2025-06-30",
+   "bills": 4,
+   "lines": 8,
+   "spent_cents": 124800,
+   "past_tier_cents": -3575200,
+   "owed_cents": 0,
+   "state": "before the tier",
+   "credit": null,
+   "credit_days": null,
+   "first_bill": "B-7001",
+   "last_bill": "B-7022",
+   "find": null
+  },
+  {
+   "name": "2025 Q3",
+   "start": "2025-07-01",
+   "end": "2025-09-30",
+   "bills": 13,
+   "lines": 26,
+   "spent_cents": 926400,
+   "past_tier_cents": -2773600,
+   "owed_cents": 0,
+   "state": "before the tier",
+   "credit": null,
+   "credit_days": null,
+   "first_bill": "B-7029",
+   "last_bill": "B-7113",
+   "find": null
+  },
+  {
+   "name": "2025 Q4",
+   "start": "2025-10-01",
+   "end": "2025-12-31",
+   "bills": 13,
+   "lines": 26,
+   "spent_cents": 1708000,
+   "past_tier_cents": -1992000,
+   "owed_cents": 0,
+   "state": "before the tier",
+   "credit": null,
+   "credit_days": null,
+   "first_bill": "B-7120",
+   "last_bill": "B-7204",
+   "find": null
+  },
+  {
+   "name": "2026 Q1",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "bills": 13,
+   "lines": 26,
+   "spent_cents": 2822624,
+   "past_tier_cents": -877376,
+   "owed_cents": 0,
+   "state": "before the tier",
+   "credit": null,
+   "credit_days": null,
+   "first_bill": "B-7211",
+   "last_bill": "B-7295",
+   "find": null
+  },
+  {
+   "name": "2026 Q2",
+   "start": "2026-04-01",
+   "end": "2026-06-30",
+   "bills": 13,
+   "lines": 26,
+   "spent_cents": 3910976,
+   "past_tier_cents": 210976,
+   "owed_cents": 78220,
+   "state": "credited",
+   "credit": {
+    "bill": "B-CR-Q2",
+    "when": "2026-07-20",
+    "what": "Volume rebate, 2nd quarter 2026",
+    "cents": 78220
+   },
+   "credit_days": 20,
+   "first_bill": "B-7302",
+   "last_bill": "B-7386",
+   "find": null
+  },
+  {
+   "name": "2026 Q3",
+   "start": "2026-07-01",
+   "end": "2026-09-30",
+   "bills": 13,
+   "lines": 26,
+   "spent_cents": 4622448,
+   "past_tier_cents": 922448,
+   "owed_cents": 92449,
+   "state": "unclaimed",
+   "credit": null,
+   "credit_days": null,
+   "first_bill": "B-7393",
+   "last_bill": "B-7477",
+   "find": {
+    "rule": "REBATE",
+    "low_cents": 92400,
+    "high_cents": 92400,
+    "assumption": "the credit the supplier's own tier owes, once claimed",
+    "move": "Claim 2026 Q3's volume rebate from GULF COAST POULTRY.",
+    "detail": "2026 Q3: $46,224 bought from GULF COAST POULTRY, past its $37,000 tier. The 2% credit, about $924, never came.",
+    "says": "I call a rebate unclaimed when a quarter's purchases from a supplier passed the tier you told me about and no credit came within 60 days."
+   }
+  },
+  {
+   "name": "2026 Q4",
+   "start": "2026-10-01",
+   "end": "2026-12-31",
+   "bills": 9,
+   "lines": 18,
+   "spent_cents": 3483584,
+   "past_tier_cents": -216416,
+   "owed_cents": 0,
+   "state": "still open",
+   "credit": null,
+   "credit_days": null,
+   "first_bill": "B-7484",
+   "last_bill": "B-7540",
+   "find": null
+  }
+ ],
+ "forgotten": "2026 Q3",
+ "claimed": "2026 Q2",
+ "open": {
+  "name": "2026 Q4",
+  "start": "2026-10-01",
+  "end": "2026-12-31",
+  "bills": 9,
+  "lines": 18,
+  "spent_cents": 3483584,
+  "past_tier_cents": -216416,
+  "owed_cents": 0,
+  "state": "still open",
+  "credit": null,
+  "credit_days": null,
+  "first_bill": "B-7484",
+  "last_bill": "B-7540",
+  "find": null,
+  "weeks": 9,
+  "per_week_cents": 387065,
+  "days_left": 31,
+  "short_cents": 216416,
+  "at_tier_cents": 74000
+ },
+ "credits": [
+  {
+   "bill": "B-CR-Q2",
+   "when": "2026-07-20",
+   "what": "Volume rebate, 2nd quarter 2026",
+   "cents": 78220
+  }
+ ],
+ "deposits": 0,
+ "paid_since": {
+  "bills": 19,
+  "first": {
+   "no": "B-7393",
+   "due": 293408,
+   "paid": 293408,
+   "date": "2026-07-21"
+  }
+ },
+ "suppliers": [
+  {
+   "name": "RIO GRANDE CANNING",
+   "spent_cents": 6628604,
+   "bills": 13,
+   "tier": false
+  },
+  {
+   "name": "LONE STAR OILS",
+   "spent_cents": 6483278,
+   "bills": 13,
+   "tier": false
+  },
+  {
+   "name": "BRAZOS MILLING",
+   "spent_cents": 5281132,
+   "bills": 13,
+   "tier": false
+  },
+  {
+   "name": "VALLEY PRODUCE",
+   "spent_cents": 5221984,
+   "bills": 13,
+   "tier": false
+  },
+  {
+   "name": "METRO PAPER",
+   "spent_cents": 5212444,
+   "bills": 13,
+   "tier": false
+  },
+  {
+   "name": "GULF COAST POULTRY",
+   "spent_cents": 4622448,
+   "bills": 13,
+   "tier": true
+  },
+  {
+   "name": "HILL COUNTRY DAIRY",
+   "spent_cents": 4208518,
+   "bills": 13,
+   "tier": false
+  }
+ ],
+ "call": {
+  "move": "Claim 2026 Q3's volume rebate from GULF COAST POULTRY.",
+  "detail": "2026 Q3: $46,224 bought from GULF COAST POULTRY, past its $37,000 tier. The 2% credit, about $924, never came.",
+  "kind": "internal",
+  "house": {
+   "go": true,
+   "needs_yes": false,
+   "why": null
+  },
+  "feed_called": "I called it: Claim 2026 Q3's volume rebate from GULF COAST POULTRY. Expected $924 to $924 in the next 30 days.",
+  "feed_out": "Yours to send: Claim 2026 Q3's volume rebate from GULF COAST POULTRY."
+ },
+ "measured": {
+  "as_if": "2026-10-31",
+  "cents": 0,
+  "says": "No credit from GULF COAST POULTRY since the call.",
+  "credited_cents": 0,
+  "landed": false,
+  "band_cents": [
+   92400,
+   92400
+  ],
+  "q2_from": "2026-06-30",
+  "q2_says": "GULF COAST POULTRY credited $782 since the call.",
+  "q2_cents": 78220
+ }
+}

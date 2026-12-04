@@ -2,6 +2,10 @@
 
 Read these before changing anything, in this order:
 
+0. `docs/build/SPEC.md`: the founder's master build plan of 2026-12-02 for wholesale
+   distributors. It is the newest direction: where it and any document below disagree, it wins,
+   except that the honesty rules override it too. The build's state is in `docs/build/`
+   (`PROGRESS.md` first, then `TASKS.md`).
 1. `HUBRICON_SPEC.md`: the rebuild's source of truth (2026-09-27). Where it and the repo
    disagree, the spec wins, except that nothing in it licenses an untrue claim.
 2. `HUBRICON.md`: what Hubricon is, the honesty rules and the client vocabulary. The
@@ -12,6 +16,28 @@ Read these before changing anything, in this order:
 
 `OPERATIONS.md` says how the machine runs. Read `engine/MATH_SCORECARD.md` before any
 model change.
+
+## Amended by the founder, 2026-12-02
+
+Hagen handed over the master build plan (`docs/build/SPEC.md`) and said: "continue and use this
+new plan for the future of the business". On the same day, seeing the old rules conflict with it,
+he said: "not all rules are meant to not be broken. We can break those rules. Now it's time to do
+that." What changes, each as the plan's section 0.5 records it:
+
+- The buyer is a wholesale distributor or a maker selling to businesses, not an A/C shop or an
+  Amazon or Shopify brand. Hubricon is infrastructure, its engine is Hubris, and the card is
+  charged when the first $1,000 is proven, not when the first sealed call is delivered.
+- Hagen books a Google Meet on a cold call, and "See my numbers" may offer one after the numbers.
+  The software builds the lead list. The software sends no text messages.
+- The old home-page standard (one button, the word caps, the reel and the card-saved band) is
+  replaced by the plan's section 14.1 (task 10c, 2026-12-04), and the green and red marks by its
+  section 9.2: no red and no green anywhere (task 6a). The v4 page is in `archive/`.
+- The build runs on `build/hubris-distributors`; Claude merges task pull requests into it and never
+  into `main`. TEST_MODE stays on until Hagen flips it.
+
+What does not change: the honesty rules, client data out of git, one client's data never advising
+another without the consent the terms name, and nothing sent, spent, merged to `main` or changed in
+production without Hagen's yes.
 
 ## Non-negotiables
 
@@ -32,20 +58,19 @@ model change.
 - **The moat test.** Every commit body carries `Moat: tech`, `network`, `scale`,
   `brand`, or `none (why)`.
 - **One client's data never advises another** without the consent the terms name (§10).
-- **The home page meets the Hormozi standard:** one action ("See my numbers →", to
-  `/start`, the only button; no call to book and no calendar anywhere since 2026-11-28), no
-  proof that does not exist, and since 2026-11-30 (the founder: "There's still so many words
-  that people don't want to read, and it's kind of confusing to see what exactly Hubricon does.
-  I want it to be painfully obvious."; recorded in `HUBRICON_SPEC.md`, "Amended by the founder",
-  and `BRAND.md`, "v4") the promise (a headline of at most 8 words, one line of at most 13, the
-  three-screen reel of an invented shop, the button) and the button again on the one blue band,
-  at most 120 words of their own with the reel, no unexplained "sealed", "graded", "Record" or
-  "called" above the fold; and between them, since the founder's "yes follow the recommendation"
-  the same day, one band with a still of /start's card-saved screen, built by lib/start.js from
-  the made-up bank file on a fixed day, capped at 77 words of its own. The tests hold all of it.
-- **Colour.** Blue is money and the leak. Since 2026-11-30 ("you can add colors if they make
-  sense") a green (`--hit`) and a red (`--miss`) mark a call that landed or missed, and the
-  card saved on /start; nothing else is ever green or red (`BRAND.md`).
+- **The home page is the master build plan's section 14.1** (since 2026-12-04, task 10c): the
+  pitch in full as the headline ("We find the money you're losing and build the system that keeps
+  it.", the money word in the blue), the promise under it ("You pay nothing until we've made you
+  $1,000.", its amount `data/offer.json`'s `proven_to_charge_usd`), one main button "See my numbers
+  →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
+  third-party calendar), a live sample tree of Henderson Supply labelled "An invented example"
+  with four stops (the whole tree, a slipping branch, a stitched-back one, a grey root), and the
+  close on the one blue band with the headline, the main button and the price line. No proof that
+  does not exist, no unexplained "sealed", "graded", "Record" or "called" above the fold, no form.
+  The tests hold all of it.
+- **Colour.** Blue is money and the leak. No red and no green anywhere (the master build plan's
+  section 9.2, 2026-12-02, replacing the green and red marks of 2026-11-30): a landed call's ✓
+  is blue, a missed call's ✗ is ink, the card-saved tick is ink (`BRAND.md`).
   Every other section lives on the page under its tab: Proof is
   `/case-study`, How it works is `/how-it-works`, The offer is `/offer`, Education is `/learn`,
   Trust opens the pages that say it. No results wall and no Results tab until a client's dated

@@ -1,18 +1,23 @@
 // /start: the one page where a cold-called owner reads his own numbers free, pays $1,000 a month
 // on the page, and sends his files in the same sitting (the offer decisions of 27 Nov 2026, and
 // the referee of 29 Nov 2026: scratchpad REFEREE.md and the copy chief's words).
-// Held here: the four states and their words, nothing untrue, nothing leaving the browser before
-// payment, a bank file leaving after payment only as lib/bank.js's rewrite, the checkout contract,
+// Held here: the states and their words, nothing untrue, nothing leaving the browser before payment
+// but the figures Hubris found (section 14.2 of docs/build/SPEC.md, 4 Dec 2026: Hagen hears of a drop at
+// once, and the visitor may book a Meet after the numbers), a bank file leaving after payment only as
+// lib/bank.js's rewrite, the checkout contract,
 // the house design, and every figure coming from the visitor's own file or typed numbers
 // (made-up fixtures, labelled made-up).
 //   node --test scripts/
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { posix } from "node:path";
+import { gzipSync } from "node:zlib";
 import * as start from "../lib/start.js";
 import * as bank from "../lib/bank.js";
 import * as checkout from "../lib/checkout.js";
 import * as call from "../lib/call.js";
+import * as importer from "../lib/importer.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const page = read("start.html");
@@ -31,7 +36,7 @@ const sections = [...page.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section>/g)].
 }));
 const band = (name) => sections.find((s) => s.band === name);
 const [beforePay, afterPay] = js.split("// ---- after payment ----");
-const PAY_LINE = "$1,000 a month. Your card is charged when your first sealed call arrives. Cancel online.";
+const PAY_LINE = "$1,000 a month. Your card is charged once $1,000 is proven on your own numbers. Cancel online.";
 const TUNE_UP = { jobs: [{ name: "A/C tune-up", price: "89", perMonth: "120" }, { name: "Service call", price: "79", perMonth: "60" }], share: "60" };
 
 function filesFrom(...names) {
@@ -49,13 +54,13 @@ const bankModelOf = (f) => {
   return start.bankModel({ name: f, parsed: got.parsed });
 };
 
-test("six bands, each a section with an id and its data-band", () => {
-  assert.deepEqual(sections.map((s) => s.band), ["not-paid", "arrive", "numbers", "paid", "stack", "objections"]);
+test("seven bands, each a section with an id and its data-band", () => {
+  assert.deepEqual(sections.map((s) => s.band), ["not-paid", "arrive", "found", "numbers", "paid", "stack", "objections"]);
   for (const s of sections) assert.equal(s.id, s.band, `section ${s.band} has the id ${s.band}`);
   for (const s of sections) assert.ok(s.id && s.band);
   // the first screen is whole without a script; the other states wait for one
   for (const name of ["arrive", "stack", "objections"]) assert.doesNotMatch(band(name).attrs, /\bhidden\b/);
-  for (const name of ["not-paid", "numbers", "paid"]) assert.match(band(name).attrs, /\bhidden\b/);
+  for (const name of ["not-paid", "found", "numbers", "paid"]) assert.match(band(name).attrs, /\bhidden\b/);
 });
 
 test("each state: a headline of at most 8 words, at most two short lines, one button", () => {
@@ -73,6 +78,13 @@ test("each state: a headline of at most 8 words, at most two short lines, one bu
       assert.match(s.body, /id="paid-send"[^>]*hidden/);
       assert.match(s.body, /id="paid-open"[^>]*hidden/);
       assert.match(afterPay, /\$\("paid-open"\)\.hidden = true;\s*\$\("paid-upload"\)\.hidden = false;/);
+    } else if (s.band === "found") {
+      // section 14.2's two ways forward: "Save my card" the one solid button, "Walk me through it" the ghost
+      // beside it, and the booking's own button inside the walk-through, hidden until it is asked for
+      assert.equal(buttons, 3);
+      assert.match(s.body, /<button class="btn" id="found-card" type="button">Save my card\. \$0 today\.<\/button>/);
+      assert.match(s.body, /<button class="btn-ghost" id="found-walk" type="button"/);
+      assert.match(s.body, /<form class="fd-meet" id="found-meet" hidden[\s\S]*id="found-book"/);
     } else {
       assert.ok(buttons <= 1, `${s.band}: one button at most`);
     }
@@ -85,22 +97,28 @@ test("each state: a headline of at most 8 words, at most two short lines, one bu
   }
 });
 
-test("State A: the promise, the bank's CSV first, five numbers second, a store's export third", () => {
+test("State A: the promise, the invoice export first, its four columns named, then a bank's CSV and a store's export, each one fold down", () => {
   const a = band("arrive").body;
-  assert.match(a, /<h1>Costs that crept up\. What a raise <span class="money">keeps<\/span>\.<\/h1>/);
+  assert.match(a, /<h1>See the <span class="money">money<\/span> in your invoices\.<\/h1>/);
   assert.equal(text(a.match(/<h1>[\s\S]*?<\/h1>/)[0]), start.HEADLINES.arrive);
-  assert.match(a, /<p class="lede" data-line>On a computer, drop your bank's CSV\. On a phone, type five numbers\.<\/p>/);
-  assert.match(a, /<p class="lede" data-line>Read in this browser\. Your file stays here until you pay\.<\/p>/);
+  assert.match(a, /<p class="lede" data-line>Drop your invoice export\. Hubris shows what's slipping, in seconds\.<\/p>/);
+  assert.match(a, /<p class="lede" data-line>Read in this browser\. Your file stays here\.<\/p>/);
   assert.doesNotMatch(text(a), /\bnew\b|no clients?|results yet|\byet\b/i, "State A says what the page does, never what Hubricon lacks");
   assert.equal((page.match(/id="drop"/g) || []).length, 1, "one drop zone, moved between states");
   assert.match(a, /<input type="file" id="drop-file" multiple accept="\.csv,\.txt,\.tsv,text\/csv,text\/plain"/);
-  assert.match(a, /<b id="drop-label">Drop your bank's CSV here, or tap to choose it\.<\/b>/);
-  assert.match(a, /Choose the last 12 months if your bank allows it\./);
-  // the order: the drop zone and the banks' clicks, then the five numbers, then a store's export
-  const order = ["id=\"drop\"", "id=\"banks\"", "id=\"prices-zone\"", "id=\"sell-online\""].map((x) => a.indexOf(x));
+  assert.match(a, /<b id="drop-label">Drop your invoice export here, or tap to choose it\.<\/b>/);
+  assert.match(a, /Export the last 12 months of invoice lines, with the customer, the date, the product and the amount on each\./);
+  // the number to text is asked for beside the box, optional, and the page says what Hagen sees before the file is read
+  const consent = a.match(/<div class="sp-consent" id="drop-consent">[\s\S]*?<\/div>/)[0];
+  assert.match(consent, /<input id="drop-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">/);
+  assert.match(consent, /<input type="checkbox" id="drop-ok"> <span>Text me about my numbers\. Hagen sends it himself, from his phone\.<\/span>/);
+  assert.match(consent, /Hagen sees the total Hubris found and how many accounts it counted, with your number if you ticked the box\. The file itself stays in this browser\./);
+  assert.doesNotMatch(consent, /\bchecked\b/, "the box starts unticked");
+  // the order: the drop zone, the four columns it reads, then a bank's CSV and a store's export, each a fold
+  const order = ["id=\"drop\"", "id=\"drop-consent\"", "id=\"columns\"", "id=\"banks\"", "id=\"sell-online\""].map((x) => a.indexOf(x));
   assert.ok(order.every((x, i) => x > 0 && (i === 0 || x > order[i - 1])), `in order: ${order}`);
-  // three clicks for each big bank, and a line for every other
-  assert.match(a, /<h2>From your bank, three clicks<\/h2>/);
+  // a bank statement still reads, one fold down: three clicks for each big bank, and a line for every other
+  assert.match(a, /<details class="fold sp-sell" id="banks">\s*<summary>A bank statement reads here too\.<\/summary>/);
   for (const [id, name, clicks] of [["steps-chase", "Chase", ["Your account", "Download account activity", "Spreadsheet (Excel, CSV)"]],
     ["steps-bofa", "Bank of America", ["Your account", "Download", "Microsoft Excel"]],
     ["steps-wells", "Wells Fargo", ["Your account", "Download Account Activity", "Comma Delimited"]]]) {
@@ -111,7 +129,7 @@ test("State A: the promise, the bank's CSV first, five numbers second, a store's
   assert.match(a, /Any other bank: look for Download or Export near your transactions, then choose CSV\./);
   // the store path still works, one fold down, its three clicks kept
   const sell = a.match(/id="sell-online"[\s\S]*<\/details>\s*<\/div>\s*<\/details>/)[0];
-  assert.match(sell, /<summary>Sell online\? Your Shopify or Amazon export works too\.<\/summary>/);
+  assert.match(sell, /<summary>A Shopify or Amazon export reads here too\.<\/summary>/, "said as what it reads, never as who the visitor is");
   for (const id of ["steps-shopify", "steps-amazon"]) {
     const steps = sell.match(new RegExp(`id="${id}"[\\s\\S]*?</details>`))[0];
     assert.equal((steps.match(/<li>/g) || []).length, 3, `${id}: three clicks`);
@@ -124,19 +142,37 @@ test("State A: the promise, the bank's CSV first, five numbers second, a store's
   assert.match(beforePay, /params\.get\("platform"\)/, "/start?platform=amazon|shopify preselects");
 });
 
-test("the five numbers: two jobs with their prices and counts, the parts-and-labor share, up to five jobs", () => {
-  const form = band("arrive").body.match(/id="prices-zone"[\s\S]*?id="prices-live"[^>]*><\/p>/)[0];
-  assert.match(form, /<h3 id="prices-h">No file handy\? Type five numbers\.<\/h3>/);
-  assert.match(form, /Your numbers appear as you type\./);
-  for (const label of ["Your most common job, and its price.", "How many of those a month.", "Your next most common job, and its price.",
-    "Parts and labor, as a share of the price."]) assert.ok(form.includes(label), label);
-  assert.match(form, /A rough guess is fine\./);
-  for (let i = 1; i <= start.MAX_JOBS; i++) for (const id of [`job-${i}`, `price-${i}`, `count-${i}`]) assert.match(form, new RegExp(`id="${id}"`));
-  assert.match(form, /<div class="yours-fields" id="more-jobs" hidden>/, "jobs 3 to 5 wait behind one link");
-  assert.match(form, /<button class="link-btn" id="add-job" type="button">Add another job<\/button>/);
-  // nothing is sent: no <form>, so no submit can carry a typed number anywhere
-  assert.doesNotMatch(page, /<form\b/);
-  assert.match(beforePay, /pricesZone\.addEventListener\("input"/, "the numbers appear as they are typed");
+test("the four columns: named on the first screen as the importer reads them, and again beside any file it cannot read", () => {
+  // section 14.2: "If the file cannot be read, ask for the four columns by name." The names are lib/importer.js's
+  const cols = band("arrive").body.match(/<div class="sp-steps" id="columns">[\s\S]*?<\/div>/)[0];
+  assert.match(cols, /<h2>The four columns Hubris reads<\/h2>/);
+  const KEYS = { Customer: "who", "Invoice date": "when", Product: "what", Amount: "cents" };
+  const items = [...cols.matchAll(/<li><span class="step-n">\d<\/span><b>([^<]+)<\/b><p>Or ([^<]+)\.<\/p><\/li>/g)];
+  assert.deepEqual(items.map(([, b]) => KEYS[b]), Object.keys(importer.NEEDED), "the four, in the contract's order");
+  const norm = (h) => h.toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (const [, b, also] of items) {
+    const key = KEYS[b];
+    const names = [b, ...also.split(/, | or /)];
+    for (const name of names) assert.ok(importer.COLUMN_NAMES[key].includes(norm(name)) || (key === "what" && importer.COLUMN_NAMES.code.includes(norm(name))), `${b}: the importer reads a column called "${name}"`);
+    // and a one-column file under that name is read by it: the importer is what the page says it is
+  }
+  const more = cols.match(/<p class="cta-note" id="columns-more">([^<]+)<\/p>/)[1];
+  assert.equal(more, "One line per product sold. Quantity, unit price, invoice number, due date and paid date are read too, when your file has them.");
+  for (const k of ["qty", "unitCents", "invoice", "due", "paid"]) assert.ok(importer.COLUMN_NAMES[k].length, `${k}: the importer reads it`);
+  // a file with every name the page gives, and no other, is read: the page names columns that work
+  const header = items.map(([, b]) => b).join(",");
+  assert.equal(importer.importInvoices(`${header}\nMade-up Diner,2026-11-02,Rice,120.00\n`).rows.length, 1);
+  // a file it cannot read: the importer's ask (what is missing), and under it all four by name
+  assert.equal(start.COLUMNS_LINE, "Hubris reads four: the customer, the invoice date, the product and the amount.");
+  assert.match(beforePay, /last = \{ bad: got\.ask \? \[got\.ask, start\.COLUMNS_LINE\] : \[got\.error, got\.detail\] \};/);
+  // the five typed numbers left the page on 4 Dec 2026 (archive/start-five-numbers-2026-12-04.html): a service shop's
+  // jobs and prices are no distributor's numbers, and no figure can be read from them that the invoice export does not show
+  for (const id of ["prices-zone", "arrive-prices", "job-1", "share", "add-job", "numbers-prices", 'id="prices"']) assert.ok(!page.includes(id.includes("=") ? id : `id="${id}"`), `${id} is gone`);
+  assert.doesNotMatch(page + js, /five numbers|Type five|A\/C|ServiceTitan|jobs done/i);
+  // nothing typed is sent: the page's one form is the walk-through's booking, in the found band
+  assert.doesNotMatch(band("arrive").body, /<form\b/);
+  assert.deepEqual([...page.matchAll(/<form\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id), ["found-meet"]);
+  assert.equal((page.match(/<form\b/g) || []).length, 1);
 });
 
 test("State B: what the file shows beside the button; the button, the payment line and the terms", () => {
@@ -145,7 +181,7 @@ test("State B: what the file shows beside the button; the button, the payment li
   assert.match(b, /<p class="lede" id="numbers-line" data-line>Every figure below is from your file, read in this browser\.<\/p>/);
   assert.match(b, /<button class="btn btn-lg" id="pay" type="button">Start my Record <span class="arrow" aria-hidden="true">→<\/span><\/button>/);
   assert.ok(b.includes(`<p class="lede" data-line><b>$1,000 a month.</b> ${PAY_LINE.replace("$1,000 a month. ", "")}</p>`), "the payment line, word for word");
-  for (const id of ["bank", "reading", "prices", "calls"]) assert.ok(b.indexOf(`id="${id}"`) < b.indexOf('id="pay"'), `${id}: the numbers come first, the button beside them`);
+  for (const id of ["bank", "invoices", "reading", "calls"]) assert.ok(b.indexOf(`id="${id}"`) > 0 && b.indexOf(`id="${id}"`) < b.indexOf('id="pay"'), `${id}: the numbers come first, the button beside them`);
   assert.match(b, /<h3>The calls we'd make first<\/h3>/);
   assert.match(b, /Each call is sealed before you act\. Every move is yours to make\./);
   assert.match(b, /<p class="yours-note">A reading of your file today, in this browser\.<\/p>/, "the store reading says what it is");
@@ -160,27 +196,31 @@ test("State B: what the file shows beside the button; the button, the payment li
 test("nothing untrue: no client count, no refund, no guarantee, no clock, no scarcity", () => {
   for (const [name, src] of [["start.html", page], ["assets/start.js", js], ["lib/start.js", read("lib/start.js")], ["lib/bank.js", read("lib/bank.js")]]) {
     assert.doesNotMatch(src, /refund|guarantee|Proven or Void|money.back|risk.free|24 hours|within \d+ (hours|days)|spots? left|countdown|limited offer|testimonial/i, `${name} promises nothing it cannot keep`);
-    assert.doesNotMatch(src, /type="checkbox"|type="email"|type="tel"|type="password"/, `${name} has no consent box and no typed identity`);
+    if (name !== "start.html") assert.doesNotMatch(src, /type="checkbox"|type="email"|type="tel"|type="password"/, `${name} adds no consent box and no typed identity`);
   }
+  // the only identity on the page: the number to text with its box (section 14.2), and the booking's email
+  assert.deepEqual([...page.matchAll(/type="(checkbox|email|tel|password)"/g)].map(([, t]) => t), ["tel", "checkbox", "email"]);
   assert.doesNotMatch(page, /Who else uses this|Nobody yet|Hubricon is new|no paying client|no measured result|no clients/i);
-  // the files named are the files that read today: a bank's CSV, Shopify, Amazon, or typed numbers
+  // the files named are the files that read today: the invoice export, a bank's CSV, Shopify, Amazon
   const offered = text(["arrive", "numbers", "paid", "stack"].map((x) => band(x).body).join(" "));
   assert.doesNotMatch(offered, /QuickBooks|Jobber|Housecall|ServiceTitan|invoicing export|\bPDF\b|\bOFX\b|\bQFX\b/i);
-  assert.doesNotMatch(page, /Paid on proof|proven/i);
+  // "proven" only as the charge term (when the card is charged), never as a claimed result
+  assert.doesNotMatch(page.replace(/(once|until) \$1,000 is proven/g, ""), /Paid on proof|proven/i);
 });
 
-test("the only things typed are the five numbers and a store's cost share; Stripe collects the email", () => {
+test("the only things typed are a store's cost share, the number to text and the walk-through; Stripe collects the card's email", () => {
   const inputs = [...page.matchAll(/<input\b[^>]*>/g)].map(([t]) => t);
-  const ids = inputs.map((t) => t.match(/id="([^"]+)"/)[1]);
-  const jobs = Array.from({ length: start.MAX_JOBS }, (_, i) => [`job-${i + 1}`, `price-${i + 1}`, `count-${i + 1}`]).flat();
-  assert.deepEqual(ids.sort(), ["drop-file", ...jobs, "share", "cost"].sort());
+  const ids = inputs.map((t) => (t.match(/\bid="([^"]+)"/) ?? t.match(/\bname="([^"]+)"/))[1]);
+  // the walk-through's booking asks what /book asks (lib/book.js), and one field no person sees
+  const booking = ["first", "business", "email", "city", "accounts", "tools", "website"];
+  assert.deepEqual(ids.sort(), ["drop-file", "drop-phone", "drop-ok", "cost", ...booking].sort());
   for (const t of inputs) {
-    assert.match(t, /type="(file|number|text)"/);
+    assert.match(t, /type="(file|number|text|tel|checkbox|email)"/);
     assert.doesNotMatch(t, /placeholder="[^"]*\d/, "no number on the page the visitor did not give it, not even a placeholder");
     assert.doesNotMatch(t, /\bvalue="/, "nothing is filled in for them");
   }
-  assert.deepEqual(inputs.filter((t) => /placeholder=/.test(t)).map((t) => t.match(/placeholder="([^"]+)"/)[1]), ["A/C tune-up", "Service call"]);
-  assert.doesNotMatch(page, /<textarea|<form\b/);
+  assert.deepEqual(inputs.filter((t) => /placeholder=/.test(t)), [], "no placeholder speaks for the visitor");
+  assert.doesNotMatch(page, /<textarea/);
 });
 
 test("below the fold: what $1,000 buys and the objections, one line each", () => {
@@ -192,7 +232,14 @@ test("below the fold: what $1,000 buys and the objections, one line each", () =>
   const answers = [...band("objections").body.matchAll(/<summary>([\s\S]*?)<\/summary><div class="fold-body"><p>([\s\S]*?)<\/p>/g)];
   assert.equal(answers.length, 4);
   for (const [, q, a] of answers) assert.ok(wordCount(a) <= 20, `"${q}": the answer is one line`);
-  assert.deepEqual(answers.map(([, q]) => q), ["I already have ServiceTitan, a price book or a coach.", "Won't a raise cost me jobs?", "Is my bank file safe?", "$1,000 a month is a lot."]);
+  // a distributor's four questions (section 14): what they already use, an account, their file, the price
+  assert.deepEqual(answers.map(([, q]) => q), ["I already have Fresho, my accounting system and my reps.", "Will a price change cost me an account?", "Is my invoice file safe?", "$1,000 a month is a lot."]);
+  // each answer says only what the code does: the export is read where it already comes from, a price is
+  // graded on invoices as GRADED says, and only the figures leave the browser (lib/found.js dropNotice)
+  assert.equal(answers[0][2], "Keep them. Hubris reads the invoice export your accounting system already makes.");
+  assert.ok(answers[1][2].includes("graded on your invoices: price paid and orders, before and after") && start.GRADED.priceRealised.includes("price paid and orders, before and after"));
+  assert.equal(answers[2][2], "Read in this browser. Hagen sees what it found, never the file. Kept after sign-up: encrypted, deleted when you ask.");
+  assert.match(read("privacy.html"), /encrypted bucket/, "the privacy policy says the stored file is encrypted");
 });
 
 test("on the house design: the shared stylesheet, and a page style that is layout only", () => {
@@ -211,10 +258,12 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   // the only links: the two legal pages (in a new tab, so a tap never throws a reading away),
   // the contact address when payment is off, the same address for a photo of the statement (an
   // owner with no CSV: docs/offer/NO_FILE.md), and the upload page after payment
-  const hrefs = [...page.matchAll(/href="([^"]+)"/g)].map(([, h]) => h).filter((h) => !/^https:\/\/fonts\.|^\/assets\/|^data:|^https:\/\/www\.hubricon\.com\/start$/.test(h));
-  assert.deepEqual(hrefs.sort(), ["/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
+  // (the modulepreload hints are the page's own script, asked for early: the minute's test holds them)
+  const hrefs = [...page.replace(/<link rel="modulepreload" href="[^"]+">/g, "").matchAll(/href="([^"]+)"/g)].map(([, h]) => h).filter((h) => !/^https:\/\/fonts\.|^\/assets\/|^data:|^https:\/\/www\.hubricon\.com\/start$/.test(h));
+  // and, on the invoice result, the card's terms and the same address when payment is off
+  assert.deepEqual(hrefs.sort(), ["/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
   // the photo goes to a person, by mail, outside this page: nothing on the page uploads it
-  assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your statement to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. The founder reads it himself\.<\/p>/);
+  assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your invoice report or bank statement to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. The founder reads it himself\.<\/p>/);
   assert.match(read("privacy.html"), /A statement you text or email as a photo or PDF<\/b> reaches the founder's phone or mailbox/, "and the Privacy Policy says where a photo goes");
   assert.match(page, /<a href="\/privacy" target="_blank" rel="noopener">Privacy<\/a>/);
   assert.match(page, /<script type="module" src="\/assets\/start\.js"><\/script>/);
@@ -232,13 +281,20 @@ test("a returning buyer sees the payment being checked from the first paint, nev
   assert.match(js, /html\.classList\.remove\("returning"\)/);
 });
 
-test("nothing leaves the browser before payment: no file and no typed number in any request above the marker", () => {
+test("nothing leaves the browser before payment: no file, no row and no typed price in any request above the marker", () => {
   assert.ok(afterPay, "assets/start.js has the after-payment marker");
   const fetches = [...beforePay.matchAll(/fetch\(([^,]*?)(?:,|\)\.then)/g)].map(([, a]) => a.trim());
-  assert.deepEqual(fetches, ['"/ratecard.json"', '"/api/checkout"', "`/api/checkout-session?session_id=${encodeURIComponent(id)}`"]);
+  assert.deepEqual(fetches, ['"/ratecard.json"', '"/api/book"', '"/api/book"', '"/api/checkout"', "`/api/checkout-session?session_id=${encodeURIComponent(id)}`"]);
+  // section 14.2: the two notes to /api/book carry the figures Hubris found (lib/found.js), never the rows; a page
+  // opened from a Meet's own file link sends its token back as it came, and nothing else from the address
+  assert.match(beforePay, /const meetToken = params\.get\("meet"\);/);
+  assert.match(beforePay, /const body = dropNotice\(foundM, \{ phone: \$\("drop-phone"\)\.value, okToText: \$\("drop-ok"\)\.checked, meet: meetToken \}\);\s*fetch\("\/api\/book", \{ method: "POST", headers: \{ "content-type": "application\/json" \}, body: JSON\.stringify\(body\) \}\)/);
+  assert.match(beforePay, /const booking = \{ at: walkAt, figures: foundM\.kept, /);
+  assert.match(beforePay, /body: JSON\.stringify\(booking\) \}\)/);
+  assert.match(beforePay, /if \(told === key \|\| !foundM\) return;/, "one note per file");
   assert.doesNotMatch(beforePay, /\/api\/intake|method: "PUT"|FormData|sendBeacon|XMLHttpRequest|WebSocket|navigator\.share/);
   assert.match(beforePay, /body: JSON\.stringify\(\{ platform: routeNow\(\) \?\? platformNow\(\), from: "\/start" \}\)/, "the pay button sends the route it read and nothing else");
-  assert.equal((beforePay.match(/JSON\.stringify\(/g) || []).length, 2, "the pay button's body and the browser's own storage, nothing else");
+  assert.equal((beforePay.match(/JSON\.stringify\(/g) || []).length, 4, "the pay button's body, the browser's own storage, and the two notes above, nothing else");
   // the upload exists only below it, and only to the client's own link
   assert.match(afterPay, /fetch\("\/api\/intake", \{ method: "POST"/);
   assert.match(afterPay, /fetch\(target\.signed_url, \{ method: "PUT"/);
@@ -249,7 +305,7 @@ test("nothing leaves the browser before payment: no file and no typed number in 
 
 test("a bank file or invoices are kept and sent only as lib/bank.js's rewrite: dates, descriptions, amounts", () => {
   // kept in memory and in the browser as they were read, never as dropped
-  assert.match(beforePay, /const READ_ONLY = new Set\(\["bank_statement", "invoices"\]\);/);
+  assert.match(beforePay, /const READ_ONLY = new Set\(\["bank_statement", "invoices", "invoice_lines"\]\);/);
   assert.match(beforePay, /files\[got\.kind\] = READ_ONLY\.has\(got\.kind\) \? \{ name: file\.name, parsed: got\.parsed \} :/);
   assert.match(beforePay, /READ_ONLY\.has\(kind\) \? \{ kind, name: f\.name, parsed: f\.parsed \}/);
   // sent after payment only through start.bankUpload and start.invoicesUpload, never the File itself
@@ -290,12 +346,16 @@ test("the checkout contract, built to exactly", () => {
   assert.equal(start.NOT_SWITCHED_ON, checkout.NOT_SWITCHED_ON, "the page and the API say the same sentence");
   assert.ok(band("numbers").body.includes(`<b>${checkout.NOT_SWITCHED_ON}</b>`));
   assert.match(band("numbers").body, /email <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>/);
-  assert.match(beforePay, /if \(res\.status === 503\) \{\s*pay\.hidden = true;\s*\$\("pay-off"\)\.hidden = false;/);
+  assert.match(beforePay, /if \(res\.status === 503\) \{\s*btn\.hidden = true;\s*\$\(off\)\.hidden = false;/);
+  // the pay button and the invoice result's "Save my card" open the same card page
+  assert.match(beforePay, /pay\.addEventListener\("click", \(\) => checkout\(pay, \{ msg: "pay-msg", off: "pay-off" \}\)\);/);
+  assert.match(beforePay, /\$\("found-card"\)\.addEventListener\("click", \(\) => checkout\(\$\("found-card"\), \{ msg: "found-msg", off: "found-off" \}\)\);/);
+  assert.ok(band("found").body.includes(`<b>${checkout.NOT_SWITCHED_ON}</b>`));
   assert.match(beforePay, /location\.assign\(body\.url\)/);
   // the button sends the route the page read: a bank statement, typed prices, or the store a file came from,
   // and the server takes each one (lib/checkout.js ROUTES), filing a bank statement or prices as platform 'any'
   assert.match(beforePay, /const platformNow = \(\) => model\?\.platform \?\? \(files\.fee_preview \|\| files\.inventory_health \? "amazon" : files\.shopify_products \|\| files\.shopify_orders \? "shopify" : urlPlatform \?\? "shopify"\);/);
-  assert.match(beforePay, /const routeNow = \(\) => \(files\.bank_statement \|\| files\.invoices \? "bank"\s*: files\.shopify_products \|\| files\.shopify_orders \|\| files\.fee_preview \|\| files\.inventory_health \? platformNow\(\)\s*: pricesM \? "prices" : null\);/);
+  assert.match(beforePay, /const routeNow = \(\) => \(files\.bank_statement \|\| files\.invoices \|\| files\.invoice_lines \? "bank"\s*: files\.shopify_products \|\| files\.shopify_orders \|\| files\.fee_preview \|\| files\.inventory_health \? platformNow\(\)\s*: null\);/);
   for (const route of ["bank", "prices", "shopify", "amazon"]) assert.ok(checkout.parsePlatform(route).ok, `the server takes ${route}`);
   assert.equal(checkout.parsePlatform("bank").platform, "any");
   assert.equal(checkout.parsePlatform("prices").platform, "any");
@@ -325,7 +385,7 @@ test("the checkout contract, built to exactly", () => {
   assert.match(afterPay, /answer\.email/);
   assert.match(afterPay, /if \(kept && params\.has\("session_id"\)\) history\.replaceState\(null, "", location\.pathname\);/);
   assert.match(afterPay, /report_type: type/);
-  assert.match(afterPay, /\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidBank;\s*setLine\("paid-line-1", "Send your file now\. Your card is charged the day your first sealed call is delivered\."\);/);
+  assert.match(afterPay, /\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidBank;\s*setLine\("paid-line-1", "Send your file now\. Your card is charged once \$1,000 is proven on your own numbers\."\);/);
   assert.match(band("paid").body, /<h3>What happens next<\/h3>/);
   // after payment a dropped file IS sent, so the zone stops saying it is not
   assert.match(afterPay, /zone\("A \.csv file\. A file dropped here is sent to your own Hubricon upload\."\);/);
@@ -346,6 +406,9 @@ test("which file was dropped: a store's header row first, then any bank's CSV; E
   }
   assert.equal(start.readExport("x.csv", "colour,size,weight\nred,4,hi\nblue,5,lo\n").error, start.UNRECOGNISED);
   assert.match(start.readExport("x.csv", "colour,size,weight\nred,4,hi\n").detail, /No date and amount columns/);
+  // /start shows the invoice export's ask instead: its four columns, by name
+  assert.match(start.readExport("x.csv", "colour,size,weight\nred,4,hi\n").ask, /the customer, the invoice date, the product and the amount/);
+  assert.match(beforePay, /last = \{ bad: got\.ask \? \[got\.ask, start\.COLUMNS_LINE\] : \[got\.error, got\.detail\] \};/);
   assert.match(start.readExport("export.xlsx", "").error, /Excel/);
   assert.match(start.readExport("export.zip", "").error, /unzip it first/);
   assert.match(start.readExport("statement.pdf", "").error, /your bank's CSV/);
@@ -416,7 +479,7 @@ test("a bank statement on State B: every figure from the file, and says so", () 
   assert.ok(!start.firstMoves({ bank: probe }).some((c) => /TXU|Payroll|Capital/i.test(c.text) && /rose/.test(c.text)));
 });
 
-test("the five numbers: what a raise is worth, as a range, with its arithmetic and one stated assumption", () => {
+test("typed prices (the connector's size_a_raise, lib/mcp/maths.js): what a raise is worth, as a range, with its arithmetic and one stated assumption", () => {
   const p = start.pricesModel(TUNE_UP);
   // the copy chief's worked example: 120 × $89 + 60 × $79, a 10% raise at 60% parts and labor
   assert.equal(p.revenue, 15420);
@@ -451,7 +514,7 @@ test("the five numbers: what a raise is worth, as a range, with its arithmetic a
   assert.equal(start.pricesCsv(TUNE_UP), "Job,Price,Jobs a month,Parts and labor share\nA/C tune-up,89.00,120,60.0\nService call,79.00,60,60.0\n");
 });
 
-test("the first calls: from the file and the typed numbers, worth what they show, graded by kind", () => {
+test("the first calls: from the file and typed prices, worth what they show, graded by kind", () => {
   const m = bankModelOf("MADE-UP-chase-checking.csv");
   const p = start.pricesModel(TUNE_UP);
   const both = start.firstMoves({ bank: m, prices: p });
@@ -461,7 +524,7 @@ test("the first calls: from the file and the typed numbers, worth what they show
     "6 other recurring charges besides payroll, loans and utilities, $3,079 a month. The call: cut the ones you no longer use, each with its dollars.",
   ]);
   assert.deepEqual(both.map((c) => c.grade), ["Graded on your next statement.",
-    "Graded on invoices: price paid, jobs done, before and after.", "Graded on your next statement."]);
+    "Graded on invoices: price paid and orders, before and after.", "Graded on your next statement."]);
   assert.deepEqual(both.map((c) => c.kind), ["direct", "price realised", "direct"]);
   assert.equal(both.length, start.MAX_FIRST_CALLS);
   assert.equal(both[0].lines.length, 4, "the charge before the rise and the three after it");
@@ -478,8 +541,8 @@ test("the first calls: from the file and the typed numbers, worth what they show
   assert.equal(fees.lines.length, 4, "the four fee lines it rests on");
   // typed numbers alone: a call on each of the two largest jobs
   assert.deepEqual(start.firstMoves({ prices: p }).map((c) => c.kind), ["price realised", "price realised"]);
-  // a statement alone: the price call asks for the five numbers
-  assert.match(start.firstMoves({ bank: m })[1].text, /Type five numbers below to size it\.$/);
+  // a statement alone: the price call waits for the invoice export
+  assert.match(start.firstMoves({ bank: m })[1].text, /a raise sized with a range, once your invoice export is read\.$/);
   assert.deepEqual(start.firstMoves({}), []);
   for (const c of both) assert.ok(wordCount(`${c.text} ${c.grade}`) <= 32, `"${c.text}" is short`);
 });
@@ -495,7 +558,7 @@ const invoicesModelOf = (f) => {
 test("invoices on State B: dropped in the same box, read in this browser, every figure from the file (R7)", () => {
   // the page offers them, in the same box, and the reader exists that reads them
   // R23: it says what it reads, a date, a description and an amount on each line, and claims no bank or tool by name
-  assert.match(band("arrive").body, /<p class="cta-note" id="drop-invoices">It reads a CSV with a date, a description and an amount on each line: your bank's, or your invoices from your invoicing software, in the same box\.<\/p>/);
+  assert.match(band("arrive").body, /<p class="cta-note" id="drop-invoices">The same box reads a CSV with a date, a description and an amount on each line, such as your bank's\.<\/p>/);
   for (const p of ["start.html", "index.html", "intake.html"]) assert.doesNotMatch(read(p), /any bank|every bank|any invoicing/i, `${p} claims no file it has not read`);
   assert.equal(typeof bank.readInvoices, "function");
   assert.ok(band("numbers").body.indexOf('id="invoices"') < band("numbers").body.indexOf('id="pay"'), "beside the button, like the bank file");
@@ -548,8 +611,8 @@ test("the first calls from invoices: a raise sized at the count invoiced, graded
   assert.match(both[1].text, /at the count invoiced\.$/);
   // typed numbers come first: what the owner typed is what he asked about
   assert.match(start.firstMoves({ invoices: inv, prices: start.pricesModel(TUNE_UP) })[0].text, /at the count you typed\.$/);
-  // invoices that name no job: the raise waits for five numbers
-  assert.match(start.firstMoves({ invoices: invoicesModelOf("MADE-UP-quickbooks-like-invoice-list.csv") })[0].text, /Type five numbers below to size it\.$/);
+  // invoices that name no job: the raise waits for the invoice export, a line per product
+  assert.match(start.firstMoves({ invoices: invoicesModelOf("MADE-UP-quickbooks-like-invoice-list.csv") })[0].text, /once your invoice export is read\.$/);
 });
 
 test("every figure on State B from a store's export comes from the visitor's own file, and says so", () => {
@@ -648,31 +711,32 @@ test("what goes out on repeat: the recurring charges a call can act on plus card
   assert.equal(late.upcoming[0].date, "2026-02-28");
 });
 
-test("the card-saved screen: his own reading as where we start, $0 today, and the day the first call is due", () => {
+test("the card-saved screen: his own reading as where we start, $0 today, and charged once $1,000 is proven", () => {
   const offer = JSON.parse(read("data/offer.json"));
   assert.equal(start.FEE_MONTHLY_USD, offer.monthly_fee_usd, "the fee is data/offer.json's");
-  assert.equal(start.FIRST_CALL_DAYS, checkout.GOLIVE_DEADLINE_DAYS, "the days a first call has are the checkout's");
+  assert.equal(checkout.MONTHLY_FEE_USD, start.FEE_MONTHLY_USD, "and the checkout's");
   const bankOf = (f) => start.bankModel({ name: f, parsed: start.readExport(f, bankFile(f)).parsed });
   const savedAt = Date.UTC(2026, 10, 30, 15, 0);           // 30 Nov 2026
-  const w = start.paidModel({ bank: bankOf("MADE-UP-chase-checking.csv"), savedAt, today: new Date(savedAt), timeZone: "America/Chicago" });
+  const w = start.paidModel({ bank: bankOf("MADE-UP-chase-checking.csv"), today: new Date(savedAt) });
   assert.equal(w.head, start.HEADLINES.paidCall);
   assert.ok(wordCount(w.head) <= 8);
   assert.equal(w.flag, "Card saved · $0 charged today", "checkout saves the card and charges nothing");
-  assert.equal(w.dueOn, "December 14", "checkout + 14 days");
-  assert.match(w.rail[2].k, /December 14$/);
-  assert.match(w.noCall, /^No sealed call by December 14: nothing is charged, and the plan ends\.$/);
+  assert.deepEqual(w.rail.map((r) => r.k), ["Card saved", "Send your file", "Your first sealed call", "Charged once $1,000 is proven"]);
+  assert.match(w.rail[2].v, /A call alone charges nothing\.$/);
+  assert.match(w.rail[3].v, /Then \$1,000 a month\.$/);
+  assert.ok(!("dueOn" in w) && !("noCall" in w), "no deadline: the card waits for $1,000 proven");
   assert.equal(w.year.figure, "$46,166", "the year leads: it is more than a year of the fee");
   assert.match(w.year.sub, /From your file\./);
   assert.equal(w.first.what, "Lone Star Fleet Ins · $612 → $668");
   assert.equal(w.first.worth, "$56 a month");
   assert.ok(w.more.length >= 1 && w.upcoming.rows.length >= 1);
   // a small file: the year is below a year of the fee, so the first call leads instead
-  const small = start.paidModel({ bank: bankOf("MADE-UP-capital-one-card.csv"), savedAt, today: new Date(savedAt) });
+  const small = start.paidModel({ bank: bankOf("MADE-UP-capital-one-card.csv"), today: new Date(savedAt) });
   assert.equal(small.year, null);
   // nothing kept, nothing invented
-  assert.equal(start.paidModel({ savedAt }), null);
-  // the page never prints a guarantee, a refund or a result here
-  const all = JSON.stringify(w);
+  assert.equal(start.paidModel({}), null);
+  // the page never prints a guarantee, a refund or a result here (the charge rule is a term, not a result)
+  const all = JSON.stringify(w).replace(start.CHARGED_ONCE, "");
   for (const bad of [/guarantee/i, /refund/i, /proven/i, /you will save/i]) assert.doesNotMatch(all, bad);
 });
 
@@ -696,13 +760,69 @@ test("what goes out on repeat leaves out taxes, a card's own bill, a plan that s
   assert.deepEqual(m.upcoming.map((u) => u.payee), ["Oak Plaza LLC Rent"], "a plan that stopped is never listed as coming out");
 });
 
-test("the first call's deadline is the server's, in the buyer's own time zone, and the charge is the day the call reaches him (red team, R3-R4)", () => {
+test("the card-saved screen names no deadline and no charge for a call: the card waits for $1,000 proven (red team, R3-R4)", () => {
   const bm = start.bankModel({ name: "x.csv", parsed: start.readExport("x.csv", bankFile("MADE-UP-chase-checking.csv")).parsed });
-  // a Texas evening checkout: the card saved 2026-12-01 03:00 UTC is 30 Nov, 9 pm in Dallas
-  const dueAt = new Date(Date.UTC(2026, 11, 1, 3) + 14 * 86400000).toISOString();
-  const w = start.paidModel({ bank: bm, dueAt, savedAt: Date.UTC(2026, 11, 3), timeZone: "America/Chicago" });
-  assert.equal(w.dueOn, "December 14", "the server's deadline, read in Dallas, not this browser's first sight of paid");
-  assert.match(w.rail[2].v, /is charged the day it reaches you\.$/);
+  const w = start.paidModel({ bank: bm, today: new Date(Date.UTC(2026, 11, 3)) });
+  assert.doesNotMatch(JSON.stringify(w), /charged the day|reaches you\.|\bby (January|February|March|April|May|June|July|August|September|October|November|December) \d/);
   assert.match(w.first.worth ?? "", /a month$/);
   assert.doesNotMatch(JSON.stringify(w), /on your list\.|that day\./);
+});
+
+// ---------------------------------------------------------------------------------- the minute --
+// Section 14's "Done means": "From landing to their own stacked total in under a minute." A browser does not run
+// in `npm test`, so this holds what the first screen of /start costs to load: the page, the stylesheet it links
+// from this site, every module its script imports before anything is dropped, and the rate card it fetches as it
+// starts. The timed run in a real browser is `node scripts/visitor-still.mjs start-timed` (docs/build/PROGRESS.md).
+// Measured 2026-12-04 on this branch: 582,215 bytes (156,764 gzipped) in 16 requests, the module graph 13 files four
+// imports deep, all 13 hinted by modulepreload so they are asked for together. The budget is that plus about a tenth.
+// Estimate, not measured: on a mid-range phone on 4G, taken as DevTools' "Slow 4G" (1.6 Mbps down, 150 ms round trip;
+// Vercel sends it compressed), the 157 KB is about 0.8 s on the wire and the three round trips (the page, then the
+// stylesheet and modules together, then the rate card) about another 0.45 s, so under 2 seconds to a working page,
+// leaving the visitor the rest of the minute to find their export. Google Fonts' two stylesheets and font files
+// come from another site and are not counted.
+const FIRST_SCREEN_BUDGET = { bytes: 640_000, gzipped: 175_000, requests: 18 };
+// The tree on the result is drawn from code loaded once a file is dropped (assets/start.js loadTree), never before
+const LAZY = ["lib/tree.js", "lib/tree_data.js"];
+
+/** The first screen's files: [{ file, bytes, gzipped }], from start.html and assets/start.js as they stand. */
+function firstScreen() {
+  const files = ["start.html"];
+  for (const [, href] of page.matchAll(/<link rel="stylesheet" href="\/([^"]+)"/g)) files.push(href);
+  const graph = [];
+  const walk = (p) => {
+    if (graph.includes(p)) return;
+    graph.push(p);
+    // static imports and re-exports only: an import() waits until it is called
+    for (const [, s] of read(p).matchAll(/^\s*(?:import|export)\b[^;]*?\bfrom\s*"([^"]+)"/gm)) walk(s.startsWith("/") ? s.slice(1) : posix.join(posix.dirname(p), s));
+  };
+  for (const [, src] of page.matchAll(/<script type="module" src="\/([^"]+)"/g)) walk(src);
+  // what the module fetches as it starts, before any file is dropped
+  const fetched = [...beforePay.matchAll(/^const \w+ = fetch\("\/([^"]+)"\)/gm)].map(([, u]) => u);
+  return [...files, ...graph, ...fetched].map((file) => {
+    const buf = readFileSync(new URL(`../${file}`, import.meta.url));
+    return { file, bytes: buf.length, gzipped: gzipSync(buf).length };
+  });
+}
+
+test("the minute: /start's first screen stays within its budget of bytes and requests, and the tree's code waits for a file", () => {
+  const got = firstScreen();
+  const sum = (k) => got.reduce((a, f) => a + f[k], 0);
+  const list = got.map((f) => `${f.file} ${f.bytes}`).join(", ");
+  assert.ok(sum("bytes") <= FIRST_SCREEN_BUDGET.bytes, `${sum("bytes")} bytes, over the budget of ${FIRST_SCREEN_BUDGET.bytes}: ${list}`);
+  assert.ok(sum("gzipped") <= FIRST_SCREEN_BUDGET.gzipped, `${sum("gzipped")} bytes gzipped, over the budget of ${FIRST_SCREEN_BUDGET.gzipped}`);
+  assert.ok(got.length <= FIRST_SCREEN_BUDGET.requests, `${got.length} requests, over the budget of ${FIRST_SCREEN_BUDGET.requests}: ${list}`);
+  // what the first screen needs is there: the page, the house stylesheet, the reader, first-run mode and the rate card
+  for (const f of ["start.html", "assets/hubricon.css", "assets/start.js", "lib/start.js", "lib/importer.js", "lib/found.js", "lib/firstrun.js", "ratecard.json"]) {
+    assert.ok(got.some((x) => x.file === f), `${f} is counted`);
+  }
+  // the tree's code is not: it is asked for when a file is dropped, and the figure shows once it is drawn
+  for (const f of [...LAZY, "lib/caller.js"]) assert.ok(!got.some((x) => x.file === f), `${f} waits`);
+  assert.match(beforePay, /const loadTree = \(\) => \(treeCode \?\?= Promise\.all\(\[import\("\/lib\/tree_data\.js"\), import\("\/lib\/tree\.js"\)\]\)\);/);
+  assert.match(beforePay, /drop\.setAttribute\("aria-busy", "true"\);\s*loadTree\(\)\.catch\(\(\) => \{\}\);/, "asked for the moment a file is dropped, while it is read");
+  assert.match(beforePay, /fig\.hidden = true;\s*loadTree\(\)\.then\(/, "the figure is hidden until its tree is drawn: never blank");
+  assert.equal((beforePay.match(/\bimport\(/g) || []).length, 2, "the tree's two modules are the only code loaded later");
+  // every module of the first screen is hinted at once (modulepreload), so the import chain costs one round trip,
+  // not four; the hints are exactly the graph, so none is stale and none loads the tree early
+  const preload = [...page.matchAll(/<link rel="modulepreload" href="\/([^"]+)">/g)].map(([, h]) => h);
+  assert.deepEqual([...preload].sort(), got.filter((f) => f.file.endsWith(".js")).map((f) => f.file).sort());
 });
