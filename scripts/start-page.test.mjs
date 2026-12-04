@@ -261,7 +261,8 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   // (the modulepreload hints are the page's own script, asked for early: the minute's test holds them)
   const hrefs = [...page.replace(/<link rel="modulepreload" href="[^"]+">/g, "").matchAll(/href="([^"]+)"/g)].map(([, h]) => h).filter((h) => !/^https:\/\/fonts\.|^\/assets\/|^data:|^https:\/\/www\.hubricon\.com\/start$/.test(h));
   // and, on the invoice result, the card's terms and the same address when payment is off
-  assert.deepEqual(hrefs.sort(), ["/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
+  // and, on a Meet's own link, the card's terms beside the first screen's card button
+  assert.deepEqual(hrefs.sort(), ["/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "/terms#card-plan", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
   // the photo goes to a person, by mail, outside this page: nothing on the page uploads it
   assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your invoice report or bank statement to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. The founder reads it himself\.<\/p>/);
   assert.match(read("privacy.html"), /A statement you text or email as a photo or PDF<\/b> reaches the founder's phone or mailbox/, "and the Privacy Policy says where a photo goes");
@@ -293,7 +294,9 @@ test("nothing leaves the browser before payment: no file, no row and no typed pr
   assert.match(beforePay, /body: JSON\.stringify\(booking\) \}\)/);
   assert.match(beforePay, /if \(told === key \|\| !foundM\) return;/, "one note per file");
   assert.doesNotMatch(beforePay, /\/api\/intake|method: "PUT"|FormData|sendBeacon|XMLHttpRequest|WebSocket|navigator\.share/);
-  assert.match(beforePay, /body: JSON\.stringify\(\{ platform: routeNow\(\) \?\? platformNow\(\), from: "\/start" \}\)/, "the pay button sends the route it read and nothing else");
+  assert.match(beforePay, /body: JSON\.stringify\(\{ platform: route \?\? routeNow\(\) \?\? platformNow\(\), from: "\/start" \}\)/, "the pay button sends the route it read and nothing else");
+  // the one route not read from a file: a Meet's own link, where the owner said yes before dropping one
+  assert.deepEqual([...beforePay.matchAll(/checkout\((?:pay|\$\("[a-z-]+"\)), \{[^}]*\}\)/g)].map(([c]) => c.match(/route: "([a-z]+)"/)?.[1] ?? null), [null, null, "bank"]);
   assert.equal((beforePay.match(/JSON\.stringify\(/g) || []).length, 4, "the pay button's body, the browser's own storage, and the two notes above, nothing else");
   // the upload exists only below it, and only to the client's own link
   assert.match(afterPay, /fetch\("\/api\/intake", \{ method: "POST"/);
@@ -335,7 +338,7 @@ test("a bank file or invoices are kept and sent only as lib/bank.js's rewrite: d
 
 test("the reading is kept in this browser only on the way to the card page, and for a day", () => {
   assert.equal((js.match(/await keepReading\(\)/g) || []).length, 1);
-  assert.match(beforePay, /writeLS\(KEY_SESSION, \{ id: body\.session_id, at: Date\.now\(\), route: routeNow\(\) \}\);\s*await keepReading\(\);\s*location\.assign\(body\.url\);/);
+  assert.match(beforePay, /writeLS\(KEY_SESSION, \{ id: body\.session_id, at: Date\.now\(\), route: route \?\? routeNow\(\) \}\);\s*await keepReading\(\);\s*location\.assign\(body\.url\);/);
   assert.match(beforePay, /const DAY = 24 \* 60 \* 60 \* 1000;/);
   assert.match(beforePay, /if \(!\(Date\.now\(\) - rec\.saved_at < DAY\)\) \{ await forgetReading\(\); return null; \}/);
   assert.doesNotMatch(js, /sessionStorage/);
@@ -679,6 +682,23 @@ test("BRAND.md records /start's button and its one-page rule, dated", () => {
   assert.match(brand, /Start my Record →/);
   assert.ok(brand.replace(/\s+/g, " ").includes(PAY_LINE), "BRAND.md carries the payment line, word for word");
   assert.match(brand, /no calendar/i);
+});
+
+test("a Meet's own link: the card can be saved on the first screen, before a file; every other visit never sees it", () => {
+  const a = band("arrive").body;
+  // in the page but hidden, so a visitor from the site or an ad sees the drop box alone
+  assert.match(a, /<div class="sp-consent" id="meet-card" hidden>/);
+  assert.match(a, /<button class="btn" id="meet-card-btn" type="button">Save my card\. \$0 today\.<\/button>/);
+  assert.match(a, /id="meet-card" hidden>[\s\S]*?<b>Said yes on the Meet\?<\/b> Save your card now\. Your export goes in at setup, right after\./);
+  // the same terms and the same price line as the invoice result's button, before any card
+  assert.match(a, /id="meet-card" hidden>[\s\S]*?data-fill="charge_line"[\s\S]*?<a href="\/terms#card-plan" target="_blank" rel="noopener">terms<\/a>/);
+  // shown only when the address carries a Meet's token, and it asks for a distributor's card page
+  assert.match(beforePay, /if \(meetToken\) \$\("meet-card"\)\.hidden = false;/);
+  assert.equal((js.match(/\$\("meet-card"\)\.hidden = false/g) || []).length, 1);
+  assert.match(beforePay, /\$\("meet-card-btn"\)\.addEventListener\("click", \(\) => checkout\(\$\("meet-card-btn"\), \{ msg: "meet-msg", off: "meet-off", route: "bank" \}\)\);/);
+  // what it says when card payment is off is written only if that happens: the first screen announces no absence
+  assert.match(a, /<p class="cta-note" id="meet-off" role="status" hidden><\/p>/);
+  assert.match(beforePay, /if \(!\$\(off\)\.textContent\) \$\(off\)\.textContent = `\$\{start\.NOT_SWITCHED_ON\} To start today, email hagen\.simmons@hubricon\.com\.`;/);
 });
 
 test("the terms are beside the pay button, before any card", () => {
