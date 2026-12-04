@@ -1,6 +1,7 @@
 // The owner app in the browser (docs/build/SPEC.md section 10, task 7a): sign in with the magic link,
 // keep the session (the same one the portal keeps), ask /api/owner for Home and draw it with
-// lib/owner_page.js, and send a dropped or chosen file to be read at once.
+// lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
+// tree it is the setup screen (task 7b): each panel's answer is sent as it is given.
 import { ownerPage } from "/lib/owner_page.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
@@ -97,16 +98,53 @@ const KIND = { invoices: "invoices", bills: "supplier bills", statement: "bank s
 async function send(file) {
   const said = $("[data-said]");
   const line = $("[data-live]");
+  const count = $("[data-count]");
   if (line) line.textContent = `Reading ${file.name}.`;
   $(".ow-pulse")?.classList.add("is-reading");
   const text = await file.text();
+  // beside the seedling, the lines of the file as Hubris takes them in
+  const lines = Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1);
+  if (count) count.textContent = `READING ${lines.toLocaleString("en-US")} LINES`;
   const { status, data } = await api("POST", { file: { name: file.name, text } });
   if (status === 401) return showSignin();
-  if (status !== 200) { $(".ow-pulse")?.classList.remove("is-reading"); if (line) line.textContent = view.line; if (said) said.textContent = data.say ?? "That didn't go through. Try it again."; return; }
+  if (status !== 200) {
+    $(".ow-pulse")?.classList.remove("is-reading");
+    if (line) line.textContent = view.line;
+    if (count) count.textContent = "";
+    if (said) said.textContent = data.say ?? "That didn't go through. Try it again.";
+    return;
+  }
   view = data.view;
   draw();
   $("[data-said]").textContent = `I read ${data.read.lines.toLocaleString("en-US")} lines of your ${KIND[data.read.kind]}.`;
+  const c = $("[data-count]");
+  if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} LINES READ`;
 }
+
+// ── setup's answers: the bank panel, the house rules, a panel left for later, and "Open my tree" ──
+async function answer(body) {
+  const said = $("[data-said]");
+  const { status, data } = await api("POST", body);
+  if (status === 401) return showSignin();
+  if (status !== 200) { if (said) said.textContent = data.say ?? "That didn't go through. Try it again."; return; }
+  view = data.view;
+  draw();
+}
+document.addEventListener("submit", (e) => {
+  const f = e.target;
+  if (f.matches("[data-bank]")) {
+    e.preventDefault();
+    answer({ bank: { tools: f.tools.value, minutes_per_order: f.minutes_per_order.value, hourly_usd: f.hourly_usd.value } });
+  } else if (f.matches("[data-rules]")) {
+    e.preventDefault();
+    answer({ rules: Object.fromEntries([...f.querySelectorAll("input[name]")].map((i) => [i.name, i.value])) });
+  }
+});
+document.addEventListener("click", (e) => {
+  const skip = e.target.closest?.("[data-skip]");
+  if (skip) return answer({ skip: skip.dataset.skip });
+  if (e.target.closest?.("[data-open]:not([disabled])")) answer({ open: true });
+});
 document.addEventListener("change", (e) => { if (e.target.matches("[data-upload]") && e.target.files[0]) send(e.target.files[0]); });
 document.addEventListener("dragover", (e) => { const z = e.target.closest?.("[data-drop]"); if (z) { e.preventDefault(); z.classList.add("is-over"); } });
 document.addEventListener("dragleave", (e) => e.target.closest?.("[data-drop]")?.classList.remove("is-over"));

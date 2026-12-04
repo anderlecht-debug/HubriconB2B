@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// The owner app's Home in each state of section 9.5 (docs/build/SPEC.md, task 7a), drawn from Henderson
+// The owner app's Home in each state of section 9.5 (docs/build/SPEC.md, task 7a), and setup on the call
+// at its start, midway and finished (section 10.1, task 7b), drawn from Henderson
 // Supply's made-up files by lib/owner_page.js exactly as the browser draws it, and photographed for
 // Hagen's look. Pages go to the system's temp folder; the screenshots to docs/review/.
 //   node scripts/owner-still.mjs            pages and screenshots (needs Edge or Chrome installed)
@@ -43,19 +44,30 @@ export async function hendersonViews() {
     ...x, inputs: { ...x.inputs, received: { ...x.inputs.received, invoices: new Date(T0.getTime() + DAY).toISOString() } },
     log: [...x.log, { client_id: "h", at: new Date(T0.getTime() + DAY).toISOString(), trigger: "file", what: "broken", detail: {} }],
   }));
-  // a business that has sent nothing has only its name
-  const empty = ownerView({ inputs: null, calls: [], log: [], owner: { ...owner, business: setup.business }, now: T0 });
-  return { live, quiet, stale, loading, broken, empty };
+  // a business with its tree open and no file now has only its name
+  const empty = ownerView({ inputs: null, calls: [], log: [], owner: { ...owner, setup: { business: setup.business, steps: { opened_at: T0.toISOString() } } }, now: T0 });
+
+  // setup on the call: nothing sent; the invoices in; every panel done
+  const inputs = await store.inputs("h");
+  const begun = { business: setup.business, steps: {} };
+  const setupStart = ownerView({ inputs: null, owner: { ...owner, setup: begun }, now: T0 });
+  const setupMid = ownerView({ inputs: { ...inputs, setup: begun, statement: null, bills: null }, owner, now: T0 });
+  const setupDone = ownerView({ inputs: { ...inputs, setup: { ...begun, tools: setup.tools?.length ? setup.tools : [{ name: "QuickBooks", monthly_usd: 90 }],
+    order_entry: { minutes_per_order: 5, hourly_usd: 20 }, house_rules: {}, steps: { bank_at: T0.toISOString(), rules_at: T0.toISOString() } } }, owner, now: T0 });
+  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone };
 }
 
 export const SHOTS = [
   ...["live", "quiet", "loading", "broken", "stale", "empty"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),
   { name: "phone-live", state: "live", width: 390, height: 1000, phone: true },
+  ...["setup-start", "setup-mid", "setup-done"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),
+  { name: "phone-setup-mid", state: "setup-mid", width: 390, height: 1700, phone: true },
 ];
 
 function page(view, s) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
-  const w = s.phone ? s.width - 24 : Math.min(1120, s.width - 72 - 64);
+  const rail = view.state === "setup" ? 0 : 72;   // setup has no rail yet
+  const w = s.phone ? s.width - 24 : Math.min(1120, s.width - rail - 64);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner app · ${s.name}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
