@@ -105,8 +105,8 @@ export const SHOTS = [
   { name: "phone-audience", state: "audience", room: "audience", width: 390, height: 1450, phone: true },
   { name: "desktop-ask", state: "ask", width: 1440, height: 1100 },
   { name: "phone-ask", state: "ask", width: 390, height: 1000, phone: true },
-  { name: "desktop-wiring", state: "wiring", room: "wiring", width: 1440, height: 1250, plan: true },
-  { name: "phone-wiring", state: "wiring", room: "wiring", width: 390, height: 2560, phone: true, plan: true },
+  { name: "desktop-wiring", state: "wiring", room: "wiring", width: 1440, height: 1600, plan: true },
+  { name: "phone-wiring", state: "wiring", room: "wiring", width: 390, height: 2900, phone: true, plan: true },
 ];
 
 // a made-up live plan for the still: a Visa ending 4242, the next charge on January 12, 2027

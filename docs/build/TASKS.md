@@ -394,10 +394,10 @@ waits 90. Managed Profit's sections stay as agreed. Every change is listed in HA
 the live switch; the clauses that need later tasks to be true are named there.
 
 ## 11. Buyer ordering page, part one
-Status: failing
+Status: passing
 Spec: section 11
 Checks:
-- [ ] Section 11's "Done means" list is true (11a, 11b and 11c all passing)
+- [x] Section 11's "Done means" list is true (11a, 11b and 11c all passing)
 Notes: split into 11a (the rules and the link), 11b (the page and where an order goes) and 11c (turning it on
 in The Wiring, the buyers' links, out of stock, the export file).
 
@@ -424,13 +424,15 @@ the store, so the tree, the feed and Hubris read them as orders. The email to th
 outbox (lib/order_mail.js), at once and again on the hourly catch-up. Stills: docs/review/order-*.png.
 
 ## 11c. Turning ordering on, and the buyers' links
-Status: failing
+Status: passing
 Spec: section 11
 Checks:
-- [ ] The Wiring turns ordering on in one screen: delivery days, the cut-off and items to hide; no link exists until then
-- [ ] Each buyer's link can be shared from the owner's phone and revoked; an item can be marked out of stock with one tap
-- [ ] Orders export as a file an accounting system can import
-Notes:
+- [x] The Wiring turns ordering on in one screen: delivery days, the cut-off and items to hide; no link exists until then
+- [x] Each buyer's link can be shared from the owner's phone and revoked; an item can be marked out of stock with one tap
+- [x] Orders export as a file an accounting system can import
+Notes: lib/owner_ordering.js (the view, the settings and the answers), drawn by lib/owner_page.js orderingPanel and
+driven by assets/owner-app.js; POST /api/owner {ordering} and GET /api/owner?orders=csv (lib/owner_route.js).
+Stills: docs/review/owner-desktop-wiring.png and owner-phone-wiring.png.
 
 ## 12. Golden path
 Status: failing

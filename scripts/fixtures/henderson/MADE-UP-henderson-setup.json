@@ -32,6 +32,27 @@
       "since": "2026-11-16"
     }
   ],
+  "phone": "214-555-0100",
+  "ordering": {
+    "since": "2026-11-02",
+    "days": [
+      1,
+      4
+    ],
+    "cutoff": "14:00",
+    "hidden": [],
+    "out": [],
+    "buyers": {
+      "Joe's Diner": {
+        "v": 1,
+        "since": "2026-11-02T15:00:00.000Z"
+      },
+      "Marigold Café": {
+        "v": 1,
+        "since": "2026-11-03T15:00:00.000Z"
+      }
+    }
+  },
   "delivery": {
     "cost_per_drive_minute_usd": 1.1,
     "round_trip": true
