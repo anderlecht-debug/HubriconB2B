@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The Forest (docs/build/SPEC.md section 12, tasks 8a and 8b) for Hagen's look: an invented book of nine
 // clients on a fixed day, drawn by lib/forest_page.js exactly as the browser draws it, on a desktop and a
-// phone, one tree opened ("Viewing as"), and Money, Learning and the activity log. Every name and figure
-// here is invented. Pages go to the
+// phone, one tree opened ("Viewing as"), Money, Learning and the activity log, and the caller (task 9b) on
+// a desktop and a laptop, mid-call and with an objection open. Every name, number and figure here is invented. Pages go to the
 // system's temp folder; the screenshots to docs/review/.
 //   node scripts/forest-still.mjs            pages and screenshots (needs Edge or Chrome installed)
 //   node scripts/forest-still.mjs --pages    the pages only, and prints where they are
@@ -16,6 +16,30 @@ import { activityLog, columnsView, learningView, moneyView } from "../lib/forest
 import { forestPage, viewingStrip } from "../lib/forest_page.js";
 import { ownerPage } from "../lib/owner_page.js";
 import { hendersonViews } from "./owner-still.mjs";
+import { callerState, memoryCaller } from "../lib/caller_data.js";
+
+/** An invented call list: five Dallas distributors and the calls already made today. */
+export async function inventedCaller() {
+  const lead = (n, owner, business, city, sells, app, competitor, cfact, extra = {}) => ({
+    id: `00000000-0000-4000-9000-${String(n).padStart(12, "0")}`, tz: "America/Chicago", business, owner_name: owner, owner_first: owner.split(" ")[0],
+    phone: `21455501${String(n).padStart(2, "0")}`, city, sells, ordering_app: app, competitor, competitor_fact: cfact, qualified: true, status: "new",
+    priority: 10 - n, attempts: 0, pickups: 0, why: "a wholesale distributor with its own delivery trucks, about 20 people", ...extra });
+  const leads = [
+    lead(1, "Rosa Delgado", "Trinity Produce Co.", "Dallas", "fresh produce to restaurants and school kitchens", "Fresho", "Prairie Provisions", "takes orders online through Choco",
+      { attempts: 1, notes: "2026-12-03: Front desk said she's in after 10." }),
+    lead(2, "Ben Okafor", "Okafor Paper & Janitorial", "Garland", "paper goods and cleaning supplies to offices and clinics", null, "Metro Jan-San", "lets new accounts apply on its website"),
+    lead(3, "Linh Tran", "Saigon Wholesale Foods", "Richardson", "Asian groceries to restaurants", "Pepper", "Golden Gate Foods", "delivers to its customers"),
+  ];
+  const at = (m) => new Date(Date.UTC(2026, 11, 4, 14, m)).toISOString();
+  const attempts = [
+    { lead_id: leads[0].id, at: "2026-12-03T16:10:00Z", outcome: "no_answer", picked_up: false, block: 2 },
+    ...Array.from({ length: 41 }, (_, k) => ({ lead_id: `x${k}`, at: at(k), outcome: k % 9 === 4 ? "not_interested" : k % 13 === 7 ? "meet_booked" : "no_answer",
+      picked_up: k % 9 === 4 || k % 13 === 7, step: k % 9 === 4 ? 2 : k % 13 === 7 ? 8 : null, block: 1, first_dial: true })),
+  ];
+  const store = memoryCaller({ leads, attempts, settings: { callbackNumber: "2145550100", meetLink: "https://meet.google.com/abc-defg-hij" } });
+  store.waiting = async () => 1340;
+  return callerState(store, { now: NOW });
+}
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const NOW = new Date("2026-12-04T16:00:00Z");
@@ -99,6 +123,9 @@ const SHOTS = [
   { name: "desktop-learning", width: 1440, height: 900, room: "learning" },
   { name: "desktop-activity", width: 1440, height: 1000, room: "activity" },
   { name: "phone-money", width: 390, height: 2000, phone: true, room: "money" },
+  { name: "desktop-caller", width: 1440, height: 900, room: "caller", ui: { step: 2, hit: [], timer: { mode: "on", label: "37:12", block: 2 } } },
+  { name: "laptop-caller", width: 1280, height: 720, room: "caller", ui: { step: 6, hit: ["c"], timer: { mode: "on", label: "12:40", block: 2 } } },
+  { name: "desktop-caller-objection", width: 1440, height: 900, room: "caller", ui: { step: 4, view: "objection", objection: "e", hit: ["e"], timer: { mode: "on", label: "08:03", block: 3 } } },
 ];
 
 function page(html, s) {
@@ -122,6 +149,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const view = { ...forestView(rows, { now: NOW }), columns: columnsView(rows, { now: NOW }) };
   const money = moneyView(rows, { now: NOW }), learning = learningView(rows), log = activityLog(rows);
   const henderson = (await hendersonViews()).live;
+  const caller = await inventedCaller();
   const dir = path.join(tmpdir(), "hubricon-forest");
   mkdirSync(dir, { recursive: true });
   const out = path.join(root, "docs", "review");
@@ -133,7 +161,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const w = s.phone ? s.width - 24 : Math.min(1120, s.width - 72 - 64);
     const html = s.viewing
       ? `<div class="is-viewing">${viewingStrip(henderson.business)}${ownerPage(henderson, { room: "home", width: w, height: Math.round(w * 0.69) })}</div>`
-      : forestPage(view, { width: w, phone: s.phone, room: s.room ?? "forest", money, learning, log, push: "off" });
+      : forestPage(view, { width: w, phone: s.phone, room: s.room ?? "forest", money, learning, log, push: "off", caller, callerUi: s.ui });
     const file = path.join(dir, `${s.name}.html`);
     writeFileSync(file, page(html, s));
     if (only) { console.log(file); continue; }

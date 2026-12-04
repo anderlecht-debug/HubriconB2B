@@ -310,12 +310,14 @@ Notes: the test metro is invented (engine/tests/test_leads.py). The caller's war
 pickups per lead with the calls that record them.
 
 ## 9b. The caller dashboard and the script
-Status: failing
+Status: passing
 Spec: sections 13.2, 13.3, 13.4
 Checks:
-- [ ] With nobody answering, a dial, an outcome and the next lead take under 90 seconds, with no typing beyond a one-line note
-- [ ] Every script step and every objection appears word for word
-Notes:
+- [x] With nobody answering, a dial, an outcome and the next lead take under 90 seconds, with no typing beyond a one-line note
+- [x] Every script step and every objection appears word for word
+Notes: lib/caller.test.mjs reads sections 13.3 and 13.4 from SPEC.md and fails on any quoted line the caller lacks.
+Enter dials (a tel: link, and a QR code beside it), one key records the outcome, and the next lead is already in
+the browser, so the 90 seconds are the ringing. "Meet booked" records the outcome; what it then does is 9c.
 
 ## 9c. Meet booked
 Status: failing
