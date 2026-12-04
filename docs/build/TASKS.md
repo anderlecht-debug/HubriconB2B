@@ -397,7 +397,36 @@ the live switch; the clauses that need later tasks to be true are named there.
 Status: failing
 Spec: section 11
 Checks:
-- [ ] Section 11's "Done means" list is true
+- [ ] Section 11's "Done means" list is true (11a, 11b and 11c all passing)
+Notes: split into 11a (the rules and the link), 11b (the page and where an order goes) and 11c (turning it on
+in The Wiring, the buyers' links, out of stock, the export file).
+
+## 11a. Ordering rules and the buyer's link
+Status: passing
+Spec: section 11
+Checks:
+- [x] Each account's usuals from the invoice lines (six months, most frequent first) at its own last price; the last order; at most one suggestion, from Hubris's cross-sell
+- [x] The safeguards' rules: an unusual quantity and a double order within the hour are asked about; out-of-stock and hidden items never show; a stale price is flagged; after the cut-off the next delivery day is shown
+- [x] A buyer's link is signed, names one account, and stops when revoked or when ordering is off
+Notes: lib/ordering.js (pure, shared by the route and the tests) and lib/order_link.js (HMAC, as lib/checkout.js
+signs its links). A placed order becomes invoice-contract rows (orderRows), so it grows as a leaf on the tree.
+
+## 11b. The ordering page and where an order goes
+Status: failing
+Spec: section 11
+Checks:
+- [ ] /order#<link> draws the flow at 390px: the header, the repeat panel and its button on the first screen, the usuals, the one suggestion, the bottom bar, review and done
+- [ ] Placing an order writes it to the store, grows a leaf on the tree, shows in the feed and emails the distributor; with the database off the buyer sees the phone-number fallback, and the Forest hears of it
+- [ ] The page is rate-limited and shows only that one account's items and prices
+Notes:
+
+## 11c. Turning ordering on, and the buyers' links
+Status: failing
+Spec: section 11
+Checks:
+- [ ] The Wiring turns ordering on in one screen: delivery days, the cut-off and items to hide; no link exists until then
+- [ ] Each buyer's link can be shared from the owner's phone and revoked; an item can be marked out of stock with one tap
+- [ ] Orders export as a file an accounting system can import
 Notes:
 
 ## 12. Golden path
