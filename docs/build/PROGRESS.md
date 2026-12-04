@@ -2,6 +2,17 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 9c passing, task 9 passing · Meet booked
+Verified: lib/meet.test.mjs 6 pass. The times offered are 2 and 4 this afternoon in the lead's time zone, or the
+  next weekday's; booking one through the Forest's door writes the Meet, a meet_booked funnel event the Forest
+  counts as Booked, and returns the invite (a calendar file and a Google Calendar link with the guest, the time
+  and the Meet link), the text for Hagen to send (an sms: link only with the lead's yes) and the demo link;
+  the demo is Henderson Supply's sample screens with the prospect's name everywhere, never Henderson's, and their
+  city in the SAMPLE DATA tag; a Meet with no time or a bad email writes nothing. The sample screens file is
+  checked fresh against scripts/demo-view.mjs. Still frames forest-desktop-caller-meet.png,
+  forest-desktop-caller-booked.png and forest-desktop-demo.png. npm test 921 pass, 0 fail
+Next: 10, the website, See my numbers, booking and demo mode
+
 2026-12-04 · 9b passing · The caller dashboard and the script
 Verified: lib/caller.test.mjs 12 pass. Every quoted line of SPEC sections 13.3 and 13.4 is in the caller, read
   from the spec itself; step 3's clients line stays off until an invoice is paid, and the door refuses to

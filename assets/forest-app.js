@@ -4,8 +4,11 @@
 // without a refresh. A tree opens that client's own screens, read-only, with "Viewing as" across the top.
 // At the foot of ALERTS, this device's push alerts go on and off (task 8c). #caller is the caller (task 9b):
 // the keys below run a call without the mouse, and an outcome loads the next lead at once while it saves.
+// Meet booked (task 9c) shows the invite, the text to send and the demo; #demo=<Meet> is that demo, Henderson
+// Supply's sample screens with the prospect's name and city on them, read-only, under SAMPLE DATA.
 import { forestPage, pushPanel, viewingStrip } from "/lib/forest_page.js";
 import { BLOCK_OFF_MIN, BLOCK_ON_MIN, OBJECTIONS } from "/lib/caller.js";
+import { meetTimes, personalise } from "/lib/meet.js";
 import { ownerPage } from "/lib/owner_page.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
@@ -118,6 +121,7 @@ const here = () => {
   const raw = location.hash.slice(1);
   if (ROOMS.includes(raw)) return { forestRoom: raw, client: null };
   const h = new URLSearchParams(raw);
+  if (h.get("demo")) return { forestRoom: "demo", client: null, demo: h.get("demo"), room: h.get("room") || "home" };
   return { forestRoom: "forest", client: h.get("client"), room: h.get("room") || "home", account: h.get("account") };
 };
 function sizes() {
@@ -150,6 +154,7 @@ function draw() {
   }
   const { forestRoom } = here();
   if (forestRoom === "caller") { drawCaller(); return; }
+  if (forestRoom === "demo") { drawDemo(); return; }
   if (forestRoom !== "forest") {
     $("#app").innerHTML = forestPage(view, { ...sizes(), room: forestRoom, money: rooms.money, learning: rooms.learning, log: rooms.activity });
     document.title = `${{ money: "Money", learning: "Learning", activity: "Every action" }[forestRoom]} · Forest`;
@@ -163,7 +168,8 @@ function draw() {
 }
 
 async function open({ quiet = false } = {}) {
-  const { client, account, forestRoom } = here();
+  const { client, account, forestRoom, demo } = here();
+  if (forestRoom === "demo") return openDemo(demo);
   const q = client ? `?client=${encodeURIComponent(client)}${account ? `&account=${encodeURIComponent(account)}` : ""}`
     : forestRoom === "activity" ? `?room=activity&q=${encodeURIComponent(logQ)}` : forestRoom !== "forest" ? `?room=${forestRoom}` : "";
   if (!client && forestRoom !== "forest" && !quiet) draw();   // the room's frame at once, its figures as they come
@@ -293,8 +299,8 @@ document.addEventListener("input", (e) => {
 
 // live: asked again every 30 seconds while the page is in view, and at once when it comes back
 // (never the caller's: a redraw mid-call would move the words Hagen is reading)
-setInterval(() => { if (document.visibilityState === "visible" && !here().client && !["activity", "caller"].includes(here().forestRoom)) open({ quiet: true }); }, EVERY_MS);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && here().forestRoom !== "caller") open({ quiet: true }); });
+setInterval(() => { if (document.visibilityState === "visible" && !here().client && !["activity", "caller", "demo"].includes(here().forestRoom)) open({ quiet: true }); }, EVERY_MS);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !["caller", "demo"].includes(here().forestRoom)) open({ quiet: true }); });
 
 
 // ── the caller (task 9b) ──
@@ -371,6 +377,64 @@ async function record(outcome, extra = {}) {
   drawCaller();
 }
 
+// Meet booked: the time from the two the close offers (or another), the owner's email if given, then the invite,
+// the text and the demo on screen until Enter; this one waits for the save, since what it shows comes back with it
+function openMeet() {
+  cui.panel = "meet";
+  cui.times = meetTimes(new Date(), rooms.caller.lead.tz || "America/Chicago");
+  drawCaller("[data-meet-email]");
+}
+async function book(at) {
+  const lead = rooms.caller?.lead;
+  if (!lead) return;
+  const email = $("[data-meet-email]")?.value?.trim() ?? "";
+  const call = { lead: lead.id, outcome: "meet_booked", step: cui.step, objections: cui.hit, newObjection: cui.newObjection, note: $("[data-note]")?.value ?? "",
+    block: timer().block, okToText: cui.okToText, meet: { at, email } };
+  cui.said = "Booking…";
+  drawCaller();
+  const { status, data } = await api("", { call });
+  if (status === 200 && data.booked) {
+    rooms.caller = data.caller;
+    cui = { ...fresh(), booked: data.booked, said: "" };
+  } else cui.said = data.say ?? "That Meet didn't save. Try it again.";
+  drawCaller();
+}
+
+// ── the demo (task 9c): Henderson Supply's sample screens, read-only, with the prospect's name and city ──
+let sample = null, demoState = null;
+async function openDemo(id) {
+  if (!demoState || demoState.id !== id) {
+    demoState = null;
+    drawDemo();
+    const [{ status, data }, screens] = await Promise.all([api(`?demo=${encodeURIComponent(id)}`), sample ?? fetch("/assets/demo-henderson.json").then((r) => r.json())]);
+    sample = screens;
+    if (status === 401 && data.need === "code") return askForCode();
+    if (status === 401) return only("signin");
+    if (status !== 200) { demoState = { id, say: data.say ?? "That demo didn't open." }; return drawDemo(); }
+    demoState = { id, who: data.demo, view: personalise(sample, data.demo) };
+  }
+  drawDemo();
+}
+function drawDemo() {
+  only(null);
+  if (!demoState || demoState.say) { $("#app").innerHTML = `<p class="fo-quiet fo-demo-wait">${demoState?.say ?? "Opening the demo."}</p>`; return; }
+  const { room } = here();
+  const v = demoState.view;
+  const tag = `<p class="fo-demo-tag" aria-label="Sample data">SAMPLE DATA${v.sample.city ? ` · ${v.sample.city.replace(/[<>&"]/g, "")}` : ""}</p>`;
+  $("#app").innerHTML = `<div class="is-viewing is-demo">${tag}${ownerPage(v, { room, ...sizes() })}</div>`;
+  for (const el of $("#app").querySelectorAll(".ow-main :is(button, input, select, textarea)")) el.disabled = true;
+  document.title = `${v.sample.business} · Hubricon`;
+}
+document.addEventListener("click", (e) => {
+  if (here().forestRoom !== "demo") return;
+  const a = e.target.closest?.(".is-demo a[href^='#']");
+  if (!a) return;
+  e.preventDefault();
+  const target = a.getAttribute("href").slice(1);
+  const room = target && !target.includes("=") ? target : "home";
+  location.hash = `demo=${encodeURIComponent(here().demo)}&room=${encodeURIComponent(room)}`;
+});
+
 const typing = (el) => el?.matches?.("input:not([type=checkbox]), textarea, select");
 const tomorrowNine = () => {
   const d = new Date();
@@ -382,6 +446,10 @@ const tomorrowNine = () => {
 addEventListener("keydown", (e) => {
   if (here().forestRoom !== "caller" || !rooms.caller || e.metaKey || e.ctrlKey || e.altKey) return;
   if (cui.view === "settings") { if (e.key === "Escape") { cui.view = "script"; drawCaller(); } return; }
+  if (cui.booked) {
+    if (e.key === "Enter" && !typing(e.target)) { e.preventDefault(); cui = fresh(); drawCaller(); }
+    return;
+  }
   if (!rooms.caller.lead) return;
   const k = e.key;
   if (typing(e.target)) {
@@ -393,6 +461,12 @@ addEventListener("keydown", (e) => {
     if (k === "1") { take(); record("callback", { callbackAt: new Date(Date.now() + 2 * 3600e3).toISOString() }); }
     else if (k === "2") { take(); record("callback", { callbackAt: tomorrowNine().toISOString() }); }
     else if (k === "3") { take(); $("[data-callback-at]")?.focus(); }
+    else if (k === "Escape") { take(); cui.panel = null; drawCaller(); }
+    return;
+  }
+  if (cui.panel === "meet") {
+    if (k === "1" || k === "2") { take(); const t = cui.times?.[Number(k) - 1]; if (t) book(t.at); }
+    else if (k === "3") { take(); $("[data-meet-at]")?.focus(); }
     else if (k === "Escape") { take(); cui.panel = null; drawCaller(); }
     return;
   }
@@ -411,7 +485,8 @@ addEventListener("keydown", (e) => {
   else if (k === "x") { take(); cui.okToText = !cui.okToText; drawCaller(); }
   else if (k === "v" || k === "r" || k === "p") { take(); cui.view = { v: "voicemail", r: "calledBack", p: "gatekeeper" }[k]; drawCaller(); }
   else if (OBJECTIONS.some((o) => o.key === k)) { take(); openObjection(k); }
-  else if (["1", "2", "3", "6"].includes(k)) { take(); record({ 1: "no_answer", 2: "voicemail", 3: "wrong_number", 6: "meet_booked" }[k]); }
+  else if (["1", "2", "3"].includes(k)) { take(); record({ 1: "no_answer", 2: "voicemail", 3: "wrong_number" }[k]); }
+  else if (k === "6") { take(); openMeet(); }
   else if (k === "4") { take(); cui.panel = "referral"; drawCaller("[data-referral-name]"); }
   else if (k === "5") { take(); cui.panel = "callback"; drawCaller(); }
   else if (k === "0") { take(); cui.panel = "dnc"; drawCaller(); }
@@ -424,8 +499,13 @@ function openObjection(key) {
 
 document.addEventListener("click", (e) => {
   if (here().forestRoom !== "caller") return;
-  const el = e.target.closest?.("[data-outcome], [data-objection], [data-back], [data-cancel], [data-timer], [data-new-objection-open], [data-callback], [data-caller-settings], [data-ok-to-text]");
+  const el = e.target.closest?.("[data-outcome], [data-objection], [data-back], [data-cancel], [data-timer], [data-new-objection-open], [data-callback], [data-caller-settings], [data-ok-to-text], [data-booked-next], [data-copy-message]");
   if (!el) return;
+  if (el.matches("[data-booked-next]")) { cui = fresh(); drawCaller(); return; }
+  if (el.matches("[data-copy-message]")) {
+    navigator.clipboard?.writeText(cui.booked?.message?.text ?? "").then(() => { el.textContent = "Copied"; }, () => { el.textContent = "Select the text and copy it"; });
+    return;
+  }
   if (el.matches("[data-ok-to-text]")) { cui.okToText = el.checked; return; }
   if (el.matches("[data-timer]")) { startBlock(); return; }
   if (el.matches("[data-caller-settings]")) { cui.view = "settings"; drawCaller(); return; }
@@ -436,6 +516,7 @@ document.addEventListener("click", (e) => {
   const outcome = el.dataset.outcome;
   if (outcome === "not_interested") { cui.panel = "referral"; drawCaller("[data-referral-name]"); }
   else if (outcome === "callback") { cui.panel = "callback"; drawCaller(); }
+  else if (outcome === "meet_booked") openMeet();
   else if (outcome === "dnc" && cui.panel !== "dnc") { cui.panel = "dnc"; drawCaller(); }
   else record(outcome);
 });
@@ -451,6 +532,12 @@ document.addEventListener("submit", async (e) => {
     e.preventDefault();
     const at = $("[data-callback-at]").value;
     if (at) record("callback", { callbackAt: new Date(at).toISOString() });
+  } else if (f.matches("[data-meet-form]")) {
+    e.preventDefault();
+    const pick = e.submitter?.value;
+    const at = !pick || pick === "pick" ? $("[data-meet-at]").value && new Date($("[data-meet-at]").value).toISOString() : pick;
+    if (at) book(at);
+    else { cui.said = "Pick a time for the Meet."; drawCaller("[data-meet-at]"); }
   } else if (f.matches("[data-new-objection-form]")) {
     e.preventDefault();
     const said = $("[data-new-objection]").value.trim();

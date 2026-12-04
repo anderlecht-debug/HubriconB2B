@@ -16,7 +16,9 @@ import { activityLog, columnsView, learningView, moneyView } from "../lib/forest
 import { forestPage, viewingStrip } from "../lib/forest_page.js";
 import { ownerPage } from "../lib/owner_page.js";
 import { hendersonViews } from "./owner-still.mjs";
-import { callerState, memoryCaller } from "../lib/caller_data.js";
+import { callerState, memoryCaller, saveCall } from "../lib/caller_data.js";
+import { meetTimes, personalise } from "../lib/meet.js";
+import { readFileSync } from "node:fs";
 
 /** An invented call list: five Dallas distributors and the calls already made today. */
 export async function inventedCaller() {
@@ -38,7 +40,10 @@ export async function inventedCaller() {
   ];
   const store = memoryCaller({ leads, attempts, settings: { callbackNumber: "2145550100", meetLink: "https://meet.google.com/abc-defg-hij" } });
   store.waiting = async () => 1340;
-  return callerState(store, { now: NOW });
+  const state = await callerState(store, { now: NOW });
+  // Rosa says yes: Meet booked at 2 this afternoon, OK to text ticked
+  const done = await saveCall(store, leads[0].id, { outcome: "meet_booked", step: 8, okToText: true, meet: { at: "2026-12-04T20:00:00.000Z", email: "rosa@example.com" } }, { now: NOW });
+  return { ...state, booked: done.booked };
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -126,6 +131,9 @@ const SHOTS = [
   { name: "desktop-caller", width: 1440, height: 900, room: "caller", ui: { step: 2, hit: [], timer: { mode: "on", label: "37:12", block: 2 } } },
   { name: "laptop-caller", width: 1280, height: 720, room: "caller", ui: { step: 6, hit: ["c"], timer: { mode: "on", label: "12:40", block: 2 } } },
   { name: "desktop-caller-objection", width: 1440, height: 900, room: "caller", ui: { step: 4, view: "objection", objection: "e", hit: ["e"], timer: { mode: "on", label: "08:03", block: 3 } } },
+  { name: "desktop-caller-meet", width: 1440, height: 900, room: "caller", ui: { step: 8, panel: "meet", timer: { mode: "on", label: "21:40", block: 2 } }, meetTimes: true },
+  { name: "desktop-caller-booked", width: 1440, height: 900, room: "caller", ui: { timer: { mode: "on", label: "19:02", block: 2 } }, booked: true },
+  { name: "desktop-demo", width: 1440, height: 1000, demo: true },
 ];
 
 function page(html, s) {
@@ -159,9 +167,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!only && !exe) { console.error("forest-still: no Chrome or Edge found; run with --pages for the pages only."); process.exit(1); }
   for (const s of SHOTS) {
     const w = s.phone ? s.width - 24 : Math.min(1120, s.width - 72 - 64);
+    const demo = s.demo ? personalise(JSON.parse(readFileSync(path.join(root, "assets", "demo-henderson.json"), "utf8")), { business: "Trinity Produce Co.", first: "Rosa", city: "Plano" }) : null;
+    const ui = { ...s.ui, ...(s.meetTimes ? { times: meetTimes(NOW, "America/Chicago") } : {}), ...(s.booked ? { booked: caller.booked } : {}) };
     const html = s.viewing
       ? `<div class="is-viewing">${viewingStrip(henderson.business)}${ownerPage(henderson, { room: "home", width: w, height: Math.round(w * 0.69) })}</div>`
-      : forestPage(view, { width: w, phone: s.phone, room: s.room ?? "forest", money, learning, log, push: "off", caller, callerUi: s.ui });
+      : s.demo ? `<div class="is-viewing is-demo"><p class="fo-demo-tag">SAMPLE DATA · ${demo.sample.city}</p>${ownerPage(demo, { room: "home", width: w, height: Math.round(w * 0.69) })}</div>`
+      : forestPage(view, { width: w, phone: s.phone, room: s.room ?? "forest", money, learning, log, push: "off", caller, callerUi: ui });
     const file = path.join(dir, `${s.name}.html`);
     writeFileSync(file, page(html, s));
     if (only) { console.log(file); continue; }
