@@ -473,7 +473,16 @@ Spec: sections 11, 10.6
 Checks:
 - [ ] Standing orders, and invoices and notifications to both sides, work
 - [ ] A buyer books from their ordering link, and the booking appears on the path
-Notes:
+Notes: split into 15a (booking from the ordering link) and 15b (standing orders, and invoices and notifications to both
+sides). 15a built 2026-12-04: under the usuals, quietly, "Book a time" offers the owner's booking types on the days and
+times lib/owner_audience.js buyerBookView opens (from the next day the cut-off allows to two weeks out, deliveries on the
+delivery days, the rest Monday to Friday, 6:00 AM to 4:00 PM on the half hour, never a slot already booked, at most four
+of the account's own ahead); POST /api/order { do: "book" } writes it by "buyer" for the signed link's own account, and
+any failure is the phone-number fallback. It stands on The Audience's path and day list, its stone names the buyer and
+their note, the owner moves or cancels it as their own, and it shows in the owner's feed as a BOOKING row, the way an
+order does. No new table (owner_bookings already has made_by). The distributor's email for a booking is 15b's. Stills:
+docs/review/order-book-phone.png, order-booked-phone.png, owner-desktop-audience-buyer.png and
+owner-phone-audience-buyer.png. The second check stays open with the first until 15b.
 
 ## 16. The tree's motion
 Status: failing
