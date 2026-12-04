@@ -2,6 +2,17 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 10a passing · Booking a Meet from the site
+Verified: lib/book.test.mjs 6 pass. /book offers up to six 20-minute Meets an hour or more out, today first, in
+  Hagen's zone, none within 20 minutes of a Meet already booked, drawn as The Audience's stones; Henderson
+  Supply's invented invoice export is read in the browser and only its totals and finds are sent, never a row;
+  a file under $12,000 a year gets the honest note and no booking; a booking writes the Meet (source site, the
+  two answers, the figures), a meet_booked event and Hagen's push at once, which names the range and opens the
+  same booked panel as a call's (/forest#meet=<id>), with the text prepared only when they said yes to it; a time
+  taken in between comes back with the open ones; five tries an hour per address. Still frames
+  docs/review/book-desktop.png and book-phone.png (node scripts/book-still.mjs). npm test 927 pass, 0 fail
+Next: 10b, See my numbers
+
 2026-12-04 · 9c passing, task 9 passing · Meet booked
 Verified: lib/meet.test.mjs 6 pass. The times offered are 2 and 4 this afternoon in the lead's time zone, or the
   next weekday's; booking one through the Forest's door writes the Meet, a meet_booked funnel event the Forest
