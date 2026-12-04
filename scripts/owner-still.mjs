@@ -60,7 +60,9 @@ export async function hendersonViews() {
   await handleArrival({ store: day2, clientId: "h", kind: "file", now: T0 });
   await runAgent({ store: day2, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });
   const calls = await view(new Date(T0.getTime() + 26 * 3600000), (x) => x, day2);
-  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls };
+  // an account's page: the slipping account, the tree zoomed in on its branch (task 7d)
+  const account = await view(T0, (x) => ({ ...x, account: golden.slipping.account }));
+  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account };
 }
 
 export const SHOTS = [
@@ -70,6 +72,8 @@ export const SHOTS = [
   { name: "phone-setup-mid", state: "setup-mid", width: 390, height: 1700, phone: true },
   { name: "desktop-calls", state: "calls", room: "calls", width: 1440, height: 1500 },
   { name: "phone-calls", state: "calls", room: "calls", width: 390, height: 2400, phone: true },
+  { name: "desktop-account", state: "account", room: "account", width: 1440, height: 1250 },
+  { name: "phone-account", state: "account", room: "account", width: 390, height: 2200, phone: true },
 ];
 
 function page(view, s) {

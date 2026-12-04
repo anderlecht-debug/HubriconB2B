@@ -2264,6 +2264,27 @@ html:not(.v-js) .segmented { display: none; }
   .ow-calls-grid { grid-template-columns: 1fr; }
   .ow-ev { margin-left: 0; }
 }
+/* The Accounts (section 10.4, task 7d): the branch across the upper half, three plain columns below. */
+.ow-account { max-width: var(--wide); margin: 0 auto; display: grid; gap: var(--s-4); }
+.ow-back { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 40px; color: var(--ink-2); text-decoration: none; font-size: var(--t-14); }
+.ow-back svg { width: 20px; height: 20px; }
+.ow-back:hover { color: var(--ink); }
+.ow-branch { margin: 0; display: grid; gap: var(--s-2); }
+.ow-branch svg { display: block; width: 100%; height: auto; }
+.tp-order, .tp-expected, .tp-acorn { cursor: pointer; }
+.tp-order:focus-visible, .tp-expected:focus-visible, .tp-acorn:focus-visible { outline: 1px solid var(--ink); }
+.ow-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); align-items: start; }
+.ow-cols > section { display: grid; gap: var(--s-3); min-width: 0; }
+.ow-see { margin: 0; font-size: var(--t-18); color: var(--ink); }
+.ow-facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3) var(--s-4); }
+.ow-fact dt { font: 11px / 1.2 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); }
+.ow-fact dd { margin: 4px 0 0; font: var(--display-weight) var(--t-20) / 1.2 var(--font-display); color: var(--ink); }
+.ow-fact dd.ow-money { color: var(--blue); }
+.ow-message { margin: 0; padding: var(--s-3) var(--s-4); background: var(--paper-3); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); color: var(--ink); }
+a.ow-yes { text-decoration: none; }
+@media (max-width: 760px) {
+  .ow-cols { grid-template-columns: 1fr; gap: var(--s-5); }
+}
 /* a room glides in when the owner moves to it (the app sets .is-gliding for one beat) */
 @media (prefers-reduced-motion: no-preference) {
   .ow.is-gliding .ow-main > section { animation: ow-glide 0.28s var(--ease-out); }
