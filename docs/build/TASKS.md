@@ -261,6 +261,31 @@ Status: failing
 Spec: section 12
 Checks:
 - [ ] Section 12's "Done means" list is true
+Notes: split on 2026-12-04 into 8a (the Forest's page and its door), 8b (the deeper views) and 8c (push to
+Hagen), one piece a pull request. It passes when all three do.
+
+## 8a. The Forest's page and its door
+Status: passing
+Spec: section 12
+Checks:
+- [x] The north star, the three figures, the forest of clients, alerts, today's calls and the activity tail, from the tables, on a desktop and a phone
+- [x] Founder-only, decided in the database, with two-factor; a non-founder account loads none of it
+- [x] Its own address (forest.hubricon.com), installs to a home screen, updates without a refresh
+- [x] Every client and every alert one tap away: a tree opens that client's own screens, read-only
+Notes: Today's calls read "—" until the caller (task 9) writes them; Start calling is drawn disabled.
+
+## 8b. The Forest's deeper views
+Status: failing
+Spec: section 12 (deeper views; the page's three columns)
+Checks:
+- [ ] The activity log, searchable; Money; Learning; the Attack, Defense and Infrastructure columns
+Notes:
+
+## 8c. Push to Hagen
+Status: failing
+Spec: section 12 (push notifications to Hagen)
+Checks:
+- [ ] A Meet booked, a card saved, a first $1,000, a broken connection, the ordering fallback and a pause or cancel each reach Hagen's devices, in test mode
 Notes:
 
 ## 9. List engine and caller dashboard

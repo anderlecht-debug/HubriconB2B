@@ -308,8 +308,9 @@ test("one action on the home page and in the bar: every button says \"See my num
     assert.ok(read(file).includes("<main>"), `${path} is a page`);
   }
   assert.match(tabs, /href="\/learn"[^>]*>Education/);
-  // no redirect may stand in front of a page the build writes (Vercel runs redirects first)
-  const sources = new Set(JSON.parse(read("vercel.json")).redirects.map((r) => r.source));
+  // no redirect may stand in front of a page the build writes (Vercel runs redirects first); one held
+  // to another host (forest.hubricon.com's "/" is the Forest) never runs on www.hubricon.com
+  const sources = new Set(JSON.parse(read("vercel.json")).redirects.filter((r) => !r.has?.some((h) => h.type === "host" && !/^(www\.)?hubricon\.com$/.test(h.value))).map((r) => r.source));
   for (const page of PAGES) {
     const url = "/" + page.file.replace(/(^|\/)index\.html$/, "").replace(/\.html$/, "");
     assert.ok(!sources.has(url.replace(/\/$/, "") || "/"), `${url}: a redirect would hide this page`);
@@ -367,7 +368,7 @@ test("the proof has its own page and the home page opens it; the sitemap and rob
   assert.match(html, /<a class="nav-tab" href="\/case-study">Proof<\/a>/, "the bar opens the whole study");
   const map = read("sitemap.xml");
   for (const p of ["/", "/case-study", "/how-it-works", "/offer", "/learn", "/learn/capital-and-cash", "/verify", "/manifesto"]) assert.ok(map.includes(`<loc>https://www.hubricon.com${p}</loc>`), `sitemap: ${p}`);
-  for (const p of ["/app", "/portal", "/apply", "/call", "/intake", "/welcome"]) assert.ok(!map.includes(`hubricon.com${p}<`), `sitemap leaves out ${p}`);
+  for (const p of ["/app", "/forest", "/portal", "/apply", "/call", "/intake", "/welcome"]) assert.ok(!map.includes(`hubricon.com${p}<`), `sitemap leaves out ${p}`);
   const robots = read("robots.txt");
   assert.match(robots, /Sitemap: https:\/\/www\.hubricon\.com\/sitemap\.xml/);
   assert.match(robots, /Disallow: \/app/);

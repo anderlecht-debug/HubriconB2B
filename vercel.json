@@ -24,6 +24,12 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "forest.hubricon.com" }],
+      "destination": "/forest",
+      "permanent": false
+    },
+    {
       "source": "/portal",
       "destination": "/app",
       "permanent": false
