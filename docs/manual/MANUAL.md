@@ -396,7 +396,8 @@ phone, and only if they agreed to a text.
 The screen you share on the Meet: the finished owner app on Henderson Supply's sample data,
 with the prospect's company name and city on it and a "SAMPLE DATA" tag always visible. A
 presenter strip that only you see shows the step, the minutes left, the next line and the
-fields to type their answers into. Part 8 walks through it.
+fields to type their answers into. Part 8 walks through it, and `DEMO.md` beside this file
+shows it screen by screen.
 
 ---
 
@@ -781,13 +782,19 @@ three or four times, and a no in that moment means there is something still to l
 
 ### If the answer is yes: setup on the call
 
-About two minutes, and you stay on the line for all of it:
+A few minutes, and you stay on the line for all of it:
 
-1. They save the card on Stripe's page. $0.
-2. **01 Your sales:** they drop the invoice export. This is the only file required.
-3. **02 Your bank:** a statement, if they have one to hand.
-4. **03 Your rules:** the house rules, with the defaults filled in.
-5. "Open my tree."
+1. On hubricon.com/start they drop their export, if they have not yet, and press "Save my
+   card. $0 today." The button is on the page their file opens.
+2. They save the card on Stripe's page. $0.
+3. They open hubricon.com/app and sign in with the email they gave Stripe: a sign-in link
+   arrives in that inbox.
+4. **01 Your sales:** they drop the invoice export again. This is the only file required.
+5. **02 Your bank:** a statement, if they have one to hand.
+6. **03 Your rules:** the house rules, with the defaults filled in.
+7. "Open my tree."
+
+`DEMO.md`, section 6, has this path in full and what to rehearse before the first Meet.
 
 Before you hang up, tell them what happens next: the first calls appear within a day, each
 waits 24 hours for a "Stop this", and they will get an alert.
