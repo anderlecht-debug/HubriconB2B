@@ -507,11 +507,19 @@ order-standing-done-phone.png, order-standing-new-phone.png, order-standing-stop
 order-invoice-phone.png, owner-desktop-wiring-standing.png and owner-phone-wiring-standing.png.
 
 ## 16. The tree's motion
-Status: blocked
+Status: failing
 Spec: section 10.2
 Checks:
-- [ ] Starts only when HAGEN.md shows the still frame approved
+- [x] Starts only when HAGEN.md shows the still frame approved
 - [ ] Every animation in the motion table plays on its real event; the reduced-motion version works
-Notes: blocked 2026-12-04 on its own first check: the still frame waits for Hagen's "go" in HAGEN.md (the
-tapestry stills, retaken that day with the readability fix, #111). Nothing was tried, so the three attempts are
-untouched; it starts the moment the item is ticked.
+Notes: unblocked 2026-12-04, Hagen: "go on the still frame, build 16". Split in two: 16a, the at-rest pulse
+up the trunk, the zoom glide and the reduced-motion version; 16b, the five event animations (new order, slips,
+lost, won back, takeover) on their real events.
+16a built 2026-12-04 (attempt 1): a faint blue pulse rises from the money roots up the trunk every 6 s, drawn by
+lib/tree.js (the tp-rise group) and played by CSS only once the script makes the tree live (lib/motion.js
+breathe), paused in a hidden tab, on the owner app, the home sample tree and the demo; the top-bar Hubris ring
+breathes every 4 s. Every camera move is lib/motion.js glide, 0.5 s on --ease-out, shared by the owner app
+(assets/owner-tree.js), home-tree.js and the demo. The owner tree had no zoom ("Use" was not built), so it now has
+scroll and pinch zoom, a drag when zoomed in, + and −, "The whole tree" and "Go to an account". For less motion
+nothing travels and every glide is a cut. Tests: lib/motion.test.mjs and lib/tree.test.mjs; frames from
+`node scripts/owner-still.mjs --motion`. The second check stays open until 16b plays the five events.

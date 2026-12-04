@@ -13,6 +13,7 @@ import { meetTimes, personalise } from "/lib/meet.js";
 import { ownerPage } from "/lib/owner_page.js";
 import { BEATS, answersOf, figuresFor, move, sayFor } from "/lib/demo.js";
 import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
+import { breathe, calmNow, glide } from "/lib/motion.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
 const SUPABASE_KEY = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
@@ -455,7 +456,7 @@ async function openDemo(id) {
 // opened late or reloaded picks it up; the answers reach the Forest only when he saves them.
 let talk = null, channel = null, glided = -1;
 const TALK_KEY = (id) => `hubricon_demo_${id}`;
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const calm = calmNow();
 function joinTalk(id) {
   try { talk = JSON.parse(localStorage.getItem(TALK_KEY(id))); } catch { talk = null; }
   if (!talk || !Number.isInteger(talk.pos)) talk = { pos: 0, startedAt: Date.now(), answers: {}, saved: "" };
@@ -499,29 +500,28 @@ function drawDemo({ quiet = false } = {}) {
     $("#app").innerHTML = `<div class="is-viewing is-demo">${tag}${ownerPage(v, { room, ...sizes() })}</div>`;
   } else {
     $("#app").innerHTML = demoStage(talk.pos, demoCtx());
-    glide();
+    glideIn();
     // the rosette is drawn whole; with motion allowed, its blue thread is wound in after the ink
     if (!quiet) $("[data-rosette]")?.classList.add("is-live");
   }
+  // the sample's tree and its Hubris pulse breathe at rest, as they do in the owner's own app (task 16a)
+  breathe($("#app [data-tree]"), { calm });
+  breathe($("#app .ow-pulse"), { calm });
   for (const el of $("#app").querySelectorAll(".ow-main :is(button, input, select, textarea)")) el.disabled = true;
   document.title = `${v.sample.business} · Hubricon`;
 }
 /** The reveal's second beat: the camera glides from the whole tree to the frayed branch, once per arrival. */
-function glide() {
+function glideIn() {
   const fig = $("[data-glide]");
   if (!fig) { glided = -1; return; }
   const svg = fig.querySelector("svg"), to = fig.dataset.to?.split(" ").map(Number);
   if (!svg || !to) return;
+  breathe(fig, { calm });
   if (calm || glided === talk.pos) { svg.setAttribute("viewBox", to.join(" ")); return; }
   glided = talk.pos;
-  const from = [0, 0, Number(fig.dataset.w), Number(fig.dataset.h)], t0 = performance.now(), MS = 1400;
-  svg.setAttribute("viewBox", from.join(" "));
-  const step = (now) => {
-    const u = Math.min(1, (now - t0) / MS), e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
-    svg.setAttribute("viewBox", from.map((a, i) => Math.round((a + (to[i] - a) * e) * 10) / 10).join(" "));
-    if (u < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+  // from the whole tree to the branch, with the owner app's own glide (lib/motion.js)
+  svg.setAttribute("viewBox", `0 0 ${fig.dataset.w} ${fig.dataset.h}`);
+  glide(svg, to, { calm });
 }
 // the presenter's typing reaches the shared screen as it is typed, and its clock ticks
 document.addEventListener("input", (e) => {

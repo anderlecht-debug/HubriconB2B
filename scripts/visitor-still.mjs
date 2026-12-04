@@ -230,7 +230,9 @@ export function serve({ plain = false } = {}) {
       // a lesson opens from the address's "#", before the page's first script reads it
       const lesson = pg.hash ? `<script>history.replaceState(null, "", "#${pg.hash}");</script>` : "";
       // the ordering page's bar is fixed to the window, so it is pinned to the shot's width too
-      const pin = (w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }\n.or-bar { right: auto; width: ${w}px; box-sizing: border-box; }\n${await narrowRules(w)}</style>` : "") + hash;
+      // the tree's pulse at rest (task 16a) is held where it is drawn, off its path, so every still is the same picture
+      const still = `<style>.tp-rise path, .ow-pulse::after { animation: none !important; }</style>`;
+      const pin = still + (w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }\n.or-bar { right: auto; width: ${w}px; box-sizing: border-box; }\n${await narrowRules(w)}</style>` : "") + hash;
       const html = (await readFile(path.join(root, pg.file), "utf8")).replace("<head>", `<head>${lesson}`).replace("</head>", `${pin}</head>`)
         .replace("</body>", `<script type="module">\n${pg.visitor}\n</script>\n</body>`);
       res.writeHead(200, { "content-type": "text/html" });
@@ -267,7 +269,7 @@ export async function narrowRules(w, sheets = ["assets/hubricon.css", "assets/le
 }
 
 /** A page in a headless browser, over the DevTools protocol: send a command, wait for an event. */
-function devtools(url) {
+export function devtools(url) {
   const ws = new WebSocket(url);
   let next = 0;
   const waiting = new Map(), listeners = new Set();

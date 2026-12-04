@@ -2318,6 +2318,49 @@ a.ow-yes { text-decoration: none; }
   .ow-pulse.is-reading i { animation: ow-reading 1.4s var(--ease-out) infinite alternate; }
 }
 @keyframes ow-reading { from { transform: scale(0.7); } to { transform: scale(1); } }
+/* The tree at rest (SPEC section 10.2's motion table, task 16a). A faint blue pulse rises from the roots that
+   bring money in, then up the trunk, once every --tp-rise (6 s, written on the drawing by lib/tree.js); the
+   Hubris pulse in the top bar breathes its ring outward and lets it fade. Both play only once the script has
+   made the figure live (lib/motion.js breathe), pause in a hidden tab, and never play for anyone who asked for
+   less motion: the drawing at rest is the whole tree, and the dash waits off its path. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-live .tp-rise-root { animation: tp-rise-root var(--tp-rise, 6s) linear infinite; }
+  .is-live .tp-rise-trunk { animation: tp-rise-trunk var(--tp-rise, 6s) linear infinite; }
+  .is-live.is-paused .tp-rise path { animation-play-state: paused; }
+  .ow-pulse.is-live::after {
+    content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--blue);
+    animation: ow-breathe 4s var(--ease-out) infinite;
+  }
+  .ow-pulse.is-live.is-paused::after { animation-play-state: paused; }
+}
+@keyframes tp-rise-root { 0% { stroke-dashoffset: 18; } 40%, 100% { stroke-dashoffset: -102; } }
+@keyframes tp-rise-trunk { 0%, 38% { stroke-dashoffset: 18; } 92%, 100% { stroke-dashoffset: -102; } }
+@keyframes ow-breathe { from { transform: scale(1); border-color: color-mix(in srgb, var(--blue) 60%, transparent); } 55%, to { transform: scale(2.2); border-color: transparent; } }
+/* The camera on Home (section 10.2, Use): go to an account by name, closer, farther, and one tap back to the whole
+   tree. Scroll or pinch on the tree zooms; zoomed in, a drag moves the camera instead of the page. */
+.ow-cam { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-3); }
+.ow-find { display: flex; align-items: center; gap: var(--s-2); }
+.ow-find label { font: 11px / 1.2 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); }
+.ow-find input {
+  width: 220px; min-height: 36px; padding: 0 var(--s-3); font: var(--t-14) / 1 var(--font); color: var(--ink);
+  background: var(--paper); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius);
+}
+.ow-find input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.ow-zoom { display: flex; align-items: center; gap: var(--s-2); }
+.ow-cam .ow-said { flex: 1 1 100%; min-height: 0; }
+.ow-cam .ow-said:empty { display: none; }
+.ow-cam button {
+  min-width: 36px; min-height: 36px; padding: 0 var(--s-3); font: var(--t-14) / 1 var(--font); color: var(--ink);
+  background: var(--paper); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); cursor: pointer;
+}
+.ow-cam button:hover { border-color: var(--ink-3); }
+.ow-cam button:disabled { color: var(--ink-4); cursor: default; }
+.ow-tree svg { touch-action: pan-y; }
+.ow-tree.is-zoomed svg { touch-action: none; cursor: grab; }
+@media (max-width: 760px) {
+  .ow-find { flex: 1 1 100%; }
+  .ow-find input { flex: 1 1 auto; width: auto; min-width: 0; }
+}
 /* The Hubricon band (SPEC section 9.3): one fixed border of fine interlocking waves about 8px wide, in
    ink, like a certificate's edge. Only around the big number, the exported Record and invoices. */
 .hb-band {
