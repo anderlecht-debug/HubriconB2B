@@ -2,6 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 8c passing, and with it 8 · Push to Hagen
+Verified: lib/founder_push.test.mjs 7 pass on an invented book of three clients on a fixed day (the
+  seven alerts of the last two days are built from rows that already exist: a Meet booked, a card saved,
+  the ordering fallback, a pause, a cancel, a broken run from the agent's outbox, and the landed call that
+  carried a client past $1,000 proven, once; each reaches both of Hagen's invented devices in test mode,
+  sealed so only that browser opens it, oldest first, with no [TEST] prefix since they are his; a second
+  pass sends nothing; a device the push service says is gone is forgotten and the alert comes by email to
+  FOUNDER_EMAIL; with neither, it waits for the next pass; /api/forest turns a device's alerts on and
+  off for Hagen alone and still refuses every other write; an arrival tells Hagen even when the run
+  broke); npm test 902 pass, 0 fail. Still docs/review/forest-desktop.png shows the switch under ALERTS
+Next: 9, the list engine and caller dashboard
+
 2026-12-04 · 8b passing · The Forest's deeper views
 Verified: lib/forest_rooms.test.mjs 8 pass on an invented business on a fixed day (Attack counts the
   accounts saved and won back and sums cross-sell landed this month; Defense counts the leaks sealed and

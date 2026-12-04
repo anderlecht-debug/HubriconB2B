@@ -257,10 +257,10 @@ Notes: scripts/client-surfaces.test.mjs stays: it holds the sign-in email, welco
 email, which are all still served; none of it reads portal.html (docs/build/DECISIONS.md).
 
 ## 8. The Forest
-Status: failing
+Status: passing
 Spec: section 12
 Checks:
-- [ ] Section 12's "Done means" list is true
+- [x] Section 12's "Done means" list is true
 Notes: split on 2026-12-04 into 8a (the Forest's page and its door), 8b (the deeper views) and 8c (push to
 Hagen), one piece a pull request. It passes when all three do.
 
@@ -283,11 +283,12 @@ Notes: Learning, the pipeline's first two stages and the ordering-page figures r
 that tasks 9, 10 and 11 write (lib/forest_rooms.js names them); until then each says what will show there.
 
 ## 8c. Push to Hagen
-Status: failing
+Status: passing
 Spec: section 12 (push notifications to Hagen)
 Checks:
-- [ ] A Meet booked, a card saved, a first $1,000, a broken connection, the ordering fallback and a pause or cancel each reach Hagen's devices, in test mode
-Notes:
+- [x] A Meet booked, a card saved, a first $1,000, a broken connection, the ordering fallback and a pause or cancel each reach Hagen's devices, in test mode
+Notes: a Meet booked (task 9 writes meet_booked) and the ordering fallback (task 11 writes ordering_fallback)
+are read from funnel_events kinds those tasks write; the alert is built and tested on invented rows.
 
 ## 9. List engine and caller dashboard
 Status: failing

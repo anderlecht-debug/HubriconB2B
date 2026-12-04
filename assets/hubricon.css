@@ -2501,6 +2501,10 @@ a.ow-yes { text-decoration: none; }
 .fo-alert p { margin: 0; font-size: var(--t-14); color: var(--ink); }
 .fo-fix { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--s-3); font: var(--strong) var(--t-14) / 1 var(--font); color: var(--ink); text-decoration: none; border: 1px solid var(--rule-2); border-radius: var(--radius); }
 .fo-fix:hover { border-color: var(--ink); }
+button.fo-fix { background: none; cursor: pointer; }
+button.fo-fix:disabled { opacity: 0.35; cursor: default; }
+.fo-push { display: grid; gap: var(--s-2); justify-items: start; width: 100%; padding-top: var(--s-3); border-top: var(--line-hair) solid var(--rule); }
+.fo-push[hidden] { display: none; }
 .fo-calls { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); width: 100%; }
 .fo-calls dt { font: 10px / 1.2 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
 .fo-calls dd { margin: 2px 0 0; font: var(--display-weight) var(--t-24) / 1 var(--font-display); color: var(--ink); }

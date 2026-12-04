@@ -133,7 +133,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const w = s.phone ? s.width - 24 : Math.min(1120, s.width - 72 - 64);
     const html = s.viewing
       ? `<div class="is-viewing">${viewingStrip(henderson.business)}${ownerPage(henderson, { room: "home", width: w, height: Math.round(w * 0.69) })}</div>`
-      : forestPage(view, { width: w, phone: s.phone, room: s.room ?? "forest", money, learning, log });
+      : forestPage(view, { width: w, phone: s.phone, room: s.room ?? "forest", money, learning, log, push: "off" });
     const file = path.join(dir, `${s.name}.html`);
     writeFileSync(file, page(html, s));
     if (only) { console.log(file); continue; }

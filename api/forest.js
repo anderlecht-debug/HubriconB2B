@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import Stripe from "stripe";
 import { supabaseStore } from "../lib/agent_store.js";
 import { forestRows, logRows, moneyRows } from "../lib/forest_data.js";
+import { supabaseFounderStore } from "../lib/founder_push.js";
 import { handleForest } from "../lib/forest_route.js";
 import { stripeKey } from "../lib/test_mode.js";
 
@@ -23,7 +24,8 @@ const deps = () => {
   };
   const sk = stripeKey(process.env);
   return { env: process.env, access, rows: (now) => forestRows(db, { now, stripe: sk ? new Stripe(sk) : null }),
-    money: (now) => moneyRows(db, { now }), log: (now) => logRows(db, { now }), makeStore: () => supabaseStore(db) };
+    money: (now) => moneyRows(db, { now }), log: (now) => logRows(db, { now }), makeStore: () => supabaseStore(db),
+    devices: supabaseFounderStore(db) };
 };
 export const GET = (request) => handleForest(request, deps());
 export const POST = (request) => handleForest(request, deps());
