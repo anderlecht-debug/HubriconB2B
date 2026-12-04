@@ -260,8 +260,10 @@ test("nothing leaves the browser before payment: no file, no row and no typed pr
   assert.ok(afterPay, "assets/start.js has the after-payment marker");
   const fetches = [...beforePay.matchAll(/fetch\(([^,]*?)(?:,|\)\.then)/g)].map(([, a]) => a.trim());
   assert.deepEqual(fetches, ['"/ratecard.json"', '"/api/book"', '"/api/book"', '"/api/checkout"', "`/api/checkout-session?session_id=${encodeURIComponent(id)}`"]);
-  // section 14.2: the two notes to /api/book carry the figures Hubris found (lib/found.js), never the rows
-  assert.match(beforePay, /const body = dropNotice\(foundM, \{ phone: \$\("drop-phone"\)\.value, okToText: \$\("drop-ok"\)\.checked \}\);\s*fetch\("\/api\/book", \{ method: "POST", headers: \{ "content-type": "application\/json" \}, body: JSON\.stringify\(body\) \}\)/);
+  // section 14.2: the two notes to /api/book carry the figures Hubris found (lib/found.js), never the rows; a page
+  // opened from a Meet's own file link sends its token back as it came, and nothing else from the address
+  assert.match(beforePay, /const meetToken = params\.get\("meet"\);/);
+  assert.match(beforePay, /const body = dropNotice\(foundM, \{ phone: \$\("drop-phone"\)\.value, okToText: \$\("drop-ok"\)\.checked, meet: meetToken \}\);\s*fetch\("\/api\/book", \{ method: "POST", headers: \{ "content-type": "application\/json" \}, body: JSON\.stringify\(body\) \}\)/);
   assert.match(beforePay, /const booking = \{ at: walkAt, figures: foundM\.kept, /);
   assert.match(beforePay, /body: JSON\.stringify\(booking\) \}\)/);
   assert.match(beforePay, /if \(told === key \|\| !foundM\) return;/, "one note per file");

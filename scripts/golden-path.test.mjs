@@ -21,11 +21,13 @@ import { PREFIX, FIXED_DAY, build } from "./fixtures/henderson/make.mjs";
 import { memoryCaller } from "../lib/caller_data.js";
 import { handleForest } from "../lib/forest_route.js";
 import { personalise, EXPORT_LINK } from "../lib/meet.js";
-import { DISCOVERY } from "../lib/demo.js";
+import { DISCOVERY, figuresFor } from "../lib/demo.js";
 import { ownerPage } from "../lib/owner_page.js";
 import { importBills, importInvoices } from "../lib/importer.js";
 import { readStatement } from "../lib/bank.js";
-import { foundModel } from "../lib/found.js";
+import { dropNotice, foundModel } from "../lib/found.js";
+import { handleBook } from "../lib/book.js";
+import { meetSecret, readMeetToken } from "../lib/meet_token.js";
 import { ENV as CARD_ENV, fakeDb, fakeResend, paidSession } from "../lib/checkout_fakes.mjs";
 import { provisionSelfServe } from "../lib/provision.js";
 import { memoryStore } from "../lib/agent_store.js";
@@ -98,7 +100,7 @@ async function hagenHears() {
   return [...founder.claimed.entries()].filter(([k]) => !before.has(k)).map(([, c]) => c.title);
 }
 
-let clientId = null, joeLink = null;
+let clientId = null, joeLink = null, booked = null;
 const step = (n, name, fn) => test(`golden path ${n}. ${name}`, fn);
 
 test("the golden path runs in test mode, on invented businesses", () => {
@@ -125,11 +127,13 @@ step(2, "Meet booked creates the invite, prepares the file link, and fills the d
   const res = await forest({ call: { lead: "00000000-0000-4000-8000-0000000000a1", outcome: "meet_booked", step: 8, okToText: true,
     meet: { at: MEET, email: `${LEAD.owner_first.toLowerCase()}@${LEAD.domain}` } } });
   assert.equal(res.status, 200);
-  const { booked } = await res.json();
+  ({ booked } = await res.json());
   assert.match(booked.invite.ics, /DTSTART:20261130T200000Z/);
   assert.match(booked.invite.google, /meet\.google\.com%2Fabc-defg-hij|meet\.google\.com\/abc-defg-hij/);
   assert.ok(booked.message.text.includes(MEET_LINK), "the Meet link, in the text Hagen sends");
   assert.ok(booked.message.text.includes(EXPORT_LINK.replace("https://", "")), "and the link the export is dropped on");
+  assert.ok(booked.message.text.includes(booked.message.fileLink) && new URL(booked.message.fileLink).searchParams.get("meet"), "the Meet's own, so a file dropped on it fills this demo");
+  assert.ok(!booked.message.fileLink.includes(booked.meet.id), "its id sealed, never shown");
   const { demo } = await (await forest(null, `?demo=${booked.meet.id}`)).json();
   assert.equal(demo.business, LEAD.business);
   assert.equal(demo.city, LEAD.city);
@@ -142,7 +146,7 @@ step(2, "Meet booked creates the invite, prepares the file link, and fills the d
   assert.deepEqual(await hagenHears(), ["A Meet was booked"]);
 });
 
-step(3, "a sample invoice export dropped on See my numbers returns a stacked yearly total and ranked finds within seconds", () => {
+step(3, "a sample invoice export dropped on See my numbers returns a stacked yearly total and ranked finds within seconds, and the Meet's demo shows them", async () => {
   world.now = DROP;
   const started = performance.now();
   const m = foundModel(importInvoices(files[`${PREFIX}invoice-lines.csv`]).rows, { file: "invoices.csv" });
@@ -151,6 +155,15 @@ step(3, "a sample invoice export dropped on See my numbers returns a stacked yea
   assert.equal(m.clears, true);
   assert.match(m.total, /^\$[\d,]+ to \$[\d,]+ a year$/, "one stacked yearly range");
   assert.ok(m.top.length === 3 && m.count > 3, "the biggest finds first, then the rest");
+  // dropped on the Meet's own file link: the page's figures go onto that Meet, and its demo shows them as theirs
+  const token = new URL(booked.message.fileLink).searchParams.get("meet");
+  const res = await handleBook(new Request("https://www.hubricon.com/api/book", { method: "POST", body: JSON.stringify(dropNotice(m, { meet: token })) }),
+    { store: world.caller, now: () => world.now, ip: "192.0.2.30", meetOf: (t, now) => readMeetToken(meetSecret(ENV), t, { now }) });
+  assert.equal(res.status, 200);
+  const { demo } = await (await forest(null, `?demo=${booked.meet.id}`)).json();
+  assert.deepEqual(demo.figures, m.kept, "the totals and the finds, never a row");
+  assert.equal(figuresFor(demo, null).own, true);
+  assert.deepEqual(await hagenHears(), ["A file was dropped"]);
 });
 
 step(4, "owner setup completes, roots appear on the tree, and the first-run finds show", async () => {
@@ -324,6 +337,6 @@ step(8, "the Forest shows all of it, and Hagen receives the push notifications",
   assert.ok(events.some((e) => e.kind === "order_placed"), "the order reached the Forest's funnel");
   // every alert reached Hagen's phone in its moment, each once
   const heard = [...founder.claimed.values()].map((c) => c.title);
-  assert.deepEqual(heard, ["A Meet was booked", "A card was saved", "First $1,000 proven"]);
+  assert.deepEqual(heard, ["A Meet was booked", "A file was dropped", "A card was saved", "First $1,000 proven"]);
   assert.equal(new Set(heard).size, heard.length);
 });

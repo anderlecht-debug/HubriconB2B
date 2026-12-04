@@ -2,6 +2,33 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 10 fix · A Meet booked on a call shows the prospect's own figures
+The gap (an audit of section 14's "Done means"): a Meet booked from the caller had the prospect's name and city, but
+  its demo always showed the sample's figures, because the file link Hagen texts was a bare /start, so a file
+  dropped there was never tied to the Meet. Now the link is the Meet's own, https://hubricon.com/start?meet=<token>
+  (lib/meet_token.js): the Meet's id and the day the link stops (a week after the Meet), sealed with AES-256-GCM
+  under a key derived from CHECKOUT_TOKEN_SECRET, so the id never shows in the link and a changed, made-up or expired
+  token opens nothing. /start (assets/start.js) reads ?meet= and sends it back, as it came, with the drop notice it
+  already sends (lib/found.js dropNotice), adding the figures it already shows the visitor (keptOf: the stacked
+  total, the cost of waiting and the finds, never a row). POST /api/book opens the token (lib/book.js dropAnswer,
+  given meetOf by api/book.js, since book.js also runs in the browser) and writes the figures onto that Meet's
+  existing public.meets.figures column and no other; a token that does not open is ignored and the drop is noted as
+  before. The demo (lib/demo.js figuresFor, unchanged) then shows them under "FOUND IN THE FILE YOU SENT", and the
+  strip says "Their own file"; without a drop it still shows the sample's under "FOUND IN THE SAMPLE FILE". The
+  caller's booked panel shows the text with the Meet's own link to copy and says the link is this Meet's, shows the
+  range under THEIR FILE, BEFORE THE CALL once a file lands, and Hagen's drop alert opens that Meet's panel. Without
+  CHECKOUT_TOKEN_SECRET the text carries the bare /start, as before. No migration, and no new setting.
+Verified: npm test 1084 pass, 0 fail, 3 skipped. lib/meet_token.test.mjs (5 new, each failing on the code before it,
+  where lib/meet_token.js did not exist): the link round-trips and shows no raw id; a flipped character, another
+  secret, a wrong length or a day past the week opens nothing; the text carries the Meet's own link; a forged token
+  writes nothing; the drop with the token writes the figures to that Meet and not to a second one; the demo of that
+  Meet shows them as theirs, and before the drop the sample's, labelled as the sample's; /start without the
+  parameter sends what it sent before. Golden path step 2 checks the link is the Meet's own and its id sealed;
+  step 3 drops Henderson's invented export on it and the Meet's demo shows the figures, and Hagen hears "A file was
+  dropped" (step 8's list of alerts gains it). scripts/start-page.test.mjs holds the token in the drop notice. The
+  hand-off files did not change.
+Next: the other task 10 fix still owed, measuring the minute on /start; then task 16, the tree's motion
+
 2026-12-04 · 15b built · Standing orders, and the buyer's confirmation, invoice and receipts; task 15 passing
 Verified: npm test 1079 pass, 0 fail, 3 skipped (lib/standing.test.mjs 9 new and lib/standing_route.test.mjs 14 new,
   each failing on the code before it: neither lib/standing.js nor lib/order_place.js existed). From the done screen,
