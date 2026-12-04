@@ -334,6 +334,49 @@ Status: failing
 Spec: sections 14.1 to 14.4
 Checks:
 - [ ] Section 14's "Done means" list is true, apart from the course
+Notes: split into 10a to 10e, booking first because the home page and /start both open it.
+
+## 10a. Booking a Meet from the site
+Status: passing
+Spec: section 14.3
+Checks:
+- [x] /book: the visitor picks a time, drops their export, answers the two questions, and Hubris runs on the file before the call
+- [x] A file under the $12,000 bar gets the honest note and no booking
+- [x] The booking reaches Hagen at once with the number, and opens the same booked panel as a Meet booked on a call
+Notes: the open times are The Audience's stepping stones (drawPath); the file is read in the visitor's browser and
+only lib/book.js keptOf's figures are sent; migration 8 adds source, the two answers, the figures and ok_to_text to
+public.meets. Hagen's push opens /forest#meet=<id>.
+
+## 10b. See my numbers
+Status: failing
+Spec: section 14.2
+Checks:
+- [ ] The invoice export leads on /start, and its result changes in place as section 14.2 lays it out
+- [ ] "Walk me through it" offers today's Meet times; a file under the bar gets no booking offer
+- [ ] A drop reaches Hagen at once, with a follow-up message prepared
+Notes:
+
+## 10c. Home page
+Status: failing
+Spec: section 14.1
+Checks:
+- [ ] The headline, the line under it, the live sample tree of Henderson Supply, "See my numbers →" and "Book a Meet", and the closing blue band
+- [ ] scripts/build-pages.test.mjs and scripts/site-blocks.test.mjs hold the new page; CLAUDE.md and BRAND.md say it
+Notes:
+
+## 10d. Demo mode
+Status: failing
+Spec: section 14.4
+Checks:
+- [ ] The presenter strip: the six steps, minutes left, the next line, the discovery fields; arrow keys move between steps
+- [ ] Each step puts its one thing on the shared screen, with the prospect's own file figures when they booked from the site
+Notes:
+
+## 10e. Legal pages
+Status: failing
+Spec: section 14 ("Legal pages change with the offer")
+Checks:
+- [ ] terms.html, privacy.html and your-data.html say the distributor offer; scripts/legal-pages.test.mjs holds them
 Notes:
 
 ## 11. Buyer ordering page, part one

@@ -2666,3 +2666,36 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
   .fo-months li { grid-template-columns: 2.5rem minmax(0, 1fr); }
   .fo-bar-v { grid-column: 2; }
 }
+
+/* ------------------------------------------------------------------ /book (task 10a) ----
+   Booking a Meet from the site (docs/build/SPEC.md section 14.3): The Audience's path, its stones the
+   open times; the dropped file's range in the blue; two questions and who to meet. */
+.bk { padding-bottom: var(--s-8); }
+.bk-intro { padding-bottom: var(--s-5); }
+.bk-form { display: grid; gap: var(--s-7); max-width: 1040px; }
+.bk-step { display: grid; gap: var(--s-4); }
+#bk-rest { display: grid; gap: var(--s-7); }
+.bk-step > .fig-k { margin: 0; }
+.bk-path { min-height: 120px; }
+.bk-path .au-stone.is-lit path:first-of-type { fill: var(--paper-2); }
+.bk-times { display: flex; flex-wrap: wrap; gap: var(--s-2); border: 0; padding: 0; margin: 0; }
+.bk-times legend { width: 100%; margin-bottom: var(--s-2); }
+.bk-time { display: inline-flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); cursor: pointer; font-family: var(--font-display); }
+.bk-time:has(input:checked) { border-color: var(--ink); background: var(--paper-2); }
+.bk-found { display: grid; gap: var(--s-3); padding: var(--s-5); background: var(--paper-3); border: 1px solid var(--rule); border-radius: var(--radius); }
+.bk-found p { margin: 0; }
+.bk-total { font: var(--display-weight) var(--t-display-s) / 1.1 var(--font-display); }
+.bk-finds { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.bk-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--rule); }
+.bk-find .fig-k { grid-column: 1 / -1; margin: 0; }
+.bk-who { font: var(--display-weight) var(--t-20) / 1.2 var(--font-display); }
+.bk-why { grid-column: 1; color: var(--ink-2); }
+.bk-range { grid-column: 2; grid-row: 2 / span 2; align-self: center; white-space: nowrap; }
+.bk-fields { display: grid; gap: var(--s-4); max-width: 40rem; }
+.bk-field { display: grid; gap: var(--s-1); }
+.bk-field input { min-height: 48px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); font: inherit; color: var(--ink); }
+.bk-check { display: flex; gap: var(--s-2); align-items: center; }
+.bk-hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.bk-go { display: grid; gap: var(--s-3); justify-items: start; }
+@media (max-width: 640px) { .bk-find { grid-template-columns: minmax(0, 1fr); } .bk-range { grid-column: 1; grid-row: auto; } }
+@media (min-width: 760px) { .bk-fields { grid-template-columns: 1fr 1fr; max-width: none; } .bk-check { grid-column: 1 / -1; } }

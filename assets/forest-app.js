@@ -122,6 +122,8 @@ const here = () => {
   if (ROOMS.includes(raw)) return { forestRoom: raw, client: null };
   const h = new URLSearchParams(raw);
   if (h.get("demo")) return { forestRoom: "demo", client: null, demo: h.get("demo"), room: h.get("room") || "home" };
+  // #meet=<Meet>: a Meet booked on a call or on the site, opened from Hagen's alert (task 10a)
+  if (h.get("meet")) return { forestRoom: "meet", client: null, meet: h.get("meet") };
   return { forestRoom: "forest", client: h.get("client"), room: h.get("room") || "home", account: h.get("account") };
 };
 function sizes() {
@@ -168,8 +170,9 @@ function draw() {
 }
 
 async function open({ quiet = false } = {}) {
-  const { client, account, forestRoom, demo } = here();
+  const { client, account, forestRoom, demo, meet } = here();
   if (forestRoom === "demo") return openDemo(demo);
+  if (forestRoom === "meet") return openMeetBooked(meet);
   const q = client ? `?client=${encodeURIComponent(client)}${account ? `&account=${encodeURIComponent(account)}` : ""}`
     : forestRoom === "activity" ? `?room=activity&q=${encodeURIComponent(logQ)}` : forestRoom !== "forest" ? `?room=${forestRoom}` : "";
   if (!client && forestRoom !== "forest" && !quiet) draw();   // the room's frame at once, its figures as they come
@@ -402,6 +405,16 @@ async function book(at) {
 
 // ── the demo (task 9c): Henderson Supply's sample screens, read-only, with the prospect's name and city ──
 let sample = null, demoState = null;
+/** A booked Meet from Hagen's alert: the caller's booked panel, with the invite, the text and the demo. */
+async function openMeetBooked(id) {
+  const { status, data } = await api(`?meet=${encodeURIComponent(id)}`);
+  if (status === 401 && data.need === "code") return askForCode();
+  if (status === 401) return only("signin");
+  if (status !== 200) { location.hash = "caller"; return; }
+  cui.booked = data.booked;
+  location.hash = "caller";
+}
+
 async function openDemo(id) {
   if (!demoState || demoState.id !== id) {
     demoState = null;
