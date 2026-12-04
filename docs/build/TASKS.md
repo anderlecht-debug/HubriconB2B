@@ -462,7 +462,7 @@ off; the connector in the present tense on /offer, /terms, /privacy and /your-da
 Status: failing
 Spec: section 14.5
 Checks:
-- [ ] The old courses are archived (14b)
+- [x] The old courses are archived (14b): the six courses written for Amazon and Shopify sellers keep their URLs and are listed on /learn/archive, off the nav, the hub and the footer; /learn's shelf is the plan's six distributor courses, five of them Planned and linking nowhere
 - [x] The Account Rhythm is complete with its spreadsheet (14a): eight lessons on Henderson Supply's invented invoices, every figure Hubris's own reading (scripts/learn/account_rhythm.mjs), the worksheet recalculated and checked against Hubris (scripts/learn/account-rhythm.stamp.json), the one-page card, and the plan's closing line and See my numbers
 - [ ] The other five are written (14c onward): The Stale Price, The Small Drop, The Slow Payer, The Forgotten Rebate, Cost to Serve
 Notes: 14a built 2026-12-04. The Account Rhythm is the featured course (first live in data/library.json), so the nav, the hub and the home page's course link lead to it.

@@ -2,6 +2,16 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 14b built · The shelf swap
+Verified: npm test 1000 pass, 0 fail. /learn's shelf is the plan's six distributor courses in its order: The Account
+  Rhythm (live, featured) and The Stale Price, The Small Drop, The Slow Payer, The Forgotten Rebate and Cost to Serve,
+  each Planned with its lesson plan and a "do it tonight" lesson, linking nowhere, each with its own engraved rosette
+  (the hub's mosaic shows the six as a set). The eight old entries carry shelf "archive": the six written ones keep
+  their URLs and are listed on /learn/archive, and leave the Education panel, the phone menu, the footer and the hub,
+  which links to the archive once at its foot. /learn's heading and description speak to distributors. Stills:
+  docs/review/learn-desktop.png, learn-phone.png, archive-desktop.png
+Next: 14c, The Stale Price written in full
+
 2026-12-04 · 14a built · The Account Rhythm, the first distributor course
 Verified: scripts/learn/account-rhythm.test.mjs 6 pass; npm test passes. Eight lessons, each asking one question, run
   Henderson Supply's invented invoices through Hubris's own rules: Joe's Diner on its 7-day rhythm, Acme Foods 9 days
