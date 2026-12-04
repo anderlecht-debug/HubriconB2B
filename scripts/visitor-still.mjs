@@ -8,7 +8,8 @@
 // The buyer ordering page (task 11b) is Joe's Diner's link at Henderson Supply, served by the real route over a
 // memory store of the invented files, at 6 a.m. on Monday 30 November: as it opens, the whole page, review
 // after "Repeat last order", and done after "Confirm order".
-//   node scripts/visitor-still.mjs [home|home-stop|book|start|order|order-full|order-review|order-done]   (needs Edge or Chrome installed)
+// The education shelf (task 14): /learn, The Account Rhythm's cover, its lesson 2 open, and its one page.
+//   node scripts/visitor-still.mjs [home|home-stop|book|start|order|order-full|order-review|order-done|learn|course|course-late|course-end|course-card]   (needs Edge or Chrome installed)
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, mkdirSync } from "node:fs";
@@ -37,6 +38,11 @@ setTimeout(() => [...document.querySelectorAll(".au-stone")].at(-1)?.dispatchEve
   "order-review": { file: "order.html", order: true, visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);` },
   "order-done": { file: "order.html", order: true, visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);
 setTimeout(() => document.querySelector("[data-confirm]").click(), 900);` },
+  learn: { file: "learn/index.html", visitor: "" },
+  course: { file: "learn/account-rhythm.html", visitor: "" },
+  "course-late": { file: "learn/account-rhythm.html", visitor: "", hash: "late" },
+  "course-end": { file: "learn/account-rhythm.html", visitor: "", hash: "call" },
+  "course-card": { file: "learn/account-rhythm-card.html", visitor: "" },
 };
 export const SHOTS = [
   { page: "home", name: "desktop", width: 1440, height: 2400 },
@@ -51,6 +57,13 @@ export const SHOTS = [
   { page: "order-full", name: "phone", width: 390, height: 1500 },
   { page: "order-review", name: "phone", width: 390, height: 1100 },
   { page: "order-done", name: "phone", width: 390, height: 844 },
+  { page: "learn", name: "desktop", width: 1440, height: 2200 },
+  { page: "course", name: "desktop", width: 1440, height: 1700 },
+  { page: "course", name: "phone", width: 390, height: 2400 },
+  { page: "course-late", name: "desktop", width: 1440, height: 2700 },
+  { page: "course-late", name: "phone", width: 390, height: 3800 },
+  { page: "course-end", name: "desktop", width: 1440, height: 3000 },
+  { page: "course-card", name: "desktop", width: 1440, height: 1700 },
 ];
 
 /** Joe's Diner's ordering page on Henderson Supply's invented files: the real route over a memory store. */
@@ -89,8 +102,10 @@ export function serve() {
       if (pg.order) rig ??= await orderRig();
       // the buyer's link sits after the "#", as it does on a phone
       const hash = pg.order ? `<script>history.replaceState(null, "", "#${rig.token}");</script>` : "";
+      // a lesson opens from the address's "#", before the page's first script reads it
+      const lesson = pg.hash ? `<script>history.replaceState(null, "", "#${pg.hash}");</script>` : "";
       const pin = (w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }</style>` : "") + hash;
-      const html = (await readFile(path.join(root, pg.file), "utf8")).replace("</head>", `${pin}</head>`)
+      const html = (await readFile(path.join(root, pg.file), "utf8")).replace("<head>", `<head>${lesson}`).replace("</head>", `${pin}</head>`)
         .replace("</body>", `<script type="module">\n${pg.visitor}\n</script>\n</body>`);
       res.writeHead(200, { "content-type": "text/html" });
       return res.end(html);

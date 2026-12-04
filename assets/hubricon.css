@@ -444,6 +444,8 @@ a.tile:hover { border-color: var(--ink); }
 .cover-art .cv-wash { fill: var(--blue); fill-opacity: 0.16; }
 .cover-art .cv-dot { fill: var(--ink); }
 .cover-art .cv-hollow { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+/* the distributor shelf's covers: an engraved rosette, every strand a hairline */
+.cover-art .cv-engrave { fill: none; stroke: var(--ink); stroke-width: 0.6; stroke-linejoin: round; }
 @media (min-width: 901px) { .tile-wide .tile-cover { aspect-ratio: auto; min-height: 240px; } }
 @media (max-width: 900px) {
   .tile-feature, .tile-wide { grid-template-columns: minmax(0, 1fr); }
@@ -682,6 +684,14 @@ article.tile-feature:has(a.tile-cover:hover) { border-color: var(--ink); }
 html:not(.js) .course-page .join-tile, html:not(.js) .course-page .keep { display: none; }
 html:not(.js) .course-page .lesson + .lesson { margin-top: var(--section); padding-top: var(--section); border-top: 1px solid var(--rule); }
 html:not(.js) .course-page .pager { display: none; }
+
+/* the course's last word, after its last lesson: with scripts it shows only while that lesson does */
+.course-page .course-end { margin-top: var(--section); padding-top: var(--s-7); border-top: 1px solid var(--rule); }
+.course-page .course-end h2 { font-size: var(--t-display-s); }
+.course-page .course-end p { margin-top: var(--s-3); font-size: var(--t-18); color: var(--ink-2); }
+.course-page .course-end .btn { margin-top: var(--s-5); }
+.js .course-page .course-end { display: none; }
+.js .course-page article.lesson.current + .course-end { display: block; }
 
 
 @media (max-width: 1140px) {

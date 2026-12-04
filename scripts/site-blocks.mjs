@@ -15,6 +15,8 @@
 // client's consent, its date and the Record month it speaks to; and the
 // illustration's dollars are counted by the same rules the terms set.
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { rosetteStrokes } from "../lib/rosette.js";
 
 const root = new URL("../", import.meta.url);
 const json = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
@@ -149,6 +151,10 @@ function foot(lib) {
 /* Each course's cover is a house visual in miniature, drawn once on scroll-in: ink for
    the structure, blue only on the money or the leak. 320 × 180, the shape of a video. */
 function cover(kind, id) {
+  // The distributor shelf (SPEC section 14.5): each cover is its own engraved rosette, drawn from the
+  // course's name by the same guilloché a sealed call wears (lib/rosette.js), so the shelf reads as a set
+  // of certificates. "rosette:<slug>" names it; every placement of one course draws the same rosette.
+  if (kind.startsWith("rosette:")) return rosetteCover(kind.slice(8));
   const draw = (d, cls = "cv-line", delay = 0) => `<path class="${cls} draw" pathLength="1" style="--delay:${delay}ms" d="${d}"/>`;
   const art = {
     staircase: () => `
@@ -204,6 +210,16 @@ function cover(kind, id) {
   }[kind];
   if (!art) throw new Error(`no cover called ${kind}`);
   return `<svg class="cover-art" viewBox="0 0 320 180" aria-hidden="true">${art()}</svg>`;
+}
+
+/** A course's rosette in the cover's 320 × 180: fine ink strands, every fourth point, centred. */
+function rosetteCover(slug) {
+  const size = 168, dx = (320 - size) / 2, dy = (180 - size) / 2;
+  const fp = createHash("sha256").update(`course:${slug}`).digest("hex").slice(0, 32);
+  const f = (v) => Math.round(v * 10) / 10;
+  const { ink } = rosetteStrokes(fp, { size });
+  const paths = ink.map((pts) => `M${pts.filter((_, i) => i % 4 === 0).map(([x, y]) => `${f(x + dx)} ${f(y + dy)}`).join("L")}Z`);
+  return `<svg class="cover-art" viewBox="0 0 320 180" aria-hidden="true"><path class="cv-engrave draw" pathLength="1" d="${paths.join("")}"/></svg>`;
 }
 
 // ------------------------------------------------------------- video slots ----

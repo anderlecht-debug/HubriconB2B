@@ -296,14 +296,14 @@ test("the home page has no form; the course's optional email lives on /learn, an
   const forms = [...hub.matchAll(/<form\b[\s\S]*?<\/form>/g)].map(([f]) => f);
   assert.equal(forms.length, 1, "one form on /learn");
   const f = forms[0];
-  assert.match(f, /data-join="late-supplier"/, "the featured course is the first live one: The Late Supplier since 2026-11-22");
+  assert.match(f, /data-join="account-rhythm"/, "the featured course is the first live one: The Account Rhythm since 2026-12-04 (the master build plan's section 14.5: the guide Hagen offers on calls)");
   assert.deepEqual([...f.matchAll(/<input\b[^>]*name="([^"]+)"/g)].map(([, n]) => n), ["email", "website"], "the address, and the field bots fill");
   assert.doesNotMatch(f, /class="btn/, "the submit is not styled as the call");
   assert.match(f, /href="\/privacy#learn"/);
   assert.match(f, /One click unsubscribes/);
   assert.match(f, /No email is needed to read it/);
   assert.match(f, /Optional/);
-  assert.match(hub, /<a class="hf-start" href="\/learn\/late-supplier#promise" data-resume>Start lesson 1, no email needed/, "the card opens lesson 1 itself");
+  assert.match(hub, /<a class="hf-start" href="\/learn\/account-rhythm#rhythm" data-resume>Start lesson 1, no email needed/, "the card opens lesson 1 itself");
   const js = read("assets/site.js");
   assert.match(js, /fetch\("\/api\/learn"/);
   assert.match(js, /email, course: form\.dataset\.join, website: form\.website\.value, source:/, "it sends what the course page sends, nothing more");

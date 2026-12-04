@@ -1,0 +1,1405 @@
+{
+ "about": "Worked on Henderson Supply's invented invoice export (scripts/fixtures/henderson/), an invented example, by Hubris's own rules: lib/firstrun.js, lib/rules.js, lib/attack.js.",
+ "generated_by": "scripts/learn/account_rhythm.mjs",
+ "file": {
+  "name": "MADE-UP-henderson-invoice-lines.csv",
+  "lines": 7195,
+  "first": "2025-06-02",
+  "last": "2026-11-30",
+  "accounts": 40
+ },
+ "rules": {
+  "late_times_gap": 1.5,
+  "late_min_orders": 5,
+  "less_recent": 3,
+  "less_before": 9,
+  "less_under": 0.7,
+  "lost_times_gap": 3,
+  "lost_min_days": 60,
+  "worth_slipping": [
+   0.25,
+   0.5
+  ],
+  "worth_lost": [
+   0.1,
+   0.33
+  ]
+ },
+ "states": {
+  "healthy": 37,
+  "slipping": 1,
+  "lost": 1,
+  "won_back": 1
+ },
+ "joe": {
+  "name": "Joe's Diner",
+  "state": "healthy",
+  "orders": 79,
+  "orders_year": 53,
+  "year_cents": 3327700,
+  "gap": 7,
+  "usual_cents": 63022.5,
+  "first": "2025-06-02",
+  "last": "2026-11-30",
+  "since": 0,
+  "late_by": 0,
+  "late_at": 10.5,
+  "lost_at": 60,
+  "longest": {
+   "days": 7,
+   "from": "2025-06-02",
+   "to": "2025-06-09"
+  },
+  "recent_avg_cents": 61255,
+  "prior_avg_cents": 63627,
+  "strip": [
+   {
+    "when": "2026-06-08",
+    "cents": 61025
+   },
+   {
+    "when": "2026-06-15",
+    "cents": 65020
+   },
+   {
+    "when": "2026-06-22",
+    "cents": 61025
+   },
+   {
+    "when": "2026-06-29",
+    "cents": 61025
+   },
+   {
+    "when": "2026-07-06",
+    "cents": 65020
+   },
+   {
+    "when": "2026-07-13",
+    "cents": 61025
+   },
+   {
+    "when": "2026-07-20",
+    "cents": 61025
+   },
+   {
+    "when": "2026-07-27",
+    "cents": 68465
+   },
+   {
+    "when": "2026-08-03",
+    "cents": 61025
+   },
+   {
+    "when": "2026-08-10",
+    "cents": 61025
+   },
+   {
+    "when": "2026-08-17",
+    "cents": 61025
+   },
+   {
+    "when": "2026-08-24",
+    "cents": 61025
+   },
+   {
+    "when": "2026-08-31",
+    "cents": 65020
+   },
+   {
+    "when": "2026-09-07",
+    "cents": 61025
+   },
+   {
+    "when": "2026-09-14",
+    "cents": 61025
+   },
+   {
+    "when": "2026-09-21",
+    "cents": 61025
+   },
+   {
+    "when": "2026-09-28",
+    "cents": 65020
+   },
+   {
+    "when": "2026-10-05",
+    "cents": 61025
+   },
+   {
+    "when": "2026-10-12",
+    "cents": 65020
+   },
+   {
+    "when": "2026-10-19",
+    "cents": 61025
+   },
+   {
+    "when": "2026-10-26",
+    "cents": 65020
+   },
+   {
+    "when": "2026-11-02",
+    "cents": 68465
+   },
+   {
+    "when": "2026-11-09",
+    "cents": 65020
+   },
+   {
+    "when": "2026-11-16",
+    "cents": 65020
+   },
+   {
+    "when": "2026-11-23",
+    "cents": 61025
+   },
+   {
+    "when": "2026-11-30",
+    "cents": 57720
+   }
+  ],
+  "expected": [],
+  "find": null
+ },
+ "acme": {
+  "name": "Acme Foods",
+  "state": "slipping",
+  "orders": 48,
+  "orders_year": 39,
+  "year_cents": 8135610,
+  "gap": 9,
+  "usual_cents": 209560,
+  "first": "2025-09-15",
+  "last": "2026-11-12",
+  "since": 18,
+  "late_by": 9,
+  "late_at": 13.5,
+  "lost_at": 60,
+  "longest": {
+   "days": 9,
+   "from": "2025-09-15",
+   "to": "2025-09-24"
+  },
+  "recent_avg_cents": 158092,
+  "prior_avg_cents": 215668,
+  "strip": [
+   {
+    "when": "2026-06-03",
+    "cents": 209560
+   },
+   {
+    "when": "2026-06-12",
+    "cents": 212865
+   },
+   {
+    "when": "2026-06-21",
+    "cents": 218100
+   },
+   {
+    "when": "2026-06-30",
+    "cents": 218100
+   },
+   {
+    "when": "2026-07-09",
+    "cents": 218100
+   },
+   {
+    "when": "2026-07-18",
+    "cents": 218100
+   },
+   {
+    "when": "2026-07-27",
+    "cents": 199915
+   },
+   {
+    "when": "2026-08-05",
+    "cents": 225680
+   },
+   {
+    "when": "2026-08-14",
+    "cents": 209560
+   },
+   {
+    "when": "2026-08-23",
+    "cents": 221545
+   },
+   {
+    "when": "2026-09-01",
+    "cents": 209560
+   },
+   {
+    "when": "2026-09-10",
+    "cents": 199915
+   },
+   {
+    "when": "2026-09-19",
+    "cents": 225680
+   },
+   {
+    "when": "2026-09-28",
+    "cents": 205290
+   },
+   {
+    "when": "2026-10-07",
+    "cents": 225680
+   },
+   {
+    "when": "2026-10-16",
+    "cents": 218100
+   },
+   {
+    "when": "2026-10-25",
+    "cents": 189030
+   },
+   {
+    "when": "2026-11-03",
+    "cents": 148065
+   },
+   {
+    "when": "2026-11-12",
+    "cents": 137180
+   }
+  ],
+  "expected": [
+   "2026-11-21",
+   "2026-11-30"
+  ],
+  "find": {
+   "kind": "slipping",
+   "rule": "SLIPPING_LATE",
+   "detail": "Acme Foods is 9 days late on its usual order. It orders every 9 days, about $2,095.",
+   "low_cents": 2033900,
+   "high_cents": 4067800,
+   "assumption": "if the reminder brings it back to its rhythm for a quarter to half of its usual year",
+   "move": "A reorder reminder to Acme Foods, with its usual order attached."
+  }
+ },
+ "blue": {
+  "name": "Blue Door Catering",
+  "state": "lost",
+  "orders": 27,
+  "orders_year": 14,
+  "year_cents": 2066800,
+  "gap": 14,
+  "usual_cents": 149490,
+  "first": "2025-06-10",
+  "last": "2026-06-09",
+  "since": 174,
+  "late_by": 160,
+  "late_at": 21,
+  "lost_at": 60,
+  "longest": {
+   "days": 14,
+   "from": "2025-06-10",
+   "to": "2025-06-24"
+  },
+  "recent_avg_cents": 145172,
+  "prior_avg_cents": 147613,
+  "strip": [
+   {
+    "when": "2026-06-09",
+    "cents": 149490
+   }
+  ],
+  "expected": [
+   "2026-06-23",
+   "2026-07-07",
+   "2026-07-21",
+   "2026-08-04",
+   "2026-08-18",
+   "2026-09-01",
+   "2026-09-15",
+   "2026-09-29",
+   "2026-10-13",
+   "2026-10-27",
+   "2026-11-10",
+   "2026-11-24"
+  ],
+  "find": {
+   "kind": "lapsed",
+   "rule": "LAPSED",
+   "detail": "Blue Door Catering ordered every 14 days. Nothing since Jun 9, 2026, 174 days.",
+   "low_cents": 405700,
+   "high_cents": 1338900,
+   "assumption": "if one in ten to one in three accounts like this comes back",
+   "move": "A win-back note to Blue Door Catering, from your own phone or email."
+  }
+ },
+ "marigold": {
+  "name": "Marigold Café",
+  "state": "won back",
+  "orders": 45,
+  "orders_year": 30,
+  "year_cents": 2101410,
+  "gap": 10,
+  "usual_cents": 73797.5,
+  "first": "2025-07-09",
+  "last": "2026-11-21",
+  "since": 9,
+  "late_by": 0,
+  "late_at": 15,
+  "lost_at": 60,
+  "longest": {
+   "days": 70,
+   "from": "2026-08-03",
+   "to": "2026-10-12"
+  },
+  "recent_avg_cents": 69640,
+  "prior_avg_cents": 72197,
+  "strip": [
+   {
+    "when": "2026-06-04",
+    "cents": 75520
+   },
+   {
+    "when": "2026-06-14",
+    "cents": 66700
+   },
+   {
+    "when": "2026-06-24",
+    "cents": 75520
+   },
+   {
+    "when": "2026-07-04",
+    "cents": 66700
+   },
+   {
+    "when": "2026-07-14",
+    "cents": 66700
+   },
+   {
+    "when": "2026-07-24",
+    "cents": 75520
+   },
+   {
+    "when": "2026-08-03",
+    "cents": 75520
+   },
+   {
+    "when": "2026-10-12",
+    "cents": 72075
+   },
+   {
+    "when": "2026-10-22",
+    "cents": 75520
+   },
+   {
+    "when": "2026-11-01",
+    "cents": 75520
+   },
+   {
+    "when": "2026-11-11",
+    "cents": 66700
+   },
+   {
+    "when": "2026-11-21",
+    "cents": 66700
+   }
+  ],
+  "expected": [],
+  "find": null
+ },
+ "example_orders": [
+  {
+   "account": "Joe's Diner",
+   "when": "2025-06-02",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-06-09",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-06-16",
+   "cents": 64610
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-06-23",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-06-30",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-07-07",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-07-14",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-07-21",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-07-28",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-08-04",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-08-11",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-08-18",
+   "cents": 64610
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-08-25",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-09-01",
+   "cents": 64610
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-09-08",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-09-15",
+   "cents": 57590
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-09-22",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-09-29",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-10-06",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-10-13",
+   "cents": 57590
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-10-20",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-10-27",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-11-03",
+   "cents": 64610
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-11-10",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-11-17",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-11-24",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-12-01",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-12-08",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-12-15",
+   "cents": 57590
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-12-22",
+   "cents": 57590
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2025-12-29",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-01-05",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-01-12",
+   "cents": 64610
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-01-19",
+   "cents": 64610
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-01-26",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-02-02",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-02-09",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-02-16",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-02-23",
+   "cents": 68900
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-03-02",
+   "cents": 61360
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-03-09",
+   "cents": 57590
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-03-16",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-03-23",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-03-30",
+   "cents": 68465
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-04-06",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-04-13",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-04-20",
+   "cents": 65020
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-04-27",
+   "cents": 68465
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-05-04",
+   "cents": 57720
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-05-11",
+   "cents": 68465
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-05-18",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-05-25",
+   "cents": 65020
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-06-01",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-06-08",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-06-15",
+   "cents": 65020
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-06-22",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-06-29",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-07-06",
+   "cents": 65020
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-07-13",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-07-20",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-07-27",
+   "cents": 68465
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-08-03",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-08-10",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-08-17",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-08-24",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-08-31",
+   "cents": 65020
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-09-07",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-09-14",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-09-21",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-09-28",
+   "cents": 65020
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-10-05",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-10-12",
+   "cents": 65020
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-10-19",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-10-26",
+   "cents": 65020
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-11-02",
+   "cents": 68465
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-11-09",
+   "cents": 65020
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-11-16",
+   "cents": 65020
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-11-23",
+   "cents": 61025
+  },
+  {
+   "account": "Joe's Diner",
+   "when": "2026-11-30",
+   "cents": 57720
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2025-09-15",
+   "cents": 212940
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2025-09-24",
+   "cents": 197730
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2025-10-03",
+   "cents": 216060
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2025-10-12",
+   "cents": 212940
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2025-10-21",
+   "cents": 209040
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2025-10-30",
+   "cents": 205790
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2025-11-08",
+   "cents": 197730
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2025-11-17",
+   "cents": 216060
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2025-11-26",
+   "cents": 212940
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2025-12-05",
+   "cents": 216060
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2025-12-14",
+   "cents": 216060
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2025-12-23",
+   "cents": 216060
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-01-01",
+   "cents": 212940
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-01-10",
+   "cents": 197730
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-01-19",
+   "cents": 219960
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-01-28",
+   "cents": 216060
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-02-06",
+   "cents": 216060
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-02-15",
+   "cents": 205790
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-02-24",
+   "cents": 216060
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-03-05",
+   "cents": 212940
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-03-14",
+   "cents": 216060
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-03-23",
+   "cents": 205290
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-04-01",
+   "cents": 192475
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-04-10",
+   "cents": 225680
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-04-19",
+   "cents": 199915
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-04-28",
+   "cents": 225680
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-05-07",
+   "cents": 199915
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-05-16",
+   "cents": 209560
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-05-25",
+   "cents": 205290
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-06-03",
+   "cents": 209560
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-06-12",
+   "cents": 212865
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-06-21",
+   "cents": 218100
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-06-30",
+   "cents": 218100
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-07-09",
+   "cents": 218100
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-07-18",
+   "cents": 218100
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-07-27",
+   "cents": 199915
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-08-05",
+   "cents": 225680
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-08-14",
+   "cents": 209560
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-08-23",
+   "cents": 221545
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-09-01",
+   "cents": 209560
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-09-10",
+   "cents": 199915
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-09-19",
+   "cents": 225680
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-09-28",
+   "cents": 205290
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-10-07",
+   "cents": 225680
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-10-16",
+   "cents": 218100
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-10-25",
+   "cents": 189030
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-11-03",
+   "cents": 148065
+  },
+  {
+   "account": "Acme Foods",
+   "when": "2026-11-12",
+   "cents": 137180
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-06-10",
+   "cents": 157690
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-06-24",
+   "cents": 161720
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-07-08",
+   "cents": 157690
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-07-22",
+   "cents": 141050
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-08-05",
+   "cents": 157690
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-08-19",
+   "cents": 157690
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-09-02",
+   "cents": 161720
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-09-16",
+   "cents": 161720
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-09-30",
+   "cents": 152750
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-10-14",
+   "cents": 141050
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-10-28",
+   "cents": 157690
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-11-11",
+   "cents": 141050
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-11-25",
+   "cents": 141050
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-12-09",
+   "cents": 161720
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2025-12-23",
+   "cents": 141050
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2026-01-06",
+   "cents": 157690
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2026-01-20",
+   "cents": 141050
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2026-02-03",
+   "cents": 152750
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2026-02-17",
+   "cents": 141050
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2026-03-03",
+   "cents": 141050
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2026-03-17",
+   "cents": 149490
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2026-03-31",
+   "cents": 161890
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2026-04-14",
+   "cents": 134055
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2026-04-28",
+   "cents": 149490
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2026-05-12",
+   "cents": 157205
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2026-05-26",
+   "cents": 128820
+  },
+  {
+   "account": "Blue Door Catering",
+   "when": "2026-06-09",
+   "cents": 149490
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-07-09",
+   "cents": 73970
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-07-19",
+   "cents": 62920
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-07-29",
+   "cents": 62920
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-08-08",
+   "cents": 62920
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-08-18",
+   "cents": 71240
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-08-28",
+   "cents": 73970
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-09-07",
+   "cents": 71240
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-09-17",
+   "cents": 67990
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-09-27",
+   "cents": 71240
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-10-07",
+   "cents": 71240
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-10-17",
+   "cents": 71240
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-10-27",
+   "cents": 71240
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-11-06",
+   "cents": 71240
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-11-16",
+   "cents": 71240
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-11-26",
+   "cents": 73970
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-12-06",
+   "cents": 67990
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-12-16",
+   "cents": 62920
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2025-12-26",
+   "cents": 71240
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-01-05",
+   "cents": 71240
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-01-15",
+   "cents": 71240
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-01-25",
+   "cents": 62920
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-02-04",
+   "cents": 62920
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-02-14",
+   "cents": 67990
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-02-24",
+   "cents": 73970
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-03-06",
+   "cents": 62920
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-03-16",
+   "cents": 66700
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-03-26",
+   "cents": 72075
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-04-05",
+   "cents": 66700
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-04-15",
+   "cents": 75520
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-04-25",
+   "cents": 66700
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-05-05",
+   "cents": 72075
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-05-15",
+   "cents": 75520
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-05-25",
+   "cents": 72075
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-06-04",
+   "cents": 75520
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-06-14",
+   "cents": 66700
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-06-24",
+   "cents": 75520
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-07-04",
+   "cents": 66700
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-07-14",
+   "cents": 66700
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-07-24",
+   "cents": 75520
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-08-03",
+   "cents": 75520
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-10-12",
+   "cents": 72075
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-10-22",
+   "cents": 75520
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-11-01",
+   "cents": 75520
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-11-11",
+   "cents": 66700
+  },
+  {
+   "account": "Marigold Café",
+   "when": "2026-11-21",
+   "cents": 66700
+  }
+ ],
+ "quiet": {
+  "days": 18,
+  "spells": 52,
+  "back": 50,
+  "rate": 0.9615384615384616
+ }
+}
