@@ -2,6 +2,17 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 13a built · The distributor tools of the MCP connector (1.11.0)
+Verified: lib/mcp/hubris.test.mjs 8 pass through POST /mcp on the fake database. Client A, holding Henderson
+  Supply's invented files, asks slipping_accounts and is told Acme Foods (slipping, with the reminder already
+  out) and Blue Door Catering (lost), each with an estimate, its assumption and its invoice lines, and that
+  Marigold Café came back; account_rhythm shows Acme's 9-day gap, usual order, margin after freight, days to
+  pay, last 12 orders and the two it missed; stale_prices finds the three accounts on old prices against the
+  supplier bills; todays_orders lists the ordering-page orders placed and delivering on Nov 30, Dallas time.
+  Client B's marker never reaches A's answers and A's accounts never reach B's. Every answer passes the
+  says-what-it-is check. npm test 974 pass, 0 fail
+Next: 13b, the "Connect your LLM" button, its panel and the setup file
+
 2026-12-04 · 12 passing · The golden path
 Verified: scripts/golden-path.test.mjs 9 pass (the 8 todos are real checks now), engine/tests/test_golden_path.py 3
   pass, and 3 new go-live tests. One invented story on fakes, in test mode. The list engine's first lead of an

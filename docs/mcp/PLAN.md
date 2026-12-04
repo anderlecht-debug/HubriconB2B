@@ -163,6 +163,19 @@ payment made twice and a job billed at many prices carry a proposal checked like
 `can_i_afford_this` weighs a big payment against the owner's worst month (lib/deal.js). One
 prompt, `run_every_check`. Not yet graded by a fresh grader.
 
+**1.11.0 (2026-12-04), the distributor tools** (docs/build/SPEC.md section 15, task 13a). Four tools
+read what Hubris holds for a wholesale distributor, the invoice export, the supplier bills and the
+orders buyers place on the ordering page, through one database function, `mcp_hubris`
+(`20261204000010_mcp_hubris.sql`), which, like every function here, takes the key's hash and returns
+only that key's client's rows. `slipping_accounts` lists the accounts late on their own rhythm,
+ordering less, or lost, each with its estimate, its move, any call already out on it and its lines;
+`account_rhythm` shows one account's gap, usual order, margin, days to pay, last orders and missed
+ones, and calls; `stale_prices` the accounts whose prices stood still while costs rose;
+`todays_orders` the orders placed and delivering on a day. Each answer is worked out by the code the
+owner app and Hubris already run (lib/mcp/hubris.js), names its file, and calls a range an estimate.
+`lib/mcp/hubris.test.mjs` holds the two clients apart: client B's marker never reaches client A's
+answers, and client A's accounts never reach client B's.
+
 ## The idea in one paragraph
 
 A card-plan client who already uses an AI (Claude, ChatGPT, Cursor) connects that AI to
@@ -252,6 +265,7 @@ seal works and how to check it without Hubricon, and the rules behind the readin
 | `lib/mcp/server.js` | What the AI is told, the tools, prompts and documents |
 | `lib/mcp/routes.js` | Sign-in, the plan's state, the switch, the rate limit (120 a minute a key) |
 | `lib/mcp/maths.js`, `lib/mcp/record.js` | The answers |
+| `lib/mcp/hubris.js` | The distributor tools: slipping accounts, an account's rhythm, stale prices, the day's orders, from what Hubris holds |
 | `lib/mcp/keys.js` | Key format, hashing, the connect steps for every app |
 | `lib/mcp/schema.js` | The argument check: every problem named at once, with its path |
 | `lib/mcp/grades.golden.json` | The grade kinds, written by `engine/scripts/grades_golden.py`; `engine/tests/test_grades_golden.py` fails when `grades.py` changes and it was not regenerated |
