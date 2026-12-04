@@ -876,6 +876,8 @@ html:not(.js) .course-page .pager { display: none; }
 /* The Small Drop: what a drop earned is ink; the shortfall to the drive's cost, and a drop that costs more than it earns, blue. */
 .drops .gap-band { fill: var(--blue); fill-opacity: var(--mc-band); stroke: none; }
 .book .bar-leak { fill: var(--blue); }
+/* The Slow Payer: the days inside an account's terms are ink; the days past them, and an account past the line, blue. */
+.paydays .bar-leak, .paybook .bar-leak { fill: var(--blue); }
 .cash .cash-zero { stroke: var(--ink-3); stroke-width: var(--line-hair); stroke-dasharray: 2 4; }
 .chart .dot-blue { fill: var(--blue); }
 /* a day of a campaign: there to be counted, not read one by one */

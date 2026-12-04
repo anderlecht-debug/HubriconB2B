@@ -1,0 +1,58 @@
+{
+  "file": "learn/files/hubricon-slow-payer.xlsx",
+  "file_sha256": "cf0bf51cccf703c9c0c23a7594b990ae125ab30a15fa1bd0e8d766d8e62a00ff",
+  "generator_sha256": "92593b0a2bd320c00645bbceb91d5691a9483518ca2016e4301371eec7d75ec5",
+  "data_sha256": "947ad5cc8c763fd88c6a3ff2c46660b9c80e3dab3a2593a73b94b39513bc680c",
+  "fixtures_sha256": {
+    "invoices": "f20e6f2b20e952675cca57c01f157d4bafc76fb3321997514c388a2523e34b50",
+    "setup": "2d3465d0a340d5381f8186935f5428c1c86d5cc2d09fa2a272be2053865d75e9"
+  },
+  "rules": {
+    "invoices": 6,
+    "days_past_terms": 15,
+    "default_terms": 30,
+    "says": "I call an account a slow payer when, over its last six invoices, it pays in a middle of 15 days or more past its terms.",
+    "worth": [
+      0.05,
+      0.1
+    ],
+    "assumption": "the cost of the cash it keeps waiting, at 5% to 10% a year",
+    "measure_days": 30,
+    "stop_hours": 24,
+    "floor_cents": 2500,
+    "house_top": 5,
+    "house_messages_per_week": 1
+  },
+  "checked": {
+    "Northside Grill": {
+      "invoices": 69,
+      "paid": 61.0,
+      "to_pay": 57.0,
+      "terms": 30.0,
+      "past": 27.0,
+      "year": 45374.29999999999,
+      "waiting": 3356.4550684931496,
+      "state": "Slow payer",
+      "low": 167.0,
+      "high": 335.0,
+      "open": 8,
+      "past_due": 4,
+      "past_due_amount": 3822.5
+    },
+    "Joe's Diner": {
+      "invoices": 79,
+      "paid": 75.0,
+      "to_pay": 22.5,
+      "terms": 30.0,
+      "past": -7.5,
+      "year": 33277.0,
+      "waiting": 0.0,
+      "state": "Pays near its terms",
+      "low": "",
+      "high": "",
+      "open": 4,
+      "past_due": 0,
+      "past_due_amount": 0.0
+    }
+  }
+}

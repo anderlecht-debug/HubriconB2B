@@ -1067,3 +1067,84 @@ export function bookSVG(p, opts) {
     `${money(p.accounts.at(-1).after_cents)} for ${p.accounts.at(-1).name}. ${under.length} cost more to deliver to than their drops earn: ${under.map((u) => `${u.a.name}, ${money(u.a.after_cents)}`).join("; ")}.`;
   return frame(w, h, "book", { id: `${id}-t`, text: `What a usual drop earns after its drive, for every account` }, { id: `${id}-d`, text: desc }, body);
 }
+
+// ---------------------------------------------------------------- The Slow Payer
+
+/**
+ * One account's last paid invoices (The Slow Payer): a bar for each, as tall as the days it took to pay; the
+ * days inside its terms in ink, the days past them blue, the leak; the terms a dashed line across. p: { who,
+ * terms, invoices: [{ when, days }] }.
+ */
+export function payDaysSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const hi = Math.max(p.terms, ...p.invoices.map((d) => d.days));
+  const yt = niceTicks(0, hi * 1.2, 4);
+  const top = Math.max(yt[yt.length - 1], hi * 1.2);
+  const base = h - m.b, Y = scale(0, top, base, m.t);
+  const n = p.invoices.length, slot = (w - m.l - m.r) / n, bw = Math.min(narrow ? 30 : 56, slot * 0.56);
+  const cx = (i) => m.l + slot * (i + 0.5);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${t}</text>`;
+  }
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${base}" y2="${base}"/>`;
+  let band = "", days = "";
+  p.invoices.forEach((d, i) => {
+    const x = cx(i) - bw / 2, inside = Math.min(d.days, p.terms);
+    body += `<rect class="ink fade" style="--after:${i * 90}ms" x="${r1(x)}" y="${r1(Y(inside))}" width="${r1(bw)}" height="${r1(base - Y(inside))}"/>`;
+    if (d.days > p.terms) band += `<rect class="bar-leak" x="${r1(x)}" y="${r1(Y(d.days))}" width="${r1(bw)}" height="${r1(Y(p.terms) - Y(d.days))}"/>`;
+    days += `<text class="leak-text halo" x="${r1(cx(i))}" y="${r1(Y(d.days) - 6)}" font-size="${font}" text-anchor="middle">${d.days}</text>`;
+    const day = `${MON[+d.when.slice(5, 7) - 1]} ${+d.when.slice(8)}`;
+    body += `<text x="${r1(cx(i))}" y="${base + font + 8}" font-size="${font}" text-anchor="middle">${narrow ? +d.when.slice(8) : day}</text>`;
+  });
+  const after = n * 90 + 200;
+  body += `<g class="fade" style="--after:${after}ms">${band}${days}</g>`;
+  body += `<g class="fade" style="--after:${after}ms"><line class="step-alt" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(p.terms))}" y2="${r1(Y(p.terms))}"/>`;
+  // the label sits in the right margin, beside the line, clear of the bars
+  body += `<text x="${w - m.r + 6}" y="${r1(Y(p.terms) - 3)}" font-size="${font}">${narrow ? "Terms" : "Its terms,"}</text><text x="${w - m.r + 6}" y="${r1(Y(p.terms) + font)}" font-size="${font}">${p.terms} days</text></g>`;
+  body += `<text x="${r1(m.l)}" y="${h - 2}" font-size="${font}">${narrow ? `Days to pay, invoices of ${MON[+p.invoices[0].when.slice(5, 7) - 1]} to ${MON[+p.invoices.at(-1).when.slice(5, 7) - 1]}` : "Days from the invoice to its payment, by the invoice's date"}</text>`;
+  const past = p.invoices.filter((d) => d.days > p.terms).length;
+  const desc = `${p.who}'s last ${n} paid invoices, dated ${p.invoices[0].when} to ${p.invoices.at(-1).when}: paid in ${p.invoices.map((d) => d.days).join(", ")} days, ` +
+    `on ${p.terms}-day terms. ${past} of ${n} were paid past their terms.`;
+  return frame(w, h, "paydays", { id: `${id}-t`, text: `${p.who}'s last ${n} paid invoices: the days each took to pay, against its terms` }, { id: `${id}-d`, text: desc }, body);
+}
+
+/**
+ * Every account's middle days to pay (The Slow Payer): a bar for each account, quickest first, as tall as the
+ * middle days its last paid invoices took; in ink, and blue for the accounts at or past the rule's line, named;
+ * the terms and the line dashed across. p: { terms, line, accounts: [{ name, to_pay }] }, quickest first.
+ */
+export function payBookSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const hi = Math.max(p.line, ...p.accounts.map((a) => a.to_pay));
+  const yt = niceTicks(0, hi * 1.15, narrow ? 3 : 4);
+  const top = Math.max(yt[yt.length - 1], hi * 1.15);
+  const base = h - m.b, Y = scale(0, top, base, m.t);
+  const n = p.accounts.length, slot = (w - m.l - m.r) / n, bw = Math.max(2, slot * 0.7);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${t}</text>`;
+  }
+  const over = [];
+  p.accounts.forEach((a, i) => {
+    const x = m.l + slot * i + (slot - bw) / 2, slowOne = a.to_pay >= p.line;
+    body += `<rect class="${slowOne ? "bar-leak" : "ink"} fade" style="--after:${i * 25}ms" x="${r1(x)}" y="${r1(Y(a.to_pay))}" width="${r1(bw)}" height="${r1(base - Y(a.to_pay))}"/>`;
+    if (slowOne) over.push({ a, x, y: Y(a.to_pay) });
+  });
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${base}" y2="${base}"/>`;
+  const after = n * 25 + 200;
+  body += `<g class="fade" style="--after:${after}ms"><line class="step-alt" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(p.terms))}" y2="${r1(Y(p.terms))}"/>`;
+  body += `<text class="halo" x="${m.l + 4}" y="${r1(Y(p.terms) - 6)}" font-size="${font}">Terms, ${p.terms} days</text>`;
+  body += `<line class="step-alt" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(p.line))}" y2="${r1(Y(p.line))}"/>`;
+  body += `<text class="halo" x="${m.l + 4}" y="${r1(Y(p.line) - 6)}" font-size="${font}">The line, ${p.line} days</text></g>`;
+  over.forEach((o, k) => {
+    body += `<text class="leak-text halo fade" style="--after:${after}ms" x="${r1(o.x - 6)}" y="${r1(o.y + font / 2 + k * (font + 4))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${esc(o.a.name)}, ${o.a.to_pay} days</text>`;
+  });
+  body += `<text class="fade" style="--after:${after}ms" x="${m.l + 4}" y="${h - m.b + font + 8}" font-size="${font}">${narrow ? "Each bar is one account" : "Each bar is one account, from the quickest to pay to the slowest"}</text>`;
+  const desc = `${n} accounts, each one's middle days to pay over its last paid invoices: from ${p.accounts[0].to_pay} days for ${p.accounts[0].name} to ` +
+    `${p.accounts.at(-1).to_pay} days for ${p.accounts.at(-1).name}, on ${p.terms}-day terms. ${over.length} pay${over.length === 1 ? "s" : ""} ${p.line} days or more after the invoice: ${over.map((o) => `${o.a.name}, ${o.a.to_pay} days`).join("; ")}.`;
+  return frame(w, h, "paybook", { id: `${id}-t`, text: `How long each account takes to pay, against its terms` }, { id: `${id}-d`, text: desc }, body);
+}

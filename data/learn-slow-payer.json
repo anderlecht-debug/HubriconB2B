@@ -1,0 +1,706 @@
+{
+ "about": "Worked on Henderson Supply's invented invoice lines, setup and bank statement (scripts/fixtures/henderson/), an invented example, by Hubris's own rules: lib/firstrun.js, lib/rules.js, lib/agent.js, lib/house_rules.js, lib/outreach.js.",
+ "generated_by": "scripts/learn/slow_payer.mjs",
+ "file": {
+  "invoices": "MADE-UP-henderson-invoice-lines.csv",
+  "bank": "MADE-UP-henderson-bank-statement.csv",
+  "setup": "MADE-UP-henderson-setup.json",
+  "lines": 7195,
+  "invoice_count": 1750,
+  "deposits": 1640,
+  "first": "2025-06-02",
+  "last": "2026-11-30",
+  "accounts": 40
+ },
+ "rules": {
+  "invoices": 6,
+  "days_past_terms": 15,
+  "default_terms": 30,
+  "says": "I call an account a slow payer when, over its last six invoices, it pays in a middle of 15 days or more past its terms.",
+  "worth": [
+   0.05,
+   0.1
+  ],
+  "assumption": "the cost of the cash it keeps waiting, at 5% to 10% a year",
+  "measure_days": 30,
+  "stop_hours": 24,
+  "floor_cents": 2500,
+  "house_top": 5,
+  "house_messages_per_week": 1
+ },
+ "account": {
+  "name": "Northside Grill",
+  "rank": 17,
+  "invoices": 69,
+  "paid_invoices": 61,
+  "first_invoice": "2025-06-02",
+  "last6": [
+   {
+    "number": "51269",
+    "when": "2026-08-16",
+    "cents": 104450,
+    "due": "2026-09-15",
+    "paid": "2026-10-12",
+    "terms": 30,
+    "days": 57,
+    "past": 27
+   },
+   {
+    "number": "51306",
+    "when": "2026-08-24",
+    "cents": 108585,
+    "due": "2026-09-23",
+    "paid": "2026-10-17",
+    "terms": 30,
+    "days": 54,
+    "past": 24
+   },
+   {
+    "number": "51338",
+    "when": "2026-09-01",
+    "cents": 91360,
+    "due": "2026-10-01",
+    "paid": "2026-11-02",
+    "terms": 30,
+    "days": 62,
+    "past": 32
+   },
+   {
+    "number": "51372",
+    "when": "2026-09-09",
+    "cents": 95495,
+    "due": "2026-10-09",
+    "paid": "2026-11-05",
+    "terms": 30,
+    "days": 57,
+    "past": 27
+   },
+   {
+    "number": "51406",
+    "when": "2026-09-17",
+    "cents": 104450,
+    "due": "2026-10-17",
+    "paid": "2026-11-14",
+    "terms": 30,
+    "days": 58,
+    "past": 28
+   },
+   {
+    "number": "51440",
+    "when": "2026-09-25",
+    "cents": 104450,
+    "due": "2026-10-25",
+    "paid": "2026-11-19",
+    "terms": 30,
+    "days": 55,
+    "past": 25
+   }
+  ],
+  "terms": 30,
+  "to_pay": 57,
+  "past": 27,
+  "year": {
+   "invoices": 46,
+   "cents": 4537430,
+   "per_day_cents": 12431.315068493152
+  },
+  "tied_cents": 335645.5068493151,
+  "ever": {
+   "slowest": 62,
+   "quickest": 54
+  },
+  "open": [
+   {
+    "number": "51479",
+    "when": "2026-10-03",
+    "cents": 99765,
+    "due": "2026-11-02",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 28
+   },
+   {
+    "number": "51512",
+    "when": "2026-10-11",
+    "cents": 99765,
+    "due": "2026-11-10",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 20
+   },
+   {
+    "number": "51556",
+    "when": "2026-10-19",
+    "cents": 91360,
+    "due": "2026-11-18",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 12
+   },
+   {
+    "number": "51593",
+    "when": "2026-10-27",
+    "cents": 91360,
+    "due": "2026-11-26",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 4
+   },
+   {
+    "number": "51628",
+    "when": "2026-11-04",
+    "cents": 92660,
+    "due": "2026-12-04",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 0
+   },
+   {
+    "number": "51664",
+    "when": "2026-11-12",
+    "cents": 106010,
+    "due": "2026-12-12",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 0
+   },
+   {
+    "number": "51699",
+    "when": "2026-11-20",
+    "cents": 92660,
+    "due": "2026-12-20",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 0
+   },
+   {
+    "number": "51736",
+    "when": "2026-11-28",
+    "cents": 96795,
+    "due": "2026-12-28",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 0
+   }
+  ],
+  "open_cents": 770375,
+  "past_due": [
+   {
+    "number": "51479",
+    "when": "2026-10-03",
+    "cents": 99765,
+    "due": "2026-11-02",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 28
+   },
+   {
+    "number": "51512",
+    "when": "2026-10-11",
+    "cents": 99765,
+    "due": "2026-11-10",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 20
+   },
+   {
+    "number": "51556",
+    "when": "2026-10-19",
+    "cents": 91360,
+    "due": "2026-11-18",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 12
+   },
+   {
+    "number": "51593",
+    "when": "2026-10-27",
+    "cents": 91360,
+    "due": "2026-11-26",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 4
+   }
+  ],
+  "past_due_cents": 382250,
+  "find": {
+   "rule": "SLOW_PAYER",
+   "low_cents": 16700,
+   "high_cents": 33500,
+   "assumption": "the cost of the cash it keeps waiting, at 5% to 10% a year",
+   "move": "Ask Northside Grill to pay on its terms, or take a card on file.",
+   "detail": "Northside Grill pays in 57 days on 30-day terms. That ties up about $3,356.",
+   "says": "I call an account a slow payer when, over its last six invoices, it pays in a middle of 15 days or more past its terms."
+  },
+  "house": {
+   "go": true,
+   "needs_yes": false,
+   "why": null
+  }
+ },
+ "contrast": {
+  "name": "Joe's Diner",
+  "rank": 22,
+  "invoices": 79,
+  "paid_invoices": 75,
+  "first_invoice": "2025-06-02",
+  "last6": [
+   {
+    "number": "51455",
+    "when": "2026-09-28",
+    "cents": 65020,
+    "due": "2026-10-28",
+    "paid": "2026-10-22",
+    "terms": 30,
+    "days": 24,
+    "past": -6
+   },
+   {
+    "number": "51485",
+    "when": "2026-10-05",
+    "cents": 61025,
+    "due": "2026-11-04",
+    "paid": "2026-10-27",
+    "terms": 30,
+    "days": 22,
+    "past": -8
+   },
+   {
+    "number": "51516",
+    "when": "2026-10-12",
+    "cents": 65020,
+    "due": "2026-11-11",
+    "paid": "2026-11-04",
+    "terms": 30,
+    "days": 23,
+    "past": -7
+   },
+   {
+    "number": "51552",
+    "when": "2026-10-19",
+    "cents": 61025,
+    "due": "2026-11-18",
+    "paid": "2026-11-12",
+    "terms": 30,
+    "days": 24,
+    "past": -6
+   },
+   {
+    "number": "51584",
+    "when": "2026-10-26",
+    "cents": 65020,
+    "due": "2026-11-25",
+    "paid": "2026-11-16",
+    "terms": 30,
+    "days": 21,
+    "past": -9
+   },
+   {
+    "number": "51616",
+    "when": "2026-11-02",
+    "cents": 68465,
+    "due": "2026-12-02",
+    "paid": "2026-11-20",
+    "terms": 30,
+    "days": 18,
+    "past": -12
+   }
+  ],
+  "terms": 30,
+  "to_pay": 22.5,
+  "past": -7.5,
+  "year": {
+   "invoices": 53,
+   "cents": 3327700,
+   "per_day_cents": 9116.986301369863
+  },
+  "tied_cents": -68377.39726027398,
+  "ever": {
+   "slowest": 24,
+   "quickest": 18
+  },
+  "open": [
+   {
+    "number": "51647",
+    "when": "2026-11-09",
+    "cents": 65020,
+    "due": "2026-12-09",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 0
+   },
+   {
+    "number": "51681",
+    "when": "2026-11-16",
+    "cents": 65020,
+    "due": "2026-12-16",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 0
+   },
+   {
+    "number": "51713",
+    "when": "2026-11-23",
+    "cents": 61025,
+    "due": "2026-12-23",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 0
+   },
+   {
+    "number": "51744",
+    "when": "2026-11-30",
+    "cents": 57720,
+    "due": "2026-12-30",
+    "paid": null,
+    "terms": 30,
+    "days": null,
+    "past": null,
+    "past_due": 0
+   }
+  ],
+  "open_cents": 248785,
+  "past_due": [],
+  "past_due_cents": 0,
+  "find": null,
+  "house": null
+ },
+ "book": [
+  {
+   "name": "Oak Lawn Deli",
+   "to_pay": 13.5,
+   "terms": 30,
+   "past": -16.5
+  },
+  {
+   "name": "Grand Prairie Grill",
+   "to_pay": 14.5,
+   "terms": 30,
+   "past": -15.5
+  },
+  {
+   "name": "Knox Street Café",
+   "to_pay": 14.5,
+   "terms": 30,
+   "past": -15.5
+  },
+  {
+   "name": "Preston Hollow Catering",
+   "to_pay": 15.5,
+   "terms": 30,
+   "past": -14.5
+  },
+  {
+   "name": "Lakewood Burger Bar",
+   "to_pay": 16.5,
+   "terms": 30,
+   "past": -13.5
+  },
+  {
+   "name": "Uptown Breakfast Club",
+   "to_pay": 17,
+   "terms": 30,
+   "past": -13
+  },
+  {
+   "name": "Wylie Main Street Diner",
+   "to_pay": 17.5,
+   "terms": 30,
+   "past": -12.5
+  },
+  {
+   "name": "Carrollton Kolache",
+   "to_pay": 18,
+   "terms": 30,
+   "past": -12
+  },
+  {
+   "name": "Lakeview Snack Bar",
+   "to_pay": 18.5,
+   "terms": 30,
+   "past": -11.5
+  },
+  {
+   "name": "Elm Fork Barbecue",
+   "to_pay": 19.5,
+   "terms": 30,
+   "past": -10.5
+  },
+  {
+   "name": "Lancaster Soul Food",
+   "to_pay": 19.5,
+   "terms": 30,
+   "past": -10.5
+  },
+  {
+   "name": "Marigold Café",
+   "to_pay": 19.5,
+   "terms": 30,
+   "past": -10.5
+  },
+  {
+   "name": "Mesquite Smokehouse",
+   "to_pay": 20,
+   "terms": 30,
+   "past": -10
+  },
+  {
+   "name": "Rowlett Bait & Grill",
+   "to_pay": 20,
+   "terms": 30,
+   "past": -10
+  },
+  {
+   "name": "Farmers Branch Taqueria",
+   "to_pay": 20.5,
+   "terms": 30,
+   "past": -9.5
+  },
+  {
+   "name": "Greenville Avenue Tacos",
+   "to_pay": 21,
+   "terms": 30,
+   "past": -9
+  },
+  {
+   "name": "Pecan Street Kitchen",
+   "to_pay": 21,
+   "terms": 30,
+   "past": -9
+  },
+  {
+   "name": "Trinity Taqueria",
+   "to_pay": 21,
+   "terms": 30,
+   "past": -9
+  },
+  {
+   "name": "White Rock Grill",
+   "to_pay": 21,
+   "terms": 30,
+   "past": -9
+  },
+  {
+   "name": "Arlington Ballpark Eats",
+   "to_pay": 21.5,
+   "terms": 30,
+   "past": -8.5
+  },
+  {
+   "name": "Design District Diner",
+   "to_pay": 22.5,
+   "terms": 30,
+   "past": -7.5
+  },
+  {
+   "name": "Joe's Diner",
+   "to_pay": 22.5,
+   "terms": 30,
+   "past": -7.5
+  },
+  {
+   "name": "Bishop Arts Bistro",
+   "to_pay": 23,
+   "terms": 30,
+   "past": -7
+  },
+  {
+   "name": "Garland Road Tex-Mex",
+   "to_pay": 23,
+   "terms": 30,
+   "past": -7
+  },
+  {
+   "name": "Cedar Creek Café",
+   "to_pay": 23.5,
+   "terms": 30,
+   "past": -6.5
+  },
+  {
+   "name": "Acme Foods",
+   "to_pay": 24,
+   "terms": 30,
+   "past": -6
+  },
+  {
+   "name": "Irving Family Restaurant",
+   "to_pay": 24,
+   "terms": 30,
+   "past": -6
+  },
+  {
+   "name": "Cedar Springs Kitchen",
+   "to_pay": 24.5,
+   "terms": 30,
+   "past": -5.5
+  },
+  {
+   "name": "Duncanville Chicken Shack",
+   "to_pay": 24.5,
+   "terms": 30,
+   "past": -5.5
+  },
+  {
+   "name": "Las Colinas Lunch Box",
+   "to_pay": 25,
+   "terms": 30,
+   "past": -5
+  },
+  {
+   "name": "Cedar Hill Café",
+   "to_pay": 25.5,
+   "terms": 30,
+   "past": -4.5
+  },
+  {
+   "name": "Plano Station Grill",
+   "to_pay": 25.5,
+   "terms": 30,
+   "past": -4.5
+  },
+  {
+   "name": "Addison Sandwich Co",
+   "to_pay": 26,
+   "terms": 30,
+   "past": -4
+  },
+  {
+   "name": "Richardson Pho",
+   "to_pay": 26,
+   "terms": 30,
+   "past": -4
+  },
+  {
+   "name": "Sachse Coffee House",
+   "to_pay": 26,
+   "terms": 30,
+   "past": -4
+  },
+  {
+   "name": "Blue Door Catering",
+   "to_pay": 26.5,
+   "terms": 30,
+   "past": -3.5
+  },
+  {
+   "name": "Lower Greenville Pizza",
+   "to_pay": 26.5,
+   "terms": 30,
+   "past": -3.5
+  },
+  {
+   "name": "Trinity Groves Noodle House",
+   "to_pay": 27,
+   "terms": 30,
+   "past": -3
+  },
+  {
+   "name": "Northside Grill",
+   "to_pay": 57,
+   "terms": 30,
+   "past": 27
+  }
+ ],
+ "fewer": [
+  "Rockwall Harbor Kitchen"
+ ],
+ "next_slow": {
+  "name": "Trinity Groves Noodle House",
+  "to_pay": 27,
+  "terms": 30,
+  "past": -3
+ },
+ "deposits": [
+  {
+   "date": "2026-10-12",
+   "description": "ACH CREDIT NORTHSIDE GRILL INV 51269",
+   "cents": 104450,
+   "number": "51269"
+  },
+  {
+   "date": "2026-10-17",
+   "description": "ACH CREDIT NORTHSIDE GRILL INV 51306",
+   "cents": 108585,
+   "number": "51306"
+  },
+  {
+   "date": "2026-11-02",
+   "description": "ACH CREDIT NORTHSIDE GRILL INV 51338",
+   "cents": 91360,
+   "number": "51338"
+  },
+  {
+   "date": "2026-11-05",
+   "description": "ACH CREDIT NORTHSIDE GRILL INV 51372",
+   "cents": 95495,
+   "number": "51372"
+  },
+  {
+   "date": "2026-11-14",
+   "description": "ACH CREDIT NORTHSIDE GRILL INV 51406",
+   "cents": 104450,
+   "number": "51406"
+  },
+  {
+   "date": "2026-11-19",
+   "description": "ACH CREDIT NORTHSIDE GRILL INV 51440",
+   "cents": 104450,
+   "number": "51440"
+  }
+ ],
+ "discount": {
+  "pct": 0.02,
+  "days": 10,
+  "year_cents": 90749
+ },
+ "note": "Hi, it's Henderson Supply. A quick note on your account: a few invoices are past their terms. Could you take a look this week? Happy to resend any of them.",
+ "measured": {
+  "as_if": "2026-10-31",
+  "account": "Northside Grill",
+  "paid_since": 4,
+  "cents": 0,
+  "says": "Northside Grill pays no faster since the call: 57.5 days, against 57.5 before.",
+  "credited_cents": 0,
+  "landed": false,
+  "band_cents": [
+   1391,
+   2791
+  ]
+ },
+ "example": {
+  "accounts": [
+   "Northside Grill",
+   "Joe's Diner"
+  ]
+ }
+}
