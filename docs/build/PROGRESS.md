@@ -2,6 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 10d passing · Demo mode
+Verified: lib/demo.test.mjs 8 pass. The caller's booked panel opens the demo (#demo=<Meet>, the window Hagen
+  shares) and the presenter (#present=<Meet>, the window he keeps): the six steps (2, 5, 7, one line, 3 and 3
+  minutes, the reveal in three beats), the minutes left, the next line, and the discovery fields. The arrow keys
+  and a clicker's page keys move both windows. Typing Fresho at $499 and three hours a day grows a grey root
+  "FRESHO · $499/MO" and puts "About $1,800 a month we replace" on the shared screen in the blue. The reveal's
+  second beat glides to Acme Foods and shows the prospect's own range when they booked from the site, or the
+  sample's ($28,000 to $61,000 a year from Henderson's invented invoices). Then the LLM panel in the future
+  tense, the cost of waiting alone, one rosette gaining its thread, and the setup screen welcoming them by name.
+  "Save the answers" keeps them for the Forest's learning room. Fixed on the way: a welcome line doubled the
+  period after a name ending "Co." (lib/owner.js). Still frames docs/review/forest-desktop-demo-*.png and
+  forest-presenter.png (node scripts/forest-still.mjs). npm test 940 pass, 0 fail
+Next: 10e, the legal pages
+
 2026-12-04 · 10c passing · Home page
 Verified: scripts/build-pages.test.mjs 49 pass. The home page is section 14.1: "We find the money you're losing
   and build the system that keeps it." (money in the blue), "You pay nothing until we've made you $1,000." (from
