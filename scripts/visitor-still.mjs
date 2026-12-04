@@ -56,6 +56,8 @@ setTimeout(() => document.getElementById("tree").scrollIntoView(), 2500);` },
   book: { file: "book.html", visitor: `${drop("#bk-file")}
 setTimeout(() => [...document.querySelectorAll(".au-stone")].at(-1)?.dispatchEvent(new MouseEvent("click", { bubbles: true })), 300);` },
   start: { file: "start.html", visitor: drop("#drop-file") },
+  // /start opened by a Meet's own link: the first screen, with "Save my card" before any file
+  "start-meet": { file: "start.html", visitor: "", search: "meet=a-meets-own-link" },
   order: { file: "order.html", visitor: "", order: true },
   "order-full": { file: "order.html", visitor: "", order: true },
   "order-review": { file: "order.html", order: true, visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);` },
@@ -98,6 +100,8 @@ export const SHOTS = [
   { page: "book", name: "phone", width: 390, height: 3000 },
   { page: "start", name: "desktop", width: 1440, height: 3000 },
   { page: "start", name: "phone", width: 390, height: 4200 },
+  { page: "start-meet", name: "desktop", width: 1440, height: 1500 },
+  { page: "start-meet", name: "phone", width: 390, height: 2100 },
   { page: "order", name: "phone", width: 390, height: 844 },
   { page: "order-full", name: "phone", width: 390, height: 1500 },
   { page: "order-review", name: "phone", width: 390, height: 1100 },
@@ -228,7 +232,9 @@ export function serve({ plain = false } = {}) {
       // the buyer's link sits after the "#", as it does on a phone
       const hash = pg.order ? `<script>history.replaceState(null, "", "#${pg.order === "st" ? rig.stToken : rig.token}");</script>` : "";
       // a lesson opens from the address's "#", before the page's first script reads it
-      const lesson = pg.hash ? `<script>history.replaceState(null, "", "#${pg.hash}");</script>` : "";
+      const lesson = pg.hash ? `<script>history.replaceState(null, "", "#${pg.hash}");</script>`
+        // a page opened with something after the "?", as a Meet's own link opens /start
+        : pg.search ? `<script>history.replaceState(null, "", "?${pg.search}");</script>` : "";
       // the ordering page's bar is fixed to the window, so it is pinned to the shot's width too
       // the tree's pulse at rest (task 16a) is held where it is drawn, off its path, so every still is the same picture
       const still = `<style>.tp-rise path, .ow-pulse::after { animation: none !important; }</style>`;

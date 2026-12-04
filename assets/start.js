@@ -417,8 +417,11 @@ async function restore(rec) {
 // ----------------------------------------------------------- the pay button --
 const pay = $("pay");
 
-/** The card page, from the pay button or from the invoice result's "Save my card": the same request either way. */
-async function checkout(btn, { msg, off }) {
+/**
+ * The card page, from the pay button, from the invoice result's "Save my card", or from a Meet's own link before
+ * any file (route: the owner said yes to Hagen, so it is a distributor's): the same request each way.
+ */
+async function checkout(btn, { msg, off, route = null }) {
   if (btn.disabled) return;
   const label = btn.innerHTML;
   btn.disabled = true;
@@ -434,7 +437,7 @@ async function checkout(btn, { msg, off }) {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
       // the route this page read: a distributor's invoices or a bank statement, or the store a file came from
-      body: JSON.stringify({ platform: routeNow() ?? platformNow(), from: "/start" }),
+      body: JSON.stringify({ platform: route ?? routeNow() ?? platformNow(), from: "/start" }),
       signal: ctl.signal,
     });
     body = await res.json().catch(() => ({}));
@@ -447,18 +450,23 @@ async function checkout(btn, { msg, off }) {
   if (res.status === 503) {
     btn.hidden = true;
     $(off).hidden = false;
+    // the first screen carries no words for this until it happens: the Meet's button gets them here
+    if (!$(off).textContent) $(off).textContent = `${start.NOT_SWITCHED_ON} To start today, email hagen.simmons@hubricon.com.`;
     return;
   }
   if (!res.ok || !body.url) {
     back();
     return setLine(msg, body.message || "The card page did not open. Nothing was charged. Press the button again.");
   }
-  writeLS(KEY_SESSION, { id: body.session_id, at: Date.now(), route: routeNow() });
+  writeLS(KEY_SESSION, { id: body.session_id, at: Date.now(), route: route ?? routeNow() });
   await keepReading();
   location.assign(body.url);
 }
 pay.addEventListener("click", () => checkout(pay, { msg: "pay-msg", off: "pay-off" }));
 $("found-card").addEventListener("click", () => checkout($("found-card"), { msg: "found-msg", off: "found-off" }));
+// a Meet's own link: "Save my card" is on the first screen too, for an owner who said yes before dropping a file
+if (meetToken) $("meet-card").hidden = false;
+$("meet-card-btn").addEventListener("click", () => checkout($("meet-card-btn"), { msg: "meet-msg", off: "meet-off", route: "bank" }));
 
 // ------------------------------------------------------- back from the card --
 /** The server's word on one Checkout Session, asked until it is final. */

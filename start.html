@@ -131,6 +131,15 @@ html.returning #paid { display: block !important; }
             <p class="cta-note" id="drop-invoices">The same box reads a CSV with a date, a description and an amount on each line, such as your bank's.</p>
             <noscript><p class="cta-note">This page reads your file with JavaScript. Turn it on to see your numbers.</p></noscript>
           </div>
+          <!-- Opened by a Meet's own link (lib/meet_token.js): the owner has said yes to Hagen, so the card can be saved
+               before a file is dropped. Their export then goes in at setup. Hidden on every other visit. -->
+          <div class="sp-consent" id="meet-card" hidden>
+            <p class="cta-note"><b>Said yes on the Meet?</b> Save your card now. Your export goes in at setup, right after.</p>
+            <div><button class="btn" id="meet-card-btn" type="button">Save my card. $0 today.</button></div>
+            <p class="cta-note"><span data-fill="charge_line">Charged once $1,000 is proven on your own numbers. Cancel online.</span> Saving your card means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
+            <p class="cta-note" id="meet-msg" role="status" hidden></p>
+            <p class="cta-note" id="meet-off" role="status" hidden></p>
+          </div>
         </div>
       </div>
       <div class="sp-a-visual">

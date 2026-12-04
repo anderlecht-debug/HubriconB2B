@@ -314,26 +314,26 @@ Forest's learning room." Do it before you close the tab, whatever they decided.
 The demo's last screen is a picture of setup. The card is saved on the prospect's own
 device, by the prospect, while you stay on the Meet. This is what the software does today.
 
-1. They open **hubricon.com/start**. The file link you texted is the same page.
-2. They drop their invoice export, if they have not already. The page shows their range,
-   the cost of waiting, their three biggest finds and a small tree.
-3. They press **"Save my card. $0 today."**
-4. Stripe's page takes their email and their card. Nothing is charged. They come back to
+1. They open **the link you texted**. It is hubricon.com/start with this Meet tied to it.
+2. They press **"Save my card. $0 today."** Opened from the Meet's link, the first screen
+   has the button under "Said yes on the Meet?", so no file is needed first. If they have
+   already dropped their export, the same button sits under their numbers.
+3. Stripe's page takes their email and their card. Nothing is charged. They come back to
    Hubricon, which says "Card saved · $0 charged today".
-5. They open **hubricon.com/app** and type the email they gave Stripe. A sign-in link
+4. They open **hubricon.com/app** and type the email they gave Stripe. A sign-in link
    arrives in that inbox; pressing it opens setup.
-6. Setup is one screen: **01 Your sales** (the export, the only file required), **02 Your
+5. Setup is one screen: **01 Your sales** (the export, the only file required), **02 Your
    bank** (a statement, if one is to hand), **03 Your rules** (the house rules, defaults
    filled in).
-7. **"Open my tree."**
+6. **"Open my tree."**
 
 ![Setup with all three panels done and "Open my tree" ready, as the sample shows it](../review/owner-desktop-setup-done.png)
 
 **Four things to know before your first Meet.**
 
-- **The card button comes after the file.** "Save my card. $0 today." is on the page they
-  see once their export has been read. An owner who has not dropped a file cannot save a
-  card yet, so get the export onto the page by screen 4 at the latest.
+- **Send the Meet's own link, not the bare address.** Only the link from the booked panel
+  shows the card button before a file. On plain hubricon.com/start the button appears once
+  an export has been read. If you did not text them, paste the link into the Meet's chat.
 - **The export goes in twice.** The numbers page reads the file in their browser and keeps
   nothing, so the same file is dropped again in 01 Your sales. Tell them before they ask:
   "Same file, one more time, and that's the last time."
@@ -345,7 +345,7 @@ device, by the prospect, while you stay on the Meet. This is what the software d
   the welcome email comes to you instead of the client. The app's sign-in link also needs
   `https://www.hubricon.com/app` on Supabase's list of allowed redirect addresses, which is
   on your list in `docs/build/HAGEN.md`. Before the first real Meet, switch test mode off
-  (your decision) and walk the seven steps yourself, on your own card and your own email,
+  (your decision) and walk the six steps yourself, on your own card and your own email,
   once.
 
 ---
@@ -354,7 +354,7 @@ device, by the prospect, while you stay on the Meet. This is what the software d
 
 | What happens | What you do |
 |---|---|
-| They never dropped a file | Run screens 1 to 3 as written. On screen 4 say it is the sample and ask for the export on the spot. If they cannot get it now, book the next Meet for when they can: the card button needs their file, so there is nothing to close on yet. |
+| They never dropped a file | Run screens 1 to 3 as written. On screen 4 say it is the sample and ask for the export on the spot. If they cannot get it now, close on the replaced cost alone: the Meet's link lets them save the card without a file, and their export goes in at setup when they have it. The tree opens once it does. |
 | The middle of their range is under $12,000 a year | The page has already told them "Your accounts look healthy. I'll check back in a quarter." Agree with it. Their accounts are in good shape, and the only saving on the table is the replaced cost on screen 3. Say so and let them decide. |
 | They pay for no tool and nobody types orders | Screen 3 has nothing to show. Go from discovery to screen 4 and let their file carry the Meet. |
 | They want to see more of the app | On screens 1 to 3 the rail at the left is live: Calls, Verdict, Audience, Wiring open as the sample's rooms, with every button switched off. Click Tapestry to come back before you press the arrow, because the arrow moves the step but the room stays on screen. |

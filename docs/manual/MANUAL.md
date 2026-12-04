@@ -784,8 +784,8 @@ three or four times, and a no in that moment means there is something still to l
 
 A few minutes, and you stay on the line for all of it:
 
-1. On hubricon.com/start they drop their export, if they have not yet, and press "Save my
-   card. $0 today." The button is on the page their file opens.
+1. On the link you texted they press "Save my card. $0 today." The Meet's own link shows
+   the button on its first screen, so no file is needed first.
 2. They save the card on Stripe's page. $0.
 3. They open hubricon.com/app and sign in with the email they gave Stripe: a sign-in link
    arrives in that inbox.
