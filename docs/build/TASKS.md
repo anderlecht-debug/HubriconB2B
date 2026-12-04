@@ -180,7 +180,55 @@ Status: failing
 Spec: sections 10, 9.5
 Checks:
 - [ ] Section 10's "Done means" list is true, apart from motion
-Notes:
+Notes: split on 2026-12-03 into 7a to 7g, one room or piece per pull request. The rail lists only the
+rooms that exist, so no emblem leads nowhere.
+
+## 7a. The frame, Home and every state
+Status: passing
+Spec: sections 10 (the frame), 9.5, 9.7
+Checks:
+- [x] `/app` signs the owner in with the magic link and keeps them signed in; `/api/owner` shows a signed-in owner their own business and never another's
+- [x] Home: the greeting, the tree at a level a glance can read, and each section 9.5 state (empty, loading, broken, stale, quiet) with one sentence and one action
+- [x] A file dropped or chosen is told apart (invoices, supplier bills, bank statement), kept, and read by the agent inside the request
+- [x] The app installs (manifest, service worker, icons from the Range H)
+- [x] Stills of every state in `docs/review/owner-*.png`, noted in HAGEN.md
+Notes: a connection that stops (QuickBooks and the like) joins with The Wiring in 7f, where its "Fix this" leads.
+
+## 7b. Setup, on the call
+Status: failing
+Spec: section 10.1
+Checks:
+- [ ] One screen, three panels (sales, bank, rules), a seedling that grows a root per finished panel, "Open my tree"
+
+## 7c. The Calls
+Status: failing
+Spec: section 10.3
+Checks:
+- [ ] The feed, the three cards with "See what it made you", Coming up with "Stop this" and Yes/No; rooms glide
+
+## 7d. The Accounts
+Status: failing
+Spec: section 10.4
+Checks:
+- [ ] An account's page: the branch left to right with its orders, expected orders and calls; what I see, the facts, what you can do
+
+## 7e. The Verdict
+Status: failing
+Spec: section 10.5
+Checks:
+- [ ] The rings, the list, the certificate, "Download my Record" and "Check it yourself"
+
+## 7f. The Audience and The Wiring
+Status: failing
+Spec: sections 10.6, 10.7
+Checks:
+- [ ] The path of bookings and "Add a booking"; the roots with their plates, "Take this over", the house rules, the plan
+
+## 7g. Ask Hubris, push, and the portal retired
+Status: failing
+Spec: sections 10.3 (Ask Hubris), 10 (push)
+Checks:
+- [ ] Ask Hubris answers from the owner's own files, naming the lines; a win arrives as a push with its rosette; portal.html moves to archive/ with its tests
 
 ## 8. The Forest
 Status: failing

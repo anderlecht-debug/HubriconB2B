@@ -1,0 +1,15 @@
+{
+  "name": "Hubricon",
+  "short_name": "Hubricon",
+  "description": "Your business as a tree, with Hubris holding it up.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f7f3",
+  "theme_color": "#f8f7f3",
+  "icons": [
+    { "src": "/assets/app-icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/assets/app-icon-180.png", "type": "image/png", "sizes": "180x180" },
+    { "src": "/assets/app-icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

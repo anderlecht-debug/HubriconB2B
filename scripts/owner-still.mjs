@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+// The owner app's Home in each state of section 9.5 (docs/build/SPEC.md, task 7a), drawn from Henderson
+// Supply's made-up files by lib/owner_page.js exactly as the browser draws it, and photographed for
+// Hagen's look. Pages go to the system's temp folder; the screenshots to docs/review/.
+//   node scripts/owner-still.mjs            pages and screenshots (needs Edge or Chrome installed)
+//   node scripts/owner-still.mjs --pages    the pages only, and prints where they are
+import { mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { PREFIX, build } from "./fixtures/henderson/make.mjs";
+import { importBills, importInvoices } from "../lib/importer.js";
+import { readStatement } from "../lib/bank.js";
+import { handleArrival } from "../lib/agent.js";
+import { memoryStore } from "../lib/agent_store.js";
+import { ownerView } from "../lib/owner.js";
+import { ownerPage } from "../lib/owner_page.js";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DAY = 86400000;
+
+/** Home's view for Henderson in each state, from its own files after the agent has read them. */
+export async function hendersonViews() {
+  const { files, golden } = build();
+  const T0 = new Date(`${golden.fixed_day}T15:00:00Z`);
+  const setup = JSON.parse(files[`${PREFIX}setup.json`]);
+  const at = T0.toISOString();
+  const store = memoryStore({ clients: { h: {
+    setup,
+    invoices: { name: `${PREFIX}invoice-lines.csv`, rows: importInvoices(files[`${PREFIX}invoice-lines.csv`]).rows, at },
+    bills: { name: `${PREFIX}supplier-bills.csv`, rows: importBills(files[`${PREFIX}supplier-bills.csv`]).rows, at },
+    statement: { name: `${PREFIX}bank-statement.csv`, rows: readStatement(files[`${PREFIX}bank-statement.csv`]).rows, at },
+  } } });
+  await handleArrival({ store, clientId: "h", kind: "file", now: T0 });
+  const owner = { name: "Dale" };
+  const view = async (now, tweak = (x) => x) => ownerView({ ...tweak({ inputs: await store.inputs("h"), calls: await store.calls("h"), log: await store.recent("h") }), owner, now });
+  const live = await view(T0);
+  const quiet = await view(T0, (x) => ({ ...x, calls: [], inputs: { ...x.inputs, rows: x.inputs.rows.filter((r) => r.who !== golden.slipping.account) } }));
+  const stale = await view(new Date(T0.getTime() + 12 * DAY));
+  const loading = await view(new Date(T0.getTime() + 3601000), (x) => ({ ...x, inputs: { ...x.inputs, received: { ...x.inputs.received, invoices: new Date(T0.getTime() + 3600000).toISOString() } } }));
+  const broken = await view(new Date(T0.getTime() + DAY), (x) => ({
+    ...x, inputs: { ...x.inputs, received: { ...x.inputs.received, invoices: new Date(T0.getTime() + DAY).toISOString() } },
+    log: [...x.log, { client_id: "h", at: new Date(T0.getTime() + DAY).toISOString(), trigger: "file", what: "broken", detail: {} }],
+  }));
+  // a business that has sent nothing has only its name
+  const empty = ownerView({ inputs: null, calls: [], log: [], owner: { ...owner, business: setup.business }, now: T0 });
+  return { live, quiet, stale, loading, broken, empty };
+}
+
+export const SHOTS = [
+  ...["live", "quiet", "loading", "broken", "stale", "empty"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),
+  { name: "phone-live", state: "live", width: 390, height: 1000, phone: true },
+];
+
+function page(view, s) {
+  const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
+  const w = s.phone ? s.width - 24 : Math.min(1120, s.width - 72 - 64);
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner app · ${s.name}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}.ow-pulse i{animation:none!important}</style></head><body>
+${ownerPage(view, { room: "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone })}
+</body></html>`;
+}
+
+function browser() {
+  const tries = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"];
+  return tries.find((p) => existsSync(p)) ?? null;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const views = await hendersonViews();
+  const dir = path.join(tmpdir(), "hubricon-owner");
+  mkdirSync(dir, { recursive: true });
+  const out = path.join(root, "docs", "review");
+  mkdirSync(out, { recursive: true });
+  const only = process.argv.includes("--pages");
+  const exe = only ? null : browser();
+  if (!only && !exe) { console.error("owner-still: no Chrome or Edge found; run with --pages for the pages only."); process.exit(1); }
+  for (const s of SHOTS) {
+    const file = path.join(dir, `${s.name}.html`);
+    writeFileSync(file, page(views[s.state], s));
+    if (only) { console.log(file); continue; }
+    const shot = path.join(out, `owner-${s.name}.png`);
+    execFileSync(exe, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--window-size=${s.width},${s.height}`,
+      "--force-device-scale-factor=2", "--virtual-time-budget=6000", `--screenshot=${shot}`, pathToFileURL(file).href], { stdio: "ignore" });
+    console.log(`${s.name}: ${path.relative(root, shot)}`);
+  }
+}

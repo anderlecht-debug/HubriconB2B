@@ -2114,3 +2114,67 @@ html:not(.v-js) .segmented { display: none; }
 .v-motion .armed.pw .pw-tick { transform: scale(0); }
 .v-motion .v-play.pw .pw-tick { animation: pw-pop 420ms var(--ease-out) 200ms both; }
 @media (max-width: 560px) { .pw-mock { padding: var(--s-5) var(--s-4); } }
+
+/* ── The owner app (docs/build/SPEC.md section 10; lib/owner_page.js) ─────────────────────────────
+   A rail of rooms 72px wide on the left (a bar along the bottom on a phone), a top bar 56px tall
+   (48px on a phone) with the business name and the Hubris pulse, and each room on the 1120px
+   measure, centred, on bare paper. */
+.ow { min-height: 100vh; background: var(--paper); color: var(--ink); }
+.ow-rail {
+  position: fixed; inset: 0 auto 0 0; width: 72px; z-index: 3;
+  display: flex; flex-direction: column; align-items: center; gap: var(--s-5); padding: var(--s-4) 0;
+  border-right: var(--line-hair) solid var(--rule); background: var(--paper);
+}
+.ow-mark { display: block; width: 30px; height: 30px; color: var(--ink); }
+.ow-mark svg { width: 100%; height: 100%; }
+.ow-room {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: 64px; color: var(--ink-2); text-decoration: none;
+}
+.ow-room svg { width: 30px; height: 30px; }
+.ow-room-name { font: var(--strong) 11px / 1.1 var(--font); color: var(--ink); }
+.ow-room-k { font: 7.5px / 1.2 var(--font-mono); letter-spacing: 0.08em; color: var(--ink-3); text-align: center; }
+.ow-room.is-here::before {             /* the short blue rule beside the room you are in */
+  content: ""; position: absolute; left: -4px; top: 4px; width: 2px; height: 24px; background: var(--blue);
+}
+.ow-top {
+  position: sticky; top: 0; z-index: 2; height: 56px; margin-left: 72px;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 var(--s-6);
+  border-bottom: var(--line-hair) solid var(--rule); background: var(--paper);
+}
+.ow-business { margin: 0; font: var(--display-weight) var(--t-20) / 1 var(--font-display); letter-spacing: var(--track-serif); }
+.ow-pulse { position: relative; width: 18px; height: 18px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent); }
+.ow-pulse i { position: absolute; inset: 5px; border-radius: 50%; background: var(--blue); }
+.ow-main { margin-left: 72px; padding: var(--s-6) var(--gutter) var(--s-9); }
+.ow-home { max-width: var(--wide); margin: 0 auto; }
+.ow-head { display: grid; gap: var(--s-3); justify-items: start; margin-bottom: var(--s-5); }
+.ow-greeting { margin: 0; font: var(--display-weight) var(--t-display-s) / 1.1 var(--font-display); letter-spacing: var(--track-serif); }
+.ow-line { margin: 0; font-size: var(--t-18); color: var(--ink-2); max-width: var(--measure); }
+.ow-action {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-5);
+  font: var(--strong) var(--t-16) / 1 var(--font); color: var(--paper); background: var(--ink);
+  border-radius: var(--radius); cursor: pointer;
+}
+.ow-action:hover { background: color-mix(in srgb, var(--ink) 84%, var(--paper)); }
+.ow-action:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
+.ow-said { margin: 0; min-height: 1.4em; font-size: var(--t-14); color: var(--ink-3); }
+.ow-tree { margin: 0; position: relative; }
+.ow-tree svg { display: block; width: 100%; height: auto; }
+.ow-tree.is-over { outline: 1px dashed var(--ink-3); outline-offset: 6px; }
+.tp-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 760px) {
+  .ow-rail {
+    inset: auto 0 0 0; width: auto; height: 64px; flex-direction: row; justify-content: center;
+    padding: 0 var(--s-4); border-right: 0; border-top: var(--line-hair) solid var(--rule);
+  }
+  .ow-mark { display: none; }
+  .ow-room.is-here::before { left: 50%; top: -1px; width: 24px; height: 2px; transform: translateX(-50%); }
+  .ow-top { margin-left: 0; height: 48px; padding: 0 var(--s-4); }
+  .ow-business { font-size: var(--t-18); }
+  .ow-main { margin-left: 0; padding: var(--s-5) var(--s-3) 96px; }
+}
+/* the pulse breathes only while Hubris is reading a file (the app sets .is-reading) */
+@media (prefers-reduced-motion: no-preference) {
+  .ow-pulse.is-reading i { animation: ow-reading 1.4s var(--ease-out) infinite alternate; }
+}
+@keyframes ow-reading { from { transform: scale(0.7); } to { transform: scale(1); } }
