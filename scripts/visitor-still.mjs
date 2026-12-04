@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Still frames of the pages a visitor uses (task 10, docs/build/SPEC.md sections 14.2 and 14.3), for Hagen's
-// look: /book after picking the soonest open time and dropping Henderson Supply's invented invoice export,
-// and /start after dropping the same file (what the invoices show), on a desktop and a phone. The repo is
+// Still frames of the pages a visitor uses (task 10, docs/build/SPEC.md sections 14.1 to 14.3), for Hagen's
+// look: the home page as it opens and at the tour's first stop (Henderson Supply's slipping branch), /book
+// after picking the soonest open time and dropping Henderson Supply's invented invoice export, and /start
+// after dropping the same file (what the invoices show), on a desktop and a phone. The repo is
 // served on a local port for the length of the shots; each page is the page itself, with a few lines added
 // that do what a visitor would. /start's note to Hagen finds no /api/book here, and says nothing of it.
-//   node scripts/visitor-still.mjs        (needs Edge or Chrome installed)
+//   node scripts/visitor-still.mjs [home|home-stop|book|start]        (needs Edge or Chrome installed)
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, mkdirSync } from "node:fs";
@@ -22,11 +23,18 @@ const input = document.querySelector(${JSON.stringify(input)}); input.files = dt
 
 /** The pages, and what the visitor does on each. */
 export const PAGES = {
+  home: { file: "index.html", visitor: "" },
+  "home-stop": { file: "index.html", visitor: `setTimeout(() => document.querySelector('[data-stop="Acme Foods"]').click(), 800);
+setTimeout(() => document.getElementById("tree").scrollIntoView(), 2500);` },
   book: { file: "book.html", visitor: `${drop("#bk-file")}
 setTimeout(() => [...document.querySelectorAll(".au-stone")].at(-1)?.dispatchEvent(new MouseEvent("click", { bubbles: true })), 300);` },
   start: { file: "start.html", visitor: drop("#drop-file") },
 };
 export const SHOTS = [
+  { page: "home", name: "desktop", width: 1440, height: 2400 },
+  { page: "home", name: "phone", width: 390, height: 2600 },
+  { page: "home-stop", name: "desktop", width: 1440, height: 1500 },
+  { page: "home-stop", name: "phone", width: 390, height: 1400 },
   { page: "book", name: "desktop", width: 1440, height: 2300 },
   { page: "book", name: "phone", width: 390, height: 3000 },
   { page: "start", name: "desktop", width: 1440, height: 3000 },

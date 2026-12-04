@@ -359,12 +359,16 @@ paths stay as they were, under the invoice export. The drop note to /api/book ca
 visitor's number only with the box ticked. Hagen's push opens /forest#drop=<event id>, the text prepared there.
 
 ## 10c. Home page
-Status: failing
+Status: passing
 Spec: section 14.1
 Checks:
-- [ ] The headline, the line under it, the live sample tree of Henderson Supply, "See my numbers →" and "Book a Meet", and the closing blue band
-- [ ] scripts/build-pages.test.mjs and scripts/site-blocks.test.mjs hold the new page; CLAUDE.md and BRAND.md say it
-Notes:
+- [x] The headline, the line under it, the live sample tree of Henderson Supply, "See my numbers →" and "Book a Meet", and the closing blue band
+- [x] scripts/build-pages.test.mjs and scripts/site-blocks.test.mjs hold the new page; CLAUDE.md and BRAND.md say it
+Notes: the tree is drawn whole at build time from assets/demo-henderson.json (the far level, 1200 by 820);
+assets/home-tree.js redraws it at a phone's width and, at a stop, draws the close level once and moves only its
+viewBox (lib/tree.js focusOn). The four stops' sentences are read from the tree, and the build fails if
+Henderson's made-up files stop showing a slipping account, a won-back one or a grey root. The v4 page and its
+builders and tests are in archive/.
 
 ## 10d. Demo mode
 Status: failing

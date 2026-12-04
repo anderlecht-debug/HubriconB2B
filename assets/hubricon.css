@@ -2736,3 +2736,20 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .fd-caption { margin: 0; }
 @media (min-width: 760px) { .fd-ways { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .fd-find { grid-template-columns: minmax(0, 1fr); } .fd-range { grid-column: 1; grid-row: auto; } .fd-finds { padding: var(--s-1) var(--s-4); } }
+
+/* ---- The home page's live sample tree (docs/build/SPEC.md section 14.1, task 10c): Henderson Supply, an
+   invented example, whole and finished in the HTML; the stops under it move the camera (assets/home-tree.js). */
+.ht { margin: 0; display: grid; gap: var(--s-5); }
+.ht-frame { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); overflow: hidden; }
+.ht-svg svg { display: block; width: 100%; height: auto; }
+.ht[aria-busy="true"] .ht-svg { opacity: 0.6; transition: opacity 0.2s ease; }
+.ht-stops { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.ht-stops li { display: grid; gap: var(--s-1); align-content: start; }
+.ht-stops p { margin: 0; font-size: var(--t-14); color: var(--ink-2); }
+.ht-stop { display: inline-flex; align-items: baseline; gap: var(--s-2); justify-self: start; padding: 7px 12px; border: 1px solid var(--rule-2);
+  border-radius: 999px; background: var(--paper); color: var(--ink-2); font: inherit; font-size: var(--t-14); font-weight: 600; line-height: 1.2; cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease; }
+.ht-stop:hover { color: var(--ink); border-color: var(--ink-3); }
+.ht-stop[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); background: var(--paper-2); }
+.ht-stop .mono-n { font-size: 10px; }
+@media (min-width: 760px) { .ht-stops { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
