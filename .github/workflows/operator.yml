@@ -166,4 +166,8 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+          # the standing orders and the buyers' emails (task 15b): every buyer email carries a one-click
+          # unsubscribe link signed with it; without it no buyer email goes, and the catch-up logs why
+          ORDER_LINK_SECRET: ${{ secrets.ORDER_LINK_SECRET }}
+          BUYER_EMAIL_FROM: ${{ vars.BUYER_EMAIL_FROM }}
         run: node scripts/hubris-catchup.mjs

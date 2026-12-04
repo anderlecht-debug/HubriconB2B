@@ -9,8 +9,12 @@
 // memory store of the invented files, at 6 a.m. on Monday 30 November: as it opens, the whole page, review
 // after "Repeat last order", and done after "Confirm order"; and booking a time from the same link (task 15a): the section
 // opened with a delivery picked under the usuals, and "Booked." after "Book it". Acme Foods has Thursday at 7:00 AM.
+// Standing orders and the buyer's emails (task 15b): Henderson Supply's second invented link for Joe's Diner, with its
+// postal address set, two standing orders and an email left: the page with its standing orders, the done screen's
+// "Make this a standing order" opening the editor on "Every Thursday", stopping one asking once, and the order
+// confirmation with its invoice as the buyer's inbox would show it.
 // The education shelf (task 14): /learn, The Account Rhythm's cover, its lesson 2 open, its end, its one page, and /learn/archive.
-//   node scripts/visitor-still.mjs [home|home-stop|book|start|order|order-full|order-review|order-done|order-book|order-booked|learn|course|course-late|course-end|course-card|archive]   (needs Edge or Chrome installed)
+//   node scripts/visitor-still.mjs [home|home-stop|book|start|order|order-full|order-review|order-done|order-book|order-booked|order-standing|order-standing-done|order-standing-new|order-standing-stop|order-invoice|learn|course|course-late|course-end|course-card|archive]   (needs Edge or Chrome installed)
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, mkdirSync } from "node:fs";
@@ -51,6 +55,15 @@ setTimeout(() => [...document.querySelectorAll(".au-stone")].at(-1)?.dispatchEve
 setTimeout(() => document.querySelector("[data-confirm]").click(), 900);` },
   "order-book": { file: "order.html", order: true, visitor: bookVisitor(false) },
   "order-booked": { file: "order.html", order: true, visitor: bookVisitor(true) },
+  "order-standing": { file: "order.html", order: "st", visitor: "" },
+  "order-standing-done": { file: "order.html", order: "st", visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);
+setTimeout(() => document.querySelector("[data-confirm]").click(), 900);` },
+  "order-standing-new": { file: "order.html", order: "st", visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);
+setTimeout(() => document.querySelector("[data-confirm]").click(), 900);
+setTimeout(() => document.querySelector("[data-st-new]").click(), 1300);
+setTimeout(() => document.querySelector('[data-st-every="week"][data-st-day="4"]').click(), 1500);` },
+  "order-standing-stop": { file: "order.html", order: "st", visitor: `setTimeout(() => document.querySelector('[data-st-act="ask"]').click(), 600);` },
+  "order-invoice": { email: true },
   learn: { file: "learn/index.html", visitor: "" },
   course: { file: "learn/account-rhythm.html", visitor: "" },
   "course-late": { file: "learn/account-rhythm.html", visitor: "", hash: "late" },
@@ -83,6 +96,12 @@ export const SHOTS = [
   { page: "order-done", name: "phone", width: 390, height: 844 },
   { page: "order-book", name: "phone", width: 390, height: 1540 },
   { page: "order-booked", name: "phone", width: 390, height: 1420 },
+  { page: "order-standing", name: "phone", width: 390, height: 2300 },
+  { page: "order-standing-done", name: "phone", width: 390, height: 844 },
+  { page: "order-standing-new", name: "phone", width: 390, height: 1700 },
+  { page: "order-standing-stop", name: "phone", width: 390, height: 2300 },
+  { page: "order-invoice", name: "desktop", width: 900, height: 1300 },
+  { page: "order-invoice", name: "phone", width: 390, height: 1700 },
   { page: "learn", name: "desktop", width: 1440, height: 2200 },
   { page: "course", name: "desktop", width: 1440, height: 1700 },
   { page: "course", name: "phone", width: 390, height: 2400 },
@@ -127,11 +146,41 @@ async function orderRig() {
   // Acme Foods has the owner's delivery on Thursday at 7:00 AM, so that time is not offered to Joe's Diner
   const bookings = [{ id: "bk_acme", date: "2026-12-03", time: "07:00", type: "Delivery", account: "Acme Foods", note: "", by: "owner", state: "booked",
     made_at: "2026-11-28T15:00:00Z", updated_at: "2026-11-28T15:00:00Z" }];
-  const store = memoryStore({ clients: { hs: { setup, invoices: { rows }, bookings } } });
+  // the second link (task 15b): the postal address set, an email left, two standing orders (one skipping Thursday)
+  const at = "2026-11-23T15:00:00Z";
+  const so = (id, every, day, lines, skip = []) => ({ id, account: "Joe's Diner", lines, every, day, note: "", state: "active", skip, starts: "2026-11-26",
+    through: "2026-11-30", reminded: null, history: [{ at, what: "created", by: "buyer", words: "" }], created_at: at, updated_at: at });
+  const st = { setup: { ...setup, postal_address: "1200 Commerce St, Dallas, TX 75202" }, invoices: { rows },
+    standing: [so("so_still1", "delivery", null, [{ item: "EGG15", name: "Eggs, 15 dozen", qty: 3 }, { item: "POT50", name: "Russet potatoes, 50 lb", qty: 4 }]),
+      so("so_still2", "week", 4, [{ item: "SAL04", name: "Salsa, 1 gal, 4 ct", qty: 3 }, { item: "TOR12", name: "Flour tortillas, 12 in, 120 ct", qty: 2 }], ["2026-12-03"])],
+    buyer_contacts: [{ account: "Joe's Diner", email: "joe@joesdiner.example", off_at: null, updated_at: at }] };
+  const store = memoryStore({ clients: { hs: { setup, invoices: { rows }, bookings }, "hs-st": st } });
   const secret = "still-frames-only";
   const token = orderToken(secret, { clientId: "hs", account: "Joe's Diner", business: "Henderson Supply", phone: "214-555-0100" });
+  const stToken = orderToken(secret, { clientId: "hs-st", account: "Joe's Diner", business: "Henderson Supply", phone: "214-555-0100" });
   const deps = { env: { ORDER_LINK_SECRET: secret }, makeStore: () => store, now: () => new Date("2026-11-30T12:00:00Z") };
-  return { token, answer: (req) => handleOrder(req, deps) };
+  return { token, stToken, answer: (req) => handleOrder(req, deps) };
+}
+
+/**
+ * The confirmation Joe's Diner would get for a standing order's run, with its invoice, as an inbox shows it
+ * (lib/buyer_mail.js, task 15b): the run of the "every Mon and Thu" order the order-standing still shows, so the
+ * two stills tell the same invented story.
+ */
+async function invoiceStill(w) {
+  const { orderConfirmation } = await import("../lib/buyer_mail.js");
+  const order = { number: 1004, account: "Joe's Diner", date: "2026-12-02", delivery: "2026-12-03", note: "", total: 3 * 4545 + 4 * 3445,
+    lines: [{ item: "EGG15", name: "Eggs, 15 dozen", qty: 3, cents: 4545 }, { item: "POT50", name: "Russet potatoes, 50 lb", qty: 4, cents: 3445 }],
+    dropped: [] };
+  const m = orderConfirmation(order, { business: "Henderson Supply", phone: "214-555-0100", postal: "1200 Commerce St, Dallas, TX 75202", account: "Joe's Diner",
+    every: "Every Mon and Thu", offUrl: "https://www.hubricon.com/api/order?off=an-invented-example" });
+  const bar = (t) => `<p style="font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#3b4250;margin:0 0 6px">${t}</p>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`
+    + (w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }</style>` : "") + `</head><body style="margin:0;background:#f4f5f7">`
+    + `<div style="max-width:620px;margin:0 auto;padding:24px 16px">${bar("THE BUYER'S EMAIL · AN INVENTED EXAMPLE")}`
+    + `<div style="background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:14px 18px;margin:0 0 12px;font:14px/1.5 Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#0a0e17">`
+    + `<b>From:</b> Henderson Supply &lt;orders@hubricon.com&gt;<br><b>Reply to:</b> Henderson Supply<br><b>To:</b> joe@joesdiner.example<br><b>Subject:</b> ${m.subject}</div>`
+    + `<div style="background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:20px 18px">${m.html}</div></div></body></html>`;
 }
 
 export function serve() {
@@ -147,15 +196,20 @@ export function serve() {
       return res.end(await answer.text());
     }
     const pg = PAGES[p.replace(/^\/|\.html$/g, "")];
+    if (pg?.email) {
+      res.writeHead(200, { "content-type": "text/html" });
+      return res.end(await invoiceStill(Number(url.searchParams.get("w")) || 0));
+    }
     if (pg) {
       // headless Chrome keeps a window at least ~500px wide, so a phone shot pins the page to its width
       const w = Number(url.searchParams.get("w"));
       if (pg.order) rig ??= await orderRig();
       // the buyer's link sits after the "#", as it does on a phone
-      const hash = pg.order ? `<script>history.replaceState(null, "", "#${rig.token}");</script>` : "";
+      const hash = pg.order ? `<script>history.replaceState(null, "", "#${pg.order === "st" ? rig.stToken : rig.token}");</script>` : "";
       // a lesson opens from the address's "#", before the page's first script reads it
       const lesson = pg.hash ? `<script>history.replaceState(null, "", "#${pg.hash}");</script>` : "";
-      const pin = (w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }\n${await narrowRules(w)}</style>` : "") + hash;
+      // the ordering page's bar is fixed to the window, so it is pinned to the shot's width too
+      const pin = (w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }\n.or-bar { right: auto; width: ${w}px; box-sizing: border-box; }\n${await narrowRules(w)}</style>` : "") + hash;
       const html = (await readFile(path.join(root, pg.file), "utf8")).replace("<head>", `<head>${lesson}`).replace("</head>", `${pin}</head>`)
         .replace("</body>", `<script type="module">\n${pg.visitor}\n</script>\n</body>`);
       res.writeHead(200, { "content-type": "text/html" });

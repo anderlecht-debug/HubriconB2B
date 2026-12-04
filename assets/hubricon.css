@@ -2934,6 +2934,16 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .or-bk-done .or-change { margin: 0; }
 .or-bk-h { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-24); letter-spacing: var(--track-serif); margin: 0; }
 
+/* Standing orders and the email on the buyer's page (task 15b): the booking section's quiet look, ink and paper only. */
+.or-st { display: flex; flex-direction: column; gap: var(--s-2); padding-bottom: var(--s-3); }
+.or-st + .or-st { border-top: 1px solid var(--rule); padding-top: var(--s-3); }
+.or-note input { min-height: 48px; font: inherit; font-size: var(--t-16); color: var(--ink); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: 0 var(--s-3); background: var(--paper-3); }
+.or-done .or-bk-open { max-width: 360px; }
+.or-done .or-book { width: 100%; max-width: 360px; text-align: left; }
+.op-st { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
+.op-st p { margin: 0; }
+.op-st .ow-note { margin-top: 2px; }
+
 /* The Wiring's YOUR ORDERING PAGE (task 11c, lib/owner_page.js orderingPanel): the full width under the rules
    and the plan; days as tappable chips, each buyer and item on a row with its button. */
 .op-panel { grid-column: 1 / -1; }
@@ -2945,6 +2955,7 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .op-day input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .op-day:has(input:checked) { border-color: var(--ink); }
 .op-field { display: flex; flex-direction: column; max-width: 320px; }
+.op-field.op-wide { max-width: 560px; }
 .op-field input { min-height: 44px; font: inherit; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); }
 .op-hide ul, .op-list { list-style: none; margin: var(--s-2) 0 0; padding: 0; }
 .op-hide li { padding: var(--s-1) 0; }

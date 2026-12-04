@@ -1,9 +1,6 @@
-// The buyer ordering page (docs/build/SPEC.md section 11, task 11b): hubricon.com/order#<link>. A normal
-// reorder is two taps, "Repeat last order" then "Confirm order". The link stays after the "#" and is sent in
-// the request body only. If anything fails, the buyer sees the distributor's phone number, never an error:
-// the name and the number ride in the link itself, so they show even when nothing answers. Under the order, quietly,
-// the buyer can book a time with the distributor (task 15a); a booking that cannot be made says the number to call
-// there, and never takes the order page away.
+// The buyer ordering page (docs/build/SPEC.md section 11; tasks 11b, 15a, 15b): hubricon.com/order#<link>. A reorder
+// is two taps. The link stays after the "#" and goes in the request body only. Whatever fails, the buyer sees the
+// distributor's phone number, never an error: the name and number ride in the link itself.
 import { bookDays, bookTimes, callScreen, cartLines, doneScreen, orderScreen, reviewScreen } from "/lib/order_page.js";
 
 const root = document.getElementById("order");
@@ -13,7 +10,7 @@ const fromLink = (() => {
   catch { return { business: "your supplier", phone: "" }; }
 })();
 
-const state = { screen: "loading", view: null, cart: { items: {}, note: "" }, more: false, search: "", asks: [], confirmed: [], sending: false, say: "", bk: {} };
+const state = { screen: "loading", view: null, cart: { items: {}, note: "" }, more: false, search: "", asks: [], confirmed: [], sending: false, say: "", bk: {}, st: null, sl: {}, em: {} };
 
 async function ask(body) {
   const res = await fetch("/api/order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token, ...body }) });
@@ -22,9 +19,9 @@ async function ask(body) {
 
 function draw() {
   const s = state;
-  if (s.screen === "order") root.innerHTML = orderScreen(s.view, s.cart, { more: s.more, search: s.search, bk: s.bk });
+  if (s.screen === "order") root.innerHTML = orderScreen(s.view, s.cart, { more: s.more, search: s.search, bk: s.bk, st: s.st, sl: s.sl, em: s.em });
   else if (s.screen === "review") root.innerHTML = reviewScreen(s.view, s.cart, { asks: s.asks, sending: s.sending, say: s.say });
-  else if (s.screen === "done") root.innerHTML = doneScreen(s.done);
+  else if (s.screen === "done") root.innerHTML = doneScreen(s.done, { view: s.view, em: s.em });
   else if (s.screen === "call") root.innerHTML = callScreen(s.call);
   root.dataset.screen = s.screen;
   document.body.classList.toggle("has-bar", s.screen === "order" && cartLines(s.view, s.cart).count > 0);
@@ -69,6 +66,20 @@ async function book() {
   draw();
 }
 
+// a failure says the number to call
+const said = (body) => { const f = body.fallback ?? body.closed; return body.said ?? body.say ?? (f ? `${f.say} ${f.phone}`.trim() : ""); };
+async function change(what, body, into) {
+  let r;
+  try { r = (await ask({ do: what, ...body })).body; } catch { r = { say: `Call ${fromLink.business} to set this up. ${fromLink.phone}` }; }
+  if (r[what]) state.view[what] = r[what];
+  if (r.said && body.act === "save") { state.st = null; state.cart = { items: {}, note: "" }; window.scrollTo(0, 0); }
+  if (what === "email") state.em = { ...(r.said ? {} : state.em), say: said(r) };
+  else { into.say = said(r); if (r.said) state.sl = { say: r.said }; }
+  if (state.st) state.st.sending = false;
+  draw();
+}
+const fill = (lines) => { state.cart = { items: Object.fromEntries(lines.map((l) => [l.item, l.qty])), note: "" }; state.screen = "order"; window.scrollTo(0, 0); };
+
 root.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b || b.disabled) return;
@@ -94,6 +105,24 @@ root.addEventListener("click", (e) => {
     if (!bookDays(s.view.book, s.bk.type).some((d) => d.date === s.bk.date)) { s.bk.date = ""; s.bk.time = ""; }
   } else if (b.hasAttribute("data-book-go")) {
     return book();
+  } else if (b.hasAttribute("data-st-new")) {
+    s.st = { after: s.done.number, every: "delivery", day: null }; fill(s.done.lines);
+  } else if (b.dataset.stEvery) {
+    s.st.every = b.dataset.stEvery; s.st.day = Number(b.dataset.stDay) || null;
+  } else if (b.hasAttribute("data-st-save")) {
+    s.st.sending = true; s.st.say = ""; draw();
+    return change("standing", { act: "save", id: s.st.id, after: s.st.after, every: s.st.every, day: s.st.day, lines: cartLines(s.view, s.cart).lines.map(({ item, qty }) => ({ item, qty })) }, s.st);
+  } else if (b.hasAttribute("data-st-cancel")) {
+    s.st = null; s.cart = { items: {}, note: "" };
+  } else if (b.dataset.stAct) {
+    const { stAct: a, id } = b.dataset;
+    if (a === "ask") s.sl = { stop: id }; else if (a === "keep") s.sl = {};
+    else if (a === "change") { const x = s.view.standing.list.find((y) => y.id === id); s.st = { id, every: x.every, day: x.day }; fill(x.lines); }
+    else { s.sl = {}; return change("standing", { act: a, id }, s.sl); }
+  } else if (b.hasAttribute("data-em-go")) {
+    return change("email", { email: s.em.value ?? "", order: b.dataset.order });
+  } else if (b.hasAttribute("data-em-off")) {
+    return change("email", { off: true });
   } else if (b.hasAttribute("data-confirm")) {
     return place();
   } else if (b.hasAttribute("data-yes")) {
@@ -105,6 +134,7 @@ root.addEventListener("click", (e) => {
 root.addEventListener("input", (e) => {
   if (e.target.matches("[data-note]")) state.cart.note = e.target.value;
   if (e.target.matches("[data-book-note]")) state.bk.note = e.target.value;
+  if (e.target.matches("[data-em]")) state.em.value = e.target.value;
   if (e.target.matches("[data-book-day], [data-book-time]")) {
     const k = state.bk;
     if (e.target.matches("[data-book-day]")) { k.date = e.target.value; if (!bookTimes(state.view.book, k.date).some((t) => t.time === k.time)) k.time = ""; }
