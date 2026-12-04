@@ -906,3 +906,79 @@ export function rhythmSVG(a, opts) {
     (pause ? ` Its longest quiet spell ran ${a.longest.days} days, from ${a.longest.from} to ${a.longest.to}.` : "");
   return frame(w, h, "rhythm", { id: `${id}-t`, text: `${a.name}'s orders over half a year, each bar one order` }, { id: `${id}-d`, text: desc }, body);
 }
+
+// ---------------------------------------------------------------- The Stale Price
+
+/**
+ * One account's price for one product over the file (The Stale Price), against the line it should have
+ * kept up with: what the other accounts pay, or the price that keeps its markup as the cost rose. The
+ * account's price is ink; the line it fell behind is ink, dashed; the gap between them, from the day they
+ * part to the file's last day, is blue, the leak, with what it comes to on each unit at the end.
+ * p: { mine: [{ from, cents }], ref: [{ from, cents }], start, end, who, refLabel, unit, product }, steps in
+ * date order, each holding until the next.
+ */
+export function priceGapSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const DAY = 86400000, dn = (iso) => Date.parse(`${iso}T00:00:00Z`) / DAY;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const money = (c) => `$${(c / 100).toFixed(2)}`;
+  const s = dn(p.start), e = dn(p.end);
+  const at = (steps, d) => steps.reduce((v, x) => (dn(x.from) <= d ? x.cents : v), steps[0].cents);
+  const all = [...p.mine, ...p.ref].map((x) => x.cents);
+  // room under the account's price for its name, clear of the dates, and over the top line for its name
+  const yt = niceTicks((Math.min(...all) * 0.93) / 100, (Math.max(...all) * 1.05) / 100, 4);
+  const lo = Math.min(yt[0], Math.min(...all) / 100), hi = Math.max(yt[yt.length - 1], Math.max(...all) / 100);
+  const X = scale(s, e, m.l, w - m.r), Y = scale(lo, hi, h - m.b, m.t);
+  const Yc = (c) => Y(c / 100);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">$${t}</text>`;
+  }
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${h - m.b}" y2="${h - m.b}"/>`;
+  for (let d = s; d <= e; d++) {
+    const iso = new Date(d * DAY).toISOString().slice(0, 10);
+    const mo = +iso.slice(5, 7) - 1;
+    if (iso.slice(8) !== "01" || mo % 3 !== 0) continue;
+    body += `<line class="tick" x1="${r1(X(d))}" x2="${r1(X(d))}" y1="${h - m.b}" y2="${h - m.b + 5}"/>`;
+    if (!narrow || mo % 6 === 0) body += `<text x="${r1(X(d))}" y="${h - m.b + font + 8}" font-size="${font}" text-anchor="middle">${MON[mo]} ${iso.slice(0, 4)}</text>`;
+  }
+  // every day either line changes, and the file's two ends
+  const days = [...new Set([s, e, ...[...p.mine, ...p.ref].map((x) => dn(x.from)).filter((d) => d > s && d < e)])].sort((a, b) => a - b);
+  const path = (steps) => {
+    const out = [];
+    days.forEach((d, i) => {
+      if (i) out.push(`${r1(X(d))},${r1(Yc(at(steps, days[i - 1])))}`);
+      out.push(`${r1(X(d))},${r1(Yc(at(steps, d)))}`);
+    });
+    return line(out);
+  };
+  // the gap, segment by segment, wherever the line it fell behind sits above its price
+  let band = "";
+  days.slice(0, -1).forEach((d, i) => {
+    const a = at(p.ref, d), b = at(p.mine, d);
+    if (a > b) band += `<rect class="gap-band" x="${r1(X(d))}" y="${r1(Yc(a))}" width="${r1(X(days[i + 1]) - X(d))}" height="${r1(Yc(b) - Yc(a))}"/>`;
+  });
+  const part = days.find((d) => at(p.ref, d) > at(p.mine, d));
+  const endRef = at(p.ref, e), endMine = at(p.mine, e);
+  body += `<g class="fade" style="--after:calc(var(--mc-draw-ms) * .5)">${band}</g>`;
+  body += `<path class="step-alt fade" style="--after:0ms" d="${path(p.ref)}"/>`;
+  body += `<path class="step draw" pathLength="1" d="${path(p.mine)}"/>`;
+  // the lines' names beside them, where they have parted; the gap's figure in blue at the end
+  // each name sits by its own line where they part, kept inside the frame (a rough width: 0.56 em a letter)
+  const fit = (x, label) => Math.max(m.l + 4, Math.min(x, w - m.r - 4 - label.length * font * 0.56));
+  const lx = part != null ? X(part) + 8 : m.l + 8;
+  const refAt = at(p.ref, part ?? s), mineAt = at(p.mine, part ?? s);
+  body += `<text class="ink fade" style="--after:calc(var(--mc-draw-ms) * .6)" x="${r1(fit(lx, p.refLabel))}" y="${r1(Yc(refAt) - 8)}" font-size="${font}">${esc(p.refLabel)}</text>`;
+  body += `<text class="ink fade" style="--after:calc(var(--mc-draw-ms) * .6)" x="${r1(fit(lx, p.who))}" y="${r1(Yc(mineAt) + font + 6)}" font-size="${font}">${esc(p.who)}</text>`;
+  if (endRef > endMine) {
+    const x = X(e) - 1;
+    body += `<g class="fade" style="--after:var(--mc-draw-ms)"><line class="leak" x1="${r1(x)}" x2="${r1(x)}" y1="${r1(Yc(endRef))}" y2="${r1(Yc(endMine))}"/>`;
+    // the gap's figure near the top of the blue line, above wherever the line it fell behind stepped up from
+    body += `<text class="leak-text halo" x="${r1(x - 9)}" y="${r1(Math.min(Yc(endRef) + font + 2, (Yc(endRef) + Yc(endMine)) / 2))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${money(endRef - endMine)} ${esc(p.unit)}</text></g>`;
+  }
+  const said = (steps) => steps.map((x) => `${money(x.cents)} from ${x.from}`).join(", ");
+  const desc = `${p.product}, ${p.start} to ${p.end}. ${p.who}: ${said(p.mine)}. ${p.refLabel}: ${said(p.ref)}.` +
+    (endRef > endMine ? ` By the file's last day it is ${money(endRef - endMine)} ${p.unit} behind.` : "");
+  return frame(w, h, "price", { id: `${id}-t`, text: `${p.who}'s price for ${p.product}, against ${p.refLabel.toLowerCase()}` }, { id: `${id}-d`, text: desc }, body);
+}

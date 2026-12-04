@@ -1,0 +1,650 @@
+{
+ "about": "Worked on Henderson Supply's invented invoice lines and supplier bills (scripts/fixtures/henderson/), an invented example, by Hubris's own rules: lib/firstrun.js, lib/defense.js, lib/rules.js, lib/agent.js, lib/house_rules.js.",
+ "generated_by": "scripts/learn/stale_price.mjs",
+ "file": {
+  "invoices": "MADE-UP-henderson-invoice-lines.csv",
+  "bills": "MADE-UP-henderson-supplier-bills.csv",
+  "lines": 7195,
+  "bill_lines": 1385,
+  "first": "2025-06-02",
+  "last": "2026-11-30",
+  "accounts": 40
+ },
+ "rules": {
+  "months": 12,
+  "others_rose": 0.03,
+  "cost_rose": 0.03,
+  "window_days": 90,
+  "year_days": 365,
+  "min_month_cents": 2500,
+  "worth": [
+   0.5,
+   1
+  ],
+  "house_raise_pct": 5,
+  "house_top": 5
+ },
+ "rise": {
+  "cost_day": "2026-03-02",
+  "others_day": "2026-03-16",
+  "cost_pct": 6
+ },
+ "accounts": [
+  {
+   "name": "Cedar Creek Café",
+   "rank": 16,
+   "year_cents": 4775290,
+   "products": [
+    {
+     "code": "BTR36",
+     "what": "Butter, 36 lb case",
+     "price_cents": 12220,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 9400,
+     "cost_now_cents": 9964,
+     "others_now_cents": 12955,
+     "others_then_cents": 12220,
+     "qty_90": 13,
+     "sales_90_cents": 158860,
+     "margin_90_cents": 29328,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 9529,
+     "gap_others_cents": 9555
+    },
+    {
+     "code": "SAL04",
+     "what": "Salsa, 1 gal, 4 ct",
+     "price_cents": 4940,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 3800,
+     "cost_now_cents": 4028,
+     "others_now_cents": 5235,
+     "others_then_cents": 4940,
+     "qty_90": 39,
+     "sales_90_cents": 192660,
+     "margin_90_cents": 35568,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 11544,
+     "gap_others_cents": 11505
+    },
+    {
+     "code": "FRY35",
+     "what": "Fryer oil, 35 lb jug",
+     "price_cents": 4030,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 3100,
+     "cost_now_cents": 3483,
+     "others_now_cents": 4270,
+     "others_then_cents": 4030,
+     "qty_90": 60,
+     "sales_90_cents": 241800,
+     "margin_90_cents": 32820,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 29880,
+     "gap_others_cents": 14400
+    },
+    {
+     "code": "RCE50",
+     "what": "Rice, 50 lb bag",
+     "price_cents": 4680,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 3600,
+     "cost_now_cents": 3816,
+     "others_now_cents": 4960,
+     "others_then_cents": 4680,
+     "qty_90": 39,
+     "sales_90_cents": 182520,
+     "margin_90_cents": 33696,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 10959,
+     "gap_others_cents": 10920
+    },
+    {
+     "code": "ONI50",
+     "what": "Yellow onions, 50 lb",
+     "price_cents": 2730,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 2100,
+     "cost_now_cents": 2226,
+     "others_now_cents": 2895,
+     "others_then_cents": 2730,
+     "qty_90": 72,
+     "sales_90_cents": 196560,
+     "margin_90_cents": 36288,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 11808,
+     "gap_others_cents": 11880
+    },
+    {
+     "code": "FLR50",
+     "what": "Flour, 50 lb bag",
+     "price_cents": 2860,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 2200,
+     "cost_now_cents": 2332,
+     "others_now_cents": 3030,
+     "others_then_cents": 2860,
+     "qty_90": 72,
+     "sales_90_cents": 205920,
+     "margin_90_cents": 38016,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 12384,
+     "gap_others_cents": 12240
+    }
+   ],
+   "by_others": {
+    "month_cents": 23500,
+    "low_cents": 141000,
+    "high_cents": 282000,
+    "rule": "STALE_PRICE",
+    "detail": "Cedar Creek Café still pays last year's prices while your other accounts pay more: about $235 a month.",
+    "move": "Move Cedar Creek Café to the prices your other accounts pay."
+   },
+   "by_cost": {
+    "month_cents": 28701,
+    "low_cents": 172200,
+    "high_cents": 344400,
+    "rule": "STALE_PRICE_COST",
+    "detail": "Cedar Creek Café's prices have not moved in over a year while your costs rose 6%. About $287 a month.",
+    "move": "Reprice Cedar Creek Café to current cost."
+   },
+   "raise_pct": 6,
+   "find": {
+    "rule": "STALE_PRICE_COST",
+    "low_cents": 172200,
+    "high_cents": 344400,
+    "assumption": "if half to all of these accounts take the current price",
+    "move": "Reprice Cedar Creek Café to current cost.",
+    "detail": "Cedar Creek Café's prices have not moved in over a year while your costs rose 6%. About $287 a month."
+   },
+   "house": {
+    "go": false,
+    "needs_yes": true,
+    "why": "Never raise a price more than 5% without asking me."
+   },
+   "sales_90_cents": 1178320,
+   "margin_90_cents": 205716,
+   "gain_90_cents": 86104
+  },
+  {
+   "name": "Pecan Street Kitchen",
+   "rank": 18,
+   "year_cents": 4084470,
+   "products": [
+    {
+     "code": "FLR50",
+     "what": "Flour, 50 lb bag",
+     "price_cents": 2860,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 2200,
+     "cost_now_cents": 2332,
+     "others_now_cents": 3030,
+     "others_then_cents": 2860,
+     "qty_90": 98,
+     "sales_90_cents": 280280,
+     "margin_90_cents": 51744,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 16856,
+     "gap_others_cents": 16660
+    },
+    {
+     "code": "FRY35",
+     "what": "Fryer oil, 35 lb jug",
+     "price_cents": 4030,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 3100,
+     "cost_now_cents": 3483,
+     "others_now_cents": 4270,
+     "others_then_cents": 4030,
+     "qty_90": 39,
+     "sales_90_cents": 157170,
+     "margin_90_cents": 21333,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 19422,
+     "gap_others_cents": 9360
+    },
+    {
+     "code": "CHB40",
+     "what": "Chicken breast, 40 lb case",
+     "price_cents": 14560,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 11200,
+     "cost_now_cents": 11872,
+     "others_now_cents": 15435,
+     "others_then_cents": 14560,
+     "qty_90": 13,
+     "sales_90_cents": 189280,
+     "margin_90_cents": 34944,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 11362,
+     "gap_others_cents": 11375
+    },
+    {
+     "code": "CHE05",
+     "what": "Cheddar, 5 lb block, 4 ct",
+     "price_cents": 7280,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 5600,
+     "cost_now_cents": 5936,
+     "others_now_cents": 7715,
+     "others_then_cents": 7280,
+     "qty_90": 26,
+     "sales_90_cents": 189280,
+     "margin_90_cents": 34944,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 11362,
+     "gap_others_cents": 11310
+    },
+    {
+     "code": "TOR12",
+     "what": "Flour tortillas, 12 in, 120 ct",
+     "price_cents": 3770,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 2900,
+     "cost_now_cents": 3074,
+     "others_now_cents": 3995,
+     "others_then_cents": 3770,
+     "qty_90": 52,
+     "sales_90_cents": 196040,
+     "margin_90_cents": 36192,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 11752,
+     "gap_others_cents": 11700
+    }
+   ],
+   "by_others": {
+    "month_cents": 20135,
+    "low_cents": 120800,
+    "high_cents": 241600,
+    "rule": "STALE_PRICE",
+    "detail": "Pecan Street Kitchen still pays last year's prices while your other accounts pay more: about $201 a month.",
+    "move": "Move Pecan Street Kitchen to the prices your other accounts pay."
+   },
+   "by_cost": {
+    "month_cents": 23585,
+    "low_cents": 141500,
+    "high_cents": 283000,
+    "rule": "STALE_PRICE_COST",
+    "detail": "Pecan Street Kitchen's prices have not moved in over a year while your costs rose 6%. About $235 a month.",
+    "move": "Reprice Pecan Street Kitchen to current cost."
+   },
+   "raise_pct": 6,
+   "find": {
+    "rule": "STALE_PRICE_COST",
+    "low_cents": 141500,
+    "high_cents": 283000,
+    "assumption": "if half to all of these accounts take the current price",
+    "move": "Reprice Pecan Street Kitchen to current cost.",
+    "detail": "Pecan Street Kitchen's prices have not moved in over a year while your costs rose 6%. About $235 a month."
+   },
+   "house": {
+    "go": false,
+    "needs_yes": true,
+    "why": "Never raise a price more than 5% without asking me."
+   },
+   "sales_90_cents": 1012050,
+   "margin_90_cents": 179157,
+   "gain_90_cents": 70754
+  },
+  {
+   "name": "Trinity Taqueria",
+   "rank": 19,
+   "year_cents": 3870620,
+   "products": [
+    {
+     "code": "BEN10",
+     "what": "Black beans, #10 can, 6 ct",
+     "price_cents": 3120,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 2400,
+     "cost_now_cents": 2544,
+     "others_now_cents": 3305,
+     "others_then_cents": 3120,
+     "qty_90": 101,
+     "sales_90_cents": 315120,
+     "margin_90_cents": 58176,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 18887,
+     "gap_others_cents": 18685
+    },
+    {
+     "code": "TGC20",
+     "what": "To-go containers, 200 ct",
+     "price_cents": 5330,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 4100,
+     "cost_now_cents": 4346,
+     "others_now_cents": 5650,
+     "others_then_cents": 5330,
+     "qty_90": 26,
+     "sales_90_cents": 138580,
+     "margin_90_cents": 25584,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 8320,
+     "gap_others_cents": 8320
+    },
+    {
+     "code": "FRY35",
+     "what": "Fryer oil, 35 lb jug",
+     "price_cents": 4030,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 3100,
+     "cost_now_cents": 3483,
+     "others_now_cents": 4270,
+     "others_then_cents": 4030,
+     "qty_90": 48,
+     "sales_90_cents": 193440,
+     "margin_90_cents": 26256,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 23904,
+     "gap_others_cents": 11520
+    },
+    {
+     "code": "BTR36",
+     "what": "Butter, 36 lb case",
+     "price_cents": 12220,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 9400,
+     "cost_now_cents": 9964,
+     "others_now_cents": 12955,
+     "others_then_cents": 12220,
+     "qty_90": 13,
+     "sales_90_cents": 158860,
+     "margin_90_cents": 29328,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 9529,
+     "gap_others_cents": 9555
+    },
+    {
+     "code": "CHK40",
+     "what": "Chicken thighs, 40 lb case",
+     "price_cents": 11440,
+     "since": "2025-06-02",
+     "days_at_price": 546,
+     "cost_then_cents": 8800,
+     "cost_now_cents": 9328,
+     "others_now_cents": 12125,
+     "others_then_cents": 11440,
+     "qty_90": 13,
+     "sales_90_cents": 148720,
+     "margin_90_cents": 27456,
+     "behind_cost": true,
+     "behind_others": true,
+     "gap_cost_cents": 8918,
+     "gap_others_cents": 8905
+    }
+   ],
+   "by_others": {
+    "month_cents": 18995,
+    "low_cents": 113900,
+    "high_cents": 227900,
+    "rule": "STALE_PRICE",
+    "detail": "Trinity Taqueria still pays last year's prices while your other accounts pay more: about $189 a month.",
+    "move": "Move Trinity Taqueria to the prices your other accounts pay."
+   },
+   "by_cost": {
+    "month_cents": 23186,
+    "low_cents": 139100,
+    "high_cents": 278200,
+    "rule": "STALE_PRICE_COST",
+    "detail": "Trinity Taqueria's prices have not moved in over a year while your costs rose 6%. About $231 a month.",
+    "move": "Reprice Trinity Taqueria to current cost."
+   },
+   "raise_pct": 6,
+   "find": {
+    "rule": "STALE_PRICE_COST",
+    "low_cents": 139100,
+    "high_cents": 278200,
+    "assumption": "if half to all of these accounts take the current price",
+    "move": "Reprice Trinity Taqueria to current cost.",
+    "detail": "Trinity Taqueria's prices have not moved in over a year while your costs rose 6%. About $231 a month."
+   },
+   "house": {
+    "go": false,
+    "needs_yes": true,
+    "why": "Never raise a price more than 5% without asking me."
+   },
+   "sales_90_cents": 954720,
+   "margin_90_cents": 166800,
+   "gain_90_cents": 69558
+  }
+ ],
+ "healthy": {
+  "name": "Joe's Diner",
+  "rank": 22,
+  "year_cents": 3327700,
+  "products": [
+   {
+    "code": "SAL04",
+    "what": "Salsa, 1 gal, 4 ct",
+    "price_cents": 5235,
+    "since": "2026-03-16",
+    "days_at_price": 259,
+    "cost_then_cents": 4028,
+    "cost_now_cents": 4028,
+    "others_now_cents": 5235,
+    "others_then_cents": 4940,
+    "qty_90": 39,
+    "sales_90_cents": 204165,
+    "margin_90_cents": 47073,
+    "behind_cost": false,
+    "behind_others": false,
+    "gap_cost_cents": 0,
+    "gap_others_cents": 0
+   },
+   {
+    "code": "TOR12",
+    "what": "Flour tortillas, 12 in, 120 ct",
+    "price_cents": 3995,
+    "since": "2026-03-16",
+    "days_at_price": 259,
+    "cost_then_cents": 3074,
+    "cost_now_cents": 3074,
+    "others_now_cents": 3995,
+    "others_then_cents": 3770,
+    "qty_90": 32,
+    "sales_90_cents": 127840,
+    "margin_90_cents": 29472,
+    "behind_cost": false,
+    "behind_others": false,
+    "gap_cost_cents": 0,
+    "gap_others_cents": 0
+   },
+   {
+    "code": "POT50",
+    "what": "Russet potatoes, 50 lb",
+    "price_cents": 3445,
+    "since": "2026-03-16",
+    "days_at_price": 259,
+    "cost_then_cents": 2650,
+    "cost_now_cents": 2650,
+    "others_now_cents": 3445,
+    "others_then_cents": 3250,
+    "qty_90": 53,
+    "sales_90_cents": 182585,
+    "margin_90_cents": 42135,
+    "behind_cost": false,
+    "behind_others": false,
+    "gap_cost_cents": 0,
+    "gap_others_cents": 0
+   },
+   {
+    "code": "EGG15",
+    "what": "Eggs, 15 dozen",
+    "price_cents": 4545,
+    "since": "2026-03-16",
+    "days_at_price": 259,
+    "cost_then_cents": 3498,
+    "cost_now_cents": 3498,
+    "others_now_cents": 4545,
+    "others_then_cents": 0,
+    "qty_90": 39,
+    "sales_90_cents": 177255,
+    "margin_90_cents": 40833,
+    "behind_cost": false,
+    "behind_others": false,
+    "gap_cost_cents": 0,
+    "gap_others_cents": 0
+   },
+   {
+    "code": "BEN10",
+    "what": "Black beans, #10 can, 6 ct",
+    "price_cents": 3305,
+    "since": "2026-03-16",
+    "days_at_price": 259,
+    "cost_then_cents": 2544,
+    "cost_now_cents": 2544,
+    "others_now_cents": 3305,
+    "others_then_cents": 3120,
+    "qty_90": 38,
+    "sales_90_cents": 125590,
+    "margin_90_cents": 28918,
+    "behind_cost": false,
+    "behind_others": false,
+    "gap_cost_cents": 0,
+    "gap_others_cents": 0
+   }
+  ],
+  "by_others": null,
+  "by_cost": null,
+  "raise_pct": null,
+  "find": null,
+  "house": null,
+  "sales_90_cents": 817435,
+  "margin_90_cents": 188431,
+  "gain_90_cents": 0
+ },
+ "total": {
+  "cost_month_cents": 75472,
+  "low_cents": 452800,
+  "high_cents": 905600
+ },
+ "flour": {
+  "account": "Pecan Street Kitchen",
+  "code": "FLR50",
+  "what": "Flour, 50 lb bag",
+  "price_cents": 2860,
+  "since": "2025-06-02",
+  "days_at_price": 546,
+  "cost_then_cents": 2200,
+  "cost_now_cents": 2332,
+  "others_now_cents": 3030,
+  "others_then_cents": 2860,
+  "qty_90": 98,
+  "sales_90_cents": 280280,
+  "margin_90_cents": 51744,
+  "behind_cost": true,
+  "behind_others": true,
+  "gap_cost_cents": 16856,
+  "gap_others_cents": 16660,
+  "others": [
+   {
+    "from": "2025-06-02",
+    "cents": 2860
+   },
+   {
+    "from": "2026-03-16",
+    "cents": 3030
+   }
+  ]
+ },
+ "oil": {
+  "account": "Cedar Creek Café",
+  "code": "FRY35",
+  "what": "Fryer oil, 35 lb jug",
+  "price_cents": 4030,
+  "since": "2025-06-02",
+  "days_at_price": 546,
+  "cost_then_cents": 3100,
+  "cost_now_cents": 3483,
+  "others_now_cents": 4270,
+  "others_then_cents": 4030,
+  "qty_90": 60,
+  "sales_90_cents": 241800,
+  "margin_90_cents": 32820,
+  "behind_cost": true,
+  "behind_others": true,
+  "gap_cost_cents": 29880,
+  "gap_others_cents": 14400,
+  "cost": [
+   {
+    "from": "2025-06-09",
+    "cents": 3100
+   },
+   {
+    "from": "2026-03-02",
+    "cents": 3286
+   },
+   {
+    "from": "2026-11-02",
+    "cents": 3483
+   }
+  ],
+  "keep": [
+   {
+    "from": "2025-06-09",
+    "cents": 4030
+   },
+   {
+    "from": "2026-03-02",
+    "cents": 4272
+   },
+   {
+    "from": "2026-11-02",
+    "cents": 4528
+   }
+  ]
+ },
+ "example": {
+  "accounts": [
+   "Cedar Creek Café",
+   "Pecan Street Kitchen",
+   "Trinity Taqueria",
+   "Joe's Diner"
+  ],
+  "codes": [
+   "BEN10",
+   "BTR36",
+   "CHB40",
+   "CHE05",
+   "CHK40",
+   "FLR50",
+   "FRY35",
+   "ONI50",
+   "RCE50",
+   "SAL04",
+   "TGC20",
+   "TOR12"
+  ]
+ }
+}

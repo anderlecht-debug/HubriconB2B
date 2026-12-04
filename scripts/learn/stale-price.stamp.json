@@ -1,0 +1,286 @@
+{
+  "file": "learn/files/hubricon-stale-price.xlsx",
+  "file_sha256": "d26cf26619fbe26f2d319b94df1452695cbf3c1389595a4710ef76ef553fd003",
+  "generator_sha256": "382337cb7552e0f80fbf92c311460059962a7d5fab8ac0737951743a59e09c61",
+  "data_sha256": "a312c30ecd1cf46bff8cff613569c73c5e307724c855ec0bd68ace2f71fac363",
+  "fixtures_sha256": {
+    "invoices": "f20e6f2b20e952675cca57c01f157d4bafc76fb3321997514c388a2523e34b50",
+    "bills": "11e1d992947f9059133ae407df26d00931f622595bb833b1b7ce76817ca175c1"
+  },
+  "rules": {
+    "months": 12,
+    "others_rose": 0.03,
+    "cost_rose": 0.03,
+    "window_days": 90,
+    "year_days": 365,
+    "min_month_cents": 2500,
+    "worth": [
+      0.5,
+      1
+    ],
+    "house_raise_pct": 5,
+    "house_top": 5
+  },
+  "checked": {
+    "prices": {
+      "Cedar Creek Café | BTR36": {
+        "price": 122.2,
+        "since": 45810,
+        "cost_then": 94.0,
+        "cost_now": 99.64,
+        "others_now": 129.55,
+        "others_then": 122.2,
+        "qty": 13.0,
+        "month_cost": 31.763333333333332,
+        "month_others": 31.850000000000037,
+        "state": "Behind both"
+      },
+      "Cedar Creek Café | SAL04": {
+        "price": 49.4,
+        "since": 45810,
+        "cost_then": 38.0,
+        "cost_now": 40.28,
+        "others_now": 52.35,
+        "others_then": 49.4,
+        "qty": 39.0,
+        "month_cost": 38.48,
+        "month_others": 38.35000000000004,
+        "state": "Behind both"
+      },
+      "Cedar Creek Café | FRY35": {
+        "price": 40.3,
+        "since": 45810,
+        "cost_then": 31.0,
+        "cost_now": 34.83,
+        "others_now": 42.7,
+        "others_then": 40.3,
+        "qty": 60.0,
+        "month_cost": 99.6,
+        "month_others": 48.000000000000114,
+        "state": "Behind both"
+      },
+      "Cedar Creek Café | RCE50": {
+        "price": 46.8,
+        "since": 45810,
+        "cost_then": 36.0,
+        "cost_now": 38.16,
+        "others_now": 49.6,
+        "others_then": 46.8,
+        "qty": 39.0,
+        "month_cost": 36.53,
+        "month_others": 36.400000000000055,
+        "state": "Behind both"
+      },
+      "Cedar Creek Café | ONI50": {
+        "price": 27.3,
+        "since": 45810,
+        "cost_then": 21.0,
+        "cost_now": 22.26,
+        "others_now": 28.95,
+        "others_then": 27.3,
+        "qty": 72.0,
+        "month_cost": 39.36,
+        "month_others": 39.599999999999966,
+        "state": "Behind both"
+      },
+      "Cedar Creek Café | FLR50": {
+        "price": 28.6,
+        "since": 45810,
+        "cost_then": 22.0,
+        "cost_now": 23.32,
+        "others_now": 30.3,
+        "others_then": 28.6,
+        "qty": 72.0,
+        "month_cost": 41.28,
+        "month_others": 40.79999999999998,
+        "state": "Behind both"
+      },
+      "Pecan Street Kitchen | FLR50": {
+        "price": 28.6,
+        "since": 45810,
+        "cost_then": 22.0,
+        "cost_now": 23.32,
+        "others_now": 30.3,
+        "others_then": 28.6,
+        "qty": 98.0,
+        "month_cost": 56.18666666666667,
+        "month_others": 55.53333333333331,
+        "state": "Behind both"
+      },
+      "Pecan Street Kitchen | FRY35": {
+        "price": 40.3,
+        "since": 45810,
+        "cost_then": 31.0,
+        "cost_now": 34.83,
+        "others_now": 42.7,
+        "others_then": 40.3,
+        "qty": 39.0,
+        "month_cost": 64.74,
+        "month_others": 31.200000000000074,
+        "state": "Behind both"
+      },
+      "Pecan Street Kitchen | CHB40": {
+        "price": 145.6,
+        "since": 45810,
+        "cost_then": 112.0,
+        "cost_now": 118.72,
+        "others_now": 154.35,
+        "others_then": 145.6,
+        "qty": 13.0,
+        "month_cost": 37.873333333333335,
+        "month_others": 37.916666666666664,
+        "state": "Behind both"
+      },
+      "Pecan Street Kitchen | CHE05": {
+        "price": 72.8,
+        "since": 45810,
+        "cost_then": 56.0,
+        "cost_now": 59.36,
+        "others_now": 77.15,
+        "others_then": 72.8,
+        "qty": 26.0,
+        "month_cost": 37.873333333333335,
+        "month_others": 37.700000000000074,
+        "state": "Behind both"
+      },
+      "Pecan Street Kitchen | TOR12": {
+        "price": 37.7,
+        "since": 45810,
+        "cost_then": 29.0,
+        "cost_now": 30.74,
+        "others_now": 39.95,
+        "others_then": 37.7,
+        "qty": 52.0,
+        "month_cost": 39.17333333333333,
+        "month_others": 39.0,
+        "state": "Behind both"
+      },
+      "Trinity Taqueria | BEN10": {
+        "price": 31.2,
+        "since": 45810,
+        "cost_then": 24.0,
+        "cost_now": 25.44,
+        "others_now": 33.05,
+        "others_then": 31.2,
+        "qty": 101.0,
+        "month_cost": 62.95666666666666,
+        "month_others": 62.28333333333327,
+        "state": "Behind both"
+      },
+      "Trinity Taqueria | TGC20": {
+        "price": 53.3,
+        "since": 45810,
+        "cost_then": 41.0,
+        "cost_now": 43.46,
+        "others_now": 56.5,
+        "others_then": 53.3,
+        "qty": 26.0,
+        "month_cost": 27.733333333333334,
+        "month_others": 27.73333333333336,
+        "state": "Behind both"
+      },
+      "Trinity Taqueria | FRY35": {
+        "price": 40.3,
+        "since": 45810,
+        "cost_then": 31.0,
+        "cost_now": 34.83,
+        "others_now": 42.7,
+        "others_then": 40.3,
+        "qty": 48.0,
+        "month_cost": 79.68,
+        "month_others": 38.40000000000009,
+        "state": "Behind both"
+      },
+      "Trinity Taqueria | BTR36": {
+        "price": 122.2,
+        "since": 45810,
+        "cost_then": 94.0,
+        "cost_now": 99.64,
+        "others_now": 129.55,
+        "others_then": 122.2,
+        "qty": 13.0,
+        "month_cost": 31.763333333333332,
+        "month_others": 31.850000000000037,
+        "state": "Behind both"
+      },
+      "Trinity Taqueria | CHK40": {
+        "price": 114.4,
+        "since": 45810,
+        "cost_then": 88.0,
+        "cost_now": 93.28,
+        "others_now": 121.25,
+        "others_then": 114.4,
+        "qty": 13.0,
+        "month_cost": 29.726666666666667,
+        "month_others": 29.68333333333331,
+        "state": "Behind both"
+      },
+      "Joe's Diner | SAL04": {
+        "price": 52.35,
+        "since": 46097,
+        "cost_then": 40.28,
+        "cost_now": 40.28,
+        "others_now": 52.35,
+        "others_then": 49.4,
+        "qty": 39.0,
+        "month_cost": 0,
+        "month_others": 0,
+        "state": "Kept up"
+      },
+      "Joe's Diner | TOR12": {
+        "price": 39.95,
+        "since": 46097,
+        "cost_then": 30.74,
+        "cost_now": 30.74,
+        "others_now": 39.95,
+        "others_then": 37.7,
+        "qty": 32.0,
+        "month_cost": 0,
+        "month_others": 0,
+        "state": "Kept up"
+      },
+      "Joe's Diner | BEN10": {
+        "price": 33.05,
+        "since": 46097,
+        "cost_then": 25.44,
+        "cost_now": 25.44,
+        "others_now": 33.05,
+        "others_then": 31.2,
+        "qty": 38.0,
+        "month_cost": 0,
+        "month_others": 0,
+        "state": "Kept up"
+      }
+    },
+    "accounts": {
+      "Cedar Creek Café": {
+        "month_cost": 287.0133333333333,
+        "month_others": 235.0000000000002,
+        "against": "Your cost",
+        "low": 1722.0,
+        "high": 3444.0
+      },
+      "Pecan Street Kitchen": {
+        "month_cost": 235.8466666666667,
+        "month_others": 201.3500000000001,
+        "against": "Your cost",
+        "low": 1415.0,
+        "high": 2830.0
+      },
+      "Trinity Taqueria": {
+        "month_cost": 231.85999999999999,
+        "month_others": 189.95000000000007,
+        "against": "Your cost",
+        "low": 1391.0,
+        "high": 2782.0
+      },
+      "Joe's Diner": {
+        "month_cost": 0.0,
+        "month_others": 0.0,
+        "against": "Kept up",
+        "low": "",
+        "high": ""
+      }
+    }
+  }
+}

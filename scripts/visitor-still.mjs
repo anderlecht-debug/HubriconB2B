@@ -43,6 +43,8 @@ setTimeout(() => document.querySelector("[data-confirm]").click(), 900);` },
   "course-late": { file: "learn/account-rhythm.html", visitor: "", hash: "late" },
   "course-end": { file: "learn/account-rhythm.html", visitor: "", hash: "call" },
   "course-card": { file: "learn/account-rhythm-card.html", visitor: "" },
+  "sp-course": { file: "learn/stale-price.html", visitor: "" },
+  "sp-lesson": { file: "learn/stale-price.html", visitor: "", hash: "others-pay" },
   archive: { file: "learn/archive.html", visitor: "" },
 };
 export const SHOTS = [
@@ -65,6 +67,10 @@ export const SHOTS = [
   { page: "course-late", name: "phone", width: 390, height: 3800 },
   { page: "course-end", name: "desktop", width: 1440, height: 3000 },
   { page: "course-card", name: "desktop", width: 1440, height: 1700 },
+  { page: "sp-course", name: "desktop", width: 1440, height: 1700 },
+  { page: "sp-course", name: "phone", width: 390, height: 2400 },
+  { page: "sp-lesson", name: "desktop", width: 1440, height: 2700 },
+  { page: "sp-lesson", name: "phone", width: 390, height: 3800 },
   { page: "learn", name: "phone", width: 390, height: 3400 },
   { page: "archive", name: "desktop", width: 1440, height: 1500 },
 ];
