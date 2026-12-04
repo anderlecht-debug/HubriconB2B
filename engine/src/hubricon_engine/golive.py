@@ -82,8 +82,12 @@ def started_at(client: dict) -> datetime | None:
 
 def proven_total(db, client: dict) -> dict:
     """What Hubricon has proven for this client since the card was saved: the
-    credited dollars of every graded call (a directive with a measurement, any
-    grade but unmeasurable), added in the order they were measured. Returns
+    credited dollars of every graded call, added in the order they were
+    measured. A graded call is a directive with a measurement, any grade but
+    unmeasurable (the engine's Record), or one of Hubris's calls in
+    public.hubris_calls graded landed, at the dollars it credited (lib/agent.js
+    grades them on the client's own files; a missed call counts nothing, as the
+    owner's feed and the Forest say). Returns
     {usd, crossed_at, directive_id}: crossed_at is when the running total first
     reached PROVEN_TO_CHARGE_USD, and directive_id the call that took it there;
     both None until it does. A read that fails raises, so "could not look" is
@@ -101,6 +105,18 @@ def proven_total(db, client: dict) -> dict:
             continue
         if float(usd) > 0:
             graded.append((when, float(usd), str(r["id"])))
+    # Hubris's calls (docs/build/SPEC.md 7.5 and 7.7): a distributor's dollars are proven here
+    calls = (db.table("hubris_calls").select("id, state, call").eq("client_id", client["id"]).execute().data) or []
+    for r in calls:
+        call = r.get("call") or {}
+        if r.get("state") != "landed":
+            continue
+        when = lifecycle.ts((call.get("measured") or {}).get("at"))
+        cents = call.get("credited_cents")
+        if when is None or cents is None or (start is not None and when < start):
+            continue
+        if int(cents) > 0:
+            graded.append((when, int(cents) / 100, str(r["id"])))
     graded.sort()
     total, crossed, did = 0.0, None, None
     for when, usd, i in graded:

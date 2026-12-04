@@ -2,6 +2,27 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 12 passing · The golden path
+Verified: scripts/golden-path.test.mjs 9 pass (the 8 todos are real checks now), engine/tests/test_golden_path.py 3
+  pass, and 3 new go-live tests. One invented story on fakes, in test mode. The list engine's first lead of an
+  invented night on Testville (Blackland Paper Goods Wholesale, its competitor and why) is on the caller at 9 a.m.;
+  Meet booked makes the invite, the text with the Meet link and the export link, and the demo under the lead's name
+  and city, and Hagen's phone gets "A Meet was booked". The sample export reads in about 0.15 s into one yearly
+  range and ranked finds. The card is saved at $0 ("A card was saved" to the phone), setup runs on the call (sales
+  file, bank, bills, house rules), the tree opens with its roots and the first run's moves under Coming up, all
+  sealed on a Record that verifies. The house rules hold the top account's reminder and three reprices for a yes;
+  the owner says yes; a month on the next files grade them: Fresho stopped ($499) and three reprices paid ($212,
+  $188, $174) land, $1,074.33 proven, each with its rosette's blue thread; Acme's reorder is credited only $121
+  above how often quiet accounts came back anyway, under its range, so it counts nothing. "First $1,000 proven"
+  goes to the phone. The engine reads the hand-off and charges the saved card once, on a fake Stripe with a test
+  key, and not before the call that crossed $1,000; the paid invoice mirrors in and the Forest shows the client
+  Paying. A buyer's link from The Wiring repeats Joe's Diner's last order in two taps: order 1001 joins the
+  invoice rows, the tree and the feed, the Forest's funnel hears order_placed, and the order email reaches Hagen
+  marked "[TEST, meant for ...]". npm test 974 pass, 0 fail
+Fixed on the way: engine golive.proven_total read only `directives`, which Hubris never writes, so a distributor's
+  card would never have been charged; it now adds Hubris's graded calls (public.hubris_calls) too
+Next: 13, Connect your LLM
+
 2026-12-04 · 11c passing, so 11 passing · Turning ordering on, and the buyers' links
 Verified: lib/owner_ordering.test.mjs 5 pass, through the owner route on Henderson Supply's invented files. Before
   ordering is on, The Wiring's YOUR ORDERING PAGE panel is one form (delivery days, the cut-off, the phone buyers

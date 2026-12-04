@@ -435,11 +435,15 @@ driven by assets/owner-app.js; POST /api/owner {ordering} and GET /api/owner?ord
 Stills: docs/review/owner-desktop-wiring.png and owner-phone-wiring.png.
 
 ## 12. Golden path
-Status: failing
+Status: passing
 Spec: section 1
 Checks:
-- [ ] The whole golden-path test passes in test mode
-Notes:
+- [x] The whole golden-path test passes in test mode
+Notes: scripts/golden-path.test.mjs runs the eight steps as one story on fakes: the list engine's lead, the call, the
+Meet, the drop, the card and setup on the call, Hubris's calls sealed, approved and graded, the first $1,000, a
+buyer's two-tap reorder, and the Forest with Hagen's alerts. The chain crosses into Python twice, through two files
+under scripts/fixtures/golden-path/ that each side holds to (engine/tests/test_golden_path.py writes the lead and
+charges the card from Hubris's calls). Building it found that go-live never read Hubris's calls; it does now.
 
 ## 13. Connect your LLM
 Status: failing

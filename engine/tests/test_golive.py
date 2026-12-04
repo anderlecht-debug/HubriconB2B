@@ -207,6 +207,55 @@ def test_only_graded_positive_dollars_measured_since_the_card_was_saved_count(mo
     assert golive.go_live(db, client)["status"] == "not_proven" and fake.calls == []
 
 
+def _hubris(call_id, state, cents, measured, client_id="c1"):
+    """One of Hubris's calls as public.hubris_calls holds it (lib/agent.js): graded, it carries credited_cents and measured.at."""
+    call = {"credited_cents": cents, "measured": {"at": _iso(measured), "says": "an invented grade"} if measured else None}
+    return {"id": call_id, "client_id": client_id, "state": state, "call": call}
+
+
+def test_hubris_s_graded_calls_are_proven_dollars_too(monkeypatch):
+    # A distributor's calls are Hubris's (docs/build/SPEC.md 7.5, 7.7): the hourly pass counts what the landed ones
+    # credited, measured since the card was saved, alongside the engine's own directives. A missed call counts nothing,
+    # even when it carries the little it made under its range.
+    fake = _stripe(monkeypatch)
+    saved = NOW - timedelta(days=40)
+    first, second = NOW - timedelta(days=3), NOW - timedelta(days=1)
+    calls = [_hubris("h-old", "landed", 90000, NOW - timedelta(days=60)),       # before this card: not this wait's
+             _hubris("h-due", "due", None, None), _hubris("h-out", "out", None, None),
+             _hubris("h-stopped", "stopped", None, None), _hubris("h-nothing", "missed", 0, first),
+             _hubris("h-under", "missed", 12100, first),
+             _hubris("h-other", "landed", 90000, first, client_id="c2"),         # another client's
+             _hubris("h-1", "landed", 49900, first), _hubris("h-2", "landed", 50100, second)]
+    db = _db(hubris_calls=calls, moves=[])
+    client = _client(retainer_started_at=_iso(saved))
+    total = golive.proven_total(db, client)
+    assert total == {"usd": 1000.0, "crossed_at": second, "directive_id": "h-2"}
+    assert golive.go_live(db, client, now=NOW)["status"] == "live" and len(fake.made()) == 1
+
+
+def test_directives_and_hubris_calls_add_up_in_the_order_they_were_measured(monkeypatch):
+    _stripe(monkeypatch)
+    early, late = NOW - timedelta(days=5), NOW - timedelta(days=2)
+    db = _db(moves=[_proven(600, measured=early)], hubris_calls=[_hubris("h-1", "landed", 40000, late)])
+    assert golive.proven_total(db, _client(retainer_started_at=_iso(NOW - timedelta(days=10)))) ==         {"usd": 1000.0, "crossed_at": late, "directive_id": "h-1"}
+
+
+def test_hubris_s_calls_that_cannot_be_read_are_never_taken_for_nothing_proven(monkeypatch):
+    fake = _stripe(monkeypatch)
+    db = _db(moves=[])
+    real = db.table
+
+    def table(name):
+        if name == "hubris_calls":
+            raise RuntimeError('relation "public.hubris_calls" does not exist')
+        return real(name)
+
+    db.table = table
+    with pytest.raises(RuntimeError):
+        golive.proven_total(db, _client())
+    assert golive.go_live(db, _client())["status"] == "record_unreadable" and fake.calls == []
+
+
 def test_a_record_that_cannot_be_read_is_never_taken_for_nothing_proven(monkeypatch):
     fake = _stripe(monkeypatch)
     db = _db(seals=[_seal_row()], moves=[_proven()])
