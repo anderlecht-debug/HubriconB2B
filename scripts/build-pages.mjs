@@ -754,7 +754,6 @@ export const PAGES = [
   { file: "how-it-works.html" },
   { file: "offer.html" },
   { file: "manifesto.html" },
-  { file: "portal.html" },
   { file: "learn/index.html" },
   { file: "learn/late-supplier.html" },
   { file: "learn/fee-staircase.html" },
@@ -777,7 +776,7 @@ export const PAGES = [
 /** The sitemap: every public page the build knows, by its clean URL. The client's own pages and the noindex ones stay out. */
 export function sitemap(pages = PAGES) {
   const url = (f) => `https://www.hubricon.com/${f.replace(/(^|\/)index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "")}`;
-  const urls = pages.filter((p) => p.sitemap !== false).map((p) => p.file).filter((f) => f !== "portal.html" && !/<meta name="robots" content="noindex">/.test(read(f)))
+  const urls = pages.filter((p) => p.sitemap !== false).map((p) => p.file).filter((f) => !/<meta name="robots" content="noindex">/.test(read(f)))
     .map((f) => `  <url><loc>${url(f)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }

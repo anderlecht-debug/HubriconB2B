@@ -249,10 +249,12 @@ Checks:
 - [x] A win reaches the owner as a push carrying its rosette; every push is also a feed line, and an owner with no push subscription gets it by email
 
 ## 7g-3. The portal retired
-Status: failing
+Status: passing
 Spec: section 10
 Checks:
-- [ ] portal.html moves to archive/ with its tests (scripts/portal.test.mjs, scripts/client-surfaces.test.mjs), and /portal leads to /app
+- [x] portal.html moves to archive/ with its tests (scripts/portal.test.mjs), and /portal leads to /app
+Notes: scripts/client-surfaces.test.mjs stays: it holds the sign-in email, welcome.html and every client
+email, which are all still served; none of it reads portal.html (docs/build/DECISIONS.md).
 
 ## 8. The Forest
 Status: failing

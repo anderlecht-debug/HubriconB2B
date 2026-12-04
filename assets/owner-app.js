@@ -1,5 +1,5 @@
 // The owner app in the browser (docs/build/SPEC.md section 10, task 7a): sign in with the magic link,
-// keep the session (the same one the portal keeps), ask /api/owner for Home and draw it with
+// keep the session on this device, ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given.
 import { alertsPanel, askAnswer, ownerPage, planPanel } from "/lib/owner_page.js";

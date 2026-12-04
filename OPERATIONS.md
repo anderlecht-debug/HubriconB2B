@@ -89,7 +89,8 @@ set) · `declined` · `churned`. Every automated client email asks `lifecycle.ma
 - *One figure.* Every client surface that says "proven" uses `value.proven_since_day_one`: the
   sum of `record_months` after disputes, or before the first month closes "Measured so far". Billing
   letters carry no cumulative footer.
-- *The portal* shows the same figure, each month's real invoice state, leaks named in the client's
+- *The portal* (retired 2026-12-04 to `archive/portal-2026-12-04.html`; `/portal` leads to the owner app at
+  `/app`) showed the same figure, each month's real invoice state, leaks named in the client's
   own SKU names and grouped (sealed and holding, called, missed), each move's seal, the Record head,
   a heartbeat (last checked, next check), one quiet line for the freshest warning, a straight-line
   forward line after a month closes (labelled not a forecast), one-click permission withdrawal, and

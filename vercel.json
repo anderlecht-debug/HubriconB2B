@@ -24,6 +24,11 @@
   ],
   "redirects": [
     {
+      "source": "/portal",
+      "destination": "/app",
+      "permanent": false
+    },
+    {
       "source": "/apply",
       "destination": "/start",
       "permanent": true
