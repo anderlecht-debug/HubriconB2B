@@ -8,8 +8,8 @@
 // The buyer ordering page (task 11b) is Joe's Diner's link at Henderson Supply, served by the real route over a
 // memory store of the invented files, at 6 a.m. on Monday 30 November: as it opens, the whole page, review
 // after "Repeat last order", and done after "Confirm order".
-// The education shelf (task 14): /learn, The Account Rhythm's cover, its lesson 2 open, and its one page.
-//   node scripts/visitor-still.mjs [home|home-stop|book|start|order|order-full|order-review|order-done|learn|course|course-late|course-end|course-card]   (needs Edge or Chrome installed)
+// The education shelf (task 14): /learn, The Account Rhythm's cover, its lesson 2 open, its end, its one page, and /learn/archive.
+//   node scripts/visitor-still.mjs [home|home-stop|book|start|order|order-full|order-review|order-done|learn|course|course-late|course-end|course-card|archive]   (needs Edge or Chrome installed)
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, mkdirSync } from "node:fs";
@@ -43,6 +43,7 @@ setTimeout(() => document.querySelector("[data-confirm]").click(), 900);` },
   "course-late": { file: "learn/account-rhythm.html", visitor: "", hash: "late" },
   "course-end": { file: "learn/account-rhythm.html", visitor: "", hash: "call" },
   "course-card": { file: "learn/account-rhythm-card.html", visitor: "" },
+  archive: { file: "learn/archive.html", visitor: "" },
 };
 export const SHOTS = [
   { page: "home", name: "desktop", width: 1440, height: 2400 },
@@ -64,6 +65,8 @@ export const SHOTS = [
   { page: "course-late", name: "phone", width: 390, height: 3800 },
   { page: "course-end", name: "desktop", width: 1440, height: 3000 },
   { page: "course-card", name: "desktop", width: 1440, height: 1700 },
+  { page: "learn", name: "phone", width: 390, height: 3400 },
+  { page: "archive", name: "desktop", width: 1440, height: 1500 },
 ];
 
 /** Joe's Diner's ordering page on Henderson Supply's invented files: the real route over a memory store. */

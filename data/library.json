@@ -109,6 +109,151 @@
       ]
     },
     {
+      "slug": "stale-price",
+      "status": "planned",
+      "title": "The Stale Price",
+      "cover": "rosette:stale-price",
+      "audience": "For wholesale distributors",
+      "summary": "Repricing accounts after your costs rise, without losing them.",
+      "trailer": null,
+      "lessons": [
+        {
+          "title": "Which prices went stale when your costs rose"
+        },
+        {
+          "title": "What a stale price costs you each month"
+        },
+        {
+          "title": "Which accounts can take a rise, and which will shop around"
+        },
+        {
+          "title": "How big a rise, and how to say it"
+        },
+        {
+          "title": "Do it tonight: your own stale prices"
+        },
+        {
+          "title": "When an account pushes back"
+        }
+      ]
+    },
+    {
+      "slug": "small-drop",
+      "status": "planned",
+      "title": "The Small Drop",
+      "cover": "rosette:small-drop",
+      "audience": "For wholesale distributors",
+      "summary": "When a delivery costs more than the order earns.",
+      "trailer": null,
+      "lessons": [
+        {
+          "title": "What one delivery really costs you"
+        },
+        {
+          "title": "The smallest order that pays for its stop"
+        },
+        {
+          "title": "The accounts that order small and often"
+        },
+        {
+          "title": "Minimums, fees and delivery days accounts accept"
+        },
+        {
+          "title": "Do it tonight: your own small drops"
+        },
+        {
+          "title": "Telling an account about a minimum"
+        }
+      ]
+    },
+    {
+      "slug": "slow-payer",
+      "status": "planned",
+      "title": "The Slow Payer",
+      "cover": "rosette:slow-payer",
+      "audience": "For wholesale distributors",
+      "summary": "What 30-day terms paid in 60 really cost.",
+      "trailer": null,
+      "lessons": [
+        {
+          "title": "Days to pay, account by account"
+        },
+        {
+          "title": "What a late payment costs in cash"
+        },
+        {
+          "title": "The account that pays later every quarter"
+        },
+        {
+          "title": "Terms, deposits and early-pay discounts that work"
+        },
+        {
+          "title": "Do it tonight: your own slow payers"
+        },
+        {
+          "title": "The call to an account that pays late"
+        }
+      ]
+    },
+    {
+      "slug": "forgotten-rebate",
+      "status": "planned",
+      "title": "The Forgotten Rebate",
+      "cover": "rosette:forgotten-rebate",
+      "audience": "For wholesale distributors",
+      "summary": "Volume discounts you qualified for but never claimed.",
+      "trailer": null,
+      "lessons": [
+        {
+          "title": "Where supplier rebates hide in your agreements"
+        },
+        {
+          "title": "Tracking purchases against each tier"
+        },
+        {
+          "title": "The tier you missed by a few cases"
+        },
+        {
+          "title": "Claiming a rebate after the period ends"
+        },
+        {
+          "title": "Do it tonight: your own rebate tiers"
+        },
+        {
+          "title": "Every rebate claimed, every quarter"
+        }
+      ]
+    },
+    {
+      "slug": "cost-to-serve",
+      "status": "planned",
+      "title": "Cost to Serve",
+      "cover": "rosette:cost-to-serve",
+      "audience": "For wholesale distributors",
+      "summary": "Customers who cost more than they pay.",
+      "trailer": null,
+      "lessons": [
+        {
+          "title": "What it costs to serve one account"
+        },
+        {
+          "title": "Margin after freight, returns and terms"
+        },
+        {
+          "title": "The busy account that earns you nothing"
+        },
+        {
+          "title": "Fixing a costly account without losing it"
+        },
+        {
+          "title": "Do it tonight: your own cost to serve"
+        },
+        {
+          "title": "Which accounts to grow, and which to reprice"
+        }
+      ]
+    },
+    {
       "slug": "late-supplier",
       "status": "live",
       "title": "The Late Supplier",
@@ -171,7 +316,8 @@
           "question": "How early should your next PO go out?",
           "video": null
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "fee-staircase",
@@ -232,7 +378,8 @@
           "title": "Every SKU, in order",
           "video": null
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "price-curve",
@@ -293,7 +440,8 @@
           "title": "Every SKU, in order",
           "video": null
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "money-you-cant-see",
@@ -327,7 +475,8 @@
         {
           "title": "Shopify's quiet margin killer: the shipping subsidy"
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "capital-and-cash",
@@ -383,7 +532,8 @@
           "title": "The cost of reordering two weeks late",
           "video": null
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "shopify-margin",
@@ -434,7 +584,8 @@
           "title": "Every variant, from your own export",
           "video": null
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "decisions-under-uncertainty",
@@ -462,7 +613,8 @@
         {
           "title": "Monte Carlo, on one real business decision"
         }
-      ]
+      ],
+      "shelf": "archive"
     },
     {
       "slug": "operators-math",
@@ -508,7 +660,8 @@
           "title": "The numbers that mislead, ranked",
           "video": null
         }
-      ]
+      ],
+      "shelf": "archive"
     }
   ]
 }

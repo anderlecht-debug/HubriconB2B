@@ -759,6 +759,7 @@ export const PAGES = [
   { file: "offer.html" },
   { file: "manifesto.html" },
   { file: "learn/index.html" },
+  { file: "learn/archive.html" },
   { file: "learn/account-rhythm.html" },
   { file: "learn/account-rhythm-card.html" },
   { file: "learn/late-supplier.html" },

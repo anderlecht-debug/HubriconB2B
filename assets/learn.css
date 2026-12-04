@@ -490,3 +490,11 @@ html:not(.js) .ls-plan-actions { display: none; }
 .q-hud b { color: var(--ink); font-weight: var(--strong); font-variant-numeric: tabular-nums; }
 .q-hud span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .q-hud .leak { color: var(--blue); }
+
+/* the shelf's planned covers: the same engraved rosette, not a link, a little quieter */
+.hub-mosaic .tile-cover-planned .cover-art { opacity: 0.45; }
+.hub-mosaic .tile-cover-planned:hover { transform: none; box-shadow: none; }
+/* the way to the earlier courses, at the foot of the shelf */
+.hub-archive { margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--rule); font-size: var(--t-14); }
+.hub-archive a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.hub-archive a:hover { color: var(--ink); }
