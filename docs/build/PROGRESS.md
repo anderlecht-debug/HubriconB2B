@@ -2,6 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 10b passing · See my numbers
+Verified: lib/found.test.mjs 6 pass, scripts/start-page.test.mjs 29 pass. /start leads with the invoice export
+  ("See the money in your invoices."); Henderson Supply's invented export (7,195 lines) is read in the browser and
+  the page changes in place to "Here's what your invoices show.": $28,000 to $61,000 a year, the weekly cost of
+  waiting ($1,620), the three biggest finds with their lines behind a fold, "See all 6", their tree from the file,
+  "Save my card. $0 today." (the same card page as the pay button) and "Walk me through it" (today's Meet times,
+  booked through /api/book with the figures). Under the $12,000 bar: the honest note and nothing after it. The
+  drop tells Hagen at once with the figures only, and the visitor's number only if they ticked the box; his push
+  opens /forest#drop=<id> with the follow-up text prepared. A file dropped before the page finished starting is
+  no longer covered by State A. An unreadable file is asked for by its four columns. Still frames
+  docs/review/start-desktop.png and start-phone.png (node scripts/visitor-still.mjs start). npm test 933 pass, 0 fail
+Next: 10c, the home page
+
 2026-12-04 · 10a passing · Booking a Meet from the site
 Verified: lib/book.test.mjs 6 pass. /book offers up to six 20-minute Meets an hour or more out, today first, in
   Hagen's zone, none within 20 minutes of a Meet already booked, drawn as The Audience's stones; Henderson
@@ -10,7 +23,7 @@ Verified: lib/book.test.mjs 6 pass. /book offers up to six 20-minute Meets an ho
   two answers, the figures), a meet_booked event and Hagen's push at once, which names the range and opens the
   same booked panel as a call's (/forest#meet=<id>), with the text prepared only when they said yes to it; a time
   taken in between comes back with the open ones; five tries an hour per address. Still frames
-  docs/review/book-desktop.png and book-phone.png (node scripts/book-still.mjs). npm test 927 pass, 0 fail
+  docs/review/book-desktop.png and book-phone.png (node scripts/visitor-still.mjs book). npm test 927 pass, 0 fail
 Next: 10b, See my numbers
 
 2026-12-04 · 9c passing, task 9 passing · Meet booked

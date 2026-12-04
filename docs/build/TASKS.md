@@ -348,13 +348,15 @@ only lib/book.js keptOf's figures are sent; migration 8 adds source, the two ans
 public.meets. Hagen's push opens /forest#meet=<id>.
 
 ## 10b. See my numbers
-Status: failing
+Status: passing
 Spec: section 14.2
 Checks:
-- [ ] The invoice export leads on /start, and its result changes in place as section 14.2 lays it out
-- [ ] "Walk me through it" offers today's Meet times; a file under the bar gets no booking offer
-- [ ] A drop reaches Hagen at once, with a follow-up message prepared
-Notes:
+- [x] The invoice export leads on /start, and its result changes in place as section 14.2 lays it out
+- [x] "Walk me through it" offers today's Meet times; a file under the bar gets no booking offer
+- [x] A drop reaches Hagen at once, with a follow-up message prepared
+Notes: lib/found.js shapes first-run mode's result for the page; the bank, invoice-list, store and five-number
+paths stay as they were, under the invoice export. The drop note to /api/book carries the figures only, and the
+visitor's number only with the box ticked. Hagen's push opens /forest#drop=<event id>, the text prepared there.
 
 ## 10c. Home page
 Status: failing
