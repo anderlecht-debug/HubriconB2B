@@ -2,6 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 7e passing · The Verdict
+Verified: lib/owner_verdict.test.mjs 6 pass on Henderson's made-up sealed calls (the band's line, "6 calls.
+  4 landed. 2 missed. $4,576 proven since September 2026.", counts only graded calls and says how many
+  more are sealed and waiting; one ring a month from the first call to today, the newest outside, an empty
+  month bare; each call its own rosette from its seal on its month's ring, blue-threaded only if it landed,
+  the misses drawn too; the list newest first; a missed call's certificate as complete as a landed one:
+  the words, when sealed, the fingerprint, the range, what it made, the grade, the lines it rests on, the
+  days it was graded on and how the dollars are known; "Download my Record" sends a .zip of the owner's
+  own Record with verify-record.mjs and how to run it, and it passes the same check /verify runs; another
+  owner gets only their own); npm test 875 pass, 0 fail. Stills docs/review/owner-desktop-verdict.png and
+  owner-phone-verdict.png
+Next: 7f, The Audience and The Wiring
+
 2026-12-04 · 7d passing · The Accounts
 Verified: lib/owner_account.test.mjs 6 pass on Henderson (a tap on a branch opens that account: its
   branch runs left to right through time, a leaf at each order's date naming its date, total and items,

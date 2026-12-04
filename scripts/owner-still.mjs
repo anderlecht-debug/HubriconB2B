@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The owner app's Home in each state of section 9.5 (docs/build/SPEC.md, task 7a), and setup on the call
 // at its start, midway and finished (section 10.1, task 7b), and The Calls a day after the first file
-// (section 10.3, task 7c), drawn from Henderson
+// (section 10.3, task 7c), one account's page (10.4, task 7d) and The Verdict (10.5, task 7e), drawn from Henderson
 // Supply's made-up files by lib/owner_page.js exactly as the browser draws it, and photographed for
 // Hagen's look. Pages go to the system's temp folder; the screenshots to docs/review/.
 //   node scripts/owner-still.mjs            pages and screenshots (needs Edge or Chrome installed)
@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PREFIX, build } from "./fixtures/henderson/make.mjs";
+import { historyOf, playHistory } from "./fixtures/henderson/history.mjs";
 import { importBills, importInvoices } from "../lib/importer.js";
 import { readStatement } from "../lib/bank.js";
 import { handleArrival, runAgent } from "../lib/agent.js";
@@ -62,7 +63,17 @@ export async function hendersonViews() {
   const calls = await view(new Date(T0.getTime() + 26 * 3600000), (x) => x, day2);
   // an account's page: the slipping account, the tree zoomed in on its branch (task 7d)
   const account = await view(T0, (x) => ({ ...x, account: golden.slipping.account }));
-  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account };
+  // The Verdict on December 15: the made-up calls of September to November sealed and graded, then the
+  // first file's calls sealed on November 30 and sent the next day, not graded yet (task 7e)
+  const vs = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });
+  const hist = historyOf(JSON.parse(files[`${PREFIX}calls.json`]), { clientId: "h", file: `${PREFIX}invoice-lines.csv`, rows: store.inputsOf.h.invoices.rows });
+  await playHistory(vs, "h", hist, { until: T0.toISOString() });
+  await handleArrival({ store: vs, clientId: "h", kind: "file", now: T0 });
+  await runAgent({ store: vs, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });
+  const dec15 = new Date(T0.getTime() + 15 * DAY);
+  await playHistory(vs, "h", hist, { after: T0.toISOString(), until: dec15.toISOString() });
+  const verdict = await view(dec15, (x) => x, vs);
+  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict };
 }
 
 export const SHOTS = [
@@ -74,7 +85,20 @@ export const SHOTS = [
   { name: "phone-calls", state: "calls", room: "calls", width: 390, height: 2400, phone: true },
   { name: "desktop-account", state: "account", room: "account", width: 1440, height: 1250 },
   { name: "phone-account", state: "account", room: "account", width: 390, height: 2200, phone: true },
+  { name: "desktop-verdict", state: "verdict", room: "verdict", width: 1440, height: 3500, open: true },
+  { name: "phone-verdict", state: "verdict", room: "verdict", width: 390, height: 2600, phone: true },
 ];
+
+/** A still with one certificate open, as a tap on its row leaves it: the newest call that landed. */
+function opened(html, open) {
+  if (!open) return html;
+  const id = /<li class="vd-row" data-vd-row="([^"]+)" data-state="landed">/.exec(html)?.[1];
+  if (!id) return html;
+  return html.replace(`<div class="vd-cert" id="cert-${id}" hidden>`, `<div class="vd-cert" id="cert-${id}">`)
+    .replace(`aria-expanded="false" aria-controls="cert-${id}"`, `aria-expanded="true" aria-controls="cert-${id}"`)
+    .replace(`<li class="vd-row" data-vd-row="${id}"`, `<li class="vd-row is-lit" data-vd-row="${id}"`)
+    .replace(`class="vd-ros" data-vd-call="${id}"`, `class="vd-ros is-lit" data-vd-call="${id}"`);
+}
 
 function page(view, s) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
@@ -84,7 +108,7 @@ function page(view, s) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}.ow-pulse i{animation:none!important}</style></head><body>
-${ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone })}
+${opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone }), s.open)}
 </body></html>`;
 }
 

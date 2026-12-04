@@ -2295,3 +2295,49 @@ a.ow-yes { text-decoration: none; }
   .ow-pulse.is-reading i { animation: ow-reading 1.4s var(--ease-out) infinite alternate; }
 }
 @keyframes ow-reading { from { transform: scale(0.7); } to { transform: scale(1); } }
+/* The Hubricon band (SPEC section 9.3): one fixed border of fine interlocking waves about 8px wide, in
+   ink, like a certificate's edge. Only around the big number, the exported Record and invoices. */
+.hb-band {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cg fill='none' stroke='%230a0e17'%3E%3Cpath d='M0 4Q3 .9 6 4T12 4M0 4Q3 7.1 6 4T12 4' stroke-width='.6'/%3E%3Cpath d='M0 .3H12M0 7.7H12' stroke-width='.4'/%3E%3C/g%3E%3C/svg%3E") top left / 12px 8px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cg fill='none' stroke='%230a0e17'%3E%3Cpath d='M0 4Q3 .9 6 4T12 4M0 4Q3 7.1 6 4T12 4' stroke-width='.6'/%3E%3Cpath d='M0 .3H12M0 7.7H12' stroke-width='.4'/%3E%3C/g%3E%3C/svg%3E") bottom left / 12px 8px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12'%3E%3Cg fill='none' stroke='%230a0e17'%3E%3Cpath d='M4 0Q.9 3 4 6T4 12M4 0Q7.1 3 4 6T4 12' stroke-width='.6'/%3E%3Cpath d='M.3 0V12M7.7 0V12' stroke-width='.4'/%3E%3C/g%3E%3C/svg%3E") top left / 8px 12px repeat-y,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12'%3E%3Cg fill='none' stroke='%230a0e17'%3E%3Cpath d='M4 0Q.9 3 4 6T4 12M4 0Q7.1 3 4 6T4 12' stroke-width='.6'/%3E%3Cpath d='M.3 0V12M7.7 0V12' stroke-width='.4'/%3E%3C/g%3E%3C/svg%3E") top right / 8px 12px repeat-y,
+    var(--paper);
+  padding: calc(8px + var(--s-4)) calc(8px + var(--s-5));
+}
+/* The Verdict (section 10.5, task 7e): the line in the band, the trunk cut across beside the list. */
+.ow-verdict { max-width: var(--wide); margin: 0 auto; display: grid; gap: var(--s-5); }
+.vd-line { margin: 0; font: var(--display-weight) var(--t-24) / 1.3 var(--font-display); color: var(--ink); }
+.vd-line .ow-money { color: var(--blue); font-weight: inherit; }
+.vd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+.vd-trunk { margin: 0; display: grid; gap: var(--s-2); justify-items: center; position: sticky; top: var(--s-4); }
+.vd-trunk svg { display: block; width: 100%; max-width: 540px; height: auto; }
+.vd-ros { cursor: pointer; }
+.vd-ros.is-waiting { opacity: 0.5; }
+.vd-ros:focus-visible { outline: 1px solid var(--ink); }
+.vd-ros.is-lit circle { stroke: var(--ink); stroke-width: 1.4px; }
+.vd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: var(--line-hair) solid var(--rule); }
+.vd-row { border-bottom: var(--line-hair) solid var(--rule); }
+.vd-row.is-lit { background: var(--paper-3); }
+.vd-head { display: flex; gap: var(--s-3); align-items: flex-start; width: 100%; padding: var(--s-3) var(--s-2); background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.vd-head:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.vd-meta { display: block; margin-top: 4px; font-size: var(--t-14); color: var(--ink-2); }
+.vd-meta .ow-money { color: var(--blue); }
+.vd-meta b { font-weight: 600; color: var(--ink); }
+.vd-cert[hidden] { display: none; }
+.vd-cert { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-4); padding: var(--s-3) var(--s-2) var(--s-5); }
+.vd-cert-seal svg { display: block; width: 168px; height: 168px; }
+.vd-cert-body { display: grid; gap: var(--s-3); min-width: 0; }
+.vd-cert-words { margin: 0; font: var(--display-weight) var(--t-20) / 1.3 var(--font-display); color: var(--ink); }
+.vd-fp { margin: 0; }
+.vd-fp code { font: 12px / 1.5 var(--font-mono); letter-spacing: 0.04em; color: var(--ink); word-break: break-all; }
+.vd-how { margin: 0; color: var(--ink); }
+.vd-foot { display: grid; gap: var(--s-2); justify-items: start; padding-top: var(--s-3); border-top: var(--line-hair) solid var(--rule); }
+@media (max-width: 760px) {
+  .vd-grid { grid-template-columns: 1fr; }
+  .vd-trunk { position: static; }
+  .vd-cert { grid-template-columns: 1fr; }
+  .vd-cert-seal svg { width: 128px; height: 128px; }
+  .vd-line { font-size: var(--t-20); }
+}

@@ -211,8 +211,48 @@ document.addEventListener("click", (e) => {
     return;
   }
   const a = e.target.closest?.("[data-answer]");
-  if (a) { a.disabled = true; answer({ answer: { call: a.dataset.call, do: a.dataset.answer } }); }
+  if (a) { a.disabled = true; answer({ answer: { call: a.dataset.call, do: a.dataset.answer } }); return; }
+  // The Verdict (task 7e): a seal on the rings finds its row; a row opens its certificate and lights its seal
+  const seal = e.target.closest?.("[data-vd-call]");
+  if (seal) { openCert(seal.dataset.vdCall, { scroll: true }); return; }
+  const head = e.target.closest?.("[data-vd-open]");
+  if (head) { openCert(head.dataset.vdOpen, { toggle: true }); return; }
+  if (e.target.closest?.("[data-download]")) download();
 });
+addEventListener("keydown", (e) => {
+  const seal = e.target.closest?.("[data-vd-call]");
+  if (seal && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCert(seal.dataset.vdCall, { scroll: true }); }
+});
+function openCert(id, { scroll = false, toggle = false } = {}) {
+  const head = document.querySelector(`[data-vd-open="${CSS.escape(id)}"]`);
+  const cert = document.getElementById(`cert-${id}`);
+  if (!head || !cert) return;
+  const open = toggle ? head.getAttribute("aria-expanded") !== "true" : true;
+  head.setAttribute("aria-expanded", String(open));
+  cert.hidden = !open;
+  document.querySelectorAll("[data-vd-call].is-lit, [data-vd-row].is-lit").forEach((el) => el.classList.remove("is-lit"));
+  if (open) document.querySelectorAll(`[data-vd-call="${CSS.escape(id)}"], [data-vd-row="${CSS.escape(id)}"]`).forEach((el) => el.classList.add("is-lit"));
+  if (scroll) head.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+// "Download my Record": the owner's own Record, the checker and how to run it, as one .zip
+async function download() {
+  const said = $("[data-download-said]");
+  const s = await session();
+  if (!s) return showSignin();
+  if (said) said.textContent = "Packing your Record…";
+  try {
+    const res = await fetch("/api/owner?record=download", { headers: { authorization: `Bearer ${s.access_token}` } });
+    if (!res.ok) throw new Error("not packed");
+    const url = URL.createObjectURL(await res.blob());
+    const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "hubricon-record.zip";
+    const link = Object.assign(document.createElement("a"), { href: url, download: name });
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    if (said) said.textContent = `Saved as ${name}. This file is yours. It carries its own checker.`;
+  } catch {
+    if (said) said.textContent = "Your Record didn't download. Try again in a minute.";
+  }
+}
 
 let resizing;
 addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(draw, 150); });
