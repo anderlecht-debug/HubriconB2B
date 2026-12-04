@@ -2,6 +2,14 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 14 fix · Each order's margin is its own lines'
+Verified: npm test 1048 pass, 0 fail, 3 skipped. lib/defense.js serveLedger looked an order's lines up by account and
+  invoice, but orders from ordersOf carry no invoice, so it fell back to every line the account had that day: two
+  invoices to one account on one day were each credited the whole day's margin, overstating both the small-drop and
+  the cost-to-serve figures. An order's margin now comes from its own line numbers (lib/defense.test.mjs, which fails
+  on the old code). Henderson has no such day, so no find, course figure or stamp changes.
+Next: task 15
+
 2026-12-04 · 14g built · Cost to Serve, the sixth distributor course; task 14 passing
 Verified: scripts/learn/cost-to-serve.test.mjs 6 pass; lib/defense.test.mjs 8 pass; npm test 1047 pass, 0 fail, 3
   skipped. Eight lessons, each asking one question, run Henderson Supply's invented invoice lines (the 3,308 of its six
