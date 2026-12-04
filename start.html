@@ -403,6 +403,18 @@ html.returning #paid { display: block !important; }
       </div>
 
       <div class="sp-c" id="paid-files" hidden>
+        <!-- A distributor's card is saved: setup is the owner app's, so the one button leads there. -->
+        <div class="sp-c" id="paid-tree" hidden>
+          <div><a class="btn btn-lg" id="paid-app" href="/app">Set up my tree <span class="arrow" aria-hidden="true">→</span></a></div>
+          <p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout. The sign-in link comes to your inbox.</p>
+          <ol class="scope">
+            <li><b>01 Your sales.</b> Your invoice export: every line, with the date, the customer and the amount.</li>
+            <li><b>02 Your bank.</b> A statement, the tools you pay for, and what taking an order costs you.</li>
+            <li><b>03 Your rules.</b> The limits Hubris asks you about before it goes past them.</li>
+          </ol>
+          <p class="cta-note">Your tree opens once your sales file is in.</p>
+        </div>
+
         <div class="sp-c" id="paid-upload" hidden>
           <table class="yours-facts"><tbody id="paid-rows"></tbody></table>
           <div><button class="btn btn-lg" id="paid-send" type="button" hidden>Send my files <span class="arrow" aria-hidden="true">→</span></button></div>
@@ -438,7 +450,7 @@ html.returning #paid { display: block !important; }
           </ol>
         </div>
 
-        <p class="cta-note">Your Record opens at hubricon.com/app. Sign in with the email you paid with. <button class="link-btn" id="forget" type="button">Not you? Clear this browser.</button></p>
+        <p class="cta-note"><span id="paid-where">Your Record opens at hubricon.com/app. Sign in with the email you paid with.</span> <button class="link-btn" id="forget" type="button">Not you? Clear this browser.</button></p>
       </div>
     </div>
   </section>

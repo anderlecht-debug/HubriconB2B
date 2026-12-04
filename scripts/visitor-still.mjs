@@ -14,7 +14,7 @@
 // "Make this a standing order" opening the editor on "Every Thursday", stopping one asking once, and the order
 // confirmation with its invoice as the buyer's inbox would show it.
 // The education shelf (task 14): /learn, The Account Rhythm's cover, its lesson 2 open, its end, its one page, and /learn/archive.
-//   node scripts/visitor-still.mjs [home|home-stop|book|start|order|order-full|order-review|order-done|order-book|order-booked|order-standing|order-standing-done|order-standing-new|order-standing-stop|order-invoice|learn|course|course-late|course-end|course-card|archive]   (needs Edge or Chrome installed)
+//   node scripts/visitor-still.mjs [home|home-stop|book|start|start-meet|start-saved|order|order-full|order-review|order-done|order-book|order-booked|order-standing|order-standing-done|order-standing-new|order-standing-stop|order-invoice|learn|course|course-late|course-end|course-card|archive]   (needs Edge or Chrome installed)
 // The minute (section 14's "Done means": "From landing to their own stacked total in under a minute"), timed in a real
 // browser: the home page opened cold, "See my numbers →" pressed, Henderson Supply's invented export dropped on /start,
 // and the clock stopped when the stacked total shows. The pages are served as they are, compressed as Vercel sends them.
@@ -58,6 +58,8 @@ setTimeout(() => [...document.querySelectorAll(".au-stone")].at(-1)?.dispatchEve
   start: { file: "start.html", visitor: drop("#drop-file") },
   // /start opened by a Meet's own link: the first screen, with "Save my card" before any file
   "start-meet": { file: "start.html", visitor: "", search: "meet=a-meets-own-link" },
+  // /start back from the card page, a distributor's card saved: the one button to the owner app's setup
+  "start-saved": { file: "start.html", visitor: "", search: "session_id=cs_test_a_still_of_the_card_saved_screen" },
   order: { file: "order.html", visitor: "", order: true },
   "order-full": { file: "order.html", visitor: "", order: true },
   "order-review": { file: "order.html", order: true, visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);` },
@@ -102,6 +104,8 @@ export const SHOTS = [
   { page: "start", name: "phone", width: 390, height: 4200 },
   { page: "start-meet", name: "desktop", width: 1440, height: 1500 },
   { page: "start-meet", name: "phone", width: 390, height: 2100 },
+  { page: "start-saved", name: "desktop", width: 1440, height: 1020 },
+  { page: "start-saved", name: "phone", width: 390, height: 1500 },
   { page: "order", name: "phone", width: 390, height: 844 },
   { page: "order-full", name: "phone", width: 390, height: 1500 },
   { page: "order-review", name: "phone", width: 390, height: 1100 },
@@ -219,6 +223,11 @@ export function serve({ plain = false } = {}) {
       const answer = await rig.answer(new Request("http://x/api/order", { method: "POST", body }));
       res.writeHead(answer.status, { "content-type": "application/json" });
       return res.end(await answer.text());
+    }
+    // the card page's answer for the "start-saved" still: a distributor's card saved, nothing charged
+    if (p === "/api/checkout-session") {
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ status: "paid", email: "owner@hendersonsupply.example", platform: "any", route: "tree", charged: false, waiting: true }));
     }
     const pg = PAGES[p.replace(/^\/|\.html$/g, "")];
     if (pg?.email) {

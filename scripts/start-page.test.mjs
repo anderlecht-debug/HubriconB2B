@@ -73,11 +73,14 @@ test("each state: a headline of at most 8 words, at most two short lines, one bu
     for (const [, l] of lines) assert.ok(wordCount(l) <= 18, `${s.band}: "${text(l)}" is short`);
     const buttons = (s.body.match(/class="btn\b/g) || []).length;
     if (s.band === "paid") {
-      // two in the HTML, never on screen together: Send (a file kept) or Open (Amazon, or no upload link)
-      assert.equal(buttons, 2);
+      // three in the HTML, never on screen together: Set up my tree (a distributor), Send (a file kept)
+      // or Open (Amazon, or no upload link)
+      assert.equal(buttons, 3);
+      assert.match(s.body, /id="paid-tree" hidden>/);
       assert.match(s.body, /id="paid-send"[^>]*hidden/);
       assert.match(s.body, /id="paid-open"[^>]*hidden/);
       assert.match(afterPay, /\$\("paid-open"\)\.hidden = true;\s*\$\("paid-upload"\)\.hidden = false;/);
+      assert.match(afterPay, /for \(const id of \["paid-upload", "paid-amazon", "paid-open", "paid-next"\]\) \$\(id\)\.hidden = true;\s*\$\("paid-tree"\)\.hidden = false;/);
     } else if (s.band === "found") {
       // section 14.2's two ways forward: "Save my card" the one solid button, "Walk me through it" the ghost
       // beside it, and the booking's own button inside the walk-through, hidden until it is asked for
@@ -262,7 +265,8 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   const hrefs = [...page.replace(/<link rel="modulepreload" href="[^"]+">/g, "").matchAll(/href="([^"]+)"/g)].map(([, h]) => h).filter((h) => !/^https:\/\/fonts\.|^\/assets\/|^data:|^https:\/\/www\.hubricon\.com\/start$/.test(h));
   // and, on the invoice result, the card's terms and the same address when payment is off
   // and, on a Meet's own link, the card's terms beside the first screen's card button
-  assert.deepEqual(hrefs.sort(), ["/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "/terms#card-plan", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
+  // and, once a distributor's card is saved, the owner app, where setup is
+  assert.deepEqual(hrefs.sort(), ["/app", "/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "/terms#card-plan", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
   // the photo goes to a person, by mail, outside this page: nothing on the page uploads it
   assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your invoice report or bank statement to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. The founder reads it himself\.<\/p>/);
   assert.match(read("privacy.html"), /A statement you text or email as a photo or PDF<\/b> reaches the founder's phone or mailbox/, "and the Privacy Policy says where a photo goes");
@@ -296,7 +300,7 @@ test("nothing leaves the browser before payment: no file, no row and no typed pr
   assert.doesNotMatch(beforePay, /\/api\/intake|method: "PUT"|FormData|sendBeacon|XMLHttpRequest|WebSocket|navigator\.share/);
   assert.match(beforePay, /body: JSON\.stringify\(\{ platform: route \?\? routeNow\(\) \?\? platformNow\(\), from: "\/start" \}\)/, "the pay button sends the route it read and nothing else");
   // the one route not read from a file: a Meet's own link, where the owner said yes before dropping one
-  assert.deepEqual([...beforePay.matchAll(/checkout\((?:pay|\$\("[a-z-]+"\)), \{[^}]*\}\)/g)].map(([c]) => c.match(/route: "([a-z]+)"/)?.[1] ?? null), [null, null, "bank"]);
+  assert.deepEqual([...beforePay.matchAll(/checkout\((?:pay|\$\("[a-z-]+"\)), \{[^}]*\}\)/g)].map(([c]) => c.match(/route: "([a-z]+)"/)?.[1] ?? null), [null, null, "tree"]);
   assert.equal((beforePay.match(/JSON\.stringify\(/g) || []).length, 4, "the pay button's body, the browser's own storage, and the two notes above, nothing else");
   // the upload exists only below it, and only to the client's own link
   assert.match(afterPay, /fetch\("\/api\/intake", \{ method: "POST"/);
@@ -358,10 +362,21 @@ test("the checkout contract, built to exactly", () => {
   // the button sends the route the page read: a bank statement, typed prices, or the store a file came from,
   // and the server takes each one (lib/checkout.js ROUTES), filing a bank statement or prices as platform 'any'
   assert.match(beforePay, /const platformNow = \(\) => model\?\.platform \?\? \(files\.fee_preview \|\| files\.inventory_health \? "amazon" : files\.shopify_products \|\| files\.shopify_orders \? "shopify" : urlPlatform \?\? "shopify"\);/);
-  assert.match(beforePay, /const routeNow = \(\) => \(files\.bank_statement \|\| files\.invoices \|\| files\.invoice_lines \? "bank"\s*: files\.shopify_products \|\| files\.shopify_orders \|\| files\.fee_preview \|\| files\.inventory_health \? platformNow\(\)\s*: null\);/);
-  for (const route of ["bank", "prices", "shopify", "amazon"]) assert.ok(checkout.parsePlatform(route).ok, `the server takes ${route}`);
+  // a distributor's invoice export is the route "tree": its setup is the owner app's, never the upload page
+  assert.match(beforePay, /const routeNow = \(\) => \(files\.invoice_lines \? "tree"\s*: files\.bank_statement \|\| files\.invoices \? "bank"\s*: files\.shopify_products \|\| files\.shopify_orders \|\| files\.fee_preview \|\| files\.inventory_health \? platformNow\(\)\s*: null\);/);
+  for (const route of ["tree", "bank", "prices", "shopify", "amazon"]) assert.ok(checkout.parsePlatform(route).ok, `the server takes ${route}`);
+  assert.equal(checkout.parsePlatform("tree").platform, "any");
   assert.equal(checkout.parsePlatform("bank").platform, "any");
   assert.equal(checkout.parsePlatform("prices").platform, "any");
+  // a distributor's card is saved: one button to the owner app, the three steps of setup, and no file asked for here
+  assert.match(afterPay, /if \(route === "tree"\) \{[\s\S]*?\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidTree;\s*setLine\("paid-line-1", "\$0 charged today\. Your card is charged once \$1,000 is proven on your own numbers\."\);[\s\S]*?return;\s*\}\s*\$\("paid-open"\)\.href/);
+  assert.equal(start.HEADLINES.paidTree, "Card saved. Now set up your tree.");
+  const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<\/div>\s*<div class="sp-c" id="paid-upload" hidden>/)[0];
+  assert.match(tree, /<a class="btn btn-lg" id="paid-app" href="\/app">Set up my tree <span class="arrow" aria-hidden="true">→<\/span><\/a>/);
+  assert.deepEqual([...tree.matchAll(/<li><b>([^<]+)<\/b>/g)].map(([, k]) => k), ["01 Your sales.", "02 Your bank.", "03 Your rules."], "setup's three panels, in the app's order");
+  assert.doesNotMatch(tree, /upload page|Send my files|\/intake/, "a distributor is never sent to the upload page");
+  assert.match(band("paid").body, /<span id="paid-where">Your Record opens at hubricon\.com\/app\. Sign in with the email you paid with\.<\/span>/);
+  assert.match(afterPay, /\$\("paid-where"\)\.textContent = "Your tree stays at hubricon\.com\/app\. Sign in there with the email you gave at checkout\.";/);
   // back from the card page, the server's word decides which files are asked for, in any browser
   assert.match(afterPay, /const route = answer\.route \?\? readLS\(KEY_SESSION\)\?\.route \?\? readLS\(KEY_PAID\)\?\.route \?\? null;/);
   assert.match(afterPay, /lane = answer\.platform === "any" \|\| route === "bank" \|\| route === "prices" \? "bank" : platform;/);
@@ -695,7 +710,7 @@ test("a Meet's own link: the card can be saved on the first screen, before a fil
   // shown only when the address carries a Meet's token, and it asks for a distributor's card page
   assert.match(beforePay, /if \(meetToken\) \$\("meet-card"\)\.hidden = false;/);
   assert.equal((js.match(/\$\("meet-card"\)\.hidden = false/g) || []).length, 1);
-  assert.match(beforePay, /\$\("meet-card-btn"\)\.addEventListener\("click", \(\) => checkout\(\$\("meet-card-btn"\), \{ msg: "meet-msg", off: "meet-off", route: "bank" \}\)\);/);
+  assert.match(beforePay, /\$\("meet-card-btn"\)\.addEventListener\("click", \(\) => checkout\(\$\("meet-card-btn"\), \{ msg: "meet-msg", off: "meet-off", route: "tree" \}\)\);/);
   // what it says when card payment is off is written only if that happens: the first screen announces no absence
   assert.match(a, /<p class="cta-note" id="meet-off" role="status" hidden><\/p>/);
   assert.match(beforePay, /if \(!\$\(off\)\.textContent\) \$\(off\)\.textContent = `\$\{start\.NOT_SWITCHED_ON\} To start today, email hagen\.simmons@hubricon\.com\.`;/);

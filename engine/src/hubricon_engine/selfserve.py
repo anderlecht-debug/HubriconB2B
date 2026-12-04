@@ -34,7 +34,7 @@ def is_self_serve(client: dict | None) -> bool:
 
 # -- the owner-operator (the referee offer, 29 Nov 2026) ---------------------------
 # A card client who paid on /start with a bank statement or typed prices, and no
-# store: lib/checkout.js files the route "bank" or "prices" as platform 'any'
+# store: lib/checkout.js files the route "bank", "prices" or "tree" as platform 'any'
 # (migration 20261129000001). channels.py knows two stores and treats any other
 # platform as Amazon, so every place that would run a model for a client asks
 # `by_hand` first and stops: the run (cli._run_models raises ByHand), the

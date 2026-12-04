@@ -49,8 +49,9 @@ const urlPlatform = ["shopify", "amazon"].includes(String(params.get("platform")
 const urlKind = String(params.get("kind") || "").toLowerCase();
 /** Where they sell: the file decides once one is read, else the link they came by, else Shopify. */
 const platformNow = () => model?.platform ?? (files.fee_preview || files.inventory_health ? "amazon" : files.shopify_products || files.shopify_orders ? "shopify" : urlPlatform ?? "shopify");
-/** What the page has read: a distributor's invoices or a bank statement, or a store's export. */
-const routeNow = () => (files.bank_statement || files.invoices || files.invoice_lines ? "bank"
+/** What the page has read: a distributor's invoice export (its setup is the owner app's), a bank statement, or a store's export. */
+const routeNow = () => (files.invoice_lines ? "tree"
+  : files.bank_statement || files.invoices ? "bank"
   : files.shopify_products || files.shopify_orders || files.fee_preview || files.inventory_health ? platformNow()
   : null);
 const fileRead = () => Boolean(bankM || invM || model);
@@ -466,7 +467,7 @@ pay.addEventListener("click", () => checkout(pay, { msg: "pay-msg", off: "pay-of
 $("found-card").addEventListener("click", () => checkout($("found-card"), { msg: "found-msg", off: "found-off" }));
 // a Meet's own link: "Save my card" is on the first screen too, for an owner who said yes before dropping a file
 if (meetToken) $("meet-card").hidden = false;
-$("meet-card-btn").addEventListener("click", () => checkout($("meet-card-btn"), { msg: "meet-msg", off: "meet-off", route: "bank" }));
+$("meet-card-btn").addEventListener("click", () => checkout($("meet-card-btn"), { msg: "meet-msg", off: "meet-off", route: "tree" }));
 
 // ------------------------------------------------------- back from the card --
 /** The server's word on one Checkout Session, asked until it is final. */
@@ -644,6 +645,17 @@ const afterPayment = (() => {
 
     show("paid");
     $("paid-files").hidden = false;
+    if (route === "tree") {
+      // a distributor: setup is the owner app's three panels (01 sales, 02 bank, 03 rules), so this
+      // page leads there and asks for no file here; the reading this browser kept stays kept
+      $("paid-head").textContent = start.HEADLINES.paidTree;
+      setLine("paid-line-1", "$0 charged today. Your card is charged once $1,000 is proven on your own numbers.");
+      setLine("paid-line-2", "");
+      for (const id of ["paid-upload", "paid-amazon", "paid-open", "paid-next"]) $(id).hidden = true;
+      $("paid-tree").hidden = false;
+      $("paid-where").textContent = "Your tree stays at hubricon.com/app. Sign in there with the email you gave at checkout.";
+      return;
+    }
     $("paid-open").href = answer.upload_url || "/intake";
     $("paid-other").href = answer.upload_url || "/intake";
     if (lane === "amazon" || !token) {

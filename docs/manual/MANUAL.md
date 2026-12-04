@@ -787,8 +787,8 @@ A few minutes, and you stay on the line for all of it:
 1. On the link you texted they press "Save my card. $0 today." The Meet's own link shows
    the button on its first screen, so no file is needed first.
 2. They save the card on Stripe's page. $0.
-3. They open hubricon.com/app and sign in with the email they gave Stripe: a sign-in link
-   arrives in that inbox.
+3. Back on Hubricon they press "Set up my tree →" and sign in with the email they gave
+   Stripe: a sign-in link arrives in that inbox.
 4. **01 Your sales:** they drop the invoice export again. This is the only file required.
 5. **02 Your bank:** a statement, if they have one to hand.
 6. **03 Your rules:** the house rules, with the defaults filled in.
