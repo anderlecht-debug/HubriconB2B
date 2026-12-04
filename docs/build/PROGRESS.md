@@ -2,6 +2,36 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+DONE · 2026-12-04 · every task passing but 16, which waits on Hagen's "go" for the still frame
+
+What works, on the build branch (build/hubris-distributors, not on main, TEST_MODE on): tasks 1 to 15.
+- Hubris reads a distributor's invoice export, supplier bills and bank statement, and finds slipping, lost and
+  won-back accounts, cross-sells, prices left behind, small drops, cost to serve, slow payers, forgotten rebates,
+  a supplier's price creep and tools to take over. Each find becomes a call sealed on the Record before it goes
+  out and is graded on the client's own files later; the card is charged once $1,000 is proven.
+- The owner app: Home with the tree, The Calls, The Verdict, The Audience, The Wiring, Ask Hubris, setup on the
+  call, push alerts, and Connect your LLM. Every name and figure on the tree reads at a glance on a phone (#111).
+- The buyer ordering page: a two-tap reorder from a signed, revocable link, standing orders placed before the
+  cut-off, bookings onto The Audience's path, and confirmations with an invoice to buyers who leave an email.
+- The site: the home page (section 14.1), /start for a distributor (four columns, the stacked total, measured at
+  0.62 s unthrottled and 5.22 s on an emulated mid-range phone on Slow 4G, #112), /book, demo mode on the
+  prospect's own figures (a Meet booked on a call carries them since #110), six distributor courses with their
+  worksheets, and the legal pages.
+- Hagen's Forest: the north star, the caller dashboard on the nightly call list, Meets, and every client's tree.
+- Tests: npm test 1087 pass, 0 fail, 3 skipped; the engine tests in CI; the golden path end to end on fakes.
+
+Blocked: task 16, the tree's motion. Its first check is the still frame approved in HAGEN.md.
+
+Waiting in HAGEN.md: the "go" on the still frame (docs/review/tapestry-desktop-far.png, -middle, -close-left,
+  -close-right, -close-roots and tapestry-phone-far.png; owner-phone-live.png shows the phone's eight names); the
+  migrations to apply once the build reaches main (agent, bookings, push, founders, call list, caller, Meets,
+  buyer orders, standing orders, MCP); production keys (VAPID, Stripe test price and customer portal, ORDER_LINK_SECRET
+  as a GitHub secret, the Resend sending domains); the looks at every room, course and page, each with its stills;
+  a read of the legal pages and of Hubris's notes to buyers; and the live switch (TEST_MODE off).
+
+Left for Hagen's judgement, not changed: the $25 grading floor against a slow payer's credit; owners have no way
+  yet to enter their suppliers' rebate tiers; two buyers booking one slot at the same instant (no unique index).
+
 2026-12-04 · 10 fix · /start speaks to a distributor, and the minute is measured; task 10 passing
 /start in a distributor's words: the "No file handy? Type five numbers." panel was an A/C shop's (jobs, their
   prices, how many a month, parts and labor). A distributor's prices live on invoice lines, which five typed numbers
