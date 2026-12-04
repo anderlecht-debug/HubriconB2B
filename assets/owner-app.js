@@ -3,7 +3,8 @@
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given.
 import { alertsPanel, askAnswer, mcpMade, ownerPage, planPanel } from "/lib/owner_page.js";
-import { beat, breathe } from "/lib/motion.js";
+import { beat, breathe, calmNow } from "/lib/motion.js";
+import { EVENT_MS, actedLine, eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
@@ -61,6 +62,12 @@ $("#signin-form").addEventListener("submit", async (e) => {
   }
 });
 
+// ── what the owner has seen of Home, kept on this device (task 16b): each change plays once, the first time ──
+const SEEN = "hubricon_seen";
+const seenKey = (v) => `${SEEN}:${v.business || "tree"}`;
+const seenLoad = (v) => { try { return JSON.parse(localStorage.getItem(seenKey(v))); } catch { return null; } };
+const seenSave = (v) => { try { localStorage.setItem(seenKey(v), JSON.stringify(seenOf(v))); } catch { /* private mode */ } };
+
 // ── Home ──
 let view = null;
 // #home, #calls, or #account=<name>: an account's page is the tree zoomed in on its branch (task 7d)
@@ -88,6 +95,16 @@ function draw({ glide = false } = {}) {
     : null;
   if (fig && !camera) breathe(fig);
   leftAccount = null;
+  // the changes since the owner last saw Home: remembered at once, so a refresh never plays them again
+  if (roomNow() === "home" && view.state !== "setup" && view.tree) {
+    const events = eventsBetween(seenLoad(view), view);
+    seenSave(view);
+    const acted = events.filter((e) => e.kind === "acted");
+    const said = $("[data-acted]");
+    if (acted.length && said) said.textContent = actedLine(acted);
+    if (acted.length && !calmNow()) beat($(".ow-pulse"), "is-acting", EVENT_MS.acted);
+    camera?.play(stepsOf(events));
+  }
   // one beat of movement into the room the owner chose; nothing is hidden before it plays. Coming back to the
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);

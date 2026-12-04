@@ -6,8 +6,16 @@
 // cut for anyone who asked for less motion; when the camera lands, the tree is drawn again at the level of
 // detail that zoom shows (lib/tree.js levelAt), so names stay their size on screen. The figure is also made
 // live for the at-rest pulse up the trunk (lib/motion.js breathe). Nothing here sends anything.
+//
+// The tree's events (task 16b): play(steps) moves what changed since the owner last looked, one step at a time
+// (lib/tree_events.js says what changed and in what order). A step marks the paths it moves (data-ev and
+// pathLength) and sets the event's class on the drawing; an account that changed state also gets its old
+// drawing, from the same pure lib/tree.js, laid in for the moment and given way to. When the step's animations
+// end every mark and the old drawing come off, so the tree is exactly the still frame of its new state. For
+// anyone who asked for less motion nothing plays: the tree simply shows the new state.
 import { CLOSE_ZOOM, ZOOM_MAX, drawTapestry, focusOn, levelAt } from "/lib/tree.js";
 import { boxOf, breathe, calmNow, glide, viewOf } from "/lib/motion.js";
+import { EVENT_CLASS, treeBefore } from "/lib/tree_events.js";
 
 const WHOLE = { x: 0, y: 0, zoom: 1 };
 const STEP = 1.6;   // one press of + or −
@@ -15,14 +23,16 @@ const STEP = 1.6;   // one press of + or −
 /**
  * Mounts the camera on Home's figure ([data-tree]) for `tree`. `from` names the account whose page the owner has
  * just left, so the camera starts on its branch and glides out; `onWalk(name)` opens an account's page once the
- * camera has glided into its branch. Returns { walk, flyTo, whole, find }.
+ * camera has glided into its branch. Returns { walk, flyTo, whole, find, play, landed }.
  */
 export function treeCamera(fig, tree, { from = null, onWalk = () => {}, calm = calmNow() } = {}) {
   const size = { width: Number(fig.dataset.w), height: Number(fig.dataset.h), phone: "phone" in fig.dataset };
   const home = fig.closest(".ow-home") ?? document;
   const $ = (s) => home.querySelector(s);
   const svg = () => fig.querySelector("svg.tapestry");
-  let cam = { ...WHOLE }, drawn = { level: levelAt(1, size), zoom: 1 }, stop = null, aim = null;
+  let cam = { ...WHOLE }, drawn = { level: levelAt(1, size), zoom: 1, view: null }, stop = null, aim = null;
+  // the camera's first move: the glide out from an account's branch when the owner comes back from its page
+  let landed = Promise.resolve();
 
   breathe(fig, { calm });
 
@@ -42,7 +52,7 @@ export function treeCamera(fig, tree, { from = null, onWalk = () => {}, calm = c
     t.innerHTML = drawTapestry(tree, { level, ...size, view: v.zoom === 1 ? null : v });
     svg().replaceWith(t.content.firstElementChild);
     put(v);
-    drawn = { level, zoom: v.zoom };
+    drawn = { level, zoom: v.zoom, view: v.zoom === 1 ? null : v };
   }
   function settle() {
     redraw(cam);
@@ -161,10 +171,132 @@ export function treeCamera(fig, tree, { from = null, onWalk = () => {}, calm = c
       const t = document.createElement("template");
       t.innerHTML = drawTapestry(tree, { level: "close", ...size, view: v });
       svg().replaceWith(t.content.firstElementChild);
-      drawn = { level: "close", zoom: v.zoom };
+      drawn = { level: "close", zoom: v.zoom, view: v };
       cam = v;
-      requestAnimationFrame(() => whole());
+      landed = new Promise((res) => requestAnimationFrame(() => flyTo(WHOLE, { then: res })));
     }
   }
-  return { walk, flyTo, whole, find, get view() { return aim ?? cam; } };
+  // ── the tree's events (task 16b) ──
+  const one = (name) => `[data-account="${CSS.escape(name)}"]`;
+  const paths = (el) => (el.tagName === "path" ? [el] : [...el.querySelectorAll("path")]);
+  // an account's own parts: its branch, its leaves, and its blue thread or stitch
+  const partsOf = (root, name) => [...root.querySelectorAll(`.tp-branch${one(name)}, .tp-leafs${one(name)}, .tp-thread ${one(name)}`)];
+  const away = (el) => { const r = svg().getBoundingClientRect(), b = el.getBoundingClientRect(); const x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2; return x < r.left || x > r.right || y < r.top || y > r.bottom; };
+  const pause = (ms) => new Promise((res) => setTimeout(res, ms));
+  const flown = (v) => new Promise((res) => flyTo(v, { then: res }));
+
+  const SVG = "http://www.w3.org/2000/svg";
+  const far = (pts, from) => pts.reduce((m, q) => (Math.hypot(q.x - from.x, q.y - from.y) > Math.hypot(m.x - from.x, m.y - from.y) ? q : m), from);
+  const samples = (q, n = 24) => { const L = q.getTotalLength(); return Array.from({ length: n + 1 }, (_, i) => q.getPointAtLength((L * i) / n)); };
+  /** Where a branch or a root starts (its outline's first point) and where it ends (the outline's point farthest from it). */
+  function ends(group) {
+    const outline = group?.querySelector("path");
+    if (!outline) return null;
+    const base = outline.getPointAtLength(0);
+    return { base, tip: far(samples(outline), base) };
+  }
+
+  /**
+   * A path that moves is set aside for the moment and stood in for by its strokes, each its own path: each is drawn in
+   * ("in") or away ("out") from the end nearer `from`, starting when the event reaches it along the way from `from`.
+   * A dotted or dashed line keeps its own pattern and simply shows. Returns the stand-in, to be swapped back after.
+   */
+  function pieces(q, how, from) {
+    if (q.hasAttribute("stroke-dasharray")) return null;
+    const subs = (q.getAttribute("d") ?? "").match(/[Mm][^Mm]*/g) ?? [];
+    if (!subs.length) return null;
+    const g = document.createElementNS(SVG, "g");
+    g.setAttribute("class", "tp-ev-piece");
+    const parts = subs.map((d) => {
+      const piece = q.cloneNode(false);
+      piece.removeAttribute("class");
+      piece.removeAttribute("data-when");
+      piece.setAttribute("d", d);
+      g.append(piece);
+      return piece;
+    });
+    q.replaceWith(g);
+    return { g, q, how, from, parts };
+  }
+  /** Each stroke's start and length along the event's way, as shares of the whole way, so the farthest ends with it. */
+  function time(sets) {
+    const spans = [];
+    for (const set of sets) for (const piece of set.parts) {
+      const L = piece.getTotalLength();
+      const p0 = piece.getPointAtLength(0), p1 = piece.getPointAtLength(L);
+      const a = Math.hypot(p0.x - set.from.x, p0.y - set.from.y), b = Math.hypot(p1.x - set.from.x, p1.y - set.from.y);
+      spans.push({ piece, set, near: Math.min(a, b), far: Math.max(a, b), forward: a <= b });
+    }
+    const M = Math.max(1e-6, ...spans.map((x) => x.far));
+    for (const x of spans) {
+      const at = x.near / M, len = Math.max(0.06, (x.far - x.near) / M);
+      x.piece.setAttribute("pathLength", "100");
+      // drawn in from its near end ("in") or its far end ("back"); drawn away from its near end ("out") or far end ("drain")
+      x.piece.setAttribute("data-ev", x.set.how === "in" ? (x.forward ? "in" : "back") : (x.forward ? "out" : "drain"));
+      x.piece.style.setProperty("--ev-at", Math.min(at, 1 - len).toFixed(3));
+      x.piece.style.setProperty("--ev-len", len.toFixed(3));
+    }
+  }
+
+  /** One step: stand in for what moves, lay in the old drawing where an account changed state, play, then put it all back. */
+  function stage(step) {
+    const s = svg(), kind = step[0].kind, sets = [], old = [];
+    const add = (q, how, from) => { const x = from && pieces(q, how, from); if (x) sets.push(x); };
+    if (kind === "order") {
+      // a leaf engraves from its stalk, stroke by stroke
+      for (const e of step) for (const leaf of s.querySelectorAll(`.tp-leafs${one(e.account)} .tp-leaf-new[data-when="${e.when}"]`)) add(leaf, "in", leaf.getPointAtLength(0));
+    } else if (kind === "takeover") {
+      // the root inks itself in from its tip toward the trunk
+      for (const e of step) for (const r of s.querySelectorAll(`.tp-root[data-root="${CSS.escape(e.root)}"]`)) { const w = ends(r); for (const q of paths(r)) add(q, "in", w?.tip); }
+    } else {
+      const e = step[0];
+      const w = ends(s.querySelector(`.tp-branch${one(e.account)}`));
+      // the account's parts as drawn now, taken before its old drawing is laid in beside them
+      const now = partsOf(s, e.account);
+      // the account as it was, drawn the same way at the same camera, giving way to the new lines from the limb out;
+      // a lost account's soot comes in from the tip, and its blue thread draws back from the tip toward the trunk
+      const t = document.createElement("template");
+      t.innerHTML = drawTapestry(treeBefore(tree, e), { level: drawn.level, ...size, view: drawn.view });
+      for (const el of partsOf(t.content.firstElementChild, e.account)) {
+        const group = el.closest(".tp-branches, .tp-leaves, .tp-thread")?.getAttribute("class");
+        const host = group && s.querySelector(`.${group}`);
+        if (!host) continue;
+        const was = document.createElementNS(SVG, "g");
+        was.setAttribute("class", "tp-was");
+        was.setAttribute("aria-hidden", "true");
+        was.append(document.importNode(el, true));
+        host.append(was);
+        old.push(was);
+        for (const q of paths(was)) add(q, "out", kind === "lost" && group === "tp-thread" ? w?.tip : w?.base);
+      }
+      for (const el of now) for (const q of paths(el)) add(q, "in", q.classList.contains("tp-soot") ? w?.tip : w?.base);
+    }
+    time(sets);
+    s.classList.add("tp-ev", EVENT_CLASS[kind]);
+    const playing = s.getAnimations({ subtree: true }).filter((a) => /^tp-ev-/.test(a.animationName ?? ""));
+    return Promise.allSettled(playing.map((a) => a.finished)).then(() => {
+      s.classList.remove("tp-ev", EVENT_CLASS[kind]);
+      // each path that moved goes back exactly as it was drawn
+      for (const x of sets) if (x.g.isConnected) x.g.replaceWith(x.q);
+      for (const was of old) was.remove();
+    });
+  }
+  /**
+   * Plays the steps in turn. A change on a branch the camera cannot see now brings it into view first and goes back
+   * after. Nothing plays for less motion: the tree already shows the new state.
+   */
+  async function play(steps = []) {
+    if (calm || !steps.length) return;
+    await landed;
+    for (const step of steps) {
+      const e = step[0];
+      const branch = e.account && ["slip", "lost", "won_back"].includes(e.kind) ? svg().querySelector(`.tp-branch${one(e.account)}`) : null;
+      const back = branch && away(branch) ? { ...cam } : null;
+      if (back) await flown(focusOn(tree, e.account, { ...size, zoom: Math.max(cam.zoom, 1.4) }) ?? cam);
+      await stage(step);
+      if (back) await flown(back);
+      await pause(250);
+    }
+  }
+  return { walk, flyTo, whole, find, play, landed, get view() { return aim ?? cam; } };
 }
