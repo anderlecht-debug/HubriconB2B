@@ -2,6 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 14a built · The Account Rhythm, the first distributor course
+Verified: scripts/learn/account-rhythm.test.mjs 6 pass; npm test passes. Eight lessons, each asking one question, run
+  Henderson Supply's invented invoices through Hubris's own rules: Joe's Diner on its 7-day rhythm, Acme Foods 9 days
+  late and three orders at 73% of the nine before, Blue Door Catering lost after 174 quiet days, Marigold Café back
+  after a 70-day pause, and 96% of quiet spells ending in an order anyway. Every figure is a fill from
+  data/learn-account-rhythm.json and every chart and worked box says "An invented example". The worksheet
+  (learn/files/hubricon-account-rhythm.xlsx) was recalculated with the formulas package and agrees with Hubris on
+  every value checked; its stamp fails the test if the sheet, its generator or the example changes. The course ends,
+  after lesson 8 only, with "That's how to do it by hand. Or drop your file and Hubris does it in seconds." and See
+  my numbers. Stills: docs/review/learn-desktop.png, course-desktop.png, course-phone.png, course-late-desktop.png,
+  course-late-phone.png, course-end-desktop.png, course-card-desktop.png
+Next: 14b, the shelf swap (the six distributor courses on /learn, the old six to /learn/archive)
+
 2026-12-04 · task 13 passing · 13c: the connector in the Forest, the YOUR LLM root and the pages
 Verified: npm test 989 pass. The Forest's activity log says "The owner made a key for their LLM." and "The owner
   turned their LLM's key off." beside each question the LLM asks (lib/forest.test.mjs). In lib/owner_mcp.test.mjs

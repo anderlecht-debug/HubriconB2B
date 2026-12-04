@@ -30,6 +30,85 @@
   },
   "courses": [
     {
+      "slug": "account-rhythm",
+      "status": "live",
+      "title": "The Account Rhythm",
+      "path": "/learn/account-rhythm",
+      "cover": "rosette:account-rhythm",
+      "audience": "For wholesale distributors",
+      "fees": false,
+      "summary": "Spot a slipping account from your own invoices, before it is gone.",
+      "detail": "Every account's own rhythm, the day it turns late, the day it is lost, the accounts that come back on their own, what a slipping one is worth, and a worksheet that reads your own invoice list tonight.",
+      "extras": [
+        "1 worksheet",
+        "About 40 minutes"
+      ],
+      "template": "/learn/files/hubricon-account-rhythm.xlsx",
+      "start": {
+        "text": "Lesson 7: find your own slipping accounts tonight",
+        "href": "/learn/account-rhythm#tonight"
+      },
+      "trailer": null,
+      "lessons": [
+        {
+          "id": "rhythm",
+          "title": "Every account has a rhythm",
+          "minutes": 5,
+          "question": "How often does each of your accounts usually order?",
+          "video": null
+        },
+        {
+          "id": "late",
+          "title": "Late is measured against its own gap",
+          "minutes": 5,
+          "question": "When is an account late?",
+          "video": null
+        },
+        {
+          "id": "smaller",
+          "title": "Slipping while still ordering",
+          "minutes": 5,
+          "question": "What if it still orders, but less?",
+          "video": null
+        },
+        {
+          "id": "lost",
+          "title": "Lost is a different call from late",
+          "minutes": 5,
+          "question": "When is an account lost, not just late?",
+          "video": null
+        },
+        {
+          "id": "quiet",
+          "title": "Most quiet accounts come back on their own",
+          "minutes": 5,
+          "question": "How many quiet accounts would have ordered anyway?",
+          "video": null
+        },
+        {
+          "id": "worth",
+          "title": "What a slipping account is worth",
+          "minutes": 5,
+          "question": "How much is one slipping account worth to you?",
+          "video": null
+        },
+        {
+          "id": "tonight",
+          "title": "Do it tonight: your own accounts",
+          "minutes": 5,
+          "question": "Which of your accounts are slipping right now?",
+          "video": null
+        },
+        {
+          "id": "call",
+          "title": "What to do with the list",
+          "minutes": 5,
+          "question": "What do you say to a slipping account?",
+          "video": null
+        }
+      ]
+    },
+    {
       "slug": "late-supplier",
       "status": "live",
       "title": "The Late Supplier",

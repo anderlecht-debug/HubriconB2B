@@ -858,3 +858,51 @@ export function demandSVG(d, opts) {
   }));
   return frame(w, h, "demand", { id: `${id}-t`, text: "Monthly units of the store's 200 best sellers, and the three months the engine called ahead" }, { id: `${id}-d`, text: desc }, body, scrub);
 }
+
+// ---------------------------------------------------------------- The Account Rhythm
+
+/**
+ * One account's orders over the half year to the file's last day (The Account Rhythm): a bar on each
+ * order's day, as tall as the order; a hollow dot where its rhythm expected an order and none came; and,
+ * once it has gone quiet past its rule, the quiet days in blue, the leak. `pause` marks its longest quiet
+ * spell, the one it came back from. a: an account in data/learn-account-rhythm.json; opts.end: the file's last day.
+ */
+export function rhythmSVG(a, opts) {
+  const { id, w, h, m, font = 13, end, days = 182, pause = false } = opts;
+  const DAY = 86400000, dn = (iso) => Date.parse(`${iso}T00:00:00Z`) / DAY;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const e = dn(end), s = e - days;
+  const X = scale(s, e, m.l, w - m.r), base = h - m.b;
+  const top = Math.max(a.usual_cents, ...a.strip.map((o) => o.cents), 1);
+  const Y = scale(0, top, base, m.t + font + 14);
+  const bw = Math.max(2, Math.min(6, (w - m.l - m.r) / days * 2.2));
+  let body = `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${base}" y2="${base}"/>`;
+  for (let d = s; d <= e; d++) {
+    const iso = new Date(d * DAY).toISOString().slice(0, 10);
+    if (iso.slice(8) !== "01") continue;
+    const mo = +iso.slice(5, 7) - 1;
+    body += `<line class="tick" x1="${r1(X(d))}" x2="${r1(X(d))}" y1="${base}" y2="${base + 5}"/>`;
+    if (w > 400 || mo % 2 === 0) body += `<text x="${r1(X(d))}" y="${base + font + 8}" font-size="${font}" text-anchor="middle">${MON[mo]}</text>`;
+  }
+  a.strip.forEach((o, i) => {
+    body += `<rect class="ink fade" style="--after:${i * 30}ms" x="${r1(X(dn(o.when)) - bw / 2)}" y="${r1(Y(o.cents))}" width="${r1(bw)}" height="${r1(base - Y(o.cents))}"/>`;
+  });
+  const after = a.strip.length * 30 + 200;
+  for (const d of a.expected.filter((x) => dn(x) >= s)) body += `<circle class="dot-hollow fade" style="--after:${after}ms" cx="${r1(X(dn(d)))}" cy="${r1(Y(a.usual_cents))}" r="${font < 13 ? 3.5 : 4.5}"/>`;
+  if (pause && a.longest.from && dn(a.longest.from) >= s) {
+    const x0 = X(dn(a.longest.from)), x1 = X(dn(a.longest.to)), y = m.t + font + 2;
+    body += `<g class="fade" style="--after:${after}ms"><line class="step-alt" x1="${r1(x0)}" x2="${r1(x1)}" y1="${r1(y + 8)}" y2="${r1(y + 8)}"/>`;
+    body += `<text class="ink" x="${r1((x0 + x1) / 2)}" y="${r1(y)}" font-size="${font}" text-anchor="middle">${a.longest.days} days quiet, then back</text></g>`;
+  }
+  const quiet = a.state === "slipping" || a.state === "lost";
+  if (quiet) {
+    const x0 = X(Math.max(s, dn(a.last))), x1 = X(e);
+    body += `<g class="fade" style="--after:${after + 200}ms"><line class="leak" x1="${r1(x0)}" x2="${r1(x1)}" y1="${r1(base - 1)}" y2="${r1(base - 1)}"/>`;
+    body += `<text class="leak-text" x="${r1(x1)}" y="${r1(m.t + font)}" font-size="${font}" text-anchor="end">${a.since} days quiet</text></g>`;
+  }
+  const said = { healthy: "on its rhythm", "won back": "back on its rhythm", slipping: "slipping", lost: "lost" }[a.state] ?? a.state;
+  const desc = `${a.name}: ${a.strip.length} orders in the half year to ${end}, usually every ${a.gap} days. ` +
+    (quiet ? `Its last order was ${a.last}; ${a.since} days quiet, ${said}.` : `It is ${said}.`) +
+    (pause ? ` Its longest quiet spell ran ${a.longest.days} days, from ${a.longest.from} to ${a.longest.to}.` : "");
+  return frame(w, h, "rhythm", { id: `${id}-t`, text: `${a.name}'s orders over half a year, each bar one order` }, { id: `${id}-d`, text: desc }, body);
+}
