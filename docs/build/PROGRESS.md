@@ -2,6 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 7f-2 passing · The Audience
+Verified: lib/owner_audience.test.mjs 6 pass on Henderson's made-up bookings (the next two weeks from the
+  owner's own day in Dallas, soonest first, past, cancelled and later ones left off; the path draws a
+  stone a booking, the soonest nearest and largest, today's on a darker strip tagged TODAY, the same every
+  time; each stone and line opens its booking with Move and Cancel; "Add a booking" takes an account from
+  the owner's list or a new one, a type, a day and a time, and says the one thing to fix; with nothing
+  booked there is no path and the room says "Nothing booked. Buyers book from their ordering link.";
+  what buyers can book is saved on change; another owner can move or cancel none of them; the Supabase
+  store keeps each client's bookings apart); Home's tree draws the same bookings as its stones, now the
+  soonest largest; the rail shows each room's Hubris name over its plain label; npm test 887 pass,
+  0 fail. Stills docs/review/owner-desktop-audience.png (one booking open) and owner-phone-audience.png;
+  Home's and the tapestry's stills re-taken with the stones
+Next: 7g, Ask Hubris, push, and the portal retired
+
 2026-12-04 · 7f passing · The Wiring
 Verified: lib/owner_wiring.test.mjs 6 pass on Henderson's made-up files (below the ground line each
   source is a root with its plate: a live file says "Live. Last file yesterday, 7,195 lines.", one 12

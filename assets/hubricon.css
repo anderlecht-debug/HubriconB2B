@@ -2367,3 +2367,54 @@ a.ow-yes { text-decoration: none; }
   .wr-plates { grid-template-columns: 1fr; margin-top: 0; }
   .wr-panels { grid-template-columns: 1fr; }
 }
+
+/* The Audience (section 10.6, task 7f-2): the path of bookings drawn large, and beside it the same
+   by day for two weeks, a card for the booking tapped, Add a booking and what buyers can book. */
+.ow-audience { max-width: var(--wide); margin: 0 auto; display: grid; gap: var(--s-4); }
+.au-grid { display: grid; grid-template-columns: minmax(0, 64fr) minmax(0, 36fr); gap: var(--s-6); align-items: start; }
+.au-path { margin: 0; }
+.au-path svg { display: block; width: 100%; height: auto; }
+.au-none { margin: 0; align-self: center; }
+.au-day { font-family: var(--font-display); fill: var(--ink); }
+.au-tag, .au-today { font-family: var(--font-mono); letter-spacing: 0.08em; fill: var(--ink-3); }
+.au-day, .au-tag { paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+.au-today { font-size: 10px; }
+.au-stone { cursor: pointer; }
+.au-stone:focus-visible { outline: none; }
+.au-stone:focus-visible path:last-of-type, .au-stone.is-lit path:last-of-type { stroke-width: 2.2; }
+.au-side { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
+.au-list, .au-list ul, .au-types ul { list-style: none; margin: 0; padding: 0; }
+.au-list { display: grid; gap: var(--s-3); }
+.au-day-h { margin: 0 0 var(--s-1); font: var(--display-weight) var(--t-18) / 1.2 var(--font-display); }
+.au-day.is-today .au-day-h { padding: 2px var(--s-2); background: var(--paper-2); border-radius: var(--radius); justify-self: start; display: inline-block; }
+.au-line {
+  display: flex; gap: var(--s-3); width: 100%; min-height: 40px; align-items: baseline; padding: var(--s-2) 0;
+  font: inherit; text-align: left; color: var(--ink); background: none; border: 0; border-bottom: var(--line-hair) solid var(--rule); cursor: pointer;
+}
+.au-line[aria-expanded="true"] { border-bottom-color: var(--ink); }
+.au-line:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.au-line-when { flex: none; width: 76px; font: 12px / 1.4 var(--font-mono); color: var(--ink-3); }
+.au-line-what { min-width: 0; overflow-wrap: anywhere; }
+[data-booking-add-open] { justify-self: start; border: 0; }
+.au-add[hidden], .au-card[hidden], .au-move[hidden], .au-sure[hidden] { display: none; }
+.au-add, .au-card, .au-types { display: grid; gap: var(--s-2); padding: var(--s-4); background: var(--paper-2); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
+.au-add label, .au-move label { display: grid; gap: 4px; font-size: var(--t-14); color: var(--ink-2); }
+.au-add input, .au-add select, .au-move input {
+  font: inherit; color: var(--ink); min-height: 40px; padding: 0 var(--s-2);
+  border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); background: var(--paper);
+}
+.au-add .ow-action, .au-move .ow-action { justify-self: start; border: 0; }
+.au-card { background: var(--paper-3); border-color: var(--rule-2); }
+.au-card p { margin: 0; }
+.au-card-who { font: var(--display-weight) var(--t-24) / 1.15 var(--font-display); }
+.au-card-when { font-size: var(--t-16); }
+.au-card-note { color: var(--ink-2); }
+.au-card-do, .au-sure { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+.au-sure p { flex-basis: 100%; }
+.au-sure .ow-action { border: 0; }
+.au-move { display: grid; gap: var(--s-2); }
+.au-types ul { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+.au-types label { display: inline-flex; gap: var(--s-2); align-items: center; min-height: 32px; cursor: pointer; }
+@media (max-width: 760px) {
+  .au-grid { grid-template-columns: 1fr; gap: var(--s-4); }
+}

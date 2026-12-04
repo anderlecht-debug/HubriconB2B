@@ -312,6 +312,79 @@ async function download() {
   }
 }
 
+// ── The Audience (task 7f-2): a stone or a line opens its booking; move, cancel, add, and the types ──
+function openBooking(id, { scroll = false } = {}) {
+  const card = document.getElementById(`booking-${id}`);
+  if (!card) return;
+  const open = card.hidden;
+  document.querySelectorAll("[data-booking-card]").forEach((c) => { c.hidden = true; });
+  document.querySelectorAll("[data-booking-open]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+  document.querySelectorAll(".au-stone.is-lit").forEach((s) => s.classList.remove("is-lit"));
+  if (!open) return;
+  card.hidden = false;
+  document.querySelector(`[data-booking-open="${CSS.escape(id)}"]`)?.setAttribute("aria-expanded", "true");
+  document.querySelector(`.au-stone[data-booking="${CSS.escape(id)}"]`)?.classList.add("is-lit");
+  if (scroll) card.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+async function bookingDo(booking) {
+  const { status, data } = await api("POST", { booking });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; draw(); }
+  const said = $("[data-booking-said]");
+  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+}
+document.addEventListener("click", (e) => {
+  const stone = e.target.closest?.(".au-stone[data-booking]");
+  if (stone) { openBooking(stone.dataset.booking, { scroll: true }); return; }
+  const line = e.target.closest?.("[data-booking-open]");
+  if (line) { openBooking(line.dataset.bookingOpen); return; }
+  const addOpen = e.target.closest?.("[data-booking-add-open]");
+  if (addOpen) {
+    const f = $("[data-booking-add]");
+    const open = f.hidden;
+    f.hidden = !open;
+    addOpen.setAttribute("aria-expanded", String(open));
+    if (open) f.querySelector("input")?.focus();
+    return;
+  }
+  const card = e.target.closest?.("[data-booking-card]");
+  if (!card) return;
+  if (e.target.closest("[data-booking-move-open]")) { card.querySelector("[data-booking-move]").hidden = false; card.querySelector("[data-booking-cancel]").hidden = true; }
+  else if (e.target.closest("[data-booking-cancel-open]")) { card.querySelector("[data-booking-cancel]").hidden = false; card.querySelector("[data-booking-move]").hidden = true; }
+  else if (e.target.closest("[data-booking-cancel-keep]")) card.querySelector("[data-booking-cancel]").hidden = true;
+  else if (e.target.closest("[data-booking-cancel-yes]")) { e.target.disabled = true; bookingDo({ do: "cancel", id: card.dataset.bookingCard }); }
+});
+addEventListener("keydown", (e) => {
+  const stone = e.target.closest?.(".au-stone[data-booking]");
+  if (stone && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openBooking(stone.dataset.booking, { scroll: true }); }
+});
+document.addEventListener("submit", (e) => {
+  const f = e.target;
+  if (f.matches("[data-booking-add]")) {
+    e.preventDefault();
+    bookingDo({ do: "add", account: f.account.value, type: f.type.value, date: f.date.value, time: f.time.value, note: f.note.value });
+  } else if (f.matches("[data-booking-move]")) {
+    e.preventDefault();
+    bookingDo({ do: "move", id: f.closest("[data-booking-card]").dataset.bookingCard, date: f.date.value, time: f.time.value });
+  }
+});
+// what buyers can book: saved the moment a box changes
+document.addEventListener("change", async (e) => {
+  const form = e.target.closest?.("[data-booking-types]");
+  if (!form) return;
+  const said = $("[data-types-said]");
+  const picked = [...form.querySelectorAll("input[name=type]:checked")].map((i) => i.value);
+  const { status, data } = await api("POST", { bookingTypes: picked });
+  if (status === 401) return showSignin();
+  if (status === 200) {
+    view = data.view;
+    // the form keeps its place; the new list of types reaches Add a booking
+    const sel = $("[data-booking-add] select[name=type]");
+    if (sel) sel.innerHTML = view.audience.types.map((t) => `<option>${t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))}</option>`).join("");
+  } else e.target.checked = !e.target.checked;
+  if (said) said.textContent = status === 200 ? "Saved." : (data.say ?? "That didn't save. Try it again.");
+});
+
 let resizing;
 addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(draw, 150); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });

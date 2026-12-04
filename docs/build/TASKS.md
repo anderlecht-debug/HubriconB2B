@@ -227,10 +227,12 @@ Notes: split on 2026-12-04 from The Audience (7f-2), one room per pull request. 
 task 13: docs/mcp/PLAN.md keeps the connector off every page until its step 4.
 
 ## 7f-2. The Audience
-Status: failing
+Status: passing
 Spec: section 10.6
 Checks:
-- [ ] The path of bookings for the next two weeks, the stones, "Add a booking", and a booking moved or cancelled
+- [x] The path of bookings for the next two weeks, the stones, "Add a booking", and a booking moved or cancelled
+Notes: buyers booking from their ordering link, and telling both sides, are task 15. The table is
+`owner_bookings` (written, not applied).
 
 ## 7g. Ask Hubris, push, and the portal retired
 Status: failing
