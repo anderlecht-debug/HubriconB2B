@@ -2,7 +2,7 @@
 // keep the session on this device, ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given.
-import { alertsPanel, askAnswer, ownerPage, planPanel } from "/lib/owner_page.js";
+import { alertsPanel, askAnswer, mcpMade, ownerPage, planPanel } from "/lib/owner_page.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
 const SUPABASE_KEY = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
@@ -72,7 +72,9 @@ function sizes() {
 function draw({ glide = false } = {}) {
   if (!view) return;
   $("#signin").hidden = true;
+  const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), ...sizes() });
+  if (mcpWasOpen) mcpShow();
   if (glide) {
     // one beat of movement into the room the owner chose; nothing is hidden before it plays
     const frame = $(".ow");
@@ -543,5 +545,53 @@ document.addEventListener("click", async (e) => {
       setTimeout(() => URL.revokeObjectURL(url), 10000);
       if (said) said.textContent = `Saved as ${name}. Import it into your invoicing software.`;
     } catch { if (said) said.textContent = "The orders didn't download. Try again in a minute."; }
+  }
+});
+
+// ── Connect your LLM (task 13b): the key for the owner's own LLM, shown once and kept only in this page ──
+let mcpLast = null;
+function mcpShow() {
+  const d = $("[data-mcp-dialog]");
+  if (!d) return;
+  if (mcpLast) {
+    const m = $("[data-mcp-made]", d); m.innerHTML = mcpMade(mcpLast); m.hidden = false;
+    const make = $("[data-mcp-make]", d); if (make) make.textContent = "Make a new key";
+  }
+  if (!d.open) d.showModal();
+}
+document.addEventListener("click", async (e) => {
+  if (e.target.closest?.("[data-mcp-open]")) return mcpShow();
+  if (e.target.closest?.("[data-mcp-close]")) return $("[data-mcp-dialog]")?.close();
+  const said = $("[data-mcp-said]");
+  if (e.target.closest?.("[data-mcp-make]")) {
+    if (mcpLast && !confirm("Make a new key? The one your LLM uses now stops working.")) return;
+    const { status, data } = await api("POST", { mcp: { do: "key" } });
+    if (status === 401) return showSignin();
+    if (status !== 200) { if (said) said.textContent = data.say ?? "No key was made. Try again in a minute."; return; }
+    mcpLast = data.mcp;
+    mcpShow();
+    if (said) said.textContent = data.mcp.said;
+    return;
+  }
+  const copy = e.target.closest?.("[data-mcp-copy]");
+  if (copy) {
+    try { await navigator.clipboard.writeText(copy.dataset.mcpCopy); if (said) said.textContent = "Copied."; }
+    catch { if (said) said.textContent = "Select the line and copy it."; }
+    return;
+  }
+  if (e.target.closest?.("[data-mcp-download]") && mcpLast) {
+    const url = URL.createObjectURL(new Blob([mcpLast.setup.text], { type: "text/markdown" }));
+    const link = Object.assign(document.createElement("a"), { href: url, download: mcpLast.setup.name });
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    if (said) said.textContent = `Saved as ${mcpLast.setup.name}. Give it to your LLM.`;
+    return;
+  }
+  if (e.target.closest?.("[data-mcp-off]")) {
+    if (!confirm("Turn the key off? Your LLM stops reaching Hubricon until you make a new key.")) return;
+    const { status, data } = await api("POST", { mcp: { do: "off" } });
+    if (status === 401) return showSignin();
+    if (status === 200) { mcpLast = null; const m = $("[data-mcp-made]"); if (m) { m.innerHTML = ""; m.hidden = true; } }
+    if (said) said.textContent = status === 200 ? data.mcp.said : (data.say ?? "That didn't go through. Try it again.");
   }
 });

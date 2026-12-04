@@ -452,8 +452,10 @@ Checks:
 - [ ] Section 15's "Done means" list is true
 Notes: split in three. 13a (the distributor tools, connector 1.11.0: slipping_accounts, account_rhythm,
 stale_prices, todays_orders through `mcp_hubris`, with the two-client isolation test in
-lib/mcp/hubris.test.mjs) is built. 13b: the "Connect your LLM" button, its panel and the setup file.
-13c: the connector's actions in the Forest's activity log, then the pages' present-tense lines.
+lib/mcp/hubris.test.mjs) is built. 13b (the "Connect your LLM" button in The Wiring and beside the Ask Hubris
+bar, its panel, the one-line setups and the setup file; lib/owner_mcp.test.mjs connects Claude with the one line
+and asks which accounts are slipping) is built. 13c: the connector's actions in the Forest's activity log, the
+YOUR LLM root from the first call, then the pages' present-tense lines (/offer, /terms, /privacy, /your-data).
 
 ## 14. Education
 Status: failing

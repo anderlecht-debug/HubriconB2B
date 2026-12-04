@@ -2,6 +2,16 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 13b built · Connect your LLM: the button, its panel and the setup file
+Verified: lib/owner_mcp.test.mjs 6 pass on fakes. "Connect your LLM" with "Claude, ChatGPT, and others." under it
+  sits in The Wiring's YOUR LLM panel and beside the Ask Hubris bar in every room, and opens one panel. Make my
+  key keeps only the key's hash, for the owner's own business, and logs it without the key; a second key turns
+  the first off. The Claude line's link, sent as Claude sends it, lists the tools and answers slipping_accounts
+  for Henderson Supply (Acme Foods, Blue Door Catering); turned off, the same link answers 401. Another client's
+  key reads only its own business. The setup file carries the goal, the steps and the checkpoints and passes the
+  says-what-it-is check. Stills: docs/review/owner-desktop-connect.png, owner-phone-connect.png
+Next: 13c, the connector's actions in the Forest
+
 2026-12-04 · 13a built · The distributor tools of the MCP connector (1.11.0)
 Verified: lib/mcp/hubris.test.mjs 8 pass through POST /mcp on the fake database. Client A, holding Henderson
   Supply's invented files, asks slipping_accounts and is told Acme Foods (slipping, with the reminder already

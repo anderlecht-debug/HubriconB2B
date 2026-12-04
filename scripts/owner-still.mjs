@@ -2,7 +2,7 @@
 // The owner app's Home in each state of section 9.5 (docs/build/SPEC.md, task 7a), and setup on the call
 // at its start, midway and finished (section 10.1, task 7b), and The Calls a day after the first file
 // (section 10.3, task 7c), one account's page (10.4, task 7d), The Verdict (10.5, task 7e), The Audience (10.6,
-// task 7f-2) and The Wiring (10.7, task 7f), drawn from Henderson
+// task 7f-2), The Wiring (10.7, task 7f) and its Connect your LLM panel once a key is made (section 15, task 13b), drawn from Henderson
 // Supply's made-up files by lib/owner_page.js exactly as the browser draws it, and photographed for
 // Hagen's look. Pages go to the system's temp folder; the screenshots to docs/review/.
 //   node scripts/owner-still.mjs            pages and screenshots (needs Edge or Chrome installed)
@@ -19,7 +19,9 @@ import { readStatement } from "../lib/bank.js";
 import { handleArrival, runAgent } from "../lib/agent.js";
 import { memoryStore } from "../lib/agent_store.js";
 import { ownerView } from "../lib/owner.js";
-import { askAnswer, ownerPage } from "../lib/owner_page.js";
+import { askAnswer, mcpMade, ownerPage } from "../lib/owner_page.js";
+import { connectSteps } from "../lib/mcp/keys.js";
+import { oneLines } from "../lib/owner_mcp.js";
 import { askHubris } from "../lib/owner_ask.js";
 import { planView } from "../lib/owner_wiring.js";
 
@@ -107,7 +109,22 @@ export const SHOTS = [
   { name: "phone-ask", state: "ask", width: 390, height: 1000, phone: true },
   { name: "desktop-wiring", state: "wiring", room: "wiring", width: 1440, height: 1600, plan: true },
   { name: "phone-wiring", state: "wiring", room: "wiring", width: 390, height: 2900, phone: true, plan: true },
+  { name: "desktop-connect", state: "wiring", room: "wiring", width: 1440, height: 1250, plan: true, connect: true },
+  { name: "phone-connect", state: "wiring", room: "wiring", width: 390, height: 1900, phone: true, plan: true, connect: true },
 ];
+
+// Connect your LLM's panel as "Make my key" leaves it, with a key made up for the still: it opens nothing
+const STILL_STEPS = connectSteps("hbr_mcp_MADExUPxFORxTHISxSTILLxONLYxxxx");
+const MADE_STILL = { link: STILL_STEPS.link, url: STILL_STEPS.url, lines: oneLines(STILL_STEPS),
+  keep: STILL_STEPS.keep.replace("reply to any Hubricon email for a new one", "make a new key here (The Wiring, Connect your LLM)") };
+function connected(html, on) {
+  if (!on) return html;
+  return html.replace('<dialog class="mcp-dialog" data-mcp-dialog aria-labelledby="mcp-title">',
+    '<div style="position:fixed;inset:0;z-index:9;background:color-mix(in srgb, var(--ink) 40%, transparent)"></div><dialog class="mcp-dialog" data-mcp-dialog aria-labelledby="mcp-title" open style="position:fixed;inset:24px 0 auto;margin:0 auto;z-index:10">')
+    .replace('data-mcp-make>Make my key</button>', 'data-mcp-make>Make a new key</button>')
+    .replace('<div class="mcp-made" data-mcp-made hidden></div>', `<div class="mcp-made" data-mcp-made>${mcpMade(MADE_STILL)}</div>`)
+    .replace('<p class="ow-said" role="status" aria-live="polite" data-mcp-said></p>', '<p class="ow-said" role="status" aria-live="polite" data-mcp-said>Your key is made. It shows here once: copy the address or download the setup file now. Making another turns this one off.</p>');
+}
 
 // a made-up live plan for the still: a Visa ending 4242, the next charge on January 12, 2027
 const PLAN_STILL = planView({ client: { status: "live", stripe_subscription_id: "sub_made_up" }, sub: { status: "active", current_period_end: Date.parse("2027-01-12T12:00:00Z") / 1000 }, card: { brand: "visa", last4: "4242" } });
@@ -145,8 +162,8 @@ function page(view, s) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner app · ${s.name}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail,.ask{right:auto;width:${s.width}px}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
-${withAnswer(openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined, alerts: s.plan ? "off" : null }), s.open), s.openBooking), view.asked)}
+<link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail,.ask{right:auto;width:${s.width}px}.mcp-dialog[open]{width:${s.width - 24}px!important;left:12px!important;right:auto!important}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
+${connected(withAnswer(openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined, alerts: s.plan ? "off" : null }), s.open), s.openBooking), view.asked), s.connect)}
 </body></html>`;
 }
 
