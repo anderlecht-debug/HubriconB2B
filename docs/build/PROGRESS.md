@@ -2,6 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 9b passing · The caller dashboard and the script
+Verified: lib/caller.test.mjs 12 pass. Every quoted line of SPEC sections 13.3 and 13.4 is in the caller, read
+  from the spec itself; step 3's clients line stays off until an invoice is paid, and the door refuses to
+  turn it on before then; due callbacks come first, then new leads by priority, never a do-not-call number,
+  never outside the lead's business hours; each outcome sets what happens next (no answer: the next weekday,
+  four dials at most; do not call: on the list at once and never offered again); a name given on a no goes
+  into the list; an objection reaches the Learning room; the day's dials, pickups, conversations and Meets,
+  by block, with where calls end and which objections come up. With nobody answering: Enter dials, one key
+  saves, and the next lead with its whole script is already in the browser. The QR code decodes in OpenCV
+  and its matrix is pinned. Still frames docs/review/forest-desktop-caller.png, forest-laptop-caller.png and
+  forest-desktop-caller-objection.png fit one screen at 1440x900 and 1280x720. npm test 915 pass, 0 fail
+Next: 9c, Meet booked
+
 2026-12-04 · 9a passing · The list engine
 Verified: engine/tests/test_leads.py 17 pass on an invented metro of 600 wholesale outlets in the permit
   list's shape, each with an invented website: one night adds at least 300 qualified leads, no phone or
