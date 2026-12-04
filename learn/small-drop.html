@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Small Drop — a free course from Hubricon</title>
+<meta name="description" content="Find the deliveries that cost more than the order earns: what one drive costs you, what an order earns, the rule that finds a small drop, the accounts that order small and often, what fixing them is worth, the smallest order that pays for its stop, a worksheet for your own invoice lines, and how to tell an account about a minimum. Free, every lesson open.">
+<link rel="canonical" href="https://www.hubricon.com/learn/small-drop">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Cg transform='translate(6.4 6.4) scale(.8)'%3E%3Cpath d='M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z' fill='%23fff'/%3E%3Ccircle cx='36' cy='32' r='7.5' fill='%235b8cff'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.hubricon.com/learn/small-drop">
+<meta property="og:title" content="The Small Drop — a free course from Hubricon">
+<meta property="og:description" content="Find the accounts whose deliveries cost more than their orders earn, and fix them without losing them. Free, every lesson open, with a worksheet for your own invoice lines.">
+<meta property="og:image" content="https://www.hubricon.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="/assets/hubricon.css">
+<script>
+/* Before first paint: scripts are running (so one lesson shows at a time), a lesson named in
+   the address opens on that lesson rather than the cover, and motion is allowed unless the
+   visitor asked for less. Every lesson is open: no email, no account. */
+(function (d) {
+  d.classList.add("js");
+  if (/^#[a-z0-9-]+$/.test(location.hash)) d.classList.add("reading");
+  try {
+    if (!("IntersectionObserver" in window)) return;
+    // asked for less motion: sections dissolve in, nothing slides, draws or counts
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { d.classList.add("calm"); return; }
+    d.classList.add("motion");
+    setTimeout(function () { if (!window.__hubriconMotion) d.classList.remove("motion"); }, 3000);
+  } catch (e) {}
+})(document.documentElement);
+</script>
+<style>
+/* The Small Drop. The course layout is shared: /assets/hubricon.css, "course pages". */
+:root { --wide: 1280px; }
+</style>
+</head>
+<body class="course-page" data-course="small-drop">
+
+<!-- build:nav -->
+<header class="nav" data-nav>
+<script>
+(function (d) {
+  d.classList.add("js");
+  try {
+    if (!("IntersectionObserver" in window)) return;
+    // asked for less motion: sections dissolve in, nothing slides, draws or counts
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { d.classList.add("calm"); return; }
+    d.classList.add("motion");
+    setTimeout(function () { if (!window.__hubriconMotion) d.classList.remove("motion"); }, 3000);
+  } catch (e) {}
+})(document.documentElement);
+</script>
+  <div class="nav-in">
+    <a class="nav-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff"/></svg><span>Hubricon</span></a>
+    <nav class="nav-tabs" aria-label="Main">
+      <a class="nav-tab" href="/case-study">Proof</a>
+      <a class="nav-tab" href="/how-it-works">How it works</a>
+      <a class="nav-tab" href="/offer">The offer</a>
+      <div class="nav-group">
+        <a class="nav-tab" href="/learn" aria-controls="fly-education">Education<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        <div class="nav-fly" id="fly-education">
+          <div class="fly-in">
+            <div class="fly-col"><p class="fly-k">Education</p><a class="fly-big" href="/learn">All courses</a><a class="fly-big" href="/learn/account-rhythm">The Account Rhythm</a><a class="fly-big" href="/learn/stale-price">The Stale Price</a><a class="fly-big" href="/learn/small-drop">The Small Drop</a></div>
+            <div class="fly-col"><p class="fly-k">Planned</p><span class="fly-planned">The Slow Payer</span><span class="fly-planned">The Forgotten Rebate</span><span class="fly-planned">Cost to Serve</span></div>
+            <div class="fly-col"><p class="fly-k">Start tonight</p><a class="fly-small" href="/learn/account-rhythm#tonight">Lesson 7: find your own slipping accounts tonight</a><a class="fly-small" href="/learn/files/hubricon-account-rhythm.xlsx">The Account Rhythm spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/stale-price#prices-tonight">Lesson 7: find your own stale prices tonight</a><a class="fly-small" href="/learn/files/hubricon-stale-price.xlsx">The Stale Price spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/small-drop#drops-tonight">Lesson 7: find your own small drops tonight</a><a class="fly-small" href="/learn/files/hubricon-small-drop.xlsx">The Small Drop spreadsheet (.xlsx)</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-tab" href="/offer#trust" aria-controls="fly-trust">Trust<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        <div class="nav-fly" id="fly-trust">
+          <div class="fly-in">
+            <div class="fly-col"><p class="fly-k">Trust</p><a class="fly-big" href="/terms#how-a-dollar-counts">How a dollar counts</a><a class="fly-big" href="/honesty">What is true today</a><a class="fly-big" href="/your-data">Your data</a></div>
+            <div class="fly-col"><p class="fly-k">In writing</p><a class="fly-small" href="/terms">The terms</a><a class="fly-small" href="/privacy">Privacy</a></div>
+            <div class="fly-col"><p class="fly-k">The proof</p><a class="fly-small" href="/case-study">The case study</a><a class="fly-small" href="/verify">Check a Profit Record</a></div>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <div class="nav-end">
+      <a class="nav-sign" href="/app">Sign in</a>
+      <a class="btn btn-nav" href="/start" data-cta="nav">See my numbers <span class="arrow" aria-hidden="true">→</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-sheet" aria-label="Menu"><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="nav-sheet" id="nav-sheet">
+    <div class="sheet-in">
+      <div class="sheet-group"><a class="sheet-big" href="/case-study">Proof</a><a class="sheet-big" href="/how-it-works">How it works</a><a class="sheet-big" href="/offer">The offer</a></div>
+      <div class="sheet-group"><p class="sheet-k">Education</p><a class="sheet-mid" href="/learn">All courses</a><a class="sheet-mid" href="/learn/account-rhythm">The Account Rhythm</a><a class="sheet-mid" href="/learn/stale-price">The Stale Price</a><a class="sheet-mid" href="/learn/small-drop">The Small Drop</a></div>
+      <div class="sheet-group"><p class="sheet-k">Trust</p><a class="sheet-mid" href="/terms#how-a-dollar-counts">How a dollar counts</a><a class="sheet-mid" href="/honesty">What is true today</a><a class="sheet-mid" href="/your-data">Your data</a><a class="sheet-mid" href="/terms">The terms</a><a class="sheet-mid" href="/verify">Check a Profit Record</a></div>
+      <div class="sheet-group"><p class="sheet-k">Clients</p><a class="sheet-mid" href="/app">Sign in</a></div>
+    </div>
+  </div>
+  <div class="nav-scrim" aria-hidden="true"></div>
+</header>
+<!-- /build:nav -->
+
+<div class="course-wrap course">
+
+  <details class="toc" id="toc" open>
+    <summary>Lessons</summary>
+    <p class="course-name">The Small Drop</p>
+    <ol>
+      <li><a href="#drop-cost"><span class="n">1</span><span>What one delivery really costs you</span></a></li>
+      <li><a href="#order-margin"><span class="n">2</span><span>What an order earns you</span></a></li>
+      <li><a href="#under-water"><span class="n">3</span><span>The drop that costs more than it earns</span></a></li>
+      <li><a href="#small-often"><span class="n">4</span><span>The accounts that order small and often</span></a></li>
+      <li><a href="#drop-worth"><span class="n">5</span><span>What fixing a small drop is worth</span></a></li>
+      <li><a href="#minimum"><span class="n">6</span><span>The smallest order that pays for its stop</span></a></li>
+      <li><a href="#drops-tonight"><span class="n">7</span><span>Do it tonight: your own small drops</span></a></li>
+      <li><a href="#minimum-talk"><span class="n">8</span><span>Telling an account about a minimum</span></a></li>
+    </ol>
+    <a class="tpl-link" href="/learn/files/hubricon-small-drop.xlsx" download data-template>The worksheet (.xlsx) ↓</a>
+    <a class="tpl-link" href="/learn/small-drop-card">The course on one page →</a>
+  </details>
+
+  <main class="lesson-col" id="main">
+
+    <section class="cover" aria-labelledby="cover-h">
+      <span class="label">Free course · 8 lessons · 1 worksheet</span>
+      <h1 id="cover-h">The Small Drop</h1>
+      <p class="lede">Every delivery costs you the drive, whatever is on the truck. An account that orders a little and often can cost more to reach than its orders earn, and every one of those drops is already in your invoice lines.</p>
+<!-- build:trailer-small-drop -->
+<div class="course-visual tile-cover night" data-play>
+  <span class="cover-k">For wholesale distributors · 8 lessons</span><svg class="cover-art" viewBox="0 0 320 180" aria-hidden="true"><path class="cv-engrave draw" pathLength="1" d="M227.7 90L235.1 97.9L227.8 104.4L217.2 108.6L218.9 116.2L224.6 127.3L218.5 132.5L205.9 131.3L201.3 135.9L202.5 148.5L197.3 154.6L186.2 148.9L178.6 147.2L174.4 157.8L167.9 165.1L160 157.7L153.8 149.4L146.3 154.6L136.8 161.5L131.2 154.8L129.6 142.6L123 141L110.8 144.7L105.3 139.2L109 127L107.4 120.4L95.2 118.8L88.5 113.2L95.4 103.7L100.6 96.2L92.3 90L84.9 82.1L92.2 75.6L102.8 71.4L101.1 63.8L95.4 52.7L101.5 47.5L114.1 48.7L118.7 44.1L117.5 31.5L122.7 25.4L133.8 31.1L141.4 32.8L145.6 22.2L152.1 14.9L160 22.3L166.2 30.6L173.7 25.4L183.2 18.5L188.8 25.2L190.4 37.4L197 39L209.2 35.3L214.7 40.8L211 53L212.6 59.6L224.8 61.2L231.5 66.8L224.6 76.3L219.4 83.8L227.7 90ZM230.4 90L235 97.9L225.1 103.8L216.8 108.5L221.3 117.3L225.4 127.7L216.5 131.1L204.8 130.4L202.8 137.5L203.6 150.1L196.4 153L185.3 146.8L179 148.4L174.9 160.3L167.8 164.4L160 155L153.7 149.6L145.7 157.3L136.6 161.9L132.3 152.3L130.1 141.8L121.5 143L109.8 145.8L106.9 137.8L110.6 125.9L105.8 121.3L93.1 119.8L89.7 112.8L97.9 103.2L99.8 96.3L89.6 90L85 82.1L94.9 76.2L103.2 71.5L98.7 62.7L94.6 52.3L103.5 48.9L115.2 49.6L117.2 42.5L116.4 29.9L123.6 27L134.7 33.2L141 31.6L145.1 19.7L152.2 15.6L160 25L166.3 30.4L174.3 22.7L183.4 18.1L187.7 27.7L189.9 38.2L198.5 37L210.2 34.2L213.1 42.2L209.4 54.1L214.2 58.7L226.9 60.2L230.3 67.2L222.1 76.8L220.2 83.7L230.4 90ZM232.8 90L233.8 97.8L222.5 103.3L217.4 108.6L223.8 118.4L225.4 127.7L214.3 129.4L204.4 130L204.5 139.5L204.3 151L195.2 150.9L184.6 145.3L179.6 150.4L175.4 162.3L167.6 162.8L160 152.6L153.6 150.8L145.2 159.8L136.8 161.4L133.4 149.8L130.1 141.8L119.9 145.2L109.4 146.2L108.9 136L111.5 125.2L103.8 122.5L91.7 120.4L91.6 112.2L99.9 102.8L98.2 96.5L87.2 90L86.2 82.2L97.5 76.7L102.6 71.4L96.2 61.6L94.6 52.3L105.7 50.6L115.6 50L115.5 40.5L115.7 29L124.8 29.1L135.4 34.7L140.4 29.6L144.6 17.7L152.4 17.2L160 27.4L166.4 29.2L174.8 20.2L183.2 18.6L186.6 30.2L189.9 38.2L200.1 34.8L210.6 33.8L211.1 44L208.5 54.8L216.2 57.5L228.3 59.6L228.4 67.8L220.1 77.2L221.8 83.5L232.8 90ZM234.5 90L231.9 97.6L220.4 102.8L218.7 109.1L226.1 119.4L224.6 127.3L212.1 127.9L204.7 130.2L206.4 141.5L204.4 151.1L193.8 148.6L184.3 144.6L180.4 152.8L175.6 163.6L167.4 160.5L160 150.8L153.4 152.7L144.7 162L137.3 160L134.4 147.6L129.6 142.6L118.3 147.4L109.7 145.9L110.9 134.2L111.6 125.1L101.4 123.8L91 120.7L94.1 111.4L101.2 102.5L95.9 96.7L85.5 90L88.1 82.4L99.6 77.2L101.3 70.9L93.9 60.6L95.4 52.7L107.9 52.1L115.3 49.8L113.6 38.5L115.6 28.9L126.2 31.4L135.7 35.4L139.6 27.2L144.4 16.4L152.6 19.5L160 29.2L166.6 27.3L175.3 18L182.7 20L185.6 32.4L190.4 37.4L201.7 32.6L210.3 34.1L209.1 45.8L208.4 54.9L218.6 56.2L229 59.3L225.9 68.6L218.8 77.5L224.1 83.3L234.5 90ZM235.5 90L229.5 97.3L219 102.5L220.8 109.8L227.8 120.2L223 126.4L210.3 126.5L205.6 131.1L208.1 143.4L204 150.5L192.5 146.2L184.4 144.8L181.3 155.4L175.7 163.9L167.1 157.8L160 149.8L153.2 155.1L144.4 163.4L137.9 157.9L135.2 145.8L128.7 144.2L117 149.2L110.5 144.9L112.8 132.5L111 125.6L99.1 125.2L91.2 120.7L96.7 110.6L101.6 102.4L93.3 97L84.5 90L90.5 82.7L101 77.5L99.2 70.2L92.2 59.8L97 53.6L109.7 53.5L114.4 48.9L111.9 36.6L116 29.5L127.5 33.8L135.6 35.2L138.7 24.6L144.3 16.1L152.9 22.2L160 30.2L166.8 24.9L175.6 16.6L182.1 22.1L184.8 34.2L191.3 35.8L203 30.8L209.5 35.1L207.2 47.5L209 54.4L220.9 54.8L228.8 59.3L223.3 69.4L218.4 77.6L226.7 83L235.5 90ZM235.5 90L226.7 97L218.4 102.4L223.3 110.6L228.8 120.7L220.9 125.2L209 125.6L207.2 132.5L209.5 144.9L203 149.2L191.3 144.2L184.8 145.8L182.1 157.9L175.6 163.4L166.8 155.1L160 149.8L152.9 157.8L144.3 163.9L138.7 155.4L135.6 144.8L127.5 146.2L116 150.5L111.9 143.4L114.4 131.1L109.7 126.5L97 126.4L92.2 120.2L99.2 109.8L101 102.5L90.5 97.3L84.5 90L93.3 83L101.6 77.6L96.7 69.4L91.2 59.3L99.1 54.8L111 54.4L112.8 47.5L110.5 35.1L117 30.8L128.7 35.8L135.2 34.2L137.9 22.1L144.4 16.6L153.2 24.9L160 30.2L167.1 22.2L175.7 16.1L181.3 24.6L184.4 35.2L192.5 33.8L204 29.5L208.1 36.6L205.6 48.9L210.3 53.5L223 53.6L227.8 59.8L220.8 70.2L219 77.5L229.5 82.7L235.5 90ZM234.5 90L224.1 96.7L218.8 102.5L225.9 111.4L229 120.7L218.6 123.8L208.4 125.1L209.1 134.2L210.3 145.9L201.7 147.4L190.4 142.6L185.6 147.6L182.7 160L175.3 162L166.6 152.7L160 150.8L152.6 160.5L144.4 163.6L139.6 152.8L135.7 144.6L126.2 148.6L115.6 151.1L113.6 141.5L115.3 130.2L107.9 127.9L95.4 127.3L93.9 119.4L101.3 109.1L99.6 102.8L88.1 97.6L85.5 90L95.9 83.3L101.2 77.5L94.1 68.6L91 59.3L101.4 56.2L111.6 54.9L110.9 45.8L109.7 34.1L118.3 32.6L129.6 37.4L134.4 32.4L137.3 20L144.7 18L153.4 27.3L160 29.2L167.4 19.5L175.6 16.4L180.4 27.2L184.3 35.4L193.8 31.4L204.4 28.9L206.4 38.5L204.7 49.8L212.1 52.1L224.6 52.7L226.1 60.6L218.7 70.9L220.4 77.2L231.9 82.4L234.5 90ZM232.8 90L221.8 96.5L220.1 102.8L228.4 112.2L228.3 120.4L216.2 122.5L208.5 125.2L211.1 136L210.6 146.2L200.1 145.2L189.9 141.8L186.6 149.8L183.2 161.4L174.8 159.8L166.4 150.8L160 152.6L152.4 162.8L144.6 162.3L140.4 150.4L135.4 145.3L124.8 150.9L115.7 151L115.5 139.5L115.6 130L105.7 129.4L94.6 127.7L96.2 118.4L102.6 108.6L97.5 103.3L86.2 97.8L87.2 90L98.2 83.5L99.9 77.2L91.6 67.8L91.7 59.6L103.8 57.5L111.5 54.8L108.9 44L109.4 33.8L119.9 34.8L130.1 38.2L133.4 30.2L136.8 18.6L145.2 20.2L153.6 29.2L160 27.4L167.6 17.2L175.4 17.7L179.6 29.6L184.6 34.7L195.2 29.1L204.3 29L204.5 40.5L204.4 50L214.3 50.6L225.4 52.3L223.8 61.6L217.4 71.4L222.5 76.7L233.8 82.2L232.8 90ZM230.4 90L220.2 96.3L222.1 103.2L230.3 112.8L226.9 119.8L214.2 121.3L209.4 125.9L213.1 137.8L210.2 145.8L198.5 143L189.9 141.8L187.7 152.3L183.4 161.9L174.3 157.3L166.3 149.6L160 155L152.2 164.4L145.1 160.3L141 148.4L134.7 146.8L123.6 153L116.4 150.1L117.2 137.5L115.2 130.4L103.5 131.1L94.6 127.7L98.7 117.3L103.2 108.5L94.9 103.8L85 97.9L89.6 90L99.8 83.7L97.9 76.8L89.7 67.2L93.1 60.2L105.8 58.7L110.6 54.1L106.9 42.2L109.8 34.2L121.5 37L130.1 38.2L132.3 27.7L136.6 18.1L145.7 22.7L153.7 30.4L160 25L167.8 15.6L174.9 19.7L179 31.6L185.3 33.2L196.4 27L203.6 29.9L202.8 42.5L204.8 49.6L216.5 48.9L225.4 52.3L221.3 62.7L216.8 71.5L225.1 76.2L235 82.1L230.4 90ZM211.9 90L203 94.5L213.7 101.4L213.6 107.4L200 107.8L203.4 115.1L207.5 124.5L195 121.5L190.5 123.9L194.2 137.1L185.9 134.9L177.6 129.5L177 142.2L171.7 145.1L164.6 133.5L160 140.1L153.9 148.5L150.2 136L145.9 133.4L136.3 143.2L134.1 134.9L134.6 125L123.2 130.8L118.1 127.7L124.6 115.7L116.6 115.1L106.3 113.9L115.2 104.5L115.3 99.5L102.1 96.1L108.1 90L117 85.5L106.3 78.6L106.4 72.6L120 72.2L116.6 64.9L112.5 55.5L125 58.5L129.5 56.1L125.8 42.9L134.1 45.1L142.4 50.5L143 37.8L148.3 34.9L155.4 46.5L160 39.9L166.1 31.5L169.8 44L174.1 46.6L183.7 36.8L185.9 45.1L185.4 55L196.8 49.2L201.9 52.3L195.4 64.3L203.4 64.9L213.7 66.1L204.8 75.5L204.7 80.5L217.9 83.9L211.9 90ZM209.1 90L204 94.6L215.8 101.9L211.4 106.7L199.4 107.5L205.8 116.4L206.7 123.9L193.4 120.1L192.1 125.7L194.6 137.7L184.6 132.5L178 130.4L177.6 144.3L171.2 142.8L164.5 132.9L160 142.9L154 147.4L150.7 134L145.2 135.6L136 143.8L135.4 132.5L134 125.8L121.8 132.4L119.9 126.1L125.1 115.3L114.2 116.4L107.2 113.5L117.2 103.9L113.1 100L101.4 96.2L110.9 90L116 85.4L104.2 78.1L108.6 73.3L120.6 72.5L114.2 63.6L113.3 56.1L126.6 59.9L127.9 54.3L125.4 42.3L135.4 47.5L142 49.6L142.4 35.7L148.8 37.2L155.5 47.1L160 37.1L166 32.6L169.3 46L174.8 44.4L184 36.2L184.6 47.5L186 54.2L198.2 47.6L200.1 53.9L194.9 64.7L205.8 63.6L212.8 66.5L202.8 76.1L206.9 80L218.6 83.8L209.1 90ZM206.6 90L205.8 94.8L217.2 102.2L208.8 105.9L199.6 107.6L208 117.7L205.2 122.9L192.4 119.1L193.9 127.7L194.5 137.4L183.3 130.4L178.7 132.1L178.1 145.6L170.7 140.2L164.5 133.1L160 145.4L154.2 145.6L150.9 132.6L144.3 138.2L136.1 143.6L136.7 130.4L132.9 127.3L120.9 133.4L121.9 124.3L124.9 115.5L112 117.7L108.9 112.7L118.6 103.5L110.4 100.5L101.7 96.1L113.4 90L114.2 85.2L102.8 77.8L111.2 74.1L120.4 72.4L112 62.3L114.8 57.1L127.6 60.9L126.1 52.3L125.5 42.6L136.7 49.6L141.3 47.9L141.9 34.4L149.3 39.8L155.5 46.9L160 34.6L165.8 34.4L169.1 47.4L175.7 41.8L183.9 36.4L183.3 49.6L187.1 52.7L199.1 46.6L198.1 55.7L195.1 64.5L208 62.3L211.1 67.3L201.4 76.5L209.6 79.5L218.3 83.9L206.6 90ZM204.6 90L208.2 95.1L217.6 102.3L206.2 105L200.7 108.1L209.7 118.7L203.3 121.4L192 118.8L195.7 129.7L193.8 136.5L182.3 128.6L179.7 134.3L178.2 146.1L170.1 137.5L164.7 134.3L160 147.4L154.4 143.2L151 132.1L143.5 140.8L136.6 142.5L137.7 128.6L131.5 129.2L120.6 133.8L123.9 122.5L124 116.2L110.3 118.7L111.1 111.8L119 103.3L107.8 101.1L102.9 96L115.4 90L111.8 84.9L102.4 77.7L113.8 75L119.3 71.9L110.3 61.3L116.7 58.6L128 61.2L124.3 50.3L126.2 43.5L137.7 51.4L140.3 45.7L141.8 33.9L149.9 42.5L155.3 45.7L160 32.6L165.6 36.8L169 47.9L176.5 39.2L183.4 37.5L182.3 51.4L188.5 50.8L199.4 46.2L196.1 57.5L196 63.8L209.7 61.3L208.9 68.2L201 76.7L212.2 78.9L217.1 84L204.6 90ZM203.4 90L210.9 95.4L217.2 102.2L203.9 104.3L202.5 108.9L210.8 119.3L201.1 119.8L192.3 119.1L197.4 131.5L192.6 134.9L181.7 127.6L180.8 136.8L178.1 145.6L169.6 135.1L164.9 136.3L160 148.6L154.7 140.5L151 132.6L142.7 143.1L137.4 140.7L138.3 127.6L129.9 131.4L120.9 133.5L125.7 120.9L122.4 117.3L109.2 119.3L113.6 110.7L118.6 103.5L105.4 101.6L104.8 95.8L116.6 90L109.1 84.6L102.8 77.8L116.1 75.7L117.5 71.1L109.2 60.7L118.9 60.2L127.7 60.9L122.6 48.5L127.4 45.1L138.3 52.4L139.2 43.2L141.9 34.4L150.4 44.9L155.1 43.7L160 31.4L165.3 39.5L169 47.4L177.3 36.9L182.6 39.3L181.7 52.4L190.1 48.6L199.1 46.5L194.3 59.1L197.6 62.7L210.8 60.7L206.4 69.3L201.4 76.5L214.6 78.4L215.2 84.2L203.4 90ZM203.1 90L213.6 95.6L215.9 101.9L202.1 103.7L204.8 109.9L211 119.5L198.9 118.3L193.4 120L198.6 132.9L191.1 132.9L181.5 127.3L181.9 139.3L177.6 144.3L169.2 133.3L165.1 138.8L160 148.9L155 137.8L150.7 133.9L142.2 144.9L138.5 138.4L138.5 127.3L128.3 133.6L121.8 132.4L127.1 119.6L120.3 118.8L109 119.5L116.1 109.6L117.3 103.9L103.6 102L107.3 95.5L116.9 90L106.4 84.4L104.1 78.1L117.9 76.3L115.2 70.1L109 60.5L121.1 61.7L126.6 60L121.4 47.1L128.9 47.1L138.5 52.7L138.1 40.7L142.4 35.7L150.8 46.7L154.9 41.2L160 31.1L165 42.2L169.3 46.1L177.8 35.1L181.5 41.6L181.5 52.7L191.7 46.4L198.2 47.6L192.9 60.4L199.7 61.2L211 60.5L203.9 70.4L202.7 76.1L216.4 78L212.7 84.5L203.1 90ZM203.7 90L216 95.9L213.8 101.4L201.1 103.4L207.3 111.1L210.5 119.1L197 116.9L194.9 121.4L199.3 133.7L189.5 130.6L181.9 127.9L182.9 141.4L177 142.3L169 132.3L165.4 141.5L160 148.3L155.2 135.5L150.2 136L141.8 145.9L139.6 135.9L138.1 127.9L126.9 135.5L123.2 130.9L127.9 118.9L118.1 120.4L109.5 119.1L118.2 108.6L115.3 104.5L102.5 102.2L110.1 95.2L116.3 90L104 84.1L106.2 78.6L118.9 76.6L112.7 68.9L109.5 60.9L123 63.1L125.1 58.6L120.7 46.3L130.5 49.4L138.1 52.1L137.1 38.6L143 37.7L151 47.7L154.6 38.5L160 31.7L164.8 44.5L169.8 44L178.2 34.1L180.4 44.1L181.9 52.1L193.1 44.5L196.8 49.1L192.1 61.1L201.9 59.6L210.5 60.9L201.8 71.4L204.7 75.5L217.5 77.8L209.9 84.8L203.7 90ZM205.3 90L217.7 96.1L211.3 100.9L201 103.3L209.7 112.1L209.1 118.4L195.6 115.9L196.8 123.2L199.4 133.7L188 128.5L182.6 129.2L183.6 143L176.2 139.9L169 132.2L165.7 144.1L160 146.7L155.4 133.8L149.7 138.5L141.8 146L140.7 133.5L137.4 129.2L125.9 136.9L124.9 129L127.9 118.9L116 122L110.9 118.4L119.8 107.9L112.9 105.3L102.4 102.2L112.7 95L114.7 90L102.3 83.9L108.7 79.1L119 76.7L110.3 67.9L110.9 61.6L124.4 64.1L123.2 56.8L120.6 46.3L132 51.5L137.4 50.8L136.4 37L143.8 40.1L151 47.8L154.3 35.9L160 33.3L164.6 46.2L170.3 41.5L178.2 34L179.3 46.5L182.6 50.8L194.1 43.1L195.1 51L192.1 61.1L204 58L209.1 61.6L200.2 72.1L207.1 74.7L217.6 77.8L207.3 85L205.3 90ZM207.5 90L218.5 96.2L208.6 100.3L201.8 103.6L211.8 113.1L207.2 117.3L194.9 115.4L198.9 125L198.8 133.1L186.6 126.7L183.7 131.1L183.9 143.8L175.3 137.2L169.1 133L165.9 146.4L160 144.5L155.5 132.9L149.1 141.2L142.1 145.2L141.6 131.4L136.3 131.1L125.4 137.6L126.8 126.9L127.3 119.4L114.1 123.3L112.8 117.3L120.6 107.6L110.2 106.2L103.2 102.1L114.9 94.7L112.5 90L101.5 83.8L111.4 79.7L118.2 76.4L108.2 66.9L112.8 62.7L125.1 64.6L121.1 55L121.2 46.9L133.4 53.3L136.3 48.9L136.1 36.2L144.7 42.8L150.9 47L154.1 33.6L160 35.5L164.5 47.1L170.9 38.8L177.9 34.8L178.4 48.6L183.7 48.9L194.6 42.4L193.2 53.1L192.7 60.6L205.9 56.7L207.2 62.7L199.4 72.4L209.8 73.8L216.8 77.9L205.1 85.3L207.5 90ZM192.6 90L201 94.3L186.2 95.6L195.6 101.6L194.4 105.3L183.2 103.4L193.3 114.2L184.4 111.9L179.8 112L184.8 124.2L174.3 114.7L173.9 121.3L172.5 128.3L165.5 115.9L164.1 128.7L160 126.1L157.1 117.3L151.3 130.9L150.4 119.7L147.4 118.3L139 126.3L143.8 112.3L136 116.7L131 116.1L138.6 105.5L125.2 110.1L128.5 104L133 98.8L118.7 98.8L130.4 93.1L127.4 90L119 85.7L133.8 84.4L124.4 78.4L125.6 74.7L136.8 76.6L126.7 65.8L135.6 68.1L140.2 68L135.2 55.8L145.7 65.3L146.1 58.7L147.5 51.7L154.5 64.1L155.9 51.3L160 53.9L162.9 62.7L168.7 49.1L169.6 60.3L172.6 61.7L181 53.7L176.2 67.7L184 63.3L189 63.9L181.4 74.5L194.8 69.9L191.5 76L187 81.2L201.3 81.2L189.6 86.9L192.6 90ZM195.3 90L199.3 94.1L185.8 95.5L197.8 102.3L192 104.2L184.3 104L194.1 114.8L182.5 110.2L181.4 113.8L184.4 123.6L173.5 113.4L175 123.8L171.8 126.3L165.5 116L164.3 130.6L160 123.3L157 119L151.2 131.3L151.1 117.5L146.3 120.8L139.7 125.2L144.4 111.5L134.3 118.6L132.8 114.5L138 106L123.9 110.8L131 102.9L131 99.4L118.9 98.7L132.3 92.9L124.7 90L120.7 85.9L134.2 84.5L122.2 77.7L128 75.8L135.7 76L125.9 65.2L137.5 69.8L138.6 66.2L135.6 56.4L146.5 66.6L145 56.2L148.2 53.7L154.5 64L155.7 49.4L160 56.7L163 61L168.8 48.7L168.9 62.5L173.7 59.2L180.3 54.8L175.6 68.5L185.7 61.4L187.2 65.5L182 74L196.1 69.2L189 77.1L189 80.6L201.1 81.3L187.7 87.1L195.3 90ZM198 90L196.9 93.9L186.4 95.6L199.4 102.8L189.5 103.1L186 105L194.1 114.8L180.9 108.8L183.3 115.9L183.5 122.3L173.2 112.9L176 126L171 123.8L165.8 117.1L164.4 131.8L160 120.7L156.7 121.4L151.3 130.8L151.6 115.9L145.2 123.3L140.7 123.4L144.4 111.4L132.9 120.1L134.8 112.7L136.7 106.9L123.4 111.1L133.2 101.9L128.5 100.2L119.9 98.5L133.5 92.8L122 90L123.1 86.1L133.6 84.4L120.6 77.2L130.5 76.9L134 75L125.9 65.2L139.1 71.2L136.7 64.1L136.5 57.7L146.8 67.1L144 54L149 56.2L154.2 62.9L155.6 48.2L160 59.3L163.3 58.6L168.7 49.2L168.4 64.1L174.8 56.7L179.3 56.6L175.6 68.6L187.1 59.9L185.2 67.3L183.3 73.1L196.6 68.9L186.8 78.1L191.5 79.8L200.1 81.5L186.5 87.2L198 90ZM200.2 90L194.2 93.6L187.8 95.9L200.2 103L187.2 102.1L188.2 106.3L193.4 114.2L179.9 107.9L185.1 117.8L182.1 120.5L173.4 113.2L176.7 127.6L170.1 121.2L166.2 118.9L164.4 132L160 118.5L156.4 124L151.6 129.4L151.8 115.2L144.2 125.6L142 121.2L143.9 112.2L132 121.1L136.8 110.9L134.9 108.2L123.7 111L134.9 101.2L125.9 101.1L121.8 98.1L133.7 92.8L119.8 90L125.8 86.4L132.2 84.1L119.8 77L132.8 77.9L131.8 73.7L126.6 65.8L140.1 72.1L134.9 62.2L137.9 59.5L146.6 66.8L143.3 52.4L149.9 58.8L153.8 61.1L155.6 48L160 61.5L163.6 56L168.4 50.6L168.2 64.8L175.8 54.4L178 58.8L176.1 67.8L188 58.9L183.2 69.1L185.1 71.8L196.3 69L185.1 78.8L194.1 78.9L198.2 81.9L186.3 87.2L200.2 90ZM201.7 90L191.5 93.3L189.9 96.3L200 103L185.4 101.3L190.6 107.7L192 113.2L179.6 107.7L186.6 119.6L180.6 118.3L174 114.3L177.1 128.5L169.3 118.7L166.7 121.4L164.3 131.3L160 117L156.1 126.8L152.1 127.3L151.8 115.3L143.4 127.3L143.3 118.9L142.9 113.6L131.7 121.4L138.5 109.3L132.7 109.8L124.8 110.3L135.8 100.8L123.4 101.9L124.2 97.6L133 92.8L118.3 90L128.5 86.7L130.1 83.7L120 77L134.6 78.7L129.4 72.3L128 66.8L140.4 72.3L133.4 60.4L139.4 61.7L146 65.7L142.9 51.5L150.7 61.3L153.3 58.6L155.7 48.7L160 63L163.9 53.2L167.9 52.7L168.2 64.7L176.6 52.7L176.7 61.1L177.1 66.4L188.3 58.6L181.5 70.7L187.3 70.2L195.2 69.7L184.2 79.2L196.6 78.1L195.8 82.4L187 87.2L201.7 90ZM202.3 90L189.1 93.1L192.4 96.9L199 102.7L184.4 100.8L192.9 109L190 111.8L180 108L187.7 120.8L179 116.1L175 116L177.2 128.5L168.7 116.8L167.2 124L164.2 129.7L160 116.4L155.9 129.1L152.6 124.8L151.4 116.3L142.9 128.4L144.7 116.6L141.5 115.5L132.1 121L139.8 108.2L130.5 111.4L126.6 109.3L135.8 100.8L121.5 102.5L126.9 97L131.4 93L117.7 90L130.9 86.9L127.6 83.1L121 77.3L135.6 79.2L127.1 71L130 68.2L140 72L132.3 59.2L141 63.9L145 64L142.8 51.5L151.3 63.2L152.8 56L155.8 50.3L160 63.6L164.1 50.9L167.4 55.2L168.6 63.7L177.1 51.6L175.3 63.4L178.5 64.5L187.9 59L180.2 71.8L189.5 68.6L193.4 70.7L184.2 79.2L198.5 77.5L193.1 83L188.6 87L202.3 90ZM201.9 90L187.4 92.9L195.1 97.5L197.2 102.1L184.1 100.8L194.8 110.1L187.9 110.2L181.1 109L188.2 121.4L177.5 114.1L176.3 118.2L176.8 127.7L168.3 115.5L167.8 126.7L163.9 127.4L160 116.8L155.7 130.9L153.2 122.1L150.9 118.1L142.8 128.6L145.7 114.7L139.9 117.7L133 119.9L140.3 107.7L128.5 112.9L128.8 108L135 101.2L120.2 102.9L129.5 96.5L129.2 93.2L118.1 90L132.6 87.1L124.9 82.5L122.8 77.9L135.9 79.2L125.2 69.9L132.1 69.8L138.9 71L131.8 58.6L142.5 65.9L143.7 61.8L143.2 52.3L151.7 64.5L152.2 53.3L156.1 52.6L160 63.2L164.3 49.1L166.8 57.9L169.1 61.9L177.2 51.4L174.3 65.3L180.1 62.3L187 60.1L179.7 72.3L191.5 67.1L191.2 72L185 78.8L199.8 77.1L190.5 83.5L190.8 86.8L201.9 90ZM200.6 90L186.4 92.8L197.6 98L194.8 101.3L184.8 101L196.1 110.8L185.7 108.6L182.7 110.4L188.1 121.3L176.3 112.5L177.7 120.6L176.1 126.1L168.2 115.1L168.3 128.9L163.7 124.8L160 118L155.6 131.9L153.7 119.6L150.1 120.5L143.1 127.9L146.5 113.4L138.3 119.9L134.5 118.3L140.2 107.8L126.9 114L131.1 106.7L133.4 101.9L119.8 103.1L131.7 96L126.5 93.5L119.4 90L133.6 87.2L122.4 82L125.2 78.7L135.2 79L123.9 69.2L134.3 71.4L137.3 69.6L131.9 58.7L143.7 67.5L142.3 59.4L143.9 53.9L151.8 64.9L151.7 51.1L156.3 55.2L160 62L164.4 48.1L166.3 60.4L169.9 59.5L176.9 52.1L173.5 66.6L181.7 60.1L185.5 61.7L179.8 72.2L193.1 66L188.9 73.3L186.6 78.1L200.2 76.9L188.3 84L193.5 86.5L200.6 90ZM198.6 90L186.4 92.8L199.6 98.4L192.2 100.5L186.3 101.7L196.6 111.1L183.7 107.2L184.6 112.2L187.4 120.4L175.7 111.6L179 122.9L175.1 123.9L168.3 115.6L168.6 130.5L163.4 122.1L160 120L155.6 131.9L154.1 117.5L149.2 123.1L143.8 126.5L146.8 112.9L136.9 121.8L136.2 116.4L139.4 108.5L126 114.7L133.4 105.3L131.2 102.8L120.3 102.9L133.3 95.7L123.8 93.8L121.4 90L133.6 87.2L120.4 81.6L127.8 79.5L133.7 78.3L123.4 68.9L136.3 72.8L135.4 67.8L132.6 59.6L144.3 68.4L141 57.1L144.9 56.1L151.7 64.4L151.4 49.5L156.6 57.9L160 60L164.4 48.1L165.9 62.5L170.8 56.9L176.2 53.5L173.2 67.1L183.1 58.2L183.8 63.6L180.6 71.5L194 65.3L186.6 74.7L188.8 77.2L199.7 77.1L186.7 84.3L196.2 86.2L198.6 90Z"/></svg>
+  <p class="lesson-video-waiting"><span class="label">Trailer</span><span>A two-minute trailer of the whole course will play here.</span></p>
+</div>
+<!-- /build:trailer-small-drop -->
+      <ul class="outcomes">
+        <li>Put a price on one drive to each of your accounts.</li>
+        <li>Work out what each order earns you, at what the goods cost you that day.</li>
+        <li>Find every account whose deliveries cost more than they earn, by the rule Hubricon runs.</li>
+        <li>Size the order that pays for its stop, and the fee that closes the gap.</li>
+        <li>Run the worksheet on your own invoice lines tonight, and tell each account in a way it can say yes to.</li>
+      </ul>
+      <p class="start"><a class="btn" href="#drop-cost" data-start>Start lesson 1 <span class="arrow" aria-hidden="true">→</span></a><span class="start-note">Every lesson and the spreadsheet are open. No email, no account.</span></p>
+<!-- build:optin-small-drop-cover -->
+      <form class="join-tile" data-join="small-drop" novalidate>
+        <label for="join-small-drop-cover">Want it in your inbox? <span>Optional</span></label>
+        <div class="join-row">
+          <input id="join-small-drop-cover" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="you@yourbrand.com">
+          <button type="submit">Send it to me <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="join-small-drop-cover-website">Leave this empty</label><input id="join-small-drop-cover-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <p class="join-fine">No email is needed to read it. Leave one and we send the link and the worksheet, then a short note only when a new course opens. One click unsubscribes. <a href="/privacy#learn">How we handle your email</a>.</p>
+        <p class="join-err" role="alert" hidden></p>
+      </form><!-- /build:optin-small-drop-cover -->
+      <div class="contents">
+        <h2>What is inside</h2>
+        <ol>
+          <li><b>What one delivery really costs you.</b> The minutes there and back, at what a minute on the road costs.</li>
+          <li><b>What an order earns you.</b> Its sales less what the goods cost you that day.</li>
+          <li><b>The drop that costs more than it earns.</b> The rule: three of the last six deliveries.</li>
+          <li><b>The accounts that order small and often.</b> Every account's usual drop, after its drive.</li>
+          <li><b>What fixing a small drop is worth.</b> A range from a year of the shortfall, with its assumption.</li>
+          <li><b>The smallest order that pays for its stop.</b> A minimum, a fee, fewer drops, and what if it leaves.</li>
+          <li><b>Do it tonight.</b> Two exports and your drive times into the worksheet, and read the accounts.</li>
+          <li><b>Telling an account about a minimum.</b> Plainly, with a choice, and judged by what its deliveries earn after.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ═══ Lesson 1 ═══ -->
+    <article class="lesson" id="drop-cost" aria-labelledby="l1-h">
+      <header class="lesson-head">
+        <span class="label">Lesson 1 of 8</span>
+        <h2 id="l1-h">What one delivery really costs you</h2>
+        <p class="lede">What does one drive to an account cost you? The minutes there and back, at what a minute on the road costs you.</p>
+      </header>
+      <div class="tpl"><p><b>The worksheet</b>This lesson: Accounts, the columns Drive minutes and A drive costs.</p><a href="/learn/files/hubricon-small-drop.xlsx" download data-template>Download (.xlsx) ↓</a></div>
+<!-- build:video-drop-cost -->
+<p class="lesson-video-waiting"><span class="label">Video</span><span>This lesson, taught on screen on its own charts, will play here.</span></p>
+<!-- /build:video-drop-cost -->
+      <div class="prose">
+        <p>A delivery has a cost no invoice prints: the driver's time, the truck's fuel and wear, the minutes that truck spends on one account and not another. Most of it grows with time on the road. So Hubris asks two things at setup: how many minutes each account is from your warehouse, and what a minute of driving costs you. A drive is the two together, there and back.</p>
+        <p class="formula">a drive = its minutes from you × 2, there and back × what a minute on the road costs you</p>
+        <div class="worked">
+          <p><b>Henderson Supply</b>, the invented distributor in this course, put a minute on the road at <span data-fill="learn_sd_per_minute">$1.10</span>. Lakeview Snack Bar is <span data-fill="learn_sd_lake_drive">40</span> minutes out: <span data-fill="learn_sd_lake_minutes">80</span> minutes on the road, <span data-fill="learn_sd_lake_delivery">$88.00</span> a drop. Rowlett Bait &amp; Grill is <span data-fill="learn_sd_row_drive">41</span> minutes out, <span data-fill="learn_sd_row_delivery">$90.20</span> a drop. Joe's Diner, <span data-fill="learn_sd_joe_drive">12</span> minutes from the warehouse, costs <span data-fill="learn_sd_joe_delivery">$26.40</span>.</p>
+          <p class="source">An invented example: Henderson Supply, its accounts and their drive times are made up. Each drive is worked by the same rule Hubricon runs.</p>
+        </div>
+        <h3>Where your minute comes from</h3>
+        <p>Add up a month of what your trucks cost you: drivers' pay, fuel, insurance, the lease or the payments, repairs. Divide by the minutes the trucks spent on the road that month, from your route sheets or the drivers' logs. The figure is yours to set, and Hubris uses the one you set for every account.</p>
+      </div>
+      <div class="check">
+        <h3>Check yourself</h3>
+        <ol>
+          <li><p>Your trucks cost you $9,000 last month and spent 6,000 minutes on the road. What does a minute cost you?</p><details><summary>The answer</summary><p>$1.50: $9,000 over 6,000 minutes.</p></details></li>
+          <li><p>An account is 25 minutes from your warehouse, at $1.50 a minute. What does one delivery cost you?</p><details><summary>The answer</summary><p>$75: 50 minutes there and back, at $1.50 each.</p></details></li>
+        </ol>
+      </div>
+      <div class="do">
+        <h3>Do this now</h3>
+        <ol>
+          <li>Work out your own cost of a minute on the road from last month's truck costs and route minutes.</li>
+          <li>Write the drive time beside your ten farthest accounts, and what one drop to each costs you.</li>
+        </ol>
+      </div>
+      <nav class="pager" aria-label="Lesson pages"><a class="next" href="#order-margin">Next<b>What an order earns you →</b></a></nav>
+    </article>
+
+    <!-- ═══ Lesson 2 ═══ -->
+    <article class="lesson" id="order-margin" aria-labelledby="l2-h">
+      <header class="lesson-head">
+        <span class="label">Lesson 2 of 8</span>
+        <h2 id="l2-h">What an order earns you</h2>
+        <p class="lede">What does one order actually earn you? Its sales, less what the goods cost you on the day you sold them.</p>
+      </header>
+      <div class="tpl"><p><b>The worksheet</b>This lesson: Costs, and Lines, the columns Cost that day and Margin.</p><a href="/learn/files/hubricon-small-drop.xlsx" download data-template>Download (.xlsx) ↓</a></div>
+<!-- build:video-order-margin -->
+<p class="lesson-video-waiting"><span class="label">Video</span><span>This lesson, taught on screen on its own charts, will play here.</span></p>
+<!-- /build:video-order-margin -->
+      <div class="prose">
+        <p>An order's total is what the account pays, not what it earns you. What pays for the drive is the margin: on each line, the quantity times the price less what that product cost you. Hubris reads the cost from your supplier bills, the latest bill on or before the day of the order.</p>
+        <p class="formula">an order earns = on each line, its quantity × (its price − your cost that day), added up</p>
+        <div class="worked">
+          <p><b>Lakeview Snack Bar's last delivery</b>, on <span data-fill="learn_sd_last">November 30, 2026</span>, was <span data-fill="learn_sd_flour_qty">2</span> × <span data-fill="learn_sd_flour">Flour, 50 lb bag</span> at <span data-fill="learn_sd_flour_price">$30.30</span>: <span data-fill="learn_sd_lake_sales">$60.60</span> of sales. The flour cost Henderson <span data-fill="learn_sd_flour_cost">$23.32</span> a bag on the day, so each bag earned <span data-fill="learn_sd_flour_unit">$6.98</span> and the drop earned <span data-fill="learn_sd_lake_margin">$13.96</span>, <span data-fill="learn_sd_lake_share">23%</span> of its sales. A usual drop at Joe's Diner earns <span data-fill="learn_sd_joe_margin">$149.88</span>.</p>
+          <p class="source">An invented example: the invoice lines and bills are made up, and each margin is read by the same code Hubricon runs.</p>
+        </div>
+        <h3>Why the cost on the day</h3>
+        <p>A cost that rose after an order did not touch it; a cost that rose before it did. Reading the latest bill on or before each order's day gives every order the cost it was actually sold against, so a year of orders is not all priced at today's cost.</p>
+      </div>
+      <div class="check">
+        <h3>Check yourself</h3>
+        <ol>
+          <li><p>An order is 10 cases at $25, and a case cost you $19 that day. What does the order earn you?</p><details><summary>The answer</summary><p>$60: $6 a case on 10 cases. Its $250 of sales is what the account pays.</p></details></li>
+          <li><p>Your cost rose last month. Should last spring's orders be read at today's cost?</p><details><summary>The answer</summary><p>No: each order is read at the cost on its own day, the latest bill on or before it. Today's cost would understate what last spring's orders earned.</p></details></li>
+        </ol>
+      </div>
+      <div class="do">
+        <h3>Do this now</h3>
+        <ol>
+          <li>Pick the three accounts you deliver to most often for the least.</li>
+          <li>Work out what each one's last order earned you, line by line, at the cost on its day.</li>
+        </ol>
+      </div>
+      <nav class="pager" aria-label="Lesson pages"><a href="#drop-cost">Previous<b>← What one delivery really costs you</b></a><a class="next" href="#under-water">Next<b>The drop that costs more than it earns →</b></a></nav>
+    </article>
+
+    <!-- ═══ Lesson 3 ═══ -->
+    <article class="lesson" id="under-water" aria-labelledby="l3-h">
+      <header class="lesson-head">
+        <span class="label">Lesson 3 of 8</span>
+        <h2 id="l3-h">The drop that costs more than it earns</h2>
+        <p class="lede">When does a delivery cost more than the order earns? When its margin is under the drive, and when that happens three times in six, it is how the account orders.</p>
+      </header>
+      <div class="tpl"><p><b>The worksheet</b>This lesson: Accounts, the columns The last six drops earned and Short of the drive.</p><a href="/learn/files/hubricon-small-drop.xlsx" download data-template>Download (.xlsx) ↓</a></div>
+<!-- build:video-under-water -->
+<p class="lesson-video-waiting"><span class="label">Video</span><span>This lesson, taught on screen on its own charts, will play here.</span></p>
+<!-- /build:video-under-water -->
+      <div class="prose">
+        <p>Put the two numbers side by side: what a drop earned, and what the drive to it cost. One small order is a slow week. The same small order again and again is the account's habit, and every one of them costs you money to deliver. Hubris reads each account's last deliveries this way:</p>
+        <p class="formula">a small drop = the order's margin is under the drive's cost, in at least <span data-fill="learn_sd_under">3</span> of the account's last <span data-fill="learn_sd_of">6</span> deliveries</p>
+        <figure class="figure" data-play>
+          <span class="label label-box">An invented example</span>
+          <div class="chart-wide"><!-- build:sd-drops-wide --><svg class="chart drops" viewBox="0 0 680 260" role="img" aria-labelledby="sd-drops-w-t sd-drops-w-d" preserveAspectRatio="xMidYMid meet"><title id="sd-drops-w-t">Lakeview Snack Bar's last 6 deliveries: what each earned, against what the drive cost</title><desc id="sd-drops-w-d">Lakeview Snack Bar's last 6 deliveries, 2026-10-26 to 2026-11-30: each earned $13.96, $13.96, $13.96, $13.96, $13.96, $13.96 of margin, against $88.00 for the drive. 6 of 6 earned less than the drive cost.</desc><line class="grid" x1="52" x2="666" y1="226" y2="226"/><text x="44" y="226" font-size="13" text-anchor="end" dominant-baseline="middle">$0</text><line class="grid" x1="52" x2="666" y1="175" y2="175"/><text x="44" y="175" font-size="13" text-anchor="end" dominant-baseline="middle">$25</text><line class="grid" x1="52" x2="666" y1="123.9" y2="123.9"/><text x="44" y="123.9" font-size="13" text-anchor="end" dominant-baseline="middle">$50</text><line class="grid" x1="52" x2="666" y1="72.9" y2="72.9"/><text x="44" y="72.9" font-size="13" text-anchor="end" dominant-baseline="middle">$75</text><line class="grid" x1="52" x2="666" y1="21.8" y2="21.8"/><text x="44" y="21.8" font-size="13" text-anchor="end" dominant-baseline="middle">$100</text><line class="axis" x1="52" x2="666" y1="226" y2="226"/><rect class="ink fade" style="--after:0ms" x="75.2" y="197.5" width="56" height="28.5"/><text x="103.2" y="247" font-size="13" text-anchor="middle">Oct 26</text><rect class="ink fade" style="--after:90ms" x="177.5" y="197.5" width="56" height="28.5"/><text x="205.5" y="247" font-size="13" text-anchor="middle">Nov 2</text><rect class="ink fade" style="--after:180ms" x="279.8" y="197.5" width="56" height="28.5"/><text x="307.8" y="247" font-size="13" text-anchor="middle">Nov 9</text><rect class="ink fade" style="--after:270ms" x="382.2" y="197.5" width="56" height="28.5"/><text x="410.2" y="247" font-size="13" text-anchor="middle">Nov 16</text><rect class="ink fade" style="--after:360ms" x="484.5" y="197.5" width="56" height="28.5"/><text x="512.5" y="247" font-size="13" text-anchor="middle">Nov 23</text><rect class="ink fade" style="--after:450ms" x="586.8" y="197.5" width="56" height="28.5"/><text x="614.8" y="247" font-size="13" text-anchor="middle">Nov 30</text><g class="fade" style="--after:740ms"><rect class="gap-band" x="75.2" y="46.3" width="56" height="151.2"/><rect class="gap-band" x="177.5" y="46.3" width="56" height="151.2"/><rect class="gap-band" x="279.8" y="46.3" width="56" height="151.2"/><rect class="gap-band" x="382.2" y="46.3" width="56" height="151.2"/><rect class="gap-band" x="484.5" y="46.3" width="56" height="151.2"/><rect class="gap-band" x="586.8" y="46.3" width="56" height="151.2"/></g><g class="fade" style="--after:740ms"><line class="leak" x1="52" x2="666" y1="46.3" y2="46.3"/><text class="leak-text halo" x="666" y="38.3" font-size="13" text-anchor="end">The drive, $88.00</text></g><text class="ink fade halo" style="--after:740ms" x="75.2" y="189.5" font-size="13">Each drop earned $13.96</text></svg><!-- /build:sd-drops-wide --></div>
+          <div class="chart-narrow"><!-- build:sd-drops-narrow --><svg class="chart drops" viewBox="0 0 360 250" role="img" aria-labelledby="sd-drops-n-t sd-drops-n-d" preserveAspectRatio="xMidYMid meet"><title id="sd-drops-n-t">Lakeview Snack Bar's last 6 deliveries: what each earned, against what the drive cost</title><desc id="sd-drops-n-d">Lakeview Snack Bar's last 6 deliveries, 2026-10-26 to 2026-11-30: each earned $13.96, $13.96, $13.96, $13.96, $13.96, $13.96 of margin, against $88.00 for the drive. 6 of 6 earned less than the drive cost.</desc><line class="grid" x1="46" x2="350" y1="206" y2="206"/><text x="38" y="206" font-size="12" text-anchor="end" dominant-baseline="middle">$0</text><line class="grid" x1="46" x2="350" y1="159.8" y2="159.8"/><text x="38" y="159.8" font-size="12" text-anchor="end" dominant-baseline="middle">$25</text><line class="grid" x1="46" x2="350" y1="113.6" y2="113.6"/><text x="38" y="113.6" font-size="12" text-anchor="end" dominant-baseline="middle">$50</text><line class="grid" x1="46" x2="350" y1="67.3" y2="67.3"/><text x="38" y="67.3" font-size="12" text-anchor="end" dominant-baseline="middle">$75</text><line class="grid" x1="46" x2="350" y1="21.1" y2="21.1"/><text x="38" y="21.1" font-size="12" text-anchor="end" dominant-baseline="middle">$100</text><line class="axis" x1="46" x2="350" y1="206" y2="206"/><rect class="ink fade" style="--after:0ms" x="57.1" y="180.2" width="28.4" height="25.8"/><text x="71.3" y="226" font-size="12" text-anchor="middle">26</text><rect class="ink fade" style="--after:90ms" x="107.8" y="180.2" width="28.4" height="25.8"/><text x="122" y="226" font-size="12" text-anchor="middle">2</text><rect class="ink fade" style="--after:180ms" x="158.5" y="180.2" width="28.4" height="25.8"/><text x="172.7" y="226" font-size="12" text-anchor="middle">9</text><rect class="ink fade" style="--after:270ms" x="209.1" y="180.2" width="28.4" height="25.8"/><text x="223.3" y="226" font-size="12" text-anchor="middle">16</text><rect class="ink fade" style="--after:360ms" x="259.8" y="180.2" width="28.4" height="25.8"/><text x="274" y="226" font-size="12" text-anchor="middle">23</text><rect class="ink fade" style="--after:450ms" x="310.5" y="180.2" width="28.4" height="25.8"/><text x="324.7" y="226" font-size="12" text-anchor="middle">30</text><g class="fade" style="--after:740ms"><rect class="gap-band" x="57.1" y="43.3" width="28.4" height="136.9"/><rect class="gap-band" x="107.8" y="43.3" width="28.4" height="136.9"/><rect class="gap-band" x="158.5" y="43.3" width="28.4" height="136.9"/><rect class="gap-band" x="209.1" y="43.3" width="28.4" height="136.9"/><rect class="gap-band" x="259.8" y="43.3" width="28.4" height="136.9"/><rect class="gap-band" x="310.5" y="43.3" width="28.4" height="136.9"/></g><g class="fade" style="--after:740ms"><line class="leak" x1="46" x2="350" y1="43.3" y2="43.3"/><text class="leak-text halo" x="350" y="35.3" font-size="12" text-anchor="end">The drive, $88.00</text></g><text class="ink fade halo" style="--after:740ms" x="57.1" y="172.2" font-size="12">$13.96</text><text x="46" y="248" font-size="12">Oct to Nov</text></svg><!-- /build:sd-drops-narrow --></div>
+          <figcaption>What each of Lakeview Snack Bar's last six deliveries earned Henderson Supply, against what the drive to it costs. The blue is what each drop fell short.</figcaption>
+        </figure>
+        <div class="worked">
+          <p><b>Lakeview Snack Bar</b> has ordered every <span data-fill="learn_sd_lake_gap">7</span> days since <span data-fill="learn_sd_lake_since">June 2025</span>, <span data-fill="learn_sd_lake_orders">79</span> deliveries in all. Each of its last <span data-fill="learn_sd_of">6</span> earned <span data-fill="learn_sd_lake_margin">$13.96</span> against a drive of <span data-fill="learn_sd_lake_delivery">$88.00</span>: short <span data-fill="learn_sd_lake_short">6</span> times in <span data-fill="learn_sd_of">6</span>. Hubris says it in a line, its dollars rounded down: "<span data-fill="learn_sd_lake_detail">Lakeview Snack Bar's orders earn about $13 and the drive costs about $88, 6 of its last 6 deliveries.</span>"</p>
+          <p class="source">An invented example: the deliveries and the drive are made up, and read by the same small-drop rule Hubricon runs on a file with supplier bills and drive times.</p>
+        </div>
+        <h3>What the rule counts as a delivery</h3>
+        <p>One delivery is one account's order on one day. The rule prices each as its own trip there and back. If an account sits on the way to a bigger one, the extra the stop costs you is the detour, not the whole drive: set its drive minutes to the detour and the rule reads it that way.</p>
+      </div>
+      <div class="check">
+        <h3>Check yourself</h3>
+        <ol>
+          <li><p>An account's last six drops earned less than the drive twice. Is it a small drop by the rule?</p><details><summary>The answer</summary><p>No: two is under three. It has had a couple of slow weeks, not a habit. Read it again after its next few deliveries.</p></details></li>
+          <li><p>An account's drops earn $40 against a $30 drive, but one in six earns $20. Small drop?</p><details><summary>The answer</summary><p>No: one in six is short. Five drops in six pay for their drive and more.</p></details></li>
+        </ol>
+      </div>
+      <div class="do">
+        <h3>Do this now</h3>
+        <ol>
+          <li>For the three accounts from lesson 2, list what each of their last six deliveries earned.</li>
+          <li>Mark each one that earned less than its drive, and count the marks.</li>
+        </ol>
+      </div>
+      <nav class="pager" aria-label="Lesson pages"><a href="#order-margin">Previous<b>← What an order earns you</b></a><a class="next" href="#small-often">Next<b>The accounts that order small and often →</b></a></nav>
+    </article>
+
+    <!-- ═══ Lesson 4 ═══ -->
+    <article class="lesson" id="small-often" aria-labelledby="l4-h">
+      <header class="lesson-head">
+        <span class="label">Lesson 4 of 8</span>
+        <h2 id="l4-h">The accounts that order small and often</h2>
+        <p class="lede">Which of your accounts are small drops? Read every account the same way, and the far ones that order a little every week stand out.</p>
+      </header>
+      <div class="tpl"><p><b>The worksheet</b>This lesson: Accounts, the column State.</p><a href="/learn/files/hubricon-small-drop.xlsx" download data-template>Download (.xlsx) ↓</a></div>
+<!-- build:video-small-often -->
+<p class="lesson-video-waiting"><span class="label">Video</span><span>This lesson, taught on screen on its own charts, will play here.</span></p>
+<!-- /build:video-small-often -->
+      <div class="prose">
+        <p>Two things make a small drop, and they multiply: a long drive, and a small order. A big order covers a long drive; a short drive is covered by a small order. The account that is both far and small is the one to find, and it hides because its orders are steady.</p>
+        <figure class="figure" data-play>
+          <span class="label label-box">An invented example</span>
+          <div class="chart-wide"><!-- build:sd-book-wide --><svg class="chart book" viewBox="0 0 680 280" role="img" aria-labelledby="sd-book-w-t sd-book-w-d" preserveAspectRatio="xMidYMid meet"><title id="sd-book-w-t">What a usual drop earns after its drive, for every account</title><desc id="sd-book-w-d">39 accounts, each one's usual drop after the drive: from $506 for Irving Family Restaurant down to −$76 for Rowlett Bait &amp; Grill. 2 cost more to deliver to than their drops earn: Lakeview Snack Bar, −$74; Rowlett Bait &amp; Grill, −$76.</desc><line class="grid" x1="52" x2="666" y1="202.7" y2="202.7"/><text x="44" y="202.7" font-size="13" text-anchor="end" dominant-baseline="middle">$0</text><line class="grid" x1="52" x2="666" y1="131.6" y2="131.6"/><text x="44" y="131.6" font-size="13" text-anchor="end" dominant-baseline="middle">$200</text><line class="grid" x1="52" x2="666" y1="60.6" y2="60.6"/><text x="44" y="60.6" font-size="13" text-anchor="end" dominant-baseline="middle">$400</text><rect class="ink fade" style="--after:0ms" x="54.4" y="23" width="11" height="179.7"/><rect class="ink fade" style="--after:25ms" x="70.1" y="28.1" width="11" height="174.6"/><rect class="ink fade" style="--after:50ms" x="85.8" y="35.9" width="11" height="166.8"/><rect class="ink fade" style="--after:75ms" x="101.6" y="37.4" width="11" height="165.2"/><rect class="ink fade" style="--after:100ms" x="117.3" y="38.4" width="11" height="164.3"/><rect class="ink fade" style="--after:125ms" x="133.1" y="39.5" width="11" height="163.2"/><rect class="ink fade" style="--after:150ms" x="148.8" y="53.5" width="11" height="149.1"/><rect class="ink fade" style="--after:175ms" x="164.6" y="55.2" width="11" height="147.5"/><rect class="ink fade" style="--after:200ms" x="180.3" y="68" width="11" height="134.7"/><rect class="ink fade" style="--after:225ms" x="196.1" y="70.2" width="11" height="132.5"/><rect class="ink fade" style="--after:250ms" x="211.8" y="73.8" width="11" height="128.9"/><rect class="ink fade" style="--after:275ms" x="227.5" y="77" width="11" height="125.7"/><rect class="ink fade" style="--after:300ms" x="243.3" y="79.7" width="11" height="123"/><rect class="ink fade" style="--after:325ms" x="259" y="81.7" width="11" height="121"/><rect class="ink fade" style="--after:350ms" x="274.8" y="89" width="11" height="113.6"/><rect class="ink fade" style="--after:375ms" x="290.5" y="93.6" width="11" height="109"/><rect class="ink fade" style="--after:400ms" x="306.3" y="95.6" width="11" height="107.1"/><rect class="ink fade" style="--after:425ms" x="322" y="97.8" width="11" height="104.8"/><rect class="ink fade" style="--after:450ms" x="337.7" y="99.7" width="11" height="102.9"/><rect class="ink fade" style="--after:475ms" x="353.5" y="112.4" width="11" height="90.3"/><rect class="ink fade" style="--after:500ms" x="369.2" y="113.4" width="11" height="89.3"/><rect class="ink fade" style="--after:525ms" x="385" y="115.1" width="11" height="87.5"/><rect class="ink fade" style="--after:550ms" x="400.7" y="131.5" width="11" height="71.2"/><rect class="ink fade" style="--after:575ms" x="416.5" y="133.1" width="11" height="69.5"/><rect class="ink fade" style="--after:600ms" x="432.2" y="134.4" width="11" height="68.2"/><rect class="ink fade" style="--after:625ms" x="448" y="137.9" width="11" height="64.7"/><rect class="ink fade" style="--after:650ms" x="463.7" y="139.2" width="11" height="63.5"/><rect class="ink fade" style="--after:675ms" x="479.4" y="140.3" width="11" height="62.4"/><rect class="ink fade" style="--after:700ms" x="495.2" y="153.9" width="11" height="48.8"/><rect class="ink fade" style="--after:725ms" x="510.9" y="158.8" width="11" height="43.9"/><rect class="ink fade" style="--after:750ms" x="526.7" y="163.1" width="11" height="39.5"/><rect class="ink fade" style="--after:775ms" x="542.4" y="163.5" width="11" height="39.2"/><rect class="ink fade" style="--after:800ms" x="558.2" y="165.6" width="11" height="37.1"/><rect class="ink fade" style="--after:825ms" x="573.9" y="165.9" width="11" height="36.8"/><rect class="ink fade" style="--after:850ms" x="589.6" y="166.3" width="11" height="36.4"/><rect class="ink fade" style="--after:875ms" x="605.4" y="167.9" width="11" height="34.7"/><rect class="ink fade" style="--after:900ms" x="621.1" y="168.5" width="11" height="34.2"/><rect class="bar-leak fade" style="--after:925ms" x="636.9" y="202.7" width="11" height="26.3"/><rect class="bar-leak fade" style="--after:950ms" x="652.6" y="202.7" width="11" height="27.1"/><line class="axis" x1="52" x2="666" y1="202.7" y2="202.7"/><text class="leak-text halo fade" style="--after:1175ms" x="630.9" y="216.5" font-size="13" text-anchor="end" dominant-baseline="middle">Lakeview Snack Bar, −$74</text><text class="leak-text halo fade" style="--after:1175ms" x="646.6" y="234.3" font-size="13" text-anchor="end" dominant-baseline="middle">Rowlett Bait &amp; Grill, −$76</text><text class="fade" style="--after:1175ms" x="56" y="267" font-size="13">Each bar is one account, from the most a drop earns after its drive to the least</text></svg><!-- /build:sd-book-wide --></div>
+          <div class="chart-narrow"><!-- build:sd-book-narrow --><svg class="chart book" viewBox="0 0 360 260" role="img" aria-labelledby="sd-book-n-t sd-book-n-d" preserveAspectRatio="xMidYMid meet"><title id="sd-book-n-t">What a usual drop earns after its drive, for every account</title><desc id="sd-book-n-d">39 accounts, each one's usual drop after the drive: from $506 for Irving Family Restaurant down to −$76 for Rowlett Bait &amp; Grill. 2 cost more to deliver to than their drops earn: Lakeview Snack Bar, −$74; Rowlett Bait &amp; Grill, −$76.</desc><line class="grid" x1="46" x2="350" y1="189.7" y2="189.7"/><text x="38" y="189.7" font-size="12" text-anchor="end" dominant-baseline="middle">$0</text><line class="grid" x1="46" x2="350" y1="123.5" y2="123.5"/><text x="38" y="123.5" font-size="12" text-anchor="end" dominant-baseline="middle">$200</text><line class="grid" x1="46" x2="350" y1="57.4" y2="57.4"/><text x="38" y="57.4" font-size="12" text-anchor="end" dominant-baseline="middle">$400</text><rect class="ink fade" style="--after:0ms" x="47.2" y="22.4" width="5.5" height="167.3"/><rect class="ink fade" style="--after:25ms" x="55" y="27.1" width="5.5" height="162.5"/><rect class="ink fade" style="--after:50ms" x="62.8" y="34.4" width="5.5" height="155.3"/><rect class="ink fade" style="--after:75ms" x="70.6" y="35.8" width="5.5" height="153.8"/><rect class="ink fade" style="--after:100ms" x="78.3" y="36.7" width="5.5" height="153"/><rect class="ink fade" style="--after:125ms" x="86.1" y="37.7" width="5.5" height="151.9"/><rect class="ink fade" style="--after:150ms" x="93.9" y="50.8" width="5.5" height="138.8"/><rect class="ink fade" style="--after:175ms" x="101.7" y="52.4" width="5.5" height="137.3"/><rect class="ink fade" style="--after:200ms" x="109.5" y="64.3" width="5.5" height="125.4"/><rect class="ink fade" style="--after:225ms" x="117.3" y="66.3" width="5.5" height="123.4"/><rect class="ink fade" style="--after:250ms" x="125.1" y="69.6" width="5.5" height="120"/><rect class="ink fade" style="--after:275ms" x="132.9" y="72.7" width="5.5" height="117"/><rect class="ink fade" style="--after:300ms" x="140.7" y="75.2" width="5.5" height="114.5"/><rect class="ink fade" style="--after:325ms" x="148.5" y="77" width="5.5" height="112.6"/><rect class="ink fade" style="--after:350ms" x="156.3" y="83.9" width="5.5" height="105.8"/><rect class="ink fade" style="--after:375ms" x="164.1" y="88.1" width="5.5" height="101.5"/><rect class="ink fade" style="--after:400ms" x="171.9" y="90" width="5.5" height="99.7"/><rect class="ink fade" style="--after:425ms" x="179.7" y="92" width="5.5" height="97.6"/><rect class="ink fade" style="--after:450ms" x="187.5" y="93.8" width="5.5" height="95.8"/><rect class="ink fade" style="--after:475ms" x="195.3" y="105.6" width="5.5" height="84"/><rect class="ink fade" style="--after:500ms" x="203.1" y="106.6" width="5.5" height="83.1"/><rect class="ink fade" style="--after:525ms" x="210.9" y="108.2" width="5.5" height="81.5"/><rect class="ink fade" style="--after:550ms" x="218.7" y="123.4" width="5.5" height="66.3"/><rect class="ink fade" style="--after:575ms" x="226.5" y="124.9" width="5.5" height="64.7"/><rect class="ink fade" style="--after:600ms" x="234.2" y="126.1" width="5.5" height="63.5"/><rect class="ink fade" style="--after:625ms" x="242" y="129.4" width="5.5" height="60.3"/><rect class="ink fade" style="--after:650ms" x="249.8" y="130.5" width="5.5" height="59.1"/><rect class="ink fade" style="--after:675ms" x="257.6" y="131.6" width="5.5" height="58.1"/><rect class="ink fade" style="--after:700ms" x="265.4" y="144.2" width="5.5" height="45.4"/><rect class="ink fade" style="--after:725ms" x="273.2" y="148.8" width="5.5" height="40.8"/><rect class="ink fade" style="--after:750ms" x="281" y="152.9" width="5.5" height="36.8"/><rect class="ink fade" style="--after:775ms" x="288.8" y="153.2" width="5.5" height="36.5"/><rect class="ink fade" style="--after:800ms" x="296.6" y="155.2" width="5.5" height="34.5"/><rect class="ink fade" style="--after:825ms" x="304.4" y="155.4" width="5.5" height="34.3"/><rect class="ink fade" style="--after:850ms" x="312.2" y="155.8" width="5.5" height="33.9"/><rect class="ink fade" style="--after:875ms" x="320" y="157.3" width="5.5" height="32.3"/><rect class="ink fade" style="--after:900ms" x="327.8" y="157.8" width="5.5" height="31.8"/><rect class="bar-leak fade" style="--after:925ms" x="335.6" y="189.7" width="5.5" height="24.5"/><rect class="bar-leak fade" style="--after:950ms" x="343.4" y="189.7" width="5.5" height="25.2"/><line class="axis" x1="46" x2="350" y1="189.7" y2="189.7"/><text class="leak-text halo fade" style="--after:1175ms" x="329.6" y="202.1" font-size="12" text-anchor="end" dominant-baseline="middle">Lakeview Snack Bar, −$74</text><text class="leak-text halo fade" style="--after:1175ms" x="337.4" y="218.9" font-size="12" text-anchor="end" dominant-baseline="middle">Rowlett Bait &amp; Grill, −$76</text><text class="fade" style="--after:1175ms" x="50" y="250" font-size="12">Each bar is one account</text></svg><!-- /build:sd-book-narrow --></div>
+          <figcaption>Every one of Henderson Supply's <span data-fill="learn_sd_book">39</span> accounts with six deliveries or more: what its usual drop earns, less what the drive to it costs. The blue bars cost more to reach than they earn.</figcaption>
+        </figure>
+        <div class="worked">
+          <p><b>Henderson Supply's two small drops</b> are the two accounts farthest from its warehouse. Lakeview Snack Bar, <span data-fill="learn_sd_lake_drive">40</span> minutes out, and Rowlett Bait &amp; Grill, <span data-fill="learn_sd_row_drive">41</span>, each take <span data-fill="learn_sd_flour_qty">2</span> bags of flour a week; a usual drop at Rowlett earns <span data-fill="learn_sd_row_margin">$13.96</span> against a drive of <span data-fill="learn_sd_row_delivery">$90.20</span>. They are numbers <span data-fill="learn_sd_lake_rank">40</span> and <span data-fill="learn_sd_row_rank">39</span> of Henderson's <span data-fill="learn_sd_accounts">40</span> accounts by what they buy. Every other account's last six drops each earned more than its drive; the closest, <span data-fill="learn_sd_next_name">Pecan Street Kitchen</span>, clears its drive by <span data-fill="learn_sd_next_after">$96.25</span> on a usual drop.</p>
+          <p class="source">An invented example: every account, drive and order is made up, and each is read by the same small-drop rule Hubricon runs.</p>
+        </div>
+        <h3>Why they order that way</h3>
+        <p>A weekly order of one or two things is how a kitchen buys from a store, not from a distributor: it orders what it ran out of, when it ran out. Nothing about it is wrong for the account. It is the delivery terms that let it cost you, and those are yours to set.</p>
+      </div>
+      <div class="check">
+        <h3>Check yourself</h3>
+        <ol>
+          <li><p>Two accounts each order $200 a week, at the same margin. One is 10 minutes out, the other 45. Which could be a small drop?</p><details><summary>The answer</summary><p>Only the far one can be: the same order pays for a short drive long before it pays for a long one.</p></details></li>
+          <li><p>Why does a small drop rarely show up in a sales report?</p><details><summary>The answer</summary><p>Its orders are steady and paid on time. A sales report has no column for the drive, so it shows a small, healthy account.</p></details></li>
+        </ol>
+      </div>
+      <div class="do">
+        <h3>Do this now</h3>
+        <ol>
+          <li>Sort your accounts by drive time and look at the farthest ten.</li>
+          <li>Beside each, write what its usual order earns you, less what its drive costs.</li>
+        </ol>
+      </div>
+      <nav class="pager" aria-label="Lesson pages"><a href="#under-water">Previous<b>← The drop that costs more than it earns</b></a><a class="next" href="#drop-worth">Next<b>What fixing a small drop is worth →</b></a></nav>
+    </article>
+
+    <!-- ═══ Lesson 5 ═══ -->
+    <article class="lesson" id="drop-worth" aria-labelledby="l5-h">
+      <header class="lesson-head">
+        <span class="label">Lesson 5 of 8</span>
+        <h2 id="l5-h">What fixing a small drop is worth</h2>
+        <p class="lede">What is fixing a small drop worth over a year? The shortfall on a drop, times its drops a year, as a range with its assumption.</p>
+      </header>
+      <div class="tpl"><p><b>The worksheet</b>This lesson: Accounts, the columns Deliveries a year, Average shortfall and Worth from and to.</p><a href="/learn/files/hubricon-small-drop.xlsx" download data-template>Download (.xlsx) ↓</a></div>
+<!-- build:video-drop-worth -->
+<p class="lesson-video-waiting"><span class="label">Video</span><span>This lesson, taught on screen on its own charts, will play here.</span></p>
+<!-- /build:video-drop-worth -->
+      <div class="prose">
+        <p>A small drop loses the gap between its drive and its margin, every time the truck goes. A year of it is that gap, times how often the account orders, times the share of its drops that fall short. Not every account takes a minimum or a fee in full, so Hubris writes the worth as a range: <span data-fill="learn_sd_worth_lo">50%</span> to <span data-fill="learn_sd_worth_hi">100%</span> of that year, <span data-fill="learn_sd_assumption">if half to all of the shortfall is closed with a minimum order or a delivery fee</span>.</p>
+        <p class="formula">worth a year = the average shortfall × its deliveries a year × the share of its last <span data-fill="learn_sd_of">6</span> that fell short × <span data-fill="learn_sd_worth_lo">50%</span> to <span data-fill="learn_sd_worth_hi">100%</span>, rounded down</p>
+        <p>Its deliveries a year are 365 days over the middle gap between its orders: an account that orders every week gets about 52.</p>
+        <figure class="figure">
+          <span class="label label-box">An invented example</span>
+<!-- build:sd-lake-table --><div class="table-scroll" role="region" aria-label="Lakeview Snack Bar's last six deliveries, against the drive" tabindex="0"><table class="data">
+<thead><tr><th scope="col">Delivered</th><th scope="col">Short of the drive</th><th scope="col">Margin</th><th scope="col">Sales</th><th scope="col">What it bought</th></tr></thead>
+<tbody>
+<tr><th scope="row"><span data-fill="learn_sd_lt_0_when">October 26</span></th><td class="num"><span data-fill="learn_sd_lt_0_short">$74.04</span></td><td class="num"><span data-fill="learn_sd_lt_0_margin">$13.96</span></td><td class="num"><span data-fill="learn_sd_lt_0_sales">$60.60</span></td><td class="num"><span data-fill="learn_sd_lt_0_bought">2 × Flour, 50 lb bag</span></td></tr>
+<tr><th scope="row"><span data-fill="learn_sd_lt_1_when">November 2</span></th><td class="num"><span data-fill="learn_sd_lt_1_short">$74.04</span></td><td class="num"><span data-fill="learn_sd_lt_1_margin">$13.96</span></td><td class="num"><span data-fill="learn_sd_lt_1_sales">$60.60</span></td><td class="num"><span data-fill="learn_sd_lt_1_bought">2 × Flour, 50 lb bag</span></td></tr>
+<tr><th scope="row"><span data-fill="learn_sd_lt_2_when">November 9</span></th><td class="num"><span data-fill="learn_sd_lt_2_short">$74.04</span></td><td class="num"><span data-fill="learn_sd_lt_2_margin">$13.96</span></td><td class="num"><span data-fill="learn_sd_lt_2_sales">$60.60</span></td><td class="num"><span data-fill="learn_sd_lt_2_bought">2 × Flour, 50 lb bag</span></td></tr>
+<tr><th scope="row"><span data-fill="learn_sd_lt_3_when">November 16</span></th><td class="num"><span data-fill="learn_sd_lt_3_short">$74.04</span></td><td class="num"><span data-fill="learn_sd_lt_3_margin">$13.96</span></td><td class="num"><span data-fill="learn_sd_lt_3_sales">$60.60</span></td><td class="num"><span data-fill="learn_sd_lt_3_bought">2 × Flour, 50 lb bag</span></td></tr>
+<tr><th scope="row"><span data-fill="learn_sd_lt_4_when">November 23</span></th><td class="num"><span data-fill="learn_sd_lt_4_short">$74.04</span></td><td class="num"><span data-fill="learn_sd_lt_4_margin">$13.96</span></td><td class="num"><span data-fill="learn_sd_lt_4_sales">$60.60</span></td><td class="num"><span data-fill="learn_sd_lt_4_bought">2 × Flour, 50 lb bag</span></td></tr>
+<tr><th scope="row"><span data-fill="learn_sd_lt_5_when">November 30</span></th><td class="num"><span data-fill="learn_sd_lt_5_short">$74.04</span></td><td class="num"><span data-fill="learn_sd_lt_5_margin">$13.96</span></td><td class="num"><span data-fill="learn_sd_lt_5_sales">$60.60</span></td><td class="num"><span data-fill="learn_sd_lt_5_bought">2 × Flour, 50 lb bag</span></td></tr>
+</tbody>
+<tfoot><tr><th scope="row">The drive, each time</th><td class="num"><span data-fill="learn_sd_lake_delivery">$88.00</span></td><td></td><td></td><td></td></tr></tfoot>
+</table></div><!-- /build:sd-lake-table -->
+          <figcaption>Lakeview Snack Bar's last six deliveries: how far each fell short of the drive, the margin it earned, its sales and what it bought.</figcaption>
+        </figure>
+        <div class="worked">
+          <p><b>Lakeview Snack Bar</b> falls <span data-fill="learn_sd_lake_shortfall">$74.04</span> short on an average drop, every one of its last <span data-fill="learn_sd_of">6</span>, and orders every <span data-fill="learn_sd_lake_gap">7</span> days: <span data-fill="learn_sd_lake_per_year">52.14</span> drops a year. Fixing it is worth <span data-fill="learn_sd_lake_low">$1,930</span> to <span data-fill="learn_sd_lake_high">$3,860</span> a year. Rowlett Bait &amp; Grill: <span data-fill="learn_sd_row_low">$1,987</span> to <span data-fill="learn_sd_row_high">$3,975</span>. Together, <span data-fill="learn_sd_total_low">$3,917</span> to <span data-fill="learn_sd_total_high">$7,835</span> a year, from two of Henderson's <span data-fill="learn_sd_accounts">40</span> accounts.</p>
+          <p><b>The year as it happened.</b> In the last year Henderson's truck went to Lakeview <span data-fill="learn_sd_lake_year_drops">53</span> times. The drops earned <span data-fill="learn_sd_lake_year_margin">$723</span> and the drives cost <span data-fill="learn_sd_lake_year_drive">$4,664</span>: <span data-fill="learn_sd_lake_year_net">$3,940</span> more on the road than the account earned. At Rowlett, <span data-fill="learn_sd_row_year_net">$4,011</span>.</p>
+          <p class="source">An invented example. The ranges are estimates on made-up invoices, bills and drive times: what is at stake, with the assumption that sets each end.</p>
+        </div>
+        <h3>Stand behind the low end</h3>
+        <p>The high end assumes the whole shortfall closes: every drop pays for its drive from the day you change the terms. Some accounts will take part of it, or take a while. The low end is the figure to plan on.</p>
+      </div>
+      <div class="check">
+        <h3>Check yourself</h3>
+        <ol>
+          <li><p>An account orders every 14 days, and each of its last six drops fell $30 short of the drive. What range does the rule put on a year?</p><details><summary>The answer</summary><p>About $391 to $782: 365 days over 14 is about 26 drops a year, $30 short on each is $782, and half of it is $391.</p></details></li>
+          <li><p>Four of an account's last six drops fell short, by $20 on average. What share of the year counts?</p><details><summary>The answer</summary><p>Four in six, two thirds: the rule counts the shortfall on the share of drops that fell short, not on all of them.</p></details></li>
+        </ol>
+      </div>
+      <div class="do">
+        <h3>Do this now</h3>
+        <ol>
+          <li>For each account you marked in lesson 3, average how far its short drops fell, and count its drops a year.</li>
+          <li>Multiply the two, and halve it for the low end. Rank the accounts by that.</li>
+        </ol>
+      </div>
+      <nav class="pager" aria-label="Lesson pages"><a href="#small-often">Previous<b>← The accounts that order small and often</b></a><a class="next" href="#minimum">Next<b>The smallest order that pays for its stop →</b></a></nav>
+    </article>
+
+    <!-- ═══ Lesson 6 ═══ -->
+    <article class="lesson" id="minimum" aria-labelledby="l6-h">
+      <header class="lesson-head">
+        <span class="label">Lesson 6 of 8</span>
+        <h2 id="l6-h">The smallest order that pays for its stop</h2>
+        <p class="lede">How big must an order be to pay for its stop? Big enough that its margin covers the drive, and there is more than one way to get there.</p>
+      </header>
+      <div class="tpl"><p><b>The worksheet</b>This lesson: Accounts, the columns Margin share and Smallest order that pays.</p><a href="/learn/files/hubricon-small-drop.xlsx" download data-template>Download (.xlsx) ↓</a></div>
+<!-- build:video-minimum -->
+<p class="lesson-video-waiting"><span class="label">Video</span><span>This lesson, taught on screen on its own charts, will play here.</span></p>
+<!-- /build:video-minimum -->
+      <div class="prose">
+        <p>An order pays for its stop when its margin is at least the drive. Divide the drive by what one unit earns you and round up: that is the smallest order, in units. For an account that buys a mix, divide the drive by the share of a sale it keeps as margin: that is the smallest order in dollars.</p>
+        <p class="formula">the smallest order that pays = the drive ÷ the margin on one unit, rounded up; or the drive ÷ the margin share, in dollars</p>
+        <div class="worked">
+          <p><b>At Lakeview Snack Bar</b> the drive is <span data-fill="learn_sd_lake_delivery">$88.00</span> and a bag of flour earns <span data-fill="learn_sd_flour_unit">$6.98</span>. <span data-fill="learn_sd_pays_units">13</span> bags earn <span data-fill="learn_sd_pays_margin">$90.74</span> and pay for the drive; <span data-fill="learn_sd_pays_less">12</span> bags earn <span data-fill="learn_sd_pays_less_margin">$83.76</span> and do not. In whole bags, the smallest order that pays is <span data-fill="learn_sd_pays_units">13</span>, a <span data-fill="learn_sd_pays_order">$393.90</span> order. In dollars, the drive over the <span data-fill="learn_sd_lake_share">23%</span> of a sale Lakeview keeps as margin is <span data-fill="learn_sd_pays_dollars">$382.01</span>: the figure the worksheet gives, for an account that buys a mix.</p>
+          <p>Three ways to get there, worked on the same account. <b>A minimum order</b> of <span data-fill="learn_sd_pays_units">13</span> bags, or <span data-fill="learn_sd_pays_order">$393.90</span>. <b>A delivery fee</b> on smaller orders: <span data-fill="learn_sd_fee">$74.04</span> closes the gap on a usual drop. <b>Fewer drops</b>: the same flour every other week, <span data-fill="learn_sd_fortnight_qty">4</span> bags at once, earns <span data-fill="learn_sd_fortnight_margin">$27.92</span> a drop, still <span data-fill="learn_sd_fortnight_short">$60.08</span> short. At Lakeview, fewer drops alone does not do it.</p>
+          <p class="source">An invented example: the order sizes and the fee are worked from made-up invoices, bills and drive times by the same arithmetic as Hubricon's rule. They are what the numbers say, not what Lakeview would accept.</p>
+        </div>
+        <h3>Minimums, fees and delivery days</h3>
+        <p>A minimum is simplest to say and to run. A fee keeps the small order but makes it pay, and an account that would rather not pay it orders more at a time. A fixed delivery day puts the account on a route your truck already drives, which cuts the drive itself. The three combine: free delivery over the minimum, a fee under it, and a day for each area.</p>
+        <h3>What if it leaves</h3>
+        <p>Ask it plainly. An account whose drops cost more than they earn leaves you better off by what it cost you, so long as the truck's time really goes elsewhere. Had Lakeview left a year ago, Henderson would have lost its sales and, if the truck's time went to other drops, been <span data-fill="learn_sd_lake_year_net">$3,940</span> ahead on the year. The terms are worth offering even to an account you would hate to lose.</p>
+      </div>
+      <div class="check">
+        <h3>Check yourself</h3>
+        <ol>
+          <li><p>The drive to an account costs $60, and the case it buys earns you $8. What is the smallest order that pays for its stop?</p><details><summary>The answer</summary><p>8 cases: $60 over $8 is 7.5, rounded up. 7 cases earn $56, short of the drive.</p></details></li>
+          <li><p>An account keeps 20% of its sales as margin, and its drive costs $50. How big must its order be, in dollars?</p><details><summary>The answer</summary><p>$250: $50 over a fifth.</p></details></li>
+        </ol>
+      </div>
+      <div class="do">
+        <h3>Do this now</h3>
+        <ol>
+          <li>For your worst small drop, work out the smallest order that pays and the fee that closes the gap on a usual drop.</li>
+          <li>Check which of your delivery routes already passes near it, and on which day.</li>
+        </ol>
+      </div>
+      <nav class="pager" aria-label="Lesson pages"><a href="#drop-worth">Previous<b>← What fixing a small drop is worth</b></a><a class="next" href="#drops-tonight">Next<b>Do it tonight: your own small drops →</b></a></nav>
+    </article>
+
+    <!-- ═══ Lesson 7 ═══ -->
+    <article class="lesson" id="drops-tonight" aria-labelledby="l7-h">
+      <header class="lesson-head">
+        <span class="label">Lesson 7 of 8</span>
+        <h2 id="l7-h">Do it tonight: your own small drops</h2>
+        <p class="lede">Which of your deliveries cost more than they earn right now? Two exports, your drive times, and the worksheet reads every account.</p>
+      </header>
+      <div class="tpl"><p><b>The worksheet</b>This lesson: the whole file.</p><a href="/learn/files/hubricon-small-drop.xlsx" download data-template>Download (.xlsx) ↓</a></div>
+<!-- build:video-drops-tonight -->
+<p class="lesson-video-waiting"><span class="label">Video</span><span>This lesson, taught on screen on its own charts, will play here.</span></p>
+<!-- /build:video-drops-tonight -->
+      <div class="prose">
+        <p>You need two lists and one number per account. Your invoice lines, one row per line: the account, the invoice date, the product code, the quantity and the unit price. Your supplier bills, one row per line: the product code, the bill date and the unit cost. In QuickBooks Online they are the Sales by Product/Service Detail and Purchases by Product/Service Detail reports; in most distribution systems, an invoice line register and a bills or receipts register. Take at least the last three months, so each account has six deliveries to read. And each account's drive time from your warehouse, in minutes, one way.</p>
+        <ol>
+          <li><b>Export</b> both lists, as a spreadsheet or CSV.</li>
+          <li><b>Open the worksheet</b> and delete the example rows on Lines and Costs: they are Henderson Supply's, the invented distributor from this course.</li>
+          <li><b>Paste</b> your lines into Lines and your bills into Costs, in any order.</li>
+          <li><b>On Accounts,</b> set your cost of a minute on the road in its shaded cell, then type each account's name, exactly as on Lines, and its drive minutes.</li>
+          <li><b>Read</b> the columns Short of the drive and State, and sort by the worth's low end.</li>
+        </ol>
+        <p>The rules sit in shaded cells at the top of Accounts, set to the numbers in this course. Change one and every account is read again. The worksheet counts one delivery per account per day.</p>
+        <div class="worked">
+          <p><b>On the example rows</b> the worksheet reads Lakeview Snack Bar and Rowlett Bait &amp; Grill as small drops, worth <span data-fill="learn_sd_lake_low">$1,930</span> to <span data-fill="learn_sd_lake_high">$3,860</span> and <span data-fill="learn_sd_row_low">$1,987</span> to <span data-fill="learn_sd_row_high">$3,975</span> a year, and Joe's Diner, whose smallest of its last six drops earned <span data-fill="learn_sd_joe_min">$133.06</span> against a drive of <span data-fill="learn_sd_joe_delivery">$26.40</span>, as paying its way: the same as Hubricon's own code reads the same lines.</p>
+          <p class="source">An invented example. The worksheet was checked against Hubricon's code on these rows before it was published.</p>
+        </div>
+        <h3>When a product has two codes</h3>
+        <p>A line whose product code has no bill on Costs earns nothing on the sheet, so its drop looks smaller than it is. Before you read the states, make sure each product carries one code on both lists, and that every code an account buys has at least one bill.</p>
+      </div>
+      <div class="check">
+        <h3>Check yourself</h3>
+        <ol>
+          <li><p>Your export has one row per invoice, with its total, not one per line. What is missing?</p><details><summary>The answer</summary><p>The products, their quantities and prices. The margin is read line by line, against each product's cost, so it needs invoice lines.</p></details></li>
+          <li><p>An account reads as a small drop, but you know its truck stops there on the way to a bigger account. What do you change?</p><details><summary>The answer</summary><p>Its drive minutes: type the detour, not the whole drive, and read it again.</p></details></li>
+        </ol>
+      </div>
+      <div class="do">
+        <h3>Do this now</h3>
+        <ol>
+          <li>Export your invoice lines and bills, and run the worksheet on them tonight with your drive times.</li>
+          <li>Write down every account it reads as a small drop, with the low end of its worth.</li>
+        </ol>
+      </div>
+      <nav class="pager" aria-label="Lesson pages"><a href="#minimum">Previous<b>← The smallest order that pays for its stop</b></a><a class="next" href="#minimum-talk">Next<b>Telling an account about a minimum →</b></a></nav>
+    </article>
+
+    <!-- ═══ Lesson 8 ═══ -->
+    <article class="lesson" id="minimum-talk" aria-labelledby="l8-h">
+      <header class="lesson-head">
+        <span class="label">Lesson 8 of 8</span>
+        <h2 id="l8-h">Telling an account about a minimum</h2>
+        <p class="lede">How do you tell an account about a minimum order without losing it? Plainly, a few weeks ahead, with a choice it can say yes to.</p>
+      </header>
+      <div class="tpl"><p><b>The worksheet</b>This lesson: Accounts, the column State, each month.</p><a href="/learn/files/hubricon-small-drop.xlsx" download data-template>Download (.xlsx) ↓</a></div>
+<!-- build:video-minimum-talk -->
+<p class="lesson-video-waiting"><span class="label">Video</span><span>This lesson, taught on screen on its own charts, will play here.</span></p>
+<!-- /build:video-minimum-talk -->
+      <div class="prose">
+        <h3>Say it as terms, not as a complaint</h3>
+        <p>The account did nothing wrong; it ordered the way your terms let it. So say it as new terms, a few weeks out, with the reason and a choice. "We've been glad to bring you flour every week since <span data-fill="learn_sd_lake_since">June 2025</span>. A trip out to you now costs us about <span data-fill="learn_sd_lake_delivery">$88.00</span>, more than a <span data-fill="learn_sd_flour_qty">2</span>-bag order earns us. From the first of next month, orders of <span data-fill="learn_sd_pays_units">13</span> bags or more come free; smaller ones carry a <span data-fill="learn_sd_fee">$74.04</span> delivery fee. Or we can put you on the day our truck already runs out your way. Which suits you best?"</p>
+        <h3>Give it the choice</h3>
+        <p>A bigger order, a fee or a fixed day: an account that picks one has agreed to it, and has told you which matters to it. An account that would rather not pay a fee orders more at a time.</p>
+        <h3>What Hubris does with it</h3>
+        <p>A small drop is a change to an account's terms, so Hubris weighs it against the owner's house rules before anything happens. Henderson's owner asked for a heads-up before Hubris touches any of the top <span data-fill="learn_sd_house_top">5</span> accounts; Lakeview is number <span data-fill="learn_sd_lake_rank">40</span> of <span data-fill="learn_sd_accounts">40</span>, so nothing holds it. The move waits under Coming up for <span data-fill="learn_sd_stop_hours">24</span> hours, where the owner can stop it, then Hubris calls it: "<span data-fill="learn_sd_lake_move">Set a minimum order or a delivery fee for Lakeview Snack Bar.</span>" It expects <span data-fill="learn_sd_band_low">$160</span> to <span data-fill="learn_sd_band_high">$321</span> in the next <span data-fill="learn_sd_measure_days">30</span> days: the year's range, over twelve.</p>
+        <h3>Then judge it by what the drops earn after</h3>
+        <p>For the <span data-fill="learn_sd_measure_days">30</span> days after the call, Hubris reads the account's margin less the drive on every delivery, and counts a delivery or small-order fee line as margin. It sets that against the account's usual <span data-fill="learn_sd_measure_days">30</span> days from the half year before, and credits only the gain, never more than it expected. An account that stops ordering is credited nothing: the call made no money.</p>
+        <div class="worked">
+          <p><b>The yardstick, on Lakeview.</b> Run on the file's last <span data-fill="learn_sd_measure_days">30</span> days, as if the call had gone out on <span data-fill="learn_sd_asif">October 31</span>, Hubris's own measure reads: "<span data-fill="learn_sd_measured_says">After its deliveries, Lakeview Snack Bar cost you $370 in the 30 days since the call, against costing you $317 in a usual 30 days.</span>" Nothing changed at Lakeview in those days, and <span data-fill="learn_sd_asif_drops">5</span> drops fell in them, so it would be credited <span data-fill="learn_sd_measured_credit">$0</span>. The two small drops together are worth <span data-fill="learn_sd_total_low">$3,917</span> to <span data-fill="learn_sd_total_high">$7,835</span> a year once their terms change.</p>
+          <p class="source">An invented example: the accounts, the owner's rule and the thirty days are made up, and read by the same house-rule check and measure Hubricon runs. The reading shows how a call is judged; no call was made.</p>
+        </div>
+        <h3>Every month</h3>
+        <p>Accounts drift: a new kitchen orders small at first, an old one shrinks. Paste the new lines and bills into the worksheet each month, and any account whose drops stopped paying for the drive shows up again.</p>
+      </div>
+      <div class="check">
+        <h3>Check yourself</h3>
+        <ol>
+          <li><p>Why offer the account a choice rather than one new rule?</p><details><summary>The answer</summary><p>An account that chose its terms has agreed to them. One rule handed down reads as a price rise, and invites it to shop around.</p></details></li>
+          <li><p>After the new terms an account pays a small-order fee on every drop and orders the same. Did the change pay?</p><details><summary>The answer</summary><p>Yes, by the fee on each drop: a fee line counts as margin, so each drop now earns its old margin plus the fee against the same drive.</p></details></li>
+        </ol>
+      </div>
+      <div class="do">
+        <h3>Do this now</h3>
+        <ol>
+          <li>Write the note for your worst small drop, with the date, the minimum and the fee.</li>
+          <li>Put a reminder in your calendar each month to paste in new lines and bills and read the list again.</li>
+        </ol>
+      </div>
+<!-- build:optin-small-drop-end -->
+      <section class="keep" aria-labelledby="keep-small-drop-h">
+        <h3 id="keep-small-drop-h">Hear when the next course opens</h3>
+        <p>Leave an email and you get the link and the worksheet in your inbox, and one note when the next course opens. Nothing else.</p>
+      <form class="join-tile" data-join="small-drop" novalidate>
+        <label for="join-small-drop-end">Want it in your inbox? <span>Optional</span></label>
+        <div class="join-row">
+          <input id="join-small-drop-end" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="you@yourbrand.com">
+          <button type="submit">Send it to me <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="join-small-drop-end-website">Leave this empty</label><input id="join-small-drop-end-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <p class="join-fine">No email is needed to read it. Leave one and we send the link and the worksheet, then a short note only when a new course opens. One click unsubscribes. <a href="/privacy#learn">How we handle your email</a>.</p>
+        <p class="join-err" role="alert" hidden></p>
+      </form>
+      </section><!-- /build:optin-small-drop-end -->
+      <nav class="pager" aria-label="Lesson pages"><a href="#drops-tonight">Previous<b>← Do it tonight: your own small drops</b></a></nav>
+    </article>
+
+    <section class="course-end" aria-labelledby="end-h">
+      <h2 id="end-h">That's how to do it by hand.</h2>
+      <p>Or drop your file and Hubris does it in seconds.</p>
+      <a class="btn" href="/start" data-cta="learn-end">See my numbers <span class="arrow" aria-hidden="true">→</span></a>
+    </section>
+
+  </main>
+
+  <aside class="invite" aria-label="Hubricon">
+    <span class="label">If you would rather it were run</span>
+    <p>Hubricon reads every delivery this way from your invoice lines, supplier bills and drive times, every week, and tells you which accounts cost more to reach than they earn.</p>
+    <p>You pay nothing until it has made you $1,000.</p>
+    <a class="btn" href="/start" data-cta="learn">See my numbers <span class="arrow" aria-hidden="true">→</span></a>
+  </aside>
+
+</div>
+
+<!-- build:foot -->
+<footer class="site-foot night">
+  <div class="foot-wrap">
+    <div class="foot-brand">
+      <a class="foot-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff"/></svg><span>Hubricon</span></a>
+      <p class="foot-motto">Write the number down first.</p>
+    </div>
+    <div class="foot-cols">
+      <div class="foot-col"><p class="foot-k">The work</p><a href="/case-study">Proof</a><a href="/how-it-works">How it works</a><a href="/offer">The offer</a><a href="/manifesto">The manifesto</a></div>
+      <div class="foot-col"><p class="foot-k">Education</p><a href="/learn">All courses</a><a href="/learn/account-rhythm">The Account Rhythm</a><a href="/learn/stale-price">The Stale Price</a><a href="/learn/small-drop">The Small Drop</a></div>
+      <div class="foot-col"><p class="foot-k">Trust</p><a href="/terms#how-a-dollar-counts">How a dollar counts</a><a href="/honesty">What is true today</a><a href="/your-data">Your data</a><a href="/verify">Check a Profit Record</a></div>
+      <div class="foot-col"><p class="foot-k">Legal</p><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/app">Sign in</a></div>
+    </div>
+    <p class="foot-legal">Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
+  </div>
+</footer>
+<!-- /build:foot -->
+<script type="module" src="/assets/site.js"></script>
+<script type="module" src="/assets/learn.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,958 @@
+{
+ "about": "Worked on Henderson Supply's invented invoice lines, supplier bills and setup (scripts/fixtures/henderson/), an invented example, by Hubris's own rules: lib/defense.js, lib/rules.js, lib/agent.js, lib/house_rules.js.",
+ "generated_by": "scripts/learn/small_drop.mjs",
+ "file": {
+  "invoices": "MADE-UP-henderson-invoice-lines.csv",
+  "bills": "MADE-UP-henderson-supplier-bills.csv",
+  "setup": "MADE-UP-henderson-setup.json",
+  "lines": 7195,
+  "bill_lines": 1385,
+  "first": "2025-06-02",
+  "last": "2026-11-30",
+  "accounts": 40
+ },
+ "rules": {
+  "of": 6,
+  "under": 3,
+  "per_minute_usd": 1.1,
+  "round_trip": true,
+  "worth": [
+   0.5,
+   1
+  ],
+  "measure_days": 30,
+  "stop_hours": 24,
+  "house_raise_pct": 5,
+  "house_top": 5
+ },
+ "accounts": [
+  {
+   "name": "Lakeview Snack Bar",
+   "kind": "snack bar",
+   "rank": 40,
+   "drive_minutes": 40,
+   "delivery_cents": 8800,
+   "orders": 79,
+   "first_order": "2025-06-02",
+   "gap_days": 7,
+   "per_year": 52.142857142857146,
+   "last6": [
+    {
+     "when": "2026-10-26",
+     "sales_cents": 6060,
+     "margin_cents": 1396,
+     "lines": [
+      {
+       "code": "FLR50",
+       "what": "Flour, 50 lb bag",
+       "qty": 2,
+       "price_cents": 3030,
+       "cost_cents": 2332,
+       "margin_cents": 1396
+      }
+     ]
+    },
+    {
+     "when": "2026-11-02",
+     "sales_cents": 6060,
+     "margin_cents": 1396,
+     "lines": [
+      {
+       "code": "FLR50",
+       "what": "Flour, 50 lb bag",
+       "qty": 2,
+       "price_cents": 3030,
+       "cost_cents": 2332,
+       "margin_cents": 1396
+      }
+     ]
+    },
+    {
+     "when": "2026-11-09",
+     "sales_cents": 6060,
+     "margin_cents": 1396,
+     "lines": [
+      {
+       "code": "FLR50",
+       "what": "Flour, 50 lb bag",
+       "qty": 2,
+       "price_cents": 3030,
+       "cost_cents": 2332,
+       "margin_cents": 1396
+      }
+     ]
+    },
+    {
+     "when": "2026-11-16",
+     "sales_cents": 6060,
+     "margin_cents": 1396,
+     "lines": [
+      {
+       "code": "FLR50",
+       "what": "Flour, 50 lb bag",
+       "qty": 2,
+       "price_cents": 3030,
+       "cost_cents": 2332,
+       "margin_cents": 1396
+      }
+     ]
+    },
+    {
+     "when": "2026-11-23",
+     "sales_cents": 6060,
+     "margin_cents": 1396,
+     "lines": [
+      {
+       "code": "FLR50",
+       "what": "Flour, 50 lb bag",
+       "qty": 2,
+       "price_cents": 3030,
+       "cost_cents": 2332,
+       "margin_cents": 1396
+      }
+     ]
+    },
+    {
+     "when": "2026-11-30",
+     "sales_cents": 6060,
+     "margin_cents": 1396,
+     "lines": [
+      {
+       "code": "FLR50",
+       "what": "Flour, 50 lb bag",
+       "qty": 2,
+       "price_cents": 3030,
+       "cost_cents": 2332,
+       "margin_cents": 1396
+      }
+     ]
+    }
+   ],
+   "short": 6,
+   "shortfall_cents": 7404,
+   "median_margin_cents": 1396,
+   "min_margin_cents": 1396,
+   "margin_share": 0.23036303630363036,
+   "year": {
+    "deliveries": 53,
+    "sales_cents": 316080,
+    "margin_cents": 72320,
+    "drive_cents": 466400
+   },
+   "find": {
+    "rule": "SMALL_DROP",
+    "low_cents": 193000,
+    "high_cents": 386000,
+    "assumption": "if half to all of the shortfall is closed with a minimum order or a delivery fee",
+    "move": "Set a minimum order or a delivery fee for Lakeview Snack Bar.",
+    "detail": "Lakeview Snack Bar's orders earn about $13 and the drive costs about $88, 6 of its last 6 deliveries.",
+    "says": "I call a delivery a small drop when the order's margin is under what the delivery costs, in three of the account's last six deliveries."
+   },
+   "house": {
+    "go": true,
+    "needs_yes": false,
+    "why": null
+   }
+  },
+  {
+   "name": "Rowlett Bait & Grill",
+   "kind": "grill",
+   "rank": 39,
+   "drive_minutes": 41,
+   "delivery_cents": 9020,
+   "orders": 79,
+   "first_order": "2025-06-02",
+   "gap_days": 7,
+   "per_year": 52.142857142857146,
+   "last6": [
+    {
+     "when": "2026-10-26",
+     "sales_cents": 6060,
+     "margin_cents": 1396,
+     "lines": [
+      {
+       "code": "FLR50",
+       "what": "Flour, 50 lb bag",
+       "qty": 2,
+       "price_cents": 3030,
+       "cost_cents": 2332,
+       "margin_cents": 1396
+      }
+     ]
+    },
+    {
+     "when": "2026-11-02",
+     "sales_cents": 6060,
+     "margin_cents": 1396,
+     "lines": [
+      {
+       "code": "FLR50",
+       "what": "Flour, 50 lb bag",
+       "qty": 2,
+       "price_cents": 3030,
+       "cost_cents": 2332,
+       "margin_cents": 1396
+      }
+     ]
+    },
+    {
+     "when": "2026-11-09",
+     "sales_cents": 6060,
+     "margin_cents": 1396,
+     "lines": [
+      {
+       "code": "FLR50",
+       "what": "Flour, 50 lb bag",
+       "qty": 2,
+       "price_cents": 3030,
+       "cost_cents": 2332,
+       "margin_cents": 1396
+      }
+     ]
+    },
+    {
+     "when": "2026-11-16",
+     "sales_cents": 6060,
+     "margin_cents": 1396,
+     "lines": [
+      {
+       "code": "FLR50",
+       "what": "Flour, 50 lb bag",
+       "qty": 2,
+       "price_cents": 3030,
+       "cost_cents": 2332,
+       "margin_cents": 1396
+      }
+     ]
+    },
+    {
+     "when": "2026-11-23",
+     "sales_cents": 6060,
+     "margin_cents": 1396,
+     "lines": [
+      {
+       "code": "FLR50",
+       "what": "Flour, 50 lb bag",
+       "qty": 2,
+       "price_cents": 3030,
+       "cost_cents": 2332,
+       "margin_cents": 1396
+      }
+     ]
+    },
+    {
+     "when": "2026-11-30",
+     "sales_cents": 6060,
+     "margin_cents": 1396,
+     "lines": [
+      {
+       "code": "FLR50",
+       "what": "Flour, 50 lb bag",
+       "qty": 2,
+       "price_cents": 3030,
+       "cost_cents": 2332,
+       "margin_cents": 1396
+      }
+     ]
+    }
+   ],
+   "short": 6,
+   "shortfall_cents": 7624,
+   "median_margin_cents": 1396,
+   "min_margin_cents": 1396,
+   "margin_share": 0.23036303630363036,
+   "year": {
+    "deliveries": 53,
+    "sales_cents": 336100,
+    "margin_cents": 76940,
+    "drive_cents": 478060
+   },
+   "find": {
+    "rule": "SMALL_DROP",
+    "low_cents": 198700,
+    "high_cents": 397500,
+    "assumption": "if half to all of the shortfall is closed with a minimum order or a delivery fee",
+    "move": "Set a minimum order or a delivery fee for Rowlett Bait & Grill.",
+    "detail": "Rowlett Bait & Grill's orders earn about $13 and the drive costs about $90, 6 of its last 6 deliveries.",
+    "says": "I call a delivery a small drop when the order's margin is under what the delivery costs, in three of the account's last six deliveries."
+   },
+   "house": {
+    "go": true,
+    "needs_yes": false,
+    "why": null
+   }
+  }
+ ],
+ "contrast": {
+  "name": "Joe's Diner",
+  "kind": "diner",
+  "rank": 22,
+  "drive_minutes": 12,
+  "delivery_cents": 2640,
+  "orders": 79,
+  "first_order": "2025-06-02",
+  "gap_days": 7,
+  "per_year": 52.142857142857146,
+  "last6": [
+   {
+    "when": "2026-10-26",
+    "sales_cents": 65020,
+    "margin_cents": 14988,
+    "lines": [
+     {
+      "code": "SAL04",
+      "what": "Salsa, 1 gal, 4 ct",
+      "qty": 3,
+      "price_cents": 5235,
+      "cost_cents": 4028,
+      "margin_cents": 3621
+     },
+     {
+      "code": "TOR12",
+      "what": "Flour tortillas, 12 in, 120 ct",
+      "qty": 3,
+      "price_cents": 3995,
+      "cost_cents": 3074,
+      "margin_cents": 2763
+     },
+     {
+      "code": "POT50",
+      "what": "Russet potatoes, 50 lb",
+      "qty": 4,
+      "price_cents": 3445,
+      "cost_cents": 2650,
+      "margin_cents": 3180
+     },
+     {
+      "code": "EGG15",
+      "what": "Eggs, 15 dozen",
+      "qty": 3,
+      "price_cents": 4545,
+      "cost_cents": 3498,
+      "margin_cents": 3141
+     },
+     {
+      "code": "BEN10",
+      "what": "Black beans, #10 can, 6 ct",
+      "qty": 3,
+      "price_cents": 3305,
+      "cost_cents": 2544,
+      "margin_cents": 2283
+     }
+    ]
+   },
+   {
+    "when": "2026-11-02",
+    "sales_cents": 68465,
+    "margin_cents": 15783,
+    "lines": [
+     {
+      "code": "SAL04",
+      "what": "Salsa, 1 gal, 4 ct",
+      "qty": 3,
+      "price_cents": 5235,
+      "cost_cents": 4028,
+      "margin_cents": 3621
+     },
+     {
+      "code": "TOR12",
+      "what": "Flour tortillas, 12 in, 120 ct",
+      "qty": 3,
+      "price_cents": 3995,
+      "cost_cents": 3074,
+      "margin_cents": 2763
+     },
+     {
+      "code": "POT50",
+      "what": "Russet potatoes, 50 lb",
+      "qty": 5,
+      "price_cents": 3445,
+      "cost_cents": 2650,
+      "margin_cents": 3975
+     },
+     {
+      "code": "EGG15",
+      "what": "Eggs, 15 dozen",
+      "qty": 3,
+      "price_cents": 4545,
+      "cost_cents": 3498,
+      "margin_cents": 3141
+     },
+     {
+      "code": "BEN10",
+      "what": "Black beans, #10 can, 6 ct",
+      "qty": 3,
+      "price_cents": 3305,
+      "cost_cents": 2544,
+      "margin_cents": 2283
+     }
+    ]
+   },
+   {
+    "when": "2026-11-09",
+    "sales_cents": 65020,
+    "margin_cents": 14988,
+    "lines": [
+     {
+      "code": "SAL04",
+      "what": "Salsa, 1 gal, 4 ct",
+      "qty": 3,
+      "price_cents": 5235,
+      "cost_cents": 4028,
+      "margin_cents": 3621
+     },
+     {
+      "code": "TOR12",
+      "what": "Flour tortillas, 12 in, 120 ct",
+      "qty": 3,
+      "price_cents": 3995,
+      "cost_cents": 3074,
+      "margin_cents": 2763
+     },
+     {
+      "code": "POT50",
+      "what": "Russet potatoes, 50 lb",
+      "qty": 4,
+      "price_cents": 3445,
+      "cost_cents": 2650,
+      "margin_cents": 3180
+     },
+     {
+      "code": "EGG15",
+      "what": "Eggs, 15 dozen",
+      "qty": 3,
+      "price_cents": 4545,
+      "cost_cents": 3498,
+      "margin_cents": 3141
+     },
+     {
+      "code": "BEN10",
+      "what": "Black beans, #10 can, 6 ct",
+      "qty": 3,
+      "price_cents": 3305,
+      "cost_cents": 2544,
+      "margin_cents": 2283
+     }
+    ]
+   },
+   {
+    "when": "2026-11-16",
+    "sales_cents": 65020,
+    "margin_cents": 14988,
+    "lines": [
+     {
+      "code": "SAL04",
+      "what": "Salsa, 1 gal, 4 ct",
+      "qty": 3,
+      "price_cents": 5235,
+      "cost_cents": 4028,
+      "margin_cents": 3621
+     },
+     {
+      "code": "TOR12",
+      "what": "Flour tortillas, 12 in, 120 ct",
+      "qty": 3,
+      "price_cents": 3995,
+      "cost_cents": 3074,
+      "margin_cents": 2763
+     },
+     {
+      "code": "POT50",
+      "what": "Russet potatoes, 50 lb",
+      "qty": 4,
+      "price_cents": 3445,
+      "cost_cents": 2650,
+      "margin_cents": 3180
+     },
+     {
+      "code": "EGG15",
+      "what": "Eggs, 15 dozen",
+      "qty": 3,
+      "price_cents": 4545,
+      "cost_cents": 3498,
+      "margin_cents": 3141
+     },
+     {
+      "code": "BEN10",
+      "what": "Black beans, #10 can, 6 ct",
+      "qty": 3,
+      "price_cents": 3305,
+      "cost_cents": 2544,
+      "margin_cents": 2283
+     }
+    ]
+   },
+   {
+    "when": "2026-11-23",
+    "sales_cents": 61025,
+    "margin_cents": 14067,
+    "lines": [
+     {
+      "code": "SAL04",
+      "what": "Salsa, 1 gal, 4 ct",
+      "qty": 3,
+      "price_cents": 5235,
+      "cost_cents": 4028,
+      "margin_cents": 3621
+     },
+     {
+      "code": "TOR12",
+      "what": "Flour tortillas, 12 in, 120 ct",
+      "qty": 2,
+      "price_cents": 3995,
+      "cost_cents": 3074,
+      "margin_cents": 1842
+     },
+     {
+      "code": "POT50",
+      "what": "Russet potatoes, 50 lb",
+      "qty": 4,
+      "price_cents": 3445,
+      "cost_cents": 2650,
+      "margin_cents": 3180
+     },
+     {
+      "code": "EGG15",
+      "what": "Eggs, 15 dozen",
+      "qty": 3,
+      "price_cents": 4545,
+      "cost_cents": 3498,
+      "margin_cents": 3141
+     },
+     {
+      "code": "BEN10",
+      "what": "Black beans, #10 can, 6 ct",
+      "qty": 3,
+      "price_cents": 3305,
+      "cost_cents": 2544,
+      "margin_cents": 2283
+     }
+    ]
+   },
+   {
+    "when": "2026-11-30",
+    "sales_cents": 57720,
+    "margin_cents": 13306,
+    "lines": [
+     {
+      "code": "SAL04",
+      "what": "Salsa, 1 gal, 4 ct",
+      "qty": 3,
+      "price_cents": 5235,
+      "cost_cents": 4028,
+      "margin_cents": 3621
+     },
+     {
+      "code": "TOR12",
+      "what": "Flour tortillas, 12 in, 120 ct",
+      "qty": 2,
+      "price_cents": 3995,
+      "cost_cents": 3074,
+      "margin_cents": 1842
+     },
+     {
+      "code": "POT50",
+      "what": "Russet potatoes, 50 lb",
+      "qty": 4,
+      "price_cents": 3445,
+      "cost_cents": 2650,
+      "margin_cents": 3180
+     },
+     {
+      "code": "EGG15",
+      "what": "Eggs, 15 dozen",
+      "qty": 3,
+      "price_cents": 4545,
+      "cost_cents": 3498,
+      "margin_cents": 3141
+     },
+     {
+      "code": "BEN10",
+      "what": "Black beans, #10 can, 6 ct",
+      "qty": 2,
+      "price_cents": 3305,
+      "cost_cents": 2544,
+      "margin_cents": 1522
+     }
+    ]
+   }
+  ],
+  "short": 0,
+  "shortfall_cents": 0,
+  "median_margin_cents": 14988,
+  "min_margin_cents": 13306,
+  "margin_share": 0.2305176969157925,
+  "year": {
+   "deliveries": 53,
+   "sales_cents": 3327700,
+   "margin_cents": 761834,
+   "drive_cents": 139920
+  },
+  "find": null,
+  "house": null
+ },
+ "book": [
+  {
+   "name": "Irving Family Restaurant",
+   "drive_minutes": 18,
+   "delivery_cents": 3960,
+   "median_margin_cents": 54547,
+   "after_cents": 50587,
+   "short": 0
+  },
+  {
+   "name": "Las Colinas Lunch Box",
+   "drive_minutes": 19,
+   "delivery_cents": 4180,
+   "median_margin_cents": 53323,
+   "after_cents": 49143,
+   "short": 0
+  },
+  {
+   "name": "Plano Station Grill",
+   "drive_minutes": 21,
+   "delivery_cents": 4620,
+   "median_margin_cents": 51571,
+   "after_cents": 46951,
+   "short": 0
+  },
+  {
+   "name": "Arlington Ballpark Eats",
+   "drive_minutes": 33,
+   "delivery_cents": 7260,
+   "median_margin_cents": 53779.5,
+   "after_cents": 46519.5,
+   "short": 0
+  },
+  {
+   "name": "Design District Diner",
+   "drive_minutes": 9,
+   "delivery_cents": 1980,
+   "median_margin_cents": 48232,
+   "after_cents": 46252,
+   "short": 0
+  },
+  {
+   "name": "Garland Road Tex-Mex",
+   "drive_minutes": 16,
+   "delivery_cents": 3520,
+   "median_margin_cents": 49459.5,
+   "after_cents": 45939.5,
+   "short": 0
+  },
+  {
+   "name": "White Rock Grill",
+   "drive_minutes": 15,
+   "delivery_cents": 3300,
+   "median_margin_cents": 45283,
+   "after_cents": 41983,
+   "short": 0
+  },
+  {
+   "name": "Acme Foods",
+   "drive_minutes": 18,
+   "delivery_cents": 3960,
+   "median_margin_cents": 45474,
+   "after_cents": 41514,
+   "short": 0
+  },
+  {
+   "name": "Sachse Coffee House",
+   "drive_minutes": 9,
+   "delivery_cents": 1980,
+   "median_margin_cents": 39899,
+   "after_cents": 37919,
+   "short": 0
+  },
+  {
+   "name": "Duncanville Chicken Shack",
+   "drive_minutes": 29,
+   "delivery_cents": 6380,
+   "median_margin_cents": 43687.5,
+   "after_cents": 37307.5,
+   "short": 0
+  },
+  {
+   "name": "Addison Sandwich Co",
+   "drive_minutes": 10,
+   "delivery_cents": 2200,
+   "median_margin_cents": 38489,
+   "after_cents": 36289,
+   "short": 0
+  },
+  {
+   "name": "Wylie Main Street Diner",
+   "drive_minutes": 28,
+   "delivery_cents": 6160,
+   "median_margin_cents": 41540.5,
+   "after_cents": 35380.5,
+   "short": 0
+  },
+  {
+   "name": "Farmers Branch Taqueria",
+   "drive_minutes": 18,
+   "delivery_cents": 3960,
+   "median_margin_cents": 38578.5,
+   "after_cents": 34618.5,
+   "short": 0
+  },
+  {
+   "name": "Grand Prairie Grill",
+   "drive_minutes": 35,
+   "delivery_cents": 7700,
+   "median_margin_cents": 41762.5,
+   "after_cents": 34062.5,
+   "short": 0
+  },
+  {
+   "name": "Lower Greenville Pizza",
+   "drive_minutes": 18,
+   "delivery_cents": 3960,
+   "median_margin_cents": 35953.5,
+   "after_cents": 31993.5,
+   "short": 0
+  },
+  {
+   "name": "Lancaster Soul Food",
+   "drive_minutes": 32,
+   "delivery_cents": 7040,
+   "median_margin_cents": 37739.5,
+   "after_cents": 30699.5,
+   "short": 0
+  },
+  {
+   "name": "Trinity Groves Noodle House",
+   "drive_minutes": 29,
+   "delivery_cents": 6380,
+   "median_margin_cents": 36526,
+   "after_cents": 30146,
+   "short": 0
+  },
+  {
+   "name": "Cedar Springs Kitchen",
+   "drive_minutes": 29,
+   "delivery_cents": 6380,
+   "median_margin_cents": 35895.5,
+   "after_cents": 29515.5,
+   "short": 0
+  },
+  {
+   "name": "Blue Door Catering",
+   "drive_minutes": 25,
+   "delivery_cents": 5500,
+   "median_margin_cents": 34480,
+   "after_cents": 28980,
+   "short": 0
+  },
+  {
+   "name": "Mesquite Smokehouse",
+   "drive_minutes": 26,
+   "delivery_cents": 5720,
+   "median_margin_cents": 31130.5,
+   "after_cents": 25410.5,
+   "short": 0
+  },
+  {
+   "name": "Elm Fork Barbecue",
+   "drive_minutes": 21,
+   "delivery_cents": 4620,
+   "median_margin_cents": 29750.5,
+   "after_cents": 25130.5,
+   "short": 0
+  },
+  {
+   "name": "Richardson Pho",
+   "drive_minutes": 8,
+   "delivery_cents": 1760,
+   "median_margin_cents": 26406.5,
+   "after_cents": 24646.5,
+   "short": 0
+  },
+  {
+   "name": "Lakewood Burger Bar",
+   "drive_minutes": 20,
+   "delivery_cents": 4400,
+   "median_margin_cents": 24443.5,
+   "after_cents": 20043.5,
+   "short": 0
+  },
+  {
+   "name": "Preston Hollow Catering",
+   "drive_minutes": 29,
+   "delivery_cents": 6380,
+   "median_margin_cents": 25954,
+   "after_cents": 19574,
+   "short": 0
+  },
+  {
+   "name": "Knox Street Café",
+   "drive_minutes": 28,
+   "delivery_cents": 6160,
+   "median_margin_cents": 25372,
+   "after_cents": 19212,
+   "short": 0
+  },
+  {
+   "name": "Carrollton Kolache",
+   "drive_minutes": 11,
+   "delivery_cents": 2420,
+   "median_margin_cents": 20645.5,
+   "after_cents": 18225.5,
+   "short": 0
+  },
+  {
+   "name": "Northside Grill",
+   "drive_minutes": 16,
+   "delivery_cents": 3520,
+   "median_margin_cents": 21397,
+   "after_cents": 17877,
+   "short": 0
+  },
+  {
+   "name": "Bishop Arts Bistro",
+   "drive_minutes": 19,
+   "delivery_cents": 4180,
+   "median_margin_cents": 21745,
+   "after_cents": 17565,
+   "short": 0
+  },
+  {
+   "name": "Marigold Café",
+   "drive_minutes": 15,
+   "delivery_cents": 3300,
+   "median_margin_cents": 17034.5,
+   "after_cents": 13734.5,
+   "short": 0
+  },
+  {
+   "name": "Joe's Diner",
+   "drive_minutes": 12,
+   "delivery_cents": 2640,
+   "median_margin_cents": 14988,
+   "after_cents": 12348,
+   "short": 0
+  },
+  {
+   "name": "Cedar Hill Café",
+   "drive_minutes": 23,
+   "delivery_cents": 5060,
+   "median_margin_cents": 16188,
+   "after_cents": 11128,
+   "short": 0
+  },
+  {
+   "name": "Oak Lawn Deli",
+   "drive_minutes": 31,
+   "delivery_cents": 6820,
+   "median_margin_cents": 17843.5,
+   "after_cents": 11023.5,
+   "short": 0
+  },
+  {
+   "name": "Greenville Avenue Tacos",
+   "drive_minutes": 21,
+   "delivery_cents": 4620,
+   "median_margin_cents": 15051,
+   "after_cents": 10431,
+   "short": 0
+  },
+  {
+   "name": "Cedar Creek Café",
+   "drive_minutes": 22,
+   "delivery_cents": 4840,
+   "median_margin_cents": 15205.5,
+   "after_cents": 10365.5,
+   "short": 0
+  },
+  {
+   "name": "Uptown Breakfast Club",
+   "drive_minutes": 12,
+   "delivery_cents": 2640,
+   "median_margin_cents": 12884,
+   "after_cents": 10244,
+   "short": 0
+  },
+  {
+   "name": "Trinity Taqueria",
+   "drive_minutes": 14,
+   "delivery_cents": 3080,
+   "median_margin_cents": 12858.5,
+   "after_cents": 9778.5,
+   "short": 0
+  },
+  {
+   "name": "Pecan Street Kitchen",
+   "drive_minutes": 20,
+   "delivery_cents": 4400,
+   "median_margin_cents": 14025,
+   "after_cents": 9625,
+   "short": 0
+  },
+  {
+   "name": "Lakeview Snack Bar",
+   "drive_minutes": 40,
+   "delivery_cents": 8800,
+   "median_margin_cents": 1396,
+   "after_cents": -7404,
+   "short": 6
+  },
+  {
+   "name": "Rowlett Bait & Grill",
+   "drive_minutes": 41,
+   "delivery_cents": 9020,
+   "median_margin_cents": 1396,
+   "after_cents": -7624,
+   "short": 6
+  }
+ ],
+ "total": {
+  "low_cents": 391700,
+  "high_cents": 783500
+ },
+ "pays": {
+  "units": 13,
+  "order_cents": 39390,
+  "unit_margin_cents": 698,
+  "dollars_cents": 38200.57306590258,
+  "code": "FLR50",
+  "what": "Flour, 50 lb bag",
+  "price_cents": 3030,
+  "cost_cents": 2332
+ },
+ "fee": {
+  "lakeview_cents": 7404,
+  "rowlett_cents": 7624
+ },
+ "fortnight": {
+  "margin_cents": 2792,
+  "after_cents": -6008
+ },
+ "measured": {
+  "as_if": "2026-10-31",
+  "account": "Lakeview Snack Bar",
+  "deliveries": 5,
+  "cents": -5289,
+  "says": "After its deliveries, Lakeview Snack Bar cost you $370 in the 30 days since the call, against costing you $317 in a usual 30 days.",
+  "credited_cents": 0,
+  "landed": false,
+  "band_cents": [
+   16083,
+   32166
+  ]
+ },
+ "example": {
+  "accounts": [
+   "Lakeview Snack Bar",
+   "Rowlett Bait & Grill",
+   "Joe's Diner"
+  ],
+  "codes": [
+   "BEN10",
+   "EGG15",
+   "FLR50",
+   "POT50",
+   "SAL04",
+   "TOR12"
+  ]
+ }
+}

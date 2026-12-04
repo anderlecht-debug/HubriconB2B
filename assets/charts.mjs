@@ -982,3 +982,88 @@ export function priceGapSVG(p, opts) {
     (endRef > endMine ? ` By the file's last day it is ${money(endRef - endMine)} ${p.unit} behind.` : "");
   return frame(w, h, "price", { id: `${id}-t`, text: `${p.who}'s price for ${p.product}, against ${p.refLabel.toLowerCase()}` }, { id: `${id}-d`, text: desc }, body);
 }
+
+// ---------------------------------------------------------------- The Small Drop
+
+/**
+ * One account's last deliveries (The Small Drop): a bar for each, as tall as the margin the drop earned,
+ * in ink; the cost of the drive to it as a blue line across them; and on every drop that earned less than
+ * the drive, the shortfall between its bar and the line, blue, the leak. p: { who, drops: [{ when, margin_cents }],
+ * delivery_cents }.
+ */
+export function dropsSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const money = (c) => `$${(c / 100).toFixed(2)}`;
+  const hiC = Math.max(p.delivery_cents, ...p.drops.map((d) => d.margin_cents));
+  const yt = niceTicks(0, (hiC * 1.18) / 100, 4);
+  const top = Math.max(yt[yt.length - 1], (hiC * 1.18) / 100);
+  const base = h - m.b, Y = scale(0, top, base, m.t);
+  const Yc = (c) => Y(c / 100);
+  const n = p.drops.length, slot = (w - m.l - m.r) / n, bw = Math.min(narrow ? 30 : 56, slot * 0.56);
+  const cx = (i) => m.l + slot * (i + 0.5);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">$${t}</text>`;
+  }
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${base}" y2="${base}"/>`;
+  let band = "";
+  p.drops.forEach((d, i) => {
+    const x = cx(i) - bw / 2;
+    body += `<rect class="ink fade" style="--after:${i * 90}ms" x="${r1(x)}" y="${r1(Yc(d.margin_cents))}" width="${r1(bw)}" height="${r1(base - Yc(d.margin_cents))}"/>`;
+    if (d.margin_cents < p.delivery_cents) band += `<rect class="gap-band" x="${r1(x)}" y="${r1(Yc(p.delivery_cents))}" width="${r1(bw)}" height="${r1(Yc(d.margin_cents) - Yc(p.delivery_cents))}"/>`;
+    const day = `${MON[+d.when.slice(5, 7) - 1]} ${+d.when.slice(8)}`;
+    body += `<text x="${r1(cx(i))}" y="${base + font + 8}" font-size="${font}" text-anchor="middle">${narrow ? +d.when.slice(8) : day}</text>`;
+  });
+  const after = n * 90 + 200;
+  body += `<g class="fade" style="--after:${after}ms">${band}</g>`;
+  body += `<g class="fade" style="--after:${after}ms"><line class="leak" x1="${m.l}" x2="${w - m.r}" y1="${r1(Yc(p.delivery_cents))}" y2="${r1(Yc(p.delivery_cents))}"/>`;
+  body += `<text class="leak-text halo" x="${w - m.r}" y="${r1(Yc(p.delivery_cents) - 8)}" font-size="${font}" text-anchor="end">The drive, ${money(p.delivery_cents)}</text></g>`;
+  const first = p.drops[0];
+  body += `<text class="ink fade halo" style="--after:${after}ms" x="${r1(cx(0) - bw / 2)}" y="${r1(Yc(first.margin_cents) - 8)}" font-size="${font}">${narrow ? "" : "Each drop earned "}${money(first.margin_cents)}</text>`;
+  if (narrow) body += `<text x="${r1(m.l)}" y="${h - 2}" font-size="${font}">${MON[+first.when.slice(5, 7) - 1]} to ${MON[+p.drops.at(-1).when.slice(5, 7) - 1]}</text>`;
+  const short = p.drops.filter((d) => d.margin_cents < p.delivery_cents).length;
+  const desc = `${p.who}'s last ${n} deliveries, ${first.when} to ${p.drops.at(-1).when}: each earned ${p.drops.map((d) => money(d.margin_cents)).join(", ")} of margin, ` +
+    `against ${money(p.delivery_cents)} for the drive. ${short} of ${n} earned less than the drive cost.`;
+  return frame(w, h, "drops", { id: `${id}-t`, text: `${p.who}'s last ${n} deliveries: what each earned, against what the drive cost` }, { id: `${id}-d`, text: desc }, body);
+}
+
+/**
+ * Every account's usual drop, after the drive (The Small Drop): a bar for each account, ranked, as tall as
+ * the middle margin of its last deliveries less what the drive to it costs. Above the line in ink; under it,
+ * the accounts whose drops cost more than they earn, in blue, named. p: { accounts: [{ name, after_cents }] },
+ * largest first.
+ */
+export function bookSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const money = (c) => `${c < 0 ? "−" : ""}$${Math.abs(Math.round(c / 100)).toLocaleString("en-US")}`;
+  const vals = p.accounts.map((a) => a.after_cents / 100);
+  const lo = Math.min(0, ...vals) * 1.6, hi = Math.max(...vals) * 1.05;
+  const yt = niceTicks(lo, hi, narrow ? 3 : 4);
+  const Y = scale(Math.min(lo, yt[0]), Math.max(hi, yt[yt.length - 1]), h - m.b, m.t);
+  const n = p.accounts.length, slot = (w - m.l - m.r) / n, bw = Math.max(2, slot * 0.7);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${t < 0 ? "−" : ""}$${Math.abs(t).toLocaleString("en-US")}</text>`;
+  }
+  const zero = Y(0);
+  const under = [];
+  p.accounts.forEach((a, i) => {
+    const v = a.after_cents / 100, x = m.l + slot * i + (slot - bw) / 2;
+    const y = Math.min(Y(v), zero), hgt = Math.abs(Y(v) - zero);
+    body += `<rect class="${v < 0 ? "bar-leak" : "ink"} fade" style="--after:${i * 25}ms" x="${r1(x)}" y="${r1(y)}" width="${r1(bw)}" height="${r1(Math.max(1, hgt))}"/>`;
+    if (v < 0) under.push({ a, x: x + bw, y: Y(v) });
+  });
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${r1(zero)}" y2="${r1(zero)}"/>`;
+  const after = n * 25 + 200;
+  under.forEach((u, k) => {
+    const y = r1(u.y + (k - under.length + 1) * (font + 4) + font / 2 - 2);
+    body += `<text class="leak-text halo fade" style="--after:${after}ms" x="${r1(u.x - bw - 6)}" y="${y}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${esc(u.a.name)}, ${money(u.a.after_cents)}</text>`;
+  });
+  body += `<text class="fade" style="--after:${after}ms" x="${m.l + 4}" y="${h - m.b + font + 8}" font-size="${font}">${narrow ? "Each bar is one account" : "Each bar is one account, from the most a drop earns after its drive to the least"}</text>`;
+  const desc = `${n} accounts, each one's usual drop after the drive: from ${money(p.accounts[0].after_cents)} for ${p.accounts[0].name} down to ` +
+    `${money(p.accounts.at(-1).after_cents)} for ${p.accounts.at(-1).name}. ${under.length} cost more to deliver to than their drops earn: ${under.map((u) => `${u.a.name}, ${money(u.a.after_cents)}`).join("; ")}.`;
+  return frame(w, h, "book", { id: `${id}-t`, text: `What a usual drop earns after its drive, for every account` }, { id: `${id}-d`, text: desc }, body);
+}

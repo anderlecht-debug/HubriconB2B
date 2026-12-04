@@ -2,6 +2,28 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 14d built · The Small Drop, the third distributor course
+Verified: scripts/learn/small-drop.test.mjs 6 pass; npm test 1016 pass, 0 fail, 3 skipped. Eight lessons, each asking
+  one question, run Henderson Supply's invented invoice lines, supplier bills and drive times through Hubris's own
+  small-drop rule (lib/defense.js: a drop is short when its margin, at each line's cost that day, is under the drive
+  there and back at $1.10 a minute; three short in the last six is a small drop). Lakeview Snack Bar (40 minutes away,
+  $88.00 a drive) and Rowlett Bait & Grill (41 minutes, $90.20) each take two bags of flour a week that earn $13.96, so
+  every one of their last six drops is short; they are worth $1,930 to $3,860 and $1,987 to $3,975 a year, $3,917 to
+  $7,835 together, and last year their drops cost $3,940 and $4,011 more than they earned. Joe's Diner, 12 minutes away,
+  earns $133.06 or more on every drop. Lesson 6 sizes the order that pays for its stop (13 bags, $393.90; $382.01 in
+  sales at Lakeview's margin share) and the fee that closes the gap ($74.04). Lesson 8 shows the house rule (the call
+  is Coming up for 24 hours, since Lakeview is not in the top five), the call Hubris makes and how it is judged, by
+  running Hubris's own measure on the file's last 30 days as if a call had gone out on October 31: it credits $0 and the
+  page says no call was made. Every figure is a fill from data/learn-small-drop.json, the script checks every account
+  in the book against defense() and findAll before it writes, and every chart, table and worked box says "An invented
+  example". The worksheet (learn/files/hubricon-small-drop.xlsx, Excel 2010 functions only) was recalculated with the
+  formulas package and agrees with Hubris on every drive, delivery date, margin, count, shortfall, state, worth and
+  margin share checked, and on the course's smallest order that pays; its stamp fails the test if the sheet, its
+  generator, the example or the fixtures change. The new charts (dropsSVG, bookSVG) draw what a drop earned in ink
+  and the shortfall in blue. The course ends, after lesson 8 only, with the same close as The Account Rhythm. Stills:
+  docs/review/sd-course-desktop.png, sd-course-phone.png, sd-lesson-desktop.png, sd-lesson-phone.png
+Next: the next distributor course, The Slow Payer
+
 2026-12-04 · 14c built · The Stale Price, the second distributor course
 Verified: scripts/learn/stale-price.test.mjs 6 pass; npm test 1008 pass, 0 fail, 3 skipped. Eight lessons, each asking
   one question, run Henderson Supply's invented invoice lines and supplier bills through Hubris's own two rules (the

@@ -1,0 +1,114 @@
+{
+  "file": "learn/files/hubricon-small-drop.xlsx",
+  "file_sha256": "880b8f1992f55e983545c25416ac03d00e578492c0b49ad966cf127176fcd7e1",
+  "generator_sha256": "7447cc0ebfe1e2858f523b0eddc5652bd8642043731befc35bae9729f70088bc",
+  "data_sha256": "d897f8cc3dfb9c2f949e8e22e51e03e341f50dea733bead738553363bdc49487",
+  "fixtures_sha256": {
+    "invoices": "f20e6f2b20e952675cca57c01f157d4bafc76fb3321997514c388a2523e34b50",
+    "bills": "11e1d992947f9059133ae407df26d00931f622595bb833b1b7ce76817ca175c1",
+    "setup": "2d3465d0a340d5381f8186935f5428c1c86d5cc2d09fa2a272be2053865d75e9"
+  },
+  "rules": {
+    "of": 6,
+    "under": 3,
+    "per_minute_usd": 1.1,
+    "round_trip": true,
+    "worth": [
+      0.5,
+      1
+    ],
+    "measure_days": 30,
+    "stop_hours": 24,
+    "house_raise_pct": 5,
+    "house_top": 5
+  },
+  "checked": {
+    "Lakeview Snack Bar": {
+      "drive": 88.0,
+      "deliveries": 79.0,
+      "gap": 7.0,
+      "per_year": 52.142857142857146,
+      "dates": [
+        46356,
+        46349,
+        46342,
+        46335,
+        46328,
+        46321
+      ],
+      "margins": [
+        13.96,
+        13.96,
+        13.96,
+        13.96,
+        13.96,
+        13.96
+      ],
+      "short": 6,
+      "shortfall": 74.04,
+      "state": "Small drop",
+      "low": 1930.0,
+      "high": 3860.0,
+      "share": 0.2303630363036304,
+      "pays": 382.00573065902574
+    },
+    "Rowlett Bait & Grill": {
+      "drive": 90.2,
+      "deliveries": 79.0,
+      "gap": 7.0,
+      "per_year": 52.142857142857146,
+      "dates": [
+        46356,
+        46349,
+        46342,
+        46335,
+        46328,
+        46321
+      ],
+      "margins": [
+        13.96,
+        13.96,
+        13.96,
+        13.96,
+        13.96,
+        13.96
+      ],
+      "short": 6,
+      "shortfall": 76.24000000000001,
+      "state": "Small drop",
+      "low": 1987.0,
+      "high": 3975.0,
+      "share": 0.2303630363036304,
+      "pays": 391.5558739255014
+    },
+    "Joe's Diner": {
+      "drive": 26.4,
+      "deliveries": 79.0,
+      "gap": 7.0,
+      "per_year": 52.142857142857146,
+      "dates": [
+        46356,
+        46349,
+        46342,
+        46335,
+        46328,
+        46321
+      ],
+      "margins": [
+        133.06000000000003,
+        140.67000000000002,
+        149.88000000000002,
+        149.88000000000002,
+        157.83000000000004,
+        149.88000000000002
+      ],
+      "short": 0,
+      "shortfall": 0,
+      "state": "Pays its way",
+      "low": "",
+      "high": "",
+      "share": 0.2305176969157925,
+      "pays": 114.52482977757603
+    }
+  }
+}
