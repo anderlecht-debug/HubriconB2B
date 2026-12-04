@@ -1,0 +1,176 @@
+"""The nightly refill (SPEC 13.1, "Never run dry"): pull new businesses, check each website against the
+criteria, remove duplicates, find the competitor, and add at least 300.
+
+    refill(store, metro, sources, get, resolve, now, want=300) -> report
+    competitor_for(lead, pool) -> (name, fact, url) or None
+    buffer_days(store, metro) -> days of new leads at 300 a day
+
+A source is (name, next) where next(cursor) -> (businesses, cursor, exhausted); the pass takes them in
+order and stops once `want` leads are added. Every business read is written, qualified or not, so no
+night reads one twice. A lead's competitor is the biggest business of the same kind in the same metro
+that the engine has read, with one true fact from that business's own website; a lead whose kind has
+no such business yet waits ("no local competitor read yet") and is matched on a later night.
+"""
+
+from __future__ import annotations
+
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+
+from .criteria import qualify
+from .store import digits, namecity
+from .website import find_site, read_site, resolves
+
+PER_DAY = 300
+WAITING = "no local competitor read yet"
+DUPLICATE = "a duplicate of a business already read"
+
+
+def competitor_for(lead: dict, pool: list[dict]):
+    """The biggest business of the same kind in the same metro, with a fact from its own site; the one
+    taking orders through an app before another of the same size."""
+    same = [b for b in pool if b.get("fact") and b.get("category") == lead.get("category")
+            and b.get("source_key") != lead.get("source_key")
+            and not (b.get("domain") and b.get("domain") == lead.get("domain"))
+            and namecity(b.get("business"), "") != namecity(lead.get("business"), "")]
+    if not same:
+        return None
+    b = min(same, key=lambda x: (-(x.get("employees") or 0), "through" not in x["fact"], (x.get("business") or "").lower()))
+    return b["business"], b["fact"], b.get("website")
+
+
+def _priority(row: dict) -> int:
+    """Answer-rate proxies (SPEC 13.1): the owner's own line and an owner-run business first."""
+    return (2 if row.get("owner_name") else 0) + (2 if row.get("phone_kind") == "direct" else 0) + (1 if row.get("ordering_app") else 0)
+
+
+def read_business(b: dict, metro: dict, get, resolve, at: str) -> dict:
+    b = {k: v for k, v in b.items() if k != "_pos"}
+    url = find_site(get, b, resolve)
+    site = read_site(get, url) if url else None
+    q = qualify(b, site)
+    owner = (site or {}).get("owner") or b.get("owner")
+    phone = digits(b.get("phone")) or (site or {}).get("phone")
+    row = {
+        "source_key": b["source_key"], "source": b["source"], "metro": metro["key"], "tz": metro["tz"],
+        "business": b["name"], "legal_name": b.get("legal_name"), "owner_name": owner,
+        "owner_first": owner.split()[0] if owner else None,
+        "phone": phone, "phone_kind": ("main" if digits(b.get("phone")) else (site or {}).get("phone_kind")) if phone else None,
+        "city": b.get("city"), "state": b.get("state") or metro["state"], "naics": b.get("naics"),
+        "category": q["category"], "sells": q["sells"], "employees": b.get("employees") or (site or {}).get("employees"),
+        "website": (site or {}).get("url"), "domain": (site or {}).get("domain"), "ordering_app": q["app"],
+        "fact": q["fact"], "why": q["why"], "qualified": q["ok"], "out_reason": q["out"], "read_at": at,
+    }
+    if row["qualified"] and not phone:
+        row["qualified"], row["out_reason"] = False, "no published phone"
+    return row
+
+
+def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | None = None, want: int = PER_DAY,
+           max_reads: int = 6000, deadline_s: float | None = None, clock=time.monotonic, log=print,
+           workers: int = 1) -> dict:
+    at = (now or datetime.now(timezone.utc)).isoformat()
+    start = clock()
+    known, suppressed = store.known(metro["key"]), store.suppressed_phones()
+    pool = store.pool(metro["key"])
+    added, read, dup = [], [], 0
+
+    def full():
+        return len(added) >= want or len(read) >= max_reads or (deadline_s is not None and clock() - start > deadline_s)
+
+    def take(row):
+        nonlocal dup
+        if row["qualified"] and row["phone"] in suppressed:
+            row["qualified"], row["out_reason"] = False, "on the do-not-call list"
+        if (row["domain"] and row["domain"] in known["domains"]) or (row["qualified"] and row["phone"] in known["phones"]):
+            # kept, so no later night reads it again, but never offered
+            row["qualified"], row["out_reason"], row["fact"] = False, DUPLICATE, None
+            read.append(row)
+            dup += 1
+            return
+        if row["domain"]:
+            known["domains"].add(row["domain"])
+        if row["qualified"]:
+            known["phones"].add(row["phone"])
+        read.append(row)
+        pool.append(row)
+        if row["qualified"]:
+            added.append(row)
+
+    for name, nxt in sources:
+        cursor, exhausted = store.cursor(name, metro["key"]), False
+        while not full() and not exhausted:
+            prev = cursor
+            batch, cursor, exhausted = nxt(cursor)
+            fresh_batch, stopped_at = [], None
+            for pos, b in enumerate(batch):
+                b = {**b, "_pos": pos}
+                key_nc = namecity(b.get("name"), b.get("city"))
+                if b["source_key"] in known["keys"] or key_nc in known["names"]:
+                    dup += 1
+                    continue
+                known["keys"].add(b["source_key"])
+                known["names"].add(key_nc)
+                fresh_batch.append(b)
+            # each business's website is read in parallel (each host keeps its own pace); the checks
+            # against what is already known run in order, so the result is the same as one at a time
+            for i in range(0, len(fresh_batch), max(workers, 1) * 4):
+                if full():
+                    stopped_at = fresh_batch[i]["_pos"]
+                    break
+                chunk = fresh_batch[i:i + max(workers, 1) * 4]
+                if workers > 1:
+                    with ThreadPoolExecutor(max_workers=workers) as pool_ex:
+                        rows = list(pool_ex.map(lambda b: read_business(b, metro, get, resolve, at), chunk))
+                else:
+                    rows = [read_business(b, metro, get, resolve, at) for b in chunk]
+                for row in rows:
+                    take(row)
+            if stopped_at is not None and isinstance(cursor, int):
+                # the night ended inside this page: the next one starts at the first business not read
+                cursor, exhausted = int(prev or 0) + stopped_at, False
+                for b in fresh_batch:
+                    if b["_pos"] >= stopped_at:
+                        known["keys"].discard(b["source_key"])
+            # an exhausted source starts over on its next night: only permits it has not read are new
+            store.set_cursor(name, metro["key"], 0 if exhausted and isinstance(cursor, int) else cursor)
+        if full():
+            break
+
+    # each lead's competitor, from everything read in this metro; leads still waiting from earlier nights too
+    fresh = {id(r) for r in read}
+    waiting = [r for r in pool if not r.get("qualified") and r.get("out_reason") == WAITING and id(r) not in fresh]
+    was_waiting = {id(r) for r in waiting}
+    matched = []
+    for row in added + waiting:
+        c = competitor_for(row, pool)
+        if c:
+            row["competitor"], row["competitor_fact"], row["competitor_url"] = c
+            row["qualified"], row["out_reason"] = True, None
+            row["priority"] = _priority(row)
+            if id(row) in was_waiting:
+                matched.append(row)
+        else:
+            row["qualified"], row["out_reason"] = False, WAITING
+    for row in read:
+        row.setdefault("competitor", None)
+        row.setdefault("competitor_fact", None)
+        row.setdefault("competitor_url", None)
+        row.setdefault("priority", _priority(row) if row["qualified"] else 0)
+    store.write(read)
+    for r in matched:
+        store.update(r["source_key"], {k: r[k] for k in ("competitor", "competitor_fact", "competitor_url", "qualified", "out_reason", "priority")})
+    new_leads = [r for r in added if r["qualified"]] + matched
+    out_after = Counter(r["out_reason"] for r in read if not r["qualified"] and r["out_reason"] != DUPLICATE)
+    report = {"metro": metro["key"], "read": len(read), "added": len(new_leads), "duplicates": dup,
+              "out": dict(out_after.most_common()), "buffer": store.buffer(metro["key"]),
+              "buffer_days": round(store.buffer(metro["key"]) / PER_DAY, 1)}
+    log(f"{metro['name']}: read {report['read']}, added {report['added']} leads, {dup} duplicates skipped; "
+        f"buffer {report['buffer']} leads, {report['buffer_days']} days.")
+    return report
+
+
+def buffer_days(store, metro_key: str) -> float:
+    return round(store.buffer(metro_key) / PER_DAY, 1)

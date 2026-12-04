@@ -2,6 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 9a passing · The list engine
+Verified: engine/tests/test_leads.py 17 pass on an invented metro of 600 wholesale outlets in the permit
+  list's shape, each with an invented website: one night adds at least 300 qualified leads, no phone or
+  site twice, none on the do-not-call list, each with the biggest same-kind business in the metro as its
+  competitor and one fact read from that competitor's own site; a national giant, retail-only shops,
+  franchises, businesses over 200 employees and ones with no website stay off; the next night reads only
+  businesses it has not read; a lead with no competitor yet waits and is matched later; the permit query,
+  the Places cap and a directory CSV each read as they should; a guessed domain counts only when the page
+  names the business and its place; the site's direct line beats its main one. lib/forest.test.mjs: under
+  five days of buffer the Forest warns. npm test 903 pass, 0 fail
+Next: 9b, the caller dashboard and the script
+
 2026-12-04 · 8c passing, and with it 8 · Push to Hagen
 Verified: lib/founder_push.test.mjs 7 pass on an invented book of three clients on a fixed day (the
   seven alerts of the last two days are built from rows that already exist: a Meet booked, a card saved,

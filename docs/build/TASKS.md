@@ -295,7 +295,34 @@ Status: failing
 Spec: section 13
 Checks:
 - [ ] Section 13's "Done means" list is true
-Notes: start from `lib/call_log.js` on `auto/2026-11-30-call-log-want`.
+Notes: start from `lib/call_log.js` on `auto/2026-11-30-call-log-want`. Split on 2026-12-04 into 9a (the list
+engine), 9b (the caller dashboard and the script) and 9c (Meet booked), one piece a pull request. It passes
+when all three do.
+
+## 9a. The list engine
+Status: passing
+Spec: section 13.1
+Checks:
+- [x] The nightly refill adds at least 300 qualified, de-duplicated leads from a test metro, each with a competitor and its fact
+- [x] Free sources stacked (the Texas permit list, directory CSVs, Google Places inside a nightly cap); no Google Maps pages read
+- [x] A do-not-call number is never offered; the Forest warns under five days of buffer
+Notes: the test metro is invented (engine/tests/test_leads.py). The caller's warning comes with 9b, referrals and
+pickups per lead with the calls that record them.
+
+## 9b. The caller dashboard and the script
+Status: failing
+Spec: sections 13.2, 13.3, 13.4
+Checks:
+- [ ] With nobody answering, a dial, an outcome and the next lead take under 90 seconds, with no typing beyond a one-line note
+- [ ] Every script step and every objection appears word for word
+Notes:
+
+## 9c. Meet booked
+Status: failing
+Spec: section 13.2 ("Meet booked does the rest")
+Checks:
+- [ ] "Meet booked" produces the invite, the prepared message, the personalised demo and the pipeline entry
+Notes:
 
 ## 10. Website, See my numbers, booking, demo mode
 Status: failing
