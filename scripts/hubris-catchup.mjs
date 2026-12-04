@@ -9,13 +9,15 @@ import { createClient } from "@supabase/supabase-js";
 import { runAll } from "../lib/agent.js";
 import { supabaseStore } from "../lib/agent_store.js";
 import { deliverPushes } from "../lib/owner_push.js";
+import { deliverToHagen, supabaseFounderStore } from "../lib/founder_push.js";
 
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   console.error("hubris-catchup: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are needed.");
   process.exit(1);
 }
-const store = supabaseStore(createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } }));
+const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+const store = supabaseStore(db);
 const res = await runAll({ store, trigger: "catch_up" });
 for (const r of res.results) {
   console.log(r.ok ? `${r.clientId}: ${r.sealed.length} sealed, ${r.called.length} called, ${r.graded.length} graded${r.stopped ? " (another run was sealing)" : ""}`
@@ -25,4 +27,12 @@ console.log(`${res.ran} client(s) run, ${res.failed.length} failed.`);
 // every push nobody has had yet, from these runs or ones that couldn't go out before (lib/owner_push.js)
 const sent = await deliverPushes({ store, env: process.env });
 console.log(`Alerts: ${sent.pushed} pushed, ${sent.emailed} by email, ${sent.waiting} still waiting.`);
+// Hagen's own (lib/founder_push.js): a Meet booked, a card saved, a first $1,000, a broken run, the
+// ordering fallback, a pause or a cancel, from the last two days, each sent once
+try {
+  const mine = await deliverToHagen({ store: supabaseFounderStore(db), env: process.env });
+  console.log(`Hagen's alerts: ${mine.pushed} pushed, ${mine.emailed} by email, ${mine.waiting} still waiting.`);
+} catch (err) {
+  console.error(`Hagen's alerts didn't go out: ${err?.message ?? err}`);
+}
 process.exit(res.failed.length ? 1 : 0);

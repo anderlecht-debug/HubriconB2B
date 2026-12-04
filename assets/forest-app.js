@@ -2,7 +2,8 @@
 // link and a code from his authenticator app (Supabase's TOTP factor), the session stays on this
 // device, and /api/forest is asked again every 30 seconds while the page is in view, so it updates
 // without a refresh. A tree opens that client's own screens, read-only, with "Viewing as" across the top.
-import { forestPage, viewingStrip } from "/lib/forest_page.js";
+// At the foot of ALERTS, this device's push alerts go on and off (task 8c).
+import { forestPage, pushPanel, viewingStrip } from "/lib/forest_page.js";
 import { ownerPage } from "/lib/owner_page.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
@@ -123,10 +124,12 @@ function sizes() {
   return { phone, width, height: Math.round(width * (phone ? 1.9 : 0.69)) };
 }
 
-async function api(query = "") {
+async function api(query = "", body = null) {
   const s = await session();
   if (!s) return { status: 401, data: { need: "signin" } };
-  const res = await fetch(`/api/forest${query}`, { headers: { authorization: `Bearer ${s.access_token}` } });
+  const res = await fetch(`/api/forest${query}`, body
+    ? { method: "POST", headers: { authorization: `Bearer ${s.access_token}`, "content-type": "application/json" }, body: JSON.stringify(body) }
+    : { headers: { authorization: `Bearer ${s.access_token}` } });
   let data = {};
   try { data = await res.json(); } catch { /* a page, not JSON */ }
   return { status: res.status, data };
@@ -150,7 +153,8 @@ function draw() {
     return;
   }
   if (!view) return;
-  $("#app").innerHTML = forestPage(view, sizes());
+  $("#app").innerHTML = forestPage(view, { ...sizes(), push: pushState });
+  if (pushState === undefined) loadPush();
   if (query) { const f = $("[data-forest-search]"); if (f) f.value = query; filter(); }
   document.title = "The Forest · Hubricon";
 }
@@ -210,6 +214,66 @@ document.addEventListener("submit", (e) => {
 });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && here().client) { history.pushState(null, "", location.pathname); viewing = null; draw(); } });
 addEventListener("resize", () => draw());
+
+// ── this device's alerts: asked of the browser once, kept across redraws ──
+let pushKey, pushState;   // the server's VAPID key (null: push is off there), and what this browser said
+const pushable = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const iphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone();
+function keyBytes(b64) {
+  const s = atob((b64 + "=".repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(s, (c) => c.charCodeAt(0));
+}
+function showPush(said = "") {
+  const box = $("[data-push]");
+  if (!box) return;
+  box.hidden = !pushState;
+  box.innerHTML = pushState ? pushPanel(pushState) : "";
+  const out = $("[data-push-said]");
+  if (out) out.textContent = said;
+}
+async function loadPush() {
+  pushState = null;
+  if (pushKey === undefined) {
+    const { status, data } = await api("?push=1");
+    pushKey = status === 200 ? data.key ?? null : null;
+  }
+  if (!pushKey) return;
+  if (!pushable()) pushState = iphone() ? "iphone" : "unsupported";
+  else if (Notification.permission === "denied") pushState = "blocked";
+  else {
+    const reg = await navigator.serviceWorker.ready;
+    pushState = (await reg.pushManager.getSubscription()) ? "on" : "off";
+  }
+  showPush();
+}
+async function pushDo(on, button) {
+  if (button) button.disabled = true;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if (on) {
+      if ((await Notification.requestPermission()) !== "granted") { await loadPush(); return; }
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(pushKey) });
+      const { status, data } = await api("", { push: { subscription: sub.toJSON(), device: navigator.userAgentData?.platform || navigator.platform || "" } });
+      if (status !== 200) { await sub.unsubscribe(); await loadPush(); showPush(data.say ?? "Alerts didn't turn on. Try it again."); return; }
+      await loadPush();
+      showPush("Done. The next one reaches this device.");
+    } else {
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) { await api("", { push: { off: sub.endpoint } }); await sub.unsubscribe(); }
+      await loadPush();
+      showPush("Alerts are off here. With no device on, they come to your email.");
+    }
+  } catch {
+    await loadPush().catch(() => {});
+    showPush("Alerts didn't change. Try it again.");
+  }
+}
+document.addEventListener("click", (e) => {
+  const on = e.target.closest?.("[data-push-on]"), off = e.target.closest?.("[data-push-off]");
+  if (on) pushDo(true, on);
+  else if (off) pushDo(false, off);
+});
 
 // past 60 trees the forest gains a search field: it hides the trees whose names don't match, and
 // keeps doing so across the 30-second refresh
