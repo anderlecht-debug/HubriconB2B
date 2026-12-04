@@ -2430,9 +2430,12 @@ a.ow-yes { text-decoration: none; }
    phone's rail, and the answer in a lifted panel over it, every figure's file and lines beneath. */
 .ask { position: fixed; left: 72px; right: 0; bottom: 0; z-index: 4; pointer-events: none; }
 .ask > * { pointer-events: auto; }
-.ask-bar {
-  height: 56px; display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--gutter);
+.ask-row {
+  display: flex; align-items: center; gap: var(--s-3); padding-right: var(--gutter);
   background: var(--paper); border-top: var(--line-hair) solid var(--rule);
+}
+.ask-bar {
+  flex: 1; min-width: 0; height: 56px; display: flex; align-items: center; gap: var(--s-2); padding: 0 0 0 var(--gutter);
 }
 .ask-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .ask-bar input {
@@ -2459,10 +2462,48 @@ a.ow-yes { text-decoration: none; }
 .ask-a { display: grid; gap: var(--s-2); }
 .ask-a p { margin: 0; font-size: var(--t-18); color: var(--ink); }
 .ask-src { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font: 12px / 1.5 var(--font-mono); color: var(--ink-3); overflow-wrap: anywhere; }
+/* Connect your LLM (SPEC section 15, task 13b): the button in The Wiring and beside the Ask Hubris bar, its
+   one small line under it, and the panel it opens. Ink and paper only: blue stays for money. */
+.mcp-open {
+  flex: none; display: inline-grid; justify-items: start; gap: 2px; padding: var(--s-2) var(--s-3);
+  font: inherit; text-align: left; color: var(--ink); background: var(--paper-3);
+  border: var(--line-hair) solid var(--ink); border-radius: var(--radius); cursor: pointer;
+}
+.mcp-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.mcp-open-label { font: var(--strong) var(--t-14) / 1.2 var(--font); }
+.mcp-open-under { font: var(--t-12) / 1.2 var(--font); color: var(--ink-3); }
+.mcp-open.is-ask { padding: 6px var(--s-3); }
+.mcp-panel .mcp-open { margin-top: var(--s-2); }
+.mcp-dialog {
+  box-sizing: border-box; width: min(640px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 48px); overflow: auto; padding: var(--s-4) var(--s-5);
+  color: var(--ink); background: var(--paper); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius);
+}
+.mcp-dialog[open] { display: grid; gap: var(--s-3); }
+.mcp-dialog::backdrop { background: color-mix(in srgb, var(--ink) 40%, transparent); }
+.mcp-lead { margin: 0; font-size: var(--t-18); }
+.mcp-make { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.mcp-make .ow-note { margin: 0; }
+.mcp-made[hidden] { display: none; }
+.mcp-made { display: grid; gap: var(--s-2); }
+.mcp-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.mcp-app { margin: 0 0 4px; font: var(--strong) var(--t-14) / 1.2 var(--font); }
+.mcp-line { display: flex; align-items: flex-start; gap: var(--s-2); }
+.mcp-code {
+  flex: 1; min-width: 0; padding: var(--s-2); font: 12px / 1.5 var(--font-mono); color: var(--ink);
+  background: var(--paper-2); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); overflow-wrap: anywhere;
+}
+.mcp-keep { margin: 0; }
+.mcp-off { justify-self: start; padding: 0; font: var(--t-14) / 1.4 var(--font); color: var(--ink-3); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.mcp-off:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (max-width: 760px) {
   .ask { left: 0; bottom: 64px; }
-  .ask-bar { padding: 0 var(--s-3); }
+  .ask-row { padding-right: var(--s-3); gap: var(--s-2); }
+  .ask-bar { padding: 0 0 0 var(--s-3); }
   .ask-panel { margin: 0 var(--s-2) var(--s-2); }
+  .mcp-open.is-ask { padding: 4px var(--s-2); }
+  .mcp-open.is-ask .mcp-open-label { font-size: var(--t-12); }
+  .mcp-open.is-ask .mcp-open-under { font-size: 10px; }
+  .mcp-dialog { padding: var(--s-4) var(--s-3); }
 }
 /* The Forest (SPEC section 12, task 8a): Hagen's own page. The north star in the band, the three
    figures under it, then the forest beside a 320px column of alerts, today's calls and the activity

@@ -176,6 +176,12 @@ owner app and Hubris already run (lib/mcp/hubris.js), names its file, and calls 
 `lib/mcp/hubris.test.mjs` holds the two clients apart: client B's marker never reaches client A's
 answers, and client A's accounts never reach client B's.
 
+**The owner makes the key (2026-12-04, task 13b).** SPEC section 15 puts a "Connect your LLM" button in the
+owner app's Wiring and beside its Ask Hubris bar. It opens a panel that makes the key (`mcp_issue_key`,
+replacing any key before it), shows the address with a copy button, one line each for Claude, ChatGPT, Cursor
+and Claude Code, and a setup file the owner hands their AI (`lib/owner_mcp.js`). This replaces the key emailed
+at go-live in "Who gets it, and when" and step 4 below; `npm run mcp-key` still issues one by hand.
+
 ## The idea in one paragraph
 
 A card-plan client who already uses an AI (Claude, ChatGPT, Cursor) connects that AI to
