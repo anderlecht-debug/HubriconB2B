@@ -2218,6 +2218,57 @@ html:not(.v-js) .segmented { display: none; }
   .ow-panels { grid-template-columns: 1fr; }
   .ow-pair { grid-template-columns: 1fr; }
 }
+/* The Calls (section 10.3, task 7c): the feed, two thirds wide, rows on bare paper between hairlines;
+   the three cards on the lifted sheet and Coming up beside it; one column on a phone. */
+.ow-callsroom { max-width: var(--wide); margin: 0 auto; display: grid; gap: var(--s-5); }
+.ow-calls-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+.ow-feed { min-width: 0; }
+.ow-empty { margin: 0; font-size: var(--t-18); color: var(--ink-2); }
+.ow-day { margin: var(--s-4) 0 var(--s-2); font: 12px / 1 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); }
+.ow-day:first-child { margin-top: 0; }
+.ow-calls-day { list-style: none; margin: 0; padding: 0; }
+.ow-call { border-top: var(--line-hair) solid var(--rule); }
+.ow-call-head {
+  display: flex; gap: var(--s-3); align-items: flex-start; width: 100%; padding: var(--s-3) 0;
+  font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer;
+}
+.ow-call-head:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ow-ros { flex: none; width: 40px; height: 40px; color: var(--ink); }
+.ow-ros svg { display: block; width: 40px; height: 40px; }
+.ow-call-text { display: grid; gap: 4px; }
+.ow-call-said { font-weight: 500; color: var(--ink); }
+.ow-call-meta { font: 11px / 1.2 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); }
+.ow-money { font-weight: var(--strong); color: var(--blue); }
+.ow-ev { display: grid; gap: var(--s-2); margin: 0 0 var(--s-3) 52px; padding: var(--s-3) var(--s-4); background: var(--paper-2); border-radius: var(--radius); font-size: var(--t-14); color: var(--ink-2); }
+.ow-ev p { margin: 0; }
+.ow-ev[hidden], .ow-card-front[hidden], .ow-card-back[hidden] { display: none; }
+.ow-side { display: grid; gap: var(--s-4); min-width: 0; }
+.ow-card { display: grid; gap: var(--s-3); padding: var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
+.ow-card-front, .ow-card-back { display: grid; gap: var(--s-3); justify-items: start; }
+.ow-story { margin: 0; color: var(--ink-2); }
+.ow-proven { margin: 0; font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: var(--ink); }
+.ow-proven .ow-money { font-family: var(--font); }
+.ow-shares { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 4px; font-size: var(--t-14); }
+.ow-shares li { display: flex; justify-content: space-between; gap: var(--s-3); border-top: var(--line-hair) solid var(--rule); padding-top: 4px; }
+.ow-coming { display: grid; gap: var(--s-3); }
+.ow-moves { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.ow-move { display: grid; gap: var(--s-2); padding-top: var(--s-3); border-top: var(--line-hair) solid var(--rule); }
+.ow-move-what { margin: 0; color: var(--ink); }
+.ow-yes {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--s-4);
+  font: var(--strong) var(--t-14) / 1 var(--font); color: var(--paper); background: var(--ink);
+  border: var(--line-hair) solid var(--ink); border-radius: var(--radius); cursor: pointer;
+}
+.ow-yes:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .ow-calls-grid { grid-template-columns: 1fr; }
+  .ow-ev { margin-left: 0; }
+}
+/* a room glides in when the owner moves to it (the app sets .is-gliding for one beat) */
+@media (prefers-reduced-motion: no-preference) {
+  .ow.is-gliding .ow-main > section { animation: ow-glide 0.28s var(--ease-out); }
+}
+@keyframes ow-glide { from { transform: translateX(14px); opacity: 0.5; } to { transform: none; opacity: 1; } }
 /* the pulse breathes only while Hubris is reading a file (the app sets .is-reading) */
 @media (prefers-reduced-motion: no-preference) {
   .ow-pulse.is-reading i { animation: ow-reading 1.4s var(--ease-out) infinite alternate; }
