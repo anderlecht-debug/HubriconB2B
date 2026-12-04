@@ -255,6 +255,14 @@ th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--t
   is encrypted for your browser before it leaves us, so the push service that carries it (Apple's,
   Google's or Mozilla's, depending on your browser) cannot read it.</p>
 
+  <h3 id="llm">Distributors: your own LLM, through the connector</h3>
+  <p>If you make a key in your app to connect an LLM you use (Claude, ChatGPT and others), we keep the
+  key's SHA-256 fingerprint, so we can recognise it, and not the key itself. For each request your LLM
+  makes we keep the time, the kind of request and the name of the tool it used, and not what it asked or
+  what we answered. The answers are worked out from the files you already sent us and go to your LLM, and
+  so to its maker, under the terms you have with them. A file your LLM passes us is read in memory and not
+  stored. A proposal your LLM sends is kept for the founder to read, with who it says advised it.</p>
+
   <h3 id="bank-statement">Clients: your bank statement</h3>
   <p>A bank statement file is the export your bank gives you of your business account: one row per
   payment, with its date, a description, and the amount, or a debit and a credit column. Some exports

@@ -446,16 +446,17 @@ under scripts/fixtures/golden-path/ that each side holds to (engine/tests/test_g
 charges the card from Hubris's calls). Building it found that go-live never read Hubris's calls; it does now.
 
 ## 13. Connect your LLM
-Status: failing
+Status: passing
 Spec: section 15
 Checks:
-- [ ] Section 15's "Done means" list is true
+- [x] Section 15's "Done means" list is true
 Notes: split in three. 13a (the distributor tools, connector 1.11.0: slipping_accounts, account_rhythm,
 stale_prices, todays_orders through `mcp_hubris`, with the two-client isolation test in
 lib/mcp/hubris.test.mjs) is built. 13b (the "Connect your LLM" button in The Wiring and beside the Ask Hubris
 bar, its panel, the one-line setups and the setup file; lib/owner_mcp.test.mjs connects Claude with the one line
-and asks which accounts are slipping) is built. 13c: the connector's actions in the Forest's activity log, the
-YOUR LLM root from the first call, then the pages' present-tense lines (/offer, /terms, /privacy, /your-data).
+and asks which accounts are slipping) is built. 13c (the owner's key made and turned off in the Forest's activity
+log beside every question the LLM asks; the YOUR LLM root from the key's first question, gone when it is turned
+off; the connector in the present tense on /offer, /terms, /privacy and /your-data) is built.
 
 ## 14. Education
 Status: failing
