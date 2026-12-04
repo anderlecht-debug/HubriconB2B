@@ -195,10 +195,10 @@ Checks:
 Notes: a connection that stops (QuickBooks and the like) joins with The Wiring in 7f, where its "Fix this" leads.
 
 ## 7b. Setup, on the call
-Status: failing
+Status: passing
 Spec: section 10.1
 Checks:
-- [ ] One screen, three panels (sales, bank, rules), a seedling that grows a root per finished panel, "Open my tree"
+- [x] One screen, three panels (sales, bank, rules), a seedling that grows a root per finished panel, "Open my tree"
 
 ## 7c. The Calls
 Status: failing

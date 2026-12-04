@@ -2,6 +2,17 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 7b passing · setup, on the call
+Verified: lib/owner.test.mjs 18 pass (a business that has sent nothing opens on the one setup screen:
+  the welcome, "01 YOUR SALES", "02 YOUR BANK", "03 YOUR RULES", the sales panel on the lifted sheet, no
+  rail, the seedling with no root, "Open my tree" held; each panel finished says what arrived beside an
+  ink tick, such as "7,195 invoice lines, June 2025 to November 2026.", and grows its own root toward
+  it; the tools, the order-entry numbers and the house rules are kept where the agent reads them; a rule
+  out of range is answered in plain words; the bank and the rules can be left for later, the sales file
+  cannot; opening the tree brings the rooms); npm test 856 pass, 0 fail. Four more stills in
+  docs/review/owner-*-setup-*.png
+Next: 7c, The Calls
+
 2026-12-03 · 7a passing · the owner app's frame, Home and every state
 Verified: lib/owner.test.mjs 13 pass on Henderson (live names Acme 9 days late and the moves waiting for
   a yes; empty draws a seedling; loading counts the lines; broken snaps the root and asks for the file
