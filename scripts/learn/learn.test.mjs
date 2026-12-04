@@ -40,10 +40,17 @@ test("the hub links every live course on the shelf and only those; a planned one
   assert.deepEqual(links.sort(), [...onShelf.filter((c) => c.status === "live").map((c) => c.path), "/learn/archive"].sort());
   // Since the hub was rebuilt around its featured course (2026-11-22) a planned course is a
   // div.hub-plan inside section.hub-planned, one for each planned course in data/library.json.
-  const shelf = main.match(/<section class="hub-planned"[\s\S]*?<\/section>/)[0];
-  const planned = shelf.split('<div class="hub-plan">').slice(1);
-  assert.ok(planned.length >= 1);
-  assert.equal(planned.length, onShelf.filter((c) => c.status !== "live").length, "one tile for each planned course on the shelf");
+  // Since task 14g (2026-12-04) every course on the shelf is live, so no planned section shows;
+  // when a planned course returns to the shelf, its tile must come back with it.
+  const plannedOnShelf = onShelf.filter((c) => c.status !== "live").length;
+  const section = main.match(/<section class="hub-planned"[\s\S]*?<\/section>/);
+  if (plannedOnShelf === 0) assert.equal(section, null, "no planned section when nothing on the shelf is planned");
+  else assert.ok(section, "a planned section when something on the shelf is planned");
+  const planned = section ? section[0].split('<div class="hub-plan">').slice(1) : [];
+  assert.equal(planned.length, plannedOnShelf, "one tile for each planned course on the shelf");
+  if (plannedOnShelf === 0) assert.doesNotMatch(text(hub), /Planned for the library/, "no empty Planned heading");
+  const fly = hub.match(/<div class="nav-fly" id="fly-education">[\s\S]*?<\/div>\s*<\/div>/);
+  if (fly && plannedOnShelf === 0) assert.doesNotMatch(fly[0], /fly-k">Planned</, "no empty Planned column in the menu");
   for (const t of planned) {
     assert.doesNotMatch(t, /<a\b/, "a planned course links nowhere");
     assert.match(t, /^\s*<span class="hp-k">Planned\b/, "and says Planned before anything else");

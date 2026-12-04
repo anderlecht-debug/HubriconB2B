@@ -84,8 +84,8 @@ function nav(lib) {
         <div class="nav-fly" id="fly-education">
           <div class="fly-in">
             <div class="fly-col"><p class="fly-k">Education</p>${big(["All courses", "/learn"])}${live.map((c) => big([c.title, c.path])).join("")}</div>
-            <div class="fly-col"><p class="fly-k">Planned</p>${planned.map((c) => `<span class="fly-planned">${esc(c.title)}</span>`).join("")}</div>
-            <div class="fly-col"><p class="fly-k">Start tonight</p>${live.map((c) => small([c.start.text, c.start.href]) + small([`${c.title} spreadsheet (.xlsx)`, c.template])).join("")}</div>
+${planned.length ? `            <div class="fly-col"><p class="fly-k">Planned</p>${planned.map((c) => `<span class="fly-planned">${esc(c.title)}</span>`).join("")}</div>
+` : ""}            <div class="fly-col"><p class="fly-k">Start tonight</p>${live.map((c) => small([c.start.text, c.start.href]) + small([`${c.title} spreadsheet (.xlsx)`, c.template])).join("")}</div>
           </div>
         </div>`;
   const trust = `
@@ -403,12 +403,12 @@ function library(lib, { hub }) {
     </div>
   </div>` : "";
   return `
-<div class="lib">${liveTile(first, 0, { feature: true })}${others}
+<div class="lib">${liveTile(first, 0, { feature: true })}${others}${planned.length ? `
   <div class="lib-planned">
     <p class="lib-k">Planned for the library <span>· free and open when each is complete</span></p>
     <div class="${hub ? "lib-grid" : "rail"}">${planned.map((c) => plannedTile(c, { hub })).join("")}
     </div>
-  </div>
+  </div>` : ""}
 </div>
 `;
 }
