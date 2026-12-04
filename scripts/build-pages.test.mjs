@@ -123,8 +123,13 @@ test("the live sample tree: Henderson Supply's own made-up files on a fixed day,
   assert.match(html, /<script type="module" src="\/assets\/home-tree\.js"><\/script>/);
   assert.match(js, /import \{ CLOSE_ZOOM, drawTapestry, focusOn \} from "\/lib\/tree\.js";/);
   assert.deepEqual([...js.matchAll(/fetch\(([^)]*)\)/g)].map(([, a]) => a), ['"/assets/demo-henderson.json"']);
-  assert.match(js, /prefers-reduced-motion: reduce/);
-  assert.match(js, /if \(calm\) \{ svg\.setAttribute\("viewBox", to\.join\(" "\)\); return; \}/);
+  // asked for less motion (lib/motion.js calmNow), the camera cuts and the pulse up the trunk never travels: the
+  // glide is the owner app's own (lib/motion.js, whose calm path lib/motion.test.mjs holds), not a copy of it
+  assert.match(js, /import \{ boxOf, breathe, calmNow, glide \} from "\/lib\/motion\.js";/);
+  assert.match(js, /const calm = calmNow\(\);\s*breathe\(fig, \{ calm \}\);/);
+  assert.match(js, /glide\(box\.querySelector\("svg"\), boxOf\(v, size\), \{ calm \}\);/);
+  assert.doesNotMatch(js, /requestAnimationFrame\(step\)|MS = \d/, "no glide of its own");
+  assert.match(read("lib/motion.js"), /\(prefers-reduced-motion: reduce\)/);
   assert.doesNotMatch(treeFig, /\shidden[\s>]|\barmed\b/, "nothing in the figure waits for a script");
 });
 

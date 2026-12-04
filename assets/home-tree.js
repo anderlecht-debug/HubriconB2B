@@ -2,15 +2,18 @@
 // The HTML already holds the whole tree, finished, drawn at build time from assets/demo-henderson.json; this
 // file only moves the camera. It redraws the whole tree for the frame it is shown in (a phone's at the frame's
 // own width), so every name and figure is sized for the screen (lib/tree.js screen); at a stop it draws
-// the close level once (lib/tree.js) and glides between the branch or root each stop names, by its viewBox.
-// Asked for less motion, it cuts instead of gliding. Nothing here sends anything anywhere.
+// the close level once (lib/tree.js) and glides between the branch or root each stop names, by its viewBox, with
+// the owner app's own glide (lib/motion.js, about half a second). Asked for less motion, it cuts instead of
+// gliding, and the faint pulse up the trunk (lib/motion.js breathe) never travels. Nothing here sends anything anywhere.
 import { CLOSE_ZOOM, drawTapestry, focusOn } from "/lib/tree.js";
+import { boxOf, breathe, calmNow, glide } from "/lib/motion.js";
 
 const fig = document.querySelector("[data-home-tree]");
 if (fig) {
   const box = fig.querySelector("[data-ht-svg]");
   const stops = [...fig.querySelectorAll("[data-stop]")];
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calm = calmNow();
+  breathe(fig, { calm });
   const DESK = { width: Number(fig.dataset.w), height: Number(fig.dataset.h), phone: false, screen: Number(fig.dataset.screen) };
   // a phone draws the tree at its frame's width, 390 by 560 in shape; a desktop at the build's size, told the frame's width
   const sizeNow = () => {
@@ -18,11 +21,10 @@ if (fig) {
     return innerWidth <= 640 ? { width: w, height: Math.round((w * 560) / 390), phone: true, screen: w } : { ...DESK, screen: w };
   };
   const same = (a, b) => a.width === b.width && a.height === b.height && a.screen === b.screen;
-  let tree = null, size = DESK, shown = "far", close = null, glide = 0;
+  let tree = null, size = DESK, shown = "far", close = null;
   const treeNow = () => (tree ??= fetch("/assets/demo-henderson.json").then((r) => r.json()).then((d) => d.tree));
 
   const put = (svg) => { box.innerHTML = svg; };
-  const viewBox = (v, s) => `${v.x} ${v.y} ${Math.round((s.width / v.zoom) * 10) / 10} ${Math.round((s.height / v.zoom) * 10) / 10}`;
   const press = (btn) => { for (const b of stops) b.setAttribute("aria-pressed", String(b === btn)); fig.dataset.at = btn.dataset.stop || "whole"; };
 
   async function whole() {
@@ -43,21 +45,11 @@ if (fig) {
     }
     if (shown !== "close") {
       put(close.svg);
-      box.querySelector("svg").setAttribute("viewBox", viewBox(v, size));
+      box.querySelector("svg").setAttribute("viewBox", boxOf(v, size).join(" "));
       shown = "close";
       return;
     }
-    const svg = box.querySelector("svg");
-    const from = svg.getAttribute("viewBox").split(" ").map(Number), to = viewBox(v, size).split(" ").map(Number);
-    cancelAnimationFrame(glide);
-    if (calm) { svg.setAttribute("viewBox", to.join(" ")); return; }
-    const t0 = performance.now(), MS = 700;
-    const step = (now) => {
-      const u = Math.min(1, (now - t0) / MS), e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
-      svg.setAttribute("viewBox", from.map((a, i) => Math.round((a + (to[i] - a) * e) * 10) / 10).join(" "));
-      if (u < 1) glide = requestAnimationFrame(step);
-    };
-    glide = requestAnimationFrame(step);
+    glide(box.querySelector("svg"), boxOf(v, size), { calm });
   }
 
   for (const btn of stops) {

@@ -9,8 +9,14 @@
 //   node scripts/owner-still.mjs            pages and screenshots (needs Edge or Chrome installed)
 //   node scripts/owner-still.mjs --pages    the pages only, and prints where they are
 //   node scripts/owner-still.mjs audience-buyer   only the shots whose name holds it
-import { mkdirSync, writeFileSync, existsSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+//   node scripts/owner-still.mjs --motion   the tree's motion as frames (task 16a): the pulse up the trunk over one
+//                                           6 s cycle, the Hubris pulse's ring, the camera mid-glide into an account
+//                                           and back out, and Home with less motion asked for (docs/review/motion-*.png)
+// Every still above is a page with no script, so nothing on it moves: the pulse rests off its path, as drawn.
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { devtools } from "./visitor-still.mjs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -189,6 +195,119 @@ ${settingsOpen(connected(withAnswer(openedBooking(opened(ownerPage(view, { room:
 </body></html>`;
 }
 
+/**
+ * The motion, frame by frame, in a real browser over the DevTools protocol (task 16a). The page is Home as
+ * lib/owner_page.js draws it, with the owner app's own camera (assets/owner-tree.js) and pulse (lib/motion.js)
+ * running on it, served from the repo. The pulse is CSS, so each frame stops every animation at one time in its
+ * cycle; the glide runs on a clock the page turns by hand, 125 ms a frame, so each frame is the one the owner
+ * sees at that moment. Then the same page with less motion asked for (prefers-reduced-motion: reduce).
+ */
+async function motion(view, exe) {
+  const W = 1440, H = 1100, w = Math.min(1120, W - 72 - 64);
+  const TYPES = { ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
+  const css = "/assets/hubricon.css";
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner app · motion</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="${css}"><style>body{margin:0;width:${W}px}</style>
+<script>
+// ?clock=hand: the glide's frames come when the capture turns the clock, not when the screen refreshes
+window.__paint = window.requestAnimationFrame.bind(window);
+if (location.search.includes("clock=hand")) {
+  let T = 0, q = [];
+  window.requestAnimationFrame = (f) => (q.push(f), q.length);
+  window.cancelAnimationFrame = () => { q = []; };
+  performance.now = () => T;
+  window.__turn = (ms) => { T += ms; const fs = q; q = []; for (const f of fs) f(T); };
+}
+</script></head><body>
+${ownerPage(view, { room: "home", width: w, height: Math.round(w * 0.69), phone: false })}
+<script type="module">
+import { treeCamera } from "/assets/owner-tree.js";
+import { breathe } from "/lib/motion.js";
+const tree = await (await fetch("/motion-tree.json")).json();
+breathe(document.querySelector(".ow-pulse"));
+window.cam = treeCamera(document.querySelector("[data-tree]"), tree, { onWalk: () => {} });
+await document.fonts.ready;
+window.ready = true;
+</script></body></html>`;
+  const server = createServer((req, res) => {
+    const u = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    if (u === "/motion.html") { res.writeHead(200, { "content-type": "text/html" }); return res.end(html); }
+    if (u === "/motion-tree.json") { res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify(view.tree)); }
+    const file = path.join(root, u);
+    if (!file.startsWith(root) || !existsSync(file)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
+    res.end(readFileSync(file));
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const chrome = spawn(exe, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--remote-debugging-port=0", `--window-size=${W},${H}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  const out = path.join(root, "docs", "review");
+  const saved = [];
+  try {
+    const ws = await new Promise((ok, no) => {
+      let err = "";
+      chrome.stderr.on("data", (d) => { err += d; const m = err.match(/DevTools listening on (ws:\/\/\S+)/); if (m) ok(m[1]); });
+      chrome.on("exit", () => no(new Error(`the browser stopped: ${err.slice(0, 300)}`)));
+    });
+    const port = new URL(ws).port;
+    const page = devtools((await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page").webSocketDebuggerUrl);
+    await page.open;
+    await page.send("Page.enable");
+    await page.send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 2, mobile: false });
+    const run = async (expression) => (await page.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
+    const open = async (q = "", reduce = false) => {
+      await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" }] });
+      const loaded = page.once("Page.loadEventFired");
+      await page.send("Page.navigate", { url: `${base}/motion.html${q}` });
+      await loaded;
+      await run("new Promise((ok) => { const t = () => (window.ready ? ok() : setTimeout(t, 20)); t(); })");
+    };
+    // every animation on the page stopped at one moment of its cycle, then a frame painted
+    const at = (ms) => run(`(async () => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = ${ms}; } await new Promise((ok) => __paint(() => __paint(ok))); })()`);
+    const box = (sel, pad) => run(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.max(0, r.left - ${pad}), y: Math.max(0, r.top - ${pad}), width: r.width + 2 * ${pad}, height: r.height + 2 * ${pad}, scale: 1 }; })()`);
+    const shot = async (name, clip = null) => {
+      const { data } = await page.send("Page.captureScreenshot", { format: "png", ...(clip ? { clip } : {}) });
+      const file = path.join(out, `motion-${name}.png`);
+      writeFileSync(file, Buffer.from(data, "base64"));
+      saved.push(path.relative(root, file));
+    };
+
+    // 1. the pulse up the trunk, six moments of one 6 s cycle: the roots' dash first, then the trunk's
+    await open();
+    const trunk = await box(".tp-rise", 70);
+    for (const [i, s] of [0.6, 1.5, 2.6, 3.4, 4.3, 5.2].entries()) { await at(s * 1000); await shot(`pulse-${i + 1}`, trunk); }
+    // the Hubris pulse in the top bar: its ring breathes out and fades every 4 s
+    const ring = await box(".ow-pulse", 26);
+    for (const [i, s] of [0, 0.7, 1.5].entries()) { await at(s * 1000); await shot(`ring-${i + 1}`, { ...ring, scale: 3 }); }
+
+    // 2. the camera, on a clock turned by hand: "Go to an account" flies to Acme Foods, then back to the whole tree
+    await open("?clock=hand");
+    const fig = await box("[data-tree]", 0);
+    await at(0);
+    await run(`cam.find("Acme Foods")`);
+    for (let i = 1; i <= 4; i++) { await run("__turn(125)"); await at(0); await shot(`glide-in-${i}`, fig); }
+    const landed = await run(`document.querySelector("[data-tree] svg").dataset.level`);
+    await run("cam.whole()");
+    for (let i = 1; i <= 2; i++) { await run("__turn(250)"); await at(0); await shot(`glide-out-${i}`, fig); }
+
+    // 3. less motion asked for: nothing is made live, nothing plays, and a jump is one cut
+    await open("", true);
+    const calm = await run(`({ animations: document.getAnimations().length, live: document.querySelectorAll(".is-live").length })`);
+    await shot("calm");
+    const cut = await run(`(() => { cam.find("Acme Foods"); const svg = document.querySelector("[data-tree] svg"); return { level: svg.dataset.level, viewBox: svg.getAttribute("viewBox") }; })()`);
+    await at(0);
+    await shot("calm-cut", fig);
+    console.log(`the glide landed on the ${landed} level; with less motion: ${calm.animations} animations, ${calm.live} live, and the jump cut at once to the ${cut.level} level (${cut.viewBox})`);
+    page.close();
+  } finally {
+    chrome.kill();
+    server.close();
+  }
+  for (const f of saved) console.log(f);
+}
+
 function browser() {
   const tries = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"];
@@ -204,6 +323,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const only = process.argv.includes("--pages");
   const exe = only ? null : browser();
   if (!only && !exe) { console.error("owner-still: no Chrome or Edge found; run with --pages for the pages only."); process.exit(1); }
+  if (process.argv.includes("--motion")) { await motion(views.live, exe); process.exit(0); }
   const pick = process.argv.slice(2).find((a) => !a.startsWith("--"));   // a name, or part of one, takes those shots alone
   for (const s of SHOTS.filter((x) => !pick || x.name.includes(pick))) {
     const file = path.join(dir, `${s.name}.html`);

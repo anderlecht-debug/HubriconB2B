@@ -2,7 +2,7 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-DONE · 2026-12-04 · every task passing but 16, which waits on Hagen's "go" for the still frame
+DONE · 2026-12-04 · every task passing but 16, in progress since Hagen's "go" on the still frame
 
 What works, on the build branch (build/hubris-distributors, not on main, TEST_MODE on): tasks 1 to 15.
 - Hubris reads a distributor's invoice export, supplier bills and bank statement, and finds slipping, lost and
@@ -18,12 +18,12 @@ What works, on the build branch (build/hubris-distributors, not on main, TEST_MO
   prospect's own figures (a Meet booked on a call carries them since #110), six distributor courses with their
   worksheets, and the legal pages.
 - Hagen's Forest: the north star, the caller dashboard on the nightly call list, Meets, and every client's tree.
-- Tests: npm test 1087 pass, 0 fail, 3 skipped; the engine tests in CI; the golden path end to end on fakes.
+- Tests: npm test 1096 pass, 0 fail, 3 skipped; the engine tests in CI; the golden path end to end on fakes.
 
-Blocked: task 16, the tree's motion. Its first check is the still frame approved in HAGEN.md.
+In progress: task 16, the tree's motion (still frame approved 2026-12-04; 16a built, 16b next: the five event
+  animations on their real events).
 
-Waiting in HAGEN.md: the "go" on the still frame (docs/review/tapestry-desktop-far.png, -middle, -close-left,
-  -close-right, -close-roots and tapestry-phone-far.png; owner-phone-live.png shows the phone's eight names); the
+Waiting in HAGEN.md: a look at the tree's motion (docs/review/motion-*.png, task 16a); the
   migrations to apply once the build reaches main (agent, bookings, push, founders, call list, caller, Meets,
   buyer orders, standing orders, MCP); production keys (VAPID, Stripe test price and customer portal, ORDER_LINK_SECRET
   as a GitHub secret, the Resend sending domains); the looks at every room, course and page, each with its stills;
@@ -31,6 +31,24 @@ Waiting in HAGEN.md: the "go" on the still frame (docs/review/tapestry-desktop-f
 
 Left for Hagen's judgement, not changed: the $25 grading floor against a slow payer's credit; owners have no way
   yet to enter their suppliers' rebate tiers; two buyers booking one slot at the same instant (no unique index).
+
+2026-12-04 · 16a · The tree at rest breathes, and the camera glides; task 16 still failing (16b next)
+The pulse: a faint blue dash rises from the money roots up the trunk every 6 s, on the money thread itself and
+  cut around every name, figure and the shield (lib/tree.js, the tp-rise group; CSS keyframes in hubricon.css).
+  It plays only once the script makes the tree live (lib/motion.js breathe), pauses in a hidden tab, and rests off
+  its path, so every still frame is unchanged. On the owner app, the home sample tree and the demo. The top-bar
+  Hubris ring breathes outward every 4 s.
+The glide: lib/motion.js glide moves the viewBox in 0.5 s on --ease-out, shared by the owner app, home-tree.js
+  (0.7 s before) and the demo (1.4 s before). The owner tree had no camera, so assets/owner-tree.js adds scroll and
+  pinch zoom, a drag when zoomed, + and −, "The whole tree" and "Go to an account"; a tapped branch glides in
+  before its page opens, and coming back glides out. The tree is redrawn at the level the zoom shows (levelAt).
+Less motion: no pulse travels and every glide is an instant cut; both paths are tested.
+Verified: npm test 1096 pass, 0 fail, 3 skipped. Frames from `node scripts/owner-still.mjs --motion` looked at:
+  motion-pulse-1..6, motion-ring-1..3, motion-glide-in-1..4, motion-glide-out-1..2, motion-calm and -calm-cut
+  (with reduced motion emulated: 0 animations, the jump cut at once to the close level). The owner, demo and
+  visitor stills retaken (Home now shows the camera controls; visitor stills hold the pulse at rest).
+Next: 16b, the five event animations (new order, slips, lost, won back, takeover) and the ring's brighter pulse
+  when Hubris acts.
 
 2026-12-04 · 10 fix · /start speaks to a distributor, and the minute is measured; task 10 passing
 /start in a distributor's words: the "No file handy? Type five numbers." panel was an A/C shop's (jobs, their

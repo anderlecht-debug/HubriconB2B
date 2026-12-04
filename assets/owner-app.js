@@ -3,6 +3,8 @@
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given.
 import { alertsPanel, askAnswer, mcpMade, ownerPage, planPanel } from "/lib/owner_page.js";
+import { beat, breathe } from "/lib/motion.js";
+import { treeCamera } from "/assets/owner-tree.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
 const SUPABASE_KEY = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
@@ -69,18 +71,26 @@ function sizes() {
   const width = Math.round(Math.min(1120, innerWidth - (phone ? 24 : 72 + 64)));
   return { phone, width, height: Math.round(width * (phone ? 1.9 : 0.69)) };
 }
+// Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
+// coming back glides out from its branch to the whole tree
+let camera = null, leftAccount = null;
 function draw({ glide = false } = {}) {
   if (!view) return;
   $("#signin").hidden = true;
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), ...sizes() });
   if (mcpWasOpen) mcpShow();
-  if (glide) {
-    // one beat of movement into the room the owner chose; nothing is hidden before it plays
-    const frame = $(".ow");
-    frame?.classList.add("is-gliding");
-    setTimeout(() => frame?.classList.remove("is-gliding"), 320);
-  }
+  // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
+  breathe($(".ow-pulse"));
+  const fig = $("[data-tree]");
+  camera = fig && view.tree?.accounts?.length
+    ? treeCamera(fig, view.tree, { from: leftAccount, onWalk: (name) => { location.hash = `account=${encodeURIComponent(name)}`; } })
+    : null;
+  if (fig && !camera) breathe(fig);
+  leftAccount = null;
+  // one beat of movement into the room the owner chose; nothing is hidden before it plays. Coming back to the
+  // tree from an account, the camera's glide out is that beat.
+  if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
   document.title = `${view.business || "Your tree"} · Hubricon`;
   if (roomNow() === "wiring") { loadPlan(); loadAlerts(); }
   micReady();
@@ -173,8 +183,12 @@ document.addEventListener("drop", (e) => {
 });
 
 // ── moving between rooms, and The Calls (task 7c) ──
+let wasAccount = accountNow();
 addEventListener("hashchange", async () => {
   if (!view) return;
+  // back on Home from an account's page: the camera starts on that branch and glides out
+  if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
+  wasAccount = accountNow();
   // an account's page needs that account's orders, so it is fetched; the other rooms are already here
   if (accountNow() && view.account?.name !== accountNow()) {
     const { status, data } = await api("GET", null, `?account=${encodeURIComponent(accountNow())}`);
@@ -186,9 +200,13 @@ addEventListener("hashchange", async () => {
 });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && accountNow()) location.hash = "home"; });
 document.addEventListener("click", (e) => {
-  // a branch on the tree opens its account's page
-  const branch = e.target.closest?.(".tp-branch[data-account]");
-  if (branch) { location.hash = `account=${encodeURIComponent(branch.dataset.account)}`; return; }
+  // a branch on the tree, or its name, opens its account's page: the camera glides into the branch first
+  const branch = e.target.closest?.(".tp-branch[data-account], .tp-name[data-account]");
+  if (branch) {
+    if (camera && branch.closest("[data-tree]")) camera.walk(branch.dataset.account);
+    else location.hash = `account=${encodeURIComponent(branch.dataset.account)}`;
+    return;
+  }
   const leaf = e.target.closest?.(".tp-order, .tp-expected, .tp-acorn");
   if (leaf) { const out = $("[data-leaf]"); if (out) out.textContent = leaf.querySelector("title")?.textContent ?? ""; return; }
   const shared = e.target.closest?.("[data-shared]");
