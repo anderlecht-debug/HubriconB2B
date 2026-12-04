@@ -189,30 +189,80 @@
     },
     {
       "slug": "small-drop",
-      "status": "planned",
+      "status": "live",
       "title": "The Small Drop",
+      "path": "/learn/small-drop",
       "cover": "rosette:small-drop",
       "audience": "For wholesale distributors",
+      "fees": false,
       "summary": "When a delivery costs more than the order earns.",
+      "detail": "What one delivery really costs you, what an order earns, the rule that finds the drops that cost more than they earn, the accounts that order small and often, what fixing them is worth, the smallest order that pays for its stop, a worksheet that reads your own invoice lines tonight, and how to tell an account about a minimum.",
+      "extras": [
+        "1 worksheet",
+        "About 40 minutes"
+      ],
+      "template": "/learn/files/hubricon-small-drop.xlsx",
+      "start": {
+        "text": "Lesson 7: find your own small drops tonight",
+        "href": "/learn/small-drop#drops-tonight"
+      },
       "trailer": null,
       "lessons": [
         {
-          "title": "What one delivery really costs you"
+          "id": "drop-cost",
+          "title": "What one delivery really costs you",
+          "minutes": 5,
+          "question": "What does one drive to an account cost you?",
+          "video": null
         },
         {
-          "title": "The smallest order that pays for its stop"
+          "id": "order-margin",
+          "title": "What an order earns you",
+          "minutes": 5,
+          "question": "What does one order actually earn you?",
+          "video": null
         },
         {
-          "title": "The accounts that order small and often"
+          "id": "under-water",
+          "title": "The drop that costs more than it earns",
+          "minutes": 5,
+          "question": "When does a delivery cost more than the order earns?",
+          "video": null
         },
         {
-          "title": "Minimums, fees and delivery days accounts accept"
+          "id": "small-often",
+          "title": "The accounts that order small and often",
+          "minutes": 5,
+          "question": "Which of your accounts are small drops?",
+          "video": null
         },
         {
-          "title": "Do it tonight: your own small drops"
+          "id": "drop-worth",
+          "title": "What fixing a small drop is worth",
+          "minutes": 5,
+          "question": "What is fixing a small drop worth over a year?",
+          "video": null
         },
         {
-          "title": "Telling an account about a minimum"
+          "id": "minimum",
+          "title": "The smallest order that pays for its stop",
+          "minutes": 5,
+          "question": "How big must an order be to pay for its stop?",
+          "video": null
+        },
+        {
+          "id": "drops-tonight",
+          "title": "Do it tonight: your own small drops",
+          "minutes": 5,
+          "question": "Which of your deliveries cost more than they earn right now?",
+          "video": null
+        },
+        {
+          "id": "minimum-talk",
+          "title": "Telling an account about a minimum",
+          "minutes": 5,
+          "question": "How do you tell an account about a minimum order without losing it?",
+          "video": null
         }
       ]
     },
