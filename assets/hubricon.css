@@ -2699,3 +2699,40 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .bk-go { display: grid; gap: var(--s-3); justify-items: start; }
 @media (max-width: 640px) { .bk-find { grid-template-columns: minmax(0, 1fr); } .bk-range { grid-column: 1; grid-row: auto; } }
 @media (min-width: 760px) { .bk-fields { grid-template-columns: 1fr 1fr; max-width: none; } .bk-check { grid-column: 1 / -1; } }
+
+/* ---------------------------------------------------- /start: what the invoices show (task 10b) ----
+   docs/build/SPEC.md section 14.2: the total in the blue at the largest size inside a band, the cost of
+   waiting under it, the finds on the lifted white sheet, their tree, and the two ways forward. */
+.sp-consent { display: grid; gap: var(--s-2); padding: var(--s-4); border: 1px solid var(--rule); border-radius: var(--radius); }
+.sp-consent input[type="tel"] { min-height: 44px; max-width: 16rem; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); font: inherit; color: var(--ink); }
+.sp-check { display: flex; gap: var(--s-2); align-items: flex-start; }
+.sp-consent .cta-note { margin: 0; }
+#found { padding-top: var(--s-6); }
+.fd-band { margin-top: var(--s-5); padding: var(--s-6) 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.fd-band p { margin: 0; }
+.fd-total { font: var(--display-weight) var(--t-display-l) / 1.05 var(--font-display); letter-spacing: var(--track-serif); }
+.fd-under { margin-top: var(--s-3) !important; color: var(--ink); max-width: 40rem; }
+.fd-wait { margin-top: var(--s-4) !important; font-size: var(--t-18); }
+.fd-note { margin-top: var(--s-5); }
+.fd-more { display: grid; gap: var(--s-6); margin-top: var(--s-6); }
+.fd-finds { list-style: none; margin: 0; padding: var(--s-2) var(--s-5); display: grid; background: var(--paper-3); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: 0 1px 2px rgb(10 14 23 / 0.06); }
+.fd-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-5); padding: var(--s-4) 0; border-top: 1px solid var(--rule); }
+.fd-find:first-child { border-top: 0; }
+.fd-find .fig-k { grid-column: 1 / -1; margin: 0; }
+.fd-who { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); }
+.fd-why { grid-column: 1; color: var(--ink-2); }
+.fd-range { grid-column: 2; grid-row: 2 / span 2; align-self: center; white-space: nowrap; font-size: var(--t-20); }
+.fd-lines { grid-column: 1 / -1; }
+.fd-lines summary { cursor: pointer; color: var(--ink-2); font-size: var(--t-14); text-decoration: underline; text-underline-offset: 3px; }
+.fd-small .fd-who { font-size: var(--t-18); }
+.fd-small .fd-range { font-size: var(--t-16); }
+.fd-tree { margin: 0; display: grid; gap: var(--s-3); }
+.fd-tree .fig-k { margin: 0; }
+.fd-tree-svg svg { display: block; width: 100%; max-width: 880px; height: auto; }
+.fd-ways { display: grid; gap: var(--s-5); align-items: start; }
+.fd-way { display: grid; gap: var(--s-2); justify-items: start; }
+.fd-way .cta-note { margin: 0; }
+.fd-meet { display: grid; gap: var(--s-4); padding: var(--s-5); border: 1px solid var(--rule); border-radius: var(--radius); }
+.fd-caption { margin: 0; }
+@media (min-width: 760px) { .fd-ways { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .fd-find { grid-template-columns: minmax(0, 1fr); } .fd-range { grid-column: 1; grid-row: auto; } .fd-finds { padding: var(--s-1) var(--s-4); } }

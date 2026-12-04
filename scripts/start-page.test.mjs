@@ -1,8 +1,10 @@
 // /start: the one page where a cold-called owner reads his own numbers free, pays $1,000 a month
 // on the page, and sends his files in the same sitting (the offer decisions of 27 Nov 2026, and
 // the referee of 29 Nov 2026: scratchpad REFEREE.md and the copy chief's words).
-// Held here: the four states and their words, nothing untrue, nothing leaving the browser before
-// payment, a bank file leaving after payment only as lib/bank.js's rewrite, the checkout contract,
+// Held here: the states and their words, nothing untrue, nothing leaving the browser before payment
+// but the figures Hubris found (section 14.2 of docs/build/SPEC.md, 4 Dec 2026: Hagen hears of a drop at
+// once, and the visitor may book a Meet after the numbers), a bank file leaving after payment only as
+// lib/bank.js's rewrite, the checkout contract,
 // the house design, and every figure coming from the visitor's own file or typed numbers
 // (made-up fixtures, labelled made-up).
 //   node --test scripts/
@@ -49,13 +51,13 @@ const bankModelOf = (f) => {
   return start.bankModel({ name: f, parsed: got.parsed });
 };
 
-test("six bands, each a section with an id and its data-band", () => {
-  assert.deepEqual(sections.map((s) => s.band), ["not-paid", "arrive", "numbers", "paid", "stack", "objections"]);
+test("seven bands, each a section with an id and its data-band", () => {
+  assert.deepEqual(sections.map((s) => s.band), ["not-paid", "arrive", "found", "numbers", "paid", "stack", "objections"]);
   for (const s of sections) assert.equal(s.id, s.band, `section ${s.band} has the id ${s.band}`);
   for (const s of sections) assert.ok(s.id && s.band);
   // the first screen is whole without a script; the other states wait for one
   for (const name of ["arrive", "stack", "objections"]) assert.doesNotMatch(band(name).attrs, /\bhidden\b/);
-  for (const name of ["not-paid", "numbers", "paid"]) assert.match(band(name).attrs, /\bhidden\b/);
+  for (const name of ["not-paid", "found", "numbers", "paid"]) assert.match(band(name).attrs, /\bhidden\b/);
 });
 
 test("each state: a headline of at most 8 words, at most two short lines, one button", () => {
@@ -73,6 +75,13 @@ test("each state: a headline of at most 8 words, at most two short lines, one bu
       assert.match(s.body, /id="paid-send"[^>]*hidden/);
       assert.match(s.body, /id="paid-open"[^>]*hidden/);
       assert.match(afterPay, /\$\("paid-open"\)\.hidden = true;\s*\$\("paid-upload"\)\.hidden = false;/);
+    } else if (s.band === "found") {
+      // section 14.2's two ways forward: "Save my card" the one solid button, "Walk me through it" the ghost
+      // beside it, and the booking's own button inside the walk-through, hidden until it is asked for
+      assert.equal(buttons, 3);
+      assert.match(s.body, /<button class="btn" id="found-card" type="button">Save my card\. \$0 today\.<\/button>/);
+      assert.match(s.body, /<button class="btn-ghost" id="found-walk" type="button"/);
+      assert.match(s.body, /<form class="fd-meet" id="found-meet" hidden[\s\S]*id="found-book"/);
     } else {
       assert.ok(buttons <= 1, `${s.band}: one button at most`);
     }
@@ -85,19 +94,25 @@ test("each state: a headline of at most 8 words, at most two short lines, one bu
   }
 });
 
-test("State A: the promise, the bank's CSV first, five numbers second, a store's export third", () => {
+test("State A: the promise, the invoice export first, five numbers second, a store's export third", () => {
   const a = band("arrive").body;
-  assert.match(a, /<h1>Costs that crept up\. What a raise <span class="money">keeps<\/span>\.<\/h1>/);
+  assert.match(a, /<h1>See the <span class="money">money<\/span> in your invoices\.<\/h1>/);
   assert.equal(text(a.match(/<h1>[\s\S]*?<\/h1>/)[0]), start.HEADLINES.arrive);
-  assert.match(a, /<p class="lede" data-line>On a computer, drop your bank's CSV\. On a phone, type five numbers\.<\/p>/);
-  assert.match(a, /<p class="lede" data-line>Read in this browser\. Your file stays here until you pay\.<\/p>/);
+  assert.match(a, /<p class="lede" data-line>Drop your invoice export\. Hubris shows what's slipping, in seconds\.<\/p>/);
+  assert.match(a, /<p class="lede" data-line>Read in this browser\. Your file stays here\.<\/p>/);
   assert.doesNotMatch(text(a), /\bnew\b|no clients?|results yet|\byet\b/i, "State A says what the page does, never what Hubricon lacks");
   assert.equal((page.match(/id="drop"/g) || []).length, 1, "one drop zone, moved between states");
   assert.match(a, /<input type="file" id="drop-file" multiple accept="\.csv,\.txt,\.tsv,text\/csv,text\/plain"/);
-  assert.match(a, /<b id="drop-label">Drop your bank's CSV here, or tap to choose it\.<\/b>/);
-  assert.match(a, /Choose the last 12 months if your bank allows it\./);
+  assert.match(a, /<b id="drop-label">Drop your invoice export here, or tap to choose it\.<\/b>/);
+  assert.match(a, /Export the last 12 months of invoice lines, with the customer, the date, the product and the amount on each\./);
+  // the number to text is asked for beside the box, optional, and the page says what Hagen sees before the file is read
+  const consent = a.match(/<div class="sp-consent" id="drop-consent">[\s\S]*?<\/div>/)[0];
+  assert.match(consent, /<input id="drop-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">/);
+  assert.match(consent, /<input type="checkbox" id="drop-ok"> <span>Text me about my numbers\. Hagen sends it himself, from his phone\.<\/span>/);
+  assert.match(consent, /Hagen sees the total Hubris found and how many accounts it counted, with your number if you ticked the box\. The file itself stays in this browser\./);
+  assert.doesNotMatch(consent, /\bchecked\b/, "the box starts unticked");
   // the order: the drop zone and the banks' clicks, then the five numbers, then a store's export
-  const order = ["id=\"drop\"", "id=\"banks\"", "id=\"prices-zone\"", "id=\"sell-online\""].map((x) => a.indexOf(x));
+  const order = ["id=\"drop\"", "id=\"drop-consent\"", "id=\"banks\"", "id=\"prices-zone\"", "id=\"sell-online\""].map((x) => a.indexOf(x));
   assert.ok(order.every((x, i) => x > 0 && (i === 0 || x > order[i - 1])), `in order: ${order}`);
   // three clicks for each big bank, and a line for every other
   assert.match(a, /<h2>From your bank, three clicks<\/h2>/);
@@ -134,8 +149,11 @@ test("the five numbers: two jobs with their prices and counts, the parts-and-lab
   for (let i = 1; i <= start.MAX_JOBS; i++) for (const id of [`job-${i}`, `price-${i}`, `count-${i}`]) assert.match(form, new RegExp(`id="${id}"`));
   assert.match(form, /<div class="yours-fields" id="more-jobs" hidden>/, "jobs 3 to 5 wait behind one link");
   assert.match(form, /<button class="link-btn" id="add-job" type="button">Add another job<\/button>/);
-  // nothing is sent: no <form>, so no submit can carry a typed number anywhere
-  assert.doesNotMatch(page, /<form\b/);
+  // nothing is sent: no <form> around the five numbers, so no submit can carry a typed number anywhere;
+  // the page's one form is the walk-through's booking, in the found band
+  assert.doesNotMatch(band("arrive").body, /<form\b/);
+  assert.deepEqual([...page.matchAll(/<form\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id), ["found-meet"]);
+  assert.equal((page.match(/<form\b/g) || []).length, 1);
   assert.match(beforePay, /pricesZone\.addEventListener\("input"/, "the numbers appear as they are typed");
 });
 
@@ -160,8 +178,10 @@ test("State B: what the file shows beside the button; the button, the payment li
 test("nothing untrue: no client count, no refund, no guarantee, no clock, no scarcity", () => {
   for (const [name, src] of [["start.html", page], ["assets/start.js", js], ["lib/start.js", read("lib/start.js")], ["lib/bank.js", read("lib/bank.js")]]) {
     assert.doesNotMatch(src, /refund|guarantee|Proven or Void|money.back|risk.free|24 hours|within \d+ (hours|days)|spots? left|countdown|limited offer|testimonial/i, `${name} promises nothing it cannot keep`);
-    assert.doesNotMatch(src, /type="checkbox"|type="email"|type="tel"|type="password"/, `${name} has no consent box and no typed identity`);
+    if (name !== "start.html") assert.doesNotMatch(src, /type="checkbox"|type="email"|type="tel"|type="password"/, `${name} adds no consent box and no typed identity`);
   }
+  // the only identity on the page: the number to text with its box (section 14.2), and the booking's email
+  assert.deepEqual([...page.matchAll(/type="(checkbox|email|tel|password)"/g)].map(([, t]) => t), ["tel", "checkbox", "email"]);
   assert.doesNotMatch(page, /Who else uses this|Nobody yet|Hubricon is new|no paying client|no measured result|no clients/i);
   // the files named are the files that read today: a bank's CSV, Shopify, Amazon, or typed numbers
   const offered = text(["arrive", "numbers", "paid", "stack"].map((x) => band(x).body).join(" "));
@@ -170,18 +190,20 @@ test("nothing untrue: no client count, no refund, no guarantee, no clock, no sca
   assert.doesNotMatch(page.replace(/(once|until) \$1,000 is proven/g, ""), /Paid on proof|proven/i);
 });
 
-test("the only things typed are the five numbers and a store's cost share; Stripe collects the email", () => {
+test("the only things typed are the five numbers, a store's cost share, the number to text and the walk-through; Stripe collects the card's email", () => {
   const inputs = [...page.matchAll(/<input\b[^>]*>/g)].map(([t]) => t);
-  const ids = inputs.map((t) => t.match(/id="([^"]+)"/)[1]);
+  const ids = inputs.map((t) => (t.match(/\bid="([^"]+)"/) ?? t.match(/\bname="([^"]+)"/))[1]);
   const jobs = Array.from({ length: start.MAX_JOBS }, (_, i) => [`job-${i + 1}`, `price-${i + 1}`, `count-${i + 1}`]).flat();
-  assert.deepEqual(ids.sort(), ["drop-file", ...jobs, "share", "cost"].sort());
+  // the walk-through's booking asks what /book asks (lib/book.js), and one field no person sees
+  const booking = ["first", "business", "email", "city", "accounts", "tools", "website"];
+  assert.deepEqual(ids.sort(), ["drop-file", "drop-phone", "drop-ok", ...jobs, "share", "cost", ...booking].sort());
   for (const t of inputs) {
-    assert.match(t, /type="(file|number|text)"/);
+    assert.match(t, /type="(file|number|text|tel|checkbox|email)"/);
     assert.doesNotMatch(t, /placeholder="[^"]*\d/, "no number on the page the visitor did not give it, not even a placeholder");
     assert.doesNotMatch(t, /\bvalue="/, "nothing is filled in for them");
   }
   assert.deepEqual(inputs.filter((t) => /placeholder=/.test(t)).map((t) => t.match(/placeholder="([^"]+)"/)[1]), ["A/C tune-up", "Service call"]);
-  assert.doesNotMatch(page, /<textarea|<form\b/);
+  assert.doesNotMatch(page, /<textarea/);
 });
 
 test("below the fold: what $1,000 buys and the objections, one line each", () => {
@@ -213,9 +235,10 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   // the contact address when payment is off, the same address for a photo of the statement (an
   // owner with no CSV: docs/offer/NO_FILE.md), and the upload page after payment
   const hrefs = [...page.matchAll(/href="([^"]+)"/g)].map(([, h]) => h).filter((h) => !/^https:\/\/fonts\.|^\/assets\/|^data:|^https:\/\/www\.hubricon\.com\/start$/.test(h));
-  assert.deepEqual(hrefs.sort(), ["/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
+  // and, on the invoice result, the card's terms and the same address when payment is off
+  assert.deepEqual(hrefs.sort(), ["/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
   // the photo goes to a person, by mail, outside this page: nothing on the page uploads it
-  assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your statement to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. The founder reads it himself\.<\/p>/);
+  assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your invoice report or bank statement to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. The founder reads it himself\.<\/p>/);
   assert.match(read("privacy.html"), /A statement you text or email as a photo or PDF<\/b> reaches the founder's phone or mailbox/, "and the Privacy Policy says where a photo goes");
   assert.match(page, /<a href="\/privacy" target="_blank" rel="noopener">Privacy<\/a>/);
   assert.match(page, /<script type="module" src="\/assets\/start\.js"><\/script>/);
@@ -233,13 +256,18 @@ test("a returning buyer sees the payment being checked from the first paint, nev
   assert.match(js, /html\.classList\.remove\("returning"\)/);
 });
 
-test("nothing leaves the browser before payment: no file and no typed number in any request above the marker", () => {
+test("nothing leaves the browser before payment: no file, no row and no typed price in any request above the marker", () => {
   assert.ok(afterPay, "assets/start.js has the after-payment marker");
   const fetches = [...beforePay.matchAll(/fetch\(([^,]*?)(?:,|\)\.then)/g)].map(([, a]) => a.trim());
-  assert.deepEqual(fetches, ['"/ratecard.json"', '"/api/checkout"', "`/api/checkout-session?session_id=${encodeURIComponent(id)}`"]);
+  assert.deepEqual(fetches, ['"/ratecard.json"', '"/api/book"', '"/api/book"', '"/api/checkout"', "`/api/checkout-session?session_id=${encodeURIComponent(id)}`"]);
+  // section 14.2: the two notes to /api/book carry the figures Hubris found (lib/found.js), never the rows
+  assert.match(beforePay, /const body = dropNotice\(foundM, \{ phone: \$\("drop-phone"\)\.value, okToText: \$\("drop-ok"\)\.checked \}\);\s*fetch\("\/api\/book", \{ method: "POST", headers: \{ "content-type": "application\/json" \}, body: JSON\.stringify\(body\) \}\)/);
+  assert.match(beforePay, /const booking = \{ at: walkAt, figures: foundM\.kept, /);
+  assert.match(beforePay, /body: JSON\.stringify\(booking\) \}\)/);
+  assert.match(beforePay, /if \(told === key \|\| !foundM\) return;/, "one note per file");
   assert.doesNotMatch(beforePay, /\/api\/intake|method: "PUT"|FormData|sendBeacon|XMLHttpRequest|WebSocket|navigator\.share/);
   assert.match(beforePay, /body: JSON\.stringify\(\{ platform: routeNow\(\) \?\? platformNow\(\), from: "\/start" \}\)/, "the pay button sends the route it read and nothing else");
-  assert.equal((beforePay.match(/JSON\.stringify\(/g) || []).length, 2, "the pay button's body and the browser's own storage, nothing else");
+  assert.equal((beforePay.match(/JSON\.stringify\(/g) || []).length, 4, "the pay button's body, the browser's own storage, and the two notes above, nothing else");
   // the upload exists only below it, and only to the client's own link
   assert.match(afterPay, /fetch\("\/api\/intake", \{ method: "POST"/);
   assert.match(afterPay, /fetch\(target\.signed_url, \{ method: "PUT"/);
@@ -250,7 +278,7 @@ test("nothing leaves the browser before payment: no file and no typed number in 
 
 test("a bank file or invoices are kept and sent only as lib/bank.js's rewrite: dates, descriptions, amounts", () => {
   // kept in memory and in the browser as they were read, never as dropped
-  assert.match(beforePay, /const READ_ONLY = new Set\(\["bank_statement", "invoices"\]\);/);
+  assert.match(beforePay, /const READ_ONLY = new Set\(\["bank_statement", "invoices", "invoice_lines"\]\);/);
   assert.match(beforePay, /files\[got\.kind\] = READ_ONLY\.has\(got\.kind\) \? \{ name: file\.name, parsed: got\.parsed \} :/);
   assert.match(beforePay, /READ_ONLY\.has\(kind\) \? \{ kind, name: f\.name, parsed: f\.parsed \}/);
   // sent after payment only through start.bankUpload and start.invoicesUpload, never the File itself
@@ -291,12 +319,16 @@ test("the checkout contract, built to exactly", () => {
   assert.equal(start.NOT_SWITCHED_ON, checkout.NOT_SWITCHED_ON, "the page and the API say the same sentence");
   assert.ok(band("numbers").body.includes(`<b>${checkout.NOT_SWITCHED_ON}</b>`));
   assert.match(band("numbers").body, /email <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>/);
-  assert.match(beforePay, /if \(res\.status === 503\) \{\s*pay\.hidden = true;\s*\$\("pay-off"\)\.hidden = false;/);
+  assert.match(beforePay, /if \(res\.status === 503\) \{\s*btn\.hidden = true;\s*\$\(off\)\.hidden = false;/);
+  // the pay button and the invoice result's "Save my card" open the same card page
+  assert.match(beforePay, /pay\.addEventListener\("click", \(\) => checkout\(pay, \{ msg: "pay-msg", off: "pay-off" \}\)\);/);
+  assert.match(beforePay, /\$\("found-card"\)\.addEventListener\("click", \(\) => checkout\(\$\("found-card"\), \{ msg: "found-msg", off: "found-off" \}\)\);/);
+  assert.ok(band("found").body.includes(`<b>${checkout.NOT_SWITCHED_ON}</b>`));
   assert.match(beforePay, /location\.assign\(body\.url\)/);
   // the button sends the route the page read: a bank statement, typed prices, or the store a file came from,
   // and the server takes each one (lib/checkout.js ROUTES), filing a bank statement or prices as platform 'any'
   assert.match(beforePay, /const platformNow = \(\) => model\?\.platform \?\? \(files\.fee_preview \|\| files\.inventory_health \? "amazon" : files\.shopify_products \|\| files\.shopify_orders \? "shopify" : urlPlatform \?\? "shopify"\);/);
-  assert.match(beforePay, /const routeNow = \(\) => \(files\.bank_statement \|\| files\.invoices \? "bank"\s*: files\.shopify_products \|\| files\.shopify_orders \|\| files\.fee_preview \|\| files\.inventory_health \? platformNow\(\)\s*: pricesM \? "prices" : null\);/);
+  assert.match(beforePay, /const routeNow = \(\) => \(files\.bank_statement \|\| files\.invoices \|\| files\.invoice_lines \? "bank"\s*: files\.shopify_products \|\| files\.shopify_orders \|\| files\.fee_preview \|\| files\.inventory_health \? platformNow\(\)\s*: pricesM \? "prices" : null\);/);
   for (const route of ["bank", "prices", "shopify", "amazon"]) assert.ok(checkout.parsePlatform(route).ok, `the server takes ${route}`);
   assert.equal(checkout.parsePlatform("bank").platform, "any");
   assert.equal(checkout.parsePlatform("prices").platform, "any");
@@ -347,6 +379,9 @@ test("which file was dropped: a store's header row first, then any bank's CSV; E
   }
   assert.equal(start.readExport("x.csv", "colour,size,weight\nred,4,hi\nblue,5,lo\n").error, start.UNRECOGNISED);
   assert.match(start.readExport("x.csv", "colour,size,weight\nred,4,hi\n").detail, /No date and amount columns/);
+  // /start shows the invoice export's ask instead: its four columns, by name
+  assert.match(start.readExport("x.csv", "colour,size,weight\nred,4,hi\n").ask, /the customer, the invoice date, the product and the amount/);
+  assert.match(beforePay, /last = \{ bad: got\.ask \? \[got\.ask\] : \[got\.error, got\.detail\] \};/);
   assert.match(start.readExport("export.xlsx", "").error, /Excel/);
   assert.match(start.readExport("export.zip", "").error, /unzip it first/);
   assert.match(start.readExport("statement.pdf", "").error, /your bank's CSV/);
@@ -496,7 +531,7 @@ const invoicesModelOf = (f) => {
 test("invoices on State B: dropped in the same box, read in this browser, every figure from the file (R7)", () => {
   // the page offers them, in the same box, and the reader exists that reads them
   // R23: it says what it reads, a date, a description and an amount on each line, and claims no bank or tool by name
-  assert.match(band("arrive").body, /<p class="cta-note" id="drop-invoices">It reads a CSV with a date, a description and an amount on each line: your bank's, or your invoices from your invoicing software, in the same box\.<\/p>/);
+  assert.match(band("arrive").body, /<p class="cta-note" id="drop-invoices">The same box reads a CSV with a date, a description and an amount on each line: your bank's, or your invoices from your invoicing software\.<\/p>/);
   for (const p of ["start.html", "index.html", "intake.html"]) assert.doesNotMatch(read(p), /any bank|every bank|any invoicing/i, `${p} claims no file it has not read`);
   assert.equal(typeof bank.readInvoices, "function");
   assert.ok(band("numbers").body.indexOf('id="invoices"') < band("numbers").body.indexOf('id="pay"'), "beside the button, like the bank file");

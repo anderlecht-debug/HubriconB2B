@@ -124,6 +124,8 @@ const here = () => {
   if (h.get("demo")) return { forestRoom: "demo", client: null, demo: h.get("demo"), room: h.get("room") || "home" };
   // #meet=<Meet>: a Meet booked on a call or on the site, opened from Hagen's alert (task 10a)
   if (h.get("meet")) return { forestRoom: "meet", client: null, meet: h.get("meet") };
+  // #drop=<event>: a file dropped on /start by a visitor who said yes to a text (task 10b)
+  if (h.get("drop")) return { forestRoom: "drop", client: null, drop: h.get("drop") };
   return { forestRoom: "forest", client: h.get("client"), room: h.get("room") || "home", account: h.get("account") };
 };
 function sizes() {
@@ -170,9 +172,10 @@ function draw() {
 }
 
 async function open({ quiet = false } = {}) {
-  const { client, account, forestRoom, demo, meet } = here();
+  const { client, account, forestRoom, demo, meet, drop } = here();
   if (forestRoom === "demo") return openDemo(demo);
   if (forestRoom === "meet") return openMeetBooked(meet);
+  if (forestRoom === "drop") return openDropped(drop);
   const q = client ? `?client=${encodeURIComponent(client)}${account ? `&account=${encodeURIComponent(account)}` : ""}`
     : forestRoom === "activity" ? `?room=activity&q=${encodeURIComponent(logQ)}` : forestRoom !== "forest" ? `?room=${forestRoom}` : "";
   if (!client && forestRoom !== "forest" && !quiet) draw();   // the room's frame at once, its figures as they come
@@ -415,6 +418,16 @@ async function openMeetBooked(id) {
   location.hash = "caller";
 }
 
+/** A file dropped on /start, from Hagen's alert: the range and the follow-up prepared for him to text. */
+async function openDropped(id) {
+  const { status, data } = await api(`?drop=${encodeURIComponent(id)}`);
+  if (status === 401 && data.need === "code") return askForCode();
+  if (status === 401) return only("signin");
+  if (status !== 200) { location.hash = "caller"; return; }
+  cui.dropped = data.dropped;
+  location.hash = "caller";
+}
+
 async function openDemo(id) {
   if (!demoState || demoState.id !== id) {
     demoState = null;
@@ -459,7 +472,7 @@ const tomorrowNine = () => {
 addEventListener("keydown", (e) => {
   if (here().forestRoom !== "caller" || !rooms.caller || e.metaKey || e.ctrlKey || e.altKey) return;
   if (cui.view === "settings") { if (e.key === "Escape") { cui.view = "script"; drawCaller(); } return; }
-  if (cui.booked) {
+  if (cui.booked || cui.dropped) {
     if (e.key === "Enter" && !typing(e.target)) { e.preventDefault(); cui = fresh(); drawCaller(); }
     return;
   }
@@ -516,7 +529,7 @@ document.addEventListener("click", (e) => {
   if (!el) return;
   if (el.matches("[data-booked-next]")) { cui = fresh(); drawCaller(); return; }
   if (el.matches("[data-copy-message]")) {
-    navigator.clipboard?.writeText(cui.booked?.message?.text ?? "").then(() => { el.textContent = "Copied"; }, () => { el.textContent = "Select the text and copy it"; });
+    navigator.clipboard?.writeText((cui.booked ?? cui.dropped)?.message?.text ?? "").then(() => { el.textContent = "Copied"; }, () => { el.textContent = "Select the text and copy it"; });
     return;
   }
   if (el.matches("[data-ok-to-text]")) { cui.okToText = el.checked; return; }

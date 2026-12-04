@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Costs that crept up. What a raise keeps. — Hubricon</title>
+<title>See the money in your invoices. — Hubricon</title>
 <meta name="description" content="Drop your bank's CSV or type five numbers: your recurring charges, the ones that rose, your card fees, and what a raise would keep. Read in your browser. $1,000 a month, charged once $1,000 is proven on your own numbers.">
 <link rel="canonical" href="https://www.hubricon.com/start">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Cg transform='translate(6.4 6.4) scale(.8)'%3E%3Cpath d='M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z' fill='%23fff'/%3E%3Ccircle cx='36' cy='32' r='7.5' fill='%235b8cff'/%3E%3C/g%3E%3C/svg%3E">
-<meta property="og:title" content="Costs that crept up. What a raise keeps. — Hubricon">
+<meta property="og:title" content="See the money in your invoices. — Hubricon">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,21 +96,27 @@ html.returning #paid { display: block !important; }
       <div class="sp-a-copy">
         <div class="stack">
           <span class="label">See your numbers first</span>
-          <h1>Costs that crept up. What a raise <span class="money">keeps</span>.</h1>
-          <p class="lede" data-line>On a computer, drop your bank's CSV. On a phone, type five numbers.</p>
-          <p class="lede" data-line>Read in this browser. Your file stays here until you pay.</p>
+          <h1>See the <span class="money">money</span> in your invoices.</h1>
+          <p class="lede" data-line>Drop your invoice export. Hubris shows what's slipping, in seconds.</p>
+          <p class="lede" data-line>Read in this browser. Your file stays here.</p>
         </div>
         <div class="dropcard">
-          <p class="dropcard-k" aria-hidden="true"><span class="gtile gtile-ink gtile-s"><svg class="glyph" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span>Your bank file, read here</span><span class="caret"></span></p>
+          <p class="dropcard-k" aria-hidden="true"><span class="gtile gtile-ink gtile-s"><svg class="glyph" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span>Your invoice export, read here</span><span class="caret"></span></p>
           <div id="arrive-zone">
             <label class="yours-drop" id="drop">
               <input type="file" id="drop-file" multiple accept=".csv,.txt,.tsv,text/csv,text/plain" aria-describedby="drop-state">
-              <b id="drop-label">Drop your bank's CSV here, or tap to choose it.</b>
-              <span class="yours-drop-state" id="drop-state" role="status">A .csv file from your business checking. Read in this browser.</span>
+              <b id="drop-label">Drop your invoice export here, or tap to choose it.</b>
+              <span class="yours-drop-state" id="drop-state" role="status">A CSV of your invoice lines. Read in this browser.</span>
             </label>
-            <p class="cta-note" id="drop-tip">Choose the last 12 months if your bank allows it.</p>
-            <p class="cta-note" id="drop-photo">No CSV? Email a photo of each page of your statement to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>. The founder reads it himself.</p>
-            <p class="cta-note" id="drop-invoices">It reads a CSV with a date, a description and an amount on each line: your bank's, or your invoices from your invoicing software, in the same box.</p>
+            <p class="cta-note" id="drop-tip">Export the last 12 months of invoice lines, with the customer, the date, the product and the amount on each.</p>
+            <div class="sp-consent" id="drop-consent">
+              <label for="drop-phone">Your mobile, if you'd like Hagen to text you about your numbers</label>
+              <input id="drop-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">
+              <label class="sp-check" for="drop-ok"><input type="checkbox" id="drop-ok"> <span>Text me about my numbers. Hagen sends it himself, from his phone.</span></label>
+              <p class="cta-note" id="drop-kept">When your file is read, Hagen sees the total Hubris found and how many accounts it counted, with your number if you ticked the box. The file itself stays in this browser.</p>
+            </div>
+            <p class="cta-note" id="drop-photo">No CSV? Email a photo of each page of your invoice report or bank statement to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>. The founder reads it himself.</p>
+            <p class="cta-note" id="drop-invoices">The same box reads a CSV with a date, a description and an amount on each line: your bank's, or your invoices from your invoicing software.</p>
             <noscript><p class="cta-note">This page reads your file with JavaScript. Turn it on to see your numbers.</p></noscript>
           </div>
         </div>
@@ -221,6 +227,56 @@ html.returning #paid { display: block !important; }
         </details>
       </div>
     </details>
+  </section>
+
+  <!-- State F: a distributor's invoice export, read here (docs/build/SPEC.md section 14.2, lib/found.js). The page
+       changes in place the moment the file is read: the total, the cost of waiting, the three biggest finds,
+       their tree, and the two ways forward. Under the bar, the honest note and nothing after it. -->
+  <section id="found" data-band="found" class="section" hidden>
+    <div class="stack measure">
+      <h2 id="found-head">Here's what your invoices show.</h2>
+    </div>
+    <div class="fd-band">
+      <p class="fd-total"><span class="money" id="found-total"></span></p>
+      <p class="fd-under" id="found-under"></p>
+      <p class="fd-wait" id="found-wait" hidden></p>
+    </div>
+    <p class="lede fd-note" id="found-note" hidden></p>
+    <div class="fd-more" id="found-more">
+      <ol class="fd-finds" id="found-top"></ol>
+      <details class="fold fd-all" id="found-all" hidden><summary id="found-all-k"></summary><div class="fold-body"><ol class="fd-finds fd-small" id="found-rest"></ol></div></details>
+      <figure class="fd-tree"><p class="fig-k" id="found-tree-k">YOUR TREE, FROM THIS FILE</p><div class="fd-tree-svg" id="found-tree"></div></figure>
+      <div class="fd-ways">
+        <div class="fd-way">
+          <button class="btn" id="found-card" type="button">Save my card. $0 today.</button>
+          <p class="cta-note"><span data-fill="charge_line">Charged once $1,000 is proven on your own numbers. Cancel online.</span></p>
+          <p class="cta-note" id="found-msg" role="status" hidden></p>
+          <p class="cta-note" id="found-off" role="status" hidden><b>Card payment is not switched on yet. Nothing was charged.</b> To start today, email <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p>
+          <p class="cta-note">Saving your card means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
+        </div>
+        <div class="fd-way">
+          <button class="btn-ghost" id="found-walk" type="button" aria-expanded="false" aria-controls="found-meet">Walk me through it</button>
+          <p class="cta-note">Twenty minutes on a Google Meet, today if you like.</p>
+        </div>
+      </div>
+      <form class="fd-meet" id="found-meet" hidden novalidate>
+        <p class="fig-k">WANT ME TO WALK YOU THROUGH IT?</p>
+        <fieldset class="bk-times" id="found-times"><legend class="cta-note">Open times, Central time.</legend></fieldset>
+        <div class="bk-fields">
+          <label class="bk-field"><span>Your first name</span><input type="text" name="first" maxlength="60" autocomplete="given-name"></label>
+          <label class="bk-field"><span>Your business</span><input type="text" name="business" maxlength="120" autocomplete="organization"></label>
+          <label class="bk-field"><span>Email, for the invite</span><input type="email" name="email" maxlength="200" autocomplete="email"></label>
+          <label class="bk-field"><span>City</span><input type="text" name="city" maxlength="80" autocomplete="address-level2"></label>
+          <label class="bk-field"><span>How many active accounts do you have?</span><input type="number" name="accounts" min="1" max="100000" step="1" inputmode="numeric"></label>
+          <label class="bk-field"><span>Which tools do you pay for now?</span><input type="text" name="tools" maxlength="200"></label>
+          <input class="bk-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+        <button class="btn" type="submit" id="found-book">Book it <span class="arrow" aria-hidden="true">→</span></button>
+        <p class="cta-note" id="found-said" role="status"></p>
+      </form>
+      <p class="cta-note fd-caption" id="found-caption">Read in your browser. Nothing was uploaded.</p>
+    </div>
+    <div class="sp-more" id="found-zone"></div>
   </section>
 
   <!-- State B: their numbers, read here, beside the pay button. -->
