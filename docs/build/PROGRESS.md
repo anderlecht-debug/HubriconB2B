@@ -2,6 +2,15 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-03 · 7a passing · the owner app's frame, Home and every state
+Verified: lib/owner.test.mjs 13 pass on Henderson (live names Acme 9 days late and the moves waiting for
+  a yes; empty draws a seedling; loading counts the lines; broken snaps the root and asks for the file
+  again; stale says 12 days and dries the root; quiet says all accounts on rhythm; the greeting counts
+  only landed money this week; no engineering word on any state; the route shows an owner only their
+  own business; a file sent is told apart and read at once; the app installs); npm test all pass.
+  Seven stills in docs/review/owner-*.png
+Next: 7b, setup on the call
+
 2026-12-03 · 6b passing · the tree's still frame of Henderson Supply, for Hagen's look
 Verified: lib/tree.test.mjs 11 pass (the same SVG twice at every level and on a phone; no branch
   crosses another, a limb or the trunk in any view; Acme slipping, Blue Door lost, Marigold won back,
