@@ -2,6 +2,30 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 14e built · The Slow Payer, the fourth distributor course
+Verified: scripts/learn/slow-payer.test.mjs 6 pass; npm test 1025 pass, 0 fail, 3 skipped. Eight lessons, each asking
+  one question, run Henderson Supply's invented invoices (their due and paid dates) through Hubris's own slow-payer
+  rule (lib/firstrun.js: over an account's last six paid invoices, a middle days to pay 15 or more past the middle of
+  its terms, 30-day terms where an invoice has no due date; worth the cost of the cash kept waiting, at 5% to 10% a
+  year). Northside Grill, number 17 of 40 accounts, pays in a middle of 57 days on 30-day terms, 27 days past, and every
+  one of its 61 paid invoices took 54 to 62 days; at $124.31 a day of invoices over the last year ($45,374 on 46
+  invoices) that keeps about $3,356 waiting, worth $167 to $335 a year. On the file's last day it has 8 invoices open,
+  $7,703.75, 4 of them past due ($3,822.50). Every other account of the 39 with six paid invoices pays inside its terms
+  (the next slowest, Trinity Groves Noodle House, in 27 days; Joe's Diner in 22.5). Lesson 6 weighs a 2% discount for
+  paying in 10 days ($907 a year on Northside) against the wait. Lesson 1 shows the bank statement agreeing with the
+  invoice file's paid dates. Lesson 8 shows the house rules letting the call through, the 24 hours under Coming up,
+  the note Hubris writes (quoted from messageFor itself) and how the call is judged, by running Hubris's own measure as
+  if it had gone out on October 31: "pays no faster since the call", credited $0. Every figure is a fill from
+  data/learn-slow-payer.json; the script checks every account in the book against findAll and every bank deposit
+  against its invoice before it writes, and every chart, table and worked box says "An invented example". The worksheet
+  (learn/files/hubricon-slow-payer.xlsx, Excel 2010 functions only) was recalculated with the formulas package and
+  agrees with Hubris on every account's invoices, paid count, days to pay, terms, days past, year, money waiting,
+  state, worth, open and past-due invoices; its stamp fails the test if the sheet, its generator, the example or the
+  fixtures change. The new charts (payDaysSVG, payBookSVG) draw the days inside terms in ink and the days past them in
+  blue. The course ends, after lesson 8 only, with the same close as the other courses. Stills:
+  docs/review/spay-course-desktop.png, spay-course-phone.png, spay-lesson-desktop.png, spay-lesson-phone.png
+Next: the next distributor course, The Forgotten Rebate
+
 2026-12-04 · 14 fix · Each call goes out with its own note
 Verified: npm test 1017 pass, 0 fail. lib/agent.test.mjs now holds every queued message to the note written for
   its own kind; against the old lib/outreach.js it fails ("small_drop is not a reorder reminder"), with the fix it

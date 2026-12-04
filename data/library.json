@@ -268,30 +268,80 @@
     },
     {
       "slug": "slow-payer",
-      "status": "planned",
+      "status": "live",
       "title": "The Slow Payer",
+      "path": "/learn/slow-payer",
       "cover": "rosette:slow-payer",
       "audience": "For wholesale distributors",
+      "fees": false,
       "summary": "What 30-day terms paid in 60 really cost.",
+      "detail": "How long each account takes to pay you, what a late payment keeps waiting, the rule that finds the accounts that pay past their terms by habit, every account side by side, what the wait costs you a year, the terms, deposits, cards and discounts that change it, a worksheet that reads your own invoices tonight, and the call to an account that pays late.",
+      "extras": [
+        "1 worksheet",
+        "About 40 minutes"
+      ],
+      "template": "/learn/files/hubricon-slow-payer.xlsx",
+      "start": {
+        "text": "Lesson 7: find your own slow payers tonight",
+        "href": "/learn/slow-payer#payers-tonight"
+      },
       "trailer": null,
       "lessons": [
         {
-          "title": "Days to pay, account by account"
+          "id": "days-to-pay",
+          "title": "Days to pay, account by account",
+          "minutes": 5,
+          "question": "How long does each account take to pay you?",
+          "video": null
         },
         {
-          "title": "What a late payment costs in cash"
+          "id": "cash-waiting",
+          "title": "What a late payment keeps waiting",
+          "minutes": 5,
+          "question": "How much of your money does a late payer hold?",
+          "video": null
         },
         {
-          "title": "The account that pays later every quarter"
+          "id": "past-terms",
+          "title": "The account that pays past its terms",
+          "minutes": 5,
+          "question": "When is paying late a habit, not a slip?",
+          "video": null
         },
         {
-          "title": "Terms, deposits and early-pay discounts that work"
+          "id": "every-payer",
+          "title": "Every account's days to pay",
+          "minutes": 5,
+          "question": "Which of your accounts are slow payers?",
+          "video": null
         },
         {
-          "title": "Do it tonight: your own slow payers"
+          "id": "wait-worth",
+          "title": "What the wait costs you a year",
+          "minutes": 5,
+          "question": "What is a slow payer costing you a year?",
+          "video": null
         },
         {
-          "title": "The call to an account that pays late"
+          "id": "terms-fixes",
+          "title": "Terms, deposits, cards and discounts",
+          "minutes": 5,
+          "question": "Which fix costs less than the wait?",
+          "video": null
+        },
+        {
+          "id": "payers-tonight",
+          "title": "Do it tonight: your own slow payers",
+          "minutes": 5,
+          "question": "Which of your accounts pay past their terms right now?",
+          "video": null
+        },
+        {
+          "id": "late-call",
+          "title": "The call to an account that pays late",
+          "minutes": 5,
+          "question": "How do you ask an account to pay on its terms without losing it?",
+          "video": null
         }
       ]
     },
