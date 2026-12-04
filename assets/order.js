@@ -1,8 +1,10 @@
 // The buyer ordering page (docs/build/SPEC.md section 11, task 11b): hubricon.com/order#<link>. A normal
 // reorder is two taps, "Repeat last order" then "Confirm order". The link stays after the "#" and is sent in
 // the request body only. If anything fails, the buyer sees the distributor's phone number, never an error:
-// the name and the number ride in the link itself, so they show even when nothing answers.
-import { callScreen, cartLines, doneScreen, orderScreen, reviewScreen } from "/lib/order_page.js";
+// the name and the number ride in the link itself, so they show even when nothing answers. Under the order, quietly,
+// the buyer can book a time with the distributor (task 15a); a booking that cannot be made says the number to call
+// there, and never takes the order page away.
+import { bookDays, bookTimes, callScreen, cartLines, doneScreen, orderScreen, reviewScreen } from "/lib/order_page.js";
 
 const root = document.getElementById("order");
 const token = decodeURIComponent(location.hash.slice(1));
@@ -11,7 +13,7 @@ const fromLink = (() => {
   catch { return { business: "your supplier", phone: "" }; }
 })();
 
-const state = { screen: "loading", view: null, cart: { items: {}, note: "" }, more: false, search: "", asks: [], confirmed: [], sending: false, say: "" };
+const state = { screen: "loading", view: null, cart: { items: {}, note: "" }, more: false, search: "", asks: [], confirmed: [], sending: false, say: "", bk: {} };
 
 async function ask(body) {
   const res = await fetch("/api/order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token, ...body }) });
@@ -20,7 +22,7 @@ async function ask(body) {
 
 function draw() {
   const s = state;
-  if (s.screen === "order") root.innerHTML = orderScreen(s.view, s.cart, { more: s.more, search: s.search });
+  if (s.screen === "order") root.innerHTML = orderScreen(s.view, s.cart, { more: s.more, search: s.search, bk: s.bk });
   else if (s.screen === "review") root.innerHTML = reviewScreen(s.view, s.cart, { asks: s.asks, sending: s.sending, say: s.say });
   else if (s.screen === "done") root.innerHTML = doneScreen(s.done);
   else if (s.screen === "call") root.innerHTML = callScreen(s.call);
@@ -52,6 +54,21 @@ async function place() {
   } catch { s.sending = false; call(); }
 }
 
+async function book() {
+  const k = state.bk, b = state.view.book;
+  k.sending = true; k.say = ""; draw();
+  try {
+    const { body } = await ask({ do: "book", type: k.type ?? b.types[0].type, date: k.date, time: k.time, note: k.note ?? "" });
+    k.sending = false;
+    if (body.book) state.view.book = body.book;
+    if (body.booked) { state.bk = { done: body.booked }; return draw(); }
+    const f = body.fallback ?? body.closed;
+    k.say = body.say ?? (f ? `${f.say}${f.phone ? ` ${f.phone}.` : ""}` : "");
+    if (!bookTimes(state.view.book, k.date).some((t) => t.time === k.time)) k.time = "";
+  } catch { k.sending = false; k.say = `Call ${fromLink.business} to book this.${fromLink.phone ? ` ${fromLink.phone}.` : ""}`; }
+  draw();
+}
+
 root.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b || b.disabled) return;
@@ -70,6 +87,13 @@ root.addEventListener("click", (e) => {
     s.asks = []; s.confirmed = []; s.screen = "review"; window.scrollTo(0, 0);
   } else if (b.hasAttribute("data-back")) {
     s.asks = []; s.screen = "order";
+  } else if (b.hasAttribute("data-book-open")) {
+    s.bk = { open: true, type: s.view.book.types[0].type, date: "", time: "", note: "" };
+  } else if (b.dataset.bookType) {
+    s.bk.type = b.dataset.bookType; s.bk.say = "";
+    if (!bookDays(s.view.book, s.bk.type).some((d) => d.date === s.bk.date)) { s.bk.date = ""; s.bk.time = ""; }
+  } else if (b.hasAttribute("data-book-go")) {
+    return book();
   } else if (b.hasAttribute("data-confirm")) {
     return place();
   } else if (b.hasAttribute("data-yes")) {
@@ -80,6 +104,13 @@ root.addEventListener("click", (e) => {
 });
 root.addEventListener("input", (e) => {
   if (e.target.matches("[data-note]")) state.cart.note = e.target.value;
+  if (e.target.matches("[data-book-note]")) state.bk.note = e.target.value;
+  if (e.target.matches("[data-book-day], [data-book-time]")) {
+    const k = state.bk;
+    if (e.target.matches("[data-book-day]")) { k.date = e.target.value; if (!bookTimes(state.view.book, k.date).some((t) => t.time === k.time)) k.time = ""; }
+    else k.time = e.target.value;
+    k.say = ""; draw();
+  }
   if (e.target.matches("[data-search]")) {
     state.search = e.target.value; draw();
     const i = root.querySelector("[data-search]"); i.focus(); i.setSelectionRange(i.value.length, i.value.length);

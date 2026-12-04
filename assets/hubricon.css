@@ -2915,6 +2915,24 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .or-foot { display: flex; justify-content: center; padding-top: var(--s-7); }
 .or-seal { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: var(--track-mono); color: var(--ink-4); }
 .or-seal svg { width: 16px; height: 16px; }
+/* Booking a time (task 15a): quiet, under the usuals, behind a hairline; outlined buttons, never the solid
+   ink of the order's own, so the reorder stays the one thing that stands out. */
+.or-book { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+.or-book .or-tag { margin: 0; }
+.or-bk-sub { margin: 0; font-size: var(--t-14); color: var(--ink-3); }
+.or-booked li { font-size: var(--t-14); }
+.or-bk-open, .or-bk-go { min-height: 48px; width: 100%; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--paper-3); color: var(--ink);
+  font: inherit; font-weight: var(--strong); cursor: pointer; }
+.or-bk-go[disabled] { border-color: var(--rule-2); color: var(--ink-4); cursor: default; }
+.or-bk-types { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.or-bk-type { min-height: 44px; padding: 0 var(--s-4); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); color: var(--ink); font: inherit; cursor: pointer; }
+.or-bk-type[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: var(--strong); }
+.or-bk-field { display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--t-14); color: var(--ink-3); }
+.or-bk-field select { min-height: 48px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); color: var(--ink); font: inherit; font-size: var(--t-16); }
+.or-bk-field select[disabled] { color: var(--ink-4); }
+.or-bk-done { display: flex; flex-direction: column; gap: var(--s-1); }
+.or-bk-done .or-change { margin: 0; }
+.or-bk-h { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-24); letter-spacing: var(--track-serif); margin: 0; }
 
 /* The Wiring's YOUR ORDERING PAGE (task 11c, lib/owner_page.js orderingPanel): the full width under the rules
    and the plan; days as tappable chips, each buyer and item on a row with its button. */

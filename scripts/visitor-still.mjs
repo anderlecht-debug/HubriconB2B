@@ -7,9 +7,10 @@
 // that do what a visitor would. /start's note to Hagen finds no /api/book here, and says nothing of it.
 // The buyer ordering page (task 11b) is Joe's Diner's link at Henderson Supply, served by the real route over a
 // memory store of the invented files, at 6 a.m. on Monday 30 November: as it opens, the whole page, review
-// after "Repeat last order", and done after "Confirm order".
+// after "Repeat last order", and done after "Confirm order"; and booking a time from the same link (task 15a): the section
+// opened with a delivery picked under the usuals, and "Booked." after "Book it". Acme Foods has Thursday at 7:00 AM.
 // The education shelf (task 14): /learn, The Account Rhythm's cover, its lesson 2 open, its end, its one page, and /learn/archive.
-//   node scripts/visitor-still.mjs [home|home-stop|book|start|order|order-full|order-review|order-done|learn|course|course-late|course-end|course-card|archive]   (needs Edge or Chrome installed)
+//   node scripts/visitor-still.mjs [home|home-stop|book|start|order|order-full|order-review|order-done|order-book|order-booked|learn|course|course-late|course-end|course-card|archive]   (needs Edge or Chrome installed)
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, mkdirSync } from "node:fs";
@@ -25,6 +26,16 @@ const drop = (input) => `const text = await (await fetch(${JSON.stringify(FILE)}
 const dt = new DataTransfer(); dt.items.add(new File([text], "invoices.csv", { type: "text/csv" }));
 const input = document.querySelector(${JSON.stringify(input)}); input.files = dt.files; input.dispatchEvent(new Event("change"));`;
 
+/** A buyer opening "Book a time", picking a delivery on Thursday at 7:30 AM with a note, and, when go, booking it. */
+function bookVisitor(go) {
+  const pick = (sel, v) => `const e = document.querySelector(${JSON.stringify(sel)}); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event("input", { bubbles: true }));`;
+  return `setTimeout(() => document.querySelector("[data-book-open]").click(), 600);
+setTimeout(() => { ${pick("[data-book-day]", "2026-12-03")} }, 700);
+setTimeout(() => { ${pick("[data-book-time]", "07:30")} }, 800);
+setTimeout(() => { const n = document.querySelector("[data-book-note]"); n.value = "Back door, please. Kitchen opens at 7."; n.dispatchEvent(new Event("input", { bubbles: true })); }, 900);
+${go ? `setTimeout(() => document.querySelector("[data-book-go]").click(), 1000);\n` : ""}`;
+}
+
 /** The pages, and what the visitor does on each. */
 export const PAGES = {
   home: { file: "index.html", visitor: "" },
@@ -38,6 +49,8 @@ setTimeout(() => [...document.querySelectorAll(".au-stone")].at(-1)?.dispatchEve
   "order-review": { file: "order.html", order: true, visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);` },
   "order-done": { file: "order.html", order: true, visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);
 setTimeout(() => document.querySelector("[data-confirm]").click(), 900);` },
+  "order-book": { file: "order.html", order: true, visitor: bookVisitor(false) },
+  "order-booked": { file: "order.html", order: true, visitor: bookVisitor(true) },
   learn: { file: "learn/index.html", visitor: "" },
   course: { file: "learn/account-rhythm.html", visitor: "" },
   "course-late": { file: "learn/account-rhythm.html", visitor: "", hash: "late" },
@@ -68,6 +81,8 @@ export const SHOTS = [
   { page: "order-full", name: "phone", width: 390, height: 1500 },
   { page: "order-review", name: "phone", width: 390, height: 1100 },
   { page: "order-done", name: "phone", width: 390, height: 844 },
+  { page: "order-book", name: "phone", width: 390, height: 1540 },
+  { page: "order-booked", name: "phone", width: 390, height: 1420 },
   { page: "learn", name: "desktop", width: 1440, height: 2200 },
   { page: "course", name: "desktop", width: 1440, height: 1700 },
   { page: "course", name: "phone", width: 390, height: 2400 },
@@ -109,7 +124,10 @@ async function orderRig() {
   const rows = importInvoices(await fx("MADE-UP-henderson-invoice-lines.csv")).rows;
   const setup = { ...JSON.parse(await fx("MADE-UP-henderson-setup.json")), phone: "214-555-0100",
     ordering: { since: "2026-11-02", days: [1, 4], cutoff: "14:00", buyers: { "Joe's Diner": { v: 1 } } } };
-  const store = memoryStore({ clients: { hs: { setup, invoices: { rows } } } });
+  // Acme Foods has the owner's delivery on Thursday at 7:00 AM, so that time is not offered to Joe's Diner
+  const bookings = [{ id: "bk_acme", date: "2026-12-03", time: "07:00", type: "Delivery", account: "Acme Foods", note: "", by: "owner", state: "booked",
+    made_at: "2026-11-28T15:00:00Z", updated_at: "2026-11-28T15:00:00Z" }];
+  const store = memoryStore({ clients: { hs: { setup, invoices: { rows }, bookings } } });
   const secret = "still-frames-only";
   const token = orderToken(secret, { clientId: "hs", account: "Joe's Diner", business: "Henderson Supply", phone: "214-555-0100" });
   const deps = { env: { ORDER_LINK_SECRET: secret }, makeStore: () => store, now: () => new Date("2026-11-30T12:00:00Z") };

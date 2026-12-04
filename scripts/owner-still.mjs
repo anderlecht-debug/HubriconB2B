@@ -2,11 +2,12 @@
 // The owner app's Home in each state of section 9.5 (docs/build/SPEC.md, task 7a), and setup on the call
 // at its start, midway and finished (section 10.1, task 7b), and The Calls a day after the first file
 // (section 10.3, task 7c), one account's page (10.4, task 7d), The Verdict (10.5, task 7e), The Audience (10.6,
-// task 7f-2), The Wiring (10.7, task 7f) and its Connect your LLM panel once a key is made (section 15, task 13b), drawn from Henderson
+// task 7f-2, and a buyer's booking from their ordering link open, task 15a), The Wiring (10.7, task 7f) and its Connect your LLM panel once a key is made (section 15, task 13b), drawn from Henderson
 // Supply's made-up files by lib/owner_page.js exactly as the browser draws it, and photographed for
 // Hagen's look. Pages go to the system's temp folder; the screenshots to docs/review/.
 //   node scripts/owner-still.mjs            pages and screenshots (needs Edge or Chrome installed)
 //   node scripts/owner-still.mjs --pages    the pages only, and prints where they are
+//   node scripts/owner-still.mjs audience-buyer   only the shots whose name holds it
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -42,7 +43,7 @@ export async function hendersonViews() {
   } } });
   await handleArrival({ store, clientId: "h", kind: "file", now: T0 });
   const owner = { name: "Dale" };
-  // the three made-up bookings, each the owner's own (a buyer books from their ordering link in task 15)
+  // the three made-up bookings, each the owner's own; a buyer's from their ordering link joins them for The Audience (task 15a)
   const bookings = JSON.parse(files[`${PREFIX}bookings.json`]).map((b, i) => ({ id: `made-up-${i + 1}`, client_id: "h", ...b,
     note: b.type === "Tasting" ? "Bring the spring menu samples." : "", by: "owner", state: "booked", made_at: at, updated_at: at }));
   const view = async (now, tweak = (x) => x, st = store) => ownerView({ bookings, ...tweak({ inputs: await st.inputs("h"), calls: await st.calls("h"), record: await st.record("h"), log: await st.recent("h") }), owner, now });
@@ -85,11 +86,15 @@ export async function hendersonViews() {
   const wiring = stale;
   // The Audience early on December 1, before the first delivery: today's stone on its strip (task 7f-2)
   const audience = await view(new Date("2026-12-01T11:00:00Z"));
+  // Joe's Diner booked a delivery from its ordering link on Monday morning, with a note for the driver (task 15a)
+  const fromBuyer = { id: "made-up-buyer", client_id: "h", date: "2026-12-03", time: "07:30", type: "Delivery", account: "Joe's Diner",
+    note: "Back door, please. Kitchen opens at 7.", by: "buyer", state: "booked", made_at: "2026-11-30T12:05:00.000Z", updated_at: "2026-11-30T12:05:00.000Z" };
+  const audienceBuyer = await view(new Date("2026-12-01T11:00:00Z"), (x) => ({ ...x, bookings: [...bookings, fromBuyer] }));
   // Ask Hubris on Home: the slipping account asked about by name (task 7g)
   const question = "Why did Acme order less this month?";
   const asked = { question, ...askHubris({ question, inputs: await store.inputs("h"), calls: await store.calls("h"), tree: live.tree, now: T0 }) };
   const ask = { ...live, asked };
-  return { ask, audience, live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
+  return { ask, audience, "audience-buyer": audienceBuyer, live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
 }
 
 export const SHOTS = [
@@ -105,6 +110,8 @@ export const SHOTS = [
   { name: "phone-verdict", state: "verdict", room: "verdict", width: 390, height: 2600, phone: true },
   { name: "desktop-audience", state: "audience", room: "audience", width: 1440, height: 1000, openBooking: "made-up-1" },
   { name: "phone-audience", state: "audience", room: "audience", width: 390, height: 1450, phone: true },
+  { name: "desktop-audience-buyer", state: "audience-buyer", room: "audience", width: 1440, height: 1050, openBooking: "made-up-buyer" },
+  { name: "phone-audience-buyer", state: "audience-buyer", room: "audience", width: 390, height: 1750, phone: true, openBooking: "made-up-buyer" },
   { name: "desktop-ask", state: "ask", width: 1440, height: 1100 },
   { name: "phone-ask", state: "ask", width: 390, height: 1000, phone: true },
   { name: "desktop-wiring", state: "wiring", room: "wiring", width: 1440, height: 1600, plan: true },
@@ -182,7 +189,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const only = process.argv.includes("--pages");
   const exe = only ? null : browser();
   if (!only && !exe) { console.error("owner-still: no Chrome or Edge found; run with --pages for the pages only."); process.exit(1); }
-  for (const s of SHOTS) {
+  const pick = process.argv.slice(2).find((a) => !a.startsWith("--"));   // a name, or part of one, takes those shots alone
+  for (const s of SHOTS.filter((x) => !pick || x.name.includes(pick))) {
     const file = path.join(dir, `${s.name}.html`);
     writeFileSync(file, page(views[s.state], s));
     if (only) { console.log(file); continue; }

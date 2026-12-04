@@ -2,6 +2,24 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 15a built · A buyer books a time from their ordering link, and it stands on The Audience's path
+Verified: npm test 1056 pass, 0 fail, 3 skipped (lib/order_route.test.mjs 6 new, lib/owner_audience.test.mjs 2 new; each
+  fails on the code before it). Under the usuals on Joe's Diner's ordering page, behind a hairline and below the reorder,
+  BOOKINGS lists the account's own bookings ahead and "Book a time" opens one of Henderson Supply's booking types, a day,
+  a time and a note; "Booked." follows with the day, time and type and the distributor's phone for changes. The view
+  carries the open days and times (lib/owner_audience.js buyerBookView) and only this account's bookings, never a note;
+  POST /api/order { do: "book" } (lib/order_route.js) writes by "buyer" for the signed link's own account, whatever the
+  body names, and refuses a day gone by, a day or time not offered, a slot already booked and a fifth booking ahead.
+  With the bookings unreadable the order page goes on without the section, and a booking that fails is the phone-number
+  fallback ("Call Henderson Supply to book this."), reported to the Forest as before. The owner sees it on The
+  Audience's path and day list, its stone naming the buyer and their note, moves or cancels it as their own, and finds
+  it in the feed as a BOOKING row (lib/owner_calls.js bookingFeedRow), read from the same store as the room. Taking the
+  stills found that four stones close together on the path wrote their labels over each other; lib/tree.js drawPath now
+  tries the other side, then beside, before a label runs into another (test in lib/owner_audience.test.mjs; the
+  three-stone stills are unchanged). Stills: docs/review/order-book-phone.png, order-booked-phone.png,
+  owner-desktop-audience-buyer.png, owner-phone-audience-buyer.png; order-full-phone.png and book-*.png retaken.
+Next: 15b, standing orders, invoices and notifications
+
 2026-12-04 · 14 fix · Each order's margin is its own lines'
 Verified: npm test 1048 pass, 0 fail, 3 skipped. lib/defense.js serveLedger looked an order's lines up by account and
   invoice, but orders from ordersOf carry no invoice, so it fell back to every line the account had that day: two
