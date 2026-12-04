@@ -2,6 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 7g-2 passing · Push
+Verified: lib/owner_push.test.mjs 11 pass on Henderson Supply's made-up files (the sealing reproduces
+  RFC 8291's worked example byte for byte, and was also opened by the reference http_ece library in a
+  scratch folder; the VAPID signature checks with the public key; Fresho's landed call reaches Dale's
+  phone as "A call landed" with its own rosette, opened with the phone's private key, and every push
+  the agent wrote has a feed line for the same call; in test mode only Hagen's devices get it, titled
+  "[TEST, meant for Henderson Supply]"; with no device the same message is emailed with the rosette, in
+  test mode to FOUNDER_EMAIL; a device the push service says is gone is forgotten; an alert that reaches
+  nobody waits for the next pass, and two passes at once send each event once; a file sent from the app
+  pushes its alerts in the same request; a device is kept only at a known push service's address);
+  the rosette refactor leaves every SVG unchanged (same hash); npm test 904 pass, 0 fail. Stills
+  docs/review/owner-desktop-wiring.png and owner-phone-wiring.png (ALERTS), owner-desktop-setup-done.png
+  (the Home Screen taps)
+Next: 7g-3, the portal retired
+
 2026-12-04 · 7g passing · Ask Hubris
 Verified: lib/owner_ask.test.mjs 6 pass on Henderson's made-up files ("Why did Acme order less this
   month?" is answered with Acme's 30 days against its usual month, its 9-day rhythm, its last order and

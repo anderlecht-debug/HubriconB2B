@@ -243,10 +243,10 @@ Notes: split on 2026-12-04 into 7g (Ask Hubris), 7g-2 (push) and 7g-3 (the porta
 pull request.
 
 ## 7g-2. Push
-Status: failing
+Status: passing
 Spec: sections 7 (who hears what), 10 (push)
 Checks:
-- [ ] A win reaches the owner as a push carrying its rosette; every push is also a feed line, and an owner with no push subscription gets it by email
+- [x] A win reaches the owner as a push carrying its rosette; every push is also a feed line, and an owner with no push subscription gets it by email
 
 ## 7g-3. The portal retired
 Status: failing

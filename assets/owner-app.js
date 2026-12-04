@@ -2,7 +2,7 @@
 // keep the session (the same one the portal keeps), ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given.
-import { askAnswer, ownerPage, planPanel } from "/lib/owner_page.js";
+import { alertsPanel, askAnswer, ownerPage, planPanel } from "/lib/owner_page.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
 const SUPABASE_KEY = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
@@ -80,7 +80,7 @@ function draw({ glide = false } = {}) {
     setTimeout(() => frame?.classList.remove("is-gliding"), 320);
   }
   document.title = `${view.business || "Your tree"} · Hubricon`;
-  if (roomNow() === "wiring") loadPlan();
+  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); }
   micReady();
 }
 
@@ -243,6 +243,64 @@ document.addEventListener("click", (e) => {
   if (act) { planDo({ do: act.dataset.planDo }, act); return; }
   if (e.target.closest?.("[data-plan-cancel]")) { const f = $("[data-plan-exit]"); if (f) { f.hidden = false; f.querySelector("textarea")?.focus(); } return; }
   if (e.target.closest?.("[data-plan-keep]")) { const f = $("[data-plan-exit]"); if (f) f.hidden = true; }
+});
+// ALERTS (task 7g-2): this device's web push, turned on and off from The Wiring
+let pushKey;   // the server's VAPID public key: undefined until asked, null when push is not switched on
+const pushable = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const iphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone();
+function keyBytes(b64) {
+  const s = atob((b64 + "=".repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(s, (c) => c.charCodeAt(0));
+}
+async function alertsState() {
+  if (!pushable()) return iphone() ? "iphone" : "unsupported";
+  if (Notification.permission === "denied") return "blocked";
+  const reg = await navigator.serviceWorker.ready;
+  return (await reg.pushManager.getSubscription()) ? "on" : "off";
+}
+async function loadAlerts() {
+  const box = $("[data-alerts]");
+  if (!box) return;
+  if (pushKey === undefined) {
+    const { status, data } = await api("GET", null, "?push=1");
+    if (status === 401) return showSignin();
+    pushKey = status === 200 ? data.key ?? null : null;
+  }
+  if (!pushKey) { box.hidden = true; return; }
+  const state = await alertsState().catch(() => "unsupported");
+  const install = box.querySelector(".ow-install")?.outerHTML ?? "";
+  box.innerHTML = alertsPanel(state) + install;
+  box.hidden = false;
+}
+async function alertsDo(on, button) {
+  const said = (t) => { const out = $("[data-alerts-said]"); if (out) out.textContent = t; };
+  if (button) button.disabled = true;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if (on) {
+      if ((await Notification.requestPermission()) !== "granted") { await loadAlerts(); return; }
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(pushKey) });
+      const { status, data } = await api("POST", { push: { subscription: sub.toJSON(), device: navigator.userAgentData?.platform || navigator.platform || "" } });
+      if (status === 401) return showSignin();
+      if (status !== 200) { await sub.unsubscribe(); await loadAlerts(); said(data.say ?? "Alerts didn't turn on. Try it again."); return; }
+      await loadAlerts();
+      said("Done. The next win reaches this device.");
+    } else {
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) { await api("POST", { push: { off: sub.endpoint } }); await sub.unsubscribe(); }
+      await loadAlerts();
+      said("Alerts are off for this device. They come to your email instead.");
+    }
+  } catch {
+    await loadAlerts();
+    said("Alerts didn't change. Try it again.");
+  }
+}
+document.addEventListener("click", (e) => {
+  const on = e.target.closest?.("[data-alerts-on]"), off = e.target.closest?.("[data-alerts-off]");
+  if (on) alertsDo(true, on);
+  else if (off) alertsDo(false, off);
 });
 // YOUR PLAN: fetched when The Wiring opens, since it asks Stripe
 async function loadPlan() {

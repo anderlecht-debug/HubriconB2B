@@ -2361,6 +2361,13 @@ a.ow-yes { text-decoration: none; }
 .wr-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-5); align-items: start; margin-top: var(--s-4); }
 .wr-next { margin: 0; color: var(--ink); }
 .wr-exit[hidden] { display: none; }
+.wr-side { display: grid; gap: var(--s-5); align-content: start; min-width: 0; }
+.ow-panel[data-alerts][hidden] { display: none; }
+.ow-panel[data-alerts] { display: grid; gap: var(--s-2); justify-items: start; }
+.ow-install { font-size: var(--t-14); color: var(--ink-2); max-width: 46ch; }
+.ow-install summary { cursor: pointer; color: var(--ink); }
+.ow-install p { margin: var(--s-2) 0 0; }
+.ow-open .ow-install { margin-top: var(--s-3); text-align: left; }
 .wr-exit { display: grid; gap: var(--s-2); }
 .wr-exit textarea { font: inherit; padding: var(--s-2); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); background: var(--paper); color: var(--ink); }
 @media (max-width: 760px) {
