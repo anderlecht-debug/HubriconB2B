@@ -2361,6 +2361,36 @@ a.ow-yes { text-decoration: none; }
   .ow-find { flex: 1 1 100%; }
   .ow-find input { flex: 1 1 auto; width: auto; min-width: 0; }
 }
+/* The tree's events (SPEC section 10.2's motion table, task 16b), each once, the first time the owner sees it.
+   assets/owner-tree.js sets the event's class on the drawing and stands in for each path that moves with its
+   strokes, each marked (data-ev, a pathLength of 100) with where it starts along the event's way (--ev-at) and how
+   much of the way it takes (--ev-len), as shares of the event's length: "in" is drawn in from its near end,
+   "back" from its far end, "out" (the account's old drawing) drawn away from its near end, "drain" from its far
+   end. The farthest stroke ends with the event; then the paths go back exactly as drawn, the still frame of the
+   tree's new state. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-live .is-engraving [data-ev] { stroke-dasharray: 100 100; animation: tp-ev-ink 1s var(--ease-out) both; animation-duration: calc(1s * var(--ev-len, 1)); animation-delay: calc(1s * var(--ev-at, 0)); }
+  .is-live .is-engraving .tp-ev-piece { animation: tp-ev-glint 1s ease-out both; }
+  .is-live .is-fraying [data-ev] { stroke-dasharray: 100 100; animation: tp-ev-ink 2s ease-in-out both; animation-duration: calc(2s * var(--ev-len, 1)); animation-delay: calc(2s * var(--ev-at, 0)); }
+  .is-live .is-sooting [data-ev] { stroke-dasharray: 100 100; animation: tp-ev-ink 3s ease-in-out both; animation-duration: calc(3s * var(--ev-len, 1)); animation-delay: calc(3s * var(--ev-at, 0)); }
+  .is-live .is-knitting [data-ev] { stroke-dasharray: 100 100; animation: tp-ev-ink 1.5s ease-in-out both; animation-duration: calc(1.5s * var(--ev-len, 1)); animation-delay: calc(1.5s * var(--ev-at, 0)); }
+  .is-live .is-inking [data-ev] { stroke-dasharray: 100 100; animation: tp-ev-ink 2s var(--ease-out) both; animation-duration: calc(2s * var(--ev-len, 1)); animation-delay: calc(2s * var(--ev-at, 0)); }
+  .is-live .tp-ev [data-ev="back"] { animation-name: tp-ev-inkback; }
+  .is-live .tp-ev [data-ev="out"] { animation-name: tp-ev-unink; }
+  .is-live .tp-ev [data-ev="drain"] { animation-name: tp-ev-drain; }
+  .ow-pulse.is-live.is-acting::before {
+    content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid var(--blue);
+    animation: ow-act 1.2s var(--ease-out) both;
+  }
+}
+@keyframes tp-ev-ink { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes tp-ev-inkback { from { stroke-dashoffset: -100; } to { stroke-dashoffset: 0; } }
+@keyframes tp-ev-unink { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@keyframes tp-ev-drain { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 100; } }
+@keyframes tp-ev-glint { from, to { filter: none; } 55% { filter: drop-shadow(0 0 1.5px var(--blue)) drop-shadow(0 0 4px var(--blue)); } }
+@keyframes ow-act { from { transform: scale(1); border-color: var(--blue); } to { transform: scale(2.8); border-color: transparent; } }
+/* what Hubris just sent, beside the pulse: one short line, said once */
+.ow-acted { margin: 0 28px 0 auto; font: 11px / 1.2 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50vw; }
 /* The Hubricon band (SPEC section 9.3): one fixed border of fine interlocking waves about 8px wide, in
    ink, like a certificate's edge. Only around the big number, the exported Record and invoices. */
 .hb-band {

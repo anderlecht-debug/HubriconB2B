@@ -11,7 +11,10 @@
 //   node scripts/owner-still.mjs audience-buyer   only the shots whose name holds it
 //   node scripts/owner-still.mjs --motion   the tree's motion as frames (task 16a): the pulse up the trunk over one
 //                                           6 s cycle, the Hubris pulse's ring, the camera mid-glide into an account
-//                                           and back out, and Home with less motion asked for (docs/review/motion-*.png)
+//                                           and back out, and Home with less motion asked for (docs/review/motion-*.png);
+//                                           and (task 16b) each event on the tree as it plays: a new order, an account
+//                                           slipping, lost and won back, a tool taken over, and Hubris acting
+//                                           (motion-order-*, -slip-*, -lost-*, -wonback-*, -takeover-*, -acted-*.png)
 // Every still above is a page with no script, so nothing on it moves: the pulse rests off its path, as drawn.
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
@@ -32,6 +35,7 @@ import { connectSteps } from "../lib/mcp/keys.js";
 import { oneLines } from "../lib/owner_mcp.js";
 import { askHubris } from "../lib/owner_ask.js";
 import { planView } from "../lib/owner_wiring.js";
+import { actedLine, eventsBetween, seenOf, stepsOf } from "../lib/tree_events.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DAY = 86400000;
@@ -202,11 +206,12 @@ ${settingsOpen(connected(withAnswer(openedBooking(opened(ownerPage(view, { room:
  * cycle; the glide runs on a clock the page turns by hand, 125 ms a frame, so each frame is the one the owner
  * sees at that moment. Then the same page with less motion asked for (prefers-reduced-motion: reduce).
  */
-async function motion(view, exe) {
+async function motion(views, exe) {
+  const view = views.live;
   const W = 1440, H = 1100, w = Math.min(1120, W - 72 - 64);
   const TYPES = { ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
   const css = "/assets/hubricon.css";
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner app · motion</title>
+  const htmlOf = (v, module) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner app · motion</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="${css}"><style>body{margin:0;width:${W}px}</style>
@@ -221,20 +226,46 @@ if (location.search.includes("clock=hand")) {
   window.__turn = (ms) => { T += ms; const fs = q; q = []; for (const f of fs) f(T); };
 }
 </script></head><body>
-${ownerPage(view, { room: "home", width: w, height: Math.round(w * 0.69), phone: false })}
-<script type="module">
+${ownerPage(v, { room: "home", width: w, height: Math.round(w * 0.69), phone: false })}
+<script type="module">${module}</script></body></html>`;
+  const mount = (json) => `
 import { treeCamera } from "/assets/owner-tree.js";
 import { breathe } from "/lib/motion.js";
-const tree = await (await fetch("/motion-tree.json")).json();
+const tree = await (await fetch("/${json}")).json();
 breathe(document.querySelector(".ow-pulse"));
-window.cam = treeCamera(document.querySelector("[data-tree]"), tree, { onWalk: () => {} });
+window.cam = treeCamera(document.querySelector("[data-tree]"), tree, { onWalk: () => {} });`;
+  const html = htmlOf(view, `${mount("motion-tree.json")}
 await document.fonts.ready;
-window.ready = true;
-</script></body></html>`;
+window.ready = true;`);
+  // the events (task 16b): Home the day after the first file, against what the owner saw the day before. The day
+  // before's snapshot is edited so every kind of event is in it: an account that was on rhythm now slipping, one
+  // slipping now lost, one lost now won back, the tool taken over not yet seen, and the largest account's newest
+  // order not yet seen. The calls Hubris sent overnight are real: nothing was edited for them.
+  const after = views.calls;
+  const golden = JSON.parse(readFileSync(path.join(root, "scripts", "fixtures", "henderson", "golden.json"), "utf8"));
+  const seen = seenOf(views.live);
+  const largest = [...after.tree.accounts].filter((a) => a.state === "healthy").sort((a, b) => b.yearCents - a.yearCents)[0];
+  const whens = [...new Set(largest.orders.map((o) => o.when))].sort();
+  seen.accounts[golden.slipping.account].s = "healthy";
+  seen.accounts[golden.lost.account].s = "slipping";
+  seen.accounts[golden.won_back.account].s = "lost";
+  seen.accounts[largest.name] = { s: "healthy", o: whens.at(-2), n: 1 };
+  seen.roots = seen.roots.filter((k) => k !== `tool:${golden.taken_over.name}`);
+  const events = eventsBetween(seen, after);
+  const steps = stepsOf(events);
+  const acted = events.filter((e) => e.kind === "acted");
+  const eventsHtml = htmlOf(after, `${mount("events-tree.json")}
+window.steps = ${JSON.stringify(steps)};
+window.acted = ${JSON.stringify(actedLine(acted))};
+window.stage = (i) => { window.still = document.querySelector("[data-tree] svg").outerHTML; window.over = false; window.done = cam.play([steps[i]]).then(() => { window.over = true; }); };
+await document.fonts.ready;
+window.ready = true;`);
   const server = createServer((req, res) => {
     const u = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (u === "/motion.html") { res.writeHead(200, { "content-type": "text/html" }); return res.end(html); }
     if (u === "/motion-tree.json") { res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify(view.tree)); }
+    if (u === "/events.html") { res.writeHead(200, { "content-type": "text/html" }); return res.end(eventsHtml); }
+    if (u === "/events-tree.json") { res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify(after.tree)); }
     const file = path.join(root, u);
     if (!file.startsWith(root) || !existsSync(file)) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
@@ -257,10 +288,10 @@ window.ready = true;
     await page.send("Page.enable");
     await page.send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 2, mobile: false });
     const run = async (expression) => (await page.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
-    const open = async (q = "", reduce = false) => {
+    const open = async (q = "", reduce = false, file = "motion.html") => {
       await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" }] });
       const loaded = page.once("Page.loadEventFired");
-      await page.send("Page.navigate", { url: `${base}/motion.html${q}` });
+      await page.send("Page.navigate", { url: `${base}/${file}${q}` });
       await loaded;
       await run("new Promise((ok) => { const t = () => (window.ready ? ok() : setTimeout(t, 20)); t(); })");
     };
@@ -300,6 +331,53 @@ window.ready = true;
     await at(0);
     await shot("calm-cut", fig);
     console.log(`the glide landed on the ${landed} level; with less motion: ${calm.animations} animations, ${calm.live} live, and the jump cut at once to the ${cut.level} level (${cut.viewBox})`);
+
+    // 4. the events (task 16b), each step on its own: frames at moments of the event's own animations (the pulse at
+    // rest held off its path), then the event run to its end, where the tree is again exactly its still frame
+    await open("", false, "events.html");
+    const evAt = (ms) => run(`(async () => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = /^(tp-ev-|ow-act)/.test(a.animationName) ? ${ms} : 0; } await new Promise((ok) => __paint(() => __paint(ok))); })()`);
+    const finish = () => run(`(async () => { for (const a of document.getAnimations()) if (/^tp-ev-/.test(a.animationName)) a.finish(); await window.done; return { marks: document.querySelectorAll("[data-ev], .tp-was").length, whole: document.querySelector("[data-tree] svg").outerHTML === window.still }; })()`);
+    const NAME = { order: "order", slip: "slip", lost: "lost", won_back: "wonback", takeover: "takeover" };
+    const MOMENTS = { order: [0.15, 0.35, 0.6, 0.85], slip: [0.3, 0.8, 1.3, 1.8], lost: [0.5, 1.2, 2, 2.7], won_back: [0.25, 0.6, 1, 1.35], takeover: [0.3, 0.7, 1.2, 1.8] };
+    const steps2 = await run("window.steps");
+    const ends = [];
+    for (const [i, step] of steps2.entries()) {
+      const e = step[0], name = NAME[e.kind];
+      // a leaf is a few pixels long on the whole tree, and a branch frays in its fine lines, so those frames are taken
+      // with the camera on the branch, as "Go to an account" leaves it (and it goes back to the whole tree after);
+      // the others on the whole tree, as Home opens
+      const near = e.kind === "order" || e.kind === "slip";
+      if (near) { await run(`cam.find(${JSON.stringify(e.account)})`); await run("new Promise((ok) => setTimeout(ok, 900))"); }
+      const target = e.kind === "order" ? `.tp-leafs[data-account="${e.account}"] .tp-leaf-new` : e.kind === "takeover" ? `.tp-root[data-root="${e.root}"]` : `.tp-branch[data-account="${e.account}"]`;
+      const clip = await box(target, e.kind === "order" ? 22 : 46);
+      clip.scale = e.kind === "order" ? 4 : 2;
+      if (e.kind === "slip") {
+        // the branch at the close level runs past the figure: the frame is the part of it the owner sees
+        const fig2 = await box("[data-tree]", 0);
+        const x0 = Math.max(clip.x, fig2.x), y0 = Math.max(clip.y, fig2.y);
+        Object.assign(clip, { x: x0, y: y0, width: Math.min(clip.x + clip.width, fig2.x + fig2.width) - x0, height: Math.min(clip.y + clip.height, fig2.y + fig2.height) - y0, scale: 1.5 });
+      }
+      await run(`stage(${i})`);
+      await run("new Promise((ok) => setTimeout(ok, 40))");
+      for (const [k, s2] of MOMENTS[e.kind].entries()) { await evAt(s2 * 1000); await shot(`${name}-${k + 1}`, clip); }
+      const end = await finish();
+      await run("new Promise((ok) => __paint(() => __paint(ok)))");
+      await shot(`${name}-${MOMENTS[e.kind].length + 1}`, clip);
+      if (near) { await run("cam.whole()"); await run("new Promise((ok) => setTimeout(ok, 900))"); }
+      ends.push(`${name}: ${end.marks} marks left, ${end.whole ? "the still frame exactly" : "NOT the still frame"}`);
+    }
+    // Hubris acting: the line beside the pulse and its one brighter ring
+    await run(`(() => { document.querySelector("[data-acted]").textContent = window.acted; document.querySelector(".ow-pulse").classList.add("is-acting"); })()`);
+    await run("new Promise((ok) => setTimeout(ok, 40))");
+    const top = { x: W - 620, y: 0, width: 620, height: 56, scale: 2 };
+    for (const [k, s2] of [0.05, 0.35, 0.7].entries()) { await evAt(s2 * 1000); await shot(`acted-${k + 1}`, top); }
+    console.log(`events played, in order: ${steps2.map((st) => st.map((x) => x.kind).join("+")).join(", ")}; the line: "${await run("window.acted")}"`);
+    for (const l of ends) console.log(l);
+
+    // 5. the same events with less motion asked for: nothing plays, and the tree is its still frame at once
+    await open("", true, "events.html");
+    const calmEv = await run(`(async () => { stage(0); await window.done; return { animations: document.getAnimations().length, marks: document.querySelectorAll("[data-ev], .tp-was").length, whole: document.querySelector("[data-tree] svg").outerHTML === window.still }; })()`);
+    console.log(`with less motion: ${calmEv.animations} animations, ${calmEv.marks} marks, ${calmEv.whole ? "the still frame at once" : "NOT the still frame"}`);
     page.close();
   } finally {
     chrome.kill();
@@ -323,7 +401,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const only = process.argv.includes("--pages");
   const exe = only ? null : browser();
   if (!only && !exe) { console.error("owner-still: no Chrome or Edge found; run with --pages for the pages only."); process.exit(1); }
-  if (process.argv.includes("--motion")) { await motion(views.live, exe); process.exit(0); }
+  if (process.argv.includes("--motion")) { await motion(views, exe); process.exit(0); }
   const pick = process.argv.slice(2).find((a) => !a.startsWith("--"));   // a name, or part of one, takes those shots alone
   for (const s of SHOTS.filter((x) => !pick || x.name.includes(pick))) {
     const file = path.join(dir, `${s.name}.html`);

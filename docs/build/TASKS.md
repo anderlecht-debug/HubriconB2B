@@ -507,11 +507,11 @@ order-standing-done-phone.png, order-standing-new-phone.png, order-standing-stop
 order-invoice-phone.png, owner-desktop-wiring-standing.png and owner-phone-wiring-standing.png.
 
 ## 16. The tree's motion
-Status: failing
+Status: passing
 Spec: section 10.2
 Checks:
 - [x] Starts only when HAGEN.md shows the still frame approved
-- [ ] Every animation in the motion table plays on its real event; the reduced-motion version works
+- [x] Every animation in the motion table plays on its real event; the reduced-motion version works
 Notes: unblocked 2026-12-04, Hagen: "go on the still frame, build 16". Split in two: 16a, the at-rest pulse
 up the trunk, the zoom glide and the reduced-motion version; 16b, the five event animations (new order, slips,
 lost, won back, takeover) on their real events.
@@ -523,3 +523,16 @@ breathes every 4 s. Every camera move is lib/motion.js glide, 0.5 s on --ease-ou
 scroll and pinch zoom, a drag when zoomed in, + and −, "The whole tree" and "Go to an account". For less motion
 nothing travels and every glide is a cut. Tests: lib/motion.test.mjs and lib/tree.test.mjs; frames from
 `node scripts/owner-still.mjs --motion`. The second check stays open until 16b plays the five events.
+16b built 2026-12-04 (attempt 1), and the second check ticked: lib/tree_events.js finds what changed since the
+owner last saw Home, as pure functions of two views (seenOf, eventsBetween, stepsOf, actedLine, treeBefore). The
+snapshot is kept in the owner's browser (localStorage, one per business) and saved each time Home is drawn,
+before anything plays, so a refresh replays nothing and the first visit plays nothing. A new order engraves its
+leaf with a small blue glint (1 s), a slip frays the branch's lines (2 s), a lost account's soot creeps from the
+tip while its blue thread drains (3 s), a won-back account is stitched in blue and its lines re-knit (1.5 s), a
+taken-over tool's grey root inks itself in toward the trunk (2 s); when Hubris has sent a call the top-bar pulse
+gives one brighter ring and says "Reminded Acme Foods" (or "Wrote to …, and N more"). They play in a calm order
+(takeovers, then won back, slips and lost one at a time, then the orders together), with the camera flying only
+to a branch off screen and back. Every animation is a class and CSS variables on top of the drawing, and its end
+is the still frame exactly (checked in the browser); with less motion nothing plays and the line still shows.
+Tests: lib/tree_events.test.mjs. Frames: docs/review/motion-order-1 to -5, motion-slip-*, motion-lost-*,
+motion-wonback-*, motion-takeover-* and motion-acted-1 to -3, from `node scripts/owner-still.mjs --motion`.

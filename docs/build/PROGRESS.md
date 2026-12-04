@@ -2,9 +2,9 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-DONE · 2026-12-04 · every task passing but 16, in progress since Hagen's "go" on the still frame
+DONE · 2026-12-04 · every task passing
 
-What works, on the build branch (build/hubris-distributors, not on main, TEST_MODE on): tasks 1 to 15.
+What works, on the build branch (build/hubris-distributors, not on main, TEST_MODE on): tasks 1 to 16.
 - Hubris reads a distributor's invoice export, supplier bills and bank statement, and finds slipping, lost and
   won-back accounts, cross-sells, prices left behind, small drops, cost to serve, slow payers, forgotten rebates,
   a supplier's price creep and tools to take over. Each find becomes a call sealed on the Record before it goes
@@ -18,12 +18,15 @@ What works, on the build branch (build/hubris-distributors, not on main, TEST_MO
   prospect's own figures (a Meet booked on a call carries them since #110), six distributor courses with their
   worksheets, and the legal pages.
 - Hagen's Forest: the north star, the caller dashboard on the nightly call list, Meets, and every client's tree.
-- Tests: npm test 1096 pass, 0 fail, 3 skipped; the engine tests in CI; the golden path end to end on fakes.
+- The tree moves: a pulse up the trunk at rest, a half-second camera glide, and each real change played once, the
+  first time the owner sees it: a new order's leaf, a slip, a loss, a win back, a tool taken over, and Hubris's
+  ring when it sends a call. With less motion asked for, nothing moves.
+- Tests: npm test 1106 pass, 0 fail, 3 skipped; the engine tests in CI; the golden path end to end on fakes.
 
-In progress: task 16, the tree's motion (still frame approved 2026-12-04; 16a built, 16b next: the five event
-  animations on their real events).
-
-Waiting in HAGEN.md: a look at the tree's motion (docs/review/motion-*.png, task 16a); the
+Waiting in HAGEN.md: a look at the tree's motion, every frame in docs/review/: motion-pulse-1 to -6,
+  motion-ring-1 to -3, motion-glide-in-1 to -4, motion-glide-out-1 and -2, motion-calm and motion-calm-cut
+  (task 16a); motion-order-1 to -5, motion-slip-1 to -5, motion-lost-1 to -5, motion-wonback-1 to -5,
+  motion-takeover-1 to -5 and motion-acted-1 to -3 (task 16b); the
   migrations to apply once the build reaches main (agent, bookings, push, founders, call list, caller, Meets,
   buyer orders, standing orders, MCP); production keys (VAPID, Stripe test price and customer portal, ORDER_LINK_SECRET
   as a GitHub secret, the Resend sending domains); the looks at every room, course and page, each with its stills;
@@ -31,6 +34,22 @@ Waiting in HAGEN.md: a look at the tree's motion (docs/review/motion-*.png, task
 
 Left for Hagen's judgement, not changed: the $25 grading floor against a slow payer's credit; owners have no way
   yet to enter their suppliers' rebate tiers; two buyers booking one slot at the same instant (no unique index).
+
+2026-12-04 · 16b · The tree moves on its real events; task 16 passing
+The events: lib/tree_events.js compares the view with a small snapshot of what the owner last saw of Home (kept
+  in the browser's localStorage per business, saved on every Home draw before anything plays) and returns the
+  new orders, slips, losses, wins back, tools taken over and calls Hubris sent. No snapshot plays nothing, and a
+  refresh plays nothing. stepsOf puts them in a calm order; assets/owner-tree.js play stages each one.
+The drawing stays a pure function of the data: lib/tree.js only marks the parts that move (the newest order's
+  leaf, the soot, the won-back stitch, each account's thread). For a change of state the old drawing comes from
+  the same function (treeBefore) and gives way to the new; each moving line is split per subpath so its stroke is
+  timed along the branch. When a step ends the marks are removed and the tree is its still frame exactly; the
+  capture script checks that for every kind. With less motion nothing plays.
+Hubris acting: the top-bar pulse gives one brighter ring (.is-acting, 1.2 s) and a short line beside it, "Wrote to
+  Uptown Breakfast Club, and 9 more" on the sample; the line shows with less motion too, the ring does not.
+Frames: docs/review/motion-order-*, -slip-*, -lost-*, -wonback-*, -takeover-* and -acted-* (node scripts/owner-still.mjs
+  --motion), each looked at. Four older stills were retaken because they were stale against earlier tasks (the
+  Verdict's rebate call now reads $924, the caller's Meet screen its demo line). npm test: 1106 pass, 0 fail, 3 skipped.
 
 2026-12-04 · 16a · The tree at rest breathes, and the camera glides; task 16 still failing (16b next)
 The pulse: a faint blue dash rises from the money roots up the trunk every 6 s, on the money thread itself and
