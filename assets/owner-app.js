@@ -508,7 +508,7 @@ document.addEventListener("submit", (e) => {
   if (!f) return;
   e.preventDefault();
   orderingDo({ do: "on", days: [...f.querySelectorAll("[name=days]:checked")].map((i) => Number(i.value)),
-    cutoff: f.cutoff.value, phone: f.phone.value, hidden: [...f.querySelectorAll("[name=hidden]:checked")].map((i) => i.value) });
+    cutoff: f.cutoff.value, phone: f.phone.value, postal: f.postal.value, hidden: [...f.querySelectorAll("[name=hidden]:checked")].map((i) => i.value) });
 });
 document.addEventListener("click", async (e) => {
   const share = e.target.closest?.("[data-order-share]");
@@ -528,6 +528,12 @@ document.addEventListener("click", async (e) => {
   if (revoke) {
     if (!confirm(`Stop ${revoke.dataset.orderRevoke}'s link? They'll need a new one to order here.`)) return;
     return orderingDo({ do: "revoke", account: revoke.dataset.orderRevoke });
+  }
+  // a buyer's standing order, stopped by the owner (task 15b)
+  const stop = e.target.closest?.("[data-standing-stop]");
+  if (stop) {
+    if (!confirm(`Stop ${stop.dataset.account}'s standing order? Nothing more goes in from it.`)) return;
+    return orderingDo({ do: "standing_stop", id: stop.dataset.standingStop });
   }
   const out = e.target.closest?.("[data-order-out]");
   if (out) return orderingDo({ do: "out", item: out.dataset.orderOut, out: out.getAttribute("aria-pressed") !== "true" });

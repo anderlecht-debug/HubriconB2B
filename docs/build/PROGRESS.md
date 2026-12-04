@@ -2,6 +2,32 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 15b built · Standing orders, and the buyer's confirmation, invoice and receipts; task 15 passing
+Verified: npm test 1079 pass, 0 fail, 3 skipped (lib/standing.test.mjs 9 new and lib/standing_route.test.mjs 14 new,
+  each failing on the code before it: neither lib/standing.js nor lib/order_place.js existed). From the done screen,
+  "Make this a standing order" opens the usuals with the order's amounts and asks when: every delivery day, or every
+  week on one of them; on the page, STANDING ORDERS shows each with its next run and the moment it can still be
+  changed, and Skip next, Don't skip, Pause, Resume, Change and Stop (asked once). Only the link's own account's are
+  seen or changed. lib/standing.js (pure, tested on fixed dates) places the run for delivery day D six hours before
+  the cut-off on the day before, so the hourly catch-up (scripts/hubris-catchup.mjs) has six passes at it; after the
+  cut-off it is said missed to the owner and the Forest, never placed late. lib/order_place.js places it as an
+  ordinary order at that day's prices, drops and names an item marked out or hidden, refuses to double the buyer's own
+  same order, and the store refuses a second run for one delivery day. A buyer may leave an email (shown masked); then
+  each order brings a confirmation with its invoice from the distributor (lines at the account's prices, total, order
+  number, placed and delivery days, the distributor's name, postal address and phone, "Payable on your usual terms
+  with Henderson Supply."; Hubricon is not named), each booking a receipt, a standing order a reminder a day before it
+  goes in, and a note if the owner stops it; every one carries the postal address and a one-click unsubscribe
+  (RFC 8058 headers), and none goes, nor is offered, until The Wiring has the postal address. The distributor gets an
+  email for each booking and each standing-order change, and the feed and The Wiring show them, with Stop. All of it
+  through the outbox: claimed, never twice, to FOUNDER_EMAIL while TEST_MODE is on. Found and fixed on the way: the
+  memory store gave orders no id, so with two orders waiting the delivery pass could email the first one twice.
+  Taking the stills: the bar's button ran off a phone, so it reads "Save it" in the editor, and the stills pin the
+  fixed bar to the shot's width. Migration supabase/migrations/20261204000011_standing_orders.sql, not applied.
+  Stills: docs/review/order-standing-phone.png, order-standing-done-phone.png, order-standing-new-phone.png,
+  order-standing-stop-phone.png, order-invoice-desktop.png, order-invoice-phone.png,
+  owner-desktop-wiring-standing.png, owner-phone-wiring-standing.png; order-done-phone.png and owner-*-wiring.png retaken.
+Next: task 16, the tree's motion
+
 2026-12-04 · 15a built · A buyer books a time from their ordering link, and it stands on The Audience's path
 Verified: npm test 1056 pass, 0 fail, 3 skipped (lib/order_route.test.mjs 6 new, lib/owner_audience.test.mjs 2 new; each
   fails on the code before it). Under the usuals on Joe's Diner's ordering page, behind a hairline and below the reorder,

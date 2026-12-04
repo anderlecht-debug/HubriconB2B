@@ -468,11 +468,11 @@ Checks:
 Notes: 14a built 2026-12-04. The Account Rhythm is the featured course (first live in data/library.json), so the nav, the hub and the home page's course link lead to it. 14c built 2026-12-04: The Stale Price is live, second on the shelf. 14d built 2026-12-04: The Small Drop is live, third on the shelf. 14e built 2026-12-04: The Slow Payer is live, fourth on the shelf. 14f built 2026-12-04: The Forgotten Rebate is live, fifth on the shelf. 14g built 2026-12-04: Cost to Serve is live, sixth on the shelf, so every course on the shelf is live and the hub and the menu show no Planned column. Henderson's book has no account costly to serve: its two accounts below zero are small drops, reported once, so the course shows the whole book, the two counted once, and the account closest to the line, and says it has no cost-to-serve call to show.
 
 ## 15. Buyer ordering part two, and The Audience
-Status: failing
+Status: passing
 Spec: sections 11, 10.6
 Checks:
-- [ ] Standing orders, and invoices and notifications to both sides, work
-- [ ] A buyer books from their ordering link, and the booking appears on the path
+- [x] Standing orders, and invoices and notifications to both sides, work
+- [x] A buyer books from their ordering link, and the booking appears on the path
 Notes: split into 15a (booking from the ordering link) and 15b (standing orders, and invoices and notifications to both
 sides). 15a built 2026-12-04: under the usuals, quietly, "Book a time" offers the owner's booking types on the days and
 times lib/owner_audience.js buyerBookView opens (from the next day the cut-off allows to two weeks out, deliveries on the
@@ -483,6 +483,22 @@ their note, the owner moves or cancels it as their own, and it shows in the owne
 order does. No new table (owner_bookings already has made_by). The distributor's email for a booking is 15b's. Stills:
 docs/review/order-book-phone.png, order-booked-phone.png, owner-desktop-audience-buyer.png and
 owner-phone-audience-buyer.png. The second check stays open with the first until 15b.
+15b built 2026-12-04: "Make this a standing order" on the done screen, and the STANDING ORDERS section on the page, set
+up, skip, put back, pause, resume, change and stop a buyer's standing order (every delivery day, or every week on one
+of them; at most four an account). lib/standing.js says when each run goes in: six hours before the cut-off on the day
+before delivery, at the account's own prices that day, by the hourly catch-up (lib/order_place.js placeStanding), once
+per standing order and delivery day (the store and a unique index refuse a second), an out-of-stock or hidden item
+dropped and said, a run past its cut-off said missed and never placed late, a revoked link placing nothing, and the
+buyer's own same order for that day never doubled. Each run is an ordinary order: the store, the leaf, the feed, the
+distributor's email, the Forest. The buyer may leave an email on the page; then each order brings a confirmation with
+its invoice (lib/buyer_mail.js), each booking a receipt, a standing order a reminder the day before it goes in and a
+note if the owner stops it, each with the distributor's postal address and a one-click unsubscribe, and none at all
+until the distributor gives the postal address (The Wiring's ordering settings, which say so). The distributor gets
+an email for each buyer booking and each standing order set up, changed, skipped, paused, resumed, stopped, missed or
+emptied, and the feed shows each as a STANDING row; The Wiring lists every live standing order with Stop. Migration:
+supabase/migrations/20261204000011_standing_orders.sql (not applied). Stills: docs/review/order-standing-phone.png,
+order-standing-done-phone.png, order-standing-new-phone.png, order-standing-stop-phone.png, order-invoice-desktop.png,
+order-invoice-phone.png, owner-desktop-wiring-standing.png and owner-phone-wiring-standing.png.
 
 ## 16. The tree's motion
 Status: failing

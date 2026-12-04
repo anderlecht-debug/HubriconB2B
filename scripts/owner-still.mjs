@@ -2,7 +2,8 @@
 // The owner app's Home in each state of section 9.5 (docs/build/SPEC.md, task 7a), and setup on the call
 // at its start, midway and finished (section 10.1, task 7b), and The Calls a day after the first file
 // (section 10.3, task 7c), one account's page (10.4, task 7d), The Verdict (10.5, task 7e), The Audience (10.6,
-// task 7f-2, and a buyer's booking from their ordering link open, task 15a), The Wiring (10.7, task 7f) and its Connect your LLM panel once a key is made (section 15, task 13b), drawn from Henderson
+// task 7f-2, and a buyer's booking from their ordering link open, task 15a), The Wiring (10.7, task 7f) and its Connect your LLM panel once a key is made (section 15, task 13b),
+// and its ordering panel with the buyers' standing orders and the postal address every buyer email carries (task 15b), drawn from Henderson
 // Supply's made-up files by lib/owner_page.js exactly as the browser draws it, and photographed for
 // Hagen's look. Pages go to the system's temp folder; the screenshots to docs/review/.
 //   node scripts/owner-still.mjs            pages and screenshots (needs Edge or Chrome installed)
@@ -94,7 +95,15 @@ export async function hendersonViews() {
   const question = "Why did Acme order less this month?";
   const asked = { question, ...askHubris({ question, inputs: await store.inputs("h"), calls: await store.calls("h"), tree: live.tree, now: T0 }) };
   const ask = { ...live, asked };
-  return { ask, audience, "audience-buyer": audienceBuyer, live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
+  // The Wiring with the postal address given and three standing orders from buyers' links, one skipping Thursday, one paused (task 15b)
+  const so = (id, account, every, day, lines, extra = {}) => ({ id, client_id: "h", account, lines, every, day, note: "", state: "active", skip: [], starts: "2026-11-26",
+    through: "2026-11-30", reminded: null, history: [{ at: "2026-11-23T15:00:00.000Z", what: "created", by: "buyer", words: "" }], created_at: "2026-11-23T15:00:00.000Z", updated_at: at, ...extra });
+  const standing = [
+    so("so-made-up-1", "Joe's Diner", "delivery", null, [{ item: "EGG15", name: "Eggs, 15 dozen", qty: 3 }, { item: "POT50", name: "Russet potatoes, 50 lb", qty: 4 }]),
+    so("so-made-up-2", "Marigold Café", "week", 4, [{ item: "TOR12", name: "Flour tortillas, 12 in, 120 ct", qty: 2 }], { skip: ["2026-12-03"] }),
+    so("so-made-up-3", "Joe's Diner", "week", 1, [{ item: "SAL04", name: "Salsa, 1 gal, 4 ct", qty: 2 }], { state: "paused" })];
+  const wiringStanding = await view(T0, (x) => ({ ...x, standing, inputs: { ...x.inputs, setup: { ...x.inputs.setup, postal_address: "1200 Commerce St, Dallas, TX 75202" } } }));
+  return { "wiring-standing": wiringStanding, ask, audience, "audience-buyer": audienceBuyer, live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
 }
 
 export const SHOTS = [
@@ -118,6 +127,8 @@ export const SHOTS = [
   { name: "phone-wiring", state: "wiring", room: "wiring", width: 390, height: 2900, phone: true, plan: true },
   { name: "desktop-connect", state: "wiring", room: "wiring", width: 1440, height: 1250, plan: true, connect: true },
   { name: "phone-connect", state: "wiring", room: "wiring", width: 390, height: 1900, phone: true, plan: true, connect: true },
+  { name: "desktop-wiring-standing", state: "wiring-standing", room: "wiring", width: 1440, height: 2900, plan: true, settings: true },
+  { name: "phone-wiring-standing", state: "wiring-standing", room: "wiring", width: 390, height: 3800, phone: true, plan: true },
 ];
 
 // Connect your LLM's panel as "Make my key" leaves it, with a key made up for the still: it opens nothing
@@ -162,6 +173,10 @@ function withAnswer(html, asked) {
     .replace('placeholder="Ask Hubris about your business">', `placeholder="Ask Hubris about your business" value="${asked.question}">`);
 }
 
+/** A still with the ordering page's settings open, as a tap on their heading leaves them: the postal address among them. */
+const settingsOpen = (html, on) => (on ? html.replace('<details class="op-sec"><summary>Days, cut-off, postal address and hidden items</summary>',
+  '<details class="op-sec" open><summary>Days, cut-off, postal address and hidden items</summary>') : html);
+
 function page(view, s) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
   const rail = view.state === "setup" ? 0 : 72;   // setup has no rail yet
@@ -170,7 +185,7 @@ function page(view, s) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail,.ask{right:auto;width:${s.width}px}.mcp-dialog[open]{width:${s.width - 24}px!important;left:12px!important;right:auto!important}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
-${connected(withAnswer(openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined, alerts: s.plan ? "off" : null }), s.open), s.openBooking), view.asked), s.connect)}
+${settingsOpen(connected(withAnswer(openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined, alerts: s.plan ? "off" : null }), s.open), s.openBooking), view.asked), s.connect), s.settings)}
 </body></html>`;
 }
 
