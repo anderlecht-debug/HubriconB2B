@@ -8,6 +8,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { runAll } from "../lib/agent.js";
 import { supabaseStore } from "../lib/agent_store.js";
+import { deliverPushes } from "../lib/owner_push.js";
 
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
@@ -21,4 +22,7 @@ for (const r of res.results) {
     : `${r.clientId}: FAILED: ${r.error}`);
 }
 console.log(`${res.ran} client(s) run, ${res.failed.length} failed.`);
+// every push nobody has had yet, from these runs or ones that couldn't go out before (lib/owner_push.js)
+const sent = await deliverPushes({ store, env: process.env });
+console.log(`Alerts: ${sent.pushed} pushed, ${sent.emailed} by email, ${sent.waiting} still waiting.`);
 process.exit(res.failed.length ? 1 : 0);

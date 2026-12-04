@@ -106,7 +106,7 @@ export const SHOTS = [
   { name: "desktop-ask", state: "ask", width: 1440, height: 1100 },
   { name: "phone-ask", state: "ask", width: 390, height: 1000, phone: true },
   { name: "desktop-wiring", state: "wiring", room: "wiring", width: 1440, height: 1250, plan: true },
-  { name: "phone-wiring", state: "wiring", room: "wiring", width: 390, height: 2300, phone: true, plan: true },
+  { name: "phone-wiring", state: "wiring", room: "wiring", width: 390, height: 2560, phone: true, plan: true },
 ];
 
 // a made-up live plan for the still: a Visa ending 4242, the next charge on January 12, 2027
@@ -146,7 +146,7 @@ function page(view, s) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail,.ask{right:auto;width:${s.width}px}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
-${withAnswer(openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined }), s.open), s.openBooking), view.asked)}
+${withAnswer(openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined, alerts: s.plan ? "off" : null }), s.open), s.openBooking), view.asked)}
 </body></html>`;
 }
 
