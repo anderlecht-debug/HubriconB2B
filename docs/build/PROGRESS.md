@@ -2,6 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 8a passing · The Forest's page and its door
+Verified: lib/forest.test.mjs 14 pass on an invented book of clients on a fixed day (the north star sums
+  the calls graded as landed in Hagen's month, America/Chicago, so a call graded at 11pm on 30 November in
+  Texas is November's; billed counts this month's invoices that are neither drafts nor void; each client
+  is a tree oldest first, a sapling under $1,000 proven, frayed when two of its last three graded calls in
+  sixty days missed, grey while a pause holds, gone once churned; the pipeline counts Meets booked, demos,
+  cards saved, first $1,000 and paying; alerts come worst first, each with its client and a button to the
+  fix; the door answers only when public.forest_access() says "ok": a non-founder gets 403 and Hagen
+  without his second factor is asked for the code, and in neither case is anything read; a tree opens
+  that client's own screens read-only; forest.hubricon.com's "/" is the Forest; /forest is never
+  crawled); npm test 887 pass, 0 fail. Stills docs/review/forest-desktop.png, forest-phone.png and
+  forest-desktop-viewing.png (`node scripts/forest-still.mjs`)
+Next: 8b, the Forest's deeper views
+
 2026-12-04 · 7g-3 passing · The portal retired
 Verified: portal.html is archive/portal-2026-12-04.html and scripts/portal.test.mjs is
   archive/portal-test-2026-12-04.mjs, each with its row in archive/README.md; /portal leads to /app
