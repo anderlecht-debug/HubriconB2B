@@ -49,6 +49,8 @@ setTimeout(() => document.querySelector("[data-confirm]").click(), 900);` },
   "sd-lesson": { file: "learn/small-drop.html", visitor: "", hash: "under-water" },
   "spay-course": { file: "learn/slow-payer.html", visitor: "" },
   "spay-lesson": { file: "learn/slow-payer.html", visitor: "", hash: "past-terms" },
+  "fr-course": { file: "learn/forgotten-rebate.html", visitor: "" },
+  "fr-lesson": { file: "learn/forgotten-rebate.html", visitor: "", hash: "forgotten-quarter" },
   archive: { file: "learn/archive.html", visitor: "" },
 };
 export const SHOTS = [
@@ -83,6 +85,10 @@ export const SHOTS = [
   { page: "spay-course", name: "phone", width: 390, height: 2400 },
   { page: "spay-lesson", name: "desktop", width: 1440, height: 2700 },
   { page: "spay-lesson", name: "phone", width: 390, height: 3800 },
+  { page: "fr-course", name: "desktop", width: 1440, height: 1700 },
+  { page: "fr-course", name: "phone", width: 390, height: 2400 },
+  { page: "fr-lesson", name: "desktop", width: 1440, height: 2700 },
+  { page: "fr-lesson", name: "phone", width: 390, height: 3800 },
   { page: "learn", name: "phone", width: 390, height: 3400 },
   { page: "archive", name: "desktop", width: 1440, height: 1500 },
 ];

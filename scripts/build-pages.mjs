@@ -32,6 +32,7 @@ import { accountRhythmFigures } from "./learn/account-rhythm-figures.mjs";
 import { stalePriceFigures } from "./learn/stale-price-figures.mjs";
 import { smallDropFigures } from "./learn/small-drop-figures.mjs";
 import { slowPayerFigures } from "./learn/slow-payer-figures.mjs";
+import { forgottenRebateFigures } from "./learn/forgotten-rebate-figures.mjs";
 import { homeBlocks, offerBlocks, howBlocks, caseBlocks, textPageBlocks, startBlocks, honestyBlocks } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -87,6 +88,7 @@ export function figures(rc, mc, cs) {
   const sp = stalePriceFigures(json("data/learn-stale-price.json"));
   const sd = smallDropFigures(json("data/learn-small-drop.json"));
   const spay = slowPayerFigures(json("data/learn-slow-payer.json"));
+  const fr = forgottenRebateFigures(json("data/learn-forgotten-rebate.json"));
   const st = storeFigures(json("data/store-study.json"));
   const home = homeBlocks();
   const lsup = lateSupplierFigures(json("data/learn-late-supplier.json"));
@@ -101,6 +103,7 @@ export function figures(rc, mc, cs) {
     ...sp.blocks,
     ...sd.blocks,
     ...spay.blocks,
+    ...fr.blocks,
     ...st.blocks,
     ...home.blocks,
     ...offerBlocks(),
@@ -185,6 +188,7 @@ export function figures(rc, mc, cs) {
       ...sp.fill,
       ...sd.fill,
       ...spay.fill,
+      ...fr.fill,
       ...st.fill,
       ...home.fill,
       ...lsup.fill,
@@ -780,6 +784,8 @@ export const PAGES = [
   { file: "learn/small-drop-card.html" },
   { file: "learn/slow-payer.html" },
   { file: "learn/slow-payer-card.html" },
+  { file: "learn/forgotten-rebate.html" },
+  { file: "learn/forgotten-rebate-card.html" },
   { file: "learn/late-supplier.html" },
   { file: "learn/fee-staircase.html" },
   { file: "learn/price-curve.html" },

@@ -878,6 +878,9 @@ html:not(.js) .course-page .pager { display: none; }
 .book .bar-leak { fill: var(--blue); }
 /* The Slow Payer: the days inside an account's terms are ink; the days past them, and an account past the line, blue. */
 .paydays .bar-leak, .paybook .bar-leak { fill: var(--blue); }
+/* The Forgotten Rebate: a quarter's purchases are ink; the quarter whose credit never came, blue; the quarter still open, in outline. */
+.rebates .bar-leak { fill: var(--blue); }
+.rebates .bar-open { fill: none; stroke: var(--ink-2); stroke-width: 1.25px; stroke-dasharray: 4 3; }
 .cash .cash-zero { stroke: var(--ink-3); stroke-width: var(--line-hair); stroke-dasharray: 2 4; }
 .chart .dot-blue { fill: var(--blue); }
 /* a day of a campaign: there to be counted, not read one by one */

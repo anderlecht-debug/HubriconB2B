@@ -347,30 +347,80 @@
     },
     {
       "slug": "forgotten-rebate",
-      "status": "planned",
+      "status": "live",
       "title": "The Forgotten Rebate",
+      "path": "/learn/forgotten-rebate",
       "cover": "rosette:forgotten-rebate",
       "audience": "For wholesale distributors",
+      "fees": false,
       "summary": "Volume discounts you qualified for but never claimed.",
+      "detail": "What you bought from each supplier quarter by quarter, the tier a volume rebate pays on and what it owes, the rule that finds a quarter whose credit never came, where a rebate turns up on your bills and your bank, what a forgotten quarter costs, the quarter still open and close to its tier, a worksheet that reads your own supplier bills tonight, and the claim to the supplier's rep.",
+      "extras": [
+        "1 worksheet",
+        "About 40 minutes"
+      ],
+      "template": "/learn/files/hubricon-forgotten-rebate.xlsx",
+      "start": {
+        "text": "Lesson 7: check your own rebate tiers tonight",
+        "href": "/learn/forgotten-rebate#tiers-tonight"
+      },
       "trailer": null,
       "lessons": [
         {
-          "title": "Where supplier rebates hide in your agreements"
+          "id": "supplier-quarters",
+          "title": "What you bought from each supplier",
+          "minutes": 5,
+          "question": "How much did you buy from each supplier last quarter?",
+          "video": null
         },
         {
-          "title": "Tracking purchases against each tier"
+          "id": "rebate-tier",
+          "title": "The tier and what it pays",
+          "minutes": 5,
+          "question": "What does a volume rebate owe you once you pass its tier?",
+          "video": null
         },
         {
-          "title": "The tier you missed by a few cases"
+          "id": "forgotten-quarter",
+          "title": "The quarter whose credit never came",
+          "minutes": 5,
+          "question": "When is a rebate forgotten, not just slow?",
+          "video": null
         },
         {
-          "title": "Claiming a rebate after the period ends"
+          "id": "credit-memo",
+          "title": "Where a rebate turns up",
+          "minutes": 5,
+          "question": "How do you know a rebate was paid?",
+          "video": null
         },
         {
-          "title": "Do it tonight: your own rebate tiers"
+          "id": "rebate-worth",
+          "title": "What a forgotten quarter costs",
+          "minutes": 5,
+          "question": "What is a forgotten rebate worth?",
+          "video": null
         },
         {
-          "title": "Every rebate claimed, every quarter"
+          "id": "near-tier",
+          "title": "The quarter still open",
+          "minutes": 5,
+          "question": "Is a quarter close to its tier worth a bigger order?",
+          "video": null
+        },
+        {
+          "id": "tiers-tonight",
+          "title": "Do it tonight: your own rebate tiers",
+          "minutes": 5,
+          "question": "Which of your suppliers owe you a rebate right now?",
+          "video": null
+        },
+        {
+          "id": "rebate-claim",
+          "title": "Claiming the rebate from the supplier",
+          "minutes": 5,
+          "question": "How do you claim a rebate without a fight?",
+          "video": null
         }
       ]
     },

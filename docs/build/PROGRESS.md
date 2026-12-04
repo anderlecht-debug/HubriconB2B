@@ -2,6 +2,30 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 14f built · The Forgotten Rebate, the fifth distributor course
+Verified: scripts/learn/forgotten-rebate.test.mjs 6 pass; npm test 1034 pass, 0 fail, 3 skipped. Eight lessons, each
+  asking one question, run Henderson Supply's invented supplier bills (1,385 lines on 547 bills from 7 suppliers) and
+  the one tier its owner told Hubris about (Gulf Coast Poultry, 2% on a quarter's purchases once they reach $37,000,
+  from April 1, 2026) through Hubris's own unclaimed-rebate rule (lib/defense.js: a quarter that reached the tier,
+  and no credit from the supplier within 60 days of its end; worth the credit itself). The second quarter of 2026
+  ($39,109.76) was credited $782.20 on July 20, a credit memo on the bills; the third ($46,224.48) had no credit 61
+  days after it ended, worth $924; the fourth is open, $2,164.16 short of the tier with 31 days to go. Lesson 4 shows
+  the bank statement: no deposit from the supplier, and each of the 19 payments to it after the credit was one bill
+  in full, so the memo had not yet come off a payment. Lesson 8 is the claim to the supplier's rep, the paperwork,
+  and what Hubris does: the move is internal, writes to no one, waits 24 hours under Coming up and then reads "On it";
+  the claim is the owner's to send. It is judged by running Hubris's own measure as if the call had gone out on
+  October 31 ("No credit from GULF COAST POULTRY since the call.", credited $0) and over the 30 days after the second
+  quarter ended (its $782 credit). Every figure is a fill from data/learn-forgotten-rebate.json; the script checks
+  every quarter against defense() and findAll before it writes, and every chart, table and worked box says "An
+  invented example". The worksheet (learn/files/hubricon-forgotten-rebate.xlsx, Excel 2010 functions only) was
+  recalculated with the formulas package and agrees with Hubris on every quarter's purchases, state, credit, what
+  the tier owes and worth, and on every other supplier's third quarter; its stamp fails the test if the sheet, its
+  generator, the example or the fixtures change. The new chart (rebateQuartersSVG) draws the quarters in ink, the
+  forgotten one blue and the open one in outline, under the dashed tier. The course ends, after lesson 8 only, with
+  the same close as the other courses. Stills: docs/review/fr-course-desktop.png, fr-course-phone.png,
+  fr-lesson-desktop.png, fr-lesson-phone.png
+Next: the last distributor course, Cost to Serve
+
 2026-12-04 · 14 fix · Buyer emails meet their own move's house rules; phone stills show the phone's own bar
 Verified: npm test passes. lib/attack.test.mjs: a 6% price note waits for a yes, a price note to a top account needs
   the heads-up, a price note still counts against one message a week, and each subject says what the note is about.
