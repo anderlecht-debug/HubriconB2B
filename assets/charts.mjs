@@ -1148,3 +1148,53 @@ export function payBookSVG(p, opts) {
     `${p.accounts.at(-1).to_pay} days for ${p.accounts.at(-1).name}, on ${p.terms}-day terms. ${over.length} pay${over.length === 1 ? "s" : ""} ${p.line} days or more after the invoice: ${over.map((o) => `${o.a.name}, ${o.a.to_pay} days`).join("; ")}.`;
   return frame(w, h, "paybook", { id: `${id}-t`, text: `How long each account takes to pay, against its terms` }, { id: `${id}-d`, text: desc }, body);
 }
+
+// ---------------------------------------------------------------- The Forgotten Rebate
+
+/**
+ * One supplier's purchases, quarter by quarter (The Forgotten Rebate): a bar for each quarter, as tall as what
+ * was bought; in ink, the quarter whose credit never came blue, the leak; the quarter still open drawn in
+ * outline; the tier dashed across the quarters it applies to. p: { supplier, tier, quarters: [{ name, spent,
+ * state }] }, dollars, oldest first; state as scripts/learn/forgotten_rebate.mjs names it.
+ */
+export function rebateQuartersSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const hi = Math.max(p.tier, ...p.quarters.map((q) => q.spent));
+  const yt = niceTicks(0, hi * 1.25, 4);
+  const top = Math.max(yt[yt.length - 1], hi * 1.25);
+  const base = h - m.b, Y = scale(0, top, base, m.t);
+  const n = p.quarters.length, slot = (w - m.l - m.r) / n, bw = Math.min(narrow ? 30 : 56, slot * 0.6);
+  const cx = (i) => m.l + slot * (i + 0.5);
+  const k = (v, d) => (v === 0 ? "$0" : `$${(v / 1000).toFixed(d)}k`);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${k(t, 0)}</text>`;
+  }
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${base}" y2="${base}"/>`;
+  let notes = "";
+  p.quarters.forEach((q, i) => {
+    const x = cx(i) - bw / 2, leak = q.state === "unclaimed";
+    const cls = leak ? "bar-leak" : q.state === "still open" ? "bar-open" : "ink";
+    body += `<rect class="${cls} fade" style="--after:${i * 90}ms" x="${r1(x)}" y="${r1(Y(q.spent))}" width="${r1(bw)}" height="${r1(base - Y(q.spent))}"/>`;
+    const tone = leak ? "leak-text halo" : "halo";
+    notes += `<text class="${tone}" x="${r1(cx(i))}" y="${r1(Y(q.spent) - 6)}" font-size="${font}" text-anchor="middle">${k(q.spent, narrow ? 0 : 1)}</text>`;
+    const word = leak ? (narrow ? "none" : "no credit") : q.state === "credited" ? (narrow ? "paid" : "credited") : q.state === "still open" ? "so far" : "";
+    if (word) notes += `<text class="${tone}" x="${r1(cx(i))}" y="${r1(Y(q.spent) - 10 - font)}" font-size="${font}" text-anchor="middle">${word}</text>`;
+    const [y, qn] = q.name.split(" ");
+    body += `<text x="${r1(cx(i))}" y="${base + font + 8}" font-size="${font}" text-anchor="middle">${narrow ? qn : `${qn} ${y}`}</text>`;
+  });
+  const after = n * 90 + 200;
+  const from = p.quarters.findIndex((q) => q.state !== "before the tier");
+  const x0 = m.l + slot * from;
+  // the tier first, so the figures' halos sit over the dashed line where a quarter ends near it
+  body += `<g class="fade" style="--after:${after}ms"><line class="step-alt" x1="${r1(x0)}" x2="${w - m.r}" y1="${r1(Y(p.tier))}" y2="${r1(Y(p.tier))}"/>`;
+  // the label sits in the right margin, beside the line, clear of the bars
+  body += `<text x="${w - m.r + 6}" y="${r1(Y(p.tier) - 3)}" font-size="${font}">${narrow ? "Tier" : "The tier,"}</text><text x="${w - m.r + 6}" y="${r1(Y(p.tier) + font)}" font-size="${font}">${narrow ? k(p.tier, 0) : `$${p.tier.toLocaleString("en-US")}`}</text></g>`;
+  body += `<g class="fade" style="--after:${after}ms">${notes}</g>`;
+  const span = `${p.quarters[0].name.replace(/^(\d+) (Q\d)$/, "$2 $1")} to ${p.quarters.at(-1).name.replace(/^(\d+) (Q\d)$/, "$2 $1")}`;
+  body += `<text x="${r1(m.l)}" y="${h - 2}" font-size="${font}">${narrow ? span : `Bought each quarter, on the supplier's bills, ${span}`}</text>`;
+  const desc = `What was bought from ${esc(p.supplier)} each quarter: ${p.quarters.map((q) => `${q.name} $${Math.round(q.spent).toLocaleString("en-US")} (${q.state})`).join("; ")}. ` +
+    `The tier, $${p.tier.toLocaleString("en-US")} a quarter, applies from ${p.quarters[from].name}.`;
+  return frame(w, h, "rebates", { id: `${id}-t`, text: `${esc(p.supplier)}: what was bought each quarter, against the rebate tier` }, { id: `${id}-d`, text: desc }, body);
+}
