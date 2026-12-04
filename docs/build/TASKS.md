@@ -218,11 +218,19 @@ Spec: section 10.5
 Checks:
 - [x] The rings, the list, the certificate, "Download my Record" and "Check it yourself"
 
-## 7f. The Audience and The Wiring
-Status: failing
-Spec: sections 10.6, 10.7
+## 7f. The Wiring
+Status: passing
+Spec: section 10.7
 Checks:
-- [ ] The path of bookings and "Add a booking"; the roots with their plates, "Take this over", the house rules, the plan
+- [x] The roots with their plates (live, stale with "Send the new file", broken with "Fix this", a tool's plaque), "Take this over" in two sentences, "Add a source", the house rules edited in place, and the plan: update card, pause a month, cancel in two clicks with the one exit question
+Notes: split on 2026-12-04 from The Audience (7f-2), one room per pull request. YOUR LLM's panel waits for
+task 13: docs/mcp/PLAN.md keeps the connector off every page until its step 4.
+
+## 7f-2. The Audience
+Status: failing
+Spec: section 10.6
+Checks:
+- [ ] The path of bookings for the next two weeks, the stones, "Add a booking", and a booking moved or cancelled
 
 ## 7g. Ask Hubris, push, and the portal retired
 Status: failing

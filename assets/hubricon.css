@@ -2165,9 +2165,10 @@ html:not(.v-js) .segmented { display: none; }
 @media (max-width: 760px) {
   .ow-rail {
     inset: auto 0 0 0; width: auto; height: 64px; flex-direction: row; justify-content: center;
-    padding: 0 var(--s-4); border-right: 0; border-top: var(--line-hair) solid var(--rule);
+    gap: 0; padding: 0 var(--s-2); border-right: 0; border-top: var(--line-hair) solid var(--rule);
   }
   .ow-mark { display: none; }
+  .ow-room { flex: 1 1 0; width: auto; min-width: 0; max-width: 96px; }   /* every room fits, however many */
   .ow-room.is-here::before { left: 50%; top: -1px; width: 24px; height: 2px; transform: translateX(-50%); }
   .ow-top { margin-left: 0; height: 48px; padding: 0 var(--s-4); }
   .ow-business { font-size: var(--t-18); }
@@ -2340,4 +2341,29 @@ a.ow-yes { text-decoration: none; }
   .vd-cert { grid-template-columns: 1fr; }
   .vd-cert-seal svg { width: 128px; height: 128px; }
   .vd-line { font-size: var(--t-20); }
+}
+/* The Wiring (section 10.7, task 7f): below ground, a plate at each root's end, then the lifted sheet. */
+.ow-wiring { max-width: var(--wide); margin: 0 auto; display: grid; gap: var(--s-4); }
+.wr-ground { margin: 0; }
+.wr-ground svg { display: block; width: 100%; height: auto; }
+.wr-plates { list-style: none; margin: calc(-1 * var(--s-2)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--s-3); }
+.wr-plate { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-3); border: var(--line-hair) solid var(--ink); border-radius: var(--radius); background: var(--paper); min-width: 0; }
+.wr-plate[data-health="grey"] { border-color: var(--ink-4); }
+.wr-plate[data-health="stale"], .wr-plate[data-health="broken"] { border-style: dashed; }
+.wr-plate.is-add { border: var(--line-hair) dashed var(--ink-4); }
+.wr-name { margin: 0; font: 11px / 1.3 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink); overflow-wrap: anywhere; }
+.wr-said { margin: 0; font-size: var(--t-14); color: var(--ink-2); }
+.wr-act { justify-self: start; }
+.wr-why[hidden] { display: none; }
+.wr-why { display: grid; gap: var(--s-2); font-size: var(--t-14); }
+.wr-why p { margin: 0; }
+.wr-add { display: inline-flex; min-height: 40px; align-items: center; cursor: pointer; font-weight: 600; color: var(--ink); }
+.wr-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-5); align-items: start; margin-top: var(--s-4); }
+.wr-next { margin: 0; color: var(--ink); }
+.wr-exit[hidden] { display: none; }
+.wr-exit { display: grid; gap: var(--s-2); }
+.wr-exit textarea { font: inherit; padding: var(--s-2); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); background: var(--paper); color: var(--ink); }
+@media (max-width: 760px) {
+  .wr-plates { grid-template-columns: 1fr; margin-top: 0; }
+  .wr-panels { grid-template-columns: 1fr; }
 }
