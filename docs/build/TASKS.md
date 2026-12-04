@@ -291,10 +291,10 @@ Notes: a Meet booked (task 9 writes meet_booked) and the ordering fallback (task
 are read from funnel_events kinds those tasks write; the alert is built and tested on invented rows.
 
 ## 9. List engine and caller dashboard
-Status: failing
+Status: passing
 Spec: section 13
 Checks:
-- [ ] Section 13's "Done means" list is true
+- [x] Section 13's "Done means" list is true
 Notes: start from `lib/call_log.js` on `auto/2026-11-30-call-log-want`. Split on 2026-12-04 into 9a (the list
 engine), 9b (the caller dashboard and the script) and 9c (Meet booked), one piece a pull request. It passes
 when all three do.
@@ -320,11 +320,14 @@ Enter dials (a tel: link, and a QR code beside it), one key records the outcome,
 the browser, so the 90 seconds are the ringing. "Meet booked" records the outcome; what it then does is 9c.
 
 ## 9c. Meet booked
-Status: failing
+Status: passing
 Spec: section 13.2 ("Meet booked does the rest")
 Checks:
-- [ ] "Meet booked" produces the invite, the prepared message, the personalised demo and the pipeline entry
-Notes:
+- [x] "Meet booked" produces the invite, the prepared message, the personalised demo and the pipeline entry
+Notes: the invite is a Google Calendar link that opens Hagen's own calendar with the guest and his fixed Meet link
+(Google sends it from his account when he saves) and a calendar file; the message is an sms: link to the lead's
+number, only once they said yes to texting. The demo is #demo=<Meet> in the Forest: Henderson Supply's sample
+screens with the prospect's name and city, under SAMPLE DATA. Its presenter strip and steps are task 10's.
 
 ## 10. Website, See my numbers, booking, demo mode
 Status: failing

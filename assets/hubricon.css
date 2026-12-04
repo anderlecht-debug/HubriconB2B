@@ -2579,7 +2579,7 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .cl-dial { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "phone phone" "call qr"; gap: var(--s-2) var(--s-3); align-items: center; padding: var(--s-3) 0; border-block: var(--line-hair) solid var(--rule); }
 .cl-phone { grid-area: phone; margin: 0; font: var(--strong) clamp(20px, 1.9vw, 28px) / 1 var(--font-mono); white-space: nowrap; color: var(--ink); font-variant-numeric: tabular-nums; }
 .cl-call { grid-area: call; justify-self: start; gap: var(--s-2); }
-.cl-call kbd { color: inherit; border-color: currentColor; }
+.cl .btn kbd { color: inherit; border-color: currentColor; }
 .cl-qr { grid-area: qr; color: var(--ink); }
 .cl-qr .qr { display: block; }
 .cl-row p { margin: 0; }
@@ -2617,6 +2617,15 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .cl-outcomes.is-asking .cl-out { flex: 0 1 auto; }
 .cl-said:empty { display: none; }
 .cl-said { margin: 0; padding: 0 var(--s-5) var(--s-2); font-size: var(--t-14); color: var(--ink-3); }
+.cl-booked { display: grid; gap: var(--s-4); width: min(44rem, 100%); padding: var(--s-6) var(--s-5); align-content: start; }
+.cl-booked .cl-row { display: grid; gap: var(--s-2); padding-top: var(--s-3); border-top: var(--line-hair) solid var(--rule); }
+.cl-booked .cl-row p { margin: 0; }
+.cl-msg { font: var(--display-weight) var(--t-18) / 1.45 var(--font-display); color: var(--ink); }
+.cl-booked .btn { justify-self: start; }
+.fo-demo-tag { position: fixed; top: var(--s-3); right: var(--s-4); z-index: 6; margin: 0; padding: var(--s-1) var(--s-2); font: 11px / 1.4 var(--font-mono); letter-spacing: 0.08em; color: var(--ink-2); background: var(--paper); border: 1px solid var(--rule-2); border-radius: 3px; }
+.is-demo .ow-main :is(button, input, select, textarea, label.ow-action, form) { opacity: 1; }
+.fo-demo-wait { padding: var(--s-7); }
+.is-demo .ow-top { top: 0; }
 .cl-settings { display: grid; gap: var(--s-3); width: min(32rem, 100%); padding: var(--s-6) var(--s-5); }
 .cl-settings label { display: grid; gap: var(--s-1); font-size: var(--t-14); color: var(--ink); }
 .cl-settings label.cl-text { display: flex; }
