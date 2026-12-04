@@ -275,11 +275,12 @@ Checks:
 Notes: Today's calls read "—" until the caller (task 9) writes them; Start calling is drawn disabled.
 
 ## 8b. The Forest's deeper views
-Status: failing
+Status: passing
 Spec: section 12 (deeper views; the page's three columns)
 Checks:
-- [ ] The activity log, searchable; Money; Learning; the Attack, Defense and Infrastructure columns
-Notes:
+- [x] The activity log, searchable; Money; Learning; the Attack, Defense and Infrastructure columns
+Notes: Learning, the pipeline's first two stages and the ordering-page figures read funnel_events kinds
+that tasks 9, 10 and 11 write (lib/forest_rooms.js names them); until then each says what will show there.
 
 ## 8c. Push to Hagen
 Status: failing

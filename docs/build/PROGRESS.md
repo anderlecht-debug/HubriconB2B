@@ -2,6 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 8b passing · The Forest's deeper views
+Verified: lib/forest_rooms.test.mjs 8 pass on an invented business on a fixed day (Attack counts the
+  accounts saved and won back and sums cross-sell landed this month; Defense counts the leaks sealed and
+  landed and sums the dollars kept; Infrastructure counts fresh files, tools taken over, ordering-page
+  orders and the clients' own AI's MCP requests; Money's MRR counts clients who have paid and are not
+  paused, six months of proven against billed, each cancellation with its exit answer, an invoice open
+  past a week or given up on, and cost per client from Hagen's logged minutes and the model's tokens at
+  cost_config's rates, saying when a rate is a placeholder; Learning keeps the buyers' own words and
+  counts where they stop ordering; the activity log merges Hubris's actions, MCP requests and funnel
+  events, newest first, and a search matches the client, the words or the kind; each room sits behind
+  the same founder gate); npm test 895 pass, 0 fail. Stills docs/review/forest-desktop.png (with the
+  three columns), forest-desktop-money.png, forest-desktop-learning.png, forest-desktop-activity.png and
+  forest-phone-money.png
+Next: 8c, push to Hagen
+
 2026-12-04 · 8a passing · The Forest's page and its door
 Verified: lib/forest.test.mjs 14 pass on an invented book of clients on a fixed day (the north star sums
   the calls graded as landed in Hagen's month, America/Chicago, so a call graded at 11pm on 30 November in
