@@ -2,6 +2,26 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 7 fix · Every name and figure on the tree reads at a glance on a phone and a laptop; task 7 passing
+Verified: npm test 1081 pass, 0 fail, 3 skipped (lib/tree.test.mjs 2 new, each failing on the code before it: the
+  phone's Home named 2 of 8 accounts, "FRESHO · $499/MO" read 10.5px on the home page). The new tests read every text
+  of the drawing for a 366×695 phone at the far level and a 1120×773 laptop at the middle (Home), the laptop far, the
+  three whole-tree stills and the home page's sample on a desktop and a 390px phone: the names drawn are min(8 or 12,
+  accounts), also for a five-account business; no name or figure box meets another text; a name or a text holding
+  "$" is 11px or more on screen, a small capital label 9px or more. Before, on the 366px phone: 2 names, figures
+  10.1px, "$499/MO" 9px, "RECORDS FROM JUNE 2025" 6.3px; on the 1120px laptop's middle: 11 names, the plaque's
+  "$79/MO KEPT" 8.5px and it touched the Fresho label. After: 8 and 12 names, every figure 11px or more (names 13px on
+  a phone, 15px on a laptop), every small capital 9px or more. lib/tree.js places the name strips after every branch,
+  the largest account first, clear of the title scroll, the crest and pulse, the medallions, the root labels and the
+  plaque; one with no room by its tip lies level farther out on rings from the tip, traced back by the dotted
+  hairline. The plaque reads on two lines, the dollars kept in blue at a figure's size, on a plate set where it covers
+  no other label. drawTapestry takes `screen`, the width a page shows it at, so the home page's sample (drawn at
+  1200 and shown narrower) is sized for its frame; assets/home-tree.js redraws it for the frame it finds, a phone's
+  at the frame's own width. Not covered: a phone drawn at the middle level (only the setup seedling uses it) names 6
+  of 12; start.js's found tree and the demo page's close view were not measured.
+  Stills retaken: docs/review/tapestry-*.png, owner-desktop-{live,quiet,loading,broken,stale,ask}.png,
+  owner-phone-{live,ask,setup-mid}.png, home-desktop.png, home-phone.png, home-stop-desktop.png, home-stop-phone.png.
+Next: Hagen's look at the still frame (HAGEN.md), then task 16, the tree's motion
 2026-12-04 · 10 fix · A Meet booked on a call shows the prospect's own figures
 The gap (an audit of section 14's "Done means"): a Meet booked from the caller had the prospect's name and city, but
   its demo always showed the sample's figures, because the file link Hagen texts was a bare /start, so a file

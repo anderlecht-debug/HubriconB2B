@@ -176,12 +176,13 @@ itself, every root named, blue a small share, path budgets, the list in words. H
 rest before task 16 adds motion.
 
 ## 7. Owner app
-Status: failing
+Status: passing
 Spec: sections 10, 9.5
 Checks:
-- [ ] Section 10's "Done means" list is true, apart from motion
+- [x] Section 10's "Done means" list is true, apart from motion
 Notes: split on 2026-12-03 into 7a to 7g, one room or piece per pull request. The rail lists only the
-rooms that exist, so no emblem leads nowhere.
+rooms that exist, so no emblem leads nowhere. Readable at a glance on a 366px phone and a 1120px laptop since the
+7 fix of 2026-12-04 (lib/tree.test.mjs); the motion and its reduced-motion version are task 16.
 
 ## 7a. The frame, Home and every state
 Status: passing
