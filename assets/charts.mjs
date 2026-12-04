@@ -1198,3 +1198,59 @@ export function rebateQuartersSVG(p, opts) {
     `The tier, $${p.tier.toLocaleString("en-US")} a quarter, applies from ${p.quarters[from].name}.`;
   return frame(w, h, "rebates", { id: `${id}-t`, text: `${esc(p.supplier)}: what was bought each quarter, against the rebate tier` }, { id: `${id}-d`, text: desc }, body);
 }
+
+// ---------------------------------------------------------------- Cost to Serve
+
+/**
+ * Every account over six months (Cost to Serve): a bar for each account the rule reads, ranked, as tall as its
+ * margin less its deliveries and the cost of waiting for its money. Above the line in ink; under it, the
+ * accounts that cost more than they pay, in blue, named; the account closest to the line above it named in ink.
+ * p: { accounts: [{ name, net_cents }], near }, largest first; near is the name of the account closest above.
+ */
+export function serveBookSVG(p, opts) {
+  const { id, w, h, m, font = 13, narrow = false } = opts;
+  const money = (c) => `${c < 0 ? "−" : ""}$${Math.floor(Math.abs(c) / 100).toLocaleString("en-US")}`;
+  const tick = (t) => (t === 0 ? "$0" : `${t < 0 ? "−" : ""}$${Math.abs(t / 1000)}k`);
+  const vals = p.accounts.map((a) => a.net_cents / 100);
+  // room under the line for the bars below zero and their two names, one under the other
+  const hi = Math.max(...vals) * 1.08, lo = Math.min(Math.min(0, ...vals) * 1.2, -hi * (3.6 * font) / (h - m.t - m.b - 3.6 * font));
+  const yt = niceTicks(lo, hi, narrow ? 3 : 4);
+  const Y = scale(Math.min(lo, yt[0]), Math.max(hi, yt[yt.length - 1]), h - m.b, m.t);
+  const n = p.accounts.length, slot = (w - m.l - m.r) / n, bw = Math.max(2, slot * 0.7);
+  let body = "";
+  for (const t of yt) {
+    body += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${r1(Y(t))}" y2="${r1(Y(t))}"/>`;
+    body += `<text x="${m.l - 8}" y="${r1(Y(t))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${tick(t)}</text>`;
+  }
+  const zero = Y(0);
+  const under = [];
+  let near = null;
+  p.accounts.forEach((a, i) => {
+    const v = a.net_cents / 100, x = m.l + slot * i + (slot - bw) / 2;
+    const y = Math.min(Y(v), zero), hgt = Math.abs(Y(v) - zero);
+    body += `<rect class="${v < 0 ? "bar-leak" : "ink"} fade" style="--after:${i * 25}ms" x="${r1(x)}" y="${r1(y)}" width="${r1(bw)}" height="${r1(Math.max(1, hgt))}"/>`;
+    if (v < 0) under.push({ a, x, y: Y(v) });
+    if (a.name === p.near) near = { a, x, y: Y(v) };
+  });
+  body += `<line class="axis" x1="${m.l}" x2="${w - m.r}" y1="${r1(zero)}" y2="${r1(zero)}"/>`;
+  const after = n * 25 + 200;
+  // under the line: the names to the left of the blue bars, below the axis, the higher one first
+  const left = Math.min(...under.map((u) => u.x));
+  [...under].sort((p1, p2) => p1.y - p2.y).forEach((u, k) => {
+    body += `<text class="leak-text halo fade" style="--after:${after}ms" x="${r1(left - 6)}" y="${r1(zero + (k + 0.9) * (font + 4))}" font-size="${font}" text-anchor="end" dominant-baseline="middle">${esc(u.a.name)}, ${money(u.a.net_cents)}</text>`;
+  });
+  if (near) {
+    // the account closest above the line, named above every bar its label passes over, the label ending at its bar
+    const label = narrow ? `${esc(near.a.name.split(" ")[0])}, ${money(near.a.net_cents)}` : `Closest above the line: ${esc(near.a.name)}, ${money(near.a.net_cents)}`;
+    const cx = near.x + bw / 2, span = label.replace(/&[a-z]+;/g, "&").length * font * 0.56;
+    const over = p.accounts.map((a, i) => ({ x: m.l + slot * i + (slot - bw) / 2, y: Y(a.net_cents / 100) })).filter((b) => b.x + bw >= cx + 4 - span && b.x <= cx + 4);
+    const top = Math.max(m.t + font, Math.min(near.y - 2.4 * font, ...over.map((b) => b.y - 0.9 * font)));
+    body += `<line class="tick fade" style="--after:${after}ms" x1="${r1(cx)}" x2="${r1(cx)}" y1="${r1(near.y - 4)}" y2="${r1(top)}"/>`;
+    body += `<text class="ink halo fade" style="--after:${after}ms" x="${r1(cx + 4)}" y="${r1(top - 4)}" font-size="${font}" text-anchor="end">${label}</text>`;
+  }
+  body += `<text class="fade" style="--after:${after}ms" x="${m.l + 4}" y="${h - 4}" font-size="${font}">${narrow ? "Each bar is one account, six months" : "Each bar is one account: six months' margin, less its deliveries and the cost of waiting for its money"}</text>`;
+  const desc = `${n} accounts over six months, each one's margin less its deliveries and the cost of waiting for its money: from ${money(p.accounts[0].net_cents)} for ${p.accounts[0].name} down to ` +
+    `${money(p.accounts.at(-1).net_cents)} for ${p.accounts.at(-1).name}. ${under.length} cost more than they pay: ${under.map((u) => `${u.a.name}, ${money(u.a.net_cents)}`).join("; ")}.` +
+    (near ? ` The closest above the line is ${near.a.name}, ${money(near.a.net_cents)}.` : "");
+  return frame(w, h, "serve", { id: `${id}-t`, text: "What each account left after its deliveries and its wait, over six months" }, { id: `${id}-d`, text: desc }, body);
+}

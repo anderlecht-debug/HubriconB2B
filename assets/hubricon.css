@@ -881,6 +881,8 @@ html:not(.js) .course-page .pager { display: none; }
 /* The Forgotten Rebate: a quarter's purchases are ink; the quarter whose credit never came, blue; the quarter still open, in outline. */
 .rebates .bar-leak { fill: var(--blue); }
 .rebates .bar-open { fill: none; stroke: var(--ink-2); stroke-width: 1.25px; stroke-dasharray: 4 3; }
+/* Cost to Serve: what an account left after its deliveries and its wait is ink; an account under the line, blue. */
+.serve .bar-leak { fill: var(--blue); }
 .cash .cash-zero { stroke: var(--ink-3); stroke-width: var(--line-hair); stroke-dasharray: 2 4; }
 .chart .dot-blue { fill: var(--blue); }
 /* a day of a campaign: there to be counted, not read one by one */

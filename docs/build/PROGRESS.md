@@ -2,6 +2,30 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 14g built · Cost to Serve, the sixth distributor course; task 14 passing
+Verified: scripts/learn/cost-to-serve.test.mjs 6 pass; lib/defense.test.mjs 8 pass; npm test 1047 pass, 0 fail, 3
+  skipped. Eight lessons, each asking one question, run Henderson Supply's invented invoice lines (the 3,308 of its six
+  months, June 1 to November 30, 2026), bills and drive times through Hubris's own cost-to-serve rule (lib/defense.js:
+  six months' margin, less a drive for each delivery and the cost of waiting for the money at 8% a year, read from 3
+  deliveries; below zero is a find unless the account is already a small drop; worth twice the six months' loss).
+  lib/defense.js now exports serveLedger(), the per-account book both delivery rules decide on; defense() reads it,
+  its finds are unchanged, and two new tests hold the helper's net to the rule's decision (on Henderson, and on a
+  made-up account whose wait sinks it). Henderson's book: 39 of 40 accounts read (Blue Door Catering had 1 delivery),
+  $230,133.45 of margin, $37,452.80 of drives, $5,094.79 of waiting, $187,585.86 left. The only two below zero,
+  Rowlett Bait & Grill (−$2,065.47) and Lakeview Snack Bar (−$2,005.54), are small drops, reported once, so Hubris
+  makes no cost-to-serve call on the book; no costly account was invented and the fixtures are unchanged. The course
+  shows the whole book, the two counted once, the account closest to the line (Rockwall Harbor Kitchen, $1,020.06
+  left: it would tip at 23 deliveries for the same buying, at a 120-minute drive or at a 5.5% margin), and says the
+  example has no cost-to-serve call to show or to judge. Joe's Diner is walked through lessons 1 to 3. Every figure
+  is a fill from data/learn-cost-to-serve.json; the script checks every account against serveLedger and defense()
+  before it writes, and every chart, table and worked box says "An invented example". The worksheet
+  (learn/files/hubricon-cost-to-serve.xlsx, Excel 2010 functions only) was recalculated with the formulas package
+  (about eight minutes) and agrees with Hubris on all 40 accounts; its stamp fails the test if the sheet, its
+  generator, the example or the fixtures change. The new chart (serveBookSVG) draws the book in ink and the two below
+  zero in blue. With every shelf course live, the hub, the library and the menu draw no Planned section. Stills:
+  docs/review/cts-course-desktop.png, cts-course-phone.png, cts-lesson-desktop.png, cts-lesson-phone.png
+Next: 15, Buyer ordering part two, and The Audience
+
 2026-12-04 · 14 fix · A forgotten rebate is expected whole, its quarter is never skipped, and its feed says it is the owner's
 Verified: npm test 1037 pass, 0 fail, 3 skipped. Four bugs the Forgotten Rebate course turned up in Hubris, each with a
   test that fails on the old code. lib/calls.js callFromFind expected a twelfth of every find's worth in a call's 30

@@ -426,30 +426,80 @@
     },
     {
       "slug": "cost-to-serve",
-      "status": "planned",
+      "status": "live",
       "title": "Cost to Serve",
+      "path": "/learn/cost-to-serve",
       "cover": "rosette:cost-to-serve",
       "audience": "For wholesale distributors",
+      "fees": false,
       "summary": "Customers who cost more than they pay.",
+      "detail": "What each account earned you over six months at what each product cost you that day, what its deliveries cost, what waiting for its money costs, the whole book after its costs and the accounts left below zero, the account closest to the line and what would tip it, what fixing a costly account is worth, a worksheet that reads your own invoices tonight, and how to fix one without losing it.",
+      "extras": [
+        "1 worksheet",
+        "About 40 minutes"
+      ],
+      "template": "/learn/files/hubricon-cost-to-serve.xlsx",
+      "start": {
+        "text": "Lesson 7: read your own book tonight",
+        "href": "/learn/cost-to-serve#book-tonight"
+      },
       "trailer": null,
       "lessons": [
         {
-          "title": "What it costs to serve one account"
+          "id": "serve-margin",
+          "title": "What each account earned you",
+          "minutes": 5,
+          "question": "What did an account earn you over the last six months?",
+          "video": null
         },
         {
-          "title": "Margin after freight, returns and terms"
+          "id": "serve-deliveries",
+          "title": "What its deliveries cost",
+          "minutes": 5,
+          "question": "What does delivering to an account cost you?",
+          "video": null
         },
         {
-          "title": "The busy account that earns you nothing"
+          "id": "serve-wait",
+          "title": "What waiting for its money costs",
+          "minutes": 5,
+          "question": "What does waiting to be paid cost you?",
+          "video": null
         },
         {
-          "title": "Fixing a costly account without losing it"
+          "id": "serve-ledger",
+          "title": "The whole book, after its costs",
+          "minutes": 5,
+          "question": "Which accounts cost more than they pay?",
+          "video": null
         },
         {
-          "title": "Do it tonight: your own cost to serve"
+          "id": "serve-line",
+          "title": "The account closest to the line",
+          "minutes": 5,
+          "question": "What would tip a paying account under water?",
+          "video": null
         },
         {
-          "title": "Which accounts to grow, and which to reprice"
+          "id": "serve-worth",
+          "title": "What a costly account is worth",
+          "minutes": 5,
+          "question": "What is fixing a costly account worth?",
+          "video": null
+        },
+        {
+          "id": "book-tonight",
+          "title": "Do it tonight: your own book",
+          "minutes": 5,
+          "question": "What does each of your accounts leave you after its costs?",
+          "video": null
+        },
+        {
+          "id": "serve-fix",
+          "title": "Fixing a costly account without losing it",
+          "minutes": 5,
+          "question": "How do you fix an account that costs more than it pays, and keep it?",
+          "video": null
         }
       ]
     },
