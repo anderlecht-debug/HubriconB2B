@@ -2,6 +2,23 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 11b passing · The ordering page and where an order goes
+Verified: lib/order_route.test.mjs 9 pass. Joe's Diner opens its link at 6 a.m. on Monday 30 November and sees
+  "Henderson Supply", "ORDER FOR JOE'S DINER", its last order ($577.20, five lines), "Arrives Thursday 3 December"
+  and "Repeat last order" on the first screen of a 390 by 844 phone, then the fryer-oil suggestion and its five
+  usuals at its own prices. Two taps place order 1001: it is in the store, it is one more order on Joe's branch,
+  the feed says "Joe's Diner ordered on your ordering page: $577, for Thursday 3 December.", the Forest gets an
+  order_placed event, and the delivery pass emails the owner "New order from Joe's Diner: $577.20, delivery
+  Thursday 3 December" (to Hagen while TEST_MODE is on; an email that can't go waits for the catch-up). Through
+  the route: 20 sacks of potatoes ask "Did you mean 20?", the same order 20 minutes later asks "Send it again?",
+  a sold-out item stops showing, a price the page sends is ignored, and on Wednesday at 3 p.m. it asks before
+  moving the delivery to Monday. With the database refusing connections, both screens answer "Call Henderson
+  Supply to place this order." with the number, and the Forest hears of each. A forged, revoked or replaced link
+  opens nothing; 61 tries a minute from one address are refused. Stills docs/review/order-phone.png,
+  order-full-phone.png, order-review-phone.png and order-done-phone.png (node scripts/visitor-still.mjs order,
+  order-full, order-review, order-done). npm test 961 pass, 0 fail
+Next: 11c, turning ordering on in The Wiring
+
 2026-12-04 · 11a passing · Ordering rules and the buyer's link
 Verified: lib/ordering.test.mjs 8 pass, on Henderson Supply's invented invoices. Joe's Diner's usuals are its five
   items of the last six months, most frequent first, each at the price Joe's last paid; its last order repeats at

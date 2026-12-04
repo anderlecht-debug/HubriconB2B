@@ -412,13 +412,16 @@ Notes: lib/ordering.js (pure, shared by the route and the tests) and lib/order_l
 signs its links). A placed order becomes invoice-contract rows (orderRows), so it grows as a leaf on the tree.
 
 ## 11b. The ordering page and where an order goes
-Status: failing
+Status: passing
 Spec: section 11
 Checks:
-- [ ] /order#<link> draws the flow at 390px: the header, the repeat panel and its button on the first screen, the usuals, the one suggestion, the bottom bar, review and done
-- [ ] Placing an order writes it to the store, grows a leaf on the tree, shows in the feed and emails the distributor; with the database off the buyer sees the phone-number fallback, and the Forest hears of it
-- [ ] The page is rate-limited and shows only that one account's items and prices
-Notes:
+- [x] /order#<link> draws the flow at 390px: the header, the repeat panel and its button on the first screen, the usuals, the one suggestion, the bottom bar, review and done
+- [x] Placing an order writes it to the store, grows a leaf on the tree, shows in the feed and emails the distributor; with the database off the buyer sees the phone-number fallback, and the Forest hears of it
+- [x] The page is rate-limited and shows only that one account's items and prices
+Notes: order.html and assets/order.js draw lib/order_page.js; POST /api/order (lib/order_route.js) answers view and
+place. Orders live in hubris_orders (migration 20261204000009, written, not applied) and join the invoice rows at
+the store, so the tree, the feed and Hubris read them as orders. The email to the distributor goes from the
+outbox (lib/order_mail.js), at once and again on the hourly catch-up. Stills: docs/review/order-*.png.
 
 ## 11c. Turning ordering on, and the buyers' links
 Status: failing
