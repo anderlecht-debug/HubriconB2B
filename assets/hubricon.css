@@ -2145,7 +2145,7 @@ html:not(.v-js) .segmented { display: none; }
 .ow-business { margin: 0; font: var(--display-weight) var(--t-20) / 1 var(--font-display); letter-spacing: var(--track-serif); }
 .ow-pulse { position: relative; width: 18px; height: 18px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent); }
 .ow-pulse i { position: absolute; inset: 5px; border-radius: 50%; background: var(--blue); }
-.ow-main { margin-left: 72px; padding: var(--s-6) var(--gutter) var(--s-9); }
+.ow-main { margin-left: 72px; padding: var(--s-6) var(--gutter) calc(var(--s-9) + 56px); }
 .ow-home { max-width: var(--wide); margin: 0 auto; }
 .ow-head { display: grid; gap: var(--s-3); justify-items: start; margin-bottom: var(--s-5); }
 .ow-greeting { margin: 0; font: var(--display-weight) var(--t-display-s) / 1.1 var(--font-display); letter-spacing: var(--track-serif); }
@@ -2172,7 +2172,7 @@ html:not(.v-js) .segmented { display: none; }
   .ow-room.is-here::before { left: 50%; top: -1px; width: 24px; height: 2px; transform: translateX(-50%); }
   .ow-top { margin-left: 0; height: 48px; padding: 0 var(--s-4); }
   .ow-business { font-size: var(--t-18); }
-  .ow-main { margin-left: 0; padding: var(--s-5) var(--s-3) 96px; }
+  .ow-main { margin-left: 0; padding: var(--s-5) var(--s-3) calc(96px + 56px); }
 }
 /* Setup, on the call (section 10.1, task 7b): no rail yet; three numbered panels side by side (stacked
    on a phone), the one in progress on the lifted white sheet and the rest on the quiet panel colour;
@@ -2417,4 +2417,43 @@ a.ow-yes { text-decoration: none; }
 .au-types label { display: inline-flex; gap: var(--s-2); align-items: center; min-height: 32px; cursor: pointer; }
 @media (max-width: 760px) {
   .au-grid { grid-template-columns: 1fr; gap: var(--s-4); }
+}
+
+/* Ask Hubris (section 10.3, task 7g): a bar 56px tall fixed to the bottom of every room, above the
+   phone's rail, and the answer in a lifted panel over it, every figure's file and lines beneath. */
+.ask { position: fixed; left: 72px; right: 0; bottom: 0; z-index: 4; pointer-events: none; }
+.ask > * { pointer-events: auto; }
+.ask-bar {
+  height: 56px; display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--gutter);
+  background: var(--paper); border-top: var(--line-hair) solid var(--rule);
+}
+.ask-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ask-bar input {
+  flex: 1; min-width: 0; height: 40px; padding: 0 var(--s-3); font: inherit; color: var(--ink);
+  background: var(--paper-2); border: var(--line-hair) solid var(--rule); border-radius: var(--radius);
+}
+.ask-bar input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.ask-mic, .ask-go, .ask-close {
+  flex: none; width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0;
+  font: inherit; font-size: var(--t-18); color: var(--ink); background: none; border: var(--line-hair) solid var(--ink); border-radius: var(--radius); cursor: pointer;
+}
+.ask-mic svg { width: 20px; height: 20px; }
+.ask-mic[hidden] { display: none; }
+.ask-mic.is-listening { background: var(--ink); color: var(--paper); }
+.ask-mic:focus-visible, .ask-go:focus-visible, .ask-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ask-panel[hidden] { display: none; }
+.ask-panel {
+  max-width: 720px; max-height: 60vh; overflow: auto; margin: 0 auto var(--s-2); padding: var(--s-4) var(--s-5);
+  display: grid; gap: var(--s-2); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius);
+}
+.ask-head { display: flex; justify-content: space-between; align-items: center; }
+.ask-close { width: 32px; height: 32px; border-color: var(--rule-2); }
+.ask-q { margin: 0; color: var(--ink-3); }
+.ask-a { display: grid; gap: var(--s-2); }
+.ask-a p { margin: 0; font-size: var(--t-18); color: var(--ink); }
+.ask-src { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font: 12px / 1.5 var(--font-mono); color: var(--ink-3); overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .ask { left: 0; bottom: 64px; }
+  .ask-bar { padding: 0 var(--s-3); }
+  .ask-panel { margin: 0 var(--s-2) var(--s-2); }
 }

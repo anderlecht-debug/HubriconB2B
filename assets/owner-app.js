@@ -2,7 +2,7 @@
 // keep the session (the same one the portal keeps), ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given.
-import { ownerPage, planPanel } from "/lib/owner_page.js";
+import { askAnswer, ownerPage, planPanel } from "/lib/owner_page.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
 const SUPABASE_KEY = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
@@ -81,6 +81,7 @@ function draw({ glide = false } = {}) {
   }
   document.title = `${view.business || "Your tree"} · Hubricon`;
   if (roomNow() === "wiring") loadPlan();
+  micReady();
 }
 
 async function api(method, body, query = "") {
@@ -384,6 +385,44 @@ document.addEventListener("change", async (e) => {
   } else e.target.checked = !e.target.checked;
   if (said) said.textContent = status === 200 ? "Saved." : (data.say ?? "That didn't save. Try it again.");
 });
+
+// ── Ask Hubris (task 7g): the bar under every room; the answer opens above it ──
+async function ask(question) {
+  const panel = $("[data-ask-panel]");
+  if (!panel || !question.trim()) return;
+  panel.hidden = false;
+  panel.innerHTML = `<p class="ask-q">Reading your files for that.</p>`;
+  const { status, data } = await api("POST", { ask: question });
+  if (status === 401) return showSignin();
+  panel.innerHTML = status === 200 ? askAnswer(data.ask) : `<p class="ask-q">${(data.say ?? "That didn't go through. Ask me again.").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))}</p>`;
+}
+document.addEventListener("submit", (e) => {
+  if (!e.target.matches("[data-ask-form]")) return;
+  e.preventDefault();
+  ask(e.target.q.value);
+});
+document.addEventListener("click", (e) => {
+  if (e.target.closest?.("[data-ask-close]")) { const p = $("[data-ask-panel]"); if (p) p.hidden = true; return; }
+  const mic = e.target.closest?.("[data-ask-mic]");
+  if (!mic) return;
+  // the owner speaks the question; the browser turns it into words, and it is asked as typed
+  const Listen = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Listen) return;
+  const ear = new Listen();
+  ear.lang = "en-US";
+  ear.interimResults = false;
+  mic.classList.add("is-listening");
+  ear.onresult = (ev) => {
+    const words = ev.results[0]?.[0]?.transcript ?? "";
+    const field = $("#ask-q");
+    if (field) field.value = words;
+    ask(words);
+  };
+  ear.onend = () => mic.classList.remove("is-listening");
+  ear.start();
+});
+// the microphone shows only where the browser can listen
+function micReady() { if (window.SpeechRecognition || window.webkitSpeechRecognition) document.querySelectorAll("[data-ask-mic]").forEach((m) => { m.hidden = false; }); }
 
 let resizing;
 addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(draw, 150); });

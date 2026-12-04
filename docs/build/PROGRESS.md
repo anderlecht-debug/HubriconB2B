@@ -2,6 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 7g passing · Ask Hubris
+Verified: lib/owner_ask.test.mjs 6 pass on Henderson's made-up files ("Why did Acme order less this
+  month?" is answered with Acme's 30 days against its usual month, its 9-day rhythm, its last order and
+  the days late, and its three shrinking orders, naming the invoice export and lines that are Acme's
+  own; "Who's late?", "What are my biggest accounts?" and "How much has Hubris made me?" ($4,576 from 4
+  landed calls, as The Verdict says) each name their file and lines; a question the files cannot answer
+  is said plainly with what can be asked; the wording model stays off unless HUBRIS_ASK_MODEL is "on",
+  and a rewording with a figure of its own is thrown away; the route answers only from the owner's own
+  files, keeps each question in the log for Hagen, and stops at 40 a day; the bar sits under every room
+  but setup); npm test 893 pass, 0 fail. Stills docs/review/owner-desktop-ask.png and owner-phone-ask.png;
+  every owner still re-taken with the bar
+Next: 7g-2, push
+
 2026-12-04 · 7f-2 passing · The Audience
 Verified: lib/owner_audience.test.mjs 6 pass on Henderson's made-up bookings (the next two weeks from the
   owner's own day in Dallas, soonest first, past, cancelled and later ones left off; the path draws a
