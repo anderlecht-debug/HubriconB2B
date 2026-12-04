@@ -507,9 +507,11 @@ order-standing-done-phone.png, order-standing-new-phone.png, order-standing-stop
 order-invoice-phone.png, owner-desktop-wiring-standing.png and owner-phone-wiring-standing.png.
 
 ## 16. The tree's motion
-Status: failing
+Status: blocked
 Spec: section 10.2
 Checks:
 - [ ] Starts only when HAGEN.md shows the still frame approved
 - [ ] Every animation in the motion table plays on its real event; the reduced-motion version works
-Notes:
+Notes: blocked 2026-12-04 on its own first check: the still frame waits for Hagen's "go" in HAGEN.md (the
+tapestry stills, retaken that day with the readability fix, #111). Nothing was tried, so the three attempts are
+untouched; it starts the moment the item is ticked.
