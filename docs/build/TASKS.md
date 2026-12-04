@@ -371,12 +371,15 @@ Henderson's made-up files stop showing a slipping account, a won-back one or a g
 builders and tests are in archive/.
 
 ## 10d. Demo mode
-Status: failing
+Status: passing
 Spec: section 14.4
 Checks:
-- [ ] The presenter strip: the six steps, minutes left, the next line, the discovery fields; arrow keys move between steps
-- [ ] Each step puts its one thing on the shared screen, with the prospect's own file figures when they booked from the site
-Notes:
+- [x] The presenter strip: the six steps, minutes left, the next line, the discovery fields; arrow keys move between steps
+- [x] Each step puts its one thing on the shared screen, with the prospect's own file figures when they booked from the site
+Notes: lib/demo.js holds the steps, the replace line and the answers; lib/demo_page.js draws the shared screen
+(#demo=<Meet>) and the strip (#present=<Meet>, its own window); the two windows move together over a
+BroadcastChannel. "Save the answers" writes a demo_done event the learning room reads. The LLM beat is in the
+future tense until task 13 gives a client a key (docs/mcp/PLAN.md).
 
 ## 10e. Legal pages
 Status: failing

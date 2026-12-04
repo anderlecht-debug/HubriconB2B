@@ -2626,6 +2626,45 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .is-demo .ow-main :is(button, input, select, textarea, label.ow-action, form) { opacity: 1; }
 .fo-demo-wait { padding: var(--s-7); }
 .is-demo .ow-top { top: 0; }
+/* Demo mode (SPEC section 14.4, task 10d): each beat puts one thing on the shared screen; the presenter strip
+   is Hagen's own window, 280px of steps, the clock, the next line and the discovery fields. */
+.dm-stage { min-height: 100vh; }
+.dm-app { position: relative; }
+.dm-replace { position: fixed; z-index: 5; left: 50%; bottom: var(--s-6); transform: translateX(-50%); margin: 0; padding: var(--s-3) var(--s-5); background: var(--paper); border: var(--line-hair) solid var(--rule-2); font: var(--display-weight) clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem) / 1.2 var(--font-display); letter-spacing: var(--track-serif); white-space: nowrap; }
+.dm-found { display: grid; gap: var(--s-4); padding: var(--s-5) var(--s-5); justify-items: center; }
+.dm-glide { margin: 0; width: 100%; max-width: 1120px; }
+.dm-glide svg { display: block; width: auto; max-width: 100%; height: auto; max-height: 60vh; margin: 0 auto; }
+.dm-range { display: grid; gap: var(--s-2); justify-items: center; text-align: center; width: min(44rem, 100%); }
+.dm-big { margin: 0; font: var(--display-weight) clamp(2.75rem, 1.6rem + 3vw, 4rem) / 1.05 var(--font-display); letter-spacing: var(--track-serif); }
+.dm-small { margin: 0; font-size: var(--t-14); color: var(--ink-2); }
+.dm-llm { display: grid; gap: var(--s-3); width: min(36rem, calc(100% - 2 * var(--s-5))); margin: var(--s-8) auto; padding: var(--s-6); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
+.dm-llm h2 { margin: 0; font: var(--display-weight) clamp(1.75rem, 1.3rem + 1.2vw, 2.25rem) / 1.2 var(--font-display); }
+.dm-llm p { margin: 0; }
+.dm-alone { display: grid; place-items: center; min-height: 100vh; padding: var(--s-7); }
+.dm-alone p { margin: 0; max-width: 30ch; font: var(--display-weight) clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem) / 1.25 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); text-align: center; }
+.dm-rosette { display: grid; justify-items: center; gap: var(--s-4); margin: 0; padding: var(--s-7) var(--s-5); }
+.dm-rosette > div { grid-area: 1 / 1; width: min(420px, 80vw); }
+.dm-rosette svg { display: block; width: 100%; height: auto; }
+.dm-rosette figcaption { display: grid; gap: var(--s-2); justify-items: center; max-width: 36rem; text-align: center; font: var(--display-weight) var(--t-18) / 1.45 var(--font-display); color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .dm-rosette.is-live .dm-ros-thread { animation: dm-thread 1.2s var(--ease-out) 1.4s both; }
+}
+@keyframes dm-thread { from { opacity: 0; } to { opacity: 1; } }
+.dm-strip { display: grid; gap: var(--s-3); width: 280px; min-height: 100vh; padding: var(--s-4); align-content: start; background: var(--paper); border-left: var(--line-hair) solid var(--rule-2); }
+.dm-strip p { margin: 0; }
+.dm-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.dm-step { display: flex; gap: var(--s-2); align-items: baseline; padding: var(--s-1) var(--s-2); font-size: var(--t-14); color: var(--ink-3); border-radius: var(--radius); }
+.dm-step.is-done { color: var(--ink-2); }
+.dm-step.is-here { color: var(--ink); background: var(--paper-3); font-weight: var(--strong); }
+.dm-beat { margin-left: auto; font: 11px / 1.4 var(--font-mono); color: var(--ink-2); }
+.dm-left { font: 12px / 1.4 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-2); }
+.dm-say { font: var(--display-weight) var(--t-18) / 1.4 var(--font-display); color: var(--ink); }
+.dm-nav { display: flex; gap: var(--s-2); }
+.dm-nav button, .dm-form button { flex: 1; padding: var(--s-2); font: inherit; font-size: var(--t-14); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: var(--radius); cursor: pointer; }
+.dm-nav button:disabled { opacity: 0.4; cursor: default; }
+.dm-form { display: grid; gap: var(--s-2); }
+.dm-field { display: grid; gap: 2px; font-size: 12px; color: var(--ink-2); }
+.dm-field input { padding: var(--s-1) var(--s-2); font: inherit; font-size: var(--t-14); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: var(--radius); }
 .cl-settings { display: grid; gap: var(--s-3); width: min(32rem, 100%); padding: var(--s-6) var(--s-5); }
 .cl-settings label { display: grid; gap: var(--s-1); font-size: var(--t-14); color: var(--ink); }
 .cl-settings label.cl-text { display: flex; }

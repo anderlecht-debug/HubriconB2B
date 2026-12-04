@@ -5,11 +5,14 @@
 // At the foot of ALERTS, this device's push alerts go on and off (task 8c). #caller is the caller (task 9b):
 // the keys below run a call without the mouse, and an outcome loads the next lead at once while it saves.
 // Meet booked (task 9c) shows the invite, the text to send and the demo; #demo=<Meet> is that demo, Henderson
-// Supply's sample screens with the prospect's name and city on them, read-only, under SAMPLE DATA.
+// Supply's sample screens with the prospect's name and city on them, read-only, under SAMPLE DATA. Demo mode
+// (task 10d) walks it through the call's six steps; #present=<Meet> is Hagen's presenter strip beside it.
 import { forestPage, pushPanel, viewingStrip } from "/lib/forest_page.js";
 import { BLOCK_OFF_MIN, BLOCK_ON_MIN, OBJECTIONS } from "/lib/caller.js";
 import { meetTimes, personalise } from "/lib/meet.js";
 import { ownerPage } from "/lib/owner_page.js";
+import { BEATS, answersOf, figuresFor, move, sayFor } from "/lib/demo.js";
+import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
 const SUPABASE_KEY = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
@@ -122,6 +125,8 @@ const here = () => {
   if (ROOMS.includes(raw)) return { forestRoom: raw, client: null };
   const h = new URLSearchParams(raw);
   if (h.get("demo")) return { forestRoom: "demo", client: null, demo: h.get("demo"), room: h.get("room") || "home" };
+  // #present=<Meet>: the presenter strip for that demo, in a window Hagen does not share (task 10d)
+  if (h.get("present")) return { forestRoom: "present", client: null, demo: h.get("present"), room: "home" };
   // #meet=<Meet>: a Meet booked on a call or on the site, opened from Hagen's alert (task 10a)
   if (h.get("meet")) return { forestRoom: "meet", client: null, meet: h.get("meet") };
   // #drop=<event>: a file dropped on /start by a visitor who said yes to a text (task 10b)
@@ -158,7 +163,7 @@ function draw() {
   }
   const { forestRoom } = here();
   if (forestRoom === "caller") { drawCaller(); return; }
-  if (forestRoom === "demo") { drawDemo(); return; }
+  if (forestRoom === "demo" || forestRoom === "present") { drawDemo(); return; }
   if (forestRoom !== "forest") {
     $("#app").innerHTML = forestPage(view, { ...sizes(), room: forestRoom, money: rooms.money, learning: rooms.learning, log: rooms.activity });
     document.title = `${{ money: "Money", learning: "Learning", activity: "Every action" }[forestRoom]} · Forest`;
@@ -173,7 +178,7 @@ function draw() {
 
 async function open({ quiet = false } = {}) {
   const { client, account, forestRoom, demo, meet, drop } = here();
-  if (forestRoom === "demo") return openDemo(demo);
+  if (forestRoom === "demo" || forestRoom === "present") return openDemo(demo);
   if (forestRoom === "meet") return openMeetBooked(meet);
   if (forestRoom === "drop") return openDropped(drop);
   const q = client ? `?client=${encodeURIComponent(client)}${account ? `&account=${encodeURIComponent(account)}` : ""}`
@@ -305,8 +310,8 @@ document.addEventListener("input", (e) => {
 
 // live: asked again every 30 seconds while the page is in view, and at once when it comes back
 // (never the caller's: a redraw mid-call would move the words Hagen is reading)
-setInterval(() => { if (document.visibilityState === "visible" && !here().client && !["activity", "caller", "demo"].includes(here().forestRoom)) open({ quiet: true }); }, EVERY_MS);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !["caller", "demo"].includes(here().forestRoom)) open({ quiet: true }); });
+setInterval(() => { if (document.visibilityState === "visible" && !here().client && !["activity", "caller", "demo", "present"].includes(here().forestRoom)) open({ quiet: true }); }, EVERY_MS);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !["caller", "demo", "present"].includes(here().forestRoom)) open({ quiet: true }); });
 
 
 // ── the caller (task 9b) ──
@@ -437,28 +442,126 @@ async function openDemo(id) {
     if (status === 401 && data.need === "code") return askForCode();
     if (status === 401) return only("signin");
     if (status !== 200) { demoState = { id, say: data.say ?? "That demo didn't open." }; return drawDemo(); }
-    demoState = { id, who: data.demo, view: personalise(sample, data.demo) };
+    const view = personalise(sample, data.demo);
+    demoState = { id, who: data.demo, view, figures: figuresFor(data.demo, view.demo?.found ?? null) };
+    joinTalk(id);
   }
   drawDemo();
 }
-function drawDemo() {
+
+// ── demo mode (task 10d): the demo window Hagen shares and the presenter window he keeps to himself move
+// together, one beat per arrow key, over a channel between the two windows of this browser. Where the
+// talk stands (the beat, when its step began, the answers typed) is kept on this device, so a window
+// opened late or reloaded picks it up; the answers reach the Forest only when he saves them.
+let talk = null, channel = null, glided = -1;
+const TALK_KEY = (id) => `hubricon_demo_${id}`;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function joinTalk(id) {
+  try { talk = JSON.parse(localStorage.getItem(TALK_KEY(id))); } catch { talk = null; }
+  if (!talk || !Number.isInteger(talk.pos)) talk = { pos: 0, startedAt: Date.now(), answers: {}, saved: "" };
+  channel?.close();
+  channel = "BroadcastChannel" in window ? new BroadcastChannel(TALK_KEY(id)) : null;
+  if (channel) channel.onmessage = (e) => { talk = e.data; drawDemo({ quiet: true }); };
+}
+function share({ redraw = true } = {}) {
+  try { localStorage.setItem(TALK_KEY(demoState.id), JSON.stringify(talk)); } catch { /* private mode */ }
+  channel?.postMessage(talk);
+  if (redraw) drawDemo();
+}
+function stepBy(by) {
+  if (!talk) return;
+  const pos = move(talk.pos, by);
+  if (pos === talk.pos) return;
+  if (BEATS[pos].step !== BEATS[talk.pos].step) talk.startedAt = Date.now();
+  talk.pos = pos;
+  share();
+}
+const demoCtx = () => ({ view: demoState.view, answers: talk.answers, figures: demoState.figures, saved: talk.saved, left: leftSay(talk.pos, talk.startedAt), ...sizes() });
+
+function drawDemo({ quiet = false } = {}) {
   only(null);
   if (!demoState || demoState.say) { $("#app").innerHTML = `<p class="fo-quiet fo-demo-wait">${demoState?.say ?? "Opening the demo."}</p>`; return; }
-  const { room } = here();
+  const { room, forestRoom } = here();
   const v = demoState.view;
-  const tag = `<p class="fo-demo-tag" aria-label="Sample data">SAMPLE DATA${v.sample.city ? ` · ${v.sample.city.replace(/[<>&"]/g, "")}` : ""}</p>`;
-  $("#app").innerHTML = `<div class="is-viewing is-demo">${tag}${ownerPage(v, { room, ...sizes() })}</div>`;
+  if (forestRoom === "present") {
+    // the strip keeps the field being typed in: only the lines that depend on the answers change under it
+    if (quiet && $("[data-discovery]")?.contains(document.activeElement)) {
+      $("[data-say]").textContent = sayFor(talk.pos, talk.answers, demoState.figures);
+      return;
+    }
+    $("#app").innerHTML = presenterStrip(talk.pos, demoCtx());
+    document.title = `Presenter · ${v.sample.business}`;
+    return;
+  }
+  if (room !== "home") {
+    // a room Hagen opened from the rail: the owner app as it is, as in task 9c
+    const tag = `<p class="fo-demo-tag" aria-label="Sample data">SAMPLE DATA${v.sample.city ? ` · ${v.sample.city.replace(/[<>&"]/g, "")}` : ""}</p>`;
+    $("#app").innerHTML = `<div class="is-viewing is-demo">${tag}${ownerPage(v, { room, ...sizes() })}</div>`;
+  } else {
+    $("#app").innerHTML = demoStage(talk.pos, demoCtx());
+    glide();
+    // the rosette is drawn whole; with motion allowed, its blue thread is wound in after the ink
+    if (!quiet) $("[data-rosette]")?.classList.add("is-live");
+  }
   for (const el of $("#app").querySelectorAll(".ow-main :is(button, input, select, textarea)")) el.disabled = true;
   document.title = `${v.sample.business} · Hubricon`;
 }
-document.addEventListener("click", (e) => {
-  if (here().forestRoom !== "demo") return;
+/** The reveal's second beat: the camera glides from the whole tree to the frayed branch, once per arrival. */
+function glide() {
+  const fig = $("[data-glide]");
+  if (!fig) { glided = -1; return; }
+  const svg = fig.querySelector("svg"), to = fig.dataset.to?.split(" ").map(Number);
+  if (!svg || !to) return;
+  if (calm || glided === talk.pos) { svg.setAttribute("viewBox", to.join(" ")); return; }
+  glided = talk.pos;
+  const from = [0, 0, Number(fig.dataset.w), Number(fig.dataset.h)], t0 = performance.now(), MS = 1400;
+  svg.setAttribute("viewBox", from.join(" "));
+  const step = (now) => {
+    const u = Math.min(1, (now - t0) / MS), e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+    svg.setAttribute("viewBox", from.map((a, i) => Math.round((a + (to[i] - a) * e) * 10) / 10).join(" "));
+    if (u < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+// the presenter's typing reaches the shared screen as it is typed, and its clock ticks
+document.addEventListener("input", (e) => {
+  if (here().forestRoom !== "present" || !e.target.matches?.("[data-answer]") || !talk) return;
+  talk.answers = { ...talk.answers, [e.target.name]: e.target.value };
+  talk.saved = "";
+  share({ redraw: false });
+  $("[data-say]").textContent = sayFor(talk.pos, talk.answers, demoState.figures);
+});
+setInterval(() => { const el = $("[data-left]"); if (el && talk && here().forestRoom === "present") el.textContent = leftSay(talk.pos, talk.startedAt); }, 15000);
+document.addEventListener("click", async (e) => {
+  const { forestRoom } = here();
+  if (forestRoom === "present") {
+    const by = e.target.closest?.("[data-step-by]");
+    if (by) { stepBy(Number(by.dataset.stepBy)); return; }
+    if (!e.target.closest?.("[data-save-answers]") || !talk) return;
+    const answers = answersOf(talk.answers);
+    if (!answers.length) { $("[data-saved]").textContent = "Type an answer first."; return; }
+    $("[data-saved]").textContent = "Saving.";
+    const { status, data } = await api("", { demoDone: { meet: demoState.id, answers } });
+    talk.saved = status === 200 ? `Saved ${data.saved} answers to the Forest's learning room.` : (data.say ?? "That didn't save. Try it again.");
+    share({ redraw: false });
+    $("[data-saved]").textContent = talk.saved;
+    return;
+  }
+  if (forestRoom !== "demo") return;
   const a = e.target.closest?.(".is-demo a[href^='#']");
   if (!a) return;
   e.preventDefault();
   const target = a.getAttribute("href").slice(1);
   const room = target && !target.includes("=") ? target : "home";
   location.hash = `demo=${encodeURIComponent(here().demo)}&room=${encodeURIComponent(room)}`;
+});
+// arrow keys (and a clicker's page keys) move between the steps in either window, never while typing
+addEventListener("keydown", (e) => {
+  if (!["demo", "present"].includes(here().forestRoom) || !talk || typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+  const by = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (!by) return;
+  e.preventDefault();
+  stepBy(by);
 });
 
 const typing = (el) => el?.matches?.("input:not([type=checkbox]), textarea, select");
