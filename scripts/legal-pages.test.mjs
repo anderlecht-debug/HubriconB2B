@@ -6,6 +6,10 @@
 // privacy policy names Anthropic as a provider and says what it reads, names in bank and invoice
 // lines are kept and disclosed, and bank and invoice files are deleted 30 days after cancelling.
 // The review notes live in docs/offer/legal-review.md, which is never deployed (.vercelignore /docs).
+// Task 10e (docs/build/SPEC.md section 14, 2026-12-04): the pages move to distributors. The card plan is
+// charged once what Hubris has proven reaches $1,000, four kinds of dollars count toward it, the buyers
+// who order through the page are the distributor's data held for the distributor, and email sent on a
+// client's behalf carries the client's postal address and an unsubscribe link.
 //   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -37,7 +41,7 @@ test("the terms charge the card once $1,000 is proven, as the engine does, with 
   // the charge, in what happens, whatever Stripe does underneath
   for (const clause of [
     "Your card is saved at checkout, and nothing is charged that day.",
-    "The first $1,000 is charged once the calls graded on your Record since that day have proven $1,000 between them",
+    "The first $1,000 is charged once what Hubris has proven for you since that day reaches $1,000.",
     "A call that lost money or could not be measured adds nothing. Delivering a call charges nothing.",
     "If you cancel before $1,000 is proven, nothing is charged.",
     "the next charge stops: the month already paid for runs to its end",
@@ -50,8 +54,8 @@ test("a price is graded on what invoices show, on both pages", () => {
     const w = words(page);
     // (Managed Profit's month runs from "the day you said yes": that yes is the client's own)
     assert.doesNotMatch(w, /customers said yes|of them said yes|accepted or paid/i, `${name}: an invoice exists only for a job that was done`);
-    // R8: the window it compares, and that the season is in it
-    assert.ok(w.includes("the price paid and the number of jobs done in the 6 weeks after the raise against the 6 weeks before it, with the season not taken out"), name);
+    // R8: the window it compares, and that the season is in it; a distributor's invoices count orders
+    assert.ok(w.includes("the price paid and the number of orders in the 6 weeks after the raise against the 6 weeks before it, with the season not taken out"), name);
   }
 });
 
@@ -104,4 +108,51 @@ test("the privacy policy names Anthropic, says what it reads, and when bank and 
   assert.ok(p.includes("Bank statements and invoicing exports are deleted 30 days after you cancel, or at once if you ask"));
   assert.ok(p.includes("The rewrite is what reaches us; your original file stays on your computer."));
   assert.ok(words(terms).includes("Your bank statements and invoicing exports are deleted 30 days after you cancel, or at once if you ask."));
+});
+
+test("the terms say what counts toward the first $1,000, each kind graded by the Record's rules (task 10e)", () => {
+  const t = words(terms);
+  assert.match(terms, /<h3 id="card-counts">What counts toward the first \$1,000<\/h3>/);
+  for (const kind of ["A tool you no longer pay for.", "Hours saved on order entry.", "A leak fixed.", "An account won back."]) {
+    assert.ok(t.includes(kind), `the terms no longer count "${kind}"`);
+  }
+  // each kind at the cautious end of what the Record can show, never a share of revenue
+  assert.ok(t.includes("counts only above the rate at which accounts that quiet came back on their own in your own past invoices, at the cautious end"));
+  assert.ok(t.includes("The fee is never a percentage of your revenue, of what a move makes or saves, or of your buyers' orders."));
+  assert.ok(t.includes("The first charge has no deadline: it comes when $1,000 is proven, whenever that is."));
+});
+
+test("the buyers who order through the page are the distributor's data, held for the distributor, on all three pages", () => {
+  const t = words(terms), p = words(privacy), yd = words(read("your-data.html"));
+  assert.ok(t.includes("Your buyers' names, contacts and orders are your data. We hold them for you, to run the ordering page and your moves, and use them for nothing else."));
+  assert.ok(p.includes("Your buyers' names, contacts and orders are your data. We hold them as your service provider, to run the ordering page and your moves, and use them for nothing else"));
+  assert.ok(yd.includes("Your buyers' names, contacts and orders are your data. We hold them for you"));
+  for (const [name, w] of [["terms", t], ["privacy", p], ["your-data", yd]]) {
+    assert.match(w, /never contact your buyers for ourselves/, `${name}: Hubricon never contacts a client's buyers for itself`);
+  }
+  // what a distributor's invoice export gives up, said plainly: the customer is kept, because Hubris needs it
+  assert.match(privacy, /<h3 id="invoices">Distributors: your invoice export, bills and statement<\/h3>/);
+  assert.ok(p.includes("From an invoice export we keep, for each line, the customer it was sold to, the product, the amount and the date"));
+  assert.ok(yd.includes("From a distributor's invoice export we keep, for each line, the customer it was sold to, the product, the amount and the date"));
+});
+
+test("email sent on a client's behalf carries their postal address and an unsubscribe link, and the software sends no texts", () => {
+  const t = words(terms), p = words(privacy), yd = words(read("your-data.html"));
+  assert.ok(t.includes("Every such email carries your business's postal address and an unsubscribe link, and a buyer who unsubscribes gets no more of them."));
+  assert.ok(p.includes("Every such email carries your business's postal address and an unsubscribe link."));
+  assert.ok(yd.includes("carries your business's postal address and an unsubscribe link"));
+  assert.ok(t.includes("Hubricon's software sends no text messages."));
+  assert.ok(p.includes("Hubricon's software sends no text messages"));
+  // the house rules' limit, as lib/outreach.js holds it
+  assert.ok(t.includes("at most one message to any one buyer a week unless you set fewer, and never to your top accounts without a heads-up to you first"));
+  assert.ok(p.includes("at most once a week to any one buyer unless you set fewer, and never to your top accounts without a heads-up to you first"));
+});
+
+test("leaving: the ordering links run 30 days, the tree waits 90, and the terms and the privacy policy agree", () => {
+  const t = words(terms), p = words(privacy), yd = words(read("your-data.html"));
+  assert.ok(t.includes("Your buyers' ordering links keep working for 30 days, then show your own phone number. Your tree stays as it was for 90 days"));
+  assert.ok(p.includes("keep working for 30 days after you cancel, then show your own phone number instead of the page"));
+  assert.ok(yd.includes("your buyers' ordering links keep working for 30 days, then show your own phone number"));
+  for (const w of [p, yd]) assert.ok(w.includes("stay as they were for 90 days"));
+  assert.ok(t.includes("Pause or cancel any time, online, under Your plan in your app, in two clicks, with no call"));
 });
