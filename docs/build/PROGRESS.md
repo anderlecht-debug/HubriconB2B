@@ -2,6 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 11c passing, so 11 passing · Turning ordering on, and the buyers' links
+Verified: lib/owner_ordering.test.mjs 5 pass, through the owner route on Henderson Supply's invented files. Before
+  ordering is on, The Wiring's YOUR ORDERING PAGE panel is one form (delivery days, the cut-off, the phone buyers
+  call, items to hide) and says "No buyer link exists until you turn it on."; asking for a link answers 409.
+  Turned on for Mon and Thu by 2 p.m., it says "Delivering Mon and Thu. Orders in by 2:00 PM go on the next
+  delivery day from tomorrow." and the tree grows its ORDERING PAGE root. Joe's Diner's link comes with the text
+  the owner sends from their own phone ("Hi, it's Henderson Supply. You can order from us here any time, in two
+  taps: ..."), is the same link each time it is asked for, opens Joe's page without the hidden item, and after
+  Revoke opens nothing (410); the next link is version 2 and opens. Out of stock on eggs takes them off every
+  buyer's page and back with one tap. The orders download as a .csv with invoice-export columns that the
+  importer reads back as the same lines, and a buyer's note starting "=" is written so it never runs as a
+  formula. Stills docs/review/owner-desktop-wiring.png and owner-phone-wiring.png. npm test 966 pass, 0 fail
+Next: 12, the golden path
+
 2026-12-04 · 11b passing · The ordering page and where an order goes
 Verified: lib/order_route.test.mjs 9 pass. Joe's Diner opens its link at 6 a.m. on Monday 30 November and sees
   "Henderson Supply", "ORDER FOR JOE'S DINER", its last order ($577.20, five lines), "Arrives Thursday 3 December"

@@ -263,6 +263,11 @@ export function build() {
     order_entry: { hours_a_day: 3, hourly_usd: 20, minutes_per_order: 5 },
     // what is plugged in besides the files: Hubricon's ordering page, and the owner's own AI (the tree's roots)
     connections: [{ kind: "ordering_page", since: "2026-11-02" }, { kind: "llm", since: "2026-11-16" }],
+    // the ordering page as the owner set it up in The Wiring (task 11c): two delivery days, a 2 p.m. cut-off, the
+    // phone buyers call, and the buyers whose links were shared
+    phone: "214-555-0100",
+    ordering: { since: "2026-11-02", days: [1, 4], cutoff: "14:00", hidden: [], out: [],
+      buyers: { "Joe's Diner": { v: 1, since: "2026-11-02T15:00:00.000Z" }, "Marigold Café": { v: 1, since: "2026-11-03T15:00:00.000Z" } } },
     delivery: { cost_per_drive_minute_usd: 1.1, round_trip: true },
     rebates: [{ supplier: "GULF COAST POULTRY", quarter_threshold_usd: tier / 100, rate: rebateRate, since: "2026-04-01" }],
     house_rules: { max_raise_without_asking_pct: 5, top_accounts_heads_up: 5, win_back_discount_cap_pct: 10, max_messages_per_buyer_per_week: 1 },

@@ -2852,3 +2852,25 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .or-foot { display: flex; justify-content: center; padding-top: var(--s-7); }
 .or-seal { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: var(--track-mono); color: var(--ink-4); }
 .or-seal svg { width: 16px; height: 16px; }
+
+/* The Wiring's YOUR ORDERING PAGE (task 11c, lib/owner_page.js orderingPanel): the full width under the rules
+   and the plan; days as tappable chips, each buyer and item on a row with its button. */
+.op-panel { grid-column: 1 / -1; }
+.op-form { display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-3); }
+.op-form fieldset { border: 0; padding: 0; margin: 0; }
+.op-form legend, .op-field > span { font-size: var(--t-14); color: var(--ink-3); margin-bottom: var(--s-1); }
+.op-days { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.op-day { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); cursor: pointer; }
+.op-day input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.op-day:has(input:checked) { border-color: var(--ink); }
+.op-field { display: flex; flex-direction: column; max-width: 320px; }
+.op-field input { min-height: 44px; font: inherit; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); }
+.op-hide ul, .op-list { list-style: none; margin: var(--s-2) 0 0; padding: 0; }
+.op-hide li { padding: var(--s-1) 0; }
+.op-sec { border-top: 1px solid var(--rule); padding-block: var(--s-3); }
+.op-sec > summary, .op-hide > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.op-sec > summary::after, .op-hide > summary::after { content: "+"; margin-left: auto; font-size: 1.25em; line-height: 1; color: var(--ink-3); }
+.op-sec[open] > summary::after, .op-hide[open] > summary::after { content: "\2212"; }
+.op-buyer, .op-item { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 52px; border-bottom: 1px solid var(--rule); }
+.op-acts { display: flex; gap: var(--s-2); }
+.op-item [aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }

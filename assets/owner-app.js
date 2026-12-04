@@ -486,3 +486,62 @@ let resizing;
 addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(draw, 150); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
+
+// ── YOUR ORDERING PAGE (task 11c): turn it on, share or revoke a buyer's link, out of stock, the orders file ──
+async function orderingDo(ordering) {
+  const sections = [...document.querySelectorAll("[data-ordering] details")].map((d) => d.open);
+  const { status, data } = await api("POST", { ordering });
+  if (status === 401) return showSignin();
+  if (status === 200) {
+    view = data.view; draw();
+    // a redraw keeps the panel's open sections open
+    document.querySelectorAll("[data-ordering] details").forEach((d, i) => { if (sections[i]) d.open = true; });
+  }
+  const said = $("[data-ordering-said]");
+  if (said) said.textContent = status === 200 ? (data.said ?? "") : (data.say ?? "That didn't go through. Try it again.");
+  return status === 200 ? data : null;
+}
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest?.("[data-ordering-on]");
+  if (!f) return;
+  e.preventDefault();
+  orderingDo({ do: "on", days: [...f.querySelectorAll("[name=days]:checked")].map((i) => Number(i.value)),
+    cutoff: f.cutoff.value, phone: f.phone.value, hidden: [...f.querySelectorAll("[name=hidden]:checked")].map((i) => i.value) });
+});
+document.addEventListener("click", async (e) => {
+  const share = e.target.closest?.("[data-order-share]");
+  if (share) {
+    const data = await orderingDo({ do: "link", account: share.dataset.orderShare });
+    if (!data?.link) return;
+    const said = $("[data-ordering-said]");
+    // the owner sends it from their own phone: the share sheet, or the link copied to paste into a text
+    try {
+      if (navigator.share) { await navigator.share({ title: data.link.account, text: data.link.text }); if (said) said.textContent = `Shared with ${data.link.account}.`; }
+      else { await navigator.clipboard.writeText(data.link.text); if (said) said.textContent = `Copied. Paste it into a text to ${data.link.account}.`; }
+      api("POST", { shared: data.link.account });
+    } catch { if (said) said.textContent = data.link.url; }
+    return;
+  }
+  const revoke = e.target.closest?.("[data-order-revoke]");
+  if (revoke) {
+    if (!confirm(`Stop ${revoke.dataset.orderRevoke}'s link? They'll need a new one to order here.`)) return;
+    return orderingDo({ do: "revoke", account: revoke.dataset.orderRevoke });
+  }
+  const out = e.target.closest?.("[data-order-out]");
+  if (out) return orderingDo({ do: "out", item: out.dataset.orderOut, out: out.getAttribute("aria-pressed") !== "true" });
+  if (e.target.closest?.("[data-orders-export]")) {
+    const s = await session();
+    if (!s) return showSignin();
+    const said = $("[data-ordering-said]");
+    try {
+      const res = await fetch("/api/owner?orders=csv", { headers: { authorization: `Bearer ${s.access_token}` } });
+      if (!res.ok) throw new Error("no file");
+      const url = URL.createObjectURL(await res.blob());
+      const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "ordering-page-orders.csv";
+      const link = Object.assign(document.createElement("a"), { href: url, download: name });
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      if (said) said.textContent = `Saved as ${name}. Import it into your invoicing software.`;
+    } catch { if (said) said.textContent = "The orders didn't download. Try again in a minute."; }
+  }
+});
