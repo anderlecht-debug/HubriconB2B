@@ -2,6 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 14 fix · A forgotten rebate is expected whole, its quarter is never skipped, and its feed says it is the owner's
+Verified: npm test 1037 pass, 0 fail, 3 skipped. Four bugs the Forgotten Rebate course turned up in Hubris, each with a
+  test that fails on the old code. lib/calls.js callFromFind expected a twelfth of every find's worth in a call's 30
+  days, so a $924 rebate credit was called at $77 and grade() capped it there; a find marked once (a rebate) is now
+  expected whole (lib/calls.test.mjs). lib/defense.js stepped rebate quarters by three months from the tier's start
+  date, so a tier entered from March 31 skipped the second quarter; it now steps from each quarter's first day, and
+  matches a supplier's name however the owner cased or spaced it (lib/defense.test.mjs). lib/agent.js feedLineOut:
+  once a call is out, an internal move the owner makes (a rebate claim, a supplier's price) reads "Yours to send:"
+  instead of "On it:" (lib/agent.test.mjs). The demo (assets/demo-henderson.json) now shows the rebate called at
+  $924; the course's fills, worksheet stamp and page were regenerated.
+Next: the last distributor course, Cost to Serve
+
 2026-12-04 · 14f built · The Forgotten Rebate, the fifth distributor course
 Verified: scripts/learn/forgotten-rebate.test.mjs 6 pass; npm test 1034 pass, 0 fail, 3 skipped. Eight lessons, each
   asking one question, run Henderson Supply's invented supplier bills (1,385 lines on 547 bills from 7 suppliers) and
@@ -12,7 +24,7 @@ Verified: scripts/learn/forgotten-rebate.test.mjs 6 pass; npm test 1034 pass, 0 
   days after it ended, worth $924; the fourth is open, $2,164.16 short of the tier with 31 days to go. Lesson 4 shows
   the bank statement: no deposit from the supplier, and each of the 19 payments to it after the credit was one bill
   in full, so the memo had not yet come off a payment. Lesson 8 is the claim to the supplier's rep, the paperwork,
-  and what Hubris does: the move is internal, writes to no one, waits 24 hours under Coming up and then reads "On it";
+  and what Hubris does: the move is internal, writes to no one, waits 24 hours under Coming up and then reads "Yours to send";
   the claim is the owner's to send. It is judged by running Hubris's own measure as if the call had gone out on
   October 31 ("No credit from GULF COAST POULTRY since the call.", credited $0) and over the 30 days after the second
   quarter ended (its $782 credit). Every figure is a fill from data/learn-forgotten-rebate.json; the script checks

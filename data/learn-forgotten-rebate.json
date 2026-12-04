@@ -250,8 +250,8 @@
    "needs_yes": false,
    "why": null
   },
-  "feed_called": "I called it: Claim 2026 Q3's volume rebate from GULF COAST POULTRY. Expected $77 to $77 in the next 30 days.",
-  "feed_out": "On it: Claim 2026 Q3's volume rebate from GULF COAST POULTRY."
+  "feed_called": "I called it: Claim 2026 Q3's volume rebate from GULF COAST POULTRY. Expected $924 to $924 in the next 30 days.",
+  "feed_out": "Yours to send: Claim 2026 Q3's volume rebate from GULF COAST POULTRY."
  },
  "measured": {
   "as_if": "2026-10-31",
@@ -260,8 +260,8 @@
   "credited_cents": 0,
   "landed": false,
   "band_cents": [
-   7700,
-   7700
+   92400,
+   92400
   ],
   "q2_from": "2026-06-30",
   "q2_says": "GULF COAST POULTRY credited $782 since the call.",

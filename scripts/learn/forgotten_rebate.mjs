@@ -18,7 +18,7 @@ import { pathToFileURL } from "node:url";
 import { importInvoices, importBills } from "../../lib/importer.js";
 import { readStatement } from "../../lib/bank.js";
 import { defense } from "../../lib/defense.js";
-import { findAll, moveOf, topAccounts, measure, MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../../lib/agent.js";
+import { findAll, moveOf, topAccounts, measure, feedLineOut, MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../../lib/agent.js";
 import { allows, DEFAULT_RULES } from "../../lib/house_rules.js";
 import { callFromFind, grade, GRADING } from "../../lib/calls.js";
 import { messageFor } from "../../lib/outreach.js";
@@ -171,7 +171,7 @@ const out = {
   call: {
     move: find.move, detail: find.detail, kind: move.kind, house: { go: ok.go, needs_yes: ok.needsYes, why: ok.why },
     feed_called: `I called it: ${find.move} Expected ${usd(band[0])} to ${usd(band[1])} in the next ${MEASURE_AFTER_DAYS} days.`,
-    feed_out: `On it: ${call.action_text}`,
+    feed_out: feedLineOut(call, null),
   },
   measured: { as_if: asIf, cents: read30.cents, says: read30.says, credited_cents: graded.creditedCents, landed: graded.landed, band_cents: band,
     q2_from: q2.end, q2_says: readQ2.says, q2_cents: readQ2.cents },
