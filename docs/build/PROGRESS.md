@@ -2,6 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 7d passing · The Accounts
+Verified: lib/owner_account.test.mjs 6 pass on Henderson (a tap on a branch opens that account: its
+  branch runs left to right through time, a leaf at each order's date naming its date, total and items,
+  a dotted leaf at each order expected and not seen, an acorn with its rosette at each call, the months
+  beneath; WHAT I SEE says the rhythm and the days late in two or three sentences; THE FACTS give the
+  yearly value in blue, the usual gap, the usual order, the margin after freight, days to pay against
+  terms and when its prices last changed; WHAT YOU CAN DO shows the prepared message in full above
+  "Send to" the account's own number, with email beside it; a healthy account gets a check-in; a name
+  that is not this client's opens nothing, and another owner asking for it gets nothing); a new guard test
+  checks the browser script answers every control the pages draw; npm test 869 pass, 0 fail. Stills
+  docs/review/owner-desktop-account.png and owner-phone-account.png
+Next: 7e, The Verdict
+
 2026-12-04 · 7c passing · The Calls
 Verified: lib/owner_calls.test.mjs 6 pass on Henderson (before anything goes out the feed says "Nothing
   called yet. Your first call follows your first file." and Coming up holds every planned move, those

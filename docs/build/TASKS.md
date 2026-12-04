@@ -207,10 +207,10 @@ Checks:
 - [x] The feed, the three cards with "See what it made you", Coming up with "Stop this" and Yes/No; rooms glide
 
 ## 7d. The Accounts
-Status: failing
+Status: passing
 Spec: section 10.4
 Checks:
-- [ ] An account's page: the branch left to right with its orders, expected orders and calls; what I see, the facts, what you can do
+- [x] An account's page: the branch left to right with its orders, expected orders and calls; what I see, the facts, what you can do
 
 ## 7e. The Verdict
 Status: failing
