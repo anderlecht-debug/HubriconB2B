@@ -604,7 +604,7 @@ const afterPayment = (() => {
     } else {
       $("paid-head").textContent = start.HEADLINES.paidShopify;
       setLine("paid-line-1", `We are emailing your upload link${email}.`);
-      setLine("paid-line-2", "Profit Brief No. 001 is written once both are in, at hubricon.com/portal.");
+      setLine("paid-line-2", "Profit Brief No. 001 is written once both are in, at hubricon.com/app.");
       const products = rec?.files?.find((f) => f.kind === "shopify_products");
       if (products) carried[TYPE.shopify_products] = { name: products.name, blob: csv(products.text), period: { period_start: today() } };
     }

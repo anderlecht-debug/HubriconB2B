@@ -287,7 +287,7 @@ test("one action on the home page and in the bar: every button says \"See my num
   for (const [tag] of html.matchAll(/<a\b[^>]*class="btn[\s"][^>]*>/g)) assert.match(tag, new RegExp(`href="${CALL.href}"`), "only the call is a button");
   for (const x of [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, h]) => h).filter((h) => h !== CALL.href)) {
     if (x.startsWith("#")) { assert.ok(html.includes(`id="${x.slice(1)}"`), `${x}: an anchor to a band on this page`); continue; }
-    assert.match(x, /^\/(#[a-z-]+|start\?(platform=(shopify|amazon)|kind=(trades|owner|store))|portal|learn(\/[a-z-]+(#[a-z-]+)?|\/files\/[a-z-]+\.xlsx)?|honesty|your-data|verify|manifesto|case-study(#[a-z-]+)?|how-it-works(#[a-z-]+)?|offer(#[a-z-]+)?|privacy(#[a-z-]+)?|terms(#[a-z-]+)?)?$/, `${x}: every other link is the site's own page, a section of one, a free course, or where an owner starts`);
+    assert.match(x, /^\/(#[a-z-]+|start\?(platform=(shopify|amazon)|kind=(trades|owner|store))|app|learn(\/[a-z-]+(#[a-z-]+)?|\/files\/[a-z-]+\.xlsx)?|honesty|your-data|verify|manifesto|case-study(#[a-z-]+)?|how-it-works(#[a-z-]+)?|offer(#[a-z-]+)?|privacy(#[a-z-]+)?|terms(#[a-z-]+)?)?$/, `${x}: every other link is the site's own page, a section of one, a free course, or where an owner starts`);
   }
   // the blue band holds the one button again and nothing else that links: no routing cards since 2026-11-30
   const band = section(html, "close");
@@ -334,7 +334,7 @@ test("one action on the pages behind the tabs: the same button, to /start", { to
     for (const x of [...h.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, y]) => y).filter((y) => y !== CALL.href)) {
       if (file === "case-study.html" && SOURCES.test(x)) continue;
       if (x.startsWith("#")) { assert.ok(h.includes(`id="${x.slice(1)}"`), `${file}: ${x} is an anchor to a section on this page`); continue; }
-      assert.match(x, /^\/(#[a-z-]+|start(\?platform=(shopify|amazon))?|portal|learn(\/[a-z-]+(#[a-z-]+)?|\/files\/[a-z-]+\.xlsx)?|honesty|your-data|verify|manifesto|case-study(#[a-z-]+)?|how-it-works(#[a-z-]+)?|offer(#[a-z-]+)?|privacy(#[a-z-]+)?|terms(#[a-z-]+)?)?$/, `${file}: ${x}`);
+      assert.match(x, /^\/(#[a-z-]+|start(\?platform=(shopify|amazon))?|app|learn(\/[a-z-]+(#[a-z-]+)?|\/files\/[a-z-]+\.xlsx)?|honesty|your-data|verify|manifesto|case-study(#[a-z-]+)?|how-it-works(#[a-z-]+)?|offer(#[a-z-]+)?|privacy(#[a-z-]+)?|terms(#[a-z-]+)?)?$/, `${file}: ${x}`);
     }
   }
 });
@@ -367,10 +367,10 @@ test("the proof has its own page and the home page opens it; the sitemap and rob
   assert.match(html, /<a class="nav-tab" href="\/case-study">Proof<\/a>/, "the bar opens the whole study");
   const map = read("sitemap.xml");
   for (const p of ["/", "/case-study", "/how-it-works", "/offer", "/learn", "/learn/capital-and-cash", "/verify", "/manifesto"]) assert.ok(map.includes(`<loc>https://www.hubricon.com${p}</loc>`), `sitemap: ${p}`);
-  for (const p of ["/portal", "/apply", "/call", "/intake", "/welcome"]) assert.ok(!map.includes(`hubricon.com${p}<`), `sitemap leaves out ${p}`);
+  for (const p of ["/app", "/portal", "/apply", "/call", "/intake", "/welcome"]) assert.ok(!map.includes(`hubricon.com${p}<`), `sitemap leaves out ${p}`);
   const robots = read("robots.txt");
   assert.match(robots, /Sitemap: https:\/\/www\.hubricon\.com\/sitemap\.xml/);
-  assert.match(robots, /Disallow: \/portal/);
+  assert.match(robots, /Disallow: \/app/);
   assert.match(read(".vercelignore"), /^hagen\.jpg$/m, "the founder is off camera");
 });
 
@@ -423,7 +423,7 @@ test("the case studies say what they are on their own screens", () => {
 });
 
 test("nothing from the retired funnel or the retired look", () => {
-  for (const page of ["index.html", "case-study.html", "how-it-works.html", "offer.html", "honesty.html", "your-data.html", "portal.html", "intake.html", "welcome.html", "learn/index.html", "learn/fee-staircase.html", "learn/price-curve.html", "manifesto.html", "verify.html"]) {
+  for (const page of ["index.html", "case-study.html", "how-it-works.html", "offer.html", "honesty.html", "your-data.html", "app.html", "intake.html", "welcome.html", "learn/index.html", "learn/fee-staircase.html", "learn/price-curve.html", "manifesto.html", "verify.html"]) {
     const h = read(page);
     for (const gone of ["Teardown", "Anton", "Fraunces", "Iowan", "#FFC000", "Demo data", "Start your free Proving Month"]) {
       assert.ok(!h.includes(gone), `"${gone}" is still on ${page}`);
@@ -432,7 +432,7 @@ test("nothing from the retired funnel or the retired look", () => {
 });
 
 test("no page on the design system keeps a palette of its own", () => {
-  for (const page of ["index.html", "honesty.html", "your-data.html", "portal.html", "terms.html", "privacy.html", "intake.html", "welcome.html", "learn/index.html", "learn/late-supplier.html", "learn/fee-staircase.html", "call.html", "learn/price-curve.html", "manifesto.html", "verify.html"]) {
+  for (const page of ["index.html", "honesty.html", "your-data.html", "app.html", "terms.html", "privacy.html", "intake.html", "welcome.html", "learn/index.html", "learn/late-supplier.html", "learn/fee-staircase.html", "call.html", "learn/price-curve.html", "manifesto.html", "verify.html"]) {
     const style = (read(page).match(/<style>([\s\S]*?)<\/style>/) || [, ""])[1];
     assert.doesNotMatch(style, /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i, `${page}: colours belong in /assets/hubricon.css`);
     assert.match(read(page), /href="\/assets\/hubricon\.css"/);
@@ -447,7 +447,7 @@ test("the education pages' own stylesheet keeps no palette either: layout only, 
 
 test("the terms and /honesty carry the attribution rules word for word", () => {
   const block = text(read("scripts/blocks/attribution.html"));
-  for (const page of ["terms.html", "honesty.html", "portal.html"]) assert.ok(text(read(page)).includes(block), `${page} has drifted`);
+  for (const page of ["terms.html", "honesty.html"]) assert.ok(text(read(page)).includes(block), `${page} has drifted`);
 });
 
 test("the rules claim only the guards the engine enforces", () => {

@@ -46,7 +46,7 @@ def test_the_price_window_is_the_one_the_invoices_upload_can_fill():
     # compares the 6 weeks before instead, and says the season is not taken out.
     intake = (ROOT / "lib" / "intake.js").read_text()
     assert "Export your invoices for the last 12 months" in intake
-    for page in ("portal.html", "scripts/blocks/attribution.html"):
+    for page in ("terms.html", "scripts/blocks/attribution.html"):
         text = " ".join((ROOT / page).read_text().split())
         assert "6 weeks after" in text and "6 weeks before" in text and "season" in text, page
 

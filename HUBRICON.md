@@ -309,7 +309,8 @@ tables are service-role only; the client portal reads through RPCs.
 
 **Client-facing** — static pages on Vercel: `index.html` (landing) and `apply.html` (the
 booking step), both on the design system in `/assets/hubricon.css` since 2026-09-30;
-`portal.html` (the client's own sign-in, called simply *Hubricon*: one proven number,
+`portal.html` (retired 2026-12-04 to `archive/portal-2026-12-04.html`: `/portal` leads to the owner
+app at `/app`, docs/build/SPEC.md section 10. It was the client's own sign-in, called simply *Hubricon*: one proven number,
 each month's real invoice state, named and sealed leaks, a heartbeat, one-click permission
 withdrawal and a one-page print, since 2026-10-01), `intake.html` (secure upload, remembers
 every file), `welcome.html`, `terms.html`, `privacy.html`, `call.html` and `verify.html`

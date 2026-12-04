@@ -2,6 +2,16 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 7g-3 passing · The portal retired
+Verified: portal.html is archive/portal-2026-12-04.html and scripts/portal.test.mjs is
+  archive/portal-test-2026-12-04.mjs, each with its row in archive/README.md; /portal leads to /app
+  (vercel.json); every page's "Sign in" opens /app (scripts/site-blocks.mjs SIGN_IN, pages rebuilt); the
+  welcome email, the consent page, start, Stripe's return link, invite-user and the MCP connector's words
+  send clients to /app; robots keeps /app out, the sitemap leaves out /app and /portal; app.html is now held
+  by the palette and says-what-it-is checks every served page meets; npm test 873 pass, 0 fail (the 31
+  portal tests went with the page)
+Next: 8, the Forest
+
 2026-12-04 · 7g-2 passing · Push
 Verified: lib/owner_push.test.mjs 11 pass on Henderson Supply's made-up files (the sealing reproduces
   RFC 8291's worked example byte for byte, and was also opened by the reference http_ece library in a

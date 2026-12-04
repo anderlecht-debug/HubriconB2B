@@ -4,9 +4,9 @@
 // on them. Get rid of that, but do not lie to them. At no part of the website do I want to lie to the
 // customers saying that anything is proven, but I also don't want to tell them that it's not."
 //
-// So, on every page the site serves (archive/ is never served; the signed-in Record at /portal is
-// the client's own and is held by scripts/portal.test.mjs), and in the scripts and data those pages
-// are built from:
+// So, on every page the site serves (archive/ is never served; the owner app at /app is served and
+// checked here too, its pages drawn by lib/owner_page.js and held by lib/owner*.test.mjs), and in the
+// scripts and data those pages are built from:
 //   - every proof screen names its source: a label is one of the kinds a figure can be;
 //   - no page announces an absence: no "no clients", "not a client", "not a result", "Hubricon is new";
 //   - no page states a client count, a client's result, a testimonial or a logo that does not exist.
@@ -20,8 +20,7 @@ const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
 const json = (p) => JSON.parse(read(p));
 const html = (dir = "") => readdirSync(new URL(dir || ".", root)).filter((f) => f.endsWith(".html")).map((f) => (dir ? `${dir}/${f}` : f));
-const CLIENT_OWN = new Set(["portal.html"]);
-const PAGES = [...html(), ...html("learn"), ...html("research")].filter((f) => !CLIENT_OWN.has(f));
+const PAGES = [...html(), ...html("learn"), ...html("research")];
 const SERVED = [
   ...readdirSync(new URL("assets", root)).filter((f) => /\.m?js$/.test(f)).map((f) => `assets/${f}`),
   ...readdirSync(new URL("data", root)).filter((f) => f.endsWith(".json")).map((f) => `data/${f}`),

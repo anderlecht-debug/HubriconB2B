@@ -43,8 +43,8 @@ const WRITING = [["The terms", "/terms"], ["Privacy", "/privacy"]];
 /** The one button, everywhere (fixed on 2026-11-28 so every page, and both agents building them, match):
     it reads "See my numbers →" and goes to /start, where an owner pays on the page. No call, no calendar. */
 export const CALL = { label: "See my numbers", href: "/start" };
-/** Where a client signs in: the portal's magic link. */
-export const SIGN_IN = "/portal";
+/** Where a client signs in: the owner app's magic link (/portal leads there too). */
+export const SIGN_IN = "/app";
 const PROOF = [["The case study", "/case-study"], ["Check a Profit Record", "/verify"]];
 
 // ------------------------------------------------------------------ the nav ----

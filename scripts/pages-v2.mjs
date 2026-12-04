@@ -209,12 +209,12 @@ export function refereeReel({ id = "reel-referee", ex = json("data/referee-examp
   return V.reel({
     id, label: ex.label, fig: "Fig. 01", still,
     screens: [
-      { kind: "ledger", step: "Before", url: "hubricon.com/portal",
+      { kind: "ledger", step: "Before", url: "hubricon.com/app",
         title: `${pm.job} · ${usd(pm.from)} → ${usd(pm.to)}`,
         figure: { value: rangeText(pm.range), from: 0, money: true, k: "a month" },
         lines: priceSums(pm),
         caption: ["Sized in dollars,", "in writing before a price changes."] },
-      { kind: "table", step: "After", url: "hubricon.com/portal", head: ["Move", "We said", "It made", "Landed?"], money: true, oneLine: true,
+      { kind: "table", step: "After", url: "hubricon.com/app", head: ["Move", "We said", "It made", "Landed?"], money: true, oneLine: true,
         rows: R.rows.map((r) => ({ what: r.short, a: rangeText(r.range), b: `+${usd(r.graded)}`, mark: r.hit ? "hit" : "miss", gap: "" })),
         marks: { hit: "Landed in its range", miss: "Missed its range" }, legend: "✓ landed in its range · ✗ missed it",
         caption: ["Checked on your own numbers.", `The miss${R.misses === 1 ? "" : "es"} stay${R.misses === 1 ? "s" : ""}.`] },
@@ -334,7 +334,7 @@ ${JSON.stringify({
 export function recordFrame({ ex = json("data/referee-example.json"), fig = "" } = {}) {
   const R = refereeCalls(ex);
   return V.frame({
-    url: "hubricon.com/portal", tabs: ["Your Record", "Calls", "Grades"], status: "2 months", label: ex.label, fig,
+    url: "hubricon.com/app", tabs: ["Your Record", "Calls", "Grades"], status: "2 months", label: ex.label, fig,
     screen: { kind: "table", head: ["The call", "Called before", "Graded after", "Landed?"],
       rows: R.rows.map((r) => ({ what: r.call, sub: `${r.kind} · ${r.basis}`, a: rangeText(r.range), b: `+${usd(r.graded)}`, mark: r.hit ? "hit" : "miss", gap: r.gap })),
       marks: { hit: "Landed in its range", miss: "Missed its range" }, legend: "✓ landed in its range · ✗ missed it · dollars kept a month",
@@ -431,7 +431,7 @@ export function textPageBlocks() {
       { title: "A simulation", short: "Simulation", text: "Drawn from stated assumptions, and labelled.", flag: { text: "Simulated", kind: "quiet" } },
       { title: "An invented example", short: "Example", text: "Made up to show how something works, and labelled.", flag: { text: "An invented example", kind: "quiet" } },
     ] }),
-    "manifesto-visual": V.frame({ url: "hubricon.com/portal", label: ex.label, fig: "Fig. 01",
+    "manifesto-visual": V.frame({ url: "hubricon.com/app", label: ex.label, fig: "Fig. 01",
       screen: { kind: "ledger", head: ["Line", "Effect"],
         figure: { value: `+${usd(pm.range[0])}–${n(pm.range[1])}`, money: true, k: "a month, written down before the price changed" },
         lines: priceLedger(pm),
@@ -519,7 +519,7 @@ export function callCard({ ex = json("data/referee-example.json"), fig = "" } = 
   const pm = ex.price_move, R = refereeCalls(ex);
   const c = R.rows.find((r) => r.call === `${pm.job}, ${usd(pm.from)} to ${usd(pm.to)}`);
   if (!c || c.range.join() !== pm.range.join()) throw new Error("referee example: the price move is not one of its calls");
-  return V.frame({ url: "hubricon.com/portal", label: ex.label, fig,
+  return V.frame({ url: "hubricon.com/app", label: ex.label, fig,
     screen: { kind: "ledger", title: `${pm.job} · ${usd(pm.from)} → ${usd(pm.to)}`,
       figure: { value: rangeText(pm.range), money: true, k: "a month, in writing before" },
       lines: [{ glyph: c.hit ? "check" : "cross", mark: c.hit ? "hit" : "miss", what: `It made, on ${c.basis}`, eff: `+${usd(c.graded)}`, money: true }],

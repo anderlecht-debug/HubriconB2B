@@ -8,7 +8,7 @@
  * characters of its id (as `hubricon` prints them).
  *
  * Creates the auth user if needed (no password — they sign in with a magic
- * link at /portal) and links them to the client workspace. Every extra seat
+ * link at /app) and links them to the client workspace. Every extra seat
  * is a retention thread: invite the ops lead and the bookkeeper too.
  */
 import { parseArgs } from "node:util";
@@ -111,7 +111,7 @@ async function main() {
   console.log(`
 ${email} now has ${args.role} access to ${client.company_name ?? client.contact_email}.
 
-Tell them: go to https://www.hubricon.com/portal, enter this email,
+Tell them: go to https://www.hubricon.com/app, enter this email,
 and click the sign-in link that arrives. No password to remember.
 `);
 }
