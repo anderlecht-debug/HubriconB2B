@@ -289,7 +289,7 @@ test("a returning buyer sees the payment being checked from the first paint, nev
 test("nothing leaves the browser before payment: no file, no row and no typed price in any request above the marker", () => {
   assert.ok(afterPay, "assets/start.js has the after-payment marker");
   const fetches = [...beforePay.matchAll(/fetch\(([^,]*?)(?:,|\)\.then)/g)].map(([, a]) => a.trim());
-  assert.deepEqual(fetches, ['"/ratecard.json"', '"/api/book"', '"/api/book"', '"/api/checkout"', "`/api/checkout-session?session_id=${encodeURIComponent(id)}`"]);
+  assert.deepEqual(fetches, ['"/ratecard.json"', '"/api/book"', '"/api/book"', '"/api/checkout"', "`/api/checkout-session?session_id=${encodeURIComponent(id)}&sit=1`"]);
   // section 14.2: the two notes to /api/book carry the figures Hubris found (lib/found.js), never the rows; a page
   // opened from a Meet's own file link sends its token back as it came, and nothing else from the address
   assert.match(beforePay, /const meetToken = params\.get\("meet"\);/);
@@ -377,6 +377,11 @@ test("the checkout contract, built to exactly", () => {
   assert.doesNotMatch(tree, /upload page|Send my files|\/intake/, "a distributor is never sent to the upload page");
   assert.match(band("paid").body, /<span id="paid-where">Your Record opens at hubricon\.com\/app\. Sign in with the email you paid with\.<\/span>/);
   assert.match(afterPay, /\$\("paid-where"\)\.textContent = "Your tree stays at hubricon\.com\/app\. Sign in there with the email you gave at checkout\.";/);
+  // on the Meet the button goes straight into setup: the page asks for a sitting (sit=1) and carries the one it is
+  // given after the "#", where no server sees it; without one the app asks for the email, and the line says so
+  assert.match(beforePay, /fetch\(`\/api\/checkout-session\?session_id=\$\{encodeURIComponent\(id\)\}&sit=1`/);
+  assert.match(afterPay, /const sitting = typeof answer\.sitting === "string" && \/\^\[A-Za-z0-9_-\]\{60,600\}\$\/\.test\(answer\.sitting\) \? answer\.sitting : null;\s*\$\("paid-app"\)\.href = sitting \? `\/app#sitting=\$\{sitting\}` : "\/app";\s*\$\("paid-app-line"\)\.hidden = Boolean\(sitting\);/);
+  assert.match(tree, /<p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout\. The sign-in link comes to your inbox\.<\/p>/);
   // back from the card page, the server's word decides which files are asked for, in any browser
   assert.match(afterPay, /const route = answer\.route \?\? readLS\(KEY_SESSION\)\?\.route \?\? readLS\(KEY_PAID\)\?\.route \?\? null;/);
   assert.match(afterPay, /lane = answer\.platform === "any" \|\| route === "bank" \|\| route === "prices" \? "bank" : platform;/);

@@ -227,7 +227,9 @@ export function serve({ plain = false } = {}) {
     // the card page's answer for the "start-saved" still: a distributor's card saved, nothing charged
     if (p === "/api/checkout-session") {
       res.writeHead(200, { "content-type": "application/json" });
-      return res.end(JSON.stringify({ status: "paid", email: "owner@hendersonsupply.example", platform: "any", route: "tree", charged: false, waiting: true }));
+      return res.end(JSON.stringify({ status: "paid", email: "owner@hendersonsupply.example", platform: "any", route: "tree", charged: false, waiting: true,
+        // the still is the Meet's: the sitting was given, so the button goes straight into setup (this one opens nothing)
+        sitting: "a-still-of-the-card-saved-screen-carries-no-sitting-that-opens-anything" }));
     }
     const pg = PAGES[p.replace(/^\/|\.html$/g, "")];
     if (pg?.email) {

@@ -476,7 +476,8 @@ async function checkPayment(id, from) {
   for (;;) {
     let res, body;
     try {
-      res = await fetch(`/api/checkout-session?session_id=${encodeURIComponent(id)}`, { headers: { accept: "application/json" }, cache: "no-store" });
+      // sit=1: a distributor's card page may come back with a setup sitting, straight into the owner app (lib/sitting.js)
+      res = await fetch(`/api/checkout-session?session_id=${encodeURIComponent(id)}&sit=1`, { headers: { accept: "application/json" }, cache: "no-store" });
       body = await res.json().catch(() => ({}));
     } catch {
       res = null;
@@ -653,6 +654,11 @@ const afterPayment = (() => {
       setLine("paid-line-2", "");
       for (const id of ["paid-upload", "paid-amazon", "paid-open", "paid-next"]) $(id).hidden = true;
       $("paid-tree").hidden = false;
+      // on the Meet: straight into setup, with the sitting the server gave for this card page (lib/sitting.js).
+      // Without one (a visit hours later) the app asks for their email and sends the sign-in link, and the line says so.
+      const sitting = typeof answer.sitting === "string" && /^[A-Za-z0-9_-]{60,600}$/.test(answer.sitting) ? answer.sitting : null;
+      $("paid-app").href = sitting ? `/app#sitting=${sitting}` : "/app";
+      $("paid-app-line").hidden = Boolean(sitting);
       $("paid-where").textContent = "Your tree stays at hubricon.com/app. Sign in there with the email you gave at checkout.";
       return;
     }

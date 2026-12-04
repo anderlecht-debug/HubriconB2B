@@ -320,8 +320,8 @@ device, by the prospect, while you stay on the Meet. This is what the software d
    already dropped their export, the same button sits under their numbers.
 3. Stripe's page takes their email and their card. Nothing is charged. They come back to
    Hubricon, which says "Card saved. Now set up your tree." and "$0 charged today."
-4. They press **"Set up my tree →"**. The app asks for the email they gave Stripe. A
-   sign-in link arrives in that inbox; pressing it opens setup.
+4. They press **"Set up my tree →"**. Setup opens at once, on the same device: no sign-in,
+   no trip to their inbox.
 5. Setup is one screen: **01 Your sales** (the export, the only file required), **02 Your
    bank** (a statement, if one is to hand), **03 Your rules** (the house rules, defaults
    filled in).
@@ -331,7 +331,7 @@ device, by the prospect, while you stay on the Meet. This is what the software d
 
 ![The card-saved screen: one button, to setup](../review/start-saved-desktop.png)
 
-**Three things to know before your first Meet.**
+**Four things to know before your first Meet.**
 
 - **Send the Meet's own link, not the bare address.** Only the link from the booked panel
   shows the card button before a file. On plain hubricon.com/start the button appears once
@@ -339,6 +339,13 @@ device, by the prospect, while you stay on the Meet. This is what the software d
 - **The export goes in twice.** The numbers page reads the file in their browser and keeps
   nothing, so the same file is dropped again in 01 Your sales. Tell them before they ask:
   "Same file, one more time, and that's the last time."
+- **Straight into setup lasts two hours.** The card-saved page hands their browser a pass
+  into setup that works for two hours from the moment Stripe's card page opened, on that
+  device. It covers setup and looking at the tree. Anything that outlasts the Meet (alerts
+  on a device, a key for their LLM, a change to the plan, a download of the Record, a
+  buyer's ordering link, a booking, a yes to a move) asks for their own sign-in first: they
+  type their email and a link comes to their inbox. After the two hours, or on another
+  device, the app asks for that sign-in to open at all. The welcome email says how.
 - **This path has not been run end to end in production.** Production is in test mode, where
   the card button answers "Card payment is not switched on yet. Nothing was charged." and
   the welcome email (it leads to the app too) comes to you instead of the client. The app's
