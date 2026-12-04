@@ -224,12 +224,14 @@ money left on the table."
 
 **Without their file,** the band is tagged "FOUND IN THE SAMPLE FILE" and shows the
 sample's $28,000 to $61,000 a year, from 6 finds in the sample invoices. The presenter's
-line begins "On a business like yours". Do not say the sample's figure as theirs. Say what
-it is and ask for the file:
+line says whose figure it is and asks for theirs:
 
-> "This one is the sample: an invented distributor with 40 accounts. Yours will have its own
-> number. Are you near your computer? Drop your export on the link I texted and we'll look
-> at yours right now."
+> "And that's the bonus. This one is the sample's, an invented distributor: $28,000 to
+> $61,000 a year in accounts slipping and money left on the table. Drop your export on the
+> link I sent and we'll see yours."
+
+Never say the sample's figure as theirs. If you did not text them, paste the file link from
+the booked panel into the Meet's chat.
 
 When they drop it, reload both windows: they reopen on the same screen, now with their figures.
 
