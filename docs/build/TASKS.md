@@ -213,10 +213,10 @@ Checks:
 - [x] An account's page: the branch left to right with its orders, expected orders and calls; what I see, the facts, what you can do
 
 ## 7e. The Verdict
-Status: failing
+Status: passing
 Spec: section 10.5
 Checks:
-- [ ] The rings, the list, the certificate, "Download my Record" and "Check it yourself"
+- [x] The rings, the list, the certificate, "Download my Record" and "Check it yourself"
 
 ## 7f. The Audience and The Wiring
 Status: failing
