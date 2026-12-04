@@ -169,7 +169,7 @@ test("a figure counts as one: both ends of a range rise together and land on wha
 // The v3 section of the stylesheet, rule by rule (comments and keyframes out)
 const v3 = css.slice(css.indexOf("/* ═══ v3:")).replace(/\/\*[\s\S]*?\*\//g, "");
 const rules = [...v3.replace(/@keyframes[^{]+\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, "").matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({ sel: sel.trim(), body }));
-const SCRIPT_STATE = /\.v-motion|\.armed|\.v-play|\.is-live|\.is-build|\.is-point|\.is-pointing|\.is-sizing|\.is-away|\.is-out|\.is-paused|\.is-reading|:not\(\.is-ready\)|:not\(\.v-js\)/;
+const SCRIPT_STATE = /\.v-motion|\.armed|\.v-play|\.is-live|\.is-build|\.is-point|\.is-pointing|\.is-sizing|\.is-away|\.is-out|\.is-paused|\.is-reading|\.is-gliding|:not\(\.is-ready\)|:not\(\.v-js\)/;
 
 test("in the stylesheet, only a state the script sets can move or hide a piece", () => {
   assert.ok(rules.length > 200, `rules read: ${rules.length}`);

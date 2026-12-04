@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The owner app's Home in each state of section 9.5 (docs/build/SPEC.md, task 7a), and setup on the call
-// at its start, midway and finished (section 10.1, task 7b), drawn from Henderson
+// at its start, midway and finished (section 10.1, task 7b), and The Calls a day after the first file
+// (section 10.3, task 7c), drawn from Henderson
 // Supply's made-up files by lib/owner_page.js exactly as the browser draws it, and photographed for
 // Hagen's look. Pages go to the system's temp folder; the screenshots to docs/review/.
 //   node scripts/owner-still.mjs            pages and screenshots (needs Edge or Chrome installed)
@@ -13,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { PREFIX, build } from "./fixtures/henderson/make.mjs";
 import { importBills, importInvoices } from "../lib/importer.js";
 import { readStatement } from "../lib/bank.js";
-import { handleArrival } from "../lib/agent.js";
+import { handleArrival, runAgent } from "../lib/agent.js";
 import { memoryStore } from "../lib/agent_store.js";
 import { ownerView } from "../lib/owner.js";
 import { ownerPage } from "../lib/owner_page.js";
@@ -35,7 +36,7 @@ export async function hendersonViews() {
   } } });
   await handleArrival({ store, clientId: "h", kind: "file", now: T0 });
   const owner = { name: "Dale" };
-  const view = async (now, tweak = (x) => x) => ownerView({ ...tweak({ inputs: await store.inputs("h"), calls: await store.calls("h"), log: await store.recent("h") }), owner, now });
+  const view = async (now, tweak = (x) => x, st = store) => ownerView({ ...tweak({ inputs: await st.inputs("h"), calls: await st.calls("h"), record: await st.record("h"), log: await st.recent("h") }), owner, now });
   const live = await view(T0);
   const quiet = await view(T0, (x) => ({ ...x, calls: [], inputs: { ...x.inputs, rows: x.inputs.rows.filter((r) => r.who !== golden.slipping.account) } }));
   const stale = await view(new Date(T0.getTime() + 12 * DAY));
@@ -54,7 +55,12 @@ export async function hendersonViews() {
   const setupMid = ownerView({ inputs: { ...inputs, setup: begun, statement: null, bills: null }, owner, now: T0 });
   const setupDone = ownerView({ inputs: { ...inputs, setup: { ...begun, tools: setup.tools?.length ? setup.tools : [{ name: "QuickBooks", monthly_usd: 90 }],
     order_entry: { minutes_per_order: 5, hourly_usd: 20 }, house_rules: {}, steps: { bank_at: T0.toISOString(), rules_at: T0.toISOString() } } }, owner, now: T0 });
-  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone };
+  // The Calls a day after the first file: the moves inside the house rules have gone out; the rest wait for a yes
+  const day2 = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });
+  await handleArrival({ store: day2, clientId: "h", kind: "file", now: T0 });
+  await runAgent({ store: day2, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });
+  const calls = await view(new Date(T0.getTime() + 26 * 3600000), (x) => x, day2);
+  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls };
 }
 
 export const SHOTS = [
@@ -62,6 +68,8 @@ export const SHOTS = [
   { name: "phone-live", state: "live", width: 390, height: 1000, phone: true },
   ...["setup-start", "setup-mid", "setup-done"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),
   { name: "phone-setup-mid", state: "setup-mid", width: 390, height: 1700, phone: true },
+  { name: "desktop-calls", state: "calls", room: "calls", width: 1440, height: 1500 },
+  { name: "phone-calls", state: "calls", room: "calls", width: 390, height: 2400, phone: true },
 ];
 
 function page(view, s) {
@@ -72,7 +80,7 @@ function page(view, s) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}.ow-pulse i{animation:none!important}</style></head><body>
-${ownerPage(view, { room: "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone })}
+${ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone })}
 </body></html>`;
 }
 

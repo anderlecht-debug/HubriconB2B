@@ -201,10 +201,10 @@ Checks:
 - [x] One screen, three panels (sales, bank, rules), a seedling that grows a root per finished panel, "Open my tree"
 
 ## 7c. The Calls
-Status: failing
+Status: passing
 Spec: section 10.3
 Checks:
-- [ ] The feed, the three cards with "See what it made you", Coming up with "Stop this" and Yes/No; rooms glide
+- [x] The feed, the three cards with "See what it made you", Coming up with "Stop this" and Yes/No; rooms glide
 
 ## 7d. The Accounts
 Status: failing

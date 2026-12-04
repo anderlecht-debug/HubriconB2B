@@ -2,6 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 7c passing · The Calls
+Verified: lib/owner_calls.test.mjs 6 pass on Henderson (before anything goes out the feed says "Nothing
+  called yet. Your first call follows your first file." and Coming up holds every planned move, those
+  waiting for a yes first with Yes solid and No in outline, the rest with "Stop this" and the hours
+  left; a day later one row a call, newest first under its day, what it noticed then what it did then the
+  dollars in blue, with its rosette from its own seal, its badge and SENT, opening to the file and lines
+  it rests on; the cards tell a story and keep the month's counted dollars and each account's share
+  behind "See what it made you"; the feed stops at 30 rows before "Earlier"; Stop and No end a move, Yes
+  sends it at once, nothing is answered twice, and a tap on a card is kept in the log); the rail gains
+  Calls; npm test 862 pass, 0 fail. Stills docs/review/owner-desktop-calls.png and owner-phone-calls.png
+Next: 7d, The Accounts
+
 2026-12-04 · 7b passing · setup, on the call
 Verified: lib/owner.test.mjs 18 pass (a business that has sent nothing opens on the one setup screen:
   the welcome, "01 YOUR SALES", "02 YOUR BANK", "03 YOUR RULES", the sales panel on the lifted sheet, no
