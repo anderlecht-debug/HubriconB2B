@@ -2,6 +2,16 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · task 13 passing · 13c: the connector in the Forest, the YOUR LLM root and the pages
+Verified: npm test 989 pass. The Forest's activity log says "The owner made a key for their LLM." and "The owner
+  turned their LLM's key off." beside each question the LLM asks (lib/forest.test.mjs). In lib/owner_mcp.test.mjs
+  a client's tree has no YOUR LLM root with no key, with a key alone, or after only tools/list; the first question
+  grows it ("since" its day), another client's question grows nothing on this one's tree, and turning the key off
+  takes it away. /offer's fourth step is "Connect your LLM." (Optional); /terms (card-llm), /privacy (#llm) and
+  /your-data say what the key reaches, what is logged and that nothing the LLM sends seals, sends or charges.
+  Section 15's three "Done means" are true on fakes
+Next: task 14, Education
+
 2026-12-04 · 13b built · Connect your LLM: the button, its panel and the setup file
 Verified: lib/owner_mcp.test.mjs 6 pass on fakes. "Connect your LLM" with "Claude, ChatGPT, and others." under it
   sits in The Wiring's YOUR LLM panel and beside the Ask Hubris bar in every room, and opens one panel. Make my

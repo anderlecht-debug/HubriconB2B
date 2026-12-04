@@ -354,14 +354,16 @@ pasted.
 
 ## What can be said, and when
 
-- **Now:** nothing on the site, and keys for test clients only. The reading tools read a
+- **Until task 13c (2026-12-04):** nothing on the site, and keys for test clients only. The reading tools read a
   file on Hubricon's server (in memory, never stored) where /start reads it in the browser,
   and /privacy and /terms do not describe that yet. `npm run mcp-key` says so each time.
 - **On a call,** if an owner asks whether it works with their AI, the true answer is in the
   future tense: "We're building a connector so your own AI can read your Record and send us
   moves to grade. When it's live, card clients get it."
 - **When step 4 ships:** one line on /offer in the present tense, and paragraphs in /terms,
-  /privacy and /your-data, in the same pull request.
+  /privacy and /your-data, in the same pull request. Done 2026-12-04 (build task 13c, on the
+  build branch): the owner makes the key in the owner app ("Connect your LLM"), and the four
+  pages say so in the present tense. They go live when the build reaches `main`.
 
 ## Build order
 
@@ -386,7 +388,7 @@ step 4 preview. No new paid tool: it runs on the Vercel and Supabase accounts al
 - `run_model`: run one of the engine's models on files the client uploads, answered through
   the same aggregates the portal shows. This needs the engine to run somewhere other than
   Hagen's machine, so it waits.
-- With the `network` consent and after a lawyer reviews terms section 10: which kinds of AI
+- With the `network` consent that terms section 10 names: which kinds of AI
   advice land and miss across clients, as counts and never as another client's figures.
 
 ## Moat
