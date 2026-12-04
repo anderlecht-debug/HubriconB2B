@@ -2,6 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 7f passing · The Wiring
+Verified: lib/owner_wiring.test.mjs 6 pass on Henderson's made-up files (below the ground line each
+  source is a root with its plate: a live file says "Live. Last file yesterday, 7,195 lines.", one 12
+  days old is a thin dashed root with "Send the new file", one the agent could not read is snapped with
+  "Fix this"; Fresho, still on the bank statement, is a grey root with "$499 a month on your bank
+  statement." and "Take this over" in two sentences; Dunwell has its plaque; "Add a source" is a dotted
+  root; the house rules are edited in place and saved on change; YOUR PLAN reads the fee, the card and
+  the next charge from Stripe, opens Stripe's card page, pauses a live plan for a month, and cancels in
+  two clicks with "What didn't work for you?", the answer kept as an exit_answer event; before go-live
+  there is nothing to pause and a cancel removes the saved card; another owner reaches only their own
+  plan); the phone rail now fits every room; npm test 881 pass, 0 fail. Stills
+  docs/review/owner-desktop-wiring.png and owner-phone-wiring.png
+Next: 7f-2, The Audience
+
 2026-12-04 · 7e passing · The Verdict
 Verified: lib/owner_verdict.test.mjs 6 pass on Henderson's made-up sealed calls (the band's line, "6 calls.
   4 landed. 2 missed. $4,576 proven since September 2026.", counts only graded calls and says how many

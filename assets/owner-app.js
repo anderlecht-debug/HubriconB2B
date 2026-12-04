@@ -2,7 +2,7 @@
 // keep the session (the same one the portal keeps), ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given.
-import { ownerPage } from "/lib/owner_page.js";
+import { ownerPage, planPanel } from "/lib/owner_page.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
 const SUPABASE_KEY = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
@@ -80,6 +80,7 @@ function draw({ glide = false } = {}) {
     setTimeout(() => frame?.classList.remove("is-gliding"), 320);
   }
   document.title = `${view.business || "Your tree"} · Hubricon`;
+  if (roomNow() === "wiring") loadPlan();
 }
 
 async function api(method, body, query = "") {
@@ -126,7 +127,8 @@ async function send(file) {
   }
   view = data.view;
   draw();
-  $("[data-said]").textContent = `I read ${data.read.lines.toLocaleString("en-US")} lines of your ${KIND[data.read.kind]}.`;
+  const told = $("[data-said]");
+  if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} lines of your ${KIND[data.read.kind]}.`;
   const c = $("[data-count]");
   if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} LINES READ`;
 }
@@ -217,7 +219,63 @@ document.addEventListener("click", (e) => {
   if (seal) { openCert(seal.dataset.vdCall, { scroll: true }); return; }
   const head = e.target.closest?.("[data-vd-open]");
   if (head) { openCert(head.dataset.vdOpen, { toggle: true }); return; }
-  if (e.target.closest?.("[data-download]")) download();
+  if (e.target.closest?.("[data-download]")) { download(); return; }
+  // The Wiring (task 7f): "Take this over", and YOUR PLAN's three links
+  const take = e.target.closest?.("[data-takeover-open]");
+  if (take) {
+    const why = document.getElementById(take.getAttribute("aria-controls"));
+    const open = take.getAttribute("aria-expanded") !== "true";
+    take.setAttribute("aria-expanded", String(open));
+    if (why) why.hidden = !open;
+    return;
+  }
+  const yes = e.target.closest?.("[data-takeover]");
+  if (yes) {
+    yes.disabled = true;
+    api("POST", { takeover: yes.dataset.takeover }).then(({ data }) => {
+      const out = yes.parentElement.querySelector("[data-takeover-said]");
+      if (out) out.textContent = data.said ?? data.say ?? "";
+    });
+    return;
+  }
+  const act = e.target.closest?.("[data-plan-do]");
+  if (act) { planDo({ do: act.dataset.planDo }, act); return; }
+  if (e.target.closest?.("[data-plan-cancel]")) { const f = $("[data-plan-exit]"); if (f) { f.hidden = false; f.querySelector("textarea")?.focus(); } return; }
+  if (e.target.closest?.("[data-plan-keep]")) { const f = $("[data-plan-exit]"); if (f) f.hidden = true; }
+});
+// YOUR PLAN: fetched when The Wiring opens, since it asks Stripe
+async function loadPlan() {
+  const box = $("[data-plan]");
+  if (!box) return;
+  const { status, data } = await api("GET", null, "?plan=1");
+  if (status === 401) return showSignin();
+  box.innerHTML = planPanel(status === 200 ? data.plan : null, status === 200 ? data.say : "Your plan didn't load. Try again in a minute.");
+}
+async function planDo(plan, button) {
+  if (button) button.disabled = true;
+  const { status, data } = await api("POST", { plan });
+  if (status === 401) return showSignin();
+  if (status === 200 && data.url) { location.href = data.url; return; }
+  const box = $("[data-plan]");
+  if (status === 200 && box) box.innerHTML = planPanel(data.plan);
+  const said = $("[data-plan-said]");
+  if (said) said.textContent = status === 200 ? (data.said ?? (plan.do === "pause" ? "Paused. Nothing is charged for a month, and your tree keeps growing." : "")) : (data.say ?? "That didn't go through. Try it again.");
+  if (button && status !== 200) button.disabled = false;
+}
+document.addEventListener("submit", (e) => {
+  if (!e.target.matches("[data-plan-exit]")) return;
+  e.preventDefault();
+  planDo({ do: "cancel", why: e.target.why.value });
+});
+// YOUR RULES: each number is saved the moment it changes
+document.addEventListener("change", async (e) => {
+  const form = e.target.closest?.("[data-wiring-rules]");
+  if (!form) return;
+  const said = $("[data-rules-said]");
+  const { status, data } = await api("POST", { rules: Object.fromEntries([...form.querySelectorAll("input[name]")].map((i) => [i.name, i.value])) });
+  if (status === 401) return showSignin();
+  if (said) said.textContent = status === 200 ? "Saved. Hubris follows it from its next run." : (data.say ?? "That didn't save. Try it again.");
+  if (status === 200) view = data.view;
 });
 addEventListener("keydown", (e) => {
   const seal = e.target.closest?.("[data-vd-call]");
