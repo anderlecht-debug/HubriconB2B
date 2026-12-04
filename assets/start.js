@@ -11,7 +11,8 @@
 // read them (dates, masked descriptions, amounts), never as dropped. Above the marker "after
 // payment" the requests are the public rate card, the pay button, the payment check, and since 4 Dec 2026
 // (section 14.2) the invoice result's two notes to /api/book: the figures Hubris found, so Hagen hears of a
-// drop at once, and a Meet when the visitor books one. None carries a file, a row or a typed price; the
+// drop at once (with the Meet's token, as it came, when the page was opened from a Meet's own file link, so
+// the figures land on that Meet's demo), and a Meet when the visitor books one. None carries a file, a row or a typed price; the
 // upload is below it and runs only for a buyer the server has said is paid, and a bank file or invoices go
 // up only as lib/bank.js's rewrite.
 import * as start from "/lib/start.js";
@@ -23,6 +24,7 @@ import { drawTapestry } from "/lib/tree.js";
 const $ = (id) => document.getElementById(id);
 const html = document.documentElement;
 const params = new URLSearchParams(location.search);
+const meetToken = params.get("meet");   // a Meet's own file link (lib/meet_token.js); dropNotice drops anything else
 const BANDS = ["arrive", "found", "numbers", "paid", "not-paid", "stack", "objections"];
 const KEY_SESSION = "hubricon_start_session";
 const KEY_PAID = "hubricon_start_paid";
@@ -227,7 +229,7 @@ function tellHagen() {
   const key = `${files.invoice_lines.name}|${files.invoice_lines.parsed.rows.length}`;
   if (told === key || !foundM) return;
   told = key;
-  const body = dropNotice(foundM, { phone: $("drop-phone").value, okToText: $("drop-ok").checked });
+  const body = dropNotice(foundM, { phone: $("drop-phone").value, okToText: $("drop-ok").checked, meet: meetToken });
   fetch("/api/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
 }
 
