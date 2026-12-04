@@ -2,6 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 10e passing · Legal pages
+Verified: scripts/legal-pages.test.mjs 10 pass (4 new). The terms' card plan is the distributor offer: Hubris
+  runs the accounts, the ordering page and the moves inside the house rules; the first $1,000 is charged once
+  what Hubris has proven reaches $1,000, with no deadline, and four kinds of dollars count toward it, each by
+  the Record's rules; buyers' data is the distributor's, held for them; email sent for a client carries their
+  postal address and an unsubscribe link, at most once a week to a buyer and never to a top account without a
+  heads-up; the software sends no texts; pause or cancel in two clicks; ordering links run 30 days after
+  cancelling, the tree waits 90. The privacy policy adds Booking a Meet, the distributor's invoice export (the
+  customer, product, amount and date of each line, kept because Hubris needs them), the buyers and the ordering
+  page, email sent on a client's behalf and push notifications, and the providers' rows for them. /your-data
+  says the same in fewer words. A price is graded on "the number of orders", not "jobs done", on all three
+  pages and in the attribution block. npm test 944 pass, 0 fail
+Next: 11, the buyer ordering page
+
 2026-12-04 · 10d passing · Demo mode
 Verified: lib/demo.test.mjs 8 pass. The caller's booked panel opens the demo (#demo=<Meet>, the window Hagen
   shares) and the presenter (#present=<Meet>, the window he keeps): the six steps (2, 5, 7, one line, 3 and 3

@@ -382,11 +382,16 @@ BroadcastChannel. "Save the answers" writes a demo_done event the learning room 
 future tense until task 13 gives a client a key (docs/mcp/PLAN.md).
 
 ## 10e. Legal pages
-Status: failing
+Status: passing
 Spec: section 14 ("Legal pages change with the offer")
 Checks:
-- [ ] terms.html, privacy.html and your-data.html say the distributor offer; scripts/legal-pages.test.mjs holds them
-Notes:
+- [x] terms.html, privacy.html and your-data.html say the distributor offer; scripts/legal-pages.test.mjs holds them
+Notes: the card plan is charged once what Hubris has proven reaches $1,000; four kinds count toward it (a tool
+no longer paid for, hours saved on order entry, a leak fixed, an account won back); buyers' names, contacts and
+orders are the distributor's data, held for them; email sent for a client carries the client's postal address
+and an unsubscribe link; the software sends no texts; ordering links run 30 days after cancelling and the tree
+waits 90. Managed Profit's sections stay as agreed. Every change is listed in HAGEN.md for Hagen's read before
+the live switch; the clauses that need later tasks to be true are named there.
 
 ## 11. Buyer ordering page, part one
 Status: failing
