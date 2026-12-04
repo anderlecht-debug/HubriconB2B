@@ -11,7 +11,9 @@
 import { readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
 import { CALL, houseVisual } from "./site-blocks.mjs";
-import { firstMoves, readExport, bankModel, paidModel } from "../lib/start.js";
+import { firstMoves } from "../lib/start.js";
+import { drawTapestry, treeList } from "../lib/tree.js";
+import { PREFIX as HENDERSON, build as buildHenderson } from "./fixtures/henderson/make.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -186,114 +188,81 @@ export function refereeCalls(ex = json("data/referee-example.json")) {
   return { rows, hits: rows.filter((r) => r.hit).length, misses: rows.filter((r) => !r.hit).length };
 }
 
-/** The price move as two lines of arithmetic, for the home page's first screen: its count times its raise,
-    and the jobs it assumes are lost, at the new price. The same sums priceLedger checks. */
-function priceSums(pm) {
-  const most = pm.per_month * (pm.to - pm.from), lost = pm.assumed_lost * pm.to;
-  priceLedger(pm);   // throws unless the range is exactly these two sums
+/* ------------------------------------------------------------------ the home page ---- */
+// The master build plan, section 14.1 (2 Dec 2026): the pitch in full with its money word in the blue, the
+// promise under it, "See my numbers →" and a quieter "Book a Meet", a live sample tree of Henderson Supply
+// (an invented example) a visitor can explore in 30 seconds, and the close on the blue. Every figure on the
+// tree is Henderson's made-up files run through scripts/demo-view.mjs on its fixed day
+// (assets/demo-henderson.json); the amount in the promise is data/offer.json's.
+export const HOME = {
+  pitch: { before: "We find the ", money: "money", after: " you're losing and build the system that keeps it." },
+  book: { label: "Book a Meet", href: "/book" },
+  treeHead: "Every customer, one branch.",
+  treeLine: "A distributor's accounts, read from its invoices. Tap a stop.",
+};
+/** The headline as text (the close and the page's title) and as HTML, its money word in the blue. */
+export const pitchText = () => `${HOME.pitch.before}${HOME.pitch.money}${HOME.pitch.after}`;
+const pitchHtml = () => `${esc(HOME.pitch.before)}<span class="money">${esc(HOME.pitch.money)}</span>${esc(HOME.pitch.after)}`;
+/** The line under it: nothing until the first proven dollars reach the amount the card waits for. */
+export const promise = (offer = json("data/offer.json")) => `You pay nothing until we've made you ${usd(offer.proven_to_charge_usd)}.`;
+
+// The tree as the build draws it: the whole of it, at the far level, the size of the page's widest column
+export const TREE = { width: 1200, height: 820 };
+const MONTH_DAY = (iso) => `${MON[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+// what a tool still paid for does, in the plain words the stop uses (scripts/fixtures/henderson/make.mjs tools)
+const DOES = { "buyer ordering": "the app its buyers order through", "payment reminders": "its payment reminders" };
+/**
+ * The tour's stops, each a sentence read from the tree itself: the whole tree, a slipping branch, a
+ * stitched-back one and a grey root (section 14.1, and section 10.2's Henderson rows). Throws if the
+ * made-up data stops showing any of them, so the page never names a state the drawing does not show.
+ */
+export function homeTour(demo = json("assets/demo-henderson.json"), tools = hendersonTools()) {
+  const t = demo.tree;
+  const acc = (name, state) => {
+    const a = t.accounts.find((x) => x.name === name);
+    if (!a || a.state !== state) throw new Error(`the home page's tour: ${name} is no longer ${state} in assets/demo-henderson.json`);
+    return a;
+  };
+  const slip = acc("Acme Foods", "slipping"), back = acc("Marigold Café", "won_back");
+  const before = back.orders.map((o) => o.when).filter((w) => w < back.back).at(-1);
+  const grey = t.grey[0], tool = tools.find((x) => grey && grey.key === `tool:${x.name}`);
+  if (!tool || !DOES[tool.does]) throw new Error("the home page's tour: the grey root's tool and what it does");
   return [
-    { glyph: "plus", what: `${pm.per_month} jobs × ${usd(pm.to - pm.from)}`, eff: `+${usd(most)}`, money: true },
-    { glyph: "users", what: `${pm.assumed_lost} fewer booked × ${usd(pm.to)}`, eff: `−${usd(lost)}`, money: true },
+    { stop: "", k: "The whole tree", line: `${t.business}: ${t.accounts.length} accounts, read from its invoices.` },
+    { stop: slip.name, k: "Slipping", line: `${slip.name} orders every ${slip.gap} days. Its last order came ${daysBetween(slip.last, t.asOf)} days ago.` },
+    { stop: back.name, k: "Won back", line: `${back.name} stopped for ${word(Math.round(daysBetween(before, back.back) / 7))} weeks, and has ordered again since ${MONTH_DAY(back.back)}. The blue stitch marks it.` },
+    { stop: "grey", k: "Still paid for", line: `${tool.name}, ${DOES[tool.does]}: ${usd(grey.monthly)} a month, paid outside the tree. Its root stays grey.` },
   ];
 }
-
-/** The referee at work on the invented shop, three screens a contractor reads in seconds (the founder,
-    2026-11-30: "I want it to be painfully obvious"): BEFORE, a raise sized in dollars before the price
-    changes; AFTER, what each move made beside what we said, the miss kept; FOUND, the bill in his bank
-    file that crept up. Each is labelled "An invented example"; every figure is the example's own
-    arithmetic; the still frame is the first. No sub-labels, so each row is one line on a phone. */
-export function refereeReel({ id = "reel-referee", ex = json("data/referee-example.json"), still = 0 } = {}) {
-  const b = ex.bank, pm = ex.price_move, R = refereeCalls(ex);
-  const up = b.crept.to - b.crept.from;
-  if (!ex.calls.every((x) => x.short)) throw new Error("referee example: every call needs its short name for the reel");
-  return V.reel({
-    id, label: ex.label, fig: "Fig. 01", still,
-    screens: [
-      { kind: "ledger", step: "Before", url: "hubricon.com/app",
-        title: `${pm.job} · ${usd(pm.from)} → ${usd(pm.to)}`,
-        figure: { value: rangeText(pm.range), from: 0, money: true, k: "a month" },
-        lines: priceSums(pm),
-        caption: ["Sized in dollars,", "in writing before a price changes."] },
-      { kind: "table", step: "After", url: "hubricon.com/app", head: ["Move", "We said", "It made", "Landed?"], money: true, oneLine: true,
-        rows: R.rows.map((r) => ({ what: r.short, a: rangeText(r.range), b: `+${usd(r.graded)}`, mark: r.hit ? "hit" : "miss", gap: "" })),
-        marks: { hit: "Landed in its range", miss: "Missed its range" }, legend: "✓ landed in its range · ✗ missed it",
-        caption: ["Checked on your own numbers.", `The miss${R.misses === 1 ? "" : "es"} stay${R.misses === 1 ? "s" : ""}.`] },
-      { kind: "chain", step: "Found", url: "hubricon.com/start",
-        links: [
-          { glyph: "file", title: b.file, sub: `${b.months} months` },
-          { glyph: "receipt", title: b.crept.vendor, sub: `${usd(b.crept.from)} → ${usd(b.crept.to)}` },
-        ],
-        figure: { value: `+${usd(up)}`, from: 0, money: true, k: "a month" },
-        caption: ["From its bank file:", `one bill crept up ${usd(up)}.`] },
-    ],
-  });
+/** Henderson's tools, from its made-up setup file. */
+export function hendersonTools() {
+  const { files } = buildHenderson();
+  return JSON.parse(files[`${HENDERSON}setup.json`]).tools;
 }
-
-/* ------------------------------------------------- the home page: the card-saved screen ---- */
-// The founder, 2026-11-30 ("yes follow the recommendation"): between the promise and the close, a still
-// of what /start shows the second a card is saved. Every figure is lib/start.js run, at build time, on the
-// made-up A/C shop's bank file the tests already read; the day the card is saved is fixed, so the page
-// changes only when the code or the file does (the stale-page test catches either).
-export const SAVED_EXAMPLE = {
-  file: "scripts/fixtures/bank/MADE-UP-chase-checking.csv",
-  savedAt: "2026-11-30T15:00:00Z",
-  timeZone: "America/Chicago",
-  label: "An invented example · a made-up A/C shop's bank file",
-  head: "The second your card is saved.",
-  line: "Your own bank file, read back: what goes out, where we start.",
-};
-/** What /start's State C reads back on the made-up shop's file: lib/start.js paidModel, nothing typed. */
-export function savedModel(ex = SAVED_EXAMPLE) {
-  const name = ex.file.split("/").pop();
-  const { parsed } = readExport(name, read(ex.file));
-  const bank = bankModel({ name, parsed });
-  const at = Date.parse(ex.savedAt);
-  const w = paidModel({ bank, today: new Date(at) });
-  if (!w || !w.year) throw new Error("the card-saved example: the made-up file no longer leads with a yearly figure; choose the band again");
-  return w;
-}
-/** The card-saved screen, still and finished, in a browser frame: the flag, the yearly figure, the first
-    call as a card, the rail's four steps (their titles; the lines under them are /start's own). */
-export function savedBand(ex = SAVED_EXAMPLE) {
-  const w = savedModel(ex);
+/** The live sample tree: drawn whole and finished in the HTML; assets/home-tree.js moves the camera. */
+export function homeTree(demo = json("assets/demo-henderson.json")) {
+  const t = demo.tree, stops = homeTour(demo);
   return `
-<section class="vsec saved" id="saved" aria-labelledby="saved-h">
+<section class="vsec home-tree" id="tree" aria-labelledby="tree-h">
   <div class="wrap">
     <div class="vhead">
-      <h2 id="saved-h">${esc(ex.head)}</h2>
-      <p class="lede">${esc(ex.line)}</p>
+      <h2 id="tree-h">${esc(HOME.treeHead)}</h2>
+      <p class="lede">${esc(HOME.treeLine)}</p>
     </div>
-    <figure class="pframe saved-frame"><div class="app">${V.wbar({ url: "hubricon.com/start · card saved", right: '<span class="wbar-tag">Fig. 02</span>' })}
-      <div class="pw pw-mock" data-v-play>
-        <p class="pw-flag"><span class="pw-tick" aria-hidden="true">✓</span><span>${esc(w.flag)}</span></p>
-        <div class="pw-year">
-          <p class="pw-num"><span class="money" data-v-count data-from="0">${esc(w.year.figure)}</span></p>
-          <p class="pw-unit">${esc(w.year.unit)}</p>
-        </div>
-        <div class="pw-call">
-          <p class="pw-call-k"><span>First call</span><span>Draft</span></p>
-          <p class="pw-call-what">${esc(w.first.what)}</p>${w.first.worth ? `
-          <p class="pw-call-worth"><span class="money">${esc(w.first.worth)}</span></p>` : ""}
-          <p class="pw-call-move">${esc(w.first.move)}</p>
-        </div>
-        <ol class="pw-rail">${w.rail.map((r, i) => `
-          <li${r.done ? ' class="done"' : ""}><span class="n">${r.done ? "✓" : `0${i + 1}`}</span><span><b>${esc(r.k)}</b></span></li>`).join("")}
-        </ol>
+    <figure class="ht" data-home-tree data-w="${TREE.width}" data-h="${TREE.height}">
+      <div class="ht-frame">
+        <div class="ht-svg" data-ht-svg aria-live="polite">${drawTapestry(t, { level: "far", ...TREE })}</div>
+        ${treeList(t)}
+        <div class="reel-foot"><span class="label label-box">${esc(t.label)}</span></div>
       </div>
-      <div class="reel-foot"><span class="label label-box">${esc(ex.label)}</span></div>
-    </div></figure>
+      <ol class="ht-stops">${stops.map((s, i) => `
+        <li><button type="button" class="ht-stop" data-stop="${esc(s.stop)}" aria-pressed="${i === 0}"><span class="mono-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${esc(s.k)}</button><p>${esc(s.line)}</p></li>`).join("")}
+      </ol>
+    </figure>
   </div>
 </section>`;
 }
-
-/* ------------------------------------------------------------------ the home page ---- */
-// The founder, 2026-11-30: "There's still so many words that people don't want to read, and it's kind of
-// confusing to see what exactly Hubricon does. I want it to be painfully obvious." Two bands: the promise,
-// with the reel between its words and the button, and the close on the blue.
-export const HOME = {
-  prompt: "Free, before any card.",
-  close: "See the dollars first.",
-};
 
 /** What an owner can hand over, from data/inputs.json: an engine export only if the engine has its parsers. */
 export function inputChips(inputs = json("data/inputs.json").inputs) {
@@ -301,26 +270,31 @@ export function inputChips(inputs = json("data/inputs.json").inputs) {
   for (const i of inputs) if (i.read_by === "engine") for (const p of i.parsers) if (!parsers.includes(p)) throw new Error(`inputs: ${i.chip} names ${p}, which the engine does not read`);
   return V.chips(inputs.slice(0, -1).map((i) => i.chip), { more: inputs.at(-1).chip });
 }
-
 /** The price line every close carries: the fee from data/offer.json and what the checkout does today. */
 export function priceLine(offer = json("data/offer.json")) {
   return `<span data-fill="offer_fee">$${n(offer.monthly_fee_usd)}</span> a month. <span data-fill="charge_line">${esc(offer.charge_line)}</span>`;
 }
-
 export function homeBlocks() {
   const offer = json("data/offer.json");
   const fee = `$${n(offer.monthly_fee_usd)}`;
   return {
     blocks: {
-      "home-prompt": V.promptCard({ prompt: HOME.prompt, glyph: "file", button: { label: CALL.label, href: CALL.href, cta: "hero" }, ghost: { label: "How it works →", href: "/how-it-works" } }),
-      "home-reel": refereeReel({ id: "reel-home" }),
-      "home-saved": savedBand(),
-      "home-close": V.fullbleedClose({ id: "close", title: esc(HOME.close), button: { label: CALL.label, href: CALL.href, cta: "close" }, note: priceLine(offer) }),
+      "home-hero": `
+<div class="wrap home-head">
+  <h1 id="headline">${pitchHtml()}</h1>
+  <p class="lede">${esc(promise(offer))}</p>
+  <div class="cta home-cta">
+    <a class="btn btn-lg" href="${CALL.href}" data-cta="hero">${esc(CALL.label)} ${arrow}</a>
+    <a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a>
+  </div>
+</div>`,
+      "home-tree": homeTree(),
+      "home-close": V.fullbleedClose({ id: "close", title: esc(pitchText()), button: { label: CALL.label, href: CALL.href, cta: "close" }, note: priceLine(offer) }),
       "home-dock": V.dock({ label: CALL.label, href: CALL.href }),
       "home-jsonld": `<script type="application/ld+json">
 ${JSON.stringify({
         "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
-        description: "The referee of an owner's money moves: each price change and cost cut Hubricon finds, and each move the owner sends, sized in dollars before the owner makes it, then checked on the owner's own invoices and bank statement.",
+        description: `Hubricon finds the money a wholesale distributor is losing in its own invoices, and builds the system that keeps it. Nothing is charged until the first ${usd(offer.proven_to_charge_usd)} is proven on the distributor's own numbers.`,
         priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
       }, null, 2)}
 </script>`,

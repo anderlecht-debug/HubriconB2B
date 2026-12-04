@@ -7,5 +7,7 @@
     "amazon"
   ],
   "charge_line": "Charged once $1,000 is proven on your own numbers. Cancel online.",
+  "proven_to_charge_usd": 1000,
+  "proven_to_charge_note": "The proven dollars the card waits for (engine golive.py PROVEN_TO_CHARGE_USD, lib/forest.js FIRST_PROVEN_CENTS); the home page's promise reads it. scripts/build-pages.test.mjs holds the three together.",
   "charge_line_note": "Checkout only saves the card (Stripe setup mode). The $1,000 monthly subscription is created once the client's graded calls since the card was saved have proven $1,000 on their own files (engine golive.py proven_total), so the first charge happens then. There is no deadline. terms.html, the card plan. Since 2 Dec 2026."
 }

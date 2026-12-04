@@ -2,6 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 10c passing · Home page
+Verified: scripts/build-pages.test.mjs 49 pass. The home page is section 14.1: "We find the money you're losing
+  and build the system that keeps it." (money in the blue), "You pay nothing until we've made you $1,000." (from
+  data/offer.json, held to the engine's proven-to-charge amount), "See my numbers →" to /start and "Book a Meet"
+  to /book; then Henderson Supply's tree (An invented example), whole and finished in the HTML, with four stops:
+  the whole tree (40 accounts), Acme Foods slipping (every 9 days, last order 18 days ago), Marigold Café won
+  back (ten weeks away, back since October 12, the blue stitch) and Fresho's grey root ($499 a month). A stop glides
+  the camera there; with less motion asked for, it cuts. The close is the headline, the button and the price line
+  on the blue. The reel and the card-saved band are in archive/. Still frames docs/review/home-desktop.png,
+  home-phone.png, home-stop-desktop.png and home-stop-phone.png (node scripts/visitor-still.mjs home and
+  home-stop). npm test 932 pass, 0 fail
+Next: 10d, demo mode
+
 2026-12-04 · 10b passing · See my numbers
 Verified: lib/found.test.mjs 6 pass, scripts/start-page.test.mjs 29 pass. /start leads with the invoice export
   ("See the money in your invoices."); Henderson Supply's invented export (7,195 lines) is read in the browser and

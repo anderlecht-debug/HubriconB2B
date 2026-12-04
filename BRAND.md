@@ -29,7 +29,16 @@ three typefaces as today. What changes:
   the trunk is Hubris, the branches are accounts.
 - **Hubris's voice:** first person, short, a name, a dollar figure and a date in almost every line;
   called, sealed, landed, missed, the verdict; never the word "AI".
-- **The home page** is rebuilt to the plan's section 14.1; the v4 caps below give way to it.
+- **The home page** is the plan's section 14.1 (task 10c, 2026-12-04), and the v4 caps, the reel and
+  the card-saved band below give way to it (the v4 page is `archive/index-2026-12-04.html`). The
+  headline is the pitch in full, *We find the **money** you're losing and build the system that keeps
+  it.*, the money word in the blue; under it *You pay nothing until we've made you $1,000.*; "See my
+  numbers →" as the main button and "Book a Meet" as the quieter ghost beside it; then a live sample
+  tree of Henderson Supply (An invented example), drawn whole and finished in the HTML at build time
+  from `assets/demo-henderson.json`, with four stops under it that a visitor taps: the whole tree, a
+  slipping branch, a stitched-back one and a grey root. A stop glides the camera to the close level
+  (`assets/home-tree.js`), or cuts there when the reader asks for less motion. The close is the one
+  blue band: the headline again, the button, the price line.
 
 ## Amended by the founder, 2026-11-30 (latest): the mark is the Range H
 
