@@ -177,7 +177,7 @@ test("what an owner can hand over names only what works today: the engine's pars
   assert.ok(!section(html, "files"), "no files strip on the home page");
 });
 
-// A file /start reads in the browser (the bank statement, the five prices) is on the strip by the
+// A file /start reads in the browser (the bank statement, the invoice export) is on the strip by the
 // coordinator's brief for the referee (2026-11-29); the reader is built on its own branch. Until
 // assets/start.js reads it, this is reported as a todo, not passed.
 const startReads = (marker) => new RegExp(marker, "i").test(read("assets/start.js") + read("lib/start.js"));

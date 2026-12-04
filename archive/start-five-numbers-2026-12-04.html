@@ -1,0 +1,55 @@
+<!-- Retired 2026-12-04 (task 10 fix) from start.html: the "No file handy? Type five numbers." panel of /start's
+     state A, its result block in state B, and the styles only they used. An A/C shop's numbers (jobs, their
+     prices, how many a month, parts and labor as a share); a wholesale distributor's prices live on invoice lines,
+     so the page now names the four columns Hubris reads. Kept as it was; not served (.vercelignore). See README.md. -->
+
+<style>
+.sp-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-2); }
+.sp-more-jobs { display: grid; gap: var(--s-4); }
+@media (min-width: 600px) {
+  #prices-zone .yours-fields { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+</style>
+
+    <div class="sp-steps" id="arrive-prices">
+      <div class="yours" id="prices-zone" role="group" aria-labelledby="prices-h">
+        <div class="yours-head"><h3 id="prices-h">No file handy? Type five numbers.</h3><span class="yours-note">Your numbers appear as you type.</span></div>
+        <div class="yours-fields">
+          <label for="job-1">Your most common job, and its price.
+            <span class="sp-pair"><input id="job-1" type="text" autocomplete="off" maxlength="60" placeholder="A/C tune-up"><input id="price-1" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
+          <label for="count-1">How many of those a month.<input id="count-1" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label for="job-2">Your next most common job, and its price.
+            <span class="sp-pair"><input id="job-2" type="text" autocomplete="off" maxlength="60" placeholder="Service call"><input id="price-2" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
+          <label for="count-2">How many of those a month.<input id="count-2" type="number" inputmode="decimal" min="0" step="any"></label>
+        </div>
+        <div class="yours-fields" id="more-jobs" hidden>
+          <label for="job-3">Another job, and its price.
+            <span class="sp-pair"><input id="job-3" type="text" autocomplete="off" maxlength="60"><input id="price-3" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
+          <label for="count-3">How many of those a month.<input id="count-3" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label for="job-4">Another job, and its price.
+            <span class="sp-pair"><input id="job-4" type="text" autocomplete="off" maxlength="60"><input id="price-4" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
+          <label for="count-4">How many of those a month.<input id="count-4" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label for="job-5">Another job, and its price.
+            <span class="sp-pair"><input id="job-5" type="text" autocomplete="off" maxlength="60"><input id="price-5" type="number" inputmode="decimal" min="0" step="any" aria-label="Its price, in dollars"></span></label>
+          <label for="count-5">How many of those a month.<input id="count-5" type="number" inputmode="decimal" min="0" step="any"></label>
+        </div>
+        <div class="yours-fields">
+          <label for="share">Parts and labor, as a share of the price. <span class="hint">A rough guess is fine.</span>
+            <span class="sp-field"><input id="share" type="number" inputmode="decimal" min="0" max="99" step="any"><span>%</span></span></label>
+        </div>
+        <div><button class="link-btn" id="add-job" type="button">Add another job</button></div>
+        <p class="yours-note" id="prices-live" role="status"></p>
+      </div>
+    </div>
+
+        <div class="yours" id="prices" hidden>
+          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · your five numbers</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
+          <div class="yours-head"><h3>From your numbers</h3><span class="yours-note">Estimates, from the numbers you typed</span></div>
+          <p class="yours-status" id="prices-revenue"></p>
+          <p class="yours-status" id="prices-raise"></p>
+          <table class="yours-facts"><tbody id="prices-facts"></tbody></table>
+          <div class="table-scroll" tabindex="0"><table class="data" id="prices-table"></table></div>
+          <p class="yours-note" id="prices-note"></p>
+        </div>
+
+    <div class="sp-more" id="numbers-prices"></div>

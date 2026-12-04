@@ -13,6 +13,8 @@ import * as V from "./visuals.mjs";
 import { CALL, houseVisual } from "./site-blocks.mjs";
 import { firstMoves } from "../lib/start.js";
 import { drawTapestry, treeList } from "../lib/tree.js";
+import { importInvoices } from "../lib/importer.js";
+import { foundModel } from "../lib/found.js";
 import { PREFIX as HENDERSON, build as buildHenderson } from "./fixtures/henderson/make.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -457,21 +459,29 @@ export function honestyBlocks() {
 }
 
 /* ----------------------------------------------------------------------- /start ---- */
-/** /start's first screen opens on what a bank file becomes: the invented shop's statement, read in the
-    browser, its recurring charges, the one that crept up, its card fees. No money class (the page's one
-    blue is its headline's money word) and no link or button (the page names its own). */
+// what each kind of find is called on the wire between the file and the finds: one plain word
+const START_CHIP = { slipping: "late", lapsed: "quiet", stale_price: "price", slow_payer: "terms" };
+/** Henderson Supply's invented invoice export as /start reads it: lib/importer.js, then lib/found.js, the code
+    the page runs on a dropped file (scripts/fixtures/henderson/make.mjs writes the file on a fixed day). */
+export function startExample() {
+  const rows = importInvoices(read(`scripts/fixtures/henderson/${HENDERSON}invoice-lines.csv`)).rows;
+  const found = foundModel(rows, { file: "henderson-supply-invoices.csv" });
+  const months = Math.round((Date.parse(rows.at(-1).when) - Date.parse(rows[0].when)) / 864e5 / (365.25 / 12));
+  return { rows, found, months };
+}
+/** /start's first screen opens on what an invoice export becomes: Henderson Supply's, read in the browser,
+    its three biggest finds, each with its account and its yearly range, as the page shows them. No money
+    class (the page's one blue is its headline's money word) and no link or button (the page names its own). */
 export function startBlocks() {
-  const ex = json("data/referee-example.json"), b = ex.bank;
+  const { rows, found, months } = startExample();
+  if (found.top.length < 3) throw new Error("start example: Henderson's invoice export shows fewer than three finds");
+  const plain = (tag) => tag.charAt(0) + tag.slice(1).toLowerCase();
   return {
-    "start-visual": V.frame({ url: "hubricon.com/start", label: ex.label, fig: "Fig. 01",
+    "start-visual": V.frame({ url: "hubricon.com/start", label: "An invented example", fig: "Fig. 01",
       screen: { kind: "flow", cols: ["Your file", "Read here", "Found"],
-        source: { glyph: "file", title: b.file, sub: `${b.months} months · ${n(b.lines)} lines` },
-        targets: [
-          { title: "Recurring charges", sub: `${b.recurring.count} charges, ${usd(b.recurring.monthly)} a month`, chip: "monthly" },
-          { title: "Went up", sub: `${b.crept.vendor}: ${usd(b.crept.from)} to ${usd(b.crept.to)}`, chip: `+${usd(b.crept.to - b.crept.from)}` },
-          { title: "Card fees", sub: `${usd(b.card_fees.monthly)} a month to ${b.card_fees.processor}`, chip: "fees" },
-        ],
-        caption: ["Read in this browser, line by line.", "What comes back, and what crept up."] } }),
+        source: { glyph: "file", title: "henderson-supply-invoices.csv", sub: `${months} months · ${n(rows.length)} lines` },
+        targets: found.top.map((f) => ({ title: plain(f.tag), sub: `${f.who}: ${f.range} a year`, chip: START_CHIP[f.kind] })),
+        caption: ["Read in this browser, line by line.", "Who's slipping, and what it's worth."] } }),
   };
 }
 
