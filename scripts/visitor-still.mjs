@@ -125,7 +125,7 @@ export function serve() {
       const hash = pg.order ? `<script>history.replaceState(null, "", "#${rig.token}");</script>` : "";
       // a lesson opens from the address's "#", before the page's first script reads it
       const lesson = pg.hash ? `<script>history.replaceState(null, "", "#${pg.hash}");</script>` : "";
-      const pin = (w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }</style>` : "") + hash;
+      const pin = (w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }\n${await narrowRules(w)}</style>` : "") + hash;
       const html = (await readFile(path.join(root, pg.file), "utf8")).replace("<head>", `<head>${lesson}`).replace("</head>", `${pin}</head>`)
         .replace("</body>", `<script type="module">\n${pg.visitor}\n</script>\n</body>`);
       res.writeHead(200, { "content-type": "text/html" });
@@ -137,6 +137,28 @@ export function serve() {
     res.end(await readFile(file));
   });
   return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(server)));
+}
+
+/**
+ * The site's own phone rules, for a shot pinned narrower than the window: headless Chrome keeps the
+ * window at least ~500px, so a rule such as "@media (max-width: 480px)" never fires on a 390px shot
+ * (the bar's Sign in then showed over the wordmark, which no phone shows). Every plain max-width block
+ * at or above the shot's width and under 500px is applied as it stands, in the stylesheets' order.
+ */
+export async function narrowRules(w, sheets = ["assets/hubricon.css", "assets/learn.css"]) {
+  let out = "";
+  for (const sheet of sheets) {
+    const css = await readFile(path.join(root, sheet), "utf8").catch(() => "");
+    const re = /@media\s*\(\s*max-width:\s*(\d+)px\s*\)\s*\{/g;
+    for (let m; (m = re.exec(css));) {
+      const n = Number(m[1]);
+      let depth = 1, i = re.lastIndex;
+      for (; i < css.length && depth; i++) depth += css[i] === "{" ? 1 : css[i] === "}" ? -1 : 0;
+      if (n >= w && n < 500) out += css.slice(re.lastIndex, i - 1) + "\n";
+      re.lastIndex = i;
+    }
+  }
+  return out;
 }
 
 export function browser() {
