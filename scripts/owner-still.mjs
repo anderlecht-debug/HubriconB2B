@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The owner app's Home in each state of section 9.5 (docs/build/SPEC.md, task 7a), and setup on the call
 // at its start, midway and finished (section 10.1, task 7b), and The Calls a day after the first file
-// (section 10.3, task 7c), one account's page (10.4, task 7d) and The Verdict (10.5, task 7e), drawn from Henderson
+// (section 10.3, task 7c), one account's page (10.4, task 7d), The Verdict (10.5, task 7e), The Audience (10.6,
+// task 7f-2) and The Wiring (10.7, task 7f), drawn from Henderson
 // Supply's made-up files by lib/owner_page.js exactly as the browser draws it, and photographed for
 // Hagen's look. Pages go to the system's temp folder; the screenshots to docs/review/.
 //   node scripts/owner-still.mjs            pages and screenshots (needs Edge or Chrome installed)
@@ -38,7 +39,10 @@ export async function hendersonViews() {
   } } });
   await handleArrival({ store, clientId: "h", kind: "file", now: T0 });
   const owner = { name: "Dale" };
-  const view = async (now, tweak = (x) => x, st = store) => ownerView({ ...tweak({ inputs: await st.inputs("h"), calls: await st.calls("h"), record: await st.record("h"), log: await st.recent("h") }), owner, now });
+  // the three made-up bookings, each the owner's own (a buyer books from their ordering link in task 15)
+  const bookings = JSON.parse(files[`${PREFIX}bookings.json`]).map((b, i) => ({ id: `made-up-${i + 1}`, client_id: "h", ...b,
+    note: b.type === "Tasting" ? "Bring the spring menu samples." : "", by: "owner", state: "booked", made_at: at, updated_at: at }));
+  const view = async (now, tweak = (x) => x, st = store) => ownerView({ bookings, ...tweak({ inputs: await st.inputs("h"), calls: await st.calls("h"), record: await st.record("h"), log: await st.recent("h") }), owner, now });
   const live = await view(T0);
   const quiet = await view(T0, (x) => ({ ...x, calls: [], inputs: { ...x.inputs, rows: x.inputs.rows.filter((r) => r.who !== golden.slipping.account) } }));
   const stale = await view(new Date(T0.getTime() + 12 * DAY));
@@ -76,7 +80,9 @@ export async function hendersonViews() {
   const verdict = await view(dec15, (x) => x, vs);
   // The Wiring twelve days on, when the invoice export is overdue (task 7f); the plan is a made-up one
   const wiring = stale;
-  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
+  // The Audience early on December 1, before the first delivery: today's stone on its strip (task 7f-2)
+  const audience = await view(new Date("2026-12-01T11:00:00Z"));
+  return { audience, live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
 }
 
 export const SHOTS = [
@@ -90,6 +96,8 @@ export const SHOTS = [
   { name: "phone-account", state: "account", room: "account", width: 390, height: 2200, phone: true },
   { name: "desktop-verdict", state: "verdict", room: "verdict", width: 1440, height: 3500, open: true },
   { name: "phone-verdict", state: "verdict", room: "verdict", width: 390, height: 2600, phone: true },
+  { name: "desktop-audience", state: "audience", room: "audience", width: 1440, height: 1000, openBooking: "made-up-1" },
+  { name: "phone-audience", state: "audience", room: "audience", width: 390, height: 1450, phone: true },
   { name: "desktop-wiring", state: "wiring", room: "wiring", width: 1440, height: 1250, plan: true },
   { name: "phone-wiring", state: "wiring", room: "wiring", width: 390, height: 2300, phone: true, plan: true },
 ];
@@ -108,6 +116,14 @@ function opened(html, open) {
     .replace(`class="vd-ros" data-vd-call="${id}"`, `class="vd-ros is-lit" data-vd-call="${id}"`);
 }
 
+/** A still with one booking open, as a tap on its stone leaves it. */
+function openedBooking(html, id) {
+  if (!id) return html;
+  return html.replace(`data-booking-card="${id}" hidden>`, `data-booking-card="${id}">`)
+    .replace(`data-booking-open="${id}" aria-controls="booking-${id}" aria-expanded="false"`, `data-booking-open="${id}" aria-controls="booking-${id}" aria-expanded="true"`)
+    .replace(`class="au-stone" data-booking="${id}"`, `class="au-stone is-lit" data-booking="${id}"`);
+}
+
 function page(view, s) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
   const rail = view.state === "setup" ? 0 : 72;   // setup has no rail yet
@@ -116,7 +132,7 @@ function page(view, s) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail{right:auto;width:${s.width}px}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
-${opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined }), s.open)}
+${openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined }), s.open), s.openBooking)}
 </body></html>`;
 }
 
