@@ -871,6 +871,8 @@ html:not(.js) .course-page .pager { display: none; }
 .cash .cash-band { fill: var(--blue); fill-opacity: var(--mc-band); stroke: none; }
 .cash .cash-p5 { fill: none; stroke: var(--blue); stroke-width: var(--line-pct); stroke-linejoin: round; }
 .cash .cash-p50 { fill: none; stroke: var(--ink); stroke-width: var(--line-pct); stroke-linejoin: round; }
+/* The Stale Price: an account's price is ink; the gap to the line it fell behind is the leak, blue. */
+.price .gap-band { fill: var(--blue); fill-opacity: var(--mc-band); stroke: none; }
 .cash .cash-zero { stroke: var(--ink-3); stroke-width: var(--line-hair); stroke-dasharray: 2 4; }
 .chart .dot-blue { fill: var(--blue); }
 /* a day of a campaign: there to be counted, not read one by one */

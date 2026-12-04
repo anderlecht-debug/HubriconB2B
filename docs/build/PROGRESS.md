@@ -2,6 +2,22 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 14c built · The Stale Price, the second distributor course
+Verified: scripts/learn/stale-price.test.mjs 6 pass; npm test 1008 pass, 0 fail, 3 skipped. Eight lessons, each asking
+  one question, run Henderson Supply's invented invoice lines and supplier bills through Hubris's own two rules (the
+  check against the other accounts in lib/firstrun.js and the check against cost in lib/defense.js): every cost rose
+  6% on the March 2 bills, Henderson repriced on March 16, and Cedar Creek Café, Pecan Street Kitchen and Trinity
+  Taqueria kept last year's prices. They are $287, $235 and $231 a month behind their cost ($235, $201 and $189
+  behind the others), worth $4,528 to $9,056 a year together, and each 6% rise waits for the owner's yes under the
+  5% house rule; Joe's Diner kept up. Every figure is a fill from data/learn-stale-price.json, the script checks each
+  account against defense() and findAll before it writes, and every chart, table and worked box says "An invented
+  example". The worksheet (learn/files/hubricon-stale-price.xlsx, Excel 2010 functions only) was recalculated with
+  the formulas package and agrees with Hubris on every price, state, month and worth checked; its stamp fails the
+  test if the sheet, its generator, the example or the fixtures change. The new chart (priceGapSVG) draws the
+  account's price in ink and the gap in blue. The course ends, after lesson 8 only, with the same close as The Account
+  Rhythm. Stills: docs/review/sp-course-desktop.png, sp-course-phone.png, sp-lesson-desktop.png, sp-lesson-phone.png
+Next: 14d, the next distributor course (The Small Drop)
+
 2026-12-04 · 14b built · The shelf swap
 Verified: npm test 1000 pass, 0 fail. /learn's shelf is the plan's six distributor courses in its order: The Account
   Rhythm (live, featured) and The Stale Price, The Small Drop, The Slow Payer, The Forgotten Rebate and Cost to Serve,

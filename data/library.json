@@ -110,30 +110,80 @@
     },
     {
       "slug": "stale-price",
-      "status": "planned",
+      "status": "live",
       "title": "The Stale Price",
+      "path": "/learn/stale-price",
       "cover": "rosette:stale-price",
       "audience": "For wholesale distributors",
+      "fees": false,
       "summary": "Repricing accounts after your costs rise, without losing them.",
+      "detail": "How a price gets left behind, the two checks that find it (your other accounts and your own cost), what it costs you a month and is worth a year, what a rise risks, a worksheet that reads your own invoice lines tonight, and how to tell an account its price is rising.",
+      "extras": [
+        "1 worksheet",
+        "About 40 minutes"
+      ],
+      "template": "/learn/files/hubricon-stale-price.xlsx",
+      "start": {
+        "text": "Lesson 7: find your own stale prices tonight",
+        "href": "/learn/stale-price#prices-tonight"
+      },
       "trailer": null,
       "lessons": [
         {
-          "title": "Which prices went stale when your costs rose"
+          "id": "left-behind",
+          "title": "How a price gets left behind",
+          "minutes": 5,
+          "question": "How does a price go stale when nobody decided to keep it?",
+          "video": null
         },
         {
-          "title": "What a stale price costs you each month"
+          "id": "others-pay",
+          "title": "Check it against your other accounts",
+          "minutes": 5,
+          "question": "Does this account pay less than your other accounts pay for the same thing?",
+          "video": null
         },
         {
-          "title": "Which accounts can take a rise, and which will shop around"
+          "id": "your-cost",
+          "title": "Check it against your cost",
+          "minutes": 5,
+          "question": "Has its price kept up with what the product costs you?",
+          "video": null
         },
         {
-          "title": "How big a rise, and how to say it"
+          "id": "a-month",
+          "title": "What a stale price costs you a month",
+          "minutes": 5,
+          "question": "How much does one stale account cost you each month?",
+          "video": null
         },
         {
-          "title": "Do it tonight: your own stale prices"
+          "id": "price-worth",
+          "title": "What moving them is worth",
+          "minutes": 5,
+          "question": "What is moving a stale account to the current price worth over a year?",
+          "video": null
         },
         {
-          "title": "When an account pushes back"
+          "id": "the-risk",
+          "title": "What a rise risks against what it earns",
+          "minutes": 5,
+          "question": "How much buying could an account drop before a rise stops paying?",
+          "video": null
+        },
+        {
+          "id": "prices-tonight",
+          "title": "Do it tonight: your own stale prices",
+          "minutes": 5,
+          "question": "Which of your prices are stale right now?",
+          "video": null
+        },
+        {
+          "id": "say-it",
+          "title": "Telling an account its price is rising",
+          "minutes": 5,
+          "question": "How do you tell an account its price is going up?",
+          "video": null
         }
       ]
     },
