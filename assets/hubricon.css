@@ -2511,6 +2511,37 @@ a.ow-yes { text-decoration: none; }
 .fo-log li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--s-2); font-size: var(--t-14); color: var(--ink-2); }
 .fo-log a { color: var(--ink); }
 .fo-at { font: 11px / 1.6 var(--font-mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.fo-left { display: grid; gap: var(--s-5); min-width: 0; }
+/* Attack, Defense and Infrastructure (task 8b): three plain columns under the forest */
+.fo-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); padding-top: var(--s-4); border-top: var(--line-hair) solid var(--rule); }
+.fo-col { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
+.fo-col dl { margin: 0; display: grid; gap: var(--s-3); }
+.fo-col dt { font: 10px / 1.2 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.fo-col dd { margin: 2px 0 0; font: var(--display-weight) var(--t-24) / 1 var(--font-display); color: var(--ink); }
+.fo-col .ow-money { color: var(--blue); }
+.fo-more { font-size: var(--t-14); color: var(--ink); }
+/* Money, Learning and the activity log (task 8b): one room each on the 1120px measure */
+.fo-room { max-width: var(--wide); margin: 0 auto; display: grid; gap: var(--s-5); }
+.fo-figs-2 { grid-template-columns: minmax(0, 1fr); border-bottom: 0; padding-bottom: 0; }
+.fo-months { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); width: 100%; }
+.fo-months li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 16rem); gap: var(--s-3); align-items: center; }
+.fo-bar-k { font: 11px / 1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.fo-bars { display: grid; gap: 3px; }
+.fo-bars i { display: block; height: 6px; min-width: 1px; }
+.fo-bars .is-proven { background: var(--blue); }
+.fo-bars .is-billed { background: var(--ink); }
+.fo-bar-v { font-size: var(--t-14); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fo-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-6); }
+.fo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); width: 100%; }
+.fo-list li { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--t-14); color: var(--ink-2); }
+.fo-list li > .fo-at { flex: 0 0 4.5rem; }
+.fo-list li > span:last-child { flex: 1 1 auto; }
+.fo-list a { color: var(--ink); }
+.fo-list q { color: var(--ink); }
+.fo-cost { flex: 0 0 auto !important; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.fo-find { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.fo-find .fo-search { flex: 1 1 16rem; max-width: 28rem; }
+.fo-log-all li { grid-template-columns: 8rem minmax(0, 1fr); }
 .fo-viewing {
   position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
   min-height: 40px; padding: 0 var(--s-5); margin-left: 72px; font: var(--strong) var(--t-14) / 1 var(--font);
@@ -2530,4 +2561,9 @@ a.ow-yes { text-decoration: none; }
   .fo-panel[data-calling] { order: 1; }
   .fo-panel[data-activity] { order: 2; }
   .fo-viewing { margin-left: 0; padding: 0 var(--s-3); }
+  .fo-left { display: contents; }
+  .fo-cols { order: 0; grid-template-columns: minmax(0, 1fr); }
+  .fo-two { grid-template-columns: minmax(0, 1fr); }
+  .fo-months li { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .fo-bar-v { grid-column: 2; }
 }

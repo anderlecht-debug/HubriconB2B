@@ -104,12 +104,18 @@ $("#code-form").addEventListener("submit", async (e) => {
 });
 $("#signout").addEventListener("click", () => { forget(); only("signin"); });
 
-// ── the Forest, and a client's own screens ──
+// ── the Forest, its rooms, and a client's own screens ──
 let view = null, viewing = null;
-// #client=<id>, with &room=<room> and &account=<name> while Hagen moves through their screens
+const rooms = { money: null, learning: null, activity: null };
+const ROOMS = ["money", "learning", "activity"];
+let logQ = "";
+// #money, #learning or #activity for the Forest's own rooms; #client=<id>, with &room=<room> and
+// &account=<name> while Hagen moves through a client's screens
 const here = () => {
-  const h = new URLSearchParams(location.hash.slice(1));
-  return { client: h.get("client"), room: h.get("room") || "home", account: h.get("account") };
+  const raw = location.hash.slice(1);
+  if (ROOMS.includes(raw)) return { forestRoom: raw, client: null };
+  const h = new URLSearchParams(raw);
+  return { forestRoom: "forest", client: h.get("client"), room: h.get("room") || "home", account: h.get("account") };
 };
 function sizes() {
   const phone = innerWidth <= 760;
@@ -137,6 +143,12 @@ function draw() {
     document.title = `Viewing as ${viewing.business} · Forest`;
     return;
   }
+  const { forestRoom } = here();
+  if (forestRoom !== "forest") {
+    $("#app").innerHTML = forestPage(view, { ...sizes(), room: forestRoom, money: rooms.money, learning: rooms.learning, log: rooms.activity });
+    document.title = `${{ money: "Money", learning: "Learning", activity: "Every action" }[forestRoom]} · Forest`;
+    return;
+  }
   if (!view) return;
   $("#app").innerHTML = forestPage(view, sizes());
   if (query) { const f = $("[data-forest-search]"); if (f) f.value = query; filter(); }
@@ -144,8 +156,10 @@ function draw() {
 }
 
 async function open({ quiet = false } = {}) {
-  const { client, account } = here();
-  const q = client ? `?client=${encodeURIComponent(client)}${account ? `&account=${encodeURIComponent(account)}` : ""}` : "";
+  const { client, account, forestRoom } = here();
+  const q = client ? `?client=${encodeURIComponent(client)}${account ? `&account=${encodeURIComponent(account)}` : ""}`
+    : forestRoom === "activity" ? `?room=activity&q=${encodeURIComponent(logQ)}` : forestRoom !== "forest" ? `?room=${forestRoom}` : "";
+  if (!client && forestRoom !== "forest" && !quiet) draw();   // the room's frame at once, its figures as they come
   const { status, data } = await api(q);
   if (status === 401 && data.need === "code") return quiet ? null : askForCode();
   if (status === 401) return quiet ? null : only("signin");
@@ -157,7 +171,11 @@ async function open({ quiet = false } = {}) {
     return null;
   }
   if (client) viewing = { ...data.viewing, view: data.view };
-  else {
+  else if (forestRoom !== "forest") {
+    const got = data.money ?? data.learning ?? data.log;
+    if (quiet && JSON.stringify(rooms[forestRoom]) === JSON.stringify(got)) return null;
+    rooms[forestRoom] = got;
+  } else {
     // a refresh that changed nothing leaves the page as it is
     if (quiet && view && JSON.stringify(view) === JSON.stringify(data.view) && $(".fo")) return null;
     view = data.view; viewing = null;
@@ -181,6 +199,15 @@ document.addEventListener("click", (e) => {
   }
 });
 addEventListener("hashchange", () => open());
+
+// the activity log's search asks the server, which searches the last 30 days of every client's
+document.addEventListener("submit", (e) => {
+  if (!e.target.matches("[data-log-search]")) return;
+  e.preventDefault();
+  logQ = new FormData(e.target).get("q") ?? "";
+  rooms.activity = null;
+  open();
+});
 addEventListener("keydown", (e) => { if (e.key === "Escape" && here().client) { history.pushState(null, "", location.pathname); viewing = null; draw(); } });
 addEventListener("resize", () => draw());
 
@@ -198,7 +225,7 @@ document.addEventListener("input", (e) => {
 });
 
 // live: asked again every 30 seconds while the page is in view, and at once when it comes back
-setInterval(() => { if (document.visibilityState === "visible" && !here().client) open({ quiet: true }); }, EVERY_MS);
+setInterval(() => { if (document.visibilityState === "visible" && !here().client && here().forestRoom !== "activity") open({ quiet: true }); }, EVERY_MS);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") open({ quiet: true }); });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* it installs without it, only not as an app */ });

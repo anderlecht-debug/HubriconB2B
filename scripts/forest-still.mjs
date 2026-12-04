@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// The Forest (docs/build/SPEC.md section 12, task 8a) for Hagen's look: an invented book of nine
+// The Forest (docs/build/SPEC.md section 12, tasks 8a and 8b) for Hagen's look: an invented book of nine
 // clients on a fixed day, drawn by lib/forest_page.js exactly as the browser draws it, on a desktop and a
-// phone, and one tree opened ("Viewing as"). Every name and figure here is invented. Pages go to the
+// phone, one tree opened ("Viewing as"), and Money, Learning and the activity log. Every name and figure
+// here is invented. Pages go to the
 // system's temp folder; the screenshots to docs/review/.
 //   node scripts/forest-still.mjs            pages and screenshots (needs Edge or Chrome installed)
 //   node scripts/forest-still.mjs --pages    the pages only, and prints where they are
@@ -11,6 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { forestView } from "../lib/forest.js";
+import { activityLog, columnsView, learningView, moneyView } from "../lib/forest_rooms.js";
 import { forestPage, viewingStrip } from "../lib/forest_page.js";
 import { ownerPage } from "../lib/owner_page.js";
 import { hendersonViews } from "./owner-still.mjs";
@@ -38,13 +40,32 @@ export function inventedRows() {
     const id = `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`;
     clients.push({ id, company_name: name, created_at: ago(joined), status: "active", stripe_customer_id: `cus_invented_${i}` });
     // the first figure landed this month, the rest earlier
-    landed.forEach((cents, k) => { if (cents) calls.push({ client_id: id, state: "landed", credited_cents: cents, measured: { at: ago(k === 0 ? 1 + i % 3 : 10 + k * 9) } }); });
-    for (let k = 0; k < missed; k++) calls.push({ client_id: id, state: "missed", credited_cents: 0, measured: { at: ago(0.5 + k) } });
+    const KINDS = ["slipping", "cross_sell", "stale_price", "lapsed", "rebate", "tool", "price_creep"];
+    landed.forEach((cents, k) => { if (cents) calls.push({ client_id: id, kind: KINDS[(i + k) % KINDS.length], state: "landed", credited_cents: cents, issued_at: ago(20 + k * 9), measured: { at: ago(k === 0 ? 1 + i % 3 : 10 + k * 9) } }); });
+    for (let k = 0; k < missed; k++) calls.push({ client_id: id, kind: "slipping", state: "missed", credited_cents: 0, issued_at: ago(30), measured: { at: ago(0.5 + k) } });
+    calls.push({ client_id: id, kind: i % 2 ? "stale_price" : "small_drop", state: "coming_up", issued_at: ago(1 + i % 3) });
+    // earlier months, so Money has a shape: what each proved and was billed, back to when it joined
+    for (let k = 1; k <= 5; k++) if (joined > 30 * k) {
+      calls.push({ client_id: id, kind: "cross_sell", state: "landed", credited_cents: 60_000 + 25_000 * ((i + k) % 4), issued_at: ago(30 * k + 12), measured: { at: ago(30 * k + 4) } });
+      if (paid) invoices.push({ client_id: id, status: "paid", amount_due: 1000, issued_at: ago(30 * k + 2) });
+    }
     if (paid) invoices.push({ client_id: id, status: "paid", amount_due: 1000, issued_at: ago(2 + i) });
     if (state === "paused") events.push({ id: 100 + i, kind: "self_serve_paused", client_id: id, payload: { resumes_at: new Date(NOW.getTime() + 16 * DAY).toISOString() }, occurred_at: ago(14) });
     inputs.push({ client_id: id, kind: "invoices", updated_at: ago(name === "Hill Country Linen" ? 13 : 2) });
   });
   for (let k = 0; k < 7; k++) events.push({ id: 200 + k, kind: "meet_booked", prospect_id: `p${k}`, occurred_at: ago(k + 1) });
+  events.push(
+    { id: 400, kind: "self_serve_cancel_requested", client_id: clients[5].id, payload: {}, occurred_at: ago(3) },
+    { id: 401, kind: "exit_answer", client_id: clients[5].id, note: "Our busy season is over; we'll come back in March.", payload: {}, occurred_at: ago(3) },
+    { id: 402, kind: "demo_done", prospect_id: "p0", payload: { business: "Blackland Produce", answers: [
+      { question: "How do your buyers order today?", answer: "Texts and voicemails, mostly after nine at night." },
+      { question: "What happens when a regular goes quiet?", answer: "Honestly, I notice a month later." }] }, occurred_at: ago(1.2) },
+    { id: 403, kind: "call_logged", prospect_id: "p5", payload: { business: "Comal Bakery Supply", objection: "We tried an ordering app and our chefs hated it." }, occurred_at: ago(0.8) },
+    { id: 404, kind: "call_logged", prospect_id: "p6", payload: { business: "Llano Feed & Seed", objection: "Send me something in writing first." }, occurred_at: ago(1.8) },
+    { id: 405, kind: "ordering_stuck", client_id: clients[0].id, payload: { step: "Choosing a delivery day" }, occurred_at: ago(2) },
+    { id: 406, kind: "ordering_stuck", client_id: clients[1].id, payload: { step: "Choosing a delivery day" }, occurred_at: ago(2.5) },
+    { id: 407, kind: "ordering_stuck", client_id: clients[3].id, payload: { step: "Signing in" }, occurred_at: ago(4) },
+  );
   for (let k = 0; k < 3; k++) events.push({ id: 300 + k, kind: "demo_done", prospect_id: `p${k}`, occurred_at: ago(k + 0.5) });
   const ids = clients.map((c) => c.id);
   runs.push({ client_id: ids[6], at: ago(0.2), what: "broken" });
@@ -60,13 +81,24 @@ export function inventedRows() {
     { client_id: ids[0], at: ago(0.8), what: "pushed", detail: {} },
     { client_id: ids[4], at: ago(0.9), what: "tap", detail: {} },
   );
-  return { clients, calls, invoices, events, inputs, runs, log, cash: 1_862_400 };
+  const mcp = [0, 0, 0, 3, 3, 1].map((c, k) => ({ client_id: ids[c], at: ago(0.3 + k), method: "tools/call", tool: ["what_changed", "explain_a_call", "list_calls"][k % 3] }));
+  const usage = ids.slice(0, 8).flatMap((id, k) => [
+    { client_id: id, occurred_at: ago(2), service: "anthropic", unit: "input_tokens", quantity: 400_000 + 90_000 * k, item: "claude-opus-5" },
+    { client_id: id, occurred_at: ago(2), service: "anthropic", unit: "output_tokens", quantity: 60_000 + 15_000 * k, item: "claude-opus-5" }]);
+  const time = [[0, 45], [1, 30], [2, 90], [6, 25], [7, 60], [8, 75]].map(([c, m]) => ({ client_id: ids[c], occurred_on: ago(2).slice(0, 10), minutes: m }));
+  const config = { "founder.hourly_rate_usd": { value: 150, basis: "placeholder" }, "rate.anthropic.claude-opus-5.input_usd_per_mtok": { value: 5, basis: "placeholder" },
+    "rate.anthropic.claude-opus-5.output_usd_per_mtok": { value: 25, basis: "placeholder" } };
+  return { clients, calls, invoices, events, inputs, runs, log, mcp, usage, time, config, cash: 1_862_400 };
 }
 
 const SHOTS = [
-  { name: "desktop", width: 1440, height: 1100 },
-  { name: "phone", width: 390, height: 2300, phone: true },
+  { name: "desktop", width: 1440, height: 1500 },
+  { name: "phone", width: 390, height: 2900, phone: true },
   { name: "desktop-viewing", width: 1440, height: 1000, viewing: true },
+  { name: "desktop-money", width: 1440, height: 1250, room: "money" },
+  { name: "desktop-learning", width: 1440, height: 900, room: "learning" },
+  { name: "desktop-activity", width: 1440, height: 1000, room: "activity" },
+  { name: "phone-money", width: 390, height: 2000, phone: true, room: "money" },
 ];
 
 function page(html, s) {
@@ -86,7 +118,9 @@ function browser() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const view = forestView(inventedRows(), { now: NOW });
+  const rows = inventedRows();
+  const view = { ...forestView(rows, { now: NOW }), columns: columnsView(rows, { now: NOW }) };
+  const money = moneyView(rows, { now: NOW }), learning = learningView(rows), log = activityLog(rows);
   const henderson = (await hendersonViews()).live;
   const dir = path.join(tmpdir(), "hubricon-forest");
   mkdirSync(dir, { recursive: true });
@@ -99,7 +133,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const w = s.phone ? s.width - 24 : Math.min(1120, s.width - 72 - 64);
     const html = s.viewing
       ? `<div class="is-viewing">${viewingStrip(henderson.business)}${ownerPage(henderson, { room: "home", width: w, height: Math.round(w * 0.69) })}</div>`
-      : forestPage(view, { width: w, phone: s.phone });
+      : forestPage(view, { width: w, phone: s.phone, room: s.room ?? "forest", money, learning, log });
     const file = path.join(dir, `${s.name}.html`);
     writeFileSync(file, page(html, s));
     if (only) { console.log(file); continue; }
