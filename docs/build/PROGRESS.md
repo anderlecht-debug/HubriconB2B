@@ -2,6 +2,13 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 14 fix · Each call goes out with its own note
+Verified: npm test 1017 pass, 0 fail. lib/agent.test.mjs now holds every queued message to the note written for
+  its own kind; against the old lib/outreach.js it fails ("small_drop is not a reorder reminder"), with the fix it
+  passes. A stale price, a small drop, a costly account and a slow payer each have their own note; a rebate, a
+  supplier's rise or a tool has none, and sendBuyerEmail holds rather than sending nothing in particular
+Next: 14e, The Slow Payer
+
 2026-12-04 · 14d built · The Small Drop, the third distributor course
 Verified: scripts/learn/small-drop.test.mjs 6 pass; npm test 1016 pass, 0 fail, 3 skipped. Eight lessons, each asking
   one question, run Henderson Supply's invented invoice lines, supplier bills and drive times through Hubris's own
