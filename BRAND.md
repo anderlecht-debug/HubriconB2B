@@ -486,9 +486,12 @@ The founder's goal of 27 Nov 2026, in his words (`docs/agents/CONTEXT.md`): "we 
 have a landing page without calendly where they just pay on the spot and get instant set up
 and value." `/start` is that page (`start.html`, `assets/start.js`, `lib/start.js`, and
 `lib/bank.js` for a bank statement). On 29 Nov 2026 the founder made Hubricon the referee of an
-owner's money moves, starting with what he charges and what he pays; /start now reads the
-owner's bank CSV first, his five typed numbers second, and a Shopify or Amazon export third. On
-it, the rules above change in four places, and nowhere else:
+owner's money moves, starting with what he charges and what he pays. Since 4 Dec 2026 (task 10
+fix) /start speaks to a wholesale distributor: it reads his invoice export first and names the
+four columns Hubris reads (the customer, the invoice date, the product and the amount), with a
+bank's CSV and a Shopify or Amazon export each one fold down. The five typed numbers, an A/C
+shop's, are in `archive/start-five-numbers-2026-12-04.html`. On it, the rules above change in
+four places, and nowhere else:
 
 - **The button.** On /start the one button reads **Start my Record →** and opens Stripe's card
   page (`POST /api/checkout`); under it, word for word: *$1,000 a month. Your card is charged once $1,000 is proven on your own numbers. Cancel online.* It does not read "Book your call →"
@@ -497,8 +500,8 @@ it, the rules above change in four places, and nowhere else:
   **Send my Products file →** for Shopify, or **Open my upload page →** for Amazon). Every other
   page's button leads here.
 - **One page, four states, one button each.** A, arrive: the headline, two short lines, one drop
-  zone with the three clicks for the big banks, the five numbers, and a store's export one fold
-  down. B, their numbers: what the file or the typed numbers show, read in this browser and
+  zone, the four columns it reads, and a bank's CSV and a store's export, each one fold down.
+  B, their numbers: what the file shows, read in this browser and
   nothing uploaded, with the calls Hubricon would make first, beside the button and the payment
   line. C, card saved: the files, sent (a bank file only as its dates, descriptions and amounts).
   D, not paid: their numbers and the button again, under one line that says only what the

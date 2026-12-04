@@ -2,6 +2,45 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 10 fix · /start speaks to a distributor, and the minute is measured; task 10 passing
+/start in a distributor's words: the "No file handy? Type five numbers." panel was an A/C shop's (jobs, their
+  prices, how many a month, parts and labor). A distributor's prices live on invoice lines, which five typed numbers
+  cannot stand in for, so the panel and its result block are retired to archive/start-five-numbers-2026-12-04.html
+  and .mjs (README rows added). In its place the first screen names the four columns Hubris reads, Customer, Invoice
+  date, Product and Amount, each with the other headers lib/importer.js takes for it (NEEDED now exported); and a
+  file it cannot read is answered with what it missed plus "Hubris reads four: the customer, the invoice date, the
+  product and the amount." (lib/start.js COLUMNS_LINE). A bank's CSV and a Shopify or Amazon export are each one fold
+  down, worded neutrally ("A bank statement reads here too.", "A Shopify or Amazon export reads here too."). The
+  objections are a distributor's: Fresho, the accounting system and the reps; whether a price change costs an
+  account; whether the invoice file is safe; and $1,000 a month. "Jobs done" became "orders" in the grade line. The
+  start-visual is now Henderson Supply's invented export flowing to its top three finds (scripts/pages-v2.mjs
+  startExample, labelled "An invented example"); how-it-works and data/inputs.json say the invoice export. BRAND.md's
+  /start section says it.
+The minute: measured, on this PC (AMD Ryzen 7 2700, 16 GB, Windows 11, Microsoft Edge headless), with
+  `node scripts/visitor-still.mjs start-timed [--phone]`: the home page opened cold (no cache, a fresh profile,
+  compressed as Vercel sends it), "See my numbers →" pressed, Henderson's invented export dropped on /start, the clock
+  stopped when the stacked total shows; the middle of 3 visits. Measured: 0.62 s unthrottled (0.76 s before this
+  change); 5.22 s on a mid-range phone on 4G, emulated as DevTools' "Slow 4G" with the CPU slowed 4 times at 390 by
+  844 (6.36 s before): landed 2.5 s, /start ready 4.4 s, drop to total 0.8 s. The script's own run does not count the
+  seconds a person takes to find their export. Cut: the tree's code (lib/tree.js, lib/tree_data.js, about 117 KB)
+  loads when a file is dropped, and the figure stays hidden until it is drawn; lib/meet.js takes digits from a new
+  lib/phone.js instead of lib/caller.js (21.6 KB); every module of the first screen is hinted by modulepreload. The
+  first screen's module graph went from 19 files and 441,918 bytes to 13 and 302,358.
+The budget (scripts/start-page.test.mjs, "the minute"): the first screen (the page, its stylesheet, its static module
+  graph and the rate card) measures 582,215 bytes, 156,764 gzipped, in 16 requests; the budget is 640,000 bytes,
+  175,000 gzipped and 18 requests. Estimate, not measured: on Slow 4G that is about 0.8 s on the wire plus three
+  round trips, under 2 seconds to a working page. The test fails if the tree's code or caller.js joins the first
+  screen, or the modulepreload hints stop matching the graph.
+Task 10: section 14's "Done means", apart from the course, is true: the minute above; the $12,000 bar's honest note
+  (10a, 10b); a Meet booked from the caller or the site shows the prospect's name, city and file figures (#110,
+  verified again here: lib/meet_token.test.mjs 5 pass and golden path steps 2, 3 and 8 pass); every figure says where
+  it came from and every invented example is labelled (says-what-it-is passes). Task 10 is marked passing.
+Verified: npm test 1088 tests, 1085 pass, 0 fail, 3 skipped. scripts/says-what-it-is.test.mjs, build-pages,
+  site-blocks and start-page pass; node scripts/build-pages.mjs leaves index.html unchanged. Stills retaken:
+  docs/review/start-desktop.png and start-phone.png (the result of Henderson's drop); State A looked at on a desktop
+  and a narrow screen, and the four columns set four across on a desktop.
+Next: task 16, the tree's motion
+
 2026-12-04 · 7 fix · Every name and figure on the tree reads at a glance on a phone and a laptop; task 7 passing
 Verified: npm test 1081 pass, 0 fail, 3 skipped (lib/tree.test.mjs 2 new, each failing on the code before it: the
   phone's Home named 2 of 8 accounts, "FRESHO · $499/MO" read 10.5px on the home page). The new tests read every text

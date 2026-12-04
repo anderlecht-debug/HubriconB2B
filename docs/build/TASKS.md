@@ -331,11 +331,15 @@ number, only once they said yes to texting. The demo is #demo=<Meet> in the Fore
 screens with the prospect's name and city, under SAMPLE DATA. Its presenter strip and steps are task 10's.
 
 ## 10. Website, See my numbers, booking, demo mode
-Status: failing
+Status: passing
 Spec: sections 14.1 to 14.4
 Checks:
-- [ ] Section 14's "Done means" list is true, apart from the course
-Notes: split into 10a to 10e, booking first because the home page and /start both open it.
+- [x] Section 14's "Done means" list is true, apart from the course
+Notes: split into 10a to 10e, booking first because the home page and /start both open it. The minute, measured
+(2026-12-04, docs/build/PROGRESS.md): landing to the stacked total in 0.62 s unthrottled and 5.22 s on an emulated
+mid-range phone on 4G (`node scripts/visitor-still.mjs start-timed [--phone]`); scripts/start-page.test.mjs holds the
+first screen to a budget of bytes and requests. A Meet booked on a call carries the prospect's file figures (#110).
+The course (task 14) is counted there.
 
 ## 10a. Booking a Meet from the site
 Status: passing
@@ -355,8 +359,9 @@ Checks:
 - [x] The invoice export leads on /start, and its result changes in place as section 14.2 lays it out
 - [x] "Walk me through it" offers today's Meet times; a file under the bar gets no booking offer
 - [x] A drop reaches Hagen at once, with a follow-up message prepared
-Notes: lib/found.js shapes first-run mode's result for the page; the bank, invoice-list, store and five-number
-paths stay as they were, under the invoice export. The drop note to /api/book carries the figures only, and the
+Notes: lib/found.js shapes first-run mode's result for the page; the bank and store paths stay, each one fold down
+under the invoice export and the four columns it reads; the five typed numbers, an A/C shop's, are in archive/ since
+2026-12-04. The drop note to /api/book carries the figures only, and the
 visitor's number only with the box ticked. Hagen's push opens /forest#drop=<event id>, the text prepared there.
 
 ## 10c. Home page

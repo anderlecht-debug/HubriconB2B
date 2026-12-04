@@ -15,11 +15,19 @@
 // confirmation with its invoice as the buyer's inbox would show it.
 // The education shelf (task 14): /learn, The Account Rhythm's cover, its lesson 2 open, its end, its one page, and /learn/archive.
 //   node scripts/visitor-still.mjs [home|home-stop|book|start|order|order-full|order-review|order-done|order-book|order-booked|order-standing|order-standing-done|order-standing-new|order-standing-stop|order-invoice|learn|course|course-late|course-end|course-card|archive]   (needs Edge or Chrome installed)
+// The minute (section 14's "Done means": "From landing to their own stacked total in under a minute"), timed in a real
+// browser: the home page opened cold, "See my numbers →" pressed, Henderson Supply's invented export dropped on /start,
+// and the clock stopped when the stacked total shows. The pages are served as they are, compressed as Vercel sends them.
+//   node scripts/visitor-still.mjs start-timed [--phone] [--runs=3]
+//     --phone  a mid-range phone on 4G, emulated: DevTools' "Slow 4G" (1.6 Mbps down, 750 kbps up, 150 ms round
+//              trip), the CPU slowed 4 times, and a 390 by 844 screen
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { existsSync, mkdirSync } from "node:fs";
-import { execFile } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
+import { gzipSync } from "node:zlib";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -183,11 +191,24 @@ async function invoiceStill(w) {
     + `<div style="background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:20px 18px">${m.html}</div></div></body></html>`;
 }
 
-export function serve() {
+/**
+ * The repo on a local port. `plain`: every page as it is, with no visitor's lines added, "/" as the home page and
+ * "/start" as start.html, as Vercel serves them, and every answer gzipped when the browser asks, as Vercel sends it.
+ */
+export function serve({ plain = false } = {}) {
   let rig = null;
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     const p = decodeURIComponent(url.pathname);
+    if (plain) {
+      const file = path.join(root, p === "/" ? "index.html" : path.extname(p) ? p : `${p}.html`);
+      if (!file.startsWith(root) || !existsSync(file)) { res.writeHead(404); return res.end(); }
+      let body = await readFile(file);
+      const head = { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream", "cache-control": "no-store" };
+      if (/\bgzip\b/.test(req.headers["accept-encoding"] ?? "")) { body = gzipSync(body); head["content-encoding"] = "gzip"; }
+      res.writeHead(200, head);
+      return res.end(body);
+    }
     if (p === "/api/order") {
       rig ??= await orderRig();
       const body = await new Promise((ok) => { let b = ""; req.on("data", (c) => { b += c; }); req.on("end", () => ok(b)); });
@@ -245,13 +266,119 @@ export async function narrowRules(w, sheets = ["assets/hubricon.css", "assets/le
   return out;
 }
 
+/** A page in a headless browser, over the DevTools protocol: send a command, wait for an event. */
+function devtools(url) {
+  const ws = new WebSocket(url);
+  let next = 0;
+  const waiting = new Map(), listeners = new Set();
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && waiting.has(m.id)) {
+      const { ok, no } = waiting.get(m.id);
+      waiting.delete(m.id);
+      return m.error ? no(new Error(`${m.error.message}`)) : ok(m.result);
+    }
+    for (const l of [...listeners]) l(m);
+  };
+  return {
+    open: new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; }),
+    send: (method, params = {}) => new Promise((ok, no) => { const id = ++next; waiting.set(id, { ok, no }); ws.send(JSON.stringify({ id, method, params })); }),
+    once: (method) => new Promise((ok) => { const l = (m) => { if (m.method === method) { listeners.delete(l); ok(m.params); } }; listeners.add(l); }),
+    close: () => ws.close(),
+  };
+}
+
+/** What the page runs once /start is ready: the visitor's file dropped, and the clock read when the total shows. */
+const DROP_AND_TIME = `(async () => {
+  // the visitor's file is on their own device: it is fetched here before the clock starts
+  const text = await (await fetch(${JSON.stringify(FILE)})).text();
+  const dt = new DataTransfer(); dt.items.add(new File([text], "invoices.csv", { type: "text/csv" }));
+  const $ = (id) => document.getElementById(id);
+  const until = (done, t, cap = 60000) => new Promise((ok) => { const tick = () => (done() ? ok(performance.now() - t) : performance.now() - t > cap ? ok(null) : setTimeout(tick, 4)); tick(); });
+  const t = performance.now();
+  $("drop-file").files = dt.files;
+  $("drop-file").dispatchEvent(new Event("change"));
+  const total = await until(() => !$("found").hidden && $("found-total").textContent !== "", t);
+  const tree = await until(() => !$("found-tree").closest("figure").hidden, t);
+  return { total, tree, says: $("found-total").textContent };
+})()`;
+
+/** One cold visit, timed: a fresh browser profile, the home page, the main button, the drop, the total. */
+async function timedVisit(exe, base, { phone = false } = {}) {
+  const profile = mkdtempSync(path.join(os.tmpdir(), "hubricon-minute-"));
+  const chrome = spawn(exe, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--remote-debugging-port=0",
+    `--user-data-dir=${profile}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  try {
+    const browserWs = await new Promise((ok, no) => {
+      let err = "";
+      chrome.stderr.on("data", (d) => { err += d; const m = err.match(/DevTools listening on (ws:\/\/\S+)/); if (m) ok(m[1]); });
+      chrome.on("exit", () => no(new Error(`the browser stopped: ${err.slice(0, 300)}`)));
+    });
+    const port = new URL(browserWs).port;
+    const pageWs = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page").webSocketDebuggerUrl;
+    const page = devtools(pageWs);
+    await page.open;
+    for (const m of ["Page.enable", "Runtime.enable", "Network.enable"]) await page.send(m);
+    await page.send("Network.setCacheDisabled", { cacheDisabled: true });
+    if (phone) {
+      await page.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 });
+      await page.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
+    }
+    const t0 = performance.now();
+    const home = page.once("Page.loadEventFired");
+    await page.send("Page.navigate", { url: `${base}/` });
+    await home;
+    const landed = performance.now() - t0;
+    // "See my numbers →", pressed the moment the home page has loaded; /start is ready when its script has run
+    const ready = page.once("Page.domContentEventFired");
+    await page.send("Runtime.evaluate", { expression: `document.querySelector('a[data-cta="hero"][href="/start"]').click()` });
+    await ready;
+    const started = performance.now() - t0;
+    const r = (await page.send("Runtime.evaluate", { expression: DROP_AND_TIME, awaitPromise: true, returnByValue: true })).result.value;
+    page.close();
+    const b = devtools(browserWs);
+    await b.open;
+    await b.send("Browser.close").catch(() => {});
+    b.close();
+    if (r.total == null) throw new Error("the stacked total never showed");
+    return { landed, started, dropToTotal: r.total, dropToTree: r.tree, total: started + r.total, says: r.says };
+  } finally {
+    chrome.kill();
+    await new Promise((ok) => setTimeout(ok, 300));
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 5 }); } catch {}
+  }
+}
+
+/** The minute, timed `runs` times: each visit's seconds, and the middle one. */
+export async function timeTheMinute({ phone = false, runs = 3 } = {}) {
+  const exe = browser();
+  if (!exe) throw new Error("visitor-still: no Chrome or Edge found.");
+  const server = await serve({ plain: true });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const visits = [];
+  try {
+    for (let i = 0; i < runs; i++) visits.push(await timedVisit(exe, base, { phone }));
+  } finally { server.close(); }
+  const s = (ms) => (ms / 1000).toFixed(2);
+  for (const [i, v] of visits.entries()) {
+    console.log(`visit ${i + 1}: landed ${s(v.landed)} s · /start ready ${s(v.started)} s · drop to total ${s(v.dropToTotal)} s (tree ${s(v.dropToTree)} s) · landing to total ${s(v.total)} s · ${v.says}`);
+  }
+  const mid = [...visits].sort((a, b) => a.total - b.total)[Math.floor(visits.length / 2)];
+  console.log(`${phone ? "a mid-range phone on 4G, emulated" : "this machine, unthrottled"}: landing to their stacked total in ${s(mid.total)} s (the middle of ${visits.length} cold visits)`);
+  return { visits, middle: mid };
+}
+
 export function browser() {
   const tries = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"];
   return tries.find((p) => existsSync(p)) ?? null;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.argv[2] === "start-timed") {
+  const runs = Number(process.argv.find((a) => a.startsWith("--runs="))?.slice(7)) || 3;
+  await timeTheMinute({ phone: process.argv.includes("--phone"), runs });
+} else if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const exe = browser();
   if (!exe) { console.error("visitor-still: no Chrome or Edge found."); process.exit(1); }
   const only = process.argv[2];
