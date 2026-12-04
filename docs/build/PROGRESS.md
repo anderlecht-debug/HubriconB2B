@@ -2,6 +2,13 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-04 · 14 fix · Buyer emails meet their own move's house rules; phone stills show the phone's own bar
+Verified: npm test passes. lib/attack.test.mjs: a 6% price note waits for a yes, a price note to a top account needs
+  the heads-up, a price note still counts against one message a week, and each subject says what the note is about.
+  The phone stills now show the bar a phone shows (the wordmark, See my numbers and the menu); Sign in over the
+  wordmark was the still harness, not the site. All visitor stills re-taken
+Next: 14f, The Forgotten Rebate
+
 2026-12-04 · 14e built · The Slow Payer, the fourth distributor course
 Verified: scripts/learn/slow-payer.test.mjs 6 pass; npm test 1025 pass, 0 fail, 3 skipped. Eight lessons, each asking
   one question, run Henderson Supply's invented invoices (their due and paid dates) through Hubris's own slow-payer
