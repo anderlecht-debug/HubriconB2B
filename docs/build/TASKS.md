@@ -234,11 +234,25 @@ Checks:
 Notes: buyers booking from their ordering link, and telling both sides, are task 15. The table is
 `owner_bookings` (written, not applied).
 
-## 7g. Ask Hubris, push, and the portal retired
-Status: failing
-Spec: sections 10.3 (Ask Hubris), 10 (push)
+## 7g. Ask Hubris
+Status: passing
+Spec: section 10.3 (Ask Hubris)
 Checks:
-- [ ] Ask Hubris answers from the owner's own files, naming the lines; a win arrives as a push with its rosette; portal.html moves to archive/ with its tests
+- [x] Ask Hubris answers from the owner's own files, naming the file and lines behind every figure, under every room; a question the files cannot answer is said plainly
+Notes: split on 2026-12-04 into 7g (Ask Hubris), 7g-2 (push) and 7g-3 (the portal retired), one piece a
+pull request.
+
+## 7g-2. Push
+Status: failing
+Spec: sections 7 (who hears what), 10 (push)
+Checks:
+- [ ] A win reaches the owner as a push carrying its rosette; every push is also a feed line, and an owner with no push subscription gets it by email
+
+## 7g-3. The portal retired
+Status: failing
+Spec: section 10
+Checks:
+- [ ] portal.html moves to archive/ with its tests (scripts/portal.test.mjs, scripts/client-surfaces.test.mjs), and /portal leads to /app
 
 ## 8. The Forest
 Status: failing

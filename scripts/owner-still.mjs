@@ -19,7 +19,8 @@ import { readStatement } from "../lib/bank.js";
 import { handleArrival, runAgent } from "../lib/agent.js";
 import { memoryStore } from "../lib/agent_store.js";
 import { ownerView } from "../lib/owner.js";
-import { ownerPage } from "../lib/owner_page.js";
+import { askAnswer, ownerPage } from "../lib/owner_page.js";
+import { askHubris } from "../lib/owner_ask.js";
 import { planView } from "../lib/owner_wiring.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -82,7 +83,11 @@ export async function hendersonViews() {
   const wiring = stale;
   // The Audience early on December 1, before the first delivery: today's stone on its strip (task 7f-2)
   const audience = await view(new Date("2026-12-01T11:00:00Z"));
-  return { audience, live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
+  // Ask Hubris on Home: the slipping account asked about by name (task 7g)
+  const question = "Why did Acme order less this month?";
+  const asked = { question, ...askHubris({ question, inputs: await store.inputs("h"), calls: await store.calls("h"), tree: live.tree, now: T0 }) };
+  const ask = { ...live, asked };
+  return { ask, audience, live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
 }
 
 export const SHOTS = [
@@ -98,6 +103,8 @@ export const SHOTS = [
   { name: "phone-verdict", state: "verdict", room: "verdict", width: 390, height: 2600, phone: true },
   { name: "desktop-audience", state: "audience", room: "audience", width: 1440, height: 1000, openBooking: "made-up-1" },
   { name: "phone-audience", state: "audience", room: "audience", width: 390, height: 1450, phone: true },
+  { name: "desktop-ask", state: "ask", width: 1440, height: 1100 },
+  { name: "phone-ask", state: "ask", width: 390, height: 1000, phone: true },
   { name: "desktop-wiring", state: "wiring", room: "wiring", width: 1440, height: 1250, plan: true },
   { name: "phone-wiring", state: "wiring", room: "wiring", width: 390, height: 2300, phone: true, plan: true },
 ];
@@ -124,6 +131,13 @@ function openedBooking(html, id) {
     .replace(`class="au-stone" data-booking="${id}"`, `class="au-stone is-lit" data-booking="${id}"`);
 }
 
+/** A still with Ask Hubris's panel open on an answer, as asking leaves it. */
+function withAnswer(html, asked) {
+  if (!asked) return html;
+  return html.replace('<section class="ask-panel" data-ask-panel hidden aria-live="polite"></section>', `<section class="ask-panel" data-ask-panel aria-live="polite">${askAnswer(asked)}</section>`)
+    .replace('placeholder="Ask Hubris about your business">', `placeholder="Ask Hubris about your business" value="${asked.question}">`);
+}
+
 function page(view, s) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
   const rail = view.state === "setup" ? 0 : 72;   // setup has no rail yet
@@ -131,8 +145,8 @@ function page(view, s) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner app · ${s.name}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail{right:auto;width:${s.width}px}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
-${openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined }), s.open), s.openBooking)}
+<link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail,.ask{right:auto;width:${s.width}px}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
+${withAnswer(openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined }), s.open), s.openBooking), view.asked)}
 </body></html>`;
 }
 
