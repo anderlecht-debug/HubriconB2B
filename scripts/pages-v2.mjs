@@ -206,8 +206,11 @@ const pitchHtml = () => `${esc(HOME.pitch.before)}<span class="money">${esc(HOME
 /** The line under it: nothing until the first proven dollars reach the amount the card waits for. */
 export const promise = (offer = json("data/offer.json")) => `You pay nothing until we've made you ${usd(offer.proven_to_charge_usd)}.`;
 
-// The tree as the build draws it: the whole of it, at the far level, the size of the page's widest column
-export const TREE = { width: 1200, height: 820 };
+// The tree as the build draws it: the whole of it, at the far level, the size of the page's widest column.
+// screen is the frame it is shown in on a 1120px laptop (the page's measure less its gutters and the
+// frame's border), so every name and figure is sized for the screen; assets/home-tree.js redraws it for
+// the frame it finds
+export const TREE = { width: 1200, height: 820, screen: 1054 };
 const MONTH_DAY = (iso) => `${MON[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 // what a tool still paid for does, in the plain words the stop uses (scripts/fixtures/henderson/make.mjs tools)
@@ -250,7 +253,7 @@ export function homeTree(demo = json("assets/demo-henderson.json")) {
       <h2 id="tree-h">${esc(HOME.treeHead)}</h2>
       <p class="lede">${esc(HOME.treeLine)}</p>
     </div>
-    <figure class="ht" data-home-tree data-w="${TREE.width}" data-h="${TREE.height}">
+    <figure class="ht" data-home-tree data-w="${TREE.width}" data-h="${TREE.height}" data-screen="${TREE.screen}">
       <div class="ht-frame">
         <div class="ht-svg" data-ht-svg aria-live="polite">${drawTapestry(t, { level: "far", ...TREE })}</div>
         ${treeList(t)}

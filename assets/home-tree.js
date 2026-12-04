@@ -1,6 +1,7 @@
 // The home page's live sample tree (docs/build/SPEC.md section 14.1): Henderson Supply, an invented example.
 // The HTML already holds the whole tree, finished, drawn at build time from assets/demo-henderson.json; this
-// file only moves the camera. On a phone it redraws the whole tree at the phone's width; at a stop it draws
+// file only moves the camera. It redraws the whole tree for the frame it is shown in (a phone's at the frame's
+// own width), so every name and figure is sized for the screen (lib/tree.js screen); at a stop it draws
 // the close level once (lib/tree.js) and glides between the branch or root each stop names, by its viewBox.
 // Asked for less motion, it cuts instead of gliding. Nothing here sends anything anywhere.
 import { CLOSE_ZOOM, drawTapestry, focusOn } from "/lib/tree.js";
@@ -10,9 +11,13 @@ if (fig) {
   const box = fig.querySelector("[data-ht-svg]");
   const stops = [...fig.querySelectorAll("[data-stop]")];
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DESK = { width: Number(fig.dataset.w), height: Number(fig.dataset.h), phone: false };
-  const PHONE = { width: 390, height: 560, phone: true };
-  const sizeNow = () => (innerWidth <= 640 ? PHONE : DESK);
+  const DESK = { width: Number(fig.dataset.w), height: Number(fig.dataset.h), phone: false, screen: Number(fig.dataset.screen) };
+  // a phone draws the tree at its frame's width, 390 by 560 in shape; a desktop at the build's size, told the frame's width
+  const sizeNow = () => {
+    const w = Math.round(box.clientWidth) || DESK.screen;
+    return innerWidth <= 640 ? { width: w, height: Math.round((w * 560) / 390), phone: true, screen: w } : { ...DESK, screen: w };
+  };
+  const same = (a, b) => a.width === b.width && a.height === b.height && a.screen === b.screen;
   let tree = null, size = DESK, shown = "far", close = null, glide = 0;
   const treeNow = () => (tree ??= fetch("/assets/demo-henderson.json").then((r) => r.json()).then((d) => d.tree));
 
@@ -61,14 +66,17 @@ if (fig) {
       try { await (btn.dataset.stop ? goTo(btn.dataset.stop) : whole()); } catch { /* the finished tree stays */ }
     });
   }
-  // a phone gets the tree drawn for its width; a window that crosses the line starts again from the whole tree
+  // the tree is redrawn for the frame's width; a window that crosses the phone line starts again from the whole tree
   const fit = async () => {
     const s = sizeNow();
-    if (s === size) return;
+    if (same(s, size)) return;
+    const crossed = s.phone !== size.phone;
     size = s;
     close = null;
-    press(stops[0]);
-    try { await whole(); } catch { size = DESK; }
+    const at = stops.find((b) => b.getAttribute("aria-pressed") === "true");
+    try {
+      if (crossed || !at?.dataset.stop) { press(stops[0]); await whole(); } else { shown = "far"; await goTo(at.dataset.stop); }
+    } catch { size = DESK; }
   };
   fit();
   addEventListener("resize", () => { clearTimeout(fit.t); fit.t = setTimeout(fit, 200); });

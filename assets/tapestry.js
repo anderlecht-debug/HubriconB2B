@@ -152,12 +152,16 @@ export function banner(cx, y, w, hgt, { notch = false } = {}) {
     + `<path d="${curl(x0, -1)}${curl(x1, 1)}" ${stroke(LINE.fine)}/>`;
 }
 
-/** The title scroll: the business name in display capitals, and the span of its records under it. */
-export function titleScroll(cx, y, name, sub, { size = 22 } = {}) {
-  const w = Math.max(name.length * size * 0.72, sub.length * size * 0.45) + size * 2.2, hgt = size * 2.6;
+/**
+ * The title scroll: the business name in display capitals, and the span of its records under it.
+ * `sub` is the span's size; by default it keeps its old share of the name's (0.42), and a small
+ * scroll passes a larger one so the span still reads.
+ */
+export function titleScroll(cx, y, name, sub, { size = 22, sub: ss = size * 0.42 } = {}) {
+  const w = Math.max(name.length * size * 0.72, sub.length * ss * 1.07) + size * 2.2, hgt = Math.max(size * 2.6, 2 * (size * 0.45 + ss * 1.25));
   return `<g class="tp-title">${banner(cx, y, w, hgt)}`
     + `<text x="${f(cx)}" y="${f(y - size * 0.05)}" text-anchor="middle" font-family="var(--font-display)" font-size="${f(size)}" letter-spacing="${f(size * 0.08)}" fill="${INK}">${esc(name.toUpperCase())}</text>`
-    + `<text x="${f(cx)}" y="${f(y + size * 0.85)}" text-anchor="middle" font-family="var(--font-mono)" font-size="${f(size * 0.42)}" letter-spacing="${f(size * 0.08)}" fill="var(--ink-3, #636b7a)">${esc(sub)}</text></g>`;
+    + `<text x="${f(cx)}" y="${f(y + size * 0.45 + ss * 0.95)}" text-anchor="middle" font-family="var(--font-mono)" font-size="${f(ss)}" letter-spacing="${f(ss * 0.19)}" fill="var(--ink-3, #636b7a)">${esc(sub)}</text></g>`;
 }
 
 export const MOTTO = "BOLD ENOUGH TO SAY IT FIRST";
