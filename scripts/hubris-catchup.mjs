@@ -9,6 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 import { runAll } from "../lib/agent.js";
 import { supabaseStore } from "../lib/agent_store.js";
 import { deliverPushes } from "../lib/owner_push.js";
+import { deliverOrders } from "../lib/order_mail.js";
 import { deliverToHagen, supabaseFounderStore } from "../lib/founder_push.js";
 
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
@@ -27,6 +28,9 @@ console.log(`${res.ran} client(s) run, ${res.failed.length} failed.`);
 // every push nobody has had yet, from these runs or ones that couldn't go out before (lib/owner_push.js)
 const sent = await deliverPushes({ store, env: process.env });
 console.log(`Alerts: ${sent.pushed} pushed, ${sent.emailed} by email, ${sent.waiting} still waiting.`);
+// every ordering-page order whose email to the distributor couldn't go when it was placed (lib/order_mail.js)
+const orders = await deliverOrders({ store, env: process.env });
+console.log(`Order emails: ${orders.emailed} sent, ${orders.waiting} still waiting.`);
 // Hagen's own (lib/founder_push.js): a Meet booked, a card saved, a first $1,000, a broken run, the
 // ordering fallback, a pause or a cancel, from the last two days, each sent once
 try {

@@ -2792,3 +2792,63 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .ht-stop[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); background: var(--paper-2); }
 .ht-stop .mono-n { font-size: 10px; }
 @media (min-width: 760px) { .ht-stops { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------------------------------------------------------------------------------------------------
+   The buyer ordering page (/order, docs/build/SPEC.md section 11, task 11b): one column on a phone 390px
+   wide, the distributor's name large, the reorder on the first screen, tap targets of 44px and more.
+   Built by lib/order_page.js. No photographs, no menu; the seal mark small at the foot.
+   --------------------------------------------------------------------------------------------------- */
+.or-body { background: var(--paper); color: var(--ink); font-family: var(--font); margin: 0; }
+.or { max-width: 480px; margin: 0 auto; padding: 0 var(--s-4) var(--s-5); }
+.or-loading { padding-top: var(--s-8); color: var(--ink-3); text-align: center; }
+.or-head { min-height: 96px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-block: var(--s-4) var(--s-3); }
+.or-biz { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-display-s); letter-spacing: var(--track-serif); line-height: 1.05; margin: 0; }
+.or-for, .or-tag, .or-number { font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: var(--track-mono); color: var(--ink-3); margin: var(--s-2) 0 0; font-weight: var(--regular); }
+.or-main { display: flex; flex-direction: column; gap: var(--s-4); }
+.or-repeat, .or-review { background: var(--paper-3); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); }
+.or-repeat .or-tag, .or-review .or-tag { margin: 0; }
+.or-lines { list-style: none; margin: 0; padding: 0; }
+.or-lines li { display: flex; justify-content: space-between; gap: var(--s-3); padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: var(--t-16); }
+.or-lines li:last-child { border-bottom: 0; }
+.or-q { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); }
+.or-more { align-self: flex-start; background: none; border: 0; padding: var(--s-2) 0; min-height: 44px; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+.or-total { font-family: var(--font-display); font-size: var(--t-display-s); letter-spacing: var(--track-serif); line-height: 1.1; margin: var(--s-2) 0 0; font-variant-numeric: tabular-nums; }
+.or-when { margin: 0; color: var(--ink-2); }
+.or-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: var(--s-2); border: 0; border-radius: var(--radius);
+  background: var(--ink); color: var(--paper); font: inherit; font-size: var(--t-18); font-weight: var(--strong); cursor: pointer; text-decoration: none; }
+.or-go[disabled] { opacity: 0.6; cursor: default; }
+.or-back { min-height: 44px; background: none; border: 0; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+.or-suggest { background: var(--paper-2); border-radius: var(--radius); padding: var(--s-3) var(--s-4); margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.or-suggest-p { color: var(--ink-2); }
+.or-add { margin-left: auto; min-height: 44px; min-width: 64px; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--paper-3); font: inherit; font-weight: var(--strong); cursor: pointer; }
+.or-added { margin-left: auto; font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: var(--track-mono); color: var(--ink-3); }
+.or-usuals h2 { margin: var(--s-3) 0 var(--s-2); }
+.or-search { width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); font: inherit; margin-bottom: var(--s-2); }
+.or-list { list-style: none; margin: 0; padding: 0; }
+.or-usual { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); border-bottom: 1px solid var(--rule); }
+.or-u-name { display: flex; flex-direction: column; gap: 2px; }
+.or-u-price { font-size: var(--t-14); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.or-step { display: flex; align-items: center; gap: var(--s-1); }
+.or-pm { width: 44px; height: 44px; border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); font-size: var(--t-24); line-height: 1; color: var(--ink); cursor: pointer; }
+.or-pm[disabled] { color: var(--ink-4); cursor: default; }
+.or-n { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; font-weight: var(--strong); }
+.or-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom)); background: var(--paper-3); border-top: 1px solid var(--rule-2); }
+.or-bar-go { min-height: 48px; padding: 0 var(--s-4); border: 0; border-radius: var(--radius); background: var(--ink); color: var(--paper); font: inherit; font-weight: var(--strong); cursor: pointer; }
+.has-bar .or { padding-bottom: 96px; }
+.or-note { display: flex; flex-direction: column; gap: var(--s-1); margin-top: var(--s-2); font-size: var(--t-14); color: var(--ink-3); }
+.or-note textarea { font: inherit; font-size: var(--t-16); color: var(--ink); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: var(--s-2) var(--s-3); resize: vertical; }
+.or-asks { border-left: var(--line-step) solid var(--ink); padding-left: var(--s-3); margin-top: var(--s-2); }
+.or-asks p { margin: 0 0 var(--s-2); font-weight: var(--strong); }
+.or-ask-do { display: flex; flex-direction: column; gap: var(--s-1); }
+.or-say { margin: 0; color: var(--ink-2); }
+.or-done { align-items: center; text-align: center; padding-top: var(--s-8); }
+.or-tick { font-size: 96px; line-height: 1; margin: 0; color: var(--ink); }
+.or-done-h { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-display-s); letter-spacing: var(--track-serif); margin: 0; }
+.or-done-when { font-size: var(--t-20); margin: 0; }
+.or-change { color: var(--ink-2); margin: var(--s-4) 0 0; }
+.or-change a { color: var(--ink); }
+.or-call { max-width: 320px; }
+.or-foot { display: flex; justify-content: center; padding-top: var(--s-7); }
+.or-seal { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: var(--track-mono); color: var(--ink-4); }
+.or-seal svg { width: 16px; height: 16px; }

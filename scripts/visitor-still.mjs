@@ -5,7 +5,10 @@
 // after dropping the same file (what the invoices show), on a desktop and a phone. The repo is
 // served on a local port for the length of the shots; each page is the page itself, with a few lines added
 // that do what a visitor would. /start's note to Hagen finds no /api/book here, and says nothing of it.
-//   node scripts/visitor-still.mjs [home|home-stop|book|start]        (needs Edge or Chrome installed)
+// The buyer ordering page (task 11b) is Joe's Diner's link at Henderson Supply, served by the real route over a
+// memory store of the invented files, at 6 a.m. on Monday 30 November: as it opens, the whole page, review
+// after "Repeat last order", and done after "Confirm order".
+//   node scripts/visitor-still.mjs [home|home-stop|book|start|order|order-full|order-review|order-done]   (needs Edge or Chrome installed)
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, mkdirSync } from "node:fs";
@@ -29,6 +32,11 @@ setTimeout(() => document.getElementById("tree").scrollIntoView(), 2500);` },
   book: { file: "book.html", visitor: `${drop("#bk-file")}
 setTimeout(() => [...document.querySelectorAll(".au-stone")].at(-1)?.dispatchEvent(new MouseEvent("click", { bubbles: true })), 300);` },
   start: { file: "start.html", visitor: drop("#drop-file") },
+  order: { file: "order.html", visitor: "", order: true },
+  "order-full": { file: "order.html", visitor: "", order: true },
+  "order-review": { file: "order.html", order: true, visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);` },
+  "order-done": { file: "order.html", order: true, visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);
+setTimeout(() => document.querySelector("[data-confirm]").click(), 900);` },
 };
 export const SHOTS = [
   { page: "home", name: "desktop", width: 1440, height: 2400 },
@@ -39,17 +47,49 @@ export const SHOTS = [
   { page: "book", name: "phone", width: 390, height: 3000 },
   { page: "start", name: "desktop", width: 1440, height: 3000 },
   { page: "start", name: "phone", width: 390, height: 4200 },
+  { page: "order", name: "phone", width: 390, height: 844 },
+  { page: "order-full", name: "phone", width: 390, height: 1500 },
+  { page: "order-review", name: "phone", width: 390, height: 1100 },
+  { page: "order-done", name: "phone", width: 390, height: 844 },
 ];
 
+/** Joe's Diner's ordering page on Henderson Supply's invented files: the real route over a memory store. */
+async function orderRig() {
+  const { importInvoices } = await import("../lib/importer.js");
+  const { memoryStore } = await import("../lib/agent_store.js");
+  const { handleOrder } = await import("../lib/order_route.js");
+  const { orderToken } = await import("../lib/order_link.js");
+  const fx = (f) => readFile(path.join(root, "scripts", "fixtures", "henderson", f), "utf8");
+  const rows = importInvoices(await fx("MADE-UP-henderson-invoice-lines.csv")).rows;
+  const setup = { ...JSON.parse(await fx("MADE-UP-henderson-setup.json")), phone: "214-555-0100",
+    ordering: { since: "2026-11-02", days: [1, 4], cutoff: "14:00", buyers: { "Joe's Diner": { v: 1 } } } };
+  const store = memoryStore({ clients: { hs: { setup, invoices: { rows } } } });
+  const secret = "still-frames-only";
+  const token = orderToken(secret, { clientId: "hs", account: "Joe's Diner", business: "Henderson Supply", phone: "214-555-0100" });
+  const deps = { env: { ORDER_LINK_SECRET: secret }, makeStore: () => store, now: () => new Date("2026-11-30T12:00:00Z") };
+  return { token, answer: (req) => handleOrder(req, deps) };
+}
+
 export function serve() {
+  let rig = null;
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     const p = decodeURIComponent(url.pathname);
+    if (p === "/api/order") {
+      rig ??= await orderRig();
+      const body = await new Promise((ok) => { let b = ""; req.on("data", (c) => { b += c; }); req.on("end", () => ok(b)); });
+      const answer = await rig.answer(new Request("http://x/api/order", { method: "POST", body }));
+      res.writeHead(answer.status, { "content-type": "application/json" });
+      return res.end(await answer.text());
+    }
     const pg = PAGES[p.replace(/^\/|\.html$/g, "")];
     if (pg) {
       // headless Chrome keeps a window at least ~500px wide, so a phone shot pins the page to its width
       const w = Number(url.searchParams.get("w"));
-      const pin = w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }</style>` : "";
+      if (pg.order) rig ??= await orderRig();
+      // the buyer's link sits after the "#", as it does on a phone
+      const hash = pg.order ? `<script>history.replaceState(null, "", "#${rig.token}");</script>` : "";
+      const pin = (w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }</style>` : "") + hash;
       const html = (await readFile(path.join(root, pg.file), "utf8")).replace("</head>", `${pin}</head>`)
         .replace("</body>", `<script type="module">\n${pg.visitor}\n</script>\n</body>`);
       res.writeHead(200, { "content-type": "text/html" });
