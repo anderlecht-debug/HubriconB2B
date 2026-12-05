@@ -249,6 +249,22 @@ def test_a_lead_whose_kind_has_no_competitor_waits_and_is_matched_later():
     assert report["added"] == 1
 
 
+def test_a_waiting_lead_keeps_its_number_so_two_leads_never_share_one():
+    # the table holds one lead per number (call_leads_phone): a business read on a later night with the
+    # waiting lead's number is a duplicate, and the waiting lead is the one matched
+    lone = {"source_key": "a", "business": "Frio Ice", "category": "ice", "domain": "frioice.com", "fact": "delivers to its customers",
+            "metro": "testville", "qualified": False, "out_reason": WAITING, "phone": "2145550000", "status": "new"}
+    store = MemoryStore(rows=[lone])
+    assert "2145550000" in store.known("testville")["phones"]
+    web = FakeWeb({"https://gulfcoastice.com/": "<h1>Gulf Coast Ice</h1><p>Packaged ice delivery, wholesale. Testville, TX. "
+                                                "Order online. <a href='tel:2145550000'>Call</a></p>"})
+    twin = {"source": "dir:x", "source_key": "dir:x:2", "name": "Gulf Coast Ice", "city": "Testville", "website": "https://gulfcoastice.com/"}
+    refill(store, METRO, [("dir", lambda cur: ([twin], None, True))], web.get, resolve=web.resolves, now=NOW, log=lambda *_: None)
+    leads = [r for r in store.rows.values() if r.get("qualified")]
+    assert len({r["phone"] for r in leads}) == len(leads)
+    assert store.rows["dir:x:2"]["out_reason"] == "a duplicate of a business already read"
+
+
 def test_the_biggest_local_competitor_is_chosen_and_an_app_breaks_a_tie():
     lead = {"source_key": "x", "business": "Brazos Produce", "category": "produce", "domain": "brazosproduce.com"}
     pool = [lead,
