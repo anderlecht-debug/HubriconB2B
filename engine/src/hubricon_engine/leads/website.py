@@ -18,6 +18,7 @@ from __future__ import annotations
 import html as htmlmod
 import re
 import socket
+import time
 import urllib.parse
 
 from .criteria import APPS
@@ -49,6 +50,30 @@ def resolves(host: str) -> bool:
         return True
     except OSError:
         return False
+
+
+# hosts that are up whenever the internet is: the state's open-data server the list comes from, and a
+# public resolver reached by its address, so the check needs no name lookup of its own
+SENTINELS = (("data.texas.gov", 443), ("1.1.1.1", 443))
+
+
+_last_up = [float("-inf")]
+UP_FOR_S = 3.0   # a yes holds this long, so a night asks at most every few seconds; a no is never kept
+
+
+def online(timeout: float = 4.0, clock=time.monotonic) -> bool:
+    """Whether this machine reaches the internet at all. With the network down every domain fails to
+    resolve, which looks exactly like a business with no website (Windows gives both the same error)."""
+    if clock() - _last_up[0] < UP_FOR_S:
+        return True
+    for host, port in SENTINELS:
+        try:
+            socket.create_connection((host, port), timeout=timeout).close()
+            _last_up[0] = clock()
+            return True
+        except OSError:
+            continue
+    return False
 
 
 def tokens(name: str) -> list[str]:

@@ -4117,7 +4117,7 @@ def cmd_teardown(args):
 def cmd_leads(args):
     """Hagen's call list (docs/build/SPEC.md section 13.1): the nightly refill and the buffer in days.
 
-    Sources, in order: the Texas Comptroller's sales-tax permit holders (free, no key); directory CSVs
+    Sources, in order: the Texas Comptroller's sales-tax permit holders, wholesalers and makers (free, no key); directory CSVs
     in LEADS_DIRECTORY_DIR; the Google Places API when GOOGLE_PLACES_API_KEY is set, at most
     PLACES_DAILY_CALLS searches a night (default 30, inside Google's free monthly allowance). Nothing
     here contacts anyone: it reads public listings and the businesses' own websites.
@@ -4126,6 +4126,7 @@ def cmd_leads(args):
 
     from .leads import refill as refillmod
     from .leads.metros import metros as metros_of
+    from .leads.website import online
     from .leads.store import MemoryStore, SupabaseStore
     from .sourcing.fetch import plain_fetcher
 
@@ -4145,7 +4146,7 @@ def cmd_leads(args):
     places_calls = int(os.environ.get("PLACES_DAILY_CALLS") or "30")
     reports = refillmod.refill_metros(
         store, ms, lambda m: _lead_sources(m, places_key, places_calls), fetcher.get,
-        want=args.want, deadline_s=args.minutes * 60, workers=32)
+        want=args.want, deadline_s=args.minutes * 60, workers=32, online=online)
     print(json.dumps(reports[0] if len(reports) == 1 else reports, indent=2))
     total = sum(store.buffer(m["key"]) for m in ms)
     days = round(total / refillmod.PER_DAY, 1)
@@ -4155,7 +4156,8 @@ def cmd_leads(args):
 
 
 def _lead_sources(m: dict, places_key: str | None, places_calls: int) -> list:
-    """One metro's sources, in the order the night reads them: saved directories, the state's permits, Places."""
+    """One metro's sources, in the order the night reads them: saved directories, the state's permits
+    (wholesalers, then makers), Places."""
     from .leads import sources as src
 
     try:
@@ -4163,7 +4165,9 @@ def _lead_sources(m: dict, places_key: str | None, places_calls: int) -> list:
     except Exception as err:  # noqa: BLE001 - without the count, chains are read like anyone else
         print(f"The chain count for {m['name']} failed ({type(err).__name__}); its chains are screened by name only.")
         chains = {}
-    out = [("tx_permits", lambda cur: src.texas_permits(m, int(cur or 0), limit=500, chains=chains))]
+    # the wholesalers first, then the makers, each with its own place in the state's list
+    out = [("tx_permits", lambda cur: src.texas_permits(m, int(cur or 0), limit=500, chains=chains)),
+           ("tx_makers", lambda cur: src.texas_permits(m, int(cur or 0), limit=500, chains=chains, ranges=src.MAKERS))]
     folder_rows = src.directories(m)
     if folder_rows:
         out.insert(0, ("directory", lambda cur: (folder_rows, None, True)))

@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from hubricon_engine.leads import criteria, metros, sources, website
+from hubricon_engine.leads import criteria, metros, sources, store as storemod, website
 from hubricon_engine.leads.refill import WAITING, competitor_for, read_business, refill, refill_metros
 from hubricon_engine.leads.store import MemoryStore, digits
 
@@ -386,7 +386,8 @@ def test_qualify(text, emp, out):
 
 
 def test_every_threshold_is_in_one_table():
-    assert criteria.CRITERIA["naics_prefixes"] == ("423", "424")
+    assert criteria.CRITERIA["naics_prefixes"] == ("423", "424", "31", "32", "33")   # wholesalers, then makers
+    assert criteria.CRITERIA["maker_exclude"] == {"311811": "a retail bakery", "339910": "a jeweler"}
     assert (criteria.CRITERIA["employees_min"], criteria.CRITERIA["employees_max"], criteria.CRITERIA["employees_never"]) == (5, 100, 200)
     assert "sysco" in criteria.CRITERIA["giants"]
 
@@ -472,6 +473,8 @@ def test_a_chain_is_counted_once_and_none_of_its_outlets_is_read():
         return [{"taxpayer_number": "17", "n": "12"}]
     assert sources.texas_chains(DFW, get_json=get_json) == {"17": 12}
     assert asked["$group"] == "taxpayer_number" and asked["$having"] == "count(*) >= 4"
+    # a taxpayer's wholesale and maker outlets are counted together
+    assert asked["$where"].startswith("(outlet_naics_code between 423000 and 424999 OR outlet_naics_code between 311000 and 339999)")
     web = FakeWeb({"https://brazosbearing.com/": "<p>Brazos Bearing, distributor, Dallas TX 214-555-0100</p>"})
     b = {"source": "tx_permits", "source_key": "tx:17:3", "name": "Brazos Bearing", "city": "Dallas", "naics": "423840", "chain": 12}
     row = read_business(b, DFW, web.get, web.resolves, NOW.isoformat())
@@ -570,3 +573,148 @@ def test_texas_is_every_metro_largest_first_each_county_in_one_metro_and_each_zo
     assert [m["key"] for m in metros.metros("houston, dfw")] == ["houston", "dfw"]
     with pytest.raises(SystemExit):
         metros.metros("dfw,atlantis")
+
+
+def test_a_maker_selling_to_businesses_qualifies_on_the_same_signals_and_its_card_says_what_it_makes():
+    q = criteria.qualify({"name": "Gulf Coast Bread", "naics": "311812"},
+                         {"text": "Wholesale bread for restaurants and hotels across Houston, TX. We deliver daily."})
+    assert q["ok"] and q["category"] == "bread and baked goods"
+    assert q["sells"] == "Bread and baked goods to restaurants and hotels"
+    assert q["why"].startswith('Makes bread and baked goods (NAICS 311812); its site says "wholesale" and "we deliver"')
+    q = criteria.qualify({"name": "Lone Star Machine", "naics": "332710"}, {"text": "ISO 9001 machine shop and supplier to OEMs. Houston, TX."})
+    assert q["ok"] and q["sells"] == "Machined parts, to businesses"
+    # a code the table lacks takes its industry group's name; a maker's kind is never a wholesaler's
+    assert criteria.category_of("332700") == "fabricated metal products"
+    assert not set(criteria.MAKERS.values()) & set(criteria.NAICS.values())
+    assert not set(criteria.MAKER_GROUPS.values()) & set(criteria.NAICS.values())
+    # the makers that sell to the public are left off before a website is read, and so is a maker selling only online
+    assert criteria.screen({"name": "Rosa's Bakery", "naics": "311811"}) == "a retail bakery (NAICS 311811)"
+    assert criteria.screen({"name": "Diamond Row", "naics": "339910"}) == "a jeweler (NAICS 339910)"
+    assert criteria.screen({"name": "Hinz Jewelers", "naics": "331410"}) == "a retail maker, by its name"
+    assert criteria.screen({"name": "Rosa's Bakery", "naics": "311812"}) == "a retail maker, by its name"
+    assert criteria.screen({"name": "Gulf Coast Wholesale Bakery", "naics": "311812"}) is None
+    assert criteria.screen({"name": "Lone Star Jewelry Supply", "naics": "423940"}) is None   # a jewelry wholesaler sells to the trade
+    assert criteria.screen({"name": "Auto Body Shop", "naics": "811121"}) == "not a wholesaler or a maker (NAICS 423, 424 or 31 to 33)"
+    q = criteria.qualify({"name": "Hill Country Candles", "naics": "339999"}, {"text": "Hand-poured candles. Shop now. Add to cart. Austin, TX."})
+    assert q["out"] == "retail only"
+    # a maker of too broad a kind gets no rival: "other manufactured goods" puts candles beside caskets
+    assert competitor_for({"source_key": "x", "business": "Hill Country Candles", "category": "manufactured goods"},
+                          [{"source_key": "y", "business": "Acme Caskets", "category": "manufactured goods", "fact": "delivers to its customers"}]) is None
+
+
+def test_the_makers_are_asked_for_by_their_own_codes_with_their_own_place_in_the_list():
+    asked = {}
+
+    def get_json(url, params):
+        asked.update(params)
+        return []
+    dfw = {"key": "dfw", "state": "TX", "counties": {"057": "Dallas"}}
+    assert sources.texas_permits(dfw, 0, limit=500, get_json=get_json, ranges=sources.MAKERS) == ([], 0, True)
+    assert asked["$where"] == "outlet_naics_code between 311000 and 339999 AND outlet_county_code in('057')"
+
+
+class Outage(FakeWeb):
+    """The invented web, whose network goes down after `up_for` page reads."""
+
+    def __init__(self, sites, up_for):
+        super().__init__(sites)
+        self.up_for = up_for
+
+    def up(self):
+        return len(self.calls) < self.up_for
+
+    def get(self, url, headers=None):
+        self.calls.append(url)
+        return self.sites.get(url) if self.up() else None
+
+    def resolves(self, host):
+        return self.up() and super().resolves(host)
+
+
+def test_a_night_that_loses_the_network_marks_nobody_and_the_next_starts_where_it_stopped():
+    permits, sites, _ = invented_metro(n=400)
+    web, store = Outage(sites, up_for=300), MemoryStore()
+    report = refill(store, METRO, [permit_source(permits)], web.get, resolve=web.resolves, now=NOW, want=5000,
+                    log=lambda *_: None, online=web.up)
+    assert report["offline"] and 0 < report["read"] < 400
+    # every business written as having no website truly has none the engine can find
+    full = FakeWeb(sites)
+    for r in store.rows.values():
+        if r["out_reason"] == "no website found":
+            assert website.find_site(full.get, {"name": r["business"], "city": r["city"]}, full.resolves) is None, r["business"]
+    stopped = store.cursor("tx_permits", "testville")
+    assert 0 < stopped < len(permits)
+    # the network is back: the next night reads on from there, and in the end every business is read once
+    web.up_for = 10 ** 9
+    again = refill(store, METRO, [permit_source(permits)], web.get, resolve=web.resolves, now=NOW, want=5000,
+                   log=lambda *_: None, online=web.up)
+    assert not again["offline"]
+    one_night = MemoryStore()
+    refill(one_night, METRO, [permit_source(permits)], FakeWeb(sites).get, resolve=FakeWeb(sites).resolves, now=NOW,
+           want=5000, log=lambda *_: None)
+    assert set(store.rows) == set(one_night.rows)
+    assert {k for k, r in store.rows.items() if r["qualified"]} == {k for k, r in one_night.rows.items() if r["qualified"]}
+
+
+def test_a_night_across_metros_stops_when_the_network_does():
+    permits, sites, _ = invented_metro(n=300)
+    web, opened = Outage(sites, up_for=100), []
+
+    def sources_for(m):
+        opened.append(m["key"])
+        return [permit_source(permits, m)]
+    reports = refill_metros(MemoryStore(), [METRO, OTHER], sources_for, web.get, resolve=web.resolves, now=NOW,
+                            want=300, log=lambda *_: None, online=web.up)
+    assert opened == ["testville"] and reports[0]["offline"]
+
+
+def test_the_database_is_tried_again_while_the_network_is_down(monkeypatch):
+    import httpx
+    waits = []
+    monkeypatch.setattr(storemod, "_sleep", waits.append)
+
+    class Query:
+        def __init__(self, fails, error=httpx.ConnectError("getaddrinfo failed")):
+            self.fails, self.error, self.tries = fails, error, 0
+
+        def execute(self):
+            self.tries += 1
+            if self.tries <= self.fails:
+                raise self.error
+            return "done"
+    q = Query(fails=3)
+    assert storemod.run(q) == "done" and q.tries == 4 and waits == [5, 15, 30]
+    with pytest.raises(httpx.ConnectError):
+        storemod.run(Query(fails=100))
+    assert sum(storemod.RETRY_DELAYS) >= 7 * 60   # a laptop waking, a router restarting
+    # any other error is the database's answer, not the network's: raised at once
+    waits.clear()
+    with pytest.raises(ValueError):
+        storemod.run(Query(fails=1, error=ValueError("duplicate key")))
+    assert waits == []
+
+
+def test_online_asks_the_internet_itself_keeps_a_yes_a_few_seconds_and_never_keeps_a_no(monkeypatch):
+    import socket as socketmod
+    asked, up, now = [], [False], [100.0]
+
+    class Conn:
+        def close(self):
+            pass
+
+    def connect(addr, timeout=None):
+        asked.append(addr)
+        if not up[0]:
+            raise OSError("network is unreachable")
+        return Conn()
+    monkeypatch.setattr(socketmod, "create_connection", connect)
+    monkeypatch.setattr(website, "_last_up", [float("-inf")])
+    clock = lambda: now[0]  # noqa: E731
+    assert website.online(clock=clock) is False and asked == list(website.SENTINELS)
+    up[0] = True
+    assert website.online(clock=clock) is True
+    n = len(asked)
+    now[0] += 1
+    assert website.online(clock=clock) is True and len(asked) == n   # a yes is kept for a moment
+    up[0], now[0] = False, now[0] + website.UP_FOR_S
+    assert website.online(clock=clock) is False                      # and then asked again
