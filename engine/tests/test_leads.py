@@ -405,10 +405,47 @@ DFW = {"key": "dfw", "name": "Dallas-Fort Worth", "state": "TX", "tz": "America/
     ("<p>Visit the Fort Worth Zoo, President's Day hours</p>", None),
     ("<p>Certificate Close, President</p>", None),
     ("<p>Chernoff Simon, CEO</p>", None),                        # a name the list does not know loses the line, not the lead
+    # what a sample of 200 real sites printed (2026-12-05), each now a rule
+    ("<p>Tom Decker — CEO Dani Decker — COO</p>", "Tom Decker"),
+    ("<p>Meet The Team CEO Russell Willingham Having served</p>", "Russell Willingham"),
+    ("<p>Our Team Mike Chase - CEO Mike Chase is the CEO</p>", "Mike Chase"),
+    ("<p>Vice President / General Manager Jessica Zonneveld, LLM – Business Manager</p>", None),
+    ("<p>Executive Vice President Mark Lee</p>", None),
+    ("<p>Ben Treffinger General Manager</p>", None),            # a manager is not the person who decides
+    ("<p>Owned and operated by Mike Garza since 2001.</p>", "Mike Garza"),
+    ("<p>Meet Steve Enright, the visionary leader behind the company.</p>", "Steve Enright"),
+    ("<p>Meet Leroy LeRoy is one lucky little rescue pup!</p>", None),
+    ("<p>A Texas company started by Sean Willis in 1998.</p>", "Sean Willis"),
+    ("<p>A printing company started in 1999 by Henry Van Beber.</p>", "Henry Van Beber"),
+    ("<p>Williamson Supply was founded in 1968 by William Williamson.</p>", None),
+    ("<p>Founded in 2004 by Mark Lee Sr., with one truck.</p>", None),
+    ("<p>Founded by Rosa Nguyen.</p>", None),                   # no year: a founder may be long gone
+    ("<p>Founded by Miguel Francisco Badamasi in 2021, we supply clinics.</p>", "Miguel Francisco Badamasi"),
+    ("<p>Founded in 2004 by Mark Anthony Lee Sr. with one truck.</p>", None),
+    ("<p>President Mary Van Tol General Manager Todd Klutts</p>", "Mary Van Tol"),
+    ("<p>Knightly Resources LLC is operated by Alfonso Caballero , an independent broker.</p>", "Alfonso Caballero"),
+    # and what a second sample of 300 got wrong
+    ("<p>Arami Gates Founder &amp; CEO Anna Hernandez General Manager Sydney McCray Technician</p>", None),
+    ("<p>Todd Nickerson President of OralID</p>", None),
+    ("<p>A European distribution office in France run by Mark Holmes.</p>", None),
+    ("<p>His son, Bill Jr, President since 1987</p>", None),
+    ("<p>George Construction, Owner? Call today.</p>", None),
+    ("<p>Along with our President Bill Hall, the leadership team</p>", "Bill Hall"),
+    ("<p>Swipe to meet the team SG Owner Sandy Garner sgarner@garneroil.com</p>", "Sandy Garner"),
 ])
 def test_an_owner_is_kept_only_when_the_name_is_a_person_s(page, owner):
     web = FakeWeb({"https://a.com/": page})
     assert website.read_site(web.get, "https://a.com/")["owner"] == owner
+
+
+def test_the_owner_is_read_off_a_leadership_page_four_links_in():
+    home = ('<a href="/about">About</a><a href="/contact">Contact</a><a href="/history">Our history</a>'
+            '<a href="/leadership">Leadership</a><a href="/products">Products</a>')
+    web = FakeWeb({"https://a.com/": home, "https://a.com/about": "<p>Since 2001.</p>", "https://a.com/contact": "<p>Call us.</p>",
+                   "https://a.com/history": "<p>Two trucks.</p>", "https://a.com/leadership": "<p>Rosa Nguyen, President</p>",
+                   "https://a.com/products": "<p>Mike Garza, Owner</p>"})
+    assert website.read_site(web.get, "https://a.com/")["owner"] == "Rosa Nguyen"
+    assert "https://a.com/products" not in web.calls          # a page that is not about the business is never read
 
 
 def test_the_phone_is_the_metro_s_own_and_a_toll_free_line_is_never_direct():

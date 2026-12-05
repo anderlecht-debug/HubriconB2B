@@ -7,7 +7,8 @@ A source that gives no website (the state's permit list gives none) is matched t
 business's domain is usually made of, and a guess counts only when the page names the business and
 its city or state. Only what the site itself publishes is kept: the phone it lists (the best by `rank`,
 so the metro's own area codes before a toll-free line, then a line marked cell, mobile or direct before
-a main one), the owner it names when the name is a person's (leads/names.py), the size it states.
+a main one), the owner it names when the name is a person's (leads/names.py) and stands beside an owner's
+title, after "owned by" or "Meet", or as a founder since 1990, and the size it states.
 
 `get(url)` returns the page's text or None, as harvest.fetch.Fetcher.get does; `resolves(host)`
 says whether a domain exists, so guesses that do not resolve cost no request.
@@ -31,15 +32,43 @@ GENERIC = {"supply", "supplies", "distribution", "distributing", "distributors",
            "texas", "tx", "usa", "america", "american", "global", "sales"}
 TRUNCATED_AT = 33
 FILLER = {"group", "enterprises", "international", "usa", "holdings"}
-PAGE_LINK = re.compile(r"about|contact|team|our-story|who-we-are", re.I)
+PAGE_LINK = re.compile(r"about|contact|team|leadership|history|our-story|who-we-are|people|staff", re.I)
+PAGES = 5   # the home page and up to four of its own about, contact, team or history pages
 PHONE = re.compile(r"(?<!\d)(?:\+?1[\s.\-]?)?\(?([2-9]\d{2})\)?[\s.\-]?([2-9]\d{2})[\s.\-]?(\d{4})(?!\d)")
 DIRECT = re.compile(r"\b(?:cell|mobile|direct(?: line)?|owner)\b[^0-9\n]{0,24}$", re.I)
 # a surname that is a word off the page, not a person's: "Convenience Store, Owner"
 NOT_SURNAME = {"store", "stores", "supply", "supplies", "company", "services", "service", "group", "sales", "office",
                "team", "inc", "llc", "street", "road", "drive", "avenue", "boulevard", "parkway", "texas", "dallas",
-               "houston", "austin", "worth", "county", "center", "products", "industries", "distribution", "solutions"}
-OWNER_AFTER = re.compile(r"\b([A-Z][a-z]+(?: [A-Z]\.)? [A-Z][a-zA-Z'\-]+),?\s+(?:the\s+)?(?:Owner|Founder|Co-Founder|President|CEO|Proprietor)\b")
-OWNER_BEFORE = re.compile(r"\b(?:Owner|Founder|President|CEO|Proprietor)\s*[:,\-–—]\s*([A-Z][a-z]+(?: [A-Z]\.)? [A-Z][a-zA-Z'\-]+)\b")
+               "houston", "austin", "worth", "county", "center", "products", "industries", "distribution", "solutions",
+               "jr", "sr", "ii", "iii", "construction", "equipment", "manufacturing", "electric", "electrical",
+               "plumbing", "foods", "trading", "industrial", "systems", "technologies", "enterprises", "materials",
+               "metals", "chemical", "chemicals", "medical", "oil", "motors", "tools", "parts", "fasteners",
+               "packaging", "lumber", "logistics", "imports", "brands", "farms", "produce", "wholesale",
+               "distributors", "partners", "associates", "holdings", "international", "usa"}
+# a person's name as a page prints it: "Mike Garza", "Rosa M. Nguyen", "Henry Van Beber"
+NAME = r"([A-Z][a-z]+(?: [A-Z]\.)? (?:(?:Van|Von|De|Del|Da|Di|La|Le) )?[A-Z][a-zA-Z'\-]+)"
+# the titles that mean the person who decides; a general or business manager is not one
+TITLE = r"(?:Owner/Operator|Co-Owner|Owner|Co-Founder|Founder|President|CEO|Proprietor|Managing Partner)"
+# "Todd Nickerson President of OralID" heads a line of business, not the business
+OWNER_AFTER = re.compile(r"\b" + NAME + r"(?:,?\s+|\s*[\-–—|:]\s*)(?:the\s+)?" + TITLE + r"\b(?!\s+of\b)")
+OWNER_BEFORE = re.compile(r"(?<!Vice )(?<!Vice-)(?<!Former )(?<!Past )\b" + TITLE + r"(?:\s*[:,\-–—|]\s*|\s+)" + NAME + r"\b")
+OWNED_BY = re.compile(r"\b(?:[Oo]wned and operated|[Oo]wned|[Oo]perated) by " + NAME + r"\b")
+# "Arami Gates Founder & CEO Anna Hernandez General Manager": a title a name already stands before is that
+# person's, not the next one's; "Meet The Team CEO Russell Willingham" has a heading there, not a name
+TITLE_CHAIN = re.compile(r"(?:" + TITLE + r"\s*(?:&|and|/|,)\s*)*$")
+NAME_BEFORE = re.compile(r"\b([A-Z][a-z]+) ([A-Z][a-zA-Z'\-]+),?\s*$")
+HEADING = {"Team", "Leadership", "Management", "Staff", "People", "Us", "Officers", "Executives", "Principals",
+           "Directors", "Board", "Ownership", "Founders", "Owners"}
+# "Meet Steve Enright, the visionary leader behind ..." and never "Meet Leroy, our rescue pup"
+MEET = re.compile(r"\bMeet " + NAME + r",\s+(?:[a-z]+\s+){0,3}(?:[Oo]wner|[Ff]ounder|[Pp]resident|CEO|[Ll]eader|[Pp]roprietor)\b")
+FOUNDED_BY = re.compile(r"\b(?:[Ff]ounded|[Ss]tarted|[Ee]stablished)(?: in \d{4})? by " + NAME + r"\b")
+# a founder is the owner to ask for only when the founding is recent enough that they still run it, and a
+# "Sr." or a "II" says the business has passed down: "founded in 1968 by William Williamson" is history
+FOUNDER_SINCE = 1990
+YEAR = re.compile(r"\b(1[89]\d{2}|20\d{2})\b")
+PASSED_DOWN = re.compile(r"\s*,?\s*(?:Sr|II|III|IV)\b")
+# "Founded by Miguel Francisco Badamasi in 2021": a middle name is a given name, and the surname follows it
+SURNAME_AFTER_MIDDLE = re.compile(r" (?!(?:Sr|Jr|II|III|IV)\b)([A-Z][a-zA-Z'\-]+)(?=\s*[,.;]|\s+[a-z]|\s+(?:Sr|Jr|II|III|IV)\b)")
 NOT_FIRST = {"Our", "The", "Meet", "About", "Contact", "Call", "Email", "Your", "Texas", "Dallas", "Houston", "Austin", "San", "Fort"}
 EMPLOYEES = re.compile(r"\b(\d{1,4})\+?\s+(?:full[- ]time\s+)?(?:employees|team members|staff members|people on our team)\b|\bteam of (\d{1,4})\b", re.I)
 
@@ -149,13 +178,39 @@ def find_site(get, business: dict, resolve=resolves) -> str | None:
     return None
 
 
+def _person(name: str) -> bool:
+    words = name.split()
+    return words[0] not in NOT_FIRST and is_given_name(words[0]) and words[-1].lower() not in NOT_SURNAME
+
+
+def _whole(text: str, m) -> tuple[str, int]:
+    """The name with its surname when the match stopped at a middle name, and where the name ends."""
+    name, words = m.group(1), m.group(1).split()
+    rest = SURNAME_AFTER_MIDDLE.match(text, m.end(1)) if len(words) == 2 and is_given_name(words[1]) else None
+    return (f"{name} {rest.group(1)}", rest.end(1)) if rest else (name, m.end(1))
+
+
+def _founder_runs_it(text: str, start: int, end: int) -> bool:
+    years = [int(y) for y in YEAR.findall(text[max(0, start - 80):end + 40])]
+    return bool(years) and min(years) >= FOUNDER_SINCE and not PASSED_DOWN.match(text, end)
+
+
+def _someone_elses_title(text: str, start: int) -> bool:
+    before = TITLE_CHAIN.sub("", text[max(0, start - 80):start])
+    m = NAME_BEFORE.search(before)
+    return bool(m) and m.group(1) not in NOT_FIRST and m.group(2) not in HEADING
+
+
 def _owner(text: str) -> str | None:
-    for pat in (OWNER_AFTER, OWNER_BEFORE):
+    # a title beside the name first, then "owned by" and "Meet ...", and a founder last
+    for pat in (OWNER_AFTER, OWNER_BEFORE, OWNED_BY, MEET, FOUNDED_BY):
         for m in pat.finditer(text):
-            name = m.group(1)
-            words = name.split()
-            if words[0] not in NOT_FIRST and is_given_name(words[0]) and words[-1].lower() not in NOT_SURNAME:
-                return name
+            if not _person(m.group(1)) or (pat is OWNER_BEFORE and _someone_elses_title(text, m.start())):
+                continue
+            name, end = _whole(text, m)
+            if pat is FOUNDED_BY and not _founder_runs_it(text, m.start(), end):
+                continue
+            return name
     return None
 
 
@@ -180,7 +235,7 @@ def read_site(get, url: str, rank=None) -> dict | None:
     seen = {url.rstrip("/")}
     for href, label in links(home, url):
         u = href.split("#")[0].rstrip("/")
-        if len(pages) >= 3 or u in seen or urllib.parse.urlparse(u).netloc.lower().removeprefix("www.") != domain:
+        if len(pages) >= PAGES or u in seen or urllib.parse.urlparse(u).netloc.lower().removeprefix("www.") != domain:
             continue
         if PAGE_LINK.search(u) or PAGE_LINK.search(label):
             seen.add(u)

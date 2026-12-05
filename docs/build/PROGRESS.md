@@ -2,6 +2,25 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-05 · 9a · More owners by name (this pull request)
+Only 184 of the 1,568 leads named an owner for the caller to ask for. A site that names its owner usually does
+it on a team, leadership or history page, beside a title the reader did not know, or in a sentence ("owned and
+operated by Darrell Hartman"). The reader (leads/website.py) now:
+- reads the home page and up to four of its own about, contact, team, leadership, history, people or staff
+  pages (two before);
+- takes a name beside Owner, Co-Owner, Owner/Operator, Founder, Co-Founder, President, CEO, Proprietor or
+  Managing Partner, with a comma, dash, bar, colon or nothing between; after "owned by", "owned and operated
+  by" or "operated by"; after "Meet ..., the founder"; and a founder only when the business was founded in
+  1990 or later and no "Sr." or "II" follows the name ("founded in 1968 by William Williamson" is history);
+- keeps a middle name's surname ("Miguel Francisco Badamasi") and a "Van" or "De" ("Mary Van Tol");
+- leaves a name off when it is a manager's, a vice president's, a division's president ("President of
+  OralID"), the next person's in a list ("Arami Gates Founder & CEO Anna Hernandez General Manager"), a rescue
+  dog's ("Meet Leroy"), a son's ("Bill Jr") or a business's ("George Construction").
+Verified: tests/test_leads.py 80 pass (each new case is a line a real site printed); read-only, on 300 sites
+  it was not tuned on (leads with a website and no owner), 15 get a name and all 15 are the right person.
+Next: the leads already on the list get the same read (only rows with no owner), then the nightly from main
+  once Hagen merges.
+
 2026-12-05 · 9a fix · A night that loses the network loses nothing (this pull request)
 The first production fill of the makers read Dallas-Fort Worth for four and a half hours, then failed on one
 lookup of the database's address as it wrote (the PC had lost its network), and the night was gone. Nothing
