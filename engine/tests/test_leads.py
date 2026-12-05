@@ -191,6 +191,39 @@ def test_a_website_that_breaks_the_reader_costs_that_business_never_the_night():
     assert not any(r.get("domain") == domain for r in store.rows.values())
 
 
+def test_a_source_that_fails_stops_where_it_was_and_the_night_keeps_what_it_read():
+    permits, sites, suppressed = invented_metro()
+
+    def flaky(fail_from):
+        def get_json(url, params):
+            off, lim = int(params["$offset"]), int(params["$limit"])
+            if off >= fail_from:
+                raise TimeoutError("data.texas.gov took too long")
+            return permits[off:off + lim]
+        return ("tx_permits", lambda cur: sources.texas_permits(METRO, int(cur or 0), limit=100, get_json=get_json))
+
+    store, web = MemoryStore(suppressed=suppressed), FakeWeb(sites)
+    report = refill(store, METRO, [flaky(200)], web.get, resolve=web.resolves, now=NOW, want=300, log=lambda *_: None)
+    assert report["failed_sources"] and "TimeoutError" in report["failed_sources"][0]
+    assert report["added"] > 0 and len(store.rows) == 200          # the two pages it read are written
+    assert store.cursor("tx_permits", "testville") == 200          # and the next night starts at the third
+    report = refill(store, METRO, [flaky(10_000)], web.get, resolve=web.resolves, now=NOW, want=300, log=lambda *_: None)
+    assert not report["failed_sources"] and report["added"] > 0 and len(store.rows) > 200
+
+
+def test_a_night_that_dies_before_it_writes_moves_no_cursor():
+    permits, sites, suppressed = invented_metro()
+
+    class Down(MemoryStore):
+        def write(self, rows):
+            raise ConnectionError("the database went away")
+
+    store = Down(suppressed=suppressed)
+    with pytest.raises(ConnectionError):
+        night(store, permits, FakeWeb(sites), want=50)
+    assert store.cursor("tx_permits", "testville") is None   # tomorrow reads the same businesses again
+
+
 def test_a_night_that_stops_inside_a_page_resumes_at_the_first_business_it_did_not_read():
     permits, sites, suppressed = invented_metro()
     store, web = MemoryStore(suppressed=suppressed), FakeWeb(sites)
