@@ -374,6 +374,14 @@ def test_reading_a_site_keeps_what_it_publishes_the_direct_line_first():
     ("Wholesale produce for restaurants, Dallas TX", None, None),
     ("Shop now. Add to cart. Dallas TX", None, "retail only"),
     ("Wholesale. Franchise opportunities. Dallas TX", None, "a franchise location"),
+    ("Distributor and supplier. Motorola Solutions (NYSE: MSI). Dallas TX", None, "a public company"),
+    ("Wholesale produce. Investor Relations. Dallas TX", None, "a public company"),
+    ("Wholesale produce for restaurants. She worked with Computer Science Corporation (NYSE:CSC). Dallas TX", None, None),
+    ("Wholesale produce for restaurants. Kim also has a consulting background working for General Electric (NYSE:GE).",
+     None, None),
+    ("Wholesale produce for restaurants. Vice President/General Manager, Investor Relations and Corporate Development. Dallas TX",
+     None, None),
+    ("Wholesale produce for restaurants, Fortune 500 kitchens among them. Dallas TX", None, None),   # serving one is not being one
     ("Wholesale produce. Dallas TX", 3, "about 3 employees, outside 5 to 100"),
     ("Wholesale produce. Dallas TX", 250, "about 250 employees, over 200"),
 ])
