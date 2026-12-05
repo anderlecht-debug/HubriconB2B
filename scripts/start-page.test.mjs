@@ -392,6 +392,9 @@ test("the checkout contract, built to exactly", () => {
   // the business made a moment before this page asked (Stripe's own message), its note not yet written: asked once more
   assert.match(afterPay, /if \(own && !given && !again && answer\.charged === false && answer\.waiting === true && Date\.now\(\) - savedAt < 5 \* 60 \* 1000\) \{\s*setTimeout\(\(\) => checkPayment\(id, "paid", \{ again: true \}\), 1500\);\s*\}/);
   assert.match(tree, /<p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout\. The sign-in link comes to your inbox\.<\/p>/);
+  // the upload link is given to the card page that made the business; without one, no button here leads to an upload page
+  assert.match(afterPay, /\$\("paid-open"\)\.hidden = !answer\.upload_url;\s*\$\("paid-upload"\)\.hidden = true;/);
+  assert.doesNotMatch(afterPay, /\$\("paid-open"\)\.hidden = false;/);
   // back from the card page, the server's word decides which files are asked for, in any browser
   assert.match(afterPay, /const route = answer\.route \?\? readLS\(KEY_SESSION\)\?\.route \?\? readLS\(KEY_PAID\)\?\.route \?\? null;/);
   assert.match(afterPay, /lane = answer\.platform === "any" \|\| route === "bank" \|\| route === "prices" \? "bank" : platform;/);
