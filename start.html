@@ -23,6 +23,7 @@
 <link rel="modulepreload" href="/lib/start.js">
 <link rel="modulepreload" href="/lib/found.js">
 <link rel="modulepreload" href="/lib/book.js">
+<link rel="modulepreload" href="/lib/carry.js">
 <link rel="modulepreload" href="/lib/call.js">
 <link rel="modulepreload" href="/lib/fees.js">
 <link rel="modulepreload" href="/lib/bank.js">
@@ -406,6 +407,7 @@ html.returning #paid { display: block !important; }
         <!-- A distributor's card is saved: setup is the owner app's, so the one button leads there. -->
         <div class="sp-c" id="paid-tree" hidden>
           <div><a class="btn btn-lg" id="paid-app" href="/app">Set up my tree <span class="arrow" aria-hidden="true">→</span></a></div>
+          <p class="cta-note" id="paid-carry" hidden></p>
           <p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout. The sign-in link comes to your inbox.</p>
           <ol class="scope">
             <li><b>01 Your sales.</b> Your invoice export: every line, with the date, the customer and the amount.</li>

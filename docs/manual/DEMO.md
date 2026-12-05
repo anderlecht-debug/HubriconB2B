@@ -321,24 +321,30 @@ device, by the prospect, while you stay on the Meet. This is what the software d
 3. Stripe's page takes their email and their card. Nothing is charged. They come back to
    Hubricon, which says "Card saved. Now set up your tree." and "$0 charged today."
 4. They press **"Set up my tree →"**. Setup opens at once, in the same browser: no sign-in,
-   no trip to their inbox.
-5. Setup is one screen: **01 Your sales** (the export, the only file required), **02 Your
-   bank** (a statement, if one is to hand), **03 Your rules** (the house rules, defaults
-   filled in).
+   no trip to their inbox. When they pressed "Save my card" under their own numbers, the
+   line under the button names their export ("invoices.csv goes with you…"), and pressing
+   the button sends it.
+5. Setup is one screen: **01 Your sales** (the export, the only file required, already read
+   when it came with them), **02 Your bank** (a statement, if one is to hand), **03 Your
+   rules** (the house rules, defaults filled in).
 6. **"Open my tree."**
 
 ![Setup with all three panels done and "Open my tree" ready, as the sample shows it](../review/owner-desktop-setup-done.png)
 
-![The card-saved screen: one button, to setup](../review/start-saved-desktop.png)
+![The card-saved screen: one button to setup, and under it the export that goes with them](../review/close-walk-1-card-saved.png)
 
 **Five things to know before your first Meet.**
 
 - **Send the Meet's own link, not the bare address.** Only the link from the booked panel
   shows the card button before a file. On plain hubricon.com/start the button appears once
   an export has been read. If you did not text them, paste the link into the Meet's chat.
-- **The export goes in twice.** The numbers page reads the file in their browser and keeps
-  nothing, so the same file is dropped again in 01 Your sales. Tell them before they ask:
-  "Same file, one more time, and that's the last time."
+- **The export goes in once, when the card is saved under their numbers.** If they dropped
+  their export on the link and pressed "Save my card" on that same screen, the card-saved
+  page says "invoices.csv goes with you" under the button, pressing "Set up my tree" sends
+  it, and 01 Your sales is already read when setup opens. If they saved the card from the
+  first screen with no file on it, or closed the page between the drop and the card, that
+  line is not there and setup asks for the export in 01 Your sales. So when they have the
+  file, have them drop it first and save the card under their numbers.
 - **Straight into setup lasts two hours, in the browser that saved the card.** The
   card-saved page leaves that browser a pass into setup, good for two hours from the moment
   Stripe's card page opened. It works only there: the browser they pressed "Save my card"
@@ -352,7 +358,11 @@ device, by the prospect, while you stay on the Meet. This is what the software d
   in the app, where they are looking. An alert goes to their inbox only once somebody has
   signed in from that address, so nothing from a file is ever mailed to an address nobody
   has shown is theirs.
-- **This path has not been run end to end in production.** Production is in test mode, where
+- **This path has been walked on this machine, not yet in production.** `node
+  scripts/close-walk.mjs` runs all six steps in a real browser against the real pages and
+  routes, on the invented export, with Stripe's card page stood in for: 22 checks, and three
+  stills in `docs/review/` (`close-walk-1-card-saved.png`, `-2-setup.png`, `-3-tree.png`).
+  Production is in test mode, where
   the card button answers "Card payment is not switched on yet. Nothing was charged." and
   the welcome email (it leads to the app too) comes to you instead of the client. The app's
   sign-in link also needs

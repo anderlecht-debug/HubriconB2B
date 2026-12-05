@@ -792,7 +792,9 @@ A few minutes, and you stay on the line for all of it:
    Later, in any other browser, and once they have signed in for the first time, they sign
    in at hubricon.com/app with the email they gave Stripe: a link arrives in that inbox.
    Alerts reach that inbox only after that first sign-in; until then they show in the app.
-4. **01 Your sales:** they drop the invoice export again. This is the only file required.
+4. **01 Your sales:** the only file required. If they saved the card under their own numbers,
+   the card-saved page said "invoices.csv goes with you" and this panel is already read. If
+   not, they drop the invoice export here.
 5. **02 Your bank:** a statement, if they have one to hand.
 6. **03 Your rules:** the house rules, with the defaults filled in.
 7. "Open my tree."
