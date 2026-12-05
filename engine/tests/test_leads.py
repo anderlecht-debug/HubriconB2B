@@ -286,6 +286,14 @@ def test_names_from_the_state_s_permit_list():
     assert sources.clean_name("BARSE & CO., INC.") == "Barse & Co"
     assert sources.clean_name("J. D. FIELDS & COMPANY, INC.") == "J. D. Fields & Company"
     assert sources.clean_name("BLANCHARD AND CO") == "Blanchard and Co"
+    # read aloud: an acronym is one, a store number is the state's bookkeeping (2026-12-05: "Rexel Usa, Inc. #2550")
+    for raw, said in (("REXEL USA, INC. #2550", "Rexel USA"), ("NTW, LLC #766", "NTW"), ("SCRUBS & BEYOND # 22", "Scrubs & Beyond"),
+                      ("SHELL TRADING (US) COMPANY", "Shell Trading (US)"), ("TA CHEN INT'L (CA), INC.", "Ta Chen Int'l (CA)"),
+                      ("HOUSE OF SPICES (INDIA INC)", "House of Spices (India Inc)"), ("ANSUNG-USA", "Ansung-USA"),
+                      ("DFW HVAC SUPPLY", "DFW HVAC Supply"), ("2ND STREET BAKERY", "2nd Street Bakery"),
+                      ("ST. JOHN MFG FT WORTH", "St. John Mfg Ft Worth"), ("MANUEL'S USED AUTO PARTS #1", "Manuel's Used Auto Parts"),
+                      ("NW CNC TOOLING", "NW CNC Tooling"), ("BBQ PITS BY KLOSE", "BBQ Pits by Klose")):
+        assert sources.clean_name(raw) == said, raw
     # the state's list cuts a name at 35 characters; the site's full name still matches it
     cut = {"name": sources.clean_name("ARLINGTON FASTENER & INDUSTRIAL SUP"), "city": "Arlington"}
     assert website.names_business("Arlington Fastener & Industrial Supply, Arlington TX", cut)

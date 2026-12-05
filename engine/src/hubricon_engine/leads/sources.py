@@ -36,16 +36,34 @@ PLACES_TERMS = ("wholesale food distributor", "foodservice distributor", "produc
 UA = "Hubricon-leads/1.0 (+https://www.hubricon.com)"
 
 SUFFIX = re.compile(r"[,\s]+(?:l\.?l\.?c\.?|inc\.?|incorporated|corp\.?|corporation|co\.?|company|ltd\.?|l\.?p\.?|lp|llp|pllc|p\.?c\.?|plc)\.?$", re.I)
-SMALL = {"and", "of", "the", "de", "la", "los", "las", "del", "y", "for", "a", "an", "in", "on"}
+SMALL = {"and", "of", "the", "de", "la", "los", "las", "del", "y", "for", "a", "an", "in", "on", "by"}
+# read aloud, an acronym is said letter by letter: "Rexel USA", "DFW HVAC Supply", never "Rexel Usa"
+ACRONYMS = {"usa", "us", "tx", "llc", "ii", "iii", "iv", "hvac", "ac", "dfw", "ups", "rv", "bbq", "cnc", "pvc", "lng", "led", "tv"}
+# short words without a vowel that are abbreviations, not acronyms: "Ft Worth", "St. Louis", "Mfg"
+NOT_ACRONYM = {"st", "mr", "mrs", "ms", "dr", "mt", "ft", "jr", "sr", "rd", "ln", "mfg", "hwy", "pkwy", "blvd", "ctr", "whse",
+               "whsl", "whls", "svc", "svcs", "sq", "wm", "bldg", "mgmt", "mktg", "pkg", "pkgs", "dstr", "distr", "bros", "std"}
+# an outlet's store number ("QUIKTRIP #851", "SCRUBS & BEYOND # 22") is the state's bookkeeping, not the business's name
+STORE_NO = re.compile(r"\s*#\s*\d+$")
+
+
+def _cased(part: str) -> str:
+    """One word (or one side of a hyphen) of an all-capitals name, as it is written and said."""
+    core = re.sub(r"[^a-z]", "", part)
+    if core in ACRONYMS or re.fullmatch(r"\([a-z]{2,3}\)[,.]?", part) or (
+            re.fullmatch(r"\(?[a-z]{2,4}[),.]?", part) and not re.search(r"[aeiouy]", core) and core not in NOT_ACRONYM):
+        return part.upper()
+    return re.sub(r"^([^a-z0-9]*)([a-z])", lambda m: m.group(1) + m.group(2).upper(), part)
 
 
 def clean_name(raw: str | None) -> str:
     """'B. C. WILLIAMS BAKERY SERVICE, INC.' -> 'B. C. Williams Bakery Service'; a DBA wins over the legal name.
-    A suffix that is part of the name stays: 'BARSE & CO., INC.' -> 'Barse & Co', never 'Barse &'."""
+    A suffix that is part of the name stays: 'BARSE & CO., INC.' -> 'Barse & Co', never 'Barse &'. A store number
+    goes and an acronym stays one: 'REXEL USA, INC. #2550' -> 'Rexel USA'."""
     s = re.sub(r"\s+", " ", str(raw or "")).strip()
     m = re.search(r"\b(?:d/?b/?a|doing business as)\b[:\s]+(.+)$", s, re.I)
     if m:
         s = m.group(1)
+    s = STORE_NO.sub("", s).strip() if re.search(r"[A-Za-z]", STORE_NO.sub("", s)) else s
     for _ in range(3):
         cut = SUFFIX.sub("", s).strip(" ,.")
         if re.search(r"(?:&|\band)$", cut, re.I):
@@ -60,7 +78,7 @@ def clean_name(raw: str | None) -> str:
             elif re.fullmatch(r"(?:[a-z]\.)+", w):
                 words.append(w.upper())
             else:
-                words.append("-".join(p[:1].upper() + p[1:] for p in w.split("-")))
+                words.append("-".join(_cased(p) for p in w.split("-")))
         s = " ".join(words)
     return s
 
