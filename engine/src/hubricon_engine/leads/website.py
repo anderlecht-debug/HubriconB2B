@@ -34,6 +34,12 @@ TRUNCATED_AT = 33
 FILLER = {"group", "enterprises", "international", "usa", "holdings"}
 PAGE_LINK = re.compile(r"about|contact|team|leadership|history|our-story|who-we-are|people|staff", re.I)
 PAGES = 5   # the home page and up to four of its own about, contact, team or history pages
+# a post about "procurement teams" or "the people next door" is not the business's own page, and the people
+# it names are not its owners: blog, news and shop pages are never read, and a link's words count only when
+# they are a menu's few ("About us", "Our team"), not a headline's
+NOT_A_PAGE = re.compile(r"/(?:blogs?|news|articles?|posts?|press|events?|products?|collections|shop|category|tag|"
+                        r"\d{4})/", re.I)
+MENU_WORDS = 4
 PHONE = re.compile(r"(?<!\d)(?:\+?1[\s.\-]?)?\(?([2-9]\d{2})\)?[\s.\-]?([2-9]\d{2})[\s.\-]?(\d{4})(?!\d)")
 DIRECT = re.compile(r"\b(?:cell|mobile|direct(?: line)?|owner)\b[^0-9\n]{0,24}$", re.I)
 # a surname that is a word off the page, not a person's: "Convenience Store, Owner"
@@ -44,15 +50,31 @@ NOT_SURNAME = {"store", "stores", "supply", "supplies", "company", "services", "
                "plumbing", "foods", "trading", "industrial", "systems", "technologies", "enterprises", "materials",
                "metals", "chemical", "chemicals", "medical", "oil", "motors", "tools", "parts", "fasteners",
                "packaging", "lumber", "logistics", "imports", "brands", "farms", "produce", "wholesale",
-               "distributors", "partners", "associates", "holdings", "international", "usa"}
+               "distributors", "partners", "associates", "holdings", "international", "usa",
+               # half of a title: "Melissa Curtis Vice President" is never "Curtis Vice"
+               "vice", "senior", "executive", "chief", "assistant", "regional", "general", "deputy"}
 # a person's name as a page prints it: "Mike Garza", "Rosa M. Nguyen", "Henry Van Beber"
 NAME = r"([A-Z][a-z]+(?: [A-Z]\.)? (?:(?:Van|Von|De|Del|Da|Di|La|Le) )?[A-Z][a-zA-Z'\-]+)"
 # the titles that mean the person who decides; a general or business manager is not one
 TITLE = r"(?:Owner/Operator|Co-Owner|Owner|Co-Founder|Founder|President|CEO|Proprietor|Managing Partner)"
 # "Todd Nickerson President of OralID" heads a line of business, not the business
-OWNER_AFTER = re.compile(r"\b" + NAME + r"(?:,?\s+|\s*[\-–—|:]\s*)(?:the\s+)?" + TITLE + r"\b(?!\s+of\b)")
+# and "Paula Mele – Owner at Paula Mele Design" is a customer's testimonial
+# and "Ryan Dill | Founder, Fifty X Technology" founded another company
+OTHER_COMPANY = r",\s+(?:[A-Z][\w&.\-]*\s+){0,3}(?:Technology|Technologies|Inc|LLC|Ltd|Co|Corp|Corporation|Company|Group|Systems|Solutions)\b"
+OWNER_AFTER = re.compile(r"\b" + NAME + r"(?:,?\s+|\s*[\-–—|:]\s*)(?:the\s+)?" + TITLE
+                         + r"\b(?!(?:\s*(?:&|and|/|,)\s*" + TITLE + r")*(?:\s+(?:of|at)\b|" + OTHER_COMPANY + r"))")
+# "let's chat. John Clay Wolfe - CEO": a given name before the name, after a sentence ends, is its first
+FIRST_BEFORE = re.compile(r"(?:^|[.!?:;|>]\s*)([A-Z][a-z]+) $")
+# "J&E Aerospace, founded in 1997 by Randy Cairns" after "Greer Industries acquired J&E Aerospace" founded
+# a business the lead bought
+CHANGED_HANDS = re.compile(r"\b(?:acquired|acquisition|purchased|bought|sold|merged)\b", re.I)
 OWNER_BEFORE = re.compile(r"(?<!Vice )(?<!Vice-)(?<!Former )(?<!Past )\b" + TITLE + r"(?:\s*[:,\-–—|]\s*|\s+)" + NAME + r"\b")
-OWNED_BY = re.compile(r"\b(?:[Oo]wned and operated|[Oo]wned|[Oo]perated) by " + NAME + r"\b")
+# "Coastal Doors Inc. is owned and operated by Darrell Hartman": the business is what is owned, never "an
+# investment organization owned by Roy P. Disney" that holds a share of it; a heading ("Owned & Operated By
+# David Nguyen") says it of the business whose page it heads
+OWNED_BY = re.compile(r"(?:\b(?:is|are|been)\s+(?:(?:proudly|locally|independently|family|privately|now|still)[\s-]+)*"
+                      r"(?:owned (?:and|&) operated|owned|operated) by |\b(?:Owned (?:and|&) [Oo]perated|Owned|Operated) [Bb]y )"
+                      + NAME + r"\b")
 # "Arami Gates Founder & CEO Anna Hernandez General Manager": a title a name already stands before is that
 # person's, not the next one's; "Meet The Team CEO Russell Willingham" has a heading there, not a name
 TITLE_CHAIN = re.compile(r"(?:" + TITLE + r"\s*(?:&|and|/|,)\s*)*$")
@@ -60,7 +82,7 @@ NAME_BEFORE = re.compile(r"\b([A-Z][a-z]+) ([A-Z][a-zA-Z'\-]+),?\s*$")
 HEADING = {"Team", "Leadership", "Management", "Staff", "People", "Us", "Officers", "Executives", "Principals",
            "Directors", "Board", "Ownership", "Founders", "Owners"}
 # "Meet Steve Enright, the visionary leader behind ..." and never "Meet Leroy, our rescue pup"
-MEET = re.compile(r"\bMeet " + NAME + r",\s+(?:[a-z]+\s+){0,3}(?:[Oo]wner|[Ff]ounder|[Pp]resident|CEO|[Ll]eader|[Pp]roprietor)\b")
+MEET = re.compile(r"\bMeet " + NAME + r",\s+(?:[A-Za-z]+\s+){0,3}(?:[Oo]wner|[Ff]ounder|[Pp]resident|CEO|[Ll]eader|[Pp]roprietor)\b")
 FOUNDED_BY = re.compile(r"\b(?:[Ff]ounded|[Ss]tarted|[Ee]stablished)(?: in \d{4})? by " + NAME + r"\b")
 # a founder is the owner to ask for only when the founding is recent enough that they still run it, and a
 # "Sr." or a "II" says the business has passed down: "founded in 1968 by William Williamson" is history
@@ -69,6 +91,27 @@ YEAR = re.compile(r"\b(1[89]\d{2}|20\d{2})\b")
 PASSED_DOWN = re.compile(r"\s*,?\s*(?:Sr|II|III|IV)\b")
 # "Founded by Miguel Francisco Badamasi in 2021": a middle name is a given name, and the surname follows it
 SURNAME_AFTER_MIDDLE = re.compile(r" (?!(?:Sr|Jr|II|III|IV)\b)([A-Z][a-zA-Z'\-]+)(?=\s*[,.;]|\s+[a-z]|\s+(?:Sr|Jr|II|III|IV)\b)")
+# "Billy Bob and Lisa McAdams" is a couple's surname after the second first name, "Harry Kirk and Andy
+# Zizinia" two partners: a name whose second word is a given name, then "and" and a given name, is either
+COUPLE = re.compile(r"\s+(?:and|&)\s+([A-Z][a-z]+)\s+[A-Z]")
+# "Owner/CEO John Tony Corrales Corporate ...": a given name second, then a word that starts no title, may be a
+# middle name before the surname, so the name is left off; "Mike Chase Sales Manager" is Mike Chase
+NEXT_WORD = re.compile(r" ([A-Z][a-zA-Z'\-]+)")
+TITLE_WORDS = {"Sales", "General", "Vice", "Office", "Operations", "Manager", "Director", "Chief", "Executive",
+               "Senior", "Owner", "President", "CEO", "Founder", "Co-Founder", "Co-Owner", "Proprietor", "Managing",
+               "Email", "Phone", "Contact", "Read", "Bio"}
+# a customer's words end in a quote, then their name: "... into the future." Frank Johnson President, CompTech
+AFTER_QUOTE = re.compile(r"[”\"]\s*$")
+# "Founder Barbara Marshall ... but her legacy lives on in Wag Tantrum": a name the page remembers is never one
+# to ask for. It is said after the name, or "the late" just before it; "the late Ray Norbury and Earl Armstrong
+# III" and "Scotty passed away turning ownership over to his grandson Rodney Brewer" remember someone else
+REMEMBERED = re.compile(r"\b(?:passed away|in (?:loving )?memory|legacy lives on|rest in peace|died|"
+                        r"lost (?:him|her)|we miss|is missed)\b", re.I)
+THE_LATE = re.compile(r"\b(?:the late|in (?:loving )?memory of)\s+$", re.I)
+# a title that only says founder ("Our Founder Jose Benjamin ... graduated as a machinist in 1961") is held to
+# the founding-year rule too, where any year before FOUNDER_SINCE nearby says the founder is history
+FOUNDER_ONLY = re.compile(r"ounder")
+RUNS_IT = re.compile(r"Owner|President|CEO|Proprietor|Partner")
 NOT_FIRST = {"Our", "The", "Meet", "About", "Contact", "Call", "Email", "Your", "Texas", "Dallas", "Houston", "Austin", "San", "Fort"}
 EMPLOYEES = re.compile(r"\b(\d{1,4})\+?\s+(?:full[- ]time\s+)?(?:employees|team members|staff members|people on our team)\b|\bteam of (\d{1,4})\b", re.I)
 
@@ -131,7 +174,9 @@ def guesses(name: str) -> list[str]:
 def page_text(page: str) -> str:
     s = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>", " ", page or "")
     s = re.sub(r"(?s)<[^>]+>", " ", s)
-    return re.sub(r"\s+", " ", htmlmod.unescape(s)).strip()
+    # a zero-width character is no space to a reader ("Parker Blair ﻿ CEO" is "Parker Blair CEO")
+    s = re.sub(r"[​‌‍⁠﻿]", "", htmlmod.unescape(s))
+    return re.sub(r"\s+", " ", s).strip()
 
 
 def links(page: str, base: str) -> list[tuple[str, str]]:
@@ -180,19 +225,43 @@ def find_site(get, business: dict, resolve=resolves) -> str | None:
 
 def _person(name: str) -> bool:
     words = name.split()
-    return words[0] not in NOT_FIRST and is_given_name(words[0]) and words[-1].lower() not in NOT_SURNAME
+    # "President Antonio Antonio" is a template's placeholder, not a person
+    return (words[0] not in NOT_FIRST and is_given_name(words[0]) and words[-1].lower() not in NOT_SURNAME
+            and words[-1] != words[0])
 
 
-def _whole(text: str, m) -> tuple[str, int]:
-    """The name with its surname when the match stopped at a middle name, and where the name ends."""
-    name, words = m.group(1), m.group(1).split()
-    rest = SURNAME_AFTER_MIDDLE.match(text, m.end(1)) if len(words) == 2 and is_given_name(words[1]) else None
-    return (f"{name} {rest.group(1)}", rest.end(1)) if rest else (name, m.end(1))
+def _whole(text: str, m) -> tuple[str | None, int]:
+    """The name with its surname when the match stopped at a middle name, and where the name ends; no name
+    when it cannot be told from a couple's."""
+    name = m.group(1).removesuffix("'s")   # "John Vela's journey"
+    words = name.split()
+    if len(words) == 2 and is_given_name(words[1]):
+        pair = COUPLE.match(text, m.end(1))
+        if pair and is_given_name(pair.group(1)):
+            return None, m.end(1)
+        rest = SURNAME_AFTER_MIDDLE.match(text, m.end(1))
+        if rest:
+            return f"{name} {rest.group(1)}", rest.end(1)
+        after = NEXT_WORD.match(text, m.end(1))
+        if after and after.group(1) not in TITLE_WORDS:
+            return None, m.end(1)
+    return name, m.end(1)
+
+
+def _years(text: str, start: int, end: int, before: int = 80, after: int = 40) -> list[int]:
+    return [int(y) for y in YEAR.findall(text[max(0, start - before):end + after])]
 
 
 def _founder_runs_it(text: str, start: int, end: int) -> bool:
-    years = [int(y) for y in YEAR.findall(text[max(0, start - 80):end + 40])]
+    years = _years(text, start, end)
     return bool(years) and min(years) >= FOUNDER_SINCE and not PASSED_DOWN.match(text, end)
+
+
+def _old_founder(text: str, m, end: int) -> bool:
+    """A title that says only founder, beside a year before FOUNDER_SINCE."""
+    said = text[max(0, m.start() - 20):m.end() + 20]   # "Founder and CEO" runs it; "Our Founder" alone may not
+    return (bool(FOUNDER_ONLY.search(said)) and not RUNS_IT.search(said)
+            and any(y < FOUNDER_SINCE for y in _years(text, m.start(), end, before=120, after=120)))
 
 
 def _someone_elses_title(text: str, start: int) -> bool:
@@ -207,8 +276,24 @@ def _owner(text: str) -> str | None:
         for m in pat.finditer(text):
             if not _person(m.group(1)) or (pat is OWNER_BEFORE and _someone_elses_title(text, m.start())):
                 continue
+            if pat is OWNER_AFTER and AFTER_QUOTE.search(text, max(0, m.start(1) - 3), m.start(1)):
+                continue
             name, end = _whole(text, m)
+            if not name:
+                continue
+            if pat is FOUNDED_BY and CHANGED_HANDS.search(text, max(0, m.start() - 120), end + 120):
+                continue
+            if pat is OWNER_AFTER:
+                first = FIRST_BEFORE.search(text, max(0, m.start(1) - 30), m.start(1))
+                if first and is_given_name(first.group(1)) and first.group(1) not in NOT_FIRST:
+                    name = f"{first.group(1)} {name}"
             if pat is FOUNDED_BY and not _founder_runs_it(text, m.start(), end):
+                continue
+            if pat in (OWNER_AFTER, OWNER_BEFORE) and _old_founder(text, m, end):
+                continue
+            # after any mention of the name: "her legacy lives on" may follow the second, not the first
+            if any(REMEMBERED.search(text, i.end(), i.end() + 300) or THE_LATE.search(text, max(0, i.start() - 25), i.start())
+                   for i in re.finditer(re.escape(m.group(1)), text)):
                 continue
             return name
     return None
@@ -237,7 +322,9 @@ def read_site(get, url: str, rank=None) -> dict | None:
         u = href.split("#")[0].rstrip("/")
         if len(pages) >= PAGES or u in seen or urllib.parse.urlparse(u).netloc.lower().removeprefix("www.") != domain:
             continue
-        if PAGE_LINK.search(u) or PAGE_LINK.search(label):
+        if NOT_A_PAGE.search(urllib.parse.urlparse(u).path + "/"):
+            continue
+        if PAGE_LINK.search(u) or (len(label.split()) <= MENU_WORDS and PAGE_LINK.search(label)):
             seen.add(u)
             p = get(href)
             if p:
