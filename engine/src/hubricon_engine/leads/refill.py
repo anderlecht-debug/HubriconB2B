@@ -222,5 +222,20 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
     return report
 
 
+def refill_metros(store, metros: list[dict], sources_for, get, want: int = PER_DAY, deadline_s: float | None = None,
+                  clock=time.monotonic, min_left_s: float = 60, **kw) -> list[dict]:
+    """A night across several metros, one at a time and in order: each takes what is still wanted in the time
+    still left, so a metro whose permits are all read hands the night to the next one."""
+    start, reports = clock(), []
+    for m in metros:
+        left = None if deadline_s is None else deadline_s - (clock() - start)
+        if want <= 0 or (left is not None and left < min_left_s):
+            break
+        report = refill(store, m, sources_for(m), get, want=want, deadline_s=left, clock=clock, **kw)
+        reports.append(report)
+        want -= report["added"]
+    return reports
+
+
 def buffer_days(store, metro_key: str) -> float:
     return round(store.buffer(metro_key) / PER_DAY, 1)
