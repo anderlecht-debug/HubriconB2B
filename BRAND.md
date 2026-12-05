@@ -27,6 +27,16 @@ three typefaces as today. What changes:
   ring reading HUBRICON and SEALED). The plain Range H stays the logo.
 - **The world tree** (the Tapestry) is the home of the owner app: roots are the infrastructure,
   the trunk is Hubris, the branches are accounts.
+- **The tree is drawn as an engraver draws an oak** (the founder, 2026-12-04, of the far level: "A child
+  could draw this, use design elements to improve it"). Every part is one silhouette, its lines cut where
+  another part lies over it, the edge toward the light (upper left) lighter than the edge in shade. The
+  trunk flares into its roots and into its top limb, with bark fissures far away and rings nearer; the
+  roots flare from the trunk's whole foot in a slow S. Far away and at the middle distance an account's
+  orders are masses of foliage, shaded on the side away from the light, larger the more it orders, its
+  newest order's leaf standing out from the tip; up close every order is its own leaf, about 20px long, in
+  sprays of up to five on short twigs. The frame is double rules with the oak vine between them, a rosette
+  in each corner, and the title and motto on ribbons that fold back into swallowtails. Stepping stones
+  are slabs with a hatched edge and a cast shadow.
 - **Hubris's voice:** first person, short, a name, a dollar figure and a date in almost every line;
   called, sealed, landed, missed, the verdict; never the word "AI".
 - **The home page** is the plan's section 14.1 (task 10c, 2026-12-04), and the v4 caps, the reel and
@@ -496,14 +506,18 @@ four places, and nowhere else:
 - **The button.** On /start the one button reads **Start my Record →** and opens Stripe's card
   page (`POST /api/checkout`); under it, word for word: *$1,000 a month. Your card is charged once $1,000 is proven on your own numbers. Cancel online.* It does not read "Book your call →"
   and does not go to `/apply`: there is no calendar and no booked call anywhere in the flow.
-  After checkout the one button is the upload's own (**Send my files →** for a bank statement,
-  **Send my Products file →** for Shopify, or **Open my upload page →** for Amazon). Every other
-  page's button leads here.
+  After checkout the one button is **Set up my tree →** for a distributor (an invoice export, or
+  the card saved on a Meet's own link: it opens the owner app's setup, and the page asks for no
+  file), or the upload's own (**Send my files →** for a bank statement, **Send my Products
+  file →** for Shopify, or **Open my upload page →** for Amazon). Every other page's button
+  leads here.
 - **One page, four states, one button each.** A, arrive: the headline, two short lines, one drop
   zone, the four columns it reads, and a bank's CSV and a store's export, each one fold down.
   B, their numbers: what the file shows, read in this browser and
   nothing uploaded, with the calls Hubricon would make first, beside the button and the payment
-  line. C, card saved: the files, sent (a bank file only as its dates, descriptions and amounts).
+  line. C, card saved: for a distributor, the way into setup (01 your sales, 02 your bank, 03
+  your rules, in the owner app); for the others, the files, sent (a bank file only as its dates,
+  descriptions and amounts).
   D, not paid: their numbers and the button again, under one line that says only what the
   server confirmed. Each state is a headline of at most eight words, at most two short lines
   and one button; what the $1,000 buys and the objections sit below the fold, one line each.

@@ -23,6 +23,7 @@
 <link rel="modulepreload" href="/lib/start.js">
 <link rel="modulepreload" href="/lib/found.js">
 <link rel="modulepreload" href="/lib/book.js">
+<link rel="modulepreload" href="/lib/carry.js">
 <link rel="modulepreload" href="/lib/call.js">
 <link rel="modulepreload" href="/lib/fees.js">
 <link rel="modulepreload" href="/lib/bank.js">
@@ -130,6 +131,15 @@ html.returning #paid { display: block !important; }
             <p class="cta-note" id="drop-photo">No CSV? Email a photo of each page of your invoice report or bank statement to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>. The founder reads it himself.</p>
             <p class="cta-note" id="drop-invoices">The same box reads a CSV with a date, a description and an amount on each line, such as your bank's.</p>
             <noscript><p class="cta-note">This page reads your file with JavaScript. Turn it on to see your numbers.</p></noscript>
+          </div>
+          <!-- Opened by a Meet's own link (lib/meet_token.js): the owner has said yes to Hagen, so the card can be saved
+               before a file is dropped. Their export then goes in at setup. Hidden on every other visit. -->
+          <div class="sp-consent" id="meet-card" hidden>
+            <p class="cta-note"><b>Said yes on the Meet?</b> Save your card now. Your export goes in at setup, right after.</p>
+            <div><button class="btn" id="meet-card-btn" type="button">Save my card. $0 today.</button></div>
+            <p class="cta-note"><span data-fill="charge_line">Charged once $1,000 is proven on your own numbers. Cancel online.</span> Saving your card means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
+            <p class="cta-note" id="meet-msg" role="status" hidden></p>
+            <p class="cta-note" id="meet-off" role="status" hidden></p>
           </div>
         </div>
       </div>
@@ -394,6 +404,19 @@ html.returning #paid { display: block !important; }
       </div>
 
       <div class="sp-c" id="paid-files" hidden>
+        <!-- A distributor's card is saved: setup is the owner app's, so the one button leads there. -->
+        <div class="sp-c" id="paid-tree" hidden>
+          <div><a class="btn btn-lg" id="paid-app" href="/app">Set up my tree <span class="arrow" aria-hidden="true">→</span></a></div>
+          <p class="cta-note" id="paid-carry" hidden></p>
+          <p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout. The sign-in link comes to your inbox.</p>
+          <ol class="scope">
+            <li><b>01 Your sales.</b> Your invoice export: every line, with the date, the customer and the amount.</li>
+            <li><b>02 Your bank.</b> A statement, the tools you pay for, and what taking an order costs you.</li>
+            <li><b>03 Your rules.</b> The limits Hubris asks you about before it goes past them.</li>
+          </ol>
+          <p class="cta-note">Your tree opens once your sales file is in.</p>
+        </div>
+
         <div class="sp-c" id="paid-upload" hidden>
           <table class="yours-facts"><tbody id="paid-rows"></tbody></table>
           <div><button class="btn btn-lg" id="paid-send" type="button" hidden>Send my files <span class="arrow" aria-hidden="true">→</span></button></div>
@@ -429,7 +452,7 @@ html.returning #paid { display: block !important; }
           </ol>
         </div>
 
-        <p class="cta-note">Your Record opens at hubricon.com/app. Sign in with the email you paid with. <button class="link-btn" id="forget" type="button">Not you? Clear this browser.</button></p>
+        <p class="cta-note"><span id="paid-where">Your Record opens at hubricon.com/app. Sign in with the email you paid with.</span> <button class="link-btn" id="forget" type="button">Not you? Clear this browser.</button></p>
       </div>
     </div>
   </section>

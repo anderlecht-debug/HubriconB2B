@@ -9,8 +9,12 @@ import { handleCheckoutSession } from "../lib/checkout_routes.js";
  *   GET /api/checkout-session?session_id=cs_...
  *     200 { status: "open" }        no card saved; the card page still works
  *     200 { status: "processing" }  card saved or completing, setup not finished: do not pay again
- *     200 { status: "paid", email, upload_url, upload_token, platform, route, cancel_url, charged }
+ *     200 { status: "paid", email, platform, route, charged, waiting }, and for the business this card page
+ *         made, upload_url, upload_token and cancel_url (never for an email that already had a row)
  *     200 { status: "expired" }
+ *   GET /api/checkout-session?session_id=cs_...&sit=1
+ *     the same; "paid" for a distributor also carries `sitting`, the token that opens setup in the owner
+ *     app for the next hours without a sign-in link (lib/sitting.js), when one may be given
  *
  * "paid" means the card is saved (Checkout runs in setup mode: no subscription
  * exists until go-live). `charged` is false: the card is charged $1,000 once

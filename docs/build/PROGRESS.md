@@ -2,6 +2,40 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+FIXES · 2026-12-04 · the close, after the demo walkthrough (#119 to #125)
+
+On the build branch (build/hubris-distributors). Not on main: production does not have them until Hagen says to merge.
+Two of them close holes that are in production today, marked below.
+- #119 The presenter's line when no file was dropped says the figure is the sample's.
+- #120 A Meet's own link shows "Save my card" on the first screen, before a file.
+- #121 A distributor's card-saved page and welcome email lead to the owner app, not the old upload page.
+- #122 From the card straight into setup: the card-saved page leaves that browser a two-hour sitting, so "Set up my
+  tree" opens setup with no sign-in. It is given only for the business that card page made, no link carries it, it
+  ends at the owner's first sign-in, and no alert is emailed before a first sign-in. A fresh security review found
+  seven things in the first version; six are fixed in #122 and the seventh is #123.
+- #123 IN PRODUCTION TODAY: the card-saved answer handed a business's cancel link and upload link to any card page
+  whose typed email matched an existing client. Now only to the card page that made the business.
+- #124 IN PRODUCTION TODAY: hubricon.com/app and hubricon.com/forest open to a blank page in every browser, since
+  task 13b: each page's script reached a server module that imports node:crypto. The unit tests run in Node and
+  the stills draw the HTML without the script, so nothing saw it. Fixed, and held by
+  scripts/browser-graph.test.mjs (every served page's import graph, in CI).
+- #125 The invoice export read on /start goes with the owner into setup: dropped once. The line under "Set up my
+  tree" says pressing it sends the file, and 01 Your sales is read when setup opens.
+
+Verified:
+- npm test: 1,151 tests, 1,148 pass, 0 fail, 3 skipped. The engine tests in CI on each pull request.
+- node scripts/close-walk.mjs: the close walked in a real headless browser against the real pages and routes, on
+  the invented export, Stripe's card page stood in for: 22 of 22 steps (the export read, the card saved, the line
+  under the button, setup with no sign-in and 01 Your sales already read, the tree). Stills:
+  docs/review/close-walk-1-card-saved.png, -2-setup.png, -3-tree.png.
+- node scripts/pages-open.mjs: 44 served pages opened in a real browser, each with its script running. Without
+  #124, /app and /forest show nothing.
+- Not verified: the same path in production, with a real card and a real inbox. That is Hagen's dry run
+  (docs/manual/DEMO.md section 6).
+
+Next: Hagen's yes to merge the build branch to main, which deploys it. No migration and no new setting in any of
+the seven. Then his list in HAGEN.md.
+
 DONE · 2026-12-04 · every task passing
 
 What works, on the build branch (build/hubris-distributors, not on main, TEST_MODE on): tasks 1 to 16.

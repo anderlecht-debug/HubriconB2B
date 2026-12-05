@@ -5,12 +5,12 @@ import { handleCheckout } from "../lib/checkout_routes.js";
 /**
  * The pay button on /start: $1,000 a month by card, no call and no calendar.
  *
- *   POST /api/checkout   JSON { platform?: "shopify" | "amazon" | "bank" | "prices" }   (absent means shopify)
+ *   POST /api/checkout   JSON { platform?: "shopify" | "amazon" | "bank" | "prices" | "tree" }   (absent means shopify)
  *     -> 200 { url, session_id }     go to `url` (Stripe's card page)
  *   POST /api/checkout   as a plain form (the button works without script)
  *     -> 303 to Stripe's card page
  *
- *   400 { error: "bad_platform", message }     platform is none of the four
+ *   400 { error: "bad_platform", message }     platform is none of the five
  *
  * `platform` is the route /start read: a store's export, a bank statement or
  * typed prices. The session's metadata carries it (hubricon_route) and the

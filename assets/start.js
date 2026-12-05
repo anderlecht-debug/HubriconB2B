@@ -19,6 +19,7 @@
 import * as start from "/lib/start.js";
 import { dropNotice, foundModel, linesOf } from "/lib/found.js";
 import { bookTimes } from "/lib/book.js";
+import { carryAgain, carryOf, carrySaid, carryWhen, KEPT, keptDo } from "/lib/carry.js";
 // Their tree's code (lib/tree.js and lib/tree_data.js, about a third of this page's script) loads once a file is
 // dropped, never before the first screen: scripts/start-page.test.mjs holds the first screen to its budget.
 let treeCode = null;
@@ -49,8 +50,9 @@ const urlPlatform = ["shopify", "amazon"].includes(String(params.get("platform")
 const urlKind = String(params.get("kind") || "").toLowerCase();
 /** Where they sell: the file decides once one is read, else the link they came by, else Shopify. */
 const platformNow = () => model?.platform ?? (files.fee_preview || files.inventory_health ? "amazon" : files.shopify_products || files.shopify_orders ? "shopify" : urlPlatform ?? "shopify");
-/** What the page has read: a distributor's invoices or a bank statement, or a store's export. */
-const routeNow = () => (files.bank_statement || files.invoices || files.invoice_lines ? "bank"
+/** What the page has read: a distributor's invoice export (its setup is the owner app's), a bank statement, or a store's export. */
+const routeNow = () => (files.invoice_lines ? "tree"
+  : files.bank_statement || files.invoices ? "bank"
   : files.shopify_products || files.shopify_orders || files.fee_preview || files.inventory_health ? platformNow()
   : null);
 const fileRead = () => Boolean(bankM || invM || model);
@@ -65,6 +67,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const readLS = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 const writeLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const dropLS = (k) => { try { localStorage.removeItem(k); } catch {} };
+// A setup sitting (lib/sitting.js) is kept where the owner app looks for one (assets/owner-app.js), by this page and
+// nothing else: no link carries one, so a link somebody sends seats nobody in their business.
+const KEY_SITTING = "hubricon_sitting";
+/** Did this browser open that card page itself? It kept the session when it went to Stripe; a session that only
+ *  arrived in an address did not. Only its own card page's sitting is asked for, or kept. */
+const ownCheckout = (id) => readLS(KEY_SESSION)?.id === id || (readLS(KEY_PAID)?.id === id && readLS(KEY_PAID)?.own === true);
+/** True once the sitting is where the app will find it; false in a browser that keeps nothing (the emailed sign-in then). */
+const seat = (sitting) => { try { localStorage.setItem(KEY_SITTING, sitting); return localStorage.getItem(KEY_SITTING) === sitting; } catch { return false; } };
 const table = (head, rows) => `<thead><tr>${head.map((h, i) => `<th${i ? ' class="num"' : ""}>${esc(h)}</th>`).join("")}</tr></thead>`
   + `<tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
 const facts = (list) => list.map((f) => `<tr><th scope="row">${esc(f.k)}</th><td>${esc(f.v)}<span class="yours-sub">${esc(f.sub ?? f.source)}</span></td></tr>`).join("");
@@ -357,25 +367,9 @@ $("cost").addEventListener("input", () => {
 // nothing while the page is closed, so a reading older than a day is deleted the next time this
 // page opens (begin() calls recallReading), and the page and the privacy policy say exactly that.
 // A bank statement or invoices are kept as lib/bank.js read them, never as dropped.
-const IDB = { name: "hubricon-start", store: "reading", key: "current" };
-function idb() {
-  return new Promise((resolve, reject) => {
-    const open = indexedDB.open(IDB.name, 1);
-    open.onupgradeneeded = () => open.result.createObjectStore(IDB.store);
-    open.onsuccess = () => resolve(open.result);
-    open.onerror = () => reject(open.error);
-    setTimeout(() => reject(new Error("storage timed out")), 2000);
-  });
-}
-async function idbDo(mode, act) {
-  const db = await idb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(IDB.store, mode);
-    const req = act(tx.objectStore(IDB.store));
-    tx.oncomplete = () => resolve(req?.result);
-    tx.onerror = () => reject(tx.error);
-  });
-}
+// The store itself is opened in lib/carry.js, the one way this page and the owner app both open it.
+const IDB = { key: KEPT.reading };
+const idbDo = keptDo;
 async function keepReading() {
   try {
     await idbDo("readwrite", (s) => s.put({
@@ -394,6 +388,31 @@ async function recallReading() {
   } catch { return null; }
 }
 async function forgetReading() { try { await idbDo("readwrite", (s) => s.delete(IDB.key)); } catch {} }
+
+// A distributor's invoice export, carried into setup so it is dropped once (lib/carry.js). Written when the card is
+// saved: the rows this page read, put back on their own lines as CSV, in place of the reading they came from. The
+// owner app sends it when the owner presses "Set up my tree", and the line under that button tells them so. It names
+// the sitting it was made for, and keeps the reading's own clock: it is deleted a day after the reading was kept,
+// so what the page says of the reading (a day) is true of its rows however they are held.
+async function carryExport(sitting, session) {
+  try {
+    const rec = await recallReading();
+    const kept = rec?.files?.find((f) => f.kind === "invoice_lines" && f.parsed?.rows?.length);
+    const made = kept
+      ? carryOf({ name: kept.name, text: start.invoiceLinesCsv(kept.parsed), lines: kept.parsed.rows.length, sitting, session, now: rec.saved_at })
+      // this page opened again on the same card: the record made the first time, for the sitting given this time
+      : carryAgain(await idbDo("readonly", (s) => s.get(KEPT.carry)), { sitting, session });
+    if (!made) { await forgetCarry(); return null; }
+    await idbDo("readwrite", (s) => s.put(made, KEPT.carry));
+    if (kept) await forgetReading();   // its rows are the record now: kept once
+    return made;
+  } catch { return null; }
+}
+async function forgetCarry() { try { await idbDo("readwrite", (s) => s.delete(KEPT.carry)); } catch {} }
+/** A record a day old, or one that is not a record, is deleted the next time this page opens. */
+async function forgetOldCarry() {
+  try { if (carryWhen(await idbDo("readonly", (s) => s.get(KEPT.carry))) === "drop") await forgetCarry(); } catch {}
+}
 
 /** Put a kept reading back on the page: the same files, the same product. */
 async function restore(rec) {
@@ -417,8 +436,11 @@ async function restore(rec) {
 // ----------------------------------------------------------- the pay button --
 const pay = $("pay");
 
-/** The card page, from the pay button or from the invoice result's "Save my card": the same request either way. */
-async function checkout(btn, { msg, off }) {
+/**
+ * The card page, from the pay button, from the invoice result's "Save my card", or from a Meet's own link before
+ * any file (route: the owner said yes to Hagen, so it is a distributor's): the same request each way.
+ */
+async function checkout(btn, { msg, off, route = null }) {
   if (btn.disabled) return;
   const label = btn.innerHTML;
   btn.disabled = true;
@@ -434,7 +456,7 @@ async function checkout(btn, { msg, off }) {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
       // the route this page read: a distributor's invoices or a bank statement, or the store a file came from
-      body: JSON.stringify({ platform: routeNow() ?? platformNow(), from: "/start" }),
+      body: JSON.stringify({ platform: route ?? routeNow() ?? platformNow(), from: "/start" }),
       signal: ctl.signal,
     });
     body = await res.json().catch(() => ({}));
@@ -447,33 +469,41 @@ async function checkout(btn, { msg, off }) {
   if (res.status === 503) {
     btn.hidden = true;
     $(off).hidden = false;
+    // the first screen carries no words for this until it happens: the Meet's button gets them here
+    if (!$(off).textContent) $(off).textContent = `${start.NOT_SWITCHED_ON} To start today, email hagen.simmons@hubricon.com.`;
     return;
   }
   if (!res.ok || !body.url) {
     back();
     return setLine(msg, body.message || "The card page did not open. Nothing was charged. Press the button again.");
   }
-  writeLS(KEY_SESSION, { id: body.session_id, at: Date.now(), route: routeNow() });
+  writeLS(KEY_SESSION, { id: body.session_id, at: Date.now(), route: route ?? routeNow() });
   await keepReading();
   location.assign(body.url);
 }
 pay.addEventListener("click", () => checkout(pay, { msg: "pay-msg", off: "pay-off" }));
 $("found-card").addEventListener("click", () => checkout($("found-card"), { msg: "found-msg", off: "found-off" }));
+// a Meet's own link: "Save my card" is on the first screen too, for an owner who said yes before dropping a file
+if (meetToken) $("meet-card").hidden = false;
+$("meet-card-btn").addEventListener("click", () => checkout($("meet-card-btn"), { msg: "meet-msg", off: "meet-off", route: "tree" }));
 
 // ------------------------------------------------------- back from the card --
 /** The server's word on one Checkout Session, asked until it is final. */
-async function checkPayment(id, from) {
+async function checkPayment(id, from, { again = false } = {}) {
   const began = Date.now();
+  // read before anything is confirmed: confirming forgets the kept session
+  const own = ownCheckout(id);
   for (;;) {
     let res, body;
     try {
-      res = await fetch(`/api/checkout-session?session_id=${encodeURIComponent(id)}`, { headers: { accept: "application/json" }, cache: "no-store" });
+      // sit=1: a distributor's own card page may come back with a setup sitting, straight into the owner app (lib/sitting.js)
+      res = await fetch(`/api/checkout-session?session_id=${encodeURIComponent(id)}${own ? "&sit=1" : ""}`, { headers: { accept: "application/json" }, cache: "no-store" });
       body = await res.json().catch(() => ({}));
     } catch {
       res = null;
     }
     if (res && res.status === 404) return notFound(from);
-    if (res && res.ok && body.status === "paid") return afterPayment.paid(body, id);
+    if (res && res.ok && body.status === "paid") return afterPayment.paid(body, id, { own, again });
     if (res && res.ok && (body.status === "open" || body.status === "expired")) return notPaid(body.status);
     if (res && res.ok && body.status === "processing") {
       paidHead(start.HEADLINES.confirming, ["Keep this page open. Do not pay again."]);
@@ -526,8 +556,9 @@ async function leftCardPage() {
 }
 
 $("forget").addEventListener("click", async () => {
-  dropLS(KEY_PAID); dropLS(KEY_SESSION);
+  dropLS(KEY_PAID); dropLS(KEY_SESSION); dropLS(KEY_SITTING);
   await forgetReading();
+  await forgetCarry();
   location.replace(location.pathname);
 });
 
@@ -544,6 +575,7 @@ async function begin() {
   if (id) return checkPayment(id, from);
   if (params.get("cancelled") === "1") return leftCardPage();
   await recallReading();   // deletes a kept reading older than a day; shows nothing
+  await forgetOldCarry();  // and a carried export of the same age
   // a file dropped while that was looked up has already changed the page: keep what it shows
   if (view === "arrive") show("arrive");
 }
@@ -619,7 +651,7 @@ const afterPayment = (() => {
     return true;
   }
 
-  async function paid(answer, id) {
+  async function paid(answer, id, { own = false, again = false } = {}) {
     // the server's word first (the route rides on the session), this browser's only if it has none
     const route = answer.route ?? readLS(KEY_SESSION)?.route ?? readLS(KEY_PAID)?.route ?? null;
     platform = answer.platform === "amazon" ? "amazon" : "shopify";
@@ -628,7 +660,7 @@ const afterPayment = (() => {
     // the day the card was saved stays the day it was first confirmed here
     const prior = readLS(KEY_PAID);
     const savedAt = prior?.id === id && prior.at ? prior.at : Date.now();
-    const kept = writeLS(KEY_PAID, { id, at: savedAt, route });
+    const kept = writeLS(KEY_PAID, { id, at: savedAt, route, ...(own ? { own: true } : {}) });
     dropLS(KEY_SESSION);
     if (kept && params.has("session_id")) history.replaceState(null, "", location.pathname);
     try { token = answer.upload_token || new URL(answer.upload_url).searchParams.get("t"); } catch { token = null; }
@@ -636,6 +668,32 @@ const afterPayment = (() => {
 
     show("paid");
     $("paid-files").hidden = false;
+    if (route === "tree") {
+      // a distributor: setup is the owner app's three panels (01 sales, 02 bank, 03 rules), so this
+      // page leads there and asks for no file here; an export this browser read goes with them (carryExport, below)
+      $("paid-head").textContent = start.HEADLINES.paidTree;
+      setLine("paid-line-1", "$0 charged today. Your card is charged once $1,000 is proven on your own numbers.");
+      setLine("paid-line-2", "");
+      for (const id of ["paid-upload", "paid-amazon", "paid-open", "paid-next"]) $(id).hidden = true;
+      // on the Meet: straight into setup, with the sitting the server gave for this card page (lib/sitting.js), kept
+      // in this browser for the owner app to find. Only for a card page this browser opened itself. Without one (a
+      // visit hours later) the app asks for their email and sends the sign-in link, and the line says so.
+      const given = own && typeof answer.sitting === "string" && /^[A-Za-z0-9_-]{60,600}$/.test(answer.sitting) ? answer.sitting : null;
+      const sitting = given && seat(given) ? given : null;
+      $("paid-app-line").hidden = Boolean(sitting);
+      // Stripe's own message can make the business a moment before this page asks, its note not yet written, and
+      // the answer then carries no sitting: in the minutes after the card is saved, it is asked once more
+      const askingAgain = own && !given && !again && answer.charged === false && answer.waiting === true && Date.now() - savedAt < 5 * 60 * 1000;
+      if (askingAgain) setTimeout(() => checkPayment(id, "paid", { again: true }), 1500);
+      $("paid-where").textContent = "Your tree stays at hubricon.com/app. Sign in there with the email you gave at checkout.";
+      // the export they read here goes with them into setup, and the line says so before the button is there to press.
+      // With no sitting, and none still being asked for, nothing can be carried, so nothing of the reading is kept either.
+      const carry = sitting ? await carryExport(sitting, id) : null;
+      if (!sitting && !askingAgain) { await forgetCarry(); await forgetReading(); }
+      setLine("paid-carry", carrySaid(carry));
+      $("paid-tree").hidden = false;
+      return;
+    }
     $("paid-open").href = answer.upload_url || "/intake";
     $("paid-other").href = answer.upload_url || "/intake";
     if (lane === "amazon" || !token) {
@@ -643,7 +701,9 @@ const afterPayment = (() => {
       setLine("paid-line-1", `We are emailing the link${email}.`);
       setLine("paid-line-2", lane === "amazon" ? "Send two reports there, one file per month for the last 6 months."
         : lane === "bank" ? "Send your bank statement there, the last 12 months, as CSV." : "Send your Products and Orders exports there.");
-      $("paid-open").hidden = false;
+      // the link is given to the card page that made the business; a card saved under an email that already had one
+      // gets it in that email's own inbox, and no button here leads to an upload page
+      $("paid-open").hidden = !answer.upload_url;
       $("paid-upload").hidden = true;
       $("paid-amazon").hidden = lane !== "amazon";
       await forgetReading();
