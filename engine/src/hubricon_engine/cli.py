@@ -17,7 +17,7 @@
 
     hubricon teardown   [build|review|show|open|approve|sent|stats|ratecard]
     hubricon source     [discover|qualify|contact|sheet|push|promote|all|status|calibrate|install]
-    hubricon leads      [refill|status] [--metro dfw]   Hagen's call list (task 9a)
+    hubricon leads      [refill|status] [--metro dfw|texas|dfw,houston]   Hagen's call list (task 9a)
 
 <client> is a client uuid, uuid prefix, or contact email.
 """
@@ -4125,36 +4125,51 @@ def cmd_leads(args):
     import os
 
     from .leads import refill as refillmod
-    from .leads import sources as src
-    from .leads.metros import metro as metro_of
+    from .leads.metros import metros as metros_of
     from .leads.store import MemoryStore, SupabaseStore
     from .sourcing.fetch import plain_fetcher
 
-    m = metro_of(args.metro)
+    ms = metros_of(args.metro)
     store = MemoryStore() if args.dry_run else SupabaseStore(dbmod.connect())
     if args.action == "status":
-        print(f"{m['name']}: {store.buffer(m['key'])} new leads, {refillmod.buffer_days(store, m['key'])} days at "
-              f"{refillmod.PER_DAY} a day.")
+        for m in ms:
+            print(f"{m['name']}: {store.buffer(m['key'])} new leads, {refillmod.buffer_days(store, m['key'])} days at "
+                  f"{refillmod.PER_DAY} a day.")
+        if len(ms) > 1:
+            total = sum(store.buffer(m["key"]) for m in ms)
+            print(f"All: {total} new leads, {round(total / refillmod.PER_DAY, 1)} days.")
         return
     # each host keeps its own pace, and nearly every business is a different host: many at once, short waits
     fetcher = plain_fetcher(min_interval=1.0, jitter=0.5, timeout=10)
+    places_key = os.environ.get("GOOGLE_PLACES_API_KEY")
+    places_calls = int(os.environ.get("PLACES_DAILY_CALLS") or "30")
+    reports = refillmod.refill_metros(
+        store, ms, lambda m: _lead_sources(m, places_key, places_calls), fetcher.get,
+        want=args.want, deadline_s=args.minutes * 60, workers=32)
+    print(json.dumps(reports[0] if len(reports) == 1 else reports, indent=2))
+    total = sum(store.buffer(m["key"]) for m in ms)
+    days = round(total / refillmod.PER_DAY, 1)
+    if days < 5:
+        where = ms[0]["name"] if len(ms) == 1 else f"{len(ms)} metros'"
+        print(f"Warning: the {where} list holds {days} days; the plan wants five or more.")
+
+
+def _lead_sources(m: dict, places_key: str | None, places_calls: int) -> list:
+    """One metro's sources, in the order the night reads them: saved directories, the state's permits, Places."""
+    from .leads import sources as src
+
     try:
         chains = src.texas_chains(m)
     except Exception as err:  # noqa: BLE001 - without the count, chains are read like anyone else
-        print(f"The chain count failed ({type(err).__name__}); chains are screened by name only tonight.")
+        print(f"The chain count for {m['name']} failed ({type(err).__name__}); its chains are screened by name only.")
         chains = {}
-    sources = [("tx_permits", lambda cur: src.texas_permits(m, int(cur or 0), limit=500, chains=chains))]
+    out = [("tx_permits", lambda cur: src.texas_permits(m, int(cur or 0), limit=500, chains=chains))]
     folder_rows = src.directories(m)
     if folder_rows:
-        sources.insert(0, ("directory", lambda cur: (folder_rows, None, True)))
-    key = os.environ.get("GOOGLE_PLACES_API_KEY")
-    if key:
-        calls = int(os.environ.get("PLACES_DAILY_CALLS") or "30")
-        sources.append(("places", lambda cur: src.places(m, key, cur, calls=calls)))
-    report = refillmod.refill(store, m, sources, fetcher.get, want=args.want, deadline_s=args.minutes * 60, workers=32)
-    print(json.dumps(report, indent=2))
-    if report["buffer_days"] < 5:
-        print(f"Warning: the {m['name']} list holds {report['buffer_days']} days; the plan wants five or more.")
+        out.insert(0, ("directory", lambda cur: (folder_rows, None, True)))
+    if places_key:
+        out.append(("places", lambda cur: src.places(m, places_key, cur, calls=places_calls)))
+    return out
 
 
 def cmd_source(args):
@@ -4695,7 +4710,7 @@ def main():
 
     p = sub.add_parser("leads", help="Hagen's call list: the nightly refill of qualified distributors, and its buffer in days")
     p.add_argument("action", choices=["refill", "status"])
-    p.add_argument("--metro", default="dfw", help="the metro to work (default dfw; see leads/metros.py)")
+    p.add_argument("--metro", default="dfw", help="a metro, a comma list worked in order, or texas for every Texas metro (default dfw; see leads/metros.py)")
     p.add_argument("--want", type=int, default=300, help="refill: leads to add tonight (default 300)")
     p.add_argument("--minutes", type=float, default=300, help="refill: stop after this long (default 300)")
     p.add_argument("--dry-run", dest="dry_run", action="store_true", help="read and qualify, write nothing")

@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 import pytest
 
 from hubricon_engine.leads import criteria, metros, sources, website
-from hubricon_engine.leads.refill import WAITING, competitor_for, read_business, refill
+from hubricon_engine.leads.refill import WAITING, competitor_for, read_business, refill, refill_metros
 from hubricon_engine.leads.store import MemoryStore, digits
 
 NOW = datetime(2026, 12, 5, 7, 0, tzinfo=timezone.utc)
@@ -32,11 +32,11 @@ LAST = ["Garza", "Henderson", "Nguyen", "Patel", "Brooks", "Ortiz", "Walker", "R
 APPS = ["fresho.com", "choco.com", "usepepper.com", None, None, None]
 
 
-def invented_metro(n=600, seed=7):
-    """Permit rows, and the websites behind them, for an invented metro."""
+def invented_metro(n=600, seed=7, start=0):
+    """Permit rows, and the websites behind them, for an invented metro; `start` gives a second metro its own businesses."""
     rng = random.Random(seed)
     permits, sites, suppressed = [], {}, []
-    for i in range(n):
+    for i in range(start, start + n):
         code, kind = KINDS[i % len(KINDS)]
         place = PLACES[(i // len(KINDS)) % len(PLACES)]
         extra = ["", " Wholesale", " Company", " Distributors", " Supply Co"][(i // (len(KINDS) * len(PLACES))) % 5]
@@ -92,12 +92,14 @@ class FakeWeb:
         return any(u.startswith(f"https://{host}/") for u in self.sites)
 
 
-def permit_source(permits):
+def permit_source(permits, metro=METRO, after_page=None):
     def get_json(url, params):
         assert url == sources.PERMITS_URL
         off, lim = int(params["$offset"]), int(params["$limit"])
+        if after_page:
+            after_page()
         return permits[off:off + lim]
-    return ("tx_permits", lambda cur: sources.texas_permits(METRO, int(cur or 0), limit=100, get_json=get_json))
+    return ("tx_permits", lambda cur: sources.texas_permits(metro, int(cur or 0), limit=100, get_json=get_json))
 
 
 def night(store, permits, web, want=300, workers=1):
@@ -499,3 +501,64 @@ def test_a_site_is_found_by_the_legal_name_when_the_outlet_s_name_finds_none():
     assert website.find_site(web.get, b, web.resolves) == "https://hudsonpaper.com/"
     # a sole owner's own name is never guessed as a domain
     assert website.find_site(web.get, {**b, "legal_name": "Jonathan Peck", "owner": "Jonathan Peck"}, web.resolves) is None
+
+
+OTHER = {**METRO, "key": "otherville", "name": "Otherville", "counties": {"998": "Other"}}
+
+
+def test_a_night_across_metros_works_them_in_order_and_moves_on_when_one_is_read():
+    small, small_sites, _ = invented_metro(n=200)
+    big, big_sites, _ = invented_metro(n=400, start=600)
+    web = FakeWeb({**small_sites, **big_sites})
+    store = MemoryStore()
+
+    def sources_for(m):
+        if m["key"] == "never":
+            raise AssertionError("a third metro is never opened once the night has its leads")
+        return [permit_source(small if m is METRO else big, m)]
+
+    reports = refill_metros(store, [METRO, OTHER, {**OTHER, "key": "never"}], sources_for, web.get, resolve=web.resolves,
+                            now=NOW, want=300, log=lambda *_: None)
+    first, second = reports
+    assert (first["metro"], second["metro"]) == ("testville", "otherville")
+    assert 0 < first["added"] < 300 and first["added"] + second["added"] >= 300
+    assert store.cursor("tx_permits", "testville") == 0   # read to the end, so it starts over next time
+    leads = [r for r in store.rows.values() if r["qualified"]]
+    assert {r["metro"] for r in leads} == {"testville", "otherville"}
+    assert len({r["phone"] for r in leads}) == len(leads)
+    # each lead's rival is from its own metro
+    for r in leads:
+        assert next(x for x in store.rows.values() if x["business"] == r["competitor"])["metro"] == r["metro"]
+
+
+def test_a_night_whose_time_is_up_opens_no_further_metro():
+    permits, sites, _ = invented_metro(n=300)
+    now = [0.0]
+
+    def late():
+        now[0] += 1000
+
+    opened = []
+
+    def sources_for(m):
+        opened.append(m["key"])
+        return [permit_source(permits, m, after_page=late)]
+
+    reports = refill_metros(MemoryStore(), [METRO, OTHER], sources_for, FakeWeb(sites).get, now=NOW, want=300,
+                            deadline_s=100, clock=lambda: now[0], log=lambda *_: None)
+    assert opened == ["testville"] and len(reports) == 1
+
+
+def test_texas_is_every_metro_largest_first_each_county_in_one_metro_and_each_zone_its_own():
+    texas = metros.metros("texas")
+    assert [m["key"] for m in texas[:4]] == ["dfw", "houston", "austin", "san-antonio"]
+    assert {m["key"] for m in texas} == set(metros.METROS)
+    counties = [c for m in texas for c in m["counties"]]
+    assert len(counties) == len(set(counties))   # a county read by two metros would be read twice
+    for m in texas:
+        assert m["area_codes"] and set(m["area_codes"]) <= metros.TEXAS_AREA_CODES, m["key"]
+        assert all(len(c) == 3 and c.isdigit() for c in m["counties"]), m["key"]
+    assert metros.metro("el-paso")["tz"] == "America/Denver"   # El Paso keeps Mountain time
+    assert [m["key"] for m in metros.metros("houston, dfw")] == ["houston", "dfw"]
+    with pytest.raises(SystemExit):
+        metros.metros("dfw,atlantis")

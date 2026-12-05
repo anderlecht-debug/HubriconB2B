@@ -91,8 +91,9 @@ employees as a stand-in for that, which the plan calls a starting guess.
 **Who decides.** The owner, alone. If a committee has to approve, it is the wrong lead. The
 owner answers their own phone.
 
-**Where.** Texas, one metro at a time. Dallas–Fort Worth first. The software also knows
-Houston, Austin and San Antonio.
+**Where.** Texas, one metro at a time. Dallas–Fort Worth first, then Houston, Austin and San
+Antonio, then the rest of Texas's cities, largest first, from El Paso to Wichita Falls. A night
+finishes a metro's permit list before it opens the next.
 
 **Who is out.** National giants, retail-only shops, franchise locations, anyone over about 200
 employees, and anyone with fewer than about 50 accounts.

@@ -2,7 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-05 · 9a fix · The list engine on the real Dallas-Fort Worth permit list (#128 and this pull request)
+2026-12-05 · 9a · The rest of Texas, one metro at a time (this pull request)
+Dallas-Fort Worth's permit list is read to the end: 574 leads on the production list, under two days at 300 a
+day. At that rate the four big metros hold about five days (an estimate from DFW's yield), so:
+- leads/metros.py knows fifteen more Texas metros, largest first (El Paso, the Rio Grande Valley, Laredo, Corpus
+  Christi, Midland-Odessa, Lubbock, Waco and Killeen-Temple, Tyler-Longview, Beaumont, Amarillo, Bryan-College
+  Station, Abilene, San Angelo, Wichita Falls), each with its counties and area codes. El Paso keeps Mountain
+  time; the caller already offers each lead in its own zone's hours.
+- `hubricon leads refill --metro` takes one metro, a list, or `texas`. A night works them in order, each given
+  what is still wanted in the time still left, so a metro read to the end hands the night to the next. The
+  nightly default is now `texas`.
+Verified: tests/test_leads.py 48 pass (3 new: the roll, the deadline, the metro table); engine 1599 pass; npm
+  test 1148 pass. The nightly workflow stays paused until #128 to #131 and this reach main.
+
+2026-12-05 · 9a fix · The list engine on the real Dallas-Fort Worth permit list (#128 and #129)
 The first runs on real data (data.texas.gov, an in-memory store, nothing written) found what the invented
 metro could not:
 - One site's gzip body ended early and the whole night ended with it (#128: a bad page, a failing source and
