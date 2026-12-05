@@ -173,6 +173,24 @@ def test_reading_in_parallel_gives_the_same_list_as_one_at_a_time():
     assert a["added"] >= 200
 
 
+def test_a_website_that_breaks_the_reader_costs_that_business_never_the_night():
+    # real sites send what no test thought of; the night reads the rest, and the broken one is offered again later
+    permits, sites, suppressed = invented_metro()
+    broken = next(u for u in sites if u.endswith("/contact"))
+
+    class Breaks(FakeWeb):
+        def get(self, url, headers=None):
+            if url == broken:
+                raise RuntimeError("a page nobody expected")
+            return super().get(url, headers)
+
+    store = MemoryStore(suppressed=suppressed)
+    report = night(store, permits, Breaks(sites), want=300, workers=4)
+    assert report["added"] >= 300 and report["skipped"] == 1
+    domain = broken.split("/")[2]
+    assert not any(r.get("domain") == domain for r in store.rows.values())
+
+
 def test_a_night_that_stops_inside_a_page_resumes_at_the_first_business_it_did_not_read():
     permits, sites, suppressed = invented_metro()
     store, web = MemoryStore(suppressed=suppressed), FakeWeb(sites)

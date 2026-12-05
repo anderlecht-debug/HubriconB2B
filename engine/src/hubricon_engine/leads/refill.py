@@ -75,10 +75,20 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
     start = clock()
     known, suppressed = store.known(metro["key"]), store.suppressed_phones()
     pool = store.pool(metro["key"])
-    added, read, dup = [], [], 0
+    added, read, dup, skipped = [], [], 0, []
 
     def full():
         return len(added) >= want or len(read) >= max_reads or (deadline_s is not None and clock() - start > deadline_s)
+
+    def look(b):
+        # one website that breaks the reader costs that business, never the night: it is not written, so the
+        # source offers it again when it next comes round
+        try:
+            return read_business(b, metro, get, resolve, at)
+        except Exception as err:  # noqa: BLE001 - any one site's fault
+            skipped.append(f"{b.get('name')}: {type(err).__name__}: {err}")
+            known["keys"].discard(b["source_key"])
+            return None
 
     def take(row):
         nonlocal dup
@@ -123,11 +133,12 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
                 chunk = fresh_batch[i:i + max(workers, 1) * 4]
                 if workers > 1:
                     with ThreadPoolExecutor(max_workers=workers) as pool_ex:
-                        rows = list(pool_ex.map(lambda b: read_business(b, metro, get, resolve, at), chunk))
+                        rows = list(pool_ex.map(look, chunk))
                 else:
-                    rows = [read_business(b, metro, get, resolve, at) for b in chunk]
+                    rows = [look(b) for b in chunk]
                 for row in rows:
-                    take(row)
+                    if row:
+                        take(row)
             if stopped_at is not None and isinstance(cursor, int):
                 # the night ended inside this page: the next one starts at the first business not read
                 cursor, exhausted = int(prev or 0) + stopped_at, False
@@ -165,8 +176,10 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
     new_leads = [r for r in added if r["qualified"]] + matched
     out_after = Counter(r["out_reason"] for r in read if not r["qualified"] and r["out_reason"] != DUPLICATE)
     report = {"metro": metro["key"], "read": len(read), "added": len(new_leads), "duplicates": dup,
-              "out": dict(out_after.most_common()), "buffer": store.buffer(metro["key"]),
+              "skipped": len(skipped), "out": dict(out_after.most_common()), "buffer": store.buffer(metro["key"]),
               "buffer_days": round(store.buffer(metro["key"]) / PER_DAY, 1)}
+    for why in skipped[:20]:
+        log(f"  not read, offered again later: {why}")
     log(f"{metro['name']}: read {report['read']}, added {report['added']} leads, {dup} duplicates skipped; "
         f"buffer {report['buffer']} leads, {report['buffer_days']} days.")
     return report
