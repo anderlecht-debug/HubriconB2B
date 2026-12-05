@@ -3,8 +3,10 @@ contact enrichment, the polite fetcher, and the crawl → enrich → push pipeli
 against in-memory doubles. No network anywhere in here."""
 
 import base64
+import http.client
 import urllib.parse
 import urllib.error
+import zlib
 from datetime import date
 from pathlib import Path, PurePosixPath
 
@@ -340,6 +342,20 @@ def test_chrome_transport_builds_a_headless_dump_dom_command(monkeypatch, tmp_pa
     assert fetchmod.chrome_binary() == str(tmp_path / "chrome")
     f = Fetcher(transport=lambda u, h, t: (200, "x"))  # an injected transport is used for every host
     assert f.amazon_transport is None and f.client == "urllib"
+
+
+@pytest.mark.parametrize("broken", [
+    EOFError("Compressed file ended before the end-of-stream marker was reached"),
+    zlib.error("Error -3 while decompressing data: incorrect header check"),
+    http.client.IncompleteRead(b"<html>half"),
+])
+def test_a_page_cut_off_on_the_way_is_a_failed_fetch_not_a_crash(broken):
+    # 2026-12-04: one distributor's site sent a gzip body that ended early, and the list engine's night ended with it
+    def transport(url, headers, timeout):
+        raise broken
+    f = Fetcher(min_interval=0, jitter=0, transport=transport, sleep=lambda s: None)
+    assert f.get("https://cut-off.example/") is None
+    assert f.stats["errors"] == 1
 
 
 # -- enrichment -----------------------------------------------------------------------

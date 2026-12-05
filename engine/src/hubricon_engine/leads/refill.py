@@ -7,7 +7,9 @@ criteria, remove duplicates, find the competitor, and add at least 300.
 
 A source is (name, next) where next(cursor) -> (businesses, cursor, exhausted); the pass takes them in
 order and stops once `want` leads are added. Every business read is written, qualified or not, so no
-night reads one twice. A lead's competitor is the biggest business of the same kind in the same metro
+night reads one twice. No single failure costs the night: a website that breaks the reader costs that
+business (left unwritten, so it is offered again), a source that fails stops where it was while the others
+go on, and the cursors are saved only after the rows, so a night that dies skips nothing. A lead's competitor is the biggest business of the same kind in the same metro
 that the engine has read, with one true fact from that business's own website; a lead whose kind has
 no such business yet waits ("no local competitor read yet") and is matched on a later night.
 """
@@ -75,10 +77,20 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
     start = clock()
     known, suppressed = store.known(metro["key"]), store.suppressed_phones()
     pool = store.pool(metro["key"])
-    added, read, dup = [], [], 0
+    added, read, dup, skipped = [], [], 0, []
 
     def full():
         return len(added) >= want or len(read) >= max_reads or (deadline_s is not None and clock() - start > deadline_s)
+
+    def look(b):
+        # one website that breaks the reader costs that business, never the night: it is not written, so the
+        # source offers it again when it next comes round
+        try:
+            return read_business(b, metro, get, resolve, at)
+        except Exception as err:  # noqa: BLE001 - any one site's fault
+            skipped.append(f"{b.get('name')}: {type(err).__name__}: {err}")
+            known["keys"].discard(b["source_key"])
+            return None
 
     def take(row):
         nonlocal dup
@@ -99,11 +111,19 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
         if row["qualified"]:
             added.append(row)
 
+    # where each source resumes, saved only once the night's rows are written: a night that dies before
+    # then has moved no cursor past a business it never saved
+    cursors, failed = {}, []
     for name, nxt in sources:
         cursor, exhausted = store.cursor(name, metro["key"]), False
         while not full() and not exhausted:
             prev = cursor
-            batch, cursor, exhausted = nxt(cursor)
+            try:
+                batch, cursor, exhausted = nxt(cursor)
+            except Exception as err:  # noqa: BLE001 - the state's server timing out, a key refused
+                # a source that fails stops for the night where it was; the other sources go on
+                failed.append(f"{name}: {type(err).__name__}: {err}")
+                break
             fresh_batch, stopped_at = [], None
             for pos, b in enumerate(batch):
                 b = {**b, "_pos": pos}
@@ -123,11 +143,12 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
                 chunk = fresh_batch[i:i + max(workers, 1) * 4]
                 if workers > 1:
                     with ThreadPoolExecutor(max_workers=workers) as pool_ex:
-                        rows = list(pool_ex.map(lambda b: read_business(b, metro, get, resolve, at), chunk))
+                        rows = list(pool_ex.map(look, chunk))
                 else:
-                    rows = [read_business(b, metro, get, resolve, at) for b in chunk]
+                    rows = [look(b) for b in chunk]
                 for row in rows:
-                    take(row)
+                    if row:
+                        take(row)
             if stopped_at is not None and isinstance(cursor, int):
                 # the night ended inside this page: the next one starts at the first business not read
                 cursor, exhausted = int(prev or 0) + stopped_at, False
@@ -135,7 +156,7 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
                     if b["_pos"] >= stopped_at:
                         known["keys"].discard(b["source_key"])
             # an exhausted source starts over on its next night: only permits it has not read are new
-            store.set_cursor(name, metro["key"], 0 if exhausted and isinstance(cursor, int) else cursor)
+            cursors[name] = 0 if exhausted and isinstance(cursor, int) else cursor
         if full():
             break
 
@@ -162,11 +183,17 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
     store.write(read)
     for r in matched:
         store.update(r["source_key"], {k: r[k] for k in ("competitor", "competitor_fact", "competitor_url", "qualified", "out_reason", "priority")})
+    for name, value in cursors.items():
+        store.set_cursor(name, metro["key"], value)
     new_leads = [r for r in added if r["qualified"]] + matched
     out_after = Counter(r["out_reason"] for r in read if not r["qualified"] and r["out_reason"] != DUPLICATE)
     report = {"metro": metro["key"], "read": len(read), "added": len(new_leads), "duplicates": dup,
-              "out": dict(out_after.most_common()), "buffer": store.buffer(metro["key"]),
-              "buffer_days": round(store.buffer(metro["key"]) / PER_DAY, 1)}
+              "skipped": len(skipped), "failed_sources": failed, "out": dict(out_after.most_common()),
+              "buffer": store.buffer(metro["key"]), "buffer_days": round(store.buffer(metro["key"]) / PER_DAY, 1)}
+    for why in failed:
+        log(f"  a source failed and stopped for the night: {why}")
+    for why in skipped[:20]:
+        log(f"  not read, offered again later: {why}")
     log(f"{metro['name']}: read {report['read']}, added {report['added']} leads, {dup} duplicates skipped; "
         f"buffer {report['buffer']} leads, {report['buffer_days']} days.")
     return report
