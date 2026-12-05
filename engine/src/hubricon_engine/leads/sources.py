@@ -40,13 +40,18 @@ SMALL = {"and", "of", "the", "de", "la", "los", "las", "del", "y", "for", "a", "
 
 
 def clean_name(raw: str | None) -> str:
-    """'B. C. WILLIAMS BAKERY SERVICE, INC.' -> 'B. C. Williams Bakery Service'; a DBA wins over the legal name."""
+    """'B. C. WILLIAMS BAKERY SERVICE, INC.' -> 'B. C. Williams Bakery Service'; a DBA wins over the legal name.
+    A suffix that is part of the name stays: 'BARSE & CO., INC.' -> 'Barse & Co', never 'Barse &'."""
     s = re.sub(r"\s+", " ", str(raw or "")).strip()
     m = re.search(r"\b(?:d/?b/?a|doing business as)\b[:\s]+(.+)$", s, re.I)
     if m:
         s = m.group(1)
     for _ in range(3):
-        s = SUFFIX.sub("", s).strip(" ,.")
+        cut = SUFFIX.sub("", s).strip(" ,.")
+        if re.search(r"(?:&|\band)$", cut, re.I):
+            break
+        s = cut
+    s = s.strip(" ,.")
     if s.isupper() or s.islower():
         words = []
         for i, w in enumerate(s.lower().split(" ")):

@@ -280,6 +280,10 @@ def test_names_from_the_state_s_permit_list():
     assert sources.clean_name("COMMUNITY COFFEE COMPANY, L.L.C.") == "Community Coffee"
     assert sources.clean_name("DISTRIBUCION DE LOS CUATES LLC") == "Distribucion de los Cuates"
     assert sources.clean_name("JOHN SMITH DBA SEAFOOD SUPPLY HOUSE") == "Seafood Supply House"
+    # a suffix that is part of the name stays: Hagen's voicemail named "Barse &" on 13 cards (2026-12-05)
+    assert sources.clean_name("BARSE & CO., INC.") == "Barse & Co"
+    assert sources.clean_name("J. D. FIELDS & COMPANY, INC.") == "J. D. Fields & Company"
+    assert sources.clean_name("BLANCHARD AND CO") == "Blanchard and Co"
     # the state's list cuts a name at 35 characters; the site's full name still matches it
     cut = {"name": sources.clean_name("ARLINGTON FASTENER & INDUSTRIAL SUP"), "city": "Arlington"}
     assert website.names_business("Arlington Fastener & Industrial Supply, Arlington TX", cut)
