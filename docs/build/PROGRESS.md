@@ -2,7 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-05 · 9a · Makers selling to businesses join the list (this pull request)
+2026-12-05 · 9a fix · A night that loses the network loses nothing (this pull request)
+The first production fill of the makers read Dallas-Fort Worth for four and a half hours, then failed on one
+lookup of the database's address as it wrote (the PC had lost its network), and the night was gone. Nothing
+reached the list, so nothing was wrong, but two holes showed:
+- Every database call now retries for about eight minutes before it gives up (leads/store.py).
+- Offline, every business looks like one with no website (Windows gives a missing domain and a missing
+  network the same error), and such a row is never read again. The refill now asks whether the machine
+  reaches the internet whenever a business shows no website and after every batch. If it does not, the
+  night stops at the first business it could not read, writes none of them, starts there the next time,
+  and the metro roll stops.
+Verified: tests/test_leads.py 54 pass (4 new: an invented night whose network drops ends with the same list
+  as one that never did; the roll stops; the retries; the check itself).
+
+2026-12-05 · 9a · Makers selling to businesses join the list (#136)
 Every wholesale permit in the 19 metros is read: 1,568 leads on the production list (Houston 723, Dallas-Fort
 Worth 574, Austin 93, San Antonio 82, the rest from the smaller metros), about five days at 300 a day. Four in
 five businesses read had no website a guess could find, and wider guesses (a "tx" or city suffix, .us, .biz,

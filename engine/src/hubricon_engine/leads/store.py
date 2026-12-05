@@ -3,16 +3,45 @@ or not, so none is read twice), public.lead_cursors, where each source resumes, 
 of public.suppressions, the do-not-call list (supabase/migrations/20261205000001_call_leads.sql).
 
 MemoryStore is the same thing in a dict, for the tests and a dry run.
+
+Every call to the database is tried again through a few minutes of lost network (a dropped connection, a
+laptop waking from sleep): a night's rows are written at its end, and on 2026-12-05 four and a half hours of
+Dallas-Fort Worth's makers were lost to one failed lookup of the database's address.
 """
 
 from __future__ import annotations
 
 import re
+import time
 
 TABLE = "call_leads"
 # a lead that qualified but has no competitor yet: stored as not qualified, matched on a later night
 WAITING = "no local competitor read yet"
 POOL_COLUMNS = "source_key, business, domain, category, employees, fact, website, qualified, out_reason, phone, city"
+
+
+# seconds between tries: about eight minutes in all
+RETRY_DELAYS = (5, 15, 30, 60, 120, 240)
+_sleep = time.sleep
+
+
+def _transient() -> tuple:
+    try:
+        import httpx
+        return (httpx.TransportError, OSError)
+    except ImportError:   # pragma: no cover - supabase brings httpx
+        return (OSError,)
+
+
+def run(query):
+    """query.execute(), tried again while the network is down; any other error is raised at once."""
+    errors = _transient()
+    for delay in RETRY_DELAYS:
+        try:
+            return query.execute()
+        except errors:
+            _sleep(delay)
+    return query.execute()
 
 
 def digits(phone) -> str | None:
@@ -86,7 +115,7 @@ class SupabaseStore:
             q = self.db.table(TABLE).select(columns)
             for k, v in eq.items():
                 q = q.eq(k, v)
-            page = q.range(start, start + 999).execute().data or []
+            page = run(q.range(start, start + 999)).data or []
             out += page
             if len(page) < 1000:
                 return out
@@ -100,28 +129,28 @@ class SupabaseStore:
                 "names": {namecity(r.get("business"), r.get("city")) for r in rows}}
 
     def suppressed_phones(self):
-        rows = self.db.table("suppressions").select("phone").not_.is_("phone", "null").execute().data or []
+        rows = run(self.db.table("suppressions").select("phone").not_.is_("phone", "null")).data or []
         return {digits(r["phone"]) for r in rows}
 
     def pool(self, metro_key):
         return self._all(POOL_COLUMNS, metro=metro_key)
 
     def cursor(self, source, metro_key):
-        rows = self.db.table("lead_cursors").select("cursor").eq("source", source).eq("metro", metro_key).execute().data or []
+        rows = run(self.db.table("lead_cursors").select("cursor").eq("source", source).eq("metro", metro_key)).data or []
         return rows[0]["cursor"] if rows else None
 
     def set_cursor(self, source, metro_key, value):
-        self.db.table("lead_cursors").upsert({"source": source, "metro": metro_key, "cursor": value}, on_conflict="source,metro").execute()
+        run(self.db.table("lead_cursors").upsert({"source": source, "metro": metro_key, "cursor": value}, on_conflict="source,metro"))
 
     def write(self, rows):
         for i in range(0, len(rows), 200):
-            self.db.table(TABLE).upsert(rows[i:i + 200], on_conflict="source_key").execute()
+            run(self.db.table(TABLE).upsert(rows[i:i + 200], on_conflict="source_key"))
         return len(rows)
 
     def update(self, source_key, fields):
-        self.db.table(TABLE).update(fields).eq("source_key", source_key).execute()
+        run(self.db.table(TABLE).update(fields).eq("source_key", source_key))
 
     def buffer(self, metro_key):
-        got = (self.db.table(TABLE).select("source_key", count="exact").eq("metro", metro_key).eq("qualified", True)
-               .eq("status", "new").limit(1).execute())
+        got = run(self.db.table(TABLE).select("source_key", count="exact").eq("metro", metro_key).eq("qualified", True)
+                  .eq("status", "new").limit(1))
         return got.count or 0
