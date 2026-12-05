@@ -84,11 +84,27 @@ def _post_json(url: str, body: dict, headers: dict) -> dict:
         return json.loads(r.read().decode("utf-8"))
 
 
-def texas_permits(metro: dict, cursor: int = 0, limit: int = 1000, get_json=_get_json) -> tuple[list[dict], int, bool]:
-    """One page of the metro's 423 and 424 outlets, in a fixed order; (businesses, next cursor, exhausted)."""
+def _wholesale_in(metro: dict) -> str:
     counties = ",".join(f"'{c}'" for c in metro["counties"])
+    return f"outlet_naics_code between 423000 and 424999 AND outlet_county_code in({counties})"
+
+
+def texas_chains(metro: dict, min_outlets: int = 4, get_json=_get_json) -> dict[str, int]:
+    """The taxpayers holding `min_outlets` or more of the metro's wholesale outlets, with how many: one
+    aggregate query, so a chain is known before any of its outlets is read."""
     rows = get_json(PERMITS_URL, {
-        "$where": f"outlet_naics_code between 423000 and 424999 AND outlet_county_code in({counties})",
+        "$select": "taxpayer_number, count(*) as n", "$where": _wholesale_in(metro), "$group": "taxpayer_number",
+        "$having": f"count(*) >= {int(min_outlets)}", "$limit": "50000",
+    })
+    return {str(r["taxpayer_number"]): int(r["n"]) for r in rows}
+
+
+def texas_permits(metro: dict, cursor: int = 0, limit: int = 1000, get_json=_get_json,
+                  chains: dict[str, int] | None = None) -> tuple[list[dict], int, bool]:
+    """One page of the metro's 423 and 424 outlets, in a fixed order; (businesses, next cursor, exhausted).
+    `chains` (texas_chains) marks each outlet of a chain with its taxpayer's outlet count."""
+    rows = get_json(PERMITS_URL, {
+        "$where": _wholesale_in(metro),
         "$order": "taxpayer_number, outlet_number", "$offset": str(cursor), "$limit": str(limit),
     })
     out = []
@@ -101,6 +117,7 @@ def texas_permits(metro: dict, cursor: int = 0, limit: int = 1000, get_json=_get
             "phone": None, "website": None,
             "city": clean_name(r.get("outlet_city")), "state": r.get("outlet_state") or metro["state"],
             "naics": str(r.get("outlet_naics_code") or "") or None, "employees": None,
+            "chain": (chains or {}).get(str(r.get("taxpayer_number"))), "taxpayer_state": r.get("taxpayer_state"),
         })
     return out, cursor + len(rows), len(rows) < limit
 

@@ -4136,8 +4136,14 @@ def cmd_leads(args):
         print(f"{m['name']}: {store.buffer(m['key'])} new leads, {refillmod.buffer_days(store, m['key'])} days at "
               f"{refillmod.PER_DAY} a day.")
         return
-    fetcher = plain_fetcher(min_interval=1.0, jitter=0.5, timeout=15)
-    sources = [("tx_permits", lambda cur: src.texas_permits(m, int(cur or 0), limit=500))]
+    # each host keeps its own pace, and nearly every business is a different host: many at once, short waits
+    fetcher = plain_fetcher(min_interval=1.0, jitter=0.5, timeout=10)
+    try:
+        chains = src.texas_chains(m)
+    except Exception as err:  # noqa: BLE001 - without the count, chains are read like anyone else
+        print(f"The chain count failed ({type(err).__name__}); chains are screened by name only tonight.")
+        chains = {}
+    sources = [("tx_permits", lambda cur: src.texas_permits(m, int(cur or 0), limit=500, chains=chains))]
     folder_rows = src.directories(m)
     if folder_rows:
         sources.insert(0, ("directory", lambda cur: (folder_rows, None, True)))
@@ -4145,7 +4151,7 @@ def cmd_leads(args):
     if key:
         calls = int(os.environ.get("PLACES_DAILY_CALLS") or "30")
         sources.append(("places", lambda cur: src.places(m, key, cur, calls=calls)))
-    report = refillmod.refill(store, m, sources, fetcher.get, want=args.want, deadline_s=args.minutes * 60, workers=16)
+    report = refillmod.refill(store, m, sources, fetcher.get, want=args.want, deadline_s=args.minutes * 60, workers=32)
     print(json.dumps(report, indent=2))
     if report["buffer_days"] < 5:
         print(f"Warning: the {m['name']} list holds {report['buffer_days']} days; the plan wants five or more.")

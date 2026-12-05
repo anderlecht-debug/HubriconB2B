@@ -1,12 +1,13 @@
 """A business's own website: finding it, and reading what it publishes (SPEC 13.1).
 
     find_site(get, business, resolves)  -> the home page URL, or None
-    read_site(get, url)                 -> {url, domain, text, phone, phone_kind, owner, employees, app, links}
+    read_site(get, url, rank)           -> {url, domain, text, phone, phone_kind, owner, employees, app}
 
 A source that gives no website (the state's permit list gives none) is matched to one by the names a
 business's domain is usually made of, and a guess counts only when the page names the business and
-its city or state. Only what the site itself publishes is kept: the phone it lists (a line marked
-cell, mobile or direct first, as the most direct number), the owner it names, the size it states.
+its city or state. Only what the site itself publishes is kept: the phone it lists (the best by `rank`,
+so the metro's own area codes before a toll-free line, then a line marked cell, mobile or direct before
+a main one), the owner it names when the name is a person's (leads/names.py), the size it states.
 
 `get(url)` returns the page's text or None, as harvest.fetch.Fetcher.get does; `resolves(host)`
 says whether a domain exists, so guesses that do not resolve cost no request.
@@ -20,6 +21,8 @@ import socket
 import urllib.parse
 
 from .criteria import APPS
+from .metros import TOLL_FREE
+from .names import is_given_name
 
 STOP = {"the", "and", "of", "inc", "llc", "co", "company", "corp", "ltd", "a", "an", "de", "del", "la", "los", "las", "y", "&"}
 GENERIC = {"supply", "supplies", "distribution", "distributing", "distributors", "distributor", "wholesale", "foods",
@@ -29,7 +32,11 @@ TRUNCATED_AT = 33
 FILLER = {"group", "enterprises", "international", "usa", "holdings"}
 PAGE_LINK = re.compile(r"about|contact|team|our-story|who-we-are", re.I)
 PHONE = re.compile(r"(?<!\d)(?:\+?1[\s.\-]?)?\(?([2-9]\d{2})\)?[\s.\-]?([2-9]\d{2})[\s.\-]?(\d{4})(?!\d)")
-DIRECT = re.compile(r"(?:cell|mobile|direct|owner)[^0-9\n]{0,24}$", re.I)
+DIRECT = re.compile(r"\b(?:cell|mobile|direct(?: line)?|owner)\b[^0-9\n]{0,24}$", re.I)
+# a surname that is a word off the page, not a person's: "Convenience Store, Owner"
+NOT_SURNAME = {"store", "stores", "supply", "supplies", "company", "services", "service", "group", "sales", "office",
+               "team", "inc", "llc", "street", "road", "drive", "avenue", "boulevard", "parkway", "texas", "dallas",
+               "houston", "austin", "worth", "county", "center", "products", "industries", "distribution", "solutions"}
 OWNER_AFTER = re.compile(r"\b([A-Z][a-z]+(?: [A-Z]\.)? [A-Z][a-zA-Z'\-]+),?\s+(?:the\s+)?(?:Owner|Founder|Co-Founder|President|CEO|Proprietor)\b")
 OWNER_BEFORE = re.compile(r"\b(?:Owner|Founder|President|CEO|Proprietor)\s*[:,\-–—]\s*([A-Z][a-z]+(?: [A-Z]\.)? [A-Z][a-zA-Z'\-]+)\b")
 NOT_FIRST = {"Our", "The", "Meet", "About", "Contact", "Call", "Email", "Your", "Texas", "Dallas", "Houston", "Austin", "San", "Fort"}
@@ -98,13 +105,22 @@ def find_site(get, business: dict, resolve=resolves) -> str | None:
     if business.get("website"):
         url = business["website"]
         return url if re.match(r"https?://", url) else f"https://{url}"
-    for d in guesses(business.get("name") or ""):
-        if not resolve(d):
-            continue
-        for url in (f"https://{d}/", f"https://www.{d}/", f"http://www.{d}/"):
-            page = get(url)
-            if page and names_business(page_text(page), business):
-                return url
+    # the outlet's name first, then the legal name when it is another one ("Hupaco" trades as The Hudson Paper)
+    # and not a sole owner's own name; a page must name whichever name found it
+    names = [business.get("name") or ""]
+    legal = business.get("legal_name") or ""
+    if legal and not business.get("owner") and tokens(legal) != tokens(names[0]):
+        names.append(legal)
+    tried = set()
+    for name in names:
+        for d in guesses(name):
+            if d in tried or not resolve(d):
+                continue
+            tried.add(d)
+            for url in (f"https://{d}/", f"https://www.{d}/", f"http://www.{d}/"):
+                page = get(url)
+                if page and names_business(page_text(page), {**business, "name": name}):
+                    return url
     return None
 
 
@@ -112,7 +128,8 @@ def _owner(text: str) -> str | None:
     for pat in (OWNER_AFTER, OWNER_BEFORE):
         for m in pat.finditer(text):
             name = m.group(1)
-            if name.split()[0] not in NOT_FIRST:
+            words = name.split()
+            if words[0] not in NOT_FIRST and is_given_name(words[0]) and words[-1].lower() not in NOT_SURNAME:
                 return name
     return None
 
@@ -129,7 +146,7 @@ def _phones(page: str, text: str) -> list[tuple[str, str]]:
     return found
 
 
-def read_site(get, url: str) -> dict | None:
+def read_site(get, url: str, rank=None) -> dict | None:
     home = get(url)
     if not home:
         return None
@@ -153,12 +170,14 @@ def read_site(get, url: str) -> dict | None:
         app = next((name for d, name in APPS.items() if host == d or host.endswith("." + d)), None)
         if app:
             break
-    phones = [x for _, p in pages for x in _phones(p, page_text(p))]
-    direct = next((d for d, kind in phones if kind == "direct"), None)
+    # a toll-free number is a switchboard, never the owner's own line; the best number is the metro's own
+    # (rank), then a direct line before a main one, then the first the site lists
+    phones = [(d, "main" if d[:3] in TOLL_FREE else kind) for _, p in pages for d, kind in _phones(p, page_text(p))]
+    order = rank or (lambda _d: 0)
+    best = min(phones, key=lambda x: (order(x[0]), x[1] != "direct", phones.index(x))) if phones else (None, None)
     emp = None
     m = EMPLOYEES.search(text)
     if m:
         emp = int(m.group(1) or m.group(2))
-    return {"url": url, "domain": domain, "text": text[:60000], "phone": direct or (phones[0][0] if phones else None),
-            "phone_kind": "direct" if direct else ("main" if phones else None), "owner": _owner(text),
-            "employees": emp, "app": app}
+    return {"url": url, "domain": domain, "text": text[:60000], "phone": best[0], "phone_kind": best[1],
+            "owner": _owner(text), "employees": emp, "app": app}

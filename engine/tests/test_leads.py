@@ -15,8 +15,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from hubricon_engine.leads import criteria, sources, website
-from hubricon_engine.leads.refill import WAITING, competitor_for, refill
+from hubricon_engine.leads import criteria, metros, sources, website
+from hubricon_engine.leads.refill import WAITING, competitor_for, read_business, refill
 from hubricon_engine.leads.store import MemoryStore, digits
 
 NOW = datetime(2026, 12, 5, 7, 0, tzinfo=timezone.utc)
@@ -286,7 +286,7 @@ def test_the_permit_query_asks_for_the_metro_s_423_and_424_outlets_in_a_fixed_or
     assert asked["$order"] == "taxpayer_number, outlet_number" and asked["$offset"] == "1000"
     assert got[0] == {"source": "tx_permits", "source_key": "tx:1:2", "name": "Seafood Supply House", "legal_name": "Jonathan Peck",
                       "owner": "Jonathan Peck", "phone": None, "website": None, "city": "Dallas", "state": "TX",
-                      "naics": "424460", "employees": None}
+                      "naics": "424460", "employees": None, "chain": None, "taxpayer_state": None}
     assert (cur, done) == (1001, True)
 
 
@@ -359,3 +359,123 @@ def test_every_threshold_is_in_one_table():
     assert criteria.CRITERIA["naics_prefixes"] == ("423", "424")
     assert (criteria.CRITERIA["employees_min"], criteria.CRITERIA["employees_max"], criteria.CRITERIA["employees_never"]) == (5, 100, 200)
     assert "sysco" in criteria.CRITERIA["giants"]
+
+
+# -- what the first real Dallas-Fort Worth run (2026-12-04) got wrong, each now a rule ------------------
+
+DFW = {"key": "dfw", "name": "Dallas-Fort Worth", "state": "TX", "tz": "America/Chicago", "counties": {"057": "Dallas"},
+       "area_codes": ("214", "469", "972", "945", "817", "682", "940")}
+
+
+@pytest.mark.parametrize("page,owner", [
+    ("<p>Mike Garza, Owner</p>", "Mike Garza"),
+    ("<p>President: Rosa Nguyen</p>", "Rosa Nguyen"),
+    ("<p>Convenience Store, Owner? Call us.</p>", None),         # two capitalised words, not a person
+    ("<p>Visit the Fort Worth Zoo, President's Day hours</p>", None),
+    ("<p>Certificate Close, President</p>", None),
+    ("<p>Chernoff Simon, CEO</p>", None),                        # a name the list does not know loses the line, not the lead
+])
+def test_an_owner_is_kept_only_when_the_name_is_a_person_s(page, owner):
+    web = FakeWeb({"https://a.com/": page})
+    assert website.read_site(web.get, "https://a.com/")["owner"] == owner
+
+
+def test_the_phone_is_the_metro_s_own_and_a_toll_free_line_is_never_direct():
+    rank = lambda d: {"local": 0, "texas": 1, "toll-free": 2, "elsewhere": 3}[metros.phone_place(d, DFW)]  # noqa: E731
+    web = FakeWeb({
+        "https://a.com/": "<p>Toll free 1-800-622-9663. Get directions: 908-686-8401</p><p>Dallas office (214) 555-0101</p>",
+        "https://b.com/": "<p>Direct line 800-555-0100</p>",
+        "https://c.com/": "<p>Directions 214 555 0102</p>",
+    })
+    a = website.read_site(web.get, "https://a.com/", rank=rank)
+    assert (a["phone"], a["phone_kind"]) == ("2145550101", "main")
+    assert website.read_site(web.get, "https://b.com/", rank=rank)["phone_kind"] == "main"
+    assert website.read_site(web.get, "https://c.com/", rank=rank)["phone_kind"] == "main"   # "Directions" is not "direct"
+    assert [metros.phone_place(p, DFW) for p in ("9725550100", "5125550100", "8885550100", "9086868401")] == \
+        ["local", "texas", "toll-free", "elsewhere"]
+
+
+def test_a_business_whose_only_number_is_another_state_s_is_left_off():
+    web = FakeWeb({"https://lynchmetals.com/": "<h1>Lynch Metals</h1><p>Metals distributor. Arlington, TX. Call 908-686-8401</p>"})
+    b = {"source": "tx_permits", "source_key": "tx:9:1", "name": "Lynch Metals", "city": "Arlington", "naics": "423510",
+         "website": "https://lynchmetals.com/"}
+    row = read_business(b, DFW, web.get, web.resolves, NOW.isoformat())
+    assert (row["qualified"], row["out_reason"]) == (False, "its only number is out of state")
+
+
+@pytest.mark.parametrize("text,sells", [
+    ("Steel bars, rebar and plate. Distributor to contractors.", "Metals to contractors"),
+    ("We distribute aluminum to bars and restaurants.", "Metals to restaurants and bars"),
+    ("Our offices serve businesses across Texas. Distributor.", "Metals, wholesale"),
+    ("Markets we serve: oil and gas. Distributor.", "Metals, wholesale"),
+])
+def test_a_sells_line_names_only_customers_a_distributor_means(text, sells):
+    q = criteria.qualify({"name": "Barnsco", "naics": "423510"}, {"text": text})
+    assert q["sells"] == sells
+
+
+@pytest.mark.parametrize("naics,text,category", [
+    ("424990", "We produce custom health products. Distributor.", "general merchandise"),   # the verb is not the goods
+    ("424990", "Fresh produce for restaurants, wholesale.", "produce"),
+    ("424990", "Fishing sunglasses. Wholesale to dealers.", "general merchandise"),
+    ("424990", "Compressed air for drinks makers. Wholesale.", "general merchandise"),
+])
+def test_goods_from_a_site_s_words_only_in_phrases_that_name_goods(naics, text, category):
+    assert criteria.category_of(naics, text) == category
+
+
+def test_a_distributor_whose_site_never_says_wholesale_still_qualifies():
+    # Texas Bakery Supply and Adams Supply of Dallas were left off for want of the word "wholesale"
+    q = criteria.qualify({"name": "Adams Supply of Dallas", "naics": "423320"}, {"text": "Building materials since 1962. Dallas, TX."})
+    assert q["ok"] and 'its name says "Supply"' in q["why"]
+    q = criteria.qualify({"name": "Texas Bakery", "naics": "424490"}, {"text": "The bakery supplier to restaurants. Dallas, TX."})
+    assert q["ok"] and '"supplier"' in q["why"]
+    q = criteria.qualify({"name": "Crow Chandeliers", "naics": "423990"}, {"text": "Lighting showroom. Dallas, TX."})
+    assert q["out"] == "its website says nothing of wholesale"
+
+
+def test_a_chain_is_counted_once_and_none_of_its_outlets_is_read():
+    asked = {}
+
+    def get_json(url, params):
+        asked.update(params)
+        return [{"taxpayer_number": "17", "n": "12"}]
+    assert sources.texas_chains(DFW, get_json=get_json) == {"17": 12}
+    assert asked["$group"] == "taxpayer_number" and asked["$having"] == "count(*) >= 4"
+    web = FakeWeb({"https://brazosbearing.com/": "<p>Brazos Bearing, distributor, Dallas TX 214-555-0100</p>"})
+    b = {"source": "tx_permits", "source_key": "tx:17:3", "name": "Brazos Bearing", "city": "Dallas", "naics": "423840", "chain": 12}
+    row = read_business(b, DFW, web.get, web.resolves, NOW.isoformat())
+    assert row["out_reason"] == "a chain with 12 outlets in the metro" and web.calls == []
+
+
+def test_only_one_outlet_of_a_taxpayer_is_read():
+    permits, sites, suppressed = invented_metro()
+    twin = {**permits[3], "outlet_number": "2", "outlet_name": "SOMEWHERE ELSE ENTIRELY", "outlet_city": "OTHERTOWN"}
+    permits = permits[:4] + [twin] + permits[4:]
+    store = MemoryStore(suppressed=suppressed)
+    night(store, permits, FakeWeb(sites), want=20)
+    assert f"tx:{permits[3]['taxpayer_number']}:1" in store.rows and f"tx:{twin['taxpayer_number']}:2" not in store.rows
+
+
+def test_a_broad_kind_is_never_given_a_rival():
+    pool = [{"source_key": "a", "business": "Undercover Eyewear", "category": "durable goods", "fact": "takes orders online"},
+            {"source_key": "b", "business": "Ami Metals", "category": "metals", "fact": "delivers to its customers"}]
+    assert competitor_for({"source_key": "c", "business": "Rhythm Band Instruments", "category": "durable goods"}, pool) is None
+    assert competitor_for({"source_key": "d", "business": "Lynch Metals", "category": "metals"}, pool)[0] == "Ami Metals"
+    assert criteria.category_of("423860") == "transportation equipment" and criteria.category_of("424330") == "apparel"
+
+
+def test_a_business_run_from_another_state_is_left_off_before_its_site_is_read():
+    web = FakeWeb({"https://majesticsteel.com/": "<p>Majestic Steel, distributor, Grand Prairie TX 972-555-0100</p>"})
+    b = {"source": "tx_permits", "source_key": "tx:5:1", "name": "Majestic Steel", "city": "Grand Prairie", "state": "TX",
+         "naics": "423510", "taxpayer_state": "OH"}
+    row = read_business(b, DFW, web.get, web.resolves, NOW.isoformat())
+    assert row["out_reason"] == "run from out of state (OH)" and web.calls == []
+
+
+def test_a_site_is_found_by_the_legal_name_when_the_outlet_s_name_finds_none():
+    web = FakeWeb({"https://hudsonpaper.com/": "<p>The Hudson Paper Company, Dallas, Texas</p>"})
+    b = {"name": "Hupaco", "legal_name": "The Hudson Paper", "city": "Dallas"}
+    assert website.find_site(web.get, b, web.resolves) == "https://hudsonpaper.com/"
+    # a sole owner's own name is never guessed as a domain
+    assert website.find_site(web.get, {**b, "legal_name": "Jonathan Peck", "owner": "Jonathan Peck"}, web.resolves) is None
