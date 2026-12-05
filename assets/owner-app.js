@@ -17,23 +17,20 @@ const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catc
 const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s?.access_token ? s : null; } catch { return null; } };
 const forget = () => { try { localStorage.removeItem(KEY); } catch { /* private mode */ } };
 
-// ── a setup sitting (lib/sitting.js): the card-saved page hands the owner straight into setup, on the Meet, with a
-// token good for the first hours. It is sent as it was given and never read here; the owner's own sign-in replaces it ──
+// ── a setup sitting (lib/sitting.js): the card-saved page leaves the owner one, on the Meet, good for the first hours,
+// and this page opens straight into setup with it. It is kept in this browser by /start (assets/start.js), for a card
+// page this browser opened itself, and it arrives no other way: nothing in an address is ever taken as one, so a
+// link somebody sends cannot seat its reader in their business. It is sent as it was given and never read here;
+// the owner's own sign-in replaces it ──
 const SIT = "hubricon_sitting";
-let sitNow = null;   // also held here, for a browser that keeps nothing
-const sitSave = (t) => { sitNow = t; try { localStorage.setItem(SIT, t); } catch { /* private mode */ } };
-const sitLoad = () => { try { return localStorage.getItem(SIT) || sitNow; } catch { return sitNow; } };
-const sitForget = () => { sitNow = null; try { localStorage.removeItem(SIT); } catch { /* private mode */ } };
+const sitLoad = () => { try { const t = localStorage.getItem(SIT); return /^[A-Za-z0-9_-]{60,600}$/.test(t ?? "") ? t : null; } catch { return null; } };
+const sitForget = () => { try { localStorage.removeItem(SIT); } catch { /* private mode */ } };
 const SIGN_IN_FIRST = "That one needs your sign-in. Enter your email and I'll send the link. Your tree stays as it is.";
 
 if (location.hash.includes("access_token=")) {
   const h = new URLSearchParams(location.hash.slice(1));
   save({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_at: Number(h.get("expires_at") || 0) });
   sitForget();
-  history.replaceState(null, "", location.pathname);
-} else if (location.hash.startsWith("#sitting=")) {
-  const t = location.hash.slice(9);
-  if (/^[A-Za-z0-9_-]{60,600}$/.test(t)) sitSave(t);
   history.replaceState(null, "", location.pathname);
 }
 
@@ -334,7 +331,7 @@ async function loadAlerts() {
   if (!pushKey) { box.hidden = true; return; }
   const state = await alertsState().catch(() => "unsupported");
   const install = box.querySelector(".ow-install")?.outerHTML ?? "";
-  box.innerHTML = alertsPanel(state) + install;
+  box.innerHTML = alertsPanel(state, { sitting: Boolean(sitLoad()) }) + install;
   box.hidden = false;
 }
 async function alertsDo(on, button) {

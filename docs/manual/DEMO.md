@@ -320,7 +320,7 @@ device, by the prospect, while you stay on the Meet. This is what the software d
    already dropped their export, the same button sits under their numbers.
 3. Stripe's page takes their email and their card. Nothing is charged. They come back to
    Hubricon, which says "Card saved. Now set up your tree." and "$0 charged today."
-4. They press **"Set up my tree →"**. Setup opens at once, on the same device: no sign-in,
+4. They press **"Set up my tree →"**. Setup opens at once, in the same browser: no sign-in,
    no trip to their inbox.
 5. Setup is one screen: **01 Your sales** (the export, the only file required), **02 Your
    bank** (a statement, if one is to hand), **03 Your rules** (the house rules, defaults
@@ -331,7 +331,7 @@ device, by the prospect, while you stay on the Meet. This is what the software d
 
 ![The card-saved screen: one button, to setup](../review/start-saved-desktop.png)
 
-**Four things to know before your first Meet.**
+**Five things to know before your first Meet.**
 
 - **Send the Meet's own link, not the bare address.** Only the link from the booked panel
   shows the card button before a file. On plain hubricon.com/start the button appears once
@@ -339,21 +339,29 @@ device, by the prospect, while you stay on the Meet. This is what the software d
 - **The export goes in twice.** The numbers page reads the file in their browser and keeps
   nothing, so the same file is dropped again in 01 Your sales. Tell them before they ask:
   "Same file, one more time, and that's the last time."
-- **Straight into setup lasts two hours.** The card-saved page hands their browser a pass
-  into setup that works for two hours from the moment Stripe's card page opened, on that
-  device. It covers setup and looking at the tree. Anything that outlasts the Meet (alerts
-  on a device, a key for their LLM, a change to the plan, a download of the Record, a
-  buyer's ordering link, a booking, a yes to a move) asks for their own sign-in first: they
-  type their email and a link comes to their inbox. After the two hours, or on another
-  device, the app asks for that sign-in to open at all. The welcome email says how.
+- **Straight into setup lasts two hours, in the browser that saved the card.** The
+  card-saved page leaves that browser a pass into setup, good for two hours from the moment
+  Stripe's card page opened. It works only there: the browser they pressed "Save my card"
+  in, back from Stripe in the same one. It covers setup and looking at the tree. Anything
+  that outlasts the Meet (alerts on a device, a key for their LLM, a change to the plan, a
+  download of the Record, a buyer's ordering link, a booking, a yes to a move) asks for
+  their own sign-in first: they type their email and a link comes to their inbox. The pass
+  ends the first time they sign in that way. After that, after the two hours, or in any
+  other browser, the app asks for the sign-in to open at all. The welcome email says how.
+- **No alert is emailed before their first sign-in.** What Hubris finds during setup shows
+  in the app, where they are looking. An alert goes to their inbox only once somebody has
+  signed in from that address, so nothing from a file is ever mailed to an address nobody
+  has shown is theirs.
 - **This path has not been run end to end in production.** Production is in test mode, where
   the card button answers "Card payment is not switched on yet. Nothing was charged." and
   the welcome email (it leads to the app too) comes to you instead of the client. The app's
   sign-in link also needs
   `https://www.hubricon.com/app` on Supabase's list of allowed redirect addresses, which is
   on your list in `docs/build/HAGEN.md`. Before the first real Meet, switch test mode off
-  (your decision) and walk the six steps yourself, on your own card and your own email,
-  once.
+  (your decision) and walk the six steps yourself, on your own card, once. Use an email
+  address that has never signed in to Hubricon (a new plus-address of yours works): the
+  pass into setup is for a new owner, so an address that has signed in before gets the
+  sign-in screen at step 4.
 
 ---
 

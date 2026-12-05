@@ -59,7 +59,9 @@ setTimeout(() => [...document.querySelectorAll(".au-stone")].at(-1)?.dispatchEve
   // /start opened by a Meet's own link: the first screen, with "Save my card" before any file
   "start-meet": { file: "start.html", visitor: "", search: "meet=a-meets-own-link" },
   // /start back from the card page, a distributor's card saved: the one button to the owner app's setup
-  "start-saved": { file: "start.html", visitor: "", search: "session_id=cs_test_a_still_of_the_card_saved_screen" },
+  // back from Stripe in the browser that opened the card page: it kept the session when it left (assets/start.js)
+  "start-saved": { file: "start.html", visitor: "", search: "session_id=cs_test_a_still_of_the_card_saved_screen",
+    kept: { hubricon_start_session: { id: "cs_test_a_still_of_the_card_saved_screen", at: 0, route: "tree" } } },
   order: { file: "order.html", visitor: "", order: true },
   "order-full": { file: "order.html", visitor: "", order: true },
   "order-review": { file: "order.html", order: true, visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);` },
@@ -228,7 +230,7 @@ export function serve({ plain = false } = {}) {
     if (p === "/api/checkout-session") {
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ status: "paid", email: "owner@hendersonsupply.example", platform: "any", route: "tree", charged: false, waiting: true,
-        // the still is the Meet's: the sitting was given, so the button goes straight into setup (this one opens nothing)
+        // the still is the Meet's: the sitting was given, and the page keeps it for the owner app (this one opens nothing)
         sitting: "a-still-of-the-card-saved-screen-carries-no-sitting-that-opens-anything" }));
     }
     const pg = PAGES[p.replace(/^\/|\.html$/g, "")];
@@ -245,7 +247,7 @@ export function serve({ plain = false } = {}) {
       // a lesson opens from the address's "#", before the page's first script reads it
       const lesson = pg.hash ? `<script>history.replaceState(null, "", "#${pg.hash}");</script>`
         // a page opened with something after the "?", as a Meet's own link opens /start
-        : pg.search ? `<script>history.replaceState(null, "", "?${pg.search}");</script>` : "";
+        : pg.search ? `<script>history.replaceState(null, "", "?${pg.search}");${Object.entries(pg.kept ?? {}).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(JSON.stringify(v))});`).join("")}</script>` : "";
       // the ordering page's bar is fixed to the window, so it is pinned to the shot's width too
       // the tree's pulse at rest (task 16a) is held where it is drawn, off its path, so every still is the same picture
       const still = `<style>.tp-rise path, .ow-pulse::after { animation: none !important; }</style>`;

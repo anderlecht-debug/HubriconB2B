@@ -788,8 +788,10 @@ A few minutes, and you stay on the line for all of it:
    the button on its first screen, so no file is needed first.
 2. They save the card on Stripe's page. $0.
 3. Back on Hubricon they press "Set up my tree →". Setup opens at once, with no sign-in,
-   for two hours from the moment the card page opened. Later, and on any other device, they
-   sign in at hubricon.com/app with the email they gave Stripe: a link arrives in that inbox.
+   in the browser that saved the card, for two hours from the moment the card page opened.
+   Later, in any other browser, and once they have signed in for the first time, they sign
+   in at hubricon.com/app with the email they gave Stripe: a link arrives in that inbox.
+   Alerts reach that inbox only after that first sign-in; until then they show in the app.
 4. **01 Your sales:** they drop the invoice export again. This is the only file required.
 5. **02 Your bank:** a statement, if they have one to hand.
 6. **03 Your rules:** the house rules, with the defaults filled in.

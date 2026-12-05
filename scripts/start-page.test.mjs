@@ -289,7 +289,7 @@ test("a returning buyer sees the payment being checked from the first paint, nev
 test("nothing leaves the browser before payment: no file, no row and no typed price in any request above the marker", () => {
   assert.ok(afterPay, "assets/start.js has the after-payment marker");
   const fetches = [...beforePay.matchAll(/fetch\(([^,]*?)(?:,|\)\.then)/g)].map(([, a]) => a.trim());
-  assert.deepEqual(fetches, ['"/ratecard.json"', '"/api/book"', '"/api/book"', '"/api/checkout"', "`/api/checkout-session?session_id=${encodeURIComponent(id)}&sit=1`"]);
+  assert.deepEqual(fetches, ['"/ratecard.json"', '"/api/book"', '"/api/book"', '"/api/checkout"', "`/api/checkout-session?session_id=${encodeURIComponent(id)}${own ? \"&sit=1\" : \"\"}`"]);
   // section 14.2: the two notes to /api/book carry the figures Hubris found (lib/found.js), never the rows; a page
   // opened from a Meet's own file link sends its token back as it came, and nothing else from the address
   assert.match(beforePay, /const meetToken = params\.get\("meet"\);/);
@@ -305,9 +305,9 @@ test("nothing leaves the browser before payment: no file, no row and no typed pr
   // the upload exists only below it, and only to the client's own link
   assert.match(afterPay, /fetch\("\/api\/intake", \{ method: "POST"/);
   assert.match(afterPay, /fetch\(target\.signed_url, \{ method: "PUT"/);
-  assert.match(afterPay, /async function paid\(answer, id\)/);
+  assert.match(afterPay, /async function paid\(answer, id, \{ own = false, again = false \} = \{\}\)/);
   assert.equal((beforePay.match(/afterPayment\.paid\(/g) || []).length, 1, "the upload opens from one place: the server's paid answer");
-  assert.match(beforePay, /if \(res && res\.ok && body\.status === "paid"\) return afterPayment\.paid\(body, id\);/);
+  assert.match(beforePay, /if \(res && res\.ok && body\.status === "paid"\) return afterPayment\.paid\(body, id, \{ own, again \}\);/);
 });
 
 test("a bank file or invoices are kept and sent only as lib/bank.js's rewrite: dates, descriptions, amounts", () => {
@@ -377,10 +377,20 @@ test("the checkout contract, built to exactly", () => {
   assert.doesNotMatch(tree, /upload page|Send my files|\/intake/, "a distributor is never sent to the upload page");
   assert.match(band("paid").body, /<span id="paid-where">Your Record opens at hubricon\.com\/app\. Sign in with the email you paid with\.<\/span>/);
   assert.match(afterPay, /\$\("paid-where"\)\.textContent = "Your tree stays at hubricon\.com\/app\. Sign in there with the email you gave at checkout\.";/);
-  // on the Meet the button goes straight into setup: the page asks for a sitting (sit=1) and carries the one it is
-  // given after the "#", where no server sees it; without one the app asks for the email, and the line says so
-  assert.match(beforePay, /fetch\(`\/api\/checkout-session\?session_id=\$\{encodeURIComponent\(id\)\}&sit=1`/);
-  assert.match(afterPay, /const sitting = typeof answer\.sitting === "string" && \/\^\[A-Za-z0-9_-\]\{60,600\}\$\/\.test\(answer\.sitting\) \? answer\.sitting : null;\s*\$\("paid-app"\)\.href = sitting \? `\/app#sitting=\$\{sitting\}` : "\/app";\s*\$\("paid-app-line"\)\.hidden = Boolean\(sitting\);/);
+  // on the Meet the button goes straight into setup: the page asks for a sitting (sit=1) and keeps the one it is given
+  // in this browser, where the owner app looks; without one the app asks for the email, and the line says so
+  assert.match(beforePay, /const own = ownCheckout\(id\);\s*for \(;;\) \{[\s\S]*?fetch\(`\/api\/checkout-session\?session_id=\$\{encodeURIComponent\(id\)\}\$\{own \? "&sit=1" : ""\}`/);
+  assert.match(afterPay, /const given = own && typeof answer\.sitting === "string" && \/\^\[A-Za-z0-9_-\]\{60,600\}\$\/\.test\(answer\.sitting\) \? answer\.sitting : null;\s*const sitting = given && seat\(given\) \? given : null;\s*\$\("paid-app-line"\)\.hidden = Boolean\(sitting\);/);
+  // only for a card page this browser opened itself: it kept the session when it went to Stripe, and a session that
+  // only arrived in an address (a link somebody sent) is never asked a sitting for, and never seated
+  assert.match(beforePay, /const ownCheckout = \(id\) => readLS\(KEY_SESSION\)\?\.id === id \|\| \(readLS\(KEY_PAID\)\?\.id === id && readLS\(KEY_PAID\)\?\.own === true\);/);
+  assert.match(afterPay, /const kept = writeLS\(KEY_PAID, \{ id, at: savedAt, route, \.\.\.\(own \? \{ own: true \} : \{\}\) \}\);/);
+  assert.match(beforePay, /const KEY_SITTING = "hubricon_sitting";/);
+  assert.match(beforePay, /const seat = \(sitting\) => \{ try \{ localStorage\.setItem\(KEY_SITTING, sitting\); return localStorage\.getItem\(KEY_SITTING\) === sitting; \} catch \{ return false; \} \};/);
+  // no link carries a sitting: the button's address is the app's own, in the page and in the script
+  assert.doesNotMatch(js, /#sitting|paid-app"\)\.href/);
+  // the business made a moment before this page asked (Stripe's own message), its note not yet written: asked once more
+  assert.match(afterPay, /if \(own && !given && !again && answer\.charged === false && answer\.waiting === true && Date\.now\(\) - savedAt < 5 \* 60 \* 1000\) \{\s*setTimeout\(\(\) => checkPayment\(id, "paid", \{ again: true \}\), 1500\);\s*\}/);
   assert.match(tree, /<p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout\. The sign-in link comes to your inbox\.<\/p>/);
   // back from the card page, the server's word decides which files are asked for, in any browser
   assert.match(afterPay, /const route = answer\.route \?\? readLS\(KEY_SESSION\)\?\.route \?\? readLS\(KEY_PAID\)\?\.route \?\? null;/);
