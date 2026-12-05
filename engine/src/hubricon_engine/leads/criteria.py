@@ -9,6 +9,8 @@
 - Website signals: "wholesale", "foodservice", "we deliver", "open an account". A link to an ordering
   portal is a plus: it is a takeover target.
 - Exclude: national giants, retail-only shops, franchise locations, and anyone over about 200 employees.
+  A public company is a giant the list of names does not know: its own site prints a stock ticker or an
+  investor relations page, outside a person's history.
   A taxpayer with CRITERIA["chain_outlets"] or more outlets in the metro is a chain, and is left off
   before its website is read (on 2026-12-04, 128 of Dallas-Fort Worth's wholesale taxpayers held 1,301 of
   its 12,134 outlets: Grainger, Cintas, Core & Main and their like).
@@ -62,6 +64,20 @@ RETAIL = re.compile(r"\badd to cart\b|\bshop now\b|\bfree shipping on orders\b",
 # a maker whose name says it sells to the public: a jeweler, or a bakery that does not call itself wholesale
 RETAIL_MAKER = re.compile(r"\bjewel(?:er|ers|ry|lery|lers)\b|^(?!.*\b(?:wholesale|commercial)\b).*\bbakery\b", re.I)
 FRANCHISE = re.compile(r"\bfranchise (?:opportunit|information|inquir)|\bown a franchise\b|\bindependently owned and operated franchise\b", re.I)
+# a company with a stock ticker or an investor relations page answers to shareholders, not an owner on the phone:
+# "Motorola Solutions (NYSE: MSI)" is no lead, whatever its permit's name ("Motorola Solutions Video Manufacturing")
+TICKER = re.compile(r"\b(?:NYSE|NASDAQ|Nasdaq)(?: American)?\s*:\s*[A-Z]{1,5}\b")
+# a menu's "Investor Relations", never a title's "General Manager, Investor Relations and Corporate Development"
+INVESTORS = re.compile(r"(?<!, )(?<!and )(?<!of )\bInvestor [Rr]elations\b(?! and\b)")
+# a person's history names other companies: "She worked with Computer Science Corporation (NYSE:CSC)"
+BIO = re.compile(r"\b(?:he|she|his|her|worked|working|served|career|background|consulting|previously|prior to|former|"
+                 r"formerly|joined|was responsible)\b", re.I)
+
+
+def is_public(text: str) -> bool:
+    """The business's own site says it answers to shareholders: a stock ticker or an investor relations page."""
+    return any(not BIO.search(text, max(0, m.start() - 150), m.end() + 60)
+               for pat in (TICKER, INVESTORS) for m in pat.finditer(text))
 
 # ordering apps a distributor's buyers use, known by the host a site links to
 APPS: dict[str, str] = {
@@ -286,6 +302,8 @@ def qualify(business: dict, site: dict | None) -> dict:
         out["out"] = "no website found"
     elif FRANCHISE.search(text):
         out["out"] = "a franchise location"
+    elif is_public(text):
+        out["out"] = "a public company"
     else:
         sig = signals_in(text)
         named = NAME_SIGNAL.search(name)

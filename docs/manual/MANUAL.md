@@ -96,8 +96,9 @@ owner answers their own phone.
 Antonio, then the rest of Texas's cities, largest first, from El Paso to Wichita Falls. A night
 finishes a metro's permit list before it opens the next.
 
-**Who is out.** National giants, retail-only shops, franchise locations, anyone over about 200
-employees, and anyone with fewer than about 50 accounts.
+**Who is out.** National giants, public companies (a site with a stock ticker or an investor
+relations page), retail-only shops, franchise locations, anyone over about 200 employees, and
+anyone with fewer than about 50 accounts.
 
 **Why them.** The same buyers reorder again and again, so every account has a rhythm that
 maths can read. Orders are large, so one saved account is worth real money. And agencies and

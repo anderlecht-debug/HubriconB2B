@@ -2,7 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-05 · 9a fix · The owner reader, checked against every lead (this pull request)
+2026-12-05 · 9a fix · Public companies are off the list (this pull request)
+Checking the owners turned up Motorola Solutions as a qualified maker: the giants list names businesses by hand
+and cannot know every one. A public company answers to shareholders, not an owner who picks up, so a business
+whose own site prints a stock ticker ("NYSE: MSI") or has an investor relations page is now out, "a public
+company". A ticker in a person's history ("She worked with Computer Science Corporation (NYSE:CSC)") and a
+title's "Investor Relations and Corporate Development" do not count.
+Verified: tests/test_leads.py 109 pass; read-only over the list's 2,229 qualified leads with a website, 12
+  matched and 11 are public companies or owned by one (Motorola Solutions, Yeti, Perma-Pipe, a business bought
+  by Amphenol, one owned by Illinois Tool Works, ...); the twelfth, a bio, is what the history rule now leaves on.
+Also: the owner backfill (#139, #140) wrote 73 owners, read by eye, onto leads that had none; three it found
+  were left off by hand (a founder the page remembers, a division's president, and Motorola's chief executive).
+
+2026-12-05 · 9a fix · The owner reader, checked against every lead (#140)
 A dry run of #139's reader over all 1,917 qualified leads with a website and no owner, nothing written, found 80
 names, and each was read by eye against the line it came from. What it got wrong is now a rule:
 - half of a title ("Melissa Curtis Vice President" is never "Curtis Vice"), a template's "Antonio Antonio";
@@ -16,8 +28,8 @@ names, and each was read by eye against the line it came from. What it got wrong
 - a zero-width character hid a name before a title; "let's chat. John Clay Wolfe - CEO" keeps John;
 - blog, news and shop pages are never read, and a link's words count only when they are a menu's few: one site
   spent its four pages on posts about "procurement teams" and "the people next door".
-Verified: tests/test_leads.py 103 pass (each new case a line a real site printed); the dry run after the fixes:
-  see the backfill line below.
+Verified: tests/test_leads.py 103 pass (each new case a line a real site printed); after the fixes a dry run
+  found 76 owners in 1,917 leads, each read by eye; 73 are on the list (the entry above).
 
 2026-12-05 · 9a · More owners by name (#139)
 Only 184 of the 1,568 leads named an owner for the caller to ask for. A site that names its owner usually does
