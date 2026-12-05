@@ -685,7 +685,9 @@ const afterPayment = (() => {
       setLine("paid-line-1", `We are emailing the link${email}.`);
       setLine("paid-line-2", lane === "amazon" ? "Send two reports there, one file per month for the last 6 months."
         : lane === "bank" ? "Send your bank statement there, the last 12 months, as CSV." : "Send your Products and Orders exports there.");
-      $("paid-open").hidden = false;
+      // the link is given to the card page that made the business; a card saved under an email that already had one
+      // gets it in that email's own inbox, and no button here leads to an upload page
+      $("paid-open").hidden = !answer.upload_url;
       $("paid-upload").hidden = true;
       $("paid-amazon").hidden = lane !== "amazon";
       await forgetReading();
