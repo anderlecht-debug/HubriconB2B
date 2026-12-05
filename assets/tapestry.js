@@ -5,9 +5,9 @@
  * line work on paper: no fills but paper, no gradients, no shadows.
  *
  *   rosette(seed, r, opts)          a guilloché rosette; the same seed always draws the same one
- *   border(w, h, band)              the woven border: an oak vine with acorns between two hairlines,
+ *   border(w, h, band)              the woven border: an oak vine with acorns between double rules,
  *                                   and a rosette medallion in each corner
- *   titleScroll(cx, y, name, sub)   the banner at the top with curled ends
+ *   titleScroll(cx, y, name, sub)   the ribbon at the top, folding back into swallowtails
  *   mottoRibbon(cx, y, size)        "BOLD ENOUGH TO SAY IT FIRST" at the bottom
  *
  * Each returns an SVG fragment (a string). Sizes are in the drawing's own units; strokes do not
@@ -46,12 +46,11 @@ export function rng(seed) {
  * A guilloché rosette: rings of a closed wave r(θ) = R + A·sin(nθ + twist), its petal count, rings,
  * twist and spacing set by the seed. One path per family of rings.
  */
-export function rosette(seed, r, { cx = 0, cy = 0, rings, weight = FINE, color = INK, paper = true } = {}) {
+export function rosette(seed, r, { cx = 0, cy = 0, rings, weight = FINE, color = INK, paper = true, steps = 160 } = {}) {
   const g = rng(seed);
   const petals = 6 + Math.floor(g() * 13);           // 6 to 18 petals
   const n = rings ?? 3 + Math.floor(g() * 4);          // 3 to 6 rings
   const twist = g() * Math.PI * 2, lean = 0.6 + g() * 1.4, depth = 0.08 + g() * 0.1;
-  const steps = 160;
   let a = "", b = "";
   for (let k = 0; k < n; k++) {
     const R = r * (0.35 + (0.62 * (k + 1)) / n);
@@ -70,7 +69,7 @@ export function rosette(seed, r, { cx = 0, cy = 0, rings, weight = FINE, color =
     + `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r * 1.02)}" ${stroke(weight, color)}/>`;
 }
 
-/** One small oak leaf along a direction (a lobed outline and a centre line), as path data. */
+/** One small oak leaf along a direction (three lobes a side and a centre line), as path data. */
 function oakLeaf(x, y, ang, len) {
   const c = Math.cos(ang), s = Math.sin(ang);
   const P = (u, v) => `${f(x + u * c - v * s)} ${f(y + u * s + v * c)}`;
@@ -81,6 +80,13 @@ function oakLeaf(x, y, ang, len) {
   for (const [u, v] of [[0.8, -0.55], [0.6, -0.75], [0.4, -0.9], [0.2, -0.6], [0, 0]]) d += `Q${P(u * len + len * 0.12, v * w * 1.25)} ${P(u * len, v * w)}`;
   return d + `M${P(0, 0)}L${P(len * 0.85, 0)}`;
 }
+/** A plain pointed leaf with a centre line, for a border too narrow to carry lobes. */
+function plainLeaf(x, y, ang, len) {
+  const c = Math.cos(ang), s = Math.sin(ang);
+  const P = (u, v) => `${f(x + u * c - v * s)} ${f(y + u * s + v * c)}`;
+  const w = len * 0.3;
+  return `M${P(0, 0)}Q${P(len * 0.42, w * 1.4)} ${P(len, 0)}Q${P(len * 0.42, -w * 1.4)} ${P(0, 0)}M${P(len * 0.12, 0)}L${P(len * 0.7, 0)}`;
+}
 /** An acorn: a cup and a nut, hanging along a direction, as path data. */
 function acornPath(x, y, ang, size) {
   const c = Math.cos(ang), s = Math.sin(ang);
@@ -90,51 +96,77 @@ function acornPath(x, y, ang, size) {
     + `M${P(size * 0.35, -w * 0.85)}Q${P(size * 0.95, -w * 0.9)} ${P(size, 0)}Q${P(size * 0.95, w * 0.9)} ${P(size * 0.35, w * 0.85)}`
     + `M${P(size * 0.1, -w * 0.9)}L${P(size * 0.1, w * 0.9)}M${P(size * 0.22, -w)}L${P(size * 0.22, w)}`;
 }
-
-/** The vine along one straight run, from (x0,y0) to (x1,y1), centred in a band `band` wide. */
-function vineRun(x0, y0, x1, y1, band, seed) {
-  const len = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(y1 - y0, x1 - x0);
-  const c = Math.cos(ang), s = Math.sin(ang);
-  const P = (u, v) => [x0 + u * c - v * s, y0 + u * s + v * c];
-  const period = band * 2.4, amp = band * 0.16;
-  let stem = "", leaves = "", acorns = "";
-  const steps = Math.max(8, Math.round(len / 3));
-  for (let i = 0; i <= steps; i++) {
-    const u = (i / steps) * len, [x, y] = P(u, amp * Math.sin((u / period) * Math.PI * 2));
-    stem += `${i ? "L" : "M"}${f(x)} ${f(y)}`;
+/** A tendril: out from the stem along `ang`, then a curl of a turn and a bit, closing in on itself. */
+function tendril(x, y, ang, r, turn) {
+  const cx = x + Math.cos(ang) * r * 1.5, cy = y + Math.sin(ang) * r * 1.5;
+  let d = `M${f(x)} ${f(y)}`;
+  for (let k = 0; k <= 12; k++) {
+    const t = k / 12, a = ang + Math.PI + turn * t * Math.PI * 2.3, rr = r * (1 - 0.7 * t);
+    d += `L${f(cx + Math.cos(a) * rr)} ${f(cy + Math.sin(a) * rr)}`;
   }
-  const n = Math.floor(len / period);
-  for (let k = 0; k < n; k++) {
-    const u = (k + 0.5) * period + (len - n * period) / 2;
-    const side = k % 2 ? 1 : -1;
-    const [x, y] = P(u, amp * Math.sin((u / period) * Math.PI * 2));
-    if ((k + seed) % 4 === 3) acorns += acornPath(x, y, ang + side * 1.25, band * 0.34);
-    else leaves += oakLeaf(x, y, ang + side * 0.95 + (side < 0 ? 0 : 0.2), band * 0.42);
-  }
-  return { stem, leaves, acorns };
+  return d;
 }
 
 /**
- * The woven border around the whole tapestry: two hairlines with the vine between them, and a
- * rosette medallion in each corner (the same four on every tree). `band` is the border's width:
- * 28 on a desktop, 12 on a phone, where only the hairlines and the stem are drawn.
+ * The vine along one straight run, from (x0,y0) to (x1,y1), centred in a band `band` wide: a stem that winds in
+ * shallow waves (one smooth curve per half wave), a leaf at each crest pointing outward and on toward the run's end,
+ * and, in the full form, an acorn in place of every fifth leaf and a tendril curling off each crossing between.
  */
-export function border(w, h, band, { inset = band * 0.5, thin = false } = {}) {
-  const o = inset, i = inset + band;
-  const lines = `<rect x="${f(o)}" y="${f(o)}" width="${f(w - 2 * o)}" height="${f(h - 2 * o)}" ${stroke(LINE.branch)}/>`
-    + `<rect x="${f(i)}" y="${f(i)}" width="${f(w - 2 * i)}" height="${f(h - 2 * i)}" ${stroke(LINE.branch)}/>`;
-  const m = o + band / 2, r = band * 0.95;
-  const runs = [[m + r, m, w - m - r, m], [w - m, m + r, w - m, h - m - r], [w - m - r, h - m, m + r, h - m], [m, h - m - r, m, m + r]]
-    .map(([a, b, c, d], k) => vineRun(a, b, c, d, band, k));
-  const stem = runs.map((x) => x.stem).join("");
-  const detail = thin ? "" : `<path d="${runs.map((x) => x.leaves).join("")}" ${stroke(LINE.fine)}/>`
-    + `<path d="${runs.map((x) => x.acorns).join("")}" ${stroke(LINE.fine)}/>`;
-  const corners = [[m, m], [w - m, m], [w - m, h - m], [m, h - m]]
-    .map(([x, y]) => (thin ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.6)}" fill="${PAPER}" ${stroke(LINE.branch)}/>` : rosette("hubricon-corner", r, { cx: x, cy: y, rings: 4 }))).join("");
-  return `<g class="tp-border">${lines}<path d="${stem}" ${stroke(thin ? LINE.fine : LINE.branch)}/>${detail}${corners}</g>`;
+function vineRun(x0, y0, x1, y1, band, seed, { thin }) {
+  const len = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(y1 - y0, x1 - x0);
+  const c = Math.cos(ang), s = Math.sin(ang);
+  const P = (u, v) => [x0 + u * c - v * s, y0 + u * s + v * c];
+  const at = (u, v) => P(u, v).map(f).join(" ");
+  const half = band * (thin ? 1 : 0.85), amp = band * 0.13;
+  const n = Math.max(2, Math.floor(len / half)), lead = (len - n * half) / 2;
+  // a quadratic per half wave, its control twice the crest's height off the line, so the crest sits at `amp`
+  let stem = `M${at(0, 0)}L${at(lead, 0)}Q${at(lead + half / 2, -2 * amp)} ${at(lead + half, 0)}`;
+  for (let k = 1; k < n; k++) stem += `T${at(lead + half * (k + 1), 0)}`;
+  stem += `L${at(len, 0)}`;
+  let leaves = "", acorns = "", curls = "";
+  // the full form's leaves are lobed oak leaves; the thin form's, plain ones, which read the same from far off
+  const lobed = !thin, L = band * (lobed ? 0.4 : 0.42);
+  for (let k = 0; k < n; k++) {
+    const side = k % 2 ? 1 : -1, u = lead + half * (k + 0.5), [x, y] = P(u, side * amp);
+    // the leaf leans on toward the run's end, as a vine's leaves do along its growth
+    const a = ang + side * 0.8;
+    if (!thin && (k + seed) % 5 === 2) acorns += acornPath(x, y, ang + side * 1.25, band * 0.34);
+    else leaves += (lobed ? oakLeaf : plainLeaf)(x, y, a, L);
+    if (!thin && k < n - 1) {
+      // a tendril off the crossing, on the side the stem is turning away from
+      const [tx, ty] = P(lead + half * (k + 1), 0);
+      curls += tendril(tx, ty, ang - side * 1.1, band * 0.09, -side);
+    }
+  }
+  return { stem, leaves, acorns, curls };
 }
 
-/** A banner with curled ends, its middle on (cx, y), `w` long and `hgt` tall, paper-filled. */
+/**
+ * The woven border around the whole tapestry: double rules on each side, the vine between them, and a rosette
+ * medallion in each corner (the same four on every tree). `band` is the border's width: 28 on a desktop, 12 on a
+ * phone. The thin form (far away, and on a phone) keeps the rules, the stem, the leaves and smaller rosettes;
+ * the full form adds the acorns, the tendrils and a double stem.
+ */
+export function border(w, h, band, { inset = band * 0.5, thin = false } = {}) {
+  const o = inset, i = inset + band, gap = Math.max(1.8, band * 0.1);
+  const box = (k, wt) => `<rect x="${f(k)}" y="${f(k)}" width="${f(w - 2 * k)}" height="${f(h - 2 * k)}" ${stroke(wt)}/>`;
+  const lines = box(o, thin ? LINE.branch : LINE.trunk) + box(o + gap, LINE.fine) + (thin ? "" : box(i - gap, LINE.fine)) + box(i, LINE.branch);
+  const m = o + band / 2, r = band * (thin ? 0.72 : 0.95), e = r + band * 0.15;
+  const runs = [[m + e, m, w - m - e, m], [w - m, m + e, w - m, h - m - e], [w - m - e, h - m, m + e, h - m], [m, h - m - e, m, m + e]]
+    .map(([a, b, c, d], k) => vineRun(a, b, c, d, band, k, { thin }));
+  const all = (key) => runs.map((x) => x[key]).join("");
+  const leafy = `<path d="${all("leaves")}" fill="${PAPER}" ${stroke(LINE.fine).replace('fill="none" ', "")}/>`;
+  const detail = thin ? leafy : `<path d="${all("curls")}" ${stroke(LINE.fine)}/>${leafy}<path d="${all("acorns")}" fill="${PAPER}" ${stroke(LINE.fine).replace('fill="none" ', "")}/>`;
+  const corners = [[m, m], [w - m, m], [w - m, h - m], [m, h - m]]
+    .map(([x, y]) => rosette("hubricon-corner", r, { cx: x, cy: y, rings: thin ? 3 : 4, steps: thin ? 72 : 160 })).join("");
+  return `<g class="tp-border">${lines}<path d="${all("stem")}" ${stroke(thin ? LINE.fine : LINE.branch)}/>${detail}${corners}</g>`;
+}
+
+/**
+ * A banner, its middle on (cx, y), `w` long and `hgt` tall, paper-filled. The name strips are the notched kind. The
+ * title and the motto are a ribbon: a panel with a fine rule inside its edge, and at each end the ribbon folding back
+ * behind it, its underside shaded, and running out lower as a swallowtail.
+ */
 export function banner(cx, y, w, hgt, { notch = false } = {}) {
   const x0 = cx - w / 2, x1 = cx + w / 2, t = y - hgt / 2, b = y + hgt / 2;
   if (notch) {
@@ -142,14 +174,25 @@ export function banner(cx, y, w, hgt, { notch = false } = {}) {
     const n = hgt * 0.32;
     return `<path d="M${f(x0)} ${f(t)}L${f(x1)} ${f(t)}L${f(x1 - n)} ${f(y)}L${f(x1)} ${f(b)}L${f(x0)} ${f(b)}L${f(x0 + n)} ${f(y)}Z" fill="${PAPER}" ${stroke(LINE.fine)}/>`;
   }
-  const c = hgt * 0.7;
-  const body = `M${f(x0)} ${f(t)}Q${f(cx)} ${f(t - hgt * 0.12)} ${f(x1)} ${f(t)}L${f(x1)} ${f(b)}Q${f(cx)} ${f(b - hgt * 0.12)} ${f(x0)} ${f(b)}Z`;
-  const curl = (x, dir) => `M${f(x)} ${f(t)}C${f(x + dir * c)} ${f(t - c * 0.2)} ${f(x + dir * c * 1.1)} ${f(b + c * 0.25)} ${f(x + dir * c * 0.35)} ${f(b + c * 0.3)}`
-    + `C${f(x)} ${f(b + c * 0.3)} ${f(x + dir * c * 0.05)} ${f(b - c * 0.15)} ${f(x + dir * c * 0.35)} ${f(b - c * 0.1)}`;
-  const tails = `M${f(x0)} ${f(b)}L${f(x0 - c * 0.9)} ${f(b + c * 0.35)}L${f(x0 - c * 0.55)} ${f(y + hgt * 0.1)}L${f(x0 - c * 0.95)} ${f(t + hgt * 0.15)}L${f(x0)} ${f(t + hgt * 0.2)}`
-    + `M${f(x1)} ${f(b)}L${f(x1 + c * 0.9)} ${f(b + c * 0.35)}L${f(x1 + c * 0.55)} ${f(y + hgt * 0.1)}L${f(x1 + c * 0.95)} ${f(t + hgt * 0.15)}L${f(x1)} ${f(t + hgt * 0.2)}`;
-  return `<path d="${tails}" fill="${PAPER}" ${stroke(LINE.branch)}/><path d="${body}" fill="${PAPER}" ${stroke(LINE.branch)}/>`
-    + `<path d="${curl(x0, -1)}${curl(x1, 1)}" ${stroke(LINE.fine)}/>`;
+  const sag = hgt * 0.1, drop = hgt * 0.42, th = hgt * 0.78, out = hgt * 0.95, notchD = th * 0.42, fold = hgt * 0.34;
+  const fill = (wt) => `fill="${PAPER}" ${stroke(wt).replace('fill="none" ', "")}`;
+  let tails = "", folds = "", shade = "";
+  for (const dir of [-1, 1]) {
+    const xe = dir < 0 ? x0 : x1, tt = t + drop, tb = tt + th;
+    const xi = xe - dir * hgt * 0.3, xo = xe + dir * out;
+    // the tail, from under the panel out to its swallowtail
+    tails += `M${f(xi)} ${f(tt)}L${f(xo)} ${f(tt)}L${f(xo - dir * notchD)} ${f((tt + tb) / 2)}L${f(xo)} ${f(tb)}L${f(xi)} ${f(tb)}Z`;
+    // the fold: the ribbon turning back under the panel's end, between its lower corner and the tail
+    folds += `M${f(xe)} ${f(b)}L${f(xe + dir * fold)} ${f(tb)}L${f(xe)} ${f(tb)}Z`;
+    for (let k = 1; k <= 3; k++) {
+      const q = k / 4, ya = b + (tb - b) * q;
+      shade += `M${f(xe)} ${f(ya)}L${f(xe + dir * fold * q)} ${f(ya)}`;
+    }
+  }
+  const edge = (k) => `M${f(x0 + k)} ${f(t + k)}Q${f(cx)} ${f(t + k - sag)} ${f(x1 - k)} ${f(t + k)}L${f(x1 - k)} ${f(b - k)}Q${f(cx)} ${f(b - k - sag)} ${f(x0 + k)} ${f(b - k)}Z`;
+  const rule = Math.min(3, hgt * 0.1);
+  return `<path d="${tails}" ${fill(LINE.branch)}/><path d="${folds}" ${fill(LINE.branch)}/><path d="${shade}" ${stroke(LINE.fine)}/>`
+    + `<path d="${edge(0)}" ${fill(LINE.branch)}/><path d="${edge(rule)}" ${stroke(LINE.fine)}/>`;
 }
 
 /**
@@ -158,7 +201,7 @@ export function banner(cx, y, w, hgt, { notch = false } = {}) {
  * scroll passes a larger one so the span still reads.
  */
 export function titleScroll(cx, y, name, sub, { size = 22, sub: ss = size * 0.42 } = {}) {
-  const w = Math.max(name.length * size * 0.72, sub.length * ss * 1.07) + size * 2.2, hgt = Math.max(size * 2.6, 2 * (size * 0.45 + ss * 1.25));
+  const w = Math.max(name.length * size * 0.72, sub.length * ss * 1.07) + size * 2.2, hgt = Math.max(size * 2.6, 2 * (size * 0.45 + ss * 1.25)) + 8;
   return `<g class="tp-title">${banner(cx, y, w, hgt)}`
     + `<text x="${f(cx)}" y="${f(y - size * 0.05)}" text-anchor="middle" font-family="var(--font-display)" font-size="${f(size)}" letter-spacing="${f(size * 0.08)}" fill="${INK}">${esc(name.toUpperCase())}</text>`
     + `<text x="${f(cx)}" y="${f(y + size * 0.45 + ss * 0.95)}" text-anchor="middle" font-family="var(--font-mono)" font-size="${f(ss)}" letter-spacing="${f(ss * 0.19)}" fill="var(--ink-3, #636b7a)">${esc(sub)}</text></g>`;

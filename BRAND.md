@@ -27,6 +27,16 @@ three typefaces as today. What changes:
   ring reading HUBRICON and SEALED). The plain Range H stays the logo.
 - **The world tree** (the Tapestry) is the home of the owner app: roots are the infrastructure,
   the trunk is Hubris, the branches are accounts.
+- **The tree is drawn as an engraver draws an oak** (the founder, 2026-12-04, of the far level: "A child
+  could draw this, use design elements to improve it"). Every part is one silhouette, its lines cut where
+  another part lies over it, the edge toward the light (upper left) lighter than the edge in shade. The
+  trunk flares into its roots and into its top limb, with bark fissures far away and rings nearer; the
+  roots flare from the trunk's whole foot in a slow S. Far away and at the middle distance an account's
+  orders are masses of foliage, shaded on the side away from the light, larger the more it orders, its
+  newest order's leaf standing out from the tip; up close every order is its own leaf, about 20px long, in
+  sprays of up to five on short twigs. The frame is double rules with the oak vine between them, a rosette
+  in each corner, and the title and motto on ribbons that fold back into swallowtails. Stepping stones
+  are slabs with a hatched edge and a cast shadow.
 - **Hubris's voice:** first person, short, a name, a dollar figure and a date in almost every line;
   called, sealed, landed, missed, the verdict; never the word "AI".
 - **The home page** is the plan's section 14.1 (task 10c, 2026-12-04), and the v4 caps, the reel and
