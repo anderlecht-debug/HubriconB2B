@@ -2,7 +2,24 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-05 · 9a · The rest of Texas, one metro at a time (this pull request)
+2026-12-05 · 9a · Makers selling to businesses join the list (this pull request)
+Every wholesale permit in the 19 metros is read: 1,568 leads on the production list (Houston 723, Dallas-Fort
+Worth 574, Austin 93, San Antonio 82, the rest from the smaller metros), about five days at 300 a day. Four in
+five businesses read had no website a guess could find, and wider guesses (a "tx" or city suffix, .us, .biz,
+initials kept) found one for 2 of 300 more, so the next leads come from the plan's other half, the makers
+(NAICS 31 to 33: 43,225 outlets in the 19 metros, as many as the wholesalers).
+- A maker qualifies on the same signals from its own site ("wholesale", "distributor", "supplier", "we
+  deliver", trade accounts), which are what show it sells to businesses. Retail bakeries (311811) and jewelers
+  (339910, or a maker whose name says jeweler or bakery without "wholesale") are left off before a site is read.
+- Its card says what it makes ("Makes machined parts (NAICS 332710); its site says "supplier""), and its rival
+  is a maker of the same goods in the same metro: a maker's kind never shares a name with a wholesaler's.
+- The makers are their own source (tx_makers) with their own cursor, read after the wholesalers; chains are
+  counted across both.
+Verified: tests/test_leads.py 50 pass (2 new); a 16-minute dry run on Houston's makers, nothing written: 1,621
+  read, 91 leads (5.6%, against about 4% for wholesalers) and 50 more waiting only for a rival.
+Also #134: names read aloud as the business says them ("Rexel USA", no "#851"); 4,199 production rows re-cased.
+
+2026-12-05 · 9a · The rest of Texas, one metro at a time (#132)
 Dallas-Fort Worth's permit list is read to the end: 574 leads on the production list, under two days at 300 a
 day. At that rate the four big metros hold about five days (an estimate from DFW's yield), so:
 - leads/metros.py knows fifteen more Texas metros, largest first (El Paso, the Rio Grande Valley, Laredo, Corpus

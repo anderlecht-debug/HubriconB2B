@@ -83,7 +83,8 @@ client and no measured result on a real distributor. Part 12 has the detail.
 
 **Who.** A small wholesale distributor, or a maker selling to other businesses. Food producers
 that supply restaurants, janitorial and industrial supply houses, makers whose products shops
-stock. In government codes these are NAICS 423 and 424.
+stock. In government codes the wholesalers are NAICS 423 and 424 and the makers 31 to 33; a maker
+is on the list only when its own website shows it sells to businesses.
 
 **Size.** About 50 or more active accounts, with regular reorders. The lead list uses 5 to 100
 employees as a stand-in for that, which the plan calls a starting guess.
