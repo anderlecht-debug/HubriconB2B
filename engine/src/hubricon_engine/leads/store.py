@@ -24,6 +24,12 @@ def namecity(name, city) -> str:
     return re.sub(r"[^a-z0-9]", "", f"{name or ''}|{city or ''}".lower())
 
 
+def group_of(source_key: str) -> str:
+    """The business a source row belongs to: every outlet on one Texas taxpayer number is one business
+    ('tx:<taxpayer>:<outlet>' -> 'tx:<taxpayer>'); any other source's row is its own."""
+    return source_key.rsplit(":", 1)[0] if source_key.startswith("tx:") else source_key
+
+
 class MemoryStore:
     def __init__(self, rows=None, suppressed=(), cursors=None):
         self.rows = {r["source_key"]: dict(r) for r in rows or []}
@@ -32,7 +38,8 @@ class MemoryStore:
 
     def known(self, metro_key):
         rows = self.rows.values()
-        return {"keys": set(self.rows), "phones": {r["phone"] for r in rows if r.get("phone") and r.get("qualified")},
+        return {"keys": set(self.rows), "groups": {group_of(k) for k in self.rows},
+                "phones": {r["phone"] for r in rows if r.get("phone") and r.get("qualified")},
                 "domains": {r["domain"] for r in rows if r.get("domain")},
                 "names": {namecity(r.get("business"), r.get("city")) for r in rows}}
 
@@ -79,7 +86,8 @@ class SupabaseStore:
 
     def known(self, metro_key):
         rows = self._all("source_key, phone, domain, business, city, qualified")
-        return {"keys": {r["source_key"] for r in rows}, "phones": {r["phone"] for r in rows if r.get("phone") and r.get("qualified")},
+        return {"keys": {r["source_key"] for r in rows}, "groups": {group_of(r["source_key"]) for r in rows},
+                "phones": {r["phone"] for r in rows if r.get("phone") and r.get("qualified")},
                 "domains": {r["domain"] for r in rows if r.get("domain")},
                 "names": {namecity(r.get("business"), r.get("city")) for r in rows}}
 

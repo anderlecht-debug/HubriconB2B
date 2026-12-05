@@ -21,18 +21,22 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-from .criteria import qualify
-from .store import digits, namecity
+from .criteria import BROAD_KINDS, qualify, screen
+from .metros import phone_place
+from .store import digits, group_of, namecity
 from .website import find_site, read_site, resolves
 
 PER_DAY = 300
 WAITING = "no local competitor read yet"
+TOO_BROAD = "its kind is too broad to name a competitor"
 DUPLICATE = "a duplicate of a business already read"
 
 
 def competitor_for(lead: dict, pool: list[dict]):
     """The biggest business of the same kind in the same metro, with a fact from its own site; the one
-    taking orders through an app before another of the same size."""
+    taking orders through an app before another of the same size. None for a kind too broad to have rivals."""
+    if lead.get("category") in BROAD_KINDS:
+        return None
     same = [b for b in pool if b.get("fact") and b.get("category") == lead.get("category")
             and b.get("source_key") != lead.get("source_key")
             and not (b.get("domain") and b.get("domain") == lead.get("domain"))
@@ -43,23 +47,36 @@ def competitor_for(lead: dict, pool: list[dict]):
     return b["business"], b["fact"], b.get("website")
 
 
-def _priority(row: dict) -> int:
-    """Answer-rate proxies (SPEC 13.1): the owner's own line and an owner-run business first."""
-    return (2 if row.get("owner_name") else 0) + (2 if row.get("phone_kind") == "direct" else 0) + (1 if row.get("ordering_app") else 0)
+def _priority(row: dict, metro: dict | None = None) -> int:
+    """Answer-rate proxies (SPEC 13.1): the owner's own line, an owner-run business and a local number first."""
+    local = 1 if metro and phone_place(row.get("phone"), metro) == "local" else 0
+    return (2 if row.get("owner_name") else 0) + (2 if row.get("phone_kind") == "direct" else 0) + (1 if row.get("ordering_app") else 0) + local
+
+
+PLACE_RANK = {"local": 0, "texas": 1, "toll-free": 2, "elsewhere": 3}
 
 
 def read_business(b: dict, metro: dict, get, resolve, at: str) -> dict:
     b = {k: v for k, v in b.items() if k != "_pos"}
-    url = find_site(get, b, resolve)
-    site = read_site(get, url) if url else None
+    # what the source alone rules out (a chain, a giant, not a wholesaler) costs no website read
+    url = None if screen(b) else find_site(get, b, resolve)
+    site = read_site(get, url, rank=lambda d: PLACE_RANK[phone_place(d, metro)]) if url else None
     q = qualify(b, site)
-    owner = (site or {}).get("owner") or b.get("owner")
-    phone = digits(b.get("phone")) or (site or {}).get("phone")
+    # the state's permit names a sole owner; a website's owner only when the name is a person's (website.py)
+    owner = b.get("owner") or (site or {}).get("owner")
+    listed = digits(b.get("phone"))
+    # the owner's own line off the website beats a directory's main number; else the directory's, else the site's
+    if site and site.get("phone_kind") == "direct":
+        phone, kind = site["phone"], "direct"
+    elif listed:
+        phone, kind = listed, "main"
+    else:
+        phone, kind = (site or {}).get("phone"), (site or {}).get("phone_kind")
     row = {
         "source_key": b["source_key"], "source": b["source"], "metro": metro["key"], "tz": metro["tz"],
         "business": b["name"], "legal_name": b.get("legal_name"), "owner_name": owner,
         "owner_first": owner.split()[0] if owner else None,
-        "phone": phone, "phone_kind": ("main" if digits(b.get("phone")) else (site or {}).get("phone_kind")) if phone else None,
+        "phone": phone, "phone_kind": kind if phone else None,
         "city": b.get("city"), "state": b.get("state") or metro["state"], "naics": b.get("naics"),
         "category": q["category"], "sells": q["sells"], "employees": b.get("employees") or (site or {}).get("employees"),
         "website": (site or {}).get("url"), "domain": (site or {}).get("domain"), "ordering_app": q["app"],
@@ -67,6 +84,9 @@ def read_business(b: dict, metro: dict, get, resolve, at: str) -> dict:
     }
     if row["qualified"] and not phone:
         row["qualified"], row["out_reason"] = False, "no published phone"
+    elif row["qualified"] and phone_place(phone, metro) == "elsewhere":
+        # every number it publishes is another state's: a branch of a business run from there
+        row["qualified"], row["out_reason"] = False, "its only number is out of state"
     return row
 
 
@@ -127,12 +147,14 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
             fresh_batch, stopped_at = [], None
             for pos, b in enumerate(batch):
                 b = {**b, "_pos": pos}
-                key_nc = namecity(b.get("name"), b.get("city"))
-                if b["source_key"] in known["keys"] or key_nc in known["names"]:
+                key_nc, group = namecity(b.get("name"), b.get("city")), group_of(b["source_key"])
+                # one outlet of a taxpayer is read: its other outlets are the same business, the same owner
+                if b["source_key"] in known["keys"] or key_nc in known["names"] or group in known["groups"]:
                     dup += 1
                     continue
                 known["keys"].add(b["source_key"])
                 known["names"].add(key_nc)
+                known["groups"].add(group)
                 fresh_batch.append(b)
             # each business's website is read in parallel (each host keeps its own pace); the checks
             # against what is already known run in order, so the result is the same as one at a time
@@ -155,6 +177,7 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
                 for b in fresh_batch:
                     if b["_pos"] >= stopped_at:
                         known["keys"].discard(b["source_key"])
+                        known["groups"].discard(group_of(b["source_key"]))
             # an exhausted source starts over on its next night: only permits it has not read are new
             cursors[name] = 0 if exhausted and isinstance(cursor, int) else cursor
         if full():
@@ -170,16 +193,17 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
         if c:
             row["competitor"], row["competitor_fact"], row["competitor_url"] = c
             row["qualified"], row["out_reason"] = True, None
-            row["priority"] = _priority(row)
+            row["priority"] = _priority(row, metro)
             if id(row) in was_waiting:
                 matched.append(row)
         else:
-            row["qualified"], row["out_reason"] = False, WAITING
+            # a broad kind never finds a rival, so it does not wait for one night after night
+            row["qualified"], row["out_reason"] = False, TOO_BROAD if row.get("category") in BROAD_KINDS else WAITING
     for row in read:
         row.setdefault("competitor", None)
         row.setdefault("competitor_fact", None)
         row.setdefault("competitor_url", None)
-        row.setdefault("priority", _priority(row) if row["qualified"] else 0)
+        row.setdefault("priority", _priority(row, metro) if row["qualified"] else 0)
     store.write(read)
     for r in matched:
         store.update(r["source_key"], {k: r[k] for k in ("competitor", "competitor_fact", "competitor_url", "qualified", "out_reason", "priority")})
