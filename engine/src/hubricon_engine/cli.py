@@ -4126,6 +4126,7 @@ def cmd_leads(args):
 
     from .leads import refill as refillmod
     from .leads.metros import metros as metros_of
+    from .leads.website import online
     from .leads.store import MemoryStore, SupabaseStore
     from .sourcing.fetch import plain_fetcher
 
@@ -4145,7 +4146,7 @@ def cmd_leads(args):
     places_calls = int(os.environ.get("PLACES_DAILY_CALLS") or "30")
     reports = refillmod.refill_metros(
         store, ms, lambda m: _lead_sources(m, places_key, places_calls), fetcher.get,
-        want=args.want, deadline_s=args.minutes * 60, workers=32)
+        want=args.want, deadline_s=args.minutes * 60, workers=32, online=online)
     print(json.dumps(reports[0] if len(reports) == 1 else reports, indent=2))
     total = sum(store.buffer(m["key"]) for m in ms)
     days = round(total / refillmod.PER_DAY, 1)

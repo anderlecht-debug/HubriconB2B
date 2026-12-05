@@ -9,7 +9,10 @@ A source is (name, next) where next(cursor) -> (businesses, cursor, exhausted); 
 order and stops once `want` leads are added. Every business read is written, qualified or not, so no
 night reads one twice. No single failure costs the night: a website that breaks the reader costs that
 business (left unwritten, so it is offered again), a source that fails stops where it was while the others
-go on, and the cursors are saved only after the rows, so a night that dies skips nothing. A lead's competitor is the biggest business of the same kind in the same metro
+go on, and the cursors are saved only after the rows, so a night that dies skips nothing. A night that loses
+the network (`online`, checked whenever a business shows no website and after every batch) stops at the first
+business it could not read and writes none of those: offline, every business looks like one with no website.
+A lead's competitor is the biggest business of the same kind in the same metro
 that the engine has read, with one true fact from that business's own website; a lead whose kind has
 no such business yet waits ("no local competitor read yet") and is matched on a later night.
 """
@@ -28,6 +31,8 @@ from .website import find_site, read_site, resolves
 
 PER_DAY = 300
 TOO_BROAD = "its kind is too broad to name a competitor"
+# what a business looks like when the network, not the business, is missing
+OFFLINE_LOOKS = frozenset(("no website found", "no published phone"))
 DUPLICATE = "a duplicate of a business already read"
 
 
@@ -91,25 +96,30 @@ def read_business(b: dict, metro: dict, get, resolve, at: str) -> dict:
 
 def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | None = None, want: int = PER_DAY,
            max_reads: int = 6000, deadline_s: float | None = None, clock=time.monotonic, log=print,
-           workers: int = 1) -> dict:
+           workers: int = 1, online=None) -> dict:
     at = (now or datetime.now(timezone.utc)).isoformat()
     start = clock()
     known, suppressed = store.known(metro["key"]), store.suppressed_phones()
     pool = store.pool(metro["key"])
-    added, read, dup, skipped = [], [], 0, []
+    added, read, dup, skipped, lost = [], [], 0, [], []
 
     def full():
-        return len(added) >= want or len(read) >= max_reads or (deadline_s is not None and clock() - start > deadline_s)
+        return bool(lost) or len(added) >= want or len(read) >= max_reads or (
+            deadline_s is not None and clock() - start > deadline_s)
 
     def look(b):
         # one website that breaks the reader costs that business, never the night: it is not written, so the
         # source offers it again when it next comes round
         try:
-            return read_business(b, metro, get, resolve, at)
+            row = read_business(b, metro, get, resolve, at)
         except Exception as err:  # noqa: BLE001 - any one site's fault
             skipped.append(f"{b.get('name')}: {type(err).__name__}: {err}")
             known["keys"].discard(b["source_key"])
             return None
+        if online and row["out_reason"] in OFFLINE_LOOKS and not online():
+            lost.append(b)
+            return None
+        return row
 
     def take(row):
         nonlocal dup
@@ -167,9 +177,17 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
                         rows = list(pool_ex.map(look, chunk))
                 else:
                     rows = [look(b) for b in chunk]
+                if online and not lost and not online():
+                    # the network went while this batch was read: none of it is trusted
+                    lost.extend(chunk)
+                    rows = []
                 for row in rows:
                     if row:
                         take(row)
+                if lost:
+                    # the next night starts at the first business the network cost this one
+                    stopped_at = min(b["_pos"] for b in lost)
+                    break
             if stopped_at is not None and isinstance(cursor, int):
                 # the night ended inside this page: the next one starts at the first business not read
                 cursor, exhausted = int(prev or 0) + stopped_at, False
@@ -213,6 +231,9 @@ def refill(store, metro: dict, sources, get, resolve=resolves, now: datetime | N
     report = {"metro": metro["key"], "read": len(read), "added": len(new_leads), "duplicates": dup,
               "skipped": len(skipped), "failed_sources": failed, "out": dict(out_after.most_common()),
               "buffer": store.buffer(metro["key"]), "buffer_days": round(store.buffer(metro["key"]) / PER_DAY, 1)}
+    report["offline"] = bool(lost)
+    if lost:
+        log(f"  the network went down: the night stopped at {lost[0].get('name')}, and the next one starts there")
     for why in failed:
         log(f"  a source failed and stopped for the night: {why}")
     for why in skipped[:20]:
@@ -234,6 +255,8 @@ def refill_metros(store, metros: list[dict], sources_for, get, want: int = PER_D
         report = refill(store, m, sources_for(m), get, want=want, deadline_s=left, clock=clock, **kw)
         reports.append(report)
         want -= report["added"]
+        if report.get("offline"):
+            break   # the next metro would only lose the network too
     return reports
 
 
