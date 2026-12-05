@@ -66,6 +66,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const readLS = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 const writeLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const dropLS = (k) => { try { localStorage.removeItem(k); } catch {} };
+// A setup sitting (lib/sitting.js) is kept where the owner app looks for one (assets/owner-app.js), by this page and
+// nothing else: no link carries one, so a link somebody sends seats nobody in their business.
+const KEY_SITTING = "hubricon_sitting";
+/** Did this browser open that card page itself? It kept the session when it went to Stripe; a session that only
+ *  arrived in an address did not. Only its own card page's sitting is asked for, or kept. */
+const ownCheckout = (id) => readLS(KEY_SESSION)?.id === id || (readLS(KEY_PAID)?.id === id && readLS(KEY_PAID)?.own === true);
+/** True once the sitting is where the app will find it; false in a browser that keeps nothing (the emailed sign-in then). */
+const seat = (sitting) => { try { localStorage.setItem(KEY_SITTING, sitting); return localStorage.getItem(KEY_SITTING) === sitting; } catch { return false; } };
 const table = (head, rows) => `<thead><tr>${head.map((h, i) => `<th${i ? ' class="num"' : ""}>${esc(h)}</th>`).join("")}</tr></thead>`
   + `<tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
 const facts = (list) => list.map((f) => `<tr><th scope="row">${esc(f.k)}</th><td>${esc(f.v)}<span class="yours-sub">${esc(f.sub ?? f.source)}</span></td></tr>`).join("");
@@ -471,18 +479,21 @@ $("meet-card-btn").addEventListener("click", () => checkout($("meet-card-btn"), 
 
 // ------------------------------------------------------- back from the card --
 /** The server's word on one Checkout Session, asked until it is final. */
-async function checkPayment(id, from) {
+async function checkPayment(id, from, { again = false } = {}) {
   const began = Date.now();
+  // read before anything is confirmed: confirming forgets the kept session
+  const own = ownCheckout(id);
   for (;;) {
     let res, body;
     try {
-      res = await fetch(`/api/checkout-session?session_id=${encodeURIComponent(id)}`, { headers: { accept: "application/json" }, cache: "no-store" });
+      // sit=1: a distributor's own card page may come back with a setup sitting, straight into the owner app (lib/sitting.js)
+      res = await fetch(`/api/checkout-session?session_id=${encodeURIComponent(id)}${own ? "&sit=1" : ""}`, { headers: { accept: "application/json" }, cache: "no-store" });
       body = await res.json().catch(() => ({}));
     } catch {
       res = null;
     }
     if (res && res.status === 404) return notFound(from);
-    if (res && res.ok && body.status === "paid") return afterPayment.paid(body, id);
+    if (res && res.ok && body.status === "paid") return afterPayment.paid(body, id, { own, again });
     if (res && res.ok && (body.status === "open" || body.status === "expired")) return notPaid(body.status);
     if (res && res.ok && body.status === "processing") {
       paidHead(start.HEADLINES.confirming, ["Keep this page open. Do not pay again."]);
@@ -535,7 +546,7 @@ async function leftCardPage() {
 }
 
 $("forget").addEventListener("click", async () => {
-  dropLS(KEY_PAID); dropLS(KEY_SESSION);
+  dropLS(KEY_PAID); dropLS(KEY_SESSION); dropLS(KEY_SITTING);
   await forgetReading();
   location.replace(location.pathname);
 });
@@ -628,7 +639,7 @@ const afterPayment = (() => {
     return true;
   }
 
-  async function paid(answer, id) {
+  async function paid(answer, id, { own = false, again = false } = {}) {
     // the server's word first (the route rides on the session), this browser's only if it has none
     const route = answer.route ?? readLS(KEY_SESSION)?.route ?? readLS(KEY_PAID)?.route ?? null;
     platform = answer.platform === "amazon" ? "amazon" : "shopify";
@@ -637,7 +648,7 @@ const afterPayment = (() => {
     // the day the card was saved stays the day it was first confirmed here
     const prior = readLS(KEY_PAID);
     const savedAt = prior?.id === id && prior.at ? prior.at : Date.now();
-    const kept = writeLS(KEY_PAID, { id, at: savedAt, route });
+    const kept = writeLS(KEY_PAID, { id, at: savedAt, route, ...(own ? { own: true } : {}) });
     dropLS(KEY_SESSION);
     if (kept && params.has("session_id")) history.replaceState(null, "", location.pathname);
     try { token = answer.upload_token || new URL(answer.upload_url).searchParams.get("t"); } catch { token = null; }
@@ -653,6 +664,17 @@ const afterPayment = (() => {
       setLine("paid-line-2", "");
       for (const id of ["paid-upload", "paid-amazon", "paid-open", "paid-next"]) $(id).hidden = true;
       $("paid-tree").hidden = false;
+      // on the Meet: straight into setup, with the sitting the server gave for this card page (lib/sitting.js), kept
+      // in this browser for the owner app to find. Only for a card page this browser opened itself. Without one (a
+      // visit hours later) the app asks for their email and sends the sign-in link, and the line says so.
+      const given = own && typeof answer.sitting === "string" && /^[A-Za-z0-9_-]{60,600}$/.test(answer.sitting) ? answer.sitting : null;
+      const sitting = given && seat(given) ? given : null;
+      $("paid-app-line").hidden = Boolean(sitting);
+      // Stripe's own message can make the business a moment before this page asks, its note not yet written, and
+      // the answer then carries no sitting: in the minutes after the card is saved, it is asked once more
+      if (own && !given && !again && answer.charged === false && answer.waiting === true && Date.now() - savedAt < 5 * 60 * 1000) {
+        setTimeout(() => checkPayment(id, "paid", { again: true }), 1500);
+      }
       $("paid-where").textContent = "Your tree stays at hubricon.com/app. Sign in there with the email you gave at checkout.";
       return;
     }

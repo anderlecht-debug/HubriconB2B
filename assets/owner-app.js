@@ -17,9 +17,20 @@ const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catc
 const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s?.access_token ? s : null; } catch { return null; } };
 const forget = () => { try { localStorage.removeItem(KEY); } catch { /* private mode */ } };
 
+// ── a setup sitting (lib/sitting.js): the card-saved page leaves the owner one, on the Meet, good for the first hours,
+// and this page opens straight into setup with it. It is kept in this browser by /start (assets/start.js), for a card
+// page this browser opened itself, and it arrives no other way: nothing in an address is ever taken as one, so a
+// link somebody sends cannot seat its reader in their business. It is sent as it was given and never read here;
+// the owner's own sign-in replaces it ──
+const SIT = "hubricon_sitting";
+const sitLoad = () => { try { const t = localStorage.getItem(SIT); return /^[A-Za-z0-9_-]{60,600}$/.test(t ?? "") ? t : null; } catch { return null; } };
+const sitForget = () => { try { localStorage.removeItem(SIT); } catch { /* private mode */ } };
+const SIGN_IN_FIRST = "That one needs your sign-in. Enter your email and I'll send the link. Your tree stays as it is.";
+
 if (location.hash.includes("access_token=")) {
   const h = new URLSearchParams(location.hash.slice(1));
   save({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_at: Number(h.get("expires_at") || 0) });
+  sitForget();
   history.replaceState(null, "", location.pathname);
 }
 
@@ -41,10 +52,13 @@ async function session() {
 }
 
 // ── signing in ──
-function showSignin(said = "") {
+let signinSay = "";   // what the server said when a sitting ended
+function showSignin(said = signinSay) {
   $("#app").innerHTML = "";
   $("#signin").hidden = false;
   $("#signin-said").textContent = said;
+  // in a sitting the tree is one press away: signing in is only for what a sitting can't do
+  $("#signin-back").hidden = !sitLoad();
 }
 $("#signin-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -114,14 +128,24 @@ function draw({ glide = false } = {}) {
 }
 
 async function api(method, body, query = "") {
-  const s = await session();
-  if (!s) return { status: 401 };
+  // a sitting first: it is the newest thing this browser was handed, and a sign-in by link clears it
+  const sit = sitLoad();
+  const s = sit ? null : await session();
+  if (!sit && !s) return { status: 401, data: {} };
   const res = await fetch(`/api/owner${query}`, {
-    method, headers: { authorization: `Bearer ${s.access_token}`, ...(body ? { "content-type": "application/json" } : {}) },
+    method, headers: { authorization: sit ? `Sitting ${sit}` : `Bearer ${s.access_token}`, ...(body ? { "content-type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   let data = {};
   try { data = await res.json(); } catch { /* a page, not JSON */ }
+  if (sit && res.status === 401) {
+    // the sitting has ended: forget it, and ask again as whoever is signed in on this device
+    sitForget();
+    signinSay = data.say ?? "";
+    if (await session()) return api(method, body, query);
+  }
+  // what a sitting can't do (a key, alerts, the plan, a download) waits for the owner's own sign-in
+  if (sit && res.status === 403 && data.signin) showSignin(data.say ?? SIGN_IN_FIRST);
   return { status: res.status, data };
 }
 
@@ -307,7 +331,7 @@ async function loadAlerts() {
   if (!pushKey) { box.hidden = true; return; }
   const state = await alertsState().catch(() => "unsupported");
   const install = box.querySelector(".ow-install")?.outerHTML ?? "";
-  box.innerHTML = alertsPanel(state) + install;
+  box.innerHTML = alertsPanel(state, { sitting: Boolean(sitLoad()) }) + install;
   box.hidden = false;
 }
 async function alertsDo(on, button) {
@@ -392,7 +416,7 @@ function openCert(id, { scroll = false, toggle = false } = {}) {
 async function download() {
   const said = $("[data-download-said]");
   const s = await session();
-  if (!s) return showSignin();
+  if (!s) return showSignin(sitLoad() ? SIGN_IN_FIRST : undefined);
   if (said) said.textContent = "Packing your Record…";
   try {
     const res = await fetch("/api/owner?record=download", { headers: { authorization: `Bearer ${s.access_token}` } });
@@ -574,7 +598,7 @@ document.addEventListener("click", async (e) => {
   if (out) return orderingDo({ do: "out", item: out.dataset.orderOut, out: out.getAttribute("aria-pressed") !== "true" });
   if (e.target.closest?.("[data-orders-export]")) {
     const s = await session();
-    if (!s) return showSignin();
+    if (!s) return showSignin(sitLoad() ? SIGN_IN_FIRST : undefined);
     const said = $("[data-ordering-said]");
     try {
       const res = await fetch("/api/owner?orders=csv", { headers: { authorization: `Bearer ${s.access_token}` } });
