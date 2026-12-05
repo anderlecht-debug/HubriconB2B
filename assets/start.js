@@ -19,6 +19,7 @@
 import * as start from "/lib/start.js";
 import { dropNotice, foundModel, linesOf } from "/lib/found.js";
 import { bookTimes } from "/lib/book.js";
+import { carryAgain, carryOf, carrySaid, carryWhen, KEPT, keptDo } from "/lib/carry.js";
 // Their tree's code (lib/tree.js and lib/tree_data.js, about a third of this page's script) loads once a file is
 // dropped, never before the first screen: scripts/start-page.test.mjs holds the first screen to its budget.
 let treeCode = null;
@@ -366,25 +367,9 @@ $("cost").addEventListener("input", () => {
 // nothing while the page is closed, so a reading older than a day is deleted the next time this
 // page opens (begin() calls recallReading), and the page and the privacy policy say exactly that.
 // A bank statement or invoices are kept as lib/bank.js read them, never as dropped.
-const IDB = { name: "hubricon-start", store: "reading", key: "current" };
-function idb() {
-  return new Promise((resolve, reject) => {
-    const open = indexedDB.open(IDB.name, 1);
-    open.onupgradeneeded = () => open.result.createObjectStore(IDB.store);
-    open.onsuccess = () => resolve(open.result);
-    open.onerror = () => reject(open.error);
-    setTimeout(() => reject(new Error("storage timed out")), 2000);
-  });
-}
-async function idbDo(mode, act) {
-  const db = await idb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(IDB.store, mode);
-    const req = act(tx.objectStore(IDB.store));
-    tx.oncomplete = () => resolve(req?.result);
-    tx.onerror = () => reject(tx.error);
-  });
-}
+// The store itself is opened in lib/carry.js, the one way this page and the owner app both open it.
+const IDB = { key: KEPT.reading };
+const idbDo = keptDo;
 async function keepReading() {
   try {
     await idbDo("readwrite", (s) => s.put({
@@ -403,6 +388,31 @@ async function recallReading() {
   } catch { return null; }
 }
 async function forgetReading() { try { await idbDo("readwrite", (s) => s.delete(IDB.key)); } catch {} }
+
+// A distributor's invoice export, carried into setup so it is dropped once (lib/carry.js). Written when the card is
+// saved: the rows this page read, put back on their own lines as CSV, in place of the reading they came from. The
+// owner app sends it when the owner presses "Set up my tree", and the line under that button tells them so. It names
+// the sitting it was made for, and keeps the reading's own clock: it is deleted a day after the reading was kept,
+// so what the page says of the reading (a day) is true of its rows however they are held.
+async function carryExport(sitting, session) {
+  try {
+    const rec = await recallReading();
+    const kept = rec?.files?.find((f) => f.kind === "invoice_lines" && f.parsed?.rows?.length);
+    const made = kept
+      ? carryOf({ name: kept.name, text: start.invoiceLinesCsv(kept.parsed), lines: kept.parsed.rows.length, sitting, session, now: rec.saved_at })
+      // this page opened again on the same card: the record made the first time, for the sitting given this time
+      : carryAgain(await idbDo("readonly", (s) => s.get(KEPT.carry)), { sitting, session });
+    if (!made) { await forgetCarry(); return null; }
+    await idbDo("readwrite", (s) => s.put(made, KEPT.carry));
+    if (kept) await forgetReading();   // its rows are the record now: kept once
+    return made;
+  } catch { return null; }
+}
+async function forgetCarry() { try { await idbDo("readwrite", (s) => s.delete(KEPT.carry)); } catch {} }
+/** A record a day old, or one that is not a record, is deleted the next time this page opens. */
+async function forgetOldCarry() {
+  try { if (carryWhen(await idbDo("readonly", (s) => s.get(KEPT.carry))) === "drop") await forgetCarry(); } catch {}
+}
 
 /** Put a kept reading back on the page: the same files, the same product. */
 async function restore(rec) {
@@ -548,6 +558,7 @@ async function leftCardPage() {
 $("forget").addEventListener("click", async () => {
   dropLS(KEY_PAID); dropLS(KEY_SESSION); dropLS(KEY_SITTING);
   await forgetReading();
+  await forgetCarry();
   location.replace(location.pathname);
 });
 
@@ -564,6 +575,7 @@ async function begin() {
   if (id) return checkPayment(id, from);
   if (params.get("cancelled") === "1") return leftCardPage();
   await recallReading();   // deletes a kept reading older than a day; shows nothing
+  await forgetOldCarry();  // and a carried export of the same age
   // a file dropped while that was looked up has already changed the page: keep what it shows
   if (view === "arrive") show("arrive");
 }
@@ -658,12 +670,11 @@ const afterPayment = (() => {
     $("paid-files").hidden = false;
     if (route === "tree") {
       // a distributor: setup is the owner app's three panels (01 sales, 02 bank, 03 rules), so this
-      // page leads there and asks for no file here; the reading this browser kept stays kept
+      // page leads there and asks for no file here; an export this browser read goes with them (carryExport, below)
       $("paid-head").textContent = start.HEADLINES.paidTree;
       setLine("paid-line-1", "$0 charged today. Your card is charged once $1,000 is proven on your own numbers.");
       setLine("paid-line-2", "");
       for (const id of ["paid-upload", "paid-amazon", "paid-open", "paid-next"]) $(id).hidden = true;
-      $("paid-tree").hidden = false;
       // on the Meet: straight into setup, with the sitting the server gave for this card page (lib/sitting.js), kept
       // in this browser for the owner app to find. Only for a card page this browser opened itself. Without one (a
       // visit hours later) the app asks for their email and sends the sign-in link, and the line says so.
@@ -672,10 +683,15 @@ const afterPayment = (() => {
       $("paid-app-line").hidden = Boolean(sitting);
       // Stripe's own message can make the business a moment before this page asks, its note not yet written, and
       // the answer then carries no sitting: in the minutes after the card is saved, it is asked once more
-      if (own && !given && !again && answer.charged === false && answer.waiting === true && Date.now() - savedAt < 5 * 60 * 1000) {
-        setTimeout(() => checkPayment(id, "paid", { again: true }), 1500);
-      }
+      const askingAgain = own && !given && !again && answer.charged === false && answer.waiting === true && Date.now() - savedAt < 5 * 60 * 1000;
+      if (askingAgain) setTimeout(() => checkPayment(id, "paid", { again: true }), 1500);
       $("paid-where").textContent = "Your tree stays at hubricon.com/app. Sign in there with the email you gave at checkout.";
+      // the export they read here goes with them into setup, and the line says so before the button is there to press.
+      // With no sitting, and none still being asked for, nothing can be carried, so nothing of the reading is kept either.
+      const carry = sitting ? await carryExport(sitting, id) : null;
+      if (!sitting && !askingAgain) { await forgetCarry(); await forgetReading(); }
+      setLine("paid-carry", carrySaid(carry));
+      $("paid-tree").hidden = false;
       return;
     }
     $("paid-open").href = answer.upload_url || "/intake";

@@ -3,6 +3,7 @@
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given.
 import { alertsPanel, askAnswer, mcpMade, ownerPage, planPanel } from "/lib/owner_page.js";
+import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
 import { beat, breathe, calmNow } from "/lib/motion.js";
 import { EVENT_MS, actedLine, eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
@@ -24,7 +25,8 @@ const forget = () => { try { localStorage.removeItem(KEY); } catch { /* private 
 // the owner's own sign-in replaces it ──
 const SIT = "hubricon_sitting";
 const sitLoad = () => { try { const t = localStorage.getItem(SIT); return /^[A-Za-z0-9_-]{60,600}$/.test(t ?? "") ? t : null; } catch { return null; } };
-const sitForget = () => { try { localStorage.removeItem(SIT); } catch { /* private mode */ } };
+// a sitting that ends takes what was carried for it (carryIn, below): the export /start kept is deleted with it
+const sitForget = () => { const had = sitLoad(); try { localStorage.removeItem(SIT); } catch { /* private mode */ } if (had) dropCarry(); };
 const SIGN_IN_FIRST = "That one needs your sign-in. Enter your email and I'll send the link. Your tree stays as it is.";
 
 if (location.hash.includes("access_token=")) {
@@ -127,10 +129,11 @@ function draw({ glide = false } = {}) {
   micReady();
 }
 
-async function api(method, body, query = "") {
+async function api(method, body, query = "", { sittingOnly = false } = {}) {
   // a sitting first: it is the newest thing this browser was handed, and a sign-in by link clears it
   const sit = sitLoad();
-  const s = sit ? null : await session();
+  // what was made for one sitting (the export carried from /start) goes as that sitting or not at all
+  const s = sit || sittingOnly ? null : await session();
   if (!sit && !s) return { status: 401, data: {} };
   const res = await fetch(`/api/owner${query}`, {
     method, headers: { authorization: sit ? `Sitting ${sit}` : `Bearer ${s.access_token}`, ...(body ? { "content-type": "application/json" } : {}) },
@@ -142,7 +145,7 @@ async function api(method, body, query = "") {
     // the sitting has ended: forget it, and ask again as whoever is signed in on this device
     sitForget();
     signinSay = data.say ?? "";
-    if (await session()) return api(method, body, query);
+    if (!sittingOnly && await session()) return api(method, body, query);
   }
   // what a sitting can't do (a key, alerts, the plan, a download) waits for the owner's own sign-in
   if (sit && res.status === 403 && data.signin) showSignin(data.say ?? SIGN_IN_FIRST);
@@ -156,28 +159,36 @@ async function open() {
   if (status !== 200) return showSignin(data.say ?? "Your tree didn't open. Try again in a minute.");
   view = data.view;
   draw();
+  carryIn();
 }
 
 // ── a file, chosen or dropped anywhere on the tree ──
 const KIND = { invoices: "invoices", bills: "supplier bills", statement: "bank statement" };
 async function send(file) {
+  const line = $("[data-live]");
+  if (line) line.textContent = `Reading ${file.name}.`;
+  $(".ow-pulse")?.classList.add("is-reading");
+  return read(file.name, await file.text());
+}
+/** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
+async function read(name, text, { sittingOnly = false } = {}) {
   const said = $("[data-said]");
   const line = $("[data-live]");
   const count = $("[data-count]");
-  if (line) line.textContent = `Reading ${file.name}.`;
+  if (line) line.textContent = `Reading ${name}.`;
   $(".ow-pulse")?.classList.add("is-reading");
-  const text = await file.text();
   // beside the seedling, the lines of the file as Hubris takes them in
   const lines = Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1);
   if (count) count.textContent = `READING ${lines.toLocaleString("en-US")} LINES`;
-  const { status, data } = await api("POST", { file: { name: file.name, text } });
-  if (status === 401) return showSignin();
+  let status = 0, data = {};
+  try { ({ status, data } = await api("POST", { file: { name, text } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
+  if (status === 401) { showSignin(); return true; }
   if (status !== 200) {
     $(".ow-pulse")?.classList.remove("is-reading");
     if (line) line.textContent = view.line;
     if (count) count.textContent = "";
     if (said) said.textContent = data.say ?? "That didn't go through. Try it again.";
-    return;
+    return status >= 400 && status < 500;
   }
   view = data.view;
   draw();
@@ -185,6 +196,25 @@ async function send(file) {
   if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} lines of your ${KIND[data.read.kind]}.`;
   const c = $("[data-count]");
   if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} LINES READ`;
+  return true;
+}
+
+// ── the export read on /start, carried into setup (lib/carry.js). The owner pressed "Set up my tree" under the line that
+// says it goes with them, so it is read here once, the way a dropped file is: only into a setup still waiting for its
+// sales file, and only as the sitting that card page was given. Once the server has answered, the record is deleted;
+// if the request never arrived it stays for the next time this page opens, inside its day ──
+let carrying = false;
+function dropCarry() { return keptDo("readwrite", (s) => s.delete(KEPT.carry)).catch(() => {}); }
+async function carryIn() {
+  if (carrying || !sitLoad() || !globalThis.indexedDB) return;
+  carrying = true;
+  try {
+    const rec = await keptDo("readonly", (s) => s.get(KEPT.carry));
+    const setup = { open: view?.state === "setup", sales: Boolean(view?.setup?.panels?.find((p) => p.key === "sales")?.done) };
+    const what = carryWhen(rec, { sitting: sitLoad(), setup });
+    if (what === "drop" || (what === "send" && await read(rec.name, rec.text, { sittingOnly: true }))) await dropCarry();
+  } catch { /* a browser that keeps nothing: setup asks for the file */ }
+  carrying = false;
 }
 
 // ── setup's answers: the bank panel, the house rules, a panel left for later, and "Open my tree" ──

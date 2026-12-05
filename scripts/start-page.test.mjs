@@ -80,7 +80,9 @@ test("each state: a headline of at most 8 words, at most two short lines, one bu
       assert.match(s.body, /id="paid-send"[^>]*hidden/);
       assert.match(s.body, /id="paid-open"[^>]*hidden/);
       assert.match(afterPay, /\$\("paid-open"\)\.hidden = true;\s*\$\("paid-upload"\)\.hidden = false;/);
-      assert.match(afterPay, /for \(const id of \["paid-upload", "paid-amazon", "paid-open", "paid-next"\]\) \$\(id\)\.hidden = true;\s*\$\("paid-tree"\)\.hidden = false;/);
+      // a distributor's button shows last, once the line under it (an export that goes with them) is written
+      assert.match(afterPay, /for \(const id of \["paid-upload", "paid-amazon", "paid-open", "paid-next"\]\) \$\(id\)\.hidden = true;[\s\S]*?setLine\("paid-carry", carrySaid\(carry\)\);\s*\$\("paid-tree"\)\.hidden = false;\s*return;/);
+      assert.equal((afterPay.match(/\$\("paid-tree"\)\.hidden = false;/g) || []).length, 1);
     } else if (s.band === "found") {
       // section 14.2's two ways forward: "Save my card" the one solid button, "Walk me through it" the ghost
       // beside it, and the booking's own button inside the walk-through, hidden until it is asked for
@@ -340,6 +342,41 @@ test("a bank file or invoices are kept and sent only as lib/bank.js's rewrite: d
   }
 });
 
+test("a distributor's export goes with them into setup: written when the card is saved, named under the button, sent by no request of this page", async () => {
+  const carry = await import("../lib/carry.js");
+  // the line sits right under the button, empty and hidden until the script has a record to name
+  const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<\/div>\s*<div class="sp-c" id="paid-upload" hidden>/)[0];
+  assert.match(tree, /<\/a><\/div>\s*<p class="cta-note" id="paid-carry" hidden><\/p>\s*<p class="cta-note" id="paid-app-line">/);
+  // only with a sitting seated in this browser; with none, and none still being asked for, nothing of the reading stays
+  assert.match(afterPay, /const carry = sitting \? await carryExport\(sitting, id\) : null;\s*if \(!sitting && !askingAgain\) \{ await forgetCarry\(\); await forgetReading\(\); \}\s*setLine\("paid-carry", carrySaid\(carry\)\);/);
+  // the record: the invoice lines this page read, written back as a file (lib/start.js), in place of the reading
+  assert.match(beforePay, /const kept = rec\?\.files\?\.find\(\(f\) => f\.kind === "invoice_lines" && f\.parsed\?\.rows\?\.length\);/);
+  // and it keeps the reading's own clock, so the rows are held one day in all, as the page and the policy say
+  assert.match(beforePay, /\? carryOf\(\{ name: kept\.name, text: start\.invoiceLinesCsv\(kept\.parsed\), lines: kept\.parsed\.rows\.length, sitting, session, now: rec\.saved_at \}\)/);
+  assert.match(beforePay, /: carryAgain\(await idbDo\("readonly", \(s\) => s\.get\(KEPT\.carry\)\), \{ sitting, session \}\);/);
+  assert.match(beforePay, /if \(!made\) \{ await forgetCarry\(\); return null; \}\s*await idbDo\("readwrite", \(s\) => s\.put\(made, KEPT\.carry\)\);\s*if \(kept\) await forgetReading\(\);/);
+  // it goes when the reading goes: "Clear this browser", and a day after it was written
+  assert.match(beforePay, /dropLS\(KEY_PAID\); dropLS\(KEY_SESSION\); dropLS\(KEY_SITTING\);\s*await forgetReading\(\);\s*await forgetCarry\(\);/);
+  assert.match(beforePay, /await recallReading\(\);[^\n]*\n\s*await forgetOldCarry\(\);/);
+  assert.match(beforePay, /if \(carryWhen\(await idbDo\("readonly", \(s\) => s\.get\(KEPT\.carry\)\)\) === "drop"\) await forgetCarry\(\);/);
+  // this page keeps it and sends it nowhere: no request here carries the record or its text
+  for (const call of js.match(/fetch\([\s\S]*?\);/g) || []) assert.doesNotMatch(call, /carry|made\b|kept\.parsed|invoiceLinesCsv/i, call.slice(0, 80));
+  assert.equal((js.match(/KEPT\.carry/g) || []).length, 4, "read once to rebind, written once, deleted, and checked for its age");
+  // what the line says, from a real reading: the made-up invoice export, read as /start reads it
+  const parsed = start.FILE_KINDS.invoice_lines.parse(read("scripts/fixtures/henderson/MADE-UP-henderson-invoice-lines.csv"));
+  const sitting = "s".repeat(80);
+  const rec = carry.carryOf({ name: "invoice-lines.csv", text: start.invoiceLinesCsv(parsed), lines: parsed.rows.length, sitting, session: "cs_test_made_up" });
+  assert.ok(rec, "the whole export fits in one record");
+  const said = carry.carrySaid(rec);
+  assert.equal(said, `invoice-lines.csv goes with you. Pressing the button sends the ${parsed.rows.length.toLocaleString("en-US")} lines you read here to your Hubricon account, as 01 Your sales.`);
+  // the page's and the policy's promise holds: after checkout a file reaches us only when they send it, and the line
+  // says pressing is sending before the button is there to press
+  assert.match(band("numbers").body, /Your files upload only after checkout, and only when you send them\./);
+  assert.ok(read("privacy.html").replace(/\s+/g, " ").includes("After you check out, a file reaches us only when you send it."));
+  // and what was written back reads as the rows this page read
+  assert.deepEqual(importer.importInvoices(rec.text).rows, parsed.rows);
+});
+
 test("the reading is kept in this browser only on the way to the card page, and for a day", () => {
   assert.equal((js.match(/await keepReading\(\)/g) || []).length, 1);
   assert.match(beforePay, /writeLS\(KEY_SESSION, \{ id: body\.session_id, at: Date\.now\(\), route: route \?\? routeNow\(\) \}\);\s*await keepReading\(\);\s*location\.assign\(body\.url\);/);
@@ -390,7 +427,7 @@ test("the checkout contract, built to exactly", () => {
   // no link carries a sitting: the button's address is the app's own, in the page and in the script
   assert.doesNotMatch(js, /#sitting|paid-app"\)\.href/);
   // the business made a moment before this page asked (Stripe's own message), its note not yet written: asked once more
-  assert.match(afterPay, /if \(own && !given && !again && answer\.charged === false && answer\.waiting === true && Date\.now\(\) - savedAt < 5 \* 60 \* 1000\) \{\s*setTimeout\(\(\) => checkPayment\(id, "paid", \{ again: true \}\), 1500\);\s*\}/);
+  assert.match(afterPay, /const askingAgain = own && !given && !again && answer\.charged === false && answer\.waiting === true && Date\.now\(\) - savedAt < 5 \* 60 \* 1000;\s*if \(askingAgain\) setTimeout\(\(\) => checkPayment\(id, "paid", \{ again: true \}\), 1500\);/);
   assert.match(tree, /<p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout\. The sign-in link comes to your inbox\.<\/p>/);
   // the upload link is given to the card page that made the business; without one, no button here leads to an upload page
   assert.match(afterPay, /\$\("paid-open"\)\.hidden = !answer\.upload_url;\s*\$\("paid-upload"\)\.hidden = true;/);
