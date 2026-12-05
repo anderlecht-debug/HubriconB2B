@@ -2,7 +2,24 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-05 · 9a · More owners by name (this pull request)
+2026-12-05 · 9a fix · The owner reader, checked against every lead (this pull request)
+A dry run of #139's reader over all 1,917 qualified leads with a website and no owner, nothing written, found 80
+names, and each was read by eye against the line it came from. What it got wrong is now a rule:
+- half of a title ("Melissa Curtis Vice President" is never "Curtis Vice"), a template's "Antonio Antonio";
+- a customer's testimonial ("Paula Mele – Owner at Paula Mele Design", a name after a closing quote, a title
+  followed by another company's name);
+- an investor ("an investment organization owned by Roy P. Disney": "owned by" counts after "is" or as a
+  heading); a company the lead bought ("J&E Aerospace, founded in 1997 by Randy Cairns" after "acquired");
+- a name that may be a couple's or end in a middle name ("Billy Bob and Lisa McAdams", "John Tony Corrales") is
+  left off; "Our Founder" beside a year before 1990 is history; a name the page remembers ("passed away" after
+  it, "the late" before it) is never asked for;
+- a zero-width character hid a name before a title; "let's chat. John Clay Wolfe - CEO" keeps John;
+- blog, news and shop pages are never read, and a link's words count only when they are a menu's few: one site
+  spent its four pages on posts about "procurement teams" and "the people next door".
+Verified: tests/test_leads.py 103 pass (each new case a line a real site printed); the dry run after the fixes:
+  see the backfill line below.
+
+2026-12-05 · 9a · More owners by name (#139)
 Only 184 of the 1,568 leads named an owner for the caller to ask for. A site that names its owner usually does
 it on a team, leadership or history page, beside a title the reader did not know, or in a sentence ("owned and
 operated by Darrell Hartman"). The reader (leads/website.py) now:

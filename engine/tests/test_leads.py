@@ -432,6 +432,32 @@ DFW = {"key": "dfw", "name": "Dallas-Fort Worth", "state": "TX", "tz": "America/
     ("<p>George Construction, Owner? Call today.</p>", None),
     ("<p>Along with our President Bill Hall, the leadership team</p>", "Bill Hall"),
     ("<p>Swipe to meet the team SG Owner Sandy Garner sgarner@garneroil.com</p>", "Sandy Garner"),
+    # and what a read of all 1,848 leads with a website and no owner got wrong
+    ("<p>Roy Thomas Vice President, Finance and Accounting</p>", None),
+    ("<p>Melissa Curtis Vice President, Executive Operations</p>", None),
+    ("<p>Paula Mele – Owner at Paula Mele Design</p>", None),
+    ("<p>The Apogee Group is a private investment organization owned by Roy P. Disney.</p>", None),
+    ("<p>Today, the family business is operated by Billy Bob and Lisa McAdams along with their son.</p>", None),
+    ("<p>ACT Pipe & Supply is led by CEO Harry Kirk and President Andy Zizinia.</p>", "Harry Kirk"),
+    ("<p>Eli Hernandez – President &amp; Owner at TGC Marketing helped my company</p>", None),
+    ("<p>Our Founder Jose Benjamin Perez Benny graduated as a machinist in 1961 from the school.</p>", None),
+    ("<p>Customer Service Carol Teschera cteschera@cortec.com Owner/CEO John Tony Corrales Corporate Executive</p>", None),
+    ("<p>CEO Mike Chase Sales Manager Bob Ray</p>", "Mike Chase"),
+    ("<p>for many years into the future.” Frank Johnson President, CompTech Systems Ltd</p>", None),
+    ("<p>The Owner Meet John Vela, Our Founder John Vela's journey with the pottery</p>", "John Vela"),
+    ("<p>Wag Tantrum was created by Founder Barbara Marshall as a desperate attempt to find nutritious food. "
+     "She is missed, but her legacy lives on in Wag Tantrum!</p>", None),
+    ("<p>Sell your car online, let’s chat. John Clay Wolfe - CEO Why have John buy your car?</p>", "John Clay Wolfe"),
+    ("<p>Ambrish Kamdar President Parker Blair \ufeff CEO Michael Lantz Chief Technology Officer</p>", None),   # the CEO is Parker Blair, never the next name
+    ("<p>In 2018, Greer Industries acquired J&amp;E Aerospace. J&amp;E Aerospace, founded in 1997 by Randy Cairns, "
+     "specialized in fasteners.</p>", None),
+    ("<p>Ryan Dill | Founder, Fifty X Technology</p>", None),
+    ("<p>– Steve Paxton President, Astro Steve Paxton PRESIDENT</p>", "Steve Paxton"),
+    ("<p>Coastal Doors Inc. is owned and operated by Darrell Hartman, who has worked in the industry.</p>",
+     "Darrell Hartman"),
+    ("<p>President Antonio Antonio is focused on the day to day.</p>", None),
+    ("<p>Our Founder Jose Benjamin Perez graduated as a machinist in 1961.</p>", None),
+    ("<p>Danny Aronov - Founder and CEO since 1985</p>", "Danny Aronov"),   # he still runs it: the CEO says so
 ])
 def test_an_owner_is_kept_only_when_the_name_is_a_person_s(page, owner):
     web = FakeWeb({"https://a.com/": page})
@@ -446,6 +472,17 @@ def test_the_owner_is_read_off_a_leadership_page_four_links_in():
                    "https://a.com/products": "<p>Mike Garza, Owner</p>"})
     assert website.read_site(web.get, "https://a.com/")["owner"] == "Rosa Nguyen"
     assert "https://a.com/products" not in web.calls          # a page that is not about the business is never read
+
+
+def test_a_blog_post_or_a_headline_is_never_read_for_the_owner():
+    home = ('<a href="/pages/about-us">About us</a>'
+            '<a href="/blogs/insights/learning-from-the-people-next-door">Learning from the people next door</a>'
+            '<a href="/stories/x">Read why procurement teams trust a supplier like us</a>')
+    web = FakeWeb({"https://a.com/": home, "https://a.com/pages/about-us": "<p>Since 2001.</p>",
+                   "https://a.com/blogs/insights/learning-from-the-people-next-door": "<p>Brad Hanson, President</p>",
+                   "https://a.com/stories/x": "<p>Rosa Nguyen, Owner</p>"})
+    assert website.read_site(web.get, "https://a.com/")["owner"] is None
+    assert web.calls == ["https://a.com/", "https://a.com/pages/about-us"]
 
 
 def test_the_phone_is_the_metro_s_own_and_a_toll_free_line_is_never_direct():
