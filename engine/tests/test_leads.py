@@ -15,8 +15,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from hubricon_engine.leads import criteria, sources, website
-from hubricon_engine.leads.refill import WAITING, competitor_for, refill
+from hubricon_engine.leads import criteria, metros, sources, website
+from hubricon_engine.leads.refill import WAITING, competitor_for, read_business, refill, refill_metros
 from hubricon_engine.leads.store import MemoryStore, digits
 
 NOW = datetime(2026, 12, 5, 7, 0, tzinfo=timezone.utc)
@@ -32,11 +32,11 @@ LAST = ["Garza", "Henderson", "Nguyen", "Patel", "Brooks", "Ortiz", "Walker", "R
 APPS = ["fresho.com", "choco.com", "usepepper.com", None, None, None]
 
 
-def invented_metro(n=600, seed=7):
-    """Permit rows, and the websites behind them, for an invented metro."""
+def invented_metro(n=600, seed=7, start=0):
+    """Permit rows, and the websites behind them, for an invented metro; `start` gives a second metro its own businesses."""
     rng = random.Random(seed)
     permits, sites, suppressed = [], {}, []
-    for i in range(n):
+    for i in range(start, start + n):
         code, kind = KINDS[i % len(KINDS)]
         place = PLACES[(i // len(KINDS)) % len(PLACES)]
         extra = ["", " Wholesale", " Company", " Distributors", " Supply Co"][(i // (len(KINDS) * len(PLACES))) % 5]
@@ -92,12 +92,14 @@ class FakeWeb:
         return any(u.startswith(f"https://{host}/") for u in self.sites)
 
 
-def permit_source(permits):
+def permit_source(permits, metro=METRO, after_page=None):
     def get_json(url, params):
         assert url == sources.PERMITS_URL
         off, lim = int(params["$offset"]), int(params["$limit"])
+        if after_page:
+            after_page()
         return permits[off:off + lim]
-    return ("tx_permits", lambda cur: sources.texas_permits(METRO, int(cur or 0), limit=100, get_json=get_json))
+    return ("tx_permits", lambda cur: sources.texas_permits(metro, int(cur or 0), limit=100, get_json=get_json))
 
 
 def night(store, permits, web, want=300, workers=1):
@@ -173,6 +175,57 @@ def test_reading_in_parallel_gives_the_same_list_as_one_at_a_time():
     assert a["added"] >= 200
 
 
+def test_a_website_that_breaks_the_reader_costs_that_business_never_the_night():
+    # real sites send what no test thought of; the night reads the rest, and the broken one is offered again later
+    permits, sites, suppressed = invented_metro()
+    broken = next(u for u in sites if u.endswith("/contact"))
+
+    class Breaks(FakeWeb):
+        def get(self, url, headers=None):
+            if url == broken:
+                raise RuntimeError("a page nobody expected")
+            return super().get(url, headers)
+
+    store = MemoryStore(suppressed=suppressed)
+    report = night(store, permits, Breaks(sites), want=300, workers=4)
+    assert report["added"] >= 300 and report["skipped"] == 1
+    domain = broken.split("/")[2]
+    assert not any(r.get("domain") == domain for r in store.rows.values())
+
+
+def test_a_source_that_fails_stops_where_it_was_and_the_night_keeps_what_it_read():
+    permits, sites, suppressed = invented_metro()
+
+    def flaky(fail_from):
+        def get_json(url, params):
+            off, lim = int(params["$offset"]), int(params["$limit"])
+            if off >= fail_from:
+                raise TimeoutError("data.texas.gov took too long")
+            return permits[off:off + lim]
+        return ("tx_permits", lambda cur: sources.texas_permits(METRO, int(cur or 0), limit=100, get_json=get_json))
+
+    store, web = MemoryStore(suppressed=suppressed), FakeWeb(sites)
+    report = refill(store, METRO, [flaky(200)], web.get, resolve=web.resolves, now=NOW, want=300, log=lambda *_: None)
+    assert report["failed_sources"] and "TimeoutError" in report["failed_sources"][0]
+    assert report["added"] > 0 and len(store.rows) == 200          # the two pages it read are written
+    assert store.cursor("tx_permits", "testville") == 200          # and the next night starts at the third
+    report = refill(store, METRO, [flaky(10_000)], web.get, resolve=web.resolves, now=NOW, want=300, log=lambda *_: None)
+    assert not report["failed_sources"] and report["added"] > 0 and len(store.rows) > 200
+
+
+def test_a_night_that_dies_before_it_writes_moves_no_cursor():
+    permits, sites, suppressed = invented_metro()
+
+    class Down(MemoryStore):
+        def write(self, rows):
+            raise ConnectionError("the database went away")
+
+    store = Down(suppressed=suppressed)
+    with pytest.raises(ConnectionError):
+        night(store, permits, FakeWeb(sites), want=50)
+    assert store.cursor("tx_permits", "testville") is None   # tomorrow reads the same businesses again
+
+
 def test_a_night_that_stops_inside_a_page_resumes_at_the_first_business_it_did_not_read():
     permits, sites, suppressed = invented_metro()
     store, web = MemoryStore(suppressed=suppressed), FakeWeb(sites)
@@ -198,6 +251,22 @@ def test_a_lead_whose_kind_has_no_competitor_waits_and_is_matched_later():
     assert report["added"] == 1
 
 
+def test_a_waiting_lead_keeps_its_number_so_two_leads_never_share_one():
+    # the table holds one lead per number (call_leads_phone): a business read on a later night with the
+    # waiting lead's number is a duplicate, and the waiting lead is the one matched
+    lone = {"source_key": "a", "business": "Frio Ice", "category": "ice", "domain": "frioice.com", "fact": "delivers to its customers",
+            "metro": "testville", "qualified": False, "out_reason": WAITING, "phone": "2145550000", "status": "new"}
+    store = MemoryStore(rows=[lone])
+    assert "2145550000" in store.known("testville")["phones"]
+    web = FakeWeb({"https://gulfcoastice.com/": "<h1>Gulf Coast Ice</h1><p>Packaged ice delivery, wholesale. Testville, TX. "
+                                                "Order online. <a href='tel:2145550000'>Call</a></p>"})
+    twin = {"source": "dir:x", "source_key": "dir:x:2", "name": "Gulf Coast Ice", "city": "Testville", "website": "https://gulfcoastice.com/"}
+    refill(store, METRO, [("dir", lambda cur: ([twin], None, True))], web.get, resolve=web.resolves, now=NOW, log=lambda *_: None)
+    leads = [r for r in store.rows.values() if r.get("qualified")]
+    assert len({r["phone"] for r in leads}) == len(leads)
+    assert store.rows["dir:x:2"]["out_reason"] == "a duplicate of a business already read"
+
+
 def test_the_biggest_local_competitor_is_chosen_and_an_app_breaks_a_tie():
     lead = {"source_key": "x", "business": "Brazos Produce", "category": "produce", "domain": "brazosproduce.com"}
     pool = [lead,
@@ -213,6 +282,10 @@ def test_names_from_the_state_s_permit_list():
     assert sources.clean_name("COMMUNITY COFFEE COMPANY, L.L.C.") == "Community Coffee"
     assert sources.clean_name("DISTRIBUCION DE LOS CUATES LLC") == "Distribucion de los Cuates"
     assert sources.clean_name("JOHN SMITH DBA SEAFOOD SUPPLY HOUSE") == "Seafood Supply House"
+    # a suffix that is part of the name stays: Hagen's voicemail named "Barse &" on 13 cards (2026-12-05)
+    assert sources.clean_name("BARSE & CO., INC.") == "Barse & Co"
+    assert sources.clean_name("J. D. FIELDS & COMPANY, INC.") == "J. D. Fields & Company"
+    assert sources.clean_name("BLANCHARD AND CO") == "Blanchard and Co"
     # the state's list cuts a name at 35 characters; the site's full name still matches it
     cut = {"name": sources.clean_name("ARLINGTON FASTENER & INDUSTRIAL SUP"), "city": "Arlington"}
     assert website.names_business("Arlington Fastener & Industrial Supply, Arlington TX", cut)
@@ -235,7 +308,7 @@ def test_the_permit_query_asks_for_the_metro_s_423_and_424_outlets_in_a_fixed_or
     assert asked["$order"] == "taxpayer_number, outlet_number" and asked["$offset"] == "1000"
     assert got[0] == {"source": "tx_permits", "source_key": "tx:1:2", "name": "Seafood Supply House", "legal_name": "Jonathan Peck",
                       "owner": "Jonathan Peck", "phone": None, "website": None, "city": "Dallas", "state": "TX",
-                      "naics": "424460", "employees": None}
+                      "naics": "424460", "employees": None, "chain": None, "taxpayer_state": None}
     assert (cur, done) == (1001, True)
 
 
@@ -308,3 +381,184 @@ def test_every_threshold_is_in_one_table():
     assert criteria.CRITERIA["naics_prefixes"] == ("423", "424")
     assert (criteria.CRITERIA["employees_min"], criteria.CRITERIA["employees_max"], criteria.CRITERIA["employees_never"]) == (5, 100, 200)
     assert "sysco" in criteria.CRITERIA["giants"]
+
+
+# -- what the first real Dallas-Fort Worth run (2026-12-04) got wrong, each now a rule ------------------
+
+DFW = {"key": "dfw", "name": "Dallas-Fort Worth", "state": "TX", "tz": "America/Chicago", "counties": {"057": "Dallas"},
+       "area_codes": ("214", "469", "972", "945", "817", "682", "940")}
+
+
+@pytest.mark.parametrize("page,owner", [
+    ("<p>Mike Garza, Owner</p>", "Mike Garza"),
+    ("<p>President: Rosa Nguyen</p>", "Rosa Nguyen"),
+    ("<p>Convenience Store, Owner? Call us.</p>", None),         # two capitalised words, not a person
+    ("<p>Visit the Fort Worth Zoo, President's Day hours</p>", None),
+    ("<p>Certificate Close, President</p>", None),
+    ("<p>Chernoff Simon, CEO</p>", None),                        # a name the list does not know loses the line, not the lead
+])
+def test_an_owner_is_kept_only_when_the_name_is_a_person_s(page, owner):
+    web = FakeWeb({"https://a.com/": page})
+    assert website.read_site(web.get, "https://a.com/")["owner"] == owner
+
+
+def test_the_phone_is_the_metro_s_own_and_a_toll_free_line_is_never_direct():
+    rank = lambda d: {"local": 0, "texas": 1, "toll-free": 2, "elsewhere": 3}[metros.phone_place(d, DFW)]  # noqa: E731
+    web = FakeWeb({
+        "https://a.com/": "<p>Toll free 1-800-622-9663. Get directions: 908-686-8401</p><p>Dallas office (214) 555-0101</p>",
+        "https://b.com/": "<p>Direct line 800-555-0100</p>",
+        "https://c.com/": "<p>Directions 214 555 0102</p>",
+    })
+    a = website.read_site(web.get, "https://a.com/", rank=rank)
+    assert (a["phone"], a["phone_kind"]) == ("2145550101", "main")
+    assert website.read_site(web.get, "https://b.com/", rank=rank)["phone_kind"] == "main"
+    assert website.read_site(web.get, "https://c.com/", rank=rank)["phone_kind"] == "main"   # "Directions" is not "direct"
+    assert [metros.phone_place(p, DFW) for p in ("9725550100", "5125550100", "8885550100", "9086868401")] == \
+        ["local", "texas", "toll-free", "elsewhere"]
+
+
+def test_a_business_whose_only_number_is_another_state_s_is_left_off():
+    web = FakeWeb({"https://lynchmetals.com/": "<h1>Lynch Metals</h1><p>Metals distributor. Arlington, TX. Call 908-686-8401</p>"})
+    b = {"source": "tx_permits", "source_key": "tx:9:1", "name": "Lynch Metals", "city": "Arlington", "naics": "423510",
+         "website": "https://lynchmetals.com/"}
+    row = read_business(b, DFW, web.get, web.resolves, NOW.isoformat())
+    assert (row["qualified"], row["out_reason"]) == (False, "its only number is out of state")
+
+
+@pytest.mark.parametrize("text,sells", [
+    ("Steel bars, rebar and plate. Distributor to contractors.", "Metals to contractors"),
+    ("We distribute aluminum to bars and restaurants.", "Metals to restaurants and bars"),
+    ("Our offices serve businesses across Texas. Distributor.", "Metals, wholesale"),
+    ("Markets we serve: oil and gas. Distributor.", "Metals, wholesale"),
+])
+def test_a_sells_line_names_only_customers_a_distributor_means(text, sells):
+    q = criteria.qualify({"name": "Barnsco", "naics": "423510"}, {"text": text})
+    assert q["sells"] == sells
+
+
+@pytest.mark.parametrize("naics,text,category", [
+    ("424990", "We produce custom health products. Distributor.", "general merchandise"),   # the verb is not the goods
+    ("424990", "Fresh produce for restaurants, wholesale.", "produce"),
+    ("424990", "Fishing sunglasses. Wholesale to dealers.", "general merchandise"),
+    ("424990", "Compressed air for drinks makers. Wholesale.", "general merchandise"),
+])
+def test_goods_from_a_site_s_words_only_in_phrases_that_name_goods(naics, text, category):
+    assert criteria.category_of(naics, text) == category
+
+
+def test_a_distributor_whose_site_never_says_wholesale_still_qualifies():
+    # Texas Bakery Supply and Adams Supply of Dallas were left off for want of the word "wholesale"
+    q = criteria.qualify({"name": "Adams Supply of Dallas", "naics": "423320"}, {"text": "Building materials since 1962. Dallas, TX."})
+    assert q["ok"] and 'its name says "Supply"' in q["why"]
+    q = criteria.qualify({"name": "Texas Bakery", "naics": "424490"}, {"text": "The bakery supplier to restaurants. Dallas, TX."})
+    assert q["ok"] and '"supplier"' in q["why"]
+    q = criteria.qualify({"name": "Crow Chandeliers", "naics": "423990"}, {"text": "Lighting showroom. Dallas, TX."})
+    assert q["out"] == "its website says nothing of wholesale"
+
+
+def test_a_chain_is_counted_once_and_none_of_its_outlets_is_read():
+    asked = {}
+
+    def get_json(url, params):
+        asked.update(params)
+        return [{"taxpayer_number": "17", "n": "12"}]
+    assert sources.texas_chains(DFW, get_json=get_json) == {"17": 12}
+    assert asked["$group"] == "taxpayer_number" and asked["$having"] == "count(*) >= 4"
+    web = FakeWeb({"https://brazosbearing.com/": "<p>Brazos Bearing, distributor, Dallas TX 214-555-0100</p>"})
+    b = {"source": "tx_permits", "source_key": "tx:17:3", "name": "Brazos Bearing", "city": "Dallas", "naics": "423840", "chain": 12}
+    row = read_business(b, DFW, web.get, web.resolves, NOW.isoformat())
+    assert row["out_reason"] == "a chain with 12 outlets in the metro" and web.calls == []
+
+
+def test_only_one_outlet_of_a_taxpayer_is_read():
+    permits, sites, suppressed = invented_metro()
+    twin = {**permits[3], "outlet_number": "2", "outlet_name": "SOMEWHERE ELSE ENTIRELY", "outlet_city": "OTHERTOWN"}
+    permits = permits[:4] + [twin] + permits[4:]
+    store = MemoryStore(suppressed=suppressed)
+    night(store, permits, FakeWeb(sites), want=20)
+    assert f"tx:{permits[3]['taxpayer_number']}:1" in store.rows and f"tx:{twin['taxpayer_number']}:2" not in store.rows
+
+
+def test_a_broad_kind_is_never_given_a_rival():
+    pool = [{"source_key": "a", "business": "Undercover Eyewear", "category": "durable goods", "fact": "takes orders online"},
+            {"source_key": "b", "business": "Ami Metals", "category": "metals", "fact": "delivers to its customers"}]
+    assert competitor_for({"source_key": "c", "business": "Rhythm Band Instruments", "category": "durable goods"}, pool) is None
+    assert competitor_for({"source_key": "d", "business": "Lynch Metals", "category": "metals"}, pool)[0] == "Ami Metals"
+    assert criteria.category_of("423860") == "transportation equipment" and criteria.category_of("424330") == "apparel"
+
+
+def test_a_business_run_from_another_state_is_left_off_before_its_site_is_read():
+    web = FakeWeb({"https://majesticsteel.com/": "<p>Majestic Steel, distributor, Grand Prairie TX 972-555-0100</p>"})
+    b = {"source": "tx_permits", "source_key": "tx:5:1", "name": "Majestic Steel", "city": "Grand Prairie", "state": "TX",
+         "naics": "423510", "taxpayer_state": "OH"}
+    row = read_business(b, DFW, web.get, web.resolves, NOW.isoformat())
+    assert row["out_reason"] == "run from out of state (OH)" and web.calls == []
+
+
+def test_a_site_is_found_by_the_legal_name_when_the_outlet_s_name_finds_none():
+    web = FakeWeb({"https://hudsonpaper.com/": "<p>The Hudson Paper Company, Dallas, Texas</p>"})
+    b = {"name": "Hupaco", "legal_name": "The Hudson Paper", "city": "Dallas"}
+    assert website.find_site(web.get, b, web.resolves) == "https://hudsonpaper.com/"
+    # a sole owner's own name is never guessed as a domain
+    assert website.find_site(web.get, {**b, "legal_name": "Jonathan Peck", "owner": "Jonathan Peck"}, web.resolves) is None
+
+
+OTHER = {**METRO, "key": "otherville", "name": "Otherville", "counties": {"998": "Other"}}
+
+
+def test_a_night_across_metros_works_them_in_order_and_moves_on_when_one_is_read():
+    small, small_sites, _ = invented_metro(n=200)
+    big, big_sites, _ = invented_metro(n=400, start=600)
+    web = FakeWeb({**small_sites, **big_sites})
+    store = MemoryStore()
+
+    def sources_for(m):
+        if m["key"] == "never":
+            raise AssertionError("a third metro is never opened once the night has its leads")
+        return [permit_source(small if m is METRO else big, m)]
+
+    reports = refill_metros(store, [METRO, OTHER, {**OTHER, "key": "never"}], sources_for, web.get, resolve=web.resolves,
+                            now=NOW, want=300, log=lambda *_: None)
+    first, second = reports
+    assert (first["metro"], second["metro"]) == ("testville", "otherville")
+    assert 0 < first["added"] < 300 and first["added"] + second["added"] >= 300
+    assert store.cursor("tx_permits", "testville") == 0   # read to the end, so it starts over next time
+    leads = [r for r in store.rows.values() if r["qualified"]]
+    assert {r["metro"] for r in leads} == {"testville", "otherville"}
+    assert len({r["phone"] for r in leads}) == len(leads)
+    # each lead's rival is from its own metro
+    for r in leads:
+        assert next(x for x in store.rows.values() if x["business"] == r["competitor"])["metro"] == r["metro"]
+
+
+def test_a_night_whose_time_is_up_opens_no_further_metro():
+    permits, sites, _ = invented_metro(n=300)
+    now = [0.0]
+
+    def late():
+        now[0] += 1000
+
+    opened = []
+
+    def sources_for(m):
+        opened.append(m["key"])
+        return [permit_source(permits, m, after_page=late)]
+
+    reports = refill_metros(MemoryStore(), [METRO, OTHER], sources_for, FakeWeb(sites).get, now=NOW, want=300,
+                            deadline_s=100, clock=lambda: now[0], log=lambda *_: None)
+    assert opened == ["testville"] and len(reports) == 1
+
+
+def test_texas_is_every_metro_largest_first_each_county_in_one_metro_and_each_zone_its_own():
+    texas = metros.metros("texas")
+    assert [m["key"] for m in texas[:4]] == ["dfw", "houston", "austin", "san-antonio"]
+    assert {m["key"] for m in texas} == set(metros.METROS)
+    counties = [c for m in texas for c in m["counties"]]
+    assert len(counties) == len(set(counties))   # a county read by two metros would be read twice
+    for m in texas:
+        assert m["area_codes"] and set(m["area_codes"]) <= metros.TEXAS_AREA_CODES, m["key"]
+        assert all(len(c) == 3 and c.isdigit() for c in m["counties"]), m["key"]
+    assert metros.metro("el-paso")["tz"] == "America/Denver"   # El Paso keeps Mountain time
+    assert [m["key"] for m in metros.metros("houston, dfw")] == ["houston", "dfw"]
+    with pytest.raises(SystemExit):
+        metros.metros("dfw,atlantis")

@@ -40,13 +40,18 @@ SMALL = {"and", "of", "the", "de", "la", "los", "las", "del", "y", "for", "a", "
 
 
 def clean_name(raw: str | None) -> str:
-    """'B. C. WILLIAMS BAKERY SERVICE, INC.' -> 'B. C. Williams Bakery Service'; a DBA wins over the legal name."""
+    """'B. C. WILLIAMS BAKERY SERVICE, INC.' -> 'B. C. Williams Bakery Service'; a DBA wins over the legal name.
+    A suffix that is part of the name stays: 'BARSE & CO., INC.' -> 'Barse & Co', never 'Barse &'."""
     s = re.sub(r"\s+", " ", str(raw or "")).strip()
     m = re.search(r"\b(?:d/?b/?a|doing business as)\b[:\s]+(.+)$", s, re.I)
     if m:
         s = m.group(1)
     for _ in range(3):
-        s = SUFFIX.sub("", s).strip(" ,.")
+        cut = SUFFIX.sub("", s).strip(" ,.")
+        if re.search(r"(?:&|\band)$", cut, re.I):
+            break
+        s = cut
+    s = s.strip(" ,.")
     if s.isupper() or s.islower():
         words = []
         for i, w in enumerate(s.lower().split(" ")):
@@ -84,11 +89,27 @@ def _post_json(url: str, body: dict, headers: dict) -> dict:
         return json.loads(r.read().decode("utf-8"))
 
 
-def texas_permits(metro: dict, cursor: int = 0, limit: int = 1000, get_json=_get_json) -> tuple[list[dict], int, bool]:
-    """One page of the metro's 423 and 424 outlets, in a fixed order; (businesses, next cursor, exhausted)."""
+def _wholesale_in(metro: dict) -> str:
     counties = ",".join(f"'{c}'" for c in metro["counties"])
+    return f"outlet_naics_code between 423000 and 424999 AND outlet_county_code in({counties})"
+
+
+def texas_chains(metro: dict, min_outlets: int = 4, get_json=_get_json) -> dict[str, int]:
+    """The taxpayers holding `min_outlets` or more of the metro's wholesale outlets, with how many: one
+    aggregate query, so a chain is known before any of its outlets is read."""
     rows = get_json(PERMITS_URL, {
-        "$where": f"outlet_naics_code between 423000 and 424999 AND outlet_county_code in({counties})",
+        "$select": "taxpayer_number, count(*) as n", "$where": _wholesale_in(metro), "$group": "taxpayer_number",
+        "$having": f"count(*) >= {int(min_outlets)}", "$limit": "50000",
+    })
+    return {str(r["taxpayer_number"]): int(r["n"]) for r in rows}
+
+
+def texas_permits(metro: dict, cursor: int = 0, limit: int = 1000, get_json=_get_json,
+                  chains: dict[str, int] | None = None) -> tuple[list[dict], int, bool]:
+    """One page of the metro's 423 and 424 outlets, in a fixed order; (businesses, next cursor, exhausted).
+    `chains` (texas_chains) marks each outlet of a chain with its taxpayer's outlet count."""
+    rows = get_json(PERMITS_URL, {
+        "$where": _wholesale_in(metro),
         "$order": "taxpayer_number, outlet_number", "$offset": str(cursor), "$limit": str(limit),
     })
     out = []
@@ -101,6 +122,7 @@ def texas_permits(metro: dict, cursor: int = 0, limit: int = 1000, get_json=_get
             "phone": None, "website": None,
             "city": clean_name(r.get("outlet_city")), "state": r.get("outlet_state") or metro["state"],
             "naics": str(r.get("outlet_naics_code") or "") or None, "employees": None,
+            "chain": (chains or {}).get(str(r.get("taxpayer_number"))), "taxpayer_state": r.get("taxpayer_state"),
         })
     return out, cursor + len(rows), len(rows) < limit
 

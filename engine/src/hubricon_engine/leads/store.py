@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 
 TABLE = "call_leads"
+# a lead that qualified but has no competitor yet: stored as not qualified, matched on a later night
+WAITING = "no local competitor read yet"
 POOL_COLUMNS = "source_key, business, domain, category, employees, fact, website, qualified, out_reason, phone, city"
 
 
@@ -20,8 +22,20 @@ def digits(phone) -> str | None:
     return d if len(d) == 10 else None
 
 
+def _taken(r: dict) -> bool:
+    """A number already a lead's, or a waiting lead's: a waiting lead becomes a lead the night its
+    competitor is read, and the table holds one lead per number (call_leads_phone)."""
+    return bool(r.get("phone")) and (bool(r.get("qualified")) or r.get("out_reason") == WAITING)
+
+
 def namecity(name, city) -> str:
     return re.sub(r"[^a-z0-9]", "", f"{name or ''}|{city or ''}".lower())
+
+
+def group_of(source_key: str) -> str:
+    """The business a source row belongs to: every outlet on one Texas taxpayer number is one business
+    ('tx:<taxpayer>:<outlet>' -> 'tx:<taxpayer>'); any other source's row is its own."""
+    return source_key.rsplit(":", 1)[0] if source_key.startswith("tx:") else source_key
 
 
 class MemoryStore:
@@ -32,7 +46,8 @@ class MemoryStore:
 
     def known(self, metro_key):
         rows = self.rows.values()
-        return {"keys": set(self.rows), "phones": {r["phone"] for r in rows if r.get("phone") and r.get("qualified")},
+        return {"keys": set(self.rows), "groups": {group_of(k) for k in self.rows},
+                "phones": {r["phone"] for r in rows if _taken(r)},
                 "domains": {r["domain"] for r in rows if r.get("domain")},
                 "names": {namecity(r.get("business"), r.get("city")) for r in rows}}
 
@@ -78,8 +93,9 @@ class SupabaseStore:
             start += 1000
 
     def known(self, metro_key):
-        rows = self._all("source_key, phone, domain, business, city, qualified")
-        return {"keys": {r["source_key"] for r in rows}, "phones": {r["phone"] for r in rows if r.get("phone") and r.get("qualified")},
+        rows = self._all("source_key, phone, domain, business, city, qualified, out_reason")
+        return {"keys": {r["source_key"] for r in rows}, "groups": {group_of(r["source_key"]) for r in rows},
+                "phones": {r["phone"] for r in rows if _taken(r)},
                 "domains": {r["domain"] for r in rows if r.get("domain")},
                 "names": {namecity(r.get("business"), r.get("city")) for r in rows}}
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import atexit
 import gzip
+import http.client
 import http.cookiejar
 import json
 import os
@@ -24,6 +25,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -246,7 +248,10 @@ class Fetcher:
                     continue
                 self.stats["missing" if err.code == 404 else "errors"] += 1
                 return None
-            except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+            # a page cut off or garbled on the way (a gzip body that ends early, a broken chunk) is a
+            # failed fetch like any other: on 2026-12-04 one such site ended the list engine's whole night
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError,
+                    EOFError, zlib.error, http.client.HTTPException):
                 self.stats["errors"] += 1
                 return None
         self.stats["chars"] += len(text)

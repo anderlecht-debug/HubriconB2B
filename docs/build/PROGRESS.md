@@ -2,10 +2,43 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-05 · 9a · The rest of Texas, one metro at a time (this pull request)
+Dallas-Fort Worth's permit list is read to the end: 574 leads on the production list, under two days at 300 a
+day. At that rate the four big metros hold about five days (an estimate from DFW's yield), so:
+- leads/metros.py knows fifteen more Texas metros, largest first (El Paso, the Rio Grande Valley, Laredo, Corpus
+  Christi, Midland-Odessa, Lubbock, Waco and Killeen-Temple, Tyler-Longview, Beaumont, Amarillo, Bryan-College
+  Station, Abilene, San Angelo, Wichita Falls), each with its counties and area codes. El Paso keeps Mountain
+  time; the caller already offers each lead in its own zone's hours.
+- `hubricon leads refill --metro` takes one metro, a list, or `texas`. A night works them in order, each given
+  what is still wanted in the time still left, so a metro read to the end hands the night to the next. The
+  nightly default is now `texas`.
+Verified: tests/test_leads.py 48 pass (3 new: the roll, the deadline, the metro table); engine 1599 pass; npm
+  test 1148 pass. The nightly workflow stays paused until #128 to #131 and this reach main.
+
+2026-12-05 · 9a fix · The list engine on the real Dallas-Fort Worth permit list (#128 and #129)
+The first runs on real data (data.texas.gov, an in-memory store, nothing written) found what the invented
+metro could not:
+- One site's gzip body ended early and the whole night ended with it (#128: a bad page, a failing source and
+  a night that dies before it writes now cost only themselves; cursors are saved after the rows).
+- The cards were wrong where Hagen reads them aloud: "Convenience Store" and "Worth Zoo" as owners, "Metals to
+  bars", 800 numbers marked direct, head offices in other states, and "Undercover Eyewear" as the rival of a
+  band-instrument maker. Owners now need a given name (leads/names.py); customer and goods words need the
+  phrases distributors use; the metro's own area codes come first and a business whose only number is
+  another state's is left off; a broad kind (NAICS 423990, 424990) is never given a competitor.
+- Chains, branches and giants cost a website read each. A chain count (one aggregate query: 128 taxpayers
+  hold 1,301 of the metro's 12,134 wholesale outlets), the permit's taxpayer state and the giants list now
+  screen them first, and one outlet of a taxpayer is read, not all.
+Verified: tests/test_leads.py and tests/test_harvest.py 112 pass. Dry run on the real list, 14 minutes:
+  1,189 businesses read, 53 leads with a same-trade competitor, 47 more waiting for one (5.3% qualified
+  before these rules, 8.4% after, with every owner a person and every number in Texas or toll-free).
+The nightly `leads` workflow is paused (gh workflow disable) until these reach main: on main it runs the
+  old rules against the production list. `gh workflow enable leads.yml` turns it back on.
+Next: fill the production list for Dallas-Fort Worth with these rules; Houston when it runs low.
+
 FIXES · 2026-12-04 · the close, after the demo walkthrough (#119 to #125)
 
-On the build branch (build/hubris-distributors). Not on main: production does not have them until Hagen says to merge.
-Two of them close holes that are in production today, marked below.
+On main since 2026-12-04 night (#126, on Hagen's word), with the engraved tree (#127). Two of them closed holes
+that production had until then, marked below.
 - #119 The presenter's line when no file was dropped says the figure is the sample's.
 - #120 A Meet's own link shows "Save my card" on the first screen, before a file.
 - #121 A distributor's card-saved page and welcome email lead to the owner app, not the old upload page.
@@ -13,9 +46,9 @@ Two of them close holes that are in production today, marked below.
   tree" opens setup with no sign-in. It is given only for the business that card page made, no link carries it, it
   ends at the owner's first sign-in, and no alert is emailed before a first sign-in. A fresh security review found
   seven things in the first version; six are fixed in #122 and the seventh is #123.
-- #123 IN PRODUCTION TODAY: the card-saved answer handed a business's cancel link and upload link to any card page
+- #123 IN PRODUCTION UNTIL #126: the card-saved answer handed a business's cancel link and upload link to any card page
   whose typed email matched an existing client. Now only to the card page that made the business.
-- #124 IN PRODUCTION TODAY: hubricon.com/app and hubricon.com/forest open to a blank page in every browser, since
+- #124 IN PRODUCTION UNTIL #126: hubricon.com/app and hubricon.com/forest opened to a blank page in every browser, since
   task 13b: each page's script reached a server module that imports node:crypto. The unit tests run in Node and
   the stills draw the HTML without the script, so nothing saw it. Fixed, and held by
   scripts/browser-graph.test.mjs (every served page's import graph, in CI).
