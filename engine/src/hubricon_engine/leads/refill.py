@@ -23,11 +23,10 @@ from datetime import datetime, timezone
 
 from .criteria import BROAD_KINDS, qualify, screen
 from .metros import phone_place
-from .store import digits, group_of, namecity
+from .store import WAITING, digits, group_of, namecity
 from .website import find_site, read_site, resolves
 
 PER_DAY = 300
-WAITING = "no local competitor read yet"
 TOO_BROAD = "its kind is too broad to name a competitor"
 DUPLICATE = "a duplicate of a business already read"
 

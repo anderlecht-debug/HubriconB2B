@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 
 TABLE = "call_leads"
+# a lead that qualified but has no competitor yet: stored as not qualified, matched on a later night
+WAITING = "no local competitor read yet"
 POOL_COLUMNS = "source_key, business, domain, category, employees, fact, website, qualified, out_reason, phone, city"
 
 
@@ -18,6 +20,12 @@ def digits(phone) -> str | None:
     if len(d) == 11 and d[0] == "1":
         d = d[1:]
     return d if len(d) == 10 else None
+
+
+def _taken(r: dict) -> bool:
+    """A number already a lead's, or a waiting lead's: a waiting lead becomes a lead the night its
+    competitor is read, and the table holds one lead per number (call_leads_phone)."""
+    return bool(r.get("phone")) and (bool(r.get("qualified")) or r.get("out_reason") == WAITING)
 
 
 def namecity(name, city) -> str:
@@ -39,7 +47,7 @@ class MemoryStore:
     def known(self, metro_key):
         rows = self.rows.values()
         return {"keys": set(self.rows), "groups": {group_of(k) for k in self.rows},
-                "phones": {r["phone"] for r in rows if r.get("phone") and r.get("qualified")},
+                "phones": {r["phone"] for r in rows if _taken(r)},
                 "domains": {r["domain"] for r in rows if r.get("domain")},
                 "names": {namecity(r.get("business"), r.get("city")) for r in rows}}
 
@@ -85,9 +93,9 @@ class SupabaseStore:
             start += 1000
 
     def known(self, metro_key):
-        rows = self._all("source_key, phone, domain, business, city, qualified")
+        rows = self._all("source_key, phone, domain, business, city, qualified, out_reason")
         return {"keys": {r["source_key"] for r in rows}, "groups": {group_of(r["source_key"]) for r in rows},
-                "phones": {r["phone"] for r in rows if r.get("phone") and r.get("qualified")},
+                "phones": {r["phone"] for r in rows if _taken(r)},
                 "domains": {r["domain"] for r in rows if r.get("domain")},
                 "names": {namecity(r.get("business"), r.get("city")) for r in rows}}
 
