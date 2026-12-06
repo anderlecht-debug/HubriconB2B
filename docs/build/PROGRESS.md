@@ -2,7 +2,16 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-05 · 9a fix · Public companies are off the list (this pull request)
+2026-12-05 · 9a · The makers are on the list (this pull request)
+The makers fill ran on GitHub Actions (run 47561700613, five hours, no failed source, no network stop) and
+added 690 leads in 15 metros (Houston 329, Dallas-Fort Worth 215, Austin 85, San Antonio 32, the rest under 10);
+its permits are read part of the way, so the nightly goes on from its cursors. The owner and public-company
+passes then ran on the new rows (two more owners, each read by eye; no public company). The list to call is
+2,247 leads (1,564 wholesalers, 683 makers), 358 with the owner's name: about seven and a half days at 300 a
+day. Hagen has it as a folder by email (outside git).
+Next: the nightly from main reads with the old owner reader until the build branch is merged to main.
+
+2026-12-05 · 9a fix · Public companies are off the list (#141)
 Checking the owners turned up Motorola Solutions as a qualified maker: the giants list names businesses by hand
 and cannot know every one. A public company answers to shareholders, not an owner who picks up, so a business
 whose own site prints a stock ticker ("NYSE: MSI") or has an investor relations page is now out, "a public
