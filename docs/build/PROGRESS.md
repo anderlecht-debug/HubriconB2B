@@ -2,6 +2,22 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-07 · demo · Hubris as their forward-deployed engineer (this pull request)
+Hagen: "Take the FDE approach and have hubris be the FDE: Show them the actual value instead of letters and numbers:
+Give them their dream outcome. That is the signal all the numbers you made are noise." The yearly figures, the
+running total and "about 4 times" are gone. Each screen of the offer now shows the thing Hubris built for them:
+- their ordering page, with what they said about today under it;
+- the note to the slipping account, rising beside the tree after the glide and signed with their name;
+- the notes to the account on last year's prices and the one paying late.
+These are the very words Hubris sends: messageFor moved to lib/notes.js, which the browser can load and
+lib/outreach.js re-exports. A new step, Your morning, shows the dream outcome in their names. The price is the five
+things for $1,000 a month. The cost of waiting comes from what they told Hagen. The discovery field for an hour's
+cost is gone. Found on the way: a business name ending in a full stop signed its notes with two ("Trinity Produce
+Co.. Your usual order"), in real buyer emails too; fixed in lib/notes.js, with a test. The four stills whose numbers
+moved are in archive/demo-2026-12-07-stack/.
+Verified: npm test; the stills re-taken (node scripts/demo-still.mjs) and looked at.
+Next: Hagen's look, and his "merge" for main.
+
 2026-12-07 · demo · The demo is the offer, at hubricon.com/demo (this pull request)
 Hagen: "make it as easy as possible for me to get to it ... I want the demo to be more offer related, and showing
 them the grand slam ... make the UI good, and make the demo the wow." The demo left the Forest (which needed a founder
