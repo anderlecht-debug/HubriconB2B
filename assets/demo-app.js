@@ -14,7 +14,7 @@ import { personalise } from "/lib/meet.js";
 import { BEATS, answersOf, figuresFor, move, prospectOf, sayFor } from "/lib/demo.js";
 import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
 import { ownerPage } from "/lib/owner_page.js";
-import { breathe, calmNow, glide, ease } from "/lib/motion.js";
+import { breathe, calmNow, glide } from "/lib/motion.js";
 import { forestApi } from "/assets/forest-session.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -31,7 +31,6 @@ let meetSay = "";         // why a booked Meet's own figures are not here, for t
 let talk = null;          // { pos, startedAt, answers, who, saved }
 let room = null;          // a room of the sample app the prospect asked to see, on the shared window only
 let shownPos = -1;        // the screen the shared window last drew in full, so motion plays once per arrival
-let lastTotals = null;    // the stack's total on the screen before, so a growing total counts up from it
 
 // ── the talk, kept on this device and passed between the two windows ──
 const fresh = () => ({ pos: 0, startedAt: Date.now(), answers: {}, who: {}, saved: "" });
@@ -117,7 +116,7 @@ function drawPresenter(v, { quiet }) {
   document.title = `Presenter · ${v.sample.business}`;
 }
 
-// ── motion: the glide to the slipping branch, the rosette's thread, a total counting up ──
+// ── motion: the glide to the slipping branch, and the rosette's thread ──
 function motion({ arrived }) {
   const fig = $("[data-glide]");
   if (fig) {
@@ -128,27 +127,6 @@ function motion({ arrived }) {
     }
   }
   if (arrived) $("[data-rosette]")?.classList.add("is-live");
-  for (const el of document.querySelectorAll("[data-count][data-to]")) {
-    const to = el.dataset.to.split(" ").map(Number);
-    const from = el.dataset.from ? el.dataset.from.split(" ").map(Number) : arrived && BEATS[talk.pos].shows === "foundation" ? [0, 0] : lastTotals ?? [0, 0];
-    count(el, arrived && !calm ? from : to, to);
-  }
-  const totals = $("[data-count][data-to]")?.dataset.to.split(" ").map(Number);
-  if (totals) lastTotals = totals;
-}
-const dollars = (c) => `$${Math.round(c / 100).toLocaleString("en-US")}`;
-const said = ([low, high]) => (low === high ? dollars(low) : `${dollars(low)} to ${dollars(high)}`);
-function count(el, from, to, ms = 1100) {
-  if (from[0] === to[0] && from[1] === to[1]) { el.textContent = said(to); return; }
-  const t0 = performance.now();
-  const frame = (t) => {
-    const u = Math.min(1, (t - t0) / ms), k = ease(u);
-    // the figures move on whole $100s, as the stack rounds them, and land exactly on the total
-    el.textContent = said(from.map((f, i) => (u >= 1 ? to[i] : Math.round((f + (to[i] - f) * k) / 10000) * 10000)));
-    if (u < 1) requestAnimationFrame(frame);
-  };
-  el.textContent = said(from);
-  requestAnimationFrame(frame);
 }
 
 // ── the presenter's typing reaches the shared window as it is typed ──

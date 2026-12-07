@@ -42,20 +42,23 @@ entire screen. The presenter stays on your side.
 
 ---
 
-## 2. The eleven screens
+## 2. The twelve screens
 
-The demo builds the offer one piece at a time. Each piece adds a row and a dollar figure, and the
-total at the bottom counts up. Then comes the price against the whole of it, then the money back.
+Hubris works as their forward-deployed engineer. It doesn't tell them what it's worth: it shows them
+the thing, already built for them. Their ordering page has their name on it. The notes it wrote go
+to their slipping accounts, signed with their name. Then comes the morning they're buying. No figure
+is added up anywhere.
 
 | # | Screen | Minutes |
 |---|---|---|
 | 1 | Frame: their name on the tree | 1 |
 | 2 | Discovery: their answers, on screen as you type them | 5 |
-| 3 to 7 | The offer: Foundation, Attack, Defense, Proof, Your AI | 7 |
-| 8 | The price | 2 |
-| 9 | The money back | 2 |
-| 10 | The cost of waiting | one line |
-| 11 | The close | 3 |
+| 3 to 7 | What Hubris builds: their ordering page, the win-back notes, prices and payments, the Record, their AI | 6 |
+| 8 | Your morning | 1 |
+| 9 | The price | 2 |
+| 10 | The money back | 2 |
+| 11 | The cost of waiting | one line |
+| 12 | The close | 3 |
 
 The line to say is always at the top of your presenter. Below is the default script; section 4
 says how to change it.
@@ -65,8 +68,8 @@ says how to change it.
 ![Screen 1: their name on the sample tree](../review/demo-01-open.png)
 
 They see the owner app with their name across the top and on the tree. Say: *"I'll ask a few
-questions, show you what Hubris finds, and at the end you tell me yes or no. Either answer is
-fine. Fair?"*
+questions, then show you what Hubris builds for you, and at the end you tell me yes or no. Either
+answer is fine. Fair?"*
 
 If they want a look around, the rail on the left opens the sample's rooms. The next arrow
 press brings the demo back.
@@ -78,41 +81,42 @@ press brings the demo back.
 "Your business, in your words." Each answer you type in the presenter lands on its card as you
 type it. Your presenter shows the next question nobody has answered yet.
 
-Four answers drive the numbers that follow, so get them:
+Three answers make the screens after this one theirs:
 
-- **Ordering tool** and **Its cost a month** (Fresho, $499)
-- **Who takes orders** and **Hours a day** (Maria, 3)
+- **How orders come in** ("Texts to my cell, mostly after 9pm"). Their ordering page quotes it
+  back, as today.
+- **Who takes orders** and **Hours a day** (Maria, 3). Their morning gives those hours back, and
+  the cost of waiting names them.
 
-The Foundation's figure is the tool's cost plus those hours at $20 an hour over 22 working
-days. If they say what an hour really costs, type it in **Their hour**. It stays off their
-screen.
+### 3. Their ordering page
 
-### 3. The Foundation
+![Screen 3: their ordering page, in a phone](../review/demo-03-foundation.png)
 
-![Screen 3: the Foundation, and their ordering page in a phone](../review/demo-03-foundation.png)
+On the left, the first thing built for them. On the right, their customers' ordering page in a
+phone, with their name on it. Under the phone, what they told you about today, then tomorrow. Say:
+*"First, your ordering page, already built with your name on it. Your customers open it and tap
+Repeat last order, and Maria never types an order again."*
 
-The first row of the offer, with what it replaces a month, and their customers' ordering page
-in a phone, with their name on it. Say: *"First, the Foundation. Your customers reorder from
-their phone in two taps, so nobody types an order again. You pay $499 for Fresho and Maria
-spends three hours a day on orders. That's about $1,800 a month this replaces."*
+### 4. The win-back notes
 
-### 4. Attack
+![Screen 4: the tree glides to the slipping account, and the note rises beside it](../review/demo-04-attack.png)
 
-![Screen 4: Attack, and the tree gliding to the slipping account](../review/demo-04-attack.png)
+The tree glides in to the account that's slipping. Then the note Hubris wrote to it rises beside
+the tree, signed with their name. If they dropped their file, the notes go to their own accounts.
+Say: *"Second, the accounts that are slipping. In the sample, an invented distributor, Acme Foods
+has gone quiet. Hubris has already written the note, in your name, so they hear from you before
+they're gone."*
 
-The second row. The tree glides in to the account that's slipping, and the total counts up.
-If they dropped their file, their own slipping accounts show as cards instead. Say: *"Second,
-attack. Hubris learns how often each account orders, flags the one that's slipping, and goes
-after the ones that went quiet."* Then the figure, and whose it is.
+### 5. Prices and payments
 
-### 5. Defense
+![Screen 5: the notes about an old price and a late payer](../review/demo-05-defense.png)
 
-![Screen 5: Defense, and the prices left behind](../review/demo-05-defense.png)
+Two more notes. One goes to an account still on last year's prices, one to an account paying
+late. Each card says why, then gives the words. Say: *"Third, the money that's already yours.
+Cedar Creek Café is still on last year's prices, and Northside Grill pays late. Both notes are
+written, and they go out inside the rules you set."*
 
-The third row: prices left behind and customers paying late, each as a card. Say: *"Third,
-defense. Prices left behind, and customers paying late."* Then the figure.
-
-### 6. The Proof
+### 6. The Record
 
 ![Screen 6: one sealed call's rosette](../review/demo-06-proof.png)
 
@@ -120,39 +124,48 @@ One sealed call's rosette, drawn in ink; then its blue thread draws on. Say: *"E
 Hubris makes is sealed before it goes out, then graded on your own invoices. You can check
 every one yourself."*
 
-### 7. Your AI
+### 7. Their AI
 
 ![Screen 7: Connect your LLM](../review/demo-07-ai.png)
 
-The last row. Say: *"And if you or your team use AI, plug it in. It can build anything you
-want on top of this."* Stop here for a breath: the whole stack is on screen.
+The fifth thing built. Say: *"And if you or your team use AI, plug it in. It can build anything you
+want on top of this."*
 
-### 8. The price
+### 8. Your morning
 
-![Screen 8: what it's worth against $1,000 a month](../review/demo-08-price.png)
+![Screen 8: their morning, once it runs](../review/demo-08-morning.png)
 
-Everything above, added up, against **$1,000 a month**, and how many times the price the low
-end is. Say: *"Add it up: $49,800 to $83,400 a year, and that's an estimate from the sample, an
-invented distributor. It's $1,000 a month."* Then stop talking.
+This is the dream outcome, in their names. Each line arrives on its own. Say: *"So here's what
+you're buying, Rosa: a morning like this one. Orders came in overnight and nobody typed them. Acme
+Foods heard from you. You check one screen with your coffee, and Hubris did the rest."* Then let
+them read it.
 
-### 9. The money back
+### 9. The price
 
-![Screen 9: the promise, and when each part happens](../review/demo-09-guarantee.png)
+![Screen 9: everything it builds, for $1,000 a month](../review/demo-09-price.png)
+
+The five things it builds, and **$1,000 a month**. Say: *"All of it is $1,000 a month."* Then stop
+talking.
+
+### 10. The money back
+
+![Screen 10: the promise, and when each part happens](../review/demo-10-guarantee.png)
 
 The promise in the band, and the four steps under it: charged today, the moves in days 1 to
 30, each graded over the 30 days after it, and decided by day 75. Say: *"If our first 30 days
 don't make you $1,000, you get your $1,000 back. Automatically. You don't have to ask. Leave
 any time, and take everything with you."*
 
-### 10. The cost of waiting
+### 11. The cost of waiting
 
-![Screen 10: one line](../review/demo-10-waiting.png)
+![Screen 11: one line](../review/demo-11-waiting.png)
 
-One sentence, alone. Say it and let it sit.
+One sentence, alone, from what they told you: *"Every week without it, Maria spends three hours a
+day typing orders, and the accounts going quiet stay quiet."* Say it and let it sit.
 
-### 11. The close
+### 12. The close
 
-![Screen 11: Welcome, their business, and the three steps](../review/demo-11-setup.png)
+![Screen 12: Welcome, their business, and the three steps](../review/demo-12-setup.png)
 
 "Welcome, Trinity Produce Co.", the three steps of setup, and their setup screen. Say: *"Let's
 set it up now. It takes about two minutes, on this call."* Then walk them through section 5.
@@ -165,19 +178,20 @@ set it up now. It takes about two minutes, on this call."* Then walk them throug
 
 From the top:
 
-- **The steps**, the one you're on marked, with "2 of 5" inside the offer.
+- **The steps**, the one you're on marked, with "2 of 5" inside What Hubris builds.
 - **The clock:** "4 min left", or "2 min over".
 - **SAY:** the line for this screen, already filled in with what they told you and the figures
   on screen.
 - **Back** and **Next.**
 - **WHO IT'S FOR:** their business, first name and city. Shown when you opened the demo
   without a booked Meet.
-- **DISCOVERY:** the eleven fields. Hover over one to see its question.
+- **DISCOVERY:** the ten fields. Hover over one to see its question.
 - **Save the answers:** sends what you typed to the Forest's Learning room. Shown when you
   opened the demo from a booked Meet.
 - **Start over:** back to screen 1, with the answers cleared. Use it after a rehearsal.
-- **The last line** says whose figures are on screen: "Their own file: ..." or "No file from
-  them: the sample's figures, ...".
+- **The last line** says whose accounts are on screen: "Their own file: the accounts on screen
+  are theirs." or "No file from them: the accounts on screen are the sample's, an invented
+  distributor."
 
 **It remembers.** Where you are and what you typed are kept on this computer, so a window
 closed by accident reopens on the same screen. Both windows must be in the same browser on the
@@ -194,15 +208,13 @@ quotes. Keep the words in braces: the demo fills them in.
 |---|---|
 | `{first}` `{business}` | Their first name and business |
 | `{tool}` `{toolCost}` `{who}` `{hours}` | What they said in discovery: "Fresho", "$499", "Maria", "three hours" |
-| `{foundation}` | What the Foundation replaces a month: "about $1,800" |
-| `{attack}` `{defense}` `{worth}` | The yearly figures on the screen |
-| `{times}` | How many times the price the low end is: "4" |
-| `{source}` | Whose figures: "the file you sent", or "the sample, an invented distributor" |
-| `{waiting}` | A week of waiting, in orders: "$1,620" |
+| `{account}` | The account that's slipping, in the file: "Acme Foods" |
+| `{priced}` `{late}` | The account on last year's prices, and the one paying late |
+| `{source}` | Whose file: "the file you sent", or "the sample, an invented distributor" |
 | `{fee}` `{days}` `{lastDay}` | "$1,000", "30", "75" |
 
-A line with a second version (`missing:`) uses it when a figure isn't there yet, for example
-before they've told you their tool. Send the file to Claude, or edit it and run `npm test`: the
+A line with a second version (`missing:`) uses it when something it names isn't there yet, for
+example before they've told you who takes the orders. Send the file to Claude, or edit it and run `npm test`: the
 tests check that every brace still gets filled.
 
 ---
@@ -232,8 +244,8 @@ yet. Nothing was charged." Part 8 of `MANUAL.md` has the close's words and its o
 
 | What happens | What you do |
 |---|---|
-| They sent no file | The demo shows the sample's figures and says whose they are. Say so, and ask for the export on the spot. |
-| They pay for no tool and nobody types orders | The Foundation shows "Included" with no figure. Move on: Attack and Defense carry the Meet. |
+| They sent no file | The notes go to the sample's accounts, and each screen says so. Say so, and ask for the export on the spot. |
+| Nobody types orders, or they didn't name who does | The lines without a name are used, on the screen and in your presenter. Move on: the notes carry the Meet. |
 | The two windows fall out of step | Reload both. They reopen on the same screen. |
 | You rehearsed on this computer | Press **Start over** in the presenter before they join. |
 | The arrow does nothing | The cursor is in a field. Click an empty part of the presenter. |
@@ -244,7 +256,7 @@ yet. Nothing was charged." Part 8 of `MANUAL.md` has the close's words and its o
 ## 7. Five minutes before
 
 - Demo window on screen 1, full screen (F). Presenter open (P), on your other screen.
-- Their name is on the demo. The presenter's last line says whose figures you have.
+- Their name is on the demo. The presenter's last line says whose accounts are on screen.
 - Every other tab closed, notifications off.
 - As they join: share the demo window only, and ask "Can you see your name on the screen?"
 - After: **Save the answers** (from a booked Meet), or **Start over** for the next one.

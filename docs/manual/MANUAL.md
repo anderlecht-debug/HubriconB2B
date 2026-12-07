@@ -412,9 +412,11 @@ phone, and only if they agreed to a text.
 
 ### The demo
 
-**hubricon.com/demo**, the screen you share on the Meet, with no sign-in. It builds the offer
-one piece at a time (the Foundation, Attack, Defense, the Proof, Your AI), each with what it is
-worth a year, then puts the price against the whole of it, then the money back. The prospect's
+**hubricon.com/demo**, the screen you share on the Meet, with no sign-in. Hubris works as
+their forward-deployed engineer. One screen at a time, it shows what it built for them: their
+ordering page with their name on it, the notes it wrote to their slipping and late accounts in
+their name, the Record and their AI. Then comes their morning once it runs, then the price and the
+money back. No figure is added up. The prospect's
 name is on every screen and a "SAMPLE DATA" tag is always visible. Press P for the presenter,
 the window only you see: the step, the minutes left, the line to say and the fields to type
 their answers into. Part 8 walks through it, and `DEMO.md` beside this file shows it screen by
@@ -710,7 +712,7 @@ me off your list".
   we'll look at yours."
 - Have the number they gave you at step 5 of the call in front of you.
 
-### The seven steps, 20 minutes
+### The eight steps, 20 minutes
 
 **1. Frame (1 minute).** Say how the Meet will go and what happens at the end.
 
@@ -734,31 +736,34 @@ on the shared screen as you type it.
 > "Who takes the orders, and how long does that take each day? What do you pay for the tools
 > you use?"
 
-**3. The offer (7 minutes), one piece per screen.** Each piece adds a row with what it is
-worth a year, and the total counts up.
+**3. What Hubris builds (6 minutes), one thing per screen.** Show them the thing, built for
+them. Don't tell them what it's worth.
 
-- **The Foundation,** worked out from what they just told you: their tool's cost plus the
-  hours spent on order entry. On Henderson's sample it reads "about $1,800 a month" (invented
-  example). Say their figure, never the sample's.
-- **Attack:** the slipping accounts and the quiet ones, from their own file.
-- **Defense:** prices left behind and customers paying late.
-- **The Proof:** every move sealed before it goes out, and graded on their own invoices after.
-- **Your AI:** "And if you or your team use AI, plug it in. It can build anything you want on
+- **Their ordering page,** with their name on it. Under it, what they told you about today.
+- **The win-back notes:** the tree glides to the slipping account, and the note Hubris wrote to
+  it, signed with their name, rises beside it. From their own file if they sent one.
+- **Prices and payments:** the notes to the account on last year's prices and the one paying
+  late.
+- **The Record:** every move sealed before it goes out, and graded on their own invoices after.
+- **Their AI:** "And if you or your team use AI, plug it in. It can build anything you want on
   top of this."
 
-**4. The price (2 minutes).** The whole stack against $1,000 a month. Say the total, say the
-price, and stop talking.
+**4. Their morning (1 minute).** The dream outcome, in their names: orders in overnight that
+nobody typed, the slipping account hearing from them, their order-taker's hours back. Let them
+read it.
 
-**5. The money back (2 minutes).**
+**5. The price (2 minutes).** "All of it is $1,000 a month." Then stop talking.
+
+**6. The money back (2 minutes).**
 
 > "If our first 30 days don't make you $1,000, you get your $1,000 back. Automatically. You
 > don't have to ask. Leave any time, and take everything with you."
 
-**6. The cost of waiting (one line).** The one line from their own file. This is the only
+**7. The cost of waiting (one line).** The one line, from what they told you. This is the only
 urgency you ever use. Efti's view is the same: real urgency is whatever is urgent in the
 buyer's own business, and deadlines and countdowns are gimmicks.
 
-**7. The close (3 minutes).**
+**8. The close (3 minutes).**
 
 ### The closing sequence
 
