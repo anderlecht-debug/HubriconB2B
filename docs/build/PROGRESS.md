@@ -2,6 +2,26 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-07 · demo · The demo is the offer, at hubricon.com/demo (this pull request)
+Hagen: "make it as easy as possible for me to get to it ... I want the demo to be more offer related, and showing
+them the grand slam ... make the UI good, and make the demo the wow." The demo left the Forest (which needed a founder
+row and a booked Meet, and so opened for no one) for its own page with no sign-in: hubricon.com/demo, the prospect's
+name from the address (?for=&first=&city=) or typed in the presenter, P for the presenter window, F for full screen,
+the arrows in either window. Opened from a booked Meet (/demo?meet=<id>) in a browser signed in to the Forest, it
+takes that Meet's file figures and saves the answers, as before. Eleven screens in seven steps: the frame, discovery
+on a board that fills as Hagen types, the offer stacked one piece per screen (the Foundation with their ordering page
+in a phone, Attack with the glide to the slipping account, Defense with its finds, the Proof's rosette, Your AI), each
+row with what it is worth a year and the total counting up, the price against $1,000 a month with the multiple at the
+low end, the money back with its four stops (today, days 1 to 30, 30 days after each, by day 75), the cost of
+waiting and the close. The lines Hagen says are in lib/demo_script.js, his to rewrite. Old #demo= and #present= links
+in the Forest go to the new page. The old walkthrough and its stills are in archive/demo-2026-12-04/; the new manual
+is docs/manual/DEMO.md, its stills docs/review/demo-*.png (node scripts/demo-still.mjs).
+Verified: npm test; the page walked in a real headless browser on this machine (every arrow key, the count-up and the
+glide, the presenter's typing reaching the shared window, its Next moving both, no script error); node
+scripts/pages-open.mjs demo forest.
+Next: Hagen's look at the stills and the manual, his own script in lib/demo_script.js, and the merge to main for the
+page to be live.
+
 2026-12-06 · offer · Charge on the call, money back (this pull request)
 Hagen: "we need to prove the money instantly for the first client because I need the cash right now". He chose
 "charge on the call, money back" (docs/build/SPEC.md section 0.6). Stripe Checkout now runs in payment mode: the

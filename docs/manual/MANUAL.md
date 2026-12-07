@@ -410,13 +410,15 @@ phone, and only if they agreed to a text.
 - **`/book`.** Hubricon's own booking page: Meets at 10, 11, 1, 2, 3 and 4 Central on
   weekdays.
 
-### Demo mode
+### The demo
 
-The screen you share on the Meet: the finished owner app on Henderson Supply's sample data,
-with the prospect's company name and city on it and a "SAMPLE DATA" tag always visible. A
-presenter strip that only you see shows the step, the minutes left, the next line and the
-fields to type their answers into. Part 8 walks through it, and `DEMO.md` beside this file
-shows it screen by screen.
+**hubricon.com/demo**, the screen you share on the Meet, with no sign-in. It builds the offer
+one piece at a time (the Foundation, Attack, Defense, the Proof, Your AI), each with what it is
+worth a year, then puts the price against the whole of it, then the money back. The prospect's
+name is on every screen and a "SAMPLE DATA" tag is always visible. Press P for the presenter,
+the window only you see: the step, the minutes left, the line to say and the fields to type
+their answers into. Part 8 walks through it, and `DEMO.md` beside this file shows it screen by
+screen.
 
 ---
 
@@ -700,24 +702,26 @@ me off your list".
 
 ### Before the Meet
 
-- Open the demo from the Caller's booked panel. Share that window only. Open the presenter
-  strip in a window you do not share.
-- If they dropped their file, their own range is already in the demo. If not, ask for it in
+- Open the demo from the Caller's booked panel, or at hubricon.com/demo with their name in the
+  address (`DEMO.md`, section 1). Press P for the presenter and F for full screen. Share the
+  demo's window only.
+- If they dropped their file, their own figures are already in the demo. If not, ask for it in
   the first minute: "Are you near your computer? Drop the export on the link I sent and
   we'll look at yours."
 - Have the number they gave you at step 5 of the call in front of you.
 
-### The six steps, 20 minutes
+### The seven steps, 20 minutes
 
-**1. Frame (2 minutes).** Say how the Meet will go and what happens at the end.
+**1. Frame (1 minute).** Say how the Meet will go and what happens at the end.
 
-> "I'll ask a few questions, show you what Hubris found, and at the end you tell me yes or no.
+> "I'll ask a few questions, show you what Hubris finds, and at the end you tell me yes or no.
 > Either answer is fine. Fair?"
 
 This is where the close starts. Steli Efti's rule is to ask for the close early and often,
 and a no is as useful as a yes: what you are removing is the maybe.
 
-**2. Discovery (5 minutes).** Type the answers into the presenter strip as they talk.
+**2. Discovery (5 minutes).** Type the answers into the presenter as they talk. Each one lands
+on the shared screen as you type it.
 
 > "How'd you land your very first customer?"
 >
@@ -730,28 +734,31 @@ and a no is as useful as a yes: what you are removing is the maybe.
 > "Who takes the orders, and how long does that take each day? What do you pay for the tools
 > you use?"
 
-**3. The reveal (7 minutes), in this order.**
+**3. The offer (7 minutes), one piece per screen.** Each piece adds a row with what it is
+worth a year, and the total counts up.
 
-- **First, the infrastructure paying for itself,** worked out from what they just told you:
-  their tool's cost plus the hours spent on order entry.
-- **Second, the range from their own file:** the slipping accounts and the leaks.
-- **Third, the future:** "And if you or your team use AI, it can build anything you want on
+- **The Foundation,** worked out from what they just told you: their tool's cost plus the
+  hours spent on order entry. On Henderson's sample it reads "about $1,800 a month" (invented
+  example). Say their figure, never the sample's.
+- **Attack:** the slipping accounts and the quiet ones, from their own file.
+- **Defense:** prices left behind and customers paying late.
+- **The Proof:** every move sealed before it goes out, and graded on their own invoices after.
+- **Your AI:** "And if you or your team use AI, plug it in. It can build anything you want on
   top of this."
 
-On Henderson's sample the first line reads "about $1,800 a month we replace" (invented
-example). Say their figure, never the sample's.
+**4. The price (2 minutes).** The whole stack against $1,000 a month. Say the total, say the
+price, and stop talking.
 
-**4. The cost of waiting (one line).** The one line from their own file. This is the only
+**5. The money back (2 minutes).**
+
+> "If our first 30 days don't make you $1,000, you get your $1,000 back. Automatically. You
+> don't have to ask. Leave any time, and take everything with you."
+
+**6. The cost of waiting (one line).** The one line from their own file. This is the only
 urgency you ever use. Efti's view is the same: real urgency is whatever is urgent in the
 buyer's own business, and deadlines and countdowns are gimmicks.
 
-**5. Proof and the promise (3 minutes).** Show how a call is sealed before and graded after.
-
-> "Every call is sealed before it goes out, and graded on your own invoices over the 30 days
-> after it. If the calls of our first 30 days don't make you $1,000, you get your $1,000 back.
-> Leave any time, and take everything with you."
-
-**6. The close (3 minutes).**
+**7. The close (3 minutes).**
 
 ### The closing sequence
 
@@ -821,7 +828,7 @@ A few minutes, and you stay on the line for all of it:
 6. **03 Your rules:** the house rules, with the defaults filled in.
 7. "Open my tree."
 
-`DEMO.md`, section 6, has this path in full and what to rehearse before the first Meet.
+`DEMO.md`, section 5, has this path on one page, and section 7 what to check before the Meet.
 
 Before you hang up, tell them what happens next: the first calls appear within a day, each
 waits 24 hours for a "Stop this", and they will get an alert.

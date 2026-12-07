@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+// The demo at hubricon.com/demo (docs/manual/DEMO.md) for Hagen's look and for the manual: every screen of the shared
+// window, drawn by lib/demo_page.js exactly as assets/demo-app.js draws it, at the size of a laptop shared on a
+// Google Meet, each where its motion lands, and the presenter beside them. The prospect (Trinity Produce Co., Rosa,
+// Plano) and what they said are invented; the figures are Henderson Supply's sample, an invented distributor.
+// Pages go to the system's temp folder; the screenshots to docs/review/demo-*.png.
+//   node scripts/demo-still.mjs            pages and screenshots (needs Edge or Chrome installed)
+//   node scripts/demo-still.mjs --pages    the pages only, and prints where they are
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { BEATS, figuresFor } from "../lib/demo.js";
+import { demoStage, presenterStrip } from "../lib/demo_page.js";
+import { personalise } from "../lib/meet.js";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+export const WHO = { business: "Trinity Produce Co.", first: "Rosa", city: "Plano" };
+// what Hagen typed in discovery: the spec's own example (section 14.4), an invented prospect
+export const SAID = { accounts: "60", worth: "24000", lost: "Back in March, a diner. Didn't notice for a month.", how: "Texts to my cell, mostly after 9pm.",
+  working: "It's a mess on Fridays.", tool: "Fresho", toolMonthly: "499", who: "Maria", hours: "3" };
+const STAGE = { width: 1440, height: 900 };
+
+function page(html, { width, strip = false }) {
+  const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="${css}"><style>body{margin:0;width:${width}px}.ow-pulse i{animation:none!important}</style></head>
+<body class="dm-body${strip ? " dm-body-strip" : ""}"><div id="app">${html}</div></body></html>`;
+}
+
+function browser() {
+  const tries = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"];
+  return tries.find((p) => existsSync(p)) ?? null;
+}
+
+/** Every screen, in order, as the shared window draws it, and the presenter at two of them. */
+export function demoShots() {
+  const view = personalise(JSON.parse(readFileSync(path.join(root, "assets", "demo-henderson.json"), "utf8")), WHO);
+  const figures = figuresFor({}, view.demo.found);
+  // assets/demo-app.js sizes: the screen's width less its margins, up to 1280, and a tree 0.69 as tall
+  const width = Math.min(1280, STAGE.width - 96), height = Math.round(Math.min(STAGE.height - 160, width * 0.69));
+  const ctx = (pos) => ({ view, answers: pos <= 1 ? { accounts: SAID.accounts, worth: SAID.worth, how: SAID.how, tool: SAID.tool } : SAID, figures, who: WHO,
+    left: "4 min left", width, height, phone: false, askWho: true });
+  const shots = BEATS.map((b, pos) => ({ name: `demo-${String(pos + 1).padStart(2, "0")}-${b.shows}`, html: demoStage(pos, ctx(pos)), ...STAGE }));
+  for (const shows of ["listen", "attack"]) {
+    const pos = BEATS.findIndex((b) => b.shows === shows);
+    shots.push({ name: `demo-presenter-${shows}`, html: presenterStrip(pos, ctx(pos)), width: 380, height: 1500, strip: true });
+  }
+  return shots;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const dir = path.join(tmpdir(), "hubricon-demo");
+  mkdirSync(dir, { recursive: true });
+  const out = path.join(root, "docs", "review");
+  mkdirSync(out, { recursive: true });
+  const only = process.argv.includes("--pages");
+  const exe = only ? null : browser();
+  if (!only && !exe) { console.error("demo-still: no Chrome or Edge found; run with --pages for the pages only."); process.exit(1); }
+  for (const s of demoShots()) {
+    const file = path.join(dir, `${s.name}.html`);
+    writeFileSync(file, page(s.html, s));
+    if (only) { console.log(file); continue; }
+    const shot = path.join(out, `${s.name}.png`);
+    execFileSync(exe, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--window-size=${s.width},${s.height}`,
+      "--force-device-scale-factor=1", "--virtual-time-budget=6000", `--screenshot=${shot}`, pathToFileURL(file).href], { stdio: "ignore" });
+    console.log(`${s.name}: ${path.relative(root, shot)}`);
+  }
+}

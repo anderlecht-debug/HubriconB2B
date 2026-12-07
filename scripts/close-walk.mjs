@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The real close, walked in a real browser on this machine (docs/manual/DEMO.md section 6), on invented files:
+// The real close, walked in a real browser on this machine (docs/manual/DEMO.md section 5), on invented files:
 //
 //   1. /start: Henderson Supply's invented invoice export is dropped, and read in the browser
 //   2. "Pay $1,000 and start" -> the card page -> back on /start: "You're in. Now set up your tree."

@@ -12,12 +12,14 @@ import { hendersonViews } from "./owner-still.mjs";
 import { importInvoices } from "../lib/importer.js";
 import { firstRun } from "../lib/firstrun.js";
 import { keptOf } from "../lib/book.js";
+import { orderRig } from "./visitor-still.mjs";
 
 export const DEMO_FILE = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "assets", "demo-henderson.json");
 
 // The demo's figures when the prospect sent no file (task 10d): Henderson's own invented invoice export run
 // through the first run, kept as a site booking keeps a visitor's (totals and finds, never a row). And the
-// setup screen the close shows, its welcome line naming the business.
+// setup screen the close shows, its welcome line naming the business. And the Foundation's phone (2026-12-07): Joe's
+// Diner's ordering page at Henderson Supply, as the real route answers it (scripts/visitor-still.mjs orderRig).
 const INVOICES = "MADE-UP-henderson-invoice-lines.csv";
 
 export async function demoView() {
@@ -25,7 +27,9 @@ export async function demoView() {
   const csv = readFileSync(path.join(path.dirname(DEMO_FILE), "..", "scripts", "fixtures", "henderson", INVOICES), "utf8");
   const found = keptOf(firstRun(importInvoices(csv).rows, { file: INVOICES }));
   const s = views["setup-start"];
-  return JSON.stringify({ ...views.live, demo: { found, setup: { ...s.setup, tree: s.tree } } }) + "\n";
+  const rig = await orderRig();
+  const order = (await (await rig.answer(new Request("http://x/api/order", { method: "POST", body: JSON.stringify({ t: rig.token, do: "view" }) }))).json()).view;
+  return JSON.stringify({ ...views.live, demo: { found, setup: { ...s.setup, tree: s.tree }, order } }) + "\n";
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
