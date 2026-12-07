@@ -1182,6 +1182,8 @@ The booking page is built on The Audience, so the booking itself shows what Hubr
 
 ### 14.4 Demo mode
 
+**Amended by the founder, 2026-12-07.** Hagen: "I want the demo to be more offer related, and showing them the grand slam, because that's the point of the demo. I want them to be wowed the entire time." The demo is now its own page, hubricon.com/demo, with no sign-in (the Forest's booked panel opens it with the Meet's figures), and its steps are: Frame; Discovery, the answers on screen as Hagen types them; the offer, one piece per screen (the Foundation, Attack, Defense, the Proof, Your AI), each with what it is worth a year and the total counting up; the price, the whole of it against $1,000 a month; the money back, the promise and when each part of it happens; the cost of waiting; the close. The prospect's raw rows are still never shown, every sample figure still says it is one, and the lines Hagen says live in `lib/demo_script.js` for him to rewrite. `docs/manual/DEMO.md` walks it. The text below is the plan as first written.
+
 A screen Hagen shares on a 20-minute Google Meet. It is the finished owner app running on Henderson Supply's data, so it looks polished, with the prospect's own company name and city across the top, filled in automatically when the Meet is booked. A small "Sample data" tag stays visible. The prospect's raw rows are never shown. Only figures computed from their file appear.
 
 The screen follows the order of the call and prompts Hagen at each step.

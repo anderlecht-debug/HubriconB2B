@@ -152,7 +152,7 @@ export const SHOTS = [
 ];
 
 /** Joe's Diner's ordering page on Henderson Supply's invented files: the real route over a memory store. */
-async function orderRig() {
+export async function orderRig() {
   const { importInvoices } = await import("../lib/importer.js");
   const { memoryStore } = await import("../lib/agent_store.js");
   const { handleOrder } = await import("../lib/order_route.js");
