@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo · Hubricon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f8f7f3">
+<link rel="icon" href="/assets/app-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/hubricon.css">
+<!-- hubricon.com/demo (docs/manual/DEMO.md): the demo Hagen shares on a Google Meet, and at #presenter the window he
+     keeps to himself. Henderson Supply's sample screens with the prospect's name on them, read-only, under SAMPLE DATA.
+     Layout lives in /assets/hubricon.css (.dm-*); the screens are lib/demo_page.js's. -->
+<link rel="modulepreload" href="/assets/demo-app.js">
+<link rel="modulepreload" href="/lib/demo.js">
+<link rel="modulepreload" href="/lib/demo_page.js">
+</head>
+<body class="dm-body">
+<div id="app" aria-live="polite"><p class="fo-quiet fo-demo-wait">Opening the demo.</p></div>
+<noscript><p class="fo-quiet fo-demo-wait">The demo runs with JavaScript. Turn it on to open it.</p></noscript>
+<script type="module" src="/assets/demo-app.js"></script>
+</body>
+</html>

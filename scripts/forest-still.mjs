@@ -17,10 +17,7 @@ import { forestPage, viewingStrip } from "../lib/forest_page.js";
 import { ownerPage } from "../lib/owner_page.js";
 import { hendersonViews } from "./owner-still.mjs";
 import { callerState, memoryCaller, saveCall } from "../lib/caller_data.js";
-import { meetTimes, personalise } from "../lib/meet.js";
-import { readFileSync } from "node:fs";
-import { BEATS, figuresFor } from "../lib/demo.js";
-import { demoStage, presenterStrip } from "../lib/demo_page.js";
+import { meetTimes } from "../lib/meet.js";
 
 /** An invented call list: five Dallas distributors and the calls already made today. */
 export async function inventedCaller() {
@@ -135,13 +132,8 @@ const SHOTS = [
   { name: "desktop-caller-objection", width: 1440, height: 900, room: "caller", ui: { step: 4, view: "objection", objection: "e", hit: ["e"], timer: { mode: "on", label: "08:03", block: 3 } } },
   { name: "desktop-caller-meet", width: 1440, height: 900, room: "caller", ui: { step: 8, panel: "meet", timer: { mode: "on", label: "21:40", block: 2 } }, meetTimes: true },
   { name: "desktop-caller-booked", width: 1440, height: 900, room: "caller", ui: { timer: { mode: "on", label: "19:02", block: 2 } }, booked: true },
-  { name: "desktop-demo", width: 1440, height: 1000, demo: true },
-  // demo mode (task 10d): the beats that put something new on the shared screen, and Hagen's strip beside them
-  ...["replace", "found", "llm", "waiting", "rosette", "setup"].map((beat) => ({ name: `desktop-demo-${beat}`, width: 1440, height: 1000, demo: true, beat })),
-  { name: "presenter", width: 300, height: 1500, demo: true, beat: "replace", presenter: true },
+  // the demo at hubricon.com/demo has stills of its own: node scripts/demo-still.mjs
 ];
-// what Hagen typed in discovery for the demo stills: the spec's own example (section 14.4), an invented prospect
-const DEMO_SAID = { accounts: "60", worth: "24000", how: "Texts to my cell, mostly after 9pm.", tool: "Fresho", toolMonthly: "499", who: "Maria", hours: "3" };
 
 function page(html, s) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
@@ -174,15 +166,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!only && !exe) { console.error("forest-still: no Chrome or Edge found; run with --pages for the pages only."); process.exit(1); }
   for (const s of SHOTS) {
     const w = s.phone ? s.width - 24 : Math.min(1120, s.width - 72 - 64);
-    const demo = s.demo ? personalise(JSON.parse(readFileSync(path.join(root, "assets", "demo-henderson.json"), "utf8")), { business: "Trinity Produce Co.", first: "Rosa", city: "Plano" }) : null;
     const ui = { ...s.ui, ...(s.meetTimes ? { times: meetTimes(NOW, "America/Chicago") } : {}), ...(s.booked ? { booked: caller.booked } : {}) };
-    const pos = s.beat ? BEATS.findIndex((b) => b.shows === s.beat) : -1;
-    const dctx = demo ? { view: demo, answers: DEMO_SAID, figures: figuresFor({}, demo.demo.found), left: "6 min left", width: w, height: Math.round(w * 0.69), phone: false } : null;
-    const html = s.presenter ? presenterStrip(pos, dctx)
-      : s.beat ? demoStage(pos, dctx)
-      : s.viewing
+    const html = s.viewing
       ? `<div class="is-viewing">${viewingStrip(henderson.business)}${ownerPage(henderson, { room: "home", width: w, height: Math.round(w * 0.69) })}</div>`
-      : s.demo ? `<div class="is-viewing is-demo"><p class="fo-demo-tag">SAMPLE DATA · ${demo.sample.city}</p>${ownerPage(demo, { room: "home", width: w, height: Math.round(w * 0.69) })}</div>`
       : forestPage(view, { width: w, phone: s.phone, room: s.room ?? "forest", money, learning, log, push: "off", caller, callerUi: ui });
     const file = path.join(dir, `${s.name}.html`);
     writeFileSync(file, page(html, s));
