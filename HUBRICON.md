@@ -245,9 +245,10 @@ cannot run for want of a secret or a migration.
 `scripts/blocks/attribution.html`) and the per-month guarantee were approved by
 Hagen Simmons, founder, on 2026-09-30, and shipped that day with the migration
 `20261001000001_record_months.sql` applied (without it no month is measured, every
-invoice waits held, and nobody is billed: the safe failure). The guarantee clause
-and the liability limit still get one review by a licensed Texas attorney before
-the first client signs, as the spec requires.
+invoice waits held, and nobody is billed: the safe failure). The attorney's review
+of the guarantee clause and the liability limit that the spec asked for was dropped
+on 2026-12-02 ("I have no money so get rid of the lawyer sentiment"): Hagen reads
+every terms change himself before the live switch.
 
 Also: if the email announcing a planned move does not go out, nothing moves.
 The veto window only opens on a sent notice, which is code, not policy.

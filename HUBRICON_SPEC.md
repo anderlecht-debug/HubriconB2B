@@ -35,8 +35,10 @@ a distributor or a maker selling to businesses; the pitch is "We find the money 
 build the system that keeps it. You pay nothing until we've made you $1,000." (until 2026-12-06,
 above); the card is saved at $0 and charged once the first $1,000 is proven (until 2026-12-06,
 above); a cold call books a same-day Google Meet; and the
-home page is rebuilt to the plan's section 14.1. The sections below describe earlier offers and
-stay for the record.
+home page is rebuilt to the plan's section 14.1. No clause goes to an attorney: "I have no money so
+get rid of the lawyer sentiment", so the attorney's review in "The contract" below is dropped and
+Hagen reads every terms change himself before the live switch (`docs/build/HAGEN.md`). The sections
+below describe earlier offers and stay for the record.
 
 ## Amended by the founder (2026-10-01)
 
