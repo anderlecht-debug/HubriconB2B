@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>See the money in your invoices. — Hubricon</title>
-<meta name="description" content="Drop your invoice export: the accounts slipping, the prices left behind and who pays late, read in your browser. $1,000 a month, charged once $1,000 is proven on your own numbers.">
+<meta name="description" content="Drop your invoice export: the accounts slipping, the prices left behind and who pays late, read in your browser. $1,000 a month: $1,000 today, back in full if our first 30 days don&#39;t prove $1,000.">
 <link rel="canonical" href="https://www.hubricon.com/start">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -135,9 +135,9 @@ html.returning #paid { display: block !important; }
           <!-- Opened by a Meet's own link (lib/meet_token.js): the owner has said yes to Hagen, so the card can be saved
                before a file is dropped. Their export then goes in at setup. Hidden on every other visit. -->
           <div class="sp-consent" id="meet-card" hidden>
-            <p class="cta-note"><b>Said yes on the Meet?</b> Save your card now. Your export goes in at setup, right after.</p>
-            <div><button class="btn" id="meet-card-btn" type="button">Save my card. $0 today.</button></div>
-            <p class="cta-note"><span data-fill="charge_line">Charged once $1,000 is proven on your own numbers. Cancel online.</span> Saving your card means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
+            <p class="cta-note"><b>Said yes on the Meet?</b> Start now. Your export goes in at setup, right after.</p>
+            <div><button class="btn" id="meet-card-btn" type="button">Pay $1,000 and start</button></div>
+            <p class="cta-note"><span data-fill="charge_line">$1,000 today. Back in full if our first 30 days don&#39;t prove $1,000 on your own numbers. Cancel online.</span> Paying means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
             <p class="cta-note" id="meet-msg" role="status" hidden></p>
             <p class="cta-note" id="meet-off" role="status" hidden></p>
           </div>
@@ -253,11 +253,11 @@ html.returning #paid { display: block !important; }
       <figure class="fd-tree"><p class="fig-k" id="found-tree-k">YOUR TREE, FROM THIS FILE</p><div class="fd-tree-svg" id="found-tree"></div></figure>
       <div class="fd-ways">
         <div class="fd-way">
-          <button class="btn" id="found-card" type="button">Save my card. $0 today.</button>
-          <p class="cta-note"><span data-fill="charge_line">Charged once $1,000 is proven on your own numbers. Cancel online.</span></p>
+          <button class="btn" id="found-card" type="button">Pay $1,000 and start</button>
+          <p class="cta-note"><span data-fill="charge_line">$1,000 today. Back in full if our first 30 days don&#39;t prove $1,000 on your own numbers. Cancel online.</span></p>
           <p class="cta-note" id="found-msg" role="status" hidden></p>
           <p class="cta-note" id="found-off" role="status" hidden><b>Card payment is not switched on yet. Nothing was charged.</b> To start today, email <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p>
-          <p class="cta-note">Saving your card means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
+          <p class="cta-note">Paying means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
         </div>
         <div class="fd-way">
           <button class="btn-ghost" id="found-walk" type="button" aria-expanded="false" aria-controls="found-meet">Walk me through it</button>
@@ -352,7 +352,7 @@ html.returning #paid { display: block !important; }
         <p class="cc-title">Every call sealed before you act.</p>
         <div class="cta">
           <button class="btn btn-lg" id="pay" type="button">Start my Record <span class="arrow" aria-hidden="true">→</span></button>
-          <p class="lede" data-line><b>$1,000 a month.</b> Your card is charged once $1,000 is proven on your own numbers. Cancel online.</p>
+          <p class="lede" data-line><b>$1,000 a month.</b> $1,000 today, back in full if our first 30 days don&#39;t prove $1,000. Cancel online.</p>
         </div>
         <p class="cta-note" id="pay-terms">Paying means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
         <p class="cta-note" id="pay-msg" role="status" hidden></p>
@@ -387,7 +387,7 @@ html.returning #paid { display: block !important; }
 
       <!-- The second the card is saved: his own file, read back as where we start (lib/start.js paidModel). -->
       <div class="pw" id="paid-win" hidden>
-        <p class="pw-flag"><span class="pw-tick" aria-hidden="true">✓</span><span id="pw-flag">Card saved · $0 charged today</span></p>
+        <p class="pw-flag"><span class="pw-tick" aria-hidden="true">✓</span><span id="pw-flag">Paid · back in full if our first 30 days don&#39;t prove $1,000</span></p>
         <div class="pw-year" id="pw-year" hidden>
           <p class="pw-num"><span class="money" id="pw-year-num"></span></p>
           <p class="pw-unit" id="pw-year-unit"></p>
@@ -479,7 +479,7 @@ html.returning #paid { display: block !important; }
       <details class="fold"><summary>I already have Fresho, my accounting system and my reps.</summary><div class="fold-body"><p>Keep them. Hubris reads the invoice export your accounting system already makes.</p></div></details>
       <details class="fold"><summary>Will a price change cost me an account?</summary><div class="fold-body"><p>Sized as a range before you act, then graded on your invoices: price paid and orders, before and after.</p></div></details>
       <details class="fold"><summary>Is my invoice file safe?</summary><div class="fold-body"><p>Read in this browser. Hagen sees what it found, never the file. Kept after sign-up: encrypted, deleted when you ask.</p></div></details>
-      <details class="fold"><summary>$1,000 a month is a lot.</summary><div class="fold-body"><p>You see your numbers free first. Nothing is charged until $1,000 is proven on your own numbers.</p></div></details>
+      <details class="fold"><summary>$1,000 a month is a lot.</summary><div class="fold-body"><p>You see your numbers free first. Then $1,000 today, back in full if our first 30 days don&#39;t prove $1,000.</p></div></details>
     </div>
   </section>
 

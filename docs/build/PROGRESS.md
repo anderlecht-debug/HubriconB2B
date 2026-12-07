@@ -2,6 +2,81 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-06 · offer · Charge on the call, money back (this pull request)
+Hagen: "we need to prove the money instantly for the first client because I need the cash right now". He chose
+"charge on the call, money back" (docs/build/SPEC.md section 0.6). Stripe Checkout now runs in payment mode: the
+first $1,000 is charged when the client signs, the card is saved for the months after, and no subscription is
+made. A move is graded on the client's own files over the 30 days after it goes out (lib/agent.js
+MEASURE_AFTER_DAYS), so nothing can be proven inside 30 days of signing: the moves made in the first 30 days
+decide the first month (engine golive.month_one_proof). Unless they prove $1,000, the engine refunds it in full,
+automatically, once they are graded and by day 75 at the latest (golive.settle_month_one, the operator's hourly
+pass), and the client gets one email. Proven, monthly billing starts that day, never before day 30. After a
+refund nothing is charged until $1,000 is proven. A cancel before $1,000 is proven refunds at once; a second
+checkout is refunded in full by the webhook and its card removed. Stripe is the record of the charge and the
+refund (no migration); every refund carries the payment's own idempotency key.
+Pages, terms, the call script, the demo, the Forest and the docs say the same five terms; the home page's promise
+is "If our first 30 days don't make you $1,000, you get your $1,000 back."
+Verified: npm test and the engine suite (see the pull request); the golden path now runs the first month paid on
+  the call, its calls graded after day 30, the month kept and month two charged.
+Next: Hagen's read of the five terms and the 30-day window (HAGEN.md), then the live switch for real money.
+
+2026-12-05 · 9a · The makers are on the list (this pull request)
+The makers fill ran on GitHub Actions (run 47561700613, five hours, no failed source, no network stop) and
+added 690 leads in 15 metros (Houston 329, Dallas-Fort Worth 215, Austin 85, San Antonio 32, the rest under 10);
+its permits are read part of the way, so the nightly goes on from its cursors. The owner and public-company
+passes then ran on the new rows (two more owners, each read by eye; no public company). The list to call is
+2,247 leads (1,564 wholesalers, 683 makers), 358 with the owner's name: about seven and a half days at 300 a
+day. Hagen has it as a folder by email (outside git).
+Next: the nightly from main reads with the old owner reader until the build branch is merged to main.
+
+2026-12-05 · 9a fix · Public companies are off the list (#141)
+Checking the owners turned up Motorola Solutions as a qualified maker: the giants list names businesses by hand
+and cannot know every one. A public company answers to shareholders, not an owner who picks up, so a business
+whose own site prints a stock ticker ("NYSE: MSI") or has an investor relations page is now out, "a public
+company". A ticker in a person's history ("She worked with Computer Science Corporation (NYSE:CSC)") and a
+title's "Investor Relations and Corporate Development" do not count.
+Verified: tests/test_leads.py 109 pass; read-only over the list's 2,229 qualified leads with a website, 12
+  matched and 11 are public companies or owned by one (Motorola Solutions, Yeti, Perma-Pipe, a business bought
+  by Amphenol, one owned by Illinois Tool Works, ...); the twelfth, a bio, is what the history rule now leaves on.
+Also: the owner backfill (#139, #140) wrote 73 owners, read by eye, onto leads that had none; three it found
+  were left off by hand (a founder the page remembers, a division's president, and Motorola's chief executive).
+
+2026-12-05 · 9a fix · The owner reader, checked against every lead (#140)
+A dry run of #139's reader over all 1,917 qualified leads with a website and no owner, nothing written, found 80
+names, and each was read by eye against the line it came from. What it got wrong is now a rule:
+- half of a title ("Melissa Curtis Vice President" is never "Curtis Vice"), a template's "Antonio Antonio";
+- a customer's testimonial ("Paula Mele – Owner at Paula Mele Design", a name after a closing quote, a title
+  followed by another company's name);
+- an investor ("an investment organization owned by Roy P. Disney": "owned by" counts after "is" or as a
+  heading); a company the lead bought ("J&E Aerospace, founded in 1997 by Randy Cairns" after "acquired");
+- a name that may be a couple's or end in a middle name ("Billy Bob and Lisa McAdams", "John Tony Corrales") is
+  left off; "Our Founder" beside a year before 1990 is history; a name the page remembers ("passed away" after
+  it, "the late" before it) is never asked for;
+- a zero-width character hid a name before a title; "let's chat. John Clay Wolfe - CEO" keeps John;
+- blog, news and shop pages are never read, and a link's words count only when they are a menu's few: one site
+  spent its four pages on posts about "procurement teams" and "the people next door".
+Verified: tests/test_leads.py 103 pass (each new case a line a real site printed); after the fixes a dry run
+  found 76 owners in 1,917 leads, each read by eye; 73 are on the list (the entry above).
+
+2026-12-05 · 9a · More owners by name (#139)
+Only 184 of the 1,568 leads named an owner for the caller to ask for. A site that names its owner usually does
+it on a team, leadership or history page, beside a title the reader did not know, or in a sentence ("owned and
+operated by Darrell Hartman"). The reader (leads/website.py) now:
+- reads the home page and up to four of its own about, contact, team, leadership, history, people or staff
+  pages (two before);
+- takes a name beside Owner, Co-Owner, Owner/Operator, Founder, Co-Founder, President, CEO, Proprietor or
+  Managing Partner, with a comma, dash, bar, colon or nothing between; after "owned by", "owned and operated
+  by" or "operated by"; after "Meet ..., the founder"; and a founder only when the business was founded in
+  1990 or later and no "Sr." or "II" follows the name ("founded in 1968 by William Williamson" is history);
+- keeps a middle name's surname ("Miguel Francisco Badamasi") and a "Van" or "De" ("Mary Van Tol");
+- leaves a name off when it is a manager's, a vice president's, a division's president ("President of
+  OralID"), the next person's in a list ("Arami Gates Founder & CEO Anna Hernandez General Manager"), a rescue
+  dog's ("Meet Leroy"), a son's ("Bill Jr") or a business's ("George Construction").
+Verified: tests/test_leads.py 80 pass (each new case is a line a real site printed); read-only, on 300 sites
+  it was not tuned on (leads with a website and no owner), 15 get a name and all 15 are the right person.
+Next: the leads already on the list get the same read (only rows with no owner), then the nightly from main
+  once Hagen merges.
+
 2026-12-05 · 9a fix · A night that loses the network loses nothing (this pull request)
 The first production fill of the makers read Dallas-Fort Worth for four and a half hours, then failed on one
 lookup of the database's address as it wrote (the PC had lost its network), and the night was gone. Nothing

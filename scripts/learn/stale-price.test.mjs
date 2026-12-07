@@ -108,7 +108,7 @@ test("Henderson Supply runs through every lesson, and every figure says it is in
   for (const [w] of page.matchAll(/<div class="worked">[\s\S]*?<\/div>/g)) assert.match(w, /<p class="source">An invented example/);
   // no dollar figure or percentage of the example is typed: each is a fill (the generic check answers aside)
   const prose = text(page.replace(/<div class="check">[\s\S]*?<\/div>/g, "").replace(/<(\w+)\b[^>]*\bdata-fill="[^"]*"[^>]*>[^<]*<\/\1>/g, "FILL").replace(/<svg[\s\S]*?<\/svg>/g, ""));
-  for (const [m] of prose.matchAll(/\$\d[\d,]*(?:\.\d+)?/g)) assert.equal(m, "$1,000", `${m} is typed; it must be a fill`);
+  for (const [m] of prose.matchAll(/\$\d(?:[\d,]*\d)?(?:\.\d+)?/g)) assert.equal(m, "$1,000", `${m} is typed; it must be a fill`);
   for (const [m] of prose.matchAll(/\d[\d.]*%/g)) assert.fail(`${m} is typed; it must be a fill`);
   // the charts draw the account's price in ink and the gap in blue, and nothing in red or green
   const svgs = [...page.matchAll(/<svg class="chart price"[\s\S]*?<\/svg>/g)].map(([s]) => s);

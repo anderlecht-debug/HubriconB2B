@@ -2,6 +2,16 @@
 
 Read this before any task. It is the brief every agent on the team shares.
 
+## Amended by the founder, 2026-12-06
+
+Hagen: "we need to prove the money instantly for the first client because I need the cash right
+now". The first month's fee is now charged when the client signs, not once the fee is proven. Each
+move Hubris makes is graded on the client's own numbers over the thirty days after it goes out, so
+the moves made in the first thirty days decide the first month: if they do not prove the fee, it is
+refunded in full, automatically, once they are graded and by day seventy-five at the latest; once the
+fee is proven, monthly billing starts that day, never before day thirty; after a refund nothing more
+is charged until the fee is proven. The five terms are in `docs/build/SPEC.md` section 0.6.
+
 ## Amended by the founder, 2026-12-02
 
 This section is newer than everything below it. The founder's master build plan is

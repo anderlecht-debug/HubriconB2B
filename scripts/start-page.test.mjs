@@ -36,7 +36,8 @@ const sections = [...page.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section>/g)].
 }));
 const band = (name) => sections.find((s) => s.band === name);
 const [beforePay, afterPay] = js.split("// ---- after payment ----");
-const PAY_LINE = "$1,000 a month. Your card is charged once $1,000 is proven on your own numbers. Cancel online.";
+const PAY_LINE = "$1,000 a month. $1,000 today, back in full if our first 30 days don't prove $1,000. Cancel online.";
+const html = (s) => s.replace(/'/g, "&#39;");
 const TUNE_UP = { jobs: [{ name: "A/C tune-up", price: "89", perMonth: "120" }, { name: "Service call", price: "79", perMonth: "60" }], share: "60" };
 
 function filesFrom(...names) {
@@ -84,10 +85,10 @@ test("each state: a headline of at most 8 words, at most two short lines, one bu
       assert.match(afterPay, /for \(const id of \["paid-upload", "paid-amazon", "paid-open", "paid-next"\]\) \$\(id\)\.hidden = true;[\s\S]*?setLine\("paid-carry", carrySaid\(carry\)\);\s*\$\("paid-tree"\)\.hidden = false;\s*return;/);
       assert.equal((afterPay.match(/\$\("paid-tree"\)\.hidden = false;/g) || []).length, 1);
     } else if (s.band === "found") {
-      // section 14.2's two ways forward: "Save my card" the one solid button, "Walk me through it" the ghost
+      // section 14.2's two ways forward: "Pay $1,000 and start" the one solid button, "Walk me through it" the ghost
       // beside it, and the booking's own button inside the walk-through, hidden until it is asked for
       assert.equal(buttons, 3);
-      assert.match(s.body, /<button class="btn" id="found-card" type="button">Save my card\. \$0 today\.<\/button>/);
+      assert.match(s.body, /<button class="btn" id="found-card" type="button">Pay \$1,000 and start<\/button>/);
       assert.match(s.body, /<button class="btn-ghost" id="found-walk" type="button"/);
       assert.match(s.body, /<form class="fd-meet" id="found-meet" hidden[\s\S]*id="found-book"/);
     } else {
@@ -185,7 +186,7 @@ test("State B: what the file shows beside the button; the button, the payment li
   assert.match(b, /<h2 id="numbers-head">Here's what your bank file shows\.<\/h2>/);
   assert.match(b, /<p class="lede" id="numbers-line" data-line>Every figure below is from your file, read in this browser\.<\/p>/);
   assert.match(b, /<button class="btn btn-lg" id="pay" type="button">Start my Record <span class="arrow" aria-hidden="true">→<\/span><\/button>/);
-  assert.ok(b.includes(`<p class="lede" data-line><b>$1,000 a month.</b> ${PAY_LINE.replace("$1,000 a month. ", "")}</p>`), "the payment line, word for word");
+  assert.ok(b.includes(`<p class="lede" data-line><b>$1,000 a month.</b> ${html(PAY_LINE.replace("$1,000 a month. ", ""))}</p>`), "the payment line, word for word");
   for (const id of ["bank", "invoices", "reading", "calls"]) assert.ok(b.indexOf(`id="${id}"`) > 0 && b.indexOf(`id="${id}"`) < b.indexOf('id="pay"'), `${id}: the numbers come first, the button beside them`);
   assert.match(b, /<h3>The calls we'd make first<\/h3>/);
   assert.match(b, /Each call is sealed before you act\. Every move is yours to make\./);
@@ -198,7 +199,7 @@ test("State B: what the file shows beside the button; the button, the payment li
   assert.match(b, /Card checkout is run by Stripe\./);
 });
 
-test("nothing untrue: no client count, no refund, no guarantee, no clock, no scarcity", () => {
+test("nothing untrue: no client count, no guarantee, no clock, no scarcity; money back only as the term says it", () => {
   for (const [name, src] of [["start.html", page], ["assets/start.js", js], ["lib/start.js", read("lib/start.js")], ["lib/bank.js", read("lib/bank.js")]]) {
     assert.doesNotMatch(src, /refund|guarantee|Proven or Void|money.back|risk.free|24 hours|within \d+ (hours|days)|spots? left|countdown|limited offer|testimonial/i, `${name} promises nothing it cannot keep`);
     if (name !== "start.html") assert.doesNotMatch(src, /type="checkbox"|type="email"|type="tel"|type="password"/, `${name} adds no consent box and no typed identity`);
@@ -211,6 +212,11 @@ test("nothing untrue: no client count, no refund, no guarantee, no clock, no sca
   assert.doesNotMatch(offered, /QuickBooks|Jobber|Housecall|ServiceTitan|invoicing export|\bPDF\b|\bOFX\b|\bQFX\b/i);
   // "proven" only as the charge term (when the card is charged), never as a claimed result
   assert.doesNotMatch(page.replace(/(once|until) \$1,000 is proven/g, ""), /Paid on proof|proven/i);
+  // the money back is said one way, the term's (lib/checkout.js, engine golive.settle_month_one): the first 30 days'
+  // moves, graded on their own numbers, and never as a refund promised for anything else
+  const back = [...text(page).matchAll(/[^.]*\bback in full\b[^.]*\./gi)].map(([s]) => s.trim());
+  assert.ok(back.length >= 3, back.join(" | "));
+  for (const s of back) assert.match(s, /back in full,? if our first 30 days don&#39;t prove \$1,000/i, s);
 });
 
 test("the only things typed are a store's cost share, the number to text and the walk-through; Stripe collects the card's email", () => {
@@ -391,7 +397,7 @@ test("the checkout contract, built to exactly", () => {
   assert.ok(band("numbers").body.includes(`<b>${checkout.NOT_SWITCHED_ON}</b>`));
   assert.match(band("numbers").body, /email <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>/);
   assert.match(beforePay, /if \(res\.status === 503\) \{\s*btn\.hidden = true;\s*\$\(off\)\.hidden = false;/);
-  // the pay button and the invoice result's "Save my card" open the same card page
+  // the pay button and the invoice result's "Pay $1,000 and start" open the same card page
   assert.match(beforePay, /pay\.addEventListener\("click", \(\) => checkout\(pay, \{ msg: "pay-msg", off: "pay-off" \}\)\);/);
   assert.match(beforePay, /\$\("found-card"\)\.addEventListener\("click", \(\) => checkout\(\$\("found-card"\), \{ msg: "found-msg", off: "found-off" \}\)\);/);
   assert.ok(band("found").body.includes(`<b>${checkout.NOT_SWITCHED_ON}</b>`));
@@ -405,9 +411,11 @@ test("the checkout contract, built to exactly", () => {
   assert.equal(checkout.parsePlatform("tree").platform, "any");
   assert.equal(checkout.parsePlatform("bank").platform, "any");
   assert.equal(checkout.parsePlatform("prices").platform, "any");
-  // a distributor's card is saved: one button to the owner app, the three steps of setup, and no file asked for here
-  assert.match(afterPay, /if \(route === "tree"\) \{[\s\S]*?\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidTree;\s*setLine\("paid-line-1", "\$0 charged today\. Your card is charged once \$1,000 is proven on your own numbers\."\);[\s\S]*?return;\s*\}\s*\$\("paid-open"\)\.href/);
-  assert.equal(start.HEADLINES.paidTree, "Card saved. Now set up your tree.");
+  // a distributor paid: one button to the owner app, the three steps of setup, and no file asked for here; the
+  // first month's line, and for a setup session from 2 to 6 Dec 2026 (nothing charged) the line it was saved under
+  assert.match(afterPay, /if \(route === "tree"\) \{[\s\S]*?\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidTree;\s*setLine\("paid-line-1", answer\.charged === false \? "Nothing was charged\. Your card is charged once \$1,000 is proven on your own numbers\." : start\.PAID_LINE\);[\s\S]*?return;\s*\}\s*\$\("paid-open"\)\.href/);
+  assert.equal(start.HEADLINES.paidTree, "You're in. Now set up your tree.");
+  assert.equal(start.PAID_LINE, "$1,000 paid today. Back in full if our first 30 days don't prove $1,000 on your own numbers.");
   const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<\/div>\s*<div class="sp-c" id="paid-upload" hidden>/)[0];
   assert.match(tree, /<a class="btn btn-lg" id="paid-app" href="\/app">Set up my tree <span class="arrow" aria-hidden="true">→<\/span><\/a>/);
   assert.deepEqual([...tree.matchAll(/<li><b>([^<]+)<\/b>/g)].map(([, k]) => k), ["01 Your sales.", "02 Your bank.", "03 Your rules."], "setup's three panels, in the app's order");
@@ -427,7 +435,7 @@ test("the checkout contract, built to exactly", () => {
   // no link carries a sitting: the button's address is the app's own, in the page and in the script
   assert.doesNotMatch(js, /#sitting|paid-app"\)\.href/);
   // the business made a moment before this page asked (Stripe's own message), its note not yet written: asked once more
-  assert.match(afterPay, /const askingAgain = own && !given && !again && answer\.charged === false && answer\.waiting === true && Date\.now\(\) - savedAt < 5 \* 60 \* 1000;\s*if \(askingAgain\) setTimeout\(\(\) => checkPayment\(id, "paid", \{ again: true \}\), 1500\);/);
+  assert.match(afterPay, /const askingAgain = own && !given && !again && answer\.waiting === true && Date\.now\(\) - savedAt < 5 \* 60 \* 1000;\s*if \(askingAgain\) setTimeout\(\(\) => checkPayment\(id, "paid", \{ again: true \}\), 1500\);/);
   assert.match(tree, /<p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout\. The sign-in link comes to your inbox\.<\/p>/);
   // the upload link is given to the card page that made the business; without one, no button here leads to an upload page
   assert.match(afterPay, /\$\("paid-open"\)\.hidden = !answer\.upload_url;\s*\$\("paid-upload"\)\.hidden = true;/);
@@ -453,12 +461,12 @@ test("the checkout contract, built to exactly", () => {
   assert.doesNotMatch(beforePay.match(/async function leftCardPage\(\) \{[\s\S]*?\n\}/)[0], /HEADLINES\.open|No charge/);
   assert.match(band("not-paid").body, /<h2 id="np-head">Your numbers are still here\.<\/h2>/);
   assert.match(beforePay, /restored \? start\.HEADLINES\.stillHere/);
-  // card saved: the files, on the token the server handed back; the address bar cleaned
+  // paid: the files, on the token the server handed back; the address bar cleaned
   assert.match(afterPay, /token = answer\.upload_token \|\| new URL\(answer\.upload_url\)\.searchParams\.get\("t"\)/);
   assert.match(afterPay, /answer\.email/);
   assert.match(afterPay, /if \(kept && params\.has\("session_id"\)\) history\.replaceState\(null, "", location\.pathname\);/);
   assert.match(afterPay, /report_type: type/);
-  assert.match(afterPay, /\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidBank;\s*setLine\("paid-line-1", "Send your file now\. Your card is charged once \$1,000 is proven on your own numbers\."\);/);
+  assert.match(afterPay, /\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidBank;\s*setLine\("paid-line-1", answer\.charged === false \? "Send your file now\. Your card is charged once \$1,000 is proven on your own numbers\." : `Send your file now\. \$\{start\.PAID_LINE\}`\);/);
   assert.match(band("paid").body, /<h3>What happens next<\/h3>/);
   // after payment a dropped file IS sent, so the zone stops saying it is not
   assert.match(afterPay, /zone\("A \.csv file\. A file dropped here is sent to your own Hubricon upload\."\);/);
@@ -754,12 +762,12 @@ test("BRAND.md records /start's button and its one-page rule, dated", () => {
   assert.match(brand, /no calendar/i);
 });
 
-test("a Meet's own link: the card can be saved on the first screen, before a file; every other visit never sees it", () => {
+test("a Meet's own link: the first month can be paid on the first screen, before a file; every other visit never sees it", () => {
   const a = band("arrive").body;
   // in the page but hidden, so a visitor from the site or an ad sees the drop box alone
   assert.match(a, /<div class="sp-consent" id="meet-card" hidden>/);
-  assert.match(a, /<button class="btn" id="meet-card-btn" type="button">Save my card\. \$0 today\.<\/button>/);
-  assert.match(a, /id="meet-card" hidden>[\s\S]*?<b>Said yes on the Meet\?<\/b> Save your card now\. Your export goes in at setup, right after\./);
+  assert.match(a, /<button class="btn" id="meet-card-btn" type="button">Pay \$1,000 and start<\/button>/);
+  assert.match(a, /id="meet-card" hidden>[\s\S]*?<b>Said yes on the Meet\?<\/b> Start now\. Your export goes in at setup, right after\./);
   // the same terms and the same price line as the invoice result's button, before any card
   assert.match(a, /id="meet-card" hidden>[\s\S]*?data-fill="charge_line"[\s\S]*?<a href="\/terms#card-plan" target="_blank" rel="noopener">terms<\/a>/);
   // shown only when the address carries a Meet's token, and it asks for a distributor's card page
@@ -801,7 +809,7 @@ test("what goes out on repeat: the recurring charges a call can act on plus card
   assert.equal(late.upcoming[0].date, "2026-02-28");
 });
 
-test("the card-saved screen: his own reading as where we start, $0 today, and charged once $1,000 is proven", () => {
+test("the paid screen: his own reading as where we start, $1,000 paid today, and back in full unless the first 30 days prove it", () => {
   const offer = JSON.parse(read("data/offer.json"));
   assert.equal(start.FEE_MONTHLY_USD, offer.monthly_fee_usd, "the fee is data/offer.json's");
   assert.equal(checkout.MONTHLY_FEE_USD, start.FEE_MONTHLY_USD, "and the checkout's");
@@ -810,11 +818,12 @@ test("the card-saved screen: his own reading as where we start, $0 today, and ch
   const w = start.paidModel({ bank: bankOf("MADE-UP-chase-checking.csv"), today: new Date(savedAt) });
   assert.equal(w.head, start.HEADLINES.paidCall);
   assert.ok(wordCount(w.head) <= 8);
-  assert.equal(w.flag, "Card saved · $0 charged today", "checkout saves the card and charges nothing");
-  assert.deepEqual(w.rail.map((r) => r.k), ["Card saved", "Send your file", "Your first sealed call", "Charged once $1,000 is proven"]);
+  assert.equal(w.flag, "Paid · back in full if our first 30 days don't prove $1,000", "checkout charges the first month");
+  assert.deepEqual(w.rail.map((r) => r.k), ["Paid", "Send your file", "Your first sealed call", "Kept once $1,000 is proven"]);
+  assert.equal(w.rail[0].v, start.PAID_LINE);
   assert.match(w.rail[2].v, /A call alone charges nothing\.$/);
-  assert.match(w.rail[3].v, /Then \$1,000 a month\.$/);
-  assert.ok(!("dueOn" in w) && !("noCall" in w), "no deadline: the card waits for $1,000 proven");
+  assert.match(w.rail[3].v, /Proven, it's \$1,000 a month from then\.$/);
+  assert.ok(!("dueOn" in w) && !("noCall" in w), "no date printed: the first 30 days' calls decide it once graded");
   assert.equal(w.year.figure, "$46,166", "the year leads: it is more than a year of the fee");
   assert.match(w.year.sub, /From your file\./);
   assert.equal(w.first.what, "Lone Star Fleet Ins · $612 → $668");
@@ -825,8 +834,8 @@ test("the card-saved screen: his own reading as where we start, $0 today, and ch
   assert.equal(small.year, null);
   // nothing kept, nothing invented
   assert.equal(start.paidModel({}), null);
-  // the page never prints a guarantee, a refund or a result here (the charge rule is a term, not a result)
-  const all = JSON.stringify(w).replace(start.CHARGED_ONCE, "");
+  // the page never prints a guarantee, a refund or a result here (the money back and the charge are terms, not results)
+  const all = JSON.stringify(w).replace(start.KEPT_ONCE, "").replace("Proven, it's $1,000 a month from then.", "");
   for (const bad of [/guarantee/i, /refund/i, /proven/i, /you will save/i]) assert.doesNotMatch(all, bad);
 });
 

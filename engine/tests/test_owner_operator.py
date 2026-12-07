@@ -189,7 +189,7 @@ def test_go_live_charges_an_owner_operator_once_a_thousand_is_proven_on_their_fi
     db = _golive_db([_owner()], seals=[_seal_row()], moves=[_move()])
     p = operator.Pass(db, send=True, dry=False)
     p.golive()
-    assert db.rows("clients")[0]["status"] == "pending" and fake.calls == [] and p.notes == []
+    assert db.rows("clients")[0]["status"] == "pending" and fake.writes() == [] and p.notes == []
     db.rows("directives")[0].update(measured_impact_usd=1000, measured_at=_iso(NOW - timedelta(hours=1)),
                                     attribution="direct")
     p = operator.Pass(db, send=True, dry=False)
