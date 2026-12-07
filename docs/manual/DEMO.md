@@ -32,8 +32,8 @@ you and from their own file; the ones printed here are the sample's.
 | 4 | The reveal, 2 of 3 | | The camera glides to a frayed branch; the yearly range appears in the blue band | "And that's the bonus. From the file you sent: $X to $Y a year in accounts slipping and money left on the table." |
 | 5 | The reveal, 3 of 3 | | The "Connect your LLM" panel | "And if you or your team use AI, it can build anything you want on top of this." |
 | 6 | The cost of waiting | One line | One sentence, alone on the page | "Each week these accounts stay quiet, about $N in orders doesn't come back." |
-| 7 | Proof and guarantee | 3 min | One rosette, drawn large | "Every call is sealed before it goes out, and graded after on your own invoices. You pay nothing until we've made you your first $1,000. Leave any time, and take everything with you." |
-| 8 | The close | 3 min | The setup screen with their name in the welcome | "Let's set it up now. We save your card at $0, and nothing is charged until the first $1,000 is proven." |
+| 7 | Proof and money back | 3 min | One rosette, drawn large | "Every call is sealed before it goes out, and graded on your own invoices over the 30 days after it. If the calls of our first 30 days don't make you $1,000, you get your $1,000 back. Leave any time, and take everything with you." |
+| 8 | The close | 3 min | The setup screen with their name in the welcome | "Let's set it up now. It's $1,000 a month. The first $1,000 is charged today. If the moves Hubris makes in your first 30 days don't prove $1,000 on your own numbers, you get the $1,000 back, automatically. You don't have to ask." |
 
 ---
 
@@ -268,7 +268,7 @@ the plain version: "Every week an account stays quiet, its orders don't come bac
 **You do:** read it once and stop talking. This is the only urgency in the whole Meet, and
 it is true, so it needs no help. The clock reads "One line." for the same reason.
 
-### Screen 7. Proof and guarantee (3 minutes)
+### Screen 7. Proof and money back (3 minutes)
 
 ![Screen 7: one rosette, drawn large](../review/forest-desktop-demo-rosette.png)
 
@@ -277,9 +277,9 @@ it is true, so it needs no help. The clock reads "One line." for the same reason
 reminder to Acme Foods, with its usual order attached. When a call lands, its rosette gains
 the blue thread."
 
-**The presenter says:** "Every call is sealed before it goes out, and graded after on your
-own invoices. You pay nothing until we've made you your first $1,000. Leave any time, and
-take everything with you."
+**The presenter says:** "Every call is sealed before it goes out, and graded on your own
+invoices over the 30 days after it. If the calls of our first 30 days don't make you $1,000, you
+get your $1,000 back. Leave any time, and take everything with you."
 
 **You do:** explain the rosette in two sentences. "Before Hubris does anything, it writes
 down what it expects the move to earn, and locks it. A month later it checks your own
@@ -297,8 +297,9 @@ result. The caption says "when a call lands", and so do you.
 three panels (01 Your sales, 02 Your bank, 03 Your rules) and a seedling where their tree
 will grow.
 
-**The presenter says:** "Let's set it up now. We save your card at $0, and nothing is
-charged until the first $1,000 is proven."
+**The presenter says:** "Let's set it up now. It's $1,000 a month. The first $1,000 is
+charged today. If the moves Hubris makes in your first 30 days don't prove $1,000 on your own
+numbers, you get the $1,000 back, automatically. You don't have to ask."
 
 **You do:** ask the closing question from Part 8 of the manual, find every step between them
 and yes, then say the line and be quiet. When they say yes, the work moves to their own
@@ -311,17 +312,20 @@ Forest's learning room." Do it before you close the tab, whatever they decided.
 
 ## 6. The real close, on their screen
 
-The demo's last screen is a picture of setup. The card is saved on the prospect's own
-device, by the prospect, while you stay on the Meet. This is what the software does today.
+The demo's last screen is a picture of setup. The first $1,000 is paid on the prospect's
+own device, by the prospect, while you stay on the Meet. This is what the software does
+today.
 
 1. They open **the link you texted**. It is hubricon.com/start with this Meet tied to it.
-2. They press **"Save my card. $0 today."** Opened from the Meet's link, the first screen
+2. They press **"Pay $1,000 and start"**. Opened from the Meet's link, the first screen
    has the button under "Said yes on the Meet?", so no file is needed first. If they have
    already dropped their export, the same button sits under their numbers.
-3. Stripe's page takes their email and their card. Nothing is charged. They come back to
-   Hubricon, which says "Card saved. Now set up your tree." and "$0 charged today."
+3. Stripe's page takes their email and their card, charges the first $1,000 and keeps the
+   card for the months after. They come back to Hubricon, which says "You're in. Now set up
+   your tree." and "$1,000 paid today. Back in full if our first 30 days don't prove $1,000
+   on your own numbers."
 4. They press **"Set up my tree →"**. Setup opens at once, in the same browser: no sign-in,
-   no trip to their inbox. When they pressed "Save my card" under their own numbers, the
+   no trip to their inbox. When they paid under their own numbers, the
    line under the button names their export ("invoices.csv goes with you…"), and pressing
    the button sends it.
 5. Setup is one screen: **01 Your sales** (the export, the only file required, already read
@@ -331,24 +335,24 @@ device, by the prospect, while you stay on the Meet. This is what the software d
 
 ![Setup with all three panels done and "Open my tree" ready, as the sample shows it](../review/owner-desktop-setup-done.png)
 
-![The card-saved screen: one button to setup, and under it the export that goes with them](../review/close-walk-1-card-saved.png)
+![The paid screen: one button to setup, and under it the export that goes with them](../review/close-walk-1-card-saved.png)
 
 **Five things to know before your first Meet.**
 
 - **Send the Meet's own link, not the bare address.** Only the link from the booked panel
   shows the card button before a file. On plain hubricon.com/start the button appears once
   an export has been read. If you did not text them, paste the link into the Meet's chat.
-- **The export goes in once, when the card is saved under their numbers.** If they dropped
-  their export on the link and pressed "Save my card" on that same screen, the card-saved
+- **The export goes in once, when they pay under their numbers.** If they dropped
+  their export on the link and pressed "Pay $1,000 and start" on that same screen, the paid
   page says "invoices.csv goes with you" under the button, pressing "Set up my tree" sends
-  it, and 01 Your sales is already read when setup opens. If they saved the card from the
+  it, and 01 Your sales is already read when setup opens. If they paid from the
   first screen with no file on it, or closed the page between the drop and the card, that
   line is not there and setup asks for the export in 01 Your sales. So when they have the
-  file, have them drop it first and save the card under their numbers.
-- **Straight into setup lasts two hours, in the browser that saved the card.** The
-  card-saved page leaves that browser a pass into setup, good for two hours from the moment
-  Stripe's card page opened. It works only there: the browser they pressed "Save my card"
-  in, back from Stripe in the same one. It covers setup and looking at the tree. Anything
+  file, have them drop it first and pay under their numbers.
+- **Straight into setup lasts two hours, in the browser that paid.** The
+  paid page leaves that browser a pass into setup, good for two hours from the moment
+  Stripe's card page opened. It works only there: the browser they pressed "Pay $1,000
+  and start" in, back from Stripe in the same one. It covers setup and looking at the tree. Anything
   that outlasts the Meet (alerts on a device, a key for their LLM, a change to the plan, a
   download of the Record, a buyer's ordering link, a booking, a yes to a move) asks for
   their own sign-in first: they type their email and a link comes to their inbox. The pass
@@ -379,7 +383,7 @@ device, by the prospect, while you stay on the Meet. This is what the software d
 
 | What happens | What you do |
 |---|---|
-| They never dropped a file | Run screens 1 to 3 as written. On screen 4 say it is the sample and ask for the export on the spot. If they cannot get it now, close on the replaced cost alone: the Meet's link lets them save the card without a file, and their export goes in at setup when they have it. The tree opens once it does. |
+| They never dropped a file | Run screens 1 to 3 as written. On screen 4 say it is the sample and ask for the export on the spot. If they cannot get it now, close on the replaced cost alone: the Meet's link lets them pay without a file, and their export goes in at setup when they have it. The tree opens once it does. |
 | The middle of their range is under $12,000 a year | The page has already told them "Your accounts look healthy. I'll check back in a quarter." Agree with it. Their accounts are in good shape, and the only saving on the table is the replaced cost on screen 3. Say so and let them decide. |
 | They pay for no tool and nobody types orders | Screen 3 has nothing to show. Go from discovery to screen 4 and let their file carry the Meet. |
 | They want to see more of the app | On screens 1 to 3 the rail at the left is live: Calls, Verdict, Audience, Wiring open as the sample's rooms, with every button switched off. Click Tapestry to come back before you press the arrow, because the arrow moves the step but the room stays on screen. |

@@ -221,7 +221,8 @@ def test_the_exit_clock_of_a_cancelled_card_client_closes_with_the_letter(monkey
     assert len(sent) == 1
     closed = [r for r in db.rows("data_requests") if r["kind"] == "exit"][0]
     assert closed["closed_at"] and closed["outcome"] == selfserve.EXIT_OUTCOME
-    assert "nothing voided or refunded" in closed["outcome"]
+    # a first month may have come back under the money-back promise, so the outcome never says nothing was refunded
+    assert "nothing voided" in closed["outcome"] and "refunded" not in closed["outcome"]
 
 
 def test_the_exit_letter_reads_true_with_a_stored_export_and_with_none():

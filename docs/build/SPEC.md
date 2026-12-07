@@ -109,15 +109,29 @@ Hagen dictated these by voice. Quote only the words given here, and never invent
 
 **What is not replaced.** The honesty rules, client data staying out of git, one client's data never advising another, and the rule that nothing is sent, spent, merged to `main` or changed in production without Hagen's yes. None of those conflicts with anything decided on 2 December.
 
+### 0.6 Amended by the founder, 2026-12-06: charge on the call, money back
+
+Hagen, 6 December 2026: "we need to prove the money instantly for the first client because I need the cash right now". Offered three ways, he chose "Charge on the call, money back". Where this document said the card is saved at $0 and charged once $1,000 is proven, this replaces it:
+
+1. $1,000 is charged to the card when the client signs, on the Meet's link or on `/start`.
+2. Each move Hubris makes is graded on the client's own numbers over the 30 days after it goes out. If the moves made in the client's first 30 days don't prove $1,000, the $1,000 is refunded in full, automatically, once they are graded, and by day 75 at the latest: nothing to ask for. An email says so.
+3. Once $1,000 is proven, it is $1,000 a month from that day (never before day 30).
+4. After a refund, nothing more is charged until $1,000 is proven on their own numbers; then $1,000 a month from that day.
+5. Cancel online any time. Cancel before $1,000 is proven and the $1,000 comes back in full, within a day. After it is proven, cancelling stops the next charge, and the paid month runs to its end.
+
+Why the first 30 days' moves, and not 30 days to prove it: a move is graded over the 30 days after it (lib/agent.js `MEASURE_AFTER_DAYS`), so nothing can be proven inside 30 days of signing; the first 30 days' moves decide the first month. Day 75 is the last of them going out a day after day 30, its 30 days, and 14 days for the files that grade it (`golive.py` `MONEY_BACK_LAST_DAY`). (Amended 7 December 2026: the first version of these terms said "proven within 30 days of signing", which no call could meet.)
+
+The home page's promise becomes "If our first 30 days don't make you $1,000, you get your $1,000 back." and the charge line "$1,000 today. Back in full if our first 30 days don't prove $1,000 on your own numbers. Cancel online." (both from `data/offer.json`). The sections below are amended in place and marked "(amended 2026-12-06, section 0.6)"; the rules they replaced are named there. What does not change: the $1,000 a month, the four kinds of proven dollars (section 7.7), and TEST_MODE staying on until Hagen flips it.
+
 ## 1. Mission and context
 
 You are building the product behind Hubricon, a one-person company. Come back to this section whenever you have to judge a trade-off.
 
 **The founder.** Hagen Simmons, Dallas, trained in applied mathematics. No capital, no clients yet, no team. He will spend his days making 300 cold calls to wholesale distributors, so he is on the phone while you build. That is why this document asks you to decide and keep moving instead of stopping to ask.
 
-**The company.** Hubricon is infrastructure, not software: the system a distributor's business runs on. Its engine is called Hubris. The pitch, word for word: "We find the money you're losing and build the system that keeps it. You pay nothing until we've made you $1,000."
+**The company.** Hubricon is infrastructure, not software: the system a distributor's business runs on. Its engine is called Hubris. The pitch, word for word: "We find the money you're losing and build the system that keeps it. If our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6; it was "You pay nothing until we've made you $1,000.")
 
-**The chain everything serves.** A lead appears on Hagen's caller dashboard. He calls. A good call ends in a same-day Google Meet. The demo shows the prospect their own money. A yes ends with a card saved at $0 and setup finished on the call. Hubris proves the first $1,000. The card is charged $1,000 a month. The client's buyers order through Hubricon, and the client never wants to leave. A feature that does not move someone along this chain waits (section 4).
+**The chain everything serves.** A lead appears on Hagen's caller dashboard. He calls. A good call ends in a same-day Google Meet. The demo shows the prospect their own money. A yes ends with $1,000 charged and setup finished on the call (amended 2026-12-06, section 0.6). The moves Hubris makes in the first 30 days prove $1,000, or the $1,000 goes back. The card is charged $1,000 a month. The client's buyers order through Hubricon, and the client never wants to leave. A feature that does not move someone along this chain waits (section 4).
 
 **What matters most, in this order.**
 
@@ -252,7 +266,7 @@ Going live is one switch, and only Hagen flips it. Leave `TEST_MODE` on. This ma
 - Access to create Google Meet invites on his calendar.
 - DNS records so Resend can send from a subdomain per client.
 - His call sheet, if it is on no branch.
-- A lawyer's check, before the live switch, of the changed card plan in `terms.html` (charged once $1,000 is proven), the data agreement, and the consent wording. `docs/offer/legal-review.md` holds the earlier review.
+- A lawyer's check, before the live switch, of the changed card plan in `terms.html` (the first $1,000 charged at signing and refunded in full if the moves of the first 30 days don't prove $1,000, section 0.6), the data agreement, and the consent wording. `docs/offer/legal-review.md` holds the earlier review.
 
 ## 4. Standing rules for every task
 
@@ -304,7 +318,7 @@ You need this to make good decisions. None of it is a task by itself.
 2. **Attack.** Save slipping accounts, win back lapsed ones, cross-sell.
 3. **Defense.** Fix stale pricing and the other leaks in section 7.
 
-**Price.** $1,000 a month by card. The card is saved at $0 on the call, with a signed agreement. Nothing is charged until Hubris has proven the client's first $1,000. Then Stripe charges automatically, every month. There are no refunds, because the charge only follows money already made.
+**Price.** $1,000 a month by card (amended 2026-12-06, section 0.6). The first $1,000 is charged on the call, with a signed agreement, and the card is saved. Each move is graded on the client's own numbers over the 30 days after it. If the moves made in the first 30 days don't prove $1,000, the $1,000 is refunded in full, automatically, once they are graded and by day 75 at the latest, and nothing more is charged until $1,000 is proven. Once $1,000 is proven, Stripe charges $1,000 that day (never before day 30) and automatically every month after. A cancel before $1,000 is proven refunds the $1,000 within a day. (Until 6 December this read: the card saved at $0, nothing charged until the first $1,000 is proven, and no refunds.)
 
 **How the $1,000 is proven, fastest and surest first.**
 
@@ -482,6 +496,8 @@ A small client cannot spare a meaningful holdout. With 15 slipping accounts, hol
 
 ### 7.7 Billing trigger
 
+**Amended 2026-12-06 (section 0.6).** Checkout charges the first $1,000 at signing (Stripe payment mode) and saves the card. The engine settles the first month (`golive.py` `settle_month_one`) on the calls issued in the first 30 days, each graded over the 30 days after it: once their landed dollars reach $1,000, the $1,000 stands and the monthly subscription starts that day (never before day 30); once they are all graded short of it, or on day 75, the $1,000 is refunded in full, the client is emailed, and the rule below applies from then on: when the proven total reaches $1,000, the saved card is charged and the monthly subscription starts. A cancel before $1,000 is proven refunds the $1,000 within a day. What counts toward the $1,000 is unchanged. The text of 2 December follows.
+
 When a client's proven total first reaches $1,000, charge the saved card through Stripe and start the monthly subscription. This changes what the repo does today. `golive.py` creates the subscription the day the first sealed call is delivered, and `data/offer.json` says "Charged when your first sealed call arrives" and that nothing is charged if no call is delivered within 14 days. Change the trigger in `golive.py` and `selfserve.py`, the charge line in `data/offer.json`, the card plan in `terms.html`, and the tests that hold them, together in one pull request, and note the terms change in `HAGEN.md` for the lawyer. Checkout stays in setup mode. From go-live on, compute each month's proven total once, about a week after the month ends, and show it against the fee. Pauses, cancellations and failed payments follow section 5.
 
 ### 7.8 The agent
@@ -497,7 +513,7 @@ Hagen's own experience sets the rule: a text from a business gets an eye-roll, a
 | The owner | Wins, alerts, moves needing a yes | Push notification from the installed app, carrying the call's rosette. Also in the feed. |
 | A client's buyer | Reorder nudges, win-back notes, the ordering link | The share button, or email from the client's sending address |
 | The distributor | A copy of every order | Email |
-| Hagen | Meet booked, card saved, first $1,000 proven, something broken, a client pausing or leaving | Push notification from the Forest |
+| Hagen | Meet booked, a client paying the first $1,000 at signing (section 0.6), first $1,000 proven, something broken, a client pausing or leaving | Push notification from the Forest |
 | Hagen's leads | Links and follow-ups | Hagen sends them by hand from his own phone |
 
 **How push notifications work.** The repo has no service worker today, so this is new: a service worker, a web app manifest, and web push with VAPID keys (add the keys to `HAGEN.md`). An iPhone delivers web push only to a site added to the home screen, so owner setup ends with an "Add to Home Screen" step, with the taps spelled out for iPhone and Android. Nothing depends on push alone. Every notification is also a line in the feed, and an owner with no push subscription gets the same message by email.
@@ -673,7 +689,7 @@ A private web app for each client, grown out of what exists: `portal.html` with 
 
 Setup happens right after the owner says yes on the Google Meet, while Hagen shares his screen. Hagen sends the link from his own phone. The budget is about two minutes.
 
-1. **Card and agreement.** The card is saved at $0 and the charge-on-proof agreement accepted, using the existing Stripe card-saving page.
+1. **Card and agreement.** The first $1,000 is charged, the card saved and the money-back agreement accepted, on the existing Stripe card page (amended 2026-12-06, section 0.6; it was "The card is saved at $0 and the charge-on-proof agreement accepted").
 2. **Welcome.** "Welcome, \[business name\]." The three steps below are shown at once, with progress.
 3. **Sales data.** Buttons for direct read-only connections where they exist, or "Upload an export": drag a file or take a photo. A plain note: "We can read, never change."
 4. **Bank and tools.** Forward the monthly statement email to the account's own address, or upload a statement. List the tools they pay for. Give the two order-entry numbers: minutes per order (default five) and the hourly cost of whoever takes orders.
@@ -977,7 +993,7 @@ Today Hagen gets one daily digest email from the operator and runs everything el
 **The page, top to bottom.**
 
 1. **The north star,** the largest thing on the page: total dollars Hubris has proven across all clients this month, beside what has been billed.
-2. **The daily three.** Cash in the bank. The pipeline, drawn as seedlings growing into trees: booked, demoed, card saved, first $1,000 proven, paying. Clients whose results are slipping, by name.
+2. **The daily three.** Cash in the bank. The pipeline, drawn as seedlings growing into trees: booked, demoed, signed (the first $1,000 paid, section 0.6), first $1,000 proven, paying. Clients whose results are slipping, by name.
 3. **Three columns.** Attack: accounts saved, accounts won back, cross-sell revenue. Defense: leaks found, leaks fixed, dollars kept. Infrastructure: each client's connections and their health, tools taken over, orders placed through the ordering page, and what clients' own AI is doing through the MCP.
 4. **Calling.** Today's dials, pickups, conversations and Meets booked, and the list engine's buffer in days, with a warning under five. The caller dashboard opens from here.
 5. **Alerts.** Broken connections, stale data, failed runs, uses of the ordering fallback, slipping clients.
@@ -999,7 +1015,7 @@ On a phone, the north star and the three figures come first, then alerts, then t
 - **Money.** Monthly recurring revenue, proven against billed, pauses and cancellations with their exit answers, failed payments, and cost per client.
 - **Learning.** Discovery answers from demos, objections logged on calls, and where buyers get stuck on the ordering page.
 
-**Push notifications to Hagen:** a Meet booked, a card saved, a client's first $1,000 proven, a broken connection, the ordering fallback used, and a client pausing or cancelling.
+**Push notifications to Hagen:** a Meet booked, a client paying the first $1,000 at signing (section 0.6), a client's first $1,000 proven, a broken connection, the ordering fallback used, and a client pausing or cancelling.
 
 ### Done means
 
@@ -1083,7 +1099,7 @@ Show these words exactly. They draw on Jeremy Miner (calm, problem-first questio
 5. **The consequence.** "So if two or three are doing that right now and nobody's flagged it, what does that end up costing you this year?" Let the silence sit.
 6. **Decision maker, gently.** "Is that something you'd look at yourself, or would anyone else usually be involved?"
 7. **The fix.** "Your next lost account is already showing up in your numbers. We find it before it's gone." Pause. When he asks how: "Every account has a rhythm. One restaurant orders every nine days, another every three weeks. Hubris learns each account's rhythm from your invoices, and the moment one's late or ordering less than it should, it flags it, usually weeks before you'd notice. We're not another software; we're the infrastructure underneath your business. It's easier to show you than explain."
-8. **The deal.** "We find the money you're losing and build the system that keeps it, and you don't pay anything until we've made you your first $1,000."
+8. **The deal.** "We find the money you're losing and build the system that keeps it, and if our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6)
 9. **The close.** "So Mike, from what you said, you usually find out an account's slipping once the orders have already stopped. Would it be worth 20 minutes to see what's actually in your numbers? And if there's nothing there, I'll tell you straight. I've actually got time this afternoon. Does 2 or 4 work better?" Send the invite while he is on the line and ask him to accept it. Then: "Are you near your computer? Can I text you the link? It takes two minutes to drop the export."
 
 **If the call is going nowhere:** "Can I send you our free guide on spotting slipping accounts?"
@@ -1102,15 +1118,15 @@ Shown above every answer: clarify first, calm and curious. "What do you mean by 
 | "Not interested." | "Fair enough. So I don't bother you later, is that because you already catch accounts that slip, or it's just not a priority right now?" |
 | "We already have software." | "Makes sense. How's that working when it comes to spotting an account that's ordering less?" Then: "We sit underneath what you've got. Nothing to switch on day one." |
 | "I already use AI." | "Good. This isn't a chatbot. It's sealed predictions on your own numbers, with proof, and your own AI can plug straight into it." |
-| "How much is it?" | "$1,000 a month, and you don't pay a cent until we've made you your first $1,000. Whether it's worth it depends on what's in your numbers, which is what the Meet's for." |
+| "How much is it?" | "$1,000 a month, and if our first 30 days don't make you $1,000, you get your $1,000 back, automatically. Whether it's worth it depends on what's in your numbers, which is what the Meet's for." |
 | "I don't share our data." | "I get that. It's read-only and walled off, and you see exactly what we see. Or I can send you a sample run on a made-up distributor right now." |
 | "I'm busy, call me later." | "No problem. Is later today better, or tomorrow morning?" Pin an exact time. |
 | "We're doing fine." | "Good to hear, most of the ones we talk to are. The question is whether a few accounts are quietly slipping underneath that. Would it hurt to know?" |
-| "Who else are you working with?" | "We're new with distributors. That's exactly why you don't pay until we've made you your first $1,000. You take no risk; I take all of it." |
+| "Who else are you working with?" | "We're new with distributors. That's exactly why, if our first 30 days don't make you $1,000, you get your $1,000 back. You take no risk; I take all of it." |
 | "How'd you get my number?" | "Your business listing. I'm calling distributors around \[city\]." Then back to the problem. |
 | "We're too small." | "How many accounts do you have?" Under about 50: agree, thank him, move on. Over: "That's right in the range where a few slipping ones really add up." |
 | "I don't trust AI with my customers." | "Fair. Nothing goes out past the limits you set, and you can stop anything. Mostly it's maths on your invoices." |
-| "We tried something like this." | "What happened?" Let him explain. Then: "The difference is you only pay on dollars we can prove." |
+| "We tried something like this." | "What happened?" Let him explain. Then: "The difference is you get your $1,000 back unless the moves of our first 30 days prove $1,000 on your own numbers." (amended 2026-12-06, section 0.6) |
 | "Call me next quarter." | "Sure. Out of curiosity, what changes next quarter?" |
 
 ### Done means
@@ -1124,14 +1140,14 @@ Shown above every answer: clarify first, calm and curious. "What do you mean by 
 
 Build these on the existing hubricon.com and keep its look. The site's examples today are a made-up A/C shop and Amazon sellers; they give way to Henderson Supply everywhere. Keep the honesty page, the terms, the data page and the Record verifier. Pages are generated: change `data/` and the build scripts, run `node scripts/build-pages.mjs`, and keep `scripts/build-pages.test.mjs`, `scripts/site-blocks.test.mjs` and `scripts/says-what-it-is.test.mjs` green, updating a test only where section 0.5 changed its rule.
 
-**Legal pages change with the offer.** Update `terms.html`, `privacy.html` and `your-data.html` for distributors: the card plan charged once $1,000 is proven, what counts toward it, the buyers who order through the page (their names and orders are the distributor's data, held for the distributor), and email sent on a client's behalf, which carries the client's postal address and an unsubscribe link. `scripts/legal-pages.test.mjs` holds these pages; move it with them. List every change in `HAGEN.md` for the lawyer's check before the live switch.
+**Legal pages change with the offer.** Update `terms.html`, `privacy.html` and `your-data.html` for distributors: the card plan (since 2026-12-06, section 0.6: the first $1,000 charged at signing, refunded in full if the moves of the first 30 days don't prove $1,000), what counts toward it, the buyers who order through the page (their names and orders are the distributor's data, held for the distributor), and email sent on a client's behalf, which carries the client's postal address and an unsubscribe link. `scripts/legal-pages.test.mjs` holds these pages; move it with them. List every change in `HAGEN.md` for the lawyer's check before the live switch.
 
 ### 14.1 Home page
 
 The home page is rebuilt to the decisions of 2 December. The older home page standard, with its single button and its word caps, is replaced (section 0.5). Rewrite `scripts/build-pages.test.mjs` and `scripts/site-blocks.test.mjs` to hold the page described here, and update the home page paragraphs in `CLAUDE.md` and `BRAND.md` in the same pull request.
 
 1. **Headline, the pitch in full:** "We find the money you're losing and build the system that keeps it." The money word in the blue.
-2. **Under it:** "You pay nothing until we've made you $1,000."
+2. **Under it:** "If our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6; it was "You pay nothing until we've made you $1,000.")
 3. **A live sample tree** of Henderson Supply, labelled "An invented example", that a visitor can explore in 30 seconds: a slipping branch, a stitched-back one, a grey takeover root. It replaces the three-screen reel and the card-saved band.
 4. **One main button, "See my numbers →", to `/start`.** A quieter second one, "Book a Meet", which opens the booking page (section 14.3).
 5. **A closing blue band** with the headline, the main button, and the price line from `data/offer.json`.
@@ -1155,7 +1171,7 @@ Three things from the old page carry over, because they are honesty and craft, n
 5. **The three biggest finds,** each a row on the lifted white sheet: a monospace tag for the kind ("ACCOUNT GONE QUIET", "PRICE LEFT BEHIND", "PAYING LATE"), the account's name in Newsreader, one sentence of evidence ("Ordered every 9 days for 14 months. Nothing for 18 days."), its range in the blue at the right, and a link, "Show the lines", that opens the file's own rows.
 6. **A link under them:** "See all 11", which lists the rest in the same form, smaller.
 7. **A small still of their tree,** drawn from the file at the far level, with the tag "YOUR TREE, FROM THIS FILE". This is the first time they see their own business as the tapestry, and it is what they will remember.
-8. **The two ways forward,** side by side: "Save my card. $0 today." as the solid ink button, with the charge line from `data/offer.json` under it; and "Walk me through it" as the outline button, which opens today's Meet times.
+8. **The two ways forward,** side by side: "Pay $1,000 and start" as the solid ink button (amended 2026-12-06, section 0.6; it was "Save my card. $0 today."), with the charge line from `data/offer.json` under it; and "Walk me through it" as the outline button, which opens today's Meet times.
 9. **What happens to the file,** in one caption line: "Read in your browser. Nothing was uploaded."
 
 When anyone drops a file or books, Hagen gets a push notification at once, with a follow-up message prepared for him to send.
@@ -1174,8 +1190,8 @@ The screen follows the order of the call and prompts Hagen at each step.
 2. **Discovery, 5 minutes.** Hagen types the answers in as the prospect talks: how many active accounts, what a good account is worth in a year, when they last lost one without noticing. Then: "How do your restaurants place orders today?" "How's that working for you?" "What's that costing you each month?" "Who takes the orders, and how long does that take each day?" "What do you pay for the tools you use?" Store every answer.
 3. **The reveal, 7 minutes, in this order.** First, the infrastructure paying for itself, computed from the answers just typed: "You pay $499 for Fresho and someone spends three hours a day typing orders. That's about $1,800 a month we replace." Second, attack and defense as the bonus: the stacked total from their own file, with the slipping accounts and the leaks. Third, the future: "And if you or your team use AI, it can build anything you want on top of this."
 4. **The cost of waiting,** one line from their file (section 5).
-5. **Proof and guarantee, 3 minutes.** How a call is sealed before and graded after, with a rosette on screen. Then: "You pay nothing until we've made you your first $1,000. Leave any time, and take everything with you."
-6. **The close, 3 minutes.** A button that starts owner setup (section 10.1), beginning with the card saved at $0.
+5. **Proof and money back, 3 minutes.** How a call is sealed before and graded after, with a rosette on screen. Then: "If the calls of our first 30 days don't make you $1,000, you get your $1,000 back. Leave any time, and take everything with you." (amended 2026-12-06, section 0.6)
+6. **The close, 3 minutes.** A button that starts owner setup (section 10.1), beginning with the first $1,000 charged and the card saved. Said aloud: "It's $1,000 a month. The first $1,000 is charged today. If the moves Hubris makes in your first 30 days don't prove $1,000 on your own numbers, you get the $1,000 back, automatically. You don't have to ask." (amended 2026-12-06, section 0.6; it began with the card saved at $0)
 
 **What the demo screen looks like.** Hagen shares one browser window, and the prospect sees only the left part of it.
 

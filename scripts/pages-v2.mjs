@@ -205,8 +205,10 @@ export const HOME = {
 /** The headline as text (the close and the page's title) and as HTML, its money word in the blue. */
 export const pitchText = () => `${HOME.pitch.before}${HOME.pitch.money}${HOME.pitch.after}`;
 const pitchHtml = () => `${esc(HOME.pitch.before)}<span class="money">${esc(HOME.pitch.money)}</span>${esc(HOME.pitch.after)}`;
-/** The line under it: nothing until the first proven dollars reach the amount the card waits for. */
-export const promise = (offer = json("data/offer.json")) => `You pay nothing until we've made you ${usd(offer.proven_to_charge_usd)}.`;
+/** The line under it, the money back (the founder, 2026-12-06): the first month is charged at signing and refunded
+ *  in full if the moves Hubris makes in the days data/offer.json names do not prove the amount once graded. */
+export const promise = (offer = json("data/offer.json")) =>
+  `If our first ${offer.money_back_days} days don't make you ${usd(offer.proven_to_charge_usd)}, you get your ${usd(offer.monthly_fee_usd)} back.`;
 
 // The tree as the build draws it: the whole of it, at the far level, the size of the page's widest column.
 // screen is the frame it is shown in on a 1120px laptop (the page's measure less its gutters and the
@@ -299,7 +301,7 @@ export function homeBlocks() {
       "home-jsonld": `<script type="application/ld+json">
 ${JSON.stringify({
         "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
-        description: `Hubricon finds the money a wholesale distributor is losing in its own invoices, and builds the system that keeps it. Nothing is charged until the first ${usd(offer.proven_to_charge_usd)} is proven on the distributor's own numbers.`,
+        description: `Hubricon finds the money a wholesale distributor is losing in its own invoices, and builds the system that keeps it. The first ${usd(offer.monthly_fee_usd)} is refunded in full if the moves of its first ${offer.money_back_days} days don't prove ${usd(offer.proven_to_charge_usd)} on the distributor's own numbers.`,
         priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
       }, null, 2)}
 </script>`,
@@ -517,12 +519,12 @@ export function offerBlocks() {
   return {
     "offer-record": callCard({ fig: "Fig. 01" }),
     "offer-buys": `<div class="worklist buys" data-v-play>
-  <div class="wl-head"><span>No.</span><span>What $${n(offer.monthly_fee_usd)} a month buys</span></div>
+  <div class="wl-head"><span>No.</span><span>What it buys</span></div>
   <ol>${BUYS.map((t, i) => `
     <li style="--i:${i}"><span class="mono-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div><p class="wl-t">${esc(t)}</p></div></li>`).join("")}
   </ol>
 </div>`,
-    "offer-first": V.fullbleed({ id: "first", eyebrow: "The first moves", title: "We start where the check comes fastest.", cards: [
+    "offer-first": V.fullbleed({ id: "first", eyebrow: "The first moves", title: "We start where checks come fastest.", cards: [
       { glyph: "receipt", title: "What you charge", sub: "Checked on 4–8 weeks of invoices.", href: CALL.href, go: "Start here" },
       { glyph: "card", title: "What you pay", sub: "Checked on your next statement.", href: CALL.href, go: "Start here" },
     ] }),

@@ -2,7 +2,7 @@
 // The real close, walked in a real browser on this machine (docs/manual/DEMO.md section 6), on invented files:
 //
 //   1. /start: Henderson Supply's invented invoice export is dropped, and read in the browser
-//   2. "Save my card. $0 today." -> the card page -> back on /start: "Card saved. Now set up your tree."
+//   2. "Pay $1,000 and start" -> the card page -> back on /start: "You're in. Now set up your tree."
 //   3. the line under the button names the export that goes with them
 //   4. "Set up my tree" -> /app opens straight into setup, with no sign-in, and 01 Your sales is already read
 //   5. the bank panel and the rules left for later, "Open my tree": their tree
@@ -34,6 +34,7 @@ import { importInvoices } from "../lib/importer.js";
 import { readSitting } from "../lib/sitting.js";
 import { SlidingWindow } from "../lib/ratelimit.js";
 import { KEPT } from "../lib/carry.js";
+import { PAID_LINE } from "../lib/start.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".csv": "text/csv", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
@@ -160,7 +161,7 @@ async function walk({ stills = true } = {}) {
     check(true, "/start read the export in the browser", await run(`document.getElementById("found-total").textContent`));
     check(seen.every((r) => !r.file && !JSON.stringify(r).includes("Joe's Diner")), "no row of the file has left the browser before the card");
 
-    // ── 2. "Save my card. $0 today." -> the card page -> back on /start ──
+    // ── 2. "Pay $1,000 and start" -> the card page -> back on /start ──
     const back = page.once("Page.loadEventFired");
     await run(`document.getElementById("found-card").click()`);
     await back;
@@ -169,8 +170,9 @@ async function walk({ stills = true } = {}) {
       carry: document.getElementById("paid-carry").hidden ? "" : document.getElementById("paid-carry").textContent, signin: !document.getElementById("paid-app-line").hidden,
       href: document.getElementById("paid-app").getAttribute("href"), address: location.pathname + location.search + location.hash,
       sitting: localStorage.getItem("hubricon_sitting"), upload: !document.getElementById("paid-open").hidden })`);
-    check(saved.head === "Card saved. Now set up your tree.", "the card-saved screen says so", saved.head);
-    check(/^\$0 charged today\./.test(saved.line), "$0 charged today", saved.line);
+    check(saved.head === "You're in. Now set up your tree.", "the paid screen says so", saved.head);
+    check(saved.line === PAID_LINE,
+      "$1,000 paid today, back in full if the first 30 days' moves don't prove $1,000 (the founder, 2026-12-06)", saved.line);
     const made = db.store.clients ?? [];
     const client = made[0];
     check(made.length === 1 && client?.status === "pending" && client?.plan === "self_serve", "the card page made one business, waiting for its first proven $1,000");

@@ -167,20 +167,21 @@ step(3, "a sample invoice export dropped on See my numbers returns a stacked yea
 });
 
 step(4, "owner setup completes, roots appear on the tree, and the first-run finds show", async () => {
-  // the yes: the card saved at $0 on the call (Stripe Checkout in setup mode; the webhook runs provisionSelfServe)
+  // the yes: the first $1,000 paid on the call and the card saved (Stripe Checkout in payment mode; the webhook runs
+  // provisionSelfServe). The moves of the first 30 days decide whether it is kept (engine golive.settle_month_one)
   world.now = CARD;
   const mail = fakeResend();
   const made = await provisionSelfServe({ db: world.db, env: ENV, now: CARD, welcome: true, fetchImpl: mail.fetchImpl,
-    session: paidSession({ id: "cs_test_golden", customer: "cus_golden", setup_intent: "seti_golden",
+    session: paidSession({ id: "cs_test_golden", customer: "cus_golden", payment_intent: "pi_golden",
       customer_details: { email: `${LEAD.owner_first.toLowerCase()}@${LEAD.domain}`, name: LEAD.owner_name },
       metadata: { hubricon_plan: "self_serve", hubricon_platform: "any" } }) });
   assert.equal(made.ok, true, JSON.stringify(made));
   clientId = made.clientId;
   const row = world.db.store.clients.find((c) => c.id === clientId);
-  assert.equal(row.status, "pending", "card saved, nothing charged");
+  assert.equal(row.status, "pending", "the first month paid: not on monthly billing yet");
   row.company_name = LEAD.business;   // the name Hagen types on the call
   for (const e of world.db.store.funnel_events) e.occurred_at ??= CARD.toISOString();   // the column's default, now()
-  assert.deepEqual(await hagenHears(), ["A card was saved"]);
+  assert.deepEqual(await hagenHears(), ["A client paid $1,000"]);
   // setup on the call: the owner signs in and sends the sales file, the bank panel and the house rules
   world.db.sessions["tok-owner"] = { id: world.db.store.client_users.find((u) => u.client_id === clientId).user_id };
   // Hubris's store for the client; its contact is the clients row, as the Supabase store reads it
@@ -260,7 +261,7 @@ step(5, "Hubris seals a call, acts inside the house rules, grades it later; its 
   assert.ok(s.outbox.some((e) => e.type === "push" && e.body.title === "A call landed"), "the owner hears of it");
 });
 
-step(6, "proven dollars cross $1,000 and Stripe, in test mode, charges the saved card", async () => {
+step(6, "the first 30 days' calls prove $1,000: the first month stands, and Stripe, in test mode, charges month two", async () => {
   const calls = [...world.store.callsById.values()];
   const proven = calls.filter((c) => c.state === "landed").reduce((t, c) => t + (c.credited_cents ?? 0), 0);
   assert.ok(proven >= FIRST_PROVEN_CENTS, `$${proven / 100} proven`);
@@ -272,14 +273,18 @@ step(6, "proven dollars cross $1,000 and Stripe, in test mode, charges the saved
     note: "Written by scripts/golden-path.test.mjs: an invented client and Hubris's calls for it. Not a client's.",
     client: Object.fromEntries(["id", "company_name", "contact_email", "contact_name", "status", "plan", "platform", "monthly_fee_usd", "free_months",
       "retainer_started_at", "retainer_source", "stripe_customer_id", "stripe_subscription_id"].map((k) => [k, client[k] ?? null])),
+    paid_at: CARD.toISOString(),
     graded_at: GRADED.toISOString(),
     hubris_calls: calls.sort((a, b) => (a.id < b.id ? -1 : 1)).map((c) => ({ id: c.id, client_id: c.client_id, state: c.state,
-      call: { credited_cents: c.credited_cents ?? null, measured: c.measured ?? null, kind: c.kind } })),
+      issued_at: c.issued_at, call: { credited_cents: c.credited_cents ?? null, measured: c.measured ?? null, kind: c.kind } })),
   };
   const text = `${JSON.stringify(handoff, null, 2)}\n`;
   if (process.env.GOLDEN_WRITE) writeFileSync(CALLS_FILE, text);
   assert.equal(readFileSync(CALLS_FILE, "utf8"), text, "the hand-off to the engine is stale: GOLDEN_WRITE=1 node --test scripts/golden-path.test.mjs");
-  // what Stripe sends once go-live has charged the card: the first $1,000 invoice, paid; the webhook mirrors it
+  // the calls were made inside the first 30 days and graded after them, as every call is
+  assert.ok(calls.filter((c) => c.state === "landed").every((c) => Date.parse(c.issued_at) - CARD.getTime() <= 30 * DAY));
+  assert.ok(GRADED.getTime() - CARD.getTime() > 30 * DAY, "a call is graded over the 30 days after it");
+  // what Stripe sends once go-live has charged month two: its $1,000 invoice, paid; the webhook mirrors it
   const paidAt = Math.floor(GRADED.getTime() / 1000) + 3600;
   const mail = fakeResend();
   await handleStripeEvent({ id: "evt_golden_paid", type: "invoice.paid", data: { object: {
@@ -331,12 +336,12 @@ step(8, "the Forest shows all of it, and Hagen receives the push notifications",
   const v = forestView({ clients: world.db.store.clients.map((c) => ({ ...c, created_at: CARD.toISOString(), status: c.status === "pending" ? "active" : c.status })),
     calls: [...world.store.callsById.values()], invoices: world.db.store.invoices, events, log: world.store.logs }, { now: BUYER });
   const tree = v.trees.find((x) => x.id === clientId);
-  assert.equal(tree.stage, "paying", "card saved, first $1,000 proven, and paying");
+  assert.equal(tree.stage, "paying", "paid at signing, first $1,000 proven, and paying");
   assert.ok(tree.lifetimeCents >= FIRST_PROVEN_CENTS);
   assert.equal(v.pipeline.find((p) => p.key === "paying").count, 1);
   assert.ok(events.some((e) => e.kind === "order_placed"), "the order reached the Forest's funnel");
   // every alert reached Hagen's phone in its moment, each once
   const heard = [...founder.claimed.values()].map((c) => c.title);
-  assert.deepEqual(heard, ["A Meet was booked", "A file was dropped", "A card was saved", "First $1,000 proven"]);
+  assert.deepEqual(heard, ["A Meet was booked", "A file was dropped", "A client paid $1,000", "First $1,000 proven"]);
   assert.equal(new Set(heard).size, heard.length);
 });

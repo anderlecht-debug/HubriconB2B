@@ -2,6 +2,24 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-06 · offer · Charge on the call, money back (this pull request)
+Hagen: "we need to prove the money instantly for the first client because I need the cash right now". He chose
+"charge on the call, money back" (docs/build/SPEC.md section 0.6). Stripe Checkout now runs in payment mode: the
+first $1,000 is charged when the client signs, the card is saved for the months after, and no subscription is
+made. A move is graded on the client's own files over the 30 days after it goes out (lib/agent.js
+MEASURE_AFTER_DAYS), so nothing can be proven inside 30 days of signing: the moves made in the first 30 days
+decide the first month (engine golive.month_one_proof). Unless they prove $1,000, the engine refunds it in full,
+automatically, once they are graded and by day 75 at the latest (golive.settle_month_one, the operator's hourly
+pass), and the client gets one email. Proven, monthly billing starts that day, never before day 30. After a
+refund nothing is charged until $1,000 is proven. A cancel before $1,000 is proven refunds at once; a second
+checkout is refunded in full by the webhook and its card removed. Stripe is the record of the charge and the
+refund (no migration); every refund carries the payment's own idempotency key.
+Pages, terms, the call script, the demo, the Forest and the docs say the same five terms; the home page's promise
+is "If our first 30 days don't make you $1,000, you get your $1,000 back."
+Verified: npm test and the engine suite (see the pull request); the golden path now runs the first month paid on
+  the call, its calls graded after day 30, the month kept and month two charged.
+Next: Hagen's read of the five terms and the 30-day window (HAGEN.md), then the live switch for real money.
+
 2026-12-05 · 9a · The makers are on the list (this pull request)
 The makers fill ran on GitHub Actions (run 47561700613, five hours, no failed source, no network stop) and
 added 690 leads in 15 metros (Houston 329, Dallas-Fort Worth 215, Austin 85, San Antonio 32, the rest under 10);

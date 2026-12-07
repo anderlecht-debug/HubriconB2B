@@ -3154,8 +3154,11 @@ GOLIVE_HELP = (
 def cmd_golive(args):
     """The card plan's go-live: $1,000 has been proven on the client's own
     files, so the $1,000 monthly subscription is made now on the card saved at
-    checkout and its first month charged (golive.py). Until then it refuses,
-    charging nothing, and says how much is proven so far.
+    checkout and its first invoice charged (golive.py). A first month paid at
+    signing is settled first: refunded in full if the calls of its first 30
+    days did not prove $1,000 once graded (by day 75 at the latest), and if
+    they did, the subscription is made that day, never before day 30. Until
+    then it refuses, charging nothing, and says how much is proven so far.
 
     It refuses, charging nothing, unless the client is on the card plan and
     waiting, $1,000 is proven (golive.proven_total), and the saved card is
@@ -3172,7 +3175,7 @@ def cmd_golive(args):
         sys.exit("STRIPE_SECRET_KEY is not set, so Stripe cannot be asked. Nothing was charged.")
     res = golive.go_live(db, client, dry=args.dry, via="cli")
     print(res["detail"])
-    if res["status"] not in ("live", "already_live", "dry"):
+    if res["status"] not in ("live", "already_live", "dry", "month_one", "refunded"):
         sys.exit(1)
 
 
@@ -3206,15 +3209,21 @@ def cmd_cancel(args):
     from . import golive, outbound
     if golive.is_waiting(client) and not client.get("stripe_subscription_id") and client.get("stripe_customer_id"):
         # The card plan before go-live (golive.py): no subscription exists, so
-        # nothing was charged; the saved card is detached so nothing ever is.
+        # nothing more is charged; the saved card is detached so nothing ever
+        # is, and a first month paid at signing is settled now under the
+        # money-back promise (refunded unless $1,000 was proven in time).
         if not billing.stripe_configured():
-            sys.exit(f"{name}'s saved card cannot be removed: STRIPE_SECRET_KEY is not set. Nothing was charged, "
-                     f"and nothing can be (no subscription exists). Set the key and rerun to remove the card.")
+            sys.exit(f"{name}'s saved card cannot be removed: STRIPE_SECRET_KEY is not set. Nothing more can be "
+                     f"charged (no subscription exists). Set the key and rerun to remove the card and settle its "
+                     f"first month.")
+        settled = golive.settle_month_one(db, client, cancelled=True)
         removed = billing.detach_cards(client["stripe_customer_id"])
         outbound.log_event(db, golive.CANCELLED_EVENT, note=client["stripe_customer_id"], client_id=client["id"],
-                           payload={"via": "cli", "cards_removed": removed})
-        print(f"{name}: still waiting for its first $1,000 proven, so nothing was charged and nothing will be. "
-              f"{removed} saved card(s) removed in Stripe.")
+                           payload={"via": "cli", "cards_removed": removed, "month_one": settled["status"]})
+        print(f"{name}: not on monthly billing yet, so nothing more is charged. {removed} saved card(s) removed in "
+              f"Stripe. First month: {settled['detail']}")
+        if settled["status"] in ("stripe_error", "record_unreadable"):
+            print("  The operator's next hourly pass settles the first month again.")
     if client.get("stripe_subscription_id"):
         if not billing.stripe_configured():
             sys.exit(f"{name}'s subscription cannot be ended: STRIPE_SECRET_KEY is not set, and left running it "
