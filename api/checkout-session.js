@@ -7,8 +7,8 @@ import { handleCheckoutSession } from "../lib/checkout_routes.js";
  * What /start asks when a buyer lands back from Stripe's card page.
  *
  *   GET /api/checkout-session?session_id=cs_...
- *     200 { status: "open" }        no card saved; the card page still works
- *     200 { status: "processing" }  card saved or completing, setup not finished: do not pay again
+ *     200 { status: "open" }        nothing paid; the card page still works
+ *     200 { status: "processing" }  paid or completing, setup not finished: do not pay again
  *     200 { status: "paid", email, platform, route, charged, waiting }, and for the business this card page
  *         made, upload_url, upload_token and cancel_url (never for an email that already had a row)
  *     200 { status: "expired" }
@@ -16,9 +16,12 @@ import { handleCheckoutSession } from "../lib/checkout_routes.js";
  *     the same; "paid" for a distributor also carries `sitting`, the token that opens setup in the owner
  *     app for the next hours without a sign-in link (lib/sitting.js), when one may be given
  *
- * "paid" means the card is saved (Checkout runs in setup mode: no subscription
- * exists until go-live). `charged` is false: the card is charged $1,000 once
- * $1,000 is proven on the client's own files (lib/checkout.js), not at checkout.
+ * "paid" means the first month is paid and the card saved (Checkout runs in
+ * payment mode: no subscription exists until go-live). `charged` is true: the
+ * first $1,000 is taken at checkout and refunded in full if the calls of the
+ * first 30 days don't prove $1,000 (lib/checkout.js); false only for a setup
+ * session from 2 to 6 Dec 2026. `waiting` says the client is not on monthly
+ * billing yet.
  *     404 { error: "not_found" }    unknown or malformed session id
  *     503 / 502 { error, message }  status cannot be checked right now
  *

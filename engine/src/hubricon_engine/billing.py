@@ -170,10 +170,11 @@ def get_subscription(subscription_id: str, stripe=None) -> dict:
 
 
 def saved_card(customer_id: str, stripe=None) -> str | None:
-    """The card saved at checkout (Checkout in setup mode, lib/checkout.js): the
-    customer's default payment method, which the webhook sets from the
-    session's SetupIntent, else the card on the customer. None when there is
-    none: a deleted customer, or a cancel before go-live that removed it."""
+    """The card saved at checkout (lib/checkout.js): the customer's default
+    payment method, which the webhook sets from the session's PaymentIntent
+    (or, for a card saved in setup mode before 6 Dec 2026, its SetupIntent),
+    else the card on the customer. None when there is none: a deleted
+    customer, or a cancel before go-live that removed it."""
     call = stripe or _stripe
     customer = call(f"customers/{customer_id}")
     if customer.get("deleted"):
@@ -191,7 +192,8 @@ def start_card_subscription(client: dict, price_id: str, payment_method: str, st
                             day: str | None = None) -> dict:
     """The card plan's go-live (golive.py): the $1,000 monthly subscription,
     made now on the card saved at checkout. Nothing like it exists before this
-    call, so before go-live nothing in Stripe can charge the card.
+    call, so before go-live nothing in Stripe charges the card again after the
+    first month checkout took.
 
     The first invoice is charged at once, off session, and the monthly cycle
     runs from this moment. payment_behavior=error_if_incomplete: if the bank
@@ -221,6 +223,49 @@ def start_card_subscription(client: dict, price_id: str, payment_method: str, st
         "metadata[hubricon_plan]": "self_serve",
         "expand[]": "latest_invoice",
     }, idempotency_key=f"golive-{client['id']}-{day}")
+
+
+# What lib/checkout.js stamps on the PaymentIntent of the $1,000 charged at
+# signing (payment_intent_data.metadata.hubricon_charge, since 6 Dec 2026).
+FIRST_MONTH = "first_month"
+
+
+def first_month(customer_id: str, stripe=None) -> dict | None:
+    """The first month paid at signing (Checkout in payment mode, lib/checkout.js,
+    since 6 Dec 2026): the earliest succeeded PaymentIntent on the customer that
+    checkout marked hubricon_charge=first_month, as
+    {payment_intent, amount_usd, paid_at, refunded_usd}. Stripe is the record:
+    what it collected and what it has refunded. None for a client who saved a
+    card without paying (setup mode, before 6 Dec 2026)."""
+    call = stripe or _stripe
+    query = urllib.parse.urlencode([("customer", customer_id), ("limit", 100), ("expand[]", "data.latest_charge")])
+    listed = call(f"payment_intents?{query}")
+    paid = [p for p in listed.get("data") or []
+            if p.get("status") == "succeeded" and (p.get("metadata") or {}).get("hubricon_charge") == FIRST_MONTH]
+    if not paid:
+        return None
+    p = min(paid, key=lambda x: x.get("created") or 0)
+    charge = p.get("latest_charge") if isinstance(p.get("latest_charge"), dict) else {}
+    when = charge.get("created") or p.get("created")
+    return {"payment_intent": p["id"],
+            "amount_usd": round((p.get("amount_received") or p.get("amount") or 0) / 100, 2),
+            "paid_at": datetime.fromtimestamp(int(when), timezone.utc) if when else None,
+            "refunded_usd": round((charge.get("amount_refunded") or 0) / 100, 2)}
+
+
+def refund_first_month(month: dict, why: str, stripe=None) -> dict:
+    """The money-back refund (golive.settle_month_one): what is left of the first
+    month's charge, refunded in full to the card it came from. One request per
+    payment, whoever asks and however often: the idempotency key is the
+    payment's own."""
+    call = stripe or _stripe
+    owed = round(float(month["amount_usd"]) - float(month.get("refunded_usd") or 0), 2)
+    return call("refunds", {
+        "payment_intent": month["payment_intent"],
+        "amount": int(round(owed * 100)),
+        "metadata[hubricon_refund]": "money_back",
+        "metadata[hubricon_why]": why,
+    }, idempotency_key=f"money-back-{month['payment_intent']}")
 
 
 def detach_cards(customer_id: str, stripe=None) -> int:
@@ -709,23 +754,26 @@ def _watch_blocks(watch: tuple[str | None, list[str]]) -> list[dict]:
 def self_serve_exit_letter(export: dict | None,
                            watch: tuple[str | None, list[str]],
                            charged: bool | None = True,
-                           declined_days: int | None = None) -> tuple[str, list[dict]]:
+                           declined_days: int | None = None,
+                           refunded: bool = False) -> tuple[str, list[dict]]:
     """The exit letter of the card plan (selfserve.py): (subject, blocks). The
     card was charged each month from go-live whatever the month measured, so
-    there is no month to judge, no invoice to void and no refund to state. It
-    says what is true (the subscription has ended, what the card was charged,
-    nothing more is written, the Record is theirs) and nothing about Managed
-    Profit, a seat or a bank account.
+    there is no month to judge and no invoice to void; the one refund is the
+    first month's, under the money-back promise (golive.settle_month_one). It
+    says what is true (the subscription has ended, what the card was charged or
+    refunded, nothing more is written, the Record is theirs) and nothing about
+    Managed Profit, a seat or a bank account.
 
-    `charged` is whether go-live ever charged the card (True, False, or None
-    when that could not be read). `declined_days` is set when the bank declined
+    `charged` is whether the card was ever charged (True, False, or None when
+    that could not be read); `refunded` whether the first month came back.
+    `declined_days` is set when the bank declined
     the go-live charge every day for that many days (golive.py): then the
     letter is the short one that says so, with the standing export offer."""
     from . import selfserve
     if declined_days:
         blocks = selfserve.declined_out_opening(declined_days) + _export_blocks(None)
         return selfserve.DECLINED_OUT_SUBJECT, blocks + [selfserve.EXIT_CLOSE]
-    blocks = selfserve.exit_opening(charged) + _export_blocks(export) + _watch_blocks(watch)
+    blocks = selfserve.exit_opening(charged, refunded) + _export_blocks(export) + _watch_blocks(watch)
     blocks.append(selfserve.EXIT_CLOSE)
     return selfserve.EXIT_SUBJECT, blocks
 

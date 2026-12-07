@@ -219,8 +219,9 @@ Then, from .env (values never go in chat or in the repo):
   2. GitHub (Settings → Environments → Production → secrets): replace
      STRIPE_SECRET_KEY with this account's key, so the hourly operator never
      reaches the old account, and add STRIPE_CHECKOUT_PRICE_ID, the price the
-     operator's go-live names once a client's first $1,000 is proven
-     (without it that go-live refuses and nothing is charged):
+     operator's go-live names once a client's first $1,000 is proven, for the
+     monthly charge after the first month (without it that go-live refuses and
+     nothing more is charged):
        gh secret set STRIPE_CHECKOUT_PRICE_ID --env Production --body ${cardPrice.id}${managedProfit ? `
        node --env-file=.env -p process.env.STRIPE_SECRET_KEY | gh secret set STRIPE_SECRET_KEY --env Production
        gh secret set STRIPE_PRICE_ID --env Production --body ${price.id}` : ""}
@@ -240,10 +241,13 @@ Then, from .env (values never go in chat or in the repo):
   4. A live account takes real cards only once Stripe has activated it
      (business details, identity, bank account for payouts).
 
-The card plan only saves the card at checkout (Stripe setup mode). The $1,000
-monthly subscription is created once the client's graded calls have proven
-$1,000 on their own files (the operator's hourly pass, or \`hubricon golive <client>\`);
-a declined first charge is tried once a day for 7 days. There is no deadline:
-until then nothing is charged, and \`hubricon cancel <client>\` ends it.
+The card plan charges the first month's $1,000 at checkout and saves the card
+(Stripe payment mode, no price needed: the line is built on the session). If
+the calls of the client's first 30 days don't prove $1,000 on their own files,
+the hourly operator refunds it in full, by day 75 at the latest. Once $1,000
+is proven, the $1,000 monthly subscription is created on the saved card (the
+operator's hourly pass, or \`hubricon golive <client>\`), never before day 30;
+a declined charge is tried once a day for 7 days. \`hubricon cancel <client>\`
+ends it, and refunds the first month unless $1,000 was proven.
 
 `);

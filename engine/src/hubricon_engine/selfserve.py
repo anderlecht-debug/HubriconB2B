@@ -4,13 +4,17 @@ A client on this plan (clients.plan = 'self_serve', written by lib/provision.js
 when a Stripe Checkout Session completes) differs from a Managed Profit client
 in four ways, and every one of them is a sentence the old letters would get wrong:
 
-  1. Stripe charges the card each month from go-live, the day the client's
-     graded calls have first proven $1,000 (golive.py), whatever later months
-     measure.
-     Until then the row waits (status 'pending'): Checkout saved the card and
-     made no subscription, so nothing exists that could charge it. There is
-     no Proving Month, no free month, no fee a month must clear, no invoice
-     held at draft, nothing voided and nothing refunded by this code.
+  1. Checkout charges the first $1,000 when the client signs (since 6 Dec
+     2026) and makes no subscription; the row waits (status 'pending') for
+     monthly billing. Each call is graded on the client's own files over the
+     30 days after it, and that first $1,000 is refunded in full,
+     automatically, if the calls of the first 30 days don't prove $1,000 (by
+     day 75 at the latest), or if they cancel before it is proven
+     (golive.settle_month_one). Proven, the monthly subscription starts that
+     day, never before day 30; refunded, nothing more is charged until $1,000
+     is proven. Stripe then charges the card each month from
+     go-live, whatever later months measure. There is no Proving Month, no
+     free month, no fee a month must clear and no invoice held at draft.
   2. There was no call. The yes is the card saved at checkout
      (retainer_started_at), so nothing here waits on a booking.
   3. Hubricon holds no seat in their store. It reads the exports they upload
@@ -67,7 +71,7 @@ def free_months(client: dict | None, default: int = 1) -> int:
 # -- the exit ---------------------------------------------------------------------
 
 EXIT_SUBJECT = "Your Hubricon subscription has ended"
-EXIT_OUTCOME = "card plan ended: nothing voided or refunded; exit letter sent"
+EXIT_OUTCOME = "card plan ended: nothing voided; exit letter sent"
 
 # The card line of the letter, by what Stripe charged: True (go-live charged
 # the card), False (it never did: cancelled before go-live), None (the
@@ -79,12 +83,17 @@ _CARD_LINE = {
 }
 
 
-def exit_opening(charged: bool | None = True) -> list[dict]:
+# The first month's $1,000 came back under the money-back promise (golive.settle_month_one).
+REFUNDED_LINE = "Your first $1,000 is refunded in full to the card it came from, and your card is not charged again."
+
+
+def exit_opening(charged: bool | None = True, refunded: bool = False) -> list[dict]:
     """What is true the day the card subscription ends. No date is printed (the
-    row holds the day the webhook heard, which may not be the day they see),
-    and nothing is said about refunds: this code issues none."""
+    row holds the day the webhook heard, which may not be the day they see).
+    `refunded` when the first month came back under the money-back promise."""
+    line = REFUNDED_LINE if refunded else _CARD_LINE[charged]
     return [
-        {"p": f"Your Hubricon subscription has ended. {_CARD_LINE[charged]}"},
+        {"p": f"Your Hubricon subscription has ended. {line}"},
         {"p": "Nothing new is written for you from here: no Profit Brief, no weekly note and no move notice. "
               "Hubricon worked from the exports you uploaded and changed nothing in your account, so there is "
               "nothing to undo."},
@@ -119,14 +128,45 @@ def declined_out_opening(days: int) -> list[dict]:
     ]
 
 
+# -- the money-back promise (golive.settle_month_one) -------------------------------
+MONEY_BACK_KIND = "self_serve_money_back"
+MONEY_BACK_SUBJECT = "Your $1,000 is refunded in full"
+
+
+def money_back_blocks(why: str, refunded_usd: float, paid_on, fee: float = MONTHLY_FEE_USD,
+                      days: int = 30, proven_usd: float = 0.0) -> list[dict]:
+    """The one letter when the first month is refunded: why, how much, where it
+    goes, and what is charged from here. `why` is golive's: not_proven or
+    cancelled. `paid_on` is the day of the charge (a date); `proven_usd` what
+    the calls of the first `days` days proved."""
+    when = f"{paid_on:%B} {paid_on.day}"
+    if why == "cancelled":
+        opening = (f"You cancelled before ${fee:,.0f} was proven on your own numbers, so the ${refunded_usd:,.2f} "
+                   f"you paid on {when} is refunded in full to the card it came from.")
+        after = "Your card is not charged again."
+    else:
+        opening = (f"The moves Hubris made in your first {days} days from {when} proved ${proven_usd:,.2f} on your "
+                   f"own numbers, short of ${fee:,.0f}, so the ${refunded_usd:,.2f} you paid that day is refunded in "
+                   f"full to the card it came from. You did not have to ask.")
+        after = (f"Nothing more is charged until ${fee:,.0f} is proven on your own numbers. From that day it is "
+                 f"${fee:,.0f} a month. Cancel online whenever you like with the link in your welcome email.")
+    return [
+        {"p": opening},
+        {"p": "Card refunds usually show on your statement within 5 to 10 business days."},
+        {"p": after},
+        {"p": "Reply to this email and it reaches me."},
+    ]
+
+
 # -- the call (referee.py) ----------------------------------------------------------
 
 def first_call_line(fee: float = MONTHLY_FEE_USD) -> str:
     """Printed in a card client's first sealed call: what it does and does not
-    start. The card is charged once the fee is proven, never for a call."""
-    return (f"This is your first sealed call. Your card is not charged for it: it is charged once ${fee:,.0f} is "
-            f"proven on your own files, then once a month. Cancel online any time with the link in your welcome "
-            f"email.")
+    start. A call charges nothing: the first month was paid at signing, and
+    it is refunded if the calls of the first 30 days don't prove the fee."""
+    return (f"This is your first sealed call. Your card is not charged for it. It is graded on your own files over "
+            f"the 30 days after it. If the calls of your first 30 days don't prove ${fee:,.0f}, your first "
+            f"${fee:,.0f} is refunded in full. Cancel online any time with the link in your welcome email.")
 
 
 EXIT_CLOSE = {"p": "If anything here looks wrong, reply and it reaches me."}

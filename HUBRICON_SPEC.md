@@ -15,13 +15,26 @@ This doc is the source of truth for the Hubricon rebuild. Where it and the repo 
 - **Open decisions** are the only blanks; leave a marked `TODO` in code rather than guessing.
 - **Done, phase 1:** one landing page that states the offer, plays the one video, shows the public-data proof with the Monte Carlo animation, and books a call, responsive, no placeholder copy. Explicitly out of phase 1: `/learn`, the portal scoreboard, `results.html` and `intake.html`, those come after the landing page is live. Build the Monte Carlo against its sample JSON so the page is finishable before the case study brand is chosen.
 
+## Amended by the founder, 2026-12-06
+
+Hagen: "we need to prove the money instantly for the first client because I need the cash right
+now". He chose "Charge on the call, money back" (`docs/build/SPEC.md` section 0.6). The first $1,000
+is charged when the client signs. Each move Hubris makes is graded on the client's own numbers over
+the 30 days after it goes out, so the moves made in the first 30 days decide the first month: if they
+don't prove $1,000, the $1,000 is refunded in full, automatically, once they are graded and by day 75
+at the latest; once $1,000 is proven, it is $1,000 a month from that day (never before day 30); after
+a refund, nothing more is charged until $1,000 is proven. The pitch's second sentence is now "If our
+first 30 days don't make you $1,000, you get your $1,000 back." This replaces the card saved at $0
+in the section below.
+
 ## Amended by the founder, 2026-12-02
 
 The newest direction is `docs/build/SPEC.md`, the master build plan for wholesale distributors.
 Where this document and it disagree, it wins (the honesty rules still override both). The buyer is
 a distributor or a maker selling to businesses; the pitch is "We find the money you're losing and
-build the system that keeps it. You pay nothing until we've made you $1,000."; the card is saved at
-$0 and charged once the first $1,000 is proven; a cold call books a same-day Google Meet; and the
+build the system that keeps it. You pay nothing until we've made you $1,000." (until 2026-12-06,
+above); the card is saved at $0 and charged once the first $1,000 is proven (until 2026-12-06,
+above); a cold call books a same-day Google Meet; and the
 home page is rebuilt to the plan's section 14.1. The sections below describe earlier offers and
 stay for the record.
 

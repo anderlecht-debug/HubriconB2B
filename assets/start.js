@@ -2,7 +2,7 @@
 //   A, arrive:        drop the invoice export (or a bank's CSV, or a Shopify or Amazon export); the four columns
 //                     it reads are named under the box, and again beside any file it cannot read.
 //   F, found:         a distributor's invoice export, read here (section 14.2, lib/found.js): the total, the
-//                     cost of waiting, the three biggest finds, their tree, "Save my card" or "Walk me through it".
+//                     cost of waiting, the three biggest finds, their tree, "Pay $1,000 and start" or "Walk me through it".
 //   B, their numbers: a bank statement, an invoice list or a store's export, read in this browser,
 //                     nothing uploaded, beside the pay button.
 //   C, card saved:    back from Stripe: send the files.
@@ -437,7 +437,7 @@ async function restore(rec) {
 const pay = $("pay");
 
 /**
- * The card page, from the pay button, from the invoice result's "Save my card", or from a Meet's own link before
+ * The card page, from the pay button, from the invoice result's "Pay $1,000 and start", or from a Meet's own link before
  * any file (route: the owner said yes to Hagen, so it is a distributor's): the same request each way.
  */
 async function checkout(btn, { msg, off, route = null }) {
@@ -483,7 +483,7 @@ async function checkout(btn, { msg, off, route = null }) {
 }
 pay.addEventListener("click", () => checkout(pay, { msg: "pay-msg", off: "pay-off" }));
 $("found-card").addEventListener("click", () => checkout($("found-card"), { msg: "found-msg", off: "found-off" }));
-// a Meet's own link: "Save my card" is on the first screen too, for an owner who said yes before dropping a file
+// a Meet's own link: the pay button is on the first screen too, for an owner who said yes before dropping a file
 if (meetToken) $("meet-card").hidden = false;
 $("meet-card-btn").addEventListener("click", () => checkout($("meet-card-btn"), { msg: "meet-msg", off: "meet-off", route: "tree" }));
 
@@ -672,7 +672,7 @@ const afterPayment = (() => {
       // a distributor: setup is the owner app's three panels (01 sales, 02 bank, 03 rules), so this
       // page leads there and asks for no file here; an export this browser read goes with them (carryExport, below)
       $("paid-head").textContent = start.HEADLINES.paidTree;
-      setLine("paid-line-1", "$0 charged today. Your card is charged once $1,000 is proven on your own numbers.");
+      setLine("paid-line-1", answer.charged === false ? "Nothing was charged. Your card is charged once $1,000 is proven on your own numbers." : start.PAID_LINE);
       setLine("paid-line-2", "");
       for (const id of ["paid-upload", "paid-amazon", "paid-open", "paid-next"]) $(id).hidden = true;
       // on the Meet: straight into setup, with the sitting the server gave for this card page (lib/sitting.js), kept
@@ -683,7 +683,7 @@ const afterPayment = (() => {
       $("paid-app-line").hidden = Boolean(sitting);
       // Stripe's own message can make the business a moment before this page asks, its note not yet written, and
       // the answer then carries no sitting: in the minutes after the card is saved, it is asked once more
-      const askingAgain = own && !given && !again && answer.charged === false && answer.waiting === true && Date.now() - savedAt < 5 * 60 * 1000;
+      const askingAgain = own && !given && !again && answer.waiting === true && Date.now() - savedAt < 5 * 60 * 1000;
       if (askingAgain) setTimeout(() => checkPayment(id, "paid", { again: true }), 1500);
       $("paid-where").textContent = "Your tree stays at hubricon.com/app. Sign in there with the email you gave at checkout.";
       // the export they read here goes with them into setup, and the line says so before the button is there to press.
@@ -711,9 +711,9 @@ const afterPayment = (() => {
     }
     const rec = await recallReading();
     if (lane === "bank") {
-      // only while the server says nothing is charged and the client still waits for its first
-      // call: a revisit after go-live, or a checkout that charged, gets the plain screen
-      if (answer.charged === false && answer.waiting === true && drawWin(rec)) {
+      // only while the server says the client is not on monthly billing yet: a revisit after
+      // go-live gets the plain screen
+      if (answer.waiting === true && drawWin(rec)) {
         // his own reading, read back as where we start: the win says what the two lines said
         $("paid-head").textContent = start.HEADLINES.paidCall;
         setLine("paid-line-1", "");
@@ -721,7 +721,7 @@ const afterPayment = (() => {
         $("paid-next").hidden = true;
       } else {
         $("paid-head").textContent = start.HEADLINES.paidBank;
-        setLine("paid-line-1", "Send your file now. Your card is charged once $1,000 is proven on your own numbers.");
+        setLine("paid-line-1", answer.charged === false ? "Send your file now. Your card is charged once $1,000 is proven on your own numbers." : `Send your file now. ${start.PAID_LINE}`);
         setLine("paid-line-2", "Every call is checked by the founder before it reaches you.");
       }
       const statement = rec?.files?.find((f) => f.kind === "bank_statement" && f.parsed?.rows);

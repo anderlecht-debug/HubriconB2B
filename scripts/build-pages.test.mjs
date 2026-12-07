@@ -52,9 +52,13 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   assert.equal((html.match(/<h1 id="headline">([\s\S]*?)<\/h1>/) || [, ""])[1], PITCH);
   assert.equal(plain(PITCH), pitchText());
   assert.match(html, /<title>Hubricon — We find the money you're losing and build the system that keeps it\.<\/title>/);
-  // 2 · under it, the promise, its amount the card's own (data/offer.json, held to the engine below)
+  // 2 · under it, the promise: the money back (the founder, 2026-12-06), its amounts and days the card's own
+  // (data/offer.json, held to the engine and the checkout below)
   const top = section(html, "top");
-  assert.equal(plain((top.match(/<p class="lede">([\s\S]*?)<\/p>/) || [, ""])[1]), `You pay nothing until we've made you $${offer.proven_to_charge_usd.toLocaleString("en-US")}.`);
+  const usd = (v) => `$${v.toLocaleString("en-US")}`;
+  assert.equal(plain((top.match(/<p class="lede">([\s\S]*?)<\/p>/) || [, ""])[1]),
+    `If our first ${offer.money_back_days} days don't make you ${usd(offer.proven_to_charge_usd)}, you get your ${usd(offer.monthly_fee_usd)} back.`);
+  assert.doesNotMatch(plain(mainOf(html)), /pay nothing until/i, "the old promise is gone: the first month is charged at signing");
   // 4 · the main button to /start, and a quieter "Book a Meet" to the booking page
   assert.match(top, new RegExp(`<a class="btn btn-lg" href="${CALL.href}" data-cta="hero">${CALL.label} <span class="arrow"`));
   assert.match(top, new RegExp(`<a class="btn-ghost" href="${BOOK.href}" data-cta="book">${BOOK.label}</a>`));
@@ -70,9 +74,11 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   assert.doesNotMatch(seen, /countdown|days left|hrs left|hours left|spots left|ends soon|black friday|act now/i, "no countdown, no invented urgency");
   assert.doesNotMatch(mainOf(html), /<blockquote|frame-said|data-wall|<img\b/, "no testimonial, no wall, no logos");
   assert.doesNotMatch(seen, /trusted by|\bclients? (include|like)|\d[\d,]*\+? (brands|clients|customers|shops|owners|distributors) (use|trust)|tracking \$|\+ ?[\d,]+ more (brands|clients|shops)/i, "no client count, no logo strip, no tracked-dollars counter");
-  assert.doesNotMatch(seen, /guarantee|or you don't pay|money back|risk[- ]free|refund/i, "no guarantee");
+  // the one promise about money is the term itself, the $1,000 back (the founder, 2026-12-06), said in its own
+  // words: no "guarantee", no "risk-free", nothing a visitor would read as more than the term
+  assert.doesNotMatch(seen, /guarantee|or you don't pay|money back|risk[- ]free|refund/i, "no guarantee beyond the term");
   // "proven" appears only as the charge term, never as a result
-  assert.doesNotMatch(seen.replace(/once \$1,000 is proven/g, ""), /\bproven\b|paid on proof/i);
+  assert.doesNotMatch(seen.replace(/\$1,000 isn(?:'|&#39;)t proven on your own numbers/g, ""), /\bproven\b|paid on proof/i);
   assert.doesNotMatch(html, /goes live|went live/i, "every move is the owner's");
   assert.doesNotMatch(html, /<form\b/, "no form on the home page: the buttons are what it asks for");
   assert.doesNotMatch(html, /calendly|\/apply\b|Book your call/i, "a Meet is booked on Hubricon's own page, never a third-party calendar");
@@ -204,15 +210,30 @@ test("the store study lives on /case-study: the home page carries no counter of 
 test("the price on the page is the checkout's, said as the checkout charges it today, and blue sits on money alone", () => {
   const offer = json("data/offer.json");
   const close = section(html, "close");
-  assert.match(close, new RegExp(`<span data-fill="offer_fee">\\$${offer.monthly_fee_usd.toLocaleString("en-US")}</span> a month\\. <span data-fill="charge_line">${offer.charge_line.replace(/[.$]/g, "\\$&")}</span>`));
-  // the card is charged once $1,000 is proven (engine golive.py), and the page says so in those words
-  assert.equal(offer.charge_line, "Charged once $1,000 is proven on your own numbers. Cancel online.", "the line says when go-live charges");
+  assert.match(close, new RegExp(`<span data-fill="offer_fee">\\$${offer.monthly_fee_usd.toLocaleString("en-US")}</span> a month\\. <span data-fill="charge_line">${offer.charge_line.replace(/[.$]/g, "\\$&").replace(/'/g, "&#39;")}</span>`));
+  // the first $1,000 is charged at signing and refunded in full if the moves of the first 30 days don't prove
+  // $1,000 once graded (engine golive.py), and the page says so in those words
+  assert.equal(offer.charge_line, "$1,000 today. Back in full if our first 30 days don't prove $1,000 on your own numbers. Cancel online.",
+    "the line says what is charged today and when it comes back");
+  assert.equal(offer.money_back_days, 30, "the first thirty days' moves decide it");
+  assert.equal(offer.money_back_last_day, 75, "decided by day 75 at the latest");
   if (existsSync(new URL("lib/checkout.js", root))) {
     assert.equal(Number((read("lib/checkout.js").match(/MONTHLY_FEE_USD = (\d+)/) || [])[1]), offer.monthly_fee_usd, "data/offer.json and the checkout charge the same fee");
+    assert.equal(Number((read("lib/checkout.js").match(/MONEY_BACK_DAYS = (\d+)/) || [])[1]), offer.money_back_days,
+      "data/offer.json and the checkout give the same days whose moves decide it");
+    assert.equal(Number((read("lib/checkout.js").match(/MONEY_BACK_LAST_DAY = (\d+)/) || [])[1]), offer.money_back_last_day,
+      "data/offer.json and the checkout name the same last day");
   }
+  // the terms name the same last day
+  assert.ok(read("terms.html").includes(`day ${offer.money_back_last_day} at the latest`), "terms.html names the last day");
   assert.ok(html.includes(`"priceRange": "$${offer.monthly_fee_usd.toLocaleString("en-US")}/month"`), "the structured data states the same price");
-  // the amount the promise names is the one the card waits for, in the engine and in the Forest
+  // the amount the promise names is the one that keeps the first month, in the engine and in the Forest, and the
+  // engine refunds on the day the page names
   assert.equal(Number((read("engine/src/hubricon_engine/golive.py").match(/^PROVEN_TO_CHARGE_USD = ([\d.]+)/m) || [])[1]), offer.proven_to_charge_usd);
+  assert.equal(Number((read("engine/src/hubricon_engine/golive.py").match(/^MONEY_BACK_DAYS = (\d+)/m) || [])[1]), offer.money_back_days,
+    "the engine's thirty days are the page's");
+  assert.equal(Number((read("engine/src/hubricon_engine/golive.py").match(/^MONEY_BACK_LAST_DAY = (\d+)/m) || [])[1]), offer.money_back_last_day,
+    "the engine's last day is the page's");
   assert.match(read("lib/forest.js"), new RegExp(`FIRST_PROVEN_CENTS = ${offer.proven_to_charge_usd * 100 / 1000}_000;`));
   // the accent is only ever money: the money word, a dollar figure in the example, or a caption's point
   // that names a sum of money (the bill that crept up)

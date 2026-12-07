@@ -39,6 +39,19 @@ What does not change: the honesty rules, client data out of git, one client's da
 another without the consent the terms name, and nothing sent, spent, merged to `main` or changed in
 production without Hagen's yes.
 
+## Amended by the founder, 2026-12-06
+
+Hagen: "we need to prove the money instantly for the first client because I need the cash right
+now". He chose "Charge on the call, money back" (`docs/build/SPEC.md` section 0.6): the first $1,000
+is charged when the client signs. Each move Hubris makes is graded on the client's own numbers over
+the 30 days after it goes out, so nothing can be proven inside 30 days of signing: the moves made in
+the first 30 days decide the first month. If they don't prove $1,000, the $1,000 is refunded in full,
+automatically, once they are graded and by day 75 at the latest; once $1,000 is proven, it is $1,000 a
+month from that day (never before day 30); after a refund, nothing more is charged until $1,000 is
+proven. This replaces "the card is charged when the first $1,000 is proven" above. The home page's
+promise is now "If our first 30 days don't make you $1,000, you get your $1,000 back." Real charges
+still wait for Hagen's live switch.
+
 ## Non-negotiables
 
 - **Nothing untrue on a client surface.** No result, testimonial, client count, logo or
@@ -60,8 +73,9 @@ production without Hagen's yes.
 - **One client's data never advises another** without the consent the terms name (§10).
 - **The home page is the master build plan's section 14.1** (since 2026-12-04, task 10c): the
   pitch in full as the headline ("We find the money you're losing and build the system that keeps
-  it.", the money word in the blue), the promise under it ("You pay nothing until we've made you
-  $1,000.", its amount `data/offer.json`'s `proven_to_charge_usd`), one main button "See my numbers
+  it.", the money word in the blue), the promise under it ("If our first 30 days don't make you
+  $1,000, you get your $1,000 back.", since 2026-12-06, its amounts and days `data/offer.json`'s
+  `proven_to_charge_usd`, `money_back_days` and `monthly_fee_usd`), one main button "See my numbers
   →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
   third-party calendar), a live sample tree of Henderson Supply labelled "An invented example"
   with four stops (the whole tree, a slipping branch, a stitched-back one, a grey root), and the

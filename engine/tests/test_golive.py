@@ -1,11 +1,15 @@
-"""Go-live: Checkout saves the card in setup mode and makes no subscription; the
-$1,000 monthly subscription is made, and its first month charged, once the
-dollars proven for the client since the card was saved reach
-golive.PROVEN_TO_CHARGE_USD (Hagen, 2 Dec 2026: "You pay nothing until we've
-made you $1,000."). Delivering a call charges nothing. There is no deadline: a
-waiting client with nothing proven is left alone, however long it has been. A
-card declined every day for golive.RETRY_DAYS is marked expired with nothing
-charged, and that needs no Stripe call at all: nothing exists to cancel.
+"""Go-live and the money-back promise. Since 6 Dec 2026 (Hagen: "charge on the
+call, money back") Checkout charges the first $1,000 at signing and makes no
+subscription. That $1,000 is refunded in full, automatically, unless the
+dollars proven for the client reach golive.PROVEN_TO_CHARGE_USD within
+golive.MONEY_BACK_DAYS of it, or at once when the client cancels before they
+do. Proven in time, the $1,000 monthly subscription starts on day 30. A card
+saved without paying (setup mode, before 6 Dec 2026), or a first month
+refunded, waits as before: the subscription is made, and its first month
+charged, once the proven dollars reach the fee. Delivering a call charges
+nothing. There is no deadline on that wait. A card declined every day for
+golive.RETRY_DAYS is marked expired with nothing charged, and that needs no
+Stripe call at all: nothing exists to cancel.
 
 Every path runs on the fake database and a fake Stripe that keeps one
 customer's cards and subscriptions. Nothing here reaches Supabase, Stripe or
@@ -35,7 +39,8 @@ class FakeStripe:
     """One customer, as Stripe would answer for it: the card saved at checkout,
     and whatever subscriptions go-live made."""
 
-    def __init__(self, card="pm_1", default=True, declined=False, fail=None, subs=None, deleted=False):
+    def __init__(self, card="pm_1", default=True, declined=False, fail=None, subs=None, deleted=False, paid=None):
+        self.pis = [paid] if paid else []
         self.cards = [card] if card else []
         self.default = card if (card and default) else None
         self.declined, self.fail, self.deleted = declined, fail, deleted
@@ -48,6 +53,14 @@ class FakeStripe:
         if self.fail and self.fail in (verb, path.split("?")[0]):
             raise RuntimeError(f"Stripe {path}: HTTP 500 boom")
         base, _, query = path.partition("?")
+        if base == "payment_intents" and verb == "GET":
+            assert dict(parse_qsl(query))["customer"] == "cus_1"
+            return {"data": [dict(p) for p in self.pis]}
+        if base == "refunds" and verb == "POST":
+            pi = next(p for p in self.pis if p["id"] == data["payment_intent"])
+            pi["latest_charge"] = {**pi["latest_charge"],
+                                   "amount_refunded": pi["latest_charge"]["amount_refunded"] + data["amount"]}
+            return {"id": f"re_{len(self.calls)}", "amount": data["amount"], "status": "succeeded"}
         if base == "customers/cus_1" and verb == "GET":
             return {"id": "cus_1", "deleted": True} if self.deleted else \
                 {"id": "cus_1", "invoice_settings": {"default_payment_method": self.default}}
@@ -83,6 +96,14 @@ class FakeStripe:
 
     def made(self):
         return [c for c in self.calls if c[:2] == ("POST", "subscriptions")]
+
+
+def _paid(days_ago=5, refunded=0, pid="pi_1"):
+    """The first month as Stripe keeps it: checkout's PaymentIntent, `days_ago` days old."""
+    created = int((NOW - timedelta(days=days_ago)).timestamp())
+    return {"id": pid, "status": "succeeded", "amount": FEE_CENTS, "amount_received": FEE_CENTS, "created": created,
+            "metadata": {"hubricon_charge": "first_month", "hubricon_plan": "self_serve"},
+            "latest_charge": {"id": "ch_1", "created": created, "amount_refunded": refunded}}
 
 
 def _client(**kw):
@@ -130,7 +151,9 @@ def _db(clients=None, seals=(), moves=(), **tables):
 def _env(monkeypatch):
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_x")
     monkeypatch.setenv(golive.PRICE_ENV, "price_card")
-    monkeypatch.setattr(billing, "_stripe", lambda *a, **k: pytest.fail(f"no Stripe call expected: {a}"))
+    # Asking whether a first month was paid at signing is a read; anything else fails the test.
+    monkeypatch.setattr(billing, "_stripe", lambda *a, **k: {"data": []} if str(a[0]).startswith("payment_intents?")
+                        and len(a) == 1 else pytest.fail(f"no Stripe call expected: {a}"))
 
 
 def _stripe(monkeypatch, **kw) -> FakeStripe:
@@ -144,22 +167,33 @@ def _stripe(monkeypatch, **kw) -> FakeStripe:
 def test_the_constants_are_the_numbers_checkout_and_the_buyer_are_told():
     js = (Path(__file__).resolve().parents[2] / "lib" / "checkout.js").read_text()
     assert "DEADLINE" not in js and not hasattr(golive, "DEADLINE_DAYS"), "there is no deadline"
-    assert golive.PROVEN_TO_CHARGE_USD == 1000 == golive.FEE_USD, "charged once the fee itself is proven"
-    assert golive.WAITING == "pending" and golive.WAITING_LABEL == "waiting for its first $1,000 proven"
-    assert 'mode: "setup"' in js, "Checkout saves the card and makes no subscription"
+    assert golive.PROVEN_TO_CHARGE_USD == 1000 == golive.FEE_USD, "kept, and charged monthly, once the fee is proven"
+    assert golive.MONEY_BACK_DAYS == 30 and "export const MONEY_BACK_DAYS = 30;" in js, "the same 30 days"
+    agent = (Path(__file__).resolve().parents[2] / "lib" / "agent.js").read_text()
+    # a call is graded over the 30 days after it, so the first 30 days' calls are decided by day 75 at the latest
+    assert "export const MEASURE_AFTER_DAYS = 30;" in agent and "export const GRADED_OVER_DAYS = 30;" in js
+    assert "export const STOP_WINDOW_HOURS = 24;" in agent
+    assert golive.MONEY_BACK_LAST_DAY == 75 == golive.MONEY_BACK_DAYS + 1 + 30 + 14
+    assert "export const MONEY_BACK_LAST_DAY = 75;" in js
+    assert golive.CALL_DONE == ("landed", "missed", "stopped") and 'DONE = ["landed", "missed", "stopped"]' in agent
+    assert golive.WAITING == "pending" and golive.WAITING_LABEL.startswith("not on monthly billing yet")
+    assert 'mode: "payment"' in js and 'setup_future_usage: "off_session"' in js, \
+        "Checkout charges the first month, saves the card and makes no subscription"
+    assert billing.FIRST_MONTH == "first_month" and 'FIRST_MONTH = "first_month"' in js
     assert "trial_period_days" not in js and "trial_end" not in js, "no trial exists that could charge"
     assert f'"{golive.PRICE_ENV}"' in js, "go-live's price is the one the pay button requires"
 
 
 # -- go-live fires once $1,000 is PROVEN, never on a call alone --------------------------------
 
-def test_nothing_on_the_record_is_not_proven_and_stripe_is_not_asked(monkeypatch):
+def test_nothing_on_the_record_is_not_proven_and_nothing_is_written_in_stripe(monkeypatch):
     fake = _stripe(monkeypatch)
     res = golive.go_live(_db(), _client())
     assert res["status"] == "not_proven" and res["charged"] is False and res["proven_usd"] == 0
     assert "$0.00 proven so far" in res["detail"] and "once $1,000 is proven" in res["detail"]
     assert "Nothing was charged." in res["detail"]
-    assert fake.calls == []                                     # Stripe is not even asked
+    # Stripe is only asked whether a first month was paid at signing
+    assert [p.split("?")[0] for _, p, *_ in fake.calls] == ["payment_intents"] and fake.writes() == []
 
 
 def test_a_delivered_call_charges_nothing_until_its_dollars_are_proven(monkeypatch):
@@ -169,7 +203,7 @@ def test_a_delivered_call_charges_nothing_until_its_dollars_are_proven(monkeypat
     db = _db(seals=[_seal_row()], moves=[_move(), _move("d2", notified=False)])
     assert golive.proven_total(db, _client()) == {"usd": 0, "crossed_at": None, "directive_id": None}
     res = golive.go_live(db, _client())
-    assert res["status"] == "not_proven" and res["charged"] is False and fake.calls == []
+    assert res["status"] == "not_proven" and res["charged"] is False and fake.writes() == []
 
 
 def test_below_a_thousand_proven_is_refused_and_the_call_that_reaches_it_charges_exactly_once(monkeypatch):
@@ -177,7 +211,7 @@ def test_below_a_thousand_proven_is_refused_and_the_call_that_reaches_it_charges
     first, second = NOW - timedelta(days=1, hours=2), NOW - timedelta(days=1)
     db = _db(seals=[_seal_row()], moves=[_proven(600, measured=first)])
     res = golive.go_live(db, _client(), now=NOW)
-    assert res["status"] == "not_proven" and res["proven_usd"] == 600 and fake.calls == []
+    assert res["status"] == "not_proven" and res["proven_usd"] == 600 and fake.writes() == []
     assert "$600.00 proven so far" in res["detail"] and db.writes == []
 
     db.rows("directives").append(_proven(400, measured=second, directive_id="d2"))
@@ -204,7 +238,7 @@ def test_only_graded_positive_dollars_measured_since_the_card_was_saved_count(mo
                     _proven(999.99, directive_id="d_real")])
     client = _client(retainer_started_at=_iso(saved))
     assert golive.proven_total(db, client) == {"usd": 999.99, "crossed_at": None, "directive_id": None}
-    assert golive.go_live(db, client)["status"] == "not_proven" and fake.calls == []
+    assert golive.go_live(db, client)["status"] == "not_proven" and fake.writes() == []
 
 
 def _hubris(call_id, state, cents, measured, client_id="c1"):
@@ -394,7 +428,7 @@ def test_without_the_price_nothing_is_charged(monkeypatch):
     monkeypatch.delenv(golive.PRICE_ENV)
     fake = _stripe(monkeypatch)
     res = golive.go_live(_db(seals=[_seal_row()], moves=[_proven()]), _client())
-    assert res["status"] == "no_price" and fake.calls == []
+    assert res["status"] == "no_price" and fake.writes() == []
 
 
 def test_a_declined_card_makes_nothing_is_logged_and_says_when_it_is_tried_again(monkeypatch):
@@ -419,11 +453,11 @@ def test_a_stripe_failure_charges_nothing_and_says_a_rerun_is_the_same_request(m
     assert db.rows("funnel_events") == [] and db.rows("clients")[0]["status"] == "pending"
 
 
-def test_a_dry_go_live_asks_stripe_nothing_and_writes_nothing(monkeypatch):
+def test_a_dry_go_live_writes_nothing_in_stripe_or_the_database(monkeypatch):
     fake = _stripe(monkeypatch)
     db = _db(seals=[_seal_row()], moves=[_proven()])
     res = golive.go_live(db, _client(), dry=True)
-    assert res["status"] == "dry" and fake.calls == [] and db.rows("clients")[0]["status"] == "pending"
+    assert res["status"] == "dry" and fake.writes() == [] and db.rows("clients")[0]["status"] == "pending"
     assert db.rows("funnel_events") == []
 
 
@@ -476,7 +510,7 @@ def test_hubricon_golive_refuses_below_a_thousand_proven_and_charges_once_at_it(
             _run(monkeypatch, cli.cmd_golive, db, dry=False)
         out = capsys.readouterr().out
         assert stop.value.code == 1 and said in out and "Nothing was charged." in out
-    assert fake.calls == []
+    assert fake.writes() == []
 
     db = _db(seals=[_seal_row()], moves=[_proven()])
     _run(monkeypatch, cli.cmd_golive, db, dry=False)
@@ -499,7 +533,9 @@ def test_hubricon_cancel_before_go_live_removes_the_card_and_nothing_is_charged(
     assert fake.cards == [] and fake.made() == []
     assert db.rows("clients")[0]["status"] == "churned"
     assert any(e["kind"] == golive.CANCELLED_EVENT for e in db.rows("funnel_events"))
-    assert "nothing was charged and nothing will be" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "not on monthly billing yet, so nothing more is charged" in out and "1 saved card(s) removed" in out
+    assert "paid nothing at signing" in out                    # a card saved before 6 Dec 2026: nothing to refund
 
 
 def test_hubricon_clients_says_who_is_waiting_for_their_first_thousand_proven(monkeypatch, capsys):
@@ -508,7 +544,7 @@ def test_hubricon_clients_says_who_is_waiting_for_their_first_thousand_proven(mo
     monkeypatch.setattr(cli.dbmod, "connect", lambda: db)
     cli.cmd_clients(SimpleNamespace())
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].endswith("(waiting for its first $1,000 proven)") and "waiting" not in lines[1]
+    assert lines[0].endswith(f"({golive.WAITING_LABEL})") and "monthly billing" not in lines[1]
 
 
 # -- the operator's pass: go-live once $1,000 is proven, never a deadline ----------------------
@@ -552,7 +588,7 @@ def test_the_pass_leaves_a_client_below_a_thousand_proven_alone(monkeypatch):
     db = _db(seals=[_seal_row()], moves=[_move(notified=False), _proven(999.99, directive_id="d2")])
     p = operator.Pass(db, send=True, dry=False)
     p.golive()
-    assert fake.calls == [] and p.notes == [] and p.warnings == [] and db.writes == []
+    assert fake.writes() == [] and p.notes == [] and p.warnings == [] and db.writes == []
     assert db.rows("clients")[0]["status"] == "pending"
 
 
@@ -625,7 +661,7 @@ def test_a_dry_pass_asks_stripe_nothing_and_says_what_it_would_do(monkeypatch):
     p.golive()
     assert fake.calls == [] and all(c["status"] == "pending" for c in db.rows("clients")) and db.writes == []
     [said] = p.notes                                            # c1 only: c2, nothing proven, waits unmentioned
-    assert said.startswith("[dry] Cool Air Co: $1,000.00 proven") and "charge the first month" in said
+    assert said.startswith("[dry] Cool Air Co: $1,000.00 proven") and "settle any first month paid at signing" in said
     assert "1 day after the first $1,000 was proven on" in said    # proven yesterday (_proven's default)
     assert not any("expired" in n for n in p.notes + p.warnings)
 
@@ -695,3 +731,235 @@ def test_charged_is_read_from_what_stripe_collected_and_never_guessed():
     # Setup mode: a row that never had a subscription was never charged.
     assert golive.was_charged(_db(), "c1", _client()) is False
     assert golive.was_charged(_db(), "c1", _client(stripe_subscription_id="sub_1")) is None
+
+
+def test_a_first_month_paid_at_signing_counts_as_charged():
+    db = _db(funnel_events=[{"client_id": "c1", "kind": "self_serve_paid", "payload": {"charged": True}}])
+    assert golive.was_charged(db, "c1", _client()) is True
+    # a card saved in setup mode, before 6 Dec 2026: its note says nothing was taken
+    db = _db(funnel_events=[{"client_id": "c1", "kind": "self_serve_paid", "payload": {"outcome": "create"}}])
+    assert golive.was_charged(db, "c1", _client()) is False
+
+
+def test_the_exit_letter_says_the_first_month_was_refunded():
+    _, blocks = billing.self_serve_exit_letter(None, (None, []), charged=True, refunded=True)
+    assert blocks[0]["p"] == ("Your Hubricon subscription has ended. Your first $1,000 is refunded in full to the "
+                              "card it came from, and your card is not charged again.")
+
+
+# -- the money-back promise: the first $1,000 is charged at signing ------------------------------
+
+def _signed(days_ago, **kw):
+    return _client(retainer_started_at=_iso(NOW - timedelta(days=days_ago)), **kw)
+
+
+def test_a_first_month_inside_its_thirty_days_waits_and_nothing_is_charged_or_refunded(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=10))
+    db = _db(clients=[_signed(10)])
+    res = golive.go_live(db, db.rows("clients")[0], now=NOW)
+    assert res["status"] == "month_one" and res["charged"] is False and fake.writes() == []
+    assert "paid $1,000 for its first month" in res["detail"] and "decide it" in res["detail"]
+    assert "refunded in full once they are graded, by" in res["detail"] and "at the latest" in res["detail"]
+    assert db.rows("funnel_events") == []
+
+
+def test_not_proven_within_thirty_days_the_first_thousand_is_refunded_in_full_once(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=31))
+    db = _db(clients=[_signed(31)], seals=[_seal_row()], moves=[_proven(400, when=NOW - timedelta(days=20))])
+    res = golive.go_live(db, db.rows("clients")[0], now=NOW)
+    assert res["status"] == "refunded" and res["charged"] is False and res["refunded_usd"] == 1000
+    assert res["why"] == "not_proven" and "first 30 days from" in res["detail"]
+    assert "proved $400.00, short of $1,000" in res["detail"]
+    [(verb, path, data, key)] = fake.writes()
+    assert (verb, path) == ("POST", "refunds") and data["payment_intent"] == "pi_1" and data["amount"] == FEE_CENTS
+    assert key == "money-back-pi_1" and fake.made() == []
+    [event] = db.rows("funnel_events")
+    assert event["kind"] == golive.MONEY_BACK_EVENT and event["payload"]["refunded_usd"] == 1000
+    # Asked again: Stripe says it is refunded, so the wait is today's rule: $400 proven, nothing charged.
+    again = golive.go_live(db, db.rows("clients")[0], now=NOW)
+    assert again["status"] == "not_proven" and len(fake.writes()) == 1
+    assert golive.settle_month_one(db, db.rows("clients")[0], now=NOW)["status"] == "settled"
+
+
+def test_proven_inside_thirty_days_the_month_stands_and_month_two_is_charged_on_day_thirty(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=20))
+    db = _db(clients=[_signed(20)], seals=[_seal_row()], moves=[_proven(when=NOW - timedelta(days=8))])
+    res = golive.go_live(db, db.rows("clients")[0], now=NOW)
+    assert res["status"] == "month_one" and "so the first $1,000 stands" in res["detail"] and fake.writes() == []
+    day30 = NOW + timedelta(days=10, hours=1)
+    res = golive.go_live(db, db.rows("clients")[0], now=day30)
+    assert res["status"] == "live" and res["first_month_paid"] is True and len(fake.made()) == 1
+    assert "month two is charged: $1,000 today" in res["detail"]
+    assert not any(p == "refunds" for _, p, *_ in fake.writes())
+    assert db.rows("funnel_events")[0]["payload"]["first_month_paid"] is True
+
+
+def test_a_move_made_after_the_thirty_days_cannot_keep_the_first_month_but_starts_billing_from_its_proof(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=40))
+    db = _db(clients=[_signed(40)], seals=[_seal_row()], moves=[_proven(when=NOW - timedelta(days=2))])
+    assert golive.go_live(db, db.rows("clients")[0], now=NOW)["status"] == "refunded"
+    res = golive.go_live(db, db.rows("clients")[0], now=NOW)
+    assert res["status"] == "live" and len(fake.made()) == 1 and "went live with $1,000.00 proven" in res["detail"]
+
+
+def _made(call_id, state, cents, measured, made, client_id="c1"):
+    """One of Hubris's calls made (issued_at) on `made`; graded, it carries credited_cents and measured.at."""
+    return {**_hubris(call_id, state, cents, measured, client_id=client_id), "issued_at": _iso(made)}
+
+
+def test_a_call_made_in_the_first_thirty_days_and_graded_after_them_keeps_the_month(monkeypatch):
+    # A call is graded over the 30 days after it (lib/agent.js MEASURE_AFTER_DAYS), so nothing is ever proven
+    # inside 30 days of signing: the calls made in them decide the first month, whenever they are graded.
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=45))
+    signed = NOW - timedelta(days=45)
+    calls = [_made("h-1", "landed", 60000, NOW - timedelta(days=9), signed + timedelta(days=4)),
+             _made("h-2", "landed", 40000, NOW - timedelta(days=5), signed + timedelta(days=12)),
+             _made("h-late", "landed", 90000, NOW - timedelta(days=1), signed + timedelta(days=31))]  # after day 30
+    db = _db(clients=[_signed(45)], hubris_calls=calls, moves=[])
+    month = billing.first_month("cus_1")
+    proof = golive.month_one_proof(db, db.rows("clients")[0], month)
+    assert proof == {"usd": 1000.0, "crossed_at": NOW - timedelta(days=5), "directive_id": "h-2", "pending": 0}
+    kept = golive.settle_month_one(db, db.rows("clients")[0], month=month, now=NOW)
+    assert kept["status"] == "kept" and "proved $1,000.00" in kept["detail"] and fake.writes() == []
+    res = golive.go_live(db, db.rows("clients")[0], now=NOW)
+    assert res["status"] == "live" and res["first_month_paid"] is True and len(fake.made()) == 1
+    assert not any(p == "refunds" for _, p, *_ in fake.writes())
+
+
+def test_a_call_of_the_first_thirty_days_still_to_be_graded_holds_the_money_back_until_day_seventy_five(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=40))
+    signed = NOW - timedelta(days=40)
+    calls = [_made("h-1", "landed", 30000, NOW - timedelta(days=6), signed + timedelta(days=3)),
+             _made("h-2", "out", None, None, signed + timedelta(days=25))]
+    db = _db(clients=[_signed(40)], hubris_calls=calls, moves=[])
+    res = golive.go_live(db, db.rows("clients")[0], now=NOW)
+    assert res["status"] == "month_one" and res["pending"] == 1 and fake.writes() == []
+    assert "have proven $300.00 so far, with 1 still to be graded" in res["detail"]
+    # graded missed: every call of the window is graded, short of $1,000, so it is refunded that pass
+    db.rows("hubris_calls")[1].update(state="missed", call={"credited_cents": 0, "measured": {"at": _iso(NOW)}})
+    res = golive.go_live(db, db.rows("clients")[0], now=NOW)
+    assert res["status"] == "refunded" and res["why"] == "not_proven" and "proved $300.00, short of" in res["detail"]
+
+
+def test_on_day_seventy_five_a_call_never_graded_no_longer_holds_the_refund(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=76))
+    signed = NOW - timedelta(days=76)
+    db = _db(clients=[_signed(76)], hubris_calls=[_made("h-1", "due", None, None, signed + timedelta(days=20))],
+             moves=[])
+    res = golive.settle_month_one(db, db.rows("clients")[0], now=NOW)
+    assert res["status"] == "refunded" and res["why"] == "not_proven" and res["refunded_usd"] == 1000
+    assert "1 of them never graded by day 75" in res["detail"]
+    assert [p for _, p, *_ in fake.writes()] == ["refunds"]
+
+
+def test_with_no_call_made_in_the_first_thirty_days_the_money_comes_back_on_day_thirty(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=31))
+    db = _db(clients=[_signed(31)], hubris_calls=[], moves=[])
+    res = golive.settle_month_one(db, db.rows("clients")[0], now=NOW)
+    assert res["status"] == "refunded" and "proved $0.00, short of $1,000" in res["detail"]
+    assert [p for _, p, *_ in fake.writes()] == ["refunds"]
+
+
+def test_another_client_s_calls_and_calls_from_before_the_charge_never_count(monkeypatch):
+    _stripe(monkeypatch, paid=_paid(days_ago=40))
+    signed = NOW - timedelta(days=40)
+    calls = [_made("h-before", "landed", 100000, NOW - timedelta(days=30), signed - timedelta(days=2)),
+             _made("h-other", "landed", 100000, NOW - timedelta(days=5), signed + timedelta(days=2), client_id="c2"),
+             _made("h-other-out", "out", None, None, signed + timedelta(days=2), client_id="c2")]
+    db = _db(clients=[_signed(40)], hubris_calls=calls, moves=[])
+    proof = golive.month_one_proof(db, db.rows("clients")[0], billing.first_month("cus_1"))
+    assert proof == {"usd": 0.0, "crossed_at": None, "directive_id": None, "pending": 0}
+
+
+def test_a_cancel_before_a_thousand_is_proven_refunds_at_once_and_after_it_keeps_the_month(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=5))
+    db = _db(clients=[_signed(5, status="churned")])
+    res = golive.settle_month_one(db, db.rows("clients")[0], now=NOW, cancelled=True)
+    assert res["status"] == "refunded" and res["why"] == "cancelled" and res["refunded_usd"] == 1000
+    assert "cancelled before $1,000 was proven" in res["detail"] and len(fake.writes()) == 1
+    assert golive.settle_month_one(db, db.rows("clients")[0], now=NOW, cancelled=True)["status"] == "settled"
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=5))
+    db = _db(clients=[_signed(5, status="churned")], seals=[_seal_row()], moves=[_proven()])
+    kept = golive.settle_month_one(db, db.rows("clients")[0], now=NOW, cancelled=True)
+    assert kept["status"] == "kept" and fake.writes() == []
+
+
+def test_a_dry_settle_says_it_would_refund_and_changes_nothing(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=31))
+    db = _db(clients=[_signed(31)])
+    res = golive.settle_month_one(db, db.rows("clients")[0], now=NOW, dry=True)
+    assert res["status"] == "dry" and "would refund the first $1,000.00 in full" in res["detail"]
+    assert fake.writes() == [] and db.writes == []
+
+
+def test_a_failed_refund_refunds_nothing_and_says_the_next_pass_asks_again(monkeypatch):
+    _stripe(monkeypatch, paid=_paid(days_ago=31), fail="POST")
+    db = _db(clients=[_signed(31)])
+    res = golive.go_live(db, db.rows("clients")[0], now=NOW)
+    assert res["status"] == "stripe_error" and "refunded once at most" in res["detail"]
+    assert db.rows("funnel_events") == []
+
+
+def test_the_money_back_letter_says_why_how_much_and_what_is_charged_next():
+    from datetime import date
+    text = _text(selfserve.money_back_blocks("not_proven", 1000.0, date(2026, 12, 6), proven_usd=420.0))
+    assert "The moves Hubris made in your first 30 days from December 6 proved $420.00 on your own numbers" in text
+    assert "short of $1,000" in text and "$1,000.00 you paid that day is refunded in full" in text
+    assert "You did not have to ask." in text and "Nothing more is charged until $1,000 is proven" in text
+    text = _text(selfserve.money_back_blocks("cancelled", 1000.0, date(2026, 12, 6)))
+    assert text.startswith("You cancelled before $1,000 was proven") and "not charged again" in text
+
+
+def test_the_pass_refunds_a_first_month_not_proven_in_thirty_days_and_tells_the_client_once(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=31))
+    sent = _mail(monkeypatch)
+    db = _db(clients=[_signed(31)])
+    p = operator.Pass(db, send=True, dry=False)
+    p.golive()
+    assert [path for _, path, *_ in fake.writes()] == ["refunds"] and fake.made() == []
+    [mail] = sent
+    assert mail["kind"] == selfserve.MONEY_BACK_KIND and mail["subject"] == "Your $1,000 is refunded in full"
+    assert "You did not have to ask." in _text(mail["blocks"])
+    assert any("refunded in full to the card it came from" in n for n in p.notes)
+    operator.Pass(db, send=True, dry=False).golive()           # refunded once, told once
+    assert len(fake.writes()) == 1 and len(sent) == 1 and db.rows("clients")[0]["status"] == "pending"
+
+
+def test_the_pass_leaves_a_first_month_inside_its_thirty_days_alone(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=12))
+    sent = _mail(monkeypatch)
+    db = _db(clients=[_signed(12)])
+    p = operator.Pass(db, send=True, dry=False)
+    p.golive()
+    assert fake.writes() == [] and sent == [] and p.warnings == [] and p.notes == []
+
+
+def test_the_pass_refunds_a_client_who_cancelled_before_a_thousand_was_proven(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=3))
+    sent = _mail(monkeypatch)
+    db = _db(clients=[_signed(3, status="churned")])
+    operator.Pass(db, send=True, dry=False).golive()
+    assert [path for _, path, *_ in fake.writes()] == ["refunds"]
+    [mail] = sent
+    assert _text(mail["blocks"]).startswith("You cancelled before $1,000 was proven")
+    operator.Pass(db, send=True, dry=False).golive()
+    assert len(fake.writes()) == 1 and len(sent) == 1
+
+
+def test_a_cancel_after_a_thousand_was_proven_keeps_the_month_and_stripe_is_asked_once(monkeypatch):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=10))
+    db = _db(clients=[_signed(10, status="churned")], seals=[_seal_row()], moves=[_proven()])
+    operator.Pass(db, send=True, dry=False).golive()
+    assert fake.writes() == [] and any(e["kind"] == golive.KEPT_EVENT for e in db.rows("funnel_events"))
+    asked = len(fake.calls)
+    operator.Pass(db, send=True, dry=False).golive()
+    assert len(fake.calls) == asked
+
+
+def test_hubricon_cancel_in_the_first_month_refunds_it_and_removes_the_card(monkeypatch, capsys):
+    fake = _stripe(monkeypatch, paid=_paid(days_ago=4))
+    db = _db(clients=[_signed(4)])
+    _run(monkeypatch, cli.cmd_cancel, db, emailed=None)
+    assert [path for _, path, *_ in fake.writes()] == ["refunds", "payment_methods/pm_1/detach"]
+    assert "refunded in full to the card it came from" in capsys.readouterr().out
+    assert db.rows("clients")[0]["status"] == "churned"

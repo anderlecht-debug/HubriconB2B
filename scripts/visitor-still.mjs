@@ -56,7 +56,7 @@ setTimeout(() => document.getElementById("tree").scrollIntoView(), 2500);` },
   book: { file: "book.html", visitor: `${drop("#bk-file")}
 setTimeout(() => [...document.querySelectorAll(".au-stone")].at(-1)?.dispatchEvent(new MouseEvent("click", { bubbles: true })), 300);` },
   start: { file: "start.html", visitor: drop("#drop-file") },
-  // /start opened by a Meet's own link: the first screen, with "Save my card" before any file
+  // /start opened by a Meet's own link: the first screen, with "Pay $1,000 and start" before any file
   "start-meet": { file: "start.html", visitor: "", search: "meet=a-meets-own-link" },
   // /start back from the card page, a distributor's card saved: the one button to the owner app's setup
   // back from Stripe in the browser that opened the card page: it kept the session when it left (assets/start.js)
@@ -226,10 +226,10 @@ export function serve({ plain = false } = {}) {
       res.writeHead(answer.status, { "content-type": "application/json" });
       return res.end(await answer.text());
     }
-    // the card page's answer for the "start-saved" still: a distributor's card saved, nothing charged
+    // the card page's answer for the "start-saved" still: a distributor's card saved and the first $1,000 charged
     if (p === "/api/checkout-session") {
       res.writeHead(200, { "content-type": "application/json" });
-      return res.end(JSON.stringify({ status: "paid", email: "owner@hendersonsupply.example", platform: "any", route: "tree", charged: false, waiting: true,
+      return res.end(JSON.stringify({ status: "paid", email: "owner@hendersonsupply.example", platform: "any", route: "tree", charged: true, waiting: true,
         // the still is the Meet's: the sitting was given, and the page keeps it for the owner app (this one opens nothing)
         sitting: "a-still-of-the-card-saved-screen-carries-no-sitting-that-opens-anything" }));
     }

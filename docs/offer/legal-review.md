@@ -1,5 +1,11 @@
 # Legal review: the card plan's terms and privacy policy
 
+> **Superseded on billing again, 6 Dec 2026.** The first $1,000 is now charged when the client
+> signs and refunded in full, automatically, if the moves Hubris makes in the first 30 days don't
+> prove $1,000 on their own numbers once graded, by day 75 at the latest (docs/build/SPEC.md
+> section 0.6). Where the note below says the card is charged once
+> $1,000 is proven, it describes the plan of 2 to 6 December.
+>
 > **Superseded on billing, 2 Dec 2026.** The card is now charged once $1,000 is proven on the
 > client's own numbers, with no 14-day wait (docs/build/SPEC.md 7.7; tasks 5c-1 and 5c-2).
 > Where this review describes a charge on the first sealed call delivered or a 14-day wait, it

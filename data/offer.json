@@ -6,8 +6,10 @@
     "shopify",
     "amazon"
   ],
-  "charge_line": "Charged once $1,000 is proven on your own numbers. Cancel online.",
+  "charge_line": "$1,000 today. Back in full if our first 30 days don't prove $1,000 on your own numbers. Cancel online.",
   "proven_to_charge_usd": 1000,
-  "proven_to_charge_note": "The proven dollars the card waits for (engine golive.py PROVEN_TO_CHARGE_USD, lib/forest.js FIRST_PROVEN_CENTS); the home page's promise reads it. scripts/build-pages.test.mjs holds the three together.",
-  "charge_line_note": "Checkout only saves the card (Stripe setup mode). The $1,000 monthly subscription is created once the client's graded calls since the card was saved have proven $1,000 on their own files (engine golive.py proven_total), so the first charge happens then. There is no deadline. terms.html, the card plan. Since 2 Dec 2026."
+  "money_back_days": 30,
+  "money_back_last_day": 75,
+  "proven_to_charge_note": "The proven dollars that keep the first month's charge and start monthly billing (engine golive.py PROVEN_TO_CHARGE_USD, lib/forest.js FIRST_PROVEN_CENTS); the home page's promise reads it. money_back_days (engine golive.py and lib/checkout.js MONEY_BACK_DAYS) is the window whose moves decide the first month: each move is graded on the client's own numbers over the 30 days after it goes out (lib/agent.js MEASURE_AFTER_DAYS), so nothing can be proven inside 30 days of signing, and the moves of the first 30 days decide it once they are graded. money_back_last_day (engine golive.py and lib/checkout.js MONEY_BACK_LAST_DAY) is the day after signing by which it is decided at the latest. scripts/build-pages.test.mjs holds them together.",
+  "charge_line_note": "Checkout charges the first $1,000 when the client signs (Stripe payment mode) and saves the card. Each move Hubris makes is graded on the client's own files over the 30 days after it goes out. If the moves made in the first 30 days prove $1,000, the $1,000 stands and the $1,000 monthly subscription starts the day it is proven (never before day 30). If they do not, the engine refunds the $1,000 in full, automatically, once they are graded and by day 75 at the latest (golive.settle_month_one), and nothing more is charged until $1,000 is proven; then $1,000 a month from that day. A cancel before $1,000 is proven refunds the $1,000 in full within a day. terms.html, the card plan. Since 6 Dec 2026 (the founder: charge on the call, money back)."
 }

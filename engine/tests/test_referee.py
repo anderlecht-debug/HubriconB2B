@@ -52,7 +52,9 @@ def _env(monkeypatch):
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_x")
     monkeypatch.setenv(golive.PRICE_ENV, "price_card")
     monkeypatch.setenv("RESEND_API_KEY", "re_test")
-    monkeypatch.setattr(billing, "_stripe", lambda *a, **k: pytest.fail(f"no Stripe call expected: {a}"))
+    # Asking whether a first month was paid at signing is a read; anything else fails the test.
+    monkeypatch.setattr(billing, "_stripe", lambda *a, **k: {"data": []} if str(a[0]).startswith("payment_intents?")
+                        and len(a) == 1 else pytest.fail(f"no Stripe call expected: {a}"))
 
 
 def _proven_db(client=None, usd=1000.0):
@@ -158,14 +160,15 @@ def test_a_bank_or_prices_buyer_gets_a_sealed_call_delivered_and_is_charged_noth
     assert ("It compares the 6 weeks after the change against the 6 weeks before, with the season not taken out: "
             "a busier or slower time of year moves the grade too.") in text
     assert "price_list, line 2: Tune-up, $89, 120 a month" in text
-    assert ("This is your first sealed call. Your card is not charged for it: it is charged once $1,000 is "
-            "proven on your own files, then once a month.") in text
+    assert ("This is your first sealed call. Your card is not charged for it. It is graded on your own files over "
+            "the 30 days after it. If the calls of your first 30 days don't prove $1,000, your first $1,000 is "
+            "refunded in full.") in text
     assert "charged $1,000 for it" not in text
     # 4. marked delivered, with the time
     assert d["notified_at"] == NOW.isoformat() and res["delivered_at"] == NOW.isoformat()
     assert any(e["kind"] == referee.DELIVERED_EVENT for e in db.rows("funnel_events"))
     # 5. then go-live is asked, and charges nothing: nothing is proven yet, and Stripe is not asked
-    assert res["golive"]["status"] == "not_proven" and res["golive"]["proven_usd"] == 0 and fake.calls == []
+    assert res["golive"]["status"] == "not_proven" and res["golive"]["proven_usd"] == 0 and fake.writes() == []
     assert "$0.00 proven so far" in res["detail"]
     assert db.rows("clients")[0]["status"] == "pending" and db.rows("clients")[0]["stripe_subscription_id"] is None
     assert not [e for e in db.rows("funnel_events") if e["kind"] == golive.GOLIVE_EVENT]
@@ -193,7 +196,7 @@ def test_running_it_again_resumes_and_never_writes_seals_sends_or_charges_twice(
     again = referee.deliver(db, db.rows("clients")[0], move, now=NOW + timedelta(hours=1))
     assert again["status"] == "already_delivered"
     assert len(db.rows("directives")) == 1 and len(db.rows(seal.TABLE)) == 1 and len(sent) == 1
-    assert fake.calls == [] and db.rows("directives")[0]["notified_at"] == NOW.isoformat()
+    assert fake.writes() == [] and db.rows("directives")[0]["notified_at"] == NOW.isoformat()
 
 
 def test_a_call_delivered_once_a_thousand_is_already_proven_goes_live_once_and_never_twice(monkeypatch):
@@ -245,7 +248,7 @@ def test_an_email_that_does_not_go_out_is_not_a_delivery_and_charges_nothing_and
     later = NOW + timedelta(hours=2)
     done = referee.deliver(db, db.rows("clients")[0], move, now=later)
     assert done["status"] == "delivered" and done["charged"] is False and done["golive"]["status"] == "not_proven"
-    assert len(sent) == 1 and len(db.rows(seal.TABLE)) == 1 and fake.calls == []
+    assert len(sent) == 1 and len(db.rows(seal.TABLE)) == 1 and fake.writes() == []
     assert db.rows("directives")[0]["notified_at"] == later.isoformat()
 
 
@@ -362,7 +365,7 @@ def test_hubricon_call_delivers_and_charges_nothing_until_a_thousand_is_proven(m
     _run(monkeypatch, db, file=str(path), dry=False)            # a delivery is a success, not a refusal
     out = capsys.readouterr().out
     assert "sealed, emailed to owner@coolair.com and marked delivered" in out and "$0.00 proven so far" in out
-    assert fake.calls == [] and db.rows("clients")[0]["status"] == "pending"
+    assert fake.writes() == [] and db.rows("clients")[0]["status"] == "pending"
 
 
 def test_hubricon_call_delivers_and_goes_live_when_a_thousand_is_already_proven(monkeypatch, tmp_path, capsys):
