@@ -2,7 +2,15 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Paper and packaging is the sixth trade (this pull request)
+2026-12-08 · ordering · A suggestion says a product's acronyms as written (this pull request)
+The ordering page's suggestion ("Places like yours also order fryer oil.") and Hubris's cross-sell note put the
+product's name in lower case, which is right for fryer oil and wrong for most of what the call list sells: an
+electrical supplier's would have read "gfci outlets", a building supplier's "pex pipe". lib/notes.js productSaid
+keeps a word written all in capitals when it has two capitals or a digit (GFCI, PEX, LED, NM-B, A19) and lowers the
+rest, and both places use it. Every sample's words are unchanged. Verified: npm test (lib/ordering.test.mjs holds
+ten names, from "Fryer oil, 35 lb" to "GFCI outlets, 20 A, 10 ct", and the note's wording).
+
+2026-12-08 · demo · Paper and packaging is the sixth trade (#168)
 Paper and packaging wholesalers are next on the Texas list by count: 76 of the 2,247 leads on the list of 5 December,
 by the category each carries. With the five before it, the demo is now told in its own trade to 898 of them.
 Thibodeaux Paper & Packaging (invented, Stafford) tells Henderson's story in boxes, stretch film, tape, cups and
