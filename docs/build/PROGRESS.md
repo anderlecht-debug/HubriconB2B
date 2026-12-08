@@ -2,7 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Foundries are the nineteenth trade (this pull request)
+2026-12-08 · demo · Every sample product's name fits the demo's phone, measured (this pull request)
+The phone shows an order one line per item and cuts a long name with an ellipsis. scripts/trades.test.mjs allowed 32
+letters, but "Gear housings, aluminum, 4 ct" (29) was cut: width is the letters, not their count. `node
+scripts/demo-still.mjs --names` now sets each trade's product names in turn in the phone's first order line beside a
+two-digit quantity, in Chrome with Inter loaded (it refuses to measure on a fallback font, which a first run did), and
+lists the ones that overflow. It found 25 across seven trades, all shortened without changing what they are or any
+cross-sell word ("Grade 8 bolts, 1/2x2, 50 ct", "Exam gloves, M, 1,000 ct", "Pump housings, 4 ct"); the planted story
+in each is unchanged. Henderson Supply's "Diced tomatoes, #10 can, 6 ct" is cut too, but the /learn worksheets are
+built from Henderson's files and stamped with their hashes, so it moves in its own pull request with them.
+Verified: npm test; `--names` passes for every trade but food, three runs alike; the seven trades' stills retaken and
+industrial's looked at.
+Next: Henderson's diced tomatoes and the worksheets, then jewelry and plastic products, in order of lead count.
+
+2026-12-08 · demo · Foundries are the nineteenth trade (#184)
 Makers of metal castings and mill products are next on the Texas list by count: 25 of the 2,247 leads on the list of 5
 December, all under "metal castings and mill products" (five of them name contractors or hospitals as customers). With
 the eighteen before it, the demo is now told in its own trade to 1,809 of them. Kubiak Foundry Co (invented, Beaumont;
