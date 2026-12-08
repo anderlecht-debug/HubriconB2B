@@ -25,18 +25,21 @@ restaurants. A Meet you book on the Caller opens in the lead's trade by itself: 
 says whose sample it is ("Halvorsen Industrial Supply's sample screens, in their trade"). For
 plain hubricon.com/demo, add the trade to the address: `&trade=industrial` for an industrial
 supplier, `&trade=building` for a lumber, building materials, roofing, hardware, plumbing or HVAC
-supplier, `&trade=janitorial` for a janitorial, cleaning chemicals or restaurant equipment supplier:
+supplier, `&trade=janitorial` for a janitorial, cleaning chemicals or restaurant equipment supplier,
+`&trade=metals` for a steel or metals supplier:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are four, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are five, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
-remodelers and roofers) and `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
-mops to cleaning crews, schools, hotels and apartment complexes). More are coming, in the order of how
+remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
+mops to cleaning crews, schools, hotels and apartment complexes) and `metals` (Ostrander Metals: steel
+bar, tube, plate and sheet, aluminum and stainless to fabricators, welding shops and trailer builders).
+More are coming, in the order of how
 many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen.
 
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and
