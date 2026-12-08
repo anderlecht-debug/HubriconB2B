@@ -48,14 +48,15 @@ fabrication or sheet metal shop, `&trade=machinery` for a maker of machinery, pu
 `&trade=valves` for a maker of industrial valves, pipe fittings or bolts and fasteners,
 `&trade=appliances` for an appliance or appliance parts wholesaler,
 `&trade=ironworks` for a maker of ornamental ironwork, metal doors and windows or metal buildings,
-`&trade=labsupply` for a professional equipment wholesaler, such as a lab and field supplier:
+`&trade=labsupply` for a professional equipment wholesaler, such as a lab and field supplier,
+`&trade=toys` for a toy and hobby wholesaler:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are thirty-three, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are thirty-four, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
@@ -122,10 +123,13 @@ dishwashers and make-ready parts to apartment communities and property managers,
 remodelers, parts to repair shops, appliances to stores, and washers, dryers and parts to laundromats), `ironworks`
 (Brandt Iron Works: gate panels, pickets, posts, caps, hinges and latches to fence companies, gate installers and ranch
 supply stores, handrails, security doors and window guards to builders and remodelers, hollow metal doors and frames to
-contractors, gates and roof panels to ranches, and carport kits, panels, purlins and trim to carport dealers) and
+contractors, gates and roof panels to ranches, and carport kits, panels, purlins and trim to carport dealers),
 `labsupply` (Stroud Lab & Field Supply: pipette tips, sample bottles, glassware and gloves to environmental, water and
 testing labs, glassware, slides and goggles to school science rooms, bottles and buffers to water utilities, lath,
-paint and flagging to land surveyors, and evidence bags and tape to police). The
+paint and flagging to land surveyors, and evidence bags and tape to police) and `toys` (Saenz Toy & Hobby: plush,
+blocks, puzzles, games and science kits to toy stores, model kits, paints and glue to hobby shops, card and board games
+to game stores, sand buckets and kites to souvenir shops, puzzles and crayons to bookstores, checkout toys to
+pharmacies, and prize-box toys and stickers to children's dentists). The
 six makers' samples say what they are ("an invented print shop", "an invented machine shop", "an invented
 equipment maker", "an invented electronics maker", "an invented chemical maker", "an invented foundry"); the
 rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen, and

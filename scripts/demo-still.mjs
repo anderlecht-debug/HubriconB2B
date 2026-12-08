@@ -94,6 +94,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A home builder, last year. Started buying from a big yard in Houston.", how: "Texts with photos and measurements.", tool: "Quote Sheet App", toolMonthly: "90", who: "Lalo" } },
   labsupply: { who: { business: "Whitaker Scientific", first: "Neil", city: "Austin" },
     said: { ...SAID, lost: "A water lab, last year. Went to a national catalog.", how: "Emails with catalog numbers, and a few calls.", tool: "Catalog Order Portal", toolMonthly: "140", who: "Dana" } },
+  toys: { who: { business: "Benavides Toy Co", first: "Rolando", city: "Houston" },
+    said: { ...SAID, lost: "A toy store, last spring. Started buying from an online wholesaler.", how: "Emails, and photos of the empty shelf.", tool: "Order Desk App", toolMonthly: "75", who: "Becky" } },
 };
 const STAGE = { width: 1440, height: 900 };
 
