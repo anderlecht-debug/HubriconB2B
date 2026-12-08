@@ -941,7 +941,7 @@ Hagen, 7 December 2026: "Keep working on client side wow factor for instant suce
    - a word that fits no item is shown as not in the order;
    - a line with no number takes the account's usual count and says so;
    - "same as last time" is the last order.
-3. **The reply.** The confirmation in plain words, the delivery day and the owner's sign-off, to copy and send from their own phone. The software sends no texts.
+3. **The reply.** The confirmation in plain words, the delivery day and the owner's sign-off, to copy and send from their own phone. The software sends no texts. The reply never says an order is complete when it isn't (a grader's finding, 2026-12-07). It asks each "which one?" for the owner ("Which chicken did you mean: chicken breast or chicken thighs?"), and for what it couldn't place it says "Paper towels: I'll check on that and come back to you." Nothing goes in today's orders while a "which one?" is open: the owner picks one, or taps Neither and it joins what to check on. An item the account never ordered is priced at the last price anyone paid, by one rule (`lib/ordering.js` lastPaid) shared with the buyer page's suggestion, so one customer never sees two prices for one item.
 4. **Placed.** "Add to today's orders" places it like an order from the ordering page (`lib/order_place.js`): priced again from the file, never from the browser, then into the day's orders, their export and the account's branch.
 5. **On the setup call.** Reading a pasted order is allowed in the setup sitting. Placing one waits for the owner's own sign-in, like everything else that lasts.
 

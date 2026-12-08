@@ -611,7 +611,7 @@ function pasteSay(words) {
 function pasteRecount() {
   const d = paste.draft;
   d.total = totalOf(d.lines);
-  d.reply = replyFor(d.lines, { delivery: d.delivery, sign: d.sign, link: d.link });
+  d.reply = replyFor(d.lines, { delivery: d.delivery, sign: d.sign, link: d.link, ask: d.ask, unread: d.unread });
 }
 async function pasteRead(account = null) {
   const text = paste?.text ?? "";
@@ -640,7 +640,7 @@ document.addEventListener("change", (e) => {
   pasteDraw();
 });
 document.addEventListener("click", async (e) => {
-  const t = e.target.closest?.("[data-paste-drop],[data-paste-pick],[data-paste-copy],[data-paste-place],[data-paste-again]");
+  const t = e.target.closest?.("[data-paste-drop],[data-paste-pick],[data-paste-skip],[data-paste-copy],[data-paste-place],[data-paste-again]");
   if (!t || !paste) return;
   const d = paste.draft;
   if (t.dataset.pasteDrop != null && d) { d.lines.splice(Number(t.dataset.pasteDrop), 1); pasteRecount(); return pasteDraw(); }
@@ -650,6 +650,12 @@ document.addEventListener("click", async (e) => {
     if (!o) return;
     d.ask.splice(i, 1);
     if (!d.lines.some((l) => l.item === o.item)) d.lines.push({ item: o.item, name: o.name, qty: a.qty ?? o.usual, cents: o.cents, from: a.qty ? "said" : "usual", first: o.first });
+    pasteRecount();
+    return pasteDraw();
+  }
+  if (t.dataset.pasteSkip != null && d) {
+    const a = d.ask.splice(Number(t.dataset.pasteSkip), 1)[0];
+    if (a && !d.unread.includes(a.said)) d.unread.push(a.said);
     pasteRecount();
     return pasteDraw();
   }
@@ -666,6 +672,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
   if (t.dataset.pastePlace != null && d) {
+    if (d.ask.length) return pasteSay("Pick which one first, or Neither.");
     t.disabled = true;
     const { status, data } = await api("POST", { textOrder: { do: "place", account: d.account, lines: d.lines.map((l) => ({ item: l.item, qty: l.qty })) } });
     t.disabled = false;
