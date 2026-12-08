@@ -52,6 +52,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A pipeline outfit, two years back. Started buying knock-off parts.", how: "Calls from the field, and emailed part numbers.", tool: "Parts Portal", toolMonthly: "275", who: "Rhonda" } },
   controls: { who: { business: "Saldana Electronics", first: "Marisa", city: "Plano" },
     said: { ...SAID, lost: "A skid builder, last year. Moved its panels to a shop in Mexico.", how: "POs by email, and drawings with changes.", tool: "Build Order Portal", toolMonthly: "300", who: "Josh" } },
+  auto: { who: { business: "Montalvo Auto Supply", first: "Abel", city: "Laredo" },
+    said: { ...SAID, lost: "A body shop, back in May. The dealer started delivering to them.", how: "Phone calls all day, and the counter.", tool: "Shop Order Portal", toolMonthly: "250", who: "Yesenia" } },
 };
 const STAGE = { width: 1440, height: 900 };
 
