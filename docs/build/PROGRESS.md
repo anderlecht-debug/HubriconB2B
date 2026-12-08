@@ -2,7 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · caller · A Meet booked on the Caller opens the demo in the lead's own trade (this pull request)
+2026-12-07 · demo · Building supply is the third trade (this pull request)
+Lumber, building materials, roofing, hardware, plumbing and HVAC wholesalers are the largest group on the Texas list
+after industrial: 209 of the 2,247 leads on the Texas list of 5 December, counted by the category each carries (industrial 330, food 80). Whitcombe Building Supply (invented, Fort
+Worth) tells Henderson's story in studs, drywall, fasteners, PEX and shingles, to builders, remodelers, framers,
+roofers and plumbers: Summit Homebuilders slipping, Red Oak Roofing lapsed, three accounts on last year's prices,
+Northgate Property Services paying late, and Joe's Remodeling's ordering page suggesting the construction adhesive
+its neighbours buy. Also: lib/trades.js now matches a category whatever its capitals, since the engine writes
+"HVAC supplies". Verified: npm test (the same story checks as food and industrial); food's and industrial's sample
+files unchanged; docs/review/demo-building-*.png looked at.
+Next: janitorial and chemicals, metals, electrical, medical, in order of lead count.
+
+2026-12-07 · caller · A Meet booked on the Caller opens the demo in the lead's own trade (#163)
 Hagen no longer types the trade. The demo reads it from the booked lead's category when it opens (lib/caller_data.js
 demoFor; no new column, so nothing changes in the database), and the booked panel says whose sample it is:
 "Halvorsen Industrial Supply's sample screens, in their trade (industrial supplier), with Ridgeway Industrial Co.'s

@@ -23,16 +23,20 @@ presenter (below). The name appears on the shared screen as you type it.
 bearings, hose and welding wire going to fabricators and machine shops, not fryer oil going to
 restaurants. A Meet you book on the Caller opens in the lead's trade by itself: the booked panel
 says whose sample it is ("Halvorsen Industrial Supply's sample screens, in their trade"). For
-plain hubricon.com/demo, add `&trade=industrial` to the address for an industrial supplier:
+plain hubricon.com/demo, add the trade to the address, `&trade=industrial` for an industrial
+supplier or `&trade=building` for a lumber, building materials, roofing, hardware, plumbing or HVAC
+supplier:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are two: `food` (Henderson Supply) and `industrial` (Halvorsen Industrial Supply,
-invented like Henderson). More are coming, in the order of how many leads each trade has.
-`docs/review/demo-industrial-*.png` shows the industrial one screen by screen.
+Today there are three, each invented like Henderson: `food` (Henderson Supply), `industrial`
+(Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops) and
+`building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
+remodelers and roofers). More are coming, in the order of how many leads each trade has.
+`docs/review/demo-industrial-*.png` and `docs/review/demo-building-*.png` show them screen by screen.
 
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and
 **Open the presenter**. Those links bring the Meet's name and city, the figures from the file
