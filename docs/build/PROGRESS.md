@@ -2,7 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Chemical makers are the seventeenth trade, sold by line (this pull request)
+2026-12-08 · demo · Sporting goods customers buy their own line (this pull request)
+The sporting goods sample drew every customer's order from the whole list, so Joe's Bait & Tackle's last order showed
+softballs and golf balls: a sporting goods wholesaler on the call would see at once it isn't a real book. It now uses
+the lines the chemical maker brought in: bait shops, tackle shops and marina stores buy tackle, coolers and caps;
+school athletic departments, rec centers and the parks department buy team balls and field gear; outfitters and feed
+stores buy hunting goods and some tackle; pro shops buy golf balls, gloves and coolers; a sporting goods store buys from
+the whole list. The planted story is unchanged: Rayburn Marina Store slipping, Diboll ISD Athletics lapsed, three
+accounts on last year's prices, Angelina County Parks paying late, and Joe's Bait & Tackle offered fishing line.
+Verified: npm test (the story checks, and the line check now holds two trades); only the sporting sample file changed;
+docs/review/demo-sporting-*.png looked at again.
+Next: home furnishings, metal castings and mill products, jewelry, in order of lead count.
+
+2026-12-08 · demo · Chemical makers are the seventeenth trade, sold by line (#181)
 Chemical product makers are next on the Texas list by count: 30 of the 2,247 leads on the list of 5 December, all
 under "chemical products" (six of them name contractors, restaurants, schools, hotels or hospitals as customers).
 With the sixteen before it, the demo is now told in its own trade to 1,737 of them. Brannock Chemical Co (invented,

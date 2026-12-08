@@ -981,6 +981,9 @@ export const AUTO = {
 };
 
 /** Tolliver Sporting Goods of Lufkin: tackle, team balls, hunting and golf goods, to bait shops, marinas and schools. */
+const TACKLE = ["FLN06", "HKS50", "LUR24", "RRC04", "SNK20", "CLR02", "CMO12"];
+const TEAM = ["BSB12", "SFB12", "FTB06", "BKB06", "VBN02", "CNS48"];
+const HUNT = ["DCY06", "TRS02", "CMO12", "CLR02", "TGT50"];
 export const SPORTING = {
   trade: "sporting", business: "Tolliver Sporting Goods", owner: "Rusty", city: "Lufkin", phone: "936-555-0100",
   prefix: "MADE-UP-tolliver-", seed: 20261221, address: "1800 S Chestnut St, Lufkin, TX 75901",
@@ -1005,6 +1008,13 @@ export const SPORTING = {
     ["GLF12", "Golf balls, 12 dozen", 9800, "FAIRWAY SUPPLY"],
     ["GLV12", "Golf gloves, 12 ct", 4200, "FAIRWAY SUPPLY"],
   ],
+  // which goods each kind of customer buys; a sporting goods store buys from the whole list
+  lines: {
+    "bait shop": TACKLE, "tackle shop": TACKLE, "marina store": TACKLE,
+    "athletic department": TEAM, "rec center": TEAM, "parks department": TEAM,
+    "outfitter": [...HUNT, "RRC04", "LUR24"], "feed store": [...HUNT, "HKS50", "SNK20"],
+    "golf pro shop": ["GLF12", "GLV12", "CLR02"],
+  },
   cross: "FLN06", crossWord: "fishing line", crossKinds: ["bait shop", "tackle shop", "marina store"],
   drop: "SNK20",
   rebateSupplier: "SABINE TACKLE CO",
