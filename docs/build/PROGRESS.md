@@ -2,7 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · ordering · A suggestion says a product's acronyms as written (this pull request)
+2026-12-08 · demo · Electrical supply is the seventh trade (this pull request)
+Electrical supply wholesalers are next on the Texas list by count: 74 of the 2,247 leads on the list of 5 December,
+by the category each carries. With the six before it, the demo is now told in its own trade to 972 of them.
+Lindqvist Electric Supply (invented, Austin) tells Henderson's story in THHN wire, conduit, breakers, load centers,
+boxes and LED lighting, to electrical contractors, electricians, home builders, sign shops and plants: Capital City
+Electric slipping, Barton Creek Homes lapsed, three accounts on last year's prices, Northcross Property Group paying
+late, and Joe's Electric's ordering page suggesting the GFCI outlets its neighbours buy (said with its capitals, the
+pull request before this one). Verified: npm test (the same story checks as the other trades); the other trades'
+sample files unchanged; docs/review/demo-electrical-*.png looked at.
+Next: medical, petroleum products, electronics, in order of lead count.
+
+2026-12-08 · ordering · A suggestion says a product's acronyms as written (#169)
 The ordering page's suggestion ("Places like yours also order fryer oil.") and Hubris's cross-sell note put the
 product's name in lower case, which is right for fryer oil and wrong for most of what the call list sells: an
 electrical supplier's would have read "gfci outlets", a building supplier's "pex pipe". lib/notes.js productSaid
