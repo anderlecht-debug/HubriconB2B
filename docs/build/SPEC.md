@@ -467,7 +467,7 @@ It grows out of `lib/start.js`, which already produces the reading on `/start`, 
 ### 7.2 Infrastructure savings
 
 1. **Tools cancelled.** At setup the owner lists the tools they pay for. Hubris watches the bank statement, and when a charge stops it counts in full (grade: direct).
-2. **Hours saved on order entry.** At setup the owner agrees how long one manually taken order takes (default five minutes) and the hourly cost of whoever takes them. Each order placed on the buyer ordering page credits that time, at the cautious end (grade: attributable).
+2. **Hours saved on order entry.** At setup the owner agrees how long one manually taken order takes (default five minutes) and the hourly cost of whoever takes them. Each order placed on the buyer ordering page credits that time, at the cautious end (grade: attributable). Built 2026-12-07: the engine counts them toward the first $1,000 and after (`golive.py` `hours_saved`), and the Infrastructure card shows the month's (`lib/owner_calls.js` `cards`). At the cautious end, an order Hubris typed from a message and a standing order's runs credit nothing.
 
 ### 7.3 Defense modules
 

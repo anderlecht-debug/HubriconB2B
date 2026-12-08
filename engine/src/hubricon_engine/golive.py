@@ -66,6 +66,9 @@ MONEY_BACK_DAYS = 30
 MONEY_BACK_LAST_DAY = 75
 # A call in one of these states is graded or will never be (lib/agent.js DONE).
 CALL_DONE = ("landed", "missed", "stopped")
+# The note on an order Hubris typed from a buyer's message (lib/defense.js TYPED_NOTE): the owner still took
+# that order, so it saves no order entry and credits no hours.
+TYPED_NOTE = "Typed by Hubris from a message"
 # A declined go-live is tried once a day for this many days, then expired.
 RETRY_DAYS = 7
 WAITING = "pending"
@@ -107,6 +110,36 @@ def started_at(client: dict) -> datetime | None:
     return lifecycle.ts(client.get("retainer_started_at"))
 
 
+def hours_saved(db, client: dict, start: datetime | None = None, until: datetime | None = None) -> list:
+    """Hours saved on order entry (docs/build/SPEC.md 7.2, 2; terms.html, "What counts toward the
+    first"): each order a buyer placed on the ordering page between `start` and `until` credits the
+    minutes one order takes by hand at the hourly cost the owner gave at setup (lib/defense.js
+    hoursSaved), graded attributable. At the cautious end: an order Hubris typed from a message
+    (TYPED_NOTE) and a standing order's runs credit nothing, and with no minutes or no hourly cost
+    in the setup nothing is credited. Returns [(placed_at, usd, "order <number>")]. A read that
+    fails raises, as every read here does."""
+    setup = (db.table("hubris_inputs").select("kind, rows").eq("client_id", client["id"]).eq("kind", "setup")
+             .execute().data) or []
+    entry = ((setup[0].get("rows") or {}) if setup else {}).get("order_entry") or {}
+    try:
+        minutes, hourly = float(entry.get("minutes_per_order")), float(entry.get("hourly_usd"))
+    except (TypeError, ValueError):
+        return []
+    if not (minutes > 0 and hourly > 0):
+        return []
+    each = minutes / 60 * hourly
+    orders = (db.table("hubris_orders").select("*").eq("client_id", client["id"]).execute().data) or []
+    out = []
+    for o in orders:
+        if o.get("standing_id") or (o.get("note") or "") == TYPED_NOTE:
+            continue
+        when = lifecycle.ts(o.get("placed_at"))
+        if when is None or (start is not None and when < start) or (until is not None and when > until):
+            continue
+        out.append((when, each, f"order {o.get('number') or o.get('id')}"))
+    return out
+
+
 def proven_total(db, client: dict) -> dict:
     """What Hubricon has proven for this client since the card was saved: the
     credited dollars of every graded call, added in the order they were
@@ -114,7 +147,8 @@ def proven_total(db, client: dict) -> dict:
     unmeasurable (the engine's Record), or one of Hubris's calls in
     public.hubris_calls graded landed, at the dollars it credited (lib/agent.js
     grades them on the client's own files; a missed call counts nothing, as the
-    owner's feed and the Forest say). Returns
+    owner's feed and the Forest say), and the hours saved by each order a buyer placed on the
+    ordering page since then (hours_saved). Returns
     {usd, crossed_at, directive_id}: crossed_at is when the running total first
     reached PROVEN_TO_CHARGE_USD, and directive_id the call that took it there;
     both None until it does. A read that fails raises, so "could not look" is
@@ -144,6 +178,7 @@ def proven_total(db, client: dict) -> dict:
             continue
         if int(cents) > 0:
             graded.append((when, int(cents) / 100, str(r["id"])))
+    graded += hours_saved(db, client, start=start)
     graded.sort()
     total, crossed, did = 0.0, None, None
     for when, usd, i in graded:
@@ -207,8 +242,9 @@ def month_one_proof(db, client: dict, month: dict) -> dict:
     """What the calls made in the MONEY_BACK_DAYS after the first month's
     charge have proven on the client's own files, whenever they were graded:
     Hubris's calls in public.hubris_calls graded landed, at the dollars they
-    credited, and the engine's directives with a measurement (as proven_total
-    counts them). A call counts by the day it was made (issued_at). Returns
+    credited, the engine's directives with a measurement (as proven_total
+    counts them), and the hours saved by the orders buyers placed on the
+    ordering page in those days (hours_saved). A call counts by the day it was made (issued_at). Returns
     {usd, crossed_at, directive_id, pending}: crossed_at and directive_id as
     proven_total's, and pending the number of the window's Hubris calls not yet
     graded (any state but CALL_DONE). A read that fails raises, so "could not
@@ -244,6 +280,7 @@ def month_one_proof(db, client: dict, month: dict) -> dict:
             continue
         if int(cents) > 0:
             graded.append((when, int(cents) / 100, str(r["id"])))
+    graded += hours_saved(db, client, start=start, until=ends)
     graded.sort()
     total, crossed, did = 0.0, None, None
     for when, usd, i in graded:

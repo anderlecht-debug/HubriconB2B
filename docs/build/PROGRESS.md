@@ -2,7 +2,17 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · owner app · Hubris as the FDE: the agents' design, and Ask knows your items (this pull request)
+2026-12-07 · billing · Hours saved count toward the first $1,000, as the terms say (this pull request)
+The red team's money finding (docs/build/FDE.md): terms.html promises that each order a buyer places on the ordering
+page credits the minutes and hourly cost agreed at setup, but golive.py's month_one_proof and proven_total counted only
+graded calls and directives, and hoursSaved had no caller outside its tests. A client whose buyers ordered on the page
+could be refunded money the terms say they had earned. Now both count it (golive.py hours_saved), and the
+Infrastructure card in The Calls shows the month's hours and dollars. An order Hubris typed from a message and a
+standing order's runs count nothing; typed orders no longer show as "ordered on your ordering page".
+Verified: npm test; engine tests for golive and the golden path (3 new: the credit and what it skips, the first 30
+days' window, the typed-order note matching the owner app's).
+
+2026-12-07 · owner app · Hubris as the FDE: the agents' design, and Ask knows your items (#157)
 Hagen asked for the agent team to design how Hubris, as the forward deployed engineer, gets owners building their own
 system. A research agent read Palantir's FDE model; jobs-product-designer, musk-first-principles-engineer,
 thiel-monopoly-strategist and hormozi-offer-architect each designed separately; feynman-red-team reviewed all of it
