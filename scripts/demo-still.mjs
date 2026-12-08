@@ -70,6 +70,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A pawn shop chain, last year. Their new buyer went straight to an importer.", how: "Texts with photos, and calls from the counter.", tool: "Jewelry Order Portal", toolMonthly: "200", who: "Vanessa" } },
   plastics: { who: { business: "Okafor Plastics", first: "Denise", city: "Conroe" },
     said: { ...SAID, lost: "A sign company, last spring. Went to a big supplier with an online store.", how: "Emails with cut lists, and calls for sheet.", tool: "Cut List Portal", toolMonthly: "225", who: "Ray" } },
+  commercial: { who: { business: "Garza Restaurant Equipment", first: "Rosa", city: "Laredo" },
+    said: { ...SAID, lost: "A taqueria group, last year. Their new owner buys everything online.", how: "Texts with a photo of the broken part, and calls.", tool: "Parts Order Portal", toolMonthly: "180", who: "Hector" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

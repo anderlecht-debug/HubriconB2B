@@ -1463,8 +1463,91 @@ export const PLASTICS = {
   bookingNotes: { "Sales visit": "Bring the new acrylic color chart." },
 };
 
+/** Rivas Kitchen & Store Supply of San Antonio, a commercial equipment supplier: foil pans, liners, filters and
+ * kitchen parts to restaurants, grills, taquerias and diners, smallwares to coffee shops, bakeries and school and
+ * hospital kitchens,
+ * fixtures, shelving and labels to corner stores and grocers. */
+const KITCHEN = ["FSP50", "PNL10", "FFP10", "GRF06", "WFC02", "THM06", "TNG12", "FSB12", "CNB02", "DGK02", "RCP50"];
+const CAFE_WARES = ["PNL10", "SHP12", "FSB12", "THM06", "WFC02", "RCP50", "DGK02", "TNG12"];
+const STORE_FIXTURES = ["PGH50", "LBL10", "SHT10", "WSH04", "BSK12", "RCP50", "DGK02"];
+const BIG_KITCHEN = ["FSP50", "PNL10", "HTP06", "SHP12", "FSB12", "THM06", "CNB02", "DGK02"];
+export const COMMERCIAL = {
+  trade: "commercial", business: "Rivas Kitchen & Store Supply", owner: "Marisol", city: "San Antonio", phone: "210-555-0100",
+  is: "commercial equipment supplier", prefix: "MADE-UP-rivas-", seed: 20261271, address: "1800 S Zarzamora St, San Antonio, TX 78207",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["FSP50", "Foil steam pans, 50 ct", 5200, "LONE STAR SMALLWARES"],
+    ["PNL10", "Pan liners, 1000 ct", 4600, "LONE STAR SMALLWARES"],
+    ["SHP12", "Sheet pans, full size, 12 ct", 6800, "LONE STAR SMALLWARES"],
+    ["HTP06", "Hotel pans, 4 in, 6 ct", 7400, "LONE STAR SMALLWARES"],
+    ["FSB12", "Food storage boxes, 12 ct", 5600, "LONE STAR SMALLWARES"],
+    ["TNG12", "Tongs, 12 in, 12 ct", 2400, "LONE STAR SMALLWARES"],
+    ["THM06", "Probe thermometers, 6 ct", 4800, "LONE STAR SMALLWARES"],
+    ["FFP10", "Fryer filter paper, 100 ct", 3900, "GULF KITCHEN PARTS"],
+    ["GRF06", "Hood grease filters, 6 ct", 8600, "GULF KITCHEN PARTS"],
+    ["DGK02", "Cooler door gaskets, 2 ct", 9800, "GULF KITCHEN PARTS"],
+    ["WFC02", "Ice machine filters, 2 ct", 11200, "GULF KITCHEN PARTS"],
+    ["CNB02", "Can opener blades, 2 ct", 1900, "GULF KITCHEN PARTS"],
+    ["PGH50", "Peg hooks, 6 in, 50 ct", 3200, "TEXAS STORE FIXTURES"],
+    ["LBL10", "Price label rolls, 10 ct", 2600, "TEXAS STORE FIXTURES"],
+    ["SHT10", "Shelf tag strips, 10 ct", 3600, "TEXAS STORE FIXTURES"],
+    ["WSH04", "Wire shelves, 48 in, 4 ct", 15800, "TEXAS STORE FIXTURES"],
+    ["BSK12", "Shopping baskets, 12 ct", 9600, "TEXAS STORE FIXTURES"],
+    ["RCP50", "Receipt paper, 50 rolls", 4200, "TEXAS STORE FIXTURES"],
+  ],
+  // which goods each kind of customer buys: a corner store never buys fryer filter paper, a bakery never buys peg hooks
+  lines: {
+    "restaurant": KITCHEN, "grill": KITCHEN, "taqueria": KITCHEN, "diner": KITCHEN,
+    "coffee shop": CAFE_WARES, "bakery": CAFE_WARES,
+    "convenience store": STORE_FIXTURES, "grocery store": STORE_FIXTURES,
+    "school cafeteria": BIG_KITCHEN, "hospital": BIG_KITCHEN,
+  },
+  cross: "FFP10", crossWord: "fryer filter paper", crossKinds: ["restaurant", "grill", "taqueria", "diner"],
+  drop: "RCP50",
+  rebateSupplier: "LONE STAR SMALLWARES",
+  planted: [
+    { name: "Mission Road Grill", no: "C-1001", kind: "grill", gap: 9, size: 1900, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Taqueria", no: "C-1002", kind: "taqueria", gap: 7, size: 620, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Southtown Diner", no: "C-1003", kind: "diner", gap: 14, size: 1300, drive: 25, pay: 26, plant: "lost" },
+    { name: "Pearl Bakery", no: "C-1004", kind: "bakery", gap: 10, size: 700, drive: 15, pay: 19, plant: "won back" },
+    { name: "Culebra Corner Store", no: "C-1005", kind: "convenience store", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Westside Grocery", no: "C-1006", kind: "grocery store", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Harlandale ISD Cafeteria", no: "C-1007", kind: "school cafeteria", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Alamo Heights Coffee House", no: "C-1008", kind: "coffee shop", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Helotes Snack Stand", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Castroville Coffee Cart", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Bandera Road Grill", "grill"], ["Leon Valley Taqueria", "taqueria"], ["Converse Diner", "diner"],
+    ["Olmos Park Coffee", "coffee shop"], ["Elmendorf Corner Store", "convenience store"], ["Schertz Grill", "grill"],
+    ["Seguin Taqueria", "taqueria"], ["Judson ISD Cafeteria", "school cafeteria"], ["Boerne Restaurant Co", "restaurant"],
+    ["Medina Bakery", "bakery"], ["Poteet Grocery", "grocery store"], ["New Braunfels Diner", "diner"],
+    ["Pleasanton Grill", "grill"], ["Cibolo Coffee House", "coffee shop"], ["Floresville Taqueria", "taqueria"],
+    ["Stone Oak Hospital Kitchen", "hospital"], ["Von Ormy Stop & Shop", "convenience store"], ["Hondo Restaurant", "restaurant"],
+    ["Universal City Grill", "grill"], ["Southwest ISD Cafeteria", "school cafeteria"], ["Kirby Taqueria", "taqueria"],
+    ["La Vernia Grocery", "grocery store"], ["Somerset Diner", "diner"], ["Lytle Bakery", "bakery"],
+    ["Marion Corner Store", "convenience store"], ["Castle Hills Grill", "grill"], ["Comal ISD Cafeteria", "school cafeteria"],
+    ["Windcrest Taqueria", "taqueria"], ["St Hedwig Market", "grocery store"], ["Garden Ridge Bakery", "bakery"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Kitchen Order Portal", monthly_usd: 190, does: "parts and smallwares orders", statement: "KITCHEN ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Pearl Bakery", move: "A win-back note to Pearl Bakery", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Pearl Bakery", move: "A second note to Pearl Bakery, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Bandera Road Grill", move: "Offer Bandera Road Grill the fryer filter paper its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Southtown Diner", move: "A win-back note to Southtown Diner", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Mission Road Grill", move: "A reorder reminder to Mission Road Grill", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Poteet Grocery", move: "Reprice Poteet Grocery to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "08:00", type: "Delivery", account: "Joe's Taqueria" },
+    { date: "2026-12-02", time: "08:30", type: "Delivery", account: "Mission Road Grill" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Bandera Road Grill" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new smallwares catalog." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL };
