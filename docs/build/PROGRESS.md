@@ -2,7 +2,16 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · owner app · First open, graded and fixed (this pull request)
+2026-12-07 · owner app · The example, already typed up (this pull request)
+The grader's third change (ten-second value, scored 3): value before the first tap. Under the empty "Paste it" box on
+Home and on the setup screen, a message their biggest account might send, in their own items, is already typed up at
+that account's prices with the reply, labelled "AN EXAMPLE, MADE FROM YOUR OWN ITEMS". It has no button that places
+an order and steps aside once they paste a real one. The box's faded text says "Paste the message here" instead of
+repeating the example.
+Verified: npm test (1 new test); stills docs/review/owner-desktop-ready.png and owner-phone-ready.png, now tall enough
+to show it, and the setup stills retaken.
+
+2026-12-07 · owner app · First open, graded and fixed (#152)
 Hagen: "keep going and score it automatically". A fresh grader, given none of the work, scored the first open from the
 stills and the code, 1 to 5 each, never averaged: ten-second value 3, effort to first win 4, fit 3, clarity 2,
 trust 3, phone 3, look 3. Fixed here, its two honesty findings first:

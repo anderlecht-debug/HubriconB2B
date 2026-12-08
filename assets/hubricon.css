@@ -2266,6 +2266,13 @@ a.ow-action { text-decoration: none; }
 .ow-dtotal { margin: 0; display: flex; justify-content: space-between; gap: var(--s-3); color: var(--ink-2); }
 .ow-dtotal b { font-variant-numeric: tabular-nums; color: var(--ink); }
 .ow-draft-card textarea[readonly] { background: var(--paper); color: var(--ink); }
+/* the finished example under the empty box (lib/owner_page.js exampleCard) */
+.ow-draft-card.is-example[hidden] { display: none; }
+.ow-dmsg { margin: 0; font-style: italic; color: var(--ink-2); }
+.ow-dl.is-shown { grid-template-columns: 3.5em minmax(0, 1fr) auto; }
+.ow-dq-n { text-align: center; font-variant-numeric: tabular-nums; color: var(--ink); }
+.ow-dreply-k { margin: 0; font-size: var(--t-14); color: var(--ink-3); }
+.ow-dreply { margin: 0; padding: var(--s-3); white-space: pre-line; background: var(--paper); color: var(--ink); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
 @media (max-width: 640px) { .ow-paste { padding: var(--s-4); } .ow-dl { grid-template-columns: auto minmax(0, 1fr) auto; } .ow-dl-at { display: none; } }
 
 .ow-seed { margin: 0; position: relative; }

@@ -601,6 +601,8 @@ function pasteDraw() {
   if (!slot) return;
   const box = $("[data-paste-read] textarea");
   if (box && paste?.text && !box.value) box.value = paste.text;
+  const ex = $("[data-paste-example]");
+  if (ex) ex.hidden = Boolean(paste?.draft || paste?.placed);
   slot.innerHTML = !paste?.draft && !paste?.placed ? "" : paste.placed ? placedCard(paste.placed, paste.reply) : draftCard(paste.draft, view?.paste?.accounts ?? []);
 }
 function pasteSay(words) {

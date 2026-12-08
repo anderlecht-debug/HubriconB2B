@@ -837,7 +837,8 @@ A few minutes, and you stay on the line for all of it:
 5. **02 Your bank:** a statement, if they have one to hand.
 6. **03 Your rules:** the house rules, with the defaults filled in.
 7. **Try it now.** Once their sales file is in, the box under the panels says "Got an order
-   in a text? Paste it here." Ask them to open the last order a customer texted them and
+   in a text? Paste it here." Under it, an example is already typed up in their own items at
+   their biggest customer's prices, so they see the job done before they touch it. Ask them to open the last order a customer texted them and
    paste it in. Hubris types it up at that customer's own prices, and writes the reply for
    them to send. That's the moment: the job they do every morning, done in front of them.
    Adding it to today's orders waits for their own sign-in.
