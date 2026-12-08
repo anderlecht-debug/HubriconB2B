@@ -67,7 +67,7 @@ export function demoShots(trade = "food") {
   const { who: WHO, said: SAID } = PROSPECTS[trade];
   const view = personalise(JSON.parse(readFileSync(path.join(root, ...TRADES[trade].file.split("/").filter(Boolean)), "utf8")), WHO);
   const tag = trade === "food" ? "demo" : `demo-${trade}`;
-  const figures = figuresFor({}, view.demo.found);
+  const figures = figuresFor({}, view.demo.found, view.demo.made);
   // assets/demo-app.js sizes: the screen's width less its margins, up to 1280, and a tree 0.69 as tall
   const width = Math.min(1280, STAGE.width - 96), height = Math.round(Math.min(STAGE.height - 160, width * 0.69));
   const ctx = (pos) => ({ view, answers: pos <= 1 ? { accounts: SAID.accounts, worth: SAID.worth, how: SAID.how, tool: SAID.tool } : SAID, figures, who: WHO,

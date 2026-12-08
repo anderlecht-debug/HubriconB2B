@@ -2,7 +2,16 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Electronics is the tenth trade (this pull request)
+2026-12-08 · demo · The sample says what it is, not always a distributor (this pull request)
+The presenter's line and panel called every sample "an invented distributor". True for the ten wholesaler trades so
+far, untrue for a maker's, and makers selling to businesses are in the plan and most of the Texas list still to tell.
+Each sample now carries what it is (demo.made.is, from the trade profile, "distributor" unless it says), and the line
+and the panel say "an invented" and that. Every word on screen is unchanged today. Verified: npm test
+(lib/demo.test.mjs: a maker's sample says "an invented print shop" in both places; a prospect's own file never takes
+the sample's word).
+Next: the first maker trade.
+
+2026-12-08 · demo · Electronics is the tenth trade (#173)
 Electronics and computer equipment wholesalers are next on the Texas list by count: 75 of the 2,247 leads on the list
 of 5 December (37 and 38, by the category each carries), who sell to the same installers, schools and offices. With
 the nine before it, the demo is now told in its own trade to 1,198 of them. Kittredge Electronics Supply (invented,

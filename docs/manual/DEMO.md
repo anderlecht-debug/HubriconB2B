@@ -243,7 +243,7 @@ quotes. Keep the words in braces: the demo fills them in.
 | `{tool}` `{toolCost}` `{who}` `{hours}` | What they said in discovery: "Fresho", "$499", "Maria", "three hours" |
 | `{account}` | The account that's slipping, in the file: "Acme Foods" |
 | `{priced}` `{late}` | The account on last year's prices, and the one paying late |
-| `{source}` | Whose file: "the file you sent", or "the sample, an invented distributor" |
+| `{source}` | Whose file: "the file you sent", or "the sample, an invented distributor" (a maker's sample says what it is) |
 | `{fee}` `{days}` `{lastDay}` | "$1,000", "30", "75" |
 
 A line with a second version (`missing:`) uses it when something it names isn't there yet, for

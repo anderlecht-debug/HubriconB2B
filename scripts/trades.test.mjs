@@ -60,7 +60,7 @@ test("each trade's sample tells the whole story, in its own products and custome
     const v = JSON.parse(sampleOf(trade));
     assert.equal(v.business, P.business, trade);
     assert.equal(golden.label, "An invented example", trade);
-    assert.deepEqual(v.demo.made, { trade, business: P.business, owner: P.owner });
+    assert.deepEqual(v.demo.made, { trade, business: P.business, owner: P.owner, is: P.is ?? "distributor" });
     // what Hubris finds in the sample's invoices before it has any other file: the planted story, by name
     const found = v.demo.found.finds.map((f) => `${f.kind}:${f.who}`);
     assert.ok(found.includes(`slipping:${golden.slipping.account}`), `${trade}: ${found}`);
