@@ -43,14 +43,15 @@ fabrication or sheet metal shop, `&trade=machinery` for a maker of machinery, pu
 `&trade=construction` for a construction equipment dealer or parts house,
 `&trade=apparel` for an apparel wholesaler,
 `&trade=foodmakers` for a food maker (a coffee roaster, bakery, spice blender, sauce, snack or candy maker),
-`&trade=office` for an office supplies or office equipment dealer:
+`&trade=office` for an office supplies or office equipment dealer,
+`&trade=beverage` for a beer, wine or spirits distributor, winery, brewery or distillery:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are twenty-eight, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are twenty-nine, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
@@ -104,10 +105,12 @@ dress shops, pearl snap shirts, belts and buckles to western wear stores, blank 
 printers and embroidery shops, work shirts and scrubs to uniform shops, and tees and hoodies to school spirit shops),
 `foodmakers` (Ocampo Foods: brisket rub, buns, Texas toast and sauces to barbecue joints, smokehouses and meat
 markets, coffee, cold brew, kolaches and pan dulce to coffee houses, seasonings, chips and hot sauce to taquerias, and
-coffee, rubs, sauces and pralines to grocers, caterers, gift shops and office coffee rooms) and `office` (Whitfield
+coffee, rubs, sauces and pralines to grocers, caterers, gift shops and office coffee rooms), `office` (Whitfield
 Office Products: copy paper, folders, toner and shredder bags to law firms, accountants and insurance agencies, labels
 to dental offices, color toner and ink to churches, schools and real estate offices, and folders and binders to title
-companies). The
+companies) and `beverage` (Vogel Beverage Co: kegs, cans, spirits and mixers to bars, icehouses and dance halls, wine and
+spirits to liquor stores, cans and box wine to corner stores and grocers, wine and margarita mix to restaurants, wine
+and kegs to event venues, and cans and spirits to golf clubs). The
 six makers' samples say what they are ("an invented print shop", "an invented machine shop", "an invented
 equipment maker", "an invented electronics maker", "an invented chemical maker", "an invented foundry"); the
 rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen, and
