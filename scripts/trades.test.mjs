@@ -35,8 +35,9 @@ test("each trade names the sample business its file shows", () => {
 });
 
 // The demo's phone shows the buyer's last order one line per item (assets/hubricon.css .dm-stage .dm-phone-screen):
-// a longer name ends in an ellipsis there, so every sample's names fit whole.
-test("every sample product's name fits one line on the demo's phone", () => {
+// a longer name ends in an ellipsis there. Counting letters is only a first guard: a 29-letter name of wide letters
+// was cut short. `node scripts/demo-still.mjs --names` measures each name in the browser beside a two-digit quantity.
+test("every sample product's name is short enough to have a chance on the demo's phone", () => {
   for (const [trade, P] of Object.entries(PROFILES)) {
     for (const [, name] of P.products) assert.ok(name.length <= 32, `${trade}: "${name}" is ${name.length} characters; the phone shows 32`);
   }

@@ -8,6 +8,9 @@
 //   node scripts/demo-still.mjs --pages    the pages only, and prints where they are
 //   node scripts/demo-still.mjs --trade industrial   another trade's sample (lib/trades.js), shot as demo-industrial-*.png,
 //                                          for an invented prospect in that trade
+//   node scripts/demo-still.mjs --names    every trade's product names, each set in turn in an order line of the demo's
+//                                          phone (beside a two-digit quantity): lists any the phone cuts short, and
+//                                          fails. Counting letters can't say (scripts/trades.test.mjs): it's the width.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -17,6 +20,7 @@ import { BEATS, figuresFor } from "../lib/demo.js";
 import { demoStage, presenterStrip } from "../lib/demo_page.js";
 import { personalise } from "../lib/meet.js";
 import { TRADES } from "../lib/trades.js";
+import { PROFILES } from "./fixtures/trades.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const WHO = { business: "Trinity Produce Co.", first: "Rosa", city: "Plano" };
@@ -108,6 +112,32 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!only && !exe) { console.error("demo-still: no Chrome or Edge found; run with --pages for the pages only."); process.exit(1); }
   const at = process.argv.indexOf("--trade"), trade = at > 0 ? process.argv[at + 1] : "food";
   if (!PROSPECTS[trade]) { console.error(`demo-still: no trade "${trade}"; one of ${Object.keys(PROSPECTS).join(", ")}.`); process.exit(1); }
+  if (process.argv.includes("--names")) {
+    let cut = 0;
+    for (const t of at > 0 ? [trade] : Object.keys(PROFILES)) {
+      const s = demoShots(t)[BEATS.findIndex((b) => b.shows === "foundation")];
+      const names = PROFILES[t].products.map(([, name]) => name);
+      // once the page and Inter itself have loaded (fonts.ready alone can resolve before Google's stylesheet declares
+      // it, and then the fallback is measured), each name in the first order line beside a two-digit quantity
+      const measure = `<script>addEventListener("load", async () => { const li = document.querySelector(".dm-stage .dm-phone-screen .or-lines li");
+  const [cell, qty] = li.children; const font = getComputedStyle(cell); await document.fonts.load(font.fontWeight + " " + font.fontSize + " Inter");
+  if (![...document.fonts].some((f) => f.family.replace(/"/g, "") === "Inter" && f.status === "loaded")) return;
+  qty.textContent = "10"; const cut = [];
+  for (const n of ${JSON.stringify(names)}) { cell.textContent = n; if (cell.scrollWidth > cell.clientWidth) cut.push(n); }
+  document.body.dataset.cut = JSON.stringify(cut); });</script>`;
+      const file = path.join(dir, `names-${t}.html`);
+      writeFileSync(file, page(s.html, s).replace("</body>", `${measure}</body>`));
+      const dom = execFileSync(exe, ["--headless=new", "--disable-gpu", `--window-size=${s.width},${s.height}`, "--force-device-scale-factor=1",
+        "--virtual-time-budget=6000", "--dump-dom", pathToFileURL(file).href], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+      const found = dom.match(/data-cut="([^"]*)"/);
+      if (!found) { console.error(`${t}: the phone didn't measure (no order line, or the fonts never loaded)`); cut++; continue; }
+      const short = JSON.parse(found[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
+      for (const n of short) console.log(`${t}: "${n}" is cut short on the phone`);
+      if (!short.length) console.log(`${t}: all ${names.length} names fit`);
+      cut += short.length;
+    }
+    process.exit(cut ? 1 : 0);
+  }
   for (const s of demoShots(trade)) {
     const file = path.join(dir, `${s.name}.html`);
     writeFileSync(file, page(s.html, s));

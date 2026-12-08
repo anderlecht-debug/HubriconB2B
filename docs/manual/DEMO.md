@@ -75,7 +75,9 @@ a foundry, by line: pump, valve and compressor castings to their makers, counter
 oilfield, farm and trailer makers, manhole frames and grates to public works, utility and site contractors). The
 six makers' samples say what they are ("an invented print shop", "an invented machine shop", "an invented
 equipment maker", "an invented electronics maker", "an invented chemical maker", "an invented foundry"); the
-rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen.
+rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen, and
+`node scripts/demo-still.mjs --names` sets every sample product's name in the phone's order line beside a two-digit
+quantity and lists any the phone would cut short.
 
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and
 **Open the presenter**. Those links bring the Meet's name and city, the figures from the file
