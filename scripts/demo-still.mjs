@@ -76,6 +76,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A grocery chain's floral department, last spring. They went to an importer direct.", how: "Texts at five in the morning, and voicemails.", tool: "Flower Order App", toolMonthly: "150", who: "Tony" } },
   marine: { who: { business: "Delgado Marine Supply", first: "Ruben", city: "Galveston" },
     said: { ...SAID, lost: "A shrimp boat fleet, last year. The new owners buy online.", how: "Calls from the dock, and texts with photos.", tool: "Boat Parts App", toolMonthly: "140", who: "Cindy" } },
+  construction: { who: { business: "Pruitt Equipment & Parts", first: "Wade", city: "Odessa" },
+    said: { ...SAID, lost: "A dirt contractor, last spring. The dealer started selling him parts direct.", how: "Calls from the job site, and photos of part numbers.", tool: "Parts Lookup App", toolMonthly: "190", who: "Kim" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

@@ -1711,8 +1711,91 @@ export const MARINE = {
   bookingNotes: { "Sales visit": "Bring the spring bottom paint prices." },
 };
 
+/** Holloway Equipment Parts of Abilene, a construction equipment parts house: teeth, edges, pins, filters, hose and
+ * grease to excavation, site prep and utility contractors, filters and edges to pavers, filters, couplers, tires and
+ * lights to rental yards, wear parts to quarries, and parts to landscapers and county road departments. */
+const DIRTWORK = ["BKT10", "ADP04", "CED02", "PIN10", "HYF06", "AIR04", "OLF12", "FWS06", "HYO05", "EPG40", "HHA04"];
+const PAVING = ["CED02", "HYF06", "AIR04", "OLF12", "HYO05", "EPG40", "HHA04", "BAL06"];
+const RENTAL = ["HYF06", "AIR04", "OLF12", "EPG40", "QDC06", "SST04", "LGT04", "BAL06", "FIT25"];
+const QUARRY = ["BKT10", "ADP04", "CED02", "PIN10", "AIR04", "HYO05", "EPG40"];
+const LANDSCAPE = ["BKT10", "HYF06", "OLF12", "EPG40", "QDC06", "SST04", "RST12"];
+const COUNTY = ["CED02", "HYF06", "AIR04", "OLF12", "HHA04", "FIT25", "CSK04", "LGT04"];
+export const CONSTRUCTION = {
+  trade: "construction", business: "Holloway Equipment Parts", owner: "Darlene", city: "Abilene", phone: "325-555-0100",
+  prefix: "MADE-UP-holloway-", seed: 20261331, address: "2400 S 1st St, Abilene, TX 79605",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["BKT10", "Bucket teeth, 10 ct", 9800, "PLAINS WEAR PARTS"],
+    ["ADP04", "Tooth adapters, 4 ct", 11600, "PLAINS WEAR PARTS"],
+    ["CED02", "Cutting edges, 2 ct", 28400, "PLAINS WEAR PARTS"],
+    ["PIN10", "Pin and bushing kits, 10 ct", 14800, "PLAINS WEAR PARTS"],
+    ["HYF06", "Hydraulic filters, 6 ct", 8400, "WEST TEXAS FILTER CO"],
+    ["AIR04", "Air filters, 4 ct", 7600, "WEST TEXAS FILTER CO"],
+    ["OLF12", "Oil filters, 12 ct", 6600, "WEST TEXAS FILTER CO"],
+    ["FWS06", "Fuel water separators, 6 ct", 5800, "WEST TEXAS FILTER CO"],
+    ["HYO05", "Hydraulic oil, 5 gal", 6400, "WEST TEXAS FILTER CO"],
+    ["EPG40", "EP2 grease, 40 tubes", 7200, "WEST TEXAS FILTER CO"],
+    ["HHA04", "Hydraulic hoses, 4 ct", 9600, "ALAMO HOSE & FITTING"],
+    ["FIT25", "Hydraulic fittings, 25 ct", 4800, "ALAMO HOSE & FITTING"],
+    ["QDC06", "Quick couplers, 6 ct", 7400, "ALAMO HOSE & FITTING"],
+    ["CSK04", "Cylinder seal kits, 4 ct", 6800, "ALAMO HOSE & FITTING"],
+    ["SST04", "Skid steer tires, 4 ct", 52000, "PLAINS WEAR PARTS"],
+    ["LGT04", "LED work lights, 4 ct", 8800, "ALAMO HOSE & FITTING"],
+    ["BAL06", "Backup alarms, 6 ct", 5400, "ALAMO HOSE & FITTING"],
+    ["RST12", "Ratchet straps, 12 ct", 4200, "ALAMO HOSE & FITTING"],
+  ],
+  // which goods each kind of customer buys: a rental yard never buys bucket teeth by the box, a paver never buys couplers
+  lines: {
+    "excavation contractor": DIRTWORK, "site prep contractor": DIRTWORK, "utility contractor": DIRTWORK,
+    "paving company": PAVING, "rental yard": RENTAL, "quarry": QUARRY, "landscaper": LANDSCAPE,
+    "county road department": COUNTY,
+  },
+  cross: "BKT10", crossWord: "bucket teeth", crossKinds: ["excavation contractor", "site prep contractor", "utility contractor"],
+  drop: "RST12",
+  rebateSupplier: "WEST TEXAS FILTER CO",
+  planted: [
+    { name: "Big Country Excavation", no: "C-1001", kind: "excavation contractor", gap: 9, size: 2200, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Dirt Work", no: "C-1002", kind: "site prep contractor", gap: 7, size: 680, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Taylor County Paving", no: "C-1003", kind: "paving company", gap: 14, size: 1500, drive: 25, pay: 26, plant: "lost" },
+    { name: "Key City Rentals", no: "C-1004", kind: "rental yard", gap: 10, size: 900, drive: 15, pay: 19, plant: "won back" },
+    { name: "Merkel Utility Co", no: "C-1005", kind: "utility contractor", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Clyde Caliche Pit", no: "C-1006", kind: "quarry", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Tye Landscaping", no: "C-1007", kind: "landscaper", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Callahan County Road Dept", no: "C-1008", kind: "county road department", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Buffalo Gap Mower Shop", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Ovalo Tractor Repair", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Abilene Excavation", "excavation contractor"], ["Anson Site Prep", "site prep contractor"], ["Baird Utility Contractors", "utility contractor"],
+    ["Abilene Paving", "paving company"], ["Sweetwater Excavating", "excavation contractor"], ["Big Country Rentals", "rental yard"],
+    ["Coleman Site Work", "site prep contractor"], ["Hawley Quarry", "quarry"], ["Ballinger Utility Co", "utility contractor"],
+    ["Cisco Excavation", "excavation contractor"], ["Wylie Landscaping", "landscaper"], ["Roby Site Prep", "site prep contractor"],
+    ["Jones County Road Dept", "county road department"], ["Stamford Utility Services", "utility contractor"], ["Sweetwater Asphalt", "paving company"],
+    ["Hamlin Excavating", "excavation contractor"], ["Snyder Equipment Rental", "rental yard"], ["Winters Site Work", "site prep contractor"],
+    ["Albany Underground", "utility contractor"], ["Lueders Stone Pit", "quarry"], ["Haskell Excavation", "excavation contractor"],
+    ["Potosi Lawn & Land", "landscaper"], ["Fisher County Road Dept", "county road department"], ["Rotan Excavating", "excavation contractor"],
+    ["Cisco Paving", "paving company"], ["Lawn Site Prep", "site prep contractor"], ["Brownwood Rental Yard", "rental yard"],
+    ["Elmdale Landscape Co", "landscaper"], ["Shackelford County Roads", "county road department"], ["Rule Utility Co", "utility contractor"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Parts Counter Portal", monthly_usd: 210, does: "parts orders", statement: "PARTS COUNTER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Key City Rentals", move: "A win-back note to Key City Rentals", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Key City Rentals", move: "A second note to Key City Rentals, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Abilene Excavation", move: "Offer Abilene Excavation the bucket teeth its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Taylor County Paving", move: "A win-back note to Taylor County Paving", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Big Country Excavation", move: "A reorder reminder to Big Country Excavation", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Sweetwater Excavating", move: "Reprice Sweetwater Excavating to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "07:00", type: "Delivery", account: "Joe's Dirt Work" },
+    { date: "2026-12-02", time: "07:30", type: "Delivery", account: "Big Country Excavation" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Abilene Excavation" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new cutting edge prices." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION };
