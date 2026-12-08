@@ -2,7 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Ironwork and metal building makers are the thirty-second trade (this pull request)
+2026-12-08 · demo · Furniture makers see the furnishings sample, accessory makers the apparel one (this pull request)
+Eleven leads on the Texas list of 5 December make goods two samples already sell: furniture makers ("furniture and
+fixtures" 6, "upholstered furniture" 2, "wood furniture" 1, the names criteria.py gives NAICS 337, 337121 and 337122)
+and apparel accessory makers ("apparel accessories" 2, NAICS 315990). They were shown Henderson Supply's food. Now
+furniture makers see Ybarra Home Furnishings, which sells furniture, blinds, linens, rugs and lamps to apartments, hotels,
+furniture stores and designers, and accessory makers see Castellano Apparel Wholesale, which sells belts, buckles, bandanas and caps. Plastics
+already does the same for "plastic products" makers. No new sample: two lines in lib/trades.js. The demo is now told in
+the lead's own trade, or the nearest one, to 2,094 of the 2,247.
+Verified: npm test.
+Next: professional equipment, in order of lead count.
+
+2026-12-08 · demo · Ironwork and metal building makers are the thirty-second trade (#204)
 Ironwork, metal door and metal building makers are next on the Texas list by count: 18 of the 2,247 leads on the list
 of 5 December (ornamental metalwork 8, metal doors and windows 6, metal buildings 4). With the thirty-one before it, the demo is now told in its own trade to 2,083 of them. Brandt
 Iron Works (invented, Texarkana) sells by line: gate panels, pickets, posts, post caps, hinges and latches to fence
