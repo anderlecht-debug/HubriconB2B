@@ -2,6 +2,166 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-07 · site · The public pages say ChatGPT or Claude, not "your LLM" (this pull request)
+Hagen: "Connect your LLM." /offer's fourth step is "Ask from ChatGPT or Claude.", the same words as the owner app's
+button, and its second step is "Say yes or no." so the page stays at its 180-word cap. /terms, /privacy and
+/your-data say "ChatGPT, Claude or another AI app you use" where they said "your own LLM"; what the connector reads,
+keeps and may do is unchanged, so the effective dates stay. The demo's screenshots retaken with the #159 names.
+Verified: npm test; no "LLM" left on /offer, /terms, /privacy or /your-data.
+
+2026-12-07 · owner app · The screens say what the owner gets (#159)
+Hagen: "rename the screens. Everything should be founder-sided." The rail, the headings and every line that points
+the owner somewhere now say Today, Activity, Scorecard, Bookings and Settings (was Tapestry, Calls, Verdict, Audience,
+Wiring, each with a second label under it). "Connect your LLM" is "Ask from ChatGPT or Claude" in the app, the demo,
+the setup file and the connector's messages, and the tree's root says CHATGPT OR CLAUDE. The plan keeps its section
+names; SPEC 0.8 maps them.
+Verified: npm test (the stale names in the tests moved to the new ones; the home page and the demo's sample rebuilt).
+
+2026-12-07 · billing · Hours saved count toward the first $1,000, as the terms say (#158)
+The red team's money finding (docs/build/FDE.md): terms.html promises that each order a buyer places on the ordering
+page credits the minutes and hourly cost agreed at setup, but golive.py's month_one_proof and proven_total counted only
+graded calls and directives, and hoursSaved had no caller outside its tests. A client whose buyers ordered on the page
+could be refunded money the terms say they had earned. Now both count it (golive.py hours_saved), and the
+Infrastructure card in The Calls shows the month's hours and dollars. An order Hubris typed from a message and a
+standing order's runs count nothing; typed orders no longer show as "ordered on your ordering page".
+Verified: npm test; engine tests for golive and the golden path (3 new: the credit and what it skips, the first 30
+days' window, the typed-order note matching the owner app's).
+
+2026-12-07 · owner app · Hubris as the FDE: the agents' design, and Ask knows your items (#157)
+Hagen asked for the agent team to design how Hubris, as the forward deployed engineer, gets owners building their own
+system. A research agent read Palantir's FDE model; jobs-product-designer, musk-first-principles-engineer,
+thiel-monopoly-strategist and hormozi-offer-architect each designed separately; feynman-red-team reviewed all of it
+(verdict on the first slice proposed: fix first). The design, its corrections and the build order are in
+docs/build/FDE.md. Its first piece is built here: the Ask bar knew no items, and "who stopped buying fryer oil?" got
+the late list (Acme Foods, about every item). Now it reads the owner's items from their invoice lines: who stopped
+buying one (ITEM_STOPPED), who buys less of it (ITEM_LESS), who buys it, each with the rule and the lines, and it asks
+which item when a word fits two.
+Verified: npm test (1 new test: every item in Henderson's files, asked about by name, gets an answer about that item).
+Next: hours saved on the ordering page counted toward the first $1,000, as terms.html already promises
+(month_one_proof counts only calls and directives today).
+
+2026-12-07 · owner app · The third grade, and its fixes (#156)
+A third fresh grader, same brief: ten-second value 3, effort 4, fit 4, clarity 2, trust 3, phone 4, look 3. Trust fell
+because of #155: the moves on Home showed bare blue ranges, and a yes sends a note the owner never saw. Fixed here:
+- Each move (Home, The Calls and an account's page) says "I expect $X to $Y from it in the next 30 days." and shows the
+  note a yes sends, word for word, before the yes.
+- The button under the sentence is gone when the moves it counts are answered right under it.
+- Before the ordering page is on, its card leads Home; after, the moves do. Its preview fades at the screen's edge
+  instead of cutting a line in half, and the phone number no longer breaks.
+- The paste stills are tall enough to show the typed-up order again.
+Scores over the three rounds (value, effort, fit, clarity, trust, phone, look): 3 4 3 2 3 3 3, then 3 3 3 3 4 3 4,
+then 3 4 4 2 3 4 3. Clarity is held at 2 to 3 by the room names (Tapestry, Verdict, Audience, Wiring) and "Connect your
+LLM", which the master plan sets: all three graders named them first. They are Hagen's to change.
+Verified: npm test; Home, ready, paste, account and Calls stills retaken.
+
+2026-12-07 · owner app · The moves wait on Home (#155)
+Next on the second grader's list (fit and ten-second value, both 3): the first three moves that wait for a yes now
+sit on Home, each answered with Yes or No right there, as in The Calls, with "The other 2 in The Calls" under them.
+On the sample: the reorder reminder to Acme Foods, a cross-sell, and repricing Cedar Creek Café to current cost.
+Verified: npm test (the live Home test checks the list); Home stills retaken.
+
+2026-12-07 · owner app · The second grade, and its fixes (#154)
+A second fresh grader, on the same brief, after #152 and #153: ten-second value 3, effort 3, fit 3, clarity 3 (was 2),
+trust 4 (was 3), phone 3, look 4 (was 3). Fixed here, the cheapest first:
+- A price on every typed-up line, on a phone too: "$28.60 each" over the line's amount, so the column adds up to the
+  total. The phone used to hide the prices.
+- The tree's figures say what they are: "Each branch is a customer. Its figure is their sales over the last twelve
+  months." (lib/tree_data.js counts 365 days.)
+- The ordering card says what the page is ("on a private link you text them from your phone. It opens straight to
+  their page") instead of leading with what it isn't, and folds its settings into one line with Change, so the card
+  is the preview and one button.
+Left for Hagen, because the master plan sets them: the room names, "Open my tree", the setup's bank panel (section
+10.1). Next by the grader's list: the moves on Home as cards with yes and no, and reading voicemail and photos.
+Verified: npm test; stills owner-desktop-ready, owner-phone-ready, owner-*-paste and the setup stills retaken.
+
+2026-12-07 · owner app · The example, already typed up (#153)
+The grader's third change (ten-second value, scored 3): value before the first tap. Under the empty "Paste it" box on
+Home and on the setup screen, a message their biggest account might send, in their own items, is already typed up at
+that account's prices with the reply, labelled "AN EXAMPLE, MADE FROM YOUR OWN ITEMS". It has no button that places
+an order and steps aside once they paste a real one. The box's faded text says "Paste the message here" instead of
+repeating the example.
+Verified: npm test (1 new test); stills docs/review/owner-desktop-ready.png and owner-phone-ready.png, now tall enough
+to show it, and the setup stills retaken.
+
+2026-12-07 · owner app · First open, graded and fixed (#152)
+Hagen: "keep going and score it automatically". A fresh grader, given none of the work, scored the first open from the
+stills and the code, 1 to 5 each, never averaged: ten-second value 3, effort to first win 4, fit 3, clarity 2,
+trust 3, phone 3, look 3. Fixed here, its two honesty findings first:
+- The typed-up reply said "Got it" while a "which one?" was open and a word was dropped. Now it asks the question and
+  says the owner will check on what it couldn't place, and nothing goes in today's orders while a question is open
+  ("Neither" moves the word to the check list).
+- One item showed one customer two prices: the buyer page's suggestion took the first line of a day with two prices,
+  a typed-up order the last. One rule now, `lastPaid` in lib/ordering.js.
+- "Hubris reads it against each customer's own items and prices" claimed more than it does: now "against your own
+  invoices".
+- Home's button matched no part of its sentence ("Send this week's file" under "5 moves wait for your yes"). Now
+  "See the 5 moves", or "Open Acme Foods" when only an account is late. The week's file is sent from The Wiring.
+- Fewer black buttons on Home: "Send their link" and "Type it up" are outlined. On a phone the LLM button leaves the
+  fixed bar (it is in The Wiring), so "Ask Hubris about your business" fits, and the ordering page preview shows
+  Repeat last order.
+Not changed, because the master plan names them: the room names (Tapestry, Verdict, Audience, Wiring; section 9.1) and
+the ribbon "BOLD ENOUGH TO SAY IT FIRST" (section 10.2). The grader counted both as jargon. They are Hagen's to change.
+Verified: npm test (4 new tests); Home, paste and ready stills retaken, and the buyer page stills.
+
+2026-12-07 · owner app · The ordering page, ready on the first open (#151)
+Hagen: "Keep developing.", after "The moment onboarding happens I want to to be what they want". The ordering page
+was built (section 11) but sat behind a switch in The Wiring, so an owner could finish setup without ever seeing it.
+Now Home shows it on the first open: the page their biggest account would open, drawn from their own invoices at that
+account's prices, with "Turn on my ordering page" beside it. Once it's on, the card lists the five accounts that order
+most, each with "Send their link", and steps aside at three links out. Gap 2 from the 2026-12-07 research (buyers keep
+texting): a typed-up reply to an account whose link is out now ends with that link, never one the owner hasn't sent or
+has revoked.
+Verified: npm test (3 new tests); stills docs/review/owner-desktop-ready.png and owner-phone-ready.png (before it is on),
+owner-desktop-live.png and owner-phone-live.png (on, five accounts), and the Home stills retaken.
+
+2026-12-07 · owner app · Type an order for me (#150)
+Hagen: "The moment onboarding happens I want to to be what they want. Look into what they're missing from the current
+softwares the companies are likly using on the list and build out what they need". The research (DECISIONS.md,
+2026-12-07) found the first gap is re-typing orders that come by text, voicemail and email, which portals don't end
+because buyers keep texting. New: paste the message on Home or on the setup screen ("TRY IT NOW"). Hubris reads it
+against the owner's own invoice lines into a draft:
+- the account it names;
+- each line at that account's own price;
+- "which one?" when a word fits two items;
+- what it couldn't place;
+- the usual count where the message gave none;
+- "same as last time" as the last order;
+- the reply for the owner to send from their phone.
+"Add to today's orders" places it like an ordering-page order, priced again from the file. On the setup call reading is
+allowed; placing waits for the owner's sign-in. No language model: plain rules, so every line traces to a row.
+Verified: npm test; stills docs/review/owner-desktop-paste.png and owner-phone-paste.png, and the setup and Home
+stills retaken.
+
+2026-12-07 · home · The engineer, not the CFO (#149)
+Hagen: "the dream outcome is not really expressed very well especially on the landing page. What they want is the
+FDE: We express the infrastricture. We don't have acess to the bank account so lets stop acting like we do and become
+the FDE instead of the CFO". The headline is now "We build the system that takes your orders and keeps your
+accounts.", in plain ink (it names no money, and blue is money alone). A new section between the promise and the tree,
+"Your morning, once it's built.", says Hubris works like an engineer deployed inside the business and lists the
+morning it leaves: orders typed by the customers, Acme Foods hearing from the owner before it slipped, Cedar Creek
+Café's next invoice on this year's prices. Each account comes from Henderson Supply's made-up file through
+homeMorning() and is labelled "An invented example". The title, the share titles, the cold call's deal line and the
+plan (new section 0.7) say the same. The promise, the price and the money-back terms do not change.
+Verified: npm test.
+Left as is, for Hagen: og.png still shows an older offer ("See the dollars before you raise a price"); the tree's
+grey root still reads BANK STATEMENT.
+
+2026-12-07 · demo · Hubris as their forward-deployed engineer (#148)
+Hagen: "Take the FDE approach and have hubris be the FDE: Show them the actual value instead of letters and numbers:
+Give them their dream outcome. That is the signal all the numbers you made are noise." The yearly figures, the
+running total and "about 4 times" are gone. Each screen of the offer now shows the thing Hubris built for them:
+- their ordering page, with what they said about today under it;
+- the note to the slipping account, rising beside the tree after the glide and signed with their name;
+- the notes to the account on last year's prices and the one paying late.
+These are the very words Hubris sends: messageFor moved to lib/notes.js, which the browser can load and
+lib/outreach.js re-exports. A new step, Your morning, shows the dream outcome in their names. The price is the five
+things for $1,000 a month. The cost of waiting comes from what they told Hagen. The discovery field for an hour's
+cost is gone. Found on the way: a business name ending in a full stop signed its notes with two ("Trinity Produce
+Co.. Your usual order"), in real buyer emails too; fixed in lib/notes.js, with a test. The four stills whose numbers
+moved are in archive/demo-2026-12-07-stack/.
+Verified: npm test; the stills re-taken (node scripts/demo-still.mjs) and looked at.
+Next: Hagen's look, and his "merge" for main.
+
 2026-12-07 · demo · The demo is the offer, at hubricon.com/demo (this pull request)
 Hagen: "make it as easy as possible for me to get to it ... I want the demo to be more offer related, and showing
 them the grand slam ... make the UI good, and make the demo the wow." The demo left the Forest (which needed a founder

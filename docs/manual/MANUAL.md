@@ -44,8 +44,8 @@ wholesale distributors and to makers who sell to other businesses, in Texas firs
 business is losing, says in advance what fixing each thing should earn, acts inside limits the
 owner sets, and then grades itself where the owner can see the grade.
 
-**The pitch, word for word:** "We find the money you're losing and build the system that
-keeps it. If our first 30 days don't make you $1,000, you get your $1,000 back."
+**The pitch, word for word:** "We build the system that takes your orders and keeps your
+accounts. If our first 30 days don't make you $1,000, you get your $1,000 back."
 
 **What the client gets,** in three parts:
 
@@ -160,8 +160,10 @@ is charged until their proof reaches $1,000, then $1,000 a month from that day.
 
 1. **A tool they no longer pay for.** Its monthly charge, in full, once it stops on the bank
    statement.
-2. **Hours saved on order entry.** Each order placed on the ordering page, times five minutes
-   (or the figure they give), times the hourly cost they give.
+2. **Hours saved on order entry.** Each order a buyer places on the ordering page, times five
+   minutes (or the figure they give), times the hourly cost they give. An order Hubris typed
+   from a message doesn't count (they still took it), nor does a standing order's run, and
+   with no hourly cost nothing counts. The Infrastructure card in Activity shows the month's.
 3. **A leak fixed.** Counted on the invoices or statement that follow the fix.
 4. **An account won back.** Only above the rate at which quiet accounts came back on their
    own in that client's history, at the cautious end.
@@ -294,17 +296,22 @@ systems. There is no outside timestamp yet.
 
 ### The rooms of the owner app
 
-| Room | Plain name | What is in it |
-|---|---|---|
-| The Tapestry | Home | The tree and the big number |
-| The Calls | Activity | The feed, what is coming up, what needs a yes |
-| The Accounts | Customers | Every account, its rhythm, its state |
-| The Verdict | Record | Every sealed call and its grade, a certificate each, "Download my Record" |
-| The Audience | Bookings | Deliveries, pickups, visits, tastings, demos |
-| The Wiring | Settings | Rules, the ordering page, alerts, the plan, the LLM connection |
+Each screen is named by what the owner gets from it (Hagen, 7 December 2026). The plan
+calls them by their old names, given here so the two can be read side by side.
 
-**Ask Hubris** is a bar in the app. It answers four kinds of question from their files (one
-account, who is late, the biggest accounts, what Hubris has made) and cites the lines. For
+| Screen | The plan's name | What is in it |
+|---|---|---|
+| Today | The Tapestry | The tree and the big number |
+| Activity | The Calls | The feed, what is coming up, what needs a yes |
+| A customer's page | The Accounts | Tap a branch: that customer's orders, rhythm and state |
+| Scorecard | The Verdict | Every sealed call and its grade, a certificate each, "Download my Record" |
+| Bookings | The Audience | Deliveries, pickups, visits, tastings, demos |
+| Settings | The Wiring | Rules, the ordering page, alerts, the plan, asking from ChatGPT or Claude |
+
+**Ask Hubris** is a bar in the app. It answers five kinds of question from their files (one
+account, one item, who is late, the biggest accounts, what Hubris has made) and cites the lines.
+For an item it knows the owner's own items: "Who stopped buying fryer oil?", "Who is buying less
+chicken breast?", "Who buys gloves?". When a word fits two items ("chicken") it asks which. For
 anything else it says it can only answer from their files. Limit: 40 questions a business a
 day (term).
 
@@ -323,6 +330,11 @@ private link. No app, no login.
 - **Every order is emailed to the distributor.**
 - If anything fails, the page says "Call [the distributor] to place this order".
 
+It is ready the first time they open the app. Home shows the page their biggest customer
+would get, at that customer's prices, with the switch beside it. Once it's on, Home lists
+their five busiest accounts with a "Send their link" button each. When a buyer who already
+has a link texts an order anyway, the reply Hubris writes ends with their link.
+
 ### Messages to buyers
 
 Hubris writes to a buyer by email only, in the distributor's name, and only for these finds:
@@ -331,9 +343,9 @@ email obeys the house rules, carries the distributor's postal address and an uns
 link, and is not sent at all without the address on file. **The software sends no text
 messages, ever.**
 
-### Connect your LLM
+### Ask from ChatGPT or Claude
 
-The owner can make a key in the app and connect their own LLM (Claude, for example) to read
+The owner can make a key in the app and connect ChatGPT or Claude to read
 their accounts: who is slipping, an account's rhythm, stale prices, today's orders. Nothing an
 LLM sends can seal a call, send a message or charge a card. On calls this is the future you
 point at. It is not the proof of the $1,000.
@@ -412,9 +424,11 @@ phone, and only if they agreed to a text.
 
 ### The demo
 
-**hubricon.com/demo**, the screen you share on the Meet, with no sign-in. It builds the offer
-one piece at a time (the Foundation, Attack, Defense, the Proof, Your AI), each with what it is
-worth a year, then puts the price against the whole of it, then the money back. The prospect's
+**hubricon.com/demo**, the screen you share on the Meet, with no sign-in. Hubris works as
+their forward-deployed engineer. One screen at a time, it shows what it built for them: their
+ordering page with their name on it, the notes it wrote to their slipping and late accounts in
+their name, the Record and their AI. Then comes their morning once it runs, then the price and the
+money back. No figure is added up. The prospect's
 name is on every screen and a "SAMPLE DATA" tag is always visible. Press P for the presenter,
 the window only you see: the step, the minutes left, the line to say and the fields to type
 their answers into. Part 8 walks through it, and `DEMO.md` beside this file shows it screen by
@@ -585,7 +599,7 @@ Log it and dial the next.]
 
 **Step 8. The deal.**
 
-> "We find the money you're losing and build the system that keeps it, and if our first 30
+> "We build the system that takes your orders and keeps your accounts, and if our first 30
 > days don't make you $1,000, you get your $1,000 back."
 
 **Step 9. The ask.** You are selling 20 minutes, not Hubricon.
@@ -710,7 +724,7 @@ me off your list".
   we'll look at yours."
 - Have the number they gave you at step 5 of the call in front of you.
 
-### The seven steps, 20 minutes
+### The eight steps, 20 minutes
 
 **1. Frame (1 minute).** Say how the Meet will go and what happens at the end.
 
@@ -734,31 +748,34 @@ on the shared screen as you type it.
 > "Who takes the orders, and how long does that take each day? What do you pay for the tools
 > you use?"
 
-**3. The offer (7 minutes), one piece per screen.** Each piece adds a row with what it is
-worth a year, and the total counts up.
+**3. What Hubris builds (6 minutes), one thing per screen.** Show them the thing, built for
+them. Don't tell them what it's worth.
 
-- **The Foundation,** worked out from what they just told you: their tool's cost plus the
-  hours spent on order entry. On Henderson's sample it reads "about $1,800 a month" (invented
-  example). Say their figure, never the sample's.
-- **Attack:** the slipping accounts and the quiet ones, from their own file.
-- **Defense:** prices left behind and customers paying late.
-- **The Proof:** every move sealed before it goes out, and graded on their own invoices after.
-- **Your AI:** "And if you or your team use AI, plug it in. It can build anything you want on
+- **Their ordering page,** with their name on it. Under it, what they told you about today.
+- **The win-back notes:** the tree glides to the slipping account, and the note Hubris wrote to
+  it, signed with their name, rises beside it. From their own file if they sent one.
+- **Prices and payments:** the notes to the account on last year's prices and the one paying
+  late.
+- **The Record:** every move sealed before it goes out, and graded on their own invoices after.
+- **Their AI:** "And if you or your team use AI, plug it in. It can build anything you want on
   top of this."
 
-**4. The price (2 minutes).** The whole stack against $1,000 a month. Say the total, say the
-price, and stop talking.
+**4. Their morning (1 minute).** The dream outcome, in their names: orders in overnight that
+nobody typed, the slipping account hearing from them, their order-taker's hours back. Let them
+read it.
 
-**5. The money back (2 minutes).**
+**5. The price (2 minutes).** "All of it is $1,000 a month." Then stop talking.
+
+**6. The money back (2 minutes).**
 
 > "If our first 30 days don't make you $1,000, you get your $1,000 back. Automatically. You
 > don't have to ask. Leave any time, and take everything with you."
 
-**6. The cost of waiting (one line).** The one line from their own file. This is the only
+**7. The cost of waiting (one line).** The one line, from what they told you. This is the only
 urgency you ever use. Efti's view is the same: real urgency is whatever is urgent in the
 buyer's own business, and deadlines and countdowns are gimmicks.
 
-**7. The close (3 minutes).**
+**8. The close (3 minutes).**
 
 ### The closing sequence
 
@@ -826,7 +843,13 @@ A few minutes, and you stay on the line for all of it:
    not, they drop the invoice export here.
 5. **02 Your bank:** a statement, if they have one to hand.
 6. **03 Your rules:** the house rules, with the defaults filled in.
-7. "Open my tree."
+7. **Try it now.** Once their sales file is in, the box under the panels says "Got an order
+   in a text? Paste it here." Under it, an example is already typed up in their own items at
+   their biggest customer's prices, so they see the job done before they touch it. Ask them to open the last order a customer texted them and
+   paste it in. Hubris types it up at that customer's own prices, and writes the reply for
+   them to send. That's the moment: the job they do every morning, done in front of them.
+   Adding it to today's orders waits for their own sign-in.
+8. "Open my tree."
 
 `DEMO.md`, section 5, has this path on one page, and section 7 what to check before the Meet.
 
@@ -977,12 +1000,10 @@ The full list, with the exact steps, is `docs/build/HAGEN.md`.
 
 ### Known gaps
 
-Found while reviewing the code for this manual. None has been fixed, and the first three
-were reported by a reviewer and not yet checked by a second pass.
+Found while reviewing the code for this manual. None has been fixed, and the first two
+were reported by a reviewer and not yet checked by a second pass. (A third, hours saved not
+reaching the proven total, was fixed on 7 December 2026: see "Hours saved on order entry" above.)
 
-- **Hours saved may not reach the proven total.** The terms count hours saved on order entry
-  toward the first $1,000. The function that computes it exists, but nothing was found that
-  adds it to the total the charge reads.
 - **Price moves: the terms and the code differ.** The terms grade a price move on the 6 weeks
   after against the 6 weeks before. The code measures the 30 days after.
 - **The 21-day lapse.** The terms say a move nobody answers lapses after 21 days. No such

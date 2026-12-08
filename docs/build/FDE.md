@@ -1,0 +1,103 @@
+# Hubris as the forward deployed engineer
+
+The agent team's design of 7 December 2026, after the red team's review, and the order it is built in. Hagen's
+words that started it: "We are going to have our FDEs be Hubris itself. How will Hubris work with the clients and get
+the clients on board with the fact that they can build out their engine and their system, their CRMs and everything
+else using the MCP and Hubris itself from their side?" (Hagen, 2026)
+
+Who wrote what: a research agent (Palantir), `jobs-product-designer` (what the owner sees),
+`musk-first-principles-engineer` (the mechanism), `thiel-monopoly-strategist` (the moat), `hormozi-offer-architect`
+(onboarding), each separately, then `feynman-red-team` on all of it. Nothing here is built unless the table at the end
+says so.
+
+## What Palantir did (sourced)
+
+- **Dev and Delta.** A product engineer works on "one capability, many customers"; a forward deployed engineer on
+  "one customer, many capabilities", and measures success "in terms of impact on the customer's goal" (Palantir,
+  "Dev versus Delta", as quoted by Gergely Orosz, The Pragmatic Engineer, 12 Aug 2025).
+- **On site, then product** (Nabeel Qureshi, "Reflections on Palantir", 15 Oct 2024). FDEs were expected to go on
+  site to the customer's offices and work from there three to four days a week [sourced: Qureshi, 2024]. They did the
+  "cruft work" by hand (Qureshi, 2024), product engineers then built tools that automated it, and "This is how much of
+  the Foundry product took initial shape" (Qureshi, 2024).
+- **The Ontology.** "an operational layer for the organization": the business as "objects, properties, and links",
+  with actions written back to the systems underneath (Palantir docs, Ontology overview).
+- **Bootcamps.** From 2023 they replaced pilots, delivering working workflows on the customer's own data in five days
+  or less [sourced: Palantir Q3 2023 earnings call, 2 Nov 2023], built by the customer's own staff with Palantir
+  engineers alongside. No conversion rate was stated.
+- **The warning.** Copying only the embedding produces "thousands of bespoke deployments" (Marc Andrusko, "The
+  Palantirization of Everything", a16z, 16 Jan 2026).
+
+## The one rule
+
+Hubris composes each owner's system from a fixed set of parts on one data model, and never writes code for one
+client. Objects: account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, move. Parts the
+owner can keep: a list, a follow-up on a list, a note, a house rule. Hubris is the Delta (one owner, many
+capabilities); the build branch is the Dev (one capability, every owner). A request no part can serve is counted for
+Hagen and built once for everyone (proposed: when three owners have asked).
+
+## What the owner sees
+
+- **They ask in plain words, and the answer is their own business, item by item.** The Ask bar knows the owner's
+  items from their invoice lines: who buys fryer oil, who stopped, who is buying less, each with its rule and lines.
+  When a word fits two items it asks which. (Built: the first pull request.)
+- **An answer they want to keep becomes part of their system** with one tap, "Keep this on Home", and is checked
+  again on every file they send and every order on their ordering page. It sends nothing. "Take it out" removes it
+  and keeps its history.
+- **The owner's own AI** (ChatGPT, Claude) reads through the connector and can hand over a list as a link the owner
+  opens and keeps. Only the owner's tap in the signed-in app keeps anything. The AI never seals, sends, charges or
+  keeps; the one thing it stores is a proposal for Hagen (`propose_move`).
+- **On the Meet,** the owner sees their ordering page and a pasted order typed up (built). In the first week Hubris
+  offers to keep what the owner told Hagen they track by hand.
+
+## Corrections the red team made (and the words that replace them)
+
+| Proposed | Why it can't ship | Use instead |
+|---|---|---|
+| `Nothing goes out until you tap Send.` | A list has no Send; elsewhere a "Coming up" move goes out after its stop window with no tap | `This list sends nothing.` |
+| `It refreshes each morning from your invoice file.` | No file arrives each morning; files come when the owner sends them | `Checked again on every file you send and every order on your ordering page.` |
+| `I've written it down for Hagen.` | The Forest shows "asked a question" without the words or whether it was answered | `I can't answer that from your files yet.` until the Forest lists unanswered asks with their words |
+| `typed by nobody`, `he typed none of it` | Someone typed every invoice | `Built from the invoices you already have.` |
+| A line asking for a delivery log (hormozi-offer-architect's draft, 2026) | No delivery-log reader exists | Name only the files Hubris reads |
+| The owner's AI "writes nothing" | `propose_move` stores a proposal for Hagen | "stores only a proposal for Hagen" |
+| Fresho's price given as one figure | Fresho's pricing page lists two plans, OrderPilot from $200 and Operations from $499 a month [sourced: fresho.com/us/pricing, read by the red team 2026-12-07] | Cite the page and give both |
+| Palantir's 14 days read as time to a working system with engineers on site | The S-1 measures time "to start working with their data" (Palantir S-1, 2020) [sourced: Palantir S-1, 2020]; "on site" is Qureshi's | Quote the S-1 exactly |
+| `Ten times better` on setup effort | Unmeasured [inference]: a file pasted into ChatGPT also takes minutes | Time the first client from yes to first move |
+
+A list the owner keeps is not a call, so it proves nothing toward the first month's fee by itself. The red team's
+finding: the terms (`terms.html`, "What counts toward the first" fee) promise that hours saved on order entry
+count, and `golive.py` `month_one_proof` counts only graded calls and directives; `lib/defense.js` `hoursSaved` has no
+caller outside its tests. That gap comes before the kept list.
+
+## The order it is built in
+
+In this order:
+
+| Piece | State |
+|---|---|
+| Ask knows the owner's items (who buys, who stopped, who buys less; asks which when two items share a word; never the late list for a named item) | Built (this pull request) |
+| Hours saved on the ordering page counted toward the first month's fee, as the terms and the plan's section on infrastructure savings promise | Built (the second pull request) |
+| Kept lists: "Keep this on Home", YOUR LISTS on Home, the owner's AI's read-only preview and keep link | After hours saved, with the fixes below |
+| A follow-up on a list: a note drafted when an account enters it, waiting for a yes, sealed and graded where its kind has a worth | After kept lists |
+| The Forest lists what owners asked that Hubris couldn't answer, with their words and a count | With kept lists |
+
+Fixes the kept list must carry (red team): the list's name written by code, never free text from a link; an item it
+names must be one of the owner's own; a link carries conditions, never matched accounts; caps on a link's size, its
+conditions and the lists an owner keeps (the red team proposed 2 KB, six conditions and twenty lists [inference]); the `#keep` link survives sign-in; setup saved only if it has not changed since it was read (or lists
+in their own row), so a list never overwrites a house-rules change; a Meet sitting cannot keep one; a test that client
+B posting client A's link changes nothing.
+
+## For Hagen to decide
+
+- Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,
+  Activity, Scorecard, Bookings and Settings, and "Connect your LLM" is "Ask from ChatGPT or Claude" (SPEC section 0.8).
+- Whether the owner's AI may put proposals in the owner's "Needs your yes" line. The red team advises against: a yes
+  there sends a note in the owner's name, so a misled AI or a leaked key would be one tap from a buyer. Its cheapest
+  test: ask owners on the next ten Meets whether they use ChatGPT or Claude for the business; if fewer than two say
+  yes, the AI path waits [inference: the red team's threshold].
+- The strategist's first market: food-service distributors selling to restaurants in Dallas-Fort Worth, the size the
+  plan already targets, counted on the list engine before committing.
+
+## Next action
+
+Build the kept list with the red team's fixes above, and with it the Forest's list of what owners asked that Hubris
+could not answer.

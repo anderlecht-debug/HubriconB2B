@@ -25,7 +25,7 @@ three typefaces as today. What changes:
 - **Engraving on things of value only:** the tree, seals and money. The rosette (one per sealed
   call, drawn from its seal), the Hubricon band, and the seal mark (the Range H, engraved, in a
   ring reading HUBRICON and SEALED). The plain Range H stays the logo.
-- **The world tree** (the Tapestry) is the home of the owner app: roots are the infrastructure,
+- **The world tree** (the Today screen) is the home of the owner app: roots are the infrastructure,
   the trunk is Hubris, the branches are accounts.
 - **The tree is drawn as an engraver draws an oak** (the founder, 2026-12-04, of the far level: "A child
   could draw this, use design elements to improve it"). Every part is one silhouette, its lines cut where
@@ -41,8 +41,8 @@ three typefaces as today. What changes:
   called, sealed, landed, missed, the verdict; never the word "AI".
 - **The home page** is the plan's section 14.1 (task 10c, 2026-12-04), and the v4 caps, the reel and
   the card-saved band below give way to it (the v4 page is `archive/index-2026-12-04.html`). The
-  headline is the pitch in full, *We find the **money** you're losing and build the system that keeps
-  it.*, the money word in the blue; under it *If our first 30 days don't make you $1,000, you get your $1,000 back.* (since 2026-12-06); "See my
+  headline is the pitch in full, *We build the system that takes your orders and keeps your accounts.*,
+  in plain ink (since 2026-12-07: it names what Hubris builds, not money); under it *If our first 30 days don't make you $1,000, you get your $1,000 back.* (since 2026-12-06); "See my
   numbers →" as the main button and "Book a Meet" as the quieter ghost beside it; then a live sample
   tree of Henderson Supply (An invented example), drawn whole and finished in the HTML at build time
   from `assets/demo-henderson.json`, with four stops under it that a visitor taps: the whole tree, a

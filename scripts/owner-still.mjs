@@ -3,7 +3,8 @@
 // at its start, midway and finished (section 10.1, task 7b), and The Calls a day after the first file
 // (section 10.3, task 7c), one account's page (10.4, task 7d), The Verdict (10.5, task 7e), The Audience (10.6,
 // task 7f-2, and a buyer's booking from their ordering link open, task 15a), The Wiring (10.7, task 7f) and its Connect your LLM panel once a key is made (section 15, task 13b),
-// and its ordering panel with the buyers' standing orders and the postal address every buyer email carries (task 15b), drawn from Henderson
+// and its ordering panel with the buyers' standing orders and the postal address every buyer email carries (task 15b), and Home with a
+// buyer's text pasted into "Type an order for me" and read into a draft (lib/text_order.js), drawn from Henderson
 // Supply's made-up files by lib/owner_page.js exactly as the browser draws it, and photographed for
 // Hagen's look. Pages go to the system's temp folder; the screenshots to docs/review/.
 //   node scripts/owner-still.mjs            pages and screenshots (needs Edge or Chrome installed)
@@ -26,6 +27,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { PREFIX, build } from "./fixtures/henderson/make.mjs";
 import { historyOf, playHistory } from "./fixtures/henderson/history.mjs";
 import { importBills, importInvoices } from "../lib/importer.js";
+import { readTextOrder } from "../lib/text_order.js";
+import { draftCard } from "../lib/owner_page.js";
 import { readStatement } from "../lib/bank.js";
 import { handleArrival, runAgent } from "../lib/agent.js";
 import { memoryStore } from "../lib/agent_store.js";
@@ -36,6 +39,8 @@ import { oneLines } from "../lib/owner_mcp.js";
 import { askHubris } from "../lib/owner_ask.js";
 import { planView } from "../lib/owner_wiring.js";
 import { actedLine, eventsBetween, seenOf, stepsOf } from "../lib/tree_events.js";
+
+const PASTED = "Hey it's Maria from Joe's Diner. Need 4 fryer oil, 2 cases of tortillas, some chicken and paper towels. Thanks!";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DAY = 86400000;
@@ -112,13 +117,19 @@ export async function hendersonViews() {
     so("so-made-up-1", "Joe's Diner", "delivery", null, [{ item: "EGG15", name: "Eggs, 15 dozen", qty: 3 }, { item: "POT50", name: "Russet potatoes, 50 lb", qty: 4 }]),
     so("so-made-up-2", "Marigold Café", "week", 4, [{ item: "TOR12", name: "Flour tortillas, 12 in, 120 ct", qty: 2 }], { skip: ["2026-12-03"] }),
     so("so-made-up-3", "Joe's Diner", "week", 1, [{ item: "SAL04", name: "Salsa, 1 gal, 4 ct", qty: 2 }], { state: "paused" })];
+  // Home on the first open, before the ordering page is on: the page the biggest account would open (section 11)
+  const ready = await view(T0, (x) => { const { ordering: _o, ...rest } = x.inputs.setup; return { ...x, inputs: { ...x.inputs, setup: rest } }; });
   const wiringStanding = await view(T0, (x) => ({ ...x, standing, inputs: { ...x.inputs, setup: { ...x.inputs.setup, postal_address: "1200 Commerce St, Dallas, TX 75202" } } }));
-  return { "wiring-standing": wiringStanding, ask, audience, "audience-buyer": audienceBuyer, live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
+  return { ready, "wiring-standing": wiringStanding, ask, audience, "audience-buyer": audienceBuyer, live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
 }
 
 export const SHOTS = [
   ...["live", "quiet", "loading", "broken", "stale", "empty"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),
   { name: "phone-live", state: "live", width: 390, height: 1000, phone: true },
+  { name: "desktop-ready", state: "ready", width: 1440, height: 2350 },
+  { name: "phone-ready", state: "ready", width: 390, height: 3350, phone: true },
+  { name: "desktop-paste", state: "live", width: 1440, height: 3600, paste: PASTED },
+  { name: "phone-paste", state: "live", width: 390, height: 5200, phone: true, paste: PASTED },
   ...["setup-start", "setup-mid", "setup-done"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),
   { name: "phone-setup-mid", state: "setup-mid", width: 390, height: 1700, phone: true },
   { name: "desktop-calls", state: "calls", room: "calls", width: 1440, height: 1500 },
@@ -144,7 +155,7 @@ export const SHOTS = [
 // Connect your LLM's panel as "Make my key" leaves it, with a key made up for the still: it opens nothing
 const STILL_STEPS = connectSteps("hbr_mcp_MADExUPxFORxTHISxSTILLxONLYxxxx");
 const MADE_STILL = { link: STILL_STEPS.link, url: STILL_STEPS.url, lines: oneLines(STILL_STEPS),
-  keep: STILL_STEPS.keep.replace("reply to any Hubricon email for a new one", "make a new key here (The Wiring, Connect your LLM)") };
+  keep: STILL_STEPS.keep.replace("reply to any Hubricon email for a new one", "make a new key here (Settings, Ask from ChatGPT or Claude)") };
 function connected(html, on) {
   if (!on) return html;
   return html.replace('<dialog class="mcp-dialog" data-mcp-dialog aria-labelledby="mcp-title">',
@@ -183,6 +194,16 @@ function withAnswer(html, asked) {
     .replace('placeholder="Ask Hubris about your business">', `placeholder="Ask Hubris about your business" value="${asked.question}">`);
 }
 
+/** A still with a buyer's text pasted into "Type an order for me" and read, as "Type it up" leaves it (an invented message). */
+function pasted(html, text) {
+  if (!text) return html;
+  const rows = importInvoices(readFileSync(path.join(root, "scripts", "fixtures", "henderson", `${PREFIX}invoice-lines.csv`), "utf8")).rows;
+  const draft = { ...readTextOrder(text, { rows, sign: "Dale, Henderson Supply", delivery: "Tuesday 1 December" }), delivery: "Tuesday 1 December" };
+  const accounts = [...new Set(rows.map((r) => r.who))].sort((a, b) => a.localeCompare(b));
+  return html.replace(/(<form class="ow-form" data-paste-read>[\s\S]*?<textarea [^>]*>)(<\/textarea>)/, (_, a, b) => `${a}${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}${b}`)
+    .replace('<div class="ow-draft" data-paste-draft aria-live="polite"></div>', `<div class="ow-draft" data-paste-draft aria-live="polite">${draftCard(draft, accounts)}</div>`);
+}
+
 /** A still with the ordering page's settings open, as a tap on their heading leaves them: the postal address among them. */
 const settingsOpen = (html, on) => (on ? html.replace('<details class="op-sec"><summary>Days, cut-off, postal address and hidden items</summary>',
   '<details class="op-sec" open><summary>Days, cut-off, postal address and hidden items</summary>') : html);
@@ -195,7 +216,7 @@ function page(view, s) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail,.ask{right:auto;width:${s.width}px}.mcp-dialog[open]{width:${s.width - 24}px!important;left:12px!important;right:auto!important}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
-${settingsOpen(connected(withAnswer(openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined, alerts: s.plan ? "off" : null }), s.open), s.openBooking), view.asked), s.connect), s.settings)}
+${pasted(settingsOpen(connected(withAnswer(openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined, alerts: s.plan ? "off" : null }), s.open), s.openBooking), view.asked), s.connect), s.settings), s.paste)}
 </body></html>`;
 }
 

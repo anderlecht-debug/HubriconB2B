@@ -72,12 +72,15 @@ still wait for Hagen's live switch.
   `brand`, or `none (why)`.
 - **One client's data never advises another** without the consent the terms name (§10).
 - **The home page is the master build plan's section 14.1** (since 2026-12-04, task 10c): the
-  pitch in full as the headline ("We find the money you're losing and build the system that keeps
-  it.", the money word in the blue), the promise under it ("If our first 30 days don't make you
+  pitch in full as the headline ("We build the system that takes your orders and keeps your
+  accounts.", in plain ink since 2026-12-07: Hagen, "become the FDE instead of the CFO", section 0.7),
+  the promise under it ("If our first 30 days don't make you
   $1,000, you get your $1,000 back.", since 2026-12-06, its amounts and days `data/offer.json`'s
   `proven_to_charge_usd`, `money_back_days` and `monthly_fee_usd`), one main button "See my numbers
   →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
-  third-party calendar), a live sample tree of Henderson Supply labelled "An invented example"
+  third-party calendar), "Your morning, once it's built." (Hubris as an engineer deployed inside
+  the business, and the morning it leaves, on Henderson's sample), a live sample tree of Henderson
+  Supply labelled "An invented example"
   with four stops (the whole tree, a slipping branch, a stitched-back one, a grey root), and the
   close on the one blue band with the headline, the main button and the price line. No proof that
   does not exist, no unexplained "sealed", "graded", "Record" or "called" above the fold, no form.

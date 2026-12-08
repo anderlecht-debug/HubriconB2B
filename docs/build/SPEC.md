@@ -123,13 +123,39 @@ Why the first 30 days' moves, and not 30 days to prove it: a move is graded over
 
 The home page's promise becomes "If our first 30 days don't make you $1,000, you get your $1,000 back." and the charge line "$1,000 today. Back in full if our first 30 days don't prove $1,000 on your own numbers. Cancel online." (both from `data/offer.json`). The sections below are amended in place and marked "(amended 2026-12-06, section 0.6)"; the rules they replaced are named there. What does not change: the $1,000 a month, the four kinds of proven dollars (section 7.7), and TEST_MODE staying on until Hagen flips it.
 
+### 0.7 Amended by the founder, 2026-12-07: the engineer, not the CFO
+
+Hagen, 7 December 2026: "the dream outcome is not really expressed very well especially on the landing page. What they want is the FDE: We express the infrastricture. We don't have acess to the bank account so lets stop acting like we do and become the FDE instead of the CFO". The same day, of the demo: "Show them the actual value instead of letters and numbers: Give them their dream outcome." What changes:
+
+1. The pitch becomes "We build the system that takes your orders and keeps your accounts." It names what Hubris builds, in plain ink: it names no money, and blue is money alone (section 9.2). Where this document quotes "We find the money you're losing and build the system that keeps it", read this.
+2. The home page gains a section between the promise and the tree, "Your morning, once it's built.": Hubris works like an engineer deployed inside the business, and the morning it leaves behind (orders typed by the customers, a note to the account going quiet, this year's prices on the next invoice), each account named from Henderson Supply's made-up files and labelled "An invented example".
+3. The promise, the price and the money-back terms of section 0.6 do not change.
+
+### 0.8 Amended by the founder, 2026-12-07: the screens say what the owner gets
+
+Hagen, 7 December 2026: "rename the screens. Everything should be founder-sided." Each screen of the owner app is named by what the owner gets from it, one name, with no second label under it in the rail:
+
+| This document's name (sections 10.2 to 10.7, 15) | What the owner sees |
+|---|---|
+| Home: The Tapestry | Today |
+| The Calls | Activity |
+| The Verdict | Scorecard |
+| The Audience | Bookings |
+| The Wiring | Settings |
+| Connect your LLM | Ask from ChatGPT or Claude |
+| The YOUR LLM root | CHATGPT OR CLAUDE |
+
+The old names stay in this document and in the code as the sections' names (`ROOMS` keys, function names, the hash routes) and never reach a screen, a message or an email. A screen tells the owner where something is by the new name ("It is in Bookings", "Turn them on in Settings"). The Accounts stays what section 10.4 says: the tree zoomed in on one customer, with no rail entry of its own.
+
+The public pages say it the same way: /offer's fourth step is "Ask from ChatGPT or Claude.", and /terms, /privacy and /your-data say "ChatGPT, Claude or another AI app you use" where they said "your own LLM". What the connector may and may not do is unchanged. /offer's second step became "Say yes or no." (was "Make the move, or say no."), so the page stays under its 180 words.
+
 ## 1. Mission and context
 
 You are building the product behind Hubricon, a one-person company. Come back to this section whenever you have to judge a trade-off.
 
 **The founder.** Hagen Simmons, Dallas, trained in applied mathematics. No capital, no clients yet, no team. He will spend his days making 300 cold calls to wholesale distributors, so he is on the phone while you build. That is why this document asks you to decide and keep moving instead of stopping to ask.
 
-**The company.** Hubricon is infrastructure, not software: the system a distributor's business runs on. Its engine is called Hubris. The pitch, word for word: "We find the money you're losing and build the system that keeps it. If our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6; it was "You pay nothing until we've made you $1,000.")
+**The company.** Hubricon is infrastructure, not software: the system a distributor's business runs on. Its engine is called Hubris. The pitch, word for word: "We build the system that takes your orders and keeps your accounts. If our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-07, section 0.7; it was "We find the money you're losing and build the system that keeps it", and before 2026-12-06 its second sentence was "You pay nothing until we've made you $1,000.")
 
 **The chain everything serves.** A lead appears on Hagen's caller dashboard. He calls. A good call ends in a same-day Google Meet. The demo shows the prospect their own money. A yes ends with $1,000 charged and setup finished on the call (amended 2026-12-06, section 0.6). The moves Hubris makes in the first 30 days prove $1,000, or the $1,000 goes back. The card is charged $1,000 a month. The client's buyers order through Hubricon, and the client never wants to leave. A feature that does not move someone along this chain waits (section 4).
 
@@ -459,7 +485,7 @@ It grows out of `lib/start.js`, which already produces the reading on `/start`, 
 ### 7.2 Infrastructure savings
 
 1. **Tools cancelled.** At setup the owner lists the tools they pay for. Hubris watches the bank statement, and when a charge stops it counts in full (grade: direct).
-2. **Hours saved on order entry.** At setup the owner agrees how long one manually taken order takes (default five minutes) and the hourly cost of whoever takes them. Each order placed on the buyer ordering page credits that time, at the cautious end (grade: attributable).
+2. **Hours saved on order entry.** At setup the owner agrees how long one manually taken order takes (default five minutes) and the hourly cost of whoever takes them. Each order placed on the buyer ordering page credits that time, at the cautious end (grade: attributable). Built 2026-12-07: the engine counts them toward the first $1,000 and after (`golive.py` `hours_saved`), and the Infrastructure card shows the month's (`lib/owner_calls.js` `cards`). At the cautious end, an order Hubris typed from a message and a standing order's runs credit nothing.
 
 ### 7.3 Defense modules
 
@@ -681,7 +707,7 @@ Three habits make the difference. Start with the account or the money, not with 
 
 A private web app for each client, grown out of what exists: `portal.html` with its magic-link sign-in, `welcome.html`, and the card-saved screen on `/start`. It installs to a phone or laptop home screen, sends push notifications, and keeps the owner signed in. The owner should feel they are looking at their own business, alive, with Hubris holding it up. `scripts/portal.test.mjs` and `scripts/client-surfaces.test.mjs` hold today's portal; move them with it.
 
-**The frame every room shares.** On a desktop, a slim rail 72px wide runs down the left edge. It holds the Range H at the top and one small engraved emblem for each room, with the room's name and its plain label under it in the monospace. The room you are in is marked by a short blue rule beside its emblem. A top bar 56px tall holds the business name in Newsreader on the left and the Hubris pulse on the right. On a phone, the rail becomes a bar along the bottom with the same emblems, and the top bar shrinks to 48px. Rooms change with the same half-second glide the tree uses, never a hard cut, so the owner feels they are moving around one place. Every room is laid out on the site's 1120px measure, centred, on bare paper.
+**The frame every room shares.** On a desktop, a slim rail 72px wide runs down the left edge. It holds the Range H at the top and one small engraved emblem for each room, with the room's name under it (section 0.8: one name, what the owner gets from it). The room you are in is marked by a short blue rule beside its emblem. A top bar 56px tall holds the business name in Newsreader on the left and the Hubris pulse on the right. On a phone, the rail becomes a bar along the bottom with the same emblems, and the top bar shrinks to 48px. Rooms change with the same half-second glide the tree uses, never a hard cut, so the owner feels they are moving around one place. Every room is laid out on the site's 1120px measure, centred, on bare paper.
 
 **What the owner must never meet.** A table of raw rows, a settings form with twenty fields, a chart with no sentence beside it, a spinner, an error code, or a word from this document's engineering vocabulary such as "module", "find", "run" or "importer". Hubris speaks in the words of section 9.7 and names accounts, dollars and dates.
 
@@ -841,6 +867,8 @@ One more check for the still frame: the border, the title scroll, the crest, at 
 
 **Build it in two steps.** First build one still frame of Henderson Supply showing every state and one grey takeover root, at all three levels of detail, and save the screenshots for Hagen (section 3). Taste cannot be fully specified in words, so his look at the still frame comes before any animation. The motion is the final task.
 
+**The moves wait on Home (added 2026-12-07).** Under the sentence, the first three moves that wait for a yes, each with Yes and No exactly as in The Calls, and a link to the rest. A grader found the stale prices, the late payers and the quiet accounts sat behind a button on the first open (`lib/owner_page.js` waitingMoves). Each move says what its range is ("I expect $1,695 to $3,390 from it in the next 30 days.") and shows, before the yes, the note it sends, word for word as Hubris sends it, in the owner's name (`lib/notes.js` messageFor). When the sentence counts waiting moves, those moves are its action and no button leaves Home for them; when only an account is late, the action is "Open Acme Foods"; otherwise it is the week's file. While the ordering page is off, its card comes first; once it is on, the moves do.
+
 ### 10.3 The Calls
 
 What Hubris did and what it plans.
@@ -848,7 +876,7 @@ What Hubris did and what it plans.
 - **The feed.** A running list in Hubris's voice, newest first. Each line says what it noticed, what it did and the dollars that followed, with the call's rosette and a badge: attack, defense or order. Orders from the buyer ordering page appear here too.
 - **Three cards: Attack, Defense, Infrastructure.** Each card leads with the story of what Hubris did. The number sits behind a clear "See what it made you" button. Opening a card shows the full story: which accounts, what was sent, who replied, what they ordered, and how each dollar is known. The Infrastructure card also shows which tools have been taken over, the hours saved, and whether every connection is healthy. Record whether owners tap straight through to the number, so Hagen can decide later whether to show it up front.
 - **Coming up.** What Hubris plans next. It goes ahead by default inside the house rules, and every item has a "Stop this" button. A move outside the rules waits here for a yes.
-- **Ask Hubris.** The owner types or speaks a question in plain English, such as "Why did Acme order less this month?", and gets an answer from their own data.
+- **Ask Hubris.** The owner types or speaks a question in plain English, such as "Why did Acme order less this month?", and gets an answer from their own data. It knows the owner's items from their invoice lines (added 2026-12-07, `docs/build/FDE.md`): "Who stopped buying fryer oil?", "Who is buying less chicken breast?" and "Who buys gloves?" are answered about that item, with the rule beside the answer (`ITEM_STOPPED`, `ITEM_LESS` in `lib/rules.js`), and never with the list of late accounts. When a word fits two items, it asks which.
 
 **What The Calls looks like.** Two columns on a desktop, one on a phone.
 
@@ -923,6 +951,20 @@ Settings, reached by scrolling down past the roots. Each root is a connection sh
 - Every animation corresponds to a real event in the data, and the reduced-motion version works.
 - A win reaches the owner as a push notification carrying its rosette.
 
+### 10.8 Type an order for me (added 2026-12-07)
+
+Hagen, 7 December 2026: "Keep working on client side wow factor for instant sucess. The moment onboarding happens I want to to be what they want. Look into what they're missing from the current softwares the companies are likly using on the list and build out what they need". The research behind it is in `docs/build/DECISIONS.md` (2026-12-07). Its first finding: orders still arrive by text, voicemail, email and photo, and someone types every line in again. Ordering portals don't end that, because many buyers keep texting.
+
+1. **The box.** On Home, under the greeting, and on the setup screen as "TRY IT NOW: Got an order in a text? Paste it here." The owner pastes a text, an email or what a voicemail said. Under the empty box sits a finished example, there before the first tap (a grader's finding, 2026-12-07): a message their own biggest account might send, in their own items, already typed up at that account's prices with the reply, labelled "AN EXAMPLE, MADE FROM YOUR OWN ITEMS". It has no button that places an order, and it steps aside once they paste a real one (`lib/owner_text_order.js` exampleDraft).
+2. **The draft.** Hubris reads the message against the owner's own invoice lines (`lib/text_order.js`). It finds the account the message names, or asks which. Each line is priced at that account's own last price; an item it never ordered gets the last price anyone paid, and the draft says so. It never guesses silently:
+   - a word that fits two items is asked ("chicken": which one?);
+   - a word that fits no item is shown as not in the order;
+   - a line with no number takes the account's usual count and says so;
+   - "same as last time" is the last order.
+3. **The reply.** The confirmation in plain words, the delivery day and the owner's sign-off, to copy and send from their own phone. The software sends no texts. The reply never says an order is complete when it isn't (a grader's finding, 2026-12-07). It asks each "which one?" for the owner ("Which chicken did you mean: chicken breast or chicken thighs?"), and for what it couldn't place it says "Paper towels: I'll check on that and come back to you." Nothing goes in today's orders while a "which one?" is open: the owner picks one, or taps Neither and it joins what to check on. An item the account never ordered is priced at the last price anyone paid, by one rule (`lib/ordering.js` lastPaid) shared with the buyer page's suggestion, so one customer never sees two prices for one item.
+4. **Placed.** "Add to today's orders" places it like an order from the ordering page (`lib/order_place.js`): priced again from the file, never from the browser, then into the day's orders, their export and the account's branch.
+5. **On the setup call.** Reading a pasted order is allowed in the setup sitting. Placing one waits for the owner's own sign-in, like everything else that lasts.
+
 ## 11. The buyer ordering page
 
 This page is what makes Hubricon infrastructure. Once a distributor's customers order through it, the business does not run the same without Hubricon. It also takes over what ordering apps charge $200 to $1,050 a month for, and every order placed here is one nobody types in.
@@ -968,6 +1010,8 @@ There is no menu, no account area, no search until the list passes 30 items, no 
 **Where the order goes.** Into the Foundation at once. Hubris sees it, it grows as a leaf on the tree, it appears as an order line in the feed, and it syncs to the distributor's accounting system where a connection exists. Otherwise it is exported in a file their system can import.
 
 **What the page needs before it is switched on.** Build the catalog and each account's prices from the invoice lines: the products that account has bought and the last price it paid. The owner turns ordering on from The Wiring in one screen, where they confirm delivery days, the cut-off time and any items to hide. Until they do, no link is created. Sign each buyer's link with `lib/token.js` and rate-limit the page with `lib/ratelimit.js`, both of which exist. A link shows only that one account's items and prices, and never another buyer's.
+
+**Ready on the first open (added 2026-12-07).** The owner doesn't have to find the page to want it. Home shows it before it is on: the page their biggest account (the most orders in six months) would open, built from their own invoices and drawn exactly as that buyer would see it, with that account's last order, usuals, prices and next delivery day. The switch sits beside it, the settings it would keep in one line ("Delivering Mon to Fri, orders in by 2:00 PM for the next delivery day") with Change to open the same fields as The Wiring. It reads "Nothing goes to anyone until you send a link." Once the page is on, the card lists the five accounts that order most, each with its "Send their link" button (the phone's share sheet, or the link copied). Once three of those links are out, the card steps aside and The Wiring holds the rest. A buyer who still texts an order gets their link back: when "Type an order for me" (10.8) reads a message from an account whose link is already out, the reply ends with "Next time you can order here in two taps:" and that link. It is never a link the owner hasn't sent, and never one that was revoked (`lib/owner_ordering.js` pagePreview and topAccounts, `lib/owner_page.js` readyCard, `lib/owner_text_order.js` liveLink).
 
 **Built in two parts.** Part one: the per-account catalog and prices, the link, the flow above, the safeguards and the accounting sync. Part two: standing orders, and invoices and notifications to both sides.
 
@@ -1099,7 +1143,7 @@ Show these words exactly. They draw on Jeremy Miner (calm, problem-first questio
 5. **The consequence.** "So if two or three are doing that right now and nobody's flagged it, what does that end up costing you this year?" Let the silence sit.
 6. **Decision maker, gently.** "Is that something you'd look at yourself, or would anyone else usually be involved?"
 7. **The fix.** "Your next lost account is already showing up in your numbers. We find it before it's gone." Pause. When he asks how: "Every account has a rhythm. One restaurant orders every nine days, another every three weeks. Hubris learns each account's rhythm from your invoices, and the moment one's late or ordering less than it should, it flags it, usually weeks before you'd notice. We're not another software; we're the infrastructure underneath your business. It's easier to show you than explain."
-8. **The deal.** "We find the money you're losing and build the system that keeps it, and if our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6)
+8. **The deal.** "We build the system that takes your orders and keeps your accounts, and if our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6, and 2026-12-07, section 0.7)
 9. **The close.** "So Mike, from what you said, you usually find out an account's slipping once the orders have already stopped. Would it be worth 20 minutes to see what's actually in your numbers? And if there's nothing there, I'll tell you straight. I've actually got time this afternoon. Does 2 or 4 work better?" Send the invite while he is on the line and ask him to accept it. Then: "Are you near your computer? Can I text you the link? It takes two minutes to drop the export."
 
 **If the call is going nowhere:** "Can I send you our free guide on spotting slipping accounts?"
@@ -1146,9 +1190,10 @@ Build these on the existing hubricon.com and keep its look. The site's examples 
 
 The home page is rebuilt to the decisions of 2 December. The older home page standard, with its single button and its word caps, is replaced (section 0.5). Rewrite `scripts/build-pages.test.mjs` and `scripts/site-blocks.test.mjs` to hold the page described here, and update the home page paragraphs in `CLAUDE.md` and `BRAND.md` in the same pull request.
 
-1. **Headline, the pitch in full:** "We find the money you're losing and build the system that keeps it." The money word in the blue.
+1. **Headline, the pitch in full:** "We build the system that takes your orders and keeps your accounts." In plain ink: it names no money (amended 2026-12-07, section 0.7; it was "We find the money you're losing and build the system that keeps it.", its money word in the blue).
 2. **Under it:** "If our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6; it was "You pay nothing until we've made you $1,000.")
-3. **A live sample tree** of Henderson Supply, labelled "An invented example", that a visitor can explore in 30 seconds: a slipping branch, a stitched-back one, a grey takeover root. It replaces the three-screen reel and the card-saved band.
+3. **Your morning, once it's built** (added 2026-12-07, section 0.7): Hubris as an engineer deployed inside the business, and the morning it leaves, line by line, on Henderson Supply's made-up files, labelled "An invented example".
+3a. **A live sample tree** of Henderson Supply, labelled "An invented example", that a visitor can explore in 30 seconds: a slipping branch, a stitched-back one, a grey takeover root. It replaces the three-screen reel and the card-saved band.
 4. **One main button, "See my numbers →", to `/start`.** A quieter second one, "Book a Meet", which opens the booking page (section 14.3).
 5. **A closing blue band** with the headline, the main button, and the price line from `data/offer.json`.
 
@@ -1183,6 +1228,8 @@ The booking page is built on The Audience, so the booking itself shows what Hubr
 ### 14.4 Demo mode
 
 **Amended by the founder, 2026-12-07.** Hagen: "I want the demo to be more offer related, and showing them the grand slam, because that's the point of the demo. I want them to be wowed the entire time." The demo is now its own page, hubricon.com/demo, with no sign-in (the Forest's booked panel opens it with the Meet's figures), and its steps are: Frame; Discovery, the answers on screen as Hagen types them; the offer, one piece per screen (the Foundation, Attack, Defense, the Proof, Your AI), each with what it is worth a year and the total counting up; the price, the whole of it against $1,000 a month; the money back, the promise and when each part of it happens; the cost of waiting; the close. The prospect's raw rows are still never shown, every sample figure still says it is one, and the lines Hagen says live in `lib/demo_script.js` for him to rewrite. `docs/manual/DEMO.md` walks it. The text below is the plan as first written.
+
+**Amended again by the founder, 2026-12-07.** Hagen: "The visuals give a wow factor but the actual value leaves much to be desired. Take the FDE approach and have hubris be the FDE: Show them the actual value instead of letters and numbers: Give them their dream outcome. That is the signal all the numbers you made are noise." Each screen of the offer now shows what Hubris built for them, not what it is worth: their ordering page with their words about today under it, the note to the slipping account rising beside the tree, signed with their name, and the notes to an old price and a late payer. These are the very words lib/notes.js writes. A new step, Your morning, shows the dream outcome in their names. The price is the five things for $1,000 a month, and the cost of waiting is said from what they told Hagen. No yearly figure, total or multiple is shown or said.
 
 A screen Hagen shares on a 20-minute Google Meet. It is the finished owner app running on Henderson Supply's data, so it looks polished, with the prospect's own company name and city across the top, filled in automatically when the Meet is booked. A small "Sample data" tag stays visible. The prospect's raw rows are never shown. Only figures computed from their file appear.
 
