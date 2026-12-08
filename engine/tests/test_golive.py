@@ -274,6 +274,58 @@ def test_directives_and_hubris_calls_add_up_in_the_order_they_were_measured(monk
     assert golive.proven_total(db, _client(retainer_started_at=_iso(NOW - timedelta(days=10)))) ==         {"usd": 1000.0, "crossed_at": late, "directive_id": "h-1"}
 
 
+def _setup(minutes=5, hourly=20, client_id="c1"):
+    """The owner's setup as hubris_inputs keeps it, with the two order-entry numbers agreed at setup."""
+    entry = {k: v for k, v in (("minutes_per_order", minutes), ("hourly_usd", hourly)) if v is not None}
+    return {"client_id": client_id, "kind": "setup", "rows": {"business": "Henderson Supply", "order_entry": entry}}
+
+
+def _order(number, placed, note=None, standing_id=None, client_id="c1"):
+    """An order in public.hubris_orders: placed on the ordering page by a buyer unless it says otherwise."""
+    return {"id": f"o{number}", "number": number, "client_id": client_id, "account": "Joe's Diner", "placed_at": _iso(placed),
+            "note": note, "standing_id": standing_id, "total_cents": 18000}
+
+
+def test_hours_saved_on_the_ordering_page_count_toward_the_thousand_as_the_terms_say(monkeypatch):
+    # terms.html, "What counts toward the first": each order a buyer places on the ordering page credits the minutes an
+    # order takes by hand at the owner's hourly cost (docs/build/SPEC.md 7.2). An order Hubris typed from a message, a
+    # standing order's run, another client's order and one placed before the card was saved credit nothing.
+    _stripe(monkeypatch)
+    saved = NOW - timedelta(days=10)
+    orders = [_order(1001, NOW - timedelta(days=3)), _order(1002, NOW - timedelta(days=2)),
+              _order(1003, NOW - timedelta(days=2), note=golive.TYPED_NOTE),
+              _order(1004, NOW - timedelta(days=1), standing_id="s1"),
+              _order(1005, NOW - timedelta(days=1), client_id="c2"),
+              _order(1000, NOW - timedelta(days=20))]
+    db = _db(hubris_orders=orders, hubris_inputs=[_setup(minutes=6, hourly=30), _setup(minutes=60, hourly=500, client_id="c2")])
+    client = _client(retainer_started_at=_iso(saved))
+    assert golive.hours_saved(db, client, start=saved) == [(NOW - timedelta(days=3), 3.0, "order 1001"), (NOW - timedelta(days=2), 3.0, "order 1002")]
+    assert golive.proven_total(db, client) == {"usd": 6.0, "crossed_at": None, "directive_id": None}
+    # with a landed call it adds up, and the order that takes the total to $1,000 is the one named
+    db = _db(hubris_orders=orders, hubris_inputs=[_setup(minutes=6, hourly=30)],
+             hubris_calls=[_hubris("h-1", "landed", 99700, NOW - timedelta(days=4))])
+    assert golive.proven_total(db, client) == {"usd": 1003.0, "crossed_at": NOW - timedelta(days=3), "directive_id": "order 1001"}
+    # no hourly cost given at setup: nothing is assumed
+    db = _db(hubris_orders=orders, hubris_inputs=[_setup(hourly=None)])
+    assert golive.hours_saved(db, client) == [] and golive.proven_total(db, client)["usd"] == 0.0
+
+
+def test_hours_saved_in_the_first_thirty_days_count_toward_keeping_the_first_month(monkeypatch):
+    _stripe(monkeypatch, paid=_paid(days_ago=31))
+    paid = NOW - timedelta(days=31)
+    orders = [_order(1001, paid + timedelta(days=2)), _order(1002, paid + timedelta(days=29)),
+              _order(1003, paid + timedelta(days=30, hours=1))]          # after the thirty days: not the first month's
+    db = _db(clients=[_signed(31)], hubris_orders=orders, hubris_inputs=[_setup(minutes=5, hourly=24)])
+    proof = golive.month_one_proof(db, db.rows("clients")[0], {"paid_at": paid})
+    assert proof["usd"] == 4.0 and proof["pending"] == 0 and proof["crossed_at"] is None
+
+
+def test_the_typed_order_note_is_the_one_the_owner_app_writes():
+    # the engine skips orders Hubris typed by their note, so the note it looks for must be the one lib/defense.js names
+    js = (Path(__file__).resolve().parents[2] / "lib" / "defense.js").read_text(encoding="utf-8")
+    assert f'export const TYPED_NOTE = "{golive.TYPED_NOTE}";' in js
+
+
 def test_hubris_s_calls_that_cannot_be_read_are_never_taken_for_nothing_proven(monkeypatch):
     fake = _stripe(monkeypatch)
     db = _db(moves=[])

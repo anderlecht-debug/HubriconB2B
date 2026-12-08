@@ -75,7 +75,7 @@ In this order:
 | Piece | State |
 |---|---|
 | Ask knows the owner's items (who buys, who stopped, who buys less; asks which when two items share a word; never the late list for a named item) | Built (this pull request) |
-| Hours saved on the ordering page counted toward the first month's fee, as the terms and the plan's section on infrastructure savings promise | Next |
+| Hours saved on the ordering page counted toward the first month's fee, as the terms and the plan's section on infrastructure savings promise | Built (the second pull request) |
 | Kept lists: "Keep this on Home", YOUR LISTS on Home, the owner's AI's read-only preview and keep link | After hours saved, with the fixes below |
 | A follow-up on a list: a note drafted when an account enters it, waiting for a yes, sealed and graded where its kind has a worth | After kept lists |
 | The Forest lists what owners asked that Hubris couldn't answer, with their words and a count | With kept lists |
@@ -99,5 +99,5 @@ B posting client A's link changes nothing.
 
 ## Next action
 
-Build the hours-saved credit, so the orders buyers place on the ordering page count toward the first month's fee as
-`terms.html` says they do.
+Build the kept list with the red team's fixes above, and with it the Forest's list of what owners asked that Hubris
+could not answer.

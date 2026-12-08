@@ -160,8 +160,10 @@ is charged until their proof reaches $1,000, then $1,000 a month from that day.
 
 1. **A tool they no longer pay for.** Its monthly charge, in full, once it stops on the bank
    statement.
-2. **Hours saved on order entry.** Each order placed on the ordering page, times five minutes
-   (or the figure they give), times the hourly cost they give.
+2. **Hours saved on order entry.** Each order a buyer places on the ordering page, times five
+   minutes (or the figure they give), times the hourly cost they give. An order Hubris typed
+   from a message doesn't count (they still took it), nor does a standing order's run, and
+   with no hourly cost nothing counts. The Infrastructure card in The Calls shows the month's.
 3. **A leak fixed.** Counted on the invoices or statement that follow the fix.
 4. **An account won back.** Only above the rate at which quiet accounts came back on their
    own in that client's history, at the cautious end.
@@ -995,12 +997,10 @@ The full list, with the exact steps, is `docs/build/HAGEN.md`.
 
 ### Known gaps
 
-Found while reviewing the code for this manual. None has been fixed, and the first three
-were reported by a reviewer and not yet checked by a second pass.
+Found while reviewing the code for this manual. None has been fixed, and the first two
+were reported by a reviewer and not yet checked by a second pass. (A third, hours saved not
+reaching the proven total, was fixed on 7 December 2026: see "Hours saved on order entry" above.)
 
-- **Hours saved may not reach the proven total.** The terms count hours saved on order entry
-  toward the first $1,000. The function that computes it exists, but nothing was found that
-  adds it to the total the charge reads.
 - **Price moves: the terms and the code differ.** The terms grade a price move on the 6 weeks
   after against the 6 weeks before. The code measures the 30 days after.
 - **The 21-day lapse.** The terms say a move nobody answers lapses after 21 days. No such
