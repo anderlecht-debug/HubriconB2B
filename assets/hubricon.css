@@ -2234,6 +2234,12 @@ a.ow-action { text-decoration: none; }
 .ow-rule { line-height: 2.1; color: var(--ink-2); }
 .ow-keep { white-space: nowrap; }
 .ow-n { width: 3em; box-sizing: border-box; padding: 2px 4px; margin: 0 4px; text-align: center; }
+/* Home's waiting moves (lib/owner_page.js waitingMoves): answered on Home as in The Calls */
+.ow-waiting { display: grid; gap: var(--s-3); max-width: 46rem; margin: 0 0 var(--s-5); padding: var(--s-5); background: var(--paper-2); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
+.ow-waiting .ow-tag { margin: 0; }
+.ow-more { justify-self: start; color: var(--ink); text-underline-offset: 3px; }
+@media (max-width: 640px) { .ow-waiting { padding: var(--s-4); } }
+
 /* Home's ordering card (lib/owner_page.js readyCard): the page a customer would open, beside the switch */
 .ow-ready { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: var(--s-6); row-gap: var(--s-4); align-items: start; margin: 0 0 var(--s-5); padding: var(--s-5); background: var(--paper-2); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
 .ow-ready.is-on { grid-template-columns: minmax(0, 1fr); max-width: 46rem; }

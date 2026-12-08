@@ -2,7 +2,13 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · owner app · The second grade, and its fixes (this pull request)
+2026-12-07 · owner app · The moves wait on Home (this pull request)
+Next on the second grader's list (fit and ten-second value, both 3): the first three moves that wait for a yes now
+sit on Home, each answered with Yes or No right there, as in The Calls, with "The other 2 in The Calls" under them.
+On the sample: the reorder reminder to Acme Foods, a cross-sell, and repricing Cedar Creek Café to current cost.
+Verified: npm test (the live Home test checks the list); Home stills retaken.
+
+2026-12-07 · owner app · The second grade, and its fixes (#154)
 A second fresh grader, on the same brief, after #152 and #153: ten-second value 3, effort 3, fit 3, clarity 3 (was 2),
 trust 4 (was 3), phone 3, look 4 (was 3). Fixed here, the cheapest first:
 - A price on every typed-up line, on a phone too: "$28.60 each" over the line's amount, so the column adds up to the
