@@ -68,6 +68,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A valve maker, last year. Their buyer moved the patterns to a foundry in Mexico.", how: "Purchase orders by email, and calls when a pour runs late.", tool: "Pattern Order Portal", toolMonthly: "300", who: "Gloria" } },
   jewelry: { who: { business: "Quintero Jewelry Wholesale", first: "Yolanda", city: "Houston" },
     said: { ...SAID, lost: "A pawn shop chain, last year. Their new buyer went straight to an importer.", how: "Texts with photos, and calls from the counter.", tool: "Jewelry Order Portal", toolMonthly: "200", who: "Vanessa" } },
+  plastics: { who: { business: "Okafor Plastics", first: "Denise", city: "Conroe" },
+    said: { ...SAID, lost: "A sign company, last spring. Went to a big supplier with an online store.", how: "Emails with cut lists, and calls for sheet.", tool: "Cut List Portal", toolMonthly: "225", who: "Ray" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

@@ -35,14 +35,15 @@ fabrication or sheet metal shop, `&trade=machinery` for a maker of machinery, pu
 `&trade=auto` for an auto parts or tire supplier, `&trade=sporting` for a sporting goods supplier,
 `&trade=chemicals` for a maker of chemical products, `&trade=furnishings` for a home furnishings or furniture supplier,
 `&trade=castings` for a foundry or other maker of metal castings and mill products,
-`&trade=jewelry` for a jewelry wholesaler:
+`&trade=jewelry` for a jewelry wholesaler,
+`&trade=plastics` for a plastics wholesaler or a maker of plastic products:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are twenty, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are twenty-one, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
@@ -73,10 +74,14 @@ a profile's `lines` keeps each kind of customer to its own), `furnishings` (Ybar
 blinds and make-ready goods to apartment communities, property managers and housing authorities, linens to hotels
 and senior living, rugs, lamps and casegoods to furniture stores and designers), `castings` (Kubiak Foundry Co,
 a foundry, by line: pump, valve and compressor castings to their makers, counterweights, wear castings and hubs to
-oilfield, farm and trailer makers, manhole frames and grates to public works, utility and site contractors) and
+oilfield, farm and trailer makers, manhole frames and grates to public works, utility and site contractors),
 `jewelry` (Ashby Jewelry Supply, by line: chains, sterling, watch parts and gift boxes to jewelry stores and pawn
 shops, watch batteries, bands and findings to watch repair shops, fashion jewelry and displays to boutiques, gift
-shops and western wear stores, findings and charms to bead shops). The
+shops and western wear stores, findings and charms to bead shops) and `plastics` (Larkin Plastics Supply, by line:
+acrylic, polycarbonate and PVC sheet, sign blanks, coroplast, standoffs and vinyl to sign makers, graphics shops and
+exhibit builders, HDPE, UHMW, nylon rod, wear strips, guards and bushings to machine shops, fabricators and equipment
+builders, outrigger pads and wear parts to crane and oilfield companies, cutting boards, sneeze guards and FRP and
+partition panels to restaurants, food plants, builders and schools). The
 six makers' samples say what they are ("an invented print shop", "an invented machine shop", "an invented
 equipment maker", "an invented electronics maker", "an invented chemical maker", "an invented foundry"); the
 rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen, and
