@@ -2,7 +2,22 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Beer, wine and spirits are the twenty-ninth trade (this pull request)
+2026-12-08 · demo · Valve and fitting makers are the thirtieth trade (this pull request)
+Valve, fitting and fastener makers are next on the Texas list by count: 16 of the 2,247 leads on the list of 5
+December (industrial valves 9, pipe fittings 4, bolts and fasteners 3). With the twenty-nine before it, the demo is now told in its own trade to 2,052 of them. Rasmussen
+Valve & Fitting (invented, Victoria) sells by line: ball, gate and check valves, weld neck flanges, studs, nuts, gaskets,
+hammer unions and valve repair kits to pipeline, saltwater disposal and pressure pumping companies; needle and plug
+valves, hammer unions, nipples, unions and swages to well service, oilfield service and pump companies; butterfly, gate
+and check valves, gaskets, studs and anchor bolts to water utilities; valves, flanges, elbows, studs and gaskets to
+chemical plants and refineries; valves, nipples, unions, elbows, U-bolts and anchor bolts to supply houses. Karnes City
+Pipeline Co slipping, Cuero Well Service lapsed, three accounts on last year's prices, Kenedy Oilfield Services paying
+late, and Joe's Saltwater Disposal's ordering page suggesting the valve repair kits its neighbours buy (the `midstream`
+group already in lib/attack.js KIND_GROUPS). The profile's constant is VALVEMAKERS: VALVES is another trade's line.
+Verified: npm test; `--names` passes for valves, with the suggestion and Repeat last order on the phone;
+docs/review/demo-valves-*.png looked at.
+Next: appliances, in order of lead count.
+
+2026-12-08 · demo · Beer, wine and spirits are the twenty-ninth trade (#201)
 Drinks are next on the Texas list by count: 17 of the 2,247 leads on the list of 5 December (wine 6, beer 5, wine and spirits 3, spirits 2, craft beer 1). Some are
 distributors and some make what they sell. With the twenty-eight before it, the demo is now told in its own trade to
 2,036 of them. Vogel Beverage Co (invented, Fredericksburg) sells by line:
