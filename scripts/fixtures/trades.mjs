@@ -1300,8 +1300,87 @@ export const CASTINGS = {
   bookingNotes: { "Sales visit": "Bring the bushing blank samples and their pattern list." },
 };
 
+/** Ashby Jewelry Supply of Fort Worth: chains and sterling to jewelers and pawn shops, watch parts to repair shops,
+ * fashion jewelry and boxes to boutiques, gift shops and western wear stores, findings to bead shops. */
+const JEWELERS = ["SCH12", "GFC06", "SST24", "SRG12", "SBR12", "WBT10", "WBN12", "PLC24", "JCL12", "GBX10", "PCH10"];
+const REPAIR = ["WBT10", "WBN12", "LCL50", "JRN10", "PLC24", "JCL12"];
+const FASHION = ["FER36", "FNK24", "FBR24", "CHM50", "GBX10", "PCH10", "DSP04", "SST24"];
+const BEADS = ["LCL50", "JRN10", "CHM50", "PCH10", "SCH12", "PLC24"];
+export const JEWELRY = {
+  trade: "jewelry", business: "Ashby Jewelry Supply", owner: "Linh", city: "Fort Worth", phone: "817-555-0100",
+  prefix: "MADE-UP-ashby-", seed: 20261236, address: "3300 W 7th St, Fort Worth, TX 76107",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["SCH12", "Silver chains, 18 in, 12 ct", 9600, "GULF COAST CHAIN CO"],
+    ["GFC06", "Gold-filled chains, 6 ct", 10800, "GULF COAST CHAIN CO"],
+    ["SST24", "Sterling studs, 24 pair", 7200, "GULF COAST CHAIN CO"],
+    ["SRG12", "Sterling rings, 12 ct", 8400, "GULF COAST CHAIN CO"],
+    ["SBR12", "Sterling bracelets, 12 ct", 9000, "GULF COAST CHAIN CO"],
+    ["WBT10", "Watch batteries, 100 ct", 6500, "LONE STAR FINDINGS"],
+    ["WBN12", "Watch bands, 12 ct", 4800, "LONE STAR FINDINGS"],
+    ["LCL50", "Lobster clasps, 50 ct", 2500, "LONE STAR FINDINGS"],
+    ["JRN10", "Jump rings, 1,000 ct", 1800, "LONE STAR FINDINGS"],
+    ["PLC24", "Polishing cloths, 24 ct", 1500, "LONE STAR FINDINGS"],
+    ["JCL12", "Jewelry cleaner, 12 ct", 3000, "LONE STAR FINDINGS"],
+    ["FER36", "Fashion earrings, 36 pair", 5400, "TRINITY FASHION IMPORTS"],
+    ["FNK24", "Fashion necklaces, 24 ct", 6000, "TRINITY FASHION IMPORTS"],
+    ["FBR24", "Fashion bracelets, 24 ct", 4800, "TRINITY FASHION IMPORTS"],
+    ["CHM50", "Charms, assorted, 50 ct", 3500, "TRINITY FASHION IMPORTS"],
+    ["GBX10", "Gift boxes, 100 ct", 4500, "PRESIDIO DISPLAY & BOX"],
+    ["PCH10", "Velvet pouches, 100 ct", 3000, "PRESIDIO DISPLAY & BOX"],
+    ["DSP04", "Necklace displays, 4 ct", 5600, "PRESIDIO DISPLAY & BOX"],
+  ],
+  // which goods each kind of customer buys: a boutique never buys watch batteries, a repair shop never buys earrings
+  lines: {
+    "jewelry store": JEWELERS, "pawn shop": JEWELERS, "watch repair shop": REPAIR,
+    "boutique": FASHION, "gift shop": FASHION, "western wear store": FASHION, "bead shop": BEADS,
+  },
+  cross: "WBT10", crossWord: "watch batteries", crossKinds: ["jewelry store", "pawn shop", "watch repair shop"],
+  drop: "PLC24",
+  rebateSupplier: "GULF COAST CHAIN CO",
+  planted: [
+    { name: "Camp Bowie Jewelers", no: "C-1001", kind: "jewelry store", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Jewelers", no: "C-1002", kind: "jewelry store", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Stockyards Western Wear", no: "C-1003", kind: "western wear store", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Hulen Pawn & Gold", no: "C-1004", kind: "pawn shop", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Sundance Boutique", no: "C-1005", kind: "boutique", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Benbrook Gift Shop", no: "C-1006", kind: "gift shop", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Ridgmar Watch Repair", no: "C-1007", kind: "watch repair shop", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Keller Pawn & Loan", no: "C-1008", kind: "pawn shop", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Azle Watch Stand", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Lake Worth Bead Cart", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Weatherford Jewelers", "jewelry store"], ["Tolar Pawn", "pawn shop"], ["Cleburne Watch Repair", "watch repair shop"],
+    ["Godley Boutique", "boutique"], ["Mansfield Jewelry Co", "jewelry store"], ["Pantego Gold & Pawn", "pawn shop"],
+    ["Grapevine Gift Shop", "gift shop"], ["Ponder Watch & Clock", "watch repair shop"], ["Mineral Wells Western Wear", "western wear store"],
+    ["Stephenville Jewelers", "jewelry store"], ["Peaster Pawn & Loan", "pawn shop"], ["Hurst Bead Shop", "bead shop"],
+    ["Bedford Jewelry Box", "jewelry store"], ["Euless Boutique", "boutique"], ["Southlake Watch Repair", "watch repair shop"],
+    ["Saginaw Pawn", "pawn shop"], ["Crowley Gift Shop", "gift shop"], ["Aledo Jewelers", "jewelry store"],
+    ["Dublin Western Wear", "western wear store"], ["Joshua Pawn & Gold", "pawn shop"], ["Alvarado Boutique", "boutique"],
+    ["Springtown Jewelers", "jewelry store"], ["Chico Watch Repair", "watch repair shop"], ["Jacksboro Gift Shop", "gift shop"],
+    ["Itasca Pawn", "pawn shop"], ["Waxahachie Bead Co", "bead shop"], ["Midlothian Jewelers", "jewelry store"],
+    ["Keene Western Wear", "western wear store"], ["Hudson Oaks Boutique", "boutique"], ["Lipan Jewelry & Repair", "jewelry store"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Retailer Order Portal", monthly_usd: 180, does: "retailer orders", statement: "RETAILER ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Hulen Pawn & Gold", move: "A win-back note to Hulen Pawn & Gold", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Hulen Pawn & Gold", move: "A second note to Hulen Pawn & Gold, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Weatherford Jewelers", move: "Offer Weatherford Jewelers the watch batteries its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Stockyards Western Wear", move: "A win-back note to Stockyards Western Wear", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Camp Bowie Jewelers", move: "A reorder reminder to Camp Bowie Jewelers", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Tolar Pawn", move: "Reprice Tolar Pawn to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "09:30", type: "Delivery", account: "Joe's Jewelers" },
+    { date: "2026-12-02", time: "10:00", type: "Delivery", account: "Camp Bowie Jewelers" },
+    { date: "2026-12-03", time: "11:00", type: "Sales visit", account: "Weatherford Jewelers" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the Valentine's line sheet." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY };
