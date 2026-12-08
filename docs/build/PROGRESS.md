@@ -2,7 +2,24 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Apparel wholesalers are the twenty-sixth trade (this pull request)
+2026-12-08 · demo · Food makers are the twenty-seventh trade (this pull request)
+The food makers on the Texas list are spread over small categories, and together they are the largest group still told
+in Henderson's trade: 36 of the 2,247 leads on the list of 5 December (coffee and tea 10, bread and baked goods 7, spices and seasonings 5, prepared foods 4, chocolate candy 3, food products 3, and one each of candy, processed meats, canned and preserved foods and frozen food products). Henderson is a distributor; these
+leads make what they sell. With the twenty-six before it, the demo is now told in its own trade to 1,999 of them.
+Ocampo Foods (invented, Lockhart) roasts coffee, bakes kolaches, buns and bread, blends rubs and seasonings, cooks sauces
+and candies pecans, and sells by line: brisket rub, buns, Texas toast, chili powder, sauces and tea to barbecue joints
+and smokehouses; rubs, seasonings and sauces to meat markets; coffee, cold brew, kolaches, pan dulce and pralines to
+coffee houses; seasonings, chips, hot sauce and pan dulce to taquerias; coffee, bread, rubs, sauces, chips and pecans to
+grocers; and their own lines to caterers, gift shops and office coffee rooms. Luling Smokehouse slipping, Bastrop Coffee
+House lapsed, three accounts on last year's prices, Elgin Taqueria paying late, and Joe's Barbecue's ordering page
+suggesting the brisket rub its neighbours buy (`pitmasters` in lib/attack.js KIND_GROUPS). The categories are the
+makers' NAICS names that criteria.py writes. Pet food, ice cream and drinks are left out: their makers sell to pet
+stores, freezers and distributors, not to these customers.
+Verified: npm test; `--names` passes for foodmakers, with the suggestion and Repeat last order on the phone;
+docs/review/demo-foodmakers-*.png looked at.
+Next: office equipment and supplies, in order of lead count.
+
+2026-12-08 · demo · Apparel wholesalers are the twenty-sixth trade (#198)
 Apparel is next on the Texas list by count: 14 of the 2,247 leads on the list of 5 December, all under "apparel".
 With the twenty-five before it, the demo is now told in its own trade to 1,963 of them. Castellano Apparel Wholesale
 (invented, El Paso) sells by line: dresses, knit tops, jeans, leggings, cardigans, tees and caps to boutiques, clothing
