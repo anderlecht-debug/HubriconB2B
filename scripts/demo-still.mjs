@@ -28,6 +28,8 @@ const PROSPECTS = {
   food: { who: WHO, said: SAID },
   industrial: { who: { business: "Ridgeway Industrial Co.", first: "Mike", city: "Pasadena" },
     said: { ...SAID, lost: "Last spring, a fab shop. Didn't notice for six weeks.", how: "Calls to the counter, and emailed POs.", tool: "B2B Portal", toolMonthly: "350", who: "Dana" } },
+  building: { who: { business: "Hartwell Lumber Co.", first: "Linda", city: "Arlington" },
+    said: { ...SAID, lost: "In August, a roofer. Found out when his card bounced.", how: "Texts from the jobsite, and the yard counter.", tool: "Contractor Portal", toolMonthly: "300", who: "Tony" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

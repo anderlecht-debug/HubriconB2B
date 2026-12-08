@@ -19,6 +19,9 @@ test("a lead's trade comes from its category; a trade with no sample yet shows H
   assert.equal(tradeOf({ category: "industrial supplies" }), "industrial");
   assert.equal(tradeOf({ category: " Industrial Machinery " }), "industrial");
   assert.equal(tradeOf({ category: "meat" }), "food");
+  assert.equal(tradeOf({ category: "lumber" }), "building");
+  assert.equal(tradeOf({ category: "HVAC supplies" }), "building", "the engine writes it in capitals");
+  assert.equal(tradeOf({ category: "hvac supplies" }), "building");
   assert.equal(tradeOf({ category: "jewelry" }), null);
   assert.equal(tradeOf({}), null);
   assert.equal(tradeOf(null), null);

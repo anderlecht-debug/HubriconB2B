@@ -81,4 +81,73 @@ export const INDUSTRIAL = {
   bookingNotes: { "Equipment demo": "Bring the cordless band saw for their crew to try." },
 };
 
-export const PROFILES = { food: FOOD, industrial: INDUSTRIAL };
+/** Whitcombe Building Supply of Fort Worth: lumber, drywall, fasteners, plumbing, roofing and HVAC, to contractors. */
+export const BUILDING = {
+  trade: "building", business: "Whitcombe Building Supply", owner: "Wade", city: "Fort Worth", phone: "817-555-0100",
+  prefix: "MADE-UP-whitcombe-", seed: 20261208, address: "3100 Hemphill St, Fort Worth, TX 76110",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["STD10", "2x4 studs, 8 ft, 10 ct", 4200, "PINEY WOODS LUMBER"],
+    ["PLY02", "Plywood, 1/2 in CDX, 2 sheets", 6400, "PINEY WOODS LUMBER"],
+    ["OSB04", "OSB sheathing, 7/16 in, 4 sheets", 5600, "PINEY WOODS LUMBER"],
+    ["DRY05", "Drywall, 1/2 in, 4x8, 5 sheets", 6000, "GULF DRYWALL"],
+    ["MUD02", "Joint compound, 4.5 gal, 2 pails", 3600, "GULF DRYWALL"],
+    ["ADH12", "Construction adhesive, 28 oz, 12 ct", 4800, "GULF DRYWALL"],
+    ["NLS50", "Framing nails, 16d, 50 lb", 5400, "HILL COUNTRY JOBSITE SUPPLY"],
+    ["SCR05", "Deck screws, 3 in, 5 lb", 2800, "HILL COUNTRY JOBSITE SUPPLY"],
+    ["HNG25", "Joist hangers, 2x8, 25 ct", 3900, "HILL COUNTRY JOBSITE SUPPLY"],
+    ["BAG50", "Contractor bags, 42 gal, 50 ct", 1800, "HILL COUNTRY JOBSITE SUPPLY"],
+    ["PEX03", "PEX pipe, 1/2 in, 300 ft coil", 7200, "BRAZOS PLUMBING SUPPLY"],
+    ["FIT25", "PEX fittings, 1/2 in, 25 ct", 3000, "BRAZOS PLUMBING SUPPLY"],
+    ["VLV10", "Ball valves, 3/4 in, 10 ct", 6800, "BRAZOS PLUMBING SUPPLY"],
+    ["SHG03", "Architectural shingles, 3 bundles", 10500, "COASTAL ROOFING SUPPLY"],
+    ["UND01", "Synthetic roof underlayment, 1 roll", 8800, "COASTAL ROOFING SUPPLY"],
+    ["DRP10", "Drip edge, 10 ft, 10 ct", 3600, "COASTAL ROOFING SUPPLY"],
+    ["FLT12", "AC filters, 16x25x1, 12 ct", 3000, "PANHANDLE HVAC"],
+    ["DCT04", "Flex duct, 6 in x 25 ft, 4 ct", 6200, "PANHANDLE HVAC"],
+  ],
+  cross: "ADH12", crossWord: "construction adhesive", crossKinds: ["home builder", "remodeler", "framing crew"],
+  drop: "BAG50",
+  rebateSupplier: "PINEY WOODS LUMBER",
+  planted: [
+    { name: "Summit Homebuilders", no: "C-1001", kind: "home builder", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Remodeling", no: "C-1002", kind: "remodeler", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Red Oak Roofing", no: "C-1003", kind: "roofer", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Larkspur Plumbing", no: "C-1004", kind: "plumber", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Pecan Hollow Homes", no: "C-1005", kind: "home builder", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Stonegate Framing", no: "C-1006", kind: "framing crew", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Cedar Ridge Remodeling", no: "C-1007", kind: "remodeler", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Northgate Property Services", no: "C-1008", kind: "property manager", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Lakeside Handyman", no: "C-1009", kind: "handyman", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Rowan's Fix-It", no: "C-1010", kind: "handyman", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Bell County Homes", "home builder"], ["Prairie Wind Remodeling", "remodeler"], ["Straightline Framing", "framing crew"],
+    ["Hailstone Roofing", "roofer"], ["Clearwater Plumbing", "plumber"], ["Polar Air Heating & Cooling", "HVAC contractor"],
+    ["Wildflower Custom Homes", "home builder"], ["Old Mill Remodeling", "remodeler"], ["True Square Framing", "framing crew"],
+    ["Lone Pine Property Group", "property manager"], ["Sandstone Builders", "home builder"], ["Hearthside Remodeling", "remodeler"],
+    ["Plumb Line Framing", "framing crew"], ["Tallgrass Roofing", "roofer"], ["Rio Bravo Plumbing", "plumber"],
+    ["Mesa Verde Homes", "home builder"], ["Bluestem Remodeling", "remodeler"], ["Cottonwood Framing", "framing crew"],
+    ["Coolbreeze Mechanical", "HVAC contractor"], ["Elm Street Apartments", "property manager"], ["Ranch Road Homes", "home builder"],
+    ["Porch Light Remodeling", "remodeler"], ["Westfork Roofing", "roofer"], ["Deep Well Plumbing", "plumber"],
+    ["Allsorts Handyman", "handyman"], ["Sundown Builders", "home builder"], ["Nine Mile Framing", "framing crew"],
+    ["Comfort Zone Air", "HVAC contractor"], ["Shady Grove Property Co", "property manager"], ["Fieldstone Remodeling", "remodeler"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Contractor Portal", monthly_usd: 300, does: "contractor ordering", statement: "CONTRACTOR PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Larkspur Plumbing", move: "A win-back note to Larkspur Plumbing", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Larkspur Plumbing", move: "A second note to Larkspur Plumbing, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Bell County Homes", move: "Offer Bell County Homes the construction adhesive its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Red Oak Roofing", move: "A win-back note to Red Oak Roofing", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Summit Homebuilders", move: "A reorder reminder to Summit Homebuilders", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Straightline Framing", move: "Reprice Straightline Framing to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Remodeling" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Summit Homebuilders" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Wildflower Custom Homes" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the window and door catalog for their spring builds." },
+};
+
+export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING };
