@@ -5,7 +5,8 @@
  * missed rebate and a paid tool, in that trade's own products, suppliers and customers. Every name, product, price
  * and figure is invented, and every screen that shows one says "An invented example" or SAMPLE DATA.
  *
- * Which profile a lead sees is lib/trades.js's tradeOf; this file and that one name the same trades
+ * A profile may say what its business is (`is`, said in the demo as "an invented ..."); one that doesn't is a
+ * distributor. Which profile a lead sees is lib/trades.js's tradeOf; this file and that one name the same trades
  * (scripts/trades.test.mjs holds them together).
  *
  *   PROFILES   { [trade]: profile }, FOOD first

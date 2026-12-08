@@ -66,7 +66,7 @@ function stepBy(by) {
 // ── who it is for, and the figures ──
 const who = () => (meet ? prospectOf(meet) : { ...fromAddress, ...talk.who });
 const view = () => personalise(sample, who());
-const figures = (v) => figuresFor(meet ?? {}, v.demo?.found ?? null);
+const figures = (v) => figuresFor(meet ?? {}, v.demo?.found ?? null, v.demo?.made ?? null);
 function sizes() {
   const phone = innerWidth <= 760;
   const width = Math.round(Math.min(1280, innerWidth - (phone ? 24 : 96)));
