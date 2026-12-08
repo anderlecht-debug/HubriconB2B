@@ -126,8 +126,8 @@ export async function hendersonViews() {
 export const SHOTS = [
   ...["live", "quiet", "loading", "broken", "stale", "empty"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),
   { name: "phone-live", state: "live", width: 390, height: 1000, phone: true },
-  { name: "desktop-ready", state: "ready", width: 1440, height: 1500 },
-  { name: "phone-ready", state: "ready", width: 390, height: 2300, phone: true },
+  { name: "desktop-ready", state: "ready", width: 1440, height: 2350 },
+  { name: "phone-ready", state: "ready", width: 390, height: 3350, phone: true },
   { name: "desktop-paste", state: "live", width: 1440, height: 1500, paste: PASTED },
   { name: "phone-paste", state: "live", width: 390, height: 1900, phone: true, paste: PASTED },
   ...["setup-start", "setup-mid", "setup-done"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),
