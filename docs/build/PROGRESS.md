@@ -2,7 +2,17 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Plastics wholesalers and makers of plastic products are the twenty-first trade (this pull request)
+2026-12-08 · engine · The notes Hubris writes sign with the owner's first name (this pull request)
+A note to a buyer is meant to be the owner's own ("Hi, it's Dale, Henderson Supply. ..."; lib/notes.js signs with the
+owner's first name, then the business). The owner's Today and the agent's queued notes passed `setup.owner`, which
+nothing writes, so every note signed with the business alone: "Hi, it's Henderson Supply." The Today now signs with
+the owner's first name as the sign-in knows it (the client's contact name), and the agent with the same name from
+the client's row (`store.contact`), unless the owner typed one into the setup. In the demo, the notes on the owner's
+Today now carry the prospect's own first name, as the presenter's screens already did.
+Verified: npm test; the two new tests fail without the change.
+Next: commercial equipment, in order of lead count.
+
+2026-12-08 · demo · Plastics wholesalers and makers of plastic products are the twenty-first trade (#191)
 Plastics are next on the Texas list by count: 36 of the 2,247 leads on the list of 5 December, 23 under "plastic
 products" and 13 under "plastics". With the twenty before it, the demo is now told in its own trade to 1,868 of them.
 Larkin Plastics Supply (invented, Tyler) sells by line: acrylic, polycarbonate and PVC sheet, sign blanks, coroplast,
