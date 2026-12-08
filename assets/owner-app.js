@@ -2,7 +2,8 @@
 // keep the session on this device, ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given.
-import { alertsPanel, askAnswer, mcpMade, ownerPage, planPanel } from "/lib/owner_page.js";
+import { alertsPanel, askAnswer, draftCard, mcpMade, ownerPage, placedCard, planPanel } from "/lib/owner_page.js";
+import { replyFor, totalOf } from "/lib/text_order.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
 import { beat, breathe, calmNow } from "/lib/motion.js";
 import { EVENT_MS, actedLine, eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
@@ -103,6 +104,7 @@ function draw({ glide = false } = {}) {
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), ...sizes() });
   if (mcpWasOpen) mcpShow();
+  pasteDraw();
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
   const fig = $("[data-tree]");
@@ -592,6 +594,86 @@ async function orderingDo(ordering) {
   if (said) said.textContent = status === 200 ? (data.said ?? "") : (data.say ?? "That didn't go through. Try it again.");
   return status === 200 ? data : null;
 }
+// ── Type an order for me (lib/text_order.js): the draft lives here, so a redraw of the room never loses it ──
+let paste = null;   // { text, draft } while the owner checks it, { placed, reply } once it is in
+function pasteDraw() {
+  const slot = $("[data-paste-draft]");
+  if (!slot) return;
+  const box = $("[data-paste-read] textarea");
+  if (box && paste?.text && !box.value) box.value = paste.text;
+  slot.innerHTML = !paste?.draft && !paste?.placed ? "" : paste.placed ? placedCard(paste.placed, paste.reply) : draftCard(paste.draft, view?.paste?.accounts ?? []);
+}
+function pasteSay(words) {
+  const el = $("[data-paste-said]");
+  if (el) el.textContent = words;
+  else { const slot = $("[data-paste-draft]"); if (slot) { slot.innerHTML = `<p class="ow-note"></p>`; slot.firstChild.textContent = words; } }
+}
+function pasteRecount() {
+  const d = paste.draft;
+  d.total = totalOf(d.lines);
+  d.reply = replyFor(d.lines, { delivery: d.delivery, sign: d.sign });
+}
+async function pasteRead(account = null) {
+  const text = paste?.text ?? "";
+  const { status, data } = await api("POST", { textOrder: { do: "read", text, ...(account ? { account } : {}) } });
+  if (status !== 200) return pasteSay(data.say ?? "That didn't read. Try it again.");
+  paste = { text, draft: data.draft };
+  pasteDraw();
+}
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest?.("[data-paste-read]");
+  if (!f) return;
+  e.preventDefault();
+  paste = { text: f.text.value };
+  pasteRead();
+});
+document.addEventListener("change", (e) => {
+  if (!paste?.draft) return;
+  const pick = e.target.closest?.("[data-paste-account]");
+  if (pick) return void pasteRead(pick.value);
+  const q = e.target.closest?.("[data-paste-qty]");
+  if (!q) return;
+  const l = paste.draft.lines[Number(q.dataset.pasteQty)];
+  const n = Math.round(Number(q.value));
+  if (l && n >= 1 && n <= 999) { l.qty = n; l.from = "said"; }
+  pasteRecount();
+  pasteDraw();
+});
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest?.("[data-paste-drop],[data-paste-pick],[data-paste-copy],[data-paste-place],[data-paste-again]");
+  if (!t || !paste) return;
+  const d = paste.draft;
+  if (t.dataset.pasteDrop != null && d) { d.lines.splice(Number(t.dataset.pasteDrop), 1); pasteRecount(); return pasteDraw(); }
+  if (t.dataset.pastePick != null && d) {
+    const [i, j] = t.dataset.pastePick.split(":").map(Number);
+    const a = d.ask[i], o = a?.options[j];
+    if (!o) return;
+    d.ask.splice(i, 1);
+    if (!d.lines.some((l) => l.item === o.item)) d.lines.push({ item: o.item, name: o.name, qty: a.qty ?? o.usual, cents: o.cents, from: a.qty ? "said" : "usual", first: o.first });
+    pasteRecount();
+    return pasteDraw();
+  }
+  if (t.dataset.pasteCopy != null) {
+    const words = paste.placed ? paste.reply : d?.reply;
+    try { await navigator.clipboard.writeText(words); pasteSay("Copied. Paste it into your reply to them."); } catch { pasteSay("Select the reply above and copy it."); }
+    return;
+  }
+  if (t.dataset.pasteAgain != null) {
+    paste = null;
+    pasteDraw();
+    const box = $("[data-paste-read] textarea");
+    if (box) { box.value = ""; box.focus(); }
+    return;
+  }
+  if (t.dataset.pastePlace != null && d) {
+    t.disabled = true;
+    const { status, data } = await api("POST", { textOrder: { do: "place", account: d.account, lines: d.lines.map((l) => ({ item: l.item, qty: l.qty })) } });
+    t.disabled = false;
+    if (status !== 200) return pasteSay(data.say ?? "That didn't go through. Try it again.");
+    paste = { placed: data.placed, reply: d.reply };
+    if (data.view) { view = data.view; draw(); } else pasteDraw();
+  }
+});
 document.addEventListener("submit", (e) => {
   const f = e.target.closest?.("[data-ordering-on]");
   if (!f) return;

@@ -931,6 +931,20 @@ Settings, reached by scrolling down past the roots. Each root is a connection sh
 - Every animation corresponds to a real event in the data, and the reduced-motion version works.
 - A win reaches the owner as a push notification carrying its rosette.
 
+### 10.8 Type an order for me (added 2026-12-07)
+
+Hagen, 7 December 2026: "Keep working on client side wow factor for instant sucess. The moment onboarding happens I want to to be what they want. Look into what they're missing from the current softwares the companies are likly using on the list and build out what they need". The research behind it is in `docs/build/DECISIONS.md` (2026-12-07). Its first finding: orders still arrive by text, voicemail, email and photo, and someone types every line in again. Ordering portals don't end that, because many buyers keep texting.
+
+1. **The box.** On Home, under the greeting, and on the setup screen as "TRY IT NOW: Got an order in a text? Paste it here." The owner pastes a text, an email or what a voicemail said. The example in the empty box is a message their own biggest account might send, in their own items.
+2. **The draft.** Hubris reads the message against the owner's own invoice lines (`lib/text_order.js`). It finds the account the message names, or asks which. Each line is priced at that account's own last price; an item it never ordered gets the last price anyone paid, and the draft says so. It never guesses silently:
+   - a word that fits two items is asked ("chicken": which one?);
+   - a word that fits no item is shown as not in the order;
+   - a line with no number takes the account's usual count and says so;
+   - "same as last time" is the last order.
+3. **The reply.** The confirmation in plain words, the delivery day and the owner's sign-off, to copy and send from their own phone. The software sends no texts.
+4. **Placed.** "Add to today's orders" places it like an order from the ordering page (`lib/order_place.js`): priced again from the file, never from the browser, then into the day's orders, their export and the account's branch.
+5. **On the setup call.** Reading a pasted order is allowed in the setup sitting. Placing one waits for the owner's own sign-in, like everything else that lasts.
+
 ## 11. The buyer ordering page
 
 This page is what makes Hubricon infrastructure. Once a distributor's customers order through it, the business does not run the same without Hubricon. It also takes over what ordering apps charge $200 to $1,050 a month for, and every order placed here is one nobody types in.
