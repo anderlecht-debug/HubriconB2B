@@ -88,8 +88,8 @@ B posting client A's link changes nothing.
 
 ## For Hagen to decide
 
-- The room names (Tapestry, Verdict, Audience, Wiring) and "Connect your LLM": three graders called them jargon. The
-  designer proposes Today, Scorecard, Bookings, Settings and "Use Hubris from ChatGPT or Claude".
+- Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,
+  Activity, Scorecard, Bookings and Settings, and "Connect your LLM" is "Ask from ChatGPT or Claude" (SPEC section 0.8).
 - Whether the owner's AI may put proposals in the owner's "Needs your yes" line. The red team advises against: a yes
   there sends a note in the owner's name, so a misled AI or a leaked key would be one tap from a buyer. Its cheapest
   test: ask owners on the next ten Meets whether they use ChatGPT or Claude for the business; if fewer than two say

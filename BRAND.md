@@ -25,7 +25,7 @@ three typefaces as today. What changes:
 - **Engraving on things of value only:** the tree, seals and money. The rosette (one per sealed
   call, drawn from its seal), the Hubricon band, and the seal mark (the Range H, engraved, in a
   ring reading HUBRICON and SEALED). The plain Range H stays the logo.
-- **The world tree** (the Tapestry) is the home of the owner app: roots are the infrastructure,
+- **The world tree** (the Today screen) is the home of the owner app: roots are the infrastructure,
   the trunk is Hubris, the branches are accounts.
 - **The tree is drawn as an engraver draws an oak** (the founder, 2026-12-04, of the far level: "A child
   could draw this, use design elements to improve it"). Every part is one silhouette, its lines cut where

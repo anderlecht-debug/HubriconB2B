@@ -131,6 +131,22 @@ Hagen, 7 December 2026: "the dream outcome is not really expressed very well esp
 2. The home page gains a section between the promise and the tree, "Your morning, once it's built.": Hubris works like an engineer deployed inside the business, and the morning it leaves behind (orders typed by the customers, a note to the account going quiet, this year's prices on the next invoice), each account named from Henderson Supply's made-up files and labelled "An invented example".
 3. The promise, the price and the money-back terms of section 0.6 do not change.
 
+### 0.8 Amended by the founder, 2026-12-07: the screens say what the owner gets
+
+Hagen, 7 December 2026: "rename the screens. Everything should be founder-sided." Each screen of the owner app is named by what the owner gets from it, one name, with no second label under it in the rail:
+
+| This document's name (sections 10.2 to 10.7, 15) | What the owner sees |
+|---|---|
+| Home: The Tapestry | Today |
+| The Calls | Activity |
+| The Verdict | Scorecard |
+| The Audience | Bookings |
+| The Wiring | Settings |
+| Connect your LLM | Ask from ChatGPT or Claude |
+| The YOUR LLM root | CHATGPT OR CLAUDE |
+
+The old names stay in this document and in the code as the sections' names (`ROOMS` keys, function names, the hash routes) and never reach a screen, a message or an email. A screen tells the owner where something is by the new name ("It is in Bookings", "Turn them on in Settings"). The Accounts stays what section 10.4 says: the tree zoomed in on one customer, with no rail entry of its own.
+
 ## 1. Mission and context
 
 You are building the product behind Hubricon, a one-person company. Come back to this section whenever you have to judge a trade-off.
@@ -689,7 +705,7 @@ Three habits make the difference. Start with the account or the money, not with 
 
 A private web app for each client, grown out of what exists: `portal.html` with its magic-link sign-in, `welcome.html`, and the card-saved screen on `/start`. It installs to a phone or laptop home screen, sends push notifications, and keeps the owner signed in. The owner should feel they are looking at their own business, alive, with Hubris holding it up. `scripts/portal.test.mjs` and `scripts/client-surfaces.test.mjs` hold today's portal; move them with it.
 
-**The frame every room shares.** On a desktop, a slim rail 72px wide runs down the left edge. It holds the Range H at the top and one small engraved emblem for each room, with the room's name and its plain label under it in the monospace. The room you are in is marked by a short blue rule beside its emblem. A top bar 56px tall holds the business name in Newsreader on the left and the Hubris pulse on the right. On a phone, the rail becomes a bar along the bottom with the same emblems, and the top bar shrinks to 48px. Rooms change with the same half-second glide the tree uses, never a hard cut, so the owner feels they are moving around one place. Every room is laid out on the site's 1120px measure, centred, on bare paper.
+**The frame every room shares.** On a desktop, a slim rail 72px wide runs down the left edge. It holds the Range H at the top and one small engraved emblem for each room, with the room's name under it (section 0.8: one name, what the owner gets from it). The room you are in is marked by a short blue rule beside its emblem. A top bar 56px tall holds the business name in Newsreader on the left and the Hubris pulse on the right. On a phone, the rail becomes a bar along the bottom with the same emblems, and the top bar shrinks to 48px. Rooms change with the same half-second glide the tree uses, never a hard cut, so the owner feels they are moving around one place. Every room is laid out on the site's 1120px measure, centred, on bare paper.
 
 **What the owner must never meet.** A table of raw rows, a settings form with twenty fields, a chart with no sentence beside it, a spinner, an error code, or a word from this document's engineering vocabulary such as "module", "find", "run" or "importer". Hubris speaks in the words of section 9.7 and names accounts, dollars and dates.
 

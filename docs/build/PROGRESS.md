@@ -2,7 +2,15 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · billing · Hours saved count toward the first $1,000, as the terms say (this pull request)
+2026-12-07 · owner app · The screens say what the owner gets (this pull request)
+Hagen: "rename the screens. Everything should be founder-sided." The rail, the headings and every line that points
+the owner somewhere now say Today, Activity, Scorecard, Bookings and Settings (was Tapestry, Calls, Verdict, Audience,
+Wiring, each with a second label under it). "Connect your LLM" is "Ask from ChatGPT or Claude" in the app, the demo,
+the setup file and the connector's messages, and the tree's root says CHATGPT OR CLAUDE. The plan keeps its section
+names; SPEC 0.8 maps them.
+Verified: npm test (the stale names in the tests moved to the new ones; the home page and the demo's sample rebuilt).
+
+2026-12-07 · billing · Hours saved count toward the first $1,000, as the terms say (#158)
 The red team's money finding (docs/build/FDE.md): terms.html promises that each order a buyer places on the ordering
 page credits the minutes and hourly cost agreed at setup, but golive.py's month_one_proof and proven_total counted only
 graded calls and directives, and hoursSaved had no caller outside its tests. A client whose buyers ordered on the page

@@ -163,7 +163,7 @@ is charged until their proof reaches $1,000, then $1,000 a month from that day.
 2. **Hours saved on order entry.** Each order a buyer places on the ordering page, times five
    minutes (or the figure they give), times the hourly cost they give. An order Hubris typed
    from a message doesn't count (they still took it), nor does a standing order's run, and
-   with no hourly cost nothing counts. The Infrastructure card in The Calls shows the month's.
+   with no hourly cost nothing counts. The Infrastructure card in Activity shows the month's.
 3. **A leak fixed.** Counted on the invoices or statement that follow the fix.
 4. **An account won back.** Only above the rate at which quiet accounts came back on their
    own in that client's history, at the cautious end.
@@ -296,14 +296,17 @@ systems. There is no outside timestamp yet.
 
 ### The rooms of the owner app
 
-| Room | Plain name | What is in it |
+Each screen is named by what the owner gets from it (Hagen, 7 December 2026). The plan
+calls them by their old names, given here so the two can be read side by side.
+
+| Screen | The plan's name | What is in it |
 |---|---|---|
-| The Tapestry | Home | The tree and the big number |
-| The Calls | Activity | The feed, what is coming up, what needs a yes |
-| The Accounts | Customers | Every account, its rhythm, its state |
-| The Verdict | Record | Every sealed call and its grade, a certificate each, "Download my Record" |
-| The Audience | Bookings | Deliveries, pickups, visits, tastings, demos |
-| The Wiring | Settings | Rules, the ordering page, alerts, the plan, the LLM connection |
+| Today | The Tapestry | The tree and the big number |
+| Activity | The Calls | The feed, what is coming up, what needs a yes |
+| A customer's page | The Accounts | Tap a branch: that customer's orders, rhythm and state |
+| Scorecard | The Verdict | Every sealed call and its grade, a certificate each, "Download my Record" |
+| Bookings | The Audience | Deliveries, pickups, visits, tastings, demos |
+| Settings | The Wiring | Rules, the ordering page, alerts, the plan, asking from ChatGPT or Claude |
 
 **Ask Hubris** is a bar in the app. It answers five kinds of question from their files (one
 account, one item, who is late, the biggest accounts, what Hubris has made) and cites the lines.
@@ -340,9 +343,9 @@ email obeys the house rules, carries the distributor's postal address and an uns
 link, and is not sent at all without the address on file. **The software sends no text
 messages, ever.**
 
-### Connect your LLM
+### Ask from ChatGPT or Claude
 
-The owner can make a key in the app and connect their own LLM (Claude, for example) to read
+The owner can make a key in the app and connect ChatGPT or Claude to read
 their accounts: who is slipping, an account's rhythm, stale prices, today's orders. Nothing an
 LLM sends can seal a call, send a message or charge a card. On calls this is the future you
 point at. It is not the proof of the $1,000.
