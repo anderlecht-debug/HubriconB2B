@@ -2,7 +2,23 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Marine supply houses are the twenty-fourth trade (this pull request)
+2026-12-08 · demo · Construction equipment parts houses are the twenty-fifth trade (this pull request)
+Construction equipment is next on the Texas list by count: 16 of the 2,247 leads on the list of 5 December, all under
+"construction equipment" (NAICS 423810: construction and mining equipment and parts). With the twenty-four before it,
+the demo is now told in its own trade to 1,949 of them. Holloway Equipment Parts (invented, Abilene) sells by line:
+bucket teeth, adapters, cutting edges, pin and bushing kits, filters, hydraulic oil, EP2 grease and hoses to
+excavation, site prep and utility contractors; edges, filters, oil, grease, hoses and backup alarms to pavers; filters,
+grease, couplers, skid steer tires, LED work lights and alarms to rental yards; teeth, edges and pins to quarries;
+teeth, filters, couplers and tires to landscapers; edges, filters, hose, fittings and seal kits to county road
+departments. Big Country Excavation slipping, Taylor County Paving lapsed, three accounts on last year's prices,
+Callahan County Road Dept paying late, and Joe's Dirt Work's ordering page suggesting the bucket teeth its neighbours
+buy (`dirtwork` in lib/attack.js KIND_GROUPS). "Nolan County Road Dept" became Fisher County: Nolan is another
+sample's owner, and no sample may name another's people.
+Verified: npm test; `--names` passes for construction, with the suggestion and Repeat last order on the phone;
+docs/review/demo-construction-*.png looked at.
+Next: vehicles and apparel, in order of lead count.
+
+2026-12-08 · demo · Marine supply houses are the twenty-fourth trade (#196)
 Transportation equipment is next on the Texas list by count: 20 of the 2,247 leads on the list of 5 December, all
 under "transportation equipment" (NAICS 423860: boats, marine supplies, aircraft and rail parts, everything but motor
 vehicles). On the Texas coast that is mostly marine supply. With the twenty-three before it, the demo is now told in its
