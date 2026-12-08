@@ -33,14 +33,15 @@ equipment supplier, `&trade=printing` for a print, sign or screen-print shop, `&
 fabrication or sheet metal shop, `&trade=machinery` for a maker of machinery, pumps or oilfield equipment,
 `&trade=controls` for a maker of electronics, control panels or electrical equipment,
 `&trade=auto` for an auto parts or tire supplier, `&trade=sporting` for a sporting goods supplier,
-`&trade=chemicals` for a maker of chemical products, `&trade=furnishings` for a home furnishings or furniture supplier:
+`&trade=chemicals` for a maker of chemical products, `&trade=furnishings` for a home furnishings or furniture supplier,
+`&trade=castings` for a foundry or other maker of metal castings and mill products:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are eighteen, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are nineteen, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
@@ -67,11 +68,14 @@ batteries, belts and fluids to repair, brake, transmission and body shops, tire 
 shops, marinas, school athletic departments, outfitters, feed stores and pro shops), `chemicals` (Brannock
 Chemical Co, a maker that sells by line: wash soaps to car, truck and fleet washes, water treatment to cooling
 tower and boiler services and utility districts, shop chemicals to machine shops, and both of the last to plants;
-a profile's `lines` keeps each kind of customer to its own) and `furnishings` (Ybarra Home Furnishings, by line:
+a profile's `lines` keeps each kind of customer to its own), `furnishings` (Ybarra Home Furnishings, by line:
 blinds and make-ready goods to apartment communities, property managers and housing authorities, linens to hotels
-and senior living, rugs, lamps and casegoods to furniture stores and designers). The five makers' samples say what they are ("an
-invented print shop", "an invented machine shop", "an invented equipment maker", "an invented electronics
-maker", "an invented chemical maker"); the rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen.
+and senior living, rugs, lamps and casegoods to furniture stores and designers) and `castings` (Kubiak Foundry Co,
+a foundry, by line: pump, valve and compressor castings to their makers, counterweights, wear castings and hubs to
+oilfield, farm and trailer makers, manhole frames and grates to public works, utility and site contractors). The
+six makers' samples say what they are ("an invented print shop", "an invented machine shop", "an invented
+equipment maker", "an invented electronics maker", "an invented chemical maker", "an invented foundry"); the
+rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen.
 
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and
 **Open the presenter**. Those links bring the Meet's name and city, the figures from the file

@@ -60,6 +60,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A car wash chain, last summer. Went to a national brand on price.", how: "Emails, calls, and drivers asking at the dock.", tool: "Chemical Order Portal", toolMonthly: "250", who: "Darla" } },
   furnishings: { who: { business: "Galindo Home Furnishings", first: "Celia", city: "El Paso" },
     said: { ...SAID, lost: "An apartment group, last spring. Their new manager went with a national supplier.", how: "Calls from property managers, and emails with photos.", tool: "Showroom Order Portal", toolMonthly: "225", who: "Arturo" } },
+  castings: { who: { business: "Delgado Foundry", first: "Hector", city: "Fort Worth" },
+    said: { ...SAID, lost: "A valve maker, last year. Their buyer moved the patterns to a foundry in Mexico.", how: "Purchase orders by email, and calls when a pour runs late.", tool: "Pattern Order Portal", toolMonthly: "300", who: "Gloria" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

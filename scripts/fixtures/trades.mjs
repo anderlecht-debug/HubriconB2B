@@ -1218,8 +1218,90 @@ export const FURNISHINGS = {
   bookingNotes: { "Sales visit": "Bring the blind samples and the make-ready price sheet." },
 };
 
+/** Kubiak Foundry Co of Beaumont, a maker: castings poured to each customer's pattern, reordered by the run. */
+const PUMPS = ["PHS04", "IMP06", "BBL10", "GRH04", "BRK10"];
+const VALVES = ["VBD06", "BBL10", "BRK10", "GRH04", "HWL10"];
+const COMPRESSORS = ["CMP04", "IMP06", "BBL10", "GRH04", "BRK10"];
+const FIELD = ["CWT02", "WRP06", "BRK10", "VBD06", "GRH04"];
+const FARM = ["PLT06", "HUB04", "BRK10", "WRP06", "GRH04"];
+const TRAILERS = ["HUB04", "BRK10", "GRH04", "HWL10"];
+const CITY = ["MHF02", "SGR04", "MTB06", "VBX06", "TRD10", "CLP10"];
+export const CASTINGS = {
+  trade: "castings", business: "Kubiak Foundry Co", owner: "Walt", city: "Beaumont", phone: "409-555-0100", is: "foundry",
+  prefix: "MADE-UP-kubiak-", seed: 20261224, address: "2900 Pine St, Beaumont, TX 77703",
+  // [code, name, what it costs the maker in cents in 2025, the metal's supplier]
+  products: [
+    ["PHS04", "Pump housings, cast iron, 4 ct", 10800, "GULF PIG IRON CO"],
+    ["IMP06", "Impellers, bronze, 6 ct", 9400, "SABINE BRASS & BRONZE"],
+    ["VBD06", "Valve bodies, 2 in, 6 ct", 8800, "GULF PIG IRON CO"],
+    ["BBL10", "Bushing blanks, bronze, 10 ct", 5200, "SABINE BRASS & BRONZE"],
+    ["GRH04", "Gear housings, 4 ct", 7600, "TEXAS ALUMINUM INGOT"],
+    ["CMP04", "Compressor heads, 4 ct", 9800, "GULF PIG IRON CO"],
+    ["HWL10", "Handwheels, cast iron, 10 ct", 3600, "GULF PIG IRON CO"],
+    ["CWT02", "Counterweights, 2 ct", 11400, "GULF PIG IRON CO"],
+    ["WRP06", "Wear castings, Ni-hard, 6 ct", 8200, "ORANGE ALLOY SUPPLY"],
+    ["BRK10", "Brackets, ductile iron, 10 ct", 4600, "GULF PIG IRON CO"],
+    ["HUB04", "Wheel hubs, ductile, 4 ct", 7200, "GULF PIG IRON CO"],
+    ["PLT06", "Plow points, 6 ct", 3800, "ORANGE ALLOY SUPPLY"],
+    ["MHF02", "Manhole frames and covers, 2", 11800, "GULF PIG IRON CO"],
+    ["SGR04", "Storm grates, 4 ct", 8400, "GULF PIG IRON CO"],
+    ["MTB06", "Meter boxes, cast iron, 6 ct", 6800, "GULF PIG IRON CO"],
+    ["VBX06", "Valve boxes, 6 ct", 5600, "GULF PIG IRON CO"],
+    ["TRD10", "Trench drain grates, 10 ct", 7400, "GULF PIG IRON CO"],
+    ["CLP10", "Cleanout plugs, 10 ct", 1200, "GULF PIG IRON CO"],
+  ],
+  // which castings each kind of customer buys: its own patterns
+  lines: {
+    "pump manufacturer": PUMPS, "valve manufacturer": VALVES, "compressor manufacturer": COMPRESSORS,
+    "oilfield equipment maker": FIELD, "farm equipment maker": FARM, "trailer maker": TRAILERS,
+    "public works department": CITY, "utility contractor": CITY, "site contractor": CITY, "drainage district": CITY,
+  },
+  cross: "BBL10", crossWord: "bushing blanks", crossKinds: ["pump manufacturer", "valve manufacturer", "compressor manufacturer"],
+  drop: "CLP10",
+  rebateSupplier: "GULF PIG IRON CO",
+  planted: [
+    { name: "Neches Pump Works", no: "C-1001", kind: "pump manufacturer", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Pump Co", no: "C-1002", kind: "pump manufacturer", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Port Arthur Public Works", no: "C-1003", kind: "public works department", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Lumberton Trailer Co", no: "C-1004", kind: "trailer maker", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Nederland Valve Co", no: "C-1005", kind: "valve manufacturer", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Silsbee Oilfield Equipment", no: "C-1006", kind: "oilfield equipment maker", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Kountze Ag Equipment", no: "C-1007", kind: "farm equipment maker", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Jefferson County Drainage", no: "C-1008", kind: "drainage district", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Vidor Plumbing", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Sour Lake Repair Shop", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Beaumont Pump Manufacturing", "pump manufacturer"], ["Orange Valve Works", "valve manufacturer"], ["Groves Compressor Co", "compressor manufacturer"],
+    ["Port Neches Oilfield Equipment", "oilfield equipment maker"], ["Hamshire Ag Equipment", "farm equipment maker"], ["Bridge City Public Works", "public works department"],
+    ["Mauriceville Pump Co", "pump manufacturer"], ["Hardin Valve Co", "valve manufacturer"], ["Pinehurst Compressor Works", "compressor manufacturer"],
+    ["Evadale Oilfield Equipment", "oilfield equipment maker"], ["Fannett Trailer Co", "trailer maker"], ["Sabine Pass Utility Contractors", "utility contractor"],
+    ["Rose City Pump Works", "pump manufacturer"], ["Pine Forest Valve Co", "valve manufacturer"], ["Buna Compressor Co", "compressor manufacturer"],
+    ["Deweyville Oilfield Equipment", "oilfield equipment maker"], ["Batson Ag Equipment", "farm equipment maker"], ["Nome Site Contractors", "site contractor"],
+    ["Taylor Landing Pump Co", "pump manufacturer"], ["Bevil Oaks Valve Co", "valve manufacturer"], ["Spurger Compressor Co", "compressor manufacturer"],
+    ["Hull Trailer Works", "trailer maker"], ["Daisetta Oilfield Equipment", "oilfield equipment maker"], ["Groves Public Works", "public works department"],
+    ["Labelle Pump Co", "pump manufacturer"], ["Cheek Valve Works", "valve manufacturer"], ["Voth Compressor Co", "compressor manufacturer"],
+    ["Devers Ag Equipment", "farm equipment maker"], ["Stowell Utility Contractors", "utility contractor"], ["Liberty Site Works", "site contractor"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Pattern Order Portal", monthly_usd: 300, does: "pattern orders", statement: "PATTERN ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Lumberton Trailer Co", move: "A win-back note to Lumberton Trailer Co", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Lumberton Trailer Co", move: "A second note to Lumberton Trailer Co, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Beaumont Pump Manufacturing", move: "Offer Beaumont Pump Manufacturing the bushing blanks its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Port Arthur Public Works", move: "A win-back note to Port Arthur Public Works", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Neches Pump Works", move: "A reorder reminder to Neches Pump Works", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Orange Valve Works", move: "Reprice Orange Valve Works to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "07:00", type: "Delivery", account: "Joe's Pump Co" },
+    { date: "2026-12-02", time: "07:30", type: "Delivery", account: "Neches Pump Works" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Beaumont Pump Manufacturing" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the bushing blank samples and their pattern list." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS };
+  furnishings: FURNISHINGS, castings: CASTINGS };
