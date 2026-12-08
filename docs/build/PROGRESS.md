@@ -2,7 +2,22 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Furniture makers see the furnishings sample, accessory makers the apparel one (this pull request)
+2026-12-08 · demo · Lab and field suppliers are the thirty-third trade (this pull request)
+Professional equipment wholesalers are next on the Texas list by count: 13 of the 2,247 leads on the list of
+5 December, all under "professional equipment" (NAICS 423490, which takes in lab, scientific and surveying supply
+houses). With the thirty-two before it and the furniture and accessory mapping, the demo is now told in the lead's own
+trade, or the nearest one, to 2,107 of them. Stroud Lab & Field Supply (invented, San Angelo) sells by line: pipette
+tips, sample bottles, beakers, buffer, filter paper, wipes, gloves, lab coats and distilled water to environmental, water
+and testing labs; beakers, test tubes, slides, goggles, coats and gloves to school districts; bottles, buffer, filter
+paper, gloves and water to water utilities; survey lath, marking paint, flagging tape, survey nails and goggles to land
+surveyors; evidence bags, evidence tape, gloves and wipes to police departments. San Angelo Water Lab slipping, Sonora
+ISD lapsed, three accounts on last year's prices, Mertzon Environmental Lab paying late, and Joe's Testing Lab's ordering
+page suggesting the pipette tips its neighbours buy (`labs` in lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for labsupply, with the suggestion and Repeat last order on the phone;
+docs/review/demo-labsupply-*.png looked at.
+Next: stone, clay and glass makers, then toys, in order of lead count.
+
+2026-12-08 · demo · Furniture makers see the furnishings sample, accessory makers the apparel one (#205)
 Eleven leads on the Texas list of 5 December make goods two samples already sell: furniture makers ("furniture and
 fixtures" 6, "upholstered furniture" 2, "wood furniture" 1, the names criteria.py gives NAICS 337, 337121 and 337122)
 and apparel accessory makers ("apparel accessories" 2, NAICS 315990). They were shown Henderson Supply's food. Now
