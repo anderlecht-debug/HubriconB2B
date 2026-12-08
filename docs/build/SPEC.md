@@ -123,13 +123,21 @@ Why the first 30 days' moves, and not 30 days to prove it: a move is graded over
 
 The home page's promise becomes "If our first 30 days don't make you $1,000, you get your $1,000 back." and the charge line "$1,000 today. Back in full if our first 30 days don't prove $1,000 on your own numbers. Cancel online." (both from `data/offer.json`). The sections below are amended in place and marked "(amended 2026-12-06, section 0.6)"; the rules they replaced are named there. What does not change: the $1,000 a month, the four kinds of proven dollars (section 7.7), and TEST_MODE staying on until Hagen flips it.
 
+### 0.7 Amended by the founder, 2026-12-07: the engineer, not the CFO
+
+Hagen, 7 December 2026: "the dream outcome is not really expressed very well especially on the landing page. What they want is the FDE: We express the infrastricture. We don't have acess to the bank account so lets stop acting like we do and become the FDE instead of the CFO". The same day, of the demo: "Show them the actual value instead of letters and numbers: Give them their dream outcome." What changes:
+
+1. The pitch becomes "We build the system that takes your orders and keeps your accounts." It names what Hubris builds, in plain ink: it names no money, and blue is money alone (section 9.2). Where this document quotes "We find the money you're losing and build the system that keeps it", read this.
+2. The home page gains a section between the promise and the tree, "Your morning, once it's built.": Hubris works like an engineer deployed inside the business, and the morning it leaves behind (orders typed by the customers, a note to the account going quiet, this year's prices on the next invoice), each account named from Henderson Supply's made-up files and labelled "An invented example".
+3. The promise, the price and the money-back terms of section 0.6 do not change.
+
 ## 1. Mission and context
 
 You are building the product behind Hubricon, a one-person company. Come back to this section whenever you have to judge a trade-off.
 
 **The founder.** Hagen Simmons, Dallas, trained in applied mathematics. No capital, no clients yet, no team. He will spend his days making 300 cold calls to wholesale distributors, so he is on the phone while you build. That is why this document asks you to decide and keep moving instead of stopping to ask.
 
-**The company.** Hubricon is infrastructure, not software: the system a distributor's business runs on. Its engine is called Hubris. The pitch, word for word: "We find the money you're losing and build the system that keeps it. If our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6; it was "You pay nothing until we've made you $1,000.")
+**The company.** Hubricon is infrastructure, not software: the system a distributor's business runs on. Its engine is called Hubris. The pitch, word for word: "We build the system that takes your orders and keeps your accounts. If our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-07, section 0.7; it was "We find the money you're losing and build the system that keeps it", and before 2026-12-06 its second sentence was "You pay nothing until we've made you $1,000.")
 
 **The chain everything serves.** A lead appears on Hagen's caller dashboard. He calls. A good call ends in a same-day Google Meet. The demo shows the prospect their own money. A yes ends with $1,000 charged and setup finished on the call (amended 2026-12-06, section 0.6). The moves Hubris makes in the first 30 days prove $1,000, or the $1,000 goes back. The card is charged $1,000 a month. The client's buyers order through Hubricon, and the client never wants to leave. A feature that does not move someone along this chain waits (section 4).
 
@@ -1099,7 +1107,7 @@ Show these words exactly. They draw on Jeremy Miner (calm, problem-first questio
 5. **The consequence.** "So if two or three are doing that right now and nobody's flagged it, what does that end up costing you this year?" Let the silence sit.
 6. **Decision maker, gently.** "Is that something you'd look at yourself, or would anyone else usually be involved?"
 7. **The fix.** "Your next lost account is already showing up in your numbers. We find it before it's gone." Pause. When he asks how: "Every account has a rhythm. One restaurant orders every nine days, another every three weeks. Hubris learns each account's rhythm from your invoices, and the moment one's late or ordering less than it should, it flags it, usually weeks before you'd notice. We're not another software; we're the infrastructure underneath your business. It's easier to show you than explain."
-8. **The deal.** "We find the money you're losing and build the system that keeps it, and if our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6)
+8. **The deal.** "We build the system that takes your orders and keeps your accounts, and if our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6, and 2026-12-07, section 0.7)
 9. **The close.** "So Mike, from what you said, you usually find out an account's slipping once the orders have already stopped. Would it be worth 20 minutes to see what's actually in your numbers? And if there's nothing there, I'll tell you straight. I've actually got time this afternoon. Does 2 or 4 work better?" Send the invite while he is on the line and ask him to accept it. Then: "Are you near your computer? Can I text you the link? It takes two minutes to drop the export."
 
 **If the call is going nowhere:** "Can I send you our free guide on spotting slipping accounts?"
@@ -1146,9 +1154,10 @@ Build these on the existing hubricon.com and keep its look. The site's examples 
 
 The home page is rebuilt to the decisions of 2 December. The older home page standard, with its single button and its word caps, is replaced (section 0.5). Rewrite `scripts/build-pages.test.mjs` and `scripts/site-blocks.test.mjs` to hold the page described here, and update the home page paragraphs in `CLAUDE.md` and `BRAND.md` in the same pull request.
 
-1. **Headline, the pitch in full:** "We find the money you're losing and build the system that keeps it." The money word in the blue.
+1. **Headline, the pitch in full:** "We build the system that takes your orders and keeps your accounts." In plain ink: it names no money (amended 2026-12-07, section 0.7; it was "We find the money you're losing and build the system that keeps it.", its money word in the blue).
 2. **Under it:** "If our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6; it was "You pay nothing until we've made you $1,000.")
-3. **A live sample tree** of Henderson Supply, labelled "An invented example", that a visitor can explore in 30 seconds: a slipping branch, a stitched-back one, a grey takeover root. It replaces the three-screen reel and the card-saved band.
+3. **Your morning, once it's built** (added 2026-12-07, section 0.7): Hubris as an engineer deployed inside the business, and the morning it leaves, line by line, on Henderson Supply's made-up files, labelled "An invented example".
+3a. **A live sample tree** of Henderson Supply, labelled "An invented example", that a visitor can explore in 30 seconds: a slipping branch, a stitched-back one, a grey takeover root. It replaces the three-screen reel and the card-saved band.
 4. **One main button, "See my numbers →", to `/start`.** A quieter second one, "Book a Meet", which opens the booking page (section 14.3).
 5. **A closing blue band** with the headline, the main button, and the price line from `data/offer.json`.
 

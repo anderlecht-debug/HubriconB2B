@@ -2,7 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · demo · Hubris as their forward-deployed engineer (this pull request)
+2026-12-07 · home · The engineer, not the CFO (this pull request)
+Hagen: "the dream outcome is not really expressed very well especially on the landing page. What they want is the
+FDE: We express the infrastricture. We don't have acess to the bank account so lets stop acting like we do and become
+the FDE instead of the CFO". The headline is now "We build the system that takes your orders and keeps your
+accounts.", in plain ink (it names no money, and blue is money alone). A new section between the promise and the tree,
+"Your morning, once it's built.", says Hubris works like an engineer deployed inside the business and lists the
+morning it leaves: orders typed by the customers, Acme Foods hearing from the owner before it slipped, Cedar Creek
+Café's next invoice on this year's prices. Each account comes from Henderson Supply's made-up file through
+homeMorning() and is labelled "An invented example". The title, the share titles, the cold call's deal line and the
+plan (new section 0.7) say the same. The promise, the price and the money-back terms do not change.
+Verified: npm test.
+Left as is, for Hagen: og.png still shows an older offer ("See the dollars before you raise a price"); the tree's
+grey root still reads BANK STATEMENT.
+
+2026-12-07 · demo · Hubris as their forward-deployed engineer (#148)
 Hagen: "Take the FDE approach and have hubris be the FDE: Show them the actual value instead of letters and numbers:
 Give them their dream outcome. That is the signal all the numbers you made are noise." The yearly figures, the
 running total and "about 4 times" are gone. Each screen of the offer now shows the thing Hubris built for them:
