@@ -34,6 +34,14 @@ test("each trade names the sample business its file shows", () => {
   for (const [trade, t] of Object.entries(TRADES)) assert.equal(t.sample, PROFILES[trade].business, trade);
 });
 
+// The demo's phone shows the buyer's last order one line per item (assets/hubricon.css .dm-stage .dm-phone-screen):
+// a longer name ends in an ellipsis there, so every sample's names fit whole.
+test("every sample product's name fits one line on the demo's phone", () => {
+  for (const [trade, P] of Object.entries(PROFILES)) {
+    for (const [, name] of P.products) assert.ok(name.length <= 32, `${trade}: "${name}" is ${name.length} characters; the phone shows 32`);
+  }
+});
+
 test("every category a trade claims is one the list engine writes", () => {
   const engine = read("engine/src/hubricon_engine/leads/criteria.py");
   const seen = new Map();

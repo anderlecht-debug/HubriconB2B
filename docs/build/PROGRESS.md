@@ -2,7 +2,17 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · demo · Building supply is the third trade (this pull request)
+2026-12-08 · demo · The demo's phone always shows Repeat last order (this pull request)
+The ordering-page phone on the demo's first screen is a fixed window (at most 640 pixels tall), and long item names
+wrap: on the industrial sample, merged in #162, the button the caption names ("tap Repeat last order") was cut in half
+at the bottom of the phone, and a janitorial sample in progress lost it entirely. In the demo only (the real ordering
+page is unchanged), each item now takes one line and the button is pinned to the bottom of the phone over a fade, so
+it shows whatever a trade's item names and the screen's height. The industrial and building samples' longest names are
+shortened to fit (the welding wire and construction adhesive suggestions among them), and a test holds every sample
+product's name to the 32 characters the phone shows. Verified: npm test; the three ordering-page stills looked at
+(Henderson, industrial, building); every other still unchanged.
+
+2026-12-07 · demo · Building supply is the third trade (#164)
 Lumber, building materials, roofing, hardware, plumbing and HVAC wholesalers are the largest group on the Texas list
 after industrial: 209 of the 2,247 leads on the Texas list of 5 December, counted by the category each carries (industrial 330, food 80). Whitcombe Building Supply (invented, Fort
 Worth) tells Henderson's story in studs, drywall, fasteners, PEX and shingles, to builders, remodelers, framers,
