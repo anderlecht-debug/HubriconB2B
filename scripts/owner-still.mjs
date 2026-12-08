@@ -117,13 +117,17 @@ export async function hendersonViews() {
     so("so-made-up-1", "Joe's Diner", "delivery", null, [{ item: "EGG15", name: "Eggs, 15 dozen", qty: 3 }, { item: "POT50", name: "Russet potatoes, 50 lb", qty: 4 }]),
     so("so-made-up-2", "Marigold Café", "week", 4, [{ item: "TOR12", name: "Flour tortillas, 12 in, 120 ct", qty: 2 }], { skip: ["2026-12-03"] }),
     so("so-made-up-3", "Joe's Diner", "week", 1, [{ item: "SAL04", name: "Salsa, 1 gal, 4 ct", qty: 2 }], { state: "paused" })];
+  // Home on the first open, before the ordering page is on: the page the biggest account would open (section 11)
+  const ready = await view(T0, (x) => { const { ordering: _o, ...rest } = x.inputs.setup; return { ...x, inputs: { ...x.inputs, setup: rest } }; });
   const wiringStanding = await view(T0, (x) => ({ ...x, standing, inputs: { ...x.inputs, setup: { ...x.inputs.setup, postal_address: "1200 Commerce St, Dallas, TX 75202" } } }));
-  return { "wiring-standing": wiringStanding, ask, audience, "audience-buyer": audienceBuyer, live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
+  return { ready, "wiring-standing": wiringStanding, ask, audience, "audience-buyer": audienceBuyer, live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
 }
 
 export const SHOTS = [
   ...["live", "quiet", "loading", "broken", "stale", "empty"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),
   { name: "phone-live", state: "live", width: 390, height: 1000, phone: true },
+  { name: "desktop-ready", state: "ready", width: 1440, height: 1500 },
+  { name: "phone-ready", state: "ready", width: 390, height: 2300, phone: true },
   { name: "desktop-paste", state: "live", width: 1440, height: 1500, paste: PASTED },
   { name: "phone-paste", state: "live", width: 390, height: 1900, phone: true, paste: PASTED },
   ...["setup-start", "setup-mid", "setup-done"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),

@@ -323,6 +323,11 @@ private link. No app, no login.
 - **Every order is emailed to the distributor.**
 - If anything fails, the page says "Call [the distributor] to place this order".
 
+It is ready the first time they open the app. Home shows the page their biggest customer
+would get, at that customer's prices, with the switch beside it. Once it's on, Home lists
+their five busiest accounts with a "Send their link" button each. When a buyer who already
+has a link texts an order anyway, the reply Hubris writes ends with their link.
+
 ### Messages to buyers
 
 Hubris writes to a buyer by email only, in the distributor's name, and only for these finds:
