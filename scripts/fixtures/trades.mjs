@@ -2380,8 +2380,89 @@ export const IRONWORKS_MAKER = {
   bookingNotes: { "Sales visit": "Bring the new gate styles." },
 };
 
+/** Stroud Lab & Field Supply of San Angelo, a lab and field supplier: pipette tips, sample bottles, glassware and
+ * gloves to environmental, water and testing labs, glassware, slides and goggles to school science rooms, bottles and
+ * buffers to water utilities, lath, paint and flagging to land surveyors, and evidence bags and tape to police. */
+const LAB_BENCH = ["PPT96", "SBT24", "BKR12", "BUF03", "FLP10", "LBW12", "LGV10", "LBC06", "DWT06"];
+const SCIENCE_ROOM = ["BKR12", "TST72", "SLD72", "GOG12", "LBC06", "FLP10", "LGV10", "DWT06"];
+const PLANT_LAB = ["SBT24", "BUF03", "FLP10", "LGV10", "DWT06", "LBW12"];
+const FIELD_KIT = ["LTH50", "MKP12", "FLG12", "SVN10", "GOG12"];
+const EVIDENCE_ROOM = ["EVB10", "EVT12", "LGV10", "LBW12"];
+export const LABSUPPLY = {
+  trade: "labsupply", business: "Stroud Lab & Field Supply", owner: "Gretchen", city: "San Angelo", phone: "325-555-0150", is: "lab and field supplier",
+  prefix: "MADE-UP-stroud-", seed: 20261440, address: "100 N Chadbourne St, San Angelo, TX 76903",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["PPT96", "Pipette tips, 960 ct", 4200, "BAYOU SCIENTIFIC"],
+    ["SBT24", "Sample bottles, 24 ct", 3600, "BAYOU SCIENTIFIC"],
+    ["BKR12", "Glass beakers, 250 ml, 12 ct", 4800, "BAYOU SCIENTIFIC"],
+    ["TST72", "Test tubes, 72 ct", 2800, "BAYOU SCIENTIFIC"],
+    ["BUF03", "Buffer solution, pH 7, 3 ct", 3900, "BAYOU SCIENTIFIC"],
+    ["FLP10", "Filter paper, 11 cm, 100 ct", 1900, "BAYOU SCIENTIFIC"],
+    ["LBW12", "Lab wipes, 12 boxes", 3300, "BAYOU SCIENTIFIC"],
+    ["SLD72", "Microscope slides, 72 ct", 1600, "BAYOU SCIENTIFIC"],
+    ["DWT06", "Distilled water, 1 gal, 6 ct", 1500, "BAYOU SCIENTIFIC"],
+    ["GOG12", "Safety goggles, 12 ct", 4200, "CONCHO SAFETY CO"],
+    ["LBC06", "Lab coats, 6 ct", 9000, "CONCHO SAFETY CO"],
+    ["LGV10", "Lab gloves, 10 boxes", 6500, "CONCHO SAFETY CO"],
+    ["EVB10", "Evidence bags, 100 ct", 2900, "CONCHO SAFETY CO"],
+    ["EVT12", "Evidence tape, 12 rolls", 3100, "CONCHO SAFETY CO"],
+    ["LTH50", "Survey lath, 4 ft, 50 ct", 2600, "PERMIAN SURVEY SUPPLY"],
+    ["MKP12", "Marking paint, 12 cans", 5400, "PERMIAN SURVEY SUPPLY"],
+    ["FLG12", "Flagging tape, 12 rolls", 2200, "PERMIAN SURVEY SUPPLY"],
+    ["SVN10", "Survey nails, 100 ct", 1800, "PERMIAN SURVEY SUPPLY"],
+  ],
+  // which goods each kind of customer buys: a surveyor never buys pipette tips, a police department never buys slides
+  lines: {
+    "environmental lab": LAB_BENCH, "water lab": LAB_BENCH, "testing lab": LAB_BENCH,
+    "school district": SCIENCE_ROOM, "water utility": PLANT_LAB, "land surveyor": FIELD_KIT, "police department": EVIDENCE_ROOM,
+  },
+  cross: "PPT96", crossWord: "pipette tips", crossKinds: ["environmental lab", "water lab", "testing lab"],
+  drop: "DWT06",
+  rebateSupplier: "BAYOU SCIENTIFIC",
+  planted: [
+    { name: "San Angelo Water Lab", no: "C-1001", kind: "water lab", gap: 9, size: 1400, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Testing Lab", no: "C-1002", kind: "testing lab", gap: 7, size: 480, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Sonora ISD", no: "C-1003", kind: "school district", gap: 14, size: 1100, drive: 25, pay: 26, plant: "lost" },
+    { name: "Concho Valley Surveyors", no: "C-1004", kind: "land surveyor", gap: 10, size: 700, drive: 15, pay: 19, plant: "won back" },
+    { name: "Ozona Water Utility", no: "C-1005", kind: "water utility", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Eden Police Department", no: "C-1006", kind: "police department", gap: 7, size: 420, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Christoval ISD", no: "C-1007", kind: "school district", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Mertzon Environmental Lab", no: "C-1008", kind: "environmental lab", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Eldorado Vet Clinic", no: "C-1009", kind: "small shop", gap: 7, size: 54, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Menard Pharmacy", no: "C-1010", kind: "small shop", gap: 7, size: 60, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Concho Environmental Lab", "environmental lab"], ["San Angelo ISD", "school district"], ["San Angelo Water Utility", "water utility"],
+    ["West Texas Water Lab", "water lab"], ["San Angelo Land Surveying", "land surveyor"], ["San Angelo Police Department", "police department"],
+    ["San Angelo Testing Lab", "testing lab"], ["Ozona ISD", "school district"], ["Sonora Water Utility", "water utility"],
+    ["Sonora Environmental Lab", "environmental lab"], ["Ozona Surveying", "land surveyor"], ["Sonora Police Department", "police department"],
+    ["Robert Lee Water Lab", "water lab"], ["Eden ISD", "school district"], ["Eldorado Water Utility", "water utility"],
+    ["Permian Testing Lab", "testing lab"], ["Paint Rock Surveyors", "land surveyor"], ["Crockett County Sheriff", "police department"],
+    ["Christoval Environmental", "environmental lab"], ["Menard ISD", "school district"], ["Robert Lee Water Utility", "water utility"],
+    ["Bronte Water Lab", "water lab"], ["Menard Land Surveying", "land surveyor"], ["Menard Police Department", "police department"],
+    ["Miles Testing Lab", "testing lab"], ["Miles ISD", "school district"], ["Sterling City Water Utility", "water utility"],
+    ["Sterling City Surveying", "land surveyor"], ["Bronte ISD", "school district"], ["Tom Green County Sheriff", "police department"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Lab Order Portal", monthly_usd: 150, does: "lab supply orders", statement: "LAB ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Concho Valley Surveyors", move: "A win-back note to Concho Valley Surveyors", low_usd: 800, high_usd: 1600, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Concho Valley Surveyors", move: "A second note to Concho Valley Surveyors, with its usual order attached", low_usd: 800, high_usd: 1600, outcome: "landed", made_usd: 1150 },
+    { sealed: "2026-10-14", account: "Concho Environmental Lab", move: "Offer Concho Environmental Lab the pipette tips its neighbours buy", low_usd: 100, high_usd: 300, outcome: "landed", made_usd: 190 },
+    { sealed: "2026-10-27", account: "Sonora ISD", move: "A win-back note to Sonora ISD", low_usd: 1000, high_usd: 2400, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "San Angelo Water Lab", move: "A reorder reminder to San Angelo Water Lab", low_usd: 1200, high_usd: 1600, outcome: "landed", made_usd: 1400 },
+    { sealed: "2026-11-09", account: "San Angelo ISD", move: "Reprice San Angelo ISD to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "09:00", type: "Delivery", account: "Joe's Testing Lab" },
+    { date: "2026-12-02", time: "09:30", type: "Delivery", account: "San Angelo Water Lab" },
+    { date: "2026-12-03", time: "11:00", type: "Sales visit", account: "Concho Environmental Lab" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new sample bottle price sheet." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE, beverage: BEVERAGE, valves: VALVEMAKERS, appliances: APPLIANCEPARTS, ironworks: IRONWORKS_MAKER };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE, beverage: BEVERAGE, valves: VALVEMAKERS, appliances: APPLIANCEPARTS, ironworks: IRONWORKS_MAKER, labsupply: LABSUPPLY };

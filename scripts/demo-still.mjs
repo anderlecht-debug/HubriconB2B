@@ -92,6 +92,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A property management company, last spring. Went to a big-box contractor desk.", how: "Calls and texts with model numbers.", tool: "Parts Order Portal", toolMonthly: "160", who: "Tina" } },
   ironworks: { who: { business: "Montoya Iron Works", first: "Ramon", city: "San Antonio" },
     said: { ...SAID, lost: "A home builder, last year. Started buying from a big yard in Houston.", how: "Texts with photos and measurements.", tool: "Quote Sheet App", toolMonthly: "90", who: "Lalo" } },
+  labsupply: { who: { business: "Whitaker Scientific", first: "Neil", city: "Austin" },
+    said: { ...SAID, lost: "A water lab, last year. Went to a national catalog.", how: "Emails with catalog numbers, and a few calls.", tool: "Catalog Order Portal", toolMonthly: "140", who: "Dana" } },
 };
 const STAGE = { width: 1440, height: 900 };
 
