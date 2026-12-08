@@ -611,7 +611,7 @@ function pasteSay(words) {
 function pasteRecount() {
   const d = paste.draft;
   d.total = totalOf(d.lines);
-  d.reply = replyFor(d.lines, { delivery: d.delivery, sign: d.sign });
+  d.reply = replyFor(d.lines, { delivery: d.delivery, sign: d.sign, link: d.link });
 }
 async function pasteRead(account = null) {
   const text = paste?.text ?? "";

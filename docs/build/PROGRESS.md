@@ -2,7 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · owner app · Type an order for me (this pull request)
+2026-12-07 · owner app · The ordering page, ready on the first open (this pull request)
+Hagen: "Keep developing.", after "The moment onboarding happens I want to to be what they want". The ordering page
+was built (section 11) but sat behind a switch in The Wiring, so an owner could finish setup without ever seeing it.
+Now Home shows it on the first open: the page their biggest account would open, drawn from their own invoices at that
+account's prices, with "Turn on my ordering page" beside it. Once it's on, the card lists the five accounts that order
+most, each with "Send their link", and steps aside at three links out. Gap 2 from the 2026-12-07 research (buyers keep
+texting): a typed-up reply to an account whose link is out now ends with that link, never one the owner hasn't sent or
+has revoked.
+Verified: npm test (3 new tests); stills docs/review/owner-desktop-ready.png and owner-phone-ready.png (before it is on),
+owner-desktop-live.png and owner-phone-live.png (on, five accounts), and the Home stills retaken.
+
+2026-12-07 · owner app · Type an order for me (#150)
 Hagen: "The moment onboarding happens I want to to be what they want. Look into what they're missing from the current
 softwares the companies are likly using on the list and build out what they need". The research (DECISIONS.md,
 2026-12-07) found the first gap is re-typing orders that come by text, voicemail and email, which portals don't end
