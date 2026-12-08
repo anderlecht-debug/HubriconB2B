@@ -2,7 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · owner app · The example, already typed up (this pull request)
+2026-12-07 · owner app · The second grade, and its fixes (this pull request)
+A second fresh grader, on the same brief, after #152 and #153: ten-second value 3, effort 3, fit 3, clarity 3 (was 2),
+trust 4 (was 3), phone 3, look 4 (was 3). Fixed here, the cheapest first:
+- A price on every typed-up line, on a phone too: "$28.60 each" over the line's amount, so the column adds up to the
+  total. The phone used to hide the prices.
+- The tree's figures say what they are: "Each branch is a customer. Its figure is their sales over the last twelve
+  months." (lib/tree_data.js counts 365 days.)
+- The ordering card says what the page is ("on a private link you text them from your phone. It opens straight to
+  their page") instead of leading with what it isn't, and folds its settings into one line with Change, so the card
+  is the preview and one button.
+Left for Hagen, because the master plan sets them: the room names, "Open my tree", the setup's bank panel (section
+10.1). Next by the grader's list: the moves on Home as cards with yes and no, and reading voicemail and photos.
+Verified: npm test; stills owner-desktop-ready, owner-phone-ready, owner-*-paste and the setup stills retaken.
+
+2026-12-07 · owner app · The example, already typed up (#153)
 The grader's third change (ten-second value, scored 3): value before the first tap. Under the empty "Paste it" box on
 Home and on the setup screen, a message their biggest account might send, in their own items, is already typed up at
 that account's prices with the reply, labelled "AN EXAMPLE, MADE FROM YOUR OWN ITEMS". It has no button that places
