@@ -1379,8 +1379,92 @@ export const JEWELRY = {
   bookingNotes: { "Sales visit": "Bring the Valentine's line sheet." },
 };
 
+/** Larkin Plastics Supply of Tyler, a plastics supplier: sheet and sign stock to sign makers, rod, sheet and cut parts
+ * to machine shops and equipment builders, pads and wear parts to cranes and the oilfield, food-safe goods and panels
+ * to restaurants, food plants, builders and schools. */
+const SIGN_STOCK = ["ACR10", "PCB10", "PVC10", "SGB10", "CPL10", "STD25", "VNL01"];
+const SHOP_STOCK = ["HDP10", "UHM10", "NYR04", "WSP20", "GRD04", "BSH25", "PCB10"];
+const RIG_PARTS = ["OPD02", "UHM10", "WSP20", "HDP10", "BSH25"];
+const FOODSAFE = ["CUT06", "SNZ04", "FRP04", "HDP10", "ACR10", "PRT02"];
+const PANELS = ["FRP04", "PRT02", "PVC10", "PCB10", "ACR10", "SNZ04"];
+export const PLASTICS = {
+  trade: "plastics", business: "Larkin Plastics Supply", owner: "Corinne", city: "Tyler", phone: "903-555-0100", is: "plastics supplier",
+  prefix: "MADE-UP-larkin-", seed: 20261254, address: "2100 W Front St, Tyler, TX 75702",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["ACR10", "Acrylic sheet, 1/4 in, 4x8", 11800, "GULF STATES POLYMERS"],
+    ["PCB10", "Polycarbonate, 1/4 in, 4x8", 16800, "GULF STATES POLYMERS"],
+    ["HDP10", "HDPE sheet, 1/2 in, 4x8", 14200, "GULF STATES POLYMERS"],
+    ["UHM10", "UHMW sheet, 1/2 in, 4x8", 18600, "GULF STATES POLYMERS"],
+    ["PVC10", "PVC sheet, 1/4 in, 4x8", 8800, "GULF STATES POLYMERS"],
+    ["NYR04", "Nylon rod, 2 in, 4 ft", 6200, "GULF STATES POLYMERS"],
+    ["FRP04", "FRP wall panels, 4 ct", 8400, "GULF STATES POLYMERS"],
+    ["SGB10", "Sign blanks, 18x24, 10 ct", 4400, "PINEY WOODS SIGN SUPPLY"],
+    ["CPL10", "Coroplast, 4x8, 10 sheets", 9200, "PINEY WOODS SIGN SUPPLY"],
+    ["STD25", "Standoffs, 25 ct", 3400, "PINEY WOODS SIGN SUPPLY"],
+    ["VNL01", "Sign vinyl, 24 in x 50 yd", 9800, "PINEY WOODS SIGN SUPPLY"],
+    ["WSP20", "Wear strips, UHMW, 20 ct", 7400, "ATLAS MOLDED PARTS"],
+    ["GRD04", "Machine guards, 4 ct", 9600, "ATLAS MOLDED PARTS"],
+    ["BSH25", "Nylon bushings, 25 ct", 3800, "ATLAS MOLDED PARTS"],
+    ["OPD02", "Outrigger pads, 2 ct", 12400, "ATLAS MOLDED PARTS"],
+    ["CUT06", "Cutting boards, 18x24, 6 ct", 6900, "ATLAS MOLDED PARTS"],
+    ["SNZ04", "Sneeze guards, 4 ct", 10400, "ATLAS MOLDED PARTS"],
+    ["PRT02", "Partition panels, 2 ct", 15800, "ATLAS MOLDED PARTS"],
+  ],
+  // which goods each kind of customer buys: a sign maker never buys outrigger pads, a grill never buys nylon rod
+  lines: {
+    "sign maker": SIGN_STOCK, "graphics shop": SIGN_STOCK, "exhibit builder": [...SIGN_STOCK, "FRP04"],
+    "machine shop": SHOP_STOCK, "fabricator": SHOP_STOCK, "equipment builder": SHOP_STOCK,
+    "crane company": RIG_PARTS, "oilfield service": RIG_PARTS,
+    "restaurant": FOODSAFE, "food plant": FOODSAFE,
+    "general contractor": PANELS, "school district": PANELS,
+  },
+  cross: "STD25", crossWord: "standoffs", crossKinds: ["sign maker", "graphics shop", "exhibit builder"],
+  drop: "BSH25",
+  rebateSupplier: "GULF STATES POLYMERS",
+  planted: [
+    { name: "Broadway Sign Works", no: "C-1001", kind: "sign maker", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Graphics", no: "C-1002", kind: "graphics shop", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Azalea Machine Co", no: "C-1003", kind: "machine shop", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Lindale Fab Works", no: "C-1004", kind: "fabricator", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Kilgore Grill", no: "C-1005", kind: "restaurant", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Whitehouse ISD Maintenance", no: "C-1006", kind: "school district", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Longview Crane Service", no: "C-1007", kind: "crane company", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Pine Hill Builders", no: "C-1008", kind: "general contractor", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Chandler Trophy Shop", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Arp Sign Stand", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Tyler Sign Co", "sign maker"], ["Marshall Graphics", "graphics shop"], ["Kilgore Exhibits", "exhibit builder"],
+    ["Gilmer Machine Shop", "machine shop"], ["Mineola Sign Works", "sign maker"], ["Palestine Graphics", "graphics shop"],
+    ["Athens Fabrication", "fabricator"], ["Gladewater Signs", "sign maker"], ["Carthage Crane & Rigging", "crane company"],
+    ["Jacksonville Graphics", "graphics shop"], ["Troup Machine Works", "machine shop"], ["Overton Sign Co", "sign maker"],
+    ["Winnsboro Grill", "restaurant"], ["Quitman Graphics", "graphics shop"], ["Canton Display Co", "exhibit builder"],
+    ["Hawkins Oilfield Services", "oilfield service"], ["Big Sandy Signs", "sign maker"], ["Hallsville Equipment Co", "equipment builder"],
+    ["White Oak Graphics", "graphics shop"], ["Frankston ISD Maintenance", "school district"], ["Edgewood Sign Works", "sign maker"],
+    ["Grand Saline Food Co", "food plant"], ["Mount Pleasant Graphics", "graphics shop"], ["Pittsburg Builders", "general contractor"],
+    ["Daingerfield Machine", "machine shop"], ["Bullard Sign Co", "sign maker"], ["Van Fabricators", "fabricator"],
+    ["Hideaway Graphics", "graphics shop"], ["Lake Palestine Exhibits", "exhibit builder"], ["Rusk Builders", "general contractor"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Material Order Portal", monthly_usd: 220, does: "material orders", statement: "MATERIAL ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Lindale Fab Works", move: "A win-back note to Lindale Fab Works", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Lindale Fab Works", move: "A second note to Lindale Fab Works, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Tyler Sign Co", move: "Offer Tyler Sign Co the standoffs its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Azalea Machine Co", move: "A win-back note to Azalea Machine Co", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Broadway Sign Works", move: "A reorder reminder to Broadway Sign Works", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Marshall Graphics", move: "Reprice Marshall Graphics to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "08:00", type: "Delivery", account: "Joe's Graphics" },
+    { date: "2026-12-02", time: "08:30", type: "Delivery", account: "Broadway Sign Works" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Tyler Sign Co" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new acrylic color chart." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS };

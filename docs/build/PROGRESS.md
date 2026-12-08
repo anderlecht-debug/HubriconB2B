@@ -2,7 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Hagen says the suggestion on screen 3 (this pull request)
+2026-12-08 · demo · Plastics wholesalers and makers of plastic products are the twenty-first trade (this pull request)
+Plastics are next on the Texas list by count: 36 of the 2,247 leads on the list of 5 December, 23 under "plastic
+products" and 13 under "plastics". With the twenty before it, the demo is now told in its own trade to 1,868 of them.
+Larkin Plastics Supply (invented, Tyler) sells by line: acrylic, polycarbonate and PVC sheet, sign blanks, coroplast,
+standoffs and vinyl to sign makers, graphics shops and exhibit builders; HDPE, UHMW, nylon rod, wear strips, machine
+guards and bushings to machine shops, fabricators and equipment builders; outrigger pads and wear parts to crane and
+oilfield companies; cutting boards, sneeze guards and FRP and partition panels to restaurants, food plants, builders
+and schools. Broadway Sign Works slipping, Azalea Machine Co lapsed, three accounts on last year's prices, Pine Hill
+Builders paying late, and Joe's Graphics' ordering page suggesting the standoffs its neighbours buy. The first seed
+made PVC sheet the suggestion; the seed now gives Joe's Graphics coroplast, sign blanks, polycarbonate and PVC sheet.
+Verified: npm test; `--names` passes for plastics, with the suggestion and Repeat last order on the phone;
+docs/review/demo-plastics-*.png looked at.
+Next: commercial equipment, in order of lead count.
+
+2026-12-08 · demo · Hagen says the suggestion on screen 3 (#190)
 Screen 3's phone now shows "Places like yours also order ..." in every trade, but the line the presenter gives Hagen
 there only said Repeat last order. It ends now with "And see the box above the button: it offers each customer what
 places like theirs buy and they don't." That is the part of the ordering page that grows their sales, said where the
