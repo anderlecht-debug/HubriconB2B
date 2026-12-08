@@ -2,7 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · owner app · The moves wait on Home (this pull request)
+2026-12-07 · owner app · The third grade, and its fixes (this pull request)
+A third fresh grader, same brief: ten-second value 3, effort 4, fit 4, clarity 2, trust 3, phone 4, look 3. Trust fell
+because of #155: the moves on Home showed bare blue ranges, and a yes sends a note the owner never saw. Fixed here:
+- Each move (Home, The Calls and an account's page) says "I expect $X to $Y from it in the next 30 days." and shows the
+  note a yes sends, word for word, before the yes.
+- The button under the sentence is gone when the moves it counts are answered right under it.
+- Before the ordering page is on, its card leads Home; after, the moves do. Its preview fades at the screen's edge
+  instead of cutting a line in half, and the phone number no longer breaks.
+- The paste stills are tall enough to show the typed-up order again.
+Scores over the three rounds (value, effort, fit, clarity, trust, phone, look): 3 4 3 2 3 3 3, then 3 3 3 3 4 3 4,
+then 3 4 4 2 3 4 3. Clarity is held at 2 to 3 by the room names (Tapestry, Verdict, Audience, Wiring) and "Connect your
+LLM", which the master plan sets: all three graders named them first. They are Hagen's to change.
+Verified: npm test; Home, ready, paste, account and Calls stills retaken.
+
+2026-12-07 · owner app · The moves wait on Home (#155)
 Next on the second grader's list (fit and ten-second value, both 3): the first three moves that wait for a yes now
 sit on Home, each answered with Yes or No right there, as in The Calls, with "The other 2 in The Calls" under them.
 On the sample: the reorder reminder to Acme Foods, a cross-sell, and repricing Cedar Creek Café to current cost.

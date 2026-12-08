@@ -849,7 +849,7 @@ One more check for the still frame: the border, the title scroll, the crest, at 
 
 **Build it in two steps.** First build one still frame of Henderson Supply showing every state and one grey takeover root, at all three levels of detail, and save the screenshots for Hagen (section 3). Taste cannot be fully specified in words, so his look at the still frame comes before any animation. The motion is the final task.
 
-**The moves wait on Home (added 2026-12-07).** Under the sentence and its action, the first three moves that wait for a yes, each with Yes and No exactly as in The Calls, and a link to the rest. A grader found the stale prices, the late payers and the quiet accounts sat behind a button on the first open (`lib/owner_page.js` waitingMoves). The action under the sentence matches it: "See the 5 moves" when moves wait, "Open Acme Foods" when only an account is late, and the week's file otherwise.
+**The moves wait on Home (added 2026-12-07).** Under the sentence, the first three moves that wait for a yes, each with Yes and No exactly as in The Calls, and a link to the rest. A grader found the stale prices, the late payers and the quiet accounts sat behind a button on the first open (`lib/owner_page.js` waitingMoves). Each move says what its range is ("I expect $1,695 to $3,390 from it in the next 30 days.") and shows, before the yes, the note it sends, word for word as Hubris sends it, in the owner's name (`lib/notes.js` messageFor). When the sentence counts waiting moves, those moves are its action and no button leaves Home for them; when only an account is late, the action is "Open Acme Foods"; otherwise it is the week's file. While the ordering page is off, its card comes first; once it is on, the moves do.
 
 ### 10.3 The Calls
 
