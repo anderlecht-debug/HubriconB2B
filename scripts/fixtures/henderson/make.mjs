@@ -58,7 +58,7 @@ const PRODUCTS = [
   ["FLR50", "Flour, 50 lb bag", 2200, "BRAZOS MILLING"],
   ["RCE50", "Rice, 50 lb bag", 3600, "BRAZOS MILLING"],
   ["TOR12", "Flour tortillas, 12 in, 120 ct", 2900, "BRAZOS MILLING"],
-  ["TOM10", "Diced tomatoes, #10 can, 6 ct", 2700, "RIO GRANDE CANNING"],
+  ["TOM10", "Diced tomatoes, #10, 6 ct", 2700, "RIO GRANDE CANNING"],
   ["BEN10", "Black beans, #10 can, 6 ct", 2400, "RIO GRANDE CANNING"],
   ["SAL04", "Salsa, 1 gal, 4 ct", 3800, "RIO GRANDE CANNING"],
   ["CHE05", "Cheddar, 5 lb block, 4 ct", 5600, "HILL COUNTRY DAIRY"],
