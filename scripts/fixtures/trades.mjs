@@ -426,5 +426,74 @@ export const ELECTRICAL = {
   bookingNotes: { "Sales visit": "Bring the new LED fixture samples." },
 };
 
+/** Vandermeer Medical Supply of Lubbock: gloves, syringes, dressings and exam-room supplies, to clinics and pharmacies. */
+export const MEDICAL = {
+  trade: "medical", business: "Vandermeer Medical Supply", owner: "Teresa", city: "Lubbock", phone: "806-555-0100",
+  prefix: "MADE-UP-vandermeer-", seed: 20261213, address: "4400 Clovis Rd, Lubbock, TX 79415",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["GLM10", "Exam gloves, nitrile, M, 1,000", 4800, "PLAINS GLOVE CO"],
+    ["GLL10", "Exam gloves, nitrile, L, 1,000", 4800, "PLAINS GLOVE CO"],
+    ["MSK50", "Face masks, ear loop, 500 ct", 2600, "PLAINS GLOVE CO"],
+    ["GWN50", "Paper gowns, 50 ct", 3800, "PLAINS GLOVE CO"],
+    ["SYR03", "Syringes, 3 mL, Luer lock, 100", 1800, "MESA SYRINGE CO"],
+    ["NDL25", "Needles, 25 G x 1 in, 100 ct", 1200, "MESA SYRINGE CO"],
+    ["SHP20", "Sharps containers, 2 gal, 20", 5600, "MESA SYRINGE CO"],
+    ["GZE44", "Gauze sponges, 4x4, 2,000 ct", 3200, "LLANO DRESSINGS"],
+    ["BND12", "Adhesive bandages, 1x3, 1,200", 2200, "LLANO DRESSINGS"],
+    ["ELB04", "Elastic bandages, 4 in, 10 ct", 1600, "LLANO DRESSINGS"],
+    ["ALC40", "Alcohol prep pads, 4,000 ct", 2000, "LLANO DRESSINGS"],
+    ["TBL21", "Exam table paper, 21 in, 12", 4200, "SOUTH PLAINS PAPER"],
+    ["CUP04", "Specimen cups, 4 oz, 100 ct", 2400, "SOUTH PLAINS PAPER"],
+    ["TNG50", "Tongue depressors, 500 ct", 900, "SOUTH PLAINS PAPER"],
+    ["VIA13", "Rx vials, 13 dram, 320 ct", 3400, "WEST TEXAS RX SUPPLY"],
+    ["RXB10", "Rx bags, 1,000 ct", 2800, "WEST TEXAS RX SUPPLY"],
+    ["BPC05", "Blood pressure cuffs, 5 ct", 6800, "HUB CITY DIAGNOSTICS"],
+    ["WIP12", "Disinfecting wipes, 160 ct, 12", 7200, "HUB CITY DIAGNOSTICS"],
+  ],
+  cross: "SHP20", crossWord: "sharps containers", crossKinds: ["family practice", "urgent care", "clinic"],
+  drop: "GLM10",
+  rebateSupplier: "PLAINS GLOVE CO",
+  planted: [
+    { name: "Caprock Urgent Care", no: "C-1001", kind: "urgent care", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Idalou Clinic", no: "C-1002", kind: "clinic", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Ransom Canyon Dental", no: "C-1003", kind: "dental office", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Hub City Animal Hospital", no: "C-1004", kind: "vet clinic", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Slide Road Pediatrics", no: "C-1005", kind: "clinic", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Indiana Avenue Physical Therapy", no: "C-1006", kind: "physical therapy", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Kingsgate Pharmacy", no: "C-1007", kind: "pharmacy", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "South Plains Home Health", no: "C-1008", kind: "home health agency", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Depot District Tattoo", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Broadway Nail Studio", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Tech Terrace Family Practice", "family practice"], ["Slaton Road Urgent Care", "urgent care"], ["Erskine Street Clinic", "clinic"],
+    ["Canyon Lake Dental", "dental office"], ["Mackenzie Park Animal Clinic", "vet clinic"], ["Quaker Avenue Pharmacy", "pharmacy"],
+    ["Levelland Family Practice", "family practice"], ["82nd Street Urgent Care", "urgent care"], ["Milwaukee Avenue Clinic", "clinic"],
+    ["Shallowater Care Center", "nursing home"], ["Plainview Dental Group", "dental office"], ["Buffalo Springs Pharmacy", "pharmacy"],
+    ["Brownfield Family Practice", "family practice"], ["Frankford Urgent Care", "urgent care"], ["Lakeridge Clinic", "clinic"],
+    ["Lamesa Physical Therapy", "physical therapy"], ["Wolfforth Animal Clinic", "vet clinic"], ["Yellowhouse Care Center", "nursing home"],
+    ["Littlefield Family Practice", "family practice"], ["University Avenue Urgent Care", "urgent care"], ["Crosbyton Clinic", "clinic"],
+    ["Tahoka Dental", "dental office"], ["Abernathy Pharmacy", "pharmacy"], ["Hockley County Home Health", "home health agency"],
+    ["Ralls Family Practice", "family practice"], ["Muleshoe Clinic", "clinic"], ["Denver City Animal Clinic", "vet clinic"],
+    ["Morton Care Center", "nursing home"], ["New Deal Physical Therapy", "physical therapy"], ["Snyder Urgent Care", "urgent care"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Clinic Order Portal", monthly_usd: 275, does: "clinic ordering", statement: "CLINIC ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Hub City Animal Hospital", move: "A win-back note to Hub City Animal Hospital", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Hub City Animal Hospital", move: "A second note to Hub City Animal Hospital, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Tech Terrace Family Practice", move: "Offer Tech Terrace Family Practice the sharps containers its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Ransom Canyon Dental", move: "A win-back note to Ransom Canyon Dental", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Caprock Urgent Care", move: "A reorder reminder to Caprock Urgent Care", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Slaton Road Urgent Care", move: "Reprice Slaton Road Urgent Care to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Idalou Clinic" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Caprock Urgent Care" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Tech Terrace Family Practice" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new exam glove samples." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
-  electrical: ELECTRICAL };
+  electrical: ELECTRICAL, medical: MEDICAL };
