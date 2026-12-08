@@ -513,7 +513,7 @@ test("/offer, cut to its value stack: its own words cut by two thirds, one call 
   assert.deepEqual([...first.matchAll(/<span class="bc-t"><b>[^<]+<\/b><span>([^<]+)<\/span>/g)].map(([, s]) => s), ["Checked on 4–8 weeks of invoices.", "Checked on your next statement."]);
   // your part: four titles, no paragraphs (the fourth, the connector, since task 13); the trust band: three tiles, titles only
   const part = section(offer, "part");
-  assert.deepEqual([...part.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([, t]) => t), ["Send your invoices.", "Make the move, or say no.", "Read your Record.", "Connect your LLM."]);
+  assert.deepEqual([...part.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([, t]) => t), ["Send your invoices.", "Say yes or no.", "Read your Record.", "Ask from ChatGPT or Claude."]);
   assert.doesNotMatch(part, /<li[^>]*>[\s\S]*?<p>/, "no paragraph under a step");
   const trust = section(offer, "trust");
   assert.deepEqual([...trust.matchAll(/<a class="go-card trust-tile" href="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)<\/h3><\/a>/g)].map(([, h, t]) => `${t} ${h}`), ["The terms /terms#card-plan", "Your data /your-data", "Check a Record /verify"]);

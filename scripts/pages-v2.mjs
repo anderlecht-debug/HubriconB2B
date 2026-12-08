@@ -566,10 +566,10 @@ export function offerBlocks() {
     ] }),
     "offer-part": stepCards([
       { glyph: "file", time: "Each week", t: "Send your invoices." },
-      { glyph: "check", time: "Each call", t: "Make the move, or say no." },
+      { glyph: "check", time: "Each call", t: "Say yes or no." },
       { glyph: "seal", time: "After", t: "Read your Record." },
       // the connector, in the present tense since task 13 (docs/mcp/PLAN.md, "What can be said, and when")
-      { glyph: "terminal", time: "Optional", t: "Connect your LLM." },
+      { glyph: "terminal", time: "Optional", t: "Ask from ChatGPT or Claude." },
     ]),
     "offer-close": closeBlock("offer-close"),
   };

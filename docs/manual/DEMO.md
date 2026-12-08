@@ -126,7 +126,7 @@ every one yourself."*
 
 ### 7. Their AI
 
-![Screen 7: Connect your LLM](../review/demo-07-ai.png)
+![Screen 7: Ask from ChatGPT or Claude](../review/demo-07-ai.png)
 
 The fifth thing built. Say: *"And if you or your team use AI, plug it in. It can build anything you
 want on top of this."*
