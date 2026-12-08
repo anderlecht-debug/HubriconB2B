@@ -2,7 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Jewelry wholesalers are the twentieth trade (this pull request)
+2026-12-08 · demo · The demo's phone shows "Places like yours also order" in every trade (this pull request)
+The ordering page puts its one suggestion under the last order. On the demo's phone, a fixed window with Repeat last
+order pinned to its foot, the suggestion sat under the fade or behind the button in every trade, three-line orders
+included: measured in the browser, its top was below where the fade starts in all twenty. So the cross-sell, the
+"grow" part of the demo, was never seen. The demo's phone now shows the first three lines of the last order with
+"and N more" (an `orderScreen` option, `rows`; the real page still shows five), and pins the suggestion, without its
+price, on one row with Add just above the button, over a fade. `node scripts/demo-still.mjs --names` now also fails when the suggestion or the button is off the screen or the suggestion
+covers the order, with a long business name set on the phone; run against the old stylesheet it fails for food and
+metals, as it should. The buyer's page stays under its 24,000-byte budget (23,998).
+Verified: npm test; `--names` passes for all twenty trades; every trade's screen 3 retaken, building's and
+electronics' looked at.
+Next: say the suggestion on screen 3, then plastic products, in order of lead count.
+
+2026-12-08 · demo · Jewelry wholesalers are the twentieth trade (#187)
 Jewelry wholesalers are next on the Texas list by count: 23 of the 2,247 leads on the list of 5 December, all under
 "jewelry". With the nineteen before it, the demo is now told in its own trade to 1,832 of them. Ashby Jewelry Supply
 (invented, Fort Worth) sells by line: chains, sterling, watch bands and batteries, cleaner and gift boxes to jewelry

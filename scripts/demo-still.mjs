@@ -126,7 +126,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (![...document.fonts].some((f) => f.family.replace(/"/g, "") === "Inter" && f.status === "loaded")) return;
   qty.textContent = "10"; const cut = [];
   for (const n of ${JSON.stringify(names)}) { cell.textContent = n; if (cell.scrollWidth > cell.clientWidth) cut.push(n); }
-  document.body.dataset.cut = JSON.stringify(cut); });</script>`;
+  const at = (s) => document.querySelector(".dm-stage .dm-phone-screen " + s)?.getBoundingClientRect();
+  document.querySelector(".dm-stage .dm-phone-screen .or-biz").textContent = "Southwest Industrial & Oilfield Supply Company";
+  const screen = document.querySelector(".dm-stage .dm-phone-screen").getBoundingClientRect(), sug = at(".or-suggest"), go = at(".or-go"), first = at(".or-lines li");
+  const hidden = [];
+  if (!sug) hidden.push("there is no suggestion on the phone");
+  else if (sug.top < screen.top || sug.bottom > go.top) hidden.push("the suggestion is not wholly on the screen above Repeat last order");
+  else if (first.bottom > sug.top) hidden.push("the suggestion covers the last order");
+  if (go.bottom > screen.bottom) hidden.push("Repeat last order is below the screen");
+  document.body.dataset.cut = JSON.stringify(cut); document.body.dataset.hidden = JSON.stringify(hidden); });</script>`;
       const file = path.join(dir, `names-${t}.html`);
       writeFileSync(file, page(s.html, s).replace("</body>", `${measure}</body>`));
       const dom = execFileSync(exe, ["--headless=new", "--disable-gpu", `--window-size=${s.width},${s.height}`, "--force-device-scale-factor=1",
@@ -134,9 +142,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const found = dom.match(/data-cut="([^"]*)"/);
       if (!found) { console.error(`${t}: the phone didn't measure (no order line, or the fonts never loaded)`); cut++; continue; }
       const short = JSON.parse(found[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
+      const hidden = JSON.parse((dom.match(/data-hidden="([^"]*)"/)?.[1] ?? "[]").replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
       for (const n of short) console.log(`${t}: "${n}" is cut short on the phone`);
-      if (!short.length) console.log(`${t}: all ${names.length} names fit`);
-      cut += short.length;
+      for (const h of hidden) console.log(`${t}: ${h}`);
+      if (!short.length && !hidden.length) console.log(`${t}: all ${names.length} names fit, and the suggestion and Repeat last order show`);
+      cut += short.length + hidden.length;
     }
     process.exit(cut ? 1 : 0);
   }

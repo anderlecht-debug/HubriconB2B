@@ -81,7 +81,8 @@ six makers' samples say what they are ("an invented print shop", "an invented ma
 equipment maker", "an invented electronics maker", "an invented chemical maker", "an invented foundry"); the
 rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen, and
 `node scripts/demo-still.mjs --names` sets every sample product's name in the phone's order line beside a two-digit
-quantity and lists any the phone would cut short.
+quantity and lists any the phone would cut short, then, with a long business name on the phone, checks that "Places
+like yours also order ..." and Repeat last order are both on the screen and clear of the order above them.
 
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and
 **Open the presenter**. Those links bring the Meet's name and city, the figures from the file
@@ -157,7 +158,9 @@ Three answers make the screens after this one theirs:
 ![Screen 3: their ordering page, in a phone](../review/demo-03-foundation.png)
 
 On the left, the first thing built for them. On the right, their customers' ordering page in a
-phone, with their name on it. Under the phone, what they told you about today, then tomorrow. Say:
+phone, with their name on it: the first three lines of the last order and its total, then the one thing places like
+that customer also order, with Add, above Repeat last order. Under the phone, what they told you about today, then
+tomorrow. Say:
 *"First, your ordering page, already built with your name on it. Your customers open it and tap
 Repeat last order, and Maria never types an order again."*
 
