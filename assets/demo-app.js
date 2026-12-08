@@ -10,7 +10,10 @@
 // to the Forest), which also brings the figures of a file they dropped and saves the answers to the learning room;
 // or the address's (/demo?for=Trinity%20Produce%20Co.&first=Rosa&city=Plano); or what he types in the presenter.
 // With none, the sample's own name. The figures are the sample's unless their own file sent some.
+// Whose sample: their trade's (lib/trades.js), from the booked Meet's lead or the address's &trade=industrial;
+// Henderson Supply's when there is none.
 import { personalise } from "/lib/meet.js";
+import { TRADES, demoFile } from "/lib/trades.js";
 import { BEATS, answersOf, figuresFor, move, prospectOf, sayFor } from "/lib/demo.js";
 import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
 import { ownerPage } from "/lib/owner_page.js";
@@ -24,8 +27,9 @@ const KEY = `hubricon_demo_${MEET ?? "practice"}`;
 const calm = calmNow();
 const role = () => (location.hash === "#presenter" ? "presenter" : "stage");
 const fromAddress = prospectOf({ business: params.get("for") ?? "", first: params.get("first") ?? "", city: params.get("city") ?? "" });
+const TRADE = Object.hasOwn(TRADES, params.get("trade") ?? "") ? params.get("trade") : null;
 
-let sample = null;        // assets/demo-henderson.json
+let sample = null;        // the trade's sample screens (lib/trades.js demoFile)
 let meet = null;          // a booked Meet's prospect and figures, when the Forest answered
 let meetSay = "";         // why a booked Meet's own figures are not here, for the presenter
 let talk = null;          // { pos, startedAt, answers, who, saved }
@@ -207,11 +211,12 @@ async function start() {
   loadTalk();
   // a name in the address is the one this demo is for: kept with the talk, so a presenter opened without it agrees
   if (Object.keys(fromAddress).length) { talk.who = { ...talk.who, ...fromAddress }; share({ redraw: false }); }
-  const [screens, booked] = await Promise.all([
-    fetch("/assets/demo-henderson.json").then((r) => r.json()),
-    MEET ? forestApi(`?demo=${encodeURIComponent(MEET)}`) : Promise.resolve(null),
-  ]);
-  sample = screens;
+  // an address that names a prospect or a trade sets the trade, so one demo's never carries into the next
+  if (TRADE || Object.keys(fromAddress).length) { talk.trade = TRADE; share({ redraw: false }); }
+  // a booked Meet's lead names its trade; else the address's or the talk's; the trade's sample, else Henderson's
+  const booked = MEET ? await forestApi(`?demo=${encodeURIComponent(MEET)}`) : null;
+  const trade = (booked?.status === 200 ? booked.data.demo.trade : null) ?? talk.trade ?? null;
+  sample = await fetch(demoFile(trade)).then((r) => r.json());
   if (booked?.status === 200) meet = booked.data.demo;
   else if (MEET) {
     meetSay = booked?.status === 401 || booked?.status === 403
