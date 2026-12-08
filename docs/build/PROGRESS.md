@@ -2,7 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Concrete, stone, door, pallet and foam makers see the nearest sample (this pull request)
+2026-12-08 · first run · A slow payer's half day reads "about 59 days" (this pull request)
+The slow payer line takes the middle of an account's last six paid invoices, and the middle of six can fall on a half
+day. Sixteen of the thirty-four samples said "pays in 58.5 days on 30-day terms" on the demo's prices and payments
+screen, and the owner's Today reads the same line from lib/firstrun.js. Nobody says a half day. Whole days still read as
+they are ("pays in 57 days"); a half day now reads as about the next whole one ("pays in about 59 days"), as SPEC.md
+section 6 already words it for Northside Grill. Only the words change: the days, the money tied up and the rule are the
+same.
+Verified: npm test, with a test in lib/firstrun.test.mjs (Henderson's whole days read as they are; six invoices paid in
+58 and 59 days read "about 59 days"); the sixteen demo files rebuilt, and their docs/review/demo-*-05-defense.png taken
+again and looked at.
+Next: aircraft parts and wood products makers, in order of lead count.
+
+2026-12-08 · demo · Concrete, stone, door, pallet and foam makers see the nearest sample (#208)
 Nineteen leads on the Texas list of 5 December make goods whose buyers an existing sample already sells to, and were
 shown Henderson Supply's food. Makers of wood windows and doors (2, NAICS 321911), ready-mix concrete (5, 327320),
 concrete products (2, 327390) and cut stone (3, 327991) sell to builders and contractors, as Whitcombe Building Supply
