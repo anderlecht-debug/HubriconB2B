@@ -431,7 +431,7 @@ their name, the Record and their AI. Then comes their morning once it runs, then
 money back. No figure is added up. The prospect's
 name is on every screen and a "SAMPLE DATA" tag is always visible. The sample is in their own
 trade: an industrial, building, janitorial, metals, packaging, electrical, medical, oil and lube or electronics
-supplier sees an invented one's customers and products
+supplier, or a print and sign shop, sees an invented one's customers and products
 (a Meet booked on the Caller opens in it by itself; otherwise add `&trade=` and the trade to the address;
 `DEMO.md`, section 1), anyone else Henderson Supply's. Press P for the presenter,
 the window only you see: the step, the minutes left, the line to say and the fields to type

@@ -634,5 +634,75 @@ export const ELECTRONICS = {
   bookingNotes: { "Sales visit": "Bring the new PoE camera kit." },
 };
 
+/** Hollister Print & Sign of Waco, a maker: printing, signs and shirts, to real estate offices, churches and restaurants. */
+export const PRINTING = {
+  trade: "printing", business: "Hollister Print & Sign", owner: "Marcy", city: "Waco", phone: "254-555-0100", is: "print shop",
+  prefix: "MADE-UP-hollister-", seed: 20261216, address: "1800 Franklin Ave, Waco, TX 76701",
+  // [code, name, what it costs the shop to make in cents in 2025, the stock's supplier]
+  products: [
+    ["BCD05", "Business cards, 500 ct", 1800, "GULF STATES PAPER"],
+    ["LTH05", "Letterhead, 500 sheets", 4200, "GULF STATES PAPER"],
+    ["ENV05", "Envelopes, #10, 500 ct", 3600, "GULF STATES PAPER"],
+    ["NCR02", "NCR forms, 2-part, 500 sets", 6400, "GULF STATES PAPER"],
+    ["FLY10", "Flyers, 8.5x11, 1,000 ct", 4800, "GULF STATES PAPER"],
+    ["BRC05", "Brochures, tri-fold, 500", 6800, "GULF STATES PAPER"],
+    ["PST10", "Postcards, 4x6, 1,000 ct", 3000, "GULF STATES PAPER"],
+    ["MNU50", "Menus, laminated, 50 ct", 5200, "TRINITY LABEL STOCK"],
+    ["DRH10", "Door hangers, 1,000 ct", 5600, "TRINITY LABEL STOCK"],
+    ["LBL10", "Labels, 2x3 in, 1,000 roll", 3200, "TRINITY LABEL STOCK"],
+    ["BAN36", "Vinyl banner, 3x6 ft", 3800, "LONE STAR SIGN SUPPLY"],
+    ["YSG10", "Yard signs, 18x24, 10 ct", 2400, "LONE STAR SIGN SUPPLY"],
+    ["MAG02", "Vehicle magnets, 12x24, 2", 3000, "LONE STAR SIGN SUPPLY"],
+    ["DCL25", "Vinyl decals, 25 ct", 2000, "LONE STAR SIGN SUPPLY"],
+    ["AFR01", "A-frame sign, 24x36", 7600, "LONE STAR SIGN SUPPLY"],
+    ["TSH24", "T-shirts, printed, 24 ct", 9600, "BRAZOS BLANKS"],
+    ["PLO12", "Polos, embroidered, 12 ct", 11400, "BRAZOS BLANKS"],
+    ["CAP12", "Caps, embroidered, 12 ct", 7200, "BRAZOS BLANKS"],
+  ],
+  cross: "YSG10", crossWord: "yard signs", crossKinds: ["real estate office", "realty group", "title company"],
+  drop: "BCD05",
+  rebateSupplier: "GULF STATES PAPER",
+  planted: [
+    { name: "Brazos Realty Group", no: "C-1001", kind: "realty group", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Realty", no: "C-1002", kind: "real estate office", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Cameron Park Church", no: "C-1003", kind: "church", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Bellmead Auto Group", no: "C-1004", kind: "car dealer", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Hewitt Dental Group", no: "C-1005", kind: "dental office", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Midway Booster Club", no: "C-1006", kind: "booster club", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Elm Avenue Smokehouse", no: "C-1007", kind: "restaurant", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Woodway Homeowners Association", no: "C-1008", kind: "homeowners association", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Austin Avenue Barber", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Dutton Street Florist", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Heart of Texas Realty", "real estate office"], ["Bosque River Title", "title company"], ["Lake Shore Realty Group", "realty group"],
+    ["Lacy Lakeview Cafe", "restaurant"], ["China Spring Church", "church"], ["Lorena Family Dentistry", "dental office"],
+    ["McGregor Realty", "real estate office"], ["Riverside Title Co", "title company"], ["Ridgewood Realty Group", "realty group"],
+    ["Speegleville Smokehouse", "restaurant"], ["Mart Auto Sales", "car dealer"], ["Sanger Avenue Clinic", "clinic"],
+    ["Hewitt Realty", "real estate office"], ["Central Texas Title", "title company"], ["Woodway Realty Group", "realty group"],
+    ["Elm Mott Taqueria", "restaurant"], ["Robinson Auto Plaza", "car dealer"], ["Crawford Booster Club", "booster club"],
+    ["Lorena Realty", "real estate office"], ["Hillsboro Title", "title company"], ["Gholson Realty Group", "realty group"],
+    ["Moody Barbecue Co", "restaurant"], ["Axtell Community Church", "church"], ["Riesel Insurance Agency", "insurance agency"],
+    ["Valley Mills Realty", "real estate office"], ["Brazos Valley Title", "title company"], ["Bruceville Realty Group", "realty group"],
+    ["Riverbend Grill", "restaurant"], ["Mosheim Insurance", "insurance agency"], ["Golinda Motors", "car dealer"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Web-to-Print Storefront", monthly_usd: 299, does: "customer ordering", statement: "WEB-TO-PRINT STOREFRONT SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Bellmead Auto Group", move: "A win-back note to Bellmead Auto Group", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Bellmead Auto Group", move: "A second note to Bellmead Auto Group, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Heart of Texas Realty", move: "Offer Heart of Texas Realty the yard signs its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Cameron Park Church", move: "A win-back note to Cameron Park Church", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Brazos Realty Group", move: "A reorder reminder to Brazos Realty Group", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Bosque River Title", move: "Reprice Bosque River Title to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Realty" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Brazos Realty Group" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Heart of Texas Realty" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new yard sign and rider samples." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
-  electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS };
+  electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
+  printing: PRINTING };
