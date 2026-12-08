@@ -36,6 +36,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A trailer builder, in the spring. Went to a mill depot.", how: "Calls, and cut lists by email.", tool: "Quote Portal", toolMonthly: "275", who: "Ruben" } },
   packaging: { who: { business: "Delacroix Packaging Co.", first: "Andre", city: "Baytown" },
     said: { ...SAID, lost: "A bakery, back in June. Found a cheaper box guy.", how: "Emails and phone orders, typed in by hand.", tool: "Packaging Portal", toolMonthly: "225", who: "Keisha" } },
+  electrical: { who: { business: "Kessler Electrical Supply", first: "Dave", city: "San Marcos" },
+    said: { ...SAID, lost: "An electrician, in the summer. Never called to say why.", how: "Calls to the counter, and texts to my guys.", tool: "Job Order Portal", toolMonthly: "295", who: "Lupe" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

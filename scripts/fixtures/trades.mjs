@@ -357,4 +357,74 @@ export const PACKAGING = {
   bookingNotes: { "Sales visit": "Bring the custom-printed box samples." },
 };
 
-export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING };
+/** Lindqvist Electric Supply of Austin: wire, conduit, breakers, boxes and lighting, to electricians and builders. */
+export const ELECTRICAL = {
+  trade: "electrical", business: "Lindqvist Electric Supply", owner: "Brent", city: "Austin", phone: "512-555-0100",
+  prefix: "MADE-UP-lindqvist-", seed: 20261212, address: "6500 Burleson Rd, Austin, TX 78744",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["THN12", "THHN wire, 12 AWG, 500 ft", 6800, "PERMIAN WIRE & CABLE"],
+    ["THN10", "THHN wire, 10 AWG, 500 ft", 9800, "PERMIAN WIRE & CABLE"],
+    ["ROM14", "NM-B cable, 14/2, 250 ft", 7400, "PERMIAN WIRE & CABLE"],
+    ["EMT34", "EMT conduit, 3/4 in, 10 ct", 5600, "GULF CONDUIT CO"],
+    ["CPL50", "EMT couplings, 3/4 in, 50", 2400, "GULF CONDUIT CO"],
+    ["PVC10", "PVC conduit, 1 in, 10 ct", 4200, "GULF CONDUIT CO"],
+    ["BRK20", "Breakers, 20 A, 1-pole, 10", 6400, "LONE STAR BREAKERS"],
+    ["GFI10", "GFCI outlets, 20 A, 10 ct", 9000, "LONE STAR BREAKERS"],
+    ["PNL40", "Load center, 200 A, 40 sp", 11200, "LONE STAR BREAKERS"],
+    ["LED04", "LED troffers, 2x4, 4 ct", 10800, "HILL COUNTRY LIGHTING"],
+    ["CAN12", "LED can lights, 6 in, 12", 8400, "HILL COUNTRY LIGHTING"],
+    ["LMP24", "LED lamps, A19, 24 ct", 3600, "HILL COUNTRY LIGHTING"],
+    ["BOX50", "Outlet boxes, 1-gang, 50", 3000, "BRAZOS BOXES & FITTINGS"],
+    ["CVR25", "Cover plates, 1-gang, 25", 1800, "BRAZOS BOXES & FITTINGS"],
+    ["STR10", "Strut channel, 10 ft, 10", 6200, "BRAZOS BOXES & FITTINGS"],
+    ["TAP10", "Electrical tape, 10 rolls", 1500, "TEXAS TOOL & TAPE"],
+    ["WNT05", "Wire nuts, 100 ct, 5 bags", 2000, "TEXAS TOOL & TAPE"],
+    ["ZIP10", "Cable ties, 8 in, 1,000", 2200, "TEXAS TOOL & TAPE"],
+  ],
+  cross: "GFI10", crossWord: "GFCI outlets", crossKinds: ["electrical contractor", "electrician", "electrical service company"],
+  drop: "TAP10",
+  rebateSupplier: "PERMIAN WIRE & CABLE",
+  planted: [
+    { name: "Capital City Electric", no: "C-1001", kind: "electrical contractor", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Electric", no: "C-1002", kind: "electrician", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Barton Creek Homes", no: "C-1003", kind: "home builder", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Riverside Sign Co", no: "C-1004", kind: "sign shop", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Southpark Electrical Services", no: "C-1005", kind: "electrical service company", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Mopac Data & Power", no: "C-1006", kind: "low-voltage contractor", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Pflugerville Plant Services", no: "C-1007", kind: "plant", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Northcross Property Group", no: "C-1008", kind: "property manager", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Zilker Handyman", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Westlake Pool Service", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Brightline Electric", "electrical contractor"], ["Spark Electric Co", "electrician"], ["Hill Country Power Services", "electrical service company"],
+    ["Onion Creek Homes", "home builder"], ["Congress Ave Signs", "sign shop"], ["Del Valle Plant Services", "plant"],
+    ["Live Wire Electric", "electrical contractor"], ["Circuit Pro Electric", "electrician"], ["Pecan Street Power", "electrical service company"],
+    ["Mueller Builders", "home builder"], ["Barton Springs Low Voltage", "low-voltage contractor"], ["Round Rock Facilities", "property manager"],
+    ["Volt Brothers Electric", "electrical contractor"], ["Ampere Electric", "electrician"], ["Lakeway Electrical Services", "electrical service company"],
+    ["Cedar Park Homes", "home builder"], ["Riverside Low Voltage", "low-voltage contractor"], ["Highland Electric Co", "electrical contractor"],
+    ["Mesa Electric", "electrician"], ["Domain Power Services", "electrical service company"], ["Buda Plant Services", "plant"],
+    ["Kyle Builders", "home builder"], ["Crestview Electric", "electrical contractor"], ["Hot Wire Electric", "electrician"],
+    ["Travis Heights Power", "electrical service company"], ["Leander Sign Works", "sign shop"], ["Georgetown Electrical", "electrical contractor"],
+    ["Bee Cave Electric", "electrician"], ["Hutto Power Services", "electrical service company"], ["Manor Facilities Group", "property manager"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Job Order Portal", monthly_usd: 295, does: "contractor ordering", statement: "JOB ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Riverside Sign Co", move: "A win-back note to Riverside Sign Co", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Riverside Sign Co", move: "A second note to Riverside Sign Co, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Brightline Electric", move: "Offer Brightline Electric the GFCI outlets its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Barton Creek Homes", move: "A win-back note to Barton Creek Homes", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Capital City Electric", move: "A reorder reminder to Capital City Electric", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Hill Country Power Services", move: "Reprice Hill Country Power Services to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Electric" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Capital City Electric" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Live Wire Electric" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new LED fixture samples." },
+};
+
+export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
+  electrical: ELECTRICAL };
