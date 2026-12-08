@@ -19,6 +19,124 @@ hubricon.com/demo?for=Trinity Produce Co.&first=Rosa&city=Plano
 Or open plain hubricon.com/demo and type their business, first name and city into the
 presenter (below). The name appears on the shared screen as you type it.
 
+**Their trade.** The sample is told in the prospect's own trade, so an industrial supplier sees
+bearings, hose and welding wire going to fabricators and machine shops, not fryer oil going to
+restaurants. A Meet you book on the Caller opens in the lead's trade by itself: the booked panel
+says whose sample it is ("Halvorsen Industrial Supply's sample screens, in their trade"). For
+plain hubricon.com/demo, add the trade to the address: `&trade=industrial` for an industrial
+supplier, `&trade=building` for a lumber, building materials, roofing, hardware, plumbing or HVAC
+supplier or a maker of concrete, cut stone or wood windows and doors, `&trade=janitorial` for a janitorial, cleaning chemicals or restaurant equipment supplier,
+`&trade=metals` for a steel or metals supplier, `&trade=packaging` for a paper and packaging supplier or a pallet maker,
+`&trade=electrical` for an electrical supplier, `&trade=medical` for a medical or pharmacy supplier,
+`&trade=petroleum` for an oil, lube or fuel supplier, `&trade=electronics` for an electronics or computer
+equipment supplier, `&trade=printing` for a print, sign or screen-print shop, `&trade=fabrication` for a machine,
+fabrication or sheet metal shop, `&trade=machinery` for a maker of machinery, pumps or oilfield equipment,
+`&trade=controls` for a maker of electronics, control panels or electrical equipment,
+`&trade=auto` for an auto parts or tire supplier, `&trade=sporting` for a sporting goods supplier,
+`&trade=chemicals` for a maker of chemical products, `&trade=furnishings` for a home furnishings or furniture supplier or a furniture maker,
+`&trade=castings` for a foundry or other maker of metal castings and mill products,
+`&trade=jewelry` for a jewelry wholesaler,
+`&trade=plastics` for a plastics wholesaler or a maker of plastic, foam or rubber products,
+`&trade=commercial` for a wholesaler of restaurant equipment and store fixtures,
+`&trade=flowers` for a flower wholesaler,
+`&trade=marine` for a marine supply house or other wholesaler of transportation equipment,
+`&trade=construction` for a construction equipment dealer or parts house,
+`&trade=apparel` for an apparel wholesaler or an apparel accessories maker,
+`&trade=foodmakers` for a food maker (a coffee roaster, bakery, spice blender, sauce, snack or candy maker),
+`&trade=office` for an office supplies or office equipment dealer,
+`&trade=beverage` for a beer, wine or spirits distributor, winery, brewery or distillery,
+`&trade=valves` for a maker of industrial valves, pipe fittings or bolts and fasteners,
+`&trade=appliances` for an appliance or appliance parts wholesaler,
+`&trade=ironworks` for a maker of ornamental ironwork, metal doors and windows or metal buildings,
+`&trade=labsupply` for a professional equipment wholesaler, such as a lab and field supplier,
+`&trade=toys` for a toy and hobby wholesaler:
+
+```
+hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
+```
+
+Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
+Today there are thirty-four, each invented like Henderson: `food` (Henderson Supply), `industrial`
+(Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
+`building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
+remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
+mops to cleaning crews, schools, hotels and apartment complexes), `metals` (Ostrander Metals: steel
+bar, tube, plate and sheet, aluminum and stainless to fabricators, welding shops and trailer builders)
+`packaging` (Thibodeaux Paper & Packaging: boxes, stretch film, tape and foodservice disposables to
+warehouses, fulfillment centers, bakeries and restaurants), `electrical` (Lindqvist Electric Supply:
+wire, conduit, breakers, boxes and lighting to electricians, builders, sign shops and plants), `medical`
+(Vandermeer Medical Supply: gloves, syringes, dressings and exam-room supplies to clinics, urgent cares,
+dentists, vets, pharmacies and nursing homes), `petroleum` (Whitlock Oil & Lube: motor and diesel oil,
+grease, DEF, coolant and shop supplies to trucking fleets, oilfield services, auto shops and farms),
+`electronics` (Kittredge Electronics Supply: cable, connectors, network gear, cameras and power to network,
+security and low-voltage installers, AV integrators, schools, churches and offices), `printing`
+(Hollister Print & Sign, a maker: cards, forms, banners, yard signs and printed shirts to real estate offices,
+title companies, churches, restaurants and car dealers), `fabrication` (Dunleavy Machine & Fab, a maker:
+bushings, shafts, brackets, wear plates, guards and coating by the run to pump companies, well servicers,
+oilfield services, plants and trailer builders), `machinery` (Ekstrom Pump & Machine, a maker: its pumps'
+and machines' seal kits, plungers, rebuild kits, screens and bearings to pipeline, saltwater disposal and
+pressure pumping companies, quarries, gins and feed mills), `controls` (Prewitt Electronics Co, a maker:
+wire harnesses, control panels, board assemblies and power supplies to equipment, machine and skid builders,
+sign companies, HVAC contractors and water utilities), `auto` (Prochazka Auto Parts: brake pads, filters,
+batteries, belts and fluids to repair, brake, transmission and body shops, tire shops, quick lubes and fleets),
+`sporting` (Tolliver Sporting Goods: fishing tackle, team balls, hunting and golf goods to bait and tackle
+shops, marinas, school athletic departments, outfitters, feed stores and pro shops), `chemicals` (Brannock
+Chemical Co, a maker that sells by line: wash soaps to car, truck and fleet washes, water treatment to cooling
+tower and boiler services and utility districts, shop chemicals to machine shops, and both of the last to plants;
+a profile's `lines` keeps each kind of customer to its own), `furnishings` (Ybarra Home Furnishings, by line:
+blinds and make-ready goods to apartment communities, property managers and housing authorities, linens to hotels
+and senior living, rugs, lamps and casegoods to furniture stores and designers), `castings` (Kubiak Foundry Co,
+a foundry, by line: pump, valve and compressor castings to their makers, counterweights, wear castings and hubs to
+oilfield, farm and trailer makers, manhole frames and grates to public works, utility and site contractors),
+`jewelry` (Ashby Jewelry Supply, by line: chains, sterling, watch parts and gift boxes to jewelry stores and pawn
+shops, watch batteries, bands and findings to watch repair shops, fashion jewelry and displays to boutiques, gift
+shops and western wear stores, findings and charms to bead shops), `plastics` (Larkin Plastics Supply, by line:
+acrylic, polycarbonate and PVC sheet, sign blanks, coroplast, standoffs and vinyl to sign makers, graphics shops and
+exhibit builders, HDPE, UHMW, nylon rod, wear strips, guards and bushings to machine shops, fabricators and equipment
+builders, outrigger pads and wear parts to crane and oilfield companies, cutting boards, sneeze guards and FRP and
+partition panels to restaurants, food plants, builders and schools), `commercial` (Rivas Kitchen & Store Supply:
+foil pans, pan liners, filters, thermometers and kitchen parts to restaurants, grills, taquerias and diners,
+smallwares to coffee shops, bakeries and school and hospital kitchens, peg hooks, shelving, labels and baskets to
+corner stores and grocers), `flowers` (Talley Floral Wholesale: roses, carnations, mums, lilies, greens, foam,
+vases, ribbon and cards to florists, flowers and sleeves to grocery floral departments, flowers and vases to event
+planners and wedding venues, plants and nursery stock to garden centers), `marine` (Kessler Marine Supply:
+zincs, oil, filters, impellers, pumps and batteries to boatyards, boat repair shops and marine mechanics, paint and
+epoxy to boat builders and shipyards, oil, filters, line and safety gear to tug operators, shrimpers, marinas and
+charter captains), `construction` (Holloway Equipment Parts: bucket teeth, cutting edges, pins, filters, hose and
+grease to excavation, site prep and utility contractors, filters and edges to pavers, filters, couplers, tires and
+lights to rental yards, wear parts to quarries, and parts to landscapers and county road departments), `apparel`
+(Castellano Apparel Wholesale: dresses, knit tops, jeans, leggings and cardigans to boutiques, clothing stores and
+dress shops, pearl snap shirts, belts and buckles to western wear stores, blank tees, hoodies and caps to screen
+printers and embroidery shops, work shirts and scrubs to uniform shops, and tees and hoodies to school spirit shops),
+`foodmakers` (Ocampo Foods: brisket rub, buns, Texas toast and sauces to barbecue joints, smokehouses and meat
+markets, coffee, cold brew, kolaches and pan dulce to coffee houses, seasonings, chips and hot sauce to taquerias, and
+coffee, rubs, sauces and pralines to grocers, caterers, gift shops and office coffee rooms), `office` (Whitfield
+Office Products: copy paper, folders, toner and shredder bags to law firms, accountants and insurance agencies, labels
+to dental offices, color toner and ink to churches, schools and real estate offices, and folders and binders to title
+companies), `beverage` (Vogel Beverage Co: kegs, cans, spirits and mixers to bars, icehouses and dance halls, wine and
+spirits to liquor stores, cans and box wine to corner stores and grocers, wine and margarita mix to restaurants, wine
+and kegs to event venues, and cans and spirits to golf clubs), `valves` (Rasmussen Valve & Fitting: valves, flanges,
+studs, gaskets and repair kits to pipeline, saltwater disposal and pressure pumping companies, needle and plug valves,
+hammer unions and nipples to well service and pump companies, butterfly and gate valves to water utilities, and its
+range to plants, refineries and supply houses), `appliances` (Lindgren Appliance Supply: ranges, refrigerators,
+dishwashers and make-ready parts to apartment communities and property managers, kitchen packages to builders and
+remodelers, parts to repair shops, appliances to stores, and washers, dryers and parts to laundromats), `ironworks`
+(Brandt Iron Works: gate panels, pickets, posts, caps, hinges and latches to fence companies, gate installers and ranch
+supply stores, handrails, security doors and window guards to builders and remodelers, hollow metal doors and frames to
+contractors, gates and roof panels to ranches, and carport kits, panels, purlins and trim to carport dealers),
+`labsupply` (Stroud Lab & Field Supply: pipette tips, sample bottles, glassware and gloves to environmental, water and
+testing labs, glassware, slides and goggles to school science rooms, bottles and buffers to water utilities, lath,
+paint and flagging to land surveyors, and evidence bags and tape to police) and `toys` (Saenz Toy & Hobby: plush,
+blocks, puzzles, games and science kits to toy stores, model kits, paints and glue to hobby shops, card and board games
+to game stores, sand buckets and kites to souvenir shops, puzzles and crayons to bookstores, checkout toys to
+pharmacies, and prize-box toys and stickers to children's dentists). The
+six makers' samples say what they are ("an invented print shop", "an invented machine shop", "an invented
+equipment maker", "an invented electronics maker", "an invented chemical maker", "an invented foundry"); the
+rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen, and
+`node scripts/demo-still.mjs --names` sets every sample product's name in the phone's order line beside a two-digit
+quantity and lists any the phone would cut short, then, with a long business name on the phone, checks that "Places
+like yours also order ..." and Repeat last order are both on the screen and clear of the order above them.
+
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and
 **Open the presenter**. Those links bring the Meet's name and city, the figures from the file
 they dropped on their link, if they dropped one, and a **Save the answers** button. They work
@@ -93,9 +211,12 @@ Three answers make the screens after this one theirs:
 ![Screen 3: their ordering page, in a phone](../review/demo-03-foundation.png)
 
 On the left, the first thing built for them. On the right, their customers' ordering page in a
-phone, with their name on it. Under the phone, what they told you about today, then tomorrow. Say:
+phone, with their name on it: the first three lines of the last order and its total, then the one thing places like
+that customer also order, with Add, above Repeat last order. Under the phone, what they told you about today, then
+tomorrow. Say:
 *"First, your ordering page, already built with your name on it. Your customers open it and tap
-Repeat last order, and Maria never types an order again."*
+Repeat last order, and Maria never types an order again. And see the box above the button: it offers each
+customer what places like theirs buy and they don't."*
 
 ### 4. The win-back notes
 
@@ -210,7 +331,7 @@ quotes. Keep the words in braces: the demo fills them in.
 | `{tool}` `{toolCost}` `{who}` `{hours}` | What they said in discovery: "Fresho", "$499", "Maria", "three hours" |
 | `{account}` | The account that's slipping, in the file: "Acme Foods" |
 | `{priced}` `{late}` | The account on last year's prices, and the one paying late |
-| `{source}` | Whose file: "the file you sent", or "the sample, an invented distributor" |
+| `{source}` | Whose file: "the file you sent", or "the sample, an invented distributor" (a maker's sample says what it is) |
 | `{fee}` `{days}` `{lastDay}` | "$1,000", "30", "75" |
 
 A line with a second version (`missing:`) uses it when something it names isn't there yet, for

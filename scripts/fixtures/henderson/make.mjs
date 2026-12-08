@@ -13,8 +13,13 @@
  * reminder service already taken over, order entry by hand, six sealed calls and three bookings) and writes those answers, worked out from
  * the files it wrote, to golden.json. No expected figure is typed into a test.
  *
- *   build()  -> { files: { name: text }, golden }   (pure: the same every time)
- *   run as a script, writes the files beside this one.
+ * The same story can be told in another trade (Hagen, 2026-12-07: Hubris "trained for them and built for them"):
+ * a profile names the business, its products and suppliers, its customers and their kinds, and the one product
+ * the healthy buyer never takes that its neighbours do. FOOD is Henderson's and the default; the others are in
+ * scripts/fixtures/trades.mjs. Each is an invented example in the same way.
+ *
+ *   build(profile = FOOD)  -> { files: { name: text }, golden }   (pure: the same every time)
+ *   run as a script, writes Henderson's files beside this one.
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -53,7 +58,7 @@ const PRODUCTS = [
   ["FLR50", "Flour, 50 lb bag", 2200, "BRAZOS MILLING"],
   ["RCE50", "Rice, 50 lb bag", 3600, "BRAZOS MILLING"],
   ["TOR12", "Flour tortillas, 12 in, 120 ct", 2900, "BRAZOS MILLING"],
-  ["TOM10", "Diced tomatoes, #10 can, 6 ct", 2700, "RIO GRANDE CANNING"],
+  ["TOM10", "Diced tomatoes, #10, 6 ct", 2700, "RIO GRANDE CANNING"],
   ["BEN10", "Black beans, #10 can, 6 ct", 2400, "RIO GRANDE CANNING"],
   ["SAL04", "Salsa, 1 gal, 4 ct", 3800, "RIO GRANDE CANNING"],
   ["CHE05", "Cheddar, 5 lb block, 4 ct", 5600, "HILL COUNTRY DAIRY"],
@@ -70,20 +75,16 @@ const MARKUP = 1.3;
 const COST_RISE_DAY = "2026-03-01"; // every supplier's costs rose 6%
 const REPRICE_DAY = "2026-03-16"; // Henderson moved its accounts to the new prices, except three
 const OIL_RISE_DAY = "2026-11-02"; // the fryer oil supplier: another 6%, the creep to find
-const costOn = (code, date) => {
-  const base = PRODUCTS.find((p) => p[0] === code)[2];
-  let c = date >= COST_RISE_DAY ? Math.round(base * 1.06) : base;
-  if (code === "FRY35" && date >= OIL_RISE_DAY) c = Math.round(c * 1.06);
-  return c;
-};
 const priceFrom = (cost) => Math.round((cost * MARKUP) / 5) * 5;
 
 // ----------------------------------------------------------------- accounts --
 // The planted accounts first, then the healthy ones. gap: days between orders; size: dollars an
 // order; drive: minutes from the warehouse; pay: days from invoice to payment (median)
+// The healthy buyer (steady: its days never wobble) is the one whose ordering page the demo shows; it never takes
+// the cross-sell product (noCross) its neighbours buy.
 const PLANTED = [
   { name: "Acme Foods", no: "C-1001", kind: "restaurant group", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
-  { name: "Joe's Diner", no: "C-1002", kind: "diner", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noOil: true },
+  { name: "Joe's Diner", no: "C-1002", kind: "diner", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
   { name: "Blue Door Catering", no: "C-1003", kind: "caterer", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
   { name: "Marigold Café", no: "C-1004", kind: "café", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
   { name: "Pecan Street Kitchen", no: "C-1005", kind: "restaurant", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
@@ -103,27 +104,68 @@ const HEALTHY_NAMES = [
 ];
 const KINDS = ["restaurant", "café", "grill", "deli", "caterer", "diner", "taqueria", "school cafeteria"];
 
-export function build() {
-  const r = rng(20261130);
-  const pickN = (xs, n) => { const a = [...xs]; const out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out; };
+/** Henderson Supply: the food distributor, the default profile. */
+export const FOOD = {
+  trade: "food", business: "Henderson Supply", owner: "Dale", city: "Dallas", phone: "214-555-0100", prefix: PREFIX, seed: 20261130,
+  address: "1200 Commerce St, Dallas, TX 75202",
+  products: PRODUCTS,
+  // the product the healthy buyer never takes and its neighbours do; its supplier is the one whose price creeps
+  cross: "FRY35", crossWord: "fryer oil", crossKinds: ["restaurant", "diner", "grill", "taqueria", "restaurant group"],
+  drop: "FLR50", // the one cheap thing a small drop buys
+  rebateSupplier: "GULF COAST POULTRY",
+  planted: PLANTED,
+  healthy: HEALTHY_NAMES.map((name, i) => ({ name, kind: KINDS[i % KINDS.length] })),
+  tool: { name: "Fresho", monthly_usd: 499, does: "buyer ordering", statement: "FRESHO PTY LTD SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Marigold Café", move: "A win-back note to Marigold Café", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Marigold Café", move: "A second note to Marigold Café, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Elm Fork Barbecue", move: "Offer Elm Fork Barbecue the fryer oil its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Blue Door Catering", move: "A win-back note to Blue Door Catering", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Acme Foods", move: "A reorder reminder to Acme Foods", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Knox Street Café", move: "Reprice Knox Street Café to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Diner" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Acme Foods" },
+    { date: "2026-12-03", time: "10:00", type: "Tasting", account: "Bishop Arts Bistro" },
+  ],
+  bookingNotes: { Tasting: "Bring the spring menu samples." },
+};
 
-  const accounts = PLANTED.map((a) => ({ ...a }));
-  HEALTHY_NAMES.forEach((name, i) => {
+export function build(P = FOOD) {
+  const r = rng(P.seed);
+  const pickN = (xs, n) => { const a = [...xs]; const out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out; };
+  const PRODUCTS = P.products, CROSS = P.cross;
+  const productOf = (code) => PRODUCTS.find((p) => p[0] === code);
+  const costOn = (code, date) => {
+    const base = productOf(code)[2];
+    let c = date >= COST_RISE_DAY ? Math.round(base * 1.06) : base;
+    if (code === CROSS && date >= OIL_RISE_DAY) c = Math.round(c * 1.06);
+    return c;
+  };
+  const role = (plant) => P.planted.filter((a) => a.plant === plant).map((a) => a.name);
+  const [SLIPPING] = role("slipping"), BUYER = P.planted.find((a) => a.noCross).name, [LOST] = role("lost"), [WON] = role("won back");
+  const STALE = role("old prices"), [SLOW] = role("slow payer"), DROPS = role("small drop");
+
+  const accounts = P.planted.map((a) => ({ ...a }));
+  P.healthy.forEach(({ name, kind }, i) => {
     // first orders spread from June 2025 to October 2026, so the tree grows upward
-    const first = plus("2025-06-02", Math.round((i / (HEALTHY_NAMES.length - 1)) * 480));
-    accounts.push({ name, no: `C-${1011 + i}`, kind: KINDS[i % KINDS.length], gap: [5, 7, 7, 10, 14, 14, 21][i % 7], size: 380 + Math.round(r() * 1900),
+    const first = plus("2025-06-02", Math.round((i / (P.healthy.length - 1)) * 480));
+    accounts.push({ name, no: `C-${1011 + i}`, kind, gap: [5, 7, 7, 10, 14, 14, 21][i % 7], size: 380 + Math.round(r() * 1900),
       drive: 8 + Math.round(r() * 28), pay: 14 + Math.round(r() * 14), plant: "healthy", first });
   });
 
   // each account's basket: three to six products whose shares make its usual order
   for (const a of accounts) {
-    const pool = PRODUCTS.filter((p) => !(a.noOil && p[0] === "FRY35"));
-    // a small drop buys one cheap thing a week: flour, two or three bags
-    const items = a.plant === "small drop" ? [PRODUCTS.find((p) => p[0] === "FLR50")] : pickN(pool, 3 + Math.floor(r() * 4));
-    // the kitchens that fry buy fryer oil, all but Joe's Diner: the cross-sell bud the tree shows
-    const fries = ["restaurant", "diner", "grill", "taqueria", "restaurant group"].includes(a.kind) && !a.noOil && a.plant !== "small drop";
-    if (fries && !items.some((p) => p[0] === "FRY35")) items[items.length - 1] = PRODUCTS.find((p) => p[0] === "FRY35");
-    if (a.name === "Acme Foods" && !items.some((p) => p[0] === "FRY35")) items[0] = PRODUCTS.find((p) => p[0] === "FRY35");
+    // a profile with lines sells each kind of customer only its own line (a car wash never buys boiler treatment)
+    const line = P.lines?.[a.kind];
+    const pool = PRODUCTS.filter((p) => (!line || line.includes(p[0])) && !(a.noCross && p[0] === CROSS));
+    // a small drop buys one cheap thing a week (Henderson's: flour, two or three bags)
+    const items = a.plant === "small drop" ? [productOf(P.drop)] : pickN(pool, 3 + Math.floor(r() * 4));
+    // the kinds that use it buy the cross-sell product, all but the healthy buyer: the bud the tree shows
+    const uses = P.crossKinds.includes(a.kind) && !a.noCross && a.plant !== "small drop";
+    if (uses && !items.some((p) => p[0] === CROSS)) items[items.length - 1] = productOf(CROSS);
+    if (a.plant === "slipping" && !items.some((p) => p[0] === CROSS)) items[0] = productOf(CROSS);
     const weights = items.map(() => 0.5 + r());
     const total = weights.reduce((s, w) => s + w, 0);
     a.basket = items.map((p, k) => ({ code: p[0], share: weights[k] / total }));
@@ -154,7 +196,7 @@ export function build() {
     const ds = [];
     for (let d = first; d <= end; d = plus(d, a.gap)) ds.push(d);
     // healthy accounts wobble a day or two, never more
-    return ds.map((d, k) => (k && a.plant === "healthy" && a.name !== "Joe's Diner" ? plus(d, Math.round(r() * 2) - 1) : d)).filter((d) => d <= end);
+    return ds.map((d, k) => (k && a.plant === "healthy" && !a.steady ? plus(d, Math.round(r() * 2) - 1) : d)).filter((d) => d <= end);
   };
 
   const invoices = [];
@@ -183,7 +225,7 @@ export function build() {
   const total = (v) => v.lines.reduce((s, l) => s + l.qty * l.unit, 0);
 
   // -------------------------------------------------- the invoice lines (the contract) --
-  const productName = (code) => PRODUCTS.find((p) => p[0] === code)[1];
+  const productName = (code) => productOf(code)[1];
   const invoiceRows = invoices.flatMap((v) => v.lines.map((l) => [v.no, v.date, v.a.name, v.a.no, l.code, productName(l.code), l.qty, usd(l.unit), usd(l.qty * l.unit), "Net 30", v.due, v.paid]));
   const invoiceCsv = csv(["Invoice No", "Invoice Date", "Customer", "Customer No", "Product Code", "Product", "Qty", "Unit Price", "Line Amount", "Terms", "Due Date", "Paid Date"], invoiceRows);
 
@@ -216,11 +258,11 @@ export function build() {
   }
   // the poultry supplier's volume rebate: 2% once a quarter's purchases pass the tier. The second
   // quarter's credit came; the third quarter's never did
-  const quarterSpend = (q0, q1) => bills.filter((b) => b.sup === "GULF COAST POULTRY" && b.date >= q0 && b.date <= q1).reduce((s, b) => s + b.qty * b.unit, 0);
+  const quarterSpend = (q0, q1) => bills.filter((b) => b.sup === P.rebateSupplier && b.date >= q0 && b.date <= q1).reduce((s, b) => s + b.qty * b.unit, 0);
   const q2 = quarterSpend("2026-04-01", "2026-06-30"), q3 = quarterSpend("2026-07-01", "2026-09-30");
   const tier = Math.floor((Math.min(q2, q3) * 0.95) / 100000) * 100000;
   const rebateRate = 0.02;
-  bills.push({ no: "B-CR-Q2", date: "2026-07-20", sup: "GULF COAST POULTRY", code: "REBATE", qty: 1, unit: -Math.round(q2 * rebateRate), credit: true });
+  bills.push({ no: "B-CR-Q2", date: "2026-07-20", sup: P.rebateSupplier, code: "REBATE", qty: 1, unit: -Math.round(q2 * rebateRate), credit: true });
   bills.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.no.localeCompare(y.no)));
   const billCsv = csv(["Bill No", "Bill Date", "Supplier", "Product Code", "Product", "Qty", "Unit Cost", "Amount"],
     bills.map((b) => [b.no, b.date, b.sup, b.code, b.credit ? "Volume rebate, 2nd quarter 2026" : productName(b.code), b.qty, usd(b.unit), usd(b.qty * b.unit)]));
@@ -237,7 +279,7 @@ export function build() {
   }
   for (let d = "2025-06-05"; d <= FIXED_DAY; d = plus(d, 0)) {
     // the ordering app, the rent and the insurance, each month
-    bank.push({ date: d, desc: "FRESHO PTY LTD SUBSCRIPTION", cents: -49900 });
+    bank.push({ date: d, desc: P.tool.statement, cents: -P.tool.monthly_usd * 100 });
     // the payment reminders Hubris took over in November 2026: its last charge is October's
     if (d < TAKEN_OVER) bank.push({ date: plus(d, 2), desc: "DUNWELL REMINDERS", cents: -7900 });
     bank.push({ date: plus(d, -4), desc: "TRINITY INDUSTRIAL PARK RENT", cents: -320000 });
@@ -258,50 +300,39 @@ export function build() {
 
   // ------------------------------------------------------------ setup, calls, bookings --
   const setup = {
-    business: "Henderson Supply", city: "Dallas", time_zone: "America/Chicago", label: "An invented example", fixed_day: FIXED_DAY,
-    tools: [{ name: "Fresho", monthly_usd: 499, does: "buyer ordering" }, { name: "Dunwell", monthly_usd: 79, does: "payment reminders", taken_over: TAKEN_OVER }],
+    business: P.business, city: P.city, time_zone: "America/Chicago", label: "An invented example", fixed_day: FIXED_DAY,
+    tools: [{ name: P.tool.name, monthly_usd: P.tool.monthly_usd, does: P.tool.does }, { name: "Dunwell", monthly_usd: 79, does: "payment reminders", taken_over: TAKEN_OVER }],
     order_entry: { hours_a_day: 3, hourly_usd: 20, minutes_per_order: 5 },
     // what is plugged in besides the files: Hubricon's ordering page, and the owner's own AI (the tree's roots)
     connections: [{ kind: "ordering_page", since: "2026-11-02" }, { kind: "llm", since: "2026-11-16" }],
     // the ordering page as the owner set it up in The Wiring (task 11c): two delivery days, a 2 p.m. cut-off, the
     // phone buyers call, and the buyers whose links were shared
-    phone: "214-555-0100",
+    phone: P.phone,
     ordering: { since: "2026-11-02", days: [1, 4], cutoff: "14:00", hidden: [], out: [],
-      buyers: { "Joe's Diner": { v: 1, since: "2026-11-02T15:00:00.000Z" }, "Marigold Café": { v: 1, since: "2026-11-03T15:00:00.000Z" } } },
+      buyers: { [BUYER]: { v: 1, since: "2026-11-02T15:00:00.000Z" }, [WON]: { v: 1, since: "2026-11-03T15:00:00.000Z" } } },
     delivery: { cost_per_drive_minute_usd: 1.1, round_trip: true },
-    rebates: [{ supplier: "GULF COAST POULTRY", quarter_threshold_usd: tier / 100, rate: rebateRate, since: "2026-04-01" }],
+    rebates: [{ supplier: P.rebateSupplier, quarter_threshold_usd: tier / 100, rate: rebateRate, since: "2026-04-01" }],
     house_rules: { max_raise_without_asking_pct: 5, top_accounts_heads_up: 5, win_back_discount_cap_pct: 10, max_messages_per_buyer_per_week: 1 },
     accounts: accounts.map((a) => ({ name: a.name, no: a.no, kind: a.kind, terms_days: 30, drive_minutes: a.drive, email: a.email, phone: a.phone })),
   };
-  const calls = [
-    { sealed: "2026-09-08", account: "Marigold Café", move: "A win-back note to Marigold Café", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
-    { sealed: "2026-10-02", account: "Marigold Café", move: "A second note to Marigold Café, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
-    { sealed: "2026-10-14", account: "Elm Fork Barbecue", move: "Offer Elm Fork Barbecue the fryer oil its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
-    { sealed: "2026-10-27", account: "Blue Door Catering", move: "A win-back note to Blue Door Catering", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
-    { sealed: "2026-11-04", account: "Acme Foods", move: "A reorder reminder to Acme Foods", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
-    { sealed: "2026-11-09", account: "Knox Street Café", move: "Reprice Knox Street Café to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
-  ];
-  const bookings = [
-    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Diner" },
-    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Acme Foods" },
-    { date: "2026-12-03", time: "10:00", type: "Tasting", account: "Bishop Arts Bistro" },
-  ];
+  const calls = P.calls;
+  const bookings = P.bookings;
 
   // ------------------------------------------------------------------ the golden answers --
   const of = (name) => invoices.filter((v) => v.a.name === name);
   const gapsOf = (vs) => vs.slice(1).map((v, i) => dayNo(v.date) - dayNo(vs[i].date));
-  const acme = of("Acme Foods"), acmeGap = median(gapsOf(acme));
+  const acme = of(SLIPPING), acmeGap = median(gapsOf(acme));
   const acmeLast = acme[acme.length - 1].date;
   const lastThree = acme.slice(-3).map(total);
   // prices left behind: what the three accounts were billed over the last 90 days against what
   // the same lines would cost at the prices every other account pays, a month
   const last90 = (v) => dayNo(FIXED_DAY) - dayNo(v.date) < 90;
-  const staleGap = ["Pecan Street Kitchen", "Trinity Taqueria", "Cedar Creek Café"].map((n) => {
+  const staleGap = STALE.map((n) => {
     const gap = of(n).filter(last90).reduce((s, v) => s + v.lines.reduce((t, l) => t + l.qty * (priceFrom(costOn(l.code, v.date)) - l.unit), 0), 0);
     return { account: n, usd_a_month: Math.round((gap / 3) / 100) };
   });
-  const northside = of("Northside Grill").filter((v) => v.paid);
-  const drops = ["Lakeview Snack Bar", "Rowlett Bait & Grill"].map((n) => {
+  const northside = of(SLOW).filter((v) => v.paid);
+  const drops = DROPS.map((n) => {
     const a = accounts.find((x) => x.name === n);
     const vs = of(n).slice(-6);
     const deliveryCents = Math.round(a.drive * 2 * setup.delivery.cost_per_drive_minute_usd * 100);
@@ -312,16 +343,16 @@ export function build() {
     fixed_day: FIXED_DAY,
     label: "An invented example",
     counts: { accounts: accounts.length, invoices: invoices.length, invoice_lines: invoiceRows.length, supplier_bill_lines: bills.length, bank_lines: bankRows.length },
-    slipping: { account: "Acme Foods", median_gap_days: acmeGap, last_order: acmeLast, days_since_last: dayNo(FIXED_DAY) - dayNo(acmeLast), days_late: dayNo(FIXED_DAY) - dayNo(acmeLast) - acmeGap, last_three_usd: lastThree.map((c) => Math.round(c / 100)) },
-    healthy: { account: "Joe's Diner", gap_days: median(gapsOf(of("Joe's Diner"))), buys_fryer_oil: of("Joe's Diner").some((v) => v.lines.some((l) => l.code === "FRY35")) },
-    lost: { account: "Blue Door Catering", last_order: of("Blue Door Catering").at(-1).date },
-    won_back: { account: "Marigold Café", stopped_after: "2026-08-03", ordered_again: "2026-10-12" },
+    slipping: { account: SLIPPING, median_gap_days: acmeGap, last_order: acmeLast, days_since_last: dayNo(FIXED_DAY) - dayNo(acmeLast), days_late: dayNo(FIXED_DAY) - dayNo(acmeLast) - acmeGap, last_three_usd: lastThree.map((c) => Math.round(c / 100)) },
+    healthy: { account: BUYER, gap_days: median(gapsOf(of(BUYER))), [`buys_${P.crossWord.replace(/ /g, "_")}`]: of(BUYER).some((v) => v.lines.some((l) => l.code === CROSS)) },
+    lost: { account: LOST, last_order: of(LOST).at(-1).date },
+    won_back: { account: WON, stopped_after: "2026-08-03", ordered_again: "2026-10-12" },
     old_prices: { accounts: staleGap, usd_a_month: staleGap.reduce((s, x) => s + x.usd_a_month, 0), cost_rise_pct: 6, prices_last_changed: "2025" },
-    price_creep: { supplier: "LONE STAR OILS", product: "FRY35", from: OIL_RISE_DAY, pct: 6 },
-    slow_payer: { account: "Northside Grill", terms_days: 30, median_days_to_pay: median(northside.map((v) => dayNo(v.paid) - dayNo(v.date))) },
+    price_creep: { supplier: productOf(CROSS)[3], product: CROSS, from: OIL_RISE_DAY, pct: 6 },
+    slow_payer: { account: SLOW, terms_days: 30, median_days_to_pay: median(northside.map((v) => dayNo(v.paid) - dayNo(v.date))) },
     small_drops: drops,
-    rebate: { supplier: "GULF COAST POULTRY", quarter: "2026-Q3", purchases_usd: Math.round(q3 / 100), tier_usd: tier / 100, rate: rebateRate, credit_missing_usd: Math.round((q3 * rebateRate) / 100) },
-    tool: { name: "FRESHO PTY LTD SUBSCRIPTION", monthly_usd: 499, months_on_statement: bankRows.filter((b) => /FRESHO/.test(b[1])).length },
+    rebate: { supplier: P.rebateSupplier, quarter: "2026-Q3", purchases_usd: Math.round(q3 / 100), tier_usd: tier / 100, rate: rebateRate, credit_missing_usd: Math.round((q3 * rebateRate) / 100) },
+    tool: { name: P.tool.statement, monthly_usd: P.tool.monthly_usd, months_on_statement: bankRows.filter((b) => b[1] === P.tool.statement).length },
     taken_over: { name: "Dunwell", monthly_usd: 79, on: TAKEN_OVER, last_charge: bankRows.find((b) => /DUNWELL/.test(b[1]))[0] },
     order_entry: setup.order_entry,
     calls: { sealed: calls.length, landed: calls.filter((c) => c.outcome === "landed").length, missed: calls.filter((c) => c.outcome === "missed").length },
@@ -329,13 +360,13 @@ export function build() {
   };
 
   const files = {
-    [`${PREFIX}invoice-lines.csv`]: invoiceCsv,
-    [`${PREFIX}price-list.csv`]: priceCsv,
-    [`${PREFIX}supplier-bills.csv`]: billCsv,
-    [`${PREFIX}bank-statement.csv`]: bankCsv,
-    [`${PREFIX}setup.json`]: JSON.stringify(setup, null, 2) + "\n",
-    [`${PREFIX}calls.json`]: JSON.stringify(calls, null, 2) + "\n",
-    [`${PREFIX}bookings.json`]: JSON.stringify(bookings, null, 2) + "\n",
+    [`${P.prefix}invoice-lines.csv`]: invoiceCsv,
+    [`${P.prefix}price-list.csv`]: priceCsv,
+    [`${P.prefix}supplier-bills.csv`]: billCsv,
+    [`${P.prefix}bank-statement.csv`]: bankCsv,
+    [`${P.prefix}setup.json`]: JSON.stringify(setup, null, 2) + "\n",
+    [`${P.prefix}calls.json`]: JSON.stringify(calls, null, 2) + "\n",
+    [`${P.prefix}bookings.json`]: JSON.stringify(bookings, null, 2) + "\n",
     "golden.json": JSON.stringify(golden, null, 2) + "\n",
   };
   return { files, golden };

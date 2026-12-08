@@ -1,11 +1,11 @@
 {
   "file": "learn/files/hubricon-stale-price.xlsx",
-  "file_sha256": "d26cf26619fbe26f2d319b94df1452695cbf3c1389595a4710ef76ef553fd003",
+  "file_sha256": "113a0d13720056de2344bdbda2734054fcac4ec9fdaba30f73be9b6db5c2aa04",
   "generator_sha256": "382337cb7552e0f80fbf92c311460059962a7d5fab8ac0737951743a59e09c61",
   "data_sha256": "a312c30ecd1cf46bff8cff613569c73c5e307724c855ec0bd68ace2f71fac363",
   "fixtures_sha256": {
-    "invoices": "f20e6f2b20e952675cca57c01f157d4bafc76fb3321997514c388a2523e34b50",
-    "bills": "11e1d992947f9059133ae407df26d00931f622595bb833b1b7ce76817ca175c1"
+    "invoices": "9337acfc3fd78300e314522411f51aa15f8c0cb58b81bbd025f2216a5e963422",
+    "bills": "5a893b0c2cccaad8717f0c8c7d552172bdaf7794bc4a755cba27c9b14a68c210"
   },
   "rules": {
     "months": 12,

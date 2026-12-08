@@ -2,7 +2,612 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · site · The public pages say ChatGPT or Claude, not "your LLM" (this pull request)
+2026-12-08 · first run · A slow payer's half day reads "about 59 days" (this pull request)
+The slow payer line takes the middle of an account's last six paid invoices, and the middle of six can fall on a half
+day. Sixteen of the thirty-four samples said "pays in 58.5 days on 30-day terms" on the demo's prices and payments
+screen, and the owner's Today reads the same line from lib/firstrun.js. Nobody says a half day. Whole days still read as
+they are ("pays in 57 days"); a half day now reads as about the next whole one ("pays in about 59 days"), as SPEC.md
+section 6 already words it for Northside Grill. Only the words change: the days, the money tied up and the rule are the
+same.
+Verified: npm test, with a test in lib/firstrun.test.mjs (Henderson's whole days read as they are; six invoices paid in
+58 and 59 days read "about 59 days"); the sixteen demo files rebuilt, and their docs/review/demo-*-05-defense.png taken
+again and looked at.
+Next: aircraft parts and wood products makers, in order of lead count.
+
+2026-12-08 · demo · Concrete, stone, door, pallet and foam makers see the nearest sample (#208)
+Nineteen leads on the Texas list of 5 December make goods whose buyers an existing sample already sells to, and were
+shown Henderson Supply's food. Makers of wood windows and doors (2, NAICS 321911), ready-mix concrete (5, 327320),
+concrete products (2, 327390) and cut stone (3, 327991) sell to builders and contractors, as Whitcombe Building Supply
+does: they now see Whitcombe. Pallet and crate makers (3, 321920) sell to warehouses, as Thibodeaux Paper & Packaging
+does: they now see Thibodeaux. Foam makers (3, 326150) and the one plastic and rubber maker NAICS gives no finer code
+(326) now see Larkin Plastics Supply, as "plastic products" makers already do. No new sample: three lines in
+lib/trades.js. The demo is now told in the lead's own trade, or the nearest one, to 2,135 of the 2,247.
+Verified: npm test.
+Next: half days in the slow payer line read as a person would say them.
+
+2026-12-08 · demo · Toy and hobby wholesalers are the thirty-fourth trade (#207)
+Toy and hobby wholesalers are next on the Texas list by count: 9 of the 2,247 leads on the list of 5 December, all
+under "toys" (NAICS 423920: toy and hobby goods wholesalers). With the thirty-three before it, the demo is now told in the
+lead's own trade, or the nearest one, to 2,116 of them. Saenz Toy & Hobby (invented, Harlingen) sells by line: plush,
+blocks, dinosaurs, bubbles, puzzles, board and card games, science kits, remote control cars and kites to toy stores;
+model car kits, paints, glue, science kits, puzzles, card games and dice to hobby shops; board games, card games, dice,
+puzzles and paints to game stores; plush, sand buckets, kites, bubbles, dinosaurs, stickers and squishy toys to souvenir
+shops; puzzles, games, crayons, stickers, plush and science kits to bookstores; checkout toys to pharmacies; prize-box
+toys and stickers to children's dentists. Harlingen Toy Box slipping, Brownsville Hobby Shop lapsed, three accounts on
+last year's prices, McAllen Game Den paying late, and Joe's Toy Shop's ordering page suggesting the card games its
+neighbours buy (`toystores` in lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for toys, with the suggestion and Repeat last order on the phone;
+docs/review/demo-toys-*.png looked at.
+Next: aircraft parts and wood products makers, in order of lead count.
+
+2026-12-08 · demo · Lab and field suppliers are the thirty-third trade (#206)
+Professional equipment wholesalers are next on the Texas list by count: 13 of the 2,247 leads on the list of
+5 December, all under "professional equipment" (NAICS 423490, which takes in lab, scientific and surveying supply
+houses). With the thirty-two before it and the furniture and accessory mapping, the demo is now told in the lead's own
+trade, or the nearest one, to 2,107 of them. Stroud Lab & Field Supply (invented, San Angelo) sells by line: pipette
+tips, sample bottles, beakers, buffer, filter paper, wipes, gloves, lab coats and distilled water to environmental, water
+and testing labs; beakers, test tubes, slides, goggles, coats and gloves to school districts; bottles, buffer, filter
+paper, gloves and water to water utilities; survey lath, marking paint, flagging tape, survey nails and goggles to land
+surveyors; evidence bags, evidence tape, gloves and wipes to police departments. San Angelo Water Lab slipping, Sonora
+ISD lapsed, three accounts on last year's prices, Mertzon Environmental Lab paying late, and Joe's Testing Lab's ordering
+page suggesting the pipette tips its neighbours buy (`labs` in lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for labsupply, with the suggestion and Repeat last order on the phone;
+docs/review/demo-labsupply-*.png looked at.
+Next: stone, clay and glass makers, then toys, in order of lead count.
+
+2026-12-08 · demo · Furniture makers see the furnishings sample, accessory makers the apparel one (#205)
+Eleven leads on the Texas list of 5 December make goods two samples already sell: furniture makers ("furniture and
+fixtures" 6, "upholstered furniture" 2, "wood furniture" 1, the names criteria.py gives NAICS 337, 337121 and 337122)
+and apparel accessory makers ("apparel accessories" 2, NAICS 315990). They were shown Henderson Supply's food. Now
+furniture makers see Ybarra Home Furnishings, which sells furniture, blinds, linens, rugs and lamps to apartments, hotels,
+furniture stores and designers, and accessory makers see Castellano Apparel Wholesale, which sells belts, buckles, bandanas and caps. Plastics
+already does the same for "plastic products" makers. No new sample: two lines in lib/trades.js. The demo is now told in
+the lead's own trade, or the nearest one, to 2,094 of the 2,247.
+Verified: npm test.
+Next: professional equipment, in order of lead count.
+
+2026-12-08 · demo · Ironwork and metal building makers are the thirty-second trade (#204)
+Ironwork, metal door and metal building makers are next on the Texas list by count: 18 of the 2,247 leads on the list
+of 5 December (ornamental metalwork 8, metal doors and windows 6, metal buildings 4). With the thirty-one before it, the demo is now told in its own trade to 2,083 of them. Brandt
+Iron Works (invented, Texarkana) sells by line: gate panels, pickets, posts, post caps, hinges and latches to fence
+companies, gate installers and ranch supply stores; handrail kits, security doors, window guards and steel door and window
+frames to builders and remodelers; hollow metal doors, frames, handrails and screws to general contractors; gate panels,
+posts, hardware, roof panels, purlins and trim to ranches; carport kits, roof panels, purlins, trim, anchors and screws to
+carport dealers. Texarkana Fence Co slipping, New Boston Builders lapsed, three accounts on last year's prices, Linden
+Remodeling paying late, and Joe's Fence Co's ordering page suggesting the post caps its neighbours buy (`fencers` in
+lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for ironworks, with the suggestion and Repeat last order on the phone;
+docs/review/demo-ironworks-*.png looked at.
+Next: professional equipment, in order of lead count.
+
+2026-12-08 · demo · Appliance suppliers are the thirty-first trade (#203)
+Appliances are next on the Texas list by count: 13 of the 2,247 leads on the list of 5 December, all under
+"appliances" (NAICS 423620: household appliance wholesalers). With the thirty before it, the demo is now told in its own
+trade to 2,065 of them. Lindgren Appliance Supply (invented, Amarillo) sells by line: ranges, refrigerators,
+dishwashers, range hoods, drip pans, coil burners, bake elements, water filters and door gaskets to apartment
+communities, property managers and student housing; ranges, refrigerators, dishwashers, microwaves, hoods and dryer vent
+kits to builders and remodelers; belts, igniters, elements, gaskets, pumps, ice makers, filters and hoses to repair
+shops; appliances, hoses and vent kits to appliance stores; washers, dryers, belts, pumps, hoses and vent kits to
+laundromats. Soncy Road Apartments slipping, Pampa Appliance Repair lapsed, three accounts on last year's prices,
+Dalhart Remodeling paying late, and Joe's Rent Houses' ordering page suggesting the drip pans its neighbours buy (the
+`apartments` group already in lib/attack.js KIND_GROUPS). "Joe's Rentals" became Joe's Rent Houses and MAKE_READY became
+UNIT_TURN: the furnishings sample has the one and another trade declares the other.
+Verified: npm test; `--names` passes for appliances, with the suggestion and Repeat last order on the phone;
+docs/review/demo-appliances-*.png looked at.
+Next: metal building products, then professional equipment, in order of lead count.
+
+2026-12-08 · demo · Valve and fitting makers are the thirtieth trade (#202)
+Valve, fitting and fastener makers are next on the Texas list by count: 16 of the 2,247 leads on the list of 5
+December (industrial valves 9, pipe fittings 4, bolts and fasteners 3). With the twenty-nine before it, the demo is now told in its own trade to 2,052 of them. Rasmussen
+Valve & Fitting (invented, Victoria) sells by line: ball, gate and check valves, weld neck flanges, studs, nuts, gaskets,
+hammer unions and valve repair kits to pipeline, saltwater disposal and pressure pumping companies; needle and plug
+valves, hammer unions, nipples, unions and swages to well service, oilfield service and pump companies; butterfly, gate
+and check valves, gaskets, studs and anchor bolts to water utilities; valves, flanges, elbows, studs and gaskets to
+chemical plants and refineries; valves, nipples, unions, elbows, U-bolts and anchor bolts to supply houses. Karnes City
+Pipeline Co slipping, Cuero Well Service lapsed, three accounts on last year's prices, Kenedy Oilfield Services paying
+late, and Joe's Saltwater Disposal's ordering page suggesting the valve repair kits its neighbours buy (the `midstream`
+group already in lib/attack.js KIND_GROUPS). The profile's constant is VALVEMAKERS: VALVES is another trade's line.
+Verified: npm test; `--names` passes for valves, with the suggestion and Repeat last order on the phone;
+docs/review/demo-valves-*.png looked at.
+Next: appliances, in order of lead count.
+
+2026-12-08 · demo · Beer, wine and spirits are the twenty-ninth trade (#201)
+Drinks are next on the Texas list by count: 17 of the 2,247 leads on the list of 5 December (wine 6, beer 5, wine and spirits 3, spirits 2, craft beer 1). Some are
+distributors and some make what they sell. With the twenty-eight before it, the demo is now told in its own trade to
+2,036 of them. Vogel Beverage Co (invented, Fredericksburg) sells by line:
+lager and IPA kegs, cans, hard seltzer, vodka, whiskey, tequila, margarita mix, tonic and lime juice to bars, icehouses
+and dance halls; wine, sparkling wine and spirits to liquor stores; cans and box wine to corner stores; cans and wine to
+grocers; cans, wine, tequila and margarita mix to restaurants; sparkling wine, wine, kegs and vodka to event venues;
+cans, seltzer and spirits to golf clubs. Kerrville Dance Hall slipping, Boerne Package Store lapsed, three accounts on
+last year's prices, Marble Falls Golf Club paying late, and Joe's Icehouse's ordering page suggesting the hard seltzer
+its neighbours buy (`taverns` in lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for beverage, with the suggestion and Repeat last order on the phone;
+docs/review/demo-beverage-*.png looked at.
+Next: valve, fitting and fastener makers, then appliances, in order of lead count.
+
+2026-12-08 · demo · Office suppliers are the twenty-eighth trade (#200)
+Office supplies and equipment are next on the Texas list by count: 20 of the 2,247 leads on the list of 5 December
+(office equipment 10, office supplies 9, office and art supplies 1). With the twenty-seven before it, the demo is now told in its own trade to 2,019 of them. Whitfield Office
+Products (invented, Wichita Falls) sells by line: copy paper, legal pads, folders, envelopes, toner, binders and
+shredder bags to law firms; paper, folders, toner, calculator rolls and shredder bags to accountants; paper, labels,
+toner and shredder bags to insurance agencies; paper, labels, toner and coffee pods to dental offices; color toner, ink,
+envelopes and labels to churches and real estate offices; paper, color toner, ink, drum units and staples to schools;
+folders, binders and staples to title companies. Electra Law Office slipping, Vernon ISD Admin lapsed, three accounts on
+last year's prices, Archer City Insurance Agency paying late, and Joe's Tax Service's ordering page suggesting the
+shredder bags its neighbours buy (`practices` in lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for office, with the suggestion and Repeat last order on the phone;
+docs/review/demo-office-*.png looked at.
+Next: stone, vehicles, professional equipment and appliances, in order of lead count.
+
+2026-12-08 · demo · Food makers are the twenty-seventh trade (#199)
+The food makers on the Texas list are spread over small categories, and together they are the largest group still told
+in Henderson's trade: 36 of the 2,247 leads on the list of 5 December (coffee and tea 10, bread and baked goods 7, spices and seasonings 5, prepared foods 4, chocolate candy 3, food products 3, and one each of candy, processed meats, canned and preserved foods and frozen food products). Henderson is a distributor; these
+leads make what they sell. With the twenty-six before it, the demo is now told in its own trade to 1,999 of them.
+Ocampo Foods (invented, Lockhart) roasts coffee, bakes kolaches, buns and bread, blends rubs and seasonings, cooks sauces
+and candies pecans, and sells by line: brisket rub, buns, Texas toast, chili powder, sauces and tea to barbecue joints
+and smokehouses; rubs, seasonings and sauces to meat markets; coffee, cold brew, kolaches, pan dulce and pralines to
+coffee houses; seasonings, chips, hot sauce and pan dulce to taquerias; coffee, bread, rubs, sauces, chips and pecans to
+grocers; and their own lines to caterers, gift shops and office coffee rooms. Luling Smokehouse slipping, Bastrop Coffee
+House lapsed, three accounts on last year's prices, Elgin Taqueria paying late, and Joe's Barbecue's ordering page
+suggesting the brisket rub its neighbours buy (`pitmasters` in lib/attack.js KIND_GROUPS). The categories are the
+makers' NAICS names that criteria.py writes. Pet food, ice cream and drinks are left out: their makers sell to pet
+stores, freezers and distributors, not to these customers.
+Verified: npm test; `--names` passes for foodmakers, with the suggestion and Repeat last order on the phone;
+docs/review/demo-foodmakers-*.png looked at.
+Next: office equipment and supplies, in order of lead count.
+
+2026-12-08 · demo · Apparel wholesalers are the twenty-sixth trade (#198)
+Apparel is next on the Texas list by count: 14 of the 2,247 leads on the list of 5 December, all under "apparel".
+With the twenty-five before it, the demo is now told in its own trade to 1,963 of them. Castellano Apparel Wholesale
+(invented, El Paso) sells by line: dresses, knit tops, jeans, leggings, cardigans, tees and caps to boutiques, clothing
+stores and dress shops; pearl snap shirts, leather belts, buckles, bandanas, jeans, caps and socks to western wear
+stores; blank tees, hoodies, polos, caps and aprons to screen printers and embroidery shops; work shirts, scrubs, aprons,
+hi-vis shirts, polos and socks to uniform shops; tees, hoodies, caps, socks and leggings to school spirit shops. Cielo
+Vista Boutique slipping, Socorro Western Wear lapsed, three accounts on last year's prices, Northeast Embroidery Co
+paying late, and Joe's Closet's ordering page suggesting the leggings its neighbours buy (`boutiques` in lib/attack.js
+KIND_GROUPS). "Santa Teresa Boutique" became Rim Road Boutique: Teresa is another sample's owner, and no sample may name
+another's people.
+Verified: npm test; `--names` passes for apparel, with the suggestion and Repeat last order on the phone;
+docs/review/demo-apparel-*.png looked at.
+Next: vehicles, in order of lead count.
+
+2026-12-08 · demo · Construction equipment parts houses are the twenty-fifth trade (#197)
+Construction equipment is next on the Texas list by count: 16 of the 2,247 leads on the list of 5 December, all under
+"construction equipment" (NAICS 423810: construction and mining equipment and parts). With the twenty-four before it,
+the demo is now told in its own trade to 1,949 of them. Holloway Equipment Parts (invented, Abilene) sells by line:
+bucket teeth, adapters, cutting edges, pin and bushing kits, filters, hydraulic oil, EP2 grease and hoses to
+excavation, site prep and utility contractors; edges, filters, oil, grease, hoses and backup alarms to pavers; filters,
+grease, couplers, skid steer tires, LED work lights and alarms to rental yards; teeth, edges and pins to quarries;
+teeth, filters, couplers and tires to landscapers; edges, filters, hose, fittings and seal kits to county road
+departments. Big Country Excavation slipping, Taylor County Paving lapsed, three accounts on last year's prices,
+Callahan County Road Dept paying late, and Joe's Dirt Work's ordering page suggesting the bucket teeth its neighbours
+buy (`dirtwork` in lib/attack.js KIND_GROUPS). "Nolan County Road Dept" became Fisher County: Nolan is another
+sample's owner, and no sample may name another's people.
+Verified: npm test; `--names` passes for construction, with the suggestion and Repeat last order on the phone;
+docs/review/demo-construction-*.png looked at.
+Next: vehicles and apparel, in order of lead count.
+
+2026-12-08 · demo · Marine supply houses are the twenty-fourth trade (#196)
+Transportation equipment is next on the Texas list by count: 20 of the 2,247 leads on the list of 5 December, all
+under "transportation equipment" (NAICS 423860: boats, marine supplies, aircraft and rail parts, everything but motor
+vehicles). On the Texas coast that is mostly marine supply. With the twenty-three before it, the demo is now told in its
+own trade to 1,933 of them. Kessler Marine Supply (invented, Corpus Christi) sells by line: hull zincs, engine oil,
+fuel filters, impellers, hose clamps, bilge pumps, batteries, sealant and nav bulbs to boatyards, boat repair shops and
+marine mechanics; bottom paint, epoxy, sealant and sanding discs to boat builders and shipyards; oil, filters,
+impellers, dock line, shackles, fenders and safety gear to tug operators and shrimpers; line, fenders, zincs and
+safety gear to marinas; oil, filters and safety gear to charter captains. Laguna Madre Boatyard slipping, Port Aransas
+Charters lapsed, three accounts on last year's prices, Gulf Coast Boat Works paying late, and Joe's Boat Repair's
+ordering page suggesting the hull zincs its neighbours buy (`boatyards` in lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for marine, with the suggestion and Repeat last order on the phone;
+docs/review/demo-marine-*.png looked at.
+Next: construction equipment, in order of lead count.
+
+2026-12-08 · demo · Flower wholesalers are the twenty-third trade (#195)
+Flowers are next on the Texas list by count: 22 of the 2,247 leads on the list of 5 December, all under "flowers"
+(NAICS 424930: flowers, nursery stock and florists' supplies). With the twenty-two before it, the demo is now told in
+its own trade to 1,913 of them. Talley Floral Wholesale (invented, Waco) sells by line: roses, carnations, spray
+mums, alstroemeria, lilies, baby's breath, eucalyptus and leatherleaf, with foam, vases, ribbon, cards and sleeves, to
+florists, flower shops and floral designers; roses, carnations, mums and sleeves to grocery floral departments;
+flowers, foam and vases to event planners and wedding venues; pothos, pansies and boxwood to garden centers. Austin
+Avenue Florist slipping, Bellmead Grocery lapsed, three accounts on last year's prices, Woodway Floral Design paying
+late, and Joe's Flowers' ordering page suggesting the eucalyptus its neighbours buy, over a weekly order of spray
+mums, alstroemeria and red roses. Florists are peers of each other (`florists` in lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for flowers, with the suggestion and Repeat last order on the phone;
+docs/review/demo-flowers-*.png looked at.
+Next: recyclables, in order of lead count.
+
+2026-12-08 · demo · Commercial equipment wholesalers are the twenty-second trade (#193)
+Commercial equipment is next on the Texas list by count: 23 of the 2,247 leads on the list of 5 December, all under
+"commercial equipment" (NAICS 423440: restaurant equipment, store fixtures). With the twenty-one before it, the demo
+is now told in its own trade to 1,891 of them. Rivas Kitchen & Store Supply (invented, San Antonio) sells by line:
+foil steam pans, pan liners, fryer filter paper, hood grease filters, ice machine filters, thermometers, tongs, storage
+boxes and can opener blades to restaurants, grills, taquerias and diners; pan liners, sheet pans and smallwares to
+coffee shops and bakeries; hotel and sheet pans to school and hospital kitchens; peg hooks, label rolls, shelf tags,
+wire shelves and baskets to corner stores and grocers. Mission Road Grill slipping, Southtown Diner lapsed, three
+accounts on last year's prices, Alamo Heights Coffee House paying late, and Joe's Taqueria's ordering page suggesting
+the fryer filter paper its neighbours buy. The first draft sold sheet pans and fryer baskets every week, which no
+kitchen reorders weekly: the kitchen line is now what kitchens use up, and the seed is one whose weekly order is
+grease filters, storage boxes and receipt paper.
+Verified: npm test; `--names` passes for commercial, with the suggestion and Repeat last order on the phone;
+docs/review/demo-commercial-*.png looked at.
+Next: flowers, in order of lead count.
+
+2026-12-08 · engine · The notes Hubris writes sign with the owner's first name (#192)
+A note to a buyer is meant to be the owner's own ("Hi, it's Dale, Henderson Supply. ..."; lib/notes.js signs with the
+owner's first name, then the business). The owner's Today and the agent's queued notes passed `setup.owner`, which
+nothing writes, so every note signed with the business alone: "Hi, it's Henderson Supply." The Today now signs with
+the owner's first name as the sign-in knows it (the client's contact name), and the agent with the same name from
+the client's row (`store.contact`), unless the owner typed one into the setup. In the demo, the notes on the owner's
+Today now carry the prospect's own first name, as the presenter's screens already did.
+Verified: npm test; the two new tests fail without the change.
+Next: commercial equipment, in order of lead count.
+
+2026-12-08 · demo · Plastics wholesalers and makers of plastic products are the twenty-first trade (#191)
+Plastics are next on the Texas list by count: 36 of the 2,247 leads on the list of 5 December, 23 under "plastic
+products" and 13 under "plastics". With the twenty before it, the demo is now told in its own trade to 1,868 of them.
+Larkin Plastics Supply (invented, Tyler) sells by line: acrylic, polycarbonate and PVC sheet, sign blanks, coroplast,
+standoffs and vinyl to sign makers, graphics shops and exhibit builders; HDPE, UHMW, nylon rod, wear strips, machine
+guards and bushings to machine shops, fabricators and equipment builders; outrigger pads and wear parts to crane and
+oilfield companies; cutting boards, sneeze guards and FRP and partition panels to restaurants, food plants, builders
+and schools. Broadway Sign Works slipping, Azalea Machine Co lapsed, three accounts on last year's prices, Pine Hill
+Builders paying late, and Joe's Graphics' ordering page suggesting the standoffs its neighbours buy. The first seed
+made PVC sheet the suggestion; the seed now gives Joe's Graphics coroplast, sign blanks, polycarbonate and PVC sheet.
+Verified: npm test; `--names` passes for plastics, with the suggestion and Repeat last order on the phone;
+docs/review/demo-plastics-*.png looked at.
+Next: commercial equipment, in order of lead count.
+
+2026-12-08 · demo · Hagen says the suggestion on screen 3 (#190)
+Screen 3's phone now shows "Places like yours also order ..." in every trade, but the line the presenter gives Hagen
+there only said Repeat last order. It ends now with "And see the box above the button: it offers each customer what
+places like theirs buy and they don't." That is the part of the ordering page that grows their sales, said where the
+prospect can see it. lib/demo_script.js is Hagen's to rewrite; this is one sentence added to both versions of the line.
+Verified: npm test.
+Next: plastic products, in order of lead count.
+
+2026-12-08 · engine · The owner's moves name products and suppliers the way a person says them (#189)
+The first screen a prospect sees in the demo is the owner's Today, and its moves read like a database: "Offer Saginaw
+Pawn Polishing cloths, 24 ct.", "Ask LONE STAR FINDINGS to hold the old price on Watch batteries, 100 ct". They now
+read "Offer Saginaw Pawn polishing cloths." and "Ask Lone Star Findings to hold the old price on watch batteries". The
+product goes through `productSaid` (lib/notes.js, as the cross-sell note and the phone's suggestion already do), and a
+supplier the bills print in capitals through a new `nameSaid` ("GULF COAST CHAIN CO" becomes "Gulf Coast Chain Co"; a
+word with a digit, an & or no vowel, and a few acronyms such as HVAC and LLC, keep their capitals; a name already in
+mixed case is kept as typed). The same goes for each move's reason and for the lines the Scorecard shows once a move
+is graded. Words only: no figure, rule or match changed (a rebate still matches its supplier on the bills in capitals).
+Every trade's sample and the forgotten-rebate lesson, its worksheet and stamp were rebuilt.
+Checked on the way: the range a move shows as "in the next 30 days" is a twelfth of the find's yearly worth
+(lib/calls.js callFromFind), so it says what it means.
+Verified: npm test.
+Next: say the suggestion on screen 3, then plastic products, in order of lead count.
+
+2026-12-08 · demo · The demo's phone shows "Places like yours also order" in every trade (#188)
+The ordering page puts its one suggestion under the last order. On the demo's phone, a fixed window with Repeat last
+order pinned to its foot, the suggestion sat under the fade or behind the button in every trade, three-line orders
+included: measured in the browser, its top was below where the fade starts in all twenty. So the cross-sell, the
+"grow" part of the demo, was never seen. The demo's phone now shows the first three lines of the last order with
+"and N more" (an `orderScreen` option, `rows`; the real page still shows five), and pins the suggestion, without its
+price, on one row with Add just above the button, over a fade. `node scripts/demo-still.mjs --names` now also fails when the suggestion or the button is off the screen or the suggestion
+covers the order, with a long business name set on the phone; run against the old stylesheet it fails for food and
+metals, as it should. The buyer's page stays under its 24,000-byte budget (23,998).
+Verified: npm test; `--names` passes for all twenty trades; every trade's screen 3 retaken, building's and
+electronics' looked at.
+Next: say the suggestion on screen 3, then plastic products, in order of lead count.
+
+2026-12-08 · demo · Jewelry wholesalers are the twentieth trade (#187)
+Jewelry wholesalers are next on the Texas list by count: 23 of the 2,247 leads on the list of 5 December, all under
+"jewelry". With the nineteen before it, the demo is now told in its own trade to 1,832 of them. Ashby Jewelry Supply
+(invented, Fort Worth) sells by line: chains, sterling, watch bands and batteries, cleaner and gift boxes to jewelry
+stores and pawn shops; watch batteries, bands and findings to watch repair shops; fashion earrings, necklaces and
+bracelets, charms, pouches and necklace displays to boutiques, gift shops and western wear stores; clasps, jump
+rings and charms to bead shops. Camp Bowie Jewelers slipping, Stockyards Western Wear lapsed, three accounts on last
+year's prices, Keller Pawn & Loan paying late, and Joe's Jewelers' ordering page suggesting the watch batteries its
+neighbours buy. The first seed gave Joe's Jewelers a weekly order of pouches, ring sizers and polishing cloths, which
+no jeweler reorders every week: ring sizers became jewelry cleaner, and the seed is one whose order is sterling studs,
+bracelets and rings, gift boxes and cleaner. "jewelry" was the test's example of a category with no sample; it is
+"durable goods" now.
+Verified: npm test; `--names` passes for jewelry; docs/review/demo-jewelry-*.png looked at.
+Next: the demo's phone pushes "Places like yours also order" below its edge when the last order has five or more
+lines (ten trades today), so the cross-sell is never seen; then plastic products, in order of lead count.
+
+2026-12-08 · demo · Henderson Supply's diced tomatoes fit the demo's phone (#186)
+"Diced tomatoes, #10 can, 6 ct" was the one sample name left that the demo's phone cut short. It is "Diced tomatoes,
+#10, 6 ct" now, which is how a kitchen orders them. Henderson Supply's files feed the /learn worksheets, which are
+stamped with those files' hashes, so the five worksheets that read the invoices, price list or supplier bills
+(cost to serve, forgotten rebate, slow payer, small drop, stale price) are rebuilt from the new files in the same
+change; the story in them is unchanged.
+Verified: npm test (the worksheet stamp tests included); `node scripts/demo-still.mjs --names` passes for every trade;
+Henderson's stills retaken and the ordering page looked at.
+Next: jewelry wholesalers, then plastic products, in order of lead count.
+
+2026-12-08 · demo · Every sample product's name fits the demo's phone, measured (#185)
+The phone shows an order one line per item and cuts a long name with an ellipsis. scripts/trades.test.mjs allowed 32
+letters, but "Gear housings, aluminum, 4 ct" (29) was cut: width is the letters, not their count. `node
+scripts/demo-still.mjs --names` now sets each trade's product names in turn in the phone's first order line beside a
+two-digit quantity, in Chrome with Inter loaded (it refuses to measure on a fallback font, which a first run did), and
+lists the ones that overflow. It found 25 across seven trades, all shortened without changing what they are or any
+cross-sell word ("Grade 8 bolts, 1/2x2, 50 ct", "Exam gloves, M, 1,000 ct", "Pump housings, 4 ct"); the planted story
+in each is unchanged. Henderson Supply's "Diced tomatoes, #10 can, 6 ct" is cut too, but the /learn worksheets are
+built from Henderson's files and stamped with their hashes, so it moves in its own pull request with them.
+Verified: npm test; `--names` passes for every trade but food, three runs alike; the seven trades' stills retaken and
+industrial's looked at.
+Next: Henderson's diced tomatoes and the worksheets, then jewelry and plastic products, in order of lead count.
+
+2026-12-08 · demo · Foundries are the nineteenth trade (#184)
+Makers of metal castings and mill products are next on the Texas list by count: 25 of the 2,247 leads on the list of 5
+December, all under "metal castings and mill products" (five of them name contractors or hospitals as customers). With
+the eighteen before it, the demo is now told in its own trade to 1,809 of them. Kubiak Foundry Co (invented, Beaumont;
+"an invented foundry") pours castings to each customer's pattern and sells by line: pump housings, impellers, valve
+bodies, compressor heads and bushing blanks to pump, valve and compressor makers; counterweights, wear castings,
+wheel hubs and plow points to oilfield, farm and trailer makers; manhole frames, grates and meter and valve boxes to
+public works, utility and site contractors and the drainage district. Neches Pump Works slipping, Port Arthur Public
+Works lapsed, three accounts on last year's prices, Jefferson County Drainage paying late, and Joe's Pump Co's
+ordering page suggesting the bushing blanks its neighbours buy. "Gear housings, aluminum, 4 ct" was cut short on the
+phone at 29 characters, so it is "Gear housings, 4 ct": the 32-character check in scripts/trades.test.mjs counts
+letters, not their width.
+Verified: npm test (the story checks and the line check); the other trades' sample files unchanged;
+docs/review/demo-castings-*.png looked at.
+Next: measure each product name's width on the phone instead of counting letters, then jewelry and plastic products,
+in order of lead count.
+
+2026-12-08 · demo · Home furnishings and furniture suppliers are the eighteenth trade (#183)
+Home furnishings wholesalers are next on the Texas list by count, 29 of the 2,247 leads on the list of 5 December, and
+furniture wholesalers (18) sell the same goods to the same customers, so one sample is told to both: 47 leads, 13 of
+them naming contractors, hotels, hospitals, schools or restaurants as customers. With the seventeen before it, the demo
+is now told in its own trade to 1,784 of them. Ybarra Home Furnishings (invented, San Antonio; "an invented
+distributor") sells by line: blinds, curtains, mats and mirrors to apartment communities, property managers, student
+housing, make-ready contractors and the housing authority; sheets, towels, lamps and nightstands to hotels and motels;
+rugs, lamps, mirrors, art and casegoods to furniture stores, designers and stagers; linens and blinds to senior
+living. Wurzbach Apartments slipping, Nacogdoches Road Inn lapsed, three accounts on last year's prices, Bexar County
+Housing paying late, and Joe's Rentals' ordering page suggesting the mini blinds its neighbours buy.
+Verified: npm test (the story checks and the line check); the other trades' sample files unchanged;
+docs/review/demo-furnishings-*.png looked at.
+Next: metal castings and mill products, jewelry, plastic products, in order of lead count.
+
+2026-12-08 · demo · Sporting goods customers buy their own line (#182)
+The sporting goods sample drew every customer's order from the whole list, so Joe's Bait & Tackle's last order showed
+softballs and golf balls: a sporting goods wholesaler on the call would see at once it isn't a real book. It now uses
+the lines the chemical maker brought in: bait shops, tackle shops and marina stores buy tackle, coolers and caps;
+school athletic departments, rec centers and the parks department buy team balls and field gear; outfitters and feed
+stores buy hunting goods and some tackle; pro shops buy golf balls, gloves and coolers; a sporting goods store buys from
+the whole list. The planted story is unchanged: Rayburn Marina Store slipping, Diboll ISD Athletics lapsed, three
+accounts on last year's prices, Angelina County Parks paying late, and Joe's Bait & Tackle offered fishing line.
+Verified: npm test (the story checks, and the line check now holds two trades); only the sporting sample file changed;
+docs/review/demo-sporting-*.png looked at again.
+Next: home furnishings, metal castings and mill products, jewelry, in order of lead count.
+
+2026-12-08 · demo · Chemical makers are the seventeenth trade, sold by line (#181)
+Chemical product makers are next on the Texas list by count: 30 of the 2,247 leads on the list of 5 December, all
+under "chemical products" (six of them name contractors, restaurants, schools, hotels or hospitals as customers).
+With the sixteen before it, the demo is now told in its own trade to 1,737 of them. Brannock Chemical Co (invented,
+Baytown; "an invented chemical maker") makes three lines, and a car wash's order with boiler treatment in it would
+tell a chemical maker the sample isn't real, so a profile may now say which products each kind of customer buys
+(`lines`, in scripts/fixtures/henderson/make.mjs; a profile without it is unchanged, and so is every other trade's
+sample file). Wash soaps go to car, truck and fleet washes, water treatment to cooling tower and boiler services and
+utility districts, shop chemicals to machine shops, and both of the last to plants: Cedar Bayou Truck Wash slipping,
+Highlands Cooling Tower Co lapsed, three accounts on last year's prices, Cove Municipal Utility District paying late,
+and Joe's Car Wash's ordering page suggesting the wheel cleaner its neighbours buy. lib/trades.js also maps "soap
+and cleaning products", a category criteria.py writes that the list has none of yet.
+Verified: npm test (the same story checks as the other trades, and a new one that fails when a customer is sold
+outside its line); the other trades' sample files unchanged; docs/review/demo-chemicals-*.png looked at.
+Next: sell each sporting goods customer its own line (a bait shop's order shows softballs and golf balls today),
+then home furnishings and metal castings, in order of lead count.
+
+2026-12-08 · demo · Sporting goods suppliers are the sixteenth trade (#180)
+Sporting goods wholesalers are next on the Texas list by count: 31 of the 2,247 leads on the list of 5 December, all
+under "sporting goods" (six of them sell to schools, hotels, hospitals or contractors), whose customers restock the
+same tackle, balls and seasonal goods all year. With the fifteen before it, the demo is now told in its own trade to
+1,707 of them. Tolliver Sporting Goods (invented, Lufkin; "an invented distributor") tells Henderson's story in fishing
+line, hooks, lures, rod and reel combos, team balls, hunting goods, coolers and golf goods, to bait and tackle shops,
+marina stores, school athletic departments, outfitters, feed stores and pro shops: Rayburn Marina Store slipping,
+Diboll ISD Athletics lapsed, three accounts on last year's prices, Angelina County Parks paying late, and Joe's Bait &
+Tackle's ordering page suggesting the fishing line its neighbours buy.
+Verified: npm test (the same story checks as the other trades); the other trades' sample files unchanged;
+docs/review/demo-sporting-*.png looked at.
+Next: chemical products, home furnishings, metal castings and mill products, in order of lead count.
+
+2026-12-08 · demo · Auto parts suppliers are the fifteenth trade (#179)
+Auto parts wholesalers are next on the Texas list by count: 35 of the 2,247 leads on the list of 5 December, all
+under "auto parts", whose customers are garages that reorder the same pads, filters and fluids every week or two.
+With the fourteen before it, the demo is now told in its own trade to 1,676 of them. Prochazka Auto Parts (invented,
+Corpus Christi; "an invented distributor") tells Henderson's story in brake pads, rotors, filters, batteries, belts,
+hoses and fluids, to repair, brake, transmission, body and tire shops, quick lubes and fleet shops: Staples Street
+Auto Repair slipping, Flour Bluff Fleet Services lapsed, three accounts on last year's prices, Nueces County Motor
+Pool paying late, and Joe's Garage's ordering page suggesting the brake pads its neighbours buy. lib/trades.js also
+maps "used auto parts" and "tires" here, categories criteria.py writes that the list has none of yet.
+Verified: npm test (the same story checks as the other trades); the other trades' sample files unchanged;
+docs/review/demo-auto-*.png looked at.
+Next: sporting goods, chemical products, home furnishings, in order of lead count.
+
+2026-12-08 · demo · Electronics and controls makers are the fourteenth trade (#178)
+Makers of electronic products, electrical equipment and controls are next on the Texas list by count: 101 of the 2,247
+leads on the list of 5 December (electronic products 47, electrical equipment 33, control instruments 9, switchgear 4,
+circuit boards 3, electrical controls 3, electronic assemblies 1, communications equipment 1, by the category each
+carries), whose customers reorder the same harnesses, panels and boards by the build. With the thirteen before it, the
+demo is now told in its own trade to 1,641 of them. Prewitt Electronics Co (invented, Denton; "an invented
+electronics maker") tells Henderson's story in wire harnesses, cable assemblies, control panels, circuit boards and
+power supplies, to equipment, machine and skid builders, sign companies, HVAC contractors and water utilities:
+Corinth Skid Builders slipping, Pilot Point Water District lapsed, three accounts on last year's prices, Lake Dallas
+Utility District paying late, and Joe's Machine Co's ordering page suggesting the wire harnesses its neighbours buy.
+Verified: npm test (the same story checks as the other trades); the other trades' sample files unchanged;
+docs/review/demo-controls-*.png looked at.
+Next: auto parts, sporting goods, chemical products, in order of lead count.
+
+2026-12-08 · demo · Equipment makers are the thirteenth trade (#177)
+Makers of machinery, oilfield machinery and pumps are next on the Texas list by count: 104 of the 2,247 leads on the
+list of 5 December (63, 31, 8 and 2 construction machinery, by the category each carries), whose customers come back
+for the parts and rebuild kits of the machines they bought. With the twelve before it, the demo is now told in its own
+trade to 1,540 of them. Ekstrom Pump & Machine (invented, Abilene; "an invented equipment maker") tells Henderson's
+story in seal kits, plungers, valve kits, gearbox rebuild kits, shaker screens and bearings, to pipeline, saltwater
+disposal and pressure pumping companies, quarries, cotton gins, feed mills and water supplies: Clyde Saltwater Disposal
+slipping, Sweetwater Gin Co lapsed, three accounts on last year's prices, Shackelford Operating Co paying late, and
+Joe's Pipeline Services' ordering page suggesting the seal kits its neighbours buy. Verified: npm test (the same story
+checks as the other trades); the other trades' sample files unchanged; docs/review/demo-machinery-*.png looked at.
+Next: auto parts, metal castings, electronic products, in order of lead count.
+
+2026-12-08 · demo · Machine and fab shops are the twelfth trade (#176)
+Machine, fabrication and sheet metal job shops are the next makers on the Texas list by count: 130 of the 2,247 leads
+on the list of 5 December (fabricated metal products 44, machined parts 34, structural steel 15, sheet metal parts 13,
+metal products 11, coated metal parts 9, plated metal parts 4, by the category each carries), whose customers reorder
+the same parts by the run. With the eleven before it, the demo is now told in its own trade to 1,436 of them.
+Dunleavy Machine & Fab (invented, Conroe; "an invented machine shop") tells Henderson's story in bronze bushings,
+pump shafts, brackets, wear plates, guards and powder coating, to pump companies, well servicers, oilfield services,
+plants and trailer builders: San Jacinto Pump Co slipping, Willis Trailer Works lapsed, three accounts on last year's
+prices, Woodlands Energy Partners paying late, and Joe's Well Service's ordering page suggesting the bronze bushings its
+neighbours buy. Verified: npm test (the same story checks as the other trades); the other trades' sample files
+unchanged; docs/review/demo-fabrication-*.png looked at.
+Next: machinery makers (machinery, oilfield machinery, pumps), then auto parts, in order of lead count.
+
+2026-12-08 · demo · Print and sign shops are the eleventh trade, the first maker (#175)
+Commercial printers, sign makers and screen printers are the biggest group of makers left on the Texas list: 108 of
+the 2,247 leads on the list of 5 December (52, 30 and 26, by the category each carries), whose customers reorder the
+same cards, forms, signs and shirts. With the ten distributor trades before it, the demo is now told in its own trade
+to 1,306 of them. Hollister Print & Sign (invented, Waco) is the first maker sample, and the presenter calls it "an
+invented print shop" (#174): Henderson's story in business cards, NCR forms, banners, yard signs and printed shirts,
+to real estate offices, title companies, churches, restaurants and car dealers: Brazos Realty Group slipping, Cameron
+Park Church lapsed, three accounts on last year's prices, Woodway Homeowners Association paying late, and Joe's
+Realty's ordering page suggesting the yard signs its neighbours buy. Verified: npm test (the same story checks as the
+other trades); the other trades' sample files unchanged; docs/review/demo-printing-*.png looked at.
+Next: the next makers by lead count (machinery parts, fabricated metal, machined parts).
+
+2026-12-08 · demo · The sample says what it is, not always a distributor (#174)
+The presenter's line and panel called every sample "an invented distributor". True for the ten wholesaler trades so
+far, untrue for a maker's, and makers selling to businesses are in the plan and most of the Texas list still to tell.
+Each sample now carries what it is (demo.made.is, from the trade profile, "distributor" unless it says), and the line
+and the panel say "an invented" and that. Every word on screen is unchanged today. Verified: npm test
+(lib/demo.test.mjs: a maker's sample says "an invented print shop" in both places; a prospect's own file never takes
+the sample's word).
+Next: the first maker trade.
+
+2026-12-08 · demo · Electronics is the tenth trade (#173)
+Electronics and computer equipment wholesalers are next on the Texas list by count: 75 of the 2,247 leads on the list
+of 5 December (37 and 38, by the category each carries), who sell to the same installers, schools and offices. With
+the nine before it, the demo is now told in its own trade to 1,198 of them. Kittredge Electronics Supply (invented,
+Richardson) tells Henderson's story in Cat6 and coax cable, connectors, patch panels, PoE switches, cameras and UPS
+units, to network, security and low-voltage installers, AV integrators, schools, churches and offices: Spring Valley
+Cabling slipping, Collin Creek Academy lapsed, three accounts on last year's prices, North Dallas Charter School
+paying late, and Joe's Low Voltage's ordering page suggesting the RJ45 connectors its neighbours buy. Verified: npm
+test (the same story checks as the other trades); the other trades' sample files unchanged;
+docs/review/demo-electronics-*.png looked at.
+Next: the makers (machinery, printed goods, fabricated metal), in order of lead count.
+
+2026-12-08 · demo · Oil and lube is the ninth trade (#172)
+Petroleum products wholesalers are next on the Texas list by count, with the bulk fuel dealers who sell the same
+oil and lube: 60 of the 2,247 leads on the list of 5 December (53 and 7, by the category each carries). With the
+eight before it, the demo is now told in its own trade to 1,123 of them, half the list. Whitlock Oil & Lube
+(invented, Odessa) tells Henderson's story in diesel and motor oil, hydraulic oil, grease, DEF, coolant and filters,
+to trucking companies, hot-shot haulers, oilfield services, auto shops, contractors and farms: Basin Line Trucking
+slipping, Penwell Ranch lapsed, three accounts on last year's prices, Ector County Paving paying late, and Joe's
+Trucking's ordering page suggesting the DEF its neighbours buy (said in capitals, #169). Verified: npm test (the same
+story checks as the other trades); the other trades' sample files unchanged; docs/review/demo-petroleum-*.png looked
+at.
+Next: electronics, then the makers (machinery, printed goods, fabricated metal), in order of lead count.
+
+2026-12-08 · demo · Medical supply is the eighth trade (#171)
+Medical supply wholesalers are next on the Texas list by count, with the pharmacy supply wholesalers who sell much the
+same sundries: 91 of the 2,247 leads on the list of 5 December (72 and 19, by the category each carries). With the
+seven before it, the demo is now told in its own trade to 1,063 of them. Vandermeer Medical Supply (invented,
+Lubbock) tells Henderson's story in exam gloves, syringes, sharps containers, gauze, exam table paper and Rx vials, to
+family practices, urgent cares, dentists, vets, pharmacies and nursing homes: Caprock Urgent Care slipping, Ransom
+Canyon Dental lapsed, three accounts on last year's prices, South Plains Home Health paying late, and Idalou Clinic's
+ordering page suggesting the sharps containers its neighbours buy. Verified: npm test (the same story checks as the
+other trades); the other trades' sample files unchanged; docs/review/demo-medical-*.png looked at.
+Next: petroleum products, electronics, then the makers, in order of lead count.
+
+2026-12-08 · demo · Electrical supply is the seventh trade (#170)
+Electrical supply wholesalers are next on the Texas list by count: 74 of the 2,247 leads on the list of 5 December,
+by the category each carries. With the six before it, the demo is now told in its own trade to 972 of them.
+Lindqvist Electric Supply (invented, Austin) tells Henderson's story in THHN wire, conduit, breakers, load centers,
+boxes and LED lighting, to electrical contractors, electricians, home builders, sign shops and plants: Capital City
+Electric slipping, Barton Creek Homes lapsed, three accounts on last year's prices, Northcross Property Group paying
+late, and Joe's Electric's ordering page suggesting the GFCI outlets its neighbours buy (said with its capitals, the
+pull request before this one). Verified: npm test (the same story checks as the other trades); the other trades'
+sample files unchanged; docs/review/demo-electrical-*.png looked at.
+Next: medical, petroleum products, electronics, in order of lead count.
+
+2026-12-08 · ordering · A suggestion says a product's acronyms as written (#169)
+The ordering page's suggestion ("Places like yours also order fryer oil.") and Hubris's cross-sell note put the
+product's name in lower case, which is right for fryer oil and wrong for most of what the call list sells: an
+electrical supplier's would have read "gfci outlets", a building supplier's "pex pipe". lib/notes.js productSaid
+keeps a word written all in capitals when it has two capitals or a digit (GFCI, PEX, LED, NM-B, A19) and lowers the
+rest, and both places use it. Every sample's words are unchanged. Verified: npm test (lib/ordering.test.mjs holds
+ten names, from "Fryer oil, 35 lb" to "GFCI outlets, 20 A, 10 ct", and the note's wording).
+
+2026-12-08 · demo · Paper and packaging is the sixth trade (#168)
+Paper and packaging wholesalers are next on the Texas list by count: 76 of the 2,247 leads on the list of 5 December,
+by the category each carries. With the five before it, the demo is now told in its own trade to 898 of them.
+Thibodeaux Paper & Packaging (invented, Stafford) tells Henderson's story in boxes, stretch film, tape, cups and
+clamshells, to warehouses, fulfillment centers, bakeries, print shops and restaurants: Gulfgate Distribution Center
+slipping, Bayou City Bakery lapsed, three accounts on last year's prices, Clear Lake Medical Supply paying late, and
+Joe's Fulfillment's ordering page suggesting the stretch film its neighbours buy. Verified: npm test (the same story
+checks as the other trades; it caught a napkin product sharing Henderson's name, renamed); the other trades' sample
+files unchanged; docs/review/demo-packaging-*.png looked at.
+Next: electrical, medical, petroleum products, in order of lead count.
+
+2026-12-08 · demo · Metals is the fifth trade (#167)
+Metals wholesalers are next on the Texas list by count: 82 of the 2,247 leads on the list of 5 December, by the
+category each carries. With food, industrial, building and janitorial, the demo is now told in its own trade to 822
+of them. Ostrander Metals (invented, Garland) tells Henderson's story in steel angle, tube, plate, sheet, aluminum and
+stainless, to fabricators, welding shops, trailer builders and fence contractors: Lone Star Ornamental Iron slipping,
+Bluebird Trailers lapsed, three accounts on last year's prices, Gulf Freeport Constructors paying late, and Joe's
+Ironworks' ordering page suggesting the aluminum sheet its neighbours buy. Verified: npm test (the same story checks as
+the other trades); the other trades' sample files unchanged; docs/review/demo-metals-*.png looked at.
+Next: paper and packaging, electrical, medical, in order of lead count.
+
+2026-12-08 · demo · Janitorial supply is the fourth trade (#166)
+Cleaning chemicals and janitorial wholesalers, with janitorial and restaurant equipment dealers, are next on the Texas
+list by count: 121 of the 2,247 leads on the list of 5 December (99 and 22, by the category each carries). With
+food, industrial and building, the demo is now told in its own trade to 740 of them. Pemberton Janitorial Supply
+(invented, San Antonio) tells Henderson's story in toilet tissue, liners, disinfectant, floor finish and mops, to
+cleaning crews, schools, hotels, clinics and apartment complexes: Mission Building Services slipping, Hillcrest
+Apartments lapsed, three accounts on last year's prices, Northpark Property Management paying late, and Joe's
+Cleaning Crew's ordering page suggesting the floor finish its neighbours buy. Verified: npm test (the same story
+checks as the other trades, and every name fits the phone); the other trades' sample files unchanged;
+docs/review/demo-janitorial-*.png looked at.
+Next: metals, paper and packaging, electrical, medical, in order of lead count.
+
+2026-12-08 · demo · The demo's phone always shows Repeat last order (#165)
+The ordering-page phone on the demo's first screen is a fixed window (at most 640 pixels tall), and long item names
+wrap: on the industrial sample, merged in #162, the button the caption names ("tap Repeat last order") was cut in half
+at the bottom of the phone, and a janitorial sample in progress lost it entirely. In the demo only (the real ordering
+page is unchanged), each item now takes one line and the button is pinned to the bottom of the phone over a fade, so
+it shows whatever a trade's item names and the screen's height. The industrial and building samples' longest names are
+shortened to fit (the welding wire and construction adhesive suggestions among them), and a test holds every sample
+product's name to the 32 characters the phone shows. Verified: npm test; the three ordering-page stills looked at
+(Henderson, industrial, building); every other still unchanged.
+
+2026-12-07 · demo · Building supply is the third trade (#164)
+Lumber, building materials, roofing, hardware, plumbing and HVAC wholesalers are the largest group on the Texas list
+after industrial: 209 of the 2,247 leads on the Texas list of 5 December, counted by the category each carries (industrial 330, food 80). Whitcombe Building Supply (invented, Fort
+Worth) tells Henderson's story in studs, drywall, fasteners, PEX and shingles, to builders, remodelers, framers,
+roofers and plumbers: Summit Homebuilders slipping, Red Oak Roofing lapsed, three accounts on last year's prices,
+Northgate Property Services paying late, and Joe's Remodeling's ordering page suggesting the construction adhesive
+its neighbours buy. Also: lib/trades.js now matches a category whatever its capitals, since the engine writes
+"HVAC supplies". Verified: npm test (the same story checks as food and industrial); food's and industrial's sample
+files unchanged; docs/review/demo-building-*.png looked at.
+Next: janitorial and chemicals, metals, electrical, medical, in order of lead count.
+
+2026-12-07 · caller · A Meet booked on the Caller opens the demo in the lead's own trade (#163)
+Hagen no longer types the trade. The demo reads it from the booked lead's category when it opens (lib/caller_data.js
+demoFor; no new column, so nothing changes in the database), and the booked panel says whose sample it is:
+"Halvorsen Industrial Supply's sample screens, in their trade (industrial supplier), with Ridgeway Industrial Co.'s
+name". A lead whose trade has no sample yet, and a Meet booked on the site, get Henderson Supply's, said as it is.
+Verified: npm test (scripts/trades.test.mjs books an industrial lead, a jewelry lead and a site Meet through the
+Forest route and checks the panel, Hagen's alert and the demo each carry the right trade).
+Next: more trades (professional equipment, building materials, jewelry, electrical), in order of lead count.
+
+2026-12-07 · demo · The demo is told in the prospect's own trade: industrial supply first (#162)
+Hagen, 7 December 2026: "nothing else matters besides looking through the CSV and seeing our potential clients and making hubris for them. Trained for them and built for them. The whole system needs to attack, defend and grow their business." Most of the call list is not food:
+industrial supply and machinery is the largest group (392 wholesalers), then professional equipment, building
+materials, jewelry and electrical. The sample generator takes a trade profile; Halvorsen Industrial Supply (invented,
+Houston) tells Henderson's story in bearings, hose, fasteners and welding wire, to fabricators, machine shops,
+contractors and oilfield services. The same finds fire by name: Acme Fabrication slipping, Blue Door Mechanical lapsed,
+three accounts on last year's prices, Northside Oilfield Services paying late, and Joe's Welding's ordering page
+suggesting the welding wire its neighbours buy. /demo takes &trade=industrial; lib/trades.js maps a lead's category to
+its trade. "How do your restaurants place orders today?" is now "your customers" in the demo, as the manual has it.
+Verified: npm test (scripts/trades.test.mjs: every trade's story fires, no trade leaks into another, the prospect's
+names replace each sample's); food's sample files unchanged byte for byte; docs/review/demo-industrial-*.png looked at.
+Next: the Caller sends a booked Meet's trade to the demo, and more trades (electrical, building, janitorial, jewelry).
+
+2026-12-07 · site · The public pages say ChatGPT or Claude, not "your LLM" (#160)
 Hagen: "Connect your LLM." /offer's fourth step is "Ask from ChatGPT or Claude.", the same words as the owner app's
 button, and its second step is "Say yes or no." so the page stays at its 180-word cap. /terms, /privacy and
 /your-data say "ChatGPT, Claude or another AI app you use" where they said "your own LLM"; what the connector reads,

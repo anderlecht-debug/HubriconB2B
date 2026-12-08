@@ -24,7 +24,7 @@ import { devtools } from "./visitor-still.mjs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { PREFIX, build } from "./fixtures/henderson/make.mjs";
+import { FOOD, PREFIX, build } from "./fixtures/henderson/make.mjs";
 import { historyOf, playHistory } from "./fixtures/henderson/history.mjs";
 import { importBills, importInvoices } from "../lib/importer.js";
 import { readTextOrder } from "../lib/text_order.js";
@@ -45,25 +45,36 @@ const PASTED = "Hey it's Maria from Joe's Diner. Need 4 fryer oil, 2 cases of to
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DAY = 86400000;
 
-/** Home's view for Henderson in each state, from its own files after the agent has read them. */
-export async function hendersonViews() {
-  const { files, golden } = build();
+/**
+ * A sample business's owner app on the fixed day, from its own made-up files after the agent has read them:
+ * Henderson Supply's by default, or another trade's (scripts/fixtures/trades.mjs). The demo's screens
+ * (scripts/demo-view.mjs) are its live Home and its setup at the start.
+ */
+export async function sampleOf(P = FOOD) {
+  const { files, golden } = build(P);
   const T0 = new Date(`${golden.fixed_day}T15:00:00Z`);
-  const setup = JSON.parse(files[`${PREFIX}setup.json`]);
+  const setup = JSON.parse(files[`${P.prefix}setup.json`]);
   const at = T0.toISOString();
   const store = memoryStore({ clients: { h: {
     setup,
-    invoices: { name: `${PREFIX}invoice-lines.csv`, rows: importInvoices(files[`${PREFIX}invoice-lines.csv`]).rows, at },
-    bills: { name: `${PREFIX}supplier-bills.csv`, rows: importBills(files[`${PREFIX}supplier-bills.csv`]).rows, at },
-    statement: { name: `${PREFIX}bank-statement.csv`, rows: readStatement(files[`${PREFIX}bank-statement.csv`]).rows, at },
+    invoices: { name: `${P.prefix}invoice-lines.csv`, rows: importInvoices(files[`${P.prefix}invoice-lines.csv`]).rows, at },
+    bills: { name: `${P.prefix}supplier-bills.csv`, rows: importBills(files[`${P.prefix}supplier-bills.csv`]).rows, at },
+    statement: { name: `${P.prefix}bank-statement.csv`, rows: readStatement(files[`${P.prefix}bank-statement.csv`]).rows, at },
   } } });
   await handleArrival({ store, clientId: "h", kind: "file", now: T0 });
-  const owner = { name: "Dale" };
+  const owner = { name: P.owner };
   // the three made-up bookings, each the owner's own; a buyer's from their ordering link joins them for The Audience (task 15a)
-  const bookings = JSON.parse(files[`${PREFIX}bookings.json`]).map((b, i) => ({ id: `made-up-${i + 1}`, client_id: "h", ...b,
-    note: b.type === "Tasting" ? "Bring the spring menu samples." : "", by: "owner", state: "booked", made_at: at, updated_at: at }));
+  const bookings = JSON.parse(files[`${P.prefix}bookings.json`]).map((b, i) => ({ id: `made-up-${i + 1}`, client_id: "h", ...b,
+    note: P.bookingNotes?.[b.type] ?? "", by: "owner", state: "booked", made_at: at, updated_at: at }));
   const view = async (now, tweak = (x) => x, st = store) => ownerView({ bookings, ...tweak({ inputs: await st.inputs("h"), calls: await st.calls("h"), record: await st.record("h"), log: await st.recent("h") }), owner, now });
   const live = await view(T0);
+  const setupStart = ownerView({ inputs: null, owner: { ...owner, setup: { business: setup.business, steps: {} } }, now: T0 });
+  return { files, golden, T0, at, setup, store, owner, bookings, view, live, setupStart };
+}
+
+/** Home's view for Henderson in each state, from its own files after the agent has read them. */
+export async function hendersonViews() {
+  const { files, golden, T0, at, setup, store, owner, bookings, view, live, setupStart } = await sampleOf(FOOD);
   const quiet = await view(T0, (x) => ({ ...x, calls: [], inputs: { ...x.inputs, rows: x.inputs.rows.filter((r) => r.who !== golden.slipping.account) } }));
   const stale = await view(new Date(T0.getTime() + 12 * DAY));
   const loading = await view(new Date(T0.getTime() + 3601000), (x) => ({ ...x, inputs: { ...x.inputs, received: { ...x.inputs.received, invoices: new Date(T0.getTime() + 3600000).toISOString() } } }));
@@ -77,7 +88,6 @@ export async function hendersonViews() {
   // setup on the call: nothing sent; the invoices in; every panel done
   const inputs = await store.inputs("h");
   const begun = { business: setup.business, steps: {} };
-  const setupStart = ownerView({ inputs: null, owner: { ...owner, setup: begun }, now: T0 });
   const setupMid = ownerView({ inputs: { ...inputs, setup: begun, statement: null, bills: null }, owner, now: T0 });
   const setupDone = ownerView({ inputs: { ...inputs, setup: { ...begun, tools: setup.tools?.length ? setup.tools : [{ name: "QuickBooks", monthly_usd: 90 }],
     order_entry: { minutes_per_order: 5, hourly_usd: 20 }, house_rules: {}, steps: { bank_at: T0.toISOString(), rules_at: T0.toISOString() } } }, owner, now: T0 });
