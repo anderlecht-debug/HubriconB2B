@@ -2,7 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Metals is the fifth trade (this pull request)
+2026-12-08 · demo · Paper and packaging is the sixth trade (this pull request)
+Paper and packaging wholesalers are next on the Texas list by count: 76 of the 2,247 leads on the list of 5 December,
+by the category each carries. With the five before it, the demo is now told in its own trade to 898 of them.
+Thibodeaux Paper & Packaging (invented, Stafford) tells Henderson's story in boxes, stretch film, tape, cups and
+clamshells, to warehouses, fulfillment centers, bakeries, print shops and restaurants: Gulfgate Distribution Center
+slipping, Bayou City Bakery lapsed, three accounts on last year's prices, Clear Lake Medical Supply paying late, and
+Joe's Fulfillment's ordering page suggesting the stretch film its neighbours buy. Verified: npm test (the same story
+checks as the other trades; it caught a napkin product sharing Henderson's name, renamed); the other trades' sample
+files unchanged; docs/review/demo-packaging-*.png looked at.
+Next: electrical, medical, petroleum products, in order of lead count.
+
+2026-12-08 · demo · Metals is the fifth trade (#167)
 Metals wholesalers are next on the Texas list by count: 82 of the 2,247 leads on the list of 5 December, by the
 category each carries. With food, industrial, building and janitorial, the demo is now told in its own trade to 822
 of them. Ostrander Metals (invented, Garland) tells Henderson's story in steel angle, tube, plate, sheet, aluminum and

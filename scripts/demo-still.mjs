@@ -34,6 +34,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A cleaning company, last winter. Went to a big-box account.", how: "Texts and voicemails, then my driver writes it up.", tool: "Supply Order Portal", toolMonthly: "250", who: "Marisol" } },
   metals: { who: { business: "Brennan Metals Co.", first: "Steve", city: "Mesquite" },
     said: { ...SAID, lost: "A trailer builder, in the spring. Went to a mill depot.", how: "Calls, and cut lists by email.", tool: "Quote Portal", toolMonthly: "275", who: "Ruben" } },
+  packaging: { who: { business: "Delacroix Packaging Co.", first: "Andre", city: "Baytown" },
+    said: { ...SAID, lost: "A bakery, back in June. Found a cheaper box guy.", how: "Emails and phone orders, typed in by hand.", tool: "Packaging Portal", toolMonthly: "225", who: "Keisha" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

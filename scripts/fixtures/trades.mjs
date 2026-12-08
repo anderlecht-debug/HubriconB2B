@@ -288,4 +288,73 @@ export const METALS = {
   bookingNotes: { "Sales visit": "Bring the price sheet for their spring trailer run." },
 };
 
-export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS };
+/** Thibodeaux Paper & Packaging of Stafford: boxes, film, tape and foodservice disposables, to warehouses and kitchens. */
+export const PACKAGING = {
+  trade: "packaging", business: "Thibodeaux Paper & Packaging", owner: "Renee", city: "Stafford", phone: "281-555-0100",
+  prefix: "MADE-UP-thibodeaux-", seed: 20261211, address: "12000 Murphy Rd, Stafford, TX 77477",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["BOX12", "Boxes, 12x12x12, 25 ct", 2400, "BAYOU CORRUGATED"],
+    ["BOX18", "Boxes, 18x12x12, 25 ct", 3000, "BAYOU CORRUGATED"],
+    ["BOX24", "Boxes, 24x18x18, 20 ct", 4200, "BAYOU CORRUGATED"],
+    ["STF18", "Stretch film, 18 in, 4 rolls", 6400, "GULF FILM CO"],
+    ["PBG10", "Poly bags, 10x13, 1,000 ct", 3600, "GULF FILM CO"],
+    ["BBL12", "Bubble wrap, 12 in x 175 ft", 3200, "GULF FILM CO"],
+    ["TAP36", "Packing tape, 2 in, 36 rolls", 4800, "LONE PINE TAPE"],
+    ["LBL05", "Shipping labels, 4x6, 500", 2200, "LONE PINE TAPE"],
+    ["STR01", "Poly strapping, 1/2 in, coil", 5400, "LONE PINE TAPE"],
+    ["CUP10", "Cups, 16 oz, 1,000 ct", 5200, "COASTAL FOODSERVICE"],
+    ["LID10", "Cup lids, 16 oz, 1,000 ct", 3400, "COASTAL FOODSERVICE"],
+    ["CLM20", "Clamshells, 9x9, 200 ct", 4400, "COASTAL FOODSERVICE"],
+    ["NAP30", "Dinner napkins, 3,000 ct", 3800, "COASTAL FOODSERVICE"],
+    ["KRF30", "Kraft paper, 30 in roll", 6200, "TEXAS PAPER MILLS"],
+    ["TIS48", "Tissue paper, 20x30, 480", 2800, "TEXAS PAPER MILLS"],
+    ["CRT25", "Paper carry bags, 250 ct", 4600, "TEXAS PAPER MILLS"],
+    ["PAL10", "Pallets, 48x40, 10 ct", 9800, "ALAMO PALLET"],
+    ["COR50", "Corner boards, 36 in, 50 ct", 3000, "ALAMO PALLET"],
+  ],
+  cross: "STF18", crossWord: "stretch film", crossKinds: ["warehouse", "fulfillment center", "distribution center"],
+  drop: "TIS48",
+  rebateSupplier: "BAYOU CORRUGATED",
+  planted: [
+    { name: "Gulfgate Distribution Center", no: "C-1001", kind: "distribution center", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Fulfillment", no: "C-1002", kind: "fulfillment center", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Bayou City Bakery", no: "C-1003", kind: "bakery", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Sugar Land Print Shop", no: "C-1004", kind: "print shop", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Northwest Cold Storage", no: "C-1005", kind: "warehouse", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Brookhollow Foods Plant", no: "C-1006", kind: "food plant", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Westheimer Taqueria", no: "C-1007", kind: "restaurant", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Clear Lake Medical Supply", no: "C-1008", kind: "distributor", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Rosewood Florist", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Montrose Gift Shop", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Port City Warehousing", "warehouse"], ["Ship Right Fulfillment", "fulfillment center"], ["Beltway 8 Distribution", "distribution center"],
+    ["Kolache Corner Bakery", "bakery"], ["Heights Burger Bar", "restaurant"], ["Greenspoint Plastics", "manufacturer"],
+    ["Channelview Storage", "warehouse"], ["Packed & Sent Fulfillment", "fulfillment center"], ["Katy Freeway Distribution", "distribution center"],
+    ["Bellaire Print & Copy", "print shop"], ["Fourth Ward Noodle House", "restaurant"], ["Spring Branch Cabinets", "manufacturer"],
+    ["Ship Channel Logistics", "warehouse"], ["Order Up Fulfillment", "fulfillment center"], ["Tomball Parkway Distribution", "distribution center"],
+    ["Rice Village Bakehouse", "bakery"], ["Gulf Coast Candle Co", "manufacturer"], ["Airline Drive Warehouse", "warehouse"],
+    ["Box & Ship Fulfillment", "fulfillment center"], ["Northside Distribution", "distribution center"], ["Memorial Smokehouse", "restaurant"],
+    ["Galleria Print Works", "print shop"], ["Cypress Creek Storage", "warehouse"], ["Pick & Pack Fulfillment", "fulfillment center"],
+    ["Hardy Toll Road Distribution", "distribution center"], ["Pecan Park Bakery", "bakery"], ["Humble Foods Plant", "food plant"],
+    ["Westchase Warehousing", "warehouse"], ["Gulf Freeway Fulfillment", "fulfillment center"], ["Almeda Distribution", "distribution center"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Packaging Portal", monthly_usd: 225, does: "customer ordering", statement: "PACKAGING PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Sugar Land Print Shop", move: "A win-back note to Sugar Land Print Shop", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Sugar Land Print Shop", move: "A second note to Sugar Land Print Shop, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Port City Warehousing", move: "Offer Port City Warehousing the stretch film its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Bayou City Bakery", move: "A win-back note to Bayou City Bakery", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Gulfgate Distribution Center", move: "A reorder reminder to Gulfgate Distribution Center", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Beltway 8 Distribution", move: "Reprice Beltway 8 Distribution to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Fulfillment" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Gulfgate Distribution Center" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Ship Right Fulfillment" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the custom-printed box samples." },
+};
+
+export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING };
