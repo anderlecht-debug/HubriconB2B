@@ -8,6 +8,9 @@ import { PROFILES } from "./fixtures/trades.mjs";
 import { build } from "./fixtures/henderson/make.mjs";
 import { TRADES, demoFile, tradeOf } from "../lib/trades.js";
 import { personalise } from "../lib/meet.js";
+import { memoryCaller } from "../lib/caller_data.js";
+import { bookedPanel } from "../lib/caller_page.js";
+import { handleForest } from "../lib/forest_route.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const sampleOf = (trade) => read(TRADES[trade].file.slice(1));
@@ -21,6 +24,11 @@ test("a lead's trade comes from its category; a trade with no sample yet shows H
   assert.equal(tradeOf(null), null);
   assert.equal(demoFile("industrial"), "/assets/demo-industrial.json");
   for (const none of [null, undefined, "", "jewelry", "__proto__", "constructor", "toString"]) assert.equal(demoFile(none), "/assets/demo-henderson.json", String(none));
+});
+
+test("each trade names the sample business its file shows", () => {
+  assert.deepEqual(Object.keys(TRADES), Object.keys(PROFILES));
+  for (const [trade, t] of Object.entries(TRADES)) assert.equal(t.sample, PROFILES[trade].business, trade);
 });
 
 test("every category a trade claims is one the list engine writes", () => {
@@ -78,4 +86,41 @@ test("the prospect's names replace each trade's own sample names, all the way do
     assert.ok(text.includes("Trinity Ceramic Supply") && /\bSherry\b/.test(text), trade);
     assert.deepEqual(view.sample, { city: "Dallas", business: "Trinity Ceramic Supply" });
   }
+});
+
+// The Caller (task 9c): a Meet booked with a lead carries the lead's trade to the demo, read from the lead's category
+// when the demo opens, so a booked industrial supplier sees the industrial sample without Hagen typing anything.
+// Every lead here is invented.
+test("a Meet booked on the Caller opens the demo in the lead's own trade", async () => {
+  const NOW = new Date("2026-12-04T16:00:00Z");
+  const lead = (n, business, category) => ({ id: `00000000-0000-4000-8000-00000000000${n}`, tz: "America/Chicago", business, owner_first: "Mike",
+    phone: `713555010${n}`, city: "Pasadena", category, qualified: true, status: "new", priority: 10 - n, attempts: 0, pickups: 0 });
+  const store = memoryCaller({ leads: [lead(1, "Ridgeway Industrial Co.", "industrial supplies"), lead(2, "Bayou Gem Wholesale", "jewelry")],
+    meets: [{ id: "00000000-0000-4000-a000-000000000099", business: "Site Booked Supply", first_name: "Ana", city: "Austin", starts_at: "2026-12-05T16:00:00.000Z", source: "site" }],
+    settings: { meetLink: "https://meet.google.com/abc-defg-hij" } });
+  const deps = { env: { SUPABASE_URL: "x", SUPABASE_SERVICE_ROLE_KEY: "y" }, access: async () => "ok", caller: store, now: () => NOW };
+  const post = (body) => handleForest(new Request("https://www.hubricon.com/api/forest", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify(body) }), deps);
+  const get = async (q) => (await handleForest(new Request(`https://www.hubricon.com/api/forest${q}`, { headers: { authorization: "Bearer t" } }), deps)).json();
+  const book = async (id) => (await (await post({ call: { lead: id, outcome: "meet_booked", step: 8, meet: { at: "2026-12-04T20:00:00.000Z" } } })).json()).booked;
+
+  // an industrial supplier: the industrial sample, on the panel, from Hagen's alert and in the demo
+  const ridgeway = await book(lead(1).id);
+  assert.equal(ridgeway.trade, "industrial");
+  assert.match(bookedPanel(ridgeway), /Halvorsen Industrial Supply's sample screens, in their trade \(industrial supplier\), with Ridgeway Industrial Co\.'s name and Pasadena on them/);
+  assert.equal((await get(`?meet=${ridgeway.meet.id}`)).booked.trade, "industrial");
+  const { demo } = await get(`?demo=${ridgeway.meet.id}`);
+  assert.equal(demo.trade, "industrial");
+  assert.equal(demoFile(demo.trade), "/assets/demo-industrial.json");
+  const text = JSON.stringify(personalise(JSON.parse(sampleOf(demo.trade)), demo));
+  assert.ok(text.includes("Ridgeway Industrial Co.") && !text.includes("Halvorsen Industrial Supply"));
+
+  // a trade with no sample yet: Henderson Supply's, said as it is
+  const gem = await book(lead(2).id);
+  assert.equal(gem.trade, null);
+  assert.match(bookedPanel(gem), /Henderson Supply's sample screens with Bayou Gem Wholesale's name/);
+  assert.doesNotMatch(bookedPanel(gem), /in their trade/);
+  assert.equal((await get(`?demo=${gem.meet.id}`)).demo.trade, null);
+
+  // a Meet booked on the site has no lead to read a trade from
+  assert.equal((await get("?demo=00000000-0000-4000-a000-000000000099")).demo.trade, null);
 });
