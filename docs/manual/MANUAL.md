@@ -303,8 +303,10 @@ systems. There is no outside timestamp yet.
 | The Audience | Bookings | Deliveries, pickups, visits, tastings, demos |
 | The Wiring | Settings | Rules, the ordering page, alerts, the plan, the LLM connection |
 
-**Ask Hubris** is a bar in the app. It answers four kinds of question from their files (one
-account, who is late, the biggest accounts, what Hubris has made) and cites the lines. For
+**Ask Hubris** is a bar in the app. It answers five kinds of question from their files (one
+account, one item, who is late, the biggest accounts, what Hubris has made) and cites the lines.
+For an item it knows the owner's own items: "Who stopped buying fryer oil?", "Who is buying less
+chicken breast?", "Who buys gloves?". When a word fits two items ("chicken") it asks which. For
 anything else it says it can only answer from their files. Limit: 40 questions a business a
 day (term).
 

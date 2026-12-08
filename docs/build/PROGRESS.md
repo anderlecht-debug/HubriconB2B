@@ -2,7 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · owner app · The third grade, and its fixes (this pull request)
+2026-12-07 · owner app · Hubris as the FDE: the agents' design, and Ask knows your items (this pull request)
+Hagen asked for the agent team to design how Hubris, as the forward deployed engineer, gets owners building their own
+system. A research agent read Palantir's FDE model; jobs-product-designer, musk-first-principles-engineer,
+thiel-monopoly-strategist and hormozi-offer-architect each designed separately; feynman-red-team reviewed all of it
+(verdict on the first slice proposed: fix first). The design, its corrections and the build order are in
+docs/build/FDE.md. Its first piece is built here: the Ask bar knew no items, and "who stopped buying fryer oil?" got
+the late list (Acme Foods, about every item). Now it reads the owner's items from their invoice lines: who stopped
+buying one (ITEM_STOPPED), who buys less of it (ITEM_LESS), who buys it, each with the rule and the lines, and it asks
+which item when a word fits two.
+Verified: npm test (1 new test: every item in Henderson's files, asked about by name, gets an answer about that item).
+Next: hours saved on the ordering page counted toward the first $1,000, as terms.html already promises
+(month_one_proof counts only calls and directives today).
+
+2026-12-07 · owner app · The third grade, and its fixes (#156)
 A third fresh grader, same brief: ten-second value 3, effort 4, fit 4, clarity 2, trust 3, phone 4, look 3. Trust fell
 because of #155: the moves on Home showed bare blue ranges, and a yes sends a note the owner never saw. Fixed here:
 - Each move (Home, The Calls and an account's page) says "I expect $X to $Y from it in the next 30 days." and shows the
