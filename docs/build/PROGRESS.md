@@ -2,7 +2,27 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · owner app · The ordering page, ready on the first open (this pull request)
+2026-12-07 · owner app · First open, graded and fixed (this pull request)
+Hagen: "keep going and score it automatically". A fresh grader, given none of the work, scored the first open from the
+stills and the code, 1 to 5 each, never averaged: ten-second value 3, effort to first win 4, fit 3, clarity 2,
+trust 3, phone 3, look 3. Fixed here, its two honesty findings first:
+- The typed-up reply said "Got it" while a "which one?" was open and a word was dropped. Now it asks the question and
+  says the owner will check on what it couldn't place, and nothing goes in today's orders while a question is open
+  ("Neither" moves the word to the check list).
+- One item showed one customer two prices: the buyer page's suggestion took the first line of a day with two prices,
+  a typed-up order the last. One rule now, `lastPaid` in lib/ordering.js.
+- "Hubris reads it against each customer's own items and prices" claimed more than it does: now "against your own
+  invoices".
+- Home's button matched no part of its sentence ("Send this week's file" under "5 moves wait for your yes"). Now
+  "See the 5 moves", or "Open Acme Foods" when only an account is late. The week's file is sent from The Wiring.
+- Fewer black buttons on Home: "Send their link" and "Type it up" are outlined. On a phone the LLM button leaves the
+  fixed bar (it is in The Wiring), so "Ask Hubris about your business" fits, and the ordering page preview shows
+  Repeat last order.
+Not changed, because the master plan names them: the room names (Tapestry, Verdict, Audience, Wiring; section 9.1) and
+the ribbon "BOLD ENOUGH TO SAY IT FIRST" (section 10.2). The grader counted both as jargon. They are Hagen's to change.
+Verified: npm test (4 new tests); Home, paste and ready stills retaken, and the buyer page stills.
+
+2026-12-07 · owner app · The ordering page, ready on the first open (#151)
 Hagen: "Keep developing.", after "The moment onboarding happens I want to to be what they want". The ordering page
 was built (section 11) but sat behind a switch in The Wiring, so an owner could finish setup without ever seeing it.
 Now Home shows it on the first open: the page their biggest account would open, drawn from their own invoices at that
