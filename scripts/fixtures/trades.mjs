@@ -1546,8 +1546,90 @@ export const COMMERCIAL = {
   bookingNotes: { "Sales visit": "Bring the new smallwares catalog." },
 };
 
+/** Talley Floral Wholesale of Waco, a flower wholesaler: fresh cut flowers, greens and supplies to florists, flowers
+ * and sleeves to grocery floral departments, flowers and vases to event planners and wedding venues, plants and
+ * nursery stock to garden centers. */
+const FLORIST_LINE = ["RSR25", "RSW25", "CRN25", "MUM10", "ALS10", "LLY10", "BBY10", "EUC10", "LTH10", "FOM48", "VAS12", "RBN10", "CRD50", "SLV50"];
+const GROCERY_FLORAL = ["RSR25", "CRN25", "MUM10", "ALS10", "BBY10", "SLV50", "VAS12", "PTH06"];
+const EVENT_FLOWERS = ["RSW25", "EUC10", "BBY10", "LLY10", "VAS12", "FOM48", "RBN10"];
+const NURSERY = ["PTH06", "PNS18", "BXW04", "SLV50", "VAS12"];
+export const FLOWERS = {
+  trade: "flowers", business: "Talley Floral Wholesale", owner: "Gwen", city: "Waco", phone: "254-555-0100",
+  prefix: "MADE-UP-talley-", seed: 20261303, address: "1200 Franklin Ave, Waco, TX 76701",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["RSR25", "Red roses, 25 stems", 2400, "ANDES FLOWER IMPORTS"],
+    ["RSW25", "White roses, 25 stems", 2400, "ANDES FLOWER IMPORTS"],
+    ["CRN25", "Carnations, 25 stems", 1100, "ANDES FLOWER IMPORTS"],
+    ["MUM10", "Spray mums, 10 bunches", 3200, "ANDES FLOWER IMPORTS"],
+    ["ALS10", "Alstroemeria, 10 bunches", 3600, "ANDES FLOWER IMPORTS"],
+    ["LLY10", "Lilies, 10 stems", 1900, "ANDES FLOWER IMPORTS"],
+    ["BBY10", "Baby's breath, 10 bunches", 3400, "ANDES FLOWER IMPORTS"],
+    ["EUC10", "Eucalyptus, 10 bunches", 2600, "FLORIDA GREENS CO"],
+    ["LTH10", "Leatherleaf, 10 bunches", 1500, "FLORIDA GREENS CO"],
+    ["FOM48", "Floral foam, 48 bricks", 3800, "LONE STAR FLORAL SUPPLY"],
+    ["VAS12", "Glass vases, 12 ct", 2900, "LONE STAR FLORAL SUPPLY"],
+    ["RBN10", "Ribbon, 10 rolls", 2200, "LONE STAR FLORAL SUPPLY"],
+    ["CRD50", "Enclosure cards, 500 ct", 1300, "LONE STAR FLORAL SUPPLY"],
+    ["SLV50", "Flower sleeves, 50 ct", 1600, "LONE STAR FLORAL SUPPLY"],
+    ["PTH06", "Pothos, 6 in, 6 ct", 3000, "BRAZOS VALLEY GROWERS"],
+    ["PNS18", "Pansies, 18 ct flat", 1800, "BRAZOS VALLEY GROWERS"],
+    ["BXW04", "Boxwood, 3 gal, 4 ct", 6400, "BRAZOS VALLEY GROWERS"],
+    ["MSS10", "Sheet moss, 10 bags", 1700, "FLORIDA GREENS CO"],
+  ],
+  // which goods each kind of customer buys: a garden center never buys enclosure cards, a grocer never buys boxwood
+  lines: {
+    "florist": FLORIST_LINE, "flower shop": FLORIST_LINE, "floral designer": [...FLORIST_LINE, "MSS10"],
+    "grocery store": GROCERY_FLORAL,
+    "event planner": EVENT_FLOWERS, "wedding venue": EVENT_FLOWERS,
+    "garden center": NURSERY,
+  },
+  cross: "EUC10", crossWord: "eucalyptus", crossKinds: ["florist", "flower shop", "floral designer"],
+  drop: "CRN25",
+  rebateSupplier: "ANDES FLOWER IMPORTS",
+  planted: [
+    { name: "Austin Avenue Florist", no: "C-1001", kind: "florist", gap: 9, size: 1500, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Flowers", no: "C-1002", kind: "flower shop", gap: 7, size: 520, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Bellmead Grocery", no: "C-1003", kind: "grocery store", gap: 14, size: 900, drive: 25, pay: 26, plant: "lost" },
+    { name: "Cameron Park Events", no: "C-1004", kind: "event planner", gap: 10, size: 800, drive: 15, pay: 19, plant: "won back" },
+    { name: "Hewitt Florist", no: "C-1005", kind: "florist", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Robinson Market", no: "C-1006", kind: "grocery store", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Lake Waco Wedding Barn", no: "C-1007", kind: "wedding venue", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Woodway Floral Design", no: "C-1008", kind: "floral designer", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "McGregor Gift Stand", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Lorena Flower Cart", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Temple Florist", "florist"], ["Killeen Flower Shop", "flower shop"], ["Belton Floral Design", "floral designer"],
+    ["Temple Fresh Market", "grocery store"], ["Hillsboro Florist", "florist"], ["Belton Event Co", "event planner"],
+    ["Marlin Flower Shop", "flower shop"], ["Waco Garden Center", "garden center"], ["Gatesville Florist", "florist"],
+    ["Clifton Floral Design", "floral designer"], ["Killeen Grocery", "grocery store"], ["Mexia Florist", "florist"],
+    ["Salado Wedding Barn", "wedding venue"], ["Groesbeck Flower Shop", "flower shop"], ["Lacy Lakeview Nursery", "garden center"],
+    ["Copperas Cove Florist", "florist"], ["Harker Heights Flowers", "flower shop"], ["Mart Grocery", "grocery store"],
+    ["Salado Floral Design", "floral designer"], ["Temple Weddings", "event planner"], ["Mart Florist", "florist"],
+    ["Moody Garden Center", "garden center"], ["Valley Mills Flower Shop", "flower shop"], ["China Spring Market", "grocery store"],
+    ["Elm Mott Florist", "florist"], ["Crawford Ranch Venue", "wedding venue"], ["Troy Flower Shop", "flower shop"],
+    ["Riesel Nursery", "garden center"], ["Rosebud Floral Design", "floral designer"], ["Axtell Grocery", "grocery store"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Florist Order Portal", monthly_usd: 160, does: "standing flower orders", statement: "FLORIST ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Cameron Park Events", move: "A win-back note to Cameron Park Events", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Cameron Park Events", move: "A second note to Cameron Park Events, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Temple Florist", move: "Offer Temple Florist the eucalyptus its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Bellmead Grocery", move: "A win-back note to Bellmead Grocery", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Austin Avenue Florist", move: "A reorder reminder to Austin Avenue Florist", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Killeen Flower Shop", move: "Reprice Killeen Flower Shop to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Flowers" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Austin Avenue Florist" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Temple Florist" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the Valentine's preorder sheet." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS };

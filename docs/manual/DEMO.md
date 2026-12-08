@@ -37,14 +37,15 @@ fabrication or sheet metal shop, `&trade=machinery` for a maker of machinery, pu
 `&trade=castings` for a foundry or other maker of metal castings and mill products,
 `&trade=jewelry` for a jewelry wholesaler,
 `&trade=plastics` for a plastics wholesaler or a maker of plastic products,
-`&trade=commercial` for a wholesaler of restaurant equipment and store fixtures:
+`&trade=commercial` for a wholesaler of restaurant equipment and store fixtures,
+`&trade=flowers` for a flower wholesaler:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are twenty-two, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are twenty-three, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
@@ -82,10 +83,12 @@ shops and western wear stores, findings and charms to bead shops), `plastics` (L
 acrylic, polycarbonate and PVC sheet, sign blanks, coroplast, standoffs and vinyl to sign makers, graphics shops and
 exhibit builders, HDPE, UHMW, nylon rod, wear strips, guards and bushings to machine shops, fabricators and equipment
 builders, outrigger pads and wear parts to crane and oilfield companies, cutting boards, sneeze guards and FRP and
-partition panels to restaurants, food plants, builders and schools) and `commercial` (Rivas Kitchen & Store Supply:
+partition panels to restaurants, food plants, builders and schools), `commercial` (Rivas Kitchen & Store Supply:
 foil pans, pan liners, filters, thermometers and kitchen parts to restaurants, grills, taquerias and diners,
 smallwares to coffee shops, bakeries and school and hospital kitchens, peg hooks, shelving, labels and baskets to
-corner stores and grocers). The
+corner stores and grocers) and `flowers` (Talley Floral Wholesale: roses, carnations, mums, lilies, greens, foam,
+vases, ribbon and cards to florists, flowers and sleeves to grocery floral departments, flowers and vases to event
+planners and wedding venues, plants and nursery stock to garden centers). The
 six makers' samples say what they are ("an invented print shop", "an invented machine shop", "an invented
 equipment maker", "an invented electronics maker", "an invented chemical maker", "an invented foundry"); the
 rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen, and

@@ -2,7 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Commercial equipment wholesalers are the twenty-second trade (this pull request)
+2026-12-08 · demo · Flower wholesalers are the twenty-third trade (this pull request)
+Flowers are next on the Texas list by count: 22 of the 2,247 leads on the list of 5 December, all under "flowers"
+(NAICS 424930: flowers, nursery stock and florists' supplies). With the twenty-two before it, the demo is now told in
+its own trade to 1,913 of them. Talley Floral Wholesale (invented, Waco) sells by line: roses, carnations, spray
+mums, alstroemeria, lilies, baby's breath, eucalyptus and leatherleaf, with foam, vases, ribbon, cards and sleeves, to
+florists, flower shops and floral designers; roses, carnations, mums and sleeves to grocery floral departments;
+flowers, foam and vases to event planners and wedding venues; pothos, pansies and boxwood to garden centers. Austin
+Avenue Florist slipping, Bellmead Grocery lapsed, three accounts on last year's prices, Woodway Floral Design paying
+late, and Joe's Flowers' ordering page suggesting the eucalyptus its neighbours buy, over a weekly order of spray
+mums, alstroemeria and red roses. Florists are peers of each other (`florists` in lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for flowers, with the suggestion and Repeat last order on the phone;
+docs/review/demo-flowers-*.png looked at.
+Next: recyclables, in order of lead count.
+
+2026-12-08 · demo · Commercial equipment wholesalers are the twenty-second trade (#193)
 Commercial equipment is next on the Texas list by count: 23 of the 2,247 leads on the list of 5 December, all under
 "commercial equipment" (NAICS 423440: restaurant equipment, store fixtures). With the twenty-one before it, the demo
 is now told in its own trade to 1,891 of them. Rivas Kitchen & Store Supply (invented, San Antonio) sells by line:
