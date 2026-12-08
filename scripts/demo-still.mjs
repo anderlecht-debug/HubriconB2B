@@ -72,6 +72,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A sign company, last spring. Went to a big supplier with an online store.", how: "Emails with cut lists, and calls for sheet.", tool: "Cut List Portal", toolMonthly: "225", who: "Ray" } },
   commercial: { who: { business: "Garza Restaurant Equipment", first: "Rosa", city: "Laredo" },
     said: { ...SAID, lost: "A taqueria group, last year. Their new owner buys everything online.", how: "Texts with a photo of the broken part, and calls.", tool: "Parts Order Portal", toolMonthly: "180", who: "Hector" } },
+  flowers: { who: { business: "Nguyen Wholesale Flowers", first: "Linda", city: "Houston" },
+    said: { ...SAID, lost: "A grocery chain's floral department, last spring. They went to an importer direct.", how: "Texts at five in the morning, and voicemails.", tool: "Flower Order App", toolMonthly: "150", who: "Tony" } },
 };
 const STAGE = { width: 1440, height: 900 };
 
