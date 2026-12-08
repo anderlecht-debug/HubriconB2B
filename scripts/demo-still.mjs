@@ -48,6 +48,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A real estate office, last year. Went online for its cards.", how: "Emails, walk-ins, and texts with photos.", tool: "Web-to-Print Storefront", toolMonthly: "299", who: "Tammy" } },
   fabrication: { who: { business: "Kowalski Machine Works", first: "Hank", city: "Longview" },
     said: { ...SAID, lost: "A pump company, last spring. Took its work to a shop in Houston.", how: "Emailed drawings and POs, and calls.", tool: "Job Shop Portal", toolMonthly: "350", who: "Debbie" } },
+  machinery: { who: { business: "Hargrove Pump Works", first: "Clint", city: "Midland" },
+    said: { ...SAID, lost: "A pipeline outfit, two years back. Started buying knock-off parts.", how: "Calls from the field, and emailed part numbers.", tool: "Parts Portal", toolMonthly: "275", who: "Rhonda" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

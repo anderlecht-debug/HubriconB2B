@@ -772,6 +772,75 @@ export const FABRICATION = {
   bookingNotes: { "Sales visit": "Bring the bronze bushing samples and the new price sheet." },
 };
 
+/** Ekstrom Pump & Machine of Abilene, a maker: its pumps' and machines' parts and rebuild kits, to the oilfield and plants. */
+export const MACHINERY = {
+  trade: "machinery", business: "Ekstrom Pump & Machine", owner: "Lyle", city: "Abilene", phone: "325-555-0100", is: "equipment maker",
+  prefix: "MADE-UP-ekstrom-", seed: 20261218, address: "4100 N 1st St, Abilene, TX 79603",
+  // [code, name, what it costs the maker in cents in 2025, the part's supplier]
+  products: [
+    ["SLK10", "Seal kits, PX-40 pump, 10 ct", 6200, "PERMIAN SEALS"],
+    ["PLG04", "Plungers, ceramic, 4 ct", 9800, "PERMIAN SEALS"],
+    ["VLK06", "Valve kits, 3 in, 6 ct", 7800, "PERMIAN SEALS"],
+    ["IMP02", "Impellers, 8 in, 2 ct", 11200, "BIG COUNTRY CASTINGS"],
+    ["HSG01", "Pump housing, cast", 11800, "BIG COUNTRY CASTINGS"],
+    ["WLN06", "Wear liners, 6 ct", 6600, "BIG COUNTRY CASTINGS"],
+    ["GBX01", "Gearbox rebuild kit", 10600, "ABILENE GEAR CO"],
+    ["SPR12", "Sprockets, 40 tooth, 12 ct", 5400, "ABILENE GEAR CO"],
+    ["CHN10", "Roller chain, #80, 10 ft", 4200, "ABILENE GEAR CO"],
+    ["BLT06", "Drive belts, B-section, 6 ct", 2600, "ABILENE GEAR CO"],
+    ["BRG08", "Pillow block bearings, 8 ct", 5600, "ABILENE GEAR CO"],
+    ["GRS24", "Bearing grease, 24 tubes", 2400, "ABILENE GEAR CO"],
+    ["FLE12", "Filter elements, 10 micron, 12", 4800, "WEST TEXAS FILTRATION"],
+    ["SCR04", "Shaker screens, 4 ct", 8400, "WEST TEXAS FILTRATION"],
+    ["NOZ20", "Spray nozzles, 20 ct", 3000, "WEST TEXAS FILTRATION"],
+    ["CTL01", "Control panel, replacement", 11400, "TAYLOR COUNTY CONTROLS"],
+    ["SNS06", "Pressure sensors, 6 ct", 7200, "TAYLOR COUNTY CONTROLS"],
+    ["HOS04", "Hydraulic hoses, 10 ft, 4 ct", 3800, "TAYLOR COUNTY CONTROLS"],
+  ],
+  cross: "SLK10", crossWord: "seal kits", crossKinds: ["pipeline company", "saltwater disposal company", "pressure pumping company"],
+  drop: "BLT06",
+  rebateSupplier: "ABILENE GEAR CO",
+  planted: [
+    { name: "Clyde Saltwater Disposal", no: "C-1001", kind: "saltwater disposal company", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Pipeline Services", no: "C-1002", kind: "pipeline company", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Sweetwater Gin Co", no: "C-1003", kind: "cotton gin", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Merkel Feed Mill", no: "C-1004", kind: "feed mill", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Baird Aggregates", no: "C-1005", kind: "quarry", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Tuscola Water Supply", no: "C-1006", kind: "water utility", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Albany Frac Sand", no: "C-1007", kind: "sand plant", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Shackelford Operating Co", no: "C-1008", kind: "oil and gas operator", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Tye Lawn & Garden", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Ovalo Feed Store", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Elm Creek Pipeline", "pipeline company"], ["Lytle Lake Saltwater Disposal", "saltwater disposal company"], ["Buffalo Gap Pressure Pumping", "pressure pumping company"],
+    ["Lawn Aggregates", "quarry"], ["Hamlin Water Supply", "water utility"], ["Anson Feed Mill", "feed mill"],
+    ["Cross Plains Pipeline", "pipeline company"], ["Ranger Saltwater Disposal", "saltwater disposal company"], ["Cisco Pressure Pumping", "pressure pumping company"],
+    ["Roscoe Cotton Gin", "cotton gin"], ["Brownwood Sand Co", "sand plant"], ["Coleman Aggregates", "quarry"],
+    ["Stamford Pipeline Co", "pipeline company"], ["Haskell Saltwater Disposal", "saltwater disposal company"], ["Rotan Pressure Pumping", "pressure pumping company"],
+    ["Winters Water Supply", "water utility"], ["Ballinger Feed Mill", "feed mill"], ["Colorado City Sand", "sand plant"],
+    ["Hawley Pipeline", "pipeline company"], ["Trent Saltwater Disposal", "saltwater disposal company"], ["Moran Pressure Pumping", "pressure pumping company"],
+    ["Roby Cotton Gin", "cotton gin"], ["Santa Anna Aggregates", "quarry"], ["Potosi Water Supply", "water utility"],
+    ["Putnam Pipeline", "pipeline company"], ["Hermleigh Saltwater Disposal", "saltwater disposal company"], ["Novice Pressure Pumping", "pressure pumping company"],
+    ["Rule Cotton Gin", "cotton gin"], ["Bangs Sand Co", "sand plant"], ["Blackwell Feed Mill", "feed mill"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Parts Portal", monthly_usd: 275, does: "parts orders", statement: "PARTS PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Merkel Feed Mill", move: "A win-back note to Merkel Feed Mill", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Merkel Feed Mill", move: "A second note to Merkel Feed Mill, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Elm Creek Pipeline", move: "Offer Elm Creek Pipeline the seal kits its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Sweetwater Gin Co", move: "A win-back note to Sweetwater Gin Co", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Clyde Saltwater Disposal", move: "A reorder reminder to Clyde Saltwater Disposal", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Lytle Lake Saltwater Disposal", move: "Reprice Lytle Lake Saltwater Disposal to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Pipeline Services" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Clyde Saltwater Disposal" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Elm Creek Pipeline" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the PX-40 seal kit and the rebuild price sheet." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
-  printing: PRINTING, fabrication: FABRICATION };
+  printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY };
