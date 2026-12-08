@@ -2,7 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · site · The public pages say ChatGPT or Claude, not "your LLM" (this pull request)
+2026-12-07 · demo · The demo is told in the prospect's own trade: industrial supply first (this pull request)
+Hagen, 7 December 2026: "nothing else matters besides looking through the CSV and seeing our potential clients and making hubris for them. Trained for them and built for them. The whole system needs to attack, defend and grow their business." Most of the call list is not food:
+industrial supply and machinery is the largest group (392 wholesalers), then professional equipment, building
+materials, jewelry and electrical. The sample generator takes a trade profile; Halvorsen Industrial Supply (invented,
+Houston) tells Henderson's story in bearings, hose, fasteners and welding wire, to fabricators, machine shops,
+contractors and oilfield services. The same finds fire by name: Acme Fabrication slipping, Blue Door Mechanical lapsed,
+three accounts on last year's prices, Northside Oilfield Services paying late, and Joe's Welding's ordering page
+suggesting the welding wire its neighbours buy. /demo takes &trade=industrial; lib/trades.js maps a lead's category to
+its trade. "How do your restaurants place orders today?" is now "your customers" in the demo, as the manual has it.
+Verified: npm test (scripts/trades.test.mjs: every trade's story fires, no trade leaks into another, the prospect's
+names replace each sample's); food's sample files unchanged byte for byte; docs/review/demo-industrial-*.png looked at.
+Next: the Caller sends a booked Meet's trade to the demo, and more trades (electrical, building, janitorial, jewelry).
+
+2026-12-07 · site · The public pages say ChatGPT or Claude, not "your LLM" (#160)
 Hagen: "Connect your LLM." /offer's fourth step is "Ask from ChatGPT or Claude.", the same words as the owner app's
 button, and its second step is "Say yes or no." so the page stays at its 180-word cap. /terms, /privacy and
 /your-data say "ChatGPT, Claude or another AI app you use" where they said "your own LLM"; what the connector reads,

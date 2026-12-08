@@ -429,7 +429,9 @@ their forward-deployed engineer. One screen at a time, it shows what it built fo
 ordering page with their name on it, the notes it wrote to their slipping and late accounts in
 their name, the Record and their AI. Then comes their morning once it runs, then the price and the
 money back. No figure is added up. The prospect's
-name is on every screen and a "SAMPLE DATA" tag is always visible. Press P for the presenter,
+name is on every screen and a "SAMPLE DATA" tag is always visible. The sample is in their own
+trade: an industrial supplier sees an invented industrial supplier's customers and products
+(add `&trade=industrial` to the address; `DEMO.md`, section 1), anyone else Henderson Supply's. Press P for the presenter,
 the window only you see: the step, the minutes left, the line to say and the fields to type
 their answers into. Part 8 walks through it, and `DEMO.md` beside this file shows it screen by
 screen.

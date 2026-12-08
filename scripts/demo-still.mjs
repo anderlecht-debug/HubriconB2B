@@ -6,6 +6,8 @@
 // Pages go to the system's temp folder; the screenshots to docs/review/demo-*.png.
 //   node scripts/demo-still.mjs            pages and screenshots (needs Edge or Chrome installed)
 //   node scripts/demo-still.mjs --pages    the pages only, and prints where they are
+//   node scripts/demo-still.mjs --trade industrial   another trade's sample (lib/trades.js), shot as demo-industrial-*.png,
+//                                          for an invented prospect in that trade
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -14,12 +16,19 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { BEATS, figuresFor } from "../lib/demo.js";
 import { demoStage, presenterStrip } from "../lib/demo_page.js";
 import { personalise } from "../lib/meet.js";
+import { TRADES } from "../lib/trades.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const WHO = { business: "Trinity Produce Co.", first: "Rosa", city: "Plano" };
 // what Hagen typed in discovery: the spec's own example (section 14.4), an invented prospect
 export const SAID = { accounts: "60", worth: "24000", lost: "Back in March, a diner. Didn't notice for a month.", how: "Texts to my cell, mostly after 9pm.",
   working: "It's a mess on Fridays.", tool: "Fresho", toolMonthly: "499", who: "Maria", hours: "3" };
+// an invented prospect in each other trade, and what they said
+const PROSPECTS = {
+  food: { who: WHO, said: SAID },
+  industrial: { who: { business: "Ridgeway Industrial Co.", first: "Mike", city: "Pasadena" },
+    said: { ...SAID, lost: "Last spring, a fab shop. Didn't notice for six weeks.", how: "Calls to the counter, and emailed POs.", tool: "B2B Portal", toolMonthly: "350", who: "Dana" } },
+};
 const STAGE = { width: 1440, height: 900 };
 
 function page(html, { width, strip = false }) {
@@ -38,17 +47,19 @@ function browser() {
 }
 
 /** Every screen, in order, as the shared window draws it, and the presenter at two of them. */
-export function demoShots() {
-  const view = personalise(JSON.parse(readFileSync(path.join(root, "assets", "demo-henderson.json"), "utf8")), WHO);
+export function demoShots(trade = "food") {
+  const { who: WHO, said: SAID } = PROSPECTS[trade];
+  const view = personalise(JSON.parse(readFileSync(path.join(root, ...TRADES[trade].file.split("/").filter(Boolean)), "utf8")), WHO);
+  const tag = trade === "food" ? "demo" : `demo-${trade}`;
   const figures = figuresFor({}, view.demo.found);
   // assets/demo-app.js sizes: the screen's width less its margins, up to 1280, and a tree 0.69 as tall
   const width = Math.min(1280, STAGE.width - 96), height = Math.round(Math.min(STAGE.height - 160, width * 0.69));
   const ctx = (pos) => ({ view, answers: pos <= 1 ? { accounts: SAID.accounts, worth: SAID.worth, how: SAID.how, tool: SAID.tool } : SAID, figures, who: WHO,
     left: "4 min left", width, height, phone: false, askWho: true });
-  const shots = BEATS.map((b, pos) => ({ name: `demo-${String(pos + 1).padStart(2, "0")}-${b.shows}`, html: demoStage(pos, ctx(pos)), ...STAGE }));
+  const shots = BEATS.map((b, pos) => ({ name: `${tag}-${String(pos + 1).padStart(2, "0")}-${b.shows}`, html: demoStage(pos, ctx(pos)), ...STAGE }));
   for (const shows of ["listen", "attack"]) {
     const pos = BEATS.findIndex((b) => b.shows === shows);
-    shots.push({ name: `demo-presenter-${shows}`, html: presenterStrip(pos, ctx(pos)), width: 380, height: 1500, strip: true });
+    shots.push({ name: `${tag}-presenter-${shows}`, html: presenterStrip(pos, ctx(pos)), width: 380, height: 1500, strip: true });
   }
   return shots;
 }
@@ -61,7 +72,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const only = process.argv.includes("--pages");
   const exe = only ? null : browser();
   if (!only && !exe) { console.error("demo-still: no Chrome or Edge found; run with --pages for the pages only."); process.exit(1); }
-  for (const s of demoShots()) {
+  const at = process.argv.indexOf("--trade"), trade = at > 0 ? process.argv[at + 1] : "food";
+  if (!PROSPECTS[trade]) { console.error(`demo-still: no trade "${trade}"; one of ${Object.keys(PROSPECTS).join(", ")}.`); process.exit(1); }
+  for (const s of demoShots(trade)) {
     const file = path.join(dir, `${s.name}.html`);
     writeFileSync(file, page(s.html, s));
     if (only) { console.log(file); continue; }

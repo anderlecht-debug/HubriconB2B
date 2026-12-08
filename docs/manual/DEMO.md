@@ -19,6 +19,19 @@ hubricon.com/demo?for=Trinity Produce Co.&first=Rosa&city=Plano
 Or open plain hubricon.com/demo and type their business, first name and city into the
 presenter (below). The name appears on the shared screen as you type it.
 
+**Their trade.** The sample is told in the prospect's own trade, so an industrial supplier sees
+bearings, hose and welding wire going to fabricators and machine shops, not fryer oil going to
+restaurants. Add `&trade=industrial` to the address for an industrial supplier:
+
+```
+hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
+```
+
+Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
+Today there are two: `food` (Henderson Supply) and `industrial` (Halvorsen Industrial Supply,
+invented like Henderson). More are coming, in the order of how many leads each trade has.
+`docs/review/demo-industrial-*.png` shows the industrial one screen by screen.
+
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and
 **Open the presenter**. Those links bring the Meet's name and city, the figures from the file
 they dropped on their link, if they dropped one, and a **Save the answers** button. They work
