@@ -2,7 +2,22 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Flower wholesalers are the twenty-third trade (this pull request)
+2026-12-08 · demo · Marine supply houses are the twenty-fourth trade (this pull request)
+Transportation equipment is next on the Texas list by count: 20 of the 2,247 leads on the list of 5 December, all
+under "transportation equipment" (NAICS 423860: boats, marine supplies, aircraft and rail parts, everything but motor
+vehicles). On the Texas coast that is mostly marine supply. With the twenty-three before it, the demo is now told in its
+own trade to 1,933 of them. Kessler Marine Supply (invented, Corpus Christi) sells by line: hull zincs, engine oil,
+fuel filters, impellers, hose clamps, bilge pumps, batteries, sealant and nav bulbs to boatyards, boat repair shops and
+marine mechanics; bottom paint, epoxy, sealant and sanding discs to boat builders and shipyards; oil, filters,
+impellers, dock line, shackles, fenders and safety gear to tug operators and shrimpers; line, fenders, zincs and
+safety gear to marinas; oil, filters and safety gear to charter captains. Laguna Madre Boatyard slipping, Port Aransas
+Charters lapsed, three accounts on last year's prices, Gulf Coast Boat Works paying late, and Joe's Boat Repair's
+ordering page suggesting the hull zincs its neighbours buy (`boatyards` in lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for marine, with the suggestion and Repeat last order on the phone;
+docs/review/demo-marine-*.png looked at.
+Next: construction equipment, in order of lead count.
+
+2026-12-08 · demo · Flower wholesalers are the twenty-third trade (#195)
 Flowers are next on the Texas list by count: 22 of the 2,247 leads on the list of 5 December, all under "flowers"
 (NAICS 424930: flowers, nursery stock and florists' supplies). With the twenty-two before it, the demo is now told in
 its own trade to 1,913 of them. Talley Floral Wholesale (invented, Waco) sells by line: roses, carnations, spray
