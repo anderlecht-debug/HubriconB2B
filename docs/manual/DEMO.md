@@ -25,8 +25,8 @@ restaurants. A Meet you book on the Caller opens in the lead's trade by itself: 
 says whose sample it is ("Halvorsen Industrial Supply's sample screens, in their trade"). For
 plain hubricon.com/demo, add the trade to the address: `&trade=industrial` for an industrial
 supplier, `&trade=building` for a lumber, building materials, roofing, hardware, plumbing or HVAC
-supplier, `&trade=janitorial` for a janitorial, cleaning chemicals or restaurant equipment supplier,
-`&trade=metals` for a steel or metals supplier, `&trade=packaging` for a paper and packaging supplier,
+supplier or a maker of concrete, cut stone or wood windows and doors, `&trade=janitorial` for a janitorial, cleaning chemicals or restaurant equipment supplier,
+`&trade=metals` for a steel or metals supplier, `&trade=packaging` for a paper and packaging supplier or a pallet maker,
 `&trade=electrical` for an electrical supplier, `&trade=medical` for a medical or pharmacy supplier,
 `&trade=petroleum` for an oil, lube or fuel supplier, `&trade=electronics` for an electronics or computer
 equipment supplier, `&trade=printing` for a print, sign or screen-print shop, `&trade=fabrication` for a machine,
@@ -36,7 +36,7 @@ fabrication or sheet metal shop, `&trade=machinery` for a maker of machinery, pu
 `&trade=chemicals` for a maker of chemical products, `&trade=furnishings` for a home furnishings or furniture supplier or a furniture maker,
 `&trade=castings` for a foundry or other maker of metal castings and mill products,
 `&trade=jewelry` for a jewelry wholesaler,
-`&trade=plastics` for a plastics wholesaler or a maker of plastic products,
+`&trade=plastics` for a plastics wholesaler or a maker of plastic, foam or rubber products,
 `&trade=commercial` for a wholesaler of restaurant equipment and store fixtures,
 `&trade=flowers` for a flower wholesaler,
 `&trade=marine` for a marine supply house or other wholesaler of transportation equipment,

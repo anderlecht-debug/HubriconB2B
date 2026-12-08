@@ -2,7 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Toy and hobby wholesalers are the thirty-fourth trade (this pull request)
+2026-12-08 · demo · Concrete, stone, door, pallet and foam makers see the nearest sample (this pull request)
+Nineteen leads on the Texas list of 5 December make goods whose buyers an existing sample already sells to, and were
+shown Henderson Supply's food. Makers of wood windows and doors (2, NAICS 321911), ready-mix concrete (5, 327320),
+concrete products (2, 327390) and cut stone (3, 327991) sell to builders and contractors, as Whitcombe Building Supply
+does: they now see Whitcombe. Pallet and crate makers (3, 321920) sell to warehouses, as Thibodeaux Paper & Packaging
+does: they now see Thibodeaux. Foam makers (3, 326150) and the one plastic and rubber maker NAICS gives no finer code
+(326) now see Larkin Plastics Supply, as "plastic products" makers already do. No new sample: three lines in
+lib/trades.js. The demo is now told in the lead's own trade, or the nearest one, to 2,135 of the 2,247.
+Verified: npm test.
+Next: half days in the slow payer line read as a person would say them.
+
+2026-12-08 · demo · Toy and hobby wholesalers are the thirty-fourth trade (#207)
 Toy and hobby wholesalers are next on the Texas list by count: 9 of the 2,247 leads on the list of 5 December, all
 under "toys" (NAICS 423920: toy and hobby goods wholesalers). With the thirty-three before it, the demo is now told in the
 lead's own trade, or the nearest one, to 2,116 of them. Saenz Toy & Hobby (invented, Harlingen) sells by line: plush,
