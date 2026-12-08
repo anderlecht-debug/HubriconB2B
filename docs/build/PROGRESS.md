@@ -2,7 +2,17 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Every sample product's name fits the demo's phone, measured (this pull request)
+2026-12-08 · demo · Henderson Supply's diced tomatoes fit the demo's phone (this pull request)
+"Diced tomatoes, #10 can, 6 ct" was the one sample name left that the demo's phone cut short. It is "Diced tomatoes,
+#10, 6 ct" now, which is how a kitchen orders them. Henderson Supply's files feed the /learn worksheets, which are
+stamped with those files' hashes, so the five worksheets that read the invoices, price list or supplier bills
+(cost to serve, forgotten rebate, slow payer, small drop, stale price) are rebuilt from the new files in the same
+change; the story in them is unchanged.
+Verified: npm test (the worksheet stamp tests included); `node scripts/demo-still.mjs --names` passes for every trade;
+Henderson's stills retaken and the ordering page looked at.
+Next: jewelry wholesalers, then plastic products, in order of lead count.
+
+2026-12-08 · demo · Every sample product's name fits the demo's phone, measured (#185)
 The phone shows an order one line per item and cuts a long name with an ellipsis. scripts/trades.test.mjs allowed 32
 letters, but "Gear housings, aluminum, 4 ct" (29) was cut: width is the letters, not their count. `node
 scripts/demo-still.mjs --names` now sets each trade's product names in turn in the phone's first order line beside a

@@ -1,11 +1,11 @@
 {
   "file": "learn/files/hubricon-cost-to-serve.xlsx",
-  "file_sha256": "ab4fbe42ebf1340db89220c6a5915eb5cff47247114fc5b0f177780bb9961cae",
+  "file_sha256": "4c368a7beaab4a35a406417a3aff9a3666e8695085b9cc9e3b6b336abc1bb404",
   "generator_sha256": "602de84df436b1c7bd152c874bed34eb4289e2a3e98335f6346b052aef708bdc",
   "data_sha256": "d1e0c5e8597a6401dfed4bcb46cde34c774e5441e6834e69b8515704fb75510c",
   "fixtures_sha256": {
-    "invoices": "f20e6f2b20e952675cca57c01f157d4bafc76fb3321997514c388a2523e34b50",
-    "bills": "11e1d992947f9059133ae407df26d00931f622595bb833b1b7ce76817ca175c1",
+    "invoices": "9337acfc3fd78300e314522411f51aa15f8c0cb58b81bbd025f2216a5e963422",
+    "bills": "5a893b0c2cccaad8717f0c8c7d552172bdaf7794bc4a755cba27c9b14a68c210",
     "setup": "2d3465d0a340d5381f8186935f5428c1c86d5cc2d09fa2a272be2053865d75e9"
   },
   "rules": {
