@@ -50,6 +50,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A pump company, last spring. Took its work to a shop in Houston.", how: "Emailed drawings and POs, and calls.", tool: "Job Shop Portal", toolMonthly: "350", who: "Debbie" } },
   machinery: { who: { business: "Hargrove Pump Works", first: "Clint", city: "Midland" },
     said: { ...SAID, lost: "A pipeline outfit, two years back. Started buying knock-off parts.", how: "Calls from the field, and emailed part numbers.", tool: "Parts Portal", toolMonthly: "275", who: "Rhonda" } },
+  controls: { who: { business: "Saldana Electronics", first: "Marisa", city: "Plano" },
+    said: { ...SAID, lost: "A skid builder, last year. Moved its panels to a shop in Mexico.", how: "POs by email, and drawings with changes.", tool: "Build Order Portal", toolMonthly: "300", who: "Josh" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

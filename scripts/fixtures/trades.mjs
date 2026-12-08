@@ -841,6 +841,76 @@ export const MACHINERY = {
   bookingNotes: { "Sales visit": "Bring the PX-40 seal kit and the rebuild price sheet." },
 };
 
+/** Prewitt Electronics Co of Denton, a maker: control panels, harnesses and board assemblies, to equipment builders. */
+export const CONTROLS = {
+  trade: "controls", business: "Prewitt Electronics Co", owner: "Arlen", city: "Denton", phone: "940-555-0100", is: "electronics maker",
+  prefix: "MADE-UP-prewitt-", seed: 20261219, address: "2400 Shady Oaks Dr, Denton, TX 76205",
+  // [code, name, what it costs the maker in cents in 2025, the parts' supplier]
+  products: [
+    ["WHR50", "Wire harnesses, 50 ct", 6400, "LONE STAR COMPONENTS"],
+    ["CBA25", "Cable assemblies, 25 ct", 4800, "LONE STAR COMPONENTS"],
+    ["SNH12", "Sensor harnesses, 12 ct", 3600, "LONE STAR COMPONENTS"],
+    ["WMK05", "Wire markers, 500 ct", 1400, "LONE STAR COMPONENTS"],
+    ["TRM50", "Terminal blocks, 50 ct", 2200, "LONE STAR COMPONENTS"],
+    ["PCB10", "Circuit boards, assembled, 10", 9800, "TEXAS BOARD HOUSE"],
+    ["RLY20", "Relay boards, 20 ct", 5600, "TEXAS BOARD HOUSE"],
+    ["PWS06", "Power supplies, 24 V, 6 ct", 7200, "TEXAS BOARD HOUSE"],
+    ["BRP03", "Board repairs, 3 ct", 2600, "TEXAS BOARD HOUSE"],
+    ["CTP01", "Control panel, NEMA 4X", 11800, "METROPLEX ENCLOSURES"],
+    ["PLC01", "PLC panel, 24 I/O", 11400, "METROPLEX ENCLOSURES"],
+    ["MSP01", "Motor starter panel", 9400, "METROPLEX ENCLOSURES"],
+    ["JBX10", "Junction boxes, wired, 10 ct", 4400, "METROPLEX ENCLOSURES"],
+    ["ENC06", "Enclosures, drilled, 6 ct", 5200, "METROPLEX ENCLOSURES"],
+    ["HMI01", "HMI touch panel, 7 in", 10200, "RED RIVER AUTOMATION"],
+    ["TRF02", "Control transformers, 2 ct", 4600, "RED RIVER AUTOMATION"],
+    ["LBR04", "LED light bars, 4 ct", 3800, "RED RIVER AUTOMATION"],
+    ["BPK04", "Battery packs, 12 V, 4 ct", 3000, "RED RIVER AUTOMATION"],
+  ],
+  cross: "WHR50", crossWord: "wire harnesses", crossKinds: ["equipment builder", "machine builder", "skid builder"],
+  drop: "WMK05",
+  rebateSupplier: "LONE STAR COMPONENTS",
+  planted: [
+    { name: "Corinth Skid Builders", no: "C-1001", kind: "skid builder", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Machine Co", no: "C-1002", kind: "machine builder", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Pilot Point Water District", no: "C-1003", kind: "water utility", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Aubrey Sign Co", no: "C-1004", kind: "sign company", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Argyle HVAC Services", no: "C-1005", kind: "HVAC contractor", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Haslet Grain Systems", no: "C-1006", kind: "ag equipment maker", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Roanoke Pump Systems", no: "C-1007", kind: "pump maker", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Lake Dallas Utility District", no: "C-1008", kind: "utility district", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Hickory Creek Car Audio", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Shady Shores TV Repair", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Northlake Equipment Builders", "equipment builder"], ["Bartonville Machine Builders", "machine builder"], ["Copper Canyon Skids", "skid builder"],
+    ["Little Elm Sign Co", "sign company"], ["Flower Mound HVAC", "HVAC contractor"], ["Celina Water Supply", "water utility"],
+    ["Prosper Equipment Builders", "equipment builder"], ["Hackberry Machine Works", "machine builder"], ["Oak Point Skid Systems", "skid builder"],
+    ["Ponder Food Processing", "food plant"], ["Justin Ag Equipment", "ag equipment maker"], ["Krum Sign Works", "sign company"],
+    ["Highland Village Equipment", "equipment builder"], ["Trophy Club Machine Co", "machine builder"], ["Hebron Skid Builders", "skid builder"],
+    ["Lantana HVAC Services", "HVAC contractor"], ["Valley View Water Supply", "water utility"], ["Decatur Ag Equipment", "ag equipment maker"],
+    ["Gainesville Equipment Builders", "equipment builder"], ["Muenster Machine Builders", "machine builder"], ["Sherman Skid Works", "skid builder"],
+    ["Bolivar Sign Co", "sign company"], ["Lake Kiowa HVAC", "HVAC contractor"], ["Tioga Food Plant", "food plant"],
+    ["Rhome Equipment Builders", "equipment builder"], ["Newark Machine Builders", "machine builder"], ["Boyd Skid Systems", "skid builder"],
+    ["Paradise Water Supply", "water utility"], ["Alvord Ag Equipment", "ag equipment maker"], ["Bridgeport Sign Works", "sign company"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Build Order Portal", monthly_usd: 300, does: "build orders", statement: "BUILD ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Aubrey Sign Co", move: "A win-back note to Aubrey Sign Co", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Aubrey Sign Co", move: "A second note to Aubrey Sign Co, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Northlake Equipment Builders", move: "Offer Northlake Equipment Builders the wire harnesses its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Pilot Point Water District", move: "A win-back note to Pilot Point Water District", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Corinth Skid Builders", move: "A reorder reminder to Corinth Skid Builders", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Bartonville Machine Builders", move: "Reprice Bartonville Machine Builders to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Machine Co" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Corinth Skid Builders" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Northlake Equipment Builders" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the harness samples and the panel lead times." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
-  printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY };
+  printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
+  controls: CONTROLS };

@@ -2,7 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Equipment makers are the thirteenth trade (this pull request)
+2026-12-08 · demo · Electronics and controls makers are the fourteenth trade (this pull request)
+Makers of electronic products, electrical equipment and controls are next on the Texas list by count: 101 of the 2,247
+leads on the list of 5 December (electronic products 47, electrical equipment 33, control instruments 9, switchgear 4,
+circuit boards 3, electrical controls 3, electronic assemblies 1, communications equipment 1, by the category each
+carries), whose customers reorder the same harnesses, panels and boards by the build. With the thirteen before it, the
+demo is now told in its own trade to 1,641 of them. Prewitt Electronics Co (invented, Denton; "an invented
+electronics maker") tells Henderson's story in wire harnesses, cable assemblies, control panels, circuit boards and
+power supplies, to equipment, machine and skid builders, sign companies, HVAC contractors and water utilities:
+Corinth Skid Builders slipping, Pilot Point Water District lapsed, three accounts on last year's prices, Lake Dallas
+Utility District paying late, and Joe's Machine Co's ordering page suggesting the wire harnesses its neighbours buy.
+Verified: npm test (the same story checks as the other trades); the other trades' sample files unchanged;
+docs/review/demo-controls-*.png looked at.
+Next: auto parts, sporting goods, chemical products, in order of lead count.
+
+2026-12-08 · demo · Equipment makers are the thirteenth trade (#177)
 Makers of machinery, oilfield machinery and pumps are next on the Texas list by count: 104 of the 2,247 leads on the
 list of 5 December (63, 31, 8 and 2 construction machinery, by the category each carries), whose customers come back
 for the parts and rebuild kits of the machines they bought. With the twelve before it, the demo is now told in its own
