@@ -150,4 +150,73 @@ export const BUILDING = {
   bookingNotes: { "Sales visit": "Bring the window and door catalog for their spring builds." },
 };
 
-export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING };
+/** Pemberton Janitorial Supply of San Antonio: paper, liners, chemicals, mops and dispensers, to cleaning crews and buildings. */
+export const JANITORIAL = {
+  trade: "janitorial", business: "Pemberton Janitorial Supply", owner: "Gail", city: "San Antonio", phone: "210-555-0100",
+  prefix: "MADE-UP-pemberton-", seed: 20261209, address: "1500 S Flores St, San Antonio, TX 78204",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["TTP96", "Toilet tissue, 2-ply, 96 rolls", 5200, "ALAMO PAPER CO"],
+    ["PTW12", "Roll paper towels, 800 ft, 12 ct", 4600, "ALAMO PAPER CO"],
+    ["MLF40", "Multifold paper towels, 4,000 ct", 3800, "ALAMO PAPER CO"],
+    ["LNR25", "Trash liners, 40-45 gal, 250 ct", 3400, "GULF POLY BAGS"],
+    ["LNR10", "Trash liners, 55 gal, 100 ct", 3000, "GULF POLY BAGS"],
+    ["DSF04", "Disinfectant, 1 gal, 4 ct", 4400, "LONGHORN CHEMICAL"],
+    ["NCF05", "Neutral floor cleaner, 5 gal", 5200, "LONGHORN CHEMICAL"],
+    ["FFN05", "Floor finish, high-gloss, 5 gal", 6800, "LONGHORN CHEMICAL"],
+    ["GCL04", "Glass cleaner, 1 gal, 4 ct", 2800, "LONGHORN CHEMICAL"],
+    ["DEG05", "Degreaser, 5 gal", 6400, "LONGHORN CHEMICAL"],
+    ["NTG10", "Nitrile gloves, 100 ct, 10 boxes", 6200, "BLUEBONNET SAFETY"],
+    ["MOP12", "Wet mop heads, 24 oz, 12 ct", 4200, "RIO GRANDE MOPS & BROOMS"],
+    ["BRM06", "Push brooms, 24 in, 6 ct", 5400, "RIO GRANDE MOPS & BROOMS"],
+    ["MPB01", "Mop bucket, 35 qt", 7800, "RIO GRANDE MOPS & BROOMS"],
+    ["SOP04", "Foam soap refills, 1 L, 4 ct", 4800, "HILL COUNTRY DISPENSERS"],
+    ["SAN04", "Sanitizer refills, 1 L, 4 ct", 5000, "HILL COUNTRY DISPENSERS"],
+    ["AIR12", "Air freshener refills, 12 ct", 3300, "HILL COUNTRY DISPENSERS"],
+    ["URS10", "Urinal screens, 10 ct", 1600, "HILL COUNTRY DISPENSERS"],
+  ],
+  cross: "FFN05", crossWord: "floor finish", crossKinds: ["janitorial company", "cleaning contractor", "building services"],
+  drop: "URS10",
+  rebateSupplier: "ALAMO PAPER CO",
+  planted: [
+    { name: "Mission Building Services", no: "C-1001", kind: "building services", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Cleaning Crew", no: "C-1002", kind: "cleaning contractor", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Hillcrest Apartments", no: "C-1003", kind: "apartment complex", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Cypress Hollow Academy", no: "C-1004", kind: "school", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Brightway Janitorial", no: "C-1005", kind: "janitorial company", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Riverside Medical Offices", no: "C-1006", kind: "medical office", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Pearl Street Hotel", no: "C-1007", kind: "hotel", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Northpark Property Management", no: "C-1008", kind: "property manager", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Corner Pocket Barbershop", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Main Street Nail Salon", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Sparkle Janitorial", "janitorial company"], ["Clearview Cleaning", "cleaning contractor"], ["Alamo Building Services", "building services"],
+    ["Stone Oak Apartments", "apartment complex"], ["Westside Elementary", "school"], ["Riverbend Inn", "hotel"],
+    ["Bright Star Janitorial", "janitorial company"], ["Night Shift Cleaning", "cleaning contractor"], ["Crown Facility Services", "building services"],
+    ["Medina Valley Medical", "medical office"], ["Evergreen Janitorial", "janitorial company"], ["Fresh Start Cleaning", "cleaning contractor"],
+    ["Sentinel Building Services", "building services"], ["Las Palmas Apartments", "apartment complex"], ["Hilltop Middle School", "school"],
+    ["Mission Trail Hotel", "hotel"], ["Pinnacle Janitorial", "janitorial company"], ["Shine Right Cleaning", "cleaning contractor"],
+    ["Cornerstone Facility Care", "building services"], ["Oakwell Family Clinic", "medical office"], ["Prairie Rose Apartments", "apartment complex"],
+    ["Blue Ribbon Janitorial", "janitorial company"], ["Top Notch Cleaning", "cleaning contractor"], ["Lone Oak Learning Center", "school"],
+    ["Gateway Plaza Hotel", "hotel"], ["Ridgeline Property Group", "property manager"], ["Silver Lining Janitorial", "janitorial company"],
+    ["Spick & Span Cleaning", "cleaning contractor"], ["Tri-County Building Services", "building services"], ["Valley View Dental", "medical office"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Supply Order Portal", monthly_usd: 250, does: "customer ordering", statement: "SUPPLY ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Cypress Hollow Academy", move: "A win-back note to Cypress Hollow Academy", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Cypress Hollow Academy", move: "A second note to Cypress Hollow Academy, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Sparkle Janitorial", move: "Offer Sparkle Janitorial the floor finish its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Hillcrest Apartments", move: "A win-back note to Hillcrest Apartments", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Mission Building Services", move: "A reorder reminder to Mission Building Services", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Alamo Building Services", move: "Reprice Alamo Building Services to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Cleaning Crew" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Mission Building Services" },
+    { date: "2026-12-03", time: "10:00", type: "Equipment demo", account: "Stone Oak Apartments" },
+  ],
+  bookingNotes: { "Equipment demo": "Bring the walk-behind scrubber for their maintenance crew to try." },
+};
+
+export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL };
