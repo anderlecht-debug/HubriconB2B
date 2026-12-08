@@ -831,7 +831,12 @@ A few minutes, and you stay on the line for all of it:
    not, they drop the invoice export here.
 5. **02 Your bank:** a statement, if they have one to hand.
 6. **03 Your rules:** the house rules, with the defaults filled in.
-7. "Open my tree."
+7. **Try it now.** Once their sales file is in, the box under the panels says "Got an order
+   in a text? Paste it here." Ask them to open the last order a customer texted them and
+   paste it in. Hubris types it up at that customer's own prices, and writes the reply for
+   them to send. That's the moment: the job they do every morning, done in front of them.
+   Adding it to today's orders waits for their own sign-in.
+8. "Open my tree."
 
 `DEMO.md`, section 5, has this path on one page, and section 7 what to check before the Meet.
 

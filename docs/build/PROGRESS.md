@@ -2,7 +2,25 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · home · The engineer, not the CFO (this pull request)
+2026-12-07 · owner app · Type an order for me (this pull request)
+Hagen: "The moment onboarding happens I want to to be what they want. Look into what they're missing from the current
+softwares the companies are likly using on the list and build out what they need". The research (DECISIONS.md,
+2026-12-07) found the first gap is re-typing orders that come by text, voicemail and email, which portals don't end
+because buyers keep texting. New: paste the message on Home or on the setup screen ("TRY IT NOW"). Hubris reads it
+against the owner's own invoice lines into a draft:
+- the account it names;
+- each line at that account's own price;
+- "which one?" when a word fits two items;
+- what it couldn't place;
+- the usual count where the message gave none;
+- "same as last time" as the last order;
+- the reply for the owner to send from their phone.
+"Add to today's orders" places it like an ordering-page order, priced again from the file. On the setup call reading is
+allowed; placing waits for the owner's sign-in. No language model: plain rules, so every line traces to a row.
+Verified: npm test; stills docs/review/owner-desktop-paste.png and owner-phone-paste.png, and the setup and Home
+stills retaken.
+
+2026-12-07 · home · The engineer, not the CFO (#149)
 Hagen: "the dream outcome is not really expressed very well especially on the landing page. What they want is the
 FDE: We express the infrastricture. We don't have acess to the bank account so lets stop acting like we do and become
 the FDE instead of the CFO". The headline is now "We build the system that takes your orders and keeps your
