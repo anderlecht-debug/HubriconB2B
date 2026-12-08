@@ -2,7 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Machine and fab shops are the twelfth trade (this pull request)
+2026-12-08 · demo · Equipment makers are the thirteenth trade (this pull request)
+Makers of machinery, oilfield machinery and pumps are next on the Texas list by count: 104 of the 2,247 leads on the
+list of 5 December (63, 31, 8 and 2 construction machinery, by the category each carries), whose customers come back
+for the parts and rebuild kits of the machines they bought. With the twelve before it, the demo is now told in its own
+trade to 1,540 of them. Ekstrom Pump & Machine (invented, Abilene; "an invented equipment maker") tells Henderson's
+story in seal kits, plungers, valve kits, gearbox rebuild kits, shaker screens and bearings, to pipeline, saltwater
+disposal and pressure pumping companies, quarries, cotton gins, feed mills and water supplies: Clyde Saltwater Disposal
+slipping, Sweetwater Gin Co lapsed, three accounts on last year's prices, Shackelford Operating Co paying late, and
+Joe's Pipeline Services' ordering page suggesting the seal kits its neighbours buy. Verified: npm test (the same story
+checks as the other trades); the other trades' sample files unchanged; docs/review/demo-machinery-*.png looked at.
+Next: auto parts, metal castings, electronic products, in order of lead count.
+
+2026-12-08 · demo · Machine and fab shops are the twelfth trade (#176)
 Machine, fabrication and sheet metal job shops are the next makers on the Texas list by count: 130 of the 2,247 leads
 on the list of 5 December (fabricated metal products 44, machined parts 34, structural steel 15, sheet metal parts 13,
 metal products 11, coated metal parts 9, plated metal parts 4, by the category each carries), whose customers reorder
