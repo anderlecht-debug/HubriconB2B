@@ -22,11 +22,11 @@ test("a lead's trade comes from its category; a trade with no sample yet shows H
   assert.equal(tradeOf({ category: "lumber" }), "building");
   assert.equal(tradeOf({ category: "HVAC supplies" }), "building", "the engine writes it in capitals");
   assert.equal(tradeOf({ category: "hvac supplies" }), "building");
-  assert.equal(tradeOf({ category: "jewelry" }), null);
+  assert.equal(tradeOf({ category: "durable goods" }), null);
   assert.equal(tradeOf({}), null);
   assert.equal(tradeOf(null), null);
   assert.equal(demoFile("industrial"), "/assets/demo-industrial.json");
-  for (const none of [null, undefined, "", "jewelry", "__proto__", "constructor", "toString"]) assert.equal(demoFile(none), "/assets/demo-henderson.json", String(none));
+  for (const none of [null, undefined, "", "durable goods", "__proto__", "constructor", "toString"]) assert.equal(demoFile(none), "/assets/demo-henderson.json", String(none));
 });
 
 test("each trade names the sample business its file shows", () => {
@@ -130,7 +130,7 @@ test("a Meet booked on the Caller opens the demo in the lead's own trade", async
   const NOW = new Date("2026-12-04T16:00:00Z");
   const lead = (n, business, category) => ({ id: `00000000-0000-4000-8000-00000000000${n}`, tz: "America/Chicago", business, owner_first: "Mike",
     phone: `713555010${n}`, city: "Pasadena", category, qualified: true, status: "new", priority: 10 - n, attempts: 0, pickups: 0 });
-  const store = memoryCaller({ leads: [lead(1, "Ridgeway Industrial Co.", "industrial supplies"), lead(2, "Bayou Gem Wholesale", "jewelry")],
+  const store = memoryCaller({ leads: [lead(1, "Ridgeway Industrial Co.", "industrial supplies"), lead(2, "Bayou Trading Co", "durable goods")],
     meets: [{ id: "00000000-0000-4000-a000-000000000099", business: "Site Booked Supply", first_name: "Ana", city: "Austin", starts_at: "2026-12-05T16:00:00.000Z", source: "site" }],
     settings: { meetLink: "https://meet.google.com/abc-defg-hij" } });
   const deps = { env: { SUPABASE_URL: "x", SUPABASE_SERVICE_ROLE_KEY: "y" }, access: async () => "ok", caller: store, now: () => NOW };
@@ -152,7 +152,7 @@ test("a Meet booked on the Caller opens the demo in the lead's own trade", async
   // a trade with no sample yet: Henderson Supply's, said as it is
   const gem = await book(lead(2).id);
   assert.equal(gem.trade, null);
-  assert.match(bookedPanel(gem), /Henderson Supply's sample screens with Bayou Gem Wholesale's name/);
+  assert.match(bookedPanel(gem), /Henderson Supply's sample screens with Bayou Trading Co's name/);
   assert.doesNotMatch(bookedPanel(gem), /in their trade/);
   assert.equal((await get(`?demo=${gem.meet.id}`)).demo.trade, null);
 

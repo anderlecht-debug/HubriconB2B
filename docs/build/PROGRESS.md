@@ -2,7 +2,23 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Henderson Supply's diced tomatoes fit the demo's phone (this pull request)
+2026-12-08 · demo · Jewelry wholesalers are the twentieth trade (this pull request)
+Jewelry wholesalers are next on the Texas list by count: 23 of the 2,247 leads on the list of 5 December, all under
+"jewelry". With the nineteen before it, the demo is now told in its own trade to 1,832 of them. Ashby Jewelry Supply
+(invented, Fort Worth) sells by line: chains, sterling, watch bands and batteries, cleaner and gift boxes to jewelry
+stores and pawn shops; watch batteries, bands and findings to watch repair shops; fashion earrings, necklaces and
+bracelets, charms, pouches and necklace displays to boutiques, gift shops and western wear stores; clasps, jump
+rings and charms to bead shops. Camp Bowie Jewelers slipping, Stockyards Western Wear lapsed, three accounts on last
+year's prices, Keller Pawn & Loan paying late, and Joe's Jewelers' ordering page suggesting the watch batteries its
+neighbours buy. The first seed gave Joe's Jewelers a weekly order of pouches, ring sizers and polishing cloths, which
+no jeweler reorders every week: ring sizers became jewelry cleaner, and the seed is one whose order is sterling studs,
+bracelets and rings, gift boxes and cleaner. "jewelry" was the test's example of a category with no sample; it is
+"durable goods" now.
+Verified: npm test; `--names` passes for jewelry; docs/review/demo-jewelry-*.png looked at.
+Next: the demo's phone pushes "Places like yours also order" below its edge when the last order has five or more
+lines (ten trades today), so the cross-sell is never seen; then plastic products, in order of lead count.
+
+2026-12-08 · demo · Henderson Supply's diced tomatoes fit the demo's phone (#186)
 "Diced tomatoes, #10 can, 6 ct" was the one sample name left that the demo's phone cut short. It is "Diced tomatoes,
 #10, 6 ct" now, which is how a kitchen orders them. Henderson Supply's files feed the /learn worksheets, which are
 stamped with those files' hashes, so the five worksheets that read the invoices, price list or supplier bills
