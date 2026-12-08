@@ -849,6 +849,8 @@ One more check for the still frame: the border, the title scroll, the crest, at 
 
 **Build it in two steps.** First build one still frame of Henderson Supply showing every state and one grey takeover root, at all three levels of detail, and save the screenshots for Hagen (section 3). Taste cannot be fully specified in words, so his look at the still frame comes before any animation. The motion is the final task.
 
+**The moves wait on Home (added 2026-12-07).** Under the sentence and its action, the first three moves that wait for a yes, each with Yes and No exactly as in The Calls, and a link to the rest. A grader found the stale prices, the late payers and the quiet accounts sat behind a button on the first open (`lib/owner_page.js` waitingMoves). The action under the sentence matches it: "See the 5 moves" when moves wait, "Open Acme Foods" when only an account is late, and the week's file otherwise.
+
 ### 10.3 The Calls
 
 What Hubris did and what it plans.
