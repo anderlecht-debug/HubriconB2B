@@ -979,7 +979,76 @@ export const AUTO = {
   bookingNotes: { "Sales visit": "Bring the new ceramic pad line card." },
 };
 
+/** Tolliver Sporting Goods of Lufkin: tackle, team balls, hunting and golf goods, to bait shops, marinas and schools. */
+export const SPORTING = {
+  trade: "sporting", business: "Tolliver Sporting Goods", owner: "Rusty", city: "Lufkin", phone: "936-555-0100",
+  prefix: "MADE-UP-tolliver-", seed: 20261221, address: "1800 S Chestnut St, Lufkin, TX 75901",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["FLN06", "Fishing line, 6 spools", 4200, "SABINE TACKLE CO"],
+    ["HKS50", "Hooks, assorted, 50 packs", 3000, "SABINE TACKLE CO"],
+    ["LUR24", "Soft plastic lures, 24 pk", 3600, "SABINE TACKLE CO"],
+    ["RRC04", "Rod and reel combos, 4 ct", 9600, "SABINE TACKLE CO"],
+    ["SNK20", "Sinkers and weights, 20 pk", 1400, "SABINE TACKLE CO"],
+    ["BSB12", "Baseballs, game, 12 ct", 4800, "BIG THICKET ATHLETIC"],
+    ["SFB12", "Softballs, game, 12 ct", 5000, "BIG THICKET ATHLETIC"],
+    ["FTB06", "Footballs, 6 ct", 7200, "BIG THICKET ATHLETIC"],
+    ["BKB06", "Basketballs, 6 ct", 6600, "BIG THICKET ATHLETIC"],
+    ["VBN02", "Volleyball nets, 2 ct", 5400, "BIG THICKET ATHLETIC"],
+    ["CNS48", "Field cones, 48 ct", 2400, "BIG THICKET ATHLETIC"],
+    ["DCY06", "Duck decoys, 6 ct", 4800, "PINEY WOODS OUTDOORS"],
+    ["TRS02", "Tree stands, 2 ct", 11000, "PINEY WOODS OUTDOORS"],
+    ["CMO12", "Camo caps, 12 ct", 3600, "PINEY WOODS OUTDOORS"],
+    ["CLR02", "Coolers, 45 qt, 2 ct", 8800, "PINEY WOODS OUTDOORS"],
+    ["TGT50", "Paper targets, 50 ct", 1800, "PINEY WOODS OUTDOORS"],
+    ["GLF12", "Golf balls, 12 dozen", 9800, "FAIRWAY SUPPLY"],
+    ["GLV12", "Golf gloves, 12 ct", 4200, "FAIRWAY SUPPLY"],
+  ],
+  cross: "FLN06", crossWord: "fishing line", crossKinds: ["bait shop", "tackle shop", "marina store"],
+  drop: "SNK20",
+  rebateSupplier: "SABINE TACKLE CO",
+  planted: [
+    { name: "Rayburn Marina Store", no: "C-1001", kind: "marina store", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Bait & Tackle", no: "C-1002", kind: "bait shop", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Diboll ISD Athletics", no: "C-1003", kind: "athletic department", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Huntington Outfitters", no: "C-1004", kind: "outfitter", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Pineland Golf Pro Shop", no: "C-1005", kind: "golf pro shop", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Corrigan Feed & Outdoor", no: "C-1006", kind: "feed store", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Jasper Sports Center", no: "C-1007", kind: "sporting goods store", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Angelina County Parks", no: "C-1008", kind: "parks department", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Etoile Bait Stand", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Pollok Archery Range", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Lufkin Bait & Tackle", "bait shop"], ["Nacogdoches Tackle Shop", "tackle shop"], ["Toledo Bend Marina Store", "marina store"],
+    ["Crockett Athletic Dept", "athletic department"], ["Livingston Outfitters", "outfitter"], ["Center Golf Pro Shop", "golf pro shop"],
+    ["Hemphill Bait House", "bait shop"], ["Brookeland Tackle", "tackle shop"], ["Lake Livingston Marina", "marina store"],
+    ["Woodville Sports Center", "sporting goods store"], ["Groveton Feed & Outdoor", "feed store"], ["Onalaska Bait Shop", "bait shop"],
+    ["Coldspring Tackle Co", "tackle shop"], ["Twin Dikes Marina Store", "marina store"], ["Trinity Athletic Dept", "athletic department"],
+    ["Alto Bait & Tackle", "bait shop"], ["Broaddus Tackle Shop", "tackle shop"], ["Shirley Creek Marina", "marina store"],
+    ["Huntsville Outfitters", "outfitter"], ["Kirbyville Sports Center", "sporting goods store"], ["Newton Golf Pro Shop", "golf pro shop"],
+    ["Chireno Bait Shop", "bait shop"], ["Garrison Tackle", "tackle shop"], ["Wells Marina Store", "marina store"],
+    ["Cushing Feed & Outdoor", "feed store"], ["Burkeville Athletic Dept", "athletic department"], ["San Augustine Outfitters", "outfitter"],
+    ["Bronson Bait & Tackle", "bait shop"], ["Zavalla Rec Center", "rec center"], ["Pineywoods Pro Shop", "golf pro shop"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Dealer Order Portal", monthly_usd: 200, does: "dealer orders", statement: "DEALER ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Huntington Outfitters", move: "A win-back note to Huntington Outfitters", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Huntington Outfitters", move: "A second note to Huntington Outfitters, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Lufkin Bait & Tackle", move: "Offer Lufkin Bait & Tackle the fishing line its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Diboll ISD Athletics", move: "A win-back note to Diboll ISD Athletics", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Rayburn Marina Store", move: "A reorder reminder to Rayburn Marina Store", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Nacogdoches Tackle Shop", move: "Reprice Nacogdoches Tackle Shop to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Bait & Tackle" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Rayburn Marina Store" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Lufkin Bait & Tackle" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the spring tackle line card." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
-  controls: CONTROLS, auto: AUTO };
+  controls: CONTROLS, auto: AUTO, sporting: SPORTING };

@@ -2,7 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Auto parts suppliers are the fifteenth trade (this pull request)
+2026-12-08 · demo · Sporting goods suppliers are the sixteenth trade (this pull request)
+Sporting goods wholesalers are next on the Texas list by count: 31 of the 2,247 leads on the list of 5 December, all
+under "sporting goods" (six of them sell to schools, hotels, hospitals or contractors), whose customers restock the
+same tackle, balls and seasonal goods all year. With the fifteen before it, the demo is now told in its own trade to
+1,707 of them. Tolliver Sporting Goods (invented, Lufkin; "an invented distributor") tells Henderson's story in fishing
+line, hooks, lures, rod and reel combos, team balls, hunting goods, coolers and golf goods, to bait and tackle shops,
+marina stores, school athletic departments, outfitters, feed stores and pro shops: Rayburn Marina Store slipping,
+Diboll ISD Athletics lapsed, three accounts on last year's prices, Angelina County Parks paying late, and Joe's Bait &
+Tackle's ordering page suggesting the fishing line its neighbours buy.
+Verified: npm test (the same story checks as the other trades); the other trades' sample files unchanged;
+docs/review/demo-sporting-*.png looked at.
+Next: chemical products, home furnishings, metal castings and mill products, in order of lead count.
+
+2026-12-08 · demo · Auto parts suppliers are the fifteenth trade (#179)
 Auto parts wholesalers are next on the Texas list by count: 35 of the 2,247 leads on the list of 5 December, all
 under "auto parts", whose customers are garages that reorder the same pads, filters and fluids every week or two.
 With the fourteen before it, the demo is now told in its own trade to 1,676 of them. Prochazka Auto Parts (invented,
