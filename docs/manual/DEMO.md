@@ -42,14 +42,15 @@ fabrication or sheet metal shop, `&trade=machinery` for a maker of machinery, pu
 `&trade=marine` for a marine supply house or other wholesaler of transportation equipment,
 `&trade=construction` for a construction equipment dealer or parts house,
 `&trade=apparel` for an apparel wholesaler,
-`&trade=foodmakers` for a food maker (a coffee roaster, bakery, spice blender, sauce, snack or candy maker):
+`&trade=foodmakers` for a food maker (a coffee roaster, bakery, spice blender, sauce, snack or candy maker),
+`&trade=office` for an office supplies or office equipment dealer:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are twenty-seven, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are twenty-eight, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
@@ -100,10 +101,13 @@ grease to excavation, site prep and utility contractors, filters and edges to pa
 lights to rental yards, wear parts to quarries, and parts to landscapers and county road departments), `apparel`
 (Castellano Apparel Wholesale: dresses, knit tops, jeans, leggings and cardigans to boutiques, clothing stores and
 dress shops, pearl snap shirts, belts and buckles to western wear stores, blank tees, hoodies and caps to screen
-printers and embroidery shops, work shirts and scrubs to uniform shops, and tees and hoodies to school spirit shops)
-and `foodmakers` (Ocampo Foods: brisket rub, buns, Texas toast and sauces to barbecue joints, smokehouses and meat
+printers and embroidery shops, work shirts and scrubs to uniform shops, and tees and hoodies to school spirit shops),
+`foodmakers` (Ocampo Foods: brisket rub, buns, Texas toast and sauces to barbecue joints, smokehouses and meat
 markets, coffee, cold brew, kolaches and pan dulce to coffee houses, seasonings, chips and hot sauce to taquerias, and
-coffee, rubs, sauces and pralines to grocers, caterers, gift shops and office coffee rooms). The
+coffee, rubs, sauces and pralines to grocers, caterers, gift shops and office coffee rooms) and `office` (Whitfield
+Office Products: copy paper, folders, toner and shredder bags to law firms, accountants and insurance agencies, labels
+to dental offices, color toner and ink to churches, schools and real estate offices, and folders and binders to title
+companies). The
 six makers' samples say what they are ("an invented print shop", "an invented machine shop", "an invented
 equipment maker", "an invented electronics maker", "an invented chemical maker", "an invented foundry"); the
 rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen, and

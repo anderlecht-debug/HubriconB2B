@@ -431,7 +431,7 @@ their name, the Record and their AI. Then comes their morning once it runs, then
 money back. No figure is added up. The prospect's
 name is on every screen and a "SAMPLE DATA" tag is always visible. The sample is in their own
 trade: an industrial, building, janitorial, metals, packaging, electrical, medical, oil and lube, electronics,
-auto parts, sporting goods, home furnishings, jewelry, plastics, restaurant equipment, flower, marine, equipment parts or apparel supplier, or a print and sign shop, a machine and fab shop, an equipment maker, an
+auto parts, sporting goods, home furnishings, jewelry, office, plastics, restaurant equipment, flower, marine, equipment parts or apparel supplier, or a print and sign shop, a machine and fab shop, an equipment maker, an
 electronics and controls maker, a chemical maker, a food maker or a foundry, sees an invented one's customers and products
 (a Meet booked on the Caller opens in it by itself; otherwise add `&trade=` and the trade to the address;
 `DEMO.md`, section 1), anyone else Henderson Supply's. Press P for the presenter,

@@ -2,7 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Food makers are the twenty-seventh trade (this pull request)
+2026-12-08 · demo · Office suppliers are the twenty-eighth trade (this pull request)
+Office supplies and equipment are next on the Texas list by count: 20 of the 2,247 leads on the list of 5 December
+(office equipment 10, office supplies 9, office and art supplies 1). With the twenty-seven before it, the demo is now told in its own trade to 2,019 of them. Whitfield Office
+Products (invented, Wichita Falls) sells by line: copy paper, legal pads, folders, envelopes, toner, binders and
+shredder bags to law firms; paper, folders, toner, calculator rolls and shredder bags to accountants; paper, labels,
+toner and shredder bags to insurance agencies; paper, labels, toner and coffee pods to dental offices; color toner, ink,
+envelopes and labels to churches and real estate offices; paper, color toner, ink, drum units and staples to schools;
+folders, binders and staples to title companies. Electra Law Office slipping, Vernon ISD Admin lapsed, three accounts on
+last year's prices, Archer City Insurance Agency paying late, and Joe's Tax Service's ordering page suggesting the
+shredder bags its neighbours buy (`practices` in lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for office, with the suggestion and Repeat last order on the phone;
+docs/review/demo-office-*.png looked at.
+Next: stone, vehicles, professional equipment and appliances, in order of lead count.
+
+2026-12-08 · demo · Food makers are the twenty-seventh trade (#199)
 The food makers on the Texas list are spread over small categories, and together they are the largest group still told
 in Henderson's trade: 36 of the 2,247 leads on the list of 5 December (coffee and tea 10, bread and baked goods 7, spices and seasonings 5, prepared foods 4, chocolate candy 3, food products 3, and one each of candy, processed meats, canned and preserved foods and frozen food products). Henderson is a distributor; these
 leads make what they sell. With the twenty-six before it, the demo is now told in its own trade to 1,999 of them.

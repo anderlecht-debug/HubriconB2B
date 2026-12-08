@@ -1963,8 +1963,93 @@ export const FOODMAKERS = {
   bookingNotes: { "Sales visit": "Bring the new rub samples." },
 };
 
+/** Whitfield Office Products of Wichita Falls, an office supplier: paper, folders, toner and shredder bags to law
+ * firms, accountants and insurance agencies, labels and toner to dental offices, color toner and ink to churches,
+ * schools and real estate offices, and folders and binders to title companies. */
+const LAW_DESK = ["CPY10", "LGP12", "FLD10", "ENV50", "TNB01", "BDR06", "SHB10", "PEN12"];
+const TAX_DESK = ["CPY10", "FLD10", "ENV50", "TNB01", "CAL12", "SHB10", "STN12", "HLT12"];
+const AGENCY_DESK = ["CPY10", "FLD10", "ENV50", "TNB01", "LBL30", "SHB10", "STN12", "PEN12"];
+const FRONT_DESK = ["CPY10", "FLD10", "LBL30", "TNB01", "STN12", "PEN12", "KCP96"];
+const CHURCH_OFFICE = ["CPY10", "ENV50", "TNC04", "INK04", "STN12", "PEN12", "KCP96", "LBL30"];
+const CAMPUS = ["CPY10", "TNC04", "INK04", "DRM01", "STP05", "HLT12", "PEN12", "CLP10"];
+const AGENT_DESK = ["CPY10", "TNC04", "ENV50", "LBL30", "PEN12", "STN12", "KCP96"];
+const CLOSING_DESK = ["CPY10", "FLD10", "ENV50", "TNB01", "BDR06", "STP05", "CLP10"];
+export const OFFICE = {
+  trade: "office", business: "Whitfield Office Products", owner: "Doreen", city: "Wichita Falls", phone: "940-555-0170", is: "office supplier",
+  prefix: "MADE-UP-whitfield-", seed: 20261386, address: "800 Scott Ave, Wichita Falls, TX 76301",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["CPY10", "Copy paper, 10 reams", 4200, "EAST TEXAS PAPER CO"],
+    ["LGP12", "Legal pads, 12 ct", 1400, "EAST TEXAS PAPER CO"],
+    ["FLD10", "File folders, 100 ct", 1500, "EAST TEXAS PAPER CO"],
+    ["ENV50", "Envelopes, 500 ct", 2200, "EAST TEXAS PAPER CO"],
+    ["STN12", "Sticky notes, 12 pads", 900, "EAST TEXAS PAPER CO"],
+    ["LBL30", "Mailing labels, 3,000 ct", 2400, "EAST TEXAS PAPER CO"],
+    ["CAL12", "Calculator rolls, 12 ct", 1300, "EAST TEXAS PAPER CO"],
+    ["TNB01", "Black toner cartridge", 8600, "METROPLEX IMAGING SUPPLY"],
+    ["TNC04", "Color toner, 4 ct", 24000, "METROPLEX IMAGING SUPPLY"],
+    ["INK04", "Ink cartridges, 4 ct", 4800, "METROPLEX IMAGING SUPPLY"],
+    ["DRM01", "Drum unit", 9800, "METROPLEX IMAGING SUPPLY"],
+    ["PEN12", "Ballpoint pens, 12 ct", 600, "GALVESTON BAY STATIONERS"],
+    ["BDR06", "Binders, 2 in, 6 ct", 2100, "GALVESTON BAY STATIONERS"],
+    ["STP05", "Staples, 5,000 ct", 500, "GALVESTON BAY STATIONERS"],
+    ["HLT12", "Highlighters, 12 ct", 800, "GALVESTON BAY STATIONERS"],
+    ["CLP10", "Paper clips, 10 boxes", 500, "GALVESTON BAY STATIONERS"],
+    ["SHB10", "Shredder bags, 100 ct", 3200, "GALVESTON BAY STATIONERS"],
+    ["KCP96", "Coffee pods, 96 ct", 4400, "GALVESTON BAY STATIONERS"],
+  ],
+  // which goods each kind of customer buys: a church never buys calculator rolls, a law firm never buys a drum unit
+  lines: {
+    "law firm": LAW_DESK, "accounting firm": TAX_DESK, "insurance agency": AGENCY_DESK,
+    "dental office": FRONT_DESK, "church": CHURCH_OFFICE, "school": CAMPUS,
+    "real estate office": AGENT_DESK, "title company": CLOSING_DESK,
+  },
+  cross: "SHB10", crossWord: "shredder bags", crossKinds: ["law firm", "accounting firm", "insurance agency"],
+  drop: "PEN12",
+  rebateSupplier: "METROPLEX IMAGING SUPPLY",
+  planted: [
+    { name: "Electra Law Office", no: "C-1001", kind: "law firm", gap: 9, size: 900, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Tax Service", no: "C-1002", kind: "accounting firm", gap: 7, size: 260, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Vernon ISD Admin", no: "C-1003", kind: "school", gap: 14, size: 1200, drive: 25, pay: 26, plant: "lost" },
+    { name: "Graham Title Co", no: "C-1004", kind: "title company", gap: 10, size: 600, drive: 15, pay: 19, plant: "won back" },
+    { name: "Saint Jo Dental Office", no: "C-1005", kind: "dental office", gap: 7, size: 430, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Seymour Community Church", no: "C-1006", kind: "church", gap: 7, size: 420, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Henrietta Realty", no: "C-1007", kind: "real estate office", gap: 7, size: 450, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Archer City Insurance Agency", no: "C-1008", kind: "insurance agency", gap: 8, size: 580, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Quanah Barber Shop", no: "C-1009", kind: "small shop", gap: 7, size: 34, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Childress Nail Salon", no: "C-1010", kind: "small shop", gap: 7, size: 38, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Wichita Falls Law Group", "law firm"], ["Burkburnett CPA", "accounting firm"], ["Iowa Park Insurance Agency", "insurance agency"],
+    ["Burkburnett Dental", "dental office"], ["Holliday Community Church", "church"], ["Burkburnett ISD", "school"],
+    ["Kemp Street Law Firm", "law firm"], ["Parker Square CPA", "accounting firm"], ["Sikes Lake Insurance", "insurance agency"],
+    ["Wichita Falls Realty", "real estate office"], ["Wichita County Title", "title company"], ["Kell Boulevard Dental", "dental office"],
+    ["Graham Law Office", "law firm"], ["Saint Jo Tax & Bookkeeping", "accounting firm"], ["Vernon Insurance Agency", "insurance agency"],
+    ["Lake Wichita Church", "church"], ["Iowa Park ISD", "school"], ["Vernon Real Estate", "real estate office"],
+    ["Henrietta Law Office", "law firm"], ["Iowa Park Dental", "dental office"], ["Clay County Title", "title company"],
+    ["Olney Community Church", "church"], ["Holliday ISD", "school"], ["Electra Realty", "real estate office"],
+    ["Nocona Dental Office", "dental office"], ["Windthorst Church", "church"], ["City View ISD", "school"],
+    ["Graham Realty", "real estate office"], ["Young County Title", "title company"], ["Seymour CPA", "accounting firm"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Supply Reorder Portal", monthly_usd: 165, does: "supply reorders", statement: "SUPPLY REORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Graham Title Co", move: "A win-back note to Graham Title Co", low_usd: 1200, high_usd: 2400, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Graham Title Co", move: "A second note to Graham Title Co, with its usual order attached", low_usd: 1200, high_usd: 2400, outcome: "landed", made_usd: 1740 },
+    { sealed: "2026-10-14", account: "Burkburnett CPA", move: "Offer Burkburnett CPA the shredder bags its neighbours buy", low_usd: 150, high_usd: 400, outcome: "landed", made_usd: 280 },
+    { sealed: "2026-10-27", account: "Vernon ISD Admin", move: "A win-back note to Vernon ISD Admin", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Electra Law Office", move: "A reorder reminder to Electra Law Office", low_usd: 700, high_usd: 1100, outcome: "landed", made_usd: 880 },
+    { sealed: "2026-11-09", account: "Wichita Falls Realty", move: "Reprice Wichita Falls Realty to current cost", low_usd: 40, high_usd: 100, outcome: "landed", made_usd: 64 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "09:00", type: "Delivery", account: "Joe's Tax Service" },
+    { date: "2026-12-02", time: "09:30", type: "Delivery", account: "Electra Law Office" },
+    { date: "2026-12-03", time: "11:00", type: "Sales visit", account: "Burkburnett CPA" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new toner price sheet." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE };

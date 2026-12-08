@@ -82,6 +82,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A boutique chain, last year. They started buying straight from the mills.", how: "Texts with screenshots, and calls.", tool: "Line Sheet App", toolMonthly: "120", who: "Ana" } },
   foodmakers: { who: { business: "Arredondo Coffee Roasters", first: "Paula", city: "Austin" },
     said: { ...SAID, lost: "A coffee shop group, last spring. Went to a bigger roaster with an app.", how: "Texts and emails, and standing orders on paper.", tool: "Wholesale Order Form", toolMonthly: "95", who: "Nick" } },
+  office: { who: { business: "Esparza Office Products", first: "Gary", city: "Fort Worth" },
+    said: { ...SAID, lost: "A law firm, last fall. Moved to an online superstore.", how: "Emails, and calls when the toner runs out.", tool: "Supply Order Portal", toolMonthly: "150", who: "Beth" } },
 };
 const STAGE = { width: 1440, height: 900 };
 
