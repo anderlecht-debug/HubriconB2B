@@ -46,14 +46,15 @@ fabrication or sheet metal shop, `&trade=machinery` for a maker of machinery, pu
 `&trade=office` for an office supplies or office equipment dealer,
 `&trade=beverage` for a beer, wine or spirits distributor, winery, brewery or distillery,
 `&trade=valves` for a maker of industrial valves, pipe fittings or bolts and fasteners,
-`&trade=appliances` for an appliance or appliance parts wholesaler:
+`&trade=appliances` for an appliance or appliance parts wholesaler,
+`&trade=ironworks` for a maker of ornamental ironwork, metal doors and windows or metal buildings:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are thirty-one, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are thirty-two, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
@@ -115,9 +116,12 @@ spirits to liquor stores, cans and box wine to corner stores and grocers, wine a
 and kegs to event venues, and cans and spirits to golf clubs), `valves` (Rasmussen Valve & Fitting: valves, flanges,
 studs, gaskets and repair kits to pipeline, saltwater disposal and pressure pumping companies, needle and plug valves,
 hammer unions and nipples to well service and pump companies, butterfly and gate valves to water utilities, and its
-range to plants, refineries and supply houses) and `appliances` (Lindgren Appliance Supply: ranges, refrigerators,
+range to plants, refineries and supply houses), `appliances` (Lindgren Appliance Supply: ranges, refrigerators,
 dishwashers and make-ready parts to apartment communities and property managers, kitchen packages to builders and
-remodelers, parts to repair shops, appliances to stores, and washers, dryers and parts to laundromats). The
+remodelers, parts to repair shops, appliances to stores, and washers, dryers and parts to laundromats) and `ironworks`
+(Brandt Iron Works: gate panels, pickets, posts, caps, hinges and latches to fence companies, gate installers and ranch
+supply stores, handrails, security doors and window guards to builders and remodelers, hollow metal doors and frames to
+contractors, gates and roof panels to ranches, and carport kits, panels, purlins and trim to carport dealers). The
 six makers' samples say what they are ("an invented print shop", "an invented machine shop", "an invented
 equipment maker", "an invented electronics maker", "an invented chemical maker", "an invented foundry"); the
 rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen, and

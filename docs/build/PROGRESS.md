@@ -2,7 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Appliance suppliers are the thirty-first trade (this pull request)
+2026-12-08 · demo · Ironwork and metal building makers are the thirty-second trade (this pull request)
+Ironwork, metal door and metal building makers are next on the Texas list by count: 18 of the 2,247 leads on the list
+of 5 December (ornamental metalwork 8, metal doors and windows 6, metal buildings 4). With the thirty-one before it, the demo is now told in its own trade to 2,083 of them. Brandt
+Iron Works (invented, Texarkana) sells by line: gate panels, pickets, posts, post caps, hinges and latches to fence
+companies, gate installers and ranch supply stores; handrail kits, security doors, window guards and steel door and window
+frames to builders and remodelers; hollow metal doors, frames, handrails and screws to general contractors; gate panels,
+posts, hardware, roof panels, purlins and trim to ranches; carport kits, roof panels, purlins, trim, anchors and screws to
+carport dealers. Texarkana Fence Co slipping, New Boston Builders lapsed, three accounts on last year's prices, Linden
+Remodeling paying late, and Joe's Fence Co's ordering page suggesting the post caps its neighbours buy (`fencers` in
+lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for ironworks, with the suggestion and Repeat last order on the phone;
+docs/review/demo-ironworks-*.png looked at.
+Next: professional equipment, in order of lead count.
+
+2026-12-08 · demo · Appliance suppliers are the thirty-first trade (#203)
 Appliances are next on the Texas list by count: 13 of the 2,247 leads on the list of 5 December, all under
 "appliances" (NAICS 423620: household appliance wholesalers). With the thirty before it, the demo is now told in its own
 trade to 2,065 of them. Lindgren Appliance Supply (invented, Amarillo) sells by line: ranges, refrigerators,
