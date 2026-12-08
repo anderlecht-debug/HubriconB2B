@@ -2,7 +2,17 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Janitorial supply is the fourth trade (this pull request)
+2026-12-08 · demo · Metals is the fifth trade (this pull request)
+Metals wholesalers are next on the Texas list by count: 82 of the 2,247 leads on the list of 5 December, by the
+category each carries. With food, industrial, building and janitorial, the demo is now told in its own trade to 822
+of them. Ostrander Metals (invented, Garland) tells Henderson's story in steel angle, tube, plate, sheet, aluminum and
+stainless, to fabricators, welding shops, trailer builders and fence contractors: Lone Star Ornamental Iron slipping,
+Bluebird Trailers lapsed, three accounts on last year's prices, Gulf Freeport Constructors paying late, and Joe's
+Ironworks' ordering page suggesting the aluminum sheet its neighbours buy. Verified: npm test (the same story checks as
+the other trades); the other trades' sample files unchanged; docs/review/demo-metals-*.png looked at.
+Next: paper and packaging, electrical, medical, in order of lead count.
+
+2026-12-08 · demo · Janitorial supply is the fourth trade (#166)
 Cleaning chemicals and janitorial wholesalers, with janitorial and restaurant equipment dealers, are next on the Texas
 list by count: 121 of the 2,247 leads on the list of 5 December (99 and 22, by the category each carries). With
 food, industrial and building, the demo is now told in its own trade to 740 of them. Pemberton Janitorial Supply

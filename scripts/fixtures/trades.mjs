@@ -219,4 +219,73 @@ export const JANITORIAL = {
   bookingNotes: { "Equipment demo": "Bring the walk-behind scrubber for their maintenance crew to try." },
 };
 
-export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL };
+/** Ostrander Metals of Garland: steel bar, tube, plate and sheet, aluminum and stainless, cut to order for fabricators. */
+export const METALS = {
+  trade: "metals", business: "Ostrander Metals", owner: "Glen", city: "Garland", phone: "972-555-0100",
+  prefix: "MADE-UP-ostrander-", seed: 20261210, address: "2200 Forest Ln, Garland, TX 75042",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["ANG20", "Steel angle, 2x2x1/4, 20 ft", 4600, "GALVESTON BAY STEEL"],
+    ["FLT20", "Flat bar, 1/4 x 2 in, 20 ft", 3800, "GALVESTON BAY STEEL"],
+    ["RND20", "Round bar, 1 in, 20 ft", 4200, "GALVESTON BAY STEEL"],
+    ["CHN20", "Channel, C4 x 5.4, 20 ft", 6200, "GALVESTON BAY STEEL"],
+    ["SQT24", "Square tube, 2x2x11ga, 24 ft", 5200, "TRINITY TUBE CO"],
+    ["RCT24", "Rect tube, 2x4x11ga, 24 ft", 7400, "TRINITY TUBE CO"],
+    ["PIP21", "Pipe, 2 in sch 40, 21 ft", 6800, "TRINITY TUBE CO"],
+    ["PLT24", "Plate, 3/16 x 24 x 48 in", 9800, "PERMIAN PLATE"],
+    ["SHT48", "Sheet, 14ga, 4x8 ft", 8800, "PERMIAN PLATE"],
+    ["EXP48", "Expanded metal, 4x8 ft", 7600, "PERMIAN PLATE"],
+    ["ALS48", "Aluminum sheet, .063, 4x8", 9400, "BAYOU ALUMINUM"],
+    ["ALA20", "Aluminum angle, 2x2, 20 ft", 5600, "BAYOU ALUMINUM"],
+    ["ALT20", "Aluminum tube, 1x1, 20 ft", 4400, "BAYOU ALUMINUM"],
+    ["SSS48", "Stainless sheet, 16ga, 4x8", 11200, "HOUSTON STAINLESS"],
+    ["SSF20", "Stainless flat, 1/8x2, 20 ft", 7200, "HOUSTON STAINLESS"],
+    ["GRT24", "Bar grating, 24 x 36 in", 6400, "LONGVIEW GRATING"],
+    ["STP12", "Stair treads, 36 in, 12 ct", 9600, "LONGVIEW GRATING"],
+    ["CAP50", "Tube end caps, 2 in, 50 ct", 2600, "LONGVIEW GRATING"],
+  ],
+  cross: "ALS48", crossWord: "aluminum sheet", crossKinds: ["fabricator", "fabrication group", "welding shop"],
+  drop: "CAP50",
+  rebateSupplier: "GALVESTON BAY STEEL",
+  planted: [
+    { name: "Lone Star Ornamental Iron", no: "C-1001", kind: "fabrication group", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Ironworks", no: "C-1002", kind: "welding shop", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Bluebird Trailers", no: "C-1003", kind: "trailer builder", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Magnolia Fence & Gate", no: "C-1004", kind: "fence contractor", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Westpoint Fabricators", no: "C-1005", kind: "fabricator", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Coastal Tank & Vessel", no: "C-1006", kind: "tank builder", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Briarwood Machine Co", no: "C-1007", kind: "machine shop", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Gulf Freeport Constructors", no: "C-1008", kind: "contractor", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Anvil & Ember Forge", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Back Forty Ag Repair", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Ironhorse Fabrication", "fabricator"], ["Hot Rod Welding", "welding shop"], ["Southfork Steel Works", "fabrication group"],
+    ["Pine Island Machine", "machine shop"], ["Longhorn Trailer Mfg", "trailer builder"], ["Stockyard Fence Co", "fence contractor"],
+    ["Ballpark Fabricators", "fabricator"], ["Blue Arc Welding", "welding shop"], ["Prairie Iron Works", "fabrication group"],
+    ["Twin Rivers Machine", "machine shop"], ["Red Dirt Trailers", "trailer builder"], ["Cross Timbers Construction", "contractor"],
+    ["Steelhead Fabrication", "fabricator"], ["Tejas Welding & Repair", "welding shop"], ["Panhandle Structural", "fabrication group"],
+    ["Rolling Plains Ag Works", "trailer builder"], ["Sunbelt Railing", "fence contractor"], ["Ironclad Fabricators", "fabricator"],
+    ["Mesquite Arc Works", "welding shop"], ["Hondo Tank Co", "tank builder"], ["Granbury Machine Shop", "machine shop"],
+    ["Northfield Constructors", "contractor"], ["Gatepost Ironworks", "fabricator"], ["Lazy K Welding", "welding shop"],
+    ["Brazos Metal Buildings", "fabrication group"], ["Cypress Gate & Rail", "fence contractor"], ["Big Country Trailers", "trailer builder"],
+    ["Riverside Process Plant", "plant"], ["Copperhead Fabrication", "fabricator"], ["High Plains Welding", "welding shop"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Quote Portal", monthly_usd: 275, does: "online quotes", statement: "QUOTE PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Magnolia Fence & Gate", move: "A win-back note to Magnolia Fence & Gate", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Magnolia Fence & Gate", move: "A second note to Magnolia Fence & Gate, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Ironhorse Fabrication", move: "Offer Ironhorse Fabrication the aluminum sheet its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Bluebird Trailers", move: "A win-back note to Bluebird Trailers", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Lone Star Ornamental Iron", move: "A reorder reminder to Lone Star Ornamental Iron", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Southfork Steel Works", move: "Reprice Southfork Steel Works to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Ironworks" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Lone Star Ornamental Iron" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Longhorn Trailer Mfg" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the price sheet for their spring trailer run." },
+};
+
+export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS };

@@ -32,6 +32,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "In August, a roofer. Found out when his card bounced.", how: "Texts from the jobsite, and the yard counter.", tool: "Contractor Portal", toolMonthly: "300", who: "Tony" } },
   janitorial: { who: { business: "Castillo Clean Supply", first: "Rosa", city: "New Braunfels" },
     said: { ...SAID, lost: "A cleaning company, last winter. Went to a big-box account.", how: "Texts and voicemails, then my driver writes it up.", tool: "Supply Order Portal", toolMonthly: "250", who: "Marisol" } },
+  metals: { who: { business: "Brennan Metals Co.", first: "Steve", city: "Mesquite" },
+    said: { ...SAID, lost: "A trailer builder, in the spring. Went to a mill depot.", how: "Calls, and cut lists by email.", tool: "Quote Portal", toolMonthly: "275", who: "Ruben" } },
 };
 const STAGE = { width: 1440, height: 900 };
 
