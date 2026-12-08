@@ -2,7 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Sporting goods customers buy their own line (this pull request)
+2026-12-08 · demo · Home furnishings and furniture suppliers are the eighteenth trade (this pull request)
+Home furnishings wholesalers are next on the Texas list by count, 29 of the 2,247 leads on the list of 5 December, and
+furniture wholesalers (18) sell the same goods to the same customers, so one sample is told to both: 47 leads, 13 of
+them naming contractors, hotels, hospitals, schools or restaurants as customers. With the seventeen before it, the demo
+is now told in its own trade to 1,784 of them. Ybarra Home Furnishings (invented, San Antonio; "an invented
+distributor") sells by line: blinds, curtains, mats and mirrors to apartment communities, property managers, student
+housing, make-ready contractors and the housing authority; sheets, towels, lamps and nightstands to hotels and motels;
+rugs, lamps, mirrors, art and casegoods to furniture stores, designers and stagers; linens and blinds to senior
+living. Wurzbach Apartments slipping, Nacogdoches Road Inn lapsed, three accounts on last year's prices, Bexar County
+Housing paying late, and Joe's Rentals' ordering page suggesting the mini blinds its neighbours buy.
+Verified: npm test (the story checks and the line check); the other trades' sample files unchanged;
+docs/review/demo-furnishings-*.png looked at.
+Next: metal castings and mill products, jewelry, plastic products, in order of lead count.
+
+2026-12-08 · demo · Sporting goods customers buy their own line (#182)
 The sporting goods sample drew every customer's order from the whole list, so Joe's Bait & Tackle's last order showed
 softballs and golf balls: a sporting goods wholesaler on the call would see at once it isn't a real book. It now uses
 the lines the chemical maker brought in: bait shops, tackle shops and marina stores buy tackle, coolers and caps;
