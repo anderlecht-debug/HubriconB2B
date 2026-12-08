@@ -2132,8 +2132,91 @@ export const BEVERAGE = {
   bookingNotes: { "Sales visit": "Bring the new seltzer flavors." },
 };
 
+/** Rasmussen Valve & Fitting of Victoria, a valve and fitting maker: valves, flanges, studs, gaskets and repair kits
+ * to pipeline, saltwater disposal and pressure pumping companies, needle and plug valves, hammer unions and nipples to
+ * well service and pump companies, butterfly and gate valves to water utilities, and its whole range to plants,
+ * refineries and supply houses. */
+const MIDSTREAM_LINE = ["BLV04", "GTV02", "CKV02", "WNF04", "STB50", "HXN99", "FLG25", "VRK05", "HMU04"];
+const WELLSITE_LINE = ["NDV10", "PLV04", "HMU04", "NPL25", "UNI10", "SWG10", "CKV02"];
+const WATER_LINE = ["BFV02", "GTV02", "CKV02", "FLG25", "STB50", "HXN99", "ANB25"];
+const PLANT_LINE = ["BLV04", "NDV10", "WNF04", "ELB10", "STB50", "HXN99", "FLG25", "VRK05"];
+const SUPPLY_LINE = ["BLV04", "NDV10", "NPL25", "UNI10", "ELB10", "UBT25", "ANB25", "SWG10"];
+export const VALVEMAKERS = {
+  trade: "valves", business: "Rasmussen Valve & Fitting", owner: "Ingrid", city: "Victoria", phone: "361-555-0150", is: "valve and fitting maker",
+  prefix: "MADE-UP-rasmussen-", seed: 20261401, address: "1500 E Rio Grande St, Victoria, TX 77901",
+  // [code, name, what it costs the maker in cents in 2025, the raw materials' supplier]
+  products: [
+    ["BLV04", "Ball valves, 2 in, 4 ct", 18400, "GULF COAST CASTINGS"],
+    ["GTV02", "Gate valves, 4 in, 2 ct", 52000, "GULF COAST CASTINGS"],
+    ["CKV02", "Check valves, 3 in, 2 ct", 28000, "GULF COAST CASTINGS"],
+    ["BFV02", "Butterfly valves, 6 in, 2 ct", 36000, "GULF COAST CASTINGS"],
+    ["NDV10", "Needle valves, 1/2 in, 10 ct", 9800, "GULF COAST CASTINGS"],
+    ["PLV04", "Plug valves, 2 in, 4 ct", 48000, "GULF COAST CASTINGS"],
+    ["VRK05", "Valve repair kits, 5 ct", 7200, "GULF COAST CASTINGS"],
+    ["WNF04", "Weld neck flanges, 4 in, 4 ct", 12800, "GUADALUPE FORGE"],
+    ["ELB10", "Elbows, 2 in, 10 ct", 6400, "GUADALUPE FORGE"],
+    ["NPL25", "Pipe nipples, 1 in, 25 ct", 5200, "GUADALUPE FORGE"],
+    ["UNI10", "Unions, 1 in, 10 ct", 5600, "GUADALUPE FORGE"],
+    ["SWG10", "Swage nipples, 2 in, 10 ct", 7800, "GUADALUPE FORGE"],
+    ["HMU04", "Hammer unions, 2 in, 4 ct", 11600, "GUADALUPE FORGE"],
+    ["STB50", "Stud bolts, 7/8 in, 50 ct", 8200, "VICTORIA BAR & WIRE"],
+    ["HXN99", "Hex nuts, 7/8 in, 100 ct", 4600, "VICTORIA BAR & WIRE"],
+    ["FLG25", "Flange gaskets, 4 in, 25 ct", 6800, "VICTORIA BAR & WIRE"],
+    ["UBT25", "U-bolts, 2 in, 25 ct", 3900, "VICTORIA BAR & WIRE"],
+    ["ANB25", "Anchor bolts, 3/4 in, 25 ct", 5400, "VICTORIA BAR & WIRE"],
+  ],
+  // which goods each kind of customer buys: a water utility never buys hammer unions, a well service never buys butterfly valves
+  lines: {
+    "pipeline company": MIDSTREAM_LINE, "saltwater disposal company": MIDSTREAM_LINE, "pressure pumping company": MIDSTREAM_LINE,
+    "oilfield service company": WELLSITE_LINE, "well servicing company": WELLSITE_LINE, "pump company": WELLSITE_LINE,
+    "water utility": WATER_LINE, "chemical plant": PLANT_LINE, "refinery": PLANT_LINE, "supply house": SUPPLY_LINE,
+  },
+  cross: "VRK05", crossWord: "valve repair kits", crossKinds: ["pipeline company", "saltwater disposal company", "pressure pumping company"],
+  drop: "UBT25",
+  rebateSupplier: "GULF COAST CASTINGS",
+  planted: [
+    { name: "Karnes City Pipeline Co", no: "C-1001", kind: "pipeline company", gap: 9, size: 2400, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Saltwater Disposal", no: "C-1002", kind: "saltwater disposal company", gap: 7, size: 900, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Cuero Well Service", no: "C-1003", kind: "well servicing company", gap: 14, size: 1600, drive: 25, pay: 26, plant: "lost" },
+    { name: "Goliad Pressure Pumping", no: "C-1004", kind: "pressure pumping company", gap: 10, size: 1300, drive: 15, pay: 19, plant: "won back" },
+    { name: "Calhoun County Water Utility", no: "C-1005", kind: "water utility", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Point Comfort Chemical Plant", no: "C-1006", kind: "chemical plant", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Refugio Pipe Supply", no: "C-1007", kind: "supply house", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Kenedy Oilfield Services", no: "C-1008", kind: "oilfield service company", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Fannin Welding Shop", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Inez Ranch Supply", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Victoria Pipeline Co", "pipeline company"], ["Karnes City Well Service", "well servicing company"], ["Victoria Water Utility", "water utility"],
+    ["Runge Saltwater Disposal", "saltwater disposal company"], ["Victoria Chemical Plant", "chemical plant"], ["Victoria Supply House", "supply house"],
+    ["Nordheim Pressure Pumping", "pressure pumping company"], ["Runge Oilfield Services", "oilfield service company"], ["Edna Water Utility", "water utility"],
+    ["Three Rivers Pipeline", "pipeline company"], ["Cuero Pump Company", "pump company"], ["Cuero Supply House", "supply house"],
+    ["Beeville SWD", "saltwater disposal company"], ["Coastal Bend Refinery", "refinery"], ["Refugio Water Utility", "water utility"],
+    ["George West Pipeline", "pipeline company"], ["Beeville Well Service", "well servicing company"], ["Beeville Pipe & Supply", "supply house"],
+    ["Yorktown Saltwater Disposal", "saltwater disposal company"], ["Bloomington Chemical Plant", "chemical plant"], ["Woodsboro Supply", "supply house"],
+    ["Kenedy Frac Services", "pressure pumping company"], ["Ganado Oilfield Services", "oilfield service company"], ["Bloomington Water Utility", "water utility"],
+    ["Edna Pipeline Co", "pipeline company"], ["Goliad Pump Co", "pump company"], ["Inez Supply House", "supply house"],
+    ["Three Rivers Refinery", "refinery"], ["Calhoun Chemical Works", "chemical plant"], ["Yorktown Supply", "supply house"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Distributor Order Portal", monthly_usd: 240, does: "distributor orders", statement: "DISTRIBUTOR ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Goliad Pressure Pumping", move: "A win-back note to Goliad Pressure Pumping", low_usd: 2000, high_usd: 4000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Goliad Pressure Pumping", move: "A second note to Goliad Pressure Pumping, with its usual order attached", low_usd: 2000, high_usd: 4000, outcome: "landed", made_usd: 2900 },
+    { sealed: "2026-10-14", account: "Victoria Pipeline Co", move: "Offer Victoria Pipeline Co the valve repair kits its neighbours buy", low_usd: 300, high_usd: 800, outcome: "landed", made_usd: 560 },
+    { sealed: "2026-10-27", account: "Cuero Well Service", move: "A win-back note to Cuero Well Service", low_usd: 1500, high_usd: 3400, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Karnes City Pipeline Co", move: "A reorder reminder to Karnes City Pipeline Co", low_usd: 2000, high_usd: 2800, outcome: "landed", made_usd: 2400 },
+    { sealed: "2026-11-09", account: "Victoria Supply House", move: "Reprice Victoria Supply House to current cost", low_usd: 80, high_usd: 180, outcome: "landed", made_usd: 120 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "07:00", type: "Delivery", account: "Joe's Saltwater Disposal" },
+    { date: "2026-12-02", time: "07:30", type: "Delivery", account: "Karnes City Pipeline Co" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Victoria Pipeline Co" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new valve spec sheets." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE, beverage: BEVERAGE };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE, beverage: BEVERAGE, valves: VALVEMAKERS };

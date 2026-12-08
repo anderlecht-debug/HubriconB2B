@@ -86,6 +86,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A law firm, last fall. Moved to an online superstore.", how: "Emails, and calls when the toner runs out.", tool: "Supply Order Portal", toolMonthly: "150", who: "Beth" } },
   beverage: { who: { business: "Galvan Beverage Co", first: "Carlos", city: "San Antonio" },
     said: { ...SAID, lost: "A bar group, last summer. Went with a bigger house.", how: "Texts from the bars, and a rep who drives the route.", tool: "Route Order App", toolMonthly: "180", who: "Manny" } },
+  valves: { who: { business: "Barrera Valve & Supply", first: "Arturo", city: "Houston" },
+    said: { ...SAID, lost: "A pipeline company, last year. Went to a bigger maker overseas.", how: "Emails with part numbers, and calls from the field.", tool: "Order Entry Portal", toolMonthly: "200", who: "Jake" } },
 };
 const STAGE = { width: 1440, height: 900 };
 
