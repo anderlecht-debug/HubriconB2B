@@ -40,6 +40,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "An electrician, in the summer. Never called to say why.", how: "Calls to the counter, and texts to my guys.", tool: "Job Order Portal", toolMonthly: "295", who: "Lupe" } },
   medical: { who: { business: "Harlan Medical Supply", first: "Carla", city: "Midland" },
     said: { ...SAID, lost: "A dental office, last spring. Went to one of the national houses.", how: "Faxes and phone calls, and some emails.", tool: "Clinic Order Portal", toolMonthly: "275", who: "Bianca" } },
+  petroleum: { who: { business: "Pruitt Oil & Lube", first: "Wes", city: "Tyler" },
+    said: { ...SAID, lost: "A trucking outfit, last fall. Started buying at the truck stop.", how: "Phone calls, and texts from the drivers.", tool: "Fleet Order Portal", toolMonthly: "250", who: "Shonda" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

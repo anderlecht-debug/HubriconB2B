@@ -495,5 +495,74 @@ export const MEDICAL = {
   bookingNotes: { "Sales visit": "Bring the new exam glove samples." },
 };
 
+/** Whitlock Oil & Lube of Odessa: motor and diesel oil, grease, DEF, coolant and shop supplies, to fleets and the oilfield. */
+export const PETROLEUM = {
+  trade: "petroleum", business: "Whitlock Oil & Lube", owner: "Darrell", city: "Odessa", phone: "432-555-0100",
+  prefix: "MADE-UP-whitlock-", seed: 20261214, address: "3100 Kermit Hwy, Odessa, TX 79764",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["DO154", "Diesel oil, 15W-40, 4x1 gal", 4200, "PERMIAN LUBRICANTS"],
+    ["DO155", "Diesel oil, 15W-40, 5 gal pail", 5400, "PERMIAN LUBRICANTS"],
+    ["MO530", "Motor oil, 5W-30, 12x1 qt", 3000, "PERMIAN LUBRICANTS"],
+    ["HYD46", "Hydraulic oil, AW 46, 5 gal", 4600, "PERMIAN LUBRICANTS"],
+    ["ATF12", "ATF, multi-vehicle, 12x1 qt", 3400, "PERMIAN LUBRICANTS"],
+    ["GRS10", "Grease, EP2, 10 tubes", 3800, "BASIN GREASE WORKS"],
+    ["GRS35", "Grease, EP2, 35 lb pail", 7400, "BASIN GREASE WORKS"],
+    ["GEA05", "Gear oil, 80W-90, 5 gal", 6200, "BASIN GREASE WORKS"],
+    ["DEF25", "DEF, 2.5 gal, 2 ct", 1600, "LONE STAR DEF"],
+    ["ADD12", "Diesel fuel additive, 12 ct", 4400, "LONE STAR DEF"],
+    ["AFZ06", "Antifreeze, 50/50, 6x1 gal", 3000, "WEST TEXAS COOLANTS"],
+    ["ELC05", "Coolant, ELC, 5 gal", 5200, "WEST TEXAS COOLANTS"],
+    ["WSH06", "Washer fluid, 6x1 gal", 1400, "WEST TEXAS COOLANTS"],
+    ["ABS40", "Oil absorbent, 40 lb bag", 1200, "PECOS SHOP SUPPLY"],
+    ["OFL12", "Oil filters, heavy duty, 12 ct", 4800, "PECOS SHOP SUPPLY"],
+    ["FFL12", "Fuel filters, 12 ct", 5600, "PECOS SHOP SUPPLY"],
+    ["RAG25", "Shop rags, 25 lb box", 2600, "PECOS SHOP SUPPLY"],
+    ["ORD55", "Off-road diesel, 55 gal drum", 17600, "BASIN FUEL TERMINAL"],
+  ],
+  cross: "DEF25", crossWord: "DEF", crossKinds: ["trucking company", "fleet", "hauler"],
+  drop: "ABS40",
+  rebateSupplier: "PERMIAN LUBRICANTS",
+  planted: [
+    { name: "Basin Line Trucking", no: "C-1001", kind: "trucking company", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Trucking", no: "C-1002", kind: "trucking company", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Penwell Ranch", no: "C-1003", kind: "ranch", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Kermit Auto & Diesel", no: "C-1004", kind: "auto shop", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Goldsmith Well Service", no: "C-1005", kind: "oilfield service", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Notrees Construction", no: "C-1006", kind: "contractor", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Andrews County Farms", no: "C-1007", kind: "farm", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Ector County Paving", no: "C-1008", kind: "paving contractor", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Westover Lawn Care", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Mesa Small Engine Repair", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Permian Haulers", "hauler"], ["Big Spring Freight Lines", "trucking company"], ["Monahans Fleet Services", "fleet"],
+    ["Andrews Auto & Diesel", "auto shop"], ["Wink Well Service", "oilfield service"], ["Stanton Farms", "farm"],
+    ["Crane Hot Shot", "hauler"], ["Pecos Valley Freight", "trucking company"], ["Gardendale Fleet", "fleet"],
+    ["Seminole Diesel Repair", "auto shop"], ["McCamey Well Service", "oilfield service"], ["Big Lake Dirt Works", "contractor"],
+    ["Wickett Hot Shot", "hauler"], ["Interstate 20 Freight", "trucking company"], ["County Line Fleet", "fleet"],
+    ["Fort Stockton Tire & Lube", "auto shop"], ["Grandfalls Ranch", "ranch"], ["Rankin Pump Service", "oilfield service"],
+    ["Lamesa Grain Haulers", "hauler"], ["Sand Hills Trucking", "trucking company"], ["Llano Fleet Group", "fleet"],
+    ["Loop 250 Lube Express", "auto shop"], ["Yukon Road Paving", "contractor"], ["Coahoma Farms", "farm"],
+    ["Barstow Hot Shot", "hauler"], ["Southwest Tank Lines", "trucking company"], ["Monument Fleet Services", "fleet"],
+    ["Pyote Well Service", "oilfield service"], ["Wink Diesel Works", "auto shop"], ["Ackerly Farms", "farm"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Fleet Order Portal", monthly_usd: 250, does: "fleet ordering", statement: "FLEET ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Kermit Auto & Diesel", move: "A win-back note to Kermit Auto & Diesel", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Kermit Auto & Diesel", move: "A second note to Kermit Auto & Diesel, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Permian Haulers", move: "Offer Permian Haulers the DEF its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Penwell Ranch", move: "A win-back note to Penwell Ranch", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Basin Line Trucking", move: "A reorder reminder to Basin Line Trucking", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Big Spring Freight Lines", move: "Reprice Big Spring Freight Lines to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Trucking" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Basin Line Trucking" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Permian Haulers" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the synthetic diesel oil spec sheets." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
-  electrical: ELECTRICAL, medical: MEDICAL };
+  electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM };

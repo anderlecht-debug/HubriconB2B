@@ -2,7 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Medical supply is the eighth trade (this pull request)
+2026-12-08 · demo · Oil and lube is the ninth trade (this pull request)
+Petroleum products wholesalers are next on the Texas list by count, with the bulk fuel dealers who sell the same
+oil and lube: 60 of the 2,247 leads on the list of 5 December (53 and 7, by the category each carries). With the
+eight before it, the demo is now told in its own trade to 1,123 of them, half the list. Whitlock Oil & Lube
+(invented, Odessa) tells Henderson's story in diesel and motor oil, hydraulic oil, grease, DEF, coolant and filters,
+to trucking companies, hot-shot haulers, oilfield services, auto shops, contractors and farms: Basin Line Trucking
+slipping, Penwell Ranch lapsed, three accounts on last year's prices, Ector County Paving paying late, and Joe's
+Trucking's ordering page suggesting the DEF its neighbours buy (said in capitals, #169). Verified: npm test (the same
+story checks as the other trades); the other trades' sample files unchanged; docs/review/demo-petroleum-*.png looked
+at.
+Next: electronics, then the makers (machinery, printed goods, fabricated metal), in order of lead count.
+
+2026-12-08 · demo · Medical supply is the eighth trade (#171)
 Medical supply wholesalers are next on the Texas list by count, with the pharmacy supply wholesalers who sell much the
 same sundries: 91 of the 2,247 leads on the list of 5 December (72 and 19, by the category each carries). With the
 seven before it, the demo is now told in its own trade to 1,063 of them. Vandermeer Medical Supply (invented,
