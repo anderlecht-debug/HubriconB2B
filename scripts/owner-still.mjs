@@ -155,7 +155,7 @@ export const SHOTS = [
 // Connect your LLM's panel as "Make my key" leaves it, with a key made up for the still: it opens nothing
 const STILL_STEPS = connectSteps("hbr_mcp_MADExUPxFORxTHISxSTILLxONLYxxxx");
 const MADE_STILL = { link: STILL_STEPS.link, url: STILL_STEPS.url, lines: oneLines(STILL_STEPS),
-  keep: STILL_STEPS.keep.replace("reply to any Hubricon email for a new one", "make a new key here (The Wiring, Connect your LLM)") };
+  keep: STILL_STEPS.keep.replace("reply to any Hubricon email for a new one", "make a new key here (Settings, Ask from ChatGPT or Claude)") };
 function connected(html, on) {
   if (!on) return html;
   return html.replace('<dialog class="mcp-dialog" data-mcp-dialog aria-labelledby="mcp-title">',

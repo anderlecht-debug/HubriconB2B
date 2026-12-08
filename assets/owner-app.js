@@ -750,7 +750,7 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest?.("[data-mcp-close]")) return $("[data-mcp-dialog]")?.close();
   const said = $("[data-mcp-said]");
   if (e.target.closest?.("[data-mcp-make]")) {
-    if (mcpLast && !confirm("Make a new key? The one your LLM uses now stops working.")) return;
+    if (mcpLast && !confirm("Make a new key? The one ChatGPT or Claude uses now stops working.")) return;
     const { status, data } = await api("POST", { mcp: { do: "key" } });
     if (status === 401) return showSignin();
     if (status !== 200) { if (said) said.textContent = data.say ?? "No key was made. Try again in a minute."; return; }
@@ -770,11 +770,11 @@ document.addEventListener("click", async (e) => {
     const link = Object.assign(document.createElement("a"), { href: url, download: mcpLast.setup.name });
     document.body.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-    if (said) said.textContent = `Saved as ${mcpLast.setup.name}. Give it to your LLM.`;
+    if (said) said.textContent = `Saved as ${mcpLast.setup.name}. Give it to ChatGPT or Claude.`;
     return;
   }
   if (e.target.closest?.("[data-mcp-off]")) {
-    if (!confirm("Turn the key off? Your LLM stops reaching Hubricon until you make a new key.")) return;
+    if (!confirm("Turn the key off? ChatGPT or Claude stops reading your business until you make a new key.")) return;
     const { status, data } = await api("POST", { mcp: { do: "off" } });
     if (status === 401) return showSignin();
     if (status === 200) { mcpLast = null; const m = $("[data-mcp-made]"); if (m) { m.innerHTML = ""; m.hidden = true; } }
