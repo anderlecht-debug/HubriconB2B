@@ -2461,8 +2461,92 @@ export const LABSUPPLY = {
   bookingNotes: { "Sales visit": "Bring the new sample bottle price sheet." },
 };
 
+/** Saenz Toy & Hobby of Harlingen, a toy and hobby wholesaler: plush, blocks, puzzles, games and science kits to toy
+ * stores, model kits, paints and glue to hobby shops, card and board games to game stores, sand buckets, kites and plush
+ * to souvenir shops on the coast, puzzles and crayons to bookstores, checkout toys to pharmacies, and prize-box toys and
+ * stickers to children's dentists. */
+const TOY_SHELF = ["PLS12", "BLK06", "DIN24", "BUB48", "PZL12", "BGM06", "CRD24", "KIT12", "RCC04", "KTE12"];
+const HOBBY_BENCH = ["MDL06", "PNT24", "GLU12", "KIT12", "RCC04", "PZL12", "CRD24", "DCE50"];
+const GAME_TABLE = ["BGM06", "CRD24", "DCE50", "PZL12", "PNT24"];
+const SOUVENIR_RACK = ["PLS12", "SND12", "KTE12", "BUB48", "DIN24", "STK50", "SQT24"];
+const BOOK_NOOK = ["PZL12", "BGM06", "CRY48", "STK50", "PLS12", "KIT12"];
+const CHECKOUT_PEG = ["BUB48", "CRY48", "STK50", "SQT24", "PLS12"];
+const PRIZE_BOX = ["STK50", "SQT24", "DIN24", "BUB48"];
+export const TOY_HOBBY = {
+  trade: "toys", business: "Saenz Toy & Hobby", owner: "Beatriz", city: "Harlingen", phone: "956-555-0170", is: "toy and hobby wholesaler",
+  prefix: "MADE-UP-saenz-", seed: 20261458, address: "200 W Jackson Ave, Harlingen, TX 78550",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["PLS12", "Plush animals, 12 ct", 4800, "BOCA TOY IMPORTS"],
+    ["BLK06", "Wooden block sets, 6 ct", 5400, "BOCA TOY IMPORTS"],
+    ["DIN24", "Toy dinosaurs, 24 ct", 3800, "BOCA TOY IMPORTS"],
+    ["BUB48", "Bubble wands, 48 ct", 2900, "BOCA TOY IMPORTS"],
+    ["SQT24", "Squishy toys, 24 ct", 3600, "BOCA TOY IMPORTS"],
+    ["KTE12", "Kites, 12 ct", 3900, "BOCA TOY IMPORTS"],
+    ["SND12", "Sand bucket sets, 12 ct", 4200, "BOCA TOY IMPORTS"],
+    ["RCC04", "Remote control cars, 4 ct", 9600, "BOCA TOY IMPORTS"],
+    ["PZL12", "Jigsaw puzzles, 12 ct", 6000, "RESACA GAMES CO"],
+    ["BGM06", "Board games, 6 ct", 7200, "RESACA GAMES CO"],
+    ["CRD24", "Card games, 24 ct", 4300, "RESACA GAMES CO"],
+    ["DCE50", "Dice sets, 50 ct", 2500, "RESACA GAMES CO"],
+    ["KIT12", "Science kits, 12 ct", 8400, "VALLEY HOBBY SUPPLY"],
+    ["MDL06", "Model car kits, 6 ct", 6600, "VALLEY HOBBY SUPPLY"],
+    ["PNT24", "Hobby paints, 24 ct", 3000, "VALLEY HOBBY SUPPLY"],
+    ["GLU12", "Model glue, 12 ct", 1800, "VALLEY HOBBY SUPPLY"],
+    ["CRY48", "Crayon packs, 48 ct", 2400, "VALLEY HOBBY SUPPLY"],
+    ["STK50", "Sticker sheets, 50 ct", 1500, "VALLEY HOBBY SUPPLY"],
+  ],
+  // which goods each kind of customer buys: a dentist never buys model kits, a game store never buys sand buckets
+  lines: {
+    "toy store": TOY_SHELF, "hobby shop": HOBBY_BENCH, "game store": GAME_TABLE,
+    "souvenir shop": SOUVENIR_RACK, "bookstore": BOOK_NOOK, "pharmacy": CHECKOUT_PEG, "children's dentist": PRIZE_BOX,
+  },
+  cross: "CRD24", crossWord: "card games", crossKinds: ["toy store", "hobby shop", "game store"],
+  drop: "BUB48",
+  rebateSupplier: "RESACA GAMES CO",
+  planted: [
+    { name: "Harlingen Toy Box", no: "C-1001", kind: "toy store", gap: 9, size: 1400, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Toy Shop", no: "C-1002", kind: "toy store", gap: 7, size: 480, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Brownsville Hobby Shop", no: "C-1003", kind: "hobby shop", gap: 14, size: 1100, drive: 25, pay: 26, plant: "lost" },
+    { name: "South Padre Souvenirs", no: "C-1004", kind: "souvenir shop", gap: 10, size: 900, drive: 15, pay: 19, plant: "won back" },
+    { name: "Weslaco Book Nook", no: "C-1005", kind: "bookstore", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "San Benito Pharmacy", no: "C-1006", kind: "pharmacy", gap: 7, size: 420, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Edinburg Kids Dentistry", no: "C-1007", kind: "children's dentist", gap: 7, size: 380, drive: 22, pay: 25, plant: "old prices" },
+    { name: "McAllen Game Den", no: "C-1008", kind: "game store", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Raymondville Feed Store", no: "C-1009", kind: "small shop", gap: 7, size: 54, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Port Isabel Snow Cones", no: "C-1010", kind: "small shop", gap: 7, size: 60, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Brownsville Toy Store", "toy store"], ["Harlingen Hobby Shop", "hobby shop"], ["Harlingen Game Store", "game store"],
+    ["Port Isabel Souvenirs", "souvenir shop"], ["Harlingen Book Shop", "bookstore"], ["Harlingen Pharmacy", "pharmacy"],
+    ["Harlingen Kids Dental", "children's dentist"], ["McAllen Toy Chest", "toy store"], ["Pharr Hobby Shop", "hobby shop"],
+    ["Edinburg Card & Game", "game store"], ["Laguna Vista Souvenirs", "souvenir shop"], ["McAllen Bookstore", "bookstore"],
+    ["Mercedes Pharmacy", "pharmacy"], ["Brownsville Kids Dental", "children's dentist"], ["Edinburg Toy Co", "toy store"],
+    ["Weslaco Hobbies", "hobby shop"], ["Brownsville Game Room", "game store"], ["Padre Beach Shop", "souvenir shop"],
+    ["Brownsville Books", "bookstore"], ["Los Fresnos Pharmacy", "pharmacy"], ["McAllen Kids Dentistry", "children's dentist"],
+    ["Mercedes Toy Shop", "toy store"], ["Rio Hondo Hobbies", "hobby shop"], ["Pharr Game Store", "game store"],
+    ["Island Shell Shop", "souvenir shop"], ["Weslaco Bookstore", "bookstore"], ["Donna Pharmacy", "pharmacy"],
+    ["La Feria Toys", "toy store"], ["San Benito Toy Store", "toy store"], ["Raymondville Pharmacy", "pharmacy"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Toy Buyer Portal", monthly_usd: 110, does: "toy and game orders", statement: "TOY BUYER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "South Padre Souvenirs", move: "A win-back note to South Padre Souvenirs", low_usd: 800, high_usd: 1600, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "South Padre Souvenirs", move: "A second note to South Padre Souvenirs, with its usual order attached", low_usd: 800, high_usd: 1600, outcome: "landed", made_usd: 1100 },
+    { sealed: "2026-10-14", account: "Brownsville Toy Store", move: "Offer Brownsville Toy Store the card games its neighbours buy", low_usd: 100, high_usd: 300, outcome: "landed", made_usd: 170 },
+    { sealed: "2026-10-27", account: "Brownsville Hobby Shop", move: "A win-back note to Brownsville Hobby Shop", low_usd: 1000, high_usd: 2400, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Harlingen Toy Box", move: "A reorder reminder to Harlingen Toy Box", low_usd: 1200, high_usd: 1600, outcome: "landed", made_usd: 1400 },
+    { sealed: "2026-11-09", account: "Harlingen Pharmacy", move: "Reprice Harlingen Pharmacy to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 90 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "09:00", type: "Delivery", account: "Joe's Toy Shop" },
+    { date: "2026-12-02", time: "09:30", type: "Delivery", account: "Harlingen Toy Box" },
+    { date: "2026-12-03", time: "11:00", type: "Sales visit", account: "Brownsville Toy Store" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the spring game samples." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE, beverage: BEVERAGE, valves: VALVEMAKERS, appliances: APPLIANCEPARTS, ironworks: IRONWORKS_MAKER, labsupply: LABSUPPLY };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE, beverage: BEVERAGE, valves: VALVEMAKERS, appliances: APPLIANCEPARTS, ironworks: IRONWORKS_MAKER, labsupply: LABSUPPLY, toys: TOY_HOBBY };

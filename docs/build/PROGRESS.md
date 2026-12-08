@@ -2,7 +2,22 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Lab and field suppliers are the thirty-third trade (this pull request)
+2026-12-08 · demo · Toy and hobby wholesalers are the thirty-fourth trade (this pull request)
+Toy and hobby wholesalers are next on the Texas list by count: 9 of the 2,247 leads on the list of 5 December, all
+under "toys" (NAICS 423920: toy and hobby goods wholesalers). With the thirty-three before it, the demo is now told in the
+lead's own trade, or the nearest one, to 2,116 of them. Saenz Toy & Hobby (invented, Harlingen) sells by line: plush,
+blocks, dinosaurs, bubbles, puzzles, board and card games, science kits, remote control cars and kites to toy stores;
+model car kits, paints, glue, science kits, puzzles, card games and dice to hobby shops; board games, card games, dice,
+puzzles and paints to game stores; plush, sand buckets, kites, bubbles, dinosaurs, stickers and squishy toys to souvenir
+shops; puzzles, games, crayons, stickers, plush and science kits to bookstores; checkout toys to pharmacies; prize-box
+toys and stickers to children's dentists. Harlingen Toy Box slipping, Brownsville Hobby Shop lapsed, three accounts on
+last year's prices, McAllen Game Den paying late, and Joe's Toy Shop's ordering page suggesting the card games its
+neighbours buy (`toystores` in lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for toys, with the suggestion and Repeat last order on the phone;
+docs/review/demo-toys-*.png looked at.
+Next: aircraft parts and wood products makers, in order of lead count.
+
+2026-12-08 · demo · Lab and field suppliers are the thirty-third trade (#206)
 Professional equipment wholesalers are next on the Texas list by count: 13 of the 2,247 leads on the list of
 5 December, all under "professional equipment" (NAICS 423490, which takes in lab, scientific and surveying supply
 houses). With the thirty-two before it and the furniture and accessory mapping, the demo is now told in the lead's own
