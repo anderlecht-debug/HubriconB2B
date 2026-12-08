@@ -2,7 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Electrical supply is the seventh trade (this pull request)
+2026-12-08 · demo · Medical supply is the eighth trade (this pull request)
+Medical supply wholesalers are next on the Texas list by count, with the pharmacy supply wholesalers who sell much the
+same sundries: 91 of the 2,247 leads on the list of 5 December (72 and 19, by the category each carries). With the
+seven before it, the demo is now told in its own trade to 1,063 of them. Vandermeer Medical Supply (invented,
+Lubbock) tells Henderson's story in exam gloves, syringes, sharps containers, gauze, exam table paper and Rx vials, to
+family practices, urgent cares, dentists, vets, pharmacies and nursing homes: Caprock Urgent Care slipping, Ransom
+Canyon Dental lapsed, three accounts on last year's prices, South Plains Home Health paying late, and Idalou Clinic's
+ordering page suggesting the sharps containers its neighbours buy. Verified: npm test (the same story checks as the
+other trades); the other trades' sample files unchanged; docs/review/demo-medical-*.png looked at.
+Next: petroleum products, electronics, then the makers, in order of lead count.
+
+2026-12-08 · demo · Electrical supply is the seventh trade (#170)
 Electrical supply wholesalers are next on the Texas list by count: 74 of the 2,247 leads on the list of 5 December,
 by the category each carries. With the six before it, the demo is now told in its own trade to 972 of them.
 Lindqvist Electric Supply (invented, Austin) tells Henderson's story in THHN wire, conduit, breakers, load centers,
