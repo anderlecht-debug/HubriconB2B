@@ -1794,8 +1794,91 @@ export const CONSTRUCTION = {
   bookingNotes: { "Sales visit": "Bring the new cutting edge prices." },
 };
 
+/** Castellano Apparel Wholesale of El Paso, an apparel wholesaler: dresses, tops, jeans and basics to boutiques,
+ * clothing stores and dress shops, shirts, belts and buckles to western wear stores, blanks to screen printers and
+ * embroidery shops, workwear and scrubs to uniform shops, and tees, hoodies and caps to school spirit shops. */
+const CLOTHING = ["DRS06", "TOP12", "JNS06", "LEG12", "CRD06", "TSH12", "BCP12"];
+const WESTERN_WEAR = ["PSN06", "BLT12", "BKL12", "BND12", "JNS06", "BCP12", "SCK12"];
+const PRINT_BLANKS = ["TSH12", "HDY06", "PLO12", "BCP12", "APR12"];
+const UNIFORMS = ["WRK06", "SCR06", "APR12", "HIV12", "PLO12", "SCK12"];
+const SPIRIT_WEAR = ["TSH12", "HDY06", "BCP12", "SCK12", "LEG12"];
+export const APPAREL = {
+  trade: "apparel", business: "Castellano Apparel Wholesale", owner: "Lorraine", city: "El Paso", phone: "915-555-0100",
+  prefix: "MADE-UP-castellano-", seed: 20261351, address: "301 S Oregon St, El Paso, TX 79901",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["TSH12", "Blank tees, 12 ct", 4200, "BORDER KNIT MILLS"],
+    ["HDY06", "Hoodies, 6 ct", 7800, "BORDER KNIT MILLS"],
+    ["PLO12", "Polo shirts, 12 ct", 9600, "BORDER KNIT MILLS"],
+    ["SCK12", "Crew socks, 12 pairs", 1800, "BORDER KNIT MILLS"],
+    ["BCP12", "Ball caps, 12 ct", 4800, "BORDER KNIT MILLS"],
+    ["DRS06", "Dresses, 6 ct", 10800, "LONE STAR FASHION HOUSE"],
+    ["TOP12", "Knit tops, 12 ct", 7200, "LONE STAR FASHION HOUSE"],
+    ["JNS06", "Jeans, 6 ct", 9000, "LONE STAR FASHION HOUSE"],
+    ["LEG12", "Leggings, 12 ct", 4800, "LONE STAR FASHION HOUSE"],
+    ["CRD06", "Cardigans, 6 ct", 6600, "LONE STAR FASHION HOUSE"],
+    ["PSN06", "Pearl snap shirts, 6 ct", 9000, "RIO GRANDE WESTERN"],
+    ["BLT12", "Leather belts, 12 ct", 7200, "RIO GRANDE WESTERN"],
+    ["BKL12", "Belt buckles, 12 ct", 4200, "RIO GRANDE WESTERN"],
+    ["BND12", "Bandanas, 12 ct", 1200, "RIO GRANDE WESTERN"],
+    ["WRK06", "Work shirts, 6 ct", 8400, "BORDER KNIT MILLS"],
+    ["SCR06", "Scrub sets, 6 ct", 7800, "BORDER KNIT MILLS"],
+    ["APR12", "Bib aprons, 12 ct", 4200, "BORDER KNIT MILLS"],
+    ["HIV12", "Hi-vis shirts, 12 ct", 6000, "BORDER KNIT MILLS"],
+  ],
+  // which goods each kind of customer buys: a dress shop never buys hi-vis shirts, a uniform shop never buys dresses
+  lines: {
+    "boutique": CLOTHING, "clothing store": CLOTHING, "dress shop": CLOTHING,
+    "western wear store": WESTERN_WEAR,
+    "screen printer": PRINT_BLANKS, "embroidery shop": PRINT_BLANKS,
+    "uniform shop": UNIFORMS, "spirit shop": SPIRIT_WEAR,
+  },
+  cross: "LEG12", crossWord: "leggings", crossKinds: ["boutique", "clothing store", "dress shop"],
+  drop: "SCK12",
+  rebateSupplier: "LONE STAR FASHION HOUSE",
+  planted: [
+    { name: "Cielo Vista Boutique", no: "C-1001", kind: "boutique", gap: 9, size: 1600, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Closet", no: "C-1002", kind: "clothing store", gap: 7, size: 560, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Socorro Western Wear", no: "C-1003", kind: "western wear store", gap: 14, size: 1200, drive: 25, pay: 26, plant: "lost" },
+    { name: "Kern Place Screen Print", no: "C-1004", kind: "screen printer", gap: 10, size: 850, drive: 15, pay: 19, plant: "won back" },
+    { name: "Mission Valley Uniforms", no: "C-1005", kind: "uniform shop", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Five Points Dress Shop", no: "C-1006", kind: "dress shop", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Mesa Street Spirit Shop", no: "C-1007", kind: "spirit shop", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Northeast Embroidery Co", no: "C-1008", kind: "embroidery shop", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Fabens Gift Corner", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Anthony Flea Market Stall", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Montwood Boutique", "boutique"], ["Horizon City Clothing", "clothing store"], ["Upper Valley Dress Shop", "dress shop"],
+    ["Ysleta Western Wear", "western wear store"], ["Canutillo Boutique", "boutique"], ["Lower Valley Screen Print", "screen printer"],
+    ["Westside Clothing Co", "clothing store"], ["Sun City Uniforms", "uniform shop"], ["Eastlake Dress Shop", "dress shop"],
+    ["Coronado Spirit Shop", "spirit shop"], ["Rim Road Boutique", "boutique"], ["Fort Bliss Embroidery", "embroidery shop"],
+    ["Clint Clothing", "clothing store"], ["Alpine Western Wear", "western wear store"], ["San Elizario Boutique", "boutique"],
+    ["Northgate Uniforms", "uniform shop"], ["Las Cruces Dress Shop", "dress shop"], ["Pebble Hills Print Co", "screen printer"],
+    ["Tornillo Clothing", "clothing store"], ["Franklin Spirit Store", "spirit shop"], ["Vinton Boutique", "boutique"],
+    ["Van Horn Western Store", "western wear store"], ["Transmountain Workwear", "uniform shop"], ["Sparks Boutique", "boutique"],
+    ["Homestead Clothing", "clothing store"], ["Socorro ISD Spirit Shop", "spirit shop"], ["Dell City Dress Shop", "dress shop"],
+    ["Marfa Western Wear", "western wear store"], ["Chaparral Screen Print", "screen printer"], ["Mission Trail Uniforms", "uniform shop"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Wholesale Showroom App", monthly_usd: 175, does: "boutique orders", statement: "SHOWROOM APP SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Kern Place Screen Print", move: "A win-back note to Kern Place Screen Print", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Kern Place Screen Print", move: "A second note to Kern Place Screen Print, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Montwood Boutique", move: "Offer Montwood Boutique the leggings its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Socorro Western Wear", move: "A win-back note to Socorro Western Wear", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Cielo Vista Boutique", move: "A reorder reminder to Cielo Vista Boutique", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Horizon City Clothing", move: "Reprice Horizon City Clothing to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "09:00", type: "Delivery", account: "Joe's Closet" },
+    { date: "2026-12-02", time: "09:30", type: "Delivery", account: "Cielo Vista Boutique" },
+    { date: "2026-12-03", time: "11:00", type: "Sales visit", account: "Montwood Boutique" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the spring line samples." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL };
