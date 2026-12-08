@@ -2215,8 +2215,90 @@ export const VALVEMAKERS = {
   bookingNotes: { "Sales visit": "Bring the new valve spec sheets." },
 };
 
+/** Lindgren Appliance Supply of Amarillo, an appliance and parts supplier: ranges, refrigerators, dishwashers and
+ * make-ready parts to apartment communities and property managers, kitchen packages to builders and remodelers, parts
+ * to repair shops, appliances to stores, and washers, dryers and parts to laundromats. */
+const UNIT_TURN = ["RNG01", "REF01", "DSW01", "RHD01", "DPN10", "CBR04", "BKE05", "WFL06", "DGS05"];
+const KITCHEN_PACKAGE = ["RNG01", "REF01", "DSW01", "MCW01", "RHD01", "DVK06"];
+const REPAIR_BENCH = ["DRB10", "IGN05", "BKE05", "DGS05", "DPM05", "ICM05", "WFL06", "FHS10"];
+const SALES_FLOOR = ["RNG01", "REF01", "DSW01", "MCW01", "WSH01", "DRY01", "FHS10", "DVK06"];
+const WASH_HOUSE = ["WSH01", "DRY01", "DRB10", "DPM05", "FHS10", "DVK06"];
+export const APPLIANCEPARTS = {
+  trade: "appliances", business: "Lindgren Appliance Supply", owner: "Bonnie", city: "Amarillo", phone: "806-555-0160", is: "appliance and parts supplier",
+  prefix: "MADE-UP-lindgren-", seed: 20261413, address: "700 S Polk St, Amarillo, TX 79101",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["RNG01", "Electric ranges, 30 in", 42000, "PRAIRIE APPLIANCE WORKS"],
+    ["REF01", "Top-freezer refrigerators", 52000, "PRAIRIE APPLIANCE WORKS"],
+    ["DSW01", "Dishwashers, 24 in", 31000, "PRAIRIE APPLIANCE WORKS"],
+    ["MCW01", "Over-range microwaves", 18000, "PRAIRIE APPLIANCE WORKS"],
+    ["WSH01", "Top-load washers", 46000, "PRAIRIE APPLIANCE WORKS"],
+    ["DRY01", "Electric dryers", 41000, "PRAIRIE APPLIANCE WORKS"],
+    ["RHD01", "Range hoods, 30 in", 8900, "PRAIRIE APPLIANCE WORKS"],
+    ["WFL06", "Fridge water filters, 6 ct", 9000, "GULF STATES APPLIANCE PARTS"],
+    ["DRB10", "Dryer belts, 10 ct", 4500, "GULF STATES APPLIANCE PARTS"],
+    ["IGN05", "Oven igniters, 5 ct", 6000, "GULF STATES APPLIANCE PARTS"],
+    ["BKE05", "Bake elements, 5 ct", 5500, "GULF STATES APPLIANCE PARTS"],
+    ["DGS05", "Fridge door gaskets, 5 ct", 7500, "GULF STATES APPLIANCE PARTS"],
+    ["DPM05", "Drain pumps, 5 ct", 8000, "GULF STATES APPLIANCE PARTS"],
+    ["CBR04", "Coil burners, 8 in, 4 ct", 4800, "GULF STATES APPLIANCE PARTS"],
+    ["DPN10", "Drip pans, 10 ct", 1800, "GULF STATES APPLIANCE PARTS"],
+    ["DVK06", "Dryer vent kits, 6 ct", 4200, "GULF STATES APPLIANCE PARTS"],
+    ["FHS10", "Washer fill hoses, 10 pair", 3800, "GULF STATES APPLIANCE PARTS"],
+    ["ICM05", "Ice makers, 5 ct", 11000, "GULF STATES APPLIANCE PARTS"],
+  ],
+  // which goods each kind of customer buys: a laundromat never buys ranges, a builder never buys drain pumps
+  lines: {
+    "apartment community": UNIT_TURN, "property manager": UNIT_TURN, "student housing": UNIT_TURN,
+    "home builder": KITCHEN_PACKAGE, "remodeler": KITCHEN_PACKAGE,
+    "appliance repair shop": REPAIR_BENCH, "appliance store": SALES_FLOOR, "laundromat": WASH_HOUSE,
+  },
+  cross: "DPN10", crossWord: "drip pans", crossKinds: ["apartment community", "property manager", "student housing"],
+  drop: "DRB10",
+  rebateSupplier: "PRAIRIE APPLIANCE WORKS",
+  planted: [
+    { name: "Soncy Road Apartments", no: "C-1001", kind: "apartment community", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Rent Houses", no: "C-1002", kind: "property manager", gap: 7, size: 520, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Pampa Appliance Repair", no: "C-1003", kind: "appliance repair shop", gap: 14, size: 900, drive: 25, pay: 26, plant: "lost" },
+    { name: "Hereford Home Builders", no: "C-1004", kind: "home builder", gap: 10, size: 1800, drive: 15, pay: 19, plant: "won back" },
+    { name: "Borger Appliance Store", no: "C-1005", kind: "appliance store", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Dumas Laundromat", no: "C-1006", kind: "laundromat", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Bell Street Student Housing", no: "C-1007", kind: "student housing", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Dalhart Remodeling", no: "C-1008", kind: "remodeler", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Vega Fix-It Shop", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Claude Repair Counter", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Amarillo Apartments", "apartment community"], ["Amarillo Appliance Repair", "appliance repair shop"], ["Amarillo Home Builders", "home builder"],
+    ["Wolflin Rentals", "property manager"], ["Amarillo Appliance Center", "appliance store"], ["Amarillo Coin Laundry", "laundromat"],
+    ["Westgate Apartments", "apartment community"], ["Hereford Appliance Service", "appliance repair shop"], ["Pampa Builders", "home builder"],
+    ["Amarillo Property Management", "property manager"], ["Pampa Appliances", "appliance store"], ["Georgia Street Laundromat", "laundromat"],
+    ["Hereford Apartments", "apartment community"], ["Borger Appliance Repair", "appliance repair shop"], ["Wolflin Remodeling", "remodeler"],
+    ["Panhandle Rentals", "property manager"], ["Hereford Appliance Store", "appliance store"], ["Borger Wash House", "laundromat"],
+    ["Dumas Apartments", "apartment community"], ["Dumas Appliance Repair", "appliance repair shop"], ["Borger Homes", "home builder"],
+    ["Pampa Property Co", "property manager"], ["Perryton Appliance Mart", "appliance store"], ["Dalhart Laundromat", "laundromat"],
+    ["Sixth Street Student Housing", "student housing"], ["Perryton Appliance Repair", "appliance repair shop"], ["Amarillo Kitchen Remodel", "remodeler"],
+    ["Tulia Furniture & Appliance", "appliance store"], ["Friona Builders", "home builder"], ["Spearman Laundromat", "laundromat"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Parts Lookup Portal", monthly_usd: 185, does: "parts orders", statement: "PARTS LOOKUP PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Hereford Home Builders", move: "A win-back note to Hereford Home Builders", low_usd: 2500, high_usd: 5000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Hereford Home Builders", move: "A second note to Hereford Home Builders, with its usual order attached", low_usd: 2500, high_usd: 5000, outcome: "landed", made_usd: 3600 },
+    { sealed: "2026-10-14", account: "Amarillo Apartments", move: "Offer Amarillo Apartments the drip pans its neighbours buy", low_usd: 100, high_usd: 300, outcome: "landed", made_usd: 180 },
+    { sealed: "2026-10-27", account: "Pampa Appliance Repair", move: "A win-back note to Pampa Appliance Repair", low_usd: 1000, high_usd: 2400, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Soncy Road Apartments", move: "A reorder reminder to Soncy Road Apartments", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 2100 },
+    { sealed: "2026-11-09", account: "Amarillo Appliance Center", move: "Reprice Amarillo Appliance Center to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "08:00", type: "Delivery", account: "Joe's Rent Houses" },
+    { date: "2026-12-02", time: "08:30", type: "Delivery", account: "Soncy Road Apartments" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Amarillo Apartments" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the make-ready price sheet." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE, beverage: BEVERAGE, valves: VALVEMAKERS };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE, beverage: BEVERAGE, valves: VALVEMAKERS, appliances: APPLIANCEPARTS };
