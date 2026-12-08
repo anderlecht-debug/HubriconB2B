@@ -2,7 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Print and sign shops are the eleventh trade, the first maker (this pull request)
+2026-12-08 · demo · Machine and fab shops are the twelfth trade (this pull request)
+Machine, fabrication and sheet metal job shops are the next makers on the Texas list by count: 130 of the 2,247 leads
+on the list of 5 December (fabricated metal products 44, machined parts 34, structural steel 15, sheet metal parts 13,
+metal products 11, coated metal parts 9, plated metal parts 4, by the category each carries), whose customers reorder
+the same parts by the run. With the eleven before it, the demo is now told in its own trade to 1,436 of them.
+Dunleavy Machine & Fab (invented, Conroe; "an invented machine shop") tells Henderson's story in bronze bushings,
+pump shafts, brackets, wear plates, guards and powder coating, to pump companies, well servicers, oilfield services,
+plants and trailer builders: San Jacinto Pump Co slipping, Willis Trailer Works lapsed, three accounts on last year's
+prices, Woodlands Energy Partners paying late, and Joe's Well Service's ordering page suggesting the bronze bushings its
+neighbours buy. Verified: npm test (the same story checks as the other trades); the other trades' sample files
+unchanged; docs/review/demo-fabrication-*.png looked at.
+Next: machinery makers (machinery, oilfield machinery, pumps), then auto parts, in order of lead count.
+
+2026-12-08 · demo · Print and sign shops are the eleventh trade, the first maker (#175)
 Commercial printers, sign makers and screen printers are the biggest group of makers left on the Texas list: 108 of
 the 2,247 leads on the list of 5 December (52, 30 and 26, by the category each carries), whose customers reorder the
 same cards, forms, signs and shirts. With the ten distributor trades before it, the demo is now told in its own trade

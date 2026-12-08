@@ -29,14 +29,15 @@ supplier, `&trade=janitorial` for a janitorial, cleaning chemicals or restaurant
 `&trade=metals` for a steel or metals supplier, `&trade=packaging` for a paper and packaging supplier,
 `&trade=electrical` for an electrical supplier, `&trade=medical` for a medical or pharmacy supplier,
 `&trade=petroleum` for an oil, lube or fuel supplier, `&trade=electronics` for an electronics or computer
-equipment supplier, `&trade=printing` for a print, sign or screen-print shop:
+equipment supplier, `&trade=printing` for a print, sign or screen-print shop, `&trade=fabrication` for a machine,
+fabrication or sheet metal shop:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are eleven, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are twelve, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
@@ -49,10 +50,12 @@ wire, conduit, breakers, boxes and lighting to electricians, builders, sign shop
 dentists, vets, pharmacies and nursing homes), `petroleum` (Whitlock Oil & Lube: motor and diesel oil,
 grease, DEF, coolant and shop supplies to trucking fleets, oilfield services, auto shops and farms),
 `electronics` (Kittredge Electronics Supply: cable, connectors, network gear, cameras and power to network,
-security and low-voltage installers, AV integrators, schools, churches and offices) and `printing`
+security and low-voltage installers, AV integrators, schools, churches and offices), `printing`
 (Hollister Print & Sign, a maker: cards, forms, banners, yard signs and printed shirts to real estate offices,
-title companies, churches, restaurants and car dealers). The first ten are distributors; a maker's sample says
-what it is ("an invented print shop"). More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen.
+title companies, churches, restaurants and car dealers) and `fabrication` (Dunleavy Machine & Fab, a maker:
+bushings, shafts, brackets, wear plates, guards and coating by the run to pump companies, well servicers,
+oilfield services, plants and trailer builders). The first ten are distributors; a maker's sample says what it
+is ("an invented print shop", "an invented machine shop"). More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen.
 
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and
 **Open the presenter**. Those links bring the Meet's name and city, the figures from the file

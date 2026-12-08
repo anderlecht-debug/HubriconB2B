@@ -46,6 +46,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "An AV installer, back in April. Went to an online house.", how: "Emails with part numbers, and calls.", tool: "Dealer Order Portal", toolMonthly: "325", who: "Kevin" } },
   printing: { who: { business: "Ellison Printing", first: "Gary", city: "Temple" },
     said: { ...SAID, lost: "A real estate office, last year. Went online for its cards.", how: "Emails, walk-ins, and texts with photos.", tool: "Web-to-Print Storefront", toolMonthly: "299", who: "Tammy" } },
+  fabrication: { who: { business: "Kowalski Machine Works", first: "Hank", city: "Longview" },
+    said: { ...SAID, lost: "A pump company, last spring. Took its work to a shop in Houston.", how: "Emailed drawings and POs, and calls.", tool: "Job Shop Portal", toolMonthly: "350", who: "Debbie" } },
 };
 const STAGE = { width: 1440, height: 900 };
 
