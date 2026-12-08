@@ -21,7 +21,9 @@ presenter (below). The name appears on the shared screen as you type it.
 
 **Their trade.** The sample is told in the prospect's own trade, so an industrial supplier sees
 bearings, hose and welding wire going to fabricators and machine shops, not fryer oil going to
-restaurants. Add `&trade=industrial` to the address for an industrial supplier:
+restaurants. A Meet you book on the Caller opens in the lead's trade by itself: the booked panel
+says whose sample it is ("Halvorsen Industrial Supply's sample screens, in their trade"). For
+plain hubricon.com/demo, add `&trade=industrial` to the address for an industrial supplier:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial

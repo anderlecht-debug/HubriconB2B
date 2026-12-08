@@ -2,7 +2,16 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · demo · The demo is told in the prospect's own trade: industrial supply first (this pull request)
+2026-12-07 · caller · A Meet booked on the Caller opens the demo in the lead's own trade (this pull request)
+Hagen no longer types the trade. The demo reads it from the booked lead's category when it opens (lib/caller_data.js
+demoFor; no new column, so nothing changes in the database), and the booked panel says whose sample it is:
+"Halvorsen Industrial Supply's sample screens, in their trade (industrial supplier), with Ridgeway Industrial Co.'s
+name". A lead whose trade has no sample yet, and a Meet booked on the site, get Henderson Supply's, said as it is.
+Verified: npm test (scripts/trades.test.mjs books an industrial lead, a jewelry lead and a site Meet through the
+Forest route and checks the panel, Hagen's alert and the demo each carry the right trade).
+Next: more trades (professional equipment, building materials, jewelry, electrical), in order of lead count.
+
+2026-12-07 · demo · The demo is told in the prospect's own trade: industrial supply first (#162)
 Hagen, 7 December 2026: "nothing else matters besides looking through the CSV and seeing our potential clients and making hubris for them. Trained for them and built for them. The whole system needs to attack, defend and grow their business." Most of the call list is not food:
 industrial supply and machinery is the largest group (392 wholesalers), then professional equipment, building
 materials, jewelry and electrical. The sample generator takes a trade profile; Halvorsen Industrial Supply (invented,
