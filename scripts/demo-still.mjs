@@ -30,6 +30,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "Last spring, a fab shop. Didn't notice for six weeks.", how: "Calls to the counter, and emailed POs.", tool: "B2B Portal", toolMonthly: "350", who: "Dana" } },
   building: { who: { business: "Hartwell Lumber Co.", first: "Linda", city: "Arlington" },
     said: { ...SAID, lost: "In August, a roofer. Found out when his card bounced.", how: "Texts from the jobsite, and the yard counter.", tool: "Contractor Portal", toolMonthly: "300", who: "Tony" } },
+  janitorial: { who: { business: "Castillo Clean Supply", first: "Rosa", city: "New Braunfels" },
+    said: { ...SAID, lost: "A cleaning company, last winter. Went to a big-box account.", how: "Texts and voicemails, then my driver writes it up.", tool: "Supply Order Portal", toolMonthly: "250", who: "Marisol" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

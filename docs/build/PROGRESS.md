@@ -2,7 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · The demo's phone always shows Repeat last order (this pull request)
+2026-12-08 · demo · Janitorial supply is the fourth trade (this pull request)
+Cleaning chemicals and janitorial wholesalers, with janitorial and restaurant equipment dealers, are next on the Texas
+list by count: 121 of the 2,247 leads on the list of 5 December (99 and 22, by the category each carries). With
+food, industrial and building, the demo is now told in its own trade to 740 of them. Pemberton Janitorial Supply
+(invented, San Antonio) tells Henderson's story in toilet tissue, liners, disinfectant, floor finish and mops, to
+cleaning crews, schools, hotels, clinics and apartment complexes: Mission Building Services slipping, Hillcrest
+Apartments lapsed, three accounts on last year's prices, Northpark Property Management paying late, and Joe's
+Cleaning Crew's ordering page suggesting the floor finish its neighbours buy. Verified: npm test (the same story
+checks as the other trades, and every name fits the phone); the other trades' sample files unchanged;
+docs/review/demo-janitorial-*.png looked at.
+Next: metals, paper and packaging, electrical, medical, in order of lead count.
+
+2026-12-08 · demo · The demo's phone always shows Repeat last order (#165)
 The ordering-page phone on the demo's first screen is a fixed window (at most 640 pixels tall), and long item names
 wrap: on the industrial sample, merged in #162, the button the caption names ("tap Repeat last order") was cut in half
 at the bottom of the phone, and a janitorial sample in progress lost it entirely. In the demo only (the real ordering
