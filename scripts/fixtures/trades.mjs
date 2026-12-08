@@ -703,6 +703,75 @@ export const PRINTING = {
   bookingNotes: { "Sales visit": "Bring the new yard sign and rider samples." },
 };
 
+/** Dunleavy Machine & Fab of Conroe, a maker: machined and fabricated parts by the run, to the oilfield and plants. */
+export const FABRICATION = {
+  trade: "fabrication", business: "Dunleavy Machine & Fab", owner: "Russ", city: "Conroe", phone: "936-555-0100", is: "machine shop",
+  prefix: "MADE-UP-dunleavy-", seed: 20261217, address: "2200 N Frazier St, Conroe, TX 77301",
+  // [code, name, what it costs the shop to make in cents in 2025, the stock's supplier]
+  products: [
+    ["BSH10", "Bronze bushings, 2 in, 10 ct", 4200, "GULF COAST BRONZE"],
+    ["SHF04", "Pump shafts, 4140, 4 ct", 9600, "TEXAS BAR STOCK"],
+    ["CLV25", "Clevis pins, 1 in, 25 ct", 2400, "TEXAS BAR STOCK"],
+    ["SPC50", "Spacers, 1/2 in, 50 ct", 1600, "TEXAS BAR STOCK"],
+    ["THR25", "Threaded rods, cut, 25 ct", 2000, "TEXAS BAR STOCK"],
+    ["HAD10", "Hydraulic adapters, 10 ct", 2800, "TEXAS BAR STOCK"],
+    ["ROL04", "Conveyor rollers, 4 ct", 6200, "TEXAS BAR STOCK"],
+    ["FLG06", "Weld flanges, 4 in, 6 ct", 5400, "SAN JACINTO STEEL"],
+    ["MBR20", "Mounting brackets, 20 ct", 3800, "SAN JACINTO STEEL"],
+    ["GSS10", "Gussets, 3/8 in plate, 10 ct", 2600, "SAN JACINTO STEEL"],
+    ["WPL04", "Wear plates, AR400, 4 ct", 8800, "SAN JACINTO STEEL"],
+    ["SKD01", "Equipment skid, 4x8 ft", 11800, "SAN JACINTO STEEL"],
+    ["HTP02", "Hitch plates, 2 ct", 3200, "SAN JACINTO STEEL"],
+    ["GRD06", "Machine guards, 6 ct", 7200, "PINEY WOODS SHEET METAL"],
+    ["ENC04", "Sheet metal enclosures, 4 ct", 6800, "PINEY WOODS SHEET METAL"],
+    ["ACV10", "Access covers, 10 ct", 3400, "PINEY WOODS SHEET METAL"],
+    ["PWC20", "Powder coating, 20 parts", 3000, "MONTGOMERY COATINGS"],
+    ["ZNP50", "Zinc plating, 50 parts", 2200, "MONTGOMERY COATINGS"],
+  ],
+  cross: "BSH10", crossWord: "bronze bushings", crossKinds: ["oilfield service company", "pump company", "well servicing company"],
+  drop: "SPC50",
+  rebateSupplier: "SAN JACINTO STEEL",
+  planted: [
+    { name: "San Jacinto Pump Co", no: "C-1001", kind: "pump company", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Well Service", no: "C-1002", kind: "well servicing company", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Willis Trailer Works", no: "C-1003", kind: "trailer builder", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Magnolia Packing Co", no: "C-1004", kind: "food plant", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Spring Creek Compression", no: "C-1005", kind: "compression company", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Huntsville Ag Equipment", no: "C-1006", kind: "ag equipment dealer", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Splendora Plastics", no: "C-1007", kind: "manufacturer", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Woodlands Energy Partners", no: "C-1008", kind: "oil and gas operator", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Panorama Village Garage", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Cut and Shoot Welding", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Montgomery Oilfield Services", "oilfield service company"], ["Porter Pump & Supply", "pump company"], ["New Caney Well Service", "well servicing company"],
+    ["Tomball Manufacturing", "manufacturer"], ["Navasota Trailer Co", "trailer builder"], ["Crosby Packing House", "food plant"],
+    ["Kingwood Oilfield Services", "oilfield service company"], ["Splendora Pump Co", "pump company"], ["Plantersville Well Service", "well servicing company"],
+    ["Shenandoah Controls", "manufacturer"], ["Coldspring Ag Equipment", "ag equipment dealer"], ["Dayton Chemical Works", "chemical plant"],
+    ["Grimes County Oilfield Services", "oilfield service company"], ["Anderson Pump Service", "pump company"], ["Dobbin Well Service", "well servicing company"],
+    ["Pinehurst Process Equipment", "manufacturer"], ["Richards Trailers", "trailer builder"], ["Hockley Packing Co", "food plant"],
+    ["Waller Oilfield Services", "oilfield service company"], ["Stagecoach Pump Co", "pump company"], ["Patton Village Well Service", "well servicing company"],
+    ["Oak Ridge Manufacturing", "manufacturer"], ["Bryan Ag Equipment", "ag equipment dealer"], ["Liberty Chemical Works", "chemical plant"],
+    ["Hempstead Oilfield Services", "oilfield service company"], ["Roman Forest Pump Co", "pump company"], ["Woodbranch Well Service", "well servicing company"],
+    ["Todd Mission Trailers", "trailer builder"], ["Montgomery Ag Supply", "ag equipment dealer"], ["Huffman Manufacturing", "manufacturer"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Job Shop Portal", monthly_usd: 350, does: "customer orders and quotes", statement: "JOB SHOP PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Magnolia Packing Co", move: "A win-back note to Magnolia Packing Co", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Magnolia Packing Co", move: "A second note to Magnolia Packing Co, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Montgomery Oilfield Services", move: "Offer Montgomery Oilfield Services the bronze bushings its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Willis Trailer Works", move: "A win-back note to Willis Trailer Works", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "San Jacinto Pump Co", move: "A reorder reminder to San Jacinto Pump Co", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Porter Pump & Supply", move: "Reprice Porter Pump & Supply to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Well Service" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "San Jacinto Pump Co" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Montgomery Oilfield Services" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the bronze bushing samples and the new price sheet." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
-  printing: PRINTING };
+  printing: PRINTING, fabrication: FABRICATION };
