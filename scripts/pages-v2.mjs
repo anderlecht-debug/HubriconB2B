@@ -191,20 +191,24 @@ export function refereeCalls(ex = json("data/referee-example.json")) {
 }
 
 /* ------------------------------------------------------------------ the home page ---- */
-// The master build plan, section 14.1 (2 Dec 2026): the pitch in full with its money word in the blue, the
-// promise under it, "See my numbers →" and a quieter "Book a Meet", a live sample tree of Henderson Supply
-// (an invented example) a visitor can explore in 30 seconds, and the close on the blue. Every figure on the
+// The master build plan, section 14.1 (2 Dec 2026), as the founder amended it on 7 Dec 2026 ("We don't have
+// access to the bank account so lets stop acting like we do and become the FDE instead of the CFO"): the pitch in
+// full in plain ink (it names what Hubris builds, not money, and blue is money alone), the promise under it, "See my numbers →" and a quieter "Book a Meet", the
+// morning they are buying (Henderson's, an invented example), a live sample tree of Henderson Supply a visitor can
+// explore in 30 seconds, and the close on the blue. Every figure on the
 // tree is Henderson's made-up files run through scripts/demo-view.mjs on its fixed day
 // (assets/demo-henderson.json); the amount in the promise is data/offer.json's.
 export const HOME = {
-  pitch: { before: "We find the ", money: "money", after: " you're losing and build the system that keeps it." },
+  pitch: "We build the system that takes your orders and keeps your accounts.",
+  morningHead: "Your morning, once it's built.",
+  morningLine: "Hubris works like an engineer deployed inside your business. It builds the page your customers reorder from, writes to the accounts going quiet, and keeps your prices current, all in your name.",
   book: { label: "Book a Meet", href: "/book" },
   treeHead: "Every customer, one branch.",
   treeLine: "A distributor's accounts, read from its invoices. Tap a stop.",
 };
-/** The headline as text (the close and the page's title) and as HTML, its money word in the blue. */
-export const pitchText = () => `${HOME.pitch.before}${HOME.pitch.money}${HOME.pitch.after}`;
-const pitchHtml = () => `${esc(HOME.pitch.before)}<span class="money">${esc(HOME.pitch.money)}</span>${esc(HOME.pitch.after)}`;
+/** The headline as text (the close and the page's title) and as HTML: plain ink, since it names no money. */
+export const pitchText = () => HOME.pitch;
+const pitchHtml = () => esc(HOME.pitch);
 /** The line under it, the money back (the founder, 2026-12-06): the first month is charged at signing and refunded
  *  in full if the moves Hubris makes in the days data/offer.json names do not prove the amount once graded. */
 export const promise = (offer = json("data/offer.json")) =>
@@ -271,6 +275,37 @@ export function homeTree(demo = json("assets/demo-henderson.json")) {
 </section>`;
 }
 
+/**
+ * The morning they are buying, on Henderson's sample (section 14.1 as amended 2026-12-07): what Hubris has done
+ * by the time the owner looks, each line naming the account its own made-up file names, so the page never says
+ * a thing the sample does not show. Throws if the sample stops having a slipping account or an old price.
+ */
+export function homeMorning(demo = json("assets/demo-henderson.json")) {
+  const finds = demo.demo?.found?.finds ?? [];
+  const slip = finds.find((x) => x.kind === "slipping"), price = finds.find((x) => x.kind === "stale_price");
+  if (!slip || !price) throw new Error("the home page's morning: assets/demo-henderson.json has no slipping account or no old price");
+  const lines = [
+    "Orders came in overnight. Your customers typed them, on their phones.",
+    `${slip.who} heard from you before it slipped away.`,
+    `${price.who}'s next invoice has this year's prices.`,
+    "Nobody spent the morning typing orders.",
+    "You check one screen with your coffee. Hubris did the rest.",
+  ];
+  return `
+<section class="vsec home-morning" id="morning" aria-labelledby="morning-h">
+  <div class="wrap">
+    <div class="vhead">
+      <h2 id="morning-h">${esc(HOME.morningHead)}</h2>
+      <p class="lede">${esc(HOME.morningLine)}</p>
+    </div>
+    <ol class="hm-day">${lines.map((l) => `
+      <li>${esc(l)}</li>`).join("")}
+    </ol>
+    <p class="hm-foot"><span class="label label-box">An invented example</span> Henderson Supply&#39;s morning, from its made-up files.</p>
+  </div>
+</section>`;
+}
+
 /** What an owner can hand over, from data/inputs.json: an engine export only if the engine has its parsers. */
 export function inputChips(inputs = json("data/inputs.json").inputs) {
   const parsers = engineExports();
@@ -295,13 +330,14 @@ export function homeBlocks() {
     <a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a>
   </div>
 </div>`,
+      "home-morning": homeMorning(),
       "home-tree": homeTree(),
       "home-close": V.fullbleedClose({ id: "close", title: esc(pitchText()), button: { label: CALL.label, href: CALL.href, cta: "close" }, note: priceLine(offer) }),
       "home-dock": V.dock({ label: CALL.label, href: CALL.href }),
       "home-jsonld": `<script type="application/ld+json">
 ${JSON.stringify({
         "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
-        description: `Hubricon finds the money a wholesale distributor is losing in its own invoices, and builds the system that keeps it. The first ${usd(offer.monthly_fee_usd)} is refunded in full if the moves of its first ${offer.money_back_days} days don't prove ${usd(offer.proven_to_charge_usd)} on the distributor's own numbers.`,
+        description: `Hubricon builds the system a wholesale distributor's orders and accounts run on: the page its customers reorder from, and a note in its name to every account going quiet. The first ${usd(offer.monthly_fee_usd)} is refunded in full if the moves of its first ${offer.money_back_days} days don't prove ${usd(offer.proven_to_charge_usd)} on the distributor's own numbers.`,
         priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
       }, null, 2)}
 </script>`,

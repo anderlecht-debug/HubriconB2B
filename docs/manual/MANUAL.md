@@ -44,8 +44,8 @@ wholesale distributors and to makers who sell to other businesses, in Texas firs
 business is losing, says in advance what fixing each thing should earn, acts inside limits the
 owner sets, and then grades itself where the owner can see the grade.
 
-**The pitch, word for word:** "We find the money you're losing and build the system that
-keeps it. If our first 30 days don't make you $1,000, you get your $1,000 back."
+**The pitch, word for word:** "We build the system that takes your orders and keeps your
+accounts. If our first 30 days don't make you $1,000, you get your $1,000 back."
 
 **What the client gets,** in three parts:
 
@@ -587,7 +587,7 @@ Log it and dial the next.]
 
 **Step 8. The deal.**
 
-> "We find the money you're losing and build the system that keeps it, and if our first 30
+> "We build the system that takes your orders and keeps your accounts, and if our first 30
 > days don't make you $1,000, you get your $1,000 back."
 
 **Step 9. The ask.** You are selling 20 minutes, not Hubricon.

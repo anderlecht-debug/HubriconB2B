@@ -21,10 +21,10 @@ const mainOf = (h) => h.slice(h.indexOf("<main"), h.indexOf("</main>"));
 // The pages behind the tabs (HUBRICON_SPEC.md, "A short first page", 2026-10-01 evening)
 const TAB_PAGES = { "/case-study": "case-study.html", "/how-it-works": "how-it-works.html", "/offer": "offer.html" };
 // The home page since the master build plan of 2 Dec 2026, section 14.1, which replaced the v4 page and its
-// caps (section 0.5; the v4 page and its tests are in archive/): the pitch in full with its money word in
-// the blue, the promise under it, "See my numbers →" and a quieter "Book a Meet", a live sample tree of
+// caps (section 0.5; the v4 page and its tests are in archive/): the pitch in full (in plain ink since
+// 2026-12-07: it names what Hubris builds, and blue is money alone), the promise under it, "See my numbers →" and a quieter "Book a Meet", a live sample tree of
 // Henderson Supply (an invented example), and the close on the one blue band.
-const PITCH = 'We find the <span class="money">money</span> you&#39;re losing and build the system that keeps it.';
+const PITCH = 'We build the system that takes your orders and keeps your accounts.';
 // the page's text with its escaped apostrophes read back
 const plain = (h) => text(h).replace(/&#39;/g, "'");
 // Words an owner fresh off a cold call does not know yet: never unexplained above the fold
@@ -47,11 +47,22 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   const offer = json("data/offer.json");
   assert.match(html, /<section class="vhero hero" id="top"/);
   const order = [...mainOf(html).matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id).filter((id) => id !== "result");
-  assert.deepEqual(order, ["top", "tree", "close"], "the promise, the live sample tree, then the button again on the blue");
-  // 1 · the headline is the pitch in full, its money word in the blue
+  assert.deepEqual(order, ["top", "morning", "tree", "close"], "the promise, the morning they are buying, the live sample tree, then the button again on the blue");
+  // 1 · the headline is the pitch in full, in plain ink
   assert.equal((html.match(/<h1 id="headline">([\s\S]*?)<\/h1>/) || [, ""])[1], PITCH);
   assert.equal(plain(PITCH), pitchText());
-  assert.match(html, /<title>Hubricon — We find the money you're losing and build the system that keeps it\.<\/title>/);
+  assert.match(html, /<title>Hubricon — We build the system that takes your orders and keeps your accounts\.<\/title>/);
+  // the founder, 2026-12-07: "become the FDE instead of the CFO": the page builds, it does not claim to find money
+  assert.doesNotMatch(text(mainOf(html)), /money you(?:'|&#39;)re losing|finds? the money/i);
+  // 3 · the morning they are buying, on the sample, labelled, each account one the sample's own file names
+  const morning = section(html, "morning");
+  const { homeMorning } = await import("./pages-v2.mjs");
+  assert.ok(html.includes(homeMorning().trim()), "built from the sample, not typed");
+  assert.match(morning, /<h2 id="morning-h">Your morning, once it&#39;s built\.<\/h2>/);
+  assert.match(morning, /Hubris works like an engineer deployed inside your business\./);
+  assert.match(morning, /<li>Acme Foods heard from you before it slipped away\.<\/li>/);
+  assert.match(morning, /<li>Cedar Creek Café&#39;s next invoice has this year&#39;s prices\.<\/li>/);
+  assert.match(morning, /<span class="label label-box">An invented example<\/span>/, "the sample says what it is");
   // 2 · under it, the promise: the money back (the founder, 2026-12-06), its amounts and days the card's own
   // (data/offer.json, held to the engine and the checkout below)
   const top = section(html, "top");
