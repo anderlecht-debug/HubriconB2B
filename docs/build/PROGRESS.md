@@ -2,7 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · The sample says what it is, not always a distributor (this pull request)
+2026-12-08 · demo · Print and sign shops are the eleventh trade, the first maker (this pull request)
+Commercial printers, sign makers and screen printers are the biggest group of makers left on the Texas list: 108 of
+the 2,247 leads on the list of 5 December (52, 30 and 26, by the category each carries), whose customers reorder the
+same cards, forms, signs and shirts. With the ten distributor trades before it, the demo is now told in its own trade
+to 1,306 of them. Hollister Print & Sign (invented, Waco) is the first maker sample, and the presenter calls it "an
+invented print shop" (#174): Henderson's story in business cards, NCR forms, banners, yard signs and printed shirts,
+to real estate offices, title companies, churches, restaurants and car dealers: Brazos Realty Group slipping, Cameron
+Park Church lapsed, three accounts on last year's prices, Woodway Homeowners Association paying late, and Joe's
+Realty's ordering page suggesting the yard signs its neighbours buy. Verified: npm test (the same story checks as the
+other trades); the other trades' sample files unchanged; docs/review/demo-printing-*.png looked at.
+Next: the next makers by lead count (machinery parts, fabricated metal, machined parts).
+
+2026-12-08 · demo · The sample says what it is, not always a distributor (#174)
 The presenter's line and panel called every sample "an invented distributor". True for the ten wholesaler trades so
 far, untrue for a maker's, and makers selling to businesses are in the plan and most of the Texas list still to tell.
 Each sample now carries what it is (demo.made.is, from the trade profile, "distributor" unless it says), and the line
