@@ -564,5 +564,74 @@ export const PETROLEUM = {
   bookingNotes: { "Sales visit": "Bring the synthetic diesel oil spec sheets." },
 };
 
+/** Kittredge Electronics Supply of Richardson: cable, connectors, network gear, cameras and power, to installers and offices. */
+export const ELECTRONICS = {
+  trade: "electronics", business: "Kittredge Electronics Supply", owner: "Nolan", city: "Richardson", phone: "469-555-0100",
+  prefix: "MADE-UP-kittredge-", seed: 20261215, address: "1300 E Arapaho Rd, Richardson, TX 75081",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["C6B10", "Cat6 cable, 1,000 ft", 9800, "PRAIRIE CABLE CO"],
+    ["PCH50", "Patch cables, Cat6, 7 ft, 50", 4200, "PRAIRIE CABLE CO"],
+    ["RG6B5", "Coax, RG6, 500 ft", 6400, "PRAIRIE CABLE CO"],
+    ["HDM20", "HDMI cables, 6 ft, 20 ct", 3600, "PRAIRIE CABLE CO"],
+    ["RJ45C", "RJ45 connectors, 100 ct", 1400, "METROPLEX CONNECTORS"],
+    ["KST24", "Keystone jacks, Cat6, 24 ct", 3000, "METROPLEX CONNECTORS"],
+    ["PPN24", "Patch panel, 24 port", 4800, "METROPLEX CONNECTORS"],
+    ["RCK12", "Wall rack, 12U", 8800, "METROPLEX CONNECTORS"],
+    ["LBL05", "Cable labels, 500 ct", 1800, "METROPLEX CONNECTORS"],
+    ["HLT10", "Hook-and-loop ties, 100 ct", 1600, "METROPLEX CONNECTORS"],
+    ["SWP24", "PoE switch, 24 port", 11200, "LONE STAR NETWORKS"],
+    ["APW02", "Wi-Fi access points, 2 ct", 10800, "LONE STAR NETWORKS"],
+    ["MNT02", "Monitors, 24 in, 2 ct", 11600, "LONE STAR NETWORKS"],
+    ["CAM04", "IP cameras, 4 MP, 4 ct", 10400, "TRINITY SECURITY"],
+    ["NVR08", "NVR, 8 channel", 11800, "TRINITY SECURITY"],
+    ["BAT24", "AA batteries, 24 ct", 1200, "BRAZOS BATTERY"],
+    ["UPS15", "UPS, 1500 VA", 9600, "BRAZOS BATTERY"],
+    ["SRG06", "Surge protectors, 6 ct", 3200, "BRAZOS BATTERY"],
+  ],
+  cross: "RJ45C", crossWord: "RJ45 connectors", crossKinds: ["network installer", "security installer", "low-voltage installer"],
+  drop: "BAT24",
+  rebateSupplier: "PRAIRIE CABLE CO",
+  planted: [
+    { name: "Spring Valley Cabling", no: "C-1001", kind: "network installer", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Low Voltage", no: "C-1002", kind: "low-voltage installer", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Collin Creek Academy", no: "C-1003", kind: "school", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Buckingham AV", no: "C-1004", kind: "AV integrator", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Galatyn Property Group", no: "C-1005", kind: "property manager", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Breckinridge Security", no: "C-1006", kind: "security installer", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Lookout Drive Fellowship", no: "C-1007", kind: "church", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "North Dallas Charter School", no: "C-1008", kind: "school", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Belt Line Phone Repair", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Canyon Creek Hobby Shop", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Coit Road Cabling", "network installer"], ["Prairie Creek Security", "security installer"], ["Duck Creek Low Voltage", "low-voltage installer"],
+    ["Plano AV Systems", "AV integrator"], ["Richland Office Park", "office"], ["Sachse Christian Academy", "school"],
+    ["Firewheel Network Services", "network installer"], ["Rowlett Security Systems", "security installer"], ["Spring Creek Low Voltage", "low-voltage installer"],
+    ["Frisco Sound & Video", "AV integrator"], ["Allen Computer Repair", "repair shop"], ["Murphy Medical Offices", "office"],
+    ["Legacy Drive Cabling", "network installer"], ["Lavon Security", "security installer"], ["Garland Low Voltage", "low-voltage installer"],
+    ["Addison AV Group", "AV integrator"], ["Mesquite Computer Repair", "repair shop"], ["Cityline Property Group", "property manager"],
+    ["Preston Road Cabling", "network installer"], ["Copper Ridge Security", "security installer"], ["Sunnyvale Low Voltage", "low-voltage installer"],
+    ["Valley View Fellowship", "church"], ["Forest Lane IT Services", "IT services"], ["Josey Lane Offices", "office"],
+    ["Parker Road Cabling", "network installer"], ["Heath Security Pros", "security installer"], ["Fate Low Voltage", "low-voltage installer"],
+    ["Lewisville AV Works", "AV integrator"], ["Coppell IT Services", "IT services"], ["Royse City Academy", "school"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Dealer Order Portal", monthly_usd: 325, does: "dealer ordering", statement: "DEALER ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Buckingham AV", move: "A win-back note to Buckingham AV", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Buckingham AV", move: "A second note to Buckingham AV, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Coit Road Cabling", move: "Offer Coit Road Cabling the RJ45 connectors its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Collin Creek Academy", move: "A win-back note to Collin Creek Academy", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Spring Valley Cabling", move: "A reorder reminder to Spring Valley Cabling", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Prairie Creek Security", move: "Reprice Prairie Creek Security to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Low Voltage" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Spring Valley Cabling" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Coit Road Cabling" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new PoE camera kit." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
-  electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM };
+  electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS };

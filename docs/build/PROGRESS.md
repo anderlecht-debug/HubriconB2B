@@ -2,7 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Oil and lube is the ninth trade (this pull request)
+2026-12-08 · demo · Electronics is the tenth trade (this pull request)
+Electronics and computer equipment wholesalers are next on the Texas list by count: 75 of the 2,247 leads on the list
+of 5 December (37 and 38, by the category each carries), who sell to the same installers, schools and offices. With
+the nine before it, the demo is now told in its own trade to 1,198 of them. Kittredge Electronics Supply (invented,
+Richardson) tells Henderson's story in Cat6 and coax cable, connectors, patch panels, PoE switches, cameras and UPS
+units, to network, security and low-voltage installers, AV integrators, schools, churches and offices: Spring Valley
+Cabling slipping, Collin Creek Academy lapsed, three accounts on last year's prices, North Dallas Charter School
+paying late, and Joe's Low Voltage's ordering page suggesting the RJ45 connectors its neighbours buy. Verified: npm
+test (the same story checks as the other trades); the other trades' sample files unchanged;
+docs/review/demo-electronics-*.png looked at.
+Next: the makers (machinery, printed goods, fabricated metal), in order of lead count.
+
+2026-12-08 · demo · Oil and lube is the ninth trade (#172)
 Petroleum products wholesalers are next on the Texas list by count, with the bulk fuel dealers who sell the same
 oil and lube: 60 of the 2,247 leads on the list of 5 December (53 and 7, by the category each carries). With the
 eight before it, the demo is now told in its own trade to 1,123 of them, half the list. Whitlock Oil & Lube

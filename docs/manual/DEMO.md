@@ -28,14 +28,15 @@ supplier, `&trade=building` for a lumber, building materials, roofing, hardware,
 supplier, `&trade=janitorial` for a janitorial, cleaning chemicals or restaurant equipment supplier,
 `&trade=metals` for a steel or metals supplier, `&trade=packaging` for a paper and packaging supplier,
 `&trade=electrical` for an electrical supplier, `&trade=medical` for a medical or pharmacy supplier,
-`&trade=petroleum` for an oil, lube or fuel supplier:
+`&trade=petroleum` for an oil, lube or fuel supplier, `&trade=electronics` for an electronics or computer
+equipment supplier:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are nine, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are ten, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
@@ -45,8 +46,10 @@ bar, tube, plate and sheet, aluminum and stainless to fabricators, welding shops
 warehouses, fulfillment centers, bakeries and restaurants), `electrical` (Lindqvist Electric Supply:
 wire, conduit, breakers, boxes and lighting to electricians, builders, sign shops and plants), `medical`
 (Vandermeer Medical Supply: gloves, syringes, dressings and exam-room supplies to clinics, urgent cares,
-dentists, vets, pharmacies and nursing homes) and `petroleum` (Whitlock Oil & Lube: motor and diesel oil,
-grease, DEF, coolant and shop supplies to trucking fleets, oilfield services, auto shops and farms). More are coming, in the order of how many
+dentists, vets, pharmacies and nursing homes), `petroleum` (Whitlock Oil & Lube: motor and diesel oil,
+grease, DEF, coolant and shop supplies to trucking fleets, oilfield services, auto shops and farms) and
+`electronics` (Kittredge Electronics Supply: cable, connectors, network gear, cameras and power to network,
+security and low-voltage installers, AV integrators, schools, churches and offices). More are coming, in the order of how many
 leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen.
 
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and

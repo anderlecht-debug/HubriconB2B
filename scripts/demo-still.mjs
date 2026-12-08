@@ -42,6 +42,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A dental office, last spring. Went to one of the national houses.", how: "Faxes and phone calls, and some emails.", tool: "Clinic Order Portal", toolMonthly: "275", who: "Bianca" } },
   petroleum: { who: { business: "Pruitt Oil & Lube", first: "Wes", city: "Tyler" },
     said: { ...SAID, lost: "A trucking outfit, last fall. Started buying at the truck stop.", how: "Phone calls, and texts from the drivers.", tool: "Fleet Order Portal", toolMonthly: "250", who: "Shonda" } },
+  electronics: { who: { business: "Navarro Electronics Supply", first: "Priya", city: "Round Rock" },
+    said: { ...SAID, lost: "An AV installer, back in April. Went to an online house.", how: "Emails with part numbers, and calls.", tool: "Dealer Order Portal", toolMonthly: "325", who: "Kevin" } },
 };
 const STAGE = { width: 1440, height: 900 };
 
