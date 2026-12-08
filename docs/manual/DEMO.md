@@ -162,7 +162,8 @@ phone, with their name on it: the first three lines of the last order and its to
 that customer also order, with Add, above Repeat last order. Under the phone, what they told you about today, then
 tomorrow. Say:
 *"First, your ordering page, already built with your name on it. Your customers open it and tap
-Repeat last order, and Maria never types an order again."*
+Repeat last order, and Maria never types an order again. And see the box above the button: it offers each
+customer what places like theirs buy and they don't."*
 
 ### 4. The win-back notes
 

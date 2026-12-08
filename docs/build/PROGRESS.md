@@ -2,7 +2,15 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · engine · The owner's moves name products and suppliers the way a person says them (this pull request)
+2026-12-08 · demo · Hagen says the suggestion on screen 3 (this pull request)
+Screen 3's phone now shows "Places like yours also order ..." in every trade, but the line the presenter gives Hagen
+there only said Repeat last order. It ends now with "And see the box above the button: it offers each customer what
+places like theirs buy and they don't." That is the part of the ordering page that grows their sales, said where the
+prospect can see it. lib/demo_script.js is Hagen's to rewrite; this is one sentence added to both versions of the line.
+Verified: npm test.
+Next: plastic products, in order of lead count.
+
+2026-12-08 · engine · The owner's moves name products and suppliers the way a person says them (#189)
 The first screen a prospect sees in the demo is the owner's Today, and its moves read like a database: "Offer Saginaw
 Pawn Polishing cloths, 24 ct.", "Ask LONE STAR FINDINGS to hold the old price on Watch batteries, 100 ct". They now
 read "Offer Saginaw Pawn polishing cloths." and "Ask Lone Star Findings to hold the old price on watch batteries". The
