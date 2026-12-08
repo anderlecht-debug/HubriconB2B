@@ -2297,8 +2297,91 @@ export const APPLIANCEPARTS = {
   bookingNotes: { "Sales visit": "Bring the make-ready price sheet." },
 };
 
+/** Brandt Iron Works of Texarkana, an ironwork and metal building maker: gate panels, pickets, posts, caps,
+ * hinges and latches to fence companies, gate installers and ranch supply stores, handrails, security doors and window
+ * guards to builders and remodelers, hollow metal doors and frames to contractors, gates and roof panels to ranches,
+ * and carport kits, panels, purlins and trim to carport dealers. */
+const FENCE_STOCK = ["GTP02", "PKT50", "PST10", "PCP25", "HNG10", "LCH10"];
+const HOME_IRON = ["RLK04", "SCD02", "WGD04", "DFR04", "WFR04"];
+const COMMERCIAL_DOORS = ["HMD02", "DFR04", "WFR04", "RLK04", "SCW99"];
+const RANCH_IRON = ["GTP02", "PST10", "HNG10", "LCH10", "RPN20", "PRL10", "TRM20", "SCW99"];
+const CARPORT_LOT = ["CPK01", "RPN20", "PRL10", "TRM20", "ANC12", "SCW99"];
+export const IRONWORKS_MAKER = {
+  trade: "ironworks", business: "Brandt Iron Works", owner: "Hazel", city: "Texarkana", phone: "903-555-0180", is: "ironwork and metal building maker",
+  prefix: "MADE-UP-brandt-", seed: 20261421, address: "400 State Line Ave, Texarkana, TX 75501",
+  // [code, name, what it costs the maker in cents in 2025, the raw materials' supplier]
+  products: [
+    ["GTP02", "Iron gate panels, 2 ct", 26000, "ARKLATEX STEEL"],
+    ["RLK04", "Handrail kits, 6 ft, 4 ct", 18000, "ARKLATEX STEEL"],
+    ["PKT50", "Steel pickets, 50 ct", 9500, "ARKLATEX STEEL"],
+    ["PST10", "Square posts, 8 ft, 10 ct", 14000, "ARKLATEX STEEL"],
+    ["PCP25", "Post caps, 25 ct", 3200, "ARKLATEX STEEL"],
+    ["HNG10", "Gate hinges, 10 pair", 6500, "ARKLATEX STEEL"],
+    ["LCH10", "Gate latches, 10 ct", 4800, "ARKLATEX STEEL"],
+    ["WGD04", "Window guards, 4 ct", 12000, "ARKLATEX STEEL"],
+    ["SCD02", "Security doors, 36 in, 2 ct", 32000, "PINE BLUFF COIL CO"],
+    ["HMD02", "Hollow metal doors, 2 ct", 38000, "PINE BLUFF COIL CO"],
+    ["DFR04", "Steel door frames, 4 ct", 28000, "PINE BLUFF COIL CO"],
+    ["WFR04", "Steel window frames, 4 ct", 22000, "PINE BLUFF COIL CO"],
+    ["CPK01", "Carport kits, 18x21 ft", 98000, "PINE BLUFF COIL CO"],
+    ["RPN20", "Roof panels, 12 ft, 20 ct", 36000, "PINE BLUFF COIL CO"],
+    ["PRL10", "Purlins, 20 ft, 10 ct", 24000, "PINE BLUFF COIL CO"],
+    ["TRM20", "Trim pieces, 10 ft, 20 ct", 9000, "PINE BLUFF COIL CO"],
+    ["ANC12", "Ground anchors, 12 ct", 5400, "ARKLATEX STEEL"],
+    ["SCW99", "Panel screws, 250 ct", 3500, "ARKLATEX STEEL"],
+  ],
+  // which goods each kind of customer buys: a carport dealer never buys security doors, a fence company never buys purlins
+  lines: {
+    "fence company": FENCE_STOCK, "gate installer": FENCE_STOCK, "ranch supply store": FENCE_STOCK,
+    "home builder": HOME_IRON, "remodeler": HOME_IRON, "general contractor": COMMERCIAL_DOORS,
+    "ranch": RANCH_IRON, "carport dealer": CARPORT_LOT,
+  },
+  cross: "PCP25", crossWord: "post caps", crossKinds: ["fence company", "gate installer", "ranch supply store"],
+  drop: "LCH10",
+  rebateSupplier: "PINE BLUFF COIL CO",
+  planted: [
+    { name: "Texarkana Fence Co", no: "C-1001", kind: "fence company", gap: 9, size: 1800, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Fence Co", no: "C-1002", kind: "fence company", gap: 7, size: 600, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "New Boston Builders", no: "C-1003", kind: "home builder", gap: 14, size: 2200, drive: 25, pay: 26, plant: "lost" },
+    { name: "Wake Village Carports", no: "C-1004", kind: "carport dealer", gap: 10, size: 2500, drive: 15, pay: 19, plant: "won back" },
+    { name: "Leary Gate & Welding", no: "C-1005", kind: "gate installer", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "De Kalb Ranch Supply", no: "C-1006", kind: "ranch supply store", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Atlanta General Contractors", no: "C-1007", kind: "general contractor", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Linden Remodeling", no: "C-1008", kind: "remodeler", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Maud Welding Shop", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Queen City Fix-It", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Nash Fence Co", "fence company"], ["Texarkana Home Builders", "home builder"], ["Texarkana Construction", "general contractor"],
+    ["Cass County Ranch", "ranch"], ["Texarkana Carports", "carport dealer"], ["Texarkana Gate Co", "gate installer"],
+    ["Nash Homes", "home builder"], ["ArkLaTex Contractors", "general contractor"], ["Sulphur River Ranch", "ranch"],
+    ["ArkLaTex Ranch Supply", "ranch supply store"], ["Nash Metal Carports", "carport dealer"], ["Clarksville Fence", "fence company"],
+    ["Wake Village Remodeling", "remodeler"], ["Paris General Contractors", "general contractor"], ["Bogata Cattle Co", "ranch"],
+    ["Leary Fence Co", "fence company"], ["Paris Carport Sales", "carport dealer"], ["Paris Builders", "home builder"],
+    ["Atlanta Gate Works", "gate installer"], ["Atlanta Construction Co", "general contractor"], ["Maud Ranch", "ranch"],
+    ["Paris Ranch Supply", "ranch supply store"], ["Clarksville Remodeling", "remodeler"], ["Atlanta Carports", "carport dealer"],
+    ["Linden Fence Co", "fence company"], ["Redwater Homes", "home builder"], ["Simms Ranch", "ranch"],
+    ["New Boston Contractors", "general contractor"], ["Clarksville Metal Buildings", "carport dealer"], ["Douglassville Ranch", "ranch"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Job Quote App", monthly_usd: 120, does: "job quotes and orders", statement: "JOB QUOTE APP SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Wake Village Carports", move: "A win-back note to Wake Village Carports", low_usd: 3000, high_usd: 6000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Wake Village Carports", move: "A second note to Wake Village Carports, with its usual order attached", low_usd: 3000, high_usd: 6000, outcome: "landed", made_usd: 4300 },
+    { sealed: "2026-10-14", account: "Nash Fence Co", move: "Offer Nash Fence Co the post caps its neighbours buy", low_usd: 100, high_usd: 300, outcome: "landed", made_usd: 180 },
+    { sealed: "2026-10-27", account: "New Boston Builders", move: "A win-back note to New Boston Builders", low_usd: 2000, high_usd: 4500, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Texarkana Fence Co", move: "A reorder reminder to Texarkana Fence Co", low_usd: 1500, high_usd: 2100, outcome: "landed", made_usd: 1800 },
+    { sealed: "2026-11-09", account: "Texarkana Home Builders", move: "Reprice Texarkana Home Builders to current cost", low_usd: 80, high_usd: 180, outcome: "landed", made_usd: 120 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "07:30", type: "Delivery", account: "Joe's Fence Co" },
+    { date: "2026-12-02", time: "08:00", type: "Delivery", account: "Texarkana Fence Co" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Nash Fence Co" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new gate styles." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE, beverage: BEVERAGE, valves: VALVEMAKERS, appliances: APPLIANCEPARTS };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE, beverage: BEVERAGE, valves: VALVEMAKERS, appliances: APPLIANCEPARTS, ironworks: IRONWORKS_MAKER };
