@@ -910,7 +910,76 @@ export const CONTROLS = {
   bookingNotes: { "Sales visit": "Bring the harness samples and the panel lead times." },
 };
 
+/** Prochazka Auto Parts of Corpus Christi: brakes, filters, batteries, belts and fluids, to garages, body shops and fleets. */
+export const AUTO = {
+  trade: "auto", business: "Prochazka Auto Parts", owner: "Duane", city: "Corpus Christi", phone: "361-555-0100",
+  prefix: "MADE-UP-prochazka-", seed: 20261220, address: "4600 Ayers St, Corpus Christi, TX 78415",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["BPD10", "Brake pads, ceramic, 10 sets", 9200, "GULF BRAKE CO"],
+    ["ROT04", "Brake rotors, 4 ct", 8800, "GULF BRAKE CO"],
+    ["BCL12", "Brake cleaner, 12 cans", 3000, "GULF BRAKE CO"],
+    ["OFP12", "Oil filters, passenger, 12 ct", 3600, "COASTAL FILTERS"],
+    ["AFL06", "Air filters, 6 ct", 4200, "COASTAL FILTERS"],
+    ["CAF06", "Cabin air filters, 6 ct", 3600, "COASTAL FILTERS"],
+    ["WPB10", "Wiper blades, 20 in, 10 ct", 3800, "COASTAL FILTERS"],
+    ["BAT02", "Batteries, group 24, 2 ct", 11200, "NUECES BATTERY"],
+    ["SPK24", "Spark plugs, iridium, 24 ct", 7800, "NUECES BATTERY"],
+    ["ALT01", "Alternator, reman", 9600, "NUECES BATTERY"],
+    ["STA01", "Starter, reman", 8400, "NUECES BATTERY"],
+    ["BLB20", "Headlight bulbs, 20 ct", 3200, "NUECES BATTERY"],
+    ["SRB06", "Serpentine belts, 6 ct", 4800, "BAYSIDE RUBBER"],
+    ["RHS06", "Radiator hoses, 6 ct", 3400, "BAYSIDE RUBBER"],
+    ["SHK02", "Shocks, 2 ct", 6800, "BAYSIDE RUBBER"],
+    ["SYN65", "Synthetic oil, 0W-20, 6x5 qt", 9800, "COASTAL LUBRICANTS"],
+    ["TRF12", "Transmission fluid, 12 qt", 4400, "COASTAL LUBRICANTS"],
+    ["CLT06", "Coolant, 50/50, 6 gal", 3000, "COASTAL LUBRICANTS"],
+  ],
+  cross: "BPD10", crossWord: "brake pads", crossKinds: ["auto repair shop", "brake shop", "transmission shop"],
+  drop: "WPB10",
+  rebateSupplier: "COASTAL FILTERS",
+  planted: [
+    { name: "Staples Street Auto Repair", no: "C-1001", kind: "auto repair shop", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Garage", no: "C-1002", kind: "auto repair shop", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Flour Bluff Fleet Services", no: "C-1003", kind: "fleet shop", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Calallen Body Shop", no: "C-1004", kind: "body shop", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Portland Tire & Service", no: "C-1005", kind: "tire shop", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Robstown Quick Lube", no: "C-1006", kind: "quick lube", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Annaville Transmission", no: "C-1007", kind: "transmission shop", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Nueces County Motor Pool", no: "C-1008", kind: "county motor pool", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Saxet Car Wash", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Bluff Detail Shop", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Weber Road Auto Repair", "auto repair shop"], ["Southside Brake & Alignment", "brake shop"], ["Leopard Street Transmission", "transmission shop"],
+    ["Airline Road Tire", "tire shop"], ["Kostoryz Body Works", "body shop"], ["Island Fleet Maintenance", "fleet shop"],
+    ["Gollihar Auto Repair", "auto repair shop"], ["Everhart Brake Shop", "brake shop"], ["Holly Road Transmission", "transmission shop"],
+    ["Sinton Quick Lube", "quick lube"], ["Ingleside Body Shop", "body shop"], ["Aransas Pass Tire", "tire shop"],
+    ["Saratoga Auto Repair", "auto repair shop"], ["Rodd Field Brake Co", "brake shop"], ["Kingsville Transmission", "transmission shop"],
+    ["Port Aransas Auto Care", "auto repair shop"], ["Rockport Brake & Tire", "brake shop"], ["Alice Transmission Works", "transmission shop"],
+    ["Bishop Fleet Services", "fleet shop"], ["Taft Quick Lube", "quick lube"], ["Gregory Body Shop", "body shop"],
+    ["Driscoll Auto Repair", "auto repair shop"], ["Banquete Brake Service", "brake shop"], ["Mathis Transmission", "transmission shop"],
+    ["Odem Tire Co", "tire shop"], ["Agua Dulce Fleet", "fleet shop"], ["Bayview Motors", "car dealer"],
+    ["London Auto Repair", "auto repair shop"], ["Petronila Quick Lube", "quick lube"], ["Tuloso Body Works", "body shop"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Shop Order Portal", monthly_usd: 250, does: "shop ordering", statement: "SHOP ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Calallen Body Shop", move: "A win-back note to Calallen Body Shop", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Calallen Body Shop", move: "A second note to Calallen Body Shop, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Weber Road Auto Repair", move: "Offer Weber Road Auto Repair the brake pads its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Flour Bluff Fleet Services", move: "A win-back note to Flour Bluff Fleet Services", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Staples Street Auto Repair", move: "A reorder reminder to Staples Street Auto Repair", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Southside Brake & Alignment", move: "Reprice Southside Brake & Alignment to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Garage" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Staples Street Auto Repair" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Weber Road Auto Repair" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new ceramic pad line card." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
-  controls: CONTROLS };
+  controls: CONTROLS, auto: AUTO };

@@ -2,7 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Electronics and controls makers are the fourteenth trade (this pull request)
+2026-12-08 · demo · Auto parts suppliers are the fifteenth trade (this pull request)
+Auto parts wholesalers are next on the Texas list by count: 35 of the 2,247 leads on the list of 5 December, all
+under "auto parts", whose customers are garages that reorder the same pads, filters and fluids every week or two.
+With the fourteen before it, the demo is now told in its own trade to 1,676 of them. Prochazka Auto Parts (invented,
+Corpus Christi; "an invented distributor") tells Henderson's story in brake pads, rotors, filters, batteries, belts,
+hoses and fluids, to repair, brake, transmission, body and tire shops, quick lubes and fleet shops: Staples Street
+Auto Repair slipping, Flour Bluff Fleet Services lapsed, three accounts on last year's prices, Nueces County Motor
+Pool paying late, and Joe's Garage's ordering page suggesting the brake pads its neighbours buy. lib/trades.js also
+maps "used auto parts" and "tires" here, categories criteria.py writes that the list has none of yet.
+Verified: npm test (the same story checks as the other trades); the other trades' sample files unchanged;
+docs/review/demo-auto-*.png looked at.
+Next: sporting goods, chemical products, home furnishings, in order of lead count.
+
+2026-12-08 · demo · Electronics and controls makers are the fourteenth trade (#178)
 Makers of electronic products, electrical equipment and controls are next on the Texas list by count: 101 of the 2,247
 leads on the list of 5 December (electronic products 47, electrical equipment 33, control instruments 9, switchgear 4,
 circuit boards 3, electrical controls 3, electronic assemblies 1, communications equipment 1, by the category each

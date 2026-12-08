@@ -430,8 +430,8 @@ ordering page with their name on it, the notes it wrote to their slipping and la
 their name, the Record and their AI. Then comes their morning once it runs, then the price and the
 money back. No figure is added up. The prospect's
 name is on every screen and a "SAMPLE DATA" tag is always visible. The sample is in their own
-trade: an industrial, building, janitorial, metals, packaging, electrical, medical, oil and lube or electronics
-supplier, or a print and sign shop, a machine and fab shop, an equipment maker or an electronics and controls
+trade: an industrial, building, janitorial, metals, packaging, electrical, medical, oil and lube, electronics or
+auto parts supplier, or a print and sign shop, a machine and fab shop, an equipment maker or an electronics and controls
 maker, sees an invented one's customers and products
 (a Meet booked on the Caller opens in it by itself; otherwise add `&trade=` and the trade to the address;
 `DEMO.md`, section 1), anyone else Henderson Supply's. Press P for the presenter,
