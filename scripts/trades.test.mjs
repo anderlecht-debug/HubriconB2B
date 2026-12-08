@@ -42,6 +42,29 @@ test("every sample product's name fits one line on the demo's phone", () => {
   }
 });
 
+// A maker with lines (Brannock Chemical Co: wash soaps, water treatment, shop chemicals) sells each kind of customer
+// only its own: a car wash's order with oilfield or boiler chemicals in it would tell the prospect it isn't real.
+test("a trade that sells by line sells each kind of customer only its own line", () => {
+  const rowsOf = (text) => text.trim().split("\n").slice(1).map((l) => [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map((m) => m[1].replace(/^"|"$/g, "").replace(/""/g, '"')));
+  let lined = 0;
+  for (const [trade, P] of Object.entries(PROFILES)) {
+    if (!P.lines) continue;
+    lined++;
+    const codes = new Set(P.products.map(([code]) => code));
+    for (const [kind, line] of Object.entries(P.lines)) for (const code of line) assert.ok(codes.has(code), `${trade}: ${kind}'s ${code} is not a product`);
+    for (const kind of P.crossKinds) if (P.lines[kind]) assert.ok(P.lines[kind].includes(P.cross), `${trade}: ${kind} can't buy the ${P.crossWord} it's offered`);
+    const kindOf = new Map([...P.planted, ...P.healthy].map((a) => [a.name, a.kind]));
+    const { files } = build(P);
+    const rows = rowsOf(files[`${P.prefix}invoice-lines.csv`]);
+    assert.ok(rows.length > 100, trade);
+    for (const [, , customer, , code] of rows) {
+      const line = P.lines[kindOf.get(customer)];
+      if (line) assert.ok(line.includes(code), `${trade}: ${customer} (${kindOf.get(customer)}) bought ${code}`);
+    }
+  }
+  assert.ok(lined >= 1, "the chemical maker sells by line");
+});
+
 test("every category a trade claims is one the list engine writes", () => {
   const engine = read("engine/src/hubricon_engine/leads/criteria.py");
   const seen = new Map();

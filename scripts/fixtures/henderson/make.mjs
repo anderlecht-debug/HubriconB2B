@@ -157,7 +157,9 @@ export function build(P = FOOD) {
 
   // each account's basket: three to six products whose shares make its usual order
   for (const a of accounts) {
-    const pool = PRODUCTS.filter((p) => !(a.noCross && p[0] === CROSS));
+    // a profile with lines sells each kind of customer only its own line (a car wash never buys boiler treatment)
+    const line = P.lines?.[a.kind];
+    const pool = PRODUCTS.filter((p) => (!line || line.includes(p[0])) && !(a.noCross && p[0] === CROSS));
     // a small drop buys one cheap thing a week (Henderson's: flour, two or three bags)
     const items = a.plant === "small drop" ? [productOf(P.drop)] : pickN(pool, 3 + Math.floor(r() * 4));
     // the kinds that use it buy the cross-sell product, all but the healthy buyer: the bud the tree shows

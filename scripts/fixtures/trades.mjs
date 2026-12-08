@@ -6,7 +6,8 @@
  * and figure is invented, and every screen that shows one says "An invented example" or SAMPLE DATA.
  *
  * A profile may say what its business is (`is`, said in the demo as "an invented ..."); one that doesn't is a
- * distributor. Which profile a lead sees is lib/trades.js's tradeOf; this file and that one name the same trades
+ * distributor. A profile whose customers buy from different lines may say which products each kind buys (`lines`,
+ * { [kind]: [code] }); one that doesn't sells every customer from the whole list. Which profile a lead sees is lib/trades.js's tradeOf; this file and that one name the same trades
  * (scripts/trades.test.mjs holds them together).
  *
  *   PROFILES   { [trade]: profile }, FOOD first
@@ -1048,7 +1049,85 @@ export const SPORTING = {
   bookingNotes: { "Sales visit": "Bring the spring tackle line card." },
 };
 
+/** Brannock Chemical Co of Baytown, a maker: wash soaps, water treatment and shop chemicals, each to its own customers. */
+const WASH = ["CWS05", "WHC05", "TRW05", "PSK05", "TDR05", "RIN05"];
+const WATER = ["CTT05", "BWT05", "SCL05", "BIO05", "CRI05", "TST50"];
+const SHOP = ["SVC05", "PWF05", "RSR05", "MCL05", "RPV05", "TAP04"];
+export const CHEMICALS = {
+  trade: "chemicals", business: "Brannock Chemical Co", owner: "Glenn", city: "Baytown", phone: "281-555-0100", is: "chemical maker",
+  prefix: "MADE-UP-brannock-", seed: 20261222, address: "3100 Decker Dr, Baytown, TX 77520",
+  // [code, name, what it costs the maker in cents in 2025, the raw materials' supplier]
+  products: [
+    ["CWS05", "Car wash soap, 5 gal", 3200, "GULF SURFACTANTS"],
+    ["WHC05", "Wheel cleaner, 5 gal", 3400, "GULF SURFACTANTS"],
+    ["TRW05", "Truck wash, 5 gal", 3000, "GULF SURFACTANTS"],
+    ["PSK05", "Presoak, 5 gal", 2800, "GULF SURFACTANTS"],
+    ["TDR05", "Tire dressing, 5 gal", 3600, "GULF SURFACTANTS"],
+    ["RIN05", "Spot-free rinse aid, 5 gal", 3800, "GULF SURFACTANTS"],
+    ["CTT05", "Cooling tower treatment, 5 gal", 6800, "BAYTOWN BASE CHEMICALS"],
+    ["BWT05", "Boiler water treatment, 5 gal", 6200, "BAYTOWN BASE CHEMICALS"],
+    ["SCL05", "Scale remover, 5 gal", 3800, "BAYTOWN BASE CHEMICALS"],
+    ["BIO05", "Biocide, 5 gal", 7400, "BAYTOWN BASE CHEMICALS"],
+    ["CRI05", "Corrosion inhibitor, 5 gal", 5600, "BAYTOWN BASE CHEMICALS"],
+    ["TST50", "Test strips, 50 ct", 1400, "BAYTOWN BASE CHEMICALS"],
+    ["SVC05", "Solvent cleaner, 5 gal", 4200, "CHANNEL SOLVENTS"],
+    ["PWF05", "Parts washer fluid, 5 gal", 3600, "CHANNEL SOLVENTS"],
+    ["RSR05", "Rust remover, 5 gal", 4400, "CHANNEL SOLVENTS"],
+    ["MCL05", "Machining coolant, 5 gal", 5200, "CHANNEL SOLVENTS"],
+    ["RPV05", "Rust preventive, 5 gal", 4800, "CHANNEL SOLVENTS"],
+    ["TAP04", "Tapping fluid, 1 gal, 4 ct", 2600, "CHANNEL SOLVENTS"],
+  ],
+  // which line each kind of customer buys: washes the wash line, water systems the treatment line, shops the shop line
+  lines: {
+    "car wash": WASH, "truck wash": WASH, "fleet wash": WASH,
+    "cooling tower service": WATER, "boiler service": WATER, "utility district": WATER,
+    "machine shop": SHOP, "manufacturing plant": [...SHOP, ...WATER],
+  },
+  cross: "WHC05", crossWord: "wheel cleaner", crossKinds: ["car wash", "truck wash", "fleet wash"],
+  drop: "TST50",
+  rebateSupplier: "GULF SURFACTANTS",
+  planted: [
+    { name: "Cedar Bayou Truck Wash", no: "C-1001", kind: "truck wash", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Car Wash", no: "C-1002", kind: "car wash", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Highlands Cooling Tower Co", no: "C-1003", kind: "cooling tower service", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "La Porte Machine Shop", no: "C-1004", kind: "machine shop", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Crosby Molding Plant", no: "C-1005", kind: "manufacturing plant", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Dayton Fleet Wash", no: "C-1006", kind: "fleet wash", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Channelview Boiler Works", no: "C-1007", kind: "boiler service", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Cove Municipal Utility District", no: "C-1008", kind: "utility district", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Beach City Pool Service", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Highlands Pool & Spa", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Garth Road Car Wash", "car wash"], ["Wallisville Truck Wash", "truck wash"], ["Baytown Fleet Wash", "fleet wash"],
+    ["Pasadena Machine Shop", "machine shop"], ["Deer Park Cooling Tower Co", "cooling tower service"], ["Seabrook Molding Plant", "manufacturing plant"],
+    ["Texas Ave Car Wash", "car wash"], ["Sheldon Truck Wash", "truck wash"], ["Humble Fleet Wash", "fleet wash"],
+    ["Liberty Gasket Plant", "manufacturing plant"], ["Anahuac Boiler Service", "boiler service"], ["Kemah Car Wash", "car wash"],
+    ["Huffman Truck Wash", "truck wash"], ["Atascocita Fleet Wash", "fleet wash"], ["Galena Park Machine Works", "machine shop"],
+    ["League City Car Wash", "car wash"], ["Hankamer Truck Wash", "truck wash"], ["Dickinson Fleet Wash", "fleet wash"],
+    ["Webster Water District", "utility district"], ["Clear Lake Cooling Towers", "cooling tower service"], ["Pearland Car Wash", "car wash"],
+    ["Winnie Truck Wash", "truck wash"], ["Friendswood Fleet Wash", "fleet wash"], ["Old River Valve Plant", "manufacturing plant"],
+    ["Shoreacres Boiler Co", "boiler service"], ["Baycliff Car Wash", "car wash"], ["Mont Belvieu Truck Wash", "truck wash"],
+    ["Kingwood Fleet Wash", "fleet wash"], ["Jacinto City Machine Co", "machine shop"], ["Morgan's Point Tank Plant", "manufacturing plant"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Chemical Order Portal", monthly_usd: 250, does: "chemical orders", statement: "CHEMICAL ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "La Porte Machine Shop", move: "A win-back note to La Porte Machine Shop", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "La Porte Machine Shop", move: "A second note to La Porte Machine Shop, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Garth Road Car Wash", move: "Offer Garth Road Car Wash the wheel cleaner its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Highlands Cooling Tower Co", move: "A win-back note to Highlands Cooling Tower Co", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Cedar Bayou Truck Wash", move: "A reorder reminder to Cedar Bayou Truck Wash", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Wallisville Truck Wash", move: "Reprice Wallisville Truck Wash to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Car Wash" },
+    { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Cedar Bayou Truck Wash" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Garth Road Car Wash" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the wheel cleaner samples and the safety data sheets." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
-  controls: CONTROLS, auto: AUTO, sporting: SPORTING };
+  controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS };

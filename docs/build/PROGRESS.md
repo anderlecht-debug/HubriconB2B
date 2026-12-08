@@ -2,7 +2,24 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Sporting goods suppliers are the sixteenth trade (this pull request)
+2026-12-08 · demo · Chemical makers are the seventeenth trade, sold by line (this pull request)
+Chemical product makers are next on the Texas list by count: 30 of the 2,247 leads on the list of 5 December, all
+under "chemical products" (six of them name contractors, restaurants, schools, hotels or hospitals as customers).
+With the sixteen before it, the demo is now told in its own trade to 1,737 of them. Brannock Chemical Co (invented,
+Baytown; "an invented chemical maker") makes three lines, and a car wash's order with boiler treatment in it would
+tell a chemical maker the sample isn't real, so a profile may now say which products each kind of customer buys
+(`lines`, in scripts/fixtures/henderson/make.mjs; a profile without it is unchanged, and so is every other trade's
+sample file). Wash soaps go to car, truck and fleet washes, water treatment to cooling tower and boiler services and
+utility districts, shop chemicals to machine shops, and both of the last to plants: Cedar Bayou Truck Wash slipping,
+Highlands Cooling Tower Co lapsed, three accounts on last year's prices, Cove Municipal Utility District paying late,
+and Joe's Car Wash's ordering page suggesting the wheel cleaner its neighbours buy. lib/trades.js also maps "soap
+and cleaning products", a category criteria.py writes that the list has none of yet.
+Verified: npm test (the same story checks as the other trades, and a new one that fails when a customer is sold
+outside its line); the other trades' sample files unchanged; docs/review/demo-chemicals-*.png looked at.
+Next: sell each sporting goods customer its own line (a bait shop's order shows softballs and golf balls today),
+then home furnishings and metal castings, in order of lead count.
+
+2026-12-08 · demo · Sporting goods suppliers are the sixteenth trade (#180)
 Sporting goods wholesalers are next on the Texas list by count: 31 of the 2,247 leads on the list of 5 December, all
 under "sporting goods" (six of them sell to schools, hotels, hospitals or contractors), whose customers restock the
 same tackle, balls and seasonal goods all year. With the fifteen before it, the demo is now told in its own trade to

@@ -56,6 +56,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A body shop, back in May. The dealer started delivering to them.", how: "Phone calls all day, and the counter.", tool: "Shop Order Portal", toolMonthly: "250", who: "Yesenia" } },
   sporting: { who: { business: "Villarreal Sports Supply", first: "Nora", city: "McAllen" },
     said: { ...SAID, lost: "A school district, last spring. Went with a team dealer out of Dallas.", how: "Calls, texts, and coaches walking in.", tool: "Dealer Order Portal", toolMonthly: "200", who: "Tony" } },
+  chemicals: { who: { business: "Trevino Specialty Chemicals", first: "Luis", city: "Odessa" },
+    said: { ...SAID, lost: "A car wash chain, last summer. Went to a national brand on price.", how: "Emails, calls, and drivers asking at the dock.", tool: "Chemical Order Portal", toolMonthly: "250", who: "Darla" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

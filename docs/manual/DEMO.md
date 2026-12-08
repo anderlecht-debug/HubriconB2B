@@ -32,14 +32,15 @@ supplier, `&trade=janitorial` for a janitorial, cleaning chemicals or restaurant
 equipment supplier, `&trade=printing` for a print, sign or screen-print shop, `&trade=fabrication` for a machine,
 fabrication or sheet metal shop, `&trade=machinery` for a maker of machinery, pumps or oilfield equipment,
 `&trade=controls` for a maker of electronics, control panels or electrical equipment,
-`&trade=auto` for an auto parts or tire supplier, `&trade=sporting` for a sporting goods supplier:
+`&trade=auto` for an auto parts or tire supplier, `&trade=sporting` for a sporting goods supplier,
+`&trade=chemicals` for a maker of chemical products:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are sixteen, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are seventeen, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
@@ -61,11 +62,14 @@ and machines' seal kits, plungers, rebuild kits, screens and bearings to pipelin
 pressure pumping companies, quarries, gins and feed mills), `controls` (Prewitt Electronics Co, a maker:
 wire harnesses, control panels, board assemblies and power supplies to equipment, machine and skid builders,
 sign companies, HVAC contractors and water utilities), `auto` (Prochazka Auto Parts: brake pads, filters,
-batteries, belts and fluids to repair, brake, transmission and body shops, tire shops, quick lubes and fleets)
-and `sporting` (Tolliver Sporting Goods: fishing tackle, team balls, hunting and golf goods to bait and tackle
-shops, marinas, school athletic departments, outfitters, feed stores and pro shops).
-The four makers' samples say what they are ("an invented print shop", "an invented machine shop", "an
-invented equipment maker", "an invented electronics maker"); the rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen.
+batteries, belts and fluids to repair, brake, transmission and body shops, tire shops, quick lubes and fleets),
+`sporting` (Tolliver Sporting Goods: fishing tackle, team balls, hunting and golf goods to bait and tackle
+shops, marinas, school athletic departments, outfitters, feed stores and pro shops) and `chemicals` (Brannock
+Chemical Co, a maker that sells by line: wash soaps to car, truck and fleet washes, water treatment to cooling
+tower and boiler services and utility districts, shop chemicals to machine shops, and both of the last to plants;
+a profile's `lines` keeps each kind of customer to its own). The five makers' samples say what they are ("an
+invented print shop", "an invented machine shop", "an invented equipment maker", "an invented electronics
+maker", "an invented chemical maker"); the rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen.
 
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and
 **Open the presenter**. Those links bring the Meet's name and city, the figures from the file
