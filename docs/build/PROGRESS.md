@@ -2,7 +2,24 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Home furnishings and furniture suppliers are the eighteenth trade (this pull request)
+2026-12-08 · demo · Foundries are the nineteenth trade (this pull request)
+Makers of metal castings and mill products are next on the Texas list by count: 25 of the 2,247 leads on the list of 5
+December, all under "metal castings and mill products" (five of them name contractors or hospitals as customers). With
+the eighteen before it, the demo is now told in its own trade to 1,809 of them. Kubiak Foundry Co (invented, Beaumont;
+"an invented foundry") pours castings to each customer's pattern and sells by line: pump housings, impellers, valve
+bodies, compressor heads and bushing blanks to pump, valve and compressor makers; counterweights, wear castings,
+wheel hubs and plow points to oilfield, farm and trailer makers; manhole frames, grates and meter and valve boxes to
+public works, utility and site contractors and the drainage district. Neches Pump Works slipping, Port Arthur Public
+Works lapsed, three accounts on last year's prices, Jefferson County Drainage paying late, and Joe's Pump Co's
+ordering page suggesting the bushing blanks its neighbours buy. "Gear housings, aluminum, 4 ct" was cut short on the
+phone at 29 characters, so it is "Gear housings, 4 ct": the 32-character check in scripts/trades.test.mjs counts
+letters, not their width.
+Verified: npm test (the story checks and the line check); the other trades' sample files unchanged;
+docs/review/demo-castings-*.png looked at.
+Next: measure each product name's width on the phone instead of counting letters, then jewelry and plastic products,
+in order of lead count.
+
+2026-12-08 · demo · Home furnishings and furniture suppliers are the eighteenth trade (#183)
 Home furnishings wholesalers are next on the Texas list by count, 29 of the 2,247 leads on the list of 5 December, and
 furniture wholesalers (18) sell the same goods to the same customers, so one sample is told to both: 47 leads, 13 of
 them naming contractors, hotels, hospitals, schools or restaurants as customers. With the seventeen before it, the demo
