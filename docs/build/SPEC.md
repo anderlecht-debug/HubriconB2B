@@ -147,6 +147,8 @@ Hagen, 7 December 2026: "rename the screens. Everything should be founder-sided.
 
 The old names stay in this document and in the code as the sections' names (`ROOMS` keys, function names, the hash routes) and never reach a screen, a message or an email. A screen tells the owner where something is by the new name ("It is in Bookings", "Turn them on in Settings"). The Accounts stays what section 10.4 says: the tree zoomed in on one customer, with no rail entry of its own.
 
+The public pages say it the same way: /offer's fourth step is "Ask from ChatGPT or Claude.", and /terms, /privacy and /your-data say "ChatGPT, Claude or another AI app you use" where they said "your own LLM". What the connector may and may not do is unchanged. /offer's second step became "Say yes or no." (was "Make the move, or say no."), so the page stays under its 180 words.
+
 ## 1. Mission and context
 
 You are building the product behind Hubricon, a one-person company. Come back to this section whenever you have to judge a trade-off.

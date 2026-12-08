@@ -2,7 +2,14 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-07 · owner app · The screens say what the owner gets (this pull request)
+2026-12-07 · site · The public pages say ChatGPT or Claude, not "your LLM" (this pull request)
+Hagen: "Connect your LLM." /offer's fourth step is "Ask from ChatGPT or Claude.", the same words as the owner app's
+button, and its second step is "Say yes or no." so the page stays at its 180-word cap. /terms, /privacy and
+/your-data say "ChatGPT, Claude or another AI app you use" where they said "your own LLM"; what the connector reads,
+keeps and may do is unchanged, so the effective dates stay. The demo's screenshots retaken with the #159 names.
+Verified: npm test; no "LLM" left on /offer, /terms, /privacy or /your-data.
+
+2026-12-07 · owner app · The screens say what the owner gets (#159)
 Hagen: "rename the screens. Everything should be founder-sided." The rail, the headings and every line that points
 the owner somewhere now say Today, Activity, Scorecard, Bookings and Settings (was Tapestry, Calls, Verdict, Audience,
 Wiring, each with a second label under it). "Connect your LLM" is "Ask from ChatGPT or Claude" in the app, the demo,
