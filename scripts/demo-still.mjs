@@ -80,6 +80,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A dirt contractor, last spring. The dealer started selling him parts direct.", how: "Calls from the job site, and photos of part numbers.", tool: "Parts Lookup App", toolMonthly: "190", who: "Kim" } },
   apparel: { who: { business: "Saldivar Fashion Wholesale", first: "Monica", city: "Dallas" },
     said: { ...SAID, lost: "A boutique chain, last year. They started buying straight from the mills.", how: "Texts with screenshots, and calls.", tool: "Line Sheet App", toolMonthly: "120", who: "Ana" } },
+  foodmakers: { who: { business: "Arredondo Coffee Roasters", first: "Paula", city: "Austin" },
+    said: { ...SAID, lost: "A coffee shop group, last spring. Went to a bigger roaster with an app.", how: "Texts and emails, and standing orders on paper.", tool: "Wholesale Order Form", toolMonthly: "95", who: "Nick" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

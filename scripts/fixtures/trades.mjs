@@ -1877,8 +1877,94 @@ export const APPAREL = {
   bookingNotes: { "Sales visit": "Bring the spring line samples." },
 };
 
+/** Ocampo Foods of Lockhart, a food maker: it roasts coffee, bakes kolaches, buns and bread, blends rubs and
+ * seasonings, cooks sauces and candies pecans, and sells them to barbecue joints, smokehouses and meat markets, coffee
+ * houses, taquerias, grocers, caterers, gift shops and office coffee rooms. */
+const COFFEE_BAR = ["HSB05", "ESP05", "DCF05", "CBR24", "KOL48", "PDL48", "PRL24"];
+const PIT = ["BRK05", "BUN96", "TXT12", "CHP05", "BBQ4G", "ITB48", "HOT12"];
+const MEAT_COUNTER = ["BRK05", "FAJ05", "CHP05", "BBQ4G", "HOT12", "BUN96"];
+const TAQ_LINE = ["FAJ05", "CHP05", "HOT12", "TCH06", "ITB48", "PDL48"];
+const GROCER_SHELF = ["HSB05", "DCF05", "BRD12", "BRK05", "FAJ05", "BBQ4G", "HOT12", "TCH06", "PRL24", "PCN05"];
+const GIFT_SHELF = ["PRL24", "PCN05", "HOT12", "BBQ4G", "BRK05", "HSB05"];
+const BREAK_ROOM = ["HSB05", "DCF05", "ITB48", "KOL48", "PRL24"];
+const CATER_LINE = ["BUN96", "BRD12", "KOL48", "BRK05", "FAJ05", "ITB48", "HSB05"];
+export const FOODMAKERS = {
+  trade: "foodmakers", business: "Ocampo Foods", owner: "Yolanda", city: "Lockhart", phone: "512-555-0140", is: "food maker",
+  prefix: "MADE-UP-ocampo-", seed: 20261361, address: "200 S Main St, Lockhart, TX 78644",
+  // [code, name, what it costs the maker in cents in 2025, the raw materials' supplier]
+  products: [
+    ["HSB05", "House blend coffee, 5 lb", 3400, "BAYOU GREEN COFFEE"],
+    ["ESP05", "Espresso roast, 5 lb", 3800, "BAYOU GREEN COFFEE"],
+    ["DCF05", "Decaf coffee, 5 lb", 3900, "BAYOU GREEN COFFEE"],
+    ["CBR24", "Cold brew packs, 24 ct", 4200, "BAYOU GREEN COFFEE"],
+    ["ITB48", "Iced tea bags, 1 gal, 48 ct", 1600, "BAYOU GREEN COFFEE"],
+    ["KOL48", "Kolaches, 4 dozen", 2600, "CENTEX FLOUR MILLS"],
+    ["BUN96", "Hamburger buns, 8 dozen", 2200, "CENTEX FLOUR MILLS"],
+    ["BRD12", "Sandwich bread, 12 loaves", 2400, "CENTEX FLOUR MILLS"],
+    ["PDL48", "Pan dulce, 4 dozen", 2300, "CENTEX FLOUR MILLS"],
+    ["TXT12", "Texas toast, 12 loaves", 2600, "CENTEX FLOUR MILLS"],
+    ["TCH06", "Tortilla chips, 6 bags", 2100, "CENTEX FLOUR MILLS"],
+    ["BRK05", "Brisket rub, 5 lb", 2800, "LAREDO SPICE IMPORTS"],
+    ["FAJ05", "Fajita seasoning, 5 lb", 2400, "LAREDO SPICE IMPORTS"],
+    ["CHP05", "Chili powder, 5 lb", 2200, "LAREDO SPICE IMPORTS"],
+    ["BBQ4G", "BBQ sauce, 1 gal, 4 ct", 3000, "WINTER GARDEN PRODUCE"],
+    ["HOT12", "Hot sauce, 12 bottles", 1800, "WINTER GARDEN PRODUCE"],
+    ["PRL24", "Pecan pralines, 24 ct", 2400, "SAN SABA PECAN CO"],
+    ["PCN05", "Spiced pecans, 5 lb", 3600, "SAN SABA PECAN CO"],
+  ],
+  // which goods each kind of customer buys: a coffee house never buys brisket rub, a smokehouse never buys espresso
+  lines: {
+    "coffee house": COFFEE_BAR,
+    "barbecue joint": PIT, "smokehouse": PIT, "meat market": MEAT_COUNTER,
+    "taqueria": TAQ_LINE, "grocery store": GROCER_SHELF, "gift shop": GIFT_SHELF,
+    "office": BREAK_ROOM, "caterer": CATER_LINE,
+  },
+  cross: "BRK05", crossWord: "brisket rub", crossKinds: ["barbecue joint", "smokehouse", "meat market"],
+  drop: "HOT12",
+  rebateSupplier: "BAYOU GREEN COFFEE",
+  planted: [
+    { name: "Luling Smokehouse", no: "C-1001", kind: "smokehouse", gap: 9, size: 1500, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Barbecue", no: "C-1002", kind: "barbecue joint", gap: 7, size: 560, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Bastrop Coffee House", no: "C-1003", kind: "coffee house", gap: 14, size: 1200, drive: 25, pay: 26, plant: "lost" },
+    { name: "Smithville Caterers", no: "C-1004", kind: "caterer", gap: 10, size: 850, drive: 15, pay: 19, plant: "won back" },
+    { name: "Gonzales Meat Market", no: "C-1005", kind: "meat market", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Giddings Grocery", no: "C-1006", kind: "grocery store", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "La Grange Gift Shop", no: "C-1007", kind: "gift shop", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Elgin Taqueria", no: "C-1008", kind: "taqueria", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Waelder Corner Store", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Nixon Country Store", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Lockhart Barbecue Co", "barbecue joint"], ["Lockhart Square Coffee", "coffee house"], ["Flatonia Smokehouse", "smokehouse"],
+    ["Luling Grocery", "grocery store"], ["Schulenburg Meat Market", "meat market"], ["Lockhart Taqueria", "taqueria"],
+    ["Yoakum BBQ", "barbecue joint"], ["Bastrop Main Street Coffee", "coffee house"], ["Luling Catering Co", "caterer"],
+    ["Hallettsville Smokehouse", "smokehouse"], ["Gonzales Gift Shop", "gift shop"], ["McDade Meat Market", "meat market"],
+    ["Luling Taqueria", "taqueria"], ["Paige Barbecue", "barbecue joint"], ["Bastrop Insurance Office", "office"],
+    ["Smithville Coffee House", "coffee house"], ["Rosanky Smokehouse", "smokehouse"], ["Stockdale Grocery", "grocery store"],
+    ["Maxwell Meat Market", "meat market"], ["Bastrop Taqueria", "taqueria"], ["Elgin Caterers", "caterer"],
+    ["Red Rock Barbecue", "barbecue joint"], ["Elgin Depot Coffee", "coffee house"], ["Schulenburg Gift Shop", "gift shop"],
+    ["Gonzales Taqueria", "taqueria"], ["Harwood Market", "grocery store"], ["Lockhart Title Office", "office"],
+    ["La Grange Coffee House", "coffee house"], ["Giddings Catering", "caterer"], ["Prairie Lea Taqueria", "taqueria"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Standing Order App", monthly_usd: 145, does: "standing orders", statement: "STANDING ORDER APP SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Smithville Caterers", move: "A win-back note to Smithville Caterers", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Smithville Caterers", move: "A second note to Smithville Caterers, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Lockhart Barbecue Co", move: "Offer Lockhart Barbecue Co the brisket rub its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Bastrop Coffee House", move: "A win-back note to Bastrop Coffee House", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Luling Smokehouse", move: "A reorder reminder to Luling Smokehouse", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Luling Grocery", move: "Reprice Luling Grocery to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "06:00", type: "Delivery", account: "Joe's Barbecue" },
+    { date: "2026-12-02", time: "06:30", type: "Delivery", account: "Luling Smokehouse" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Lockhart Barbecue Co" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new rub samples." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS };
