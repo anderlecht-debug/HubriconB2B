@@ -2,7 +2,23 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · engine · The notes Hubris writes sign with the owner's first name (this pull request)
+2026-12-08 · demo · Commercial equipment wholesalers are the twenty-second trade (this pull request)
+Commercial equipment is next on the Texas list by count: 23 of the 2,247 leads on the list of 5 December, all under
+"commercial equipment" (NAICS 423440: restaurant equipment, store fixtures). With the twenty-one before it, the demo
+is now told in its own trade to 1,891 of them. Rivas Kitchen & Store Supply (invented, San Antonio) sells by line:
+foil steam pans, pan liners, fryer filter paper, hood grease filters, ice machine filters, thermometers, tongs, storage
+boxes and can opener blades to restaurants, grills, taquerias and diners; pan liners, sheet pans and smallwares to
+coffee shops and bakeries; hotel and sheet pans to school and hospital kitchens; peg hooks, label rolls, shelf tags,
+wire shelves and baskets to corner stores and grocers. Mission Road Grill slipping, Southtown Diner lapsed, three
+accounts on last year's prices, Alamo Heights Coffee House paying late, and Joe's Taqueria's ordering page suggesting
+the fryer filter paper its neighbours buy. The first draft sold sheet pans and fryer baskets every week, which no
+kitchen reorders weekly: the kitchen line is now what kitchens use up, and the seed is one whose weekly order is
+grease filters, storage boxes and receipt paper.
+Verified: npm test; `--names` passes for commercial, with the suggestion and Repeat last order on the phone;
+docs/review/demo-commercial-*.png looked at.
+Next: flowers, in order of lead count.
+
+2026-12-08 · engine · The notes Hubris writes sign with the owner's first name (#192)
 A note to a buyer is meant to be the owner's own ("Hi, it's Dale, Henderson Supply. ..."; lib/notes.js signs with the
 owner's first name, then the business). The owner's Today and the agent's queued notes passed `setup.owner`, which
 nothing writes, so every note signed with the business alone: "Hi, it's Henderson Supply." The Today now signs with
