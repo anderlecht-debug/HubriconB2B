@@ -2,7 +2,22 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · The demo's phone shows "Places like yours also order" in every trade (this pull request)
+2026-12-08 · engine · The owner's moves name products and suppliers the way a person says them (this pull request)
+The first screen a prospect sees in the demo is the owner's Today, and its moves read like a database: "Offer Saginaw
+Pawn Polishing cloths, 24 ct.", "Ask LONE STAR FINDINGS to hold the old price on Watch batteries, 100 ct". They now
+read "Offer Saginaw Pawn polishing cloths." and "Ask Lone Star Findings to hold the old price on watch batteries". The
+product goes through `productSaid` (lib/notes.js, as the cross-sell note and the phone's suggestion already do), and a
+supplier the bills print in capitals through a new `nameSaid` ("GULF COAST CHAIN CO" becomes "Gulf Coast Chain Co"; a
+word with a digit, an & or no vowel, and a few acronyms such as HVAC and LLC, keep their capitals; a name already in
+mixed case is kept as typed). The same goes for each move's reason and for the lines the Scorecard shows once a move
+is graded. Words only: no figure, rule or match changed (a rebate still matches its supplier on the bills in capitals).
+Every trade's sample and the forgotten-rebate lesson, its worksheet and stamp were rebuilt.
+Checked on the way: the range a move shows as "in the next 30 days" is a twelfth of the find's yearly worth
+(lib/calls.js callFromFind), so it says what it means.
+Verified: npm test.
+Next: say the suggestion on screen 3, then plastic products, in order of lead count.
+
+2026-12-08 · demo · The demo's phone shows "Places like yours also order" in every trade (#188)
 The ordering page puts its one suggestion under the last order. On the demo's phone, a fixed window with Repeat last
 order pinned to its foot, the suggestion sat under the fade or behind the button in every trade, three-line orders
 included: measured in the browser, its top was below where the fade starts in all twenty. So the cross-sell, the

@@ -134,8 +134,8 @@
     "low_cents": 92400,
     "high_cents": 92400,
     "assumption": "the credit the supplier's own tier owes, once claimed",
-    "move": "Claim 2026 Q3's volume rebate from GULF COAST POULTRY.",
-    "detail": "2026 Q3: $46,224 bought from GULF COAST POULTRY, past its $37,000 tier. The 2% credit, about $924, never came.",
+    "move": "Claim 2026 Q3's volume rebate from Gulf Coast Poultry.",
+    "detail": "2026 Q3: $46,224 bought from Gulf Coast Poultry, past its $37,000 tier. The 2% credit, about $924, never came.",
     "says": "I call a rebate unclaimed when a quarter's purchases from a supplier passed the tier you told me about and no credit came within 60 days."
    }
   },
@@ -242,21 +242,21 @@
   }
  ],
  "call": {
-  "move": "Claim 2026 Q3's volume rebate from GULF COAST POULTRY.",
-  "detail": "2026 Q3: $46,224 bought from GULF COAST POULTRY, past its $37,000 tier. The 2% credit, about $924, never came.",
+  "move": "Claim 2026 Q3's volume rebate from Gulf Coast Poultry.",
+  "detail": "2026 Q3: $46,224 bought from Gulf Coast Poultry, past its $37,000 tier. The 2% credit, about $924, never came.",
   "kind": "internal",
   "house": {
    "go": true,
    "needs_yes": false,
    "why": null
   },
-  "feed_called": "I called it: Claim 2026 Q3's volume rebate from GULF COAST POULTRY. Expected $924 to $924 in the next 30 days.",
-  "feed_out": "Yours to send: Claim 2026 Q3's volume rebate from GULF COAST POULTRY."
+  "feed_called": "I called it: Claim 2026 Q3's volume rebate from Gulf Coast Poultry. Expected $924 to $924 in the next 30 days.",
+  "feed_out": "Yours to send: Claim 2026 Q3's volume rebate from Gulf Coast Poultry."
  },
  "measured": {
   "as_if": "2026-10-31",
   "cents": 0,
-  "says": "No credit from GULF COAST POULTRY since the call.",
+  "says": "No credit from Gulf Coast Poultry since the call.",
   "credited_cents": 0,
   "landed": false,
   "band_cents": [
@@ -264,7 +264,7 @@
    92400
   ],
   "q2_from": "2026-06-30",
-  "q2_says": "GULF COAST POULTRY credited $782 since the call.",
+  "q2_says": "Gulf Coast Poultry credited $782 since the call.",
   "q2_cents": 78220
  }
 }
