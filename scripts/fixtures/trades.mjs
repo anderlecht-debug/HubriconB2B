@@ -1628,8 +1628,91 @@ export const FLOWERS = {
   bookingNotes: { "Sales visit": "Bring the Valentine's preorder sheet." },
 };
 
+/** Kessler Marine Supply of Corpus Christi, a marine supply house: engine parts to boatyards, boat repair shops and
+ * marine mechanics, paint and epoxy to boat builders and shipyards, oil, filters, line and safety gear to tug
+ * operators, shrimpers, marinas and charter captains. */
+const ENGINE_SHOP = ["ZNC12", "OIL04", "FLT06", "IMP04", "HSC50", "BLP02", "BTR02", "SLT12", "NVL24"];
+const YARD = ["BTP01", "EPX02", "SLT12", "SND50", "ZNC12", "HSC50", "SHK12"];
+const VESSEL = ["OIL04", "FLT06", "IMP04", "RPE60", "SHK12", "FND06", "ZNC12", "FLR12", "FXT04"];
+const MARINA = ["RPE60", "FND06", "ZNC12", "LFJ06", "FLR12", "NVL24", "OIL04"];
+const CHARTER = ["OIL04", "FLT06", "LFJ06", "FLR12", "NVL24", "BTR02"];
+export const MARINE = {
+  trade: "marine", business: "Kessler Marine Supply", owner: "Dolores", city: "Corpus Christi", phone: "361-555-0100",
+  prefix: "MADE-UP-kessler-", seed: 20261321, address: "4100 Port Ave, Corpus Christi, TX 78408",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["ZNC12", "Hull zincs, 12 ct", 4800, "GULF MARINE PARTS"],
+    ["OIL04", "Marine engine oil, 4 gal", 6200, "GULF MARINE PARTS"],
+    ["FLT06", "Fuel filters, 6 ct", 5400, "GULF MARINE PARTS"],
+    ["IMP04", "Water pump impellers, 4 ct", 7200, "GULF MARINE PARTS"],
+    ["HSC50", "Hose clamps, 50 ct", 2800, "GULF MARINE PARTS"],
+    ["BLP02", "Bilge pumps, 2 ct", 9800, "GULF MARINE PARTS"],
+    ["BTR02", "Marine batteries, 2 ct", 21800, "GULF MARINE PARTS"],
+    ["NVL24", "Nav light bulbs, 24 ct", 3100, "GULF MARINE PARTS"],
+    ["RPE60", "Dock line, 5/8 in, 600 ft", 18800, "BAYSHORE ROPE & RIGGING"],
+    ["SHK12", "Shackles, 12 ct", 3600, "BAYSHORE ROPE & RIGGING"],
+    ["FND06", "Boat fenders, 6 ct", 9400, "BAYSHORE ROPE & RIGGING"],
+    ["BTP01", "Bottom paint, 1 gal", 24000, "GULF COATINGS"],
+    ["EPX02", "Marine epoxy, 2 qt kit", 6800, "GULF COATINGS"],
+    ["SLT12", "Marine sealant, 12 tubes", 4200, "GULF COATINGS"],
+    ["SND50", "Sanding discs, 50 ct", 2600, "GULF COATINGS"],
+    ["LFJ06", "Life jackets, 6 ct", 14400, "SAFE HARBOR SAFETY"],
+    ["FLR12", "Flares, 12 ct", 5600, "SAFE HARBOR SAFETY"],
+    ["FXT04", "Fire extinguishers, 4 ct", 11200, "SAFE HARBOR SAFETY"],
+  ],
+  // which goods each kind of customer buys: a marina never buys bottom paint by the gallon, a charter never buys epoxy
+  lines: {
+    "boatyard": ENGINE_SHOP, "boat repair shop": ENGINE_SHOP, "marine mechanic": ENGINE_SHOP,
+    "boat builder": YARD, "shipyard": YARD,
+    "tug operator": VESSEL, "commercial fishing": VESSEL,
+    "marina": MARINA, "charter": CHARTER,
+  },
+  cross: "ZNC12", crossWord: "hull zincs", crossKinds: ["boatyard", "boat repair shop", "marine mechanic"],
+  drop: "SHK12",
+  rebateSupplier: "GULF MARINE PARTS",
+  planted: [
+    { name: "Laguna Madre Boatyard", no: "C-1001", kind: "boatyard", gap: 9, size: 1700, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Boat Repair", no: "C-1002", kind: "boat repair shop", gap: 7, size: 600, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Port Aransas Charters", no: "C-1003", kind: "charter", gap: 14, size: 1100, drive: 25, pay: 26, plant: "lost" },
+    { name: "Ingleside Towing", no: "C-1004", kind: "tug operator", gap: 10, size: 900, drive: 15, pay: 19, plant: "won back" },
+    { name: "Rockport Marina", no: "C-1005", kind: "marina", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Aransas Pass Shrimp Co", no: "C-1006", kind: "commercial fishing", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Flour Bluff Marine", no: "C-1007", kind: "marine mechanic", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Gulf Coast Boat Works", no: "C-1008", kind: "boat builder", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Padre Island Kayak Rental", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Portland Bait Shack", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Corpus Boatyard", "boatyard"], ["Rockport Boat Repair", "boat repair shop"], ["Seadrift Marine Service", "marine mechanic"],
+    ["Harbor Island Towing", "tug operator"], ["Port Lavaca Boatyard", "boatyard"], ["Fulton Harbor Marina", "marina"],
+    ["Kingsville Boat Repair", "boat repair shop"], ["Mustang Island Charters", "charter"], ["Fulton Marine Mechanic", "marine mechanic"],
+    ["Port Lavaca Shrimp Co", "commercial fishing"], ["Bayside Boatyard", "boatyard"], ["Aransas Boat Builders", "boat builder"],
+    ["Portland Boat Repair", "boat repair shop"], ["Seadrift Marina", "marina"], ["Riviera Marine Service", "marine mechanic"],
+    ["Coastal Bend Shipyard", "shipyard"], ["Palacios Boatyard", "boatyard"], ["Rockport Fishing Guides", "charter"],
+    ["Taft Boat Repair", "boat repair shop"], ["Palacios Shrimp Co", "commercial fishing"], ["Baffin Bay Marina", "marina"],
+    ["Indianola Boat Repair", "boat repair shop"], ["Freeport Towing", "tug operator"], ["Matagorda Marine Service", "marine mechanic"],
+    ["Ingleside Shipyard", "shipyard"], ["Bay Flats Charters", "charter"], ["Sargent Boatyard", "boatyard"],
+    ["Port O'Connor Marina", "marina"], ["Copano Bay Charters", "charter"], ["Tivoli Boat Repair", "boat repair shop"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Marine Parts Portal", monthly_usd: 170, does: "parts orders", statement: "MARINE PARTS PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Ingleside Towing", move: "A win-back note to Ingleside Towing", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Ingleside Towing", move: "A second note to Ingleside Towing, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Corpus Boatyard", move: "Offer Corpus Boatyard the hull zincs its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Port Aransas Charters", move: "A win-back note to Port Aransas Charters", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Laguna Madre Boatyard", move: "A reorder reminder to Laguna Madre Boatyard", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Rockport Boat Repair", move: "Reprice Rockport Boat Repair to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "07:30", type: "Delivery", account: "Joe's Boat Repair" },
+    { date: "2026-12-02", time: "08:00", type: "Delivery", account: "Laguna Madre Boatyard" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Corpus Boatyard" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the spring bottom paint prices." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE };

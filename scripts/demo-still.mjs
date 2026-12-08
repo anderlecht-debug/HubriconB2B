@@ -74,6 +74,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A taqueria group, last year. Their new owner buys everything online.", how: "Texts with a photo of the broken part, and calls.", tool: "Parts Order Portal", toolMonthly: "180", who: "Hector" } },
   flowers: { who: { business: "Nguyen Wholesale Flowers", first: "Linda", city: "Houston" },
     said: { ...SAID, lost: "A grocery chain's floral department, last spring. They went to an importer direct.", how: "Texts at five in the morning, and voicemails.", tool: "Flower Order App", toolMonthly: "150", who: "Tony" } },
+  marine: { who: { business: "Delgado Marine Supply", first: "Ruben", city: "Galveston" },
+    said: { ...SAID, lost: "A shrimp boat fleet, last year. The new owners buy online.", how: "Calls from the dock, and texts with photos.", tool: "Boat Parts App", toolMonthly: "140", who: "Cindy" } },
 };
 const STAGE = { width: 1440, height: 900 };
 
