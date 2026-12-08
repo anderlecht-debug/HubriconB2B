@@ -1137,7 +1137,89 @@ export const CHEMICALS = {
   bookingNotes: { "Sales visit": "Bring the wheel cleaner samples and the safety data sheets." },
 };
 
+/** Ybarra Home Furnishings of San Antonio: blinds, linens, rugs, lamps and casegoods, to apartments, hotels and stores. */
+const MAKE_READY = ["MBL12", "VBL06", "CRT12", "CRD24", "MAT10", "MIR04", "HNG10"];
+const GUEST_ROOM = ["SHT12", "TWL48", "PIL12", "BLK06", "CRT12", "LMP06", "MIR04", "ART06", "NST02"];
+const SHOWROOM = ["RUG04", "LMP06", "FLP04", "MIR04", "ART06", "NST02", "ACH02", "BST04"];
+const DESIGN = ["RUG04", "LMP06", "FLP04", "MIR04", "ART06", "ACH02", "CRT12", "BST04"];
+const CARE = ["SHT12", "TWL48", "PIL12", "BLK06", "MBL12", "VBL06", "CRT12"];
+export const FURNISHINGS = {
+  trade: "furnishings", business: "Ybarra Home Furnishings", owner: "Martin", city: "San Antonio", phone: "210-555-0100",
+  prefix: "MADE-UP-ybarra-", seed: 20261223, address: "5200 Rittiman Rd, San Antonio, TX 78218",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["MBL12", "Mini blinds, 23 x 64, 12 ct", 4800, "ALAMO WINDOW CO"],
+    ["VBL06", "Vertical blinds, 6 ct", 7200, "ALAMO WINDOW CO"],
+    ["CRT12", "Curtain panels, 12 ct", 5400, "ALAMO WINDOW CO"],
+    ["CRD24", "Curtain rods, 24 ct", 3600, "ALAMO WINDOW CO"],
+    ["SHT12", "Bed sheets, queen, 12 sets", 9600, "HILL COUNTRY LINENS"],
+    ["TWL48", "Bath towels, 48 ct", 7800, "HILL COUNTRY LINENS"],
+    ["PIL12", "Pillows, standard, 12 ct", 5400, "HILL COUNTRY LINENS"],
+    ["BLK06", "Blankets, queen, 6 ct", 6600, "HILL COUNTRY LINENS"],
+    ["RUG04", "Area rugs, 5 x 8, 4 ct", 11200, "MISSION RUG CO"],
+    ["MAT10", "Entry mats, 3 x 5, 10 ct", 4200, "MISSION RUG CO"],
+    ["LMP06", "Table lamps, 6 ct", 7200, "RIVERWALK DECOR"],
+    ["FLP04", "Floor lamps, 4 ct", 6800, "RIVERWALK DECOR"],
+    ["MIR04", "Wall mirrors, 4 ct", 5600, "RIVERWALK DECOR"],
+    ["ART06", "Framed wall art, 6 ct", 6000, "RIVERWALK DECOR"],
+    ["HNG10", "Picture hangers, 100 ct", 1200, "RIVERWALK DECOR"],
+    ["NST02", "Nightstands, 2 ct", 9800, "TEXAS CASEGOODS"],
+    ["ACH02", "Accent chairs, 2 ct", 11600, "TEXAS CASEGOODS"],
+    ["BST04", "Barstools, 4 ct", 8800, "TEXAS CASEGOODS"],
+  ],
+  // which goods each kind of customer buys: make-ready to apartments, guest-room goods to hotels, the showroom to stores
+  lines: {
+    "apartment community": MAKE_READY, "property manager": MAKE_READY, "student housing": MAKE_READY,
+    "make-ready contractor": MAKE_READY, "housing authority": MAKE_READY,
+    "hotel": GUEST_ROOM, "motel": GUEST_ROOM, "furniture store": SHOWROOM,
+    "interior designer": DESIGN, "home stager": DESIGN, "senior living": CARE,
+  },
+  cross: "MBL12", crossWord: "mini blinds", crossKinds: ["apartment community", "property manager", "student housing"],
+  drop: "HNG10",
+  rebateSupplier: "ALAMO WINDOW CO",
+  planted: [
+    { name: "Wurzbach Apartments", no: "C-1001", kind: "apartment community", gap: 9, size: 2100, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Rentals", no: "C-1002", kind: "property manager", gap: 7, size: 640, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Nacogdoches Road Inn", no: "C-1003", kind: "hotel", gap: 14, size: 1450, drive: 25, pay: 26, plant: "lost" },
+    { name: "Shavano Furniture", no: "C-1004", kind: "furniture store", gap: 10, size: 720, drive: 15, pay: 19, plant: "won back" },
+    { name: "Tobin Hill Design Studio", no: "C-1005", kind: "interior designer", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Helotes Senior Living", no: "C-1006", kind: "senior living", gap: 7, size: 820, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Leon Valley Make-Ready", no: "C-1007", kind: "make-ready contractor", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Bexar County Housing", no: "C-1008", kind: "housing authority", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Olmos Park Gift Shop", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Monte Vista Frame Shop", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Babcock Apartments", "apartment community"], ["Northside Property Management", "property manager"], ["Hausman Student Housing", "student housing"],
+    ["Castle Hills Furniture", "furniture store"], ["Alamo Heights Design", "interior designer"], ["Fredericksburg Road Motel", "motel"],
+    ["Bandera Road Apartments", "apartment community"], ["Hill Country Property Group", "property manager"], ["Callaghan Student Housing", "student housing"],
+    ["Boerne Furniture Co", "furniture store"], ["King William Interiors", "interior designer"], ["Schertz Inn & Suites", "hotel"],
+    ["Marbach Apartments", "apartment community"], ["Westover Hills Property Co", "property manager"], ["Prue Road Student Housing", "student housing"],
+    ["Converse Make-Ready", "make-ready contractor"], ["New Braunfels Home Staging", "home stager"], ["Seguin Motor Lodge", "motel"],
+    ["Ingram Road Apartments", "apartment community"], ["Live Oak Property Management", "property manager"], ["Medical Drive Student Housing", "student housing"],
+    ["Kerrville Furniture", "furniture store"], ["Terrell Hills Design", "interior designer"], ["Universal City Suites", "hotel"],
+    ["Culebra Apartments", "apartment community"], ["Windcrest Property Co", "property manager"], ["Floresville Senior Living", "senior living"],
+    ["Cibolo Make-Ready", "make-ready contractor"], ["Castroville Motel", "motel"], ["Selma Home Staging", "home stager"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Showroom Order Portal", monthly_usd: 225, does: "showroom orders", statement: "SHOWROOM ORDER PORTAL SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Shavano Furniture", move: "A win-back note to Shavano Furniture", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Shavano Furniture", move: "A second note to Shavano Furniture, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Babcock Apartments", move: "Offer Babcock Apartments the mini blinds its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Nacogdoches Road Inn", move: "A win-back note to Nacogdoches Road Inn", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Wurzbach Apartments", move: "A reorder reminder to Wurzbach Apartments", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", account: "Northside Property Management", move: "Reprice Northside Property Management to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "07:00", type: "Delivery", account: "Joe's Rentals" },
+    { date: "2026-12-02", time: "07:30", type: "Delivery", account: "Wurzbach Apartments" },
+    { date: "2026-12-03", time: "10:00", type: "Sales visit", account: "Babcock Apartments" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the blind samples and the make-ready price sheet." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
-  controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS };
+  controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
+  furnishings: FURNISHINGS };

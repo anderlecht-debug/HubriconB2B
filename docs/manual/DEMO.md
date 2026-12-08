@@ -33,14 +33,14 @@ equipment supplier, `&trade=printing` for a print, sign or screen-print shop, `&
 fabrication or sheet metal shop, `&trade=machinery` for a maker of machinery, pumps or oilfield equipment,
 `&trade=controls` for a maker of electronics, control panels or electrical equipment,
 `&trade=auto` for an auto parts or tire supplier, `&trade=sporting` for a sporting goods supplier,
-`&trade=chemicals` for a maker of chemical products:
+`&trade=chemicals` for a maker of chemical products, `&trade=furnishings` for a home furnishings or furniture supplier:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are seventeen, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are eighteen, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
@@ -64,10 +64,12 @@ wire harnesses, control panels, board assemblies and power supplies to equipment
 sign companies, HVAC contractors and water utilities), `auto` (Prochazka Auto Parts: brake pads, filters,
 batteries, belts and fluids to repair, brake, transmission and body shops, tire shops, quick lubes and fleets),
 `sporting` (Tolliver Sporting Goods: fishing tackle, team balls, hunting and golf goods to bait and tackle
-shops, marinas, school athletic departments, outfitters, feed stores and pro shops) and `chemicals` (Brannock
+shops, marinas, school athletic departments, outfitters, feed stores and pro shops), `chemicals` (Brannock
 Chemical Co, a maker that sells by line: wash soaps to car, truck and fleet washes, water treatment to cooling
 tower and boiler services and utility districts, shop chemicals to machine shops, and both of the last to plants;
-a profile's `lines` keeps each kind of customer to its own). The five makers' samples say what they are ("an
+a profile's `lines` keeps each kind of customer to its own) and `furnishings` (Ybarra Home Furnishings, by line:
+blinds and make-ready goods to apartment communities, property managers and housing authorities, linens to hotels
+and senior living, rugs, lamps and casegoods to furniture stores and designers). The five makers' samples say what they are ("an
 invented print shop", "an invented machine shop", "an invented equipment maker", "an invented electronics
 maker", "an invented chemical maker"); the rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen.
 

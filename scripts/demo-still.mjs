@@ -58,6 +58,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A school district, last spring. Went with a team dealer out of Dallas.", how: "Calls, texts, and coaches walking in.", tool: "Dealer Order Portal", toolMonthly: "200", who: "Tony" } },
   chemicals: { who: { business: "Trevino Specialty Chemicals", first: "Luis", city: "Odessa" },
     said: { ...SAID, lost: "A car wash chain, last summer. Went to a national brand on price.", how: "Emails, calls, and drivers asking at the dock.", tool: "Chemical Order Portal", toolMonthly: "250", who: "Darla" } },
+  furnishings: { who: { business: "Galindo Home Furnishings", first: "Celia", city: "El Paso" },
+    said: { ...SAID, lost: "An apartment group, last spring. Their new manager went with a national supplier.", how: "Calls from property managers, and emails with photos.", tool: "Showroom Order Portal", toolMonthly: "225", who: "Arturo" } },
 };
 const STAGE = { width: 1440, height: 900 };
 
