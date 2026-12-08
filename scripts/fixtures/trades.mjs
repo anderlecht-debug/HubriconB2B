@@ -2048,8 +2048,92 @@ export const OFFICE = {
   bookingNotes: { "Sales visit": "Bring the new toner price sheet." },
 };
 
+/** Vogel Beverage Co of Fredericksburg, a beer, wine and spirits distributor: kegs, cans, spirits and mixers to bars,
+ * icehouses and dance halls, wine and spirits to liquor stores, cans and box wine to corner stores and grocers, wine and
+ * margarita mix to restaurants, wine and kegs to event venues, and cans and spirits to golf clubs. */
+const TAP_ROOM = ["LGK01", "IPK01", "LGR24", "SLT24", "VOD06", "WHS06", "TEQ06", "MRG04", "TNC24", "LIM12"];
+const PACKAGE_STORE = ["CAB12", "CHD12", "ROS12", "SPK12", "VOD06", "WHS06", "TEQ06", "RUM06", "BIB03"];
+const CORNER_COOLER = ["LGR24", "IPA24", "SLT24", "WHT24", "BIB03"];
+const GROCER_AISLE = ["LGR24", "IPA24", "WHT24", "SLT24", "CAB12", "CHD12", "ROS12", "BIB03"];
+const DINING_ROOM = ["LGR24", "IPA24", "CAB12", "CHD12", "ROS12", "MRG04", "TEQ06", "LIM12"];
+const VENUE_BAR = ["SPK12", "CAB12", "CHD12", "ROS12", "LGK01", "VOD06", "TNC24"];
+const CLUBHOUSE = ["LGR24", "SLT24", "WHS06", "VOD06", "TNC24", "LIM12"];
+export const BEVERAGE = {
+  trade: "beverage", business: "Vogel Beverage Co", owner: "Marlene", city: "Fredericksburg", phone: "830-555-0100", is: "beer, wine and spirits distributor",
+  prefix: "MADE-UP-vogel-", seed: 20261398, address: "300 E Main St, Fredericksburg, TX 78624",
+  // [code, name, cost per unit in cents in 2025, supplier]
+  products: [
+    ["LGR24", "Lager, 24 cans", 2200, "GUADALUPE RIVER BREWING"],
+    ["IPA24", "IPA, 24 cans", 2600, "GUADALUPE RIVER BREWING"],
+    ["WHT24", "Wheat beer, 24 cans", 2400, "GUADALUPE RIVER BREWING"],
+    ["LGK01", "Lager keg, 1/2 bbl", 14500, "GUADALUPE RIVER BREWING"],
+    ["IPK01", "IPA keg, 1/2 bbl", 17500, "GUADALUPE RIVER BREWING"],
+    ["SLT24", "Hard seltzer, 24 cans", 2500, "GUADALUPE RIVER BREWING"],
+    ["CAB12", "Cabernet, 12 bottles", 9600, "BLANCO RIVER CELLARS"],
+    ["CHD12", "Chardonnay, 12 bottles", 8400, "BLANCO RIVER CELLARS"],
+    ["ROS12", "Rose, 12 bottles", 7800, "BLANCO RIVER CELLARS"],
+    ["SPK12", "Sparkling wine, 12 bottles", 9000, "BLANCO RIVER CELLARS"],
+    ["BIB03", "Box wine, 3 L, 4 ct", 4400, "BLANCO RIVER CELLARS"],
+    ["VOD06", "Vodka, 1.75 L, 6 ct", 9000, "HILL COUNTRY DISTILLING"],
+    ["WHS06", "Whiskey, 750 ml, 6 ct", 12600, "HILL COUNTRY DISTILLING"],
+    ["TEQ06", "Tequila, 750 ml, 6 ct", 11400, "HILL COUNTRY DISTILLING"],
+    ["RUM06", "Rum, 750 ml, 6 ct", 7800, "HILL COUNTRY DISTILLING"],
+    ["MRG04", "Margarita mix, 1 gal, 4 ct", 2400, "CENTRAL TEXAS MIXERS"],
+    ["TNC24", "Tonic water, 24 ct", 1600, "CENTRAL TEXAS MIXERS"],
+    ["LIM12", "Lime juice, 1 L, 12 ct", 3000, "CENTRAL TEXAS MIXERS"],
+  ],
+  // which goods each kind of customer buys: a corner store never buys kegs, a golf club never buys box wine
+  lines: {
+    "bar": TAP_ROOM, "icehouse": TAP_ROOM, "dance hall": TAP_ROOM,
+    "liquor store": PACKAGE_STORE, "corner store": CORNER_COOLER, "grocery store": GROCER_AISLE,
+    "restaurant": DINING_ROOM, "event venue": VENUE_BAR, "golf club": CLUBHOUSE,
+  },
+  cross: "SLT24", crossWord: "hard seltzer", crossKinds: ["bar", "icehouse", "dance hall"],
+  drop: "TNC24",
+  rebateSupplier: "GUADALUPE RIVER BREWING",
+  planted: [
+    { name: "Kerrville Dance Hall", no: "C-1001", kind: "dance hall", gap: 9, size: 1500, drive: 18, pay: 24, plant: "slipping" },
+    { name: "Joe's Icehouse", no: "C-1002", kind: "icehouse", gap: 7, size: 620, drive: 12, pay: 21, plant: "healthy", noCross: true, steady: true },
+    { name: "Boerne Package Store", no: "C-1003", kind: "liquor store", gap: 14, size: 1400, drive: 25, pay: 26, plant: "lost" },
+    { name: "Johnson City Grill", no: "C-1004", kind: "restaurant", gap: 10, size: 800, drive: 15, pay: 19, plant: "won back" },
+    { name: "Ingram Grocery", no: "C-1005", kind: "grocery store", gap: 7, size: 830, drive: 20, pay: 22, plant: "old prices" },
+    { name: "Willow City Corner Store", no: "C-1006", kind: "corner store", gap: 7, size: 520, drive: 14, pay: 20, plant: "old prices" },
+    { name: "Stonewall Wedding Barn", no: "C-1007", kind: "event venue", gap: 7, size: 850, drive: 22, pay: 25, plant: "old prices" },
+    { name: "Marble Falls Golf Club", no: "C-1008", kind: "golf club", gap: 8, size: 980, drive: 16, pay: 58, plant: "slow payer" },
+    { name: "Mason Bait & Tackle", no: "C-1009", kind: "small shop", gap: 7, size: 64, drive: 40, pay: 18, plant: "small drop" },
+    { name: "Harper Feed Store", no: "C-1010", kind: "small shop", gap: 7, size: 70, drive: 41, pay: 20, plant: "small drop" },
+  ],
+  healthy: [
+    ["Fredericksburg Icehouse", "icehouse"], ["Kerrville Package Store", "liquor store"], ["Main Street Taproom", "bar"],
+    ["Doss Corner Store", "corner store"], ["Comfort Grill", "restaurant"], ["Luckett Dance Hall", "dance hall"],
+    ["Center Point Icehouse", "icehouse"], ["Llano Grocery", "grocery store"], ["Hill Country Event Barn", "event venue"],
+    ["Kerrville Golf Club", "golf club"], ["Sisterdale Bar", "bar"], ["Burnet Package Store", "liquor store"],
+    ["Wimberley Icehouse", "icehouse"], ["Hye Corner Store", "corner store"], ["Fredericksburg Biergarten", "restaurant"],
+    ["Pipe Creek Dance Hall", "dance hall"], ["Bandera Grocery", "grocery store"], ["Blanco Event Center", "event venue"],
+    ["Medina Lake Bar", "bar"], ["Marble Falls Package Store", "liquor store"], ["Kendalia Icehouse", "icehouse"],
+    ["Boerne Steakhouse", "restaurant"], ["Tarpley Corner Store", "corner store"], ["Fredericksburg Golf Club", "golf club"],
+    ["Cherry Spring Dance Hall", "dance hall"], ["Kerrville Grocery", "grocery store"], ["Albert Icehouse", "icehouse"],
+    ["Llano Package Store", "liquor store"], ["Johnson City Event Hall", "event venue"], ["Burnet Steakhouse", "restaurant"],
+  ].map(([name, kind]) => ({ name, kind })),
+  tool: { name: "Route Ordering App", monthly_usd: 210, does: "route orders", statement: "ROUTE ORDERING APP SUBSCRIPTION" },
+  calls: [
+    { sealed: "2026-09-08", account: "Johnson City Grill", move: "A win-back note to Johnson City Grill", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Johnson City Grill", move: "A second note to Johnson City Grill, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", account: "Fredericksburg Icehouse", move: "Offer Fredericksburg Icehouse the hard seltzer its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Boerne Package Store", move: "A win-back note to Boerne Package Store", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Kerrville Dance Hall", move: "A reorder reminder to Kerrville Dance Hall", low_usd: 1300, high_usd: 1700, outcome: "landed", made_usd: 1480 },
+    { sealed: "2026-11-09", account: "Kerrville Package Store", move: "Reprice Kerrville Package Store to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+  ],
+  bookings: [
+    { date: "2026-12-01", time: "10:00", type: "Delivery", account: "Joe's Icehouse" },
+    { date: "2026-12-02", time: "10:30", type: "Delivery", account: "Kerrville Dance Hall" },
+    { date: "2026-12-03", time: "14:00", type: "Sales visit", account: "Fredericksburg Icehouse" },
+  ],
+  bookingNotes: { "Sales visit": "Bring the new seltzer flavors." },
+};
+
 export const PROFILES = { food: FOOD, industrial: INDUSTRIAL, building: BUILDING, janitorial: JANITORIAL, metals: METALS, packaging: PACKAGING,
   electrical: ELECTRICAL, medical: MEDICAL, petroleum: PETROLEUM, electronics: ELECTRONICS,
   printing: PRINTING, fabrication: FABRICATION, machinery: MACHINERY,
   controls: CONTROLS, auto: AUTO, sporting: SPORTING, chemicals: CHEMICALS,
-  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE };
+  furnishings: FURNISHINGS, castings: CASTINGS, jewelry: JEWELRY, plastics: PLASTICS, commercial: COMMERCIAL, flowers: FLOWERS, marine: MARINE, construction: CONSTRUCTION, apparel: APPAREL, foodmakers: FOODMAKERS, office: OFFICE, beverage: BEVERAGE };

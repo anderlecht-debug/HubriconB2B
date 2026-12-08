@@ -84,6 +84,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A coffee shop group, last spring. Went to a bigger roaster with an app.", how: "Texts and emails, and standing orders on paper.", tool: "Wholesale Order Form", toolMonthly: "95", who: "Nick" } },
   office: { who: { business: "Esparza Office Products", first: "Gary", city: "Fort Worth" },
     said: { ...SAID, lost: "A law firm, last fall. Moved to an online superstore.", how: "Emails, and calls when the toner runs out.", tool: "Supply Order Portal", toolMonthly: "150", who: "Beth" } },
+  beverage: { who: { business: "Galvan Beverage Co", first: "Carlos", city: "San Antonio" },
+    said: { ...SAID, lost: "A bar group, last summer. Went with a bigger house.", how: "Texts from the bars, and a rep who drives the route.", tool: "Route Order App", toolMonthly: "180", who: "Manny" } },
 };
 const STAGE = { width: 1440, height: 900 };
 

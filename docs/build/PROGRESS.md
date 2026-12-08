@@ -2,7 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Office suppliers are the twenty-eighth trade (this pull request)
+2026-12-08 · demo · Beer, wine and spirits are the twenty-ninth trade (this pull request)
+Drinks are next on the Texas list by count: 17 of the 2,247 leads on the list of 5 December (wine 6, beer 5, wine and spirits 3, spirits 2, craft beer 1). Some are
+distributors and some make what they sell. With the twenty-eight before it, the demo is now told in its own trade to
+2,036 of them. Vogel Beverage Co (invented, Fredericksburg) sells by line:
+lager and IPA kegs, cans, hard seltzer, vodka, whiskey, tequila, margarita mix, tonic and lime juice to bars, icehouses
+and dance halls; wine, sparkling wine and spirits to liquor stores; cans and box wine to corner stores; cans and wine to
+grocers; cans, wine, tequila and margarita mix to restaurants; sparkling wine, wine, kegs and vodka to event venues;
+cans, seltzer and spirits to golf clubs. Kerrville Dance Hall slipping, Boerne Package Store lapsed, three accounts on
+last year's prices, Marble Falls Golf Club paying late, and Joe's Icehouse's ordering page suggesting the hard seltzer
+its neighbours buy (`taverns` in lib/attack.js KIND_GROUPS).
+Verified: npm test; `--names` passes for beverage, with the suggestion and Repeat last order on the phone;
+docs/review/demo-beverage-*.png looked at.
+Next: valve, fitting and fastener makers, then appliances, in order of lead count.
+
+2026-12-08 · demo · Office suppliers are the twenty-eighth trade (#200)
 Office supplies and equipment are next on the Texas list by count: 20 of the 2,247 leads on the list of 5 December
 (office equipment 10, office supplies 9, office and art supplies 1). With the twenty-seven before it, the demo is now told in its own trade to 2,019 of them. Whitfield Office
 Products (invented, Wichita Falls) sells by line: copy paper, legal pads, folders, envelopes, toner, binders and
