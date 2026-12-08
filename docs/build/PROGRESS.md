@@ -2,7 +2,22 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Construction equipment parts houses are the twenty-fifth trade (this pull request)
+2026-12-08 · demo · Apparel wholesalers are the twenty-sixth trade (this pull request)
+Apparel is next on the Texas list by count: 14 of the 2,247 leads on the list of 5 December, all under "apparel".
+With the twenty-five before it, the demo is now told in its own trade to 1,963 of them. Castellano Apparel Wholesale
+(invented, El Paso) sells by line: dresses, knit tops, jeans, leggings, cardigans, tees and caps to boutiques, clothing
+stores and dress shops; pearl snap shirts, leather belts, buckles, bandanas, jeans, caps and socks to western wear
+stores; blank tees, hoodies, polos, caps and aprons to screen printers and embroidery shops; work shirts, scrubs, aprons,
+hi-vis shirts, polos and socks to uniform shops; tees, hoodies, caps, socks and leggings to school spirit shops. Cielo
+Vista Boutique slipping, Socorro Western Wear lapsed, three accounts on last year's prices, Northeast Embroidery Co
+paying late, and Joe's Closet's ordering page suggesting the leggings its neighbours buy (`boutiques` in lib/attack.js
+KIND_GROUPS). "Santa Teresa Boutique" became Rim Road Boutique: Teresa is another sample's owner, and no sample may name
+another's people.
+Verified: npm test; `--names` passes for apparel, with the suggestion and Repeat last order on the phone;
+docs/review/demo-apparel-*.png looked at.
+Next: vehicles, in order of lead count.
+
+2026-12-08 · demo · Construction equipment parts houses are the twenty-fifth trade (#197)
 Construction equipment is next on the Texas list by count: 16 of the 2,247 leads on the list of 5 December, all under
 "construction equipment" (NAICS 423810: construction and mining equipment and parts). With the twenty-four before it,
 the demo is now told in its own trade to 1,949 of them. Holloway Equipment Parts (invented, Abilene) sells by line:

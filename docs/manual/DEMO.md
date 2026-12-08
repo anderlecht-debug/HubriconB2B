@@ -40,14 +40,15 @@ fabrication or sheet metal shop, `&trade=machinery` for a maker of machinery, pu
 `&trade=commercial` for a wholesaler of restaurant equipment and store fixtures,
 `&trade=flowers` for a flower wholesaler,
 `&trade=marine` for a marine supply house or other wholesaler of transportation equipment,
-`&trade=construction` for a construction equipment dealer or parts house:
+`&trade=construction` for a construction equipment dealer or parts house,
+`&trade=apparel` for an apparel wholesaler:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are twenty-five, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are twenty-six, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
@@ -93,9 +94,12 @@ vases, ribbon and cards to florists, flowers and sleeves to grocery floral depar
 planners and wedding venues, plants and nursery stock to garden centers), `marine` (Kessler Marine Supply:
 zincs, oil, filters, impellers, pumps and batteries to boatyards, boat repair shops and marine mechanics, paint and
 epoxy to boat builders and shipyards, oil, filters, line and safety gear to tug operators, shrimpers, marinas and
-charter captains) and `construction` (Holloway Equipment Parts: bucket teeth, cutting edges, pins, filters, hose and
+charter captains), `construction` (Holloway Equipment Parts: bucket teeth, cutting edges, pins, filters, hose and
 grease to excavation, site prep and utility contractors, filters and edges to pavers, filters, couplers, tires and
-lights to rental yards, wear parts to quarries, and parts to landscapers and county road departments). The
+lights to rental yards, wear parts to quarries, and parts to landscapers and county road departments) and `apparel`
+(Castellano Apparel Wholesale: dresses, knit tops, jeans, leggings and cardigans to boutiques, clothing stores and
+dress shops, pearl snap shirts, belts and buckles to western wear stores, blank tees, hoodies and caps to screen
+printers and embroidery shops, work shirts and scrubs to uniform shops, and tees and hoodies to school spirit shops). The
 six makers' samples say what they are ("an invented print shop", "an invented machine shop", "an invented
 equipment maker", "an invented electronics maker", "an invented chemical maker", "an invented foundry"); the
 rest are distributors. More are coming, in the order of how many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen, and

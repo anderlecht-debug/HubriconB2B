@@ -78,6 +78,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A shrimp boat fleet, last year. The new owners buy online.", how: "Calls from the dock, and texts with photos.", tool: "Boat Parts App", toolMonthly: "140", who: "Cindy" } },
   construction: { who: { business: "Pruitt Equipment & Parts", first: "Wade", city: "Odessa" },
     said: { ...SAID, lost: "A dirt contractor, last spring. The dealer started selling him parts direct.", how: "Calls from the job site, and photos of part numbers.", tool: "Parts Lookup App", toolMonthly: "190", who: "Kim" } },
+  apparel: { who: { business: "Saldivar Fashion Wholesale", first: "Monica", city: "Dallas" },
+    said: { ...SAID, lost: "A boutique chain, last year. They started buying straight from the mills.", how: "Texts with screenshots, and calls.", tool: "Line Sheet App", toolMonthly: "120", who: "Ana" } },
 };
 const STAGE = { width: 1440, height: 900 };
 
