@@ -2,7 +2,23 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · demo · Valve and fitting makers are the thirtieth trade (this pull request)
+2026-12-08 · demo · Appliance suppliers are the thirty-first trade (this pull request)
+Appliances are next on the Texas list by count: 13 of the 2,247 leads on the list of 5 December, all under
+"appliances" (NAICS 423620: household appliance wholesalers). With the thirty before it, the demo is now told in its own
+trade to 2,065 of them. Lindgren Appliance Supply (invented, Amarillo) sells by line: ranges, refrigerators,
+dishwashers, range hoods, drip pans, coil burners, bake elements, water filters and door gaskets to apartment
+communities, property managers and student housing; ranges, refrigerators, dishwashers, microwaves, hoods and dryer vent
+kits to builders and remodelers; belts, igniters, elements, gaskets, pumps, ice makers, filters and hoses to repair
+shops; appliances, hoses and vent kits to appliance stores; washers, dryers, belts, pumps, hoses and vent kits to
+laundromats. Soncy Road Apartments slipping, Pampa Appliance Repair lapsed, three accounts on last year's prices,
+Dalhart Remodeling paying late, and Joe's Rent Houses' ordering page suggesting the drip pans its neighbours buy (the
+`apartments` group already in lib/attack.js KIND_GROUPS). "Joe's Rentals" became Joe's Rent Houses and MAKE_READY became
+UNIT_TURN: the furnishings sample has the one and another trade declares the other.
+Verified: npm test; `--names` passes for appliances, with the suggestion and Repeat last order on the phone;
+docs/review/demo-appliances-*.png looked at.
+Next: metal building products, then professional equipment, in order of lead count.
+
+2026-12-08 · demo · Valve and fitting makers are the thirtieth trade (#202)
 Valve, fitting and fastener makers are next on the Texas list by count: 16 of the 2,247 leads on the list of 5
 December (industrial valves 9, pipe fittings 4, bolts and fasteners 3). With the twenty-nine before it, the demo is now told in its own trade to 2,052 of them. Rasmussen
 Valve & Fitting (invented, Victoria) sells by line: ball, gate and check valves, weld neck flanges, studs, nuts, gaskets,
