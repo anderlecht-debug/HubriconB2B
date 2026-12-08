@@ -26,21 +26,22 @@ says whose sample it is ("Halvorsen Industrial Supply's sample screens, in their
 plain hubricon.com/demo, add the trade to the address: `&trade=industrial` for an industrial
 supplier, `&trade=building` for a lumber, building materials, roofing, hardware, plumbing or HVAC
 supplier, `&trade=janitorial` for a janitorial, cleaning chemicals or restaurant equipment supplier,
-`&trade=metals` for a steel or metals supplier:
+`&trade=metals` for a steel or metals supplier, `&trade=packaging` for a paper and packaging supplier:
 
 ```
 hubricon.com/demo?for=Ridgeway Industrial Co.&first=Mike&city=Pasadena&trade=industrial
 ```
 
 Without a trade, or for a trade that has no sample yet, it is Henderson Supply's food sample.
-Today there are five, each invented like Henderson: `food` (Henderson Supply), `industrial`
+Today there are six, each invented like Henderson: `food` (Henderson Supply), `industrial`
 (Halvorsen Industrial Supply: bearings, hose and welding wire to fabricators and machine shops),
 `building` (Whitcombe Building Supply: lumber, drywall, fasteners, plumbing and roofing to builders,
 remodelers and roofers), `janitorial` (Pemberton Janitorial Supply: paper, liners, chemicals and
-mops to cleaning crews, schools, hotels and apartment complexes) and `metals` (Ostrander Metals: steel
-bar, tube, plate and sheet, aluminum and stainless to fabricators, welding shops and trailer builders).
-More are coming, in the order of how
-many leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen.
+mops to cleaning crews, schools, hotels and apartment complexes), `metals` (Ostrander Metals: steel
+bar, tube, plate and sheet, aluminum and stainless to fabricators, welding shops and trailer builders)
+and `packaging` (Thibodeaux Paper & Packaging: boxes, stretch film, tape and foodservice disposables to
+warehouses, fulfillment centers, bakeries and restaurants). More are coming, in the order of how many
+leads each trade has. `docs/review/demo-<trade>-*.png` shows each screen by screen.
 
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and
 **Open the presenter**. Those links bring the Meet's name and city, the figures from the file
