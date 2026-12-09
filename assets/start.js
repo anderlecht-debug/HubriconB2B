@@ -434,7 +434,7 @@ async function forgetReading() { try { await idbDo("readwrite", (s) => s.delete(
 
 // A distributor's invoice export, carried into setup so it is dropped once (lib/carry.js). Written when the card is
 // saved: the rows this page read, put back on their own lines as CSV, in place of the reading they came from. The
-// owner app sends it when the owner presses "Set up my tree", and the line under that button tells them so. It names
+// owner app sends it when the owner presses "Set up Hubris", and the line under that button tells them so. It names
 // the sitting it was made for, and keeps the reading's own clock: it is deleted a day after the reading was kept,
 // so what the page says of the reading (a day) is true of its rows however they are held.
 async function carryExport(sitting, session) {
@@ -728,25 +728,19 @@ const afterPayment = (() => {
     show("paid");
     $("paid-files").hidden = false;
     if (route === "tree") {
-      // a distributor: setup is the owner app's three panels (01 sales, 02 bank, 03 rules), so this
-      // page leads there and asks for no file here; an export this browser read goes with them (carryExport, below)
+      // a distributor: lib/paid.js says how this screen goes
       $("paid-head").textContent = start.HEADLINES.paidTree;
-      setLine("paid-line-1", answer.charged === false ? "Nothing was charged. Your card is charged once $1,000 is proven on your own numbers." : start.PAID_LINE);
+      const paid = await import("/lib/paid.js").catch(() => null);
+      setLine("paid-line-1", answer.charged === false ? "Nothing was charged. Your card is charged once $1,000 is proven on your own numbers." : paid?.dated(savedAt) ?? start.PAID_LINE);
       setLine("paid-line-2", "");
+      if (paid) { $("paid-builds").innerHTML = paid.buildsHtml(); $("paid-builds").hidden = false; }
       for (const id of ["paid-upload", "paid-amazon", "paid-open", "paid-next"]) $(id).hidden = true;
-      // on the Meet: straight into setup, with the sitting the server gave for this card page (lib/sitting.js), kept
-      // in this browser for the owner app to find. Only for a card page this browser opened itself. Without one (a
-      // visit hours later) the app asks for their email and sends the sign-in link, and the line says so.
       const given = own && typeof answer.sitting === "string" && /^[A-Za-z0-9_-]{60,600}$/.test(answer.sitting) ? answer.sitting : null;
       const sitting = given && seat(given) ? given : null;
       $("paid-app-line").hidden = Boolean(sitting);
-      // Stripe's own message can make the business a moment before this page asks, its note not yet written, and
-      // the answer then carries no sitting: in the minutes after the card is saved, it is asked once more
       const askingAgain = own && !given && !again && answer.waiting === true && Date.now() - savedAt < 5 * 60 * 1000;
       if (askingAgain) setTimeout(() => checkPayment(id, "paid", { again: true }), 1500);
-      $("paid-where").textContent = "Your tree stays at hubricon.com/app. Sign in there with the email you gave at checkout.";
-      // the export they read here goes with them into setup, and the line says so before the button is there to press.
-      // With no sitting, and none still being asked for, nothing can be carried, so nothing of the reading is kept either.
+      $("paid-where").textContent = "Hubris stays at hubricon.com/app. Sign in there with the email you gave at checkout.";
       const carry = sitting ? await carryExport(sitting, id) : null;
       if (!sitting && !askingAgain) { await forgetCarry(); await forgetReading(); }
       setLine("paid-carry", carrySaid(carry));

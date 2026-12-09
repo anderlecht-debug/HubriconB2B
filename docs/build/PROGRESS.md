@@ -2,6 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-09 · after paying · The paid screen names the outcome, its dates and what Hubris builds (this pull request)
+The first screen of the path after paying graded 3 on every score: the headline and button said "tree", which means
+nothing to a distributor's owner, the line under the button was hard to read, the right half was empty and nothing said
+which steps were needed. A distributor's paid screen now reads "You're in. Let's build your ordering pages." with one
+button, "Set up Hubris". Under the headline, the first month with its dates, from the day the card was saved: "$1,000 paid
+on December 9, 2026. What Hubris sends out by January 8, 2027 decides your first month: if it doesn't make you $1,000,
+your $1,000 comes back, by February 22, 2027 at the latest." (the terms of SPEC section 0.6, days 30 and 75, unchanged).
+The line under the button: "invoices.csv goes with you: pressing the button sends its 7,195 lines to your account, so
+step 1 is done for you." Steps 02 and 03 say Optional, and "Only step 1 is needed to start." Beside them, "What Hubris
+builds from your invoices", the demo's five in its words (lib/demo.js BUILT). The dated line and the five come from
+lib/paid.js, fetched only once the card is saved, so /start's first screen stays inside its budget (639,617 of 640,000
+bytes; the paid branch's notes moved into lib/paid.js to make room).
+Verified: npm test (1,193 pass), the budget check, node scripts/close-walk.mjs (22 of 22 steps).
+Next: setup in the owner app (01 sales, 02 bank, 03 rules), the first open, Today and Settings, graded together.
+
 2026-12-09 · site · /offer redrawn, graded 4 of 5 or better on all seven scores (this pull request)
 By best judgment on Hagen's instruction (SPEC.md section 0.8, dated 2026-12-09, his to reverse). The price and the
 terms are unchanged; only how they are shown. The headline is the deal, "Orders taken. Accounts kept. $1,000 a month.",
