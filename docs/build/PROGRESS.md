@@ -22,6 +22,75 @@ Verified: npm test, the demo tests (lib/demo.test.mjs pins each screen's words, 
 lib/calls.js and lib/forest.js, and that nothing on it is said to have landed), the last fresh grader's table.
 Next: setup (the owner app's first screen after paying), then the demo's close slide showing it.
 
+2026-12-09 · after paying · The paid screen names the outcome, its dates and what Hubris builds (this pull request)
+The first screen of the path after paying graded 3 on every score: the headline and button said "tree", which means
+nothing to a distributor's owner, the line under the button was hard to read, the right half was empty and nothing said
+which steps were needed. A distributor's paid screen now reads "You're in. Let's build your ordering pages." with one
+button, "Set up Hubris". Under the headline, the first month with its dates, from the day the card was saved: "$1,000 paid
+on December 9, 2026. What Hubris sends out by January 8, 2027 decides your first month: if it doesn't make you $1,000,
+your $1,000 comes back, by February 22, 2027 at the latest." (the terms of SPEC section 0.6, days 30 and 75, unchanged).
+The line under the button: "invoices.csv goes with you: pressing the button sends its 7,195 lines to your account, so
+step 1 is done for you." Steps 02 and 03 say Optional, and "Only step 1 is needed to start." Beside them, "What Hubris
+builds from your invoices", the demo's five in its words (lib/demo.js BUILT). The dated line and the five come from
+lib/paid.js, fetched only once the card is saved, so /start's first screen stays inside its budget (639,617 of 640,000
+bytes; the paid branch's notes moved into lib/paid.js to make room).
+Verified: npm test (1,193 pass), the budget check, node scripts/close-walk.mjs (22 of 22 steps).
+Next: setup in the owner app (01 sales, 02 bank, 03 rules), the first open, Today and Settings, graded together.
+
+2026-12-09 · site · /offer redrawn, graded 4 of 5 or better on all seven scores (this pull request)
+By best judgment on Hagen's instruction (SPEC.md section 0.8, dated 2026-12-09, his to reverse). The price and the
+terms are unchanged; only how they are shown. The headline is the deal, "Orders taken. Accounts kept. $1,000 a month.",
+with the promise under it, the main button, "Book a Meet" as a quiet link, and what the next page asks and gives ("Next:
+drop in your invoice export and see who's slipping. No charge."). Beside it, Henderson Supply's ordering page on a
+customer's phone, labelled "An invented example". Then Included, the five things Hubris builds by their titles in
+lib/demo.js with one line each; the blue band "Your first 30 days decide it." with today, days 1 to 30 and the two
+outcomes side by side; and the close, whose links point at where each promise is written (the terms, your data, check
+our work). The old page and its build code moved to archive/. The drawn phone screen is counted out of the 180 words
+like the other drawn screens; the page reads 179.
+Verified: npm test (1,193 pass); fresh graders on screenshots at 1440 and 390 wide: round 3 had Converts at 3, round 4
+scored 4 on all seven. Round 5 took two of its small suggestions (a chat icon for Your AI, "Then $1,000 a month from that
+day" so month one doesn't read as charged twice), checked by eye.
+Next: the demo, then how-it-works and the rest. Toward 5 here, for later: one card style for Included and the close, and
+the band's headline centred on a phone.
+
+2026-12-09 · site · /book books with no file, and its no-file screens graded 4 of 5 or better (this pull request)
+Hagen's bar from 2026-12-08 adds a seventh score, Converts: if the best-converting founders would not ship it, it is not
+a 4. By best judgment on his instruction (SPEC.md section 14.3, amended 2026-12-08, his to reverse), the invoice export
+on /book is optional: the best booking pages ask for nothing before the time, and an owner whose export sits on another
+computer was being turned away. A booking needs the time, a first name, the business and an email; the rest sits under
+"More about you". With no file, Hagen's push says so, the call runs on the sample of their trade, and the booked screen
+asks for the file before what happens next: on a computer a drop box with a solid "Add my invoice file", the labelled
+example of what it turns into, and where to find the export; on a phone which file it is, a solid "Email yourself the
+upload link", where to find it, then "Or add it from this phone". A file dropped there goes onto that Meet by its own
+token. Hagen's card on that screen says what the file changes and leads back to it; nothing else sends the visitor away.
+Verified: npm test (1,193 pass); fresh graders on screenshots at 1440 and 390 wide, every one of the seven scores 4 or
+above: booked with no file (4.0 desktop, 4.0 phone) and then with a file added (4.3, 4.2). The added-state screenshots
+read a file renamed and rescaled from the sample, so a grader can't take the reading for the example's own figures.
+Next: the demo, then /offer, how-it-works and the rest. Toward 5 here, for later: Hagen's photo in place of the "HS"
+badge if he wants his face on it (the founder stays off camera until he says so), a reason line under each account of
+the labelled example, and the drop box's help beside it on a computer.
+
+2026-12-08 · home page · Every cell at 4: the hero beside the page Hubricon builds, the owner's morning shown, and what happens after yes (this pull request)
+A prospect at a $50M distributor said the site didn't make sense. Graded by fresh screenshot graders on seven scores
+(Modern, Clarity, Layout, Polish, Phone, Task flow and Converts: would the best-converting founders do it this way),
+the home page went from Clarity 3 and Converts 3 to 4 on every score at both widths, in four rounds:
+- The hero is split: the pitch, the promise, the two buttons and a line saying what "See my numbers" does on the
+  left; Henderson Supply's ordering page on a customer's phone on the right (lib/order_page.js on the sample's own
+  last order, inert, labelled An invented example).
+- "Your morning, once it's built." shows the owner's first screen of the day beside its lines: the greeting and the
+  first move of each kind waiting for a yes, its note in the owner's name, as /app draws it on the same sample
+  (lib/owner_page.js waitingMoves; SPEC 14.1 item 3, amended and dated). Hubris is named as Hubricon's software
+  where it first appears.
+- A new band, "After you say yes." (SPEC 14.1 item 3b, CLAUDE.md and BRAND.md): three steps (pay and add the export,
+  Hubris drafts each move for a yes or a skip, each move graded with the promise), the days and dollars
+  data/offer.json's, then the button and the price line.
+- The tree says what it draws ("Each branch is a customer, with what it bought in the last year in blue. The roots
+  are the files and tools the business runs on."), its stops speak plainly, the button follows it, the desktop
+  names six accounts so no two banners touch, and on a phone the stops are chips above it.
+- The sections sit one even step apart, and on a phone a section's lines read from the left.
+Verified: npm test (all pass), screenshots at 1440 and 390 graded by a fresh grader each round.
+Not done (toward 5): the price shown in the hero, the tree's stops above it on desktop, step 3's promise said once.
+
 2026-12-08 · see my numbers · The total from your own file says what it is for (this pull request)
 On /start, the sample's total already read "to win back, found in the invoices of Henderson Supply, an invented
 distributor", but a dropped file's total read only "found in the file you just dropped". A grader scoring how the page

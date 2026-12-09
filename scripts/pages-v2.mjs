@@ -13,6 +13,9 @@ import * as V from "./visuals.mjs";
 import { CALL, houseVisual } from "./site-blocks.mjs";
 import { firstMoves } from "../lib/start.js";
 import { drawTapestry, treeList } from "../lib/tree.js";
+import { orderScreen } from "../lib/order_page.js";
+import { waitingMoves } from "../lib/owner_page.js";
+import { BUILT } from "../lib/demo.js";
 import { importInvoices } from "../lib/importer.js";
 import { foundModel } from "../lib/found.js";
 import { PREFIX as HENDERSON, build as buildHenderson } from "./fixtures/henderson/make.mjs";
@@ -201,10 +204,16 @@ export function refereeCalls(ex = json("data/referee-example.json")) {
 export const HOME = {
   pitch: "We build the system that takes your orders and keeps your accounts.",
   morningHead: "Your morning, once it's built.",
-  morningLine: "Hubris works like an engineer deployed inside your business. It builds the page your customers reorder from, writes to the accounts going quiet, and keeps your prices current, all in your name.",
+  morningLine: "Hubris, Hubricon's software, works like an engineer deployed inside your business. It builds the page your customers reorder from, writes to the accounts going quiet, and keeps your prices current, all in your name.",
   book: { label: "Book a Meet", href: "/book" },
+  // what the main button does, said under it, so it is never a mystery click
+  what: "<b>See my numbers</b> reads your invoice export in your browser and shows, in seconds, which accounts are slipping and what each is worth a year. No file at hand? It runs on a sample too.",
   treeHead: "Every customer, one branch.",
-  treeLine: "A distributor's accounts, read from its invoices. Tap a stop.",
+  // the key: what a branch, its blue figure and the roots are, so no figure on the drawing is left to guess
+  treeLine: "Each branch is a customer, with what it bought in the last year in blue. The roots are the files and tools the business runs on. Tap a stop.",
+  treeCta: "Your own accounts, drawn like this from your invoice export.",
+  afterHead: "After you say yes.",
+  afterLine: "Three steps, from the day you pay.",
 };
 /** The headline as text (the close and the page's title) and as HTML: plain ink, since it names no money. */
 export const pitchText = () => HOME.pitch;
@@ -218,11 +227,13 @@ export const promise = (offer = json("data/offer.json")) =>
 // screen is the frame it is shown in on a 1120px laptop (the page's measure less its gutters and the
 // frame's border), so every name and figure is sized for the screen; assets/home-tree.js redraws it for
 // the frame it finds
-export const TREE = { width: 1200, height: 820, screen: 1054 };
+export const TREE = { width: 1200, height: 820, screen: 1054, most: 6 };
 const MONTH_DAY = (iso) => `${MON[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
-// what a tool still paid for does, in the plain words the stop uses (scripts/fixtures/henderson/make.mjs tools)
+// what a tool still paid for does, and what in Hubricon does the same job, in the plain words the stop uses
+// (scripts/fixtures/henderson/make.mjs tools)
 const DOES = { "buyer ordering": "the app its buyers order through", "payment reminders": "its payment reminders" };
+const SAME = { "buyer ordering": "The ordering page Hubricon builds does the same job", "payment reminders": "The reminders Hubris writes do the same job" };
 /**
  * The tour's stops, each a sentence read from the tree itself: the whole tree, a slipping branch, a
  * stitched-back one and a grey root (section 14.1, and section 10.2's Henderson rows). Throws if the
@@ -242,8 +253,8 @@ export function homeTour(demo = json("assets/demo-henderson.json"), tools = hend
   return [
     { stop: "", k: "The whole tree", line: `${t.business}: ${t.accounts.length} accounts, read from its invoices.` },
     { stop: slip.name, k: "Slipping", line: `${slip.name} orders every ${slip.gap} days. Its last order came ${daysBetween(slip.last, t.asOf)} days ago.` },
-    { stop: back.name, k: "Won back", line: `${back.name} stopped for ${word(Math.round(daysBetween(before, back.back) / 7))} weeks, and has ordered again since ${MONTH_DAY(back.back)}. The blue stitch marks it.` },
-    { stop: "grey", k: "Still paid for", line: `${tool.name}, ${DOES[tool.does]}: ${usd(grey.monthly)} a month, paid outside the tree. Its root stays grey.` },
+    { stop: back.name, k: "Won back", line: `${back.name} stopped for ${word(Math.round(daysBetween(before, back.back) / 7))} weeks, and has ordered again since ${MONTH_DAY(back.back)}. Its branch is marked in blue.` },
+    { stop: "grey", k: "Still paid for", line: `${tool.name}, ${DOES[tool.does]}, costs ${usd(grey.monthly)} a month. ${SAME[tool.does]}, so it is drawn in grey.` },
   ];
 }
 /** Henderson's tools, from its made-up setup file. */
@@ -261,7 +272,7 @@ export function homeTree(demo = json("assets/demo-henderson.json")) {
       <h2 id="tree-h">${esc(HOME.treeHead)}</h2>
       <p class="lede">${esc(HOME.treeLine)}</p>
     </div>
-    <figure class="ht" data-home-tree data-w="${TREE.width}" data-h="${TREE.height}" data-screen="${TREE.screen}">
+    <figure class="ht" data-home-tree data-w="${TREE.width}" data-h="${TREE.height}" data-screen="${TREE.screen}" data-most="${TREE.most}">
       <div class="ht-frame">
         <div class="ht-svg" data-ht-svg aria-live="polite">${drawTapestry(t, { level: "far", ...TREE })}</div>
         ${treeList(t)}
@@ -271,6 +282,7 @@ export function homeTree(demo = json("assets/demo-henderson.json")) {
         <li><button type="button" class="ht-stop" data-stop="${esc(s.stop)}" aria-pressed="${i === 0}"><span class="mono-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${esc(s.k)}</button><p>${esc(s.line)}</p></li>`).join("")}
       </ol>
     </figure>
+    <p class="ht-cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="tree">${esc(CALL.label)} ${arrow}</a><span>${esc(HOME.treeCta)}</span></p>
   </div>
 </section>`;
 }
@@ -298,12 +310,71 @@ export function homeMorning(demo = json("assets/demo-henderson.json")) {
       <h2 id="morning-h">${esc(HOME.morningHead)}</h2>
       <p class="lede">${esc(HOME.morningLine)}</p>
     </div>
-    <ol class="hm-day">${lines.map((l) => `
-      <li>${esc(l)}</li>`).join("")}
-    </ol>
-    <p class="hm-foot"><span class="label label-box">An invented example</span> Henderson Supply&#39;s morning, from its made-up files.</p>
+    <div class="hm-body">
+      ${homeToday(demo)}
+      <div class="hm-lines">
+        <ol class="hm-day">${lines.map((l) => `
+          <li>${esc(l)}</li>`).join("")}
+        </ol>
+        <p class="hm-foot"><span class="label label-box">An invented example</span> Henderson Supply&#39;s morning, from its made-up files.</p>
+      </div>
+    </div>
   </div>
 </section>`;
+}
+
+/**
+ * After you say yes: the three steps a client takes, each as /start's card and the terms say them, the days and
+ * dollars data/offer.json's, then the button and the price line every close carries.
+ */
+export function homeAfter(offer = json("data/offer.json")) {
+  const usd = (v) => `$${n(v)}`;
+  const steps = stepCards([
+    { glyph: "card", time: "The day you start", t: "Pay, and add your invoice export.", html: "Your accounts open as a tree, and your customers&#39; ordering page is ready the first time you sign in." },
+    { glyph: "users", time: "From then on", t: "Hubris drafts each move.", html: "The note to a slipping account, the price to raise. You approve or skip each one." },
+    { glyph: "seal", time: `Graded at ${offer.money_back_days} days`, t: "Each move is graded on your own numbers.", html: esc(`If our first ${offer.money_back_days} days don't make you ${usd(offer.proven_to_charge_usd)}, you get your ${usd(offer.monthly_fee_usd)} back.`) },
+  ]);
+  return `
+<section class="vsec home-after" id="after" aria-labelledby="after-h">
+  <div class="wrap">
+    <div class="vhead">
+      <h2 id="after-h">${esc(HOME.afterHead)}</h2>
+      <p class="lede">${esc(HOME.afterLine)}</p>
+    </div>
+    ${steps}
+    <p class="ha-cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="after">${esc(CALL.label)} <span class="arrow" aria-hidden="true">→</span></a><span class="cta-note">${priceLine(offer)}</span></p>
+  </div>
+</section>`;
+}
+
+/**
+ * The owner's first screen of the day, on Henderson's sample (assets/demo-henderson.json, as /app draws it with
+ * lib/owner_page.js): the greeting, the line, and the first move of each kind that waits for a yes, with its note in
+ * the owner's name. Inert, and its headings are plain boxes, so the home page keeps one h1 and no form.
+ */
+export function homeToday(demo = json("assets/demo-henderson.json")) {
+  const waiting = (demo.calls?.coming ?? []).filter((m) => m.needsYes);
+  const pick = [waiting.find((m) => m.side === "attack"), waiting.find((m) => m.side === "defense")].filter(Boolean);
+  if (pick.length < 2) throw new Error("the home page's morning screen: the sample needs a waiting move of each kind");
+  const screen = (`<p class="ow-greeting">${esc(demo.greeting)}</p><p class="ow-line">${esc(demo.line)}</p>` + waitingMoves({ coming: pick }))
+    .replace(/<(\/?)section\b/g, "<$1div").replace(/\s(?:id|aria-labelledby)="[^"]*"/g, "");
+  return `<figure class="hm-today"><div class="hm-screen" inert><p class="hm-bar"><span class="hm-dot"></span><span class="hm-dot"></span><span class="hm-dot"></span><span>Today · ${esc(demo.business)}</span></p><div class="hm-app">${screen}</div></div>`
+    + `<figcaption><span class="label label-box">An invented example</span> The owner&#39;s first screen of the day, with the moves that wait for a yes.</figcaption></figure>`;
+}
+
+/**
+ * The hero's picture: Henderson Supply's ordering page as its customers see it on a phone (lib/order_page.js on the
+ * sample's own last order, assets/demo-henderson.json), the thing Hubricon builds, labelled an invented example. It is
+ * inert, and its headings and landmarks are plain boxes here, so the home page keeps one h1 and one main.
+ */
+export function homePhone(demo = json("assets/demo-henderson.json"), { caption = "Henderson Supply&#39;s ordering page, on a customer&#39;s phone." } = {}) {
+  const order = demo.demo?.order;
+  if (!order) throw new Error("the home page's phone: assets/demo-henderson.json has no ordering page");
+  const page = orderScreen(order, { items: {} }, { rows: 3 })
+    .replace(/<(\/?)(h1|h2|main|header|footer|section)\b/g, (_, slash, tag) => `<${slash}${tag === "h1" || tag === "h2" ? "p" : "div"}`)
+    .replace(/\s(?:id|aria-labelledby)="[^"]*"/g, "");
+  return `<figure class="dm-phone home-phone"><div class="dm-phone-body"><div class="dm-phone-screen"><div class="or" inert>${page}</div></div></div>`
+    + `<figcaption><span class="label label-box">An invented example</span>${caption ? ` ${caption}` : ""}</figcaption></figure>`;
 }
 
 /** What an owner can hand over, from data/inputs.json: an engine export only if the engine has its parsers. */
@@ -323,14 +394,20 @@ export function homeBlocks() {
     blocks: {
       "home-hero": `
 <div class="wrap home-head">
-  <h1 id="headline">${pitchHtml()}</h1>
-  <p class="lede">${esc(promise(offer))}</p>
-  <div class="cta home-cta">
-    <a class="btn btn-lg" href="${CALL.href}" data-cta="hero">${esc(CALL.label)} ${arrow}</a>
-    <a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a>
+  <div class="home-copy">
+    <h1 id="headline">${pitchHtml()}</h1>
+    <p class="lede">${esc(promise(offer))}</p>
+    <div class="cta home-cta">
+      <a class="btn btn-lg" href="${CALL.href}" data-cta="hero">${esc(CALL.label)} ${arrow}</a>
+      <a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a>
+    </div>
+    <p class="home-what">${HOME.what}</p>
+    <p class="home-who"><span class="home-face" aria-hidden="true">HS</span><span><b>Hagen Simmons</b>, founder · Dallas, Texas. Your Meet is with him.</span></p>
   </div>
+  ${homePhone()}
 </div>`,
       "home-morning": homeMorning(),
+      "home-after": homeAfter(offer),
       "home-tree": homeTree(),
       "home-close": V.fullbleedClose({ id: "close", title: esc(pitchText()), button: { label: CALL.label, href: CALL.href, cta: "close" }, note: priceLine(offer) }),
       "home-dock": V.dock({ label: CALL.label, href: CALL.href }),
@@ -530,48 +607,69 @@ export function caseBlocks() {
 }
 
 /* ---------------------------------------------------------------------- /offer ---- */
-// /offer, cut to its value stack on 2026-11-30 (the founder: "There's still so many words that people
-// don't want to read"): one call beside the price, four lines of what it buys, the first moves, your part,
-// where it is written down, and the close.
-export const BUYS = [
-  "Every call checked by the founder",
-  "Each move, ours or yours, in dollars first",
-  "Each one checked on your own numbers",
-  "Export your Record free, any day",
-];
-/** One call of the invented shop, start to check: the raise, what we said before, what it made after. */
-export function callCard({ ex = json("data/referee-example.json"), fig = "" } = {}) {
-  const pm = ex.price_move, R = refereeCalls(ex);
-  const c = R.rows.find((r) => r.call === `${pm.job}, ${usd(pm.from)} to ${usd(pm.to)}`);
-  if (!c || c.range.join() !== pm.range.join()) throw new Error("referee example: the price move is not one of its calls");
-  return V.frame({ url: "hubricon.com/app", label: ex.label, fig,
-    screen: { kind: "ledger", title: `${pm.job} · ${usd(pm.from)} → ${usd(pm.to)}`,
-      figure: { value: rangeText(pm.range), money: true, k: "a month, in writing before" },
-      lines: [{ glyph: c.hit ? "check" : "cross", mark: c.hit ? "hit" : "miss", what: `It made, on ${c.basis}`, eff: `+${usd(c.graded)}`, money: true }],
-      caption: [c.hit ? "In its range," : "Outside its range,", "checked on your own numbers."] } });
+// /offer, rebuilt on 2026-12-09 for the offer as it stands (docs/build/SPEC.md sections 0.6 and 0.7): the outcome and
+// the price beside the ordering page Hubris builds (the home page's phone, on Henderson's sample, labelled), the five
+// things it builds in one row (lib/demo.js BUILT's titles, each in one short line), the money back on the page's one
+// blue band (its first stop says your part, its third the month once proven), and the close with the promise under its
+// button and the three places it is written. What the main button does is said under it, so it is never a mystery click. Its days and dollars are
+// data/offer.json's; its own words stay under 180 (the founder, 2026-11-30: "so many words that people don't want
+// to read"). The v4 page, the referee's call card and its four lines, is in archive/.
+export const OFFER_STACK = {
+  foundation: { glyph: "cart", line: "Customers reorder in two taps." },
+  attack: { glyph: "users", line: "Slipping accounts hear from you in time." },
+  defense: { glyph: "receipt", line: "Current prices, late invoices chased." },
+  proof: { glyph: "seal", line: "What each note and price earned you." },
+  ai: { glyph: "chat", line: "Ask Claude or ChatGPT about your accounts." },
+};
+/** What $1,000 a month builds: each piece of lib/demo.js BUILT by its title, with one short line of what it does. */
+/** Under the main button: what the next page asks for and gives back (/start reads the file in the browser). */
+/** Where each promise is written down, under the close's button. */
+export const OFFER_WRITTEN = [{ label: "The terms", href: "/terms#card-plan" }, { label: "Your data", href: "/your-data" }, { label: "Check our work", href: "/verify" }];
+export const OFFER_NEXT = "Next: drop in your invoice export and see who's slipping. No charge.";
+export function offerStack() {
+  return `<figure class="ostack" data-v-play><p class="ostack-k mono">Included</p><ol>${BUILT.map((b, i) => {
+    const s = OFFER_STACK[b.key];
+    if (!s) throw new Error(`/offer: no line for ${b.key}`);
+    return `
+  <li style="--i:${i}">${V.gtile(s.glyph, { tone: "paper", size: "m" })}<span class="ostack-t"><b>${esc(b.title)}</b><span>${esc(s.line)}</span></span></li>`;
+  }).join("")}
+</ol></figure>`;
+}
+/** The money back, as the terms say it (SPEC 0.6): paid today, the moves of the first days go out and are each
+    checked on the client's invoices; then one of two outcomes, side by side: once the amount is proven the month stands
+    and it is monthly from that day (never before the last day of the window), and if not, it all comes back by the
+    last day. */
+export function offerBack(offer = json("data/offer.json")) {
+  const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
+  const stop = (k, t, cls = "") => `
+      <li${cls ? ` class="${cls}"` : ""} data-v-play><span class="mono">${esc(k)}</span><b>${esc(t)}</b></li>`;
+  return `
+<section class="fullbleed" id="back">
+  ${V.wavesSVG({ w: 1440, h: 760, bands: 10, seed: 23, tilt: 0.1 })}
+  <div class="wrap fb-grid">
+    <div class="fb-head" data-v-play>
+      <h2>Your first ${offer.money_back_days} days decide it.</h2>
+    </div>
+    <ol class="fb-time">${stop("Today", `You pay ${fee} and send your invoices.`)}${stop(`Days 1 to ${offer.money_back_days}`, "Notes and new prices go out, each checked on your invoices.")}${stop(`If ${proven} is proven`, `Then ${fee} a month from that day, never before day ${offer.money_back_days}.`, "is-fork")}${stop(`If not, by day ${offer.money_back_last_day}`, `Short of ${proven}? It all comes back, automatically.`, "is-fork is-lead")}
+    </ol>
+  </div>
+</section>`;
 }
 export function offerBlocks() {
   const offer = json("data/offer.json");
   return {
-    "offer-record": callCard({ fig: "Fig. 01" }),
-    "offer-buys": `<div class="worklist buys" data-v-play>
-  <div class="wl-head"><span>No.</span><span>What it buys</span></div>
-  <ol>${BUYS.map((t, i) => `
-    <li style="--i:${i}"><span class="mono-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div><p class="wl-t">${esc(t)}</p></div></li>`).join("")}
-  </ol>
-</div>`,
-    "offer-first": V.fullbleed({ id: "first", eyebrow: "The first moves", title: "We start where checks come fastest.", cards: [
-      { glyph: "receipt", title: "What you charge", sub: "Checked on 4–8 weeks of invoices.", href: CALL.href, go: "Start here" },
-      { glyph: "card", title: "What you pay", sub: "Checked on your next statement.", href: CALL.href, go: "Start here" },
-    ] }),
-    "offer-part": stepCards([
-      { glyph: "file", time: "Each week", t: "Send your invoices." },
-      { glyph: "check", time: "Each call", t: "Say yes or no." },
-      { glyph: "seal", time: "After", t: "Read your Record." },
-      // the connector, in the present tense since task 13 (docs/mcp/PLAN.md, "What can be said, and when")
-      { glyph: "terminal", time: "Optional", t: "Ask from ChatGPT or Claude." },
-    ]),
-    "offer-close": closeBlock("offer-close"),
+    // the outcome the home page's pitch names, the price, the promise and the two ways forward, all from data
+    "offer-hero": `
+      <span class="label">The offer</span>
+      <h1 id="offer-h">Orders taken. Accounts kept. <span class="then">${usd(offer.monthly_fee_usd)} a month.</span></h1>
+      <p class="offer-promise">${esc(promise(offer))}</p>
+      <div class="cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="offer">${esc(CALL.label)} ${arrow}</a><span class="cta-or">or</span><a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a></div>
+      <p class="offer-next">${OFFER_NEXT}</p>`,
+    "offer-phone": homePhone(undefined, { caption: "" }),
+    "offer-stack": offerStack(),
+    "offer-back": offerBack(offer),
+    // the promise beside the button that acts on it, and the three places it is written down
+    "offer-close": V.closeCard({ title: "See your numbers first.", button: { label: CALL.label, href: CALL.href, cta: "offer-close" }, ghost: HOME.book, note: esc(promise(offer)), links: OFFER_WRITTEN }),
   };
 }
 

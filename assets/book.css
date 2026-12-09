@@ -31,9 +31,15 @@
 .bk-facts svg { width: 20px; height: 20px; color: var(--ink-3); flex: none; }
 .bk-agenda { padding-top: var(--s-5); border-top: 1px solid var(--rule); }
 .bk-lede { margin: 0; font-size: var(--t-18); line-height: 1.5; color: var(--ink-2); }
+/* the optional questions, one fold under the three that book */
+.bk-extra > summary i { font-style: normal; font-weight: var(--regular); color: var(--ink-3); margin-right: auto; }
+.bk-extra > .bk-fields { padding: var(--s-2) 0 var(--s-4); }
+/* the booking card's risk line: two facts on one line beside the button; the bar's two lines carry no dot */
+.bk-sum .bk-risk-3 { display: none; }
 /* before a file: what the step shows once one is read, on Henderson Supply's made-up invoices, labelled first and
    drawn as a stand-in (a dashed edge), so it never reads as the visitor's own */
 .bk-show { display: grid; gap: var(--s-4); }
+.bk-show:not(:has(.bk-found:not([hidden]))) { display: none; }
 .bk-eg { display: grid; gap: var(--s-3); padding: var(--s-5); background: var(--paper-2); border: 0; border-radius: 12px; }
 .bk-eg-what { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
 .bk-eg-total { margin: 0; font: var(--regular) var(--t-18) / 1.4 var(--font); color: var(--ink-2); }
@@ -66,7 +72,7 @@
 .bk-sum-list dd .money { font-weight: var(--strong); }
 .bk-sum-go { width: 100%; white-space: normal; text-align: center; line-height: 1.3; padding-block: var(--s-3); }
 /* a button with something still missing reads as waiting, and a press says what */
-.btn.is-wait, .btn.is-wait:hover { background: var(--paper-2); color: var(--ink-3); box-shadow: inset 0 0 0 1px var(--rule-2); border: 0; cursor: pointer; }
+/* a button with something still missing stays a live button: a press goes to the first thing missing */
 .bk-left, .bk-sum-left { margin: 0; font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); }
 .bk-left:empty, .bk-sum-left:empty { display: none; }
 /* the summary is the phone's bar and the desktop's column; between the two the form's own button says the same */
@@ -107,8 +113,85 @@
 .bk-slot:has(input:checked) small { color: color-mix(in srgb, var(--paper) 78%, transparent); }
 .bk-day:has(input:focus-visible), .bk-slot:has(input:focus-visible), .bk-check:has(input:focus-visible) .bk-box { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+/* a label that runs to two lines leaves the inputs in its row level */
+.bk-page .bk-fields { align-items: end; }
+
 /* the file */
 .bk-why-file { margin: 0; font-size: var(--t-16); color: var(--ink-2); }
+.bk-grid.has-file .bk-why-file { display: none; }
+/* the optional file folds to one row until it is wanted; the row gives way to the drop box once open */
+.bk-file-sum { list-style: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s-3); align-items: center; padding: var(--s-4) var(--s-5);
+  border: 1.5px dashed var(--rule-2); border-radius: 12px; background: var(--paper); cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+.bk-file-sum::-webkit-details-marker { display: none; }
+.bk-file-sum:hover { border-color: var(--ink); background: var(--paper-2); }
+.bk-file-sum svg { grid-row: span 2; width: 22px; height: 22px; color: var(--ink-2); }
+.bk-file-sum span { font-size: var(--t-16); font-weight: var(--strong); color: var(--ink); }
+.bk-file-sum small { grid-column: 2; font-size: var(--t-14); color: var(--ink-3); }
+.bk-file-sum { grid-template-columns: auto minmax(0, 1fr) auto; }
+.bk-sum-choose { grid-column: 3; grid-row: 1 / span 2; cursor: pointer; }
+.bk-file-sum:hover .bk-sum-choose { border-color: var(--ink); }
+/* a phone has nothing to drop: its box says choose */
+.bk-narrow { display: none; }
+.bk-eg-more { margin: 0; font-size: var(--t-14); color: var(--ink-2); }
+.bk-eg-list li:nth-child(n + 2), .bk-eg-what { display: none; }
+.bk-file-open[open] > .bk-file-sum { display: none; }
+.bk-file-sum:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.bk-file-body { display: grid; gap: var(--s-4); }
+.bk-file-what { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.bk-grid.has-file .bk-file-what { display: none; }
+/* a way out when no time fits, and the risk said by each button */
+.bk-none { margin: 0; font-size: var(--t-14); color: var(--ink-3); }
+.bk-none a { color: var(--ink); font-weight: var(--strong); text-underline-offset: 3px; }
+.bk-risk { margin: 0; font-size: var(--t-14); color: var(--ink-2); text-align: center; }
+.bk-risk span { white-space: nowrap; }
+.bk-wait { margin: 0; font-size: var(--t-16); color: var(--ink-2); }
+/* one "Still needed" at a time: the booking card's beside the steps on a wide screen, the form's on a phone */
+@media (min-width: 960px) { .bk-left { display: none; } }
+/* the done page: the calendar and the way to move the call, under the time */
+.bk-cal { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
+.bk-move { font-size: var(--t-14); font-weight: var(--regular); color: var(--ink-2); text-underline-offset: 3px; }
+.bk-done-line a { color: var(--ink); font-weight: var(--strong); text-underline-offset: 3px; }
+.bk-done-facts a { color: var(--ink); text-underline-offset: 3px; }
+/* booked with no file: the file can still come, here */
+.bk-add { display: grid; gap: var(--s-4); padding-top: var(--s-5); border-top: 1px solid var(--rule); }
+.bk-add-h { margin: 0; font: var(--strong) var(--t-20) / 1.3 var(--font); color: var(--ink); }
+.bk-add-why { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.bk-done-fix { order: 1; }
+.bk-wait { order: 2; }
+.bk-add .bk-how, .bk-add .bk-drop-state { font-size: var(--t-16); color: var(--ink-2); }
+.bk-add .bk-choose { min-height: 48px; padding: 0 var(--s-5); font-size: var(--t-16); }
+.bk-late[hidden] { display: none; }
+.bk-done-got { margin: 0; font-size: var(--t-18); line-height: 1.45; color: var(--ink); }
+.bk-done-got[hidden] { display: none; }
+.bk-away-safe { display: block; margin-top: var(--s-2); font-size: var(--t-14); line-height: 1.45; color: var(--ink-2); }
+.bk-away-what { display: none; }
+/* Hagen's card, booked with no file: what the file changes, and the way back to it */
+.bk-recap-vs { display: grid; gap: 2px; }
+.bk-recap-add { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: var(--s-3); padding: 0 var(--s-4); font-size: var(--t-16); font-weight: var(--strong); color: var(--ink); text-align: center; text-decoration: none; background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--radius); }
+.bk-recap-add:hover { background: var(--paper-3); }
+.bk-recap-mail { display: none; }
+.bk-recap-kept:empty { display: none; }
+.bk-add { scroll-margin-top: var(--s-5); }
+/* booked with no file: the file is what's left, so nothing sends them off the page */
+.bk-done.is-nofile .bk-wait { display: none; }
+/* on a phone, the way forward is a button: the link to their own inbox, for the computer with the file */
+.bk-add .bk-away a { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); text-decoration: none; }
+/* the form's labelled example, in full, under the drop box: what the file turns into */
+.bk-add .bk-eg-list li:nth-child(n + 2) { display: grid; }
+.bk-add .bk-eg-what { display: block; }
+.bk-add .bk-eg { background: none; border: 1px solid var(--rule); }
+.bk-add .bk-eg-more { display: none; }
+.bk-add .bk-eg-k { display: grid; justify-items: start; gap: var(--s-1); }
+.bk-add .bk-how > summary { font-size: var(--t-16); }
+/* booked with no file: the file is the one thing left to do, so its button is the solid one (on a phone, the link to
+   their own inbox) and the calendar's the quiet outline (Hagen's invite holds the time too) */
+.bk-done.is-nofile .bk-cal-pick > summary { background: var(--paper-3); color: var(--ink); border: 1px solid var(--rule-2); }
+.bk-done.is-nofile .bk-cal-pick > summary:hover { background: var(--paper-3); border-color: var(--ink); }
+@media (min-width: 641px) {
+  .bk-done.is-nofile .bk-add .bk-drop:not(.loaded) .bk-choose { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+}
+.bk-found-total .money { white-space: nowrap; }
+.bk-wait a { color: var(--ink); font-weight: var(--strong); text-underline-offset: 3px; }
 .bk-how { margin: 0; font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); }
 .bk-how b { color: var(--ink-2); }
 .bk-away { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
@@ -199,12 +282,10 @@
 .bk-nowrap { white-space: nowrap; }
 .bk-done-line { margin: 0; font-size: var(--t-18); color: var(--ink-2); }
 .bk-done-to { color: var(--ink); overflow-wrap: anywhere; }
-.bk-done-fix { margin: calc(var(--s-5) * -1 + var(--s-2)) 0 0; font-size: var(--t-16); color: var(--ink-2); }
+.bk-done-fix { margin: 0; font-size: var(--t-16); color: var(--ink-2); }
 .bk-done-fix a { color: var(--ink); }
-.bk-cal { display: grid; gap: var(--s-2); padding-top: var(--s-5); border-top: 1px solid var(--rule); }
 .bk-cal .bk-k { margin: 0; }
 /* one calendar button; the three kinds open under it */
-.bk-cal { justify-items: start; }
 .bk-cal-pick > summary { list-style: none; gap: var(--s-2); cursor: pointer; }
 .bk-cal-pick > summary::-webkit-details-marker { display: none; }
 .bk-cal-pick > summary svg { width: 18px; height: 18px; flex: none; }
@@ -250,10 +331,14 @@
   /* the picker comes before the agenda on a phone, so the first screen has a day to tap */
   .bk-host { display: contents; }
   .bk-grid > .bk-form { order: 1; }
-  .bk-grid .bk-lede { display: none; }
-  .bk-sum-left { display: none; }
+  .bk-agenda { order: 2; }
+  .bk-wide { display: none; }
+  .bk-narrow { display: inline; }
+  .bk-found-total { font-size: var(--t-24); }
+  .bk-file-sum { grid-template-columns: auto minmax(0, 1fr); padding: var(--s-4); }
+  .bk-sum-choose { grid-column: 1 / -1; grid-row: auto; justify-self: stretch; justify-content: center; margin-top: var(--s-3); }
+  .bk-sum-left, .bk-sum .bk-risk { display: none; }
   .bk-file-card > .bk-card-head { order: -2; }
-  .bk-file-card > .bk-away { order: -1; }
   .bk-lede { font-size: var(--t-16); }
   .bk-eg { padding: var(--s-4); }
   .bk-eg-list li { display: flex; flex-wrap: wrap; column-gap: var(--s-2); }
@@ -267,11 +352,49 @@
   .bk-sum { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-3);
     padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom)); border-radius: 0; border-width: 1px 0 0; border-top-color: var(--rule-2); box-shadow: var(--shadow-bar); }
   .bk-sum.is-picking { display: none; }
-  .bk-sum:not(.has-time), .bk-sum.is-near, .bk-sum > .bk-k, .bk-sum-list > div:not(:first-child), .bk-sum-list dt { display: none; }
+  .bk-sum.is-near, .bk-sum > .bk-k, .bk-sum-list > div:not(:first-child), .bk-sum-list dt { display: none; }
+  /* before a time: what the call costs them, beside the button that goes to the times */
+  .bk-sum:not(.has-time) .bk-sum-list { display: none; }
+  .bk-sum:not(.has-time) .bk-risk { display: block; order: -1; text-align: left; }
+  .bk-sum .bk-risk span { display: block; }
+  .bk-add-h, .bk-add-why { order: -2; }
+  .bk-done-main > .bk-next-wrap { order: 1; }
+  .bk-done-main > .bk-done-fix { order: 2; }
+  .bk-done-main > .bk-wait { order: 3; }
+  .bk-add .bk-away { order: -1; }
+  .bk-add .bk-add-why { order: 0; }
+  .bk-add .bk-away > b, .bk-add #bk-away2-say { display: none; }
+  /* which file, first; the privacy line once, under the button */
+  .bk-add .bk-away-what { display: block; margin-bottom: var(--s-3); font-size: var(--t-16); line-height: 1.45; color: var(--ink); }
+  .bk-add .bk-drop-state .bk-init { display: none; }
+  .bk-add .bk-away a { margin-top: 0; }
+  .bk-add .bk-drop, .bk-add .bk-late { order: 1; }
+  .bk-add .bk-eg { order: 2; }
+  /* the heading says what the file does; under the button, where to find it, then the way from this phone */
+  .bk-done.is-nofile .bk-add .bk-add-why { display: none; }
+  .bk-add .bk-how { order: 0; }
+  /* the last ask on a phone is the same as the first: the link to their own inbox */
+  .bk-recap-wide { display: none; }
+  .bk-recap-mail { display: flex; min-height: 48px; background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .bk-recap-mail:hover { background: var(--ink); }
+  .bk-add .bk-away a { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  /* under the drop box, every account the same: its name, what happened, then the range */
+  .bk-add .bk-eg-list li, .bk-add .bk-eg-list li:nth-child(n + 2) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .bk-add .bk-eg-list span:not(.money)::before { content: none; }
+  .bk-add .bk-eg-list .money { grid-column: 1; grid-row: auto; }
+  .bk-sum .bk-risk .bk-dot, .bk-sum .bk-risk .bk-risk-3 { display: none; }
   .bk-sum-list dd { font-size: var(--t-14); }
   .bk-sum .bk-long { display: none; }
   .bk-sum-go { width: auto; max-width: 52vw; min-height: 48px; padding: var(--s-2) var(--s-4); font-size: var(--t-14); }
-  .bk-done-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .bk-done-facts { display: block; }
+  .bk-done-facts > div { display: inline; }
+  .bk-done-facts dt { display: none; }
+  .bk-done-facts dd { display: inline; }
+  .bk-done-facts > div + div::before { content: " · "; color: var(--ink-3); }
+  .bk-add .bk-drop { border-style: solid; grid-template-columns: minmax(0, 1fr); }
+  .bk-add .bk-drop-icon { display: none; }
+  .bk-add .bk-drop.loaded { grid-template-columns: 28px minmax(0, 1fr); }
+  .bk-add .bk-drop.loaded .bk-drop-done { display: block; }
   .bk-drop { grid-template-columns: 28px minmax(0, 1fr); gap: var(--s-3); align-items: start; padding: var(--s-4); }
   .bk-drop-icon { width: 28px; height: 28px; }
   .bk-choose { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }

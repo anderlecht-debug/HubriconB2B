@@ -79,7 +79,8 @@ still wait for Hagen's live switch.
   `proven_to_charge_usd`, `money_back_days` and `monthly_fee_usd`), one main button "See my numbers
   →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
   third-party calendar), "Your morning, once it's built." (Hubris as an engineer deployed inside
-  the business, and the morning it leaves, on Henderson's sample), a live sample tree of Henderson
+  the business, and the morning it leaves, on Henderson's sample), "After you say yes." (three steps,
+  the button and the price line, since 2026-12-08), a live sample tree of Henderson
   Supply labelled "An invented example"
   with four stops (the whole tree, a slipping branch, a stitched-back one, a grey root), and the
   close on the one blue band with the headline, the main button and the price line. No proof that

@@ -428,17 +428,32 @@ phone, and only if they agreed to a text.
   of the page.
 - **`/book`.** Hubricon's own booking page, laid out like a scheduler: you and what the 20
   minutes cover on the left, the next five weekdays with their dates and open times on the right
-  (Meets at 10, 11, 1, 2, 3 and 4 Central on weekdays). Before a file, the file step shows what it
-  will show, on Henderson Supply, labelled an invented example first. The invoice export is
-  required and read in their browser; their own yearly range and biggest three then take the
-  example's place before they book, and the accounts question is filled in from the file until
-  they change it. You get only the figures, never the file. A visitor on a phone sees "Email
-  yourself this page" first in the file step, with the time they picked in the link, and
-  finishes on the computer that has the export. Once booked: the time, the address your invite goes to,
-  your address for a wrong email or time or an invite that has not come an hour before, what happens
-  next, one "Add to calendar" button, and what you will have open, with a line saying their file stayed
-  in their browser. You still send
-  the Meet invite yourself.
+  (Meets at 10, 11, 1, 2, 3 and 4 Central on weekdays), and a "Write to Hagen" link for a visitor
+  no time suits. The form asks for the time, then about them, then the invoice export, which is
+  optional: the file step is one row, "Add your invoice export" with a "Choose file" button, and under it one line of Henderson Supply's labelled example
+  (the biggest account it finds, and "two more"). A file is read in
+  their browser; their own yearly range and biggest three take the example's place, the range rides
+  in the booking summary, and the accounts question is filled in from the file until they change it.
+  You get only the figures, never the file. With no file, your push says so and the call runs on
+  their trade's sample; the invite you open from the booked panel then carries the Meet's own file
+  link, so a visitor who booked on a phone can add the file from a computer. A booking needs only the
+  time, a first name, the business and an email; city, accounts, tools and mobile sit one fold down,
+  under "More about you". On a phone the booking bar shows from the start. Once
+  booked: the time, "Add to calendar" and a "Move or cancel the call" email to you under it, the Meet
+  link itself once you have saved yours in the caller's settings, where and how long, what happens next, and what
+  you will have open. With no file, the call runs on an invented business in their trade, and the done page asks
+  for the file, before what happens next: on a computer, a drop box whose solid button is "Add my invoice file" (and
+  "Add to calendar" an outline above it), Henderson Supply's labelled example in full (the range and three accounts)
+  as what the file turns into, and "Where do I find this file?" folded under it; on a phone, which file it is, then a
+  solid "Email yourself the upload link" (their own mail app, to their own address, with the /start link), then
+  "Where do I find this file?", then "Or add it from this phone", then the example. Nothing on that page sends them
+  elsewhere: the "While you wait" link is gone until the file is in. Hagen's card says "Without your file: a sample in
+  your trade. With it: your own accounts.", with the way back to the file under it ("Add my invoice file" on a
+  computer, "Email yourself the upload link" on a phone). "Move or cancel the call" is a small grey link. The
+  file is read there and its figures go onto that Meet (your push says "Invoices added to a booked Meet"): the
+  file row says how many customers and lines were read and that you get the figures, never the lines, and the
+  same result card as the form's shows under it (the range, the biggest three each with its reason from the file,
+  how each range was set) with the day you will go through them. You still send the Meet invite yourself.
 
 ### The demo
 
@@ -856,7 +871,7 @@ A few minutes, and you stay on the line for all of it:
 1. On the link you texted they press "Pay $1,000 and start". The Meet's own link shows
    the button on its first screen, so no file is needed first.
 2. They pay the first $1,000 on Stripe's page, and the card is saved for the months after.
-3. Back on Hubricon they press "Set up my tree →". Setup opens at once, with no sign-in,
+3. Back on Hubricon they press "Set up Hubris →". Setup opens at once, with no sign-in,
    in the browser that paid, for two hours from the moment the card page opened.
    Later, in any other browser, and once they have signed in for the first time, they sign
    in at hubricon.com/app with the email they gave Stripe: a link arrives in that inbox.
