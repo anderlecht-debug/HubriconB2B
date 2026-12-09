@@ -738,6 +738,7 @@ export function homeWords(html) {
     .replace(/<div class="(?:mock-bar|wbar)">[\s\S]*?<\/div>/g, " ")
     .replace(/<table class="(?:mock-table|rs-table)(?: [^"]*)?">[\s\S]*?<\/table>/g, " ")
     .replace(/<section class="reel-screen[^"]*"[^>]*aria-hidden="true" inert>[\s\S]*?<\/section>/g, " ")
+    .replace(/<div class="dm-phone-body"><div class="dm-phone-screen"><div class="or" inert>[\s\S]*?(?=<figcaption>|<\/figure>)/g, " ")
     .replace(/<(span|div)\b[^>]*\baria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g, " ");
   return mainWords(h);
 }

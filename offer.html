@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The offer — Hubricon</title>
-<meta name="description" content="$1,000 a month by card, the first $1,000 back in full if our first 30 days don&#39;t prove $1,000 on your own numbers. Each price change and cost cut we find, and each move you send us, called in dollars before you act, then graded on your own numbers. Cancel any time, online.">
+<meta name="description" content="Everything Hubris builds for a distributor, for $1,000 a month: an ordering page your customers reorder from, notes to the accounts going quiet, prices brought up to date, and a Record of what each earned. If our first 30 days don&#39;t make you $1,000, you get your $1,000 back.">
 <link rel="canonical" href="https://www.hubricon.com/offer">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.hubricon.com/offer">
 <meta property="og:title" content="The offer — Hubricon">
-<meta property="og:description" content="$1,000 a month by card, the first $1,000 back in full if our first 30 days don&#39;t prove $1,000 on your own numbers. Each price change and cost cut we find, and each move you send us, called in dollars before you act, then graded on your own numbers.">
+<meta property="og:description" content="Everything Hubris builds for a distributor, for $1,000 a month: an ordering page your customers reorder from, notes to the accounts going quiet, prices brought up to date, and a Record of what each earned. If our first 30 days don&#39;t make you $1,000, you get your $1,000 back.">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f8f7f3">
@@ -19,16 +19,75 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
 <style>
-/* /offer, v4 (2026-11-30): the referee's offer (scratchpad/offer/referee-copy.md, part 4) on the visual
-   system's pieces, cut to its value stack on the founder's word ("so many words that people don't want
-   to read"): one call beside the price, four lines of what it buys, the first moves, your part, where it
-   is written down. Layout only; every figure comes from data/ through scripts/build-pages.mjs. */
+/* /offer (2026-12-09): the offer as it stands (docs/build/SPEC.md sections 0.6 and 0.7). The outcome and the price
+   beside the ordering page Hubris builds, what the button does under it, the five pieces in one row, the money back on
+   the one blue band, and the close with the promise under its button and the three places it is written. Layout only, every colour a token; every figure comes from data/ through
+   scripts/build-pages.mjs. */
 :root { --wide: 1200px; }
-.buys { max-width: 860px; margin-inline: auto; }
-.worklist.buys .wl-head, .worklist.buys ol > li { grid-template-columns: 52px minmax(0, 1fr); }
-.worklist.buys li:not(.is-cur) .wl-t { color: var(--ink); }   /* every line is what it buys: none quieter */
-.trust-grid .gtile { margin-bottom: var(--s-2); }
-.trust-tile h3 { margin-top: 0; }
+.offer-promise { margin-top: var(--s-4); max-width: 34ch; font-size: var(--t-20); line-height: 1.45; color: var(--ink-2); }
+.vhero-copy .cta { margin-top: var(--s-6); }
+.offer-next { margin-top: var(--s-3); max-width: 40ch; font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); }
+.ostack-t > span, .fb-time b { text-wrap: pretty; }
+.ostack { margin: 0; padding: var(--s-5) var(--s-6) var(--s-3); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 18px; box-shadow: var(--shadow-float); }
+.ostack-k { margin: 0 0 var(--s-2); }
+.ostack ol { list-style: none; margin: 0; padding: 0; display: grid; }
+.ostack li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-4); align-items: center; padding: var(--s-4) 0; border-top: 1px solid var(--rule); }
+.ostack li:first-child { border-top: 0; }
+.ostack-t { display: grid; gap: 2px; min-width: 0; }
+.ostack-t b { font-size: var(--t-18); line-height: 1.3; }
+.ostack-t > span { font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); }
+.fb-time { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.fb-time li { display: grid; gap: var(--s-1); padding: 18px 22px; border: 1px solid var(--on-blue-rule); border-radius: 14px; }
+.fb-time .mono { color: var(--on-blue); }
+.fb-time b { font-size: var(--t-20); line-height: 1.35; color: var(--paper-3); }
+.fb-time li.is-lead { background: var(--paper-3); border-color: var(--paper-3); box-shadow: var(--shadow-float); }
+.fb-time li.is-lead .mono { color: var(--ink-3); }
+.fb-time li.is-lead b { color: var(--ink); }
+/* the hero's picture: the ordering page on a phone, its top whole (the last order, its total, the button, the one
+   suggestion), drawn as the home page draws it */
+#offer.vhero { padding-block: var(--s-6) var(--s-7); }
+.home-phone { justify-self: center; gap: var(--s-3); margin: 0; }
+.home-phone .dm-phone-body { width: 320px; zoom: 0.92; }
+.home-phone .or-suggest-p { display: none; }
+.home-phone .or-lines li > :first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-phone .dm-phone-screen { height: auto; }
+.home-phone :is(.or-foot, .or-usuals, .or-book) { display: none; }
+.home-phone .or-tag { letter-spacing: 0.06em; }
+.home-phone .or-when { font-size: var(--t-16); }
+.home-phone figcaption { display: flex; justify-content: center; }
+/* the five pieces in one row on a wide screen, a list on a narrow one */
+#included { padding-top: 0; }
+@media (min-width: 961px) {
+  .ostack ol { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ostack li { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: var(--s-3); padding: var(--s-3) var(--s-4) var(--s-2); border-top: 0; border-left: 1px solid var(--rule); }
+  .ostack li:first-child { padding-left: 0; border-left: 0; }
+  .ostack li:last-child { padding-right: 0; }
+}
+/* the quieter way forward, a text link beside the main button, here and at the close */
+:is(#offer, #close) .cta { align-items: center; column-gap: var(--s-5); }
+:is(#offer, #close) .btn-ghost { min-height: 0; padding: 0; font-size: var(--t-16); color: var(--ink); background: none; border: 0; border-radius: 0; text-decoration: underline; text-underline-offset: 4px; }
+#offer .cta-or { margin-right: calc(-1 * var(--s-3)); font-size: var(--t-16); color: var(--ink-3); }
+/* the headline a size up: it is the page's biggest words */
+#offer-h { font-size: clamp(2.75rem, 1.6rem + 3vw, 4.25rem); }
+/* the money back's two outcomes, side by side on a wide screen: one or the other */
+@media (min-width: 961px) {
+  .fb-time { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .fb-time li:not(.is-fork) { grid-column: 1 / -1; }
+  .fb-time li.is-fork { align-content: start; }
+}
+/* the close: the promise under the button, and where it is written */
+#close { padding-block: var(--s-7); border-top: 0; }
+#close .closecard { padding-block: var(--s-7); }
+#close .cta-note { max-width: 36ch; font-size: var(--t-18); line-height: 1.45; color: var(--ink); }
+.cc-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-1); margin: var(--s-2) 0 0; font-size: var(--t-14); color: var(--ink-3); }
+.cc-links a { color: var(--ink-2); text-underline-offset: 3px; }
+@media (max-width: 560px) {
+  .ostack { padding: var(--s-4) var(--s-4) var(--s-2); }
+  .ostack li { gap: var(--s-3); padding: var(--s-3) 0; }
+  .offer-promise { font-size: var(--t-18); }
+  .home-phone .dm-phone-body { width: 320px; padding: 10px; border-radius: 42px; zoom: 0.8; }
+  .home-phone .dm-phone-screen { border-radius: 32px; }
+}
 </style>
 </head>
 <body>
@@ -93,95 +152,52 @@
 
 <main>
 
-<!-- The offer, beside one call: sized before, checked after -->
+<!-- The offer: the outcome and the price, beside the ordering page it builds -->
 <section class="vhero" id="offer" aria-labelledby="offer-h" data-dock-after>
   <div class="wrap vhero-grid">
     <div class="vhero-copy">
+<!-- build:offer-hero -->
       <span class="label">The offer</span>
-      <h1 id="offer-h">$1,000 a month. <span class="then">Your numbers <span class="chip-ink wipe" data-v-play>first.</span></span></h1>
-      <div class="cta"><a class="btn btn-lg" href="/start" data-cta="offer">See my numbers <span class="arrow" aria-hidden="true">→</span></a><a class="btn-ghost" href="#buys">What it buys <span aria-hidden="true">↓</span></a></div>
+      <h1 id="offer-h">Orders taken. Accounts kept. <span class="then">$1,000 a month.</span></h1>
+      <p class="offer-promise">If our first 30 days don&#39;t make you $1,000, you get your $1,000 back.</p>
+      <div class="cta"><a class="btn btn-lg" href="/start" data-cta="offer">See my numbers <span class="arrow" aria-hidden="true">→</span></a><span class="cta-or">or</span><a class="btn-ghost" href="/book" data-cta="book">Book a Meet</a></div>
+      <p class="offer-next">Next: drop in your invoice export and see who's slipping. No charge.</p><!-- /build:offer-hero -->
     </div>
     <div class="vhero-visual">
-<!-- build:offer-record -->
-<figure class="pframe rs-k-ledger"><div class="app"><div class="wbar"><span class="wbar-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/app</span><span class="wbar-r"><span class="wbar-tag">Fig. 01</span></span></div>
-      <div class="reel-body">
-        <div class="rs-fig"><p class="rs-figt">Tune-up · $89 → $99</p><p class="rs-big money">+$903–1,200</p><p class="rs-bigk">a month, in writing before</p></div>
-        <table class="rs-lines">
-          <tbody><tr data-step style="--i:0"><td><svg class="glyph mark-hit" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>It made, on 6 weeks of invoices</td><td class="money">+$1,010</td></tr></tbody>
-        </table>
-      </div>
-  <p class="reel-cap">In its range, <b>checked on your own numbers.</b></p>
-  <div class="reel-foot"><span class="label label-box">An invented example</span></div>
-</div></figure><!-- /build:offer-record -->
+<!-- build:offer-phone --><figure class="dm-phone home-phone"><div class="dm-phone-body"><div class="dm-phone-screen"><div class="or" inert><div class="or-head"><p class="or-biz">Henderson Supply</p><p class="or-for">ORDER FOR JOE&#39;S DINER</p></div><div class="or-main"><div class="or-repeat"><p class="or-tag">YOUR LAST ORDER · MON 30 NOV</p><ul class="or-lines"><li><span>Salsa, 1 gal, 4 ct</span><span class="or-q">3</span></li><li><span>Flour tortillas, 12 in, 120 ct</span><span class="or-q">2</span></li><li><span>Russet potatoes, 50 lb</span><span class="or-q">4</span></li></ul><button type="button" class="or-more" data-more>and 2 more</button><p class="or-total">$577.20</p><p class="or-when">Arrives Thursday 3 December</p><button type="button" class="or-go" data-repeat>Repeat last order</button></div><p class="or-suggest">Places like yours also order fryer oil. <span class="or-suggest-p">Fryer oil, 35 lb jug, $45.30.</span><button type="button" class="or-add" data-add="FRY35">Add</button></p><div class="or-usuals"><p class="or-tag">YOUR USUALS</p><ul class="or-list"><li class="or-usual" data-row="BEN10"><div class="or-u-name"><span>Black beans, #10 can, 6 ct</span><span class="or-u-price">$33.05</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="BEN10" aria-label="One fewer Black beans, #10 can, 6 ct" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="BEN10" aria-label="One more Black beans, #10 can, 6 ct">+</button></div></li><li class="or-usual" data-row="EGG15"><div class="or-u-name"><span>Eggs, 15 dozen</span><span class="or-u-price">$45.45</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="EGG15" aria-label="One fewer Eggs, 15 dozen" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="EGG15" aria-label="One more Eggs, 15 dozen">+</button></div></li><li class="or-usual" data-row="TOR12"><div class="or-u-name"><span>Flour tortillas, 12 in, 120 ct</span><span class="or-u-price">$39.95</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="TOR12" aria-label="One fewer Flour tortillas, 12 in, 120 ct" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="TOR12" aria-label="One more Flour tortillas, 12 in, 120 ct">+</button></div></li><li class="or-usual" data-row="POT50"><div class="or-u-name"><span>Russet potatoes, 50 lb</span><span class="or-u-price">$34.45</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="POT50" aria-label="One fewer Russet potatoes, 50 lb" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="POT50" aria-label="One more Russet potatoes, 50 lb">+</button></div></li><li class="or-usual" data-row="SAL04"><div class="or-u-name"><span>Salsa, 1 gal, 4 ct</span><span class="or-u-price">$52.35</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="SAL04" aria-label="One fewer Salsa, 1 gal, 4 ct" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="SAL04" aria-label="One more Salsa, 1 gal, 4 ct">+</button></div></li></ul></div><div class="or-book"><p class="or-tag">BOOKINGS</p><button type="button" class="or-bk-open" data-book-open>Book a time</button></div></div><div class="or-foot"><span class="or-seal"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle cx="36" cy="32" r="7.5" fill="currentColor"/></svg>Hubricon</span></div></div></div></div><figcaption><span class="label label-box">An invented example</span></figcaption></figure><!-- /build:offer-phone -->
     </div>
   </div>
 </section>
 
-<!-- What it is, and what $1,000 a month buys -->
-<section class="vsec" id="buys">
+<!-- What $1,000 a month builds: the five pieces, each in one line -->
+<section class="vsec" id="included" aria-label="Included">
   <div class="wrap">
-    <div class="vhead">
-      <p class="eyebrow-rule"><span>What it is</span></p>
-      <h2>A referee for your <span class="chip-ink wipe" data-v-play>money moves.</span></h2>
-    </div>
-<!-- build:offer-buys --><div class="worklist buys" data-v-play>
-  <div class="wl-head"><span>No.</span><span>What it buys</span></div>
-  <ol>
-    <li style="--i:0"><span class="mono-n" aria-hidden="true">01</span><div><p class="wl-t">Every call checked by the founder</p></div></li>
-    <li style="--i:1"><span class="mono-n" aria-hidden="true">02</span><div><p class="wl-t">Each move, ours or yours, in dollars first</p></div></li>
-    <li style="--i:2"><span class="mono-n" aria-hidden="true">03</span><div><p class="wl-t">Each one checked on your own numbers</p></div></li>
-    <li style="--i:3"><span class="mono-n" aria-hidden="true">04</span><div><p class="wl-t">Export your Record free, any day</p></div></li>
-  </ol>
-</div><!-- /build:offer-buys -->
+<!-- build:offer-stack --><figure class="ostack" data-v-play><p class="ostack-k mono">Included</p><ol>
+  <li style="--i:0"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.6"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></span><span class="ostack-t"><b>Your ordering page</b><span>Customers reorder in two taps.</span></span></li>
+  <li style="--i:1"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 6a3.2 3.2 0 0 1 0 6.2M17.5 14.5c2 .7 3.2 2.4 3.5 5"/></svg></span><span class="ostack-t"><b>Your win-back notes</b><span>Slipping accounts hear from you in time.</span></span></li>
+  <li style="--i:2"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="ostack-t"><b>Your prices and payments</b><span>Current prices, late invoices chased.</span></span></li>
+  <li style="--i:3"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><span class="ostack-t"><b>Your Record</b><span>What each note and price earned you.</span></span></li>
+  <li style="--i:4"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5z"/><path d="M7.5 9.5h9M7.5 12.5h6"/></svg></span><span class="ostack-t"><b>Your AI</b><span>Ask Claude or ChatGPT about your accounts.</span></span></li>
+</ol></figure><!-- /build:offer-stack -->
   </div>
 </section>
 
-<!-- The first calls: the one blue band -->
-<!-- build:offer-first -->
-<section class="fullbleed" id="first">
+<!-- The money back: the page's one blue band -->
+<!-- build:offer-back -->
+<section class="fullbleed" id="back">
   <svg class="waves" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M-200 26.4 C-16 -9.4, 76 -9.4, 260 -19.3 C444 19.1, 536 19.1, 720 -60.5 C904 -95.1, 996 -95.1, 1180 -108.2 C1364 -83.1, 1456 -83.1, 1640 -151.1" stroke-width="25" stroke-opacity="0.7"/><path d="M-200 94.9 C-16 54, 76 54, 260 43 C444 89.1, 536 89.1, 720 6.5 C904 -37.8, 996 -37.8, 1180 -53.4 C1364 2.4, 1456 2.4, 1640 -89.4" stroke-width="42.5" stroke-opacity="0.9"/><path d="M-200 199.7 C-16 157.5, 76 157.5, 260 149.5 C444 181.1, 536 181.1, 720 104.8 C904 63.6, 996 63.6, 1180 63.2 C1364 98.7, 1456 98.7, 1640 12.7" stroke-width="21.9" stroke-opacity="0.9"/><path d="M-200 257.4 C-16 230.1, 76 230.1, 260 216.5 C444 230.2, 536 230.2, 720 165.9 C904 140.7, 996 140.7, 1180 120.8 C1364 151.5, 1456 151.5, 1640 69.2" stroke-width="24.8" stroke-opacity="0.7"/><path d="M-200 325.8 C-16 280.2, 76 280.2, 260 288.8 C444 312.4, 536 312.4, 720 232.3 C904 195.7, 996 195.7, 1180 178.9 C1364 234.8, 1456 234.8, 1640 141.1" stroke-width="20" stroke-opacity="0.6"/><path d="M-200 397.2 C-16 361.6, 76 361.6, 260 341.2 C444 408, 536 408, 720 303.4 C904 246.7, 996 246.7, 1180 250.2 C1364 291.5, 1456 291.5, 1640 214.5" stroke-width="27" stroke-opacity="0.8"/><path d="M-200 490.5 C-16 446.8, 76 446.8, 260 453.2 C444 490.3, 536 490.3, 720 407.6 C904 366.9, 996 366.9, 1180 361.6 C1364 392.1, 1456 392.1, 1640 302.8" stroke-width="27.2" stroke-opacity="0.9"/><path d="M-200 592.6 C-16 558, 76 558, 260 547.3 C444 571, 536 571, 720 495.4 C904 468.8, 996 468.8, 1180 460.7 C1364 477.5, 1456 477.5, 1640 415" stroke-width="34.4" stroke-opacity="0.9"/><path d="M-200 646.7 C-16 613.9, 76 613.9, 260 609 C444 634.8, 536 634.8, 720 558 C904 522.8, 996 522.8, 1180 508.3 C1364 558.3, 1456 558.3, 1640 465.2" stroke-width="29.9" stroke-opacity="0.8"/><path d="M-200 706.5 C-16 678.8, 76 678.8, 260 654.1 C444 690.5, 536 690.5, 720 619.2 C904 577.3, 996 577.3, 1180 570 C1364 600.4, 1456 600.4, 1640 525.7" stroke-width="18" stroke-opacity="0.9"/></g></svg>
   <div class="wrap fb-grid">
     <div class="fb-head" data-v-play>
-      <p class="mono">The first moves</p>
-      <h2>We start where checks come fastest.</h2>
+      <h2>Your first 30 days decide it.</h2>
     </div>
-    <div class="fb-cards">
-      <a class="bcard" href="/start" data-v-play style="--i:1"><span class="mono-n" aria-hidden="true">01</span><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="bc-t"><b>What you charge</b><span>Checked on 4–8 weeks of invoices.</span></span><span class="bc-go"><span class="bc-go-t">Start here</span> <span class="arrow" aria-hidden="true">→</span></span></a>
-      <a class="bcard" href="/start" data-v-play style="--i:2"><span class="mono-n" aria-hidden="true">02</span><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M6.5 15h4"/></svg></span><span class="bc-t"><b>What you pay</b><span>Checked on your next statement.</span></span><span class="bc-go"><span class="bc-go-t">Start here</span> <span class="arrow" aria-hidden="true">→</span></span></a>
-    </div>
+    <ol class="fb-time">
+      <li data-v-play><span class="mono">Today</span><b>You pay $1,000 and send your invoices.</b></li>
+      <li data-v-play><span class="mono">Days 1 to 30</span><b>Notes and new prices go out, each checked on your invoices.</b></li>
+      <li class="is-fork" data-v-play><span class="mono">If $1,000 is proven</span><b>Then $1,000 a month from that day, never before day 30.</b></li>
+      <li class="is-fork is-lead" data-v-play><span class="mono">If not, by day 75</span><b>Short of $1,000? It all comes back, automatically.</b></li>
+    </ol>
   </div>
-</section><!-- /build:offer-first -->
-
-<!-- Your part -->
-<section class="vsec" id="part">
-  <div class="wrap">
-    <div class="vhead">
-      <p class="eyebrow-rule"><span>Your part</span></p>
-      <h2>Minutes a month.</h2>
-    </div>
-<!-- build:offer-part --><ol class="steps vsteps">
-  <li data-reveal style="--d: 0ms"><span class="vstep-top"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span class="step-n" aria-hidden="true">01</span></span><span class="step-time">Each week</span><h3>Send your invoices.</h3></li>
-  <li data-reveal style="--d: 120ms"><span class="vstep-top"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="step-n" aria-hidden="true">02</span></span><span class="step-time">Each call</span><h3>Say yes or no.</h3></li>
-  <li data-reveal style="--d: 240ms"><span class="vstep-top"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><span class="step-n" aria-hidden="true">03</span></span><span class="step-time">After</span><h3>Read your Record.</h3></li>
-  <li data-reveal style="--d: 360ms"><span class="vstep-top"><span class="gtile gtile-ink gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/></svg></span><span class="step-n" aria-hidden="true">04</span></span><span class="step-time">Optional</span><h3>Ask from ChatGPT or Claude.</h3></li>
-</ol><!-- /build:offer-part -->
-  </div>
-</section>
-
-<!-- Check us: every promise, in writing -->
-<section class="vsec" id="trust">
-  <div class="wrap">
-    <div class="vhead">
-      <p class="eyebrow-rule"><span>Check us</span></p>
-      <h2>Every promise, in <span class="chip-ink wipe" data-v-play>writing.</span></h2>
-    </div>
-    <div class="trust-grid">
-      <a class="go-card trust-tile" href="/terms#card-plan" data-reveal><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><h3>The terms</h3></a>
-      <a class="go-card trust-tile" href="/your-data" data-reveal style="--d: 80ms"><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span><h3>Your data</h3></a>
-      <a class="go-card trust-tile" href="/verify" data-reveal style="--d: 160ms"><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><h3>Check a Record</h3></a>
-    </div>
-  </div>
-</section>
+</section><!-- /build:offer-back -->
 
 <!-- The close -->
 <section class="final vsec" id="close" data-dock-hide>
@@ -189,9 +205,10 @@
 <!-- build:offer-close -->
 <div class="closecard" data-v-play>
   <span class="gtile gtile-line gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span>
-  <h2>See which one <span class="chip-money wipe" data-v-play>paid.</span></h2>
-  <div class="cta"><a class="btn btn-lg" href="/start" data-cta="offer-close">See my numbers <span class="arrow" aria-hidden="true">→</span></a></div>
-  <p class="cta-note"><span data-fill="offer_fee">$1,000</span> a month. <span data-fill="charge_line">$1,000 today. Back in full if our first 30 days don&#39;t prove $1,000 on your own numbers. Cancel online.</span></p>
+  <h2>See your numbers first.</h2>
+  <div class="cta"><a class="btn btn-lg" href="/start" data-cta="offer-close">See my numbers <span class="arrow" aria-hidden="true">→</span></a><a class="btn-ghost" href="/book">Book a Meet</a></div>
+  <p class="cta-note">If our first 30 days don&#39;t make you $1,000, you get your $1,000 back.</p>
+  <p class="cc-links"><a href="/terms#card-plan">The terms</a><span aria-hidden="true"> · </span><a href="/your-data">Your data</a><span aria-hidden="true"> · </span><a href="/verify">Check our work</a></p>
 </div><!-- /build:offer-close -->
   </div>
 </section>

@@ -2,6 +2,22 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-09 · site · /offer redrawn, graded 4 of 5 or better on all seven scores (this pull request)
+By best judgment on Hagen's instruction (SPEC.md section 0.8, dated 2026-12-09, his to reverse). The price and the
+terms are unchanged; only how they are shown. The headline is the deal, "Orders taken. Accounts kept. $1,000 a month.",
+with the promise under it, the main button, "Book a Meet" as a quiet link, and what the next page asks and gives ("Next:
+drop in your invoice export and see who's slipping. No charge."). Beside it, Henderson Supply's ordering page on a
+customer's phone, labelled "An invented example". Then Included, the five things Hubris builds by their titles in
+lib/demo.js with one line each; the blue band "Your first 30 days decide it." with today, days 1 to 30 and the two
+outcomes side by side; and the close, whose links point at where each promise is written (the terms, your data, check
+our work). The old page and its build code moved to archive/. The drawn phone screen is counted out of the 180 words
+like the other drawn screens; the page reads 179.
+Verified: npm test (1,193 pass); fresh graders on screenshots at 1440 and 390 wide: round 3 had Converts at 3, round 4
+scored 4 on all seven. Round 5 took two of its small suggestions (a chat icon for Your AI, "Then $1,000 a month from that
+day" so month one doesn't read as charged twice), checked by eye.
+Next: the demo, then how-it-works and the rest. Toward 5 here, for later: one card style for Included and the close, and
+the band's headline centred on a phone.
+
 2026-12-09 · site · /book books with no file, and its no-file screens graded 4 of 5 or better (this pull request)
 Hagen's bar from 2026-12-08 adds a seventh score, Converts: if the best-converting founders would not ship it, it is not
 a 4. By best judgment on his instruction (SPEC.md section 14.3, amended 2026-12-08, his to reverse), the invoice export

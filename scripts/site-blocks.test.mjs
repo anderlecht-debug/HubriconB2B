@@ -132,9 +132,11 @@ test("the scoreboard illustration is counted by the terms' rules and labelled as
   assert.match(b, /<p class="board-line">Your Record shows what it counted beside our bill\.<\/p>/);
 });
 
-test("every trust tile points at the paragraph that says it", () => {
+test("every place /offer says a promise is written points at the paragraph that says it", () => {
   const terms = read("terms.html");
-  const trust = read("offer.html").match(/<section[^>]*id="trust"[\s\S]*?<\/section>/)[0];
+  // since 2026-12-09 the three places are links under the close's promise, not a band of tiles
+  const trust = read("offer.html").match(/<p class="cc-links">[\s\S]*?<\/p>/)[0];
+  assert.equal((trust.match(/<a href=/g) || []).length, 3);
   for (const [, page, anchor] of trust.matchAll(/href="\/(terms|your-data|honesty)(?:#([a-z-]+))?"/g)) {
     if (anchor) assert.match(page === "terms" ? terms : read(`${page}.html`), new RegExp(`id="${anchor}"`), `/${page}#${anchor}`);
   }
