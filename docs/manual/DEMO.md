@@ -196,8 +196,9 @@ press brings the demo back.
 
 ![Screen 2: their answers on the board](../review/demo-02-listen.png)
 
-"Your business, in your words." Each answer you type in the presenter lands on its card as you
-type it. Your presenter shows the next question nobody has answered yet.
+"Your business, in your words." Each card shows its question in grey until you answer it; each
+answer you type in the presenter replaces the question as you type it. Your presenter shows the next
+question nobody has answered yet.
 
 Three answers make the screens after this one theirs:
 
@@ -288,7 +289,8 @@ day typing orders, and the accounts going quiet stay quiet."* Say it and let it 
 
 ![Screen 12: Welcome, their business, and the three steps](../review/demo-12-setup.png)
 
-"Welcome, Trinity Produce Co.", the three steps of setup, and their setup screen. Say: *"Let's
+"Welcome, Trinity Produce Co.", the three steps of setup, and their setup screen beside it, drawn at
+desktop size and scaled into its window. Say: *"Let's
 set it up now. It takes about two minutes, on this call."* Then walk them through section 5.
 
 ---

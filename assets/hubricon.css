@@ -2864,16 +2864,17 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .dm-n { font: 12px / 1 var(--font-mono); letter-spacing: 0.04em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* Discovery: their words on the board as Hagen types them */
-.dm-board { display: grid; gap: var(--s-6); align-content: center; width: min(72rem, calc(100% - 2 * var(--s-7))); min-height: 100vh; margin: 0 auto; padding: var(--s-8) 0; box-sizing: border-box; }
+.dm-board, .dm-offer, .dm-price, .dm-guarantee, .dm-close, .dm-morning { width: min(76rem, calc(100% - 2 * var(--s-7))); min-height: 100vh; margin: 0 auto; padding: var(--s-8) 0; box-sizing: border-box; }
+.dm-board { display: grid; gap: var(--s-6); align-content: center; }
 .dm-said { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3) var(--s-5); margin: 0; }
 .dm-said-i { transition: background-color 0.4s var(--ease-out), border-color 0.4s var(--ease-out); display: grid; gap: var(--s-2); align-content: start; min-height: 88px; padding: var(--s-4) var(--s-5); background: var(--paper-2); border: var(--line-hair) solid transparent; border-radius: var(--radius); box-sizing: border-box; }
 .dm-said-i dt { font: 12px / 1.3 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
 .dm-said-i dd { margin: 0; min-height: 1.3em; font: var(--display-weight) clamp(1.25rem, 1rem + 0.7vw, 1.625rem) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
-.dm-said-i:not(.is-said) dd { border-bottom: var(--line-hair) dashed var(--rule-2); width: 40%; }
+.dm-said-q { display: block; font: var(--regular) var(--t-16) / 1.45 var(--font); letter-spacing: 0; color: var(--ink-3); }
 .dm-said-i.is-said { background: var(--paper-3); border-color: var(--rule-2); }
 
 /* The offer: the stack on the left, the newest piece's picture on the right */
-.dm-offer { display: grid; grid-template-columns: minmax(22rem, 34rem) minmax(0, 1fr); gap: var(--s-7); align-items: center; min-height: 100vh; padding: var(--s-8) var(--s-7) var(--s-6); box-sizing: border-box; }
+.dm-offer { display: grid; grid-template-columns: minmax(22rem, 34rem) minmax(0, 1fr); gap: var(--s-7); align-items: center; }
 .dm-stack-col { display: grid; gap: var(--s-4); align-content: center; }
 .dm-stack { list-style: none; margin: 0; padding: 0; border-top: var(--line-hair) solid var(--rule-2); }
 .dm-row { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; gap: var(--s-3); align-items: baseline; padding: var(--s-3) var(--s-2); border-bottom: var(--line-hair) solid var(--rule); }
@@ -2911,7 +2912,7 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 
 /* Attack: the glide to the slipping branch */
 .dm-glide { display: grid; gap: var(--s-4); justify-items: center; margin: 0; width: 100%; }
-.dm-glide svg { display: block; width: 100%; height: auto; max-height: 68vh; }
+.dm-glide svg { display: block; width: 100%; height: auto; max-height: 68vh; mask-image: radial-gradient(closest-side, var(--ink) 82%, transparent); }
 .dm-glide figcaption .ow-tag { display: block; margin-bottom: var(--s-2); }
 
 /* Attack from their file, and Defense: the finds as cards */
@@ -2931,7 +2932,7 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 /* what they said about today, above what their customers do tomorrow */
 .dm-was { display: block; margin-bottom: var(--s-2); font-style: italic; color: var(--ink-2); }
 /* their morning, once it runs */
-.dm-morning { display: grid; align-content: center; gap: var(--s-5); width: min(52rem, calc(100% - 2 * var(--s-7))); min-height: 100vh; margin: 0 auto; padding: var(--s-8) 0; box-sizing: border-box; }
+.dm-morning { display: grid; align-content: center; gap: var(--s-5); width: min(52rem, calc(100% - 2 * var(--s-7))); }
 .dm-morning > p { margin: 0; }
 .dm-day { list-style: none; margin: 0; padding: 0; display: grid; border-top: 2px solid var(--ink); }
 .dm-day li { padding: var(--s-4) 0; border-bottom: var(--line-hair) solid var(--rule-2); font: var(--display-weight) clamp(1.4rem, 1rem + 1.2vw, 2rem) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
@@ -2953,7 +2954,7 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .dm-chips li:last-child { font-weight: var(--regular); color: var(--ink-2); border-color: var(--rule-2); }
 
 /* The price: everything it's worth against what it costs */
-.dm-price { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s-8); align-items: center; width: min(76rem, calc(100% - 2 * var(--s-7))); min-height: 100vh; margin: 0 auto; padding: var(--s-8) 0; box-sizing: border-box; }
+.dm-price { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s-8); align-items: center; }
 .dm-price-col { display: grid; gap: var(--s-3); align-content: center; }
 .dm-price-col p { margin: 0; }
 .dm-price-col.is-fee { padding: var(--s-7) var(--s-6); background: var(--paper-3); border: var(--line-hair) solid var(--ink); border-radius: var(--radius); }
@@ -2964,7 +2965,7 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .dm-price-list li { display: flex; align-items: baseline; gap: var(--s-4); padding: var(--s-3) 0; font: var(--display-weight) var(--t-24) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); border-bottom: var(--line-hair) solid var(--rule); }
 
 /* The money back: the promise in the band, then when each part of it happens */
-.dm-guarantee { display: grid; gap: var(--s-8); align-content: center; width: min(76rem, calc(100% - 2 * var(--s-7))); min-height: 100vh; margin: 0 auto; padding: var(--s-8) 0; box-sizing: border-box; }
+.dm-guarantee { display: grid; gap: var(--s-8); align-content: center; }
 .dm-promise { display: grid; gap: var(--s-4); justify-items: center; text-align: center; padding-block: calc(8px + var(--s-7)); }
 .dm-promise-t { margin: 0; max-width: 24ch; font: var(--display-weight) clamp(2.25rem, 1.5rem + 2.4vw, 3.75rem) / 1.1 var(--font-display); letter-spacing: var(--track-serif); }
 .dm-promise-t .ow-money { font-weight: inherit; }
@@ -2984,18 +2985,20 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .dm-alone .ow-money { font-weight: inherit; }
 
 /* The close: three steps, and their setup screen in a browser */
-.dm-close { display: grid; grid-template-columns: minmax(20rem, 30rem) minmax(0, 1fr); gap: var(--s-7); align-items: center; min-height: 100vh; padding: var(--s-8) var(--s-7) var(--s-6); box-sizing: border-box; }
+.dm-close { display: grid; grid-template-columns: minmax(20rem, 30rem) minmax(0, 1fr); gap: var(--s-7); align-items: center; }
 .dm-close-copy { display: grid; gap: var(--s-5); align-content: center; }
 .dm-close-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: var(--line-hair) solid var(--rule-2); }
 .dm-close-steps li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: var(--s-3); align-items: baseline; padding: var(--s-4) 0; border-bottom: var(--line-hair) solid var(--rule); }
 .dm-close-steps p { margin: 0; font-size: var(--t-18); line-height: 1.45; color: var(--ink-2); }
 .dm-charge { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink); }
-.dm-window { margin: 0; overflow: hidden; background: var(--paper); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
+.dm-window { position: relative; max-height: 72vh; margin: 0; overflow: hidden; background: var(--paper); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
+.dm-window::after { content: ""; position: absolute; inset: auto 0 0; height: 96px; background: linear-gradient(transparent, var(--paper)); }
+.dm-window .ow-welcome { display: none; }
 .dm-window-bar { display: flex; align-items: center; gap: 6px; padding: var(--s-2) var(--s-3); background: var(--paper-2); border-bottom: var(--line-hair) solid var(--rule); }
 .dm-window-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--rule-2); }
 .dm-window-bar span { flex: 1; margin-right: 36px; text-align: center; font: 12px / 1 var(--font-mono); color: var(--ink-3); }
-.dm-window .ow { min-height: 0; }
-.dm-window .ow-main { max-height: 72vh; overflow: hidden; padding: var(--s-5); }
+.dm-window .ow { min-height: 0; zoom: 0.62; }
+.dm-window .ow-main { padding: var(--s-6); }
 
 /* the keys, once, on the shared window */
 .dm-hint { position: fixed; z-index: 7; left: 0; right: 0; bottom: var(--s-5); width: max-content; margin: 0 auto; padding: var(--s-2) var(--s-4); font: 12px / 1.6 var(--font-mono); letter-spacing: 0.04em; color: var(--ink-2); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: 999px; white-space: nowrap; }
@@ -3061,8 +3064,8 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
   .dm-time::before { display: none; }
 }
 @media (max-width: 760px) {
-  .dm-offer, .dm-close { padding: var(--s-8) var(--s-4) var(--s-5); }
-  .dm-board, .dm-price, .dm-guarantee { width: calc(100% - 2 * var(--s-4)); }
+  .dm-board, .dm-offer, .dm-close, .dm-price, .dm-guarantee { width: calc(100% - 2 * var(--s-4)); }
+  .dm-window .ow { zoom: 0.32; }
   .dm-said { grid-template-columns: minmax(0, 1fr); }
   .dm-time { grid-template-columns: minmax(0, 1fr); }
   .dm-phone-body { width: 300px; }
