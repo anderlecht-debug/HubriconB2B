@@ -185,7 +185,8 @@ says how to change it.
 
 ![Screen 1: their name on the sample tree](../review/demo-01-open.png)
 
-They see the owner app with their name across the top and on the tree. Say: *"I'll ask a few
+They see "Your morning, once Hubris is built" over the owner app, with their name across the top and on the tree,
+and the drafts waiting for their yes. Say: *"I'll ask a few
 questions, then show you what Hubris builds for you, and at the end you tell me yes or no. Either
 answer is fine. Fair?"*
 
@@ -196,8 +197,9 @@ press brings the demo back.
 
 ![Screen 2: their answers on the board](../review/demo-02-listen.png)
 
-"Your business, in your words." Each answer you type in the presenter lands on its card as you
-type it. Your presenter shows the next question nobody has answered yet.
+"Your business, in your words." Each card shows its question in grey until you answer it; each
+answer you type in the presenter replaces the question as you type it. Your presenter shows the next
+question nobody has answered yet.
 
 Three answers make the screens after this one theirs:
 
@@ -210,47 +212,84 @@ Three answers make the screens after this one theirs:
 
 ![Screen 3: their ordering page, in a phone](../review/demo-03-foundation.png)
 
-On the left, the first thing built for them. On the right, their customers' ordering page in a
-phone, with their name on it: the first three lines of the last order and its total, then the one thing places like
-that customer also order, with Add, above Repeat last order. Under the phone, what they told you about today, then
-tomorrow. Say:
+On the left, the first thing built for them, then what they told you about today ("Today, in your words: ...")
+and the file's orders a week ("The sample file has about N orders a week.", counted from the last 12 weeks), then tomorrow: "Tomorrow: every order reaches you already typed and priced." On the right, "WHAT [THE CUSTOMER]
+SEES" over a phone: their ordering page with their name on it, the first three lines of that customer's last order
+and its total, then the one thing places like that customer also order, with Add, inside the order above the page's
+own filled "Repeat last order". Beside it (under it on a phone), joined by an arrow, the same order as it lands with
+them, the screen's point: "[The customer] taps Repeat. In your orders:", the heading "Typed and priced. Ready to
+pick.", every line with its count, the customer and the total, and "The sample file has about N orders a week. Each one placed on your page lands like this, with nothing for you to type." (the same count as the lead-in). On a small phone the customer's phone keeps a slim frame, and the order as it lands
+shows its heading, customer, total and that line, not its lines again. Say:
 *"First, your ordering page, already built with your name on it. Your customers open it and tap
-Repeat last order, and Maria never types an order again. And see the box above the button: it offers each
+Repeat last order, and Maria can stop typing orders. And see the box above the button: it offers each
 customer what places like theirs buy and they don't."*
 
 ### 4. The win-back notes
 
-![Screen 4: the tree glides to the slipping account, and the note rises beside it](../review/demo-04-attack.png)
+![Screen 4: the note to the slipping account, as the email it opens](../review/demo-04-attack.png)
 
-The tree glides in to the account that's slipping. Then the note Hubris wrote to it rises beside
-the tree, signed with their name. If they dropped their file, the notes go to their own accounts.
-Say: *"Second, the accounts that are slipping. In the sample, an invented distributor, Acme Foods
-has gone quiet. Hubris has already written the note, in your name, so they hear from you before
-they're gone."*
+On the left, if they told you about the last account they lost, it is quoted back ("Last time, in your words:
+..."), then: "Next time: the account that's slipping hears from you while it's still yours." On the right, one
+card, "ACME FOODS · SLIPPING", "Waiting for your yes": the money first ("18 days quiet. It usually orders about
+$2,095 every 9 days."), the rhythm drawn under it (each order a dot, the one that didn't come a ring, the days
+quiet in blue), then the note as the email the account opens: From (their first name and business), To (the
+account) and Subject (the one the email goes out with, "[their business]: your next order"), then the words,
+signed with their name. Under it the app's Yes and No: "Your yes sends it from your email." The card's bottom
+edge says where it comes from. If they dropped their file, the notes go to their own accounts. Say: *"Second,
+the accounts that are slipping. In the sample, an invented distributor, Acme Foods has gone quiet. Hubris has
+already written the note, in your name, so they hear from you before they're gone."*
 
 ### 5. Prices and payments
 
 ![Screen 5: the notes about an old price and a late payer](../review/demo-05-defense.png)
 
-Two more notes. One goes to an account still on last year's prices, one to an account paying
-late. Each card says why, then gives the words. Say: *"Third, the money that's already yours.
-Cedar Creek Café is still on last year's prices, and Northside Grill pays late. Both notes are
-written, and they go out inside the rules you set."*
+Over the headline, what the file shows, in words: "In the sample file: one account still on last year's prices, and
+one paying late." ("In the file you sent" when they dropped one; the cards carry the figures, so none is said twice). The
+headline says what changes, as screens 3 and 4 do: "From now on: this year's prices, and every late invoice chased."
+The account still on last year's prices leads, its note open: "ON
+OLD PRICES", waiting for their yes, the money in one large line ("Cedar Creek Café is still on last year's prices:
+about $X a month left on the table."), then the note as the email the account opens (From, To, Subject, the words, as on screen 4), with Yes and
+No and "Your yes sends it from your email.", and on the card's edge "IN THE SAMPLE FILE · AN INVENTED EXAMPLE", as
+on screen 4. Under it, the late payer folded to one row: "NORTHSIDE GRILL · PAYS LATE", its one line ("It
+usually pays N days late: about $X tied up") and "Show the note Hubris wrote", which opens its whole card in place (its usual
+invoice on a line, "Invoiced", "Due, day 30", "Paid, day 57", the days late in blue; its words; Yes and No). Say: *"Third, the money that's already yours. Cedar Creek Café is still on last year's
+prices, and Northside Grill pays late. Both notes are written, and they go out inside the rules you set."*
 
 ### 6. The Record
 
-![Screen 6: one sealed call's rosette](../review/demo-06-proof.png)
+![Screen 6: one entry of their Record](../review/demo-06-proof.png)
 
-One sealed call's rosette, drawn in ink; then its blue thread draws on. Say: *"Every move
-Hubris makes is sealed before it goes out, then graded on your own invoices. You can check
-every one yourself."*
+Over the headline, as on screens 3 to 5: "In the sample file: one reorder reminder, worked through to day 30." ("In
+the file you sent" when they dropped one). The headline: "You'll see what every note and price made you, on your own invoices." Above the Next button, in
+ink on a quiet band (the same band on screen 7): "This is how your first 30 days are counted." then "$1,000 when you sign. If our first 30 days
+don't make you $1,000, you get your $1,000 back." On the right, one entry of the Record, in a card as the Record
+lists it, worked through to day 30, so it carries no state of its own (the notes on screens 4 and 5 wait for a yes):
+what it is ("A reorder reminder to Acme Foods, with its usual order attached. If you say yes:"), then three numbered
+rows in time order, a hairline between them, each answer in the serif the notes on screens 4 and 5 use: "1 · Estimate,
+written before it goes out", $X to $Y more in orders; "2 · Counted on day 30", $Z more than Acme Foods would have
+ordered on its own ($Z the middle of the range, in round figures), and under it "“On its own”: how often a quiet
+account came back without a note, read from your own invoices." Only orders above that count. "3 · Against your
+$1,000", "Covered: this one entry, $Z, is more than your $1,000." Money made is in blue; the $1,000 is in ink. Step
+3's picture is under it: one track from $0 to $Y, a blue line at $Z, the estimate a band in the blue wash and the
+$1,000 an ink tick, $0, $1,000 and $Y under it, and a key for all three marks: "$Z: counted on day 30", "$X to $Y: the
+estimate, written first" and "$1,000: your first month". The card's last line is "AN INVENTED EXAMPLE". What counts is the Record's own rule
+(lib/calls.js, lib/forest.js): an entry counts once its invoices reach the low end of its range, and never more
+than the top. Say: *"Every note and new price is written down before it goes out, with what it should earn. Then
+it's checked on your own invoices for the 30 days after. You can check every one yourself."*
 
 ### 7. Their AI
 
 ![Screen 7: Ask from ChatGPT or Claude](../review/demo-07-ai.png)
 
-The fifth thing built. Say: *"And if you or your team use AI, plug it in. It can build anything you
-want on top of this."*
+The fifth thing built: "Ask “who's slipping?” and get the answer from your own invoices." On the right, "IN
+CLAUDE OR CHATGPT, ONCE YOU'RE SET UP" over an assistant's window, no one product's: its bar ("Your assistant,
+with Hubricon connected"), the question ("Which of my accounts are slipping or gone quiet?"), "Checked your
+invoices in Hubricon", the answer naming each account and how long it has been quiet, the offer to draft a note to
+each ("Nothing goes out until you say yes."), and the box to ask in. Under the window: "An invented example". Say:
+*"And if you or your team use AI, ask Claude or ChatGPT about your accounts. It answers from your own invoices."*
+Its button reads "Next: Your morning, all five →": five of five, then the morning. The same band as screen 6 sits above it, in
+ink, its lead line "All five, on these terms." Every build screen has a quiet "← Back" beside its Next (under it on a
+phone).
 
 ### 8. Your morning
 
@@ -265,15 +304,17 @@ them read it.
 
 ![Screen 9: everything it builds, for $1,000 a month](../review/demo-09-price.png)
 
-The five things it builds, and **$1,000 a month**. Say: *"All of it is $1,000 a month."* Then stop
-talking.
+The five things it builds, and their numbers against the price: what one good account is worth to them a
+month (from what they said one is worth a year) beside **$1,000 a month** for all five. Say: *"All of it is $1,000
+a month."* Then stop talking.
 
 ### 10. The money back
 
 ![Screen 10: the promise, and when each part happens](../review/demo-10-guarantee.png)
 
-The promise in the band, and the four steps under it: charged today, the moves in days 1 to
-30, each graded over the 30 days after it, and decided by day 75. Say: *"If our first 30 days
+The promise in the band, and the four stops under it: today; days 1 to 30, when notes, offers and
+new prices go out, each written down first; the 30 days after each, when each is checked on their invoices; and
+by day 75, when anything short of $1,000 comes back in full, automatically. Say: *"If our first 30 days
 don't make you $1,000, you get your $1,000 back. Automatically. You don't have to ask. Leave
 any time, and take everything with you."*
 
@@ -281,14 +322,17 @@ any time, and take everything with you."*
 
 ![Screen 11: one line](../review/demo-11-waiting.png)
 
-One sentence, alone, from what they told you: *"Every week without it, Maria spends three hours a
-day typing orders, and the accounts going quiet stay quiet."* Say it and let it sit.
+What a good account that sits quiet costs them a week, from what they said one is worth, beside $1,000 a month;
+then what they told you (the account worth, and the last one they lost). Say, from what they told you:
+*"Every week without Hubricon, Maria will spend three hours a day typing orders, and the accounts going quiet
+stay quiet."* Say it and let it sit.
 
 ### 12. The close
 
 ![Screen 12: Welcome, their business, and the three steps](../review/demo-12-setup.png)
 
-"Welcome, Trinity Produce Co.", the three steps of setup, and their setup screen. Say: *"Let's
+"Welcome, Trinity Produce Co.", the three steps of setup, and their setup screen beside it, drawn at
+desktop size and scaled into its window. Say: *"Let's
 set it up now. It takes about two minutes, on this call."* Then walk them through section 5.
 
 ---
