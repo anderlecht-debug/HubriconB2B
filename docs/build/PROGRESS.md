@@ -2,6 +2,27 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-08 · home page · Every cell at 4: the hero beside the page Hubricon builds, the owner's morning shown, and what happens after yes (this pull request)
+A prospect at a $50M distributor said the site didn't make sense. Graded by fresh screenshot graders on seven scores
+(Modern, Clarity, Layout, Polish, Phone, Task flow and Converts: would the best-converting founders do it this way),
+the home page went from Clarity 3 and Converts 3 to 4 on every score at both widths, in four rounds:
+- The hero is split: the pitch, the promise, the two buttons and a line saying what "See my numbers" does on the
+  left; Henderson Supply's ordering page on a customer's phone on the right (lib/order_page.js on the sample's own
+  last order, inert, labelled An invented example).
+- "Your morning, once it's built." shows the owner's first screen of the day beside its lines: the greeting and the
+  first move of each kind waiting for a yes, its note in the owner's name, as /app draws it on the same sample
+  (lib/owner_page.js waitingMoves; SPEC 14.1 item 3, amended and dated). Hubris is named as Hubricon's software
+  where it first appears.
+- A new band, "After you say yes." (SPEC 14.1 item 3b, CLAUDE.md and BRAND.md): three steps (pay and add the export,
+  Hubris drafts each move for a yes or a skip, each move graded with the promise), the days and dollars
+  data/offer.json's, then the button and the price line.
+- The tree says what it draws ("Each branch is a customer, with what it bought in the last year in blue. The roots
+  are the files and tools the business runs on."), its stops speak plainly, the button follows it, the desktop
+  names six accounts so no two banners touch, and on a phone the stops are chips above it.
+- The sections sit one even step apart, and on a phone a section's lines read from the left.
+Verified: npm test (all pass), screenshots at 1440 and 390 graded by a fresh grader each round.
+Not done (toward 5): the price shown in the hero, the tree's stops above it on desktop, step 3's promise said once.
+
 2026-12-08 · see my numbers · The total from your own file says what it is for (this pull request)
 On /start, the sample's total already read "to win back, found in the invoices of Henderson Supply, an invented
 distributor", but a dropped file's total read only "found in the file you just dropped". A grader scoring how the page
