@@ -509,7 +509,7 @@ four places, and nowhere else:
 - **The button.** On /start the one button reads **Start my Record →** and opens Stripe's card
   page (`POST /api/checkout`); under it, word for word, the price line from `data/offer.json`: *$1,000 a month. $1,000 today, back in full if our first 30 days don't prove $1,000. Cancel online.* (since 2026-12-06) It does not read "Book your call →"
   and does not go to `/apply`: there is no calendar and no booked call anywhere in the flow.
-  After checkout the one button is **Set up my tree →** for a distributor (an invoice export, or
+  After checkout the one button is **Set up Hubris →** for a distributor (an invoice export, or
   the card saved on a Meet's own link: it opens the owner app's setup, and the page asks for no
   file), or the upload's own (**Send my files →** for a bank statement, **Send my Products
   file →** for Shopify, or **Open my upload page →** for Amazon). Every other page's button

@@ -82,6 +82,9 @@ html.returning #paid { display: block !important; }
 
 .sp-c { display: grid; gap: var(--s-5); max-width: 44rem; }
 #paid > .sp-c { max-width: none; }
+#paid-files:has(> #paid-tree:not([hidden])), #paid-tree { max-width: none; }
+.pt-grid { display: grid; grid-template-columns: minmax(0, 36rem) minmax(18rem, 30rem); gap: var(--s-6) var(--s-8); align-items: start; }
+@media (max-width: 900px) { .pt-grid { grid-template-columns: minmax(0, 1fr); } }
 .sp-c .stack { margin-bottom: var(--s-3); }
 .sp-foot { padding-block: var(--s-7); }
 
@@ -457,17 +460,18 @@ html.returning #paid { display: block !important; }
       </div>
 
       <div class="sp-c" id="paid-files" hidden>
-        <!-- A distributor's card is saved: setup is the owner app's, so the one button leads there. -->
         <div class="sp-c" id="paid-tree" hidden>
-          <div><a class="btn btn-lg" id="paid-app" href="/app">Set up my tree <span class="arrow" aria-hidden="true">→</span></a></div>
+          <div class="pt-grid"><div class="sp-c">
+          <div><a class="btn btn-lg" id="paid-app" href="/app">Set up Hubris <span class="arrow" aria-hidden="true">→</span></a></div>
           <p class="cta-note" id="paid-carry" hidden></p>
           <p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout. The sign-in link comes to your inbox.</p>
           <ol class="scope">
             <li><b>01 Your sales.</b> Your invoice export: every line, with the date, the customer and the amount.</li>
-            <li><b>02 Your bank.</b> A statement, the tools you pay for, and what taking an order costs you.</li>
-            <li><b>03 Your rules.</b> The limits Hubris asks you about before it goes past them.</li>
+            <li><b>02 Your bank.</b> Optional. A statement, the tools you pay for, and what taking an order costs you.</li>
+            <li><b>03 Your rules.</b> Optional. The limits Hubris asks you about before it goes past them.</li>
           </ol>
-          <p class="cta-note">Your tree opens once your sales file is in.</p>
+          <p class="cta-note">Only step 1 is needed to start.</p>
+          </div><aside class="pt-builds" id="paid-builds" hidden></aside></div>
         </div>
 
         <div class="sp-c" id="paid-upload" hidden>

@@ -11,6 +11,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { BUILT } from "../lib/demo.js";
+import * as paid from "../lib/paid.js";
 import { posix } from "node:path";
 import { gzipSync } from "node:zlib";
 import * as start from "../lib/start.js";
@@ -204,7 +206,7 @@ test("State B: what the file shows beside the button; the button, the payment li
 });
 
 test("nothing untrue: no client count, no guarantee, no clock, no scarcity; money back only as the term says it", () => {
-  for (const [name, src] of [["start.html", page], ["assets/start.js", js], ["lib/start.js", read("lib/start.js")], ["lib/bank.js", read("lib/bank.js")]]) {
+  for (const [name, src] of [["start.html", page], ["assets/start.js", js], ["lib/start.js", read("lib/start.js")], ["lib/bank.js", read("lib/bank.js")], ["lib/paid.js", read("lib/paid.js")]]) {
     assert.doesNotMatch(src, /refund|guarantee|Proven or Void|money.back|risk.free|24 hours|within \d+ (hours|days)|spots? left|countdown|limited offer|testimonial/i, `${name} promises nothing it cannot keep`);
     if (name !== "start.html") assert.doesNotMatch(src, /type="checkbox"|type="email"|type="tel"|type="password"/, `${name} adds no consent box and no typed identity`);
   }
@@ -384,7 +386,7 @@ test("a distributor's export goes with them into setup: written when the card is
   const rec = carry.carryOf({ name: "invoice-lines.csv", text: start.invoiceLinesCsv(parsed), lines: parsed.rows.length, sitting, session: "cs_test_made_up" });
   assert.ok(rec, "the whole export fits in one record");
   const said = carry.carrySaid(rec);
-  assert.equal(said, `invoice-lines.csv goes with you. Pressing the button sends the ${parsed.rows.length.toLocaleString("en-US")} lines you read here to your Hubricon account, as 01 Your sales.`);
+  assert.equal(said, `invoice-lines.csv goes with you: pressing the button sends its ${parsed.rows.length.toLocaleString("en-US")} lines to your account, so step 1 is done for you.`);
   // the page's and the policy's promise holds: after checkout a file reaches us only when they send it, and the line
   // says pressing is sending before the button is there to press
   assert.match(band("numbers").body, /Your files upload only after checkout, and only when you send them\./);
@@ -423,15 +425,31 @@ test("the checkout contract, built to exactly", () => {
   assert.equal(checkout.parsePlatform("prices").platform, "any");
   // a distributor paid: one button to the owner app, the three steps of setup, and no file asked for here; the
   // first month's line, and for a setup session from 2 to 6 Dec 2026 (nothing charged) the line it was saved under
-  assert.match(afterPay, /if \(route === "tree"\) \{[\s\S]*?\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidTree;\s*setLine\("paid-line-1", answer\.charged === false \? "Nothing was charged\. Your card is charged once \$1,000 is proven on your own numbers\." : start\.PAID_LINE\);[\s\S]*?return;\s*\}\s*\$\("paid-open"\)\.href/);
-  assert.equal(start.HEADLINES.paidTree, "You're in. Now set up your tree.");
+  assert.match(afterPay, /if \(route === "tree"\) \{[\s\S]*?\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidTree;\s*const paid = await import\("\/lib\/paid\.js"\)\.catch\(\(\) => null\);\s*setLine\("paid-line-1", answer\.charged === false \? "Nothing was charged\. Your card is charged once \$1,000 is proven on your own numbers\." : paid\?\.dated\(savedAt\) \?\? start\.PAID_LINE\);[\s\S]*?return;\s*\}\s*\$\("paid-open"\)\.href/);
+  assert.equal(start.HEADLINES.paidTree, "You're in. Let's build your ordering pages.");
+  // the first month's dates, from the day the card was saved, in Texas: what goes out by day 30 decides it; back by day 75
+  assert.equal(paid.dated(Date.UTC(2026, 11, 9, 18)), "$1,000 paid on December 9, 2026. What Hubris sends out by January 8, 2027 decides your first month: if it doesn't make you $1,000, your $1,000 comes back, by February 22, 2027 at the latest.");
+  assert.equal(paid.dated(undefined), null, "no day known: the page says its plain line");
+  // fetched only once the card is saved, so the first screen never carries it
+  assert.match(afterPay, /const paid = await import\("\/lib\/paid\.js"\)\.catch\(\(\) => null\);/);
+  assert.ok(!firstScreen().some((f) => f.file === "lib/paid.js"), "lib/paid.js waits for the card");
+  const offer = JSON.parse(readFileSync(new URL("../data/offer.json", import.meta.url), "utf8"));
+  assert.deepEqual([paid.FIRST_MONTH_DAYS, paid.LATEST_DAY, paid.FEE_USD], [offer.money_back_days, offer.money_back_last_day, offer.monthly_fee_usd], "the dates are the offer's");
   assert.equal(start.PAID_LINE, "$1,000 paid today. Back in full if our first 30 days don't prove $1,000 on your own numbers.");
   const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<\/div>\s*<div class="sp-c" id="paid-upload" hidden>/)[0];
-  assert.match(tree, /<a class="btn btn-lg" id="paid-app" href="\/app">Set up my tree <span class="arrow" aria-hidden="true">→<\/span><\/a>/);
+  assert.match(tree, /<a class="btn btn-lg" id="paid-app" href="\/app">Set up Hubris <span class="arrow" aria-hidden="true">→<\/span><\/a>/);
+  // steps 2 and 3 said optional, and only the first needed to start (lib/owner.js: the app opens once the sales file is in)
+  assert.deepEqual([...tree.matchAll(/<li><b>(\d\d) [^<]+<\/b> (Optional\. )?/g)].map(([, n, o]) => [n, Boolean(o)]), [["01", false], ["02", true], ["03", true]]);
+  assert.match(tree, /<p class="cta-note">Only step 1 is needed to start\.<\/p>/);
+  // beside them, the five things Hubris builds, as the demo names them
+  assert.deepEqual(paid.BUILDS, BUILT.map((r) => [r.title, r.line]), "what Hubris builds, the demo's five in its words");
+  assert.match(paid.buildsHtml(), /^<p class="label">What Hubris builds from your invoices<\/p><ol class="scope" style="margin-top: var\(--s-3\)"><li><b>01 Your ordering page\.<\/b> Your customers reorder/);
+  assert.match(tree, /<\/div><aside class="pt-builds" id="paid-builds" hidden><\/aside><\/div>/, "an empty place beside the steps, filled once paid");
+  assert.match(afterPay, /if \(paid\) \{ \$\("paid-builds"\)\.innerHTML = paid\.buildsHtml\(\); \$\("paid-builds"\)\.hidden = false; \}/);
   assert.deepEqual([...tree.matchAll(/<li><b>([^<]+)<\/b>/g)].map(([, k]) => k), ["01 Your sales.", "02 Your bank.", "03 Your rules."], "setup's three panels, in the app's order");
   assert.doesNotMatch(tree, /upload page|Send my files|\/intake/, "a distributor is never sent to the upload page");
   assert.match(band("paid").body, /<span id="paid-where">Your Record opens at hubricon\.com\/app\. Sign in with the email you paid with\.<\/span>/);
-  assert.match(afterPay, /\$\("paid-where"\)\.textContent = "Your tree stays at hubricon\.com\/app\. Sign in there with the email you gave at checkout\.";/);
+  assert.match(afterPay, /\$\("paid-where"\)\.textContent = "Hubris stays at hubricon\.com\/app\. Sign in there with the email you gave at checkout\.";/);
   // on the Meet the button goes straight into setup: the page asks for a sitting (sit=1) and keeps the one it is given
   // in this browser, where the owner app looks; without one the app asks for the email, and the line says so
   assert.match(beforePay, /const own = ownCheckout\(id\);\s*for \(;;\) \{[\s\S]*?fetch\(`\/api\/checkout-session\?session_id=\$\{encodeURIComponent\(id\)\}\$\{own \? "&sit=1" : ""\}`/);

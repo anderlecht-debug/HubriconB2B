@@ -201,7 +201,7 @@ async function read(name, text, { sittingOnly = false } = {}) {
   return true;
 }
 
-// ── the export read on /start, carried into setup (lib/carry.js). The owner pressed "Set up my tree" under the line that
+// ── the export read on /start, carried into setup (lib/carry.js). The owner pressed "Set up Hubris" under the line that
 // says it goes with them, so it is read here once, the way a dropped file is: only into a setup still waiting for its
 // sales file, and only as the sitting that card page was given. Once the server has answered, the record is deleted;
 // if the request never arrived it stays for the next time this page opens, inside its day ──

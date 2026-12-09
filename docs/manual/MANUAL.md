@@ -871,7 +871,7 @@ A few minutes, and you stay on the line for all of it:
 1. On the link you texted they press "Pay $1,000 and start". The Meet's own link shows
    the button on its first screen, so no file is needed first.
 2. They pay the first $1,000 on Stripe's page, and the card is saved for the months after.
-3. Back on Hubricon they press "Set up my tree →". Setup opens at once, with no sign-in,
+3. Back on Hubricon they press "Set up Hubris →". Setup opens at once, with no sign-in,
    in the browser that paid, for two hours from the moment the card page opened.
    Later, in any other browser, and once they have signed in for the first time, they sign
    in at hubricon.com/app with the email they gave Stripe: a link arrives in that inbox.

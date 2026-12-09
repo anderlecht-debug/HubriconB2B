@@ -996,6 +996,7 @@ html:not(.js) .course-page .pager { display: none; }
 .price { font-size: var(--t-display-s); font-weight: var(--strong); color: var(--ink); letter-spacing: var(--track-display); line-height: 1.1; }
 .price + p { margin-top: var(--s-3); font-size: var(--t-16); }
 .scope { list-style: none; margin-top: var(--s-6); }
+.pt-builds { padding: var(--s-5); background: var(--paper-3); border: 1px solid var(--rule); border-radius: var(--radius); }
 .scope li { padding: var(--s-3) 0; border-top: 1px solid var(--rule); font-size: var(--t-16); color: var(--ink-2); }
 .scope b { color: var(--ink); }
 .layers { margin-top: var(--s-5); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); }

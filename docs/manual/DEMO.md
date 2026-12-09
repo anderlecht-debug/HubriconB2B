@@ -348,7 +348,7 @@ The first $1,000 is paid on their own device while you stay on the Meet.
    the Meet's chat.
 2. They press **Pay $1,000 and start**, and pay on Stripe's page. The card is saved for the
    months after.
-3. Back on Hubricon they press **Set up my tree →**. Setup opens at once, in that browser.
+3. Back on Hubricon they press **Set up Hubris →**. Setup opens at once, in that browser.
 4. **01 Your sales:** their invoice export. **02 Your bank:** a statement, if they have one.
    **03 Your rules:** the defaults are filled in.
 5. **Open my tree.**
