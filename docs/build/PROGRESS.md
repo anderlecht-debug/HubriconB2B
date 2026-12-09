@@ -2,6 +2,14 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-08 · see my numbers · The total from your own file says what it is for (this pull request)
+On /start, the sample's total already read "to win back, found in the invoices of Henderson Supply, an invented
+distributor", but a dropped file's total read only "found in the file you just dropped". A grader scoring how the page
+converts said the owner's own figure should say what it is for at least as plainly as the sample's. It now reads "to win
+back, found in the file you just dropped. An estimate, from the lines listed below." (lib/found.js UNDER; SPEC section
+14.2 item 3, amended and dated). The /start first screen is 639,918 of 640,000 bytes.
+Verified: npm test (1,192 pass), the budget check.
+
 2026-12-08 · first run · A late account's reason reads as two facts the owner can check (this pull request)
 On /book and /start, Acme Foods' reason read "Acme Foods is 9 days late on its usual order. It orders every 9 days,
 about $2,095." Two nines in a row read like a template bug to a grader. It now reads "Acme Foods orders every 9 days,

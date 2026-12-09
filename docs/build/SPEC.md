@@ -1211,7 +1211,7 @@ Three things from the old page carry over, because they are honesty and craft, n
 
 1. **While it reads,** the drop zone becomes the live count: "Reading your invoices: 4,812 lines."
 2. **The headline,** within eight words: "Here's what your invoices show."
-3. **The total,** inside the Hubricon band, as a range in the blue at the largest display size: "$31,000 to $48,000 a year". Under it, in body ink: "found in the file you just dropped. An estimate, from the lines listed below."
+3. **The total,** inside the Hubricon band, as a range in the blue at the largest display size: "$31,000 to $48,000 a year". Under it, in body ink: "to win back, found in the file you just dropped. An estimate, from the lines listed below." (amended 2026-12-08: "to win back" added, so the total says what it is for, as the sample's line already does; it was "found in the file you just dropped. …")
 4. **The cost of waiting,** one line: "Each week these accounts stay quiet, about $780 in orders doesn't come back."
 5. **The three biggest finds,** each a row on the lifted white sheet: a monospace tag for the kind ("ACCOUNT GONE QUIET", "PRICE LEFT BEHIND", "PAYING LATE"), the account's name in Newsreader, one sentence of evidence ("Ordered every 9 days for 14 months. Nothing for 18 days."), its range in the blue at the right, and a link, "Show the lines", that opens the file's own rows.
 6. **A link under them:** "See all 11", which lists the rest in the same form, smaller.
