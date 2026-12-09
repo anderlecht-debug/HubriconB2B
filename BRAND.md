@@ -43,7 +43,8 @@ three typefaces as today. What changes:
   the card-saved band below give way to it (the v4 page is `archive/index-2026-12-04.html`). The
   headline is the pitch in full, *We build the system that takes your orders and keeps your accounts.*,
   in plain ink (since 2026-12-07: it names what Hubris builds, not money); under it *If our first 30 days don't make you $1,000, you get your $1,000 back.* (since 2026-12-06); "See my
-  numbers →" as the main button and "Book a Meet" as the quieter ghost beside it; then a live sample
+  numbers →" as the main button and "Book a Meet" as the quieter ghost beside it; "Your morning, once it's
+  built." and, since 2026-12-08, "After you say yes." (three steps, the button and the price line); then a live sample
   tree of Henderson Supply (An invented example), drawn whole and finished in the HTML at build time
   from `assets/demo-henderson.json`, with four stops under it that a visitor taps: the whole tree, a
   slipping branch, a stitched-back one and a grey root. A stop glides the camera to the close level
