@@ -2,6 +2,26 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-09 · demo · The five screens of what Hubris builds graded 4 of 5 or better on every score (this pull request)
+The Meet's demo walks the prospect through the five things Hubris builds for them (screens 3 to 7). Hagen's bar, after
+a $50M distributor said the site did not make sense: every screen at least 4 of 5 on all seven scores, each graded by a
+fresh agent from screenshots alone, the seventh being whether the best-converting founders would ship it, and never by
+changing the price or terms. Over 40 graded rounds: each screen leads with what the owner gets in their own words and
+shows the thing itself. The win-back and price notes open one account at a time, each with its money first in a serif
+sentence ("Cedar Creek Café is still on last year's prices: about $235 a month left on the table."), the sample label on the
+card's edge; the late payer on screen 5 is folded to its one line, its note a tap away. The Record (screen 6) is one
+entry in three numbered rows, in time order: what Hubris writes down before the note goes out ($1,695 to $3,390 more in
+orders), what is counted on day 30 ($2,500 more than Acme Foods would have ordered on its own), and what it does against
+the $1,000 (covers it), with where "on its own" comes from (the owner's own invoices) under the count; then one flat
+track from $0 with the $1,000 marked and what was counted inside the estimate, and a key for every mark. Screen 3 says the file's orders a week under the order as it
+lands. On a
+small phone the customer's ordering page keeps a slim device frame, so its button reads as theirs, not the demo's. The promise sits on a quiet band above the Next button on screens 6 and 7, led by
+"This is how your first 30 days are counted." and "All five, on these terms.". The demo's own styles moved to
+assets/demo.css. Every sample is labelled an invented example; the terms are unchanged.
+Verified: npm test, the demo tests (lib/demo.test.mjs pins each screen's words, the Record's arithmetic against
+lib/calls.js and lib/forest.js, and that nothing on it is said to have landed), the last fresh grader's table.
+Next: setup (the owner app's first screen after paying), then the demo's close slide showing it.
+
 2026-12-08 · see my numbers · The total from your own file says what it is for (this pull request)
 On /start, the sample's total already read "to win back, found in the invoices of Henderson Supply, an invented
 distributor", but a dropped file's total read only "found in the file you just dropped". A grader scoring how the page
