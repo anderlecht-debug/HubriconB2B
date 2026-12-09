@@ -107,18 +107,22 @@ test("State A: the promise, the invoice export first, its four columns named, th
   const a = band("arrive").body;
   assert.match(a, /<h1>See the <span class="money">money<\/span> in your invoices\.<\/h1>/);
   assert.equal(text(a.match(/<h1>[\s\S]*?<\/h1>/)[0]), start.HEADLINES.arrive);
-  assert.match(a, /<p class="lede" data-line>Drop your invoice export\. Hubris shows what's slipping, in seconds\.<\/p>/);
-  assert.match(a, /<p class="lede" data-line>Read in this browser\. Your file stays here\.<\/p>/);
+  assert.match(a, /<p class="lede" data-line>Drop your invoice export\. Hubris, Hubricon's software, shows what's slipping, in seconds\.<\/p>/);
+  assert.doesNotMatch(a.match(/<div class="sp-a-copy">[\s\S]*?<div class="dropcard">/)[0], /Your file stays here/, "said once, in the drop card");
   assert.doesNotMatch(text(a), /\bnew\b|no clients?|results yet|\byet\b/i, "State A says what the page does, never what Hubricon lacks");
   assert.equal((page.match(/id="drop"/g) || []).length, 1, "one drop zone, moved between states");
   assert.match(a, /<input type="file" id="drop-file" multiple accept="\.csv,\.txt,\.tsv,text\/csv,text\/plain"/);
-  assert.match(a, /<b id="drop-label">Drop your invoice export here, or tap to choose it\.<\/b>/);
-  assert.match(a, /Export the last 12 months of invoice lines, with the customer, the date, the product and the amount on each\./);
+  assert.match(a, /<b id="drop-label">Drop your invoice export<\/b>/);
+  assert.match(a, /<span class="sp-choose" id="drop-choose" aria-hidden="true">Choose file<\/span>/, "the box shows a button, so a phone reads it as one");
+  assert.match(a, /<button class="link-btn" id="drop-sample" type="button">No file at hand\? See it on a sample file<\/button>/);
+  assert.match(a, /<span class="yours-drop-state" id="drop-state" role="status">A CSV of 12 months or more, one line per product sold\.<\/span>/);
+  assert.match(a, /<span class="sp-drop-cols"><span>Customer<\/span><span>Invoice date<\/span><span>Product<\/span><span>Amount<\/span><\/span>/);
   // the number to text is asked for beside the box, optional, and the page says what Hagen sees before the file is read
   const consent = a.match(/<div class="sp-consent" id="drop-consent">[\s\S]*?<\/div>/)[0];
   assert.match(consent, /<input id="drop-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">/);
   assert.match(consent, /<input type="checkbox" id="drop-ok"> <span>Text me about my numbers\. Hagen sends it himself, from his phone\.<\/span>/);
-  assert.match(consent, /Hagen sees the total Hubris found and how many accounts it counted, with your number if you ticked the box\. The file itself stays in this browser\./);
+  assert.match(consent, /<p class="cta-note" id="drop-kept">When your file is read, Hagen sees the total Hubris found and how many accounts it counted\. The file itself stays in this browser\.<\/p>/);
+  assert.match(consent, /<details class="sp-text">[\s\S]*He sees your number with the total only if you tick the box\.[\s\S]*<\/details>/);
   assert.doesNotMatch(consent, /\bchecked\b/, "the box starts unticked");
   // the order: the drop zone, the four columns it reads, then a bank's CSV and a store's export, each a fold
   const order = ["id=\"drop\"", "id=\"drop-consent\"", "id=\"columns\"", "id=\"banks\"", "id=\"sell-online\""].map((x) => a.indexOf(x));
@@ -153,7 +157,7 @@ test("the four columns: named on the first screen as the importer reads them, an
   const cols = band("arrive").body.match(/<div class="sp-steps" id="columns">[\s\S]*?<\/div>/)[0];
   assert.match(cols, /<h2>The four columns Hubris reads<\/h2>/);
   const KEYS = { Customer: "who", "Invoice date": "when", Product: "what", Amount: "cents" };
-  const items = [...cols.matchAll(/<li><span class="step-n">\d<\/span><b>([^<]+)<\/b><p>Or ([^<]+)\.<\/p><\/li>/g)];
+  const items = [...cols.matchAll(/<li><b>([^<]+)<\/b><p>Or ([^<]+)\.<\/p><\/li>/g)];
   assert.deepEqual(items.map(([, b]) => KEYS[b]), Object.keys(importer.NEEDED), "the four, in the contract's order");
   const norm = (h) => h.toLowerCase().replace(/[^a-z0-9]/g, "");
   for (const [, b, also] of items) {
@@ -244,7 +248,7 @@ test("below the fold: what $1,000 buys and the objections, one line each", () =>
   assert.equal(answers.length, 4);
   for (const [, q, a] of answers) assert.ok(wordCount(a) <= 20, `"${q}": the answer is one line`);
   // a distributor's four questions (section 14): what they already use, an account, their file, the price
-  assert.deepEqual(answers.map(([, q]) => q), ["I already have Fresho, my accounting system and my reps.", "Will a price change cost me an account?", "Is my invoice file safe?", "$1,000 a month is a lot."]);
+  assert.deepEqual(answers.map(([, q]) => q), ["I already have an ordering app, my accounting system and my reps.", "Will a price change cost me an account?", "Is my invoice file safe?", "$1,000 a month is a lot."]);
   // each answer says only what the code does: the export is read where it already comes from, a price is
   // graded on invoices as GRADED says, and only the figures leave the browser (lib/found.js dropNotice)
   assert.equal(answers[0][2], "Keep them. Hubris reads the invoice export your accounting system already makes.");
@@ -274,7 +278,9 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   // and, on the invoice result, the card's terms and the same address when payment is off
   // and, on a Meet's own link, the card's terms beside the first screen's card button
   // and, once a distributor's card is saved, the owner app, where setup is
-  assert.deepEqual(hrefs.sort(), ["/app", "/intake", "/intake", "/privacy", "/terms", "/terms#card-plan", "/terms#card-plan", "/terms#card-plan", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
+  // and, under the questions, a way to ask another: the address, or a Meet booked on /book
+  // and, on the sample, the sample file itself and a mail with no recipient: the visitor sends this page to themselves
+  assert.deepEqual(hrefs.sort(), ["/app", "/book", "/intake", "/intake", "/privacy", "/samples/MADE-UP-henderson-invoice-lines.csv", "/terms", "/terms#card-plan", "/terms#card-plan", "/terms#card-plan", "mailto:?body=https%3A%2F%2Fhubricon.com%2Fstart", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
   // the photo goes to a person, by mail, outside this page: nothing on the page uploads it
   assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your invoice report or bank statement to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. The founder reads it himself\.<\/p>/);
   assert.match(read("privacy.html"), /A statement you text or email as a photo or PDF<\/b> reaches the founder's phone or mailbox/, "and the Privacy Policy says where a photo goes");
@@ -297,7 +303,11 @@ test("a returning buyer sees the payment being checked from the first paint, nev
 test("nothing leaves the browser before payment: no file, no row and no typed price in any request above the marker", () => {
   assert.ok(afterPay, "assets/start.js has the after-payment marker");
   const fetches = [...beforePay.matchAll(/fetch\(([^,]*?)(?:,|\)\.then)/g)].map(([, a]) => a.trim());
-  assert.deepEqual(fetches, ['"/ratecard.json"', '"/api/book"', '"/api/book"', '"/api/checkout"', "`/api/checkout-session?session_id=${encodeURIComponent(id)}${own ? \"&sit=1\" : \"\"}`"]);
+  assert.deepEqual(fetches, ['"/ratecard.json"', "SAMPLE", '"/api/book"', '"/api/book"', '"/api/checkout"', "`/api/checkout-session?session_id=${encodeURIComponent(id)}${own ? \"&sit=1\" : \"\"}`"]);
+  // the sample is a plain GET of a public file: it carries nothing out, and a sample read sends Hagen no note
+  assert.match(beforePay, /^const SAMPLE = "\/samples\/MADE-UP-henderson-invoice-lines\.csv";$/m);
+  assert.match(beforePay, /fetch\(SAMPLE\)\.then\(/);
+  assert.match(beforePay, /function tellHagen\(\) \{\s*if \(sample\) return;/);
   // section 14.2: the two notes to /api/book carry the figures Hubris found (lib/found.js), never the rows; a page
   // opened from a Meet's own file link sends its token back as it came, and nothing else from the address
   assert.match(beforePay, /const meetToken = params\.get\("meet"\);/);
@@ -767,11 +777,13 @@ test("a Meet's own link: the first month can be paid on the first screen, before
   // in the page but hidden, so a visitor from the site or an ad sees the drop box alone
   assert.match(a, /<div class="sp-consent" id="meet-card" hidden>/);
   assert.match(a, /<button class="btn" id="meet-card-btn" type="button">Pay \$1,000 and start<\/button>/);
-  assert.match(a, /id="meet-card" hidden>[\s\S]*?<b>Said yes on the Meet\?<\/b> Start now\. Your export goes in at setup, right after\./);
+  assert.match(a, /id="meet-card" hidden>[\s\S]*?<b>Hagen Simmons<\/b>, founder · from your Meet[\s\S]*?<h2 class="sp-meet-h">Said yes on the Meet\? Start now\.<\/h2>\s*<p class="lede sp-meet-lede">Your export goes in at setup, right after you pay\.<\/p>/);
+  // the rest of the first screen waits under one line, and the price section's button pays
+  assert.match(beforePay, /if \(meetToken\) \{ \$\("meet-card"\)\.hidden = false; \$\("arrive"\)\.classList\.add\("is-meet"\); stackGo\(\); \}/);
+  assert.match(a, /<button class="link-btn" id="meet-more" type="button" aria-expanded="false">Still deciding\? See your numbers first<\/button>/);
   // the same terms and the same price line as the invoice result's button, before any card
   assert.match(a, /id="meet-card" hidden>[\s\S]*?data-fill="charge_line"[\s\S]*?<a href="\/terms#card-plan" target="_blank" rel="noopener">terms<\/a>/);
   // shown only when the address carries a Meet's token, and it asks for a distributor's card page
-  assert.match(beforePay, /if \(meetToken\) \$\("meet-card"\)\.hidden = false;/);
   assert.equal((js.match(/\$\("meet-card"\)\.hidden = false/g) || []).length, 1);
   assert.match(beforePay, /\$\("meet-card-btn"\)\.addEventListener\("click", \(\) => checkout\(\$\("meet-card-btn"\), \{ msg: "meet-msg", off: "meet-off", route: "tree" \}\)\);/);
   // what it says when card payment is off is written only if that happens: the first screen announces no absence
@@ -920,8 +932,32 @@ test("the minute: /start's first screen stays within its budget of bytes and req
   assert.match(beforePay, /drop\.setAttribute\("aria-busy", "true"\);\s*loadTree\(\)\.catch\(\(\) => \{\}\);/, "asked for the moment a file is dropped, while it is read");
   assert.match(beforePay, /fig\.hidden = true;\s*loadTree\(\)\.then\(/, "the figure is hidden until its tree is drawn: never blank");
   assert.equal((beforePay.match(/\bimport\(/g) || []).length, 2, "the tree's two modules are the only code loaded later");
+  // the result's layout is the same: its own sheet, asked for with the tree's code, and the result waits for it
+  assert.ok(!page.includes("/assets/found.css"), "the first screen never links the result's sheet");
+  assert.match(beforePay, /Object\.assign\(document\.createElement\("link"\), \{ rel: "stylesheet", href: "\/assets\/found\.css" \}\)/);
+  assert.match(beforePay, /loadTree\(\)\.catch\(\(\) => \{\}\);\s*loadFoundLook\(\);/, "asked for the moment a file is dropped");
+  assert.match(beforePay, /await loadFoundLook\(\);\s*drawFound\(\);\s*show\("found"\);/, "the result shows once its layout is in");
+  assert.doesNotMatch(read("assets/found.css").replace(/\/\*[\s\S]*?\*\//g, ""), /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i, "assets/found.css: colours belong in /assets/hubricon.css");
   // every module of the first screen is hinted at once (modulepreload), so the import chain costs one round trip,
   // not four; the hints are exactly the graph, so none is stale and none loads the tree early
   const preload = [...page.matchAll(/<link rel="modulepreload" href="\/([^"]+)">/g)].map(([, h]) => h);
   assert.deepEqual([...preload].sort(), got.filter((f) => f.file.endsWith(".js")).map((f) => f.file).sort());
+});
+
+test("no file at hand: the sample is Henderson Supply's made-up invoices, the fixture byte for byte, and says so wherever it shows", () => {
+  const bytes = (p) => readFileSync(new URL(`../${p}`, import.meta.url));
+  assert.ok(bytes("samples/MADE-UP-henderson-invoice-lines.csv").equals(bytes("scripts/fixtures/henderson/MADE-UP-henderson-invoice-lines.csv")), "the served sample is the test fixture, unchanged");
+  // the heading, the label bar (held at the top as the page scrolls), the line under the total, the tree's label and
+  // the side panel all say what it is
+  assert.match(page, /<p class="fd-ribbon" id="found-ribbon" hidden><span class="label label-box">An invented example<\/span> <label class="fd-ribbon-go" for="drop-file">Choose your own file<\/label><\/p>/);
+  assert.match(beforePay, /\$\("found-ribbon"\)\.hidden = !sample;/);
+  assert.match(read("assets/found.css"), /\.fd-ribbon \{ position: sticky; top: 0;/, "the label stays in view over every figure");
+  assert.match(beforePay, /sample \? "to win back, found in the invoices of Henderson Supply, an invented distributor\." : foundM\.under/);
+  assert.match(beforePay, /HENDERSON SUPPLY'S TREE, AN INVENTED EXAMPLE/);
+  assert.match(page, /<p class="fd-sample-note">This is Henderson Supply, an invented distributor\./);
+  // and hands over to the visitor's own file: where the export is, the sample to see its layout, a phone's way to the computer
+  assert.match(page, /<p class="fd-how">In QuickBooks: the Sales by Customer Detail report\. Elsewhere: the invoice register, as CSV\. <a href="\/samples\/MADE-UP-henderson-invoice-lines\.csv" download>/);
+  assert.match(page, /<p class="fd-away"><a href="mailto:\?body=https%3A%2F%2Fhubricon\.com%2Fstart">Email yourself this page<\/a>/);
+  // a file the visitor drops is theirs again: the flag clears before it is read
+  assert.match(beforePay, /sample = false;\s*[^\n]*readFiles\(/);
 });

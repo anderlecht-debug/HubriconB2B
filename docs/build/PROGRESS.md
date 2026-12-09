@@ -2,7 +2,32 @@
 
 Newest first. What was done, what was verified, what comes next.
 
-2026-12-08 · first run · A slow payer's half day reads "about 59 days" (this pull request)
+2026-12-08 · site · /book and /start graded 4 of 5 or better on every design score (this pull request)
+On a cold call the owner of a $50M distributor said the site did not make sense, /book looked ugly and not like a modern
+website, and the invoice drop was badly designed. Hagen set the bar: every page at least 4 of 5 on all six design scores
+(modern feel, clarity, layout, polish, phone, task flow), each graded by a fresh agent from screenshots alone, and never
+by changing the price or terms. /book now reads like a scheduler: Hagen and what the 20 minutes cover on the left, the
+next five weekdays with their dates and open times on the right (bookTimes in lib/book.js takes a max, and the server
+accepts the same 30 times the page offers). Before a file, its file step shows Henderson Supply's figures, labelled an
+invented example, until the visitor's own range and biggest three take their place; a phone sees "Email yourself this
+page" first. The booked screen says where the invite goes, where to write if it is wrong or late, what happens next,
+and that the file stayed in the browser. On /start the total and the pay panel sit side by side, the tree names the
+three finds first with what each bought in the file's last 12 months (opt-in bought, gap and ground in lib/tree.js),
+and the page ends on the price band. The sample has a sticky band ("An invented example", then "Choose your own file"),
+the QuickBooks report to export, the sample file to download (samples/, the test fixture unchanged, which a test
+checks) and, on a phone, a link to email the page to the computer that has the export. The new styles live in
+assets/book.css and assets/found.css, which the first screen never loads: the /start first screen is 639,953 of its
+640,000 bytes.
+Verified: npm test (1,192 pass); fresh graders on screenshots at 1440 and 390 wide, every score 4 or above: /book as
+it opens, filled in and booked (overall 4.0, 4.2, 4.0); /start with a file read (3.9 overall) and on the sample with no
+file at hand (4.0 overall); its drop and paid states graded all 4s earlier in this pull request and changed since only in a
+few words.
+Next: the home page, then demo, offer, how-it-works and the rest, each to 4 on every score. Two for Hagen: whether
+/book may book without a file; and the weekly line beside the yearly range, which SPEC.md words as it stands: it counts
+all of a late account's usual orders while the range counts a quarter to a half coming back, so $1,620 a week reads
+as more than $61,000 a year.
+
+2026-12-08 · first run · A slow payer's half day reads "about 59 days" (#209)
 The slow payer line takes the middle of an account's last six paid invoices, and the middle of six can fall on a half
 day. Sixteen of the thirty-four samples said "pays in 58.5 days on 30-day terms" on the demo's prices and payments
 screen, and the owner's Today reads the same line from lib/firstrun.js. Nobody says a half day. Whole days still read as

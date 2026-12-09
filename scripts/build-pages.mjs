@@ -808,6 +808,8 @@ export const PAGES = [
   { file: "lateness.html", sitemap: false },
   // /start since v3's reskin (2026-11-30): its first screen's visual; noindex, never in the sitemap
   { file: "start.html", sitemap: false },
+  // /book since 2026-12-08: the price line on the call agenda; noindex, never in the sitemap
+  { file: "book.html", sitemap: false },
 ];
 
 /** The sitemap: every public page the build knows, by its clean URL. The client's own pages and the noindex ones stay out. */
