@@ -2,6 +2,24 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-08 · see my numbers · The total from your own file says what it is for (this pull request)
+On /start, the sample's total already read "to win back, found in the invoices of Henderson Supply, an invented
+distributor", but a dropped file's total read only "found in the file you just dropped". A grader scoring how the page
+converts said the owner's own figure should say what it is for at least as plainly as the sample's. It now reads "to win
+back, found in the file you just dropped. An estimate, from the lines listed below." (lib/found.js UNDER; SPEC section
+14.2 item 3, amended and dated). The /start first screen is 639,918 of 640,000 bytes.
+Verified: npm test (1,192 pass), the budget check.
+
+2026-12-08 · first run · A late account's reason reads as two facts the owner can check (this pull request)
+On /book and /start, Acme Foods' reason read "Acme Foods is 9 days late on its usual order. It orders every 9 days,
+about $2,095." Two nines in a row read like a template bug to a grader. It now reads "Acme Foods orders every 9 days,
+about $2,095 each time. Its last order came 18 days ago.", the same two facts the home page's tree stop gives, and both
+can be checked in the owner's own books. lib/firstrun.js no longer computes the days late; the 34 trade samples, the
+Account Rhythm lesson's figures and its worksheet were rebuilt from it. The /start first screen is 48 bytes lighter
+(639,905 of 640,000).
+Verified: npm test (1,192 pass), the firstrun test pins the new sentence against Henderson's golden file.
+Next: /book's no-file booking (open), then the home page.
+
 2026-12-08 · site · /book and /start graded 4 of 5 or better on every design score (this pull request)
 On a cold call the owner of a $50M distributor said the site did not make sense, /book looked ugly and not like a modern
 website, and the invoice drop was badly designed. Hagen set the bar: every page at least 4 of 5 on all six design scores
