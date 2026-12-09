@@ -876,18 +876,20 @@ A few minutes, and you stay on the line for all of it:
    Later, in any other browser, and once they have signed in for the first time, they sign
    in at hubricon.com/app with the email they gave Stripe: a link arrives in that inbox.
    Alerts reach that inbox only after that first sign-in; until then they show in the app.
-4. **01 Your sales:** the only file required. If they paid under their own numbers,
-   the paid page said "invoices.csv goes with you" and this panel is already read. If
-   not, they drop the invoice export here.
-5. **02 Your bank:** a statement, if they have one to hand.
-6. **03 Your rules:** the house rules, with the defaults filled in.
-7. **Try it now.** Once their sales file is in, the box under the panels says "Got an order
-   in a text? Paste it here." Under it, an example is already typed up in their own items at
-   their biggest customer's prices, so they see the job done before they touch it. Ask them to open the last order a customer texted them and
-   paste it in. Hubris types it up at that customer's own prices, and writes the reply for
-   them to send. That's the moment: the job they do every morning, done in front of them.
-   Adding it to today's orders waits for their own sign-in.
-8. "Open my tree."
+4. **Your sales:** the only file required, marked NEEDED. If they paid under their own numbers,
+   the paid page said "invoices.csv goes with you" and this step is already read. If
+   not, they drop the invoice export here; the export steps for their system are open under it.
+   Once it's read, setup shows what Hubris built from it: their customers, each with an ordering
+   page, the items on it, the accounts gone quiet, and one customer's page as their phone shows it.
+5. **Your bank and bills** (optional): a statement and supplier bills, if they have them to hand.
+   Once in, "What Hubris found" lists the software it could replace and any supplier price rise.
+6. **Your rules** (optional): four limits Hubris keeps, with the defaults filled in.
+7. "Turn on your ordering page →". It opens Today. Only step 4 is needed; the other two can wait.
+8. **Try it now.** On Today, the box "Paste it. Hubris types it up." has an example already typed
+   up in their own items at their biggest customer's prices, so they see the job done before they
+   touch it. Ask them to open the last order a customer texted them and paste it in. Hubris types
+   it up at that customer's own prices, and writes the reply for them to send. That's the moment:
+   the job they do every morning, done in front of them.
 
 `DEMO.md`, section 5, has this path on one page, and section 7 what to check before the Meet.
 

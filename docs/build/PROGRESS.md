@@ -2,6 +2,21 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-09 · setup · The owner app's first screen asks for one file and shows what Hubris built from it (this pull request)
+After paying, setup is where the owner tailors Hubris (Hagen, 2026-12-09: "make it as easy as possible for them to
+tailor hubris to their needs"). It graded under 4 because it opened on three equal steps and said nothing of what each
+gave. It now leads with the outcome ("Your ordering page for every customer, built from your invoices."). Its one filled
+button chooses the invoice export, marked NEEDED, with the export steps for their system open under it. "Your bank and
+bills" and "Your rules" sit under "LATER, IF YOU LIKE", each saying what it adds. Once the invoices are in, the headline
+says how many customers have a page ("Your ordering page is ready for 40 customers."), with "Turn on your ordering page →"
+under it. One card shows what Hubris has, what it built (customers, items, the account gone quiet, one customer's page as
+their phone shows it) and, once the bank and bills are in, what it found. Beside it are the three things to do once it's
+on. The welcome email, the manual, the demo's after-the-yes steps, HAGEN.md, SPEC and DECISIONS follow. Nothing is
+charged or sent differently; the terms are unchanged.
+Verified: npm test (all pass), the owner tests, screenshots at 1440 and 390 graded by a fresh grader each round (round 18:
+no cell below 4), the stills in docs/review.
+Next: the demo's close slide showing setup as the owner will see it, then Today and Settings.
+
 2026-12-09 · demo · The five screens of what Hubris builds graded 4 of 5 or better on every score (this pull request)
 The Meet's demo walks the prospect through the five things Hubris builds for them (screens 3 to 7). Hagen's bar, after
 a $50M distributor said the site did not make sense: every screen at least 4 of 5 on all seven scores, each graded by a

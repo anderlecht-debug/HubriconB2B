@@ -393,11 +393,14 @@ The first $1,000 is paid on their own device while you stay on the Meet.
 2. They press **Pay $1,000 and start**, and pay on Stripe's page. The card is saved for the
    months after.
 3. Back on Hubricon they press **Set up Hubris →**. Setup opens at once, in that browser.
-4. **01 Your sales:** their invoice export. **02 Your bank:** a statement, if they have one.
-   **03 Your rules:** the defaults are filled in.
-5. **Open my tree.**
+4. **Your sales:** their invoice export, the one step needed ("NEEDED"). The export steps for their system are
+   open under it. Once it's read, the screen turns into what Hubris built from it: their customers, each with
+   an ordering page, the items on it, and the accounts gone quiet, beside one customer's page as their phone
+   shows it. **Your bank and bills** and **Your rules** are optional rows ("LATER, IF YOU LIKE"): a statement
+   and bills if they have them to hand, and the four default limits.
+5. **Turn on your ordering page →.** It opens Today.
 
-Stay on the Meet until they see their tree. Then tell them what happens next: the first calls
+Stay on the Meet until they see Today. Then tell them what happens next: the first calls
 appear within a day, each waits 24 hours for a "Stop this", and they get an alert.
 
 While production is in test mode, the card button answers "Card payment is not switched on
