@@ -267,7 +267,7 @@
   "find": {
    "kind": "slipping",
    "rule": "SLIPPING_LATE",
-   "detail": "Acme Foods is 9 days late on its usual order. It orders every 9 days, about $2,095.",
+   "detail": "Acme Foods orders every 9 days, about $2,095 each time. Its last order came 18 days ago.",
    "low_cents": 2033900,
    "high_cents": 4067800,
    "assumption": "if the reminder brings it back to its rhythm for a quarter to half of its usual year",
