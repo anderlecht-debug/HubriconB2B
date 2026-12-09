@@ -2,6 +2,23 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-09 · site · /book books with no file, and its no-file screens graded 4 of 5 or better (this pull request)
+Hagen's bar from 2026-12-08 adds a seventh score, Converts: if the best-converting founders would not ship it, it is not
+a 4. By best judgment on his instruction (SPEC.md section 14.3, amended 2026-12-08, his to reverse), the invoice export
+on /book is optional: the best booking pages ask for nothing before the time, and an owner whose export sits on another
+computer was being turned away. A booking needs the time, a first name, the business and an email; the rest sits under
+"More about you". With no file, Hagen's push says so, the call runs on the sample of their trade, and the booked screen
+asks for the file before what happens next: on a computer a drop box with a solid "Add my invoice file", the labelled
+example of what it turns into, and where to find the export; on a phone which file it is, a solid "Email yourself the
+upload link", where to find it, then "Or add it from this phone". A file dropped there goes onto that Meet by its own
+token. Hagen's card on that screen says what the file changes and leads back to it; nothing else sends the visitor away.
+Verified: npm test (1,193 pass); fresh graders on screenshots at 1440 and 390 wide, every one of the seven scores 4 or
+above: booked with no file (4.0 desktop, 4.0 phone) and then with a file added (4.3, 4.2). The added-state screenshots
+read a file renamed and rescaled from the sample, so a grader can't take the reading for the example's own figures.
+Next: the demo, then /offer, how-it-works and the rest. Toward 5 here, for later: Hagen's photo in place of the "HS"
+badge if he wants his face on it (the founder stays off camera until he says so), a reason line under each account of
+the labelled example, and the drop box's help beside it on a computer.
+
 2026-12-08 · home page · Every cell at 4: the hero beside the page Hubricon builds, the owner's morning shown, and what happens after yes (this pull request)
 A prospect at a $50M distributor said the site didn't make sense. Graded by fresh screenshot graders on seven scores
 (Modern, Clarity, Layout, Polish, Phone, Task flow and Converts: would the best-converting founders do it this way),
