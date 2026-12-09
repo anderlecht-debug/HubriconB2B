@@ -503,7 +503,7 @@ const START_CHIP = { slipping: "late", lapsed: "quiet", stale_price: "price", sl
     the page runs on a dropped file (scripts/fixtures/henderson/make.mjs writes the file on a fixed day). */
 export function startExample() {
   const rows = importInvoices(read(`scripts/fixtures/henderson/${HENDERSON}invoice-lines.csv`)).rows;
-  const found = foundModel(rows, { file: "henderson-supply-invoices.csv" });
+  const found = foundModel(rows, { file: "henderson-invoices.csv" });
   const months = Math.round((Date.parse(rows.at(-1).when) - Date.parse(rows[0].when)) / 864e5 / (365.25 / 12));
   return { rows, found, months };
 }
@@ -515,11 +515,11 @@ export function startBlocks() {
   if (found.top.length < 3) throw new Error("start example: Henderson's invoice export shows fewer than three finds");
   const plain = (tag) => tag.charAt(0) + tag.slice(1).toLowerCase();
   return {
-    "start-visual": V.frame({ url: "hubricon.com/start", label: "An invented example", fig: "Fig. 01",
+    "start-visual": V.frame({ url: "Hubris · reading an invoice export", label: "An invented example", fig: "Fig. 01",
       screen: { kind: "flow", cols: ["Your file", "Read here", "Found"],
-        source: { glyph: "file", title: "henderson-supply-invoices.csv", sub: `${months} months · ${n(rows.length)} lines` },
-        targets: found.top.map((f) => ({ title: plain(f.tag), sub: `${f.who}: ${f.range} a year`, chip: START_CHIP[f.kind] })),
-        caption: ["Read in this browser, line by line.", "Who's slipping, and what it's worth."] } }),
+        source: { glyph: "file", title: "henderson-invoices.csv", sub: `${months} months · ${n(rows.length)} lines` },
+        targets: found.top.map((f) => ({ title: plain(f.tag), sub: `${f.who}: ${f.near} a year`, chip: START_CHIP[f.kind] })),
+        caption: ["Every account, line by line.", "Who's slipping, and what it's worth."] } }),
   };
 }
 

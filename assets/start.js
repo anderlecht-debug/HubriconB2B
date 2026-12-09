@@ -24,6 +24,14 @@ import { carryAgain, carryOf, carrySaid, carryWhen, KEPT, keptDo } from "/lib/ca
 // dropped, never before the first screen: scripts/start-page.test.mjs holds the first screen to its budget.
 let treeCode = null;
 const loadTree = () => (treeCode ??= Promise.all([import("/lib/tree_data.js"), import("/lib/tree.js")]));
+// the result's layout (/assets/found.css), asked for with the tree's code once a file is dropped: the first screen
+// never carries it, and the result waits for it, so it never shows unlaid
+let foundLook = null;
+const loadFoundLook = () => (foundLook ??= new Promise((ok) => {
+  const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href: "/assets/found.css" });
+  link.onload = link.onerror = () => ok();
+  document.head.append(link);
+}));
 
 const $ = (id) => document.getElementById(id);
 const html = document.documentElement;
@@ -44,6 +52,9 @@ let bankM = null;            // a bank statement's reading on screen
 let invM = null;             // the invoices' reading on screen
 let rcNow = null;            // the rate card, once loaded (a store's reading needs it)
 let view = "arrive";
+// Henderson Supply's made-up invoices, for a visitor with no file at hand: labelled, told to nobody, never paid for
+const SAMPLE = "/samples/MADE-UP-henderson-invoice-lines.csv";
+let sample = false;
 
 const urlPlatform = ["shopify", "amazon"].includes(String(params.get("platform") || params.get("p") || "").toLowerCase())
   ? String(params.get("platform") || params.get("p")).toLowerCase() : null;
@@ -93,6 +104,7 @@ function show(name) {
   for (const b of BANDS) $(b).hidden = !on.includes(b);
   html.classList.remove("returning");
   place();
+  stackGo();
 }
 
 function setLine(id, text) {
@@ -123,9 +135,10 @@ function moveZone(slot, label) {
 function place() {
   if (view === "paid") return;
   const first = !$("arrive").hidden;
-  const slot = view === "found" ? "found-zone" : first ? "arrive-zone" : "numbers-zone";
+  const slot = view === "found" ? (foundM?.clears ? "found-side-zone" : "found-zone") : first ? "arrive-zone" : "numbers-zone";
   if (drop.parentElement.id !== slot) $(slot).prepend(drop);
-  dropLabel.textContent = view === "found" ? "Drop a newer export here to read it instead."
+  $("drop-choose").textContent = view === "found" ? (sample ? "Choose your own file" : "Choose another file") : "Choose file";
+  dropLabel.textContent = view === "found" ? (sample ? "Now try your own invoice export" : "Drop a newer export here to read it instead.")
     : first ? ARRIVE_LABEL
     : files.bank_statement && !files.invoices ? "Drop your invoices here too, or a newer statement."
     : files.invoices && !files.bank_statement ? "Drop your bank's CSV here too, or newer invoices."
@@ -147,14 +160,27 @@ function took(list) {
   const picked = [...(list || [])];
   if (!picked.length) return;
   if (view === "paid") return afterPayment.took(picked);
+  sample = false;
   readFiles(picked);
 }
+
+// No file at hand: the same reading, on the sample above
+$("drop-sample").addEventListener("click", () => {
+  const btn = $("drop-sample");
+  btn.disabled = true;
+  zone("Opening the sample file…");
+  fetch(SAMPLE).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status))))).then((text) => {
+    sample = true;
+    return readFiles([new File([text], "henderson-supply-invoices.csv", { type: "text/csv" })]);
+  }).catch(() => zone(["The sample file could not be opened.", "Reload the page and try again."], "bad")).finally(() => { btn.disabled = false; });
+});
 
 // ------------------------------------------------------------ reading files --
 /** Read each dropped file here, in this browser. A new main file replaces the old one. */
 async function readFiles(picked) {
   drop.setAttribute("aria-busy", "true");
   loadTree().catch(() => {});
+  loadFoundLook();
   let last = null;
   for (const file of picked) {
     zone(`Reading ${file.name}…`);
@@ -175,7 +201,9 @@ async function readFiles(picked) {
   if (last?.bad && !last.ok) zone(last.bad, "bad");
   // a distributor's invoice export: the page changes in place to what Hubris found (section 14.2)
   if (last?.kind === "invoice_lines") {
-    zone(start.doneLine("invoice_lines", files.invoice_lines.parsed), "loaded");
+    if (sample) zone("A CSV, one line per product sold. Read in this browser, like the sample.");
+    else zone(`Read: ${files.invoice_lines.parsed.rows.length.toLocaleString("en-US")} invoice lines.`, "loaded");
+    await loadFoundLook();
     drawFound();
     show("found");
     $("found").scrollIntoView({ block: "start" });
@@ -202,16 +230,27 @@ let foundM = null, told = null;
 const lineTable = (rows) => `<div class="table-scroll" tabindex="0"><table class="data"><thead><tr><th>Line</th><th>Date</th><th>Account</th><th>Product</th><th class="num">Amount</th></tr></thead>`
   + `<tbody>${rows.map((l) => `<tr><td>${l.line}</td><td>${esc(l.when)}</td><td>${esc(l.who)}</td><td>${esc(l.what)}</td><td class="num">${esc(l.amount)}</td></tr>`).join("")}</tbody></table></div>`;
 function findRow(x, rows) {
-  return `<li class="fd-find"><span class="fig-k">${esc(x.tag)}</span><b class="fd-who">${esc(x.who)}</b><span class="fd-why">${esc(x.why)}</span>`
-    + `<span class="money fd-range">${esc(x.range)}</span>`
-    + `<details class="fd-lines"><summary>Show the lines</summary>${lineTable(linesOf(rows, x.lines))}</details></li>`;
+  return `<li class="fd-find"><span class="fig-k">${esc(x.tag)}</span><b class="fd-who">${esc(x.who)}</b><span class="fd-why">${esc(sample ? x.why.replace("your other", "Henderson Supply's other") : x.why)}</span>`
+    + `<span class="fd-range"><span class="money">${esc(x.near)}</span><span class="fd-yr">a year</span></span>`
+    + `<details class="fd-lines"><summary>Show the invoice lines</summary>${lineTable(linesOf(rows, x.lines))}</details></li>`;
 }
 function drawFound() {
   const f = files.invoice_lines;
   const rows = f.parsed.rows;
   foundM = foundModel(rows, { file: f.name });
+  // the sample says what it is wherever it shows
+  $("found").classList.toggle("is-sample", sample);
+  $("found-head").textContent = sample ? "Here's what a sample file shows." : foundM.headline;
+  $("found-ribbon").hidden = !sample;
   $("found-total").textContent = foundM.total;
-  $("found-under").textContent = foundM.under;
+  $("found-under").textContent = sample ? "to win back, found in the invoices of Henderson Supply, an invented distributor." : foundM.under;
+  // what was read
+  const span = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+  $("found-read").textContent = rows.length ? [f.name, `${rows.length.toLocaleString("en-US")} lines`, `${span(rows[0].when)} to ${span(rows.at(-1).when)}`, `${foundM.accounts} accounts`].join(" · ") : "";
+  $("found-tree-k").textContent = sample ? "HENDERSON SUPPLY'S TREE, AN INVENTED EXAMPLE" : "YOUR TREE, FROM THIS FILE";
+  $("found-tree-cap").textContent = sample ? "Each branch is one of Henderson Supply's accounts, with what it bought in the file's last 12 months."
+    : "Each branch is one of your accounts, with what it bought from you in the file's last 12 months.";
+  $("found-side-k").textContent = sample ? "NOW YOUR OWN FILE" : "WHAT HAPPENS WHEN YOU START";
   $("found-wait").hidden = !foundM.waiting;
   $("found-wait").textContent = foundM.waiting ?? "";
   // under the bar: the honest note, and nothing after it
@@ -221,21 +260,23 @@ function drawFound() {
   if (!foundM.clears) return;
   $("found-top").innerHTML = foundM.top.map((x) => findRow(x, rows)).join("");
   $("found-all").hidden = !foundM.rest.length;
-  $("found-all-k").textContent = `See all ${foundM.count}`;
+  $("found-all-k").textContent = `See all ${foundM.count} finds`;
   $("found-rest").innerHTML = foundM.rest.map((x) => findRow(x, rows)).join("");
   // their own tree, from this file, at the far level: shown once it is drawn, so it is never blank
   const fig = $("found-tree").closest("figure");
   fig.hidden = true;
   loadTree().then(([{ treeFrom }, { drawTapestry }]) => {
     if (files.invoice_lines !== f) return;   // a newer file was dropped meanwhile
-    const tree = treeFrom({ rows, setup: { business: "Your business" }, files: { invoices: f.name } });
+    const tree = treeFrom({ rows, setup: { business: sample ? "Henderson Supply" : "Your accounts" }, files: { invoices: f.name } });
     const phone = innerWidth <= 640;
-    $("found-tree").innerHTML = drawTapestry(tree, { level: "far", width: phone ? 390 : 880, height: phone ? 560 : 600, phone });
+    $("found-tree").innerHTML = drawTapestry(tree, { level: "far", width: phone ? 390 : 1120, height: phone ? 500 : 640, phone,
+      names: foundM.top.map((x) => x.who), most: phone ? 4 : 8, flat: true, crest: false, bought: true, gap: phone ? 5 : 7, ground: phone ? 0.88 : 0.8 });
     fig.hidden = false;
   }).catch(() => {});
 }
 /** Hagen hears of the drop at once: the figures only, and the number only with the box ticked. */
 function tellHagen() {
+  if (sample) return;   // the sample is nobody's file: Hagen hears of real drops only
   const key = `${files.invoice_lines.name}|${files.invoice_lines.parsed.rows.length}`;
   if (told === key || !foundM) return;
   told = key;
@@ -253,6 +294,8 @@ function drawTimes(times) {
     : `<p class="cta-note">No open times in the next few days. Come back tomorrow for new ones.</p>`);
 }
 $("found-walk").addEventListener("click", () => {
+  // the sample is nobody's file: a Meet booked from it would carry invented figures, so it opens /book instead
+  if (sample) { location.href = "/book"; return; }
   const open = $("found-meet").hidden;
   $("found-meet").hidden = !open;
   $("found-walk").setAttribute("aria-expanded", String(open));
@@ -484,7 +527,23 @@ async function checkout(btn, { msg, off, route = null }) {
 pay.addEventListener("click", () => checkout(pay, { msg: "pay-msg", off: "pay-off" }));
 $("found-card").addEventListener("click", () => checkout($("found-card"), { msg: "found-msg", off: "found-off" }));
 // a Meet's own link: the pay button is on the first screen too, for an owner who said yes before dropping a file
-if (meetToken) $("meet-card").hidden = false;
+if (meetToken) { $("meet-card").hidden = false; $("arrive").classList.add("is-meet"); stackGo(); }
+// on a Meet's link the rest of the first screen waits under one line, for an owner still deciding
+$("meet-more").addEventListener("click", () => {
+  $("arrive").classList.toggle("is-meet", false);
+  $("meet-more").setAttribute("aria-expanded", "true");
+  $("meet-more").closest("p").hidden = true;
+  document.querySelector(".sp-a").scrollIntoView({ block: "start", behavior: "smooth" });
+  stackGo();
+});
+// the price band's button: on a Meet's link or a read file it pays, else it opens the picker
+const readPays = () => view === "found" && !sample && !$("found-more").hidden;
+function stackGo() {
+  const pays = !$("arrive").hidden && $("arrive").classList.contains("is-meet") || readPays();
+  $("stack-go").textContent = pays ? "Pay $1,000 and start" : sample && view === "found" ? "Choose your own file" : "Choose your file";
+  $("stack-go-note").textContent = pays ? "The card form opens on the next screen." : "Read free, in this browser, before any card.";
+}
+$("stack-go").addEventListener("click", () => ($("arrive").classList.contains("is-meet") && !$("arrive").hidden ? $("meet-card-btn").click() : readPays() ? $("found-card").click() : dropInput.click()));
 $("meet-card-btn").addEventListener("click", () => checkout($("meet-card-btn"), { msg: "meet-msg", off: "meet-off", route: "tree" }));
 
 // ------------------------------------------------------- back from the card --

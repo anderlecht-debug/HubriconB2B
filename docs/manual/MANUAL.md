@@ -415,12 +415,30 @@ phone, and only if they agreed to a text.
 ### `/start` and `/book`
 
 - **`/start`, "See my numbers".** A prospect drops their export and sees, in seconds, a yearly
-  range of what is in their numbers, the cost of waiting, the top three finds and a small
-  tree. Then "Pay $1,000 and start" or "Walk me through it". If the middle of the range is
-  under $12,000 a year (term), the page tells them their accounts look healthy and offers no
-  Meet.
-- **`/book`.** Hubricon's own booking page: Meets at 10, 11, 1, 2, 3 and 4 Central on
-  weekdays.
+  range of what is in their numbers, the cost of waiting, the top three finds and their tree, which
+  names those three first, each with what it bought in the last 12 months. Beside the total, "Pay $1,000 and
+  start" or "Walk me through it"; the page ends on what $1,000 a month buys, with the pay button again. The drop box shows the
+  four columns it reads, and you see only the total and how many accounts it counted. If the middle of the range is under
+  $12,000 a year (term), the page tells them their accounts look healthy and offers no Meet.
+  With no file at hand they can open the same page on Henderson Supply's sample file, labelled
+  an invented example on every part; from there the next step is their own file, or /book for a
+  Meet, and you hear nothing of it; the page ends on "Choose your own file". The link you send after a Meet where they said yes opens on
+  a checkout card alone: what is charged today, the pay button, the terms, that Stripe runs the card
+  checkout, and the four steps after paying; "Still deciding? See your numbers first" opens the rest
+  of the page.
+- **`/book`.** Hubricon's own booking page, laid out like a scheduler: you and what the 20
+  minutes cover on the left, the next five weekdays with their dates and open times on the right
+  (Meets at 10, 11, 1, 2, 3 and 4 Central on weekdays). Before a file, the file step shows what it
+  will show, on Henderson Supply, labelled an invented example first. The invoice export is
+  required and read in their browser; their own yearly range and biggest three then take the
+  example's place before they book, and the accounts question is filled in from the file until
+  they change it. You get only the figures, never the file. A visitor on a phone sees "Email
+  yourself this page" first in the file step, with the time they picked in the link, and
+  finishes on the computer that has the export. Once booked: the time, the address your invite goes to,
+  your address for a wrong email or time or an invite that has not come an hour before, what happens
+  next, one "Add to calendar" button, and what you will have open, with a line saying their file stayed
+  in their browser. You still send
+  the Meet invite yourself.
 
 ### The demo
 

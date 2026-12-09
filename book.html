@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Book a Meet on your numbers — Hubricon</title>
-<meta name="description" content="Pick a time, drop your invoice export and answer two questions. Hubris reads the file in your browser, so Hagen has your numbers before you talk.">
+<title>Book 20 minutes with Hagen — Hubricon</title>
+<meta name="description" content="Pick a time for a 20-minute Google Meet with Hagen, founder of Hubricon. Drop your invoice export first, and he has your numbers open when you start.">
 <link rel="canonical" href="https://www.hubricon.com/book">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -15,89 +15,190 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
-<style>
-/* /book (docs/build/SPEC.md section 14.3, task 10a): layout only. Every face, colour and line is
-   /assets/hubricon.css's; the times are The Audience's stepping stones (lib/tree.js drawPath). */
-[hidden] { display: none !important; }
-.sp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-5); }
-.sp-foot { padding-block: var(--s-7); }
-</style>
+<link rel="stylesheet" href="/assets/book.css">
 </head>
-<body>
+<body class="bk-page">
 
-<header class="wrap sp-top">
-  <span class="nav-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff"/></svg>Hubricon</span>
+<header class="wrap bk-top">
+  <a class="nav-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff"/></svg><span>Hubricon</span></a>
+  <a class="bk-top-link" href="/how-it-works">How it works</a>
 </header>
 
-<main class="wrap course-page bk">
-  <section class="section bk-intro">
-    <div class="stack measure">
-      <span class="label">Book a Meet</span>
-      <h1>Twenty minutes on your own <span class="money">numbers</span>.</h1>
-      <p class="lede">Pick a time, drop your invoice export, and answer two questions. Hubris reads the file in this browser, so I have your numbers before we talk.</p>
-    </div>
-  </section>
-
-  <form class="bk-form" id="book" novalidate>
-    <section class="bk-step" aria-labelledby="bk-time-h">
-      <p class="fig-k" id="bk-time-h">1 · PICK A TIME</p>
-      <figure class="au-path bk-path" id="bk-path" aria-hidden="true"></figure>
-      <fieldset class="bk-times" id="bk-times"><legend class="cta-note">Open times, Central time. Each is a 20-minute Google Meet with Hagen.</legend></fieldset>
-      <noscript><p class="cta-note">This page reads your file and shows the open times with JavaScript. Turn it on to book.</p></noscript>
-    </section>
-
-    <section class="bk-step" aria-labelledby="bk-file-h">
-      <p class="fig-k" id="bk-file-h">2 · DROP YOUR INVOICE EXPORT</p>
-      <label class="yours-drop" id="bk-drop">
-        <input type="file" id="bk-file" accept=".csv,.txt,.tsv,text/csv,text/plain" aria-describedby="bk-file-state">
-        <b id="bk-file-label">Drop your invoice export here, or tap to choose it.</b>
-        <span class="yours-drop-state" id="bk-file-state" role="status">A CSV of your invoice lines: the customer, the date, the product and the amount on each. Read in this browser.</span>
-      </label>
-      <div class="bk-found" id="bk-found" hidden aria-live="polite"></div>
-    </section>
-
-    <div id="bk-rest">
-      <section class="bk-step" aria-labelledby="bk-q-h">
-        <p class="fig-k" id="bk-q-h">3 · TWO QUESTIONS</p>
-        <div class="bk-fields">
-          <label class="bk-field"><span data-q="accounts">How many active accounts do you have?</span><input type="number" name="accounts" min="1" max="100000" step="1" inputmode="numeric" required></label>
-          <label class="bk-field"><span data-q="tools">Which tools do you pay for now?</span><input type="text" name="tools" maxlength="200" placeholder="QuickBooks, an ordering app, none" required></label>
+<main class="wrap bk">
+  <div class="bk-grid" id="bk-grid">
+    <aside class="bk-host" aria-label="Your call with Hagen">
+      <div class="bk-who-row">
+        <span class="bk-face" aria-hidden="true">HS</span>
+        <div>
+          <p class="bk-name">Hagen Simmons</p>
+          <p class="bk-role">Founder, Hubricon · Dallas</p>
         </div>
+      </div>
+      <h1 class="bk-h1">Twenty minutes on your own numbers.</h1>
+      <p class="bk-lede">Hagen walks you through what your invoices show and what Hubricon would build for you. You decide after.</p>
+      <ul class="bk-facts">
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.75" y="5.25" width="10.5" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13.25 8.75 17.25 6.5v7l-4-2.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>A 20-minute Google Meet</li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 10h14.5M10 2.75c2 2.1 2.9 4.5 2.9 7.25S12 15.15 10 17.25M10 2.75C8 4.85 7.1 7.25 7.1 10s.9 5.15 2.9 7.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span id="bk-zone">Times in Central time</span></li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 8.5h14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Nothing is charged for this call</li>
+      </ul>
+      <div class="bk-agenda">
+        <p class="bk-k">On the call</p>
+        <ul>
+          <li>What your invoices show: the accounts slipping, gone quiet or on old prices.</li>
+          <li>What Hubricon would build for you, in your name.</li>
+          <li>The price: <span data-fill="offer_fee">$1,000</span> a month. If our first 30 days don&#39;t make you $1,000, you get your $1,000 back. You decide after.</li>
+        </ul>
+      </div>
+      <div class="bk-sum" id="bk-sum" aria-label="Your booking">
+        <p class="bk-k">Your booking</p>
+        <dl class="bk-sum-list">
+          <div><dt>Time</dt><dd id="bk-sum-time">Not picked yet</dd></div>
+          <div><dt>Invoice export</dt><dd id="bk-sum-file">Not added yet</dd></div>
+          <div><dt>Invite to</dt><dd id="bk-sum-email">Not given yet</dd></div>
+        </dl>
+        <button class="btn bk-sum-go is-wait" type="submit" form="book" id="bk-sum-go"><span>Book the call</span> <span class="arrow" aria-hidden="true">→</span></button>
+        <p class="bk-sum-left" id="bk-sum-left">Still needed: a time, your invoice export, first name, business, email, accounts and tools.</p>
+      </div>
+    </aside>
+
+    <form class="bk-form" id="book" novalidate>
+      <section class="bk-card" aria-labelledby="bk-time-h">
+        <header class="bk-card-head">
+          <h2 class="bk-step" id="bk-time-h"><span class="bk-n">1</span>Pick a time</h2>
+          <span class="bk-tag" id="bk-time-tag">Central time</span>
+        </header>
+        <fieldset class="bk-days" id="bk-days"><legend class="sr-only">Day</legend></fieldset>
+        <fieldset class="bk-slots" id="bk-slots"><legend class="sr-only">Time</legend></fieldset>
+        <p class="bk-note" id="bk-slot-note">Each time is a 20-minute Google Meet with Hagen.</p>
+        <noscript><p class="bk-note">This page shows the open times and reads your file with JavaScript. Turn it on to book.</p></noscript>
       </section>
 
-      <section class="bk-step" aria-labelledby="bk-you-h">
-        <p class="fig-k" id="bk-you-h">4 · WHO I'M MEETING</p>
-        <div class="bk-fields">
-          <label class="bk-field"><span>Your first name</span><input type="text" name="first" maxlength="60" autocomplete="given-name" required></label>
-          <label class="bk-field"><span>Your business</span><input type="text" name="business" maxlength="120" autocomplete="organization" required></label>
-          <label class="bk-field"><span>City</span><input type="text" name="city" maxlength="80" autocomplete="address-level2"></label>
-          <label class="bk-field"><span>Email, for the invite</span><input type="email" name="email" maxlength="200" autocomplete="email" required></label>
-          <label class="bk-field"><span>Mobile, if you'd like a text</span><input type="tel" name="phone" maxlength="20" autocomplete="tel"></label>
-          <label class="bk-check"><input type="checkbox" name="okToText"> <span>Text me about this Meet at that number.</span></label>
-          <input class="bk-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <section class="bk-card bk-file-card" id="bk-file-card" aria-labelledby="bk-file-h">
+        <header class="bk-card-head">
+          <h2 class="bk-step" id="bk-file-h"><span class="bk-n">2</span>Your invoice export</h2>
+          <span class="bk-tag">Required</span>
+        </header>
+        <p class="bk-why-file">Hubris, Hubricon's software, reads it here in seconds and shows what each slipping, quiet or underpriced account is worth a year.</p>
+        <label class="bk-drop" id="bk-drop">
+          <input type="file" id="bk-file" accept=".csv,.txt,.tsv,text/csv,text/plain" aria-describedby="bk-file-state">
+          <svg class="bk-drop-icon bk-drop-done" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m11 16.5 3.4 3.4L21.5 12.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="bk-drop-icon bk-drop-empty" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4.75h9.5L24 10.25V26a1.25 1.25 0 0 1-1.25 1.25H9A1.25 1.25 0 0 1 7.75 26V6A1.25 1.25 0 0 1 9 4.75Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M18.25 4.75V10.5H24M11.5 16h9M11.5 19.5h9M11.5 23h5.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span class="bk-drop-text">
+            <b id="bk-file-label">Drop your invoice export here</b>
+            <span class="bk-drop-state" id="bk-file-state" role="status">A CSV with a row for each product on each invoice. It is read in this browser and never uploaded.</span>
+          </span>
+          <span class="bk-choose" id="bk-choose" aria-hidden="true">Choose file</span>
+        </label>
+        <p class="bk-how"><b>Where to find it:</b> in QuickBooks, the Sales by Customer Detail report; in Xero, the invoices list under Sales; in most distribution systems, the invoice register. Save it as CSV.</p>
+        <p class="bk-away" id="bk-away-p"><b>On your phone?</b> The export is usually on the office computer. <a id="bk-away" href="mailto:?subject=Book%20my%20Hubricon%20call">Email yourself this page</a> and finish there. A time you pick here comes with the link.</p>
+        <div class="bk-show" id="bk-show">
+          <div class="bk-eg" aria-label="What the page shows once a file is read">
+            <p class="bk-eg-k"><span class="label label-box">An invented example</span> Henderson Supply, a made-up distributor.</p>
+            <p class="bk-eg-what">Once your file is read, your own figures show here, in this shape.</p>
+            <p class="bk-eg-total"><span class="money">$28,000 to $61,000</span> a year</p>
+            <ul class="bk-eg-list">
+              <li><b>Acme Foods</b><span>Account slipping</span><span class="money">$20,300 to $40,600</span></li>
+              <li><b>Blue Door Catering</b><span>Account gone quiet</span><span class="money">$4,000 to $13,300</span></li>
+              <li><b>Cedar Creek Café</b><span>Price left behind</span><span class="money">$1,400 to $2,800</span></li>
+            </ul>
+          </div>
+          <div class="bk-found" id="bk-found" hidden aria-live="polite"></div>
         </div>
+        <details class="bk-more" id="bk-needs">
+          <summary>What the file needs</summary>
+          <div class="bk-more-body">
+            <p>Four columns, named any of the usual ways. Quantity, price, invoice number and due and paid dates are read too, when the file has them.</p>
+            <dl class="bk-cols">
+              <div><dt>Customer</dt><dd>or Account, Bill to, Sold to, Company</dd></div>
+              <div><dt>Invoice date</dt><dd>or Date, Order date, Txn date</dd></div>
+              <div><dt>Product</dt><dd>or Item, Description, SKU, Item code</dd></div>
+              <div><dt>Amount</dt><dd>or Line amount, Line total, Extended price, Sales</dd></div>
+            </dl>
+            <p>No CSV at hand? Email a photo of your invoice report to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a> and pick a time with Hagen there.</p>
+          </div>
+        </details>
+        <p class="bk-ask" id="bk-ask" role="status" hidden></p>
       </section>
 
-      <div class="bk-go">
-        <button class="btn" type="submit" id="bk-submit">Book my Meet <span class="arrow" aria-hidden="true">→</span></button>
-        <p class="cta-note" id="bk-said" role="status"></p>
-        <p class="cta-note">Your file stays in this browser. What I keep: your answers and the figures Hubris found, so I have them on the call.</p>
+      <div id="bk-rest">
+        <section class="bk-card" aria-labelledby="bk-you-h">
+          <header class="bk-card-head">
+            <h2 class="bk-step" id="bk-you-h"><span class="bk-n">3</span>About you</h2>
+            <span class="bk-tag">Required unless marked</span>
+          </header>
+          <div class="bk-fields">
+            <label class="bk-field"><span>First name</span><input type="text" name="first" maxlength="60" autocomplete="given-name" required></label>
+            <label class="bk-field"><span>Business</span><input type="text" name="business" maxlength="120" autocomplete="organization" required></label>
+            <label class="bk-field"><span>Email for the invite</span><input type="email" name="email" maxlength="200" autocomplete="email" required></label>
+            <label class="bk-field"><span>City <i>optional</i></span><input type="text" name="city" maxlength="80" autocomplete="address-level2"></label>
+            <label class="bk-field"><span data-q="accounts">How many active accounts do you have?</span><input type="number" name="accounts" min="1" max="100000" step="1" inputmode="numeric" placeholder="About how many" required aria-describedby="bk-acc-note"><small class="bk-field-note" id="bk-acc-note" hidden></small></label>
+            <label class="bk-field"><span data-q="tools">Which tools do you pay for now?</span><input type="text" name="tools" maxlength="200" placeholder="QuickBooks, an ordering app, none" required></label>
+            <div class="bk-phone">
+              <label class="bk-field"><span>Mobile <i>optional</i></span><input type="tel" name="phone" maxlength="20" autocomplete="tel"></label>
+              <label class="bk-check"><input type="checkbox" name="okToText"><span class="bk-box" aria-hidden="true"></span><span>Text me a reminder at that number.</span></label>
+            </div>
+            <input class="bk-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          </div>
+        </section>
+
+        <div class="bk-go">
+          <p class="bk-sends">Booking sends Hagen your answers and what Hubris found: the totals, and the accounts it named, each with its range and reason. Your file and its lines stay in this browser.</p>
+          <button class="btn btn-lg bk-submit is-wait" type="submit" id="bk-submit"><span>Book the call</span> <span class="arrow" aria-hidden="true">→</span></button>
+          <p class="bk-left" id="bk-left">Still needed: a time, your invoice export, first name, business, email, accounts and tools.</p>
+          <p class="bk-said" id="bk-said" role="status"></p>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <section class="bk-done" id="bk-done" hidden aria-live="polite">
+    <div class="bk-done-main">
+      <p class="bk-done-k"><span class="bk-tick" aria-hidden="true"></span>You're booked</p>
+      <h2 class="bk-done-h" id="bk-done-h">Booked.</h2>
+      <p class="bk-done-line">Hagen's invite, with the Google Meet link, goes to <b class="bk-done-to" id="bk-done-to"></b>.</p>
+      <p class="bk-done-fix">Wrong email or time, or no invite an hour before the call? Write to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p>
+      <dl class="bk-done-facts">
+        <div><dt>Where</dt><dd>Google Meet</dd></div>
+        <div><dt>How long</dt><dd id="bk-done-long">20 minutes. Nothing is charged for it.</dd></div>
+      </dl>
+      <div class="bk-next-wrap">
+        <p class="bk-k">What happens next</p>
+        <ol class="bk-next">
+          <li class="is-done"><b>Booked.</b> Hagen is told the moment you book.</li>
+          <li><b>Hagen sends the invite</b> himself, to the address above.</li>
+          <li><b>He reads what Hubris found</b> before you join.</li>
+          <li><b>The call.</b> <span id="bk-done-when">At the time you picked.</span> Nothing to prepare: he shares his screen and walks you through your accounts.</li>
+        </ol>
+      </div>
+      <div class="bk-cal">
+        <details class="bk-cal-pick">
+          <summary class="btn-ghost"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.25" width="14" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 8.25h14M7 2.75v3M13 2.75v3M10 10.5v4M8 12.5h4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Add to calendar</summary>
+          <div class="bk-cal-menu">
+            <a id="bk-cal-google" href="#" target="_blank" rel="noopener">Google Calendar</a>
+            <a id="bk-cal-outlook" href="#" target="_blank" rel="noopener">Outlook</a>
+            <a id="bk-ics" download="hubricon-meet.ics" href="#">Apple or other (.ics file)</a>
+          </div>
+        </details>
+        <p class="bk-note">Optional: holds the time until Hagen&#39;s invite comes.</p>
       </div>
     </div>
-  </form>
-
-  <section class="section bk-done" id="bk-done" hidden aria-live="polite">
-    <div class="stack measure">
-      <span class="label">Booked</span>
-      <h2 id="bk-done-h">Booked.</h2>
-      <p class="lede" id="bk-done-line"></p>
-      <p><a class="btn-ghost" id="bk-ics" download="hubricon-meet.ics" href="#">Add it to my calendar</a></p>
-    </div>
+    <aside class="bk-recap" aria-label="What Hagen will have open">
+      <div class="bk-who-row">
+        <span class="bk-face bk-face-s" aria-hidden="true">HS</span>
+        <div>
+          <p class="bk-name">Hagen Simmons</p>
+          <p class="bk-role">Founder, Hubricon · Dallas</p>
+        </div>
+      </div>
+      <p class="bk-k">What Hagen will have open</p>
+      <dl class="bk-recap-list" id="bk-recap"></dl>
+      <p class="bk-note bk-recap-kept" id="bk-recap-kept"></p>
+    </aside>
   </section>
 </main>
 
-<footer class="wrap sp-foot">
-  <p class="cta-note">Hubricon · <a href="/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a></p>
+<footer class="wrap bk-foot">
+  <p>Hubricon · Dallas, Texas · <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
 </footer>
 <script type="module" src="/assets/book.js"></script>
 </body>
