@@ -1,0 +1,455 @@
+/* The demo's own screens at hubricon.com/demo (SPEC section 14.4): only demo.html loads this sheet, after
+   /assets/hubricon.css, whose tokens it uses. No colour is written here: colours belong in /assets/hubricon.css. The
+   phone frame (.dm-phone) stays in the house sheet, since the owner app's ordering-page preview draws it too. */
+/* The demo at hubricon.com/demo (SPEC section 14.4; rebuilt around the offer, the founder, 2026-12-07): the
+   shared window puts one screen on the Meet at a time, the offer built one piece per screen with what each is
+   worth; /demo#presenter is Hagen's own window. Blue is money and nothing else; each arrival plays once, under
+   the .v-play the script sets as a screen arrives, so a redraw while typing, a reload and less motion draw it still. */
+.dm-body { margin: 0; background: var(--paper); color: var(--ink); }
+.dm-stage { position: relative; min-height: 100vh; }
+.dm-stage .fo-demo-tag { position: absolute; font-size: 13px; color: var(--ink); }
+.dm-app { position: relative; }
+/* Frame: the owner app's first fold. Its waiting moves are a queue: the first open, the next two folded to what and how
+   much beside it, the rest a link. The tag sits in the app's bar, where its dot was, and stays as the page scrolls. */
+.dm-app .ow-home > :not(.ow-head, .ow-waiting), .dm-app .ow-pulse { display: none; }
+.dm-stage[data-shows="open"] .fo-demo-tag { position: fixed; top: var(--s-3); right: var(--s-4); }
+.dm-app .ow-move ~ .ow-move :is(.ow-move-note, .ow-note, .ow-row) { display: none; }
+.dm-app .ow-move-what { font-weight: var(--strong); }
+.dm-app .dm-open-cap { margin: 0 0 var(--s-2); }
+@media (min-width: 761px) {
+  .dm-app .ow-home { zoom: 1.2; }
+  .dm-app .ow-waiting { max-width: none; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: var(--s-6); }
+  .dm-app .ow-waiting > .ow-tag { grid-column: 1 / -1; }
+  .dm-app .ow-waiting .ow-moves { display: contents; }
+  .dm-app .ow-waiting .ow-move:first-child { grid-column: 1; grid-row: 2 / -1; }
+  .dm-app .ow-waiting .ow-move ~ .ow-move, .dm-app .ow-waiting .ow-more { grid-column: 2; align-self: start; }
+}
+.dm-h { margin: 0; font: var(--display-weight) clamp(2.5rem, 1.6rem + 2.6vw, 4.25rem) / 1.04 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.dm-small { margin: 0; font-size: var(--t-14); line-height: 1.45; color: var(--ink-2); }
+.dm-src { display: block; margin-top: var(--s-1); text-wrap: balance; font: 13px / 1.4 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+.dm-n { font: 13px / 1 var(--font-mono); letter-spacing: 0.04em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* Discovery: their words on the board as Hagen types them */
+.dm-board, .dm-offer, .dm-price, .dm-guarantee, .dm-close, .dm-morning { width: min(76rem, calc(100% - 2 * var(--s-7))); min-height: 100vh; margin: 0 auto; padding: var(--s-8) 0; box-sizing: border-box; }
+.dm-board { display: grid; gap: var(--s-6); align-content: center; }
+.dm-said { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3) var(--s-5); margin: 0; }
+.dm-said-i { transition: background-color 0.4s var(--ease-out), border-color 0.4s var(--ease-out); display: grid; gap: var(--s-2); align-content: start; min-height: 88px; padding: var(--s-4) var(--s-5); background: var(--paper-2); border: var(--line-hair) solid transparent; border-radius: var(--radius); box-sizing: border-box; }
+.dm-said-i dt { font: 12px / 1.3 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+.dm-said-i dd { margin: 0; min-height: 1.3em; font: var(--display-weight) clamp(1.25rem, 1rem + 0.7vw, 1.625rem) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.dm-said-i dd.dm-said-q { min-height: 0; padding-bottom: var(--s-3); font: var(--regular) var(--t-18) / 1.4 var(--font); letter-spacing: 0; color: var(--ink-2); border-bottom: 1px dashed var(--rule-2); }
+.dm-said-i.is-said { background: var(--paper-3); border-color: var(--rule-2); }
+.dm-said-i.is-next { background: var(--paper-3); border-color: var(--ink); }
+.dm-said-i.is-next dd.dm-said-q { color: var(--ink); }
+.dm-said-i.is-later { opacity: 0.5; }
+
+/* The offer: the stack on the left, the newest piece's picture on the right */
+.dm-offer { display: grid; grid-template-columns: minmax(22rem, 34rem) minmax(0, 1fr); gap: var(--s-6) var(--s-7); grid-template-rows: auto 1fr; align-items: start; align-content: start; padding-top: max(var(--s-7), 9vh); }
+.dm-offer > .dm-stack-col { grid-column: 1; grid-row: 1; }
+.dm-offer > .dm-visual { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+/* the way forward, the next piece by name, under the progress; Back beside it, quiet */
+.dm-go { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); }
+.dm-back { min-height: 44px; padding: 0; font: var(--regular) var(--t-16) / 1.4 var(--font); color: var(--ink-2); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dm-back:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.dm-next { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 52px; padding: 0 var(--s-5); font: var(--strong) var(--t-18) / 1 var(--font); color: var(--paper); background: var(--ink); border: 0; border-radius: var(--radius); cursor: pointer; }
+.dm-next:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* read over a screen-share: the small labels a step up */
+.dm-offer :is(.ow-tag, .dm-src, .dm-note-src, .dm-rec-k, .dm-rec-st, .dm-n) { font-size: 14px; color: var(--ink-2); }
+.dm-stack-col { display: grid; gap: var(--s-4); align-content: start; }
+/* the headline block holds one height on every build screen, so the progress and Next stay put as the screens change */
+.dm-side { display: grid; gap: var(--s-3); min-height: 15.5rem; align-content: end; }
+.dm-sub { font-size: var(--t-18); line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+.dm-side p { margin: 0; }
+/* the screen's point, as its headline */
+.dm-side-t { margin: 0; font: var(--display-weight) clamp(2rem, 1.4rem + 1.4vw, 2.75rem) / 1.14 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); text-wrap: balance; }
+/* the five pieces, as progress: the ones shown, the one on screen, the ones to come */
+.dm-stack { list-style: none; margin: var(--s-4) 0 0; padding: 0; border-top: var(--line-hair) solid var(--rule-2); }
+.dm-row { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: var(--s-3); align-items: baseline; padding: var(--s-2) var(--s-2); border-bottom: var(--line-hair) solid var(--rule); }
+.dm-row p { margin: 0; }
+.dm-row-t { font: var(--strong) var(--t-16) / 1.35 var(--font); color: var(--ink-2); }
+.dm-row.is-next .dm-row-t, .dm-row.is-next .dm-n { color: var(--ink-3); opacity: 0.7; }
+.dm-row.is-new { background: var(--paper-3); box-shadow: 0 0 0 var(--line-hair) var(--ink); border-radius: var(--radius); border-bottom-color: transparent; }
+.dm-row.is-new .dm-row-t, .dm-row.is-new .dm-n { color: var(--ink); }
+/* the order, as it lands on the owner's side: the screen's point, a card with its own heading */
+.dm-arrive { position: relative; display: grid; gap: var(--s-2); width: 340px; max-width: 100%; padding: var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); box-shadow: var(--shadow-card); box-sizing: border-box; }
+.dm-arrive p { margin: 0; }
+.dm-arrive-k { font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); text-wrap: balance; }
+.dm-arrive-h { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); text-wrap: balance; }
+.dm-arrive-n { font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
+.dm-visual[data-visual="foundation"] .dm-arrive { margin-top: var(--s-3); }
+/* on a wide screen the order lands beside the phone, joined to it */
+@media (min-width: 1101px) {
+  /* the example in the middle of the screen beside the words, not hung from its top */
+  .dm-offer > .dm-visual { align-self: center; }
+  .dm-visual[data-visual="foundation"] .dm-phone { width: 100%; grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; column-gap: var(--s-6); }
+  .dm-visual[data-visual="foundation"] .dm-arrive { width: auto; margin-top: 0; justify-self: stretch; grid-column: 2; grid-row: 2; }
+  .dm-visual[data-visual="foundation"] .dm-phone-k { grid-column: 1; grid-row: 1; justify-self: center; }
+  .dm-visual[data-visual="foundation"] .dm-phone-body { grid-row: 2; width: 308px; }
+  .dm-visual[data-visual="foundation"] .dm-arrive::before { content: "\2192"; left: auto; right: calc(100% + 2px); top: 50%; transform: translateY(-50%); }
+}
+.dm-phone-k { margin: 0 0 var(--s-2); }
+/* the phone drawn thin, as a phone is: a slim bezel, the camera's pill at its top, a soft shadow under it */
+.dm-stage [data-visual="foundation"] .dm-phone-body { padding: 7px; border-radius: 46px; box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.35); }
+.dm-stage [data-visual="foundation"] .dm-phone-screen { border-radius: 39px; }
+.dm-stage [data-visual="foundation"] .dm-phone-screen::before { content: ""; position: absolute; top: 9px; left: 50%; width: 70px; height: 20px; margin-left: -35px; background: var(--ink); border-radius: 999px; z-index: 3; }
+.dm-stage [data-visual="foundation"] .dm-phone-screen > .or { padding-top: 30px; }
+/* from their tap to your orders: an arrow in an ink dot between the two, down when the order lands under the phone */
+.dm-arrive::before { content: "\2193"; position: absolute; left: 50%; top: -14px; transform: translateX(-50%); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--paper); font: var(--strong) 15px / 1 var(--font); }
+/* the order as it lands: every line, then the total, priced */
+.dm-arrive-l { display: grid; gap: 4px; margin: var(--s-1) 0 0; padding: 0; list-style: none; }
+.dm-arrive-l li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: var(--s-1); font-size: var(--t-16); line-height: 1.35; color: var(--ink); }
+.dm-arrive-l li > :first-child { font-family: var(--font-mono); color: var(--ink-2); }
+.dm-arrive-t { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); margin-top: var(--s-1); padding-top: var(--s-2); border-top: var(--line-hair) solid var(--rule-2); }
+.dm-arrive-t > :first-child { font: var(--strong) var(--t-16) / 1.4 var(--font); color: var(--ink); }
+.dm-arrive-t .ow-money { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); }
+/* the money in a lead line stands up straight, as every other figure does */
+.dm-was .ow-money { font-style: normal; font-weight: inherit; }
+.dm-visual { display: grid; place-items: start; min-width: 0; }
+.dm-visual > * { max-width: 100%; }
+
+/* The demo's phone is a window onto the top of the ordering page, and each trade's item names are its own: one line
+   per item, and Repeat last order pinned to the bottom of the screen with the one suggestion ("Places like yours also
+   order ...", without its price) pinned above it, over a fade, so the button the caption names and the cross-sell are
+   always on the phone, whatever the names, the prospect's name and the screen's height (node scripts/demo-still.mjs
+   --names measures it). The real page is unchanged. */
+.dm-stage .dm-phone-screen .or-lines li > :first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-stage .dm-phone-screen::after { content: ""; position: absolute; inset: auto 0 0; height: 160px; background: linear-gradient(to bottom, transparent, var(--paper) 15%); pointer-events: none; z-index: 1; }
+.dm-stage .dm-phone-screen .or-go { position: absolute; left: var(--s-4); right: var(--s-4); bottom: var(--s-4); width: auto; margin: 0; z-index: 2; }
+.dm-stage .dm-phone-screen .or-suggest { position: absolute; left: var(--s-4); right: var(--s-4); bottom: calc(var(--s-4) + 56px + var(--s-2)); z-index: 2;
+  display: grid; grid-template-columns: 1fr auto; column-gap: var(--s-3); padding: var(--s-3); font-size: var(--t-16); line-height: 1.35; }
+.dm-stage .dm-phone-screen .or-more { min-height: 0; padding: 0; }
+.dm-stage .dm-phone-screen .or-suggest-p { display: none; }
+.dm-stage .dm-phone-screen :is(.or-book, .or-foot) { display: none; }
+/* a mono label that wraps keeps air between its lines */
+.dm-stage .ow-tag { line-height: 1.45; }
+
+/* Attack, on the sample: the slipping account, its usual rhythm and the days since, and the note to it, on one card */
+.dm-note.dm-acct { width: min(40rem, 100%); }
+.dm-rh { display: grid; gap: var(--s-2); margin: var(--s-3) 0 var(--s-2); color: var(--ink); }
+.dm-rh svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dm-rh .dm-rh-due { fill: var(--paper); }
+.dm-rh-big { margin: 0; font: var(--display-weight) var(--t-24) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.dm-rh-big .ow-money { font-weight: inherit; }
+.dm-rh figcaption { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); font: var(--regular) 14px / 1.4 var(--font); color: var(--ink-2); }
+/* the late payer's points named under the line where each sits: the first from its left edge, the last to its right */
+.dm-rh figcaption.dm-rh-at { display: block; position: relative; height: 1.4em; margin-top: -2px; }
+.dm-rh-at span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.dm-rh-at span:first-child { transform: none; }
+.dm-rh-at span:last-child { transform: translateX(-100%); }
+.dm-rh figcaption .money { font-weight: var(--strong); }
+
+/* Attack from their file, and Defense: the finds as cards */
+.dm-note { display: grid; gap: var(--s-2); padding: var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
+.dm-note p { margin: 0; }
+.dm-note-to { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.dm-note-why { font-size: var(--t-18); line-height: 1.45; color: var(--ink); }
+/* the owner app's Yes and No, drawn under each draft: a picture of the step, nothing to click here */
+.dm-yes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-top: var(--s-2); }
+.dm-yes .ow-row > * { cursor: default; min-height: 36px; padding-inline: var(--s-4); font-size: var(--t-14); }
+.dm-note .dm-yes-k, .dm-yes-k { margin: 0; font-size: var(--t-16); color: var(--ink-2); }
+/* what it is and to whom, with the state it waits in on the right, as a row of the Record */
+.dm-note-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-2); }
+.dm-note-big { margin: var(--s-1) 0 0; }
+.dm-notes > .dm-small { font-size: var(--t-16); color: var(--ink-2); }
+.dm-notes:not(.is-lead) .dm-note { padding: var(--s-3) var(--s-5); }
+.dm-notes:not(.is-lead) .dm-note-w { padding: var(--s-3) var(--s-4); font-size: var(--t-16); }
+/* two cards to a screen: their lines a step smaller, so both fit a laptop's height */
+.dm-notes:not(.is-lead) .dm-rh-big { font-size: var(--t-20); }
+/* one story leads: its line at full size; the other note folded to a row that opens in place */
+.dm-notes.is-lead .dm-rh-big { font-size: var(--t-28, 1.75rem); }
+.dm-fold { background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
+.dm-fold > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px var(--s-4); align-items: center; padding: var(--s-4) var(--s-5); list-style: none; cursor: pointer; }
+.dm-fold > summary::-webkit-details-marker { display: none; }
+.dm-fold > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--radius); }
+.dm-fold > summary > .ow-tag { grid-column: 1; margin: 0; }
+.dm-fold-w { grid-column: 1; font: var(--display-weight) var(--t-20) / 1.35 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.dm-fold-go { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; min-height: 44px; font: var(--strong) var(--t-16) / 1.3 var(--font); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.dm-fold[open] > summary { display: none; }
+.dm-fold-w .ow-money { font-weight: inherit; }
+.dm-fold > .dm-note { border: 0; box-shadow: none; }
+.dm-notes .dm-rh { margin: var(--s-2) 0 0; }
+/* the note on its own: the email the account opens, its header rows over the words */
+.dm-mail { margin-top: var(--s-2); background: var(--paper); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); overflow: hidden; }
+.dm-mail-h { display: grid; gap: 4px; margin: 0; padding: var(--s-3) var(--s-5); font-size: var(--t-16); line-height: 1.4; border-bottom: var(--line-hair) solid var(--rule); }
+.dm-mail-h > div { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); gap: var(--s-3); }
+.dm-mail-h dt { color: var(--ink-2); }
+.dm-mail-h dd { margin: 0; color: var(--ink); }
+.dm-mail .dm-note-w { margin: 0; padding: var(--s-5); border-left: 0; font-size: var(--t-20); }
+/* the words Hubris wrote, as the account reads them */
+.dm-note-w { margin: var(--s-2) 0 0; padding: var(--s-4) var(--s-5); background: var(--paper); border-left: 3px solid var(--ink); font: var(--display-weight) var(--t-18) / 1.5 var(--font-display); color: var(--ink); }
+.dm-notes { display: grid; gap: var(--s-4); width: min(40rem, 100%); }
+.dm-notes > p { margin: 0; }
+/* where a note comes from, on the card's own bottom edge */
+.dm-note-src { margin-top: var(--s-2); padding-top: var(--s-3); border-top: var(--line-hair) solid var(--rule); font: 13px / 1.4 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+/* what they said about today, above what their customers do tomorrow */
+.dm-was { font-size: var(--t-18); line-height: 1.4; font-style: italic; color: var(--ink-2); }
+/* their morning, once it runs */
+.dm-morning { display: grid; align-content: center; gap: var(--s-5); width: min(52rem, calc(100% - 2 * var(--s-7))); }
+.dm-morning > p { margin: 0; }
+.dm-day { list-style: none; margin: 0; padding: 0; display: grid; border-top: 2px solid var(--ink); }
+.dm-day li { padding: var(--s-4) 0; border-bottom: var(--line-hair) solid var(--rule-2); font: var(--display-weight) clamp(1.4rem, 1rem + 1.2vw, 2rem) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.dm-day li:last-child { border-bottom: 0; }
+
+/* Proof: one entry of the Record, in a card as the Record lists it; its seal a line of text */
+.dm-record { display: grid; gap: var(--s-3); width: min(42rem, 100%); margin: 0; }
+.dm-record p { margin: 0; }
+.dm-rec-card { display: grid; gap: var(--s-3); padding: var(--s-6); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); box-shadow: var(--shadow-card); }
+.dm-rec-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2) var(--s-4); }
+.dm-rec-st { padding: 2px var(--s-2); font: 13px / 1.4 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink); border: var(--line-hair) solid var(--rule-2); border-radius: 999px; }
+.dm-rec-k { font: 13px / 1.45 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); }
+.dm-rec-w { padding-bottom: var(--s-4); font: var(--display-weight) var(--t-24) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); text-wrap: balance; border-bottom: var(--line-hair) solid var(--rule-2); }
+/* the entry on one scale from $0: the forecast a band in the blue wash, the $1,000 an ink tick, day 30 the blue filled
+   to it, inside the band; what counts under an ink rule */
+.dm-rec-if { margin: 0; font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.dm-rec-dl { display: grid; gap: var(--s-3); margin: 0; }
+.dm-rec-dl > div { display: grid; gap: 2px; }
+.dm-rec-dl > div + div { padding-top: var(--s-3); border-top: var(--line-hair) solid var(--rule); }
+.dm-rec-dl dt { font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
+.dm-rec-dl dd { margin: 0; font: var(--display-weight) var(--t-24) / 1.25 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); text-wrap: balance; }
+.dm-rec-dl .ow-money { font-weight: inherit; }
+.dm-rec-fig { display: grid; gap: var(--s-2); padding: var(--s-2) 0 var(--s-3); border-bottom: var(--line-hair) solid var(--rule-2); }
+.dm-rec-seal { margin: 0; font-size: var(--t-14); line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+/* the Record's bar, in tiers so no label meets another: day 30 above; the track; the figures under it; then what the
+   band and the tick are */
+.dm-scale-bar { position: relative; height: 48px; margin: var(--s-2) 0 0; }
+.dm-scale-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 8px; background: var(--rule); border-radius: 4px; }
+.dm-scale-band { position: absolute; z-index: 1; top: 8px; height: 8px; background: linear-gradient(var(--blue-tint), var(--blue-tint)), linear-gradient(var(--blue-tint), var(--blue-tint)), var(--paper-3); border-radius: 4px; }
+.dm-scale-fee { position: absolute; z-index: 2; top: 4px; width: 2px; height: 16px; margin-left: -1px; background: var(--ink); border-radius: 1px; }
+.dm-scale-feek { position: absolute; top: 24px; transform: translateX(-50%); font-size: var(--t-14); line-height: 1.3; color: var(--ink); white-space: nowrap; }
+.dm-scale-at { position: absolute; z-index: 2; top: 0; width: 3px; height: 24px; margin-left: -1.5px; background: var(--blue); border-radius: 2px; }
+.dm-scale-end { position: absolute; top: 24px; font-size: var(--t-14); line-height: 1.3; color: var(--ink-2); white-space: nowrap; }
+.dm-scale-end.is-0 { left: 0; }
+.dm-scale-end.is-hi { right: 0; }
+.dm-scale-key { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
+.dm-scale-key li { display: flex; align-items: center; gap: var(--s-2); }
+.dm-scale-key i { flex: none; display: block; }
+.dm-scale-key .is-fee { width: 2px; height: 14px; margin: 0 7px; background: var(--ink); border-radius: 1px; }
+.dm-scale-key .is-at { width: 3px; height: 16px; margin: 0 6.5px; background: var(--blue); border-radius: 2px; }
+.dm-scale-key .ow-money { font-weight: inherit; }
+.dm-rec-dl .dm-rec-seal { margin-top: var(--s-1); }
+.dm-scale-key .is-band { width: 16px; height: 8px; background: linear-gradient(var(--blue-tint), var(--blue-tint)), linear-gradient(var(--blue-tint), var(--blue-tint)), var(--paper-3); border-radius: 4px; }
+/* said in words when the range is one figure */
+.dm-rec-l { font-size: var(--t-18); line-height: 1.45; color: var(--ink); }
+.dm-record p { max-width: none; }
+.dm-rec-src { margin-top: var(--s-1); }
+/* how the forecast's "anyway" is counted: small, the card's last line before its label */
+.dm-rec-foot { font-size: var(--t-14); line-height: 1.45; color: var(--ink-2); }
+/* the promise's lead on the Record's screen, a quiet label */
+.dm-band-k { display: block; margin-bottom: 4px; text-wrap: pretty; font: var(--regular) var(--t-16) / 1.4 var(--font); color: var(--ink-2); }
+/* the promise, in ink, under the button on the Record's screen and the last piece's */
+.dm-offer:has(> .dm-terms) { grid-template-rows: auto auto 1fr; }
+.dm-offer:has(> .dm-terms) > .dm-visual { grid-row: 1 / span 3; }
+.dm-offer > .dm-terms { margin: 0; padding: var(--s-4) var(--s-5); font: var(--strong) var(--t-18) / 1.45 var(--font); color: var(--ink); text-wrap: pretty; background: var(--paper-2); border-radius: var(--radius); }
+.dm-offer > .dm-terms { grid-column: 1; grid-row: 2; align-self: start; max-width: 34rem; }
+.dm-offer:has(> .dm-terms) > .dm-go { grid-row: 3; }
+
+/* Connect your LLM */
+.dm-llm { display: grid; gap: var(--s-3); width: min(42rem, 100%); box-sizing: border-box; }
+.dm-win { display: grid; background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden; }
+.dm-win-bar { display: flex; align-items: center; gap: 6px; padding: var(--s-2) var(--s-4); font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); background: var(--paper-2); border-bottom: var(--line-hair) solid var(--rule-2); }
+.dm-win-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--rule-2); }
+.dm-win-bar span { margin-left: var(--s-3); }
+.dm-llm .dm-win-ask { min-height: 56px; box-sizing: border-box; margin: 0 var(--s-6) var(--s-6); }
+.dm-win .dm-chat { margin: 0; padding: var(--s-6) var(--s-6) var(--s-5); gap: var(--s-4); }
+.dm-chat-tool { font-size: var(--t-14); line-height: 1.4; color: var(--ink-3); }
+.dm-chat-tool::before { content: "✓ "; }
+.dm-win-ask { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin: 0 var(--s-5) var(--s-5); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); font-size: var(--t-16); color: var(--ink-3); background: var(--paper); border: var(--line-hair) solid var(--rule-2); border-radius: 999px; }
+.dm-win-ask b { display: grid; place-items: center; width: 40px; height: 40px; font-weight: var(--strong); color: var(--paper); background: var(--ink); border-radius: 50%; }
+.dm-llm h2 { margin: 0; font: var(--display-weight) clamp(1.75rem, 1.35rem + 1vw, 2.25rem) / 1.15 var(--font-display); letter-spacing: var(--track-serif); }
+.dm-llm p { margin: 0; }
+.dm-chat { display: grid; gap: var(--s-3); margin-top: var(--s-2); }
+.dm-chat ul { margin: 0; }
+.dm-chat-you { justify-self: end; max-width: 80%; padding: var(--s-3) var(--s-4); font-size: var(--t-18); line-height: 1.4; color: var(--paper); background: var(--ink); border-radius: 18px 18px 4px 18px; }
+.dm-chat-ai { display: grid; gap: var(--s-3); font-size: var(--t-18); line-height: 1.5; color: var(--ink); }
+.dm-chat-ai ul { padding-left: var(--s-5); display: grid; gap: var(--s-2); }
+.dm-chat-ai b { font-weight: var(--strong); }
+.dm-chat-ai .money { white-space: nowrap; }
+.dm-llm .dm-llm-with { font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); }
+
+/* The price: everything it's worth against what it costs */
+.dm-price { display: grid; grid-template-columns: minmax(22rem, 34rem) minmax(0, 1fr); gap: var(--s-7); align-items: center; }
+.dm-price-col { display: grid; gap: var(--s-3); align-content: center; }
+.dm-price-col p { margin: 0; }
+.dm-price-col.is-fee { padding: var(--s-7) var(--s-6); background: var(--paper-3); border: var(--line-hair) solid var(--ink); border-radius: var(--radius); }
+.dm-price-v { font: var(--display-weight) clamp(3rem, 1.8rem + 3.4vw, 5.5rem) / 1 var(--font-display); letter-spacing: var(--track-serif); font-variant-numeric: tabular-nums; color: var(--ink); }
+.dm-price-v .ow-money { font-weight: inherit; }
+.dm-price-u { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: var(--ink); }
+.dm-price-col.is-fee > .ow-tag { margin-bottom: var(--s-2); }
+.dm-price-i { display: grid; gap: 2px; }
+.dm-price-i > span { font: var(--regular) var(--t-16) / 1.45 var(--font); color: var(--ink-2); }
+.dm-price-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; border-top: var(--line-hair) solid var(--rule-2); }
+.dm-price-list li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: var(--s-3); align-items: baseline; padding: var(--s-3) var(--s-2); font: var(--strong) var(--t-18) / 1.3 var(--font); color: var(--ink); border-bottom: var(--line-hair) solid var(--rule); }
+.dm-price-back { font: var(--display-weight) var(--t-20) / 1.35 var(--font-display); color: var(--ink); }
+.dm-price-back .ow-money { font-weight: inherit; }
+.dm-told { display: grid; gap: var(--s-1); margin-top: var(--s-2); padding-top: var(--s-4); border-top: var(--line-hair) solid var(--rule-2); }
+.dm-told p:not(.ow-tag) { font-size: var(--t-18); line-height: 1.45; color: var(--ink-2); }
+.dm-stage > :not(.dm-app) .ow-tag, .dm-stage > .dm-offer .ow-tag { font-size: 13px; }
+.dm-told .ow-tag { margin-bottom: var(--s-1); }
+.dm-vs { display: grid; gap: var(--s-2); margin-top: var(--s-3); padding-top: var(--s-4); border-top: var(--line-hair) solid var(--rule-2); }
+.dm-vs p:not(.ow-tag) { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); font-size: var(--t-18); line-height: 1.4; color: var(--ink-2); }
+.dm-vs b { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); white-space: nowrap; }
+.dm-vs b .ow-money { font-weight: inherit; }
+
+/* The money back: the promise in the band, then when each part of it happens */
+.dm-guarantee { display: grid; gap: var(--s-8); align-content: center; }
+.dm-promise { display: grid; gap: var(--s-4); justify-items: center; text-align: center; padding-block: calc(8px + var(--s-7)); }
+.dm-promise-t { margin: 0; max-width: 24ch; font: var(--display-weight) clamp(2.25rem, 1.5rem + 2.4vw, 3.75rem) / 1.1 var(--font-display); letter-spacing: var(--track-serif); }
+.dm-promise-t .ow-money { font-weight: inherit; }
+.dm-time { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5); }
+.dm-time::before { content: ""; position: absolute; top: 5px; left: 6px; right: 6px; height: 1px; background: var(--rule-2); }
+.dm-time li { position: relative; display: grid; gap: var(--s-2); align-content: start; }
+.dm-time li p { margin: 0; }
+.dm-time-dot { width: 11px; height: 11px; margin-bottom: var(--s-2); background: var(--paper); border: 1px solid var(--ink); border-radius: 50%; }
+.dm-time li:last-child .dm-time-dot { background: var(--ink); }
+.dm-time-what { font: var(--display-weight) var(--t-20) / 1.3 var(--font-display); color: var(--ink); }
+.dm-time-what .ow-money { font-weight: inherit; }
+
+/* The cost of waiting: one line, alone */
+.dm-alone { display: grid; place-items: center; align-content: center; gap: var(--s-5); min-height: 100vh; padding: var(--s-7); box-sizing: border-box; }
+.dm-alone p { margin: 0; max-width: 26ch; font: var(--display-weight) clamp(2rem, 1.3rem + 2.2vw, 3.25rem) / 1.2 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); text-align: center; }
+.dm-alone p.dm-src { max-width: none; font: 13px / 1.4 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); }
+.dm-alone .ow-money { font-weight: inherit; }
+.dm-alone p.dm-alone-vs { max-width: 34ch; font-size: clamp(1.375rem, 1.05rem + 0.9vw, 1.875rem); }
+.dm-alone p.dm-alone-then { max-width: 34ch; font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem); color: var(--ink-2); }
+.dm-alone .dm-told { justify-items: center; text-align: center; border-top: 0; padding-top: 0; }
+.dm-alone .dm-told p:not(.ow-tag) { max-width: none; font: var(--regular) var(--t-20) / 1.45 var(--font); letter-spacing: 0; color: var(--ink-2); }
+.dm-alone .dm-told p.ow-tag { max-width: none; font: 13px / 1 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); text-align: center; }
+
+/* The close: the button with their own figure over it, and what happens after it */
+.dm-close { display: grid; grid-template-columns: minmax(20rem, 30rem) minmax(0, 1fr); gap: var(--s-7); align-items: center; }
+.dm-close-copy { display: grid; gap: var(--s-5); align-content: center; }
+.dm-close-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: var(--line-hair) solid var(--rule-2); }
+.dm-close-steps li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: var(--s-3); align-items: baseline; padding: var(--s-4) 0; border-bottom: var(--line-hair) solid var(--rule); }
+.dm-close-steps p { margin: 0; font-size: var(--t-18); line-height: 1.45; color: var(--ink); }
+.dm-close-steps li > div { display: grid; gap: var(--s-1); }
+.dm-close-steps p.dm-close-why { font-size: var(--t-16); color: var(--ink-2); }
+.dm-pay-why { margin: 0; font: var(--display-weight) var(--t-24) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.dm-pay-why .ow-money { font-weight: inherit; }
+.dm-after { display: grid; gap: var(--s-4); align-content: center; padding: var(--s-6); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
+.dm-after p { margin: 0; }
+.dm-after-h { font: var(--display-weight) var(--t-24) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.dm-after-end { font-size: var(--t-18); line-height: 1.45; color: var(--ink); }
+.dm-charge { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink); }
+.dm-pay { display: grid; gap: var(--s-3); justify-items: start; padding: var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
+.dm-pay p { margin: 0; }
+.dm-pay-k { font-size: var(--t-16); color: var(--ink-2); }
+.dm-pay-btn { display: inline-flex; align-items: center; min-height: 56px; padding: 0 var(--s-6); font: var(--strong) var(--t-20) / 1 var(--font); color: var(--paper); background: var(--ink); border-radius: var(--radius); }
+
+/* the keys, once, on the shared window */
+.dm-hint { position: fixed; z-index: 7; left: 0; right: 0; bottom: var(--s-5); width: max-content; margin: 0 auto; padding: var(--s-2) var(--s-4); font: 12px / 1.6 var(--font-mono); letter-spacing: 0.04em; color: var(--ink-2); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: 999px; white-space: nowrap; }
+.dm-hint kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; font: inherit; text-align: center; color: var(--ink); border: var(--line-hair) solid var(--rule-2); border-radius: 4px; background: var(--paper); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dm-stage.v-play :is(.dm-board > *, .dm-row.is-new, .dm-visual > *, .dm-price-col, .dm-promise, .dm-time li, .dm-alone > *, .dm-close-copy > *, .dm-after) { animation: dm-in 0.7s var(--ease-out) both; }
+  .dm-stage.v-play .dm-board > :nth-child(2) { animation-delay: 0.08s; }
+  .dm-stage.v-play .dm-board > :nth-child(3) { animation-delay: 0.18s; }
+  .dm-stage.v-play .dm-row.is-new { animation-name: dm-slide; animation-duration: 0.8s; }
+  .dm-stage.v-play .dm-visual > * { animation-delay: 0.25s; animation-duration: 0.9s; }
+  .dm-stage.v-play .dm-phone { animation-name: dm-rise; animation-duration: 1.1s; }
+  .dm-stage.v-play .dm-notes .dm-note:nth-of-type(1) { animation: dm-in 0.7s var(--ease-out) 0.45s both; }
+  .dm-stage.v-play .dm-notes .dm-note:nth-of-type(2) { animation: dm-in 0.7s var(--ease-out) 0.9s both; }
+  .dm-stage.v-play .dm-day li { animation: dm-in 0.7s var(--ease-out) calc(0.4s + var(--i) * 0.7s) both; }
+  .dm-stage.v-play .dm-price-col.is-fee { animation-delay: 0.9s; }
+  .dm-stage.v-play .dm-time li { animation-delay: calc(0.6s + var(--i, 0) * 0.35s); }
+  .dm-stage.v-play .dm-time::before { animation: dm-draw 1.6s var(--ease-out) 0.5s both; transform-origin: left center; }
+  .dm-stage.v-play .dm-alone > :nth-child(2) { animation-delay: 0.8s; }
+  .dm-stage.v-play .dm-close-copy > :nth-child(2) { animation-delay: 0.1s; }
+  .dm-stage.v-play .dm-close-copy > :nth-child(3) { animation-delay: 0.25s; }
+  .dm-stage.v-play .dm-close-copy > :nth-child(4) { animation-delay: 0.4s; }
+  .dm-stage.v-play .dm-after { animation-name: dm-rise; animation-delay: 0.35s; animation-duration: 1s; }
+  .dm-hint.v-play { animation: dm-in 0.6s var(--ease-out) 0.4s both, dm-out 0.8s ease 6s forwards; }
+}
+@keyframes dm-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes dm-slide { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+@keyframes dm-rise { from { opacity: 0; transform: translateY(48px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes dm-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes dm-out { to { opacity: 0; visibility: hidden; } }
+
+/* Hagen's window: the presenter, a narrow column of its own */
+.dm-body-strip { background: var(--paper); }
+.dm-strip { display: grid; gap: var(--s-3); min-height: 100vh; padding: var(--s-4); align-content: start; box-sizing: border-box; background: var(--paper); }
+.dm-strip p { margin: 0; }
+.dm-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.dm-step { display: flex; gap: var(--s-2); align-items: baseline; padding: var(--s-1) var(--s-2); font-size: var(--t-14); color: var(--ink-3); border-radius: var(--radius); }
+.dm-step.is-done { color: var(--ink-2); }
+.dm-step.is-here { color: var(--ink); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); font-weight: var(--strong); }
+.dm-beat { margin-left: auto; font: 11px / 1.4 var(--font-mono); color: var(--ink-2); }
+.dm-left { font: 12px / 1.4 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-2); }
+.dm-say { padding: var(--s-3); font: var(--display-weight) var(--t-18) / 1.45 var(--font-display); color: var(--ink); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
+.dm-nav { display: flex; gap: var(--s-2); }
+.dm-nav button, .dm-form button { flex: 1; padding: var(--s-2); font: inherit; font-size: var(--t-14); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: var(--radius); cursor: pointer; }
+.dm-nav button { min-height: 44px; font-weight: var(--strong); }
+.dm-nav button:last-child { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.dm-nav button:disabled { opacity: 0.4; cursor: default; }
+.dm-form { display: grid; gap: var(--s-2); padding-top: var(--s-3); border-top: var(--line-hair) solid var(--rule); }
+.dm-field { display: grid; gap: 2px; font-size: 12px; color: var(--ink-2); }
+.dm-field input { padding: var(--s-1) var(--s-2); font: inherit; font-size: var(--t-14); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: var(--radius); }
+.dm-keys { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.dm-meet-say { padding: 0 var(--s-4) var(--s-4); }
+@media (max-width: 1100px) {
+  .dm-offer, .dm-close, .dm-price { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+  .dm-offer > * { grid-column: 1; grid-row: auto; }
+  .dm-offer > .dm-visual { grid-column: 1; grid-row: auto; place-items: start center; }
+  .dm-side { min-height: 0; }
+  .dm-offer > .dm-go { grid-column: 1; grid-row: auto; }
+  /* one column: Next the full width on every screen, Back under it */
+  .dm-go .dm-next { flex: 1 1 100%; justify-content: center; }
+  .dm-offer:has(> .dm-terms) > .dm-visual, .dm-offer > .dm-terms { grid-row: auto; }
+  .dm-offer > .dm-terms { max-width: none; }
+  /* the last piece's terms come before its Next, not after Back */
+  .dm-offer > .dm-terms { order: 1; }
+  .dm-offer:has(> .dm-terms) > .dm-go { order: 2; grid-row: auto; }
+  .dm-visual { min-height: 0; }
+  .dm-time { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dm-time::before { display: none; }
+}
+@media (max-width: 760px) {
+  /* the folded row stacked: whose, its line at full width, then Show the note */
+  .dm-fold > summary { grid-template-columns: minmax(0, 1fr); }
+  .dm-fold-go { grid-column: 1; grid-row: auto; min-height: 36px; }
+  .dm-board, .dm-offer, .dm-close, .dm-price, .dm-guarantee { width: calc(100% - 2 * var(--s-4)); }
+  .dm-rec-card { padding: var(--s-5) var(--s-4); }
+  /* on a phone the state is a quiet label, not the loudest thing on the card */
+  .dm-offer .dm-rec-st { padding: 0 6px; font-size: 11px; }
+  .dm-offer > .dm-stack-col > .ow-tag { text-wrap: balance; }
+  /* on a phone the label says which piece of five this is, so the list makes way for the piece itself */
+  .dm-stack { display: none; }
+  .dm-arrive { width: 300px; }
+  .dm-offer { padding-top: var(--s-8); grid-template-rows: none; }
+  /* the ordering page's window fits what it shows: the suggestion and the button right under the order */
+  .dm-stage .dm-phone-screen { height: auto; padding-bottom: var(--s-4); }
+  .dm-stage .dm-phone-screen::after { display: none; }
+  .dm-stage .dm-phone-screen :is(.or-go, .or-suggest) { position: relative; left: auto; right: auto; bottom: auto; margin: var(--s-3) var(--s-4) 0; }
+  .dm-stage .dm-phone-screen .or-go { width: calc(100% - 2 * var(--s-4)); }
+  .dm-stage .dm-phone-screen .or-repeat > :is(.or-go, .or-suggest) { width: auto; margin: var(--s-1) 0 0; }
+  /* the window's insides closer to its edge on a phone: the answer gets the width */
+  .dm-win .dm-chat { padding: var(--s-4) var(--s-4) var(--s-3); }
+  .dm-llm .dm-win-ask { margin: 0 var(--s-4) var(--s-4); }
+  /* the phone's ordering page drawn at the desktop's size, scaled to the narrower phone: names on one line */
+  .dm-stage .dm-phone-screen .or { zoom: 0.88; }
+  .dm-after { padding: var(--s-5); }
+  .dm-rh figcaption { gap: 2px var(--s-4); }
+  /* the email's header on a phone: a narrow label column, so the names stay on their lines */
+  .dm-mail-h { padding: var(--s-3) var(--s-4); font-size: var(--t-14); }
+  .dm-mail-h > div { grid-template-columns: 3.75rem minmax(0, 1fr); gap: var(--s-2); }
+  .dm-pay-btn { width: 100%; justify-content: center; box-sizing: border-box; }
+  .dm-said { grid-template-columns: minmax(0, 1fr); }
+  .dm-time { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+  .dm-time::before { display: block; top: 6px; bottom: 6px; left: 5px; right: auto; width: 1px; height: auto; }
+  .dm-stage.v-play .dm-time::before { animation: none; }
+  .dm-time li { grid-template-columns: 11px minmax(0, 1fr); column-gap: var(--s-4); }
+  .dm-time li > :not(.dm-time-dot) { grid-column: 2; }
+  .dm-time-dot { grid-column: 1; grid-row: 1 / span 3; margin: 3px 0 0; }
+  .dm-stage .dm-phone-screen .or-usuals { display: none; }
+  .dm-vs p:not(.ow-tag) { display: grid; gap: 2px; }
+}
+@media (max-width: 500px) {
+  /* on a phone, no phone drawn inside it: the ordering page runs the full width under a hairline, and the order lands
+     right under its button */
+  .dm-stage .dm-visual[data-visual="foundation"] { place-items: stretch; }
+  .dm-stage [data-visual="foundation"] .dm-phone { justify-items: center; }
+  .dm-stage [data-visual="foundation"] .dm-phone-body { width: min(76%, 290px); padding: 6px; border-radius: 40px; box-shadow: 0 16px 32px -20px rgb(0 0 0 / 0.35); }
+  .dm-stage [data-visual="foundation"] .dm-phone-screen { padding-bottom: 0; border-radius: 34px; }
+  .dm-stage [data-visual="foundation"] .dm-phone-screen .or { zoom: 0.86; padding-bottom: var(--s-4); }
+  .dm-stage [data-visual="foundation"] .dm-arrive-l { display: none; }
+  .dm-stage [data-visual="foundation"] .dm-arrive { width: 100%; }
+}

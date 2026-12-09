@@ -17,7 +17,7 @@ import { TRADES, demoFile } from "/lib/trades.js";
 import { BEATS, answersOf, figuresFor, move, prospectOf, sayFor } from "/lib/demo.js";
 import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
 import { ownerPage } from "/lib/owner_page.js";
-import { breathe, calmNow, glide } from "/lib/motion.js";
+import { breathe, calmNow } from "/lib/motion.js";
 import { forestApi } from "/assets/forest-session.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -90,7 +90,7 @@ function draw({ quiet = false } = {}) {
     next.innerHTML = demoStage(talk.pos, c);
     for (const el of next.querySelectorAll("[data-said]")) {
       const here = $(`[data-said="${el.dataset.said}"]`);
-      if (here && here.innerHTML !== el.innerHTML) { here.innerHTML = el.innerHTML; here.className = el.className; }
+      if (here && (here.innerHTML !== el.innerHTML || here.className !== el.className)) { here.innerHTML = el.innerHTML; here.className = el.className; }
     }
     const tag = next.querySelector(".dm-board > .ow-tag");
     if (tag) $(".dm-board > .ow-tag").textContent = tag.textContent;
@@ -100,11 +100,12 @@ function draw({ quiet = false } = {}) {
     // each screen plays its arrival once: a redraw while typing, a resize or a reload draws it where it lands
     if (arrived && !quiet && !calm) $(".dm-stage")?.classList.add("v-play");
     shownPos = talk.pos;
-    motion({ arrived: arrived && !quiet });
   }
   breathe($("#app [data-tree]"), { calm });
   breathe($("#app .ow-pulse"), { calm });
-  for (const el of $("#app").querySelectorAll(".ow-main :is(button, input, select, textarea), .dm-phone :is(button, input)")) el.disabled = true;
+  for (const el of $("#app").querySelectorAll(".ow-main :is(button, input, select, textarea)")) el.disabled = true;
+  // the ordering page is a picture of what their customers see: nothing on it answers a click, and nothing on it greys
+  for (const el of $("#app").querySelectorAll(".dm-phone-screen")) el.inert = true;
   document.title = `${v.sample.business} · Hubricon`;
 }
 
@@ -120,19 +121,6 @@ function drawPresenter(v, { quiet }) {
   document.title = `Presenter · ${v.sample.business}`;
 }
 
-// ── motion: the glide to the slipping branch, and the rosette's thread ──
-function motion({ arrived }) {
-  const fig = $("[data-glide]");
-  if (fig) {
-    const svg = fig.querySelector("svg"), to = fig.dataset.to?.split(" ").map(Number);
-    if (svg && to) {
-      if (calm || !arrived) svg.setAttribute("viewBox", to.join(" "));
-      else { svg.setAttribute("viewBox", `0 0 ${fig.dataset.w} ${fig.dataset.h}`); setTimeout(() => glide(svg, to, { calm }), 600); }
-    }
-  }
-  if (arrived) $("[data-rosette]")?.classList.add("is-live");
-}
-
 // ── the presenter's typing reaches the shared window as it is typed ──
 document.addEventListener("input", (e) => {
   if (role() !== "presenter") return;
@@ -146,6 +134,8 @@ document.addEventListener("input", (e) => {
 setInterval(() => { const el = $("[data-left]"); if (el && talk && role() === "presenter") el.textContent = leftSay(talk.pos, talk.startedAt); }, 15000);
 
 document.addEventListener("click", async (e) => {
+  const next = role() !== "presenter" && e.target.closest?.(".dm-stage [data-step-by]");
+  if (next) { hint(false); stepBy(Number(next.dataset.stepBy)); return; }
   if (role() === "presenter") {
     const by = e.target.closest?.("[data-step-by]");
     if (by) { stepBy(Number(by.dataset.stepBy)); return; }
