@@ -19,6 +19,45 @@ Next: the demo, then /offer, how-it-works and the rest. Toward 5 here, for later
 badge if he wants his face on it (the founder stays off camera until he says so), a reason line under each account of
 the labelled example, and the drop box's help beside it on a computer.
 
+2026-12-08 · home page · Every cell at 4: the hero beside the page Hubricon builds, the owner's morning shown, and what happens after yes (this pull request)
+A prospect at a $50M distributor said the site didn't make sense. Graded by fresh screenshot graders on seven scores
+(Modern, Clarity, Layout, Polish, Phone, Task flow and Converts: would the best-converting founders do it this way),
+the home page went from Clarity 3 and Converts 3 to 4 on every score at both widths, in four rounds:
+- The hero is split: the pitch, the promise, the two buttons and a line saying what "See my numbers" does on the
+  left; Henderson Supply's ordering page on a customer's phone on the right (lib/order_page.js on the sample's own
+  last order, inert, labelled An invented example).
+- "Your morning, once it's built." shows the owner's first screen of the day beside its lines: the greeting and the
+  first move of each kind waiting for a yes, its note in the owner's name, as /app draws it on the same sample
+  (lib/owner_page.js waitingMoves; SPEC 14.1 item 3, amended and dated). Hubris is named as Hubricon's software
+  where it first appears.
+- A new band, "After you say yes." (SPEC 14.1 item 3b, CLAUDE.md and BRAND.md): three steps (pay and add the export,
+  Hubris drafts each move for a yes or a skip, each move graded with the promise), the days and dollars
+  data/offer.json's, then the button and the price line.
+- The tree says what it draws ("Each branch is a customer, with what it bought in the last year in blue. The roots
+  are the files and tools the business runs on."), its stops speak plainly, the button follows it, the desktop
+  names six accounts so no two banners touch, and on a phone the stops are chips above it.
+- The sections sit one even step apart, and on a phone a section's lines read from the left.
+Verified: npm test (all pass), screenshots at 1440 and 390 graded by a fresh grader each round.
+Not done (toward 5): the price shown in the hero, the tree's stops above it on desktop, step 3's promise said once.
+
+2026-12-08 · see my numbers · The total from your own file says what it is for (this pull request)
+On /start, the sample's total already read "to win back, found in the invoices of Henderson Supply, an invented
+distributor", but a dropped file's total read only "found in the file you just dropped". A grader scoring how the page
+converts said the owner's own figure should say what it is for at least as plainly as the sample's. It now reads "to win
+back, found in the file you just dropped. An estimate, from the lines listed below." (lib/found.js UNDER; SPEC section
+14.2 item 3, amended and dated). The /start first screen is 639,918 of 640,000 bytes.
+Verified: npm test (1,192 pass), the budget check.
+
+2026-12-08 · first run · A late account's reason reads as two facts the owner can check (this pull request)
+On /book and /start, Acme Foods' reason read "Acme Foods is 9 days late on its usual order. It orders every 9 days,
+about $2,095." Two nines in a row read like a template bug to a grader. It now reads "Acme Foods orders every 9 days,
+about $2,095 each time. Its last order came 18 days ago.", the same two facts the home page's tree stop gives, and both
+can be checked in the owner's own books. lib/firstrun.js no longer computes the days late; the 34 trade samples, the
+Account Rhythm lesson's figures and its worksheet were rebuilt from it. The /start first screen is 48 bytes lighter
+(639,905 of 640,000).
+Verified: npm test (1,192 pass), the firstrun test pins the new sentence against Henderson's golden file.
+Next: /book's no-file booking (open), then the home page.
+
 2026-12-08 · site · /book and /start graded 4 of 5 or better on every design score (this pull request)
 On a cold call the owner of a $50M distributor said the site did not make sense, /book looked ugly and not like a modern
 website, and the invoice drop was badly designed. Hagen set the bar: every page at least 4 of 5 on all six design scores

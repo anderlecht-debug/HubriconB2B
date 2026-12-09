@@ -1,8 +1,8 @@
 {
   "file": "learn/files/hubricon-account-rhythm.xlsx",
-  "file_sha256": "bd73d8e1729d5c9040b97db5c5c20ce663259a4e34d45a7249dc339232b32e75",
+  "file_sha256": "3ff1d6e3b1dd2a16569caf26af1cc1a136237ae4f66c710c91d70b2acfd9a050",
   "generator_sha256": "0b936579eb286f648b02c7a8ae589cfcfe95b020c62c86aebcce41ef7bb9ed32",
-  "data_sha256": "d016d222d872bbc17f01b8a50fe99fafd783cc28e6936a7a748b6a742e72589b",
+  "data_sha256": "e00b73b4ff6aff9308e1e5ec144e252a20a44197d4e4a6f0e3c9d7d5ea3d4e00",
   "rules": {
     "late_times_gap": 1.5,
     "late_min_orders": 5,

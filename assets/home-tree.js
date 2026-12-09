@@ -14,11 +14,12 @@ if (fig) {
   const stops = [...fig.querySelectorAll("[data-stop]")];
   const calm = calmNow();
   breathe(fig, { calm });
-  const DESK = { width: Number(fig.dataset.w), height: Number(fig.dataset.h), phone: false, screen: Number(fig.dataset.screen) };
-  // a phone draws the tree at its frame's width, 390 by 560 in shape; a desktop at the build's size, told the frame's width
+  const DESK = { width: Number(fig.dataset.w), height: Number(fig.dataset.h), phone: false, screen: Number(fig.dataset.screen), most: Number(fig.dataset.most) || null };
+  // a phone draws the tree at its frame's width, 390 by 560 in shape, naming its four biggest accounts so the tree
+  // shows between them; a desktop at the build's size, told the frame's width
   const sizeNow = () => {
     const w = Math.round(box.clientWidth) || DESK.screen;
-    return innerWidth <= 640 ? { width: w, height: Math.round((w * 560) / 390), phone: true, screen: w } : { ...DESK, screen: w };
+    return innerWidth <= 640 ? { width: w, height: Math.round((w * 560) / 390), phone: true, screen: w, most: 4 } : { ...DESK, screen: w };
   };
   const same = (a, b) => a.width === b.width && a.height === b.height && a.screen === b.screen;
   let tree = null, size = DESK, shown = "far", close = null;
