@@ -179,7 +179,7 @@ async function read(name, text, { sittingOnly = false } = {}) {
   const count = $("[data-count]");
   if (line) line.textContent = `Reading ${name}.`;
   $(".ow-pulse")?.classList.add("is-reading");
-  // beside the seedling, the lines of the file as Hubris takes them in
+  // under the steps, the lines of the file as Hubris takes them in
   const lines = Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1);
   if (count) count.textContent = `READING ${lines.toLocaleString("en-US")} LINES`;
   let status = 0, data = {};
@@ -219,7 +219,7 @@ async function carryIn() {
   carrying = false;
 }
 
-// ── setup's answers: the bank panel, the house rules, a panel left for later, and "Open my tree" ──
+// ── setup's answers: the bank panel, the house rules, a panel left for later, and "Open Today" ──
 async function answer(body) {
   const said = $("[data-said]");
   if (accountNow()) body = { ...body, account: accountNow() };

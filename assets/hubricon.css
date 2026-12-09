@@ -2205,7 +2205,7 @@ html:not(.v-js) .segmented { display: none; }
 .ow-action {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-5);
   font: var(--strong) var(--t-16) / 1 var(--font); color: var(--paper); background: var(--ink);
-  border-radius: var(--radius); cursor: pointer;
+  border: 0; border-radius: var(--radius); cursor: pointer;
 }
 a.ow-action { text-decoration: none; }
 .ow-action:hover { background: color-mix(in srgb, var(--ink) 84%, var(--paper)); }
@@ -2227,15 +2227,162 @@ a.ow-action { text-decoration: none; }
   .ow-business { font-size: var(--t-18); }
   .ow-main { margin-left: 0; padding: var(--s-5) var(--s-3) calc(96px + 56px); }
 }
-/* Setup, on the call (section 10.1, task 7b): no rail yet; three numbered panels side by side (stacked
-   on a phone), the one in progress on the lifted white sheet and the rest on the quiet panel colour;
-   the seedling below them; "Open my tree" last. */
+/* Setup, on the call (section 10.1, amended 2026-12-09): no rail yet. The one step it needs on the lifted white
+   sheet, the whole card a drop zone around the page's one filled button; once the invoices are in, what Hubris
+   built from them and the way in, straight under; the two optional steps a line each; beside them, quiet, the
+   five things Hubris builds. */
 .ow.is-setup .ow-top, .ow.is-setup .ow-main { margin-left: 0; }
-.ow-setup { max-width: var(--wide); margin: 0 auto; display: grid; gap: var(--s-5); }
+.ow-setup { max-width: var(--wide); margin: 0 auto; display: grid; gap: var(--s-6); }
+.ow-setup-h { display: grid; gap: var(--s-2); }
+/* the owner's name over the outcome: a greeting, quieter than the headline it sits on */
+.ow-hello { margin: 0; font-size: var(--t-18); color: var(--ink-2); }
 .ow-welcome { margin: 0; font: var(--display-weight) var(--t-display-s) / 1.1 var(--font-display); letter-spacing: var(--track-serif); }
-.ow-panels { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); align-items: start; }
+.ow-lead { margin: 0; max-width: 52rem; font-size: var(--t-18); color: var(--ink-2); }
+/* the way in, under the headline once the invoices are in: the same place in every state, on every width */
+.ow-setup-h > .ow-setup-go { justify-items: start; margin-top: var(--s-3); }
+.ow-open.ow-setup-again { display: none; }
+/* what the bank and bills turned up, a card at the top of the rail: what it is, the line that says it in the serif, the file */
+.ow-found { display: grid; gap: var(--s-3); padding-top: var(--s-4); border-top: var(--line-hair) solid var(--rule-2); }
+.ow-found-e { margin: 0; font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+.ow-found-l { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+.ow-found-l li { display: grid; gap: 2px; align-content: start; }
+.ow-found-l li + li { padding-top: var(--s-4); border-top: var(--line-hair) solid var(--rule); }
+.ow-found-l small { font-size: 13px; line-height: 1.4; color: var(--ink-3); }
+.ow-found-l span { font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
+.ow-found-l b { font: var(--display-weight) var(--t-20) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); text-wrap: balance; }
+.ow-setup-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); grid-template-areas: "steps side"; gap: var(--s-5) var(--s-7); align-items: start; }
+.ow-setup:has(.ow-payoff.is-sample) .ow-setup-grid { grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr); }
+/* once the invoices are in, the side holds the optional steps, whose forms open in place: wider, and it scrolls with the page */
+.ow-setup.is-open .ow-setup-grid { grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem); }
+.ow-setup.is-open .ow-setup-side { position: static; gap: var(--s-4); }
+.ow-setup-side .ow-said:empty { display: none; }
+.ow-setup-steps { grid-area: steps; min-width: 0; display: grid; gap: var(--s-3); }
+.ow-setup-side { grid-area: side; position: sticky; top: var(--s-5); display: grid; gap: var(--s-3); padding-left: var(--s-5); border-left: var(--line-hair) solid var(--rule-2); }
+.ow-drop { display: grid; justify-items: center; gap: var(--s-2); padding: var(--s-5); text-align: center; background: var(--paper); border: 1.5px dashed var(--rule-2); border-radius: var(--radius); }
+.ow-drop-i { width: 28px; height: 28px; color: var(--ink-3); }
+.ow-panel.is-over .ow-drop { border-color: var(--ink-3); }
+.ow-file.is-main { min-height: 48px; padding: 0 var(--s-5); font-size: var(--t-16); color: var(--paper); background: var(--ink); }
+.ow-payoff { display: grid; gap: var(--s-4); padding: var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); box-shadow: var(--shadow-card); }
+.ow-payoff .ow-open { justify-items: start; }
+.ow-opt-h { margin-top: var(--s-4); line-height: 1.4; }
+/* when Today opens, said right under the button that opens it */
+.ow-drop .ow-note { color: var(--ink-2); text-wrap: balance; }
+/* where the export is: a quiet line of systems under the button; the one picked shows its numbered steps */
+.ow-where { display: grid; }
+.ow-sys-pick { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-4); }
+.ow-sys-pick > .ow-help { flex-basis: 100%; }
+.ow-sys { position: relative; cursor: pointer; }
+.ow-sys input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ow-sys span { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--t-14); color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 3px; }
+.ow-sys:hover span { text-decoration-color: var(--ink); }
+.ow-sys input:checked + span { font-weight: var(--strong); text-decoration-color: var(--ink); }
+.ow-sys input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ow-sys-steps { display: none; gap: var(--s-1); margin: var(--s-2) 0 0; padding-left: 1.4em; line-height: 1.5; color: var(--ink-2); }
+.ow-where:has(input[value="0"]:checked) .ow-sys-steps[data-sys="0"],
+.ow-where:has(input[value="1"]:checked) .ow-sys-steps[data-sys="1"],
+.ow-where:has(input[value="2"]:checked) .ow-sys-steps[data-sys="2"],
+.ow-where:has(input[value="3"]:checked) .ow-sys-steps[data-sys="3"],
+.ow-where:has(input[value="4"]:checked) .ow-sys-steps[data-sys="4"] { display: grid; }
+/* what the file turned into: the counts beside one customer's page */
+.ow-payoff-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem); gap: var(--s-6); align-items: start; }
+.ow-payoff-l { display: grid; gap: var(--s-5); align-content: start; }
+.ow-payoff .ow-open { display: grid; gap: var(--s-2); }
+.ow-mini { display: grid; gap: var(--s-2); margin: 0; }
+.ow-mini-cap { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
+.ow-mini-cap > :last-child { flex: none; white-space: nowrap; }
+.ow-payoff:not(.is-sample) .ow-mini { width: min(20rem, 100%); justify-self: center; }
+.ow-mini-ph { display: grid; gap: var(--s-2); padding: var(--s-5) var(--s-4) var(--s-4); background: var(--paper); border: var(--line-hair) solid var(--rule-2); border-radius: 26px; box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.22), var(--shadow-card); }
+.ow-mini-biz { margin: 0 0 var(--s-1); text-align: center; font: var(--display-weight) var(--t-18) / 1.2 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.ow-mini ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.ow-mini li { display: flex; justify-content: space-between; gap: var(--s-3); padding: 6px 0; font-size: var(--t-14); line-height: 1.35; color: var(--ink); border-bottom: var(--line-hair) solid var(--rule); }
+.ow-mini li b { font-variant-numeric: tabular-nums; }
+.ow-mini li.ow-mini-more { color: var(--ink-2); }
+.ow-mini-k { margin: 0; font: 11px / 1.4 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-2); }
+.ow-mini-t { margin: 0; font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: var(--ink); }
+.ow-mini-b { display: flex; justify-content: center; align-items: center; min-height: 36px; font-size: var(--t-14); font-weight: var(--strong); color: var(--ink); border: 1.5px solid var(--ink); border-radius: var(--radius); }
+/* the same card on the invented sample, beside the first step: quieter, and nothing in it to press */
+.ow-payoff.is-sample { gap: var(--s-3); padding: var(--s-5); border-color: var(--rule-2); box-shadow: none; }
+.ow-payoff.is-sample .ow-payoff-b { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+.ow-payoff.is-sample .ow-mini { width: min(17rem, 100%); justify-self: center; }
+.ow-src { margin: 0; font-size: var(--t-14); color: var(--ink-2); }
+/* what comes next on Today: what to do in ink, why under it; the Home Screen row the same, its taps under a link */
+.ow-next { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; counter-reset: ow-next; }
+.ow-next > li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: var(--s-3); row-gap: 2px; counter-increment: ow-next; }
+.ow-next > li::before { content: counter(ow-next); grid-row: 1 / span 2; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; font: 12px / 1 var(--font-mono); color: var(--ink-2); border: var(--line-hair) solid var(--rule-2); border-radius: 50%; }
+.ow-next > li > * { grid-column: 2; }
+.ow-next b { font-size: var(--t-16); font-weight: var(--strong); line-height: 1.4; color: var(--ink); }
+.ow-next span { font-size: var(--t-14); line-height: 1.45; color: var(--ink-2); }
+.ow-next-app .ow-install { max-width: none; font-size: inherit; }
+.ow-next-app .ow-install p { font-size: var(--t-14); }
+.ow-next-app .ow-install summary::-webkit-details-marker { display: none; }
+.ow-next-app .ow-install summary { display: grid; gap: 2px; list-style: none; cursor: pointer; }
+.ow-next-app .ow-install summary u { color: var(--ink); text-underline-offset: 3px; white-space: nowrap; }
+.ow-next-app .ow-install[open] summary u { display: none; }
+/* the optional steps beside the payoff: a row each, its name and its mark, why, and the link that opens it */
+.ow-panel.is-row, .ow-panel.is-row.is-done { gap: var(--s-2); padding: var(--s-4); }
+.ow-panel.is-row .ow-fold > summary, .ow-panel.is-row.is-done .ow-fold > summary { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
+.ow-panel-n { font-weight: var(--strong); color: var(--ink); }
+.ow-panel.is-row .ow-why { font-size: var(--t-14); line-height: 1.45; }
+.ow-panel.is-row .ow-done { font-size: var(--t-14); line-height: 1.45; }
+.ow-panel.is-row .ow-tick { width: 16px; height: 16px; margin-top: 2px; }
+/* a finished row: one line, the tick, its name and what arrived, Change at the end */
+.ow-panel.is-row.is-done .ow-panel-h { align-items: baseline; }
+.ow-panel.is-row.is-done .ow-panel-h .ow-done { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: var(--s-2); row-gap: 0; color: var(--ink-2); }
+.ow-panel.is-row.is-done .ow-panel-h .ow-done > * { grid-column: 2; }
+.ow-panel.is-row.is-done .ow-panel-h .ow-tick { grid-column: 1; grid-row: 1; margin-top: 4px; }
+.ow-panel.is-row.is-done .ow-fold-go { flex: none; }
+/* all three in: one card, a line each */
+.ow-panels.is-rows.is-all { gap: 0; background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
+.ow-panels.is-all > .ow-panel { padding: var(--s-3) var(--s-4); background: none; border: 0; border-radius: 0; }
+.ow-panels.is-all > .ow-panel + .ow-panel { border-top: var(--line-hair) solid var(--rule); }
+/* in the payoff: what Hubris has, a line each between two rules */
+.ow-panels.ow-has { gap: 0; border-top: var(--line-hair) solid var(--rule-2); border-bottom: var(--line-hair) solid var(--rule-2); }
+.ow-panels.ow-has > .ow-panel { padding: var(--s-3) 0; background: none; border: 0; border-radius: 0; }
+.ow-panels.ow-has > .ow-panel + .ow-panel { border-top: var(--line-hair) solid var(--rule); }
+/* on a wide screen a line each: the name in its column, what arrived beside it */
+.ow-panels.ow-has > .ow-panel .ow-panel-h { align-items: center; }
+.ow-panels.ow-has > .ow-panel .ow-panel-h .ow-done { display: grid; grid-template-columns: 16px 11rem minmax(0, 1fr); column-gap: var(--s-2); row-gap: 0; align-items: baseline; color: var(--ink-2); }
+.ow-panels.ow-has > .ow-panel .ow-panel-h .ow-done > b { grid-column: 2; grid-row: 1; }
+.ow-panels.ow-has > .ow-panel .ow-panel-h .ow-done > span { grid-column: 3; grid-row: 1; }
+.ow-panels.ow-has > .ow-panel .ow-panel-h .ow-done > :is(.ow-tick, .ow-ring) { grid-column: 1; grid-row: 1; align-self: center; margin-top: 0; }
+.ow-panels.ow-has .ow-fold-go { flex: none; }
+/* a step not in yet: an empty ring where the tick will be, and "Optional" quieter than what arrived */
+.ow-ring { display: block; width: 14px; height: 14px; box-sizing: border-box; border: 1.5px solid var(--ink-3); border-radius: 50%; }
+.ow-panels.ow-has > .ow-panel.is-todo .ow-done > span { color: var(--ink-3); }
+.ow-panels.ow-has > .ow-panel.is-todo .ow-panel-h { align-items: baseline; }
+.ow-panels.ow-has > .ow-panel.is-todo .ow-panel-h .ow-done > span { grid-column: 2 / -1; grid-row: 2; font-size: var(--t-14); line-height: 1.45; }
+/* in the card, beside rows already done: the done rows' line, "Optional" where their detail sits */
+.ow-payoff .ow-panels.ow-has > .ow-panel.is-todo .ow-panel-h { align-items: center; }
+.ow-payoff .ow-panels.ow-has > .ow-panel.is-todo .ow-panel-h .ow-done > span { grid-column: 3; grid-row: 1; font-size: inherit; line-height: inherit; }
+.ow-payoff .ow-opt-more { display: none; }
+.ow-setup-side .ow-pair { grid-template-columns: minmax(0, 1fr); }
+.ow-setup-side .ow-opt-h { margin-top: var(--s-3); }
+/* a finished step: one line, what arrived, and Change */
+.ow-panel.is-done { padding: var(--s-3) var(--s-5); }
+.ow-panel.is-done .ow-fold > summary { grid-template-columns: 9.5rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-3); }
+.ow-panel.is-done .ow-fold-go { justify-self: end; }
+/* the Home Screen taps, last and quiet */
+.ow-setup-steps > .ow-install { margin-top: var(--s-2); }
+.ow-setup-steps > .ow-install summary { list-style: none; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.ow-setup-steps > .ow-install summary::-webkit-details-marker { display: none; }
+.ow-built { list-style: none; margin: 0; padding: 0; display: grid; }
+.ow-built { grid-template-columns: minmax(2.75rem, auto) minmax(0, 1fr); gap: var(--s-3); }
+.ow-built li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; color: var(--ink-2); }
+.ow-built b { font: var(--display-weight) 2rem / 1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); }
+.ow-panel.is-done { background: var(--paper-3); }
+.ow-form ::placeholder { color: var(--ink-3); }
+.ow-panels { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
 .ow-panel { min-width: 0; display: grid; gap: var(--s-3); padding: var(--s-5); background: var(--paper-2); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
 .ow-panel.is-here { background: var(--paper-3); border-color: var(--rule-2); }
+.ow-panel-h { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
+.ow-chip { flex: none; padding: 4px 8px; font: 11px / 1 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-2); border: var(--line-hair) solid var(--rule-2); border-radius: 999px; }
+.ow-fold > summary { display: grid; gap: var(--s-2); list-style: none; cursor: pointer; }
+.ow-fold > summary::-webkit-details-marker { display: none; }
+.ow-why { color: var(--ink-2); }
+.ow-fold-go { justify-self: start; font-size: var(--t-14); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.ow-fold[open] .ow-fold-go { display: none; }
+.ow-fold-b { display: grid; gap: var(--s-3); margin-top: var(--s-3); }
+.ow-help { margin: 0; font-size: var(--t-14); color: var(--ink-2); }
 .ow-panel.is-over { outline: 1px dashed var(--ink-3); outline-offset: 4px; }
 .ow-tag { margin: 0; font: 12px / 1 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); }
 .ow-ask { margin: 0; color: var(--ink-2); }
@@ -2291,7 +2438,6 @@ a.ow-action { text-decoration: none; }
 
 /* Type an order for me (lib/text_order.js): a buyer's message read into an order, on Home and on the setup call */
 .ow-paste { display: grid; gap: var(--s-3); max-width: 46rem; margin: 0 0 var(--s-5); padding: var(--s-5); background: var(--paper-2); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
-.ow-paste.is-setup { margin: 0; max-width: none; }
 .ow-paste-h { margin: 0; font: var(--display-weight) clamp(1.35rem, 1.1rem + .8vw, 1.75rem) / 1.2 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
 .ow-paste textarea::placeholder { color: var(--ink-3); font-style: italic; }
 .ow-draft:empty { display: none; }
@@ -2319,15 +2465,34 @@ a.ow-action { text-decoration: none; }
 .ow-dreply { margin: 0; padding: var(--s-3); white-space: pre-line; background: var(--paper); color: var(--ink); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
 @media (max-width: 640px) { .ow-paste { padding: var(--s-4); } .ow-dl { gap: var(--s-2); } }
 
-.ow-seed { margin: 0; position: relative; }
-.ow-seed svg { display: block; width: 100%; height: auto; }
-.ow-seed.is-over { outline: 1px dashed var(--ink-3); outline-offset: 6px; }
-.ow-count { position: absolute; left: 50%; bottom: var(--s-3); margin: 0 0 0 var(--s-5); font: 12px / 1 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); }
+.ow-count { margin: 0; font: 12px / 1 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-2); }
+.ow-count:empty { display: none; }
 .ow-open { display: grid; gap: var(--s-2); justify-items: center; }
 .ow-action:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 900px) {
+  .ow-setup-grid, .ow-setup:has(.ow-payoff.is-sample) .ow-setup-grid, .ow-setup.is-open .ow-setup-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "steps" "side"; }
+  .ow-setup-side { position: static; padding: var(--s-5) 0 0; border-left: 0; border-top: var(--line-hair) solid var(--rule-2); }
+  .ow-payoff-b { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 760px) {
-  .ow-panels { grid-template-columns: 1fr; }
   .ow-pair { grid-template-columns: 1fr; }
+  .ow-panel, .ow-payoff, .ow-drop { padding: var(--s-4); }
+  .ow-file.is-main, .ow-payoff .ow-action, .ow-setup-go .ow-action { width: 100%; justify-content: center; box-sizing: border-box; }
+  .ow-setup-h > .ow-setup-go { justify-items: stretch; }
+  .ow-open.ow-setup-again { display: grid; margin-top: var(--s-4); }
+  .ow-setup-again .ow-action { width: 100%; justify-content: center; box-sizing: border-box; }
+  .ow-panel.is-done .ow-fold > summary { grid-template-columns: minmax(0, 1fr) auto; }
+  .ow-panel.is-done .ow-fold > summary > .ow-tag { grid-column: 1 / -1; }
+  .ow-panel.is-row .ow-fold > summary, .ow-panel.is-row.is-done .ow-fold > summary { grid-template-columns: minmax(0, 1fr); min-height: 44px; }
+  .ow-panels.ow-has > .ow-panel .ow-panel-h .ow-done { grid-template-columns: 16px minmax(0, 1fr); }
+  .ow-panels.ow-has > .ow-panel .ow-panel-h .ow-done > span { grid-column: 2; grid-row: 2; }
+  /* a step still to do: "Optional" beside its name, what adding it asks on a line of its own */
+  .ow-panels.ow-has > .ow-panel.is-todo .ow-panel-h { flex-wrap: wrap; row-gap: var(--s-1); }
+  .ow-panels.ow-has > .ow-panel.is-todo .ow-panel-h .ow-done { grid-template-columns: 16px minmax(0, 1fr); }
+  .ow-panels.ow-has > .ow-panel.is-todo .ow-panel-h .ow-done > span { grid-column: 2; grid-row: 2; }
+  .ow-payoff .ow-panels.ow-has > .ow-panel.is-todo .ow-panel-h .ow-done { grid-template-columns: 16px auto minmax(0, 1fr); }
+  .ow-panels.ow-has > .ow-panel.is-todo .ow-fold-go { flex: 1 1 100%; padding-left: calc(16px + var(--s-2)); }
+  .ow-setup { gap: var(--s-5); }
 }
 /* The Calls (section 10.3, task 7c): the feed, two thirds wide, rows on bare paper between hairlines;
    the three cards on the lifted sheet and Coming up beside it; one column on a phone. */
@@ -2479,7 +2644,9 @@ a.ow-yes { text-decoration: none; }
 @keyframes tp-ev-glint { from, to { filter: none; } 55% { filter: drop-shadow(0 0 1.5px var(--blue)) drop-shadow(0 0 4px var(--blue)); } }
 @keyframes ow-act { from { transform: scale(1); border-color: var(--blue); } to { transform: scale(2.8); border-color: transparent; } }
 /* what Hubris just sent, beside the pulse: one short line, said once */
-.ow-acted { margin: 0 28px 0 auto; font: 11px / 1.2 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50vw; }
+.ow-pulse-k { margin-right: var(--s-2); font-size: var(--t-14); color: var(--ink-2); white-space: nowrap; }
+.ow-acted:not(:empty) ~ .ow-pulse-k { display: none; }
+.ow-acted { margin: 0 var(--s-3) 0 auto; font: 11px / 1.2 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50vw; }
 /* The Hubricon band (SPEC section 9.3): one fixed border of fine interlocking waves about 8px wide, in
    ink, like a certificate's edge. Only around the big number, the exported Record and invoices. */
 .hb-band {

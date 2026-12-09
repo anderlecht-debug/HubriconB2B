@@ -5,7 +5,7 @@
 //   2. "Pay $1,000 and start" -> the card page -> back on /start: "You're in. Let's build your ordering pages."
 //   3. the line under the button names the export that goes with them
 //   4. "Set up Hubris" -> /app opens straight into setup, with no sign-in, and 01 Your sales is already read
-//   5. the bank panel and the rules left for later, "Open my tree": their tree
+//   5. the bank panel and the rules left for later, "Turn on your ordering page →": Today, with their tree
 //
 // What is real: the three pages and their scripts as they are served, and the three routes they talk to
 // (lib/checkout_routes.js, lib/owner_route.js) with everything those call. What is not: Stripe (lib/checkout_fakes.mjs
@@ -208,13 +208,13 @@ async function walk({ stills = true } = {}) {
     check(true, "the record is deleted from the browser once the server has answered");
     await still("close-walk-2-setup");
 
-    // ── 5. the bank panel and the rules left for later, "Open my tree" ──
+    // ── 5. the bank panel and the rules left for later, "Turn on your ordering page →" ──
     for (const key of ["bank", "rules"]) {
       await until(`Boolean(document.querySelector('[data-skip="${key}"]'))`, `the ${key} panel's "later"`);
       await run(`document.querySelector('[data-skip="${key}"]').click()`);
       await until(`!document.querySelector('[data-skip="${key}"]')`, `the ${key} panel to be left`);
     }
-    await until(`Boolean(document.querySelector("[data-open]:not([disabled])"))`, '"Open my tree"');
+    await until(`Boolean(document.querySelector("[data-open]:not([disabled])"))`, '"Turn on your ordering page →"');
     await run(`document.querySelector("[data-open]:not([disabled])").click()`);
     await until(`document.querySelectorAll(".tp-branch[data-account]").length > 0`, "their tree");
     const tree = await run(`({ branches: document.querySelectorAll(".tp-branch[data-account]").length, title: document.title })`);
