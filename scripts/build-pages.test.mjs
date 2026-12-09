@@ -47,7 +47,7 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   const offer = json("data/offer.json");
   assert.match(html, /<section class="vhero hero" id="top"/);
   const order = [...mainOf(html).matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id).filter((id) => id !== "result");
-  assert.deepEqual(order, ["top", "morning", "tree", "close"], "the promise, the morning they are buying, the live sample tree, then the button again on the blue");
+  assert.deepEqual(order, ["top", "morning", "after", "tree", "close"], "the promise, the morning they are buying, the steps after yes, the live sample tree, then the button again on the blue");
   // 1 · the headline is the pitch in full, in plain ink
   assert.equal((html.match(/<h1 id="headline">([\s\S]*?)<\/h1>/) || [, ""])[1], PITCH);
   assert.equal(plain(PITCH), pitchText());
@@ -59,10 +59,15 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   const { homeMorning } = await import("./pages-v2.mjs");
   assert.ok(html.includes(homeMorning().trim()), "built from the sample, not typed");
   assert.match(morning, /<h2 id="morning-h">Your morning, once it&#39;s built\.<\/h2>/);
-  assert.match(morning, /Hubris works like an engineer deployed inside your business\./);
+  assert.match(morning, /Hubris, Hubricon&#39;s software, works like an engineer deployed inside your business\./);
   assert.match(morning, /<li>Acme Foods heard from you before it slipped away\.<\/li>/);
   assert.match(morning, /<li>Cedar Creek Café&#39;s next invoice has this year&#39;s prices\.<\/li>/);
   assert.match(morning, /<span class="label label-box">An invented example<\/span>/, "the sample says what it is");
+  // the owner's first screen of the day, the sample's own waiting moves (2026-12-08), inert and labelled
+  const { homeToday } = await import("./pages-v2.mjs");
+  assert.ok(morning.includes(homeToday()), "the morning's screen is the sample's, not typed");
+  assert.match(morning, /<div class="hm-screen" inert>/, "a picture: nothing on it can be pressed");
+  assert.doesNotMatch(morning, /<(?:form|h1|h3)\b/, "no form, and the page keeps its one h1");
   // 2 · under it, the promise: the money back (the founder, 2026-12-06), its amounts and days the card's own
   // (data/offer.json, held to the engine and the checkout below)
   const top = section(html, "top");
@@ -70,6 +75,13 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   assert.equal(plain((top.match(/<p class="lede">([\s\S]*?)<\/p>/) || [, ""])[1]),
     `If our first ${offer.money_back_days} days don't make you ${usd(offer.proven_to_charge_usd)}, you get your ${usd(offer.monthly_fee_usd)} back.`);
   assert.doesNotMatch(plain(mainOf(html)), /pay nothing until/i, "the old promise is gone: the first month is charged at signing");
+  // 3b · after you say yes (2026-12-08): three steps, the days and dollars data/offer.json's, then the button and the price
+  const after = section(html, "after");
+  const { homeAfter } = await import("./pages-v2.mjs");
+  assert.ok(html.includes(homeAfter().trim()), "built from data/offer.json, not typed");
+  assert.equal((after.match(/<li\b/g) || []).length, 3, "three steps");
+  assert.ok(plain(after).includes(`If our first ${offer.money_back_days} days don't make you ${usd(offer.proven_to_charge_usd)}, you get your ${usd(offer.monthly_fee_usd)} back.`), "the promise, as the hero says it");
+  assert.match(after, /data-fill="charge_line"/, "the price line every close carries");
   // 4 · the main button to /start, and a quieter "Book a Meet" to the booking page
   assert.match(top, new RegExp(`<a class="btn btn-lg" href="${CALL.href}" data-cta="hero">${CALL.label} <span class="arrow"`));
   assert.match(top, new RegExp(`<a class="btn-ghost" href="${BOOK.href}" data-cta="book">${BOOK.label}</a>`));
@@ -125,8 +137,8 @@ test("the live sample tree: Henderson Supply's own made-up files on a fixed day,
   assert.equal(acc("Marigold Café").state, "won_back");
   assert.equal(t.grey[0].key, "tool:Fresho");
   assert.equal(stops[1].line, "Acme Foods orders every 9 days. Its last order came 18 days ago.");
-  assert.equal(stops[2].line, "Marigold Café stopped for ten weeks, and has ordered again since October 12. The blue stitch marks it.");
-  assert.equal(stops[3].line, "Fresho, the app its buyers order through: $499 a month, paid outside the tree. Its root stays grey.");
+  assert.equal(stops[2].line, "Marigold Café stopped for ten weeks, and has ordered again since October 12. Its branch is marked in blue.");
+  assert.equal(stops[3].line, "Fresho, the app its buyers order through, costs $499 a month. The ordering page Hubricon builds does the same job, so it is drawn in grey.");
   // each stop's camera finds its thing, inside the frame, on a desktop and a phone
   for (const size of [TREE, { width: 390, height: 560, phone: true }]) {
     for (const s of tour.slice(1)) {
@@ -258,10 +270,12 @@ test("the price on the page is the checkout's, said as the checkout charges it t
 });
 
 test("one main action on the home page and in the bar: \"See my numbers →\" to /start, and in the hero a quieter \"Book a Meet\"", () => {
-  // The main button in the bar, the hero, the close and the dock; since section 14.1 (2 Dec 2026) the hero
-  // also carries a quieter "Book a Meet", to the booking page on Hubricon's own site (never a third-party calendar).
+  // The main button in the bar, the hero, under the steps after yes and under the sample tree (2026-12-08: what it
+  // draws is what the button shows),
+  // the close and the dock; since section 14.1 (2 Dec 2026) the hero also carries a quieter "Book a Meet", to the
+  // booking page on Hubricon's own site (never a third-party calendar).
   const ctas = [...html.matchAll(/<a\b[^>]*data-cta="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.deepEqual(ctas.map(([, w]) => w), ["nav", "hero", "book", "close", "dock"]);
+  assert.deepEqual(ctas.map(([, w]) => w), ["nav", "hero", "book", "after", "tree", "close", "dock"]);
   const book = ctas.find(([, w]) => w === "book");
   assert.match(book[0], new RegExp(`^<a class="btn-ghost" href="${BOOK.href}"`), "quieter: the ghost, not the solid button");
   assert.equal(text(book[2]), BOOK.label);
