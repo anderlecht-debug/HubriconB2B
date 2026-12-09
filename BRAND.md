@@ -124,8 +124,10 @@ link on his phone, 390 px wide. He gets what Hubricon does in five seconds or no
   point names money is set in the money chip.
 - **The dock never floats on a phone** (560 px and under): the bar already holds the button, so
   nothing covers the page.
-- **/offer is its value stack**: one call card beside the price, four lines of what it buys, the first
-  moves, your part's three titles, three trust tiles by title, the close. No lede under a headline.
+- **/offer is its value stack** (redrawn 2026-12-09, `docs/build/SPEC.md` section 0.8): the price as the
+  headline beside the ordering page a customer would use, the five things it builds with one line each, the
+  first 30 days as the blue band with its two outcomes side by side, and the close with links to where each
+  promise is written. No lede under a headline.
 
 ## Amended by the founder, 2026-11-29: v3, Hyros's level of visualization
 
