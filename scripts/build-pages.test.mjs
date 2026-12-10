@@ -191,11 +191,12 @@ test("the invented shop says only what the code does: its calls count, its range
   // R15: no example file is named that does not exist; the command copied is the one every export answers
   for (const [p, h] of pages) assert.doesNotMatch(h, /record-ac-shop/, p);
   assert.equal(ex.record_export, undefined);
+  // the check as a terminal (its copied command and its OK line) left /how-it-works on 2026-12-09 for the distributor's
+  // page; it is in archive/how-it-works-2026-12-09.html, and /verify stays in the Trust menu. The OK line still has to
+  // be the one the checker prints, and the export's README still names the file.
   const how = read("how-it-works.html");
-  assert.ok(how.includes(`data-copy="node verify-record.mjs ${RECORD_FILE}"`));
   const checker = read("scripts/verify-record.mjs");
-  assert.ok(checker.includes(`"${CHECK_OK.slice(0, -1)}"`) && checker.includes(`: "."`), "the terminal's OK line is the one the checker prints");
-  assert.ok(how.includes(CHECK_OK));
+  assert.ok(checker.includes(`"${CHECK_OK.slice(0, -1)}"`) && checker.includes(`: "."`), "the OK line is the one the checker prints");
   assert.doesNotMatch(how, /landed in range, \d+ missed, all kept/, "the checker prints no count of calls that landed");
   assert.match(read("engine/src/hubricon_engine/cli.py"), new RegExp(`node verify-record\\.mjs ${RECORD_FILE.replace(".", "\\.")}`), "the export's own README names the same file");
 });
@@ -509,6 +510,37 @@ test("the offer promises the moves we find and the ones you send, never every de
   const stack = (read("offer.html").match(/<!-- build:offer-stack -->([\s\S]*?)<!-- \/build:offer-stack -->/) || [, ""])[1];
   assert.deepEqual([...stack.matchAll(/<b>([^<]+)<\/b><span>([^<]+)<\/span>/g)].map(([, t, l]) => [t, l]), BUILT.map((x) => [x.title, OFFER_STACK[x.key].line]));
   assert.doesNotMatch(stack, /class="flag|Status|\$\d/, "no status and no figure: everything listed is what it builds");
+});
+
+test("/how-it-works tells a distributor's story: invoices in, an ordering system out, Henderson's moves written down and labelled, and only the grades its moves carry", async () => {
+  // Rebuilt on 2026-12-09 for a wholesale distributor (SPEC 0.6 to 0.8); the referee's page is archive/how-it-works-2026-12-09.html.
+  const { HOW, GRADES } = await import("./pages-v2.mjs");
+  const how = read("how-it-works.html"), o = json("data/offer.json"), demo = json("assets/demo-henderson.json");
+  const usd = (x) => `$${x.toLocaleString("en-US")}`;
+  const hero = section(how, "top");
+  assert.ok(hero.includes(`<h1 id="hw-h">${HOW.head} <span class="then">${HOW.then}</span></h1>`), "the outcome is the headline");
+  assert.ok(hero.includes(`If our first ${o.money_back_days} days don&#39;t make you ${usd(o.proven_to_charge_usd)}, you get your ${usd(o.monthly_fee_usd)} back.`), "the promise, data/offer.json's");
+  assert.match(hero, /href="\/start"[^>]*data-cta="how-hero"/);
+  assert.match(hero, /href="\/book"/, "the quieter way forward is Hubricon's own booking page");
+  assert.match(hero, /<figure class="dm-phone home-phone">[\s\S]*<span class="label label-box">An invented example<\/span>/, "the ordering page on a phone, labelled");
+  // the Record: Henderson's own moves, as Today shows them, labelled, and none says what it made
+  const rec = section(how, "record");
+  const moves = [...rec.matchAll(/<p class="hr-move">([^<]+)<\/p><p class="hr-exp">Hubris expects <b class="money">([^<]+)<\/b>/g)].map(([, m, r]) => [m, r]);
+  assert.ok(moves.length >= 3, "three moves or more");
+  const said = (s) => s.replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  for (const [m, r] of moves) assert.ok(demo.calls.coming.some((c) => c.move === said(m) && c.range === said(r)), `${m}: Henderson's own move and range`);
+  // the grades shown are the ones Hubris's finds are sealed with, by the Scorecard's names
+  const used = new Set(["lib/attack.js", "lib/defense.js", "lib/firstrun.js"].flatMap((f) => [...read(f).matchAll(/\bgrade: "([a-z_]+)"/g)].map(([, g]) => g)));
+  assert.deepEqual(GRADES.map((g) => g.key).sort(), [...used].sort(), "the page names every grade a distributor's move carries, and no other");
+  const grades = section(how, "grades");
+  for (const g of GRADES) assert.ok(grades.includes(`<span>${g.k}</span>`), g.k);
+  // the referee's page is gone from here: no layer stack, no A/C shop, no terminal, no sealed or graded jargon
+  assert.doesNotMatch(how, /class="iso"|class="terminal|verify-record|Tune-up|A\/C|Shopify|Amazon|See which one|Called before|\bsealed\b|\bgraded\b|\bjobs?\b/i);
+  // every figure in the questions is data/offer.json's
+  const faq = section(how, "faq");
+  assert.ok(faq.includes(`by day ${o.money_back_last_day}`) && faq.includes(`${usd(o.monthly_fee_usd)} when you sign`));
+  assert.match(faq, /href="\/your-data"/, "where data access is asked, it links where it is written");
+  assert.doesNotMatch(how, /\(\d{3}\)|\d{3}[-.]\d{3}[-.]\d{4}/, "no phone number");
 });
 
 test("/offer, the offer as it stands: under 180 words of its own, the five things beside the price, the money back on the blue", async () => {

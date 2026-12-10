@@ -2,6 +2,23 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-09: /how-it-works tells a distributor's story (ui/hiw-path)
+
+A $50M distributor said the site "doesn't even make sense", and /how-it-works, in the nav of every page, still told the referee's story to an A/C shop. It is rebuilt for a wholesale distributor or a maker selling to businesses. The wording is by best judgment on Hagen's 2026-12-09 "do the pages that matter", and his to reverse.
+
+- **The hero.** "Your invoices in. Your ordering system out." What Hubris does in two sentences, "See my numbers →" with "Book a Meet" beside it, the promise under them, and Henderson Supply's ordering page on a phone, labelled "An invented example".
+- **Three steps.** On the call: send your invoice export. The same day: Hubris builds your system. Every morning: you decide. Each says only what the code does.
+- **The Record.** Each move is written down with what Hubris expects from it before it goes out, then checked on the owner's own numbers over the 30 days after; the first 30 days' moves decide the money back. Shown on three of Henderson's own moves from `assets/demo-henderson.json`, labelled, none saying what it made.
+- **The grades.** The three kinds Hubris's moves are sealed with (direct, price realised, attributable, by the Scorecard's names), in place of the referee's four. A test holds the list to the finds' own grades.
+- **Who it is for, six questions, the close.** "Reads every call before it reaches you" is gone; the founder "sets it up with you, on the call". The questions are a distributor owner's (accounting software, what customers see, texts and calls, what goes out without them, cost and money back, cancelling), every figure `data/offer.json`'s. The close is "See what Hubris would build from your invoices."
+- **Gone from this page.** The layer stack, the A/C shop's Record, the check as a terminal (/verify stays in the Trust menu) and "See which one paid." The old page and its build code are in `archive/`.
+
+- **After the first fresh grader** (desktop 4, 4, 4, 4 and Converts 3; phone 3s): the hero says what the button does ("Drop in your invoice export and see which accounts are slipping, in your browser. No charge.") over the promise; the Record ends on its own "See my numbers →"; the grades are headed "Every dollar we count, you can find in your own books." with the rules as short sentences; the founder card has its own label, "Who you work with"; the cost question is open by default; on a phone the section headings sit left. The grader's header changes reach every page and stay out of this PR.
+
+Verified: `npm test` passes. The page was rendered on desktop and phone and checked.
+
+Next: /start.
+
 ## 2026-12-09: Settings puts what needs the owner first (ui/app-settings)
 
 On Hagen's "make it as easy as possible for them to tailor hubris to their needs", fresh screenshot graders scored the app's Settings screen three times, on desktop and phone. Settings was redrawn between rounds. All of it is by best judgment and Hagen's to reverse.
