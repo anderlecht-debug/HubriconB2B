@@ -2,10 +2,10 @@
 // The real close, walked in a real browser on this machine (docs/manual/DEMO.md section 5), on invented files:
 //
 //   1. /start: Henderson Supply's invented invoice export is dropped, and read in the browser
-//   2. "Pay $1,000 and start" -> the card page -> back on /start: "You're in. Now set up your tree."
+//   2. "Pay $1,000 and start" -> the card page -> back on /start: "You're in. Let's build your ordering pages."
 //   3. the line under the button names the export that goes with them
-//   4. "Set up my tree" -> /app opens straight into setup, with no sign-in, and 01 Your sales is already read
-//   5. the bank panel and the rules left for later, "Open my tree": their tree
+//   4. "Set up Hubris" -> /app opens straight into setup, with no sign-in, and 01 Your sales is already read
+//   5. the bank panel and the rules left for later, "Turn on your ordering page →": Today, with their tree
 //
 // What is real: the three pages and their scripts as they are served, and the three routes they talk to
 // (lib/checkout_routes.js, lib/owner_route.js) with everything those call. What is not: Stripe (lib/checkout_fakes.mjs
@@ -34,7 +34,6 @@ import { importInvoices } from "../lib/importer.js";
 import { readSitting } from "../lib/sitting.js";
 import { SlidingWindow } from "../lib/ratelimit.js";
 import { KEPT } from "../lib/carry.js";
-import { PAID_LINE } from "../lib/start.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".csv": "text/csv", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
@@ -170,9 +169,10 @@ async function walk({ stills = true } = {}) {
       carry: document.getElementById("paid-carry").hidden ? "" : document.getElementById("paid-carry").textContent, signin: !document.getElementById("paid-app-line").hidden,
       href: document.getElementById("paid-app").getAttribute("href"), address: location.pathname + location.search + location.hash,
       sitting: localStorage.getItem("hubricon_sitting"), upload: !document.getElementById("paid-open").hidden })`);
-    check(saved.head === "You're in. Now set up your tree.", "the paid screen says so", saved.head);
-    check(saved.line === PAID_LINE,
-      "$1,000 paid today, back in full if the first 30 days' moves don't prove $1,000 (the founder, 2026-12-06)", saved.line);
+    check(saved.head === "You're in. Let's build your ordering pages.", "the paid screen says so", saved.head);
+    // the browser's own day, so the line is the one lib/paid.js says for some day: paid, decided by day 30, back by day 75
+    check(/^\$1,000 paid on [A-Z][a-z]+ \d{1,2}, \d{4}\. What Hubris sends out by [A-Z][a-z]+ \d{1,2}, \d{4} decides your first month: if it doesn't make you \$1,000, your \$1,000 comes back, by [A-Z][a-z]+ \d{1,2}, \d{4} at the latest\.$/.test(saved.line ?? ""),
+      "$1,000 paid, back in full if the first 30 days' moves don't prove $1,000 (the founder, 2026-12-06), with its dates", saved.line);
     const made = db.store.clients ?? [];
     const client = made[0];
     check(made.length === 1 && client?.status === "pending" && client?.plan === "self_serve", "the card page made one business, waiting for its first proven $1,000");
@@ -184,14 +184,14 @@ async function walk({ stills = true } = {}) {
 
     // ── 3. the line under the button names the export that goes with them ──
     const n = rows.length.toLocaleString("en-US");
-    check(saved.carry === `invoices.csv goes with you. Pressing the button sends the ${n} lines you read here to your Hubricon account, as 01 Your sales.`, "the line under the button says what pressing it sends", saved.carry || "(no line)");
+    check(saved.carry === `invoices.csv goes with you: pressing the button sends its ${n} lines to your account, so step 1 is done for you.`, "the line under the button says what pressing it sends", saved.carry || "(no line)");
     const before = await run(kept(KEPT.carry));
     check(before.has && before.lines === rows.length, "the export is kept in this browser as one record", `${before.lines} lines`);
     check(!(await run(kept(KEPT.reading))).has, "in place of the reading it came from");
     check(seen.every((r) => !r.file), "and still nothing of it has been sent");
     await still("close-walk-1-card-saved");
 
-    // ── 4. "Set up my tree" -> /app, straight into setup, 01 Your sales already read ──
+    // ── 4. "Set up Hubris" -> /app, straight into setup, 01 Your sales already read ──
     const app = page.once("Page.loadEventFired");
     await run(`document.getElementById("paid-app").click()`);
     await app;
@@ -208,13 +208,13 @@ async function walk({ stills = true } = {}) {
     check(true, "the record is deleted from the browser once the server has answered");
     await still("close-walk-2-setup");
 
-    // ── 5. the bank panel and the rules left for later, "Open my tree" ──
+    // ── 5. the bank panel and the rules left for later, "Turn on your ordering page →" ──
     for (const key of ["bank", "rules"]) {
       await until(`Boolean(document.querySelector('[data-skip="${key}"]'))`, `the ${key} panel's "later"`);
       await run(`document.querySelector('[data-skip="${key}"]').click()`);
       await until(`!document.querySelector('[data-skip="${key}"]')`, `the ${key} panel to be left`);
     }
-    await until(`Boolean(document.querySelector("[data-open]:not([disabled])"))`, '"Open my tree"');
+    await until(`Boolean(document.querySelector("[data-open]:not([disabled])"))`, '"Turn on your ordering page →"');
     await run(`document.querySelector("[data-open]:not([disabled])").click()`);
     await until(`document.querySelectorAll(".tp-branch[data-account]").length > 0`, "their tree");
     const tree = await run(`({ branches: document.querySelectorAll(".tp-branch[data-account]").length, title: document.title })`);

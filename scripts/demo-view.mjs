@@ -46,7 +46,7 @@ async function orderOf(P, files) {
 
 // The demo's figures when the prospect sent no file (task 10d): the sample's own invented invoice export run through
 // the first run, kept as a site booking keeps a visitor's (totals and finds, never a row). And the setup screen the
-// close shows, its welcome line naming the business. And `made`: whose sample this is, so the prospect's names
+// close shows, its welcome line naming the business (without the Henderson card setup shows beside its first step). And `made`: whose sample this is, so the prospect's names
 // replace the right ones (lib/meet.js personalise), and what it is, so the presenter says "an invented distributor"
 // or what a maker's sample is (the profile's `is`; a distributor unless it says).
 export async function demoView(P = FOOD) {
@@ -54,7 +54,7 @@ export async function demoView(P = FOOD) {
   const file = `${P.prefix}invoice-lines.csv`;
   const found = keptOf(firstRun(importInvoices(files[file]).rows, { file }));
   const order = await orderOf(P, files);
-  return JSON.stringify({ ...live, demo: { found, setup: { ...setupStart.setup, tree: setupStart.tree }, order,
+  return JSON.stringify({ ...live, demo: { found, setup: { ...setupStart.setup, sample: null, tree: setupStart.tree }, order,
     made: { trade: P.trade, business: P.business, owner: P.owner, is: P.is ?? "distributor" } } }) + "\n";
 }
 

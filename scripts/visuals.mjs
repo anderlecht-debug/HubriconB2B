@@ -57,6 +57,7 @@ const G = {
   cart: '<path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.6"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
   user: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>',
   users: '<circle cx="9" cy="9" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 6a3.2 3.2 0 0 1 0 6.2M17.5 14.5c2 .7 3.2 2.4 3.5 5"/>',
+  chat: '<path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5z"/><path d="M7.5 9.5h9M7.5 12.5h6"/>',
   terminal: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/>',
   truck: '<path d="M3 6.5h11v9H3zM14 9.5h3.8l3.2 3.2v2.8H14z"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17.5" cy="17.5" r="1.7"/>',
   flag: '<path d="M5.5 21V4M5.5 4.5h11.5l-2.5 4 2.5 4H5.5"/>',
@@ -658,7 +659,7 @@ export function terminal({ bar, about, title, body, cmd, link = null, list, log,
 /* ---------------------------------------------------------------- the close ---- */
 /** The close, as a card: a glyph, a mono eyebrow, the headline, one line, the button and the softer
     link, one line of what is true the day it ships. */
-export function closeCard({ glyph: g = "seal", eyebrow = "", title, sub = "", button, ghost = null, note = "" }) {
+export function closeCard({ glyph: g = "seal", eyebrow = "", title, sub = "", button, ghost = null, note = "", links = [] }) {
   return `
 <div class="closecard" data-v-play>
   ${gtile(g, { tone: "line", size: "m" })}${eyebrow ? `
@@ -666,6 +667,7 @@ export function closeCard({ glyph: g = "seal", eyebrow = "", title, sub = "", bu
   <h2>${title}</h2>${sub ? `
   <p class="cc-sub">${esc(sub)}</p>` : ""}
   <div class="cta"><a class="btn btn-lg" href="${esc(button.href)}"${button.cta ? ` data-cta="${esc(button.cta)}"` : ""}>${esc(button.label)} ${ARROW}</a>${ghost ? `<a class="btn-ghost" href="${esc(ghost.href)}">${esc(ghost.label)}</a>` : ""}</div>${note ? `
-  <p class="cta-note">${note}</p>` : ""}
+  <p class="cta-note">${note}</p>` : ""}${links.length ? `
+  <p class="cc-links">${links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('<span aria-hidden="true"> · </span>')}</p>` : ""}
 </div>`;
 }

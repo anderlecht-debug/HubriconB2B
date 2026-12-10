@@ -1,0 +1,405 @@
+/* ============================================================================
+   /book: booking a Meet from the site (docs/build/SPEC.md section 14.3, task 10a).
+   Layout only. Every colour, size, weight and timing is a token from
+   /assets/hubricon.css, which the page reads first: no private palette.
+   ============================================================================ */
+
+/* Rebuilt 2026-12-08 as a scheduler a buyer knows on sight: who they meet and what the 20 minutes cover on the left, the next five weekdays and their
+   open times on the right, then the file and who they are. Every control is drawn here: no browser radio,
+   checkbox or disclosure triangle shows. The blue stays on money: a picked time is ink. */
+.bk-page [hidden] { display: none !important; }
+.bk-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-5); border-bottom: 1px solid var(--rule); }
+.bk-top-link { font-size: var(--t-14); color: var(--ink-2); text-decoration: none; }
+.bk-top-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.bk { padding-block: var(--s-7) var(--s-8); }
+.bk-grid { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) {
+  .bk-grid { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: var(--s-7); align-items: start; }
+  /* the host column runs beside the steps, and its booking summary stays in view as they scroll */
+  .bk-host { align-self: stretch; }
+  .bk-sum { position: sticky; top: var(--s-6); }
+}
+
+/* the host: Hagen, the call, the agenda */
+.bk-host { display: grid; gap: var(--s-5); align-content: start; }
+.bk-who-row { display: flex; gap: var(--s-4); align-items: center; }
+.bk-name { margin: 0; font-size: var(--t-18); font-weight: var(--strong); color: var(--ink); }
+.bk-role { margin: 2px 0 0; font-size: var(--t-14); color: var(--ink-3); }
+.bk-h1 { margin: 0; font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem); line-height: 1.06; color: var(--ink); text-wrap: balance; }
+.bk-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.bk-facts li { display: flex; gap: var(--s-3); align-items: center; font-size: var(--t-16); color: var(--ink-2); }
+.bk-facts svg { width: 20px; height: 20px; color: var(--ink-3); flex: none; }
+.bk-agenda { padding-top: var(--s-5); border-top: 1px solid var(--rule); }
+.bk-lede { margin: 0; font-size: var(--t-18); line-height: 1.5; color: var(--ink-2); }
+/* the optional questions, one fold under the three that book */
+.bk-extra > summary i { font-style: normal; font-weight: var(--regular); color: var(--ink-3); margin-right: auto; }
+.bk-extra > .bk-fields { padding: var(--s-2) 0 var(--s-4); }
+/* the booking card's risk line: two facts on one line beside the button; the bar's two lines carry no dot */
+.bk-sum .bk-risk-3 { display: none; }
+/* before a file: what the step shows once one is read, on Henderson Supply's made-up invoices, labelled first and
+   drawn as a stand-in (a dashed edge), so it never reads as the visitor's own */
+.bk-show { display: grid; gap: var(--s-4); }
+.bk-show:not(:has(.bk-found:not([hidden]))) { display: none; }
+.bk-eg { display: grid; gap: var(--s-3); padding: var(--s-5); background: var(--paper-2); border: 0; border-radius: 12px; }
+.bk-eg-what { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.bk-eg-total { margin: 0; font: var(--regular) var(--t-18) / 1.4 var(--font); color: var(--ink-2); }
+.bk-eg-total .money { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); }
+.bk-eg .label-box { font-family: var(--font); letter-spacing: 0; text-transform: none; }
+.bk-eg-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.bk-eg-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-3); padding-block: var(--s-2); border-top: 1px solid var(--rule); font-size: var(--t-16); }
+.bk-eg-list b { color: var(--ink); }
+.bk-eg-list span:not(.money) { grid-column: 1; font-size: var(--t-14); color: var(--ink-2); }
+.bk-eg-list .money { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: var(--strong); white-space: nowrap; }
+.bk-eg-k { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: var(--t-14); color: var(--ink-2); }
+.bk-grid.has-file .bk-eg { display: none; }
+.bk-sends { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.bk-recap-find { display: grid; gap: 2px; font-size: var(--t-16); font-weight: var(--regular); color: var(--ink-2); }
+.bk-recap-find + .bk-recap-find { margin-top: var(--s-3); }
+.bk-recap-find b { font-weight: var(--strong); color: var(--ink); }
+.bk-recap-find .money { font-weight: var(--strong); }
+/* the kind and the amount on one line where they fit, and on two, never broken at a dot, where they do not */
+.bk-recap-kind { display: flex; flex-wrap: wrap; column-gap: var(--s-3); }
+.bk-recap-kept { padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+/* the summary: what is picked, what is read, and the one button, kept in view beside the steps */
+.bk-sum { display: grid; gap: var(--s-4); padding: var(--s-5); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow-card); }
+.bk-sum .bk-k { margin: 0; }
+.bk-sum-list { margin: 0; display: grid; gap: var(--s-3); }
+.bk-sum-list > div { display: grid; gap: 2px; }
+.bk-sum-list dt { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+.bk-sum-list dd { margin: 0; display: grid; font-size: var(--t-16); color: var(--ink-3); overflow-wrap: anywhere; }
+.bk-sum-list dd.is-set { color: var(--ink); font-weight: var(--strong); }
+.bk-sum-list dd span:not(.money) { font-size: var(--t-14); font-weight: var(--regular); color: var(--ink-3); }
+.bk-sum-list dd .money { font-weight: var(--strong); }
+.bk-sum-go { width: 100%; white-space: normal; text-align: center; line-height: 1.3; padding-block: var(--s-3); }
+/* a button with something still missing reads as waiting, and a press says what */
+/* a button with something still missing stays a live button: a press goes to the first thing missing */
+.bk-left, .bk-sum-left { margin: 0; font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); }
+.bk-left:empty, .bk-sum-left:empty { display: none; }
+/* the summary is the phone's bar and the desktop's column; between the two the form's own button says the same */
+@media (min-width: 641px) and (max-width: 959px) { .bk-sum { display: none; } }
+.bk-k { margin: 0 0 var(--s-3); font-size: var(--t-16); font-weight: var(--strong); color: var(--ink); }
+.bk-agenda ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-3); }
+.bk-agenda li { position: relative; padding-left: 26px; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.bk-agenda li::before { content: ""; position: absolute; left: 6px; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+
+/* the steps, each a lifted sheet */
+.bk-form, #bk-rest { display: grid; gap: var(--s-5); }
+.bk-card { display: grid; gap: var(--s-4); padding: var(--s-6); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow-card); }
+.bk-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+.bk-step { margin: 0; display: flex; align-items: center; gap: var(--s-3); font: var(--strong) var(--t-20) / 1.2 var(--font); letter-spacing: -0.01em; color: var(--ink); }
+.bk-n { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: var(--t-14); }
+.bk-card.is-done .bk-n { color: transparent; }
+.bk-card.is-done .bk-n::after { content: ""; position: absolute; left: 10px; top: 6px; width: 6px; height: 12px; border-right: 2px solid var(--paper); border-bottom: 2px solid var(--paper); transform: rotate(45deg); }
+.bk-tag { font-size: var(--t-14); color: var(--ink-3); }
+.bk-note { margin: 0; font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); }
+
+/* the days and the times: cards and pills, the picked one in ink */
+.bk-days, .bk-slots { border: 0; margin: 0; padding: 0; min-width: 0; }
+.bk-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-2); }
+.bk-day, .bk-slot { position: relative; cursor: pointer; border: 1px solid var(--rule-2); background: var(--paper-3); color: var(--ink); transition: border-color 0.15s ease, background-color 0.15s ease; }
+.bk-day input, .bk-slot input, .bk-check input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bk-day { display: grid; justify-items: center; gap: 2px; padding: var(--s-3) var(--s-1); border-radius: 12px; text-align: center; }
+.bk-day-w { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+.bk-day-n { font-size: var(--t-24); font-weight: var(--strong); line-height: 1.1; letter-spacing: -0.01em; }
+.bk-day-m { font-size: var(--t-14); color: var(--ink-2); }
+.bk-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.bk-slot { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 52px; padding: var(--s-2); border-radius: var(--radius); font-size: var(--t-16); font-weight: var(--strong); font-variant-numeric: tabular-nums; }
+.bk-slot small { font-size: var(--t-12); font-weight: var(--regular); color: var(--ink-3); }
+.bk-day:hover, .bk-slot:hover { border-color: var(--ink); }
+/* the day and the time picked are drawn the same way, in ink; the day the strip opens on is only outlined */
+.bk-day:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.bk-day:has(input:checked) .bk-day-w, .bk-day:has(input:checked) .bk-day-m { color: color-mix(in srgb, var(--paper) 78%, transparent); }
+.bk-slot:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.bk-slot:has(input:checked) small { color: color-mix(in srgb, var(--paper) 78%, transparent); }
+.bk-day:has(input:focus-visible), .bk-slot:has(input:focus-visible), .bk-check:has(input:focus-visible) .bk-box { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* a label that runs to two lines leaves the inputs in its row level */
+.bk-page .bk-fields { align-items: end; }
+
+/* the file */
+.bk-why-file { margin: 0; font-size: var(--t-16); color: var(--ink-2); }
+.bk-grid.has-file .bk-why-file { display: none; }
+/* the optional file folds to one row until it is wanted; the row gives way to the drop box once open */
+.bk-file-sum { list-style: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s-3); align-items: center; padding: var(--s-4) var(--s-5);
+  border: 1.5px dashed var(--rule-2); border-radius: 12px; background: var(--paper); cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+.bk-file-sum::-webkit-details-marker { display: none; }
+.bk-file-sum:hover { border-color: var(--ink); background: var(--paper-2); }
+.bk-file-sum svg { grid-row: span 2; width: 22px; height: 22px; color: var(--ink-2); }
+.bk-file-sum span { font-size: var(--t-16); font-weight: var(--strong); color: var(--ink); }
+.bk-file-sum small { grid-column: 2; font-size: var(--t-14); color: var(--ink-3); }
+.bk-file-sum { grid-template-columns: auto minmax(0, 1fr) auto; }
+.bk-sum-choose { grid-column: 3; grid-row: 1 / span 2; cursor: pointer; }
+.bk-file-sum:hover .bk-sum-choose { border-color: var(--ink); }
+/* a phone has nothing to drop: its box says choose */
+.bk-narrow { display: none; }
+.bk-eg-more { margin: 0; font-size: var(--t-14); color: var(--ink-2); }
+.bk-eg-list li:nth-child(n + 2), .bk-eg-what { display: none; }
+.bk-file-open[open] > .bk-file-sum { display: none; }
+.bk-file-sum:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.bk-file-body { display: grid; gap: var(--s-4); }
+.bk-file-what { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.bk-grid.has-file .bk-file-what { display: none; }
+/* a way out when no time fits, and the risk said by each button */
+.bk-none { margin: 0; font-size: var(--t-14); color: var(--ink-3); }
+.bk-none a { color: var(--ink); font-weight: var(--strong); text-underline-offset: 3px; }
+.bk-risk { margin: 0; font-size: var(--t-14); color: var(--ink-2); text-align: center; }
+.bk-risk span { white-space: nowrap; }
+.bk-wait { margin: 0; font-size: var(--t-16); color: var(--ink-2); }
+/* one "Still needed" at a time: the booking card's beside the steps on a wide screen, the form's on a phone */
+@media (min-width: 960px) { .bk-left { display: none; } }
+/* the done page: the calendar and the way to move the call, under the time */
+.bk-cal { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
+.bk-move { font-size: var(--t-14); font-weight: var(--regular); color: var(--ink-2); text-underline-offset: 3px; }
+.bk-done-line a { color: var(--ink); font-weight: var(--strong); text-underline-offset: 3px; }
+.bk-done-facts a { color: var(--ink); text-underline-offset: 3px; }
+/* booked with no file: the file can still come, here */
+.bk-add { display: grid; gap: var(--s-4); padding-top: var(--s-5); border-top: 1px solid var(--rule); }
+.bk-add-h { margin: 0; font: var(--strong) var(--t-20) / 1.3 var(--font); color: var(--ink); }
+.bk-add-why { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.bk-done-fix { order: 1; }
+.bk-wait { order: 2; }
+.bk-add .bk-how, .bk-add .bk-drop-state { font-size: var(--t-16); color: var(--ink-2); }
+.bk-add .bk-choose { min-height: 48px; padding: 0 var(--s-5); font-size: var(--t-16); }
+.bk-late[hidden] { display: none; }
+.bk-done-got { margin: 0; font-size: var(--t-18); line-height: 1.45; color: var(--ink); }
+.bk-done-got[hidden] { display: none; }
+.bk-away-safe { display: block; margin-top: var(--s-2); font-size: var(--t-14); line-height: 1.45; color: var(--ink-2); }
+.bk-away-what { display: none; }
+/* Hagen's card, booked with no file: what the file changes, and the way back to it */
+.bk-recap-vs { display: grid; gap: 2px; }
+.bk-recap-add { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: var(--s-3); padding: 0 var(--s-4); font-size: var(--t-16); font-weight: var(--strong); color: var(--ink); text-align: center; text-decoration: none; background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--radius); }
+.bk-recap-add:hover { background: var(--paper-3); }
+.bk-recap-mail { display: none; }
+.bk-recap-kept:empty { display: none; }
+.bk-add { scroll-margin-top: var(--s-5); }
+/* booked with no file: the file is what's left, so nothing sends them off the page */
+.bk-done.is-nofile .bk-wait { display: none; }
+/* on a phone, the way forward is a button: the link to their own inbox, for the computer with the file */
+.bk-add .bk-away a { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); text-decoration: none; }
+/* the form's labelled example, in full, under the drop box: what the file turns into */
+.bk-add .bk-eg-list li:nth-child(n + 2) { display: grid; }
+.bk-add .bk-eg-what { display: block; }
+.bk-add .bk-eg { background: none; border: 1px solid var(--rule); }
+.bk-add .bk-eg-more { display: none; }
+.bk-add .bk-eg-k { display: grid; justify-items: start; gap: var(--s-1); }
+.bk-add .bk-how > summary { font-size: var(--t-16); }
+/* booked with no file: the file is the one thing left to do, so its button is the solid one (on a phone, the link to
+   their own inbox) and the calendar's the quiet outline (Hagen's invite holds the time too) */
+.bk-done.is-nofile .bk-cal-pick > summary { background: var(--paper-3); color: var(--ink); border: 1px solid var(--rule-2); }
+.bk-done.is-nofile .bk-cal-pick > summary:hover { background: var(--paper-3); border-color: var(--ink); }
+@media (min-width: 641px) {
+  .bk-done.is-nofile .bk-add .bk-drop:not(.loaded) .bk-choose { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+}
+.bk-found-total .money { white-space: nowrap; }
+.bk-wait a { color: var(--ink); font-weight: var(--strong); text-underline-offset: 3px; }
+.bk-how { margin: 0; font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); }
+.bk-how b { color: var(--ink-2); }
+.bk-away { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.bk-away b { color: var(--ink); }
+.bk-away a { color: var(--ink); font-weight: var(--strong); text-underline-offset: 3px; }
+.bk-drop.loaded ~ .bk-away, .bk-drop.loaded ~ .bk-how { display: none; }
+@media (min-width: 960px) { .bk-away { display: none; } }
+.bk-ask { margin: 0; padding: var(--s-3) var(--s-4); background: var(--paper-2); border-left: 3px solid var(--ink); border-radius: var(--radius); font-size: var(--t-16); color: var(--ink); }
+.bk-drop-done { display: none; }
+.bk-drop.loaded .bk-drop-done { display: block; color: var(--ink); }
+.bk-drop.loaded .bk-drop-empty { display: none; }
+.bk-drop { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-4); align-items: center; padding: var(--s-5);
+  border: 1.5px dashed var(--rule-2); border-radius: 12px; background: var(--paper); cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+.bk-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.bk-drop:hover, .bk-drop.over { border-color: var(--ink); background: var(--paper-2); }
+.bk-drop.loaded { border-style: solid; border-width: 1px; border-color: var(--rule-2); background: var(--paper-3); }
+.bk-drop-icon { width: 32px; height: 32px; color: var(--ink-2); }
+.bk-drop-text { display: grid; gap: 2px; min-width: 0; }
+.bk-drop-text b { font-size: var(--t-16); color: var(--ink); overflow-wrap: anywhere; }
+.bk-drop-state { font-size: var(--t-14); color: var(--ink-3); }
+.bk-choose { display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--s-4); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); font-size: var(--t-14); font-weight: var(--strong); color: var(--ink); white-space: nowrap; }
+.bk-drop:hover .bk-choose { border-color: var(--ink); }
+
+/* a fold drawn here, never the browser's triangle */
+.bk-more { border-top: 1px solid var(--rule); }
+.bk-more > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) 0; cursor: pointer; font-size: var(--t-14); font-weight: var(--strong); color: var(--ink); }
+.bk-more > summary::-webkit-details-marker { display: none; }
+.bk-more > summary::after { content: ""; flex: none; margin-right: 3px; width: 8px; height: 8px; border-right: 1.5px solid var(--ink-3); border-bottom: 1.5px solid var(--ink-3); transform: rotate(45deg) translateY(-2px); transition: transform 0.2s ease; }
+.bk-more[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.bk-more-body { display: grid; gap: var(--s-3); padding-bottom: var(--s-2); font-size: var(--t-14); color: var(--ink-2); }
+.bk-more-body p { margin: 0; }
+.bk-more-body a { color: var(--ink); }
+.bk-cols { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3) var(--s-4); }
+.bk-cols dt { font-weight: var(--strong); color: var(--ink); }
+.bk-cols dd { margin: 0; color: var(--ink-3); }
+
+/* what the file showed: the example's card, now theirs */
+.bk-found { display: grid; gap: var(--s-4); padding: var(--s-5); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 14px; box-shadow: var(--shadow-card); }
+.bk-file-card .bk-found { padding: var(--s-5) 0 0; background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
+.bk-found p { margin: 0; }
+.bk-found-head { display: grid; gap: var(--s-2); }
+.bk-found-head .bk-k { margin: 0; }
+.bk-found-total { font: var(--display-weight) var(--t-display-s) / 1.1 var(--font-display); letter-spacing: var(--track-serif); }
+.bk-found-yr { white-space: nowrap; font: var(--regular) var(--t-18) / 1.4 var(--font); color: var(--ink-2); }
+.bk-found-what { font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.bk-finds { list-style: none; margin: 0; padding: 0; display: grid; }
+.bk-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-4); align-items: baseline; padding-block: var(--s-4); border-top: 1px solid var(--rule); }
+.bk-find-k, .bk-find-why { grid-column: 1 / -1; }
+.bk-find-k { font-size: var(--t-14); font-weight: var(--strong); color: var(--ink-3); }
+.bk-find-who { font-size: var(--t-18); color: var(--ink); }
+.bk-find-usd { white-space: nowrap; font-size: var(--t-18); }
+.bk-find-usd .money { font-weight: var(--strong); }
+.bk-find-why { font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.bk-yr { font-size: var(--t-14); font-weight: var(--regular); color: var(--ink-3); }
+.bk-how-set .bk-more-body { list-style: none; margin: 0; padding: 0 0 var(--s-2); }
+.bk-how-set li { line-height: 1.5; }
+.bk-how-set li b { color: var(--ink); }
+.bk-found-next { font-size: var(--t-16); font-weight: var(--strong); color: var(--ink); }
+.bk-field-note { font-size: var(--t-14); color: var(--ink-3); }
+.bk-honest { font-size: var(--t-18); color: var(--ink); }
+
+/* who they are */
+.bk-phone { display: grid; gap: var(--s-3); align-content: start; }
+.bk-check { position: relative; display: flex; gap: var(--s-3); align-items: center; cursor: pointer; font-size: var(--t-14); color: var(--ink-2); }
+.bk-box { width: 20px; height: 20px; flex: none; border: 1.5px solid var(--rule-2); border-radius: 5px; background: var(--paper-3); display: grid; place-items: center; transition: background-color 0.15s ease, border-color 0.15s ease; }
+.bk-check:hover .bk-box { border-color: var(--ink); }
+.bk-check:has(input:checked) .bk-box { background: var(--ink); border-color: var(--ink); }
+.bk-check:has(input:checked) .bk-box::after { content: ""; width: 5px; height: 10px; border-right: 2px solid var(--paper); border-bottom: 2px solid var(--paper); transform: rotate(45deg) translate(-1px, -1px); }
+
+/* the button names the time */
+.bk-go { display: grid; gap: var(--s-3); justify-items: stretch; }
+.bk-submit { width: 100%; white-space: normal; text-align: center; line-height: 1.3; padding-block: var(--s-3); }
+.bk-said { margin: 0; min-height: 1.4em; font-size: var(--t-14); font-weight: var(--strong); color: var(--ink); }
+
+/* booked */
+.bk-done { display: grid; gap: var(--s-5); max-width: 760px; margin-inline: auto; }
+.bk-done-main, .bk-recap { display: grid; gap: var(--s-5); padding: var(--s-7); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow-card); }
+.bk-recap { align-content: start; }
+.bk-done-facts { margin: 0; display: grid; gap: var(--s-3); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+.bk-done-facts > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--s-3); }
+.bk-done-facts dt { font-size: var(--t-16); color: var(--ink-3); }
+.bk-done-facts dd { margin: 0; font-size: var(--t-16); color: var(--ink); overflow-wrap: anywhere; }
+.bk-next-wrap .bk-k { margin-bottom: var(--s-2); }
+.bk-done-k { margin: 0; display: flex; align-items: center; gap: var(--s-3); font-size: var(--t-20); font-weight: var(--strong); color: var(--ink); }
+.bk-tick { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); flex: none; }
+.bk-tick::after { content: ""; position: absolute; left: 11px; top: 7px; width: 7px; height: 13px; border-right: 2.5px solid var(--paper); border-bottom: 2.5px solid var(--paper); transform: rotate(45deg); }
+.bk-done-h { margin: 0; font-size: var(--t-display-m); color: var(--ink); }
+.bk-nowrap { white-space: nowrap; }
+.bk-done-line { margin: 0; font-size: var(--t-18); color: var(--ink-2); }
+.bk-done-to { color: var(--ink); overflow-wrap: anywhere; }
+.bk-done-fix { margin: 0; font-size: var(--t-16); color: var(--ink-2); }
+.bk-done-fix a { color: var(--ink); }
+.bk-cal .bk-k { margin: 0; }
+/* one calendar button; the three kinds open under it */
+.bk-cal-pick > summary { list-style: none; gap: var(--s-2); cursor: pointer; }
+.bk-cal-pick > summary::-webkit-details-marker { display: none; }
+.bk-cal-pick > summary svg { width: 18px; height: 18px; flex: none; }
+.bk-cal-menu { display: grid; margin-top: var(--s-2); min-width: 280px; background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden; }
+.bk-cal-menu a { padding: var(--s-3) var(--s-4); font-size: var(--t-16); color: var(--ink); text-decoration: none; }
+.bk-cal-menu a + a { border-top: 1px solid var(--rule); }
+.bk-cal-menu a:hover { background: var(--paper-2); }
+.bk-done .bk-note a, .bk-next a { color: var(--ink); }
+.bk-recap > .bk-k { margin: 0; padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+.bk-recap-list { margin: 0; display: grid; }
+.bk-recap-list > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--s-3); padding-block: var(--s-3); border-top: 1px solid var(--rule); }
+.bk-recap-list > div:first-child { border-top: 0; padding-top: 0; }
+.bk-recap-list dt { font-size: var(--t-16); color: var(--ink-3); }
+.bk-recap-list .bk-recap-total { display: block; font-size: var(--t-18); font-weight: var(--regular); color: var(--ink-2); }
+.bk-recap-total .money { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); }
+.bk-recap-list dd { margin: 0; display: grid; font-size: var(--t-16); font-weight: var(--strong); color: var(--ink); overflow-wrap: anywhere; }
+.bk-recap-list dd > span:not([class]) { font-size: var(--t-14); font-weight: var(--regular); color: var(--ink-3); }
+.bk-next-wrap { padding-top: var(--s-5); border-top: 1px solid var(--rule); }
+.bk-next { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); counter-reset: nx; }
+.bk-next li { counter-increment: nx; position: relative; padding-left: 40px; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.bk-next li b { color: var(--ink); }
+.bk-next li::before { content: counter(nx); position: absolute; left: 0; top: -1px; display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--ink); border-radius: 50%; font-size: var(--t-14); font-weight: var(--strong); color: var(--ink); background: var(--paper-3); }
+.bk-next li:not(:last-child)::after { content: ""; position: absolute; left: 13px; top: 28px; bottom: calc(-1 * var(--s-4)); width: 1.5px; background: var(--rule-2); }
+.bk-next li.is-done::before { content: ""; background: var(--ink); }
+.bk-next li.is-done > b::before { content: ""; position: absolute; left: 10px; top: 5px; width: 6px; height: 11px; border-right: 2px solid var(--paper); border-bottom: 2px solid var(--paper); transform: rotate(45deg); }
+.bk-foot { padding-block: var(--s-6); border-top: 1px solid var(--rule); font-size: var(--t-14); color: var(--ink-3); }
+.bk-foot p { margin: 0; }
+.bk-foot a { color: var(--ink-2); }
+
+@media (max-width: 640px) {
+  .bk { padding-top: var(--s-5); }
+  .bk-card { padding: var(--s-5) var(--s-4); }
+  .bk-card-head { flex-wrap: nowrap; }
+  .bk-step { font-size: var(--t-18); white-space: nowrap; }
+  .bk-tag { font-size: var(--t-12); text-align: right; }
+  #bk-time-tag { display: none; }
+  .bk-agenda li { font-size: var(--t-14); }
+  .bk-days { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .bk-day { padding: var(--s-2) 2px; }
+  .bk-day-n { font-size: var(--t-20); }
+  .bk-slots { gap: 6px; }
+  .bk-agenda { padding-top: var(--s-4); }
+  /* the picker comes before the agenda on a phone, so the first screen has a day to tap */
+  .bk-host { display: contents; }
+  .bk-grid > .bk-form { order: 1; }
+  .bk-agenda { order: 2; }
+  .bk-wide { display: none; }
+  .bk-narrow { display: inline; }
+  .bk-found-total { font-size: var(--t-24); }
+  .bk-file-sum { grid-template-columns: auto minmax(0, 1fr); padding: var(--s-4); }
+  .bk-sum-choose { grid-column: 1 / -1; grid-row: auto; justify-self: stretch; justify-content: center; margin-top: var(--s-3); }
+  .bk-sum-left, .bk-sum .bk-risk { display: none; }
+  .bk-file-card > .bk-card-head { order: -2; }
+  .bk-lede { font-size: var(--t-16); }
+  .bk-eg { padding: var(--s-4); }
+  .bk-eg-list li { display: flex; flex-wrap: wrap; column-gap: var(--s-2); }
+  .bk-eg-list span:not(.money)::before { content: "· "; }
+  .bk-eg-list .money { flex-basis: 100%; }
+  .bk-find { grid-template-columns: minmax(0, 1fr); }
+  .bk-recap-list > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .bk-cal, .bk-cal-pick { justify-items: stretch; width: 100%; }
+  .bk-cal-pick > summary { width: 100%; justify-content: center; }
+  .bk-cal-menu { min-width: 0; }
+  .bk-sum { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-3);
+    padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom)); border-radius: 0; border-width: 1px 0 0; border-top-color: var(--rule-2); box-shadow: var(--shadow-bar); }
+  .bk-sum.is-picking { display: none; }
+  .bk-sum.is-near, .bk-sum > .bk-k, .bk-sum-list > div:not(:first-child), .bk-sum-list dt { display: none; }
+  /* before a time: what the call costs them, beside the button that goes to the times */
+  .bk-sum:not(.has-time) .bk-sum-list { display: none; }
+  .bk-sum:not(.has-time) .bk-risk { display: block; order: -1; text-align: left; }
+  .bk-sum .bk-risk span { display: block; }
+  .bk-add-h, .bk-add-why { order: -2; }
+  .bk-done-main > .bk-next-wrap { order: 1; }
+  .bk-done-main > .bk-done-fix { order: 2; }
+  .bk-done-main > .bk-wait { order: 3; }
+  .bk-add .bk-away { order: -1; }
+  .bk-add .bk-add-why { order: 0; }
+  .bk-add .bk-away > b, .bk-add #bk-away2-say { display: none; }
+  /* which file, first; the privacy line once, under the button */
+  .bk-add .bk-away-what { display: block; margin-bottom: var(--s-3); font-size: var(--t-16); line-height: 1.45; color: var(--ink); }
+  .bk-add .bk-drop-state .bk-init { display: none; }
+  .bk-add .bk-away a { margin-top: 0; }
+  .bk-add .bk-drop, .bk-add .bk-late { order: 1; }
+  .bk-add .bk-eg { order: 2; }
+  /* the heading says what the file does; under the button, where to find it, then the way from this phone */
+  .bk-done.is-nofile .bk-add .bk-add-why { display: none; }
+  .bk-add .bk-how { order: 0; }
+  /* the last ask on a phone is the same as the first: the link to their own inbox */
+  .bk-recap-wide { display: none; }
+  .bk-recap-mail { display: flex; min-height: 48px; background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .bk-recap-mail:hover { background: var(--ink); }
+  .bk-add .bk-away a { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  /* under the drop box, every account the same: its name, what happened, then the range */
+  .bk-add .bk-eg-list li, .bk-add .bk-eg-list li:nth-child(n + 2) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .bk-add .bk-eg-list span:not(.money)::before { content: none; }
+  .bk-add .bk-eg-list .money { grid-column: 1; grid-row: auto; }
+  .bk-sum .bk-risk .bk-dot, .bk-sum .bk-risk .bk-risk-3 { display: none; }
+  .bk-sum-list dd { font-size: var(--t-14); }
+  .bk-sum .bk-long { display: none; }
+  .bk-sum-go { width: auto; max-width: 52vw; min-height: 48px; padding: var(--s-2) var(--s-4); font-size: var(--t-14); }
+  .bk-done-facts { display: block; }
+  .bk-done-facts > div { display: inline; }
+  .bk-done-facts dt { display: none; }
+  .bk-done-facts dd { display: inline; }
+  .bk-done-facts > div + div::before { content: " · "; color: var(--ink-3); }
+  .bk-add .bk-drop { border-style: solid; grid-template-columns: minmax(0, 1fr); }
+  .bk-add .bk-drop-icon { display: none; }
+  .bk-add .bk-drop.loaded { grid-template-columns: 28px minmax(0, 1fr); }
+  .bk-add .bk-drop.loaded .bk-drop-done { display: block; }
+  .bk-drop { grid-template-columns: 28px minmax(0, 1fr); gap: var(--s-3); align-items: start; padding: var(--s-4); }
+  .bk-drop-icon { width: 28px; height: 28px; }
+  .bk-choose { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
+  .bk-drop.loaded .bk-choose { grid-column: 2; justify-self: start; min-height: 36px; }
+  .bk-cols { grid-template-columns: minmax(0, 1fr); }
+  .bk-done-main, .bk-recap { padding: var(--s-5); }
+  .bk-done-h { font-size: var(--t-display-s); }
+}

@@ -43,7 +43,8 @@ three typefaces as today. What changes:
   the card-saved band below give way to it (the v4 page is `archive/index-2026-12-04.html`). The
   headline is the pitch in full, *We build the system that takes your orders and keeps your accounts.*,
   in plain ink (since 2026-12-07: it names what Hubris builds, not money); under it *If our first 30 days don't make you $1,000, you get your $1,000 back.* (since 2026-12-06); "See my
-  numbers →" as the main button and "Book a Meet" as the quieter ghost beside it; then a live sample
+  numbers →" as the main button and "Book a Meet" as the quieter ghost beside it; "Your morning, once it's
+  built." and, since 2026-12-08, "After you say yes." (three steps, the button and the price line); then a live sample
   tree of Henderson Supply (An invented example), drawn whole and finished in the HTML at build time
   from `assets/demo-henderson.json`, with four stops under it that a visitor taps: the whole tree, a
   slipping branch, a stitched-back one and a grey root. A stop glides the camera to the close level
@@ -123,8 +124,10 @@ link on his phone, 390 px wide. He gets what Hubricon does in five seconds or no
   point names money is set in the money chip.
 - **The dock never floats on a phone** (560 px and under): the bar already holds the button, so
   nothing covers the page.
-- **/offer is its value stack**: one call card beside the price, four lines of what it buys, the first
-  moves, your part's three titles, three trust tiles by title, the close. No lede under a headline.
+- **/offer is its value stack** (redrawn 2026-12-09, `docs/build/SPEC.md` section 0.8): the price as the
+  headline beside the ordering page a customer would use, the five things it builds with one line each, the
+  first 30 days as the blue band with its two outcomes side by side, and the close with links to where each
+  promise is written. No lede under a headline.
 
 ## Amended by the founder, 2026-11-29: v3, Hyros's level of visualization
 
@@ -506,7 +509,7 @@ four places, and nowhere else:
 - **The button.** On /start the one button reads **Start my Record →** and opens Stripe's card
   page (`POST /api/checkout`); under it, word for word, the price line from `data/offer.json`: *$1,000 a month. $1,000 today, back in full if our first 30 days don't prove $1,000. Cancel online.* (since 2026-12-06) It does not read "Book your call →"
   and does not go to `/apply`: there is no calendar and no booked call anywhere in the flow.
-  After checkout the one button is **Set up my tree →** for a distributor (an invoice export, or
+  After checkout the one button is **Set up Hubris →** for a distributor (an invoice export, or
   the card saved on a Meet's own link: it opens the owner app's setup, and the page asks for no
   file), or the upload's own (**Send my files →** for a bank statement, **Send my Products
   file →** for Shopify, or **Open my upload page →** for Amazon). Every other page's button
