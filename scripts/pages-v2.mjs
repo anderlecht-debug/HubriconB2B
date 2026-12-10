@@ -15,6 +15,9 @@ import { firstMoves } from "../lib/start.js";
 import { drawTapestry, treeList } from "../lib/tree.js";
 import { orderScreen } from "../lib/order_page.js";
 import { waitingMoves } from "../lib/owner_page.js";
+import { GRADE_WORDS } from "../lib/owner_verdict.js";
+import { MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../lib/agent.js";
+import { GRADING } from "../lib/calls.js";
 import { BUILT } from "../lib/demo.js";
 import { importInvoices } from "../lib/importer.js";
 import { foundModel } from "../lib/found.js";
@@ -424,29 +427,18 @@ ${JSON.stringify({
 }
 
 /* ------------------------------------------------------------ shared pieces ---- */
-/** The invented shop's Record as a still frame: every call, called and graded (the hero's still screen). */
-export function recordFrame({ ex = json("data/referee-example.json"), fig = "" } = {}) {
-  const R = refereeCalls(ex);
-  return V.frame({
-    url: "hubricon.com/app", tabs: ["Your Record", "Calls", "Grades"], status: "2 months", label: ex.label, fig,
-    screen: { kind: "table", head: ["The call", "Called before", "Graded after", "Landed?"],
-      rows: R.rows.map((r) => ({ what: r.call, sub: `${r.kind} · ${r.basis}`, a: rangeText(r.range), b: `+${usd(r.graded)}`, mark: r.hit ? "hit" : "miss", gap: r.gap })),
-      marks: { hit: "Landed in its range", miss: "Missed its range" }, legend: "✓ landed in its range · ✗ missed it · dollars kept a month",
-      caption: [`${Word(R.hits)} of ${word(R.rows.length)} calls landed in range.`, `The miss${R.misses === 1 ? "" : "es"} stay${R.misses === 1 ? "s" : ""} on the Record.`] },
-  });
-}
 /**
- * The kinds of grade, each saying how it is known (referee-copy.md, part 4). A price is read from
- * invoices, which count the price paid and the jobs done; a customer who said no leaves none. A new
- * card rate is isolated: the fee moves with how much is paid by card, so the grade is the rate on the
- * next statement (fees over card sales) times the card sales taken, never the bill alone.
+ * The kinds of grade a distributor's moves carry, each saying how its dollars are known: the grades Hubris's finds are
+ * sealed with (lib/attack.js, lib/defense.js, lib/firstrun.js), by the names the owner's Scorecard gives them
+ * (lib/owner_verdict.js GRADE_WORDS and HOW). A credit or a stopped charge is direct; a new price is read line by line on
+ * the invoices; a note's orders count only above what the client's own past invoices say would have come anyway
+ * (lib/attack.js creditWins). scripts/build-pages.test.mjs holds the list to the finds' own grades.
  */
 export const GRADES = [
-  { k: "Direct", glyph: "check", t: "The charge stopped.", s: "Read on your next statement: a cut shows as a debit that drops or stops." },
-  { k: "Isolated", glyph: "card", t: "The rate, not the bill.", s: "A new card rate: your next statement's fees over card sales, times the sales you took." },
-  { k: "Price realised", glyph: "receipt", t: "What customers paid.", s: "Read from your invoices: what each job sold for, and how many were done, before and after." },
-  { k: "Forecast check", glyph: "scale", t: "Inside the range, or out.", s: "Your numbers landed inside the sealed range, or outside it. Either way it stays." },
-];
+  { key: "direct", glyph: "check", t: "The money moved.", s: "On your own statement, bills or invoices: a credit in, a charge stopped, a payment on time. Counted as it stands." },
+  { key: "price_realised", glyph: "receipt", t: "What customers paid.", s: "Line by line on your invoices: each item's new price against its old one, times how many sold since." },
+  { key: "attributable", glyph: "users", t: "Orders above the usual.", s: "The orders an account placed after its note, less what your own past invoices say would have come anyway." },
+].map((g) => ({ ...g, k: GRADE_WORDS[g.key] }));
 export function gradeCards(items = GRADES) {
   // three fit the three-column grid; four sit on the stat cards' own four columns
   return `<div class="meters${items.length === 3 ? " kinds" : ""}">${items.map((g, i) => `
@@ -463,37 +455,6 @@ export function stepCards(items) {
   <li data-reveal style="--d: ${i * 120}ms"><span class="vstep-top">${V.gtile(s.glyph, { tone: i === items.length - 1 ? "ink" : "paper", size: "m" })}<span class="step-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span></span><span class="step-time">${esc(s.time)}</span><h3>${esc(s.t)}</h3>${s.html ? `<p>${s.html}</p>` : ""}</li>`).join("")}
 </ol>`;
 }
-/** The close every page ends on: the copy chief's line, the one button, the price as the checkout charges it today. */
-export function closeBlock(cta) {
-  return V.closeCard({ title: `See which one ${V.chip("paid.", { money: true })}`, button: { label: CALL.label, href: CALL.href, cta }, note: priceLine() });
-}
-/**
- * The check, as a terminal: what the export's own checker does, run in an export's folder on the file
- * every export holds (RECORD_FILE), so the command the button copies is the one that works on any
- * client's export. Its log is what the checker prints, on the invented shop's Record.
- */
-export function checkTerminal(ex = json("data/referee-example.json")) {
-  const R = refereeCalls(ex);
-  const cmd = `node verify-record.mjs ${RECORD_FILE}`;
-  return V.terminal({
-    bar: ["verify-record.mjs", RECORD_FILE, "intact"], about: cmd,
-    title: "Don't trust us. Check us.",
-    body: "Every Record export carries its own checker. Run it in the export's folder, or drop the export on hubricon.com/verify: each entry against its seal, in the order sealed, nothing taken out.",
-    cmd, link: { label: "Check a Record", href: "/verify" },
-    list: { k: "what-it-checks", items: [
-      { t: "Each entry against its seal", s: "A call says today what it said the moment it was sealed, before its email went out." },
-      { t: "The order it was sealed in", s: "Entries in the order they were sealed, with nothing taken out." },
-      { t: "Each grade against its call", s: "Every grade answers the call it claims to, and says how it is known." },
-    ] },
-    // the checker's own lines (scripts/verify-record.mjs main): the count, then OK
-    log: { k: "check.log", n: `${R.rows.length * 2} entries`, lines: [
-      { p: "›", t: `${R.rows.length * 2} entries: ${R.rows.length} called, ${R.rows.length} measured` },
-      { p: "✓", tone: "ok", t: CHECK_OK },
-    ] },
-    status: ["INTACT", RECORD_FILE], label: ex.label,
-  });
-}
-
 /* ------------------------------------------------- the pages that open on words ---- */
 /** /verify, /call, /lateness, /honesty, /manifesto and /your-data each open on a visual made of that
     page's own facts, beside its head (.vsplit). */
@@ -674,29 +635,107 @@ export function offerBlocks() {
 }
 
 /* --------------------------------------------------------------- /how-it-works ---- */
+// /how-it-works, rebuilt on 2026-12-09 for a wholesale distributor (docs/build/SPEC.md sections 0.6 to 0.8), by best
+// judgment on Hagen's "do the pages that matter": the invoices in and the ordering system out, beside the ordering page
+// Hubris builds (the home page's phone, on Henderson's sample, labelled); three steps from the call to every morning; how
+// each move is written down before it goes out and checked after, on Henderson's own moves (assets/demo-henderson.json,
+// "An invented example"); the kinds of grade its moves carry; who it is for; the questions; the close. Every figure is
+// data/offer.json's or the code's (lib/agent.js, lib/calls.js); the words are plain. The v3 page, the referee's layer
+// stack, the A/C shop's Record and the check as a terminal, is in archive/how-it-works-2026-12-09.html, its build code
+// in archive/how-it-works-v3-2026-12-09.mjs.
+export const HOW = {
+  head: "Your invoices in.",
+  then: "Your ordering system out.",
+  lede: "Hubris reads the invoice export your accounting software already makes. It builds every customer an ordering page at their own prices, and each morning it lists the moves that keep accounts buying, for you to approve or stop.",
+  close: "See what Hubris would build from your invoices.",
+  closeSub: "Drop in your invoice export and see which accounts are slipping, in your browser. No charge.",
+};
+/** The three steps, from the call to every morning: each says only what the code does (lib/owner.js, lib/owner_page.js). */
+export const HOW_STEPS = [
+  { glyph: "file", time: "On the call", t: "Send your invoice export.", html: "The one your accounting software already makes. Hubris reads it. Nothing in your books changes." },
+  { glyph: "cart", time: "The same day", t: "Hubris builds your system.", html: "An ordering page for every customer, at their own prices. The accounts that have gone quiet. The prices left behind." },
+  { glyph: "check", time: "Every morning", t: "You decide.", html: "The moves wait on Today, each with the note it sends in your name. Approve it, or stop it." },
+];
+const stopWindow = () => (STOP_WINDOW_HOURS === 24 ? "a day" : `${STOP_WINDOW_HOURS} hours`);
+/**
+ * How a move is checked, on Henderson's own moves: each one as Today shows it (lib/owner_calls.js coming), with what
+ * Hubris expects from it in its first days, and whether it waits for a yes. Nothing on it says what any move made: they
+ * are written down, not yet checked. Throws if the sample stops having a waiting move of each kind and one inside the rules.
+ */
+export function howRecord(demo = json("assets/demo-henderson.json"), offer = json("data/offer.json")) {
+  const coming = demo.calls?.coming ?? [];
+  const pick = [
+    coming.find((m) => m.needsYes && m.side === "attack" && m.words),
+    coming.find((m) => m.needsYes && m.side === "defense"),
+    coming.find((m) => !m.needsYes && m.side === "attack" && m.words),
+  ];
+  if (pick.some((m) => !m)) throw new Error("/how-it-works: assets/demo-henderson.json needs a waiting move of each kind and one inside the rules");
+  const days = MEASURE_AFTER_DAYS;
+  const steps = [
+    ["Written down", "The move, and what Hubris expects from it, before it goes out."],
+    ["Goes out", "With your yes, or inside the rules you set."],
+    ["Checked", `On your own invoices and statements, over the ${days} days after.`],
+  ];
+  return `
+    <div class="vhead">
+      <p class="eyebrow-rule"><span>Your Record</span></p>
+      <h2 id="record-h">Each move, written down before it goes out.</h2>
+      <p class="lede">Then it is checked on your own numbers over the ${days} days after. The moves of your first ${offer.money_back_days} days decide the money back: short of ${usd(offer.proven_to_charge_usd)}, your ${usd(offer.monthly_fee_usd)} comes back.</p>
+    </div>
+    <div class="hr-grid">
+      <ol class="hr-steps">${steps.map(([k, t], i) => `
+        <li><span class="mono-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><b>${esc(k)}</b><span>${esc(t)}</span></li>`).join("")}
+      </ol>
+      <figure class="hr">
+        <p class="hr-bar"><span class="mono">Record · ${esc(demo.business)}</span><span class="mono">${Word(pick.length)} moves written down</span></p>
+        <ol class="hr-list">${pick.map((m, i) => `
+          <li><p class="hr-who">${esc(m.who)}</p><p class="hr-move">${esc(m.move)}</p>`
+          + `<p class="hr-exp">Hubris expects <b class="money">${esc(m.range)}</b> from it in its ${days} days.</p>`
+          + (i === 0 && m.words ? `<p class="hr-note"><span class="mono">The note, in your name</span>${esc(m.words)}</p>` : "")
+          + `<p class="hr-when">${esc(m.when)}</p></li>`).join("")}
+        </ol>
+        <figcaption><span class="label label-box">An invented example</span> Henderson Supply&#39;s moves, each written down before it goes out.</figcaption>
+      </figure>
+    </div>
+    <div class="cta hr-cta"><a class="btn" href="${CALL.href}" data-cta="how-record">${esc(CALL.label)} ${arrow}</a><span class="cta-note">See the moves Hubris would write down from your invoices. No charge.</span></div>`;
+}
+/** The questions a distributor's owner asks, each answered in a sentence or two, the figures data/offer.json's. */
+export function howFaq(offer = json("data/offer.json")) {
+  const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
+  const qs = [
+    ["software", "Do I change my accounting software?", `No. Hubris reads the invoice export it already makes, from QuickBooks, Xero, NetSuite, Sage or a spreadsheet, and never changes your books. <a href="/your-data">What we can see, and what we can&#39;t</a>.`],
+    ["customers", "What do my customers see?", "Their own ordering page: your name at the top, their usual items at their own prices, and one button to repeat their last order. No app and no login, and only once you send them their link."],
+    ["texts", "What if a customer still texts or calls?", "Paste the text, or what the voicemail said, on Today. Hubris types up the order at that customer&#39;s prices and writes your reply, for you to send from your own phone."],
+    ["yes", "Does anything go out without me?", `Every move shows on Today first, with the note it sends in your name. Anything outside the rules you set waits for your yes; the rest waits ${stopWindow()}, so you can stop it.`],
+    ["cost", "What does it cost, and what if it doesn&#39;t work?", `${fee} when you sign. If the moves of our first ${offer.money_back_days} days don&#39;t prove ${proven} on your own numbers, the ${fee} comes back in full, automatically, by day ${offer.money_back_last_day}. Once ${proven} is proven, it&#39;s ${fee} a month from that day. <a href="/terms#card-plan">The terms</a>.`],
+    ["cancel", "How do I cancel?", `Online, under Your plan in your app, in two clicks. Cancel before ${proven} is proven and your ${fee} comes back within a day.`],
+  ];
+  return qs.map(([k, q, a]) => `
+      <details class="fold" data-q="${k}"${k === "cost" ? " open" : ""}><summary>${q}</summary>
+        <div class="fold-body"><p>${a}</p></div></details>`).join("") + "\n    ";
+}
 export function howBlocks() {
-  const offer = json("data/offer.json"), ex = json("data/referee-example.json"), R = refereeCalls(ex);
+  const offer = json("data/offer.json");
   return {
-    "how-iso": V.isoStack({
-      layers: [{ label: "Your own records" }, { label: "Read and joined" }, { label: "Each move, sized in dollars" }, { label: "Sealed before you act", strong: true }, { label: "Graded on your numbers" }],
-      tiles: [{ label: "Bank\nfile", glyph: "file" }, { label: "Invoices", glyph: "receipt" }, { label: "Prices", glyph: "card" }, { label: "Shopify", glyph: "store" }, { label: "Amazon", glyph: "box" }, { label: "Vendor\npitch", glyph: "ad" }, { label: "Software\ntip", glyph: "terminal" }, { label: "Your\nhunch", glyph: "user" }],
-      callout: { k: "All refereed on", title: "Your Record", sub: "every call sealed before, graded after" },
-      scale: "Five layers · file to grade",
-    }),
-    "how-steps": stepCards([
-      { glyph: "file", time: "Today", t: "See your numbers.", html: "Drop your file on the page. Read in this browser." },
-      { glyph: "card", time: "Today", t: "Pay on the page.", html: `<span data-fill="offer_fee">$${n(offer.monthly_fee_usd)}</span> a month. <span data-fill="charge_line">${esc(offer.charge_line)}</span>` },
-      { glyph: "seal", time: "Every call", t: "We call it. You make it.", html: "Each call sealed with its dollars before you act, then graded. Misses stay on." },
-    ]),
-    "how-sheet": V.blueprint({ cols: 6, rows: 4, divider: "Sheet 2 · How a grade is known",
-      block: { Project: ex.shop, "Fig.": "02 · Sealed, then graded", Data: ex.label, Sheet: "1 of 2" },
-      inner: `
-    ${V.vhead({ eyebrow: "Sheet 1 · Every call, sealed then graded", title: `Your Record: every call, ${V.chip("graded.")}`, lede: "The move, what it should earn, what it earned, and how we know." })}
-    <div class="bp-grid">${recordFrame()}${V.worklist({ head: ["No.", "The calls", "Status"], active: 1, label: ex.label,
-      rows: R.rows.map((r) => ({ title: r.call, short: r.call.split(",")[0], text: `${rangeText(r.range)} called · +${usd(r.graded)} graded · ${r.kind.toLowerCase()}`, flag: r.hit ? { text: "Landed", kind: "hit" } : { text: "Missed", kind: "miss" } })) })}</div>` }),
-    "how-grades": gradeCards(),
-    "how-who": V.brackets(V.titleBlock({ Founder: "Hagen Simmons", Trained: "Applied mathematics", Based: "Dallas", Reads: "Every call, before it reaches you" })),
-    "how-check": checkTerminal(ex),
-    "how-close": closeBlock("how"),
+    "how-hero": `
+      <span class="label">How it works</span>
+      <h1 id="hw-h">${esc(HOW.head)} <span class="then">${esc(HOW.then)}</span></h1>
+      <p class="lede">${esc(HOW.lede)}</p>
+      <div class="cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="how-hero">${esc(CALL.label)} ${arrow}</a><span class="cta-or">or</span><a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a></div>
+      <p class="how-next">${esc(HOW.closeSub)}</p>
+      <p class="how-promise">${esc(promise(offer))}</p>`,
+    "how-phone": homePhone(),
+    "how-steps": stepCards(HOW_STEPS),
+    "how-record": howRecord(undefined, offer),
+    "how-grades": `
+    <div class="vhead">
+      <p class="eyebrow-rule"><span>How a dollar is known</span></p>
+      <h2>Every dollar we count, you can find in your own books.</h2>
+      <p class="lede">Each move is counted one of three ways. Never above the top of its range. Nothing under ${usd(GRADING.floorCents / 100)}. A move that can&#39;t be told apart from the rest counts nothing.</p>
+    </div>
+    ${gradeCards()}`,
+    "how-who": `<div class="who-card"><p class="label">Who you work with</p>${V.brackets(V.titleBlock({ Founder: "Hagen Simmons", Trained: "Applied mathematics", Based: "Dallas, Texas", "Sets it up": "With you, on the call" }))}</div>`,
+    "how-faq": howFaq(offer),
+    "how-close": V.closeCard({ title: esc(HOW.close), sub: HOW.closeSub, button: { label: CALL.label, href: CALL.href, cta: "how" }, ghost: HOME.book, note: esc(promise(offer)) }),
   };
 }

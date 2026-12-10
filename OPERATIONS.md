@@ -2171,7 +2171,7 @@ from the old home page's sections and maintained by hand since:
 | Tab | Page | What it holds |
 |---|---|---|
 | Proof | `case-study.html` | the store study (three calls, figures, the misses, method), then the problem, the staircase and the one-listing Amazon study; `requireAllFills` lives here |
-| How it works | `how-it-works.html` | the three steps, the Profit Record illustration (`#record`), who runs it, the FAQ and its JSON-LD |
+| How it works | `how-it-works.html` | since 2026-12-09: invoices in and the ordering system out beside the ordering page on a phone, the three steps, Henderson Supply's moves written down before they go out (`#record`), the kinds of grade, who it is for, the FAQ and its JSON-LD |
 | The offer | `offer.html` | the creed, the offer, the four guarantee layers (`#guarantee`), the trust tiles (`#trust`) |
 | Education | `learn/index.html` | the library and the optional email |
 

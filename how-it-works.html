@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works — Hubricon</title>
-<meta name="description" content="Each price change and cost cut we find, and each move you send us, written down in dollars and sealed before you act, then graded on your own numbers. See your numbers, pay on the page, read your Record.">
+<meta name="description" content="Hubris reads the invoice export your accounting software already makes and builds every customer an ordering page at their own prices. Each morning it lists the moves that keep accounts buying, for you to approve or stop.">
 <link rel="canonical" href="https://www.hubricon.com/how-it-works">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.hubricon.com/how-it-works">
 <meta property="og:title" content="How it works — Hubricon">
-<meta property="og:description" content="Each price change and cost cut we find, and each move you send us, written down in dollars and sealed before you act, then graded on your own numbers.">
+<meta property="og:description" content="Hubris reads the invoice export your accounting software already makes and builds every customer an ordering page at their own prices. Each morning it lists the moves that keep accounts buying, for you to approve or stop.">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f8f7f3">
@@ -19,17 +19,80 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
 <style>
-/* /how-it-works, v3 (2026-11-30): the referee, step by step (scratchpad/offer/referee-copy.md, part 4), on
-   the visual system's pieces: the layer stack, the steps, a sealed call on the blueprint sheet, how a grade
-   is known, who runs it, the check as a terminal, the questions. Layout only. */
+/* /how-it-works (2026-12-09): how it works for a wholesale distributor (docs/build/SPEC.md sections 0.6 to 0.8). The
+   invoices in and the ordering system out, beside the ordering page Hubris builds; three steps; how each move is written
+   down before it goes out and checked after, on Henderson Supply's invented moves; the kinds of grade; who it is for; the
+   questions; the close. Layout only, every colour a token; every figure comes from data/ through scripts/build-pages.mjs.
+   The v3 page is archive/how-it-works-2026-12-09.html. */
 :root { --wide: 1200px; }
+/* the hero: the outcome, what Hubris does in two sentences, the two ways forward and the promise under them */
+#top.vhero { padding-block: var(--s-6) var(--s-7); }
+#hw-h { font-size: clamp(2.5rem, 1.5rem + 2.8vw, 4rem); }
+#hw-h .then { display: block; }
+.vhero-copy .lede { max-width: 44ch; }
+.vhero-copy .cta { margin-top: var(--s-6); }
+:is(#top, #book) .cta { align-items: center; column-gap: var(--s-5); }
+:is(#top, #book) .btn-ghost { min-height: 0; padding: 0; font-size: var(--t-16); color: var(--ink); background: none; border: 0; border-radius: 0; text-decoration: underline; text-underline-offset: 4px; }
+#top .cta-or { margin-right: calc(-1 * var(--s-3)); font-size: var(--t-16); color: var(--ink-3); }
+.how-next { margin-top: var(--s-4); max-width: 40ch; font-size: var(--t-16); line-height: 1.5; color: var(--ink); }
+.how-next + .how-promise { margin-top: var(--s-2); }
+.how-promise { margin-top: var(--s-4); max-width: 40ch; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+/* the hero's picture: the ordering page on a phone, its top whole, drawn as the home page and /offer draw it */
+.home-phone { justify-self: center; gap: var(--s-3); margin: 0; }
+.home-phone .dm-phone-body { width: 320px; zoom: 0.92; }
+.home-phone .or-suggest-p { display: none; }
+.home-phone .or-lines li > :first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-phone .dm-phone-screen { height: auto; }
+.home-phone :is(.or-foot, .or-usuals, .or-book) { display: none; }
+.home-phone .or-tag { letter-spacing: 0.06em; }
+.home-phone .or-when { font-size: var(--t-16); }
+.home-phone figcaption { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: var(--s-2); font-size: var(--t-14); color: var(--ink-3); text-align: center; }
+/* the Record: the three stops beside Henderson's moves, each as Today shows it */
+.hr-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s-7); align-items: start; }
+.hr-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-5); }
+.hr-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-4); row-gap: var(--s-1); padding-top: var(--s-4); border-top: 1px solid var(--rule-2); }
+.hr-steps .mono-n { grid-row: span 2; color: var(--ink-3); }
+.hr-steps b { font-size: var(--t-20); line-height: 1.3; }
+.hr-steps li > span:last-child { font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.hr { margin: 0; padding: var(--s-4) var(--s-5) var(--s-5); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 18px; box-shadow: var(--shadow-float); }
+.hr-bar { display: flex; justify-content: space-between; gap: var(--s-1) var(--s-4); flex-wrap: wrap; margin: 0; padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule); color: var(--ink-3); }
+.hr-list { list-style: none; margin: 0; padding: 0; }
+.hr-list li { display: grid; gap: var(--s-1); padding: var(--s-4) 0; border-bottom: 1px solid var(--rule); }
+.hr-who { margin: 0; font-size: var(--t-14); font-weight: var(--strong); color: var(--ink-3); }
+.hr-move { margin: 0; font-size: var(--t-18); line-height: 1.4; color: var(--ink); }
+.hr-exp { margin: 0; font-size: var(--t-16); color: var(--ink-2); }
+.hr-note { display: grid; gap: var(--s-1); margin: var(--s-2) 0 0; padding: var(--s-3) var(--s-4); background: var(--paper-2); border-radius: var(--radius); font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.hr-note .mono { color: var(--ink-3); }
+.hr-when { margin: var(--s-1) 0 0; font-size: var(--t-14); color: var(--ink-3); }
+.hr figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2); margin-top: var(--s-4); font-size: var(--t-14); color: var(--ink-3); }
+.hr-cta { margin-top: var(--s-6); align-items: center; column-gap: var(--s-4); }
+.hr-cta .cta-note { max-width: 36ch; font-size: var(--t-16); color: var(--ink-2); }
+/* who it is for */
 .who-grid { align-items: center; }
+.who-card { display: grid; gap: var(--s-3); }
 #who .brackets { padding: 14px; }
 #who .titleblock { margin: 0; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #who .titleblock div:nth-child(3) { border-left: 0; }
 #who .titleblock div:nth-child(n + 3) { border-top: 1px solid var(--rule-2); }
 #who .titleblock dd { font-family: var(--font-display); font-size: var(--t-24); white-space: normal; }
 #faq .fold summary { font-size: var(--t-18); }
+#book .cta-note { max-width: 36ch; font-size: var(--t-18); line-height: 1.45; color: var(--ink); }
+@media (max-width: 960px) {
+  .hr-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+}
+@media (max-width: 560px) {
+  .home-phone .dm-phone-body { width: 320px; padding: 10px; border-radius: 42px; zoom: 0.8; }
+  .home-phone .dm-phone-screen { border-radius: 32px; }
+  .hr { padding: var(--s-3) var(--s-4) var(--s-4); }
+  .hr-move { font-size: var(--t-16); }
+  #who .titleblock { grid-template-columns: minmax(0, 1fr); }
+  #who .titleblock div { border-left: 0; }
+  #who .titleblock div + div { border-top: 1px solid var(--rule-2); }
+  #who .titleblock dd { font-size: var(--t-20); }
+  #who .brackets { margin-inline: 4px; }
+  :is(#steps, #record, #grades, #faq) .vhead { text-align: left; }
+  :is(#steps, #record, #grades, #faq) .vhead :is(h2, .lede, .eyebrow-rule) { margin-left: 0; }
+}
 </style>
 <!-- build:faq-jsonld -->
 <script type="application/ld+json">
@@ -39,34 +102,42 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "How do you know a move paid?",
+      "name": "Do I change my accounting software?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Each grade names how it's known: the charge stopped, a new rate times your sales, what customers paid and the jobs done, or whether your numbers landed in the sealed range."
+        "text": "No. Hubris reads the invoice export it already makes, from QuickBooks, Xero, NetSuite, Sage or a spreadsheet, and never changes your books. What we can see, and what we can't ."
       }
     },
     {
       "@type": "Question",
-      "name": "What if a call misses?",
+      "name": "What do my customers see?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "It stays on your Record at what it earned."
+        "text": "Their own ordering page: your name at the top, their usual items at their own prices, and one button to repeat their last order. No app and no login, and only once you send them their link."
       }
     },
     {
       "@type": "Question",
-      "name": "What do you need from me?",
+      "name": "What if a customer still texts or calls?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Your invoice export, with the customer, the date, the product and the amount on each line. Your bank's CSV reads too."
+        "text": "Paste the text, or what the voicemail said, on Today. Hubris types up the order at that customer's prices and writes your reply, for you to send from your own phone."
       }
     },
     {
       "@type": "Question",
-      "name": "Can you touch my bank account?",
+      "name": "Does anything go out without me?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "We read only the files you send. Every move is yours to make. What we can see, and what we can't ."
+        "text": "Every move shows on Today first, with the note it sends in your name. Anything outside the rules you set waits for your yes; the rest waits a day, so you can stop it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does it cost, and what if it doesn't work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "$1,000 when you sign. If the moves of our first 30 days don't prove $1,000 on your own numbers, the $1,000 comes back in full, automatically, by day 75. Once $1,000 is proven, it's $1,000 a month from that day. The terms ."
       }
     },
     {
@@ -74,7 +145,7 @@
       "name": "How do I cancel?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Online, from the link in your welcome email. Your Record is yours to export, free."
+        "text": "Online, under Your plan in your app, in two clicks. Cancel before $1,000 is proven and your $1,000 comes back within a day."
       }
     }
   ]
@@ -144,189 +215,131 @@
 
 <main>
 
-<!-- Called before. Graded after: the layer stack beside it -->
+<!-- Your invoices in, your ordering system out: beside the ordering page Hubris builds -->
 <section class="vhero" id="top" aria-labelledby="hw-h" data-dock-after>
   <div class="wrap vhero-grid">
     <div class="vhero-copy">
+<!-- build:how-hero -->
       <span class="label">How it works</span>
-      <h1 id="hw-h">Called before. <span class="then"><span class="chip-ink wipe" data-v-play>Graded after.</span></span></h1>
-      <p class="lede">Each price change and cost cut we find, and each move you send us, written down in dollars and sealed before you act, then graded on your own numbers.</p>
-      <div class="cta"><a class="btn btn-lg" href="/start" data-cta="how-hero">See my numbers <span class="arrow" aria-hidden="true">→</span></a><a class="btn-ghost" href="#steps">The three steps <span aria-hidden="true">↓</span></a></div>
+      <h1 id="hw-h">Your invoices in. <span class="then">Your ordering system out.</span></h1>
+      <p class="lede">Hubris reads the invoice export your accounting software already makes. It builds every customer an ordering page at their own prices, and each morning it lists the moves that keep accounts buying, for you to approve or stop.</p>
+      <div class="cta"><a class="btn btn-lg" href="/start" data-cta="how-hero">See my numbers <span class="arrow" aria-hidden="true">→</span></a><span class="cta-or">or</span><a class="btn-ghost" href="/book" data-cta="book">Book a Meet</a></div>
+      <p class="how-next">Drop in your invoice export and see which accounts are slipping, in your browser. No charge.</p>
+      <p class="how-promise">If our first 30 days don&#39;t make you $1,000, you get your $1,000 back.</p><!-- /build:how-hero -->
     </div>
     <div class="vhero-visual">
-<!-- build:how-iso -->
-<figure class="iso" data-v-play>
-  <svg class="iso-svg" viewBox="0 0 640 623" role="img" aria-label="Graded on your numbers, Sealed before you act, Each move, sized in dollars, Read and joined, Your own records">
-  <g class="iso-slab iso-base" style="--i:0">
-    <g transform="matrix(0.866 0.5 0 1 60.2 423)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Your own records</text></g>
-    <g transform="matrix(0.866 -0.5 0 1 320 573)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">BASE</text></g>
-    <g transform="matrix(0.866 0.5 -0.866 0.5 320 273)"><rect class="iso-t" width="300" height="300"/></g>
-  </g>
-  <g class="iso-slab" style="--i:1">
-    <g transform="matrix(0.866 0.5 0 1 60.2 380)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Read and joined</text></g>
-    <g transform="matrix(0.866 -0.5 0 1 320 530)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">L1</text></g>
-    <g transform="matrix(0.866 0.5 -0.866 0.5 320 230)"><rect class="iso-t" width="300" height="300"/></g>
-  </g>
-  <g class="iso-slab" style="--i:2">
-    <g transform="matrix(0.866 0.5 0 1 60.2 337)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Each move, sized in dollars</text></g>
-    <g transform="matrix(0.866 -0.5 0 1 320 487)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">L2</text></g>
-    <g transform="matrix(0.866 0.5 -0.866 0.5 320 187)"><rect class="iso-t" width="300" height="300"/></g>
-  </g>
-  <g class="iso-slab iso-strong" style="--i:3">
-    <g transform="matrix(0.866 0.5 0 1 60.2 294)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Sealed before you act</text></g>
-    <g transform="matrix(0.866 -0.5 0 1 320 444)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">L3</text></g>
-    <g transform="matrix(0.866 0.5 -0.866 0.5 320 144)"><rect class="iso-t" width="300" height="300"/></g>
-  </g>
-  <g class="iso-slab" style="--i:4">
-    <g transform="matrix(0.866 0.5 0 1 60.2 251)"><rect class="iso-l" width="300" height="34"/><text class="iso-lt" x="14" y="22">Graded on your numbers</text></g>
-    <g transform="matrix(0.866 -0.5 0 1 320 401)"><rect class="iso-r" width="300" height="34"/><text class="iso-rt" x="286" y="21" text-anchor="end">L4</text></g>
-    <g transform="matrix(0.866 0.5 -0.866 0.5 320 101)"><rect class="iso-t" width="300" height="300"/></g>
-  </g><g class="iso-tile" style="--j:0"><path class="iso-tl" d="M255.9,142 L320,179 L320,188 L255.9,151Z"/><path class="iso-tr" d="M384.1,142 L320,179 L320,188 L384.1,151Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="13" y="13" width="74" height="74" rx="4"/><g transform="translate(22 22) scale(0.78)" class="iso-g"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></g><text class="iso-tx" x="23" y="62">Bank</text><text class="iso-tx" x="23" y="75">file</text></g></g><g class="iso-tile" style="--j:1"><path class="iso-tl" d="M342.5,192 L406.6,229 L406.6,238 L342.5,201Z"/><path class="iso-tr" d="M470.7,192 L406.6,229 L406.6,238 L470.7,201Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="113" y="13" width="74" height="74" rx="4"/><g transform="translate(122 22) scale(0.78)" class="iso-g"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></g><text class="iso-tx" x="123" y="75">Invoices</text></g></g><g class="iso-tile" style="--j:2"><path class="iso-tl" d="M169.3,192 L233.4,229 L233.4,238 L169.3,201Z"/><path class="iso-tr" d="M297.5,192 L233.4,229 L233.4,238 L297.5,201Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="13" y="113" width="74" height="74" rx="4"/><g transform="translate(22 122) scale(0.78)" class="iso-g"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5h16V20H4z"/><path d="M9.5 20v-5.5h5V20"/></g><text class="iso-tx" x="23" y="175">Shopify</text></g></g><g class="iso-tile" style="--j:3"><path class="iso-tl" d="M429.1,242 L493.2,279 L493.2,288 L429.1,251Z"/><path class="iso-tr" d="M557.3,242 L493.2,279 L493.2,288 L557.3,251Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="213" y="13" width="74" height="74" rx="4"/><g transform="translate(222 22) scale(0.78)" class="iso-g"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M6.5 15h4"/></g><text class="iso-tx" x="223" y="75">Prices</text></g></g><g class="iso-tile iso-lead" style="--j:4"><path class="iso-tl" d="M255.9,220 L320,257 L320,288 L255.9,251Z"/><path class="iso-tr" d="M384.1,220 L320,257 L320,288 L384.1,251Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 70)"><rect class="iso-tt" x="113" y="113" width="74" height="74" rx="4"/><g transform="translate(133 133) scale(0.531)" class="iso-mark"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor" stroke="none"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff" stroke="none"/></g></g></g><g class="iso-tile" style="--j:5"><path class="iso-tl" d="M82.7,242 L146.8,279 L146.8,288 L82.7,251Z"/><path class="iso-tr" d="M210.9,242 L146.8,279 L146.8,288 L210.9,251Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="13" y="213" width="74" height="74" rx="4"/><g transform="translate(22 222) scale(0.78)" class="iso-g"><path d="M4 10v4h3l7 4.5v-13L7 10z"/><path d="M17 9.3a3.5 3.5 0 0 1 0 5.4"/></g><text class="iso-tx" x="23" y="262">Vendor</text><text class="iso-tx" x="23" y="275">pitch</text></g></g><g class="iso-tile" style="--j:6"><path class="iso-tl" d="M342.5,292 L406.6,329 L406.6,338 L342.5,301Z"/><path class="iso-tr" d="M470.7,292 L406.6,329 L406.6,338 L470.7,301Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="213" y="113" width="74" height="74" rx="4"/><g transform="translate(222 122) scale(0.78)" class="iso-g"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></g><text class="iso-tx" x="223" y="175">Amazon</text></g></g><g class="iso-tile" style="--j:7"><path class="iso-tl" d="M169.3,292 L233.4,329 L233.4,338 L169.3,301Z"/><path class="iso-tr" d="M297.5,292 L233.4,329 L233.4,338 L297.5,301Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="113" y="213" width="74" height="74" rx="4"/><g transform="translate(122 222) scale(0.78)" class="iso-g"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/></g><text class="iso-tx" x="123" y="262">Software</text><text class="iso-tx" x="123" y="275">tip</text></g></g><g class="iso-tile" style="--j:8"><path class="iso-tl" d="M255.9,342 L320,379 L320,388 L255.9,351Z"/><path class="iso-tr" d="M384.1,342 L320,379 L320,388 L384.1,351Z"/><g transform="matrix(0.866 0.5 -0.866 0.5 320 92)"><rect class="iso-tt" x="213" y="213" width="74" height="74" rx="4"/><g transform="translate(222 222) scale(0.78)" class="iso-g"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></g><text class="iso-tx" x="223" y="262">Your</text><text class="iso-tx" x="223" y="275">hunch</text></g></g><path class="iso-leader" d="M320 220V48H478"/><circle class="iso-dot fade" style="--after:1900ms" cx="320" cy="220" r="3.5"/><g class="iso-scale"><path d="M619.8 251V457"/><path d="M615.8 440h8"/><path d="M615.8 397h8"/><path d="M615.8 354h8"/><path d="M615.8 311h8"/><path d="M615.8 268h8"/><text transform="translate(635.8 354) rotate(90)" text-anchor="middle">Five layers · file to grade</text></g></svg>
-  <div class="iso-callout" style="left:74.7%;top:4.2%"><div class="callout"><p class="callout-k"><i aria-hidden="true"></i>All refereed on</p><p class="callout-t">Your Record</p><p class="callout-s">every call sealed before, graded after</p></div></div>
-</figure><!-- /build:how-iso -->
+<!-- build:how-phone --><figure class="dm-phone home-phone"><div class="dm-phone-body"><div class="dm-phone-screen"><div class="or" inert><div class="or-head"><p class="or-biz">Henderson Supply</p><p class="or-for">ORDER FOR JOE&#39;S DINER</p></div><div class="or-main"><div class="or-repeat"><p class="or-tag">YOUR LAST ORDER · MON 30 NOV</p><ul class="or-lines"><li><span>Salsa, 1 gal, 4 ct</span><span class="or-q">3</span></li><li><span>Flour tortillas, 12 in, 120 ct</span><span class="or-q">2</span></li><li><span>Russet potatoes, 50 lb</span><span class="or-q">4</span></li></ul><button type="button" class="or-more" data-more>and 2 more</button><p class="or-total">$577.20</p><p class="or-when">Arrives Thursday 3 December</p><button type="button" class="or-go" data-repeat>Repeat last order</button></div><p class="or-suggest">Places like yours also order fryer oil. <span class="or-suggest-p">Fryer oil, 35 lb jug, $45.30.</span><button type="button" class="or-add" data-add="FRY35">Add</button></p><div class="or-usuals"><p class="or-tag">YOUR USUALS</p><ul class="or-list"><li class="or-usual" data-row="BEN10"><div class="or-u-name"><span>Black beans, #10 can, 6 ct</span><span class="or-u-price">$33.05</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="BEN10" aria-label="One fewer Black beans, #10 can, 6 ct" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="BEN10" aria-label="One more Black beans, #10 can, 6 ct">+</button></div></li><li class="or-usual" data-row="EGG15"><div class="or-u-name"><span>Eggs, 15 dozen</span><span class="or-u-price">$45.45</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="EGG15" aria-label="One fewer Eggs, 15 dozen" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="EGG15" aria-label="One more Eggs, 15 dozen">+</button></div></li><li class="or-usual" data-row="TOR12"><div class="or-u-name"><span>Flour tortillas, 12 in, 120 ct</span><span class="or-u-price">$39.95</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="TOR12" aria-label="One fewer Flour tortillas, 12 in, 120 ct" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="TOR12" aria-label="One more Flour tortillas, 12 in, 120 ct">+</button></div></li><li class="or-usual" data-row="POT50"><div class="or-u-name"><span>Russet potatoes, 50 lb</span><span class="or-u-price">$34.45</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="POT50" aria-label="One fewer Russet potatoes, 50 lb" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="POT50" aria-label="One more Russet potatoes, 50 lb">+</button></div></li><li class="or-usual" data-row="SAL04"><div class="or-u-name"><span>Salsa, 1 gal, 4 ct</span><span class="or-u-price">$52.35</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="SAL04" aria-label="One fewer Salsa, 1 gal, 4 ct" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="SAL04" aria-label="One more Salsa, 1 gal, 4 ct">+</button></div></li></ul></div><div class="or-book"><p class="or-tag">BOOKINGS</p><button type="button" class="or-bk-open" data-book-open>Book a time</button></div></div><div class="or-foot"><span class="or-seal"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle cx="36" cy="32" r="7.5" fill="currentColor"/></svg>Hubricon</span></div></div></div></div><figcaption><span class="label label-box">An invented example</span> Henderson Supply&#39;s ordering page, on a customer&#39;s phone.</figcaption></figure><!-- /build:how-phone -->
     </div>
   </div>
 </section>
 
-<!-- Three steps -->
+<!-- Three steps, from the call to every morning -->
 <section class="vsec" id="steps">
   <div class="wrap">
     <div class="vhead">
       <p class="eyebrow-rule"><span>Three steps</span></p>
-      <h2>See it. Pay on the page. <span class="chip-ink wipe" data-v-play>We call it.</span></h2>
-      <p class="lede">Two steps today, then one for every call.</p>
+      <h2>You send one file. Hubris builds the rest.</h2>
     </div>
 <!-- build:how-steps --><ol class="steps vsteps">
-  <li data-reveal style="--d: 0ms"><span class="vstep-top"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span class="step-n" aria-hidden="true">01</span></span><span class="step-time">Today</span><h3>See your numbers.</h3><p>Drop your file on the page. Read in this browser.</p></li>
-  <li data-reveal style="--d: 120ms"><span class="vstep-top"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M6.5 15h4"/></svg></span><span class="step-n" aria-hidden="true">02</span></span><span class="step-time">Today</span><h3>Pay on the page.</h3><p><span data-fill="offer_fee">$1,000</span> a month. <span data-fill="charge_line">$1,000 today. Back in full if our first 30 days don&#39;t prove $1,000 on your own numbers. Cancel online.</span></p></li>
-  <li data-reveal style="--d: 240ms"><span class="vstep-top"><span class="gtile gtile-ink gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span><span class="step-n" aria-hidden="true">03</span></span><span class="step-time">Every call</span><h3>We call it. You make it.</h3><p>Each call sealed with its dollars before you act, then graded. Misses stay on.</p></li>
+  <li data-reveal style="--d: 0ms"><span class="vstep-top"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span class="step-n" aria-hidden="true">01</span></span><span class="step-time">On the call</span><h3>Send your invoice export.</h3><p>The one your accounting software already makes. Hubris reads it. Nothing in your books changes.</p></li>
+  <li data-reveal style="--d: 120ms"><span class="vstep-top"><span class="gtile gtile-paper gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.6"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></span><span class="step-n" aria-hidden="true">02</span></span><span class="step-time">The same day</span><h3>Hubris builds your system.</h3><p>An ordering page for every customer, at their own prices. The accounts that have gone quiet. The prices left behind.</p></li>
+  <li data-reveal style="--d: 240ms"><span class="vstep-top"><span class="gtile gtile-ink gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="step-n" aria-hidden="true">03</span></span><span class="step-time">Every morning</span><h3>You decide.</h3><p>The moves wait on Today, each with the note it sends in your name. Approve it, or stop it.</p></li>
 </ol><!-- /build:how-steps -->
   </div>
 </section>
 
-<!-- The Record: a sealed call, graded, on the blueprint sheet -->
-<section class="vsec flush" id="record">
-<!-- build:how-sheet -->
-<section class="blueprint">
-  <div class="bp-top" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
-  <div class="bp-side" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
-  <i class="bp-x bp-x1" aria-hidden="true"></i><i class="bp-x bp-x2" aria-hidden="true"></i><i class="bp-x bp-x3" aria-hidden="true"></i><i class="bp-x bp-x4" aria-hidden="true"></i>
-  <div class="bp-in">
-    <div class="vhead"><p class="eyebrow-rule"><span>Sheet 1 · Every call, sealed then graded</span></p>
-      <h2>Your Record: every call, <span class="chip-ink wipe" data-v-play>graded.</span></h2>
-      <p class="lede">The move, what it should earn, what it earned, and how we know.</p>
+<!-- The Record: each move written down before it goes out, then checked -->
+<section class="vsec" id="record" aria-labelledby="record-h">
+  <div class="wrap">
+<!-- build:how-record -->
+    <div class="vhead">
+      <p class="eyebrow-rule"><span>Your Record</span></p>
+      <h2 id="record-h">Each move, written down before it goes out.</h2>
+      <p class="lede">Then it is checked on your own numbers over the 30 days after. The moves of your first 30 days decide the money back: short of $1,000, your $1,000 comes back.</p>
     </div>
-    <div class="bp-grid">
-<figure class="pframe rs-k-table"><div class="app"><div class="wbar"><span class="wbar-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/app</span><span class="wbar-r"></span></div><nav class="app-tabs" aria-label="Views"><span class="is-cur">Your Record</span><span>Calls</span><span>Grades</span><span class="app-status"><span class="flag flag-live"><i aria-hidden="true"></i>2 months</span></span></nav>
-      <div class="reel-body">
-        <table class="rs-table">
-          <thead><tr><th scope="col">The call</th><th scope="col">Called before</th><th scope="col" class="rs-ours">Graded after</th><th scope="col"><span class="sr">Landed?</span></th></tr></thead>
-          <tbody><tr data-step style="--i:0"><td>Tune-up, $89 to $99<small>Price realised · 6 weeks of invoices</small></td><td>+$903–1,200</td><td class="rs-ours">+$1,010</td><td><span class="verdict hit" title="Landed in its range"><i aria-hidden="true">✓</i><span class="sr">Landed in its range</span></span></td></tr><tr data-step style="--i:1"><td>Service-call fee, $79 to $99<small>Price realised · 6 weeks of invoices</small></td><td>+$600–900</td><td class="rs-ours">+$410</td><td><span class="verdict miss" title="Missed its range"><i aria-hidden="true">✗</i>short $190</span></td></tr><tr data-step style="--i:2"><td>Card processing, new rate<small>Isolated · the next statement: rate × card sales</small></td><td>+$150–220</td><td class="rs-ours">+$185</td><td><span class="verdict hit" title="Landed in its range"><i aria-hidden="true">✓</i><span class="sr">Landed in its range</span></span></td></tr><tr data-step style="--i:3"><td>Field software, back to the old plan<small>Direct · the charge dropped</small></td><td>+$80</td><td class="rs-ours">+$80</td><td><span class="verdict hit" title="Landed in its range"><i aria-hidden="true">✓</i><span class="sr">Landed in its range</span></span></td></tr></tbody>
-        </table>
-        <p class="rs-legend" data-step style="--i:5">✓ landed in its range · ✗ missed it · dollars kept a month</p>
-      </div>
-  <p class="reel-cap">Three of four calls landed in range. <b>The miss stays on the Record.</b></p>
-  <div class="reel-foot"><span class="label label-box">An invented example</span></div>
-</div></figure>
-<div class="worklist" data-v-play>
-  <div class="wl-head"><span>No.</span><span>The calls</span><span>Status</span></div>
-  <ol>
-    <li class="" style="--i:0"><span class="mono-n">01</span><div><p class="wl-t">Tune-up, $89 to $99</p><p class="wl-s">+$903–1,200 called · +$1,010 graded · price realised</p></div><span class="flag flag-hit"><i aria-hidden="true"></i>Landed</span></li>
-    <li class="is-cur" style="--i:1"><span class="mono-n">02</span><div><p class="wl-t">Service-call fee, $79 to $99</p><p class="wl-s">+$600–900 called · +$410 graded · price realised</p></div><span class="flag flag-miss"><i aria-hidden="true"></i>Missed</span></li>
-    <li class="" style="--i:2"><span class="mono-n">03</span><div><p class="wl-t">Card processing, new rate</p><p class="wl-s">+$150–220 called · +$185 graded · isolated</p></div><span class="flag flag-hit"><i aria-hidden="true"></i>Landed</span></li>
-    <li class="" style="--i:3"><span class="mono-n">04</span><div><p class="wl-t">Field software, back to the old plan</p><p class="wl-s">+$80 called · +$80 graded · direct</p></div><span class="flag flag-hit"><i aria-hidden="true"></i>Landed</span></li>
-  </ol>
-  <ol class="stepper"><li><span><span class="mono-n" aria-hidden="true">01</span>Tune-up</span></li><li class="is-cur"><span aria-current="step"><span class="mono-n" aria-hidden="true">02</span>Service-call fee</span></li><li><span><span class="mono-n" aria-hidden="true">03</span>Card processing</span></li><li><span><span class="mono-n" aria-hidden="true">04</span>Field software</span></li></ol>
-  <p class="wl-label"><span class="label label-box">An invented example</span></p>
-</div></div>
-    <dl class="titleblock"><div><dt>Project</dt><dd>An A/C and heating shop</dd></div><div><dt>Fig.</dt><dd>02 · Sealed, then graded</dd></div><div><dt>Data</dt><dd>An invented example</dd></div><div><dt>Sheet</dt><dd>1 of 2</dd></div></dl>
+    <div class="hr-grid">
+      <ol class="hr-steps">
+        <li><span class="mono-n" aria-hidden="true">01</span><b>Written down</b><span>The move, and what Hubris expects from it, before it goes out.</span></li>
+        <li><span class="mono-n" aria-hidden="true">02</span><b>Goes out</b><span>With your yes, or inside the rules you set.</span></li>
+        <li><span class="mono-n" aria-hidden="true">03</span><b>Checked</b><span>On your own invoices and statements, over the 30 days after.</span></li>
+      </ol>
+      <figure class="hr">
+        <p class="hr-bar"><span class="mono">Record · Henderson Supply</span><span class="mono">Three moves written down</span></p>
+        <ol class="hr-list">
+          <li><p class="hr-who">Acme Foods</p><p class="hr-move">A reorder reminder to Acme Foods, with its usual order attached.</p><p class="hr-exp">Hubris expects <b class="money">$1,695 to $3,390</b> from it in its 30 days.</p><p class="hr-note"><span class="mono">The note, in your name</span>Hi, it&#39;s Dale, Henderson Supply. Your usual order hasn&#39;t come in yet this week. Want me to send the same as last time?</p><p class="hr-when">Waits for your yes.</p></li>
+          <li><p class="hr-who">Cedar Creek Café</p><p class="hr-move">Reprice Cedar Creek Café to current cost.</p><p class="hr-exp">Hubris expects <b class="money">$144 to $287</b> from it in its 30 days.</p><p class="hr-when">Waits for your yes.</p></li>
+          <li><p class="hr-who">Blue Door Catering</p><p class="hr-move">A win-back note to Blue Door Catering, from your own phone or email.</p><p class="hr-exp">Hubris expects <b class="money">$338 to $1,116</b> from it in its 30 days.</p><p class="hr-when">Goes ahead in 24 hours unless you stop it.</p></li>
+        </ol>
+        <figcaption><span class="label label-box">An invented example</span> Henderson Supply&#39;s moves, each written down before it goes out.</figcaption>
+      </figure>
+    </div>
+    <div class="cta hr-cta"><a class="btn" href="/start" data-cta="how-record">See my numbers <span class="arrow" aria-hidden="true">→</span></a><span class="cta-note">See the moves Hubris would write down from your invoices. No charge.</span></div><!-- /build:how-record -->
   </div>
-  <p class="bp-div"><span>Sheet 2 · How a grade is known</span></p>
-</section><!-- /build:how-sheet -->
 </section>
 
-<!-- How a grade is known -->
+<!-- How a dollar is known -->
 <section class="vsec" id="grades">
   <div class="wrap">
+<!-- build:how-grades -->
     <div class="vhead">
-      <p class="eyebrow-rule"><span>The grades</span></p>
-      <h2>Every grade says how it's <span class="chip-ink wipe" data-v-play>known.</span></h2>
-      <p class="lede">Direct means the charge stopped on your statement. Isolated means a new rate, times the sales you actually had. Price realised means what customers paid, on your invoices. A forecast check means your numbers landed inside or outside the sealed range.</p>
+      <p class="eyebrow-rule"><span>How a dollar is known</span></p>
+      <h2>Every dollar we count, you can find in your own books.</h2>
+      <p class="lede">Each move is counted one of three ways. Never above the top of its range. Nothing under $25. A move that can&#39;t be told apart from the rest counts nothing.</p>
     </div>
-<!-- build:how-grades --><div class="meters">
+    <div class="meters kinds">
   <article class="mcard" data-v-play style="--i:0">
     <p class="mcard-k"><span>Direct</span><span class="gtile gtile-ink gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></p>
-    <p class="mcard-t">The charge stopped.</p>
-    <p class="mcard-l">Read on your next statement: a cut shows as a debit that drops or stops.</p>
+    <p class="mcard-t">The money moved.</p>
+    <p class="mcard-l">On your own statement, bills or invoices: a credit in, a charge stopped, a payment on time. Counted as it stands.</p>
   </article>
   <article class="mcard" data-v-play style="--i:1">
-    <p class="mcard-k"><span>Isolated</span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M6.5 15h4"/></svg></span></p>
-    <p class="mcard-t">The rate, not the bill.</p>
-    <p class="mcard-l">A new card rate: your next statement&#39;s fees over card sales, times the sales you took.</p>
-  </article>
-  <article class="mcard" data-v-play style="--i:2">
     <p class="mcard-k"><span>Price realised</span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span></p>
     <p class="mcard-t">What customers paid.</p>
-    <p class="mcard-l">Read from your invoices: what each job sold for, and how many were done, before and after.</p>
+    <p class="mcard-l">Line by line on your invoices: each item&#39;s new price against its old one, times how many sold since.</p>
   </article>
-  <article class="mcard" data-v-play style="--i:3">
-    <p class="mcard-k"><span>Forecast check</span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 8h14"/><path d="M5 8l-2.5 5.5h5zM19 8l-2.5 5.5h5z"/></svg></span></p>
-    <p class="mcard-t">Inside the range, or out.</p>
-    <p class="mcard-l">Your numbers landed inside the sealed range, or outside it. Either way it stays.</p>
+  <article class="mcard" data-v-play style="--i:2">
+    <p class="mcard-k"><span>Attributable</span><span class="gtile gtile-paper gtile-s" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 6a3.2 3.2 0 0 1 0 6.2M17.5 14.5c2 .7 3.2 2.4 3.5 5"/></svg></span></p>
+    <p class="mcard-t">Orders above the usual.</p>
+    <p class="mcard-l">The orders an account placed after its note, less what your own past invoices say would have come anyway.</p>
   </article>
 </div><!-- /build:how-grades -->
   </div>
 </section>
 
-<!-- Who runs it -->
+<!-- Who it is for -->
 <section class="vsec" id="who">
   <div class="wrap who-grid">
     <div class="vhead" style="text-align: left; margin: 0">
-      <p class="label">Who runs it</p>
-      <h2 style="margin-left: 0">The founder checks every call.</h2>
-      <p class="lede" style="margin-left: 0">An applied mathematician in Dallas reads every call before it reaches you.</p>
+      <p class="label">Who it&#39;s for</p>
+      <h2 style="margin-left: 0">For the owner who still answers the phone.</h2>
+      <p class="lede" style="margin-left: 0">A wholesale distributor, or a maker selling to businesses. If your orders come in by phone, text and email, and someone types each one in, this is built for you.</p>
     </div>
-<!-- build:how-who --><div class="brackets"><dl class="titleblock"><div><dt>Founder</dt><dd>Hagen Simmons</dd></div><div><dt>Trained</dt><dd>Applied mathematics</dd></div><div><dt>Based</dt><dd>Dallas</dd></div><div><dt>Reads</dt><dd>Every call, before it reaches you</dd></div></dl></div><!-- /build:how-who -->
+<!-- build:how-who --><div class="who-card"><p class="label">Who you work with</p><div class="brackets"><dl class="titleblock"><div><dt>Founder</dt><dd>Hagen Simmons</dd></div><div><dt>Trained</dt><dd>Applied mathematics</dd></div><div><dt>Based</dt><dd>Dallas, Texas</dd></div><div><dt>Sets it up</dt><dd>With you, on the call</dd></div></dl></div></div><!-- /build:how-who -->
   </div>
 </section>
-
-<!-- The check, as a terminal -->
-<!-- build:how-check -->
-<section class="terminal night" data-v-play>
-  <div class="term-bar"><span><b>verify-record.mjs</b>record-seal.json</span><span class="flag flag-live"><i aria-hidden="true"></i>intact</span></div>
-  <div class="term-in">
-    <p class="term-about"><span aria-hidden="true">$</span> node verify-record.mjs record-seal.json</p>
-    <h2 class="term-h">Don&#39;t trust us. Check us.<span class="caret" aria-hidden="true"></span></h2>
-    <div class="term-row">
-      <p class="term-body">Every Record export carries its own checker. Run it in the export&#39;s folder, or drop the export on hubricon.com/verify: each entry against its seal, in the order sealed, nothing taken out.</p>
-      <div class="term-actions"><a class="term-link" href="/verify">[ Check a Record ]</a><div class="term-cmd"><code><span aria-hidden="true">$ </span>node verify-record.mjs record-seal.json</code><button type="button" data-copy="node verify-record.mjs record-seal.json" aria-label="Copy the command"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button></div></div>
-    </div>
-    <div class="term-panes">
-      <div class="term-pane"><p class="term-pk"><span>1</span>what-it-checks</p><ol class="term-list"><li><span class="mono-n">01</span><div><b>Each entry against its seal</b><p>A call says today what it said the moment it was sealed, before its email went out.</p></div></li><li><span class="mono-n">02</span><div><b>The order it was sealed in</b><p>Entries in the order they were sealed, with nothing taken out.</p></div></li><li><span class="mono-n">03</span><div><b>Each grade against its call</b><p>Every grade answers the call it claims to, and says how it is known.</p></div></li></ol></div>
-      <div class="term-pane"><p class="term-pk"><span>2</span>check.log<em>8 entries</em></p><ol class="term-log"><li class="tl-plain" style="--i:0"><span class="mono-n">001</span><span class="tl-p" aria-hidden="true">›</span><span>8 entries: 4 called, 4 measured</span></li><li class="tl-ok" style="--i:1"><span class="mono-n">002</span><span class="tl-p" aria-hidden="true">✓</span><span>OK — every entry matches its seal, the chain is unbroken, every measurement answers its promise.</span></li></ol></div>
-    </div>
-  </div>
-  <div class="term-status"><span><b>INTACT</b>record-seal.json</span><span class="label label-box">An invented example</span></div>
-</section><!-- /build:how-check -->
 
 <!-- Questions -->
 <section class="vsec" id="faq">
   <div class="wrap faq-grid">
     <div>
       <span class="label">Questions</span>
-      <h2>Worth asking before you pay.</h2>
+      <h2>Before you send a file.</h2>
     </div>
     <div>
-      <details class="fold" data-q="paid"><summary>How do you know a move paid?</summary>
-        <div class="fold-body"><p>Each grade names how it's known: the charge stopped, a new rate times your sales, what customers paid and the jobs done, or whether your numbers landed in the sealed range.</p></div></details>
-      <details class="fold" data-q="miss"><summary>What if a call misses?</summary>
-        <div class="fold-body"><p>It stays on your Record at what it earned.</p></div></details>
-      <details class="fold" data-q="need"><summary>What do you need from me?</summary>
-        <div class="fold-body"><p>Your invoice export, with the customer, the date, the product and the amount on each line. Your bank's CSV reads too.</p></div></details>
-      <details class="fold" data-q="access"><summary>Can you touch my bank account?</summary>
-        <div class="fold-body"><p>We read only the files you send. Every move is yours to make. <a href="/your-data">What we can see, and what we can't</a>.</p></div></details>
+<!-- build:how-faq -->
+      <details class="fold" data-q="software"><summary>Do I change my accounting software?</summary>
+        <div class="fold-body"><p>No. Hubris reads the invoice export it already makes, from QuickBooks, Xero, NetSuite, Sage or a spreadsheet, and never changes your books. <a href="/your-data">What we can see, and what we can&#39;t</a>.</p></div></details>
+      <details class="fold" data-q="customers"><summary>What do my customers see?</summary>
+        <div class="fold-body"><p>Their own ordering page: your name at the top, their usual items at their own prices, and one button to repeat their last order. No app and no login, and only once you send them their link.</p></div></details>
+      <details class="fold" data-q="texts"><summary>What if a customer still texts or calls?</summary>
+        <div class="fold-body"><p>Paste the text, or what the voicemail said, on Today. Hubris types up the order at that customer&#39;s prices and writes your reply, for you to send from your own phone.</p></div></details>
+      <details class="fold" data-q="yes"><summary>Does anything go out without me?</summary>
+        <div class="fold-body"><p>Every move shows on Today first, with the note it sends in your name. Anything outside the rules you set waits for your yes; the rest waits a day, so you can stop it.</p></div></details>
+      <details class="fold" data-q="cost" open><summary>What does it cost, and what if it doesn&#39;t work?</summary>
+        <div class="fold-body"><p>$1,000 when you sign. If the moves of our first 30 days don&#39;t prove $1,000 on your own numbers, the $1,000 comes back in full, automatically, by day 75. Once $1,000 is proven, it&#39;s $1,000 a month from that day. <a href="/terms#card-plan">The terms</a>.</p></div></details>
       <details class="fold" data-q="cancel"><summary>How do I cancel?</summary>
-        <div class="fold-body"><p>Online, from the link in your welcome email. Your Record is yours to export, free.</p></div></details>
+        <div class="fold-body"><p>Online, under Your plan in your app, in two clicks. Cancel before $1,000 is proven and your $1,000 comes back within a day.</p></div></details>
+    <!-- /build:how-faq -->
     </div>
   </div>
 </section>
@@ -337,9 +350,10 @@
 <!-- build:how-close -->
 <div class="closecard" data-v-play>
   <span class="gtile gtile-line gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span>
-  <h2>See which one <span class="chip-money wipe" data-v-play>paid.</span></h2>
-  <div class="cta"><a class="btn btn-lg" href="/start" data-cta="how">See my numbers <span class="arrow" aria-hidden="true">→</span></a></div>
-  <p class="cta-note"><span data-fill="offer_fee">$1,000</span> a month. <span data-fill="charge_line">$1,000 today. Back in full if our first 30 days don&#39;t prove $1,000 on your own numbers. Cancel online.</span></p>
+  <h2>See what Hubris would build from your invoices.</h2>
+  <p class="cc-sub">Drop in your invoice export and see which accounts are slipping, in your browser. No charge.</p>
+  <div class="cta"><a class="btn btn-lg" href="/start" data-cta="how">See my numbers <span class="arrow" aria-hidden="true">→</span></a><a class="btn-ghost" href="/book">Book a Meet</a></div>
+  <p class="cta-note">If our first 30 days don&#39;t make you $1,000, you get your $1,000 back.</p>
 </div><!-- /build:how-close -->
   </div>
 </section>
