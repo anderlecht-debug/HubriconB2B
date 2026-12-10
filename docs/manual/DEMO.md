@@ -295,7 +295,11 @@ phone).
 
 ![Screen 8: their morning, once it runs](../review/demo-08-morning.png)
 
-This is the dream outcome, in their names. Each line arrives on its own. Say: *"So here's what
+This is the dream outcome, in their names: on the left, "Rosa, here's your morning." and "You check one screen with
+your coffee. Hubris did the rest."; on the right, a picture of their Today screen, each line under
+its kind and each arriving on its own: the sample's last order, its account and total, "typed and priced", with its first lines (Ready to
+pick); "Acme Foods had gone quiet. Hubris sent them your note.", with the note's subject (Read the note); the account on this year's
+prices, with the gap from the find (See the invoice); and the hours they get back (See the orders it typed). Say: *"So here's what
 you're buying, Rosa: a morning like this one. Orders came in overnight and nobody typed them. Acme
 Foods heard from you. You check one screen with your coffee, and Hubris did the rest."* Then let
 them read it.
@@ -304,17 +308,23 @@ them read it.
 
 ![Screen 9: everything it builds, for $1,000 a month](../review/demo-09-price.png)
 
-The five things it builds, and their numbers against the price: what one good account is worth to them a
-month (from what they said one is worth a year) beside **$1,000 a month** for all five. Say: *"All of it is $1,000
+The headline sets their figure against the price: "All five, for less than one good account pays you." (only when
+what they said one is worth, by the month, is more than $1,000; otherwise "Everything Hubris builds, for one price.").
+Under it, the five things it builds, and the price card: **$1,000 a month** for all five, the money back with "Cancel
+online.", then "You said one good account pays you" (their figure, by the month) above "Hubricon costs $1,000 a month", and what
+one good account leaves over the price, by the month (only when theirs is the larger). On a phone the five come
+first, then the price. Say: *"All of it is $1,000
 a month."* Then stop talking.
 
 ### 10. The money back
 
 ![Screen 10: the promise, and when each part happens](../review/demo-10-guarantee.png)
 
-The promise in the band, and the four stops under it: today; days 1 to 30, when notes, offers and
-new prices go out, each written down first; the 30 days after each, when each is checked on their invoices; and
-by day 75, when anything short of $1,000 comes back in full, automatically. Say: *"If our first 30 days
+The promise in a box on the left, and four stops down its right (under it on a phone): today; days 1 to 30, when
+notes, offers and new prices go out, each written down first; days 31 to 60, when each is checked on their
+invoices, 30 days after it went out; and by day 75 at the latest, the answer: did the first 30 days make $1,000? Then the two ways
+it ends, side by side (across the screen, under both, on a wide one): yes, they did, $1,000 a month from the day it's proven, never before day 30; if they didn't,
+their $1,000 back in full, automatically, and nothing more is charged until $1,000 is proven. Say: *"If our first 30 days
 don't make you $1,000, you get your $1,000 back. Automatically. You don't have to ask. Leave
 any time, and take everything with you."*
 
@@ -322,17 +332,26 @@ any time, and take everything with you."*
 
 ![Screen 11: one line](../review/demo-11-waiting.png)
 
-What a good account that sits quiet costs them a week, from what they said one is worth, beside $1,000 a month;
-then what they told you (the account worth, and the last one they lost). Say, from what they told you:
+What a good account that sits quiet costs them a week, from what they said one is worth; under it, what they told you
+in a card (the account worth, with the sums done: by the month and by the week; and the last one they lost); then two
+bars to one scale, one quiet account a month in blue, drawn in weekly blocks ("Each block is about $346: a week of one quiet account."), and Hubricon's
+$1,000 a month in grey blocks of the same size, and, when theirs is the
+longer, "One quiet account costs you more than Hubricon does."; then the line, in plain words. Say, from what they told you:
 *"Every week without Hubricon, Maria will spend three hours a day typing orders, and the accounts going quiet
 stay quiet."* Say it and let it sit.
 
 ### 12. The close
 
-![Screen 12: Welcome, their business, and the three steps](../review/demo-12-setup.png)
+![Screen 12: Welcome, their business, and the two steps](../review/demo-12-setup.png)
 
-"Welcome, Trinity Produce Co.", the three steps of setup, and their setup screen beside it, drawn at
-desktop size and scaled into its window. Say: *"Let's
+"Welcome, Trinity Produce Co.", "Your ordering page is ready the first time you sign in.", then a box with what
+they said a good account is worth over the button to press on the link
+you texted, and the terms under it in three short lines: $1,000 today; if our first 30 days don't make
+them that, all of it back, automatically, by day 75; once they do, $1,000 a month from that day, never before day 30. Beside it, "WHAT HAPPENS AFTER YOU PRESS": "Only your invoices are needed. We
+do it together, on this call.", then two numbered steps: your invoices, on this call; and your ordering pages, one for every
+customer, with a picture of one (the sample's own last order, labelled "An invented example"). The bank, the bills
+and the rules come up in setup itself, not here.
+Say: *"Let's
 set it up now. It takes about two minutes, on this call."* Then walk them through section 5.
 
 ---

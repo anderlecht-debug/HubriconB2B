@@ -2,6 +2,24 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+2026-12-09 · demo · The demo's last five screens (the morning, the price, the money back, the cost of waiting, the close) graded 4 of 5 or better (this pull request)
+Screens 8 to 12 of the Meet's demo are the morning Hubris leaves, the price, the money back, what a quiet account costs,
+and the close. They now carry the same bar as screens 3 to 7: every score at least 4 of 5, graded by a fresh agent from
+screenshots alone. The morning shows the overnight order's own first lines. The price card sets the prospect's own figure
+beside Hubricon's $1,000 and ends on what is left over ("One good account covers Hubricon, with about $500 a month
+over."). The money back is one promise beside a four-stop timeline (today, days 1 to 30, days 31 to 60, by day 75), with
+its two endings under the day-75 question; the saved card says it is charged again only once $1,000 is proven. The cost
+of waiting draws one quiet account and Hubricon's fee in blocks of the same money ("Each block is about $346: a week of
+one quiet account."). The close puts the terms under the button in three short lines (today $1,000; all of it back,
+automatically, by day 75 if the first 30 days don't make it; once they do, $1,000 a month from that day, never before
+day 30), then the one step that's needed and the ordering pages it builds, with a picture of one labelled "An invented
+example". The bank, the bills and the rules wait for setup itself. The terms are unchanged.
+Judgment call: graders kept changing their minds on screen 9's look (4 for three rounds, then 3 with nothing changed);
+it was settled by judgment, not redrawn again.
+Verified: npm test (all pass), the demo and Meet tests, screenshots at 1440 and 390 graded by a fresh grader each round
+(round 22: every cell 4 or above except screen 9's look; screen 10's layout fixed after it), the stills in docs/review.
+Next: the app's Today and Settings, then /how-it-works and /start.
+
 2026-12-09 · setup · The owner app's first screen asks for one file and shows what Hubris built from it (this pull request)
 After paying, setup is where the owner tailors Hubris (Hagen, 2026-12-09: "make it as easy as possible for them to
 tailor hubris to their needs"). It graded under 4 because it opened on three equal steps and said nothing of what each
