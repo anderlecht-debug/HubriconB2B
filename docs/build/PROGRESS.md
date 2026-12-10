@@ -2,6 +2,68 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-09: /how-it-works tells a distributor's story (ui/hiw-path)
+
+A $50M distributor said the site "doesn't even make sense", and /how-it-works, in the nav of every page, still told the referee's story to an A/C shop. It is rebuilt for a wholesale distributor or a maker selling to businesses. The wording is by best judgment on Hagen's 2026-12-09 "do the pages that matter", and his to reverse.
+
+- **The hero.** "Your invoices in. Your ordering system out." What Hubris does in two sentences, "See my numbers →" with "Book a Meet" beside it, the promise under them, and Henderson Supply's ordering page on a phone, labelled "An invented example".
+- **Three steps.** On the call: send your invoice export. The same day: Hubris builds your system. Every morning: you decide. Each says only what the code does.
+- **The Record.** Each move is written down with what Hubris expects from it before it goes out, then checked on the owner's own numbers over the 30 days after; the first 30 days' moves decide the money back. Shown on three of Henderson's own moves from `assets/demo-henderson.json`, labelled, none saying what it made.
+- **The grades.** The three kinds Hubris's moves are sealed with (direct, price realised, attributable, by the Scorecard's names), in place of the referee's four. A test holds the list to the finds' own grades.
+- **Who it is for, six questions, the close.** "Reads every call before it reaches you" is gone; the founder "sets it up with you, on the call". The questions are a distributor owner's (accounting software, what customers see, texts and calls, what goes out without them, cost and money back, cancelling), every figure `data/offer.json`'s. The close is "See what Hubris would build from your invoices."
+- **Gone from this page.** The layer stack, the A/C shop's Record, the check as a terminal (/verify stays in the Trust menu) and "See which one paid." The old page and its build code are in `archive/`.
+
+- **After the first fresh grader** (desktop 4, 4, 4, 4 and Converts 3; phone 3s): the hero says what the button does ("Drop in your invoice export and see which accounts are slipping, in your browser. No charge.") over the promise; the Record ends on its own "See my numbers →"; the grades are headed "Every dollar we count, you can find in your own books." with the rules as short sentences; the founder card has its own label, "Who you work with"; the cost question is open by default; on a phone the section headings sit left. The grader's header changes reach every page and stay out of this PR.
+
+Verified: `npm test` passes. The page was rendered on desktop and phone and checked.
+
+Next: /start.
+
+## 2026-12-09: Settings puts what needs the owner first (ui/app-settings)
+
+On Hagen's "make it as easy as possible for them to tailor hubris to their needs", fresh screenshot graders scored the app's Settings screen three times, on desktop and phone. Settings was redrawn between rounds. All of it is by best judgment and Hagen's to reverse.
+
+- **NEEDS YOU comes first.** Each row has what it changes and its button. A stale or unreadable file shows "Last file 12 days ago, 7,195 lines. Until the new one is in, Hubris works from that one." with Send the new file. A tool still charging shows "$499 a month on your bank statement. Hubris could do it instead." with Save $499 a month. That button is the old "Take this over", with the same two sentences and yes opened in place. A missing postal address has "Add it", which jumps to its field.
+- **The source plates say status only.** On desktop they are two columns of one-line rows; on a phone the label sits over its value. Dashed means "add" and nothing else.
+- **Rules sit beside the plan,** with Alerts and ChatGPT or Claude below; on a phone they are one column. The ChatGPT or Claude card says when it was connected. Cancel is a quiet link under Update card and Pause, and it is always there.
+- **Plain words.** The alerts sentence no longer says "rosette", its text is darker, and the Home Screen tip is a link.
+- **Budget kept.** The stylesheet stays inside /start's byte budget: rules that repeated the base ones were cut, and the budget was not raised.
+
+Scores:
+- Round 2: phone at 4 on every score but Converts (3); desktop at 3 on Layout and Converts.
+- Round 3: it marked the phone down on Layout, Polish and Phone with no phone change between rounds. The cheap, clearly better fixes from it are in.
+
+Kept by judgment:
+- The short blue mark on the current tab is in SPEC section 10 ("a short blue rule").
+- Pause for a month stays a button. It is a term of the plan.
+- The plates still list every source, including the ones in NEEDS YOU, because they are the whole list.
+
+Verified: `npm test` passes (1,196). The demo's sample screens are regenerated, and every `docs/review/owner-*.png` still is re-rendered.
+
+Next: /how-it-works, then /start.
+
+## 2026-12-09: Today, the app's first screen, redrawn for the first open and the phone (ui/app-today)
+
+On Hagen's "make it as easy as possible for them to tailor hubris to their needs", fresh screenshot graders scored the app's Today screen five times: desktop and phone, the first open and a normal morning. The screen was redrawn between rounds. All of it is by best judgment and Hagen's to reverse.
+
+- **The first open makes one ask.** The top line is "First, turn on your ordering page below."
+- **The card leads with the outcome.** The ordering-page card is the screen's one big card. Its headline is "Your customers order in two taps, not a phone call.", with the sample buyer's phone beside it and a full-width button. Under the button: "Nothing goes to anyone until you send a link." and what comes next. The moves under it are headed "THEN, WAITING FOR YOUR YES" and numbered ("1 of 5").
+- **The range says whose it is.** Each move says "Hubris expects $1,695 to $3,390…", because the note under it speaks in the owner's name. The demo already said it that way, so its rewrite is gone.
+- **Desktop uses the full width.** Each move puts its note beside it, and the paste panel puts its example beside the box. The link list stays at 46rem.
+- **Phone.** The sample page is drawn at four-fifths size. Every Yes, No and Send button and the tree's controls are at least 44px. Long account names stay on one line, so the buttons line up. The tree's turned-off controls are dashed and readable.
+- **The tree has a heading,** "Your customers".
+
+Scores: round 4 had every desktop cell at 4 and four phone cells at 3. Those phone cells are fixed above. Round 5 then marked Converts 3 everywhere, with a different list of reasons. Those are fixed where they were cheap and clearly better (the outcome headline, one ask, the promise under the button, "Hubris expects").
+
+Settled by judgment rather than another round:
+- Graders asked to rename Yes, drop the Ask bar and recolour the pulse. The founder fixed all three, so they stayed.
+- Round 4 asked for long names to truncate and round 5 asked for them to wrap. They truncate, with the full name on hover.
+- The tree keeps its own phone drawing, with names at 13px on screen. Spacing its labels on a phone is a separate job.
+
+Verified: `npm test` passes (1,196). Every `docs/review/owner-*.png` still is re-rendered, with two new ones: `owner-desktop-live-whole.png` and `owner-phone-live-whole.png`.
+
+Next: Settings (the Wiring), then /how-it-works and /start.
+
 2026-12-09 · demo · The demo's last five screens (the morning, the price, the money back, the cost of waiting, the close) graded 4 of 5 or better (this pull request)
 Screens 8 to 12 of the Meet's demo are the morning Hubris leaves, the price, the money back, what a quiet account costs,
 and the close. They now carry the same bar as screens 3 to 7: every score at least 4 of 5, graded by a fresh agent from
