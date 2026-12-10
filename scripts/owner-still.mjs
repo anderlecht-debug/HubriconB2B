@@ -136,7 +136,10 @@ export async function hendersonViews() {
 export const SHOTS = [
   ...["live", "quiet", "loading", "broken", "stale", "empty"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),
   { name: "phone-live", state: "live", width: 390, height: 1000, phone: true },
-  { name: "desktop-ready", state: "ready", width: 1440, height: 2350 },
+  // the whole of Today on a normal morning, for a grade of everything under the first screen
+  { name: "desktop-live-whole", state: "live", width: 1440, height: 2600 },
+  { name: "phone-live-whole", state: "live", width: 390, height: 4600, phone: true },
+  { name: "desktop-ready", state: "ready", width: 1440, height: 2200 },
   { name: "phone-ready", state: "ready", width: 390, height: 3350, phone: true },
   { name: "desktop-paste", state: "live", width: 1440, height: 3600, paste: PASTED },
   { name: "phone-paste", state: "live", width: 390, height: 5200, phone: true, paste: PASTED },

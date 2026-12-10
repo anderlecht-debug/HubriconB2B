@@ -2,6 +2,28 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-09: Today, the app's first screen, redrawn for the first open and the phone (ui/app-today)
+
+On Hagen's "make it as easy as possible for them to tailor hubris to their needs", fresh screenshot graders scored the app's Today screen five times: desktop and phone, the first open and a normal morning. The screen was redrawn between rounds. All of it is by best judgment and Hagen's to reverse.
+
+- **The first open makes one ask.** The top line is "First, turn on your ordering page below."
+- **The card leads with the outcome.** The ordering-page card is the screen's one big card. Its headline is "Your customers order in two taps, not a phone call.", with the sample buyer's phone beside it and a full-width button. Under the button: "Nothing goes to anyone until you send a link." and what comes next. The moves under it are headed "THEN, WAITING FOR YOUR YES" and numbered ("1 of 5").
+- **The range says whose it is.** Each move says "Hubris expects $1,695 to $3,390…", because the note under it speaks in the owner's name. The demo already said it that way, so its rewrite is gone.
+- **Desktop uses the full width.** Each move puts its note beside it, and the paste panel puts its example beside the box. The link list stays at 46rem.
+- **Phone.** The sample page is drawn at four-fifths size. Every Yes, No and Send button and the tree's controls are at least 44px. Long account names stay on one line, so the buttons line up. The tree's turned-off controls are dashed and readable.
+- **The tree has a heading,** "Your customers".
+
+Scores: round 4 had every desktop cell at 4 and four phone cells at 3. Those phone cells are fixed above. Round 5 then marked Converts 3 everywhere, with a different list of reasons. Those are fixed where they were cheap and clearly better (the outcome headline, one ask, the promise under the button, "Hubris expects").
+
+Settled by judgment rather than another round:
+- Graders asked to rename Yes, drop the Ask bar and recolour the pulse. The founder fixed all three, so they stayed.
+- Round 4 asked for long names to truncate and round 5 asked for them to wrap. They truncate, with the full name on hover.
+- The tree keeps its own phone drawing, with names at 13px on screen. Spacing its labels on a phone is a separate job.
+
+Verified: `npm test` passes (1,196). Every `docs/review/owner-*.png` still is re-rendered, with two new ones: `owner-desktop-live-whole.png` and `owner-phone-live-whole.png`.
+
+Next: Settings (the Wiring), then /how-it-works and /start.
+
 2026-12-09 · demo · The demo's last five screens (the morning, the price, the money back, the cost of waiting, the close) graded 4 of 5 or better (this pull request)
 Screens 8 to 12 of the Meet's demo are the morning Hubris leaves, the price, the money back, what a quiet account costs,
 and the close. They now carry the same bar as screens 3 to 7: every score at least 4 of 5, graded by a fresh agent from
