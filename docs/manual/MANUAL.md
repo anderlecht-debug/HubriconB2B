@@ -256,7 +256,7 @@ threshold is a term in the code.
 | Forgotten rebate | A quarter's purchases passed a supplier's tier and no credit came within 60 days | The owner claims it. Hubris writes to no one |
 | Supplier price creep | A unit cost up 3% or more in the last 90 days and held | The owner asks the supplier. Hubris writes to no one |
 | Cost to serve | Six months of margin, less deliveries and the cost of waiting to be paid, is below zero | Review the minimum, the fee or the price |
-| A tool | A listed tool is charging on the bank statement | "Take this over", then the owner cancels it |
+| A tool | A listed tool is charging on the bank statement | "Save $499 a month" (its own monthly cost), then the owner cancels it |
 
 A find with its inputs missing stays silent. No cost file means no cost-based finds, and
 nothing is guessed.
@@ -930,7 +930,7 @@ What the plan expects (target, not measured):
 
 - Watch their tree in the Forest. A root that goes stale means they have stopped sending
   files. Call them.
-- "Take this over" on a tool is a request to you. You follow it up by hand; nothing is
+- "Save $499 a month" (Take this over) on a tool is a request to you. You follow it up by hand; nothing is
   cancelled for the owner.
 - Read their feed weekly. If their calls are missing, you want to know before they do.
 - Get their buyers onto the ordering page. Every buyer who orders through it is a reason the

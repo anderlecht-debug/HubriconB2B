@@ -940,7 +940,7 @@ Settings, reached by scrolling down past the roots. Each root is a connection sh
 **What The Wiring looks like.** The view is below ground. The ground line runs across the top of the screen with the base of the trunk just showing above it, and the roots spread downward through engraved earth.
 
 - **Each root ends in a small plate:** the source's name in the monospace, its state in one plain sentence, and when it last brought anything in. "INVOICE EXPORT. Live. Last file yesterday, 4,812 lines." A stale root's lines are drawn thin and broken. A broken root is drawn snapped, with one button, "Fix this".
-- **A grey root carries its tool's name and monthly cost** and one button, "Take this over", which explains in two sentences what Hubricon would replace and what the owner would cancel.
+- **A grey root carries its tool's name and monthly cost** and one button, "Take this over", which explains in two sentences what Hubricon would replace and what the owner would cancel. Since 2026-12-09 (by best judgment on Hagen's "make it as easy as possible for them to tailor hubris to their needs", his to reverse) the button names what it saves ("Save $499 a month") and sits in Settings' NEEDS YOU, with a stale or broken file and a missing postal address; the plates under the roots say status only.
 - **"Add a source"** is a faint dotted root with a plus at its tip.
 - **Under the roots, three plain panels on the lifted white sheet:**
   - "YOUR RULES": the four house rules, each a sentence with its number editable in place, saved the moment it changes. "Never raise a price more than 5% without asking me."
