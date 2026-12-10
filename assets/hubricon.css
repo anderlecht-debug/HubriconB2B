@@ -2734,23 +2734,34 @@ a.ow-yes { text-decoration: none; }
 /* The Wiring (section 10.7, task 7f): below ground, a plate at each root's end, then the lifted sheet. */
 .ow-wiring { max-width: var(--wide); margin: 0 auto; display: grid; gap: var(--s-4); }
 .wr-ground { margin: 0; }
+.wr-needs { padding: var(--s-4); background: var(--paper); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); box-shadow: var(--shadow-card); }
+.wr-needs ul { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; }
+.wr-needs li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4); padding-block: var(--s-3); border-top: var(--line-hair) solid var(--rule); }
+.wr-needs li p { margin: 0; flex: 1 1 22rem; color: var(--ink-2); }
+.wr-needs label { cursor: pointer; }
+.wr-take { display: grid; gap: var(--s-2); justify-items: end; }
+.wr-take .wr-why { max-width: 34rem; justify-items: start; }
+.ow-wiring .ow-panel .ow-note { color: var(--ink-2); }
+.ow-wiring .ow-install summary { list-style: none; text-decoration: underline; text-underline-offset: 3px; }
+.ow-wiring .ow-install summary::-webkit-details-marker { display: none; }
+.ow-wiring > .ow-said:empty { display: none; }
+[data-plan-cancel] { padding-left: 0; }
 .wr-ground svg { display: block; width: 100%; height: auto; }
-.wr-plates { list-style: none; margin: calc(-1 * var(--s-2)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--s-3); }
-.wr-plate { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-3); border: var(--line-hair) solid var(--ink); border-radius: var(--radius); background: var(--paper); min-width: 0; }
+.wr-plates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-3); }
+.wr-plate { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s-3); padding: var(--s-2) var(--s-3); border: var(--line-hair) solid var(--ink); border-radius: var(--radius); background: var(--paper); min-width: 0; }
 .wr-plate[data-health="grey"] { border-color: var(--ink-4); }
-.wr-plate[data-health="stale"], .wr-plate[data-health="broken"] { border-style: dashed; }
 .wr-plate.is-add { border: var(--line-hair) dashed var(--ink-4); }
-.wr-name { margin: 0; font: 11px / 1.3 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink); overflow-wrap: anywhere; }
-.wr-said { margin: 0; font-size: var(--t-14); color: var(--ink-2); }
-.wr-act { justify-self: start; }
+.wr-name { flex: 0 0 8.5rem; margin: 0; font: 11px / 1.3 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink); overflow-wrap: anywhere; }
+.wr-said { flex: 1 1 10rem; margin: 0; font-size: var(--t-14); color: var(--ink-2); }
 .wr-why[hidden] { display: none; }
 .wr-why { display: grid; gap: var(--s-2); font-size: var(--t-14); }
 .wr-why p { margin: 0; }
 .wr-add { display: inline-flex; min-height: 40px; align-items: center; cursor: pointer; font-weight: 600; color: var(--ink); }
-.wr-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-5); align-items: start; margin-top: var(--s-4); }
+.wr-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); align-items: start; margin-top: var(--s-2); }
+.wr-rules { grid-column: 1 / -1; }
+@media (min-width: 1000px) { .wr-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wr-rules, .mcp-panel { grid-column: span 2; } }
 .wr-next { margin: 0; color: var(--ink); }
 .wr-exit[hidden] { display: none; }
-.wr-side { display: grid; gap: var(--s-5); align-content: start; min-width: 0; }
 .ow-panel[data-alerts][hidden] { display: none; }
 .ow-panel[data-alerts] { display: grid; gap: var(--s-2); justify-items: start; }
 .ow-install { font-size: var(--t-14); color: var(--ink-2); max-width: 46ch; }
@@ -2760,7 +2771,9 @@ a.ow-yes { text-decoration: none; }
 .wr-exit { display: grid; gap: var(--s-2); }
 .wr-exit textarea { font: inherit; padding: var(--s-2); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); background: var(--paper); color: var(--ink); }
 @media (max-width: 760px) {
-  .wr-plates { grid-template-columns: 1fr; margin-top: 0; }
+  .wr-plates { grid-template-columns: 1fr; }
+  .wr-name { flex-basis: 100%; }
+  .wr-take { justify-items: start; }
   .wr-panels { grid-template-columns: 1fr; }
 }
 

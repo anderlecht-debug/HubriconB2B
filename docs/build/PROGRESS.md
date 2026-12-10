@@ -2,6 +2,29 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-09: Settings puts what needs the owner first (ui/app-settings)
+
+On Hagen's "make it as easy as possible for them to tailor hubris to their needs", fresh screenshot graders scored the app's Settings screen three times, on desktop and phone. Settings was redrawn between rounds. All of it is by best judgment and Hagen's to reverse.
+
+- **NEEDS YOU comes first.** Each row has what it changes and its button. A stale or unreadable file shows "Last file 12 days ago, 7,195 lines. Until the new one is in, Hubris works from that one." with Send the new file. A tool still charging shows "$499 a month on your bank statement. Hubris could do it instead." with Save $499 a month. That button is the old "Take this over", with the same two sentences and yes opened in place. A missing postal address has "Add it", which jumps to its field.
+- **The source plates say status only.** On desktop they are two columns of one-line rows; on a phone the label sits over its value. Dashed means "add" and nothing else.
+- **Rules sit beside the plan,** with Alerts and ChatGPT or Claude below; on a phone they are one column. The ChatGPT or Claude card says when it was connected. Cancel is a quiet link under Update card and Pause, and it is always there.
+- **Plain words.** The alerts sentence no longer says "rosette", its text is darker, and the Home Screen tip is a link.
+- **Budget kept.** The stylesheet stays inside /start's byte budget: rules that repeated the base ones were cut, and the budget was not raised.
+
+Scores:
+- Round 2: phone at 4 on every score but Converts (3); desktop at 3 on Layout and Converts.
+- Round 3: it marked the phone down on Layout, Polish and Phone with no phone change between rounds. The cheap, clearly better fixes from it are in.
+
+Kept by judgment:
+- The short blue mark on the current tab is in SPEC section 10 ("a short blue rule").
+- Pause for a month stays a button. It is a term of the plan.
+- The plates still list every source, including the ones in NEEDS YOU, because they are the whole list.
+
+Verified: `npm test` passes (1,196). The demo's sample screens are regenerated, and every `docs/review/owner-*.png` still is re-rendered.
+
+Next: /how-it-works, then /start.
+
 ## 2026-12-09: Today, the app's first screen, redrawn for the first open and the phone (ui/app-today)
 
 On Hagen's "make it as easy as possible for them to tailor hubris to their needs", fresh screenshot graders scored the app's Today screen five times: desktop and phone, the first open and a normal morning. The screen was redrawn between rounds. All of it is by best judgment and Hagen's to reverse.
