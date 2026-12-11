@@ -816,7 +816,8 @@ test("the terms are beside the pay button, before any card", () => {
 });
 
 test("what goes out on repeat: the recurring charges a call can act on plus card fees, × 12, from the file", () => {
-  const july = { today: new Date("2026-07-05T12:00:00Z") };
+  // the visitor's own today: noon on 5 July wherever the browser is (a UTC instant is 6 July east of UTC+12)
+  const july = { today: new Date(2026, 6, 5, 12) };
   for (const f of BANKS) {
     const got = start.readExport(f, bankFile(f));
     const a = bank.analyseStatement(got.parsed);
@@ -835,7 +836,7 @@ test("what goes out on repeat: the recurring charges a call can act on plus card
   assert.deepEqual(chase.upcoming[0], { payee: "Lone Star Fleet Ins", date: "2026-07-05", cents: 66800, every: "every month", rose: true });
   // a month's charge on the 31st steps to the last day of a shorter month
   const late = start.repeatModel({ recurring: [{ payee: "X", cadence: "monthly", every: "every month", lastDate: "2026-01-31",
-    lastCents: 100, perMonthCents: 100, lines: [2] }], cardFees: { perMonthCents: 0 } }, { today: new Date("2026-02-01T00:00:00Z") });
+    lastCents: 100, perMonthCents: 100, lines: [2] }], cardFees: { perMonthCents: 0 } }, { today: new Date(2026, 1, 1, 12) });
   assert.equal(late.upcoming[0].date, "2026-02-28");
 });
 

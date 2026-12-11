@@ -1,11 +1,15 @@
 #!/bin/sh
 # The local gate: git runs this before every `git push`, and a failing test stops the push.
 #
-#   every push        the Node tests (under a second)
-#   a push to main    the engine tests as well (about 2 minutes). Pushing main deploys production.
+#   every push        the tests of both suites that read what the branch changed (`npm run t`,
+#                     scripts/fast/t.mjs): seconds for a small change, everything once on a new clone
+#   a push to main    every Node test and every engine test (about 40 s and 50 s). Pushing main deploys production.
+#
+# Until 2026-12-11 a branch push ran only the Node tests, so a site change that broke an engine test
+# (portal.html, 2026-12-04) or made an engine golden file stale (2026-12-05) reached CI before anyone saw it.
 #
 # Turn it on once per clone:   npm ci && npm run hooks
-# Run the same checks by hand: npm test, or npm run check for both suites.
+# Run the same checks by hand: npm run t, or npm run check for every test of both suites.
 #
 # It tests the files as they are on disk, not the commits being pushed, so commit first.
 # CI (.github/workflows/ci.yml) runs both suites on the pushed commits either way; this hook
@@ -40,7 +44,9 @@ run() {
   fi
 }
 
-run "Node tests" npm test
 if [ "$to_main" = 1 ]; then
-  run "engine tests, about 2 minutes (this push goes to main)" npm run test:engine
+  run "Node tests (this push goes to main)" npm test
+  run "engine tests, about a minute (this push goes to main)" npm run test:engine
+else
+  run "the tests that read what changed, both suites" node scripts/fast/t.mjs
 fi
