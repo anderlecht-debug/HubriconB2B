@@ -64,7 +64,7 @@ page", of the site: "Just name the offer, name what you do, book a demo, somethi
 is for: "There's makers too ... We need to make it evergreen. Serves both people." (`docs/build/SPEC.md` section 0.9):
 the ordering page has a blue head, blue buttons and a picture on every item, drawn from the pack words in the item's own
 name; a hero is who it is for, the headline, the promise and the two buttons; and the hero's phone shows the ordering
-page in four trades, two of them makers.
+page in the visitor's own trade, picked from all of them, distributors and makers apart, and can be tried.
 
 The same day again, of the type: "I would like the typography to be fixed. It's just so Claude looking ... I want it
 to look like a human did it end to end on their own." (`BRAND.md`, "One family, two widths"): every page is set in
@@ -98,7 +98,7 @@ letterspaced, and there is no serif and no mono face. The owner app, the demo an
   `proven_to_charge_usd`, `money_back_days` and `monthly_fee_usd`), one main button "See my numbers
   →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
   third-party calendar), and nothing else in the hero but "For distributors and makers" over the
-  headline and the ordering page on a phone in four trades (since 2026-12-11), "Your morning, once it's built." (Hubris as an engineer deployed inside
+  headline and the ordering page on a phone in every trade, the visitor's picked over it (since 2026-12-11), "Your morning, once it's built." (Hubris as an engineer deployed inside
   the business, and the morning it leaves, on Henderson's sample), "After you say yes." (three steps,
   the button and the price line, since 2026-12-08), a live sample tree of Henderson
   Supply labelled "An invented example"

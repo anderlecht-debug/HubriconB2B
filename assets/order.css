@@ -108,7 +108,7 @@
 /* The stage (v5): the blue the phone stands on, the rosette behind it */
 .home-phone { position: relative; isolation: isolate; overflow: hidden; justify-self: center; gap: var(--s-4); margin: 0; padding: var(--s-5) var(--s-7); border-radius: 22px; background: var(--blue); }
 .home-phone .dm-phone-body { width: 340px; zoom: 0.92; }
-.home-phone .or-suggest-p { display: none; }
+.home-phone .or-suggest { display: none; }  /* the hero shows the order and where it lands; the demo keeps the suggestion */
 /* the top of the page, whole: the last order, its total, Repeat last order and the one suggestion; the screen ends there */
 .home-phone .dm-phone-screen { height: auto; }
 .home-phone :is(.or-foot, .or-usuals, .or-book) { display: none; }
@@ -123,6 +123,23 @@
 .home-phone .dm-phone-screen { display: grid; }
 .home-phone .or { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0s 0.35s; }
 .home-phone .or.is-on { opacity: 1; visibility: visible; transition-delay: 0s; }
-.hp-trades { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-1); }
-.hp-trade { min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--on-blue-rule); border-radius: 18px; background: none; color: var(--paper-3); font: var(--strong) var(--t-14) / 1 var(--font); cursor: pointer; }
-.hp-trade[aria-pressed="true"] { background: var(--paper-3); border-color: var(--paper-3); color: var(--blue); }
+.hp-pick { display: flex; align-items: center; gap: var(--s-3); white-space: nowrap; color: var(--paper-3); font: var(--strong) var(--t-16) / 1 var(--font); }
+.hp-pick select { appearance: none; -webkit-appearance: none; min-height: 44px; max-width: 250px; padding: 0 40px 0 var(--s-4); border: 0; border-radius: 22px; color: var(--blue); font: inherit; text-overflow: ellipsis; cursor: pointer;
+  background: var(--paper-3) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230b5fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m4 6 4 4 4-4'/></svg>") no-repeat right 14px center / 16px; }
+/* the phone can be tried (assets/site.js): its cue shows only once the script is there to answer the tap */
+.home-phone .hp-try { display: none; font-weight: var(--strong); }
+.home-phone.is-live .hp-try { display: block; }
+.home-phone.is-live .or-go[data-repeat], .home-phone.is-live .or-go[data-confirm] { cursor: pointer; }
+.home-phone .or-review .or-back, .home-phone .or-done { text-align: center; }
+/* the order as it lands on the owner's side, off the phone's lower edge */
+.hp-in { position: relative; z-index: 1; justify-self: end; width: 272px; margin: -64px -28px 0 0; padding: var(--s-3) var(--s-4); border-radius: var(--radius-l); background: var(--paper-3); box-shadow: var(--shadow-float); color: var(--ink); text-align: left; }
+.hp-in p { margin: 0; }
+.hp-in-k { font-size: var(--t-12); color: var(--ink-2); }
+.hp-in-h { display: flex; justify-content: space-between; gap: var(--s-3); margin-top: 2px !important; font-weight: var(--strong); font-size: var(--t-16); }
+.hp-in-h b { color: var(--blue); }
+.hp-in-n { font-size: var(--t-14); color: var(--ink-2); }
+.hp-in.is-new { animation: hp-in 0.6s ease; }
+@keyframes hp-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 560px) { .hp-in { justify-self: center; width: 280px; margin: -56px 0 0; } }
+@media (prefers-reduced-motion: reduce) { .hp-in.is-new { animation: none; } }
+.hp-pick select:focus-visible { outline: 2px solid var(--paper-3); outline-offset: 3px; }

@@ -86,20 +86,40 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   assert.match(after, /data-fill="charge_line"/, "the price line every close carries");
   // the hero since 2026-12-11 (the founder: "Just name the offer, name what you do, book a demo, something just sweet
   // and simple"): who it is for, the headline, the promise and the two buttons, and not a sentence more; and it is for a
-  // maker as much as a distributor ("Serves both people."), so the phone beside it shows the ordering page in four
-  // trades, Henderson's first and drawn without a script, each an invented example of the page the code draws
+  // maker as much as a distributor ("Serves both people."), so the phone beside it shows the ordering page, and since
+  // the same day ("the food, the metals, chemicals in one spot when there's obviously more than that") a visitor picks
+  // their own trade from every trade a sample exists for, distributors and makers apart; Henderson's is drawn first and
+  // stands without a script, each an invented example of the page the code draws
   const copy = top.slice(top.indexOf('<div class="home-copy">'), top.indexOf("<figure"));
   assert.match(copy, /^<div class="home-copy">\s*<span class="label">For distributors and makers<\/span>\s*<h1 /);
   assert.equal((copy.match(/<p\b/g) || []).length, 1, "one line under the headline: the promise");
-  const { homePhone, PHONE_TRADES } = await import("./pages-v2.mjs");
+  const { homePhone, PHONE_TRADES, phoneScreen, phoneTrades } = await import("./pages-v2.mjs");
+  const { TRADES } = await import("../lib/trades.js");
   assert.ok(top.includes(homePhone()), "the phone is built from the samples, not typed");
-  assert.deepEqual(PHONE_TRADES.map(([t]) => t), ["henderson", "metals", "chemicals", "castings"]);
-  assert.deepEqual([...top.matchAll(/<div class="or( is-on)?" inert><div class="or-head"><p class="or-biz">([^<]+)</g)].map(([, on, b]) => `${b}${on ? " (on)" : ""}`),
-    PHONE_TRADES.map(([t], i) => `${json(`assets/demo-${t}.json`).business.replace(/&/g, "&amp;")}${i ? "" : " (on)"}`), "each trade's own sample, the first one showing");
-  assert.deepEqual([...top.matchAll(/<button type="button" class="hp-trade" data-trade="(\d)" aria-pressed="(true|false)">([^<]+)<\/button>/g)].map(([, i, on, w]) => `${i} ${w} ${on}`),
-    PHONE_TRADES.map(([, w], i) => `${i} ${w} ${!i}`));
-  assert.match(top, /<figcaption><span class="label label-box">An invented example<\/span><\/figcaption><\/figure>/, "the phone says what it is");
-  assert.match(read("assets/site.js"), /for \(const fig of document\.querySelectorAll\("\[data-turn\]"\)\)[\s\S]*prefers-reduced-motion: reduce/, "the script turns it, and not for a visitor who asks for less motion");
+  assert.deepEqual(PHONE_TRADES, ["food", "metals", "chemicals", "castings"]);
+  assert.deepEqual([...top.matchAll(/<div class="or( is-on)?" data-trade="([a-z]+)" inert><div class="hp-step"><div class="or-head"><p class="or-biz">([^<]+)</g)].map(([, on, t, b]) => `${t} ${b}${on ? " (on)" : ""}`),
+    PHONE_TRADES.map((t, i) => `${t} ${json(TRADES[t].file.slice(1)).business.replace(/&/g, "&amp;")}${i ? "" : " (on)"}`), "each trade's own sample, the first one showing, every one still until the script wakes it");
+  const pick = top.match(/<select data-trade-pick>([\s\S]*?)<\/select>/)?.[1] ?? "";
+  const options = [...pick.matchAll(/<option value="([a-z]+)"( selected)?>/g)];
+  assert.deepEqual(options.map(([, t]) => t).sort(), Object.keys(TRADES).sort(), "every trade a sample exists for, none left out");
+  assert.deepEqual(options.filter(([, , on]) => on).map(([, t]) => t), ["food"], "the one on the phone is the one picked");
+  assert.deepEqual([...pick.matchAll(/<optgroup label="([^"]+)">/g)].map(([, g]) => g), ["Distributors", "Makers"], "distributors and makers apart");
+  const makers = pick.slice(pick.indexOf('label="Makers"'));
+  for (const t of ["castings", "valves", "fabrication", "foodmakers"]) assert.match(makers, new RegExp(`value="${t}"`), `${t} is a maker`);
+  assert.equal(read("assets/phone-trades.json"), phoneTrades(), "the trades a visitor picks are built, not typed, and current");
+  // the phone can be tried: Repeat last order, Confirm order, placed (no order number: none was placed), and the order as
+  // it lands on the owner's side beside it, typed and priced
+  const food = phoneScreen("food");
+  assert.match(food, /class="or-go" data-repeat>Repeat last order</);
+  assert.match(food, /<template data-step="review">[\s\S]*data-confirm>Confirm order</);
+  assert.match(food, /<template data-step="done">[\s\S]*Order placed\.[\s\S]*Arrives Thursday 3 December\./);
+  assert.doesNotMatch(food, /or-number/, "no order number on an order nobody placed");
+  assert.match(top, /<div class="hp-in" aria-live="polite"><p class="hp-in-k">In your orders, a moment later<\/p><p class="hp-in-h"><span>Joe&#39;s Diner<\/span><b class="ow-money">\$577\.20<\/b><\/p><p class="hp-in-n">5 lines, typed and priced\.<\/p><\/div>/);
+  assert.match(top, /<figcaption><span class="hp-try">Tap Repeat last order to try it\.<\/span><span class="label label-box">An invented example<\/span><\/figcaption><\/figure>/, "the phone says what it is, and how to try it");
+  assert.match(read("assets/order.css"), /\.home-phone \.hp-try \{ display: none;[^}]*\}\n\.home-phone\.is-live \.hp-try \{ display: block; \}/, "the cue shows only when the script is there to answer");
+  const script = read("assets/site.js");
+  assert.match(script, /for \(const fig of document\.querySelectorAll\("\[data-turn\]"\)\)[\s\S]*prefers-reduced-motion: reduce/, "the script turns it, and not for a visitor who asks for less motion");
+  assert.match(script, /fig\.addEventListener\("pointerenter", hold\);\s*fig\.addEventListener\("focusin", hold\);/, "and stops turning once a visitor reaches for it");
   assert.match(read("assets/order.css"), /\.home-phone \.or \{[^}]*visibility: hidden;[^}]*\}\n\.home-phone \.or\.is-on \{ opacity: 1; visibility: visible;/, "one page in the window at a time");
   // 4 · the main button to /start, and a quieter "Book a Meet" to the booking page
   assert.match(top, new RegExp(`<a class="btn btn-lg" href="${CALL.href}" data-cta="hero">${CALL.label} <span class="arrow"`));
@@ -600,9 +620,9 @@ test("/offer, the offer as it stands: under 180 words of its own, the five thing
   // drawn screen is left out of the count above, its label is not
   const { homePhone } = await import("./pages-v2.mjs");
   assert.ok(hero.includes(homePhone()), "the ordering page, as the home page draws it");
-  assert.match(hero, /<figcaption><span class="label label-box">An invented example<\/span><\/figcaption><\/figure>/);
-  assert.match(hero, /<div class="or is-on" inert>/, "a picture: nothing on it answers a click");
-  assert.doesNotMatch(hero, /<div class="or(?: is-on)?">/, "nor on any of the trades it turns through");
+  assert.match(hero, /<span class="label label-box">An invented example<\/span><\/figcaption><\/figure>/);
+  assert.match(hero, /<div class="or is-on" data-trade="food" inert>/, "without the script a picture: nothing on it answers a click");
+  assert.doesNotMatch(hero, /<div class="or(?: is-on)?" data-trade="[a-z]+">/, "nor on any of the trades it turns through");
   // the close: the promise under its button, then the three places it is written down, each a link
   const close = section(offer, "close");
   assert.ok(close.includes(`<p class="cta-note">If our first ${o.money_back_days} days don&#39;t make you ${usd(o.proven_to_charge_usd)}, you get your ${usd(o.monthly_fee_usd)} back.</p>`), "the money back beside the button");

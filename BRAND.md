@@ -67,8 +67,10 @@ have never heard of it: the distributor's name on a blue band with the rosette, 
 16px corners, the buttons in the blue with 14px corners, and a picture on every item. The pictures are one family:
 thirteen line drawings on a 32 grid, one 1.6 stroke, round ends, white on a blue tile with 12px corners, each showing
 how an item comes (a jug, a pail, a sack, a box) and chosen from the pack words in its name. They are drawn, never
-photographed, and never in another colour. The hero's phone shows the page in four trades under one label, "An
-invented example".
+photographed, and never in another colour. The hero's phone shows the page in the trade a visitor picks over it
+("Your trade", every trade a sample exists for, distributors and makers apart), can be tried (Repeat last order,
+Confirm order, placed), and drops a white card off its lower edge with the order as it lands on the owner's side. One
+label covers it, "An invented example".
 
 ## Amended by the founder, 2026-12-02: the engraved world, and no red or green
 

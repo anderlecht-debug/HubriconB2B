@@ -2,6 +2,18 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-11: the hero's phone, rated against nine companies that sell to makers, three runs (claude/project-thread-yt0xy7)
+
+Hagen: "go through companies that serve manufacturers and makers and see if they have a UX like phone model on their website ... See if they put it into a box like we did ... rate it 1 to 10. Go through 3 runs". Looked at Pepperi, Choco, Katana, Skynamo, inSitu Sales, B2B Wave, Proton.ai, Fulcrum and Cin7: none fences its trades into the picture (they sit in the menu or a lower section, with "all industries"), phones stand free with cards floating off them, and the strongest let a visitor click around.
+
+- **Run 1, "Your trade"**: the four buttons over the phone are a chooser of all 34 trades, distributors and makers apart; a trade not on the page is fetched once from `/assets/phone-trades.json`, which `scripts/build-pages.mjs` writes and `--check` holds. A closed chooser's other choices are not counted as the page's words.
+- **Run 2, it can be tried**: Repeat last order, Confirm order, "Order placed.", back to the page six seconds later; held still without the script, and the turning stops once a visitor reaches for it.
+- **Run 3, the other side of the tap**: a white card off the phone's lower edge, "In your orders, a moment later", the account, the total and its lines, typed and priced. The suggestion left the hero's phone (the demo keeps it).
+
+Scores (the seven criteria and each run's are in the pull request): 5.4 before, 6.6, 7.4, 7.7.
+
+Verified: `npm test` (1,198 pass, 0 fail); walked the path on the home page at 1440 and 390 with a held trade and fetched ones (Valve and fitting maker, Foundry, Machine and fab shop), no script errors; looked at /offer and /how-it-works.
+
 ## 2026-12-11: the type, one family in two widths (claude/project-thread-yt0xy7)
 
 Hagen: "I would like the typography to be fixed. It's just so Claude looking ... I want it to look like a human did it end to end on their own." The set every generated page wears is a display serif over Inter, small capital labels with wide tracking, and a mono face inside figures. The site wore all four.
