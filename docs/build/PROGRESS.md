@@ -2,6 +2,14 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-11: Stock, steps 1 to 3 (claude/project-thread-zao7dj)
+
+Hagen asked what Cin7 does and where it falls short, then chose "Build steps 1 to 3 now". `lib/stock.js` reads what each product sells and to whom (step 1), what's on hand from one stock count plus the bills less the invoices since, and what's running low (step 2), and each supplier's lead time measured from purchase orders, with a draft order per supplier rounded to its case pack and minimum (step 3). It shows through the connector's new `stock` tool (1.12.0), and the owner's file drop stores a stock count and purchase orders as two new kinds (migration not applied). A running-low line is never billed or sealed. Henderson Supply gains two invented files from a separate seed: fryer oil is planted four days from running out, from a supplier that quotes 5 days and takes about 10. Details in `docs/build/STOCK.md`.
+
+Verified: `npm test` passes, with 11 new tests in `lib/stock.test.mjs`, one in `lib/mcp/hubris.test.mjs` and two file kinds in `lib/owner.test.mjs`.
+
+Next: a stock card on Today, then steps 4 to 6.
+
 ## 2026-12-09: /how-it-works tells a distributor's story (ui/hiw-path)
 
 A $50M distributor said the site "doesn't even make sense", and /how-it-works, in the nav of every page, still told the referee's story to an A/C shop. It is rebuilt for a wholesale distributor or a maker selling to businesses. The wording is by best judgment on Hagen's 2026-12-09 "do the pages that matter", and his to reverse.
