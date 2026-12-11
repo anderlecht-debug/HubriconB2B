@@ -12,7 +12,7 @@
 <meta property="og:description" content="A free lateness report on your own suppliers. Three dates per order.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
 <style>
 /* The factory-lateness page (draft, 2026-11-22). Five bands: the promise with the queue
@@ -44,7 +44,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .sim-read dd { margin-top: var(--s-1); font-size: var(--t-12); line-height: 1.4; color: var(--ink-3); }
 .sim-read .leak { border-left-color: var(--blue); }
 .sim-read .leak dt { color: var(--blue); }
-.sim-k { margin-top: var(--s-5); font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+.sim-k { margin-top: var(--s-5); font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-3); }
 .sim svg { width: 100%; height: auto; margin-top: var(--s-2); overflow: visible; }
 .sim svg text { font-family: var(--font); font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
 .sim .ax { stroke: var(--rule-2); stroke-width: 1; }
@@ -61,7 +61,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .timeline { margin-top: var(--s-7); display: grid; grid-template-columns: 2fr 5fr 6fr; border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
 .tl { padding: var(--s-5); min-height: 180px; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-4); }
 .tl + .tl { border-left: 1px solid var(--rule); }
-.tl-k { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+.tl-k { font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-3); }
 .tl b { display: block; font-size: var(--t-20); letter-spacing: -0.018em; line-height: 1.25; }
 .tl p { font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); margin-top: var(--s-2); }
 .tl.dark { background: var(--night); }
@@ -79,7 +79,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .why-points { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .why-points li { position: relative; display: grid; align-content: start; gap: var(--s-3); padding: var(--s-5); border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); }
 .why-points .mono-n { position: absolute; top: var(--s-5); right: var(--s-5); font-size: 11px; color: var(--ink-3); }
-.why-points b { display: block; margin-top: var(--s-2); font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-24); letter-spacing: -0.015em; line-height: 1.15; }
+.why-points b { display: block; margin-top: var(--s-2); font-family: var(--font-display); font-stretch: var(--narrow); font-weight: var(--display-weight); font-size: var(--t-24); letter-spacing: -0.015em; line-height: 1.15; }
 .why-points span:not(.gtile):not(.mono-n) { display: block; font-size: var(--t-16); color: var(--ink-2); }
 .why .figs { grid-template-columns: minmax(0, 1fr); align-items: start; }
 
@@ -96,7 +96,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .sample { margin-top: var(--s-6); border: 1px solid var(--rule-2); border-radius: var(--radius); overflow: hidden; font-size: var(--t-14); }
 .sample table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .sample th, .sample td { text-align: left; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--rule); white-space: nowrap; }
-.sample th { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: 0.04em; color: var(--ink-3); }
+.sample th { font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-3); }
 .sample tr:last-child td { border-bottom: 0; }
 .sample-cap { padding: var(--s-2) var(--s-3); font-size: var(--t-12); color: var(--ink-3); border-top: 1px solid var(--rule); }
 .honest { margin-top: var(--s-6); padding: var(--s-5); border: 1px solid var(--rule-2); border-radius: var(--radius); }

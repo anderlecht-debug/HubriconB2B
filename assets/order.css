@@ -13,7 +13,7 @@
 .dm-phone-screen { position: relative; height: min(640px, 66vh); overflow: hidden; background: var(--paper); border-radius: 36px; transform: translateZ(0); }
 .dm-phone-screen .or-bar { position: absolute; }
 .dm-phone-screen .or-biz { font-size: 1.5rem; }
-.dm-phone figcaption { max-width: 34rem; text-align: center; font: var(--display-weight) var(--t-18) / 1.45 var(--font-display); color: var(--ink); }
+.dm-phone figcaption { max-width: 34rem; text-align: center; font: var(--display-weight) var(--t-18) / 1.45 var(--font-display); font-stretch: var(--narrow); color: var(--ink); }
 @media (max-width: 760px) { .dm-phone-body { width: 300px; } }
 
 /* The buyer ordering page (/order, SPEC section 11; its look the founder's of 2026-12-11): one column on a phone,
@@ -25,10 +25,10 @@
 .or-head { position: relative; isolation: isolate; overflow: hidden; min-height: 96px; margin-inline: calc(-1 * var(--s-4)); padding: var(--s-5) var(--s-4) var(--s-8); background: var(--blue); color: var(--paper-3); }
 .or-head::after { content: ""; position: absolute; z-index: -1; right: -72px; top: -56px; width: 240px; aspect-ratio: 1; background: var(--paper-3); opacity: 0.22; -webkit-mask: var(--rosette) center / contain no-repeat; }
 .or-head + .or-main { margin-top: calc(-1 * var(--s-7)); position: relative; }
-.or-biz { font: var(--display-weight) 1.75rem / 1.1 var(--font-display); letter-spacing: var(--track-serif); margin: 0; color: inherit; }
-.or-for, .or-tag { font: var(--strong) var(--t-12) / 1.5 var(--font); letter-spacing: 0.06em; color: var(--ink-3); margin: var(--s-2) 0 0; }
+.or-biz { font: var(--display-weight) 1.75rem / 1.1 var(--font-display); font-stretch: var(--narrow); letter-spacing: var(--track-head); margin: 0; color: inherit; }
+.or-for, .or-tag { font: var(--strong) 0.8125rem / 1.5 var(--font); color: var(--ink-3); margin: var(--s-2) 0 0; }
 .or-head .or-for { color: var(--on-blue); }
-.or-number { font: var(--t-12) var(--font-mono); letter-spacing: var(--track-mono); color: var(--ink-3); margin: var(--s-2) 0 0; }
+.or-number { font: var(--t-12) var(--font); font-variant-numeric: tabular-nums; color: var(--ink-3); margin: var(--s-2) 0 0; }
 .or-pic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--blue); color: var(--paper-3); }
 .or-pic svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .or-main { display: flex; flex-direction: column; gap: var(--s-4); }
@@ -39,7 +39,7 @@
 .or-lines li > .or-pic + span, .or-suggest-t { flex: 1; min-width: 0; }
 .or-q { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: var(--strong); }
 .or-more { align-self: flex-start; background: none; border: 0; padding: 0 0 0 56px; min-height: 44px; font: inherit; color: var(--blue); font-weight: var(--strong); cursor: pointer; }
-.or-total { font: var(--display-weight) 2rem / 1.1 var(--font-display); letter-spacing: var(--track-serif); margin: var(--s-2) 0 0; font-variant-numeric: tabular-nums; }
+.or-total { font: var(--display-weight) 2rem / 1.1 var(--font-display); font-stretch: var(--narrow); letter-spacing: var(--track-head); margin: var(--s-2) 0 0; font-variant-numeric: tabular-nums; }
 .or-when { margin: 0; color: var(--ink-2); }
 .or-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: var(--s-2); border: 0; border-radius: 14px;
   background: var(--blue); color: var(--paper-3); font: inherit; font-size: var(--t-18); font-weight: var(--strong); cursor: pointer; text-decoration: none; }
@@ -48,7 +48,7 @@
 .or-suggest { background: var(--paper-3); border-radius: var(--radius-l); padding: var(--s-3); margin: 0; display: flex; align-items: center; gap: var(--s-3); font-size: var(--t-14); line-height: 1.35; }
 .or-suggest-p { display: block; color: var(--ink); font-weight: var(--strong); }
 .or-add { margin-left: auto; min-height: 44px; min-width: 64px; border: 0; border-radius: 22px; background: var(--blue-wash); color: var(--blue); font: inherit; font-weight: var(--strong); cursor: pointer; }
-.or-added { margin-left: auto; font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: var(--track-mono); color: var(--ink-3); }
+.or-added { margin-left: auto; font-variant-numeric: tabular-nums; font-size: var(--t-12); color: var(--ink-3); }
 .or-usuals h2 { margin: var(--s-3) 0 var(--s-2); }
 .or-search { width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 14px; font: inherit; margin-bottom: var(--s-2); }
 .or-list { list-style: none; margin: 0; padding: 0; }
@@ -71,13 +71,13 @@
 .or-say { margin: 0; color: var(--ink-2); }
 .or-done { align-items: center; text-align: center; padding-top: var(--s-8); }
 .or-tick { font-size: 96px; line-height: 1; margin: 0; color: var(--ink); }
-.or-done-h { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-display-s); letter-spacing: var(--track-serif); margin: 0; }
+.or-done-h { font-family: var(--font-display); font-stretch: var(--narrow); font-weight: var(--display-weight); font-size: var(--t-display-s); letter-spacing: var(--track-head); margin: 0; }
 .or-done-when { font-size: var(--t-20); margin: 0; }
 .or-change { color: var(--ink-2); margin: var(--s-4) 0 0; }
 .or-change a { color: var(--ink); }
 .or-call { max-width: 320px; }
 .or-foot { display: flex; justify-content: center; padding-top: var(--s-7); }
-.or-seal { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: var(--track-mono); color: var(--ink-4); }
+.or-seal { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; font-size: var(--t-12); color: var(--ink-4); }
 .or-seal svg { width: 16px; height: 16px; }
 /* Booking a time (task 15a): quiet, under the usuals, behind a hairline; outlined buttons, never the solid
    ink of the order's own, so the reorder stays the one thing that stands out. */
@@ -96,7 +96,7 @@
 .or-bk-field select[disabled] { color: var(--ink-4); }
 .or-bk-done { display: flex; flex-direction: column; gap: var(--s-1); }
 .or-bk-done .or-change { margin: 0; }
-.or-bk-h { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-24); letter-spacing: var(--track-serif); margin: 0; }
+.or-bk-h { font-family: var(--font-display); font-stretch: var(--narrow); font-weight: var(--display-weight); font-size: var(--t-24); letter-spacing: var(--track-head); margin: 0; }
 
 /* Standing orders and the email on the buyer's page (task 15b): the booking section's quiet look, ink and paper only. */
 .or-st { display: flex; flex-direction: column; gap: var(--s-2); padding-bottom: var(--s-3); }

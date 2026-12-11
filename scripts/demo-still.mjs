@@ -105,8 +105,7 @@ function page(html, { width, strip = false }) {
   const orderCss = pathToFileURL(path.join(root, "assets", "order.css")).href;
   const demoCss = pathToFileURL(path.join(root, "assets", "demo.css")).href;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demo</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
 <link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${orderCss}"><link rel="stylesheet" href="${demoCss}"><style>body{margin:0;width:${width}px}.ow-pulse i{animation:none!important}</style></head>
 <body class="dm-body${strip ? " dm-body-strip" : ""}"><div id="app">${html}</div></body></html>`;
 }
@@ -150,11 +149,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const t of at > 0 ? [trade] : Object.keys(PROFILES)) {
       const s = demoShots(t)[BEATS.findIndex((b) => b.shows === "foundation")];
       const names = PROFILES[t].products.map(([, name]) => name);
-      // once the page and Inter itself have loaded (fonts.ready alone can resolve before Google's stylesheet declares
+      // once the page and Archivo itself have loaded (fonts.ready alone can resolve before Google's stylesheet declares
       // it, and then the fallback is measured), each name in the first order line beside a two-digit quantity
       const measure = `<script>addEventListener("load", async () => { const li = document.querySelector(".dm-stage .dm-phone-screen .or-lines li");
-  const [, cell, qty] = li.children; const font = getComputedStyle(cell); await document.fonts.load(font.fontWeight + " " + font.fontSize + " Inter");
-  if (![...document.fonts].some((f) => f.family.replace(/"/g, "") === "Inter" && f.status === "loaded")) return;
+  const [, cell, qty] = li.children; const font = getComputedStyle(cell); await document.fonts.load(font.fontWeight + " " + font.fontSize + " Archivo");
+  if (![...document.fonts].some((f) => f.family.replace(/"/g, "") === "Archivo" && f.status === "loaded")) return;
   qty.textContent = "× 10"; const cut = [];
   const two = 2 * parseFloat(font.lineHeight) + 1;
   for (const n of ${JSON.stringify(names)}) { cell.textContent = n; if (cell.offsetHeight > two) cut.push(n); }

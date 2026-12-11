@@ -164,6 +164,15 @@ Hagen, 11 December 2026, of the ordering page on the hero's phone: "That's just 
 
 The ordering page's styles, the phone and the stage live in `/assets/order.css`, read after `/assets/hubricon.css` by the pages that draw them, so `/start` no longer carries them.
 
+### 0.10 Amended by the founder, 2026-12-11: the type
+
+Hagen, 11 December 2026: "I would like the typography to be fixed. It's just so Claude looking. Whenever I get on a website that I know is made strictly with Claude Code, I can tell based off the typography, and I want that not to be the case. I want it to look like a human did it end to end on their own." This replaces section 9.2's type table and every face named below it:
+
+- **One family in two widths.** Every page is set in Archivo. Headlines, the giant words, the wordmark, and a name or a total on a product screen are narrow (84%) and heavy (800). Everything read is at the normal width.
+- **No serif and no mono face.** A figure is the text face with tabular digits.
+- **Nothing in capitals and nothing letterspaced.** A label, a table's head and a tag are short lines in sentence case. On the ordering page (section 11) the tags read "Order for Joe's Diner", "Your last order · Mon 30 Nov", "Your usuals", "Bookings" and "Standing orders"; on the owner's Home, "Waiting for your yes". The tree's banners keep their engraved capitals.
+- **Not done in this pass:** the tags the owner app, the demo, the caller and the Forest write in capitals in their own words, and client emails, which keep their stack.
+
 ## 1. Mission and context
 
 You are building the product behind Hubricon, a one-person company. Come back to this section whenever you have to judge a trade-off.
@@ -609,9 +618,9 @@ There is no red and no green anywhere. A problem is shown by texture and by word
 
 | Use | Face | Token |
 | --- | --- | --- |
-| Headlines and big numbers | Newsreader, weight 400 | `--font-display`, sized with `--t-display-s` to `--t-display-xl` and `--t-giant` |
-| Body | Inter | `--font`, `--t-16` |
-| Labels and figure tags | Geist Mono, uppercase, wide tracking | `--font-mono`, `--t-12`, `--track-mono` |
+| Headlines and big numbers | Archivo, narrow (84%), weight 800 (section 0.10, 2026-12-11; was Newsreader, then Besley) | `--font-display` with `--narrow`, sized with `--t-display-s` to `--t-display-xl` and `--t-giant` |
+| Body | Archivo, normal width (was Inter) | `--font`, `--t-16` |
+| Labels and figure tags | Archivo in sentence case, strong, tabular digits (was Geist Mono, uppercase, wide tracking) | `--font`, `--t-12` |
 
 Use tabular figures for every dollar amount, and semibold for dollar amounts in running text. Set Hubris's own words slightly heavier than body text, so they read as a voice and not a system log.
 
@@ -1001,10 +1010,10 @@ A normal reorder takes two taps: Repeat last order, then Confirm. There is no ca
 
 **What the buyer sees, on a phone 390px wide.** One column, top to bottom, and the whole reorder fits on the first screen without scrolling.
 
-1. **The header, about 96px tall.** The distributor's name in Newsreader at the display size, centred. Under it, in the monospace: "ORDER FOR JOE'S DINER".
-2. **The repeat panel,** on the lifted white sheet with the site's corner radius. A tag in the monospace, "YOUR LAST ORDER · MON 23 NOV". Then up to five lines, each an item and its quantity: "Chicken thighs, 40 lb · 2 cases". If there are more, a line reads "and 6 more", which opens the full list. Then the total in Newsreader, and under it "Arrives Thursday 3 December".
+1. **The header, about 96px tall.** The distributor's name in the display face. Under it: "Order for Joe's Diner" (section 0.10, 2026-12-11; was the monospace, in capitals).
+2. **The repeat panel,** on the lifted white sheet with the site's corner radius. A tag, "Your last order · Mon 23 Nov". Then up to five lines, each an item and its quantity: "Chicken thighs, 40 lb · 2 cases". If there are more, a line reads "and 6 more", which opens the full list. Then the total in Newsreader, and under it "Arrives Thursday 3 December".
 3. **The button,** full width, 56px tall, solid ink with paper-coloured words: "Repeat last order". It sits within reach of a thumb, in the lower half of the screen.
-4. **Below the fold, "YOUR USUALS":** every item this account has ordered in the last six months, most frequent first. Each row is 64px tall: the item and pack size on the left, the account's price under it in the smaller size, and on the right a minus button, the quantity, and a plus button, each at least 44px square.
+4. **Below the fold, "Your usuals":** every item this account has ordered in the last six months, most frequent first. Each row is 64px tall: the item and pack size on the left, the account's price under it in the smaller size, and on the right a minus button, the quantity, and a plus button, each at least 44px square.
 5. **The suggestion,** if there is one, sits between the repeat panel and the usuals as a single line on the quiet panel colour: "Places like yours also order fryer oil. $38 a case." with one small "Add" button. Never more than one, and never a picture.
 6. **A bar fixed to the bottom** once anything is changed: the number of items, the running total, and "Review order".
 7. **The review screen:** the lines, the total, the delivery day, an optional note field ("Leave at the back door"), and one button, "Confirm order".

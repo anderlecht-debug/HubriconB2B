@@ -10,7 +10,7 @@
 #found-head { font-size: var(--t-display-s); }
 .fd-band { padding: var(--s-6) 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
 .fd-band p { margin: 0; }
-.fd-total { font: var(--display-weight) clamp(2.375rem, 1.2rem + 3.6vw, 3.5rem) / 1.05 var(--font-display); letter-spacing: var(--track-serif); }
+.fd-total { font: var(--display-weight) clamp(2.375rem, 1.2rem + 3.6vw, 3.5rem) / 1.05 var(--font-display); font-stretch: var(--narrow); letter-spacing: var(--track-head); }
 .fd-under { margin-top: var(--s-3) !important; color: var(--ink); max-width: 40rem; }
 .fd-wait { margin-top: var(--s-4) !important; font-size: var(--t-18); }
 .fd-note { margin-top: var(--s-5); }
@@ -59,7 +59,7 @@
 .fd-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-5); padding: var(--s-4) 0; border-top: 1px solid var(--rule); }
 .fd-find:first-child { border-top: 0; }
 .fd-find .fig-k { grid-column: 1 / -1; margin: 0; }
-.fd-who { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); }
+.fd-who { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); font-stretch: var(--narrow); }
 .fd-why { grid-column: 1; color: var(--ink-2); }
 .fd-range { grid-column: 2; grid-row: 2 / span 2; align-self: center; white-space: nowrap; font-size: var(--t-20); display: grid; justify-items: end; line-height: 1.25; }
 .fd-yr { font: var(--regular) var(--t-14) / 1.4 var(--font); color: var(--ink-3); }
@@ -91,7 +91,7 @@
 .fd-key { flex: none; width: 28px; height: 12px; margin-top: 0.72em; }
 .fd-key-name { margin-top: 0.4em; }
 .fd-key-thread { height: 0; border-top: 2px solid var(--blue); }
-.fd-key-grey { height: auto; margin-top: 0; font-family: var(--font-display); text-align: center; color: var(--ink-3); }
+.fd-key-grey { height: auto; margin-top: 0; font-family: var(--font-display); font-stretch: var(--narrow); text-align: center; color: var(--ink-3); }
 .fd-key-name { position: relative; height: 12px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 86% 50%, 100% 100%, 0 100%, 14% 50%); }
 .fd-key-name::after { content: ""; position: absolute; inset: 1px 2px; background: var(--paper); clip-path: polygon(0 0, 100% 0, 86% 50%, 100% 100%, 0 100%, 14% 50%); }
 @media (min-width: 900px) {

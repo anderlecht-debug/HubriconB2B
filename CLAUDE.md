@@ -56,7 +56,7 @@ still wait for Hagen's live switch.
 
 Hagen, of the site's look: "True brand recognition needs to be met now." The blue is Hubricon's colour
 (`BRAND.md`, "v5"): money and the leak as before, and now the one button, a hero's label and turn, the
-stage a product screen stands on, and the band. The paper is cool, headlines are in Besley. No red and
+stage a product screen stands on, and the band. The paper is cool. No red and
 no green, and the honesty rules, do not change.
 
 The same day, of the ordering page on the hero's phone: "There's no color, no pictures. It's just more to read on the
@@ -65,6 +65,11 @@ is for: "There's makers too ... We need to make it evergreen. Serves both people
 the ordering page has a blue head, blue buttons and a picture on every item, drawn from the pack words in the item's own
 name; a hero is who it is for, the headline, the promise and the two buttons; and the hero's phone shows the ordering
 page in four trades, two of them makers.
+
+The same day again, of the type: "I would like the typography to be fixed. It's just so Claude looking ... I want it
+to look like a human did it end to end on their own." (`BRAND.md`, "One family, two widths"): every page is set in
+Archivo, narrow and heavy for headlines and at its normal width for everything read; nothing is set in capitals or
+letterspaced, and there is no serif and no mono face. The owner app, the demo and the caller still carry capital tags.
 
 ## Non-negotiables
 

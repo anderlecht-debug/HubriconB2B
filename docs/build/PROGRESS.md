@@ -2,6 +2,20 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-11: the type, one family in two widths (claude/project-thread-yt0xy7)
+
+Hagen: "I would like the typography to be fixed. It's just so Claude looking ... I want it to look like a human did it end to end on their own." The set every generated page wears is a display serif over Inter, small capital labels with wide tracking, and a mono face inside figures. The site wore all four.
+
+- **Archivo, everywhere** (`BRAND.md`, "One family, two widths"; `docs/build/SPEC.md` section 0.10): narrow (84%) and heavy (800) for h1, h2, the giant words, the wordmark and a name or total on a product screen; the normal width at 400 for everything read. One font file in place of three.
+- **No capitals and no letterspacing.** 97 rules lost `text-transform: uppercase` and its tracking; `.label` is 14px, strong, in sentence case. The ordering page's tags, the owner's "Waiting for your yes" and /start's tags are written in sentence case.
+- **No mono.** The 116 places that named it are the text face with tabular digits. `--font-mono`, `--track-label` and `--track-mono` are gone; `--track-serif` is `--track-head`.
+- **The home hero**: the headline is larger (up to 68px), the promise is a weight up with no rule beside it, and "For distributors and makers" is 16px.
+- Body copy leads 1.5, not 1.6.
+
+Verified: `npm test` (1,198 pass, 0 fail); `node scripts/demo-still.mjs --names` (every name in all 34 trades still fits beside its picture); looked at the home page, /offer, /how-it-works, the case study, /start, /learn, a course, /verify and /book on desktop, the home page, /offer and /start at 390px, and /demo and the owner app's Home and Activity.
+
+Not done: the owner app, the demo, the caller and the Forest still write their small tags in capitals in their own words (about 200 strings, each held by a test); client emails keep their stack; `og.png` is still v4's. Found and left: on /book, scrolled, the sticky "Your booking" card overlaps the list under the founder's name, as it did before this change.
+
 ## 2026-12-11: pictures on the ordering page, heroes in three lines, four trades on the phone (claude/project-thread-yt0xy7)
 
 Hagen on v5: "it's the same thing with add more color ... The issue is what the app looks like itself ... There's no color, no pictures. It's just more to read on the page ... Just name the offer, name what you do, book a demo." And: "if you just do restaurants, then the other people will be left out ... There's makers too ... Serves both people." (`docs/build/SPEC.md` section 0.9.)

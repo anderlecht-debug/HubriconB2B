@@ -204,12 +204,12 @@ export function titleScroll(cx, y, name, sub, { size = 22, sub: ss = size * 0.42
   const w = Math.max(name.length * size * 0.72, sub.length * ss * 1.07) + size * 2.2, hgt = Math.max(size * 2.6, 2 * (size * 0.45 + ss * 1.25)) + 8;
   return `<g class="tp-title">${banner(cx, y, w, hgt)}`
     + `<text x="${f(cx)}" y="${f(y - size * 0.05)}" text-anchor="middle" font-family="var(--font-display)" font-size="${f(size)}" letter-spacing="${f(size * 0.08)}" fill="${INK}">${esc(name.toUpperCase())}</text>`
-    + `<text x="${f(cx)}" y="${f(y + size * 0.45 + ss * 0.95)}" text-anchor="middle" font-family="var(--font-mono)" font-size="${f(ss)}" letter-spacing="${f(ss * 0.19)}" fill="var(--ink-3, #636b7a)">${esc(sub)}</text></g>`;
+    + `<text x="${f(cx)}" y="${f(y + size * 0.45 + ss * 0.95)}" text-anchor="middle" font-family="var(--font)" font-size="${f(ss)}" letter-spacing="${f(ss * 0.19)}" fill="var(--ink-3, #636b7a)">${esc(sub)}</text></g>`;
 }
 
 export const MOTTO = "BOLD ENOUGH TO SAY IT FIRST";
 /** The motto ribbon at the foot of the tapestry. */
 export function mottoRibbon(cx, y, size = 11) {
   const w = MOTTO.length * size * 0.66 + size * 3, hgt = size * 2.3;
-  return `<g class="tp-motto">${banner(cx, y, w, hgt)}<text x="${f(cx)}" y="${f(y + size * 0.36)}" text-anchor="middle" font-family="var(--font-mono)" font-size="${f(size)}" letter-spacing="${f(size * 0.14)}" fill="${INK}">${MOTTO}</text></g>`;
+  return `<g class="tp-motto">${banner(cx, y, w, hgt)}<text x="${f(cx)}" y="${f(y + size * 0.36)}" text-anchor="middle" font-family="var(--font)" font-size="${f(size)}" letter-spacing="${f(size * 0.14)}" fill="${INK}">${MOTTO}</text></g>`;
 }

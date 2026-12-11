@@ -273,12 +273,14 @@ test("a landed mark is blue, a missed mark is ink, and the card-saved tick is in
   }
   // the engraving lines (docs/build/SPEC.md 9.2), beside the hairline
   assert.match(css, /--line-fine: 0\.5px;\s*--line-branch: 1px;\s*--line-trunk: 1\.5px;/);
-  // the three faces, and only through their tokens: Besley (v5, 2026-12-11), Inter, Geist Mono
-  assert.match(css, /--font: "Inter",/);
-  assert.match(css, /--font-display: "Besley",/);
-  assert.match(css, /--font-mono: "Geist Mono",/);
+  // one family in two widths, and only through its tokens: Archivo, narrow and heavy for the display
+  // (the founder, 2026-12-11: "I want it to look like a human did it end to end"). No serif, no mono.
+  assert.match(css, /--font: "Archivo",/);
+  assert.match(css, /--font-display: "Archivo",/);
+  assert.match(css, /--narrow: 84%;/);
+  assert.doesNotMatch(s, /--font-mono|monospace|text-transform:\s*uppercase/, "no mono face, and nothing set in capitals");
   const families = [...s.matchAll(/font-family:\s*([^;}]+)/g)].map((m) => m[1].trim());
-  assert.ok(families.length > 20 && families.every((f) => /^(var\(--font(-display|-mono)?\)|inherit)$/.test(f)), `a face outside the tokens: ${families.filter((f) => !/^(var\(--font(-display|-mono)?\)|inherit)$/.test(f))}`);
+  assert.ok(families.length > 20 && families.every((f) => /^(var\(--font(-display)?\)|inherit)$/.test(f)), `a face outside the tokens: ${families.filter((f) => !/^(var\(--font(-display)?\)|inherit)$/.test(f))}`);
 });
 
 test("the lab shows every piece, is current, and is never deployed or indexed", () => {

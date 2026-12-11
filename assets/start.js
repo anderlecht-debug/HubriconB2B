@@ -247,10 +247,10 @@ function drawFound() {
   // what was read
   const span = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
   $("found-read").textContent = rows.length ? [f.name, `${rows.length.toLocaleString("en-US")} lines`, `${span(rows[0].when)} to ${span(rows.at(-1).when)}`, `${foundM.accounts} accounts`].join(" · ") : "";
-  $("found-tree-k").textContent = sample ? "HENDERSON SUPPLY'S TREE, AN INVENTED EXAMPLE" : "YOUR TREE, FROM THIS FILE";
+  $("found-tree-k").textContent = sample ? "Henderson Supply's tree, an invented example" : "Your tree, from this file";
   $("found-tree-cap").textContent = sample ? "Each branch is one of Henderson Supply's accounts, with what it bought in the file's last 12 months."
     : "Each branch is one of your accounts, with what it bought from you in the file's last 12 months.";
-  $("found-side-k").textContent = sample ? "NOW YOUR OWN FILE" : "WHAT HAPPENS WHEN YOU START";
+  $("found-side-k").textContent = sample ? "Now your own file" : "What happens when you start";
   $("found-wait").hidden = !foundM.waiting;
   $("found-wait").textContent = foundM.waiting ?? "";
   // under the bar: the honest note, and nothing after it
@@ -322,7 +322,7 @@ $("found-meet").addEventListener("submit", async (e) => {
   }
   const b = data.booked;
   const ics = URL.createObjectURL(new Blob([b.ics], { type: "text/calendar" }));
-  $("found-meet").innerHTML = `<p class="fig-k">BOOKED</p><p class="lede">${esc(b.label ?? "")}. I'll send the Google Meet invite to ${esc(booking.email)}, and I'll have your numbers open when we start.</p>`
+  $("found-meet").innerHTML = `<p class="fig-k">Booked</p><p class="lede">${esc(b.label ?? "")}. I'll send the Google Meet invite to ${esc(booking.email)}, and I'll have your numbers open when we start.</p>`
     + `<p><a class="btn-ghost" href="${ics}" download="hubricon-meet.ics">Add it to my calendar</a></p>`;
 });
 

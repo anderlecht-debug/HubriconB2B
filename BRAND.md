@@ -30,14 +30,26 @@ keeps the pages and their pieces, and gives them what is ours.
   button is the white sheet with ink lettering. The home page's headline stays in plain ink (2026-12-07).
 - **Bond paper.** The ground turns cool: `--paper` #f3f5f9, `--paper-2` #e9edf4, hairlines `--rule`
   #dfe4ec and `--rule-2` #c6cdd9. Ink, the greys, the white sheet and the night palette are unchanged.
-- **Besley for headlines.** h1, h2, the giant words and every figure set in the display face are in
-  **Besley**, a Clarendon, at weight 500 (`--font-display`, `--display-weight`), chosen on frames of the
-  real offer hero over Fraunces, Bodoni Moda, Gloock, Young Serif and Archivo: it is sturdy, its figures
-  line up with its capitals so "$1,000" reads as a price, and it is the lettering of ledgers, banknotes
-  and freight, which is the trade we sell to. Newsreader is retired. Inter still carries everything a
-  reader reads.
-- **Labels leave the mono face.** `.label` (the eyebrow, and the honesty label's box) is Inter, strong,
-  in capitals. Geist Mono stays inside figures: table heads, figure labels, a screen's own tags.
+- **One family, two widths** (the founder, the same day, of the type: "It's just so Claude looking ... I
+  want it to look like a human did it end to end on their own"). The page was a display serif over Inter
+  with small capital labels and a mono face inside figures, which is the set every generated page wears.
+  All of it is retired. Everything is **Archivo**, a grotesque, from Google Fonts on its width and weight
+  axes (`family=Archivo:wdth,wght@62..125,100..900`, one file):
+  - **Narrow and heavy for what is said once**: h1, h2, the giant words, the wordmark, and a name or a
+    total on a product screen, at 84% width and weight 800 (`--font-display`, `--narrow`,
+    `--display-weight`), leading 1. It is the lettering of freight labels and trade catalogues, which is
+    the trade we sell to. A rule that names the display face sets `font-stretch: var(--narrow)` after it.
+  - **Normal width for what is read** (`--font`): 400, with 600 for a strong word and 700 for an h3.
+    Leading 1.5.
+  - **Nothing in capitals, nothing letterspaced.** A label (`.label`, a table's head, a figure's tag, a
+    tag on the ordering page) is a short line in sentence case, strong, in the text face. The tree's
+    banners keep their engraved capitals: they are a drawing's lettering. No stylesheet carries
+    `text-transform: uppercase`; `scripts/visuals.test.mjs` holds `/assets/hubricon.css` to it.
+  - **No mono.** A figure is the text face with tabular digits (`font-variant-numeric: tabular-nums`).
+  - Chosen on frames of the real home hero over Libre Franklin and Barlow Condensed. Besley (v5's first
+    cut, that morning), Newsreader, Inter and Geist Mono are retired from the site. Client emails keep
+    their own stack, and the owner app, the demo and the caller still carry capital tags in their own
+    words: that pass is not done.
 - **The rosette is our engraving.** One pair of ellipses turned round a centre 64 times, as a banknote's
   is cut: the same family as the tree's frame and the seal. It is a mask in the stylesheet (`--rosette`),
   so its colour is a token. It stands behind the stage and at each edge of the band, where the waves
@@ -400,15 +412,11 @@ a warm one as retail urgency. Our own price is ink: the blue is for the client's
 
 ### Type
 
-One sans, two weights: **Inter** 400 and 600, from Google Fonts, always loaded with its
-optical-size axis (`family=Inter:opsz,wght@14..32,400;14..32,600`) so text from about 20px
-up takes **Inter Display**, the cut Inter draws for large sizes: tighter, crisper. Requested
-without that axis, every headline falls back to the small-text cut and reads generic (found
-and fixed 2026-09-30, the founder's pick of four on real frames). Headlines at -0.032em,
-balanced. Every number tabular (`font-variant-numeric: tabular-nums`) on figures, money,
-charts and every `data-fill` value, but not on prose: Inter's tabular feature also widens
-the hyphen, and "founder-operated" would read "founder - operated". A figure standing alone
-at display size in a film takes proportional digits; tabular digits are for columns.
+One family in two widths since 2026-12-11: **Archivo** (see "One family, two widths" at the top
+of this file, which replaces Inter 400 and 600 on its optical-size axis). Headlines balanced.
+Every number tabular (`font-variant-numeric: tabular-nums`) on figures, money, charts and every
+`data-fill` value, but not on prose: in a sentence a figure keeps its own width. A figure
+standing alone at display size in a film takes proportional digits; tabular digits are for columns.
 
 ### Space and layout
 
@@ -429,7 +437,7 @@ same on every page: the mark, *Paid on proof.*, four columns, the one legal line
 
 ### The mark
 
-The ring and geometric H, now in ink; the wordmark is "Hubricon" in Inter 600 with no
+The ring and geometric H, now in ink; the wordmark is "Hubricon" in the narrow face (Archivo, weight 800) with no
 coloured letter. Favicon: the white mark on an ink rounded square.
 
 ```html
@@ -516,7 +524,7 @@ Built from data in `scripts/site-blocks.mjs` (since 2026-10-01):
   title, the home page's education band; on a phone, one row that swipes inside its own box.
 - **The receipt** (`.rcpt`): a move, how we know, the dollars called before, measured after,
   and what they count for under the rules.
-- **A hash** (`.hash`, on `/verify` and the printed Record): set in Inter with
+- **A hash** (`.hash`, on `/verify` and the printed Record): set in the text face with
   `font-feature-settings: "zero"` and tabular numerals, in groups of eight; never a monospace face.
 - **The course's email field** (`.join-tile`): optional, since every lesson is open (the
   founder's call, 2026-10-01). On /learn's featured course card under "Start lesson 1, no email

@@ -80,7 +80,7 @@ function frame(now) {
   const X = d => gx0 + d / tEnd * (gx1 - gx0);
 
   // month grid
-  ctx.font = "11px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  ctx.font = "11px Archivo, Arial, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   for (let m = 0; m <= 13; m++) {
     const d = Math.round(m * 30.42); if (d > tEnd) break;
     ctx.strokeStyle = rule; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(X(d), gy0 - 8); ctx.lineTo(X(d), qy1); ctx.stroke(); ctx.globalAlpha = 1;
@@ -156,19 +156,19 @@ function frame(now) {
       ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(Z(m.when), ly, 5, 0, 7); ctx.fill();
       ctx.fillStyle = end > prom ? blue : ink; ctx.beginPath(); ctx.arc(Z(end), ly, done ? 7 : 4, 0, 7); ctx.fill();
     }
-    ctx.font = "11px Inter, system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.font = "11px Archivo, Arial, sans-serif"; ctx.textAlign = "center";
     ctx.fillStyle = ink3; ctx.fillText(`ordered ${dateOf(m.when)}`, Z(m.when), ly + 32);
     ctx.fillStyle = ink; ctx.fillText(`promised ${dateOf(prom)}`, Z(prom), ly - 24);
     ctx.fillStyle = blue; ctx.fillText(`forecast ${dateOf(m.when + m.fLo)} – ${dateOf(m.when + m.fHi)}`, Z(m.when + (m.fLo + m.fHi) / 2), ly + 32);
-    if (done) { ctx.fillStyle = m.late > 0.5 ? blue : ink; ctx.font = "600 12px Inter, system-ui, sans-serif"; ctx.fillText(`ready ${dateOf(ready)}`, Z(ready), ly - 24); }
+    if (done) { ctx.fillStyle = m.late > 0.5 ? blue : ink; ctx.font = "600 12px Archivo, Arial, sans-serif"; ctx.fillText(`ready ${dateOf(ready)}`, Z(ready), ly - 24); }
     // header and verdict
-    ctx.textAlign = "left"; ctx.font = "600 13px Inter, system-ui, sans-serif"; ctx.fillStyle = ink;
+    ctx.textAlign = "left"; ctx.font = "600 13px Archivo, Arial, sans-serif"; ctx.fillStyle = ink;
     ctx.fillText("Your order", gx0, narrow ? ly - 66 : ly - 46);
     ctx.textAlign = narrow ? "left" : "right";
     const inside = m.late + PROMISE >= m.fLo - 0.5 && m.late + PROMISE <= m.fHi + 0.5;
     const verdict = !started ? "Not placed yet" : !done ? "Waiting at the supplier…" : `${m.late > 0.5 ? `${Math.round(m.late)} days past the promise` : "On time"} · ${inside ? "inside the forecast" : `forecast missed by ${Math.round(Math.min(Math.abs(m.late + PROMISE - m.fLo), Math.abs(m.late + PROMISE - m.fHi)))} days`}`;
     ctx.fillStyle = done && m.late > 0.5 ? blue : css("--ink-2"); ctx.fillText(verdict, narrow ? gx0 : gx1, ly - 46);
-    ctx.font = "11px Inter, system-ui, sans-serif";
+    ctx.font = "11px Archivo, Arial, sans-serif";
   }
 
   // the tally: every finished order drops into its column of days late
