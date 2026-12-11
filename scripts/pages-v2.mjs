@@ -207,13 +207,13 @@ export function refereeCalls(ex = json("data/referee-example.json")) {
 export const HOME = {
   pitch: "We build the system that takes your orders and keeps your accounts.",
   morningHead: "Your morning, once it's built.",
-  morningLine: "Hubris, Hubricon's software, works like an engineer deployed inside your business. It builds the page your customers reorder from, writes to the accounts going quiet, and keeps your prices current, all in your name.",
+  // who it is for, over the headline: a distributor and a maker both (the founder, 2026-12-11: "Serves both people.")
+  who: "For distributors and makers",
+  morningLine: "Hubris, Hubricon's software, works like an engineer deployed inside your business.",
   book: { label: "Book a Meet", href: "/book" },
-  // what the main button does, said under it, so it is never a mystery click
-  what: "<b>See my numbers</b> reads your invoice export in your browser and shows, in seconds, which accounts are slipping and what each is worth a year. No file at hand? It runs on a sample too.",
   treeHead: "Every customer, one branch.",
   // the key: what a branch, its blue figure and the roots are, so no figure on the drawing is left to guess
-  treeLine: "Each branch is a customer, with what it bought in the last year in blue. The roots are the files and tools the business runs on. Tap a stop.",
+  treeLine: "Each branch is a customer. The blue is what it bought this year. Tap a stop.",
   treeCta: "Your own accounts, drawn like this from your invoice export.",
   afterHead: "After you say yes.",
   afterLine: "Three steps, from the day you pay.",
@@ -303,8 +303,6 @@ export function homeMorning(demo = json("assets/demo-henderson.json")) {
     "Orders came in overnight. Your customers typed them, on their phones.",
     `${slip.who} heard from you before it slipped away.`,
     `${price.who}'s next invoice has this year's prices.`,
-    "Nobody spent the morning typing orders.",
-    "You check one screen with your coffee. Hubris did the rest.",
   ];
   return `
 <section class="vsec home-morning" id="morning" aria-labelledby="morning-h">
@@ -365,19 +363,27 @@ export function homeToday(demo = json("assets/demo-henderson.json")) {
     + `<figcaption><span class="label label-box">An invented example</span> The owner&#39;s first screen of the day, with the moves that wait for a yes.</figcaption></figure>`;
 }
 
+/** The samples the hero's phone turns through, each a made-up business in its own trade: a distributor of food and
+ *  one of steel, a maker of chemicals and a foundry (scripts/fixtures/trades.mjs), by the word its button carries. */
+export const PHONE_TRADES = [["henderson", "Food"], ["metals", "Metals"], ["chemicals", "Chemicals"], ["castings", "Castings"]];
 /**
- * The hero's picture: Henderson Supply's ordering page as its customers see it on a phone (lib/order_page.js on the
- * sample's own last order, assets/demo-henderson.json), the thing Hubricon builds, labelled an invented example. It is
- * inert, and its headings and landmarks are plain boxes here, so the home page keeps one h1 and one main.
+ * The hero's picture: the ordering page Hubricon builds, as a customer sees it on a phone (lib/order_page.js on each
+ * sample's own last order, assets/demo-<trade>.json), labelled an invented example. Henderson Supply's is drawn first
+ * and stands with no script; the buttons under it show the same page for the other trades, and /assets/site.js turns
+ * through them. Each is inert, and its headings and landmarks are plain boxes here, so the page keeps one h1 and one main.
  */
-export function homePhone(demo = json("assets/demo-henderson.json"), { caption = "Henderson Supply&#39;s ordering page, on a customer&#39;s phone." } = {}) {
-  const order = demo.demo?.order;
-  if (!order) throw new Error("the home page's phone: assets/demo-henderson.json has no ordering page");
-  const page = orderScreen(order, { items: {} }, { rows: 3 })
-    .replace(/<(\/?)(h1|h2|main|header|footer|section)\b/g, (_, slash, tag) => `<${slash}${tag === "h1" || tag === "h2" ? "p" : "div"}`)
-    .replace(/\s(?:id|aria-labelledby)="[^"]*"/g, "");
-  return `<figure class="dm-phone home-phone"><div class="dm-phone-body"><div class="dm-phone-screen"><div class="or" inert>${page}</div></div></div>`
-    + `<figcaption><span class="label label-box">An invented example</span>${caption ? ` ${caption}` : ""}</figcaption></figure>`;
+export function homePhone(demo = json("assets/demo-henderson.json")) {
+  const screens = PHONE_TRADES.map(([trade, word], i) => {
+    const order = (i ? json(`assets/demo-${trade}.json`) : demo).demo?.order;
+    if (!order) throw new Error(`the hero's phone: assets/demo-${trade}.json has no ordering page`);
+    return { word, page: orderScreen(order, { items: {} }, { rows: 3 })
+      .replace(/<(\/?)(h1|h2|main|header|footer|section)\b/g, (_, slash, tag) => `<${slash}${tag === "h1" || tag === "h2" ? "p" : "div"}`)
+      .replace(/\s(?:id|aria-labelledby)="[^"]*"/g, "") };
+  });
+  return `<figure class="dm-phone home-phone" data-turn><div class="hp-trades" role="group" aria-label="The same page, in another trade">${screens.map((x, i) =>
+    `<button type="button" class="hp-trade" data-trade="${i}" aria-pressed="${!i}">${esc(x.word)}</button>`).join("")}</div>`
+    + `<div class="dm-phone-body"><div class="dm-phone-screen">${screens.map((x, i) => `<div class="or${i ? "" : " is-on"}" inert>${x.page}</div>`).join("")}</div></div>`
+    + `<figcaption><span class="label label-box">An invented example</span></figcaption></figure>`;
 }
 
 /** What an owner can hand over, from data/inputs.json: an engine export only if the engine has its parsers. */
@@ -398,14 +404,13 @@ export function homeBlocks() {
       "home-hero": `
 <div class="wrap home-head">
   <div class="home-copy">
+    <span class="label">${esc(HOME.who)}</span>
     <h1 id="headline">${pitchHtml()}</h1>
     <p class="lede">${esc(promise(offer))}</p>
     <div class="cta home-cta">
       <a class="btn btn-lg" href="${CALL.href}" data-cta="hero">${esc(CALL.label)} ${arrow}</a>
       <a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a>
     </div>
-    <p class="home-what">${HOME.what}</p>
-    <p class="home-who"><span class="home-face" aria-hidden="true">HS</span><span><b>Hagen Simmons</b>, founder · Dallas, Texas. Your Meet is with him.</span></p>
   </div>
   ${homePhone()}
 </div>`,
@@ -583,10 +588,8 @@ export const OFFER_STACK = {
   ai: { glyph: "chat", line: "Ask Claude or ChatGPT about your accounts." },
 };
 /** What $1,000 a month builds: each piece of lib/demo.js BUILT by its title, with one short line of what it does. */
-/** Under the main button: what the next page asks for and gives back (/start reads the file in the browser). */
 /** Where each promise is written down, under the close's button. */
 export const OFFER_WRITTEN = [{ label: "The terms", href: "/terms#card-plan" }, { label: "Your data", href: "/your-data" }, { label: "Check our work", href: "/verify" }];
-export const OFFER_NEXT = "Next: drop in your invoice export and see who's slipping. No charge.";
 export function offerStack() {
   return `<figure class="ostack" data-v-play><p class="ostack-k mono">Included</p><ol>${BUILT.map((b, i) => {
     const s = OFFER_STACK[b.key];
@@ -624,9 +627,8 @@ export function offerBlocks() {
       <span class="label">The offer</span>
       <h1 id="offer-h">Orders taken. Accounts kept. <span class="then">${usd(offer.monthly_fee_usd)} a month.</span></h1>
       <p class="offer-promise">${esc(promise(offer))}</p>
-      <div class="cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="offer">${esc(CALL.label)} ${arrow}</a><span class="cta-or">or</span><a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a></div>
-      <p class="offer-next">${OFFER_NEXT}</p>`,
-    "offer-phone": homePhone(undefined, { caption: "" }),
+      <div class="cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="offer">${esc(CALL.label)} ${arrow}</a><span class="cta-or">or</span><a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a></div>`,
+    "offer-phone": homePhone(),
     "offer-stack": offerStack(),
     "offer-back": offerBack(offer),
     // the promise beside the button that acts on it, and the three places it is written down
@@ -646,7 +648,7 @@ export function offerBlocks() {
 export const HOW = {
   head: "Your invoices in.",
   then: "Your ordering system out.",
-  lede: "Hubris reads the invoice export your accounting software already makes. It builds every customer an ordering page at their own prices, and each morning it lists the moves that keep accounts buying, for you to approve or stop.",
+  lede: "Hubris reads the invoice export you already have. It builds every customer an ordering page, and finds the accounts and prices that are costing you.",
   close: "See what Hubris would build from your invoices.",
   closeSub: "Drop in your invoice export and see which accounts are slipping, in your browser. No charge.",
 };
@@ -722,7 +724,6 @@ export function howBlocks() {
       <h1 id="hw-h">${esc(HOW.head)} <span class="then">${esc(HOW.then)}</span></h1>
       <p class="lede">${esc(HOW.lede)}</p>
       <div class="cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="how-hero">${esc(CALL.label)} ${arrow}</a><span class="cta-or">or</span><a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a></div>
-      <p class="how-next">${esc(HOW.closeSub)}</p>
       <p class="how-promise">${esc(promise(offer))}</p>`,
     "how-phone": homePhone(),
     "how-steps": stepCards(HOW_STEPS),

@@ -257,6 +257,16 @@ document.querySelectorAll("form[data-join]").forEach((form) => {
 });
 
 /* -- A page meant for paper: the one-page course cards ------------------------------- */
+/* The hero's phone turns through its sample trades (scripts/pages-v2.mjs homePhone): a tap on a trade shows its page
+   and stops the turning; left alone it moves on every few seconds, and stays still for a visitor who asks for less motion. */
+for (const fig of document.querySelectorAll("[data-turn]")) {
+  const screens = [...fig.querySelectorAll(".or")], picks = [...fig.querySelectorAll("[data-trade]")];
+  let on = 0;
+  const show = (i) => { on = i; screens.forEach((s, k) => s.classList.toggle("is-on", k === i)); picks.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i))); };
+  const turning = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : setInterval(() => show((on + 1) % screens.length), 3600);
+  fig.addEventListener("click", (e) => { const b = e.target.closest("[data-trade]"); if (!b) return; clearInterval(turning); show(Number(b.dataset.trade)); track("phone_trade", { trade: b.textContent }); });
+}
+
 document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => { track("card_print", { page: location.pathname }); window.print(); }));
 
 /* -- What a visitor reaches for, on every page ------------------------------------------- */

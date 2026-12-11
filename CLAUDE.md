@@ -59,6 +59,13 @@ Hagen, of the site's look: "True brand recognition needs to be met now." The blu
 stage a product screen stands on, and the band. The paper is cool, headlines are in Besley. No red and
 no green, and the honesty rules, do not change.
 
+The same day, of the ordering page on the hero's phone: "There's no color, no pictures. It's just more to read on the
+page", of the site: "Just name the offer, name what you do, book a demo, something just sweet and simple", and of who it
+is for: "There's makers too ... We need to make it evergreen. Serves both people." (`docs/build/SPEC.md` section 0.9):
+the ordering page has a blue head, blue buttons and a picture on every item, drawn from the pack words in the item's own
+name; a hero is who it is for, the headline, the promise and the two buttons; and the hero's phone shows the ordering
+page in four trades, two of them makers.
+
 ## Non-negotiables
 
 - **Nothing untrue on a client surface.** No result, testimonial, client count, logo or
@@ -85,7 +92,8 @@ no green, and the honesty rules, do not change.
   $1,000, you get your $1,000 back.", since 2026-12-06, its amounts and days `data/offer.json`'s
   `proven_to_charge_usd`, `money_back_days` and `monthly_fee_usd`), one main button "See my numbers
   →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
-  third-party calendar), "Your morning, once it's built." (Hubris as an engineer deployed inside
+  third-party calendar), and nothing else in the hero but "For distributors and makers" over the
+  headline and the ordering page on a phone in four trades (since 2026-12-11), "Your morning, once it's built." (Hubris as an engineer deployed inside
   the business, and the morning it leaves, on Henderson's sample), "After you say yes." (three steps,
   the button and the price line, since 2026-12-08), a live sample tree of Henderson
   Supply labelled "An invented example"
@@ -108,7 +116,8 @@ no green, and the honesty rules, do not change.
   `node scripts/case-study.mjs` (the Amazon listing) and `engine/scripts/store_case_study.py`
   (the store study), then `node scripts/build-pages.mjs`; the test fails a stale page.
 - **One design system.** Every page reads `/assets/hubricon.css`. No page keeps a private
-  palette. The blue's uses are the ones `BRAND.md` names, nothing else.
+  palette. The ordering page, its phone and the stage are `/assets/order.css`, read after it by the
+  pages that draw them. The blue's uses are the ones `BRAND.md` names, nothing else.
 - **Model changes re-run the bench.** Any change to elasticity, pricing, forecast,
   inventory, the ad models or measurement re-runs `engine/bench` on seeds 101/202/303
   and 404/505/606.

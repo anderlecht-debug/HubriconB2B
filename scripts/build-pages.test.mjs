@@ -62,6 +62,8 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   assert.match(morning, /Hubris, Hubricon&#39;s software, works like an engineer deployed inside your business\./);
   assert.match(morning, /<li>Acme Foods heard from you before it slipped away\.<\/li>/);
   assert.match(morning, /<li>Cedar Creek Café&#39;s next invoice has this year&#39;s prices\.<\/li>/);
+  // three lines since 2026-12-11 (the founder: "it's too much going on"): the orders, the account, the price
+  assert.equal((morning.match(/<ol class="hm-day">([\s\S]*?)<\/ol>/)[1].match(/<li>/g) || []).length, 3);
   assert.match(morning, /<span class="label label-box">An invented example<\/span>/, "the sample says what it is");
   // the owner's first screen of the day, the sample's own waiting moves (2026-12-08), inert and labelled
   const { homeToday } = await import("./pages-v2.mjs");
@@ -82,6 +84,23 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   assert.equal((after.match(/<li\b/g) || []).length, 3, "three steps");
   assert.ok(plain(after).includes(`If our first ${offer.money_back_days} days don't make you ${usd(offer.proven_to_charge_usd)}, you get your ${usd(offer.monthly_fee_usd)} back.`), "the promise, as the hero says it");
   assert.match(after, /data-fill="charge_line"/, "the price line every close carries");
+  // the hero since 2026-12-11 (the founder: "Just name the offer, name what you do, book a demo, something just sweet
+  // and simple"): who it is for, the headline, the promise and the two buttons, and not a sentence more; and it is for a
+  // maker as much as a distributor ("Serves both people."), so the phone beside it shows the ordering page in four
+  // trades, Henderson's first and drawn without a script, each an invented example of the page the code draws
+  const copy = top.slice(top.indexOf('<div class="home-copy">'), top.indexOf("<figure"));
+  assert.match(copy, /^<div class="home-copy">\s*<span class="label">For distributors and makers<\/span>\s*<h1 /);
+  assert.equal((copy.match(/<p\b/g) || []).length, 1, "one line under the headline: the promise");
+  const { homePhone, PHONE_TRADES } = await import("./pages-v2.mjs");
+  assert.ok(top.includes(homePhone()), "the phone is built from the samples, not typed");
+  assert.deepEqual(PHONE_TRADES.map(([t]) => t), ["henderson", "metals", "chemicals", "castings"]);
+  assert.deepEqual([...top.matchAll(/<div class="or( is-on)?" inert><div class="or-head"><p class="or-biz">([^<]+)</g)].map(([, on, b]) => `${b}${on ? " (on)" : ""}`),
+    PHONE_TRADES.map(([t], i) => `${json(`assets/demo-${t}.json`).business.replace(/&/g, "&amp;")}${i ? "" : " (on)"}`), "each trade's own sample, the first one showing");
+  assert.deepEqual([...top.matchAll(/<button type="button" class="hp-trade" data-trade="(\d)" aria-pressed="(true|false)">([^<]+)<\/button>/g)].map(([, i, on, w]) => `${i} ${w} ${on}`),
+    PHONE_TRADES.map(([, w], i) => `${i} ${w} ${!i}`));
+  assert.match(top, /<figcaption><span class="label label-box">An invented example<\/span><\/figcaption><\/figure>/, "the phone says what it is");
+  assert.match(read("assets/site.js"), /for \(const fig of document\.querySelectorAll\("\[data-turn\]"\)\)[\s\S]*prefers-reduced-motion: reduce/, "the script turns it, and not for a visitor who asks for less motion");
+  assert.match(read("assets/order.css"), /\.home-phone \.or \{[^}]*visibility: hidden;[^}]*\}\n\.home-phone \.or\.is-on \{ opacity: 1; visibility: visible;/, "one page in the window at a time");
   // 4 · the main button to /start, and a quieter "Book a Meet" to the booking page
   assert.match(top, new RegExp(`<a class="btn btn-lg" href="${CALL.href}" data-cta="hero">${CALL.label} <span class="arrow"`));
   assert.match(top, new RegExp(`<a class="btn-ghost" href="${BOOK.href}" data-cta="book">${BOOK.label}</a>`));
@@ -522,7 +541,7 @@ test("/how-it-works tells a distributor's story: invoices in, an ordering system
   assert.ok(hero.includes(`If our first ${o.money_back_days} days don&#39;t make you ${usd(o.proven_to_charge_usd)}, you get your ${usd(o.monthly_fee_usd)} back.`), "the promise, data/offer.json's");
   assert.match(hero, /href="\/start"[^>]*data-cta="how-hero"/);
   assert.match(hero, /href="\/book"/, "the quieter way forward is Hubricon's own booking page");
-  assert.match(hero, /<figure class="dm-phone home-phone">[\s\S]*<span class="label label-box">An invented example<\/span>/, "the ordering page on a phone, labelled");
+  assert.match(hero, /<figure class="dm-phone home-phone" data-turn>[\s\S]*<span class="label label-box">An invented example<\/span>/, "the ordering page on a phone, labelled");
   // the Record: Henderson's own moves, as Today shows them, labelled, and none says what it made
   const rec = section(how, "record");
   const moves = [...rec.matchAll(/<p class="hr-move">([^<]+)<\/p><p class="hr-exp">Hubris expects <b class="money">([^<]+)<\/b>/g)].map(([, m, r]) => [m, r]);
@@ -561,9 +580,9 @@ test("/offer, the offer as it stands: under 180 words of its own, the five thing
   assert.match(hero, new RegExp(`<h1 id="offer-h">Orders taken\\. Accounts kept\\. <span class="then">\\${usd(o.monthly_fee_usd)} a month\\.</span></h1>`));
   assert.ok(hero.includes(`<p class="offer-promise">If our first ${o.money_back_days} days don&#39;t make you ${usd(o.proven_to_charge_usd)}, you get your ${usd(o.monthly_fee_usd)} back.</p>`));
   assert.match(hero, /href="\/start" data-cta="offer">See my numbers [\s\S]*href="\/book" data-cta="book">Book a Meet</);
-  // what the main button does, said under it: the file is read in the browser, and nothing is charged (/start)
-  const { OFFER_NEXT } = await import("./pages-v2.mjs");
-  assert.ok(hero.includes(`<p class="offer-next">${OFFER_NEXT}</p>`));
+  // and nothing under the buttons since 2026-12-11 (the founder: "name the offer, name what you do, book a demo"); what
+  // the main button does is /start's to say
+  assert.equal((hero.slice(0, hero.indexOf("<figure")).match(/<p\b/g) || []).length, 1, "one line under the headline: the promise");
   assert.match(read("start.html"), /in this browser|in your browser/i, "/start says where the file is read");
   // the money back, as the terms say it (SPEC 0.6): today, the first days' moves, the last day
   const back = section(offer, "back");
@@ -580,9 +599,10 @@ test("/offer, the offer as it stands: under 180 words of its own, the five thing
   // the hero's picture is the ordering page Hubris builds, the home page's phone on Henderson's sample, labelled; its
   // drawn screen is left out of the count above, its label is not
   const { homePhone } = await import("./pages-v2.mjs");
-  assert.ok(hero.includes(homePhone(undefined, { caption: "" })), "the ordering page, as the home page draws it");
+  assert.ok(hero.includes(homePhone()), "the ordering page, as the home page draws it");
   assert.match(hero, /<figcaption><span class="label label-box">An invented example<\/span><\/figcaption><\/figure>/);
-  assert.match(hero, /<div class="or" inert>/, "a picture: nothing on it answers a click");
+  assert.match(hero, /<div class="or is-on" inert>/, "a picture: nothing on it answers a click");
+  assert.doesNotMatch(hero, /<div class="or(?: is-on)?">/, "nor on any of the trades it turns through");
   // the close: the promise under its button, then the three places it is written down, each a link
   const close = section(offer, "close");
   assert.ok(close.includes(`<p class="cta-note">If our first ${o.money_back_days} days don&#39;t make you ${usd(o.proven_to_charge_usd)}, you get your ${usd(o.monthly_fee_usd)} back.</p>`), "the money back beside the button");

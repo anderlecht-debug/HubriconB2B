@@ -2,6 +2,19 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-11: pictures on the ordering page, heroes in three lines, four trades on the phone (claude/project-thread-yt0xy7)
+
+Hagen on v5: "it's the same thing with add more color ... The issue is what the app looks like itself ... There's no color, no pictures. It's just more to read on the page ... Just name the offer, name what you do, book a demo." And: "if you just do restaurants, then the other people will be left out ... There's makers too ... Serves both people." (`docs/build/SPEC.md` section 0.9.)
+
+- **The ordering page, the real one** (`lib/order_page.js`): a blue head with the distributor's name, the last order on a white card, blue buttons, and a picture on every item, chosen from the pack words in the item's name (`packOf`: thirteen drawings; a box for anything else). A usual shows one plus until something is in the order. No image is fetched and nothing is asked of the client.
+- **Heroes cut** on the home page, /offer and /how-it-works to who it is for, the headline, the promise and the two buttons. The home page's morning keeps three lines; the tree's key is one line. The home page's own words fell from 1,104 to 1,006 (`homeWords`, the samples' data aside).
+- **The hero's phone shows four trades** (food, metals, a chemical maker, a foundry), Henderson's first and drawn without a script, the rest behind buttons over the phone; `/assets/site.js` turns through them, never for a visitor who asks for less motion.
+- **`/assets/order.css`** now holds the ordering page, the phone and the stage, read by /order, the home page, /offer, /how-it-works, /demo, the owner app and the Forest. `/assets/hubricon.css` is 10 KB lighter, so `/start`'s first screen is too.
+
+Verified: `npm test` (1,198 pass, 0 fail); `node scripts/demo-still.mjs --names` (every name in all 34 trades fits two lines beside its picture, and the suggestion and Repeat last order show); looked at, in a browser: the home page, /offer and /how-it-works on a laptop and a phone, each of the four trades on the phone, the ordering page's order, review and done screens at 390px, the demo's ordering screen on a laptop and a phone, and the owner app's ordering card on both. Not verified: the engine tests (no engine change), /order against the live route, and the Forest's demo of the owner app.
+
+Changed by judgment, his to reverse: the buyer page's own-files cap in `lib/order_route.test.mjs` went from 24,000 to 28,000 bytes for the drawings; the demo's phone lets a name take two lines beside its picture, where it kept each to one. Not done: photographs of a client's own products (the catalog comes from invoice lines, which carry none), the owner's morning screen on the home page (still ink on paper), `og.png`.
+
 ## 2026-12-11: v5, the blue is ours (claude/project-thread-yt0xy7)
 
 Hagen sent the offer page, /how-it-works and the Record as examples of "Claude slop", pointed at hyros.com and said "design the UI right now. True brand recognition needs to be met now." A look at hyros.com that day showed the site already had Hyros's skeleton (warm paper, thin serif, mono labels, ink button) without the parts that make a brand: a colour used everywhere, and a texture of its own. The wording of the amendment is by best judgment and Hagen's to reverse.

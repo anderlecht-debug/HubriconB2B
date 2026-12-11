@@ -91,7 +91,7 @@
 .dm-stage [data-visual="foundation"] .dm-phone-body { padding: 7px; border-radius: 46px; box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.35); }
 .dm-stage [data-visual="foundation"] .dm-phone-screen { border-radius: 39px; }
 .dm-stage [data-visual="foundation"] .dm-phone-screen::before { content: ""; position: absolute; top: 9px; left: 50%; width: 70px; height: 20px; margin-left: -35px; background: var(--ink); border-radius: 999px; z-index: 3; }
-.dm-stage [data-visual="foundation"] .dm-phone-screen > .or { padding-top: 30px; }
+.dm-stage [data-visual="foundation"] .dm-phone-screen .or-head { padding-top: 44px; }
 /* from their tap to your orders: an arrow in an ink dot between the two, down when the order lands under the phone */
 .dm-arrive::before { content: "\2193"; position: absolute; left: 50%; top: -14px; transform: translateX(-50%); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--paper); font: var(--strong) 15px / 1 var(--font); }
 /* the order as it lands: every line, then the total, priced */
@@ -106,17 +106,23 @@
 .dm-visual { display: grid; place-items: start; min-width: 0; }
 .dm-visual > * { max-width: 100%; }
 
-/* The demo's phone is a window onto the top of the ordering page, and each trade's item names are its own: one line
+/* The demo's phone is a window onto the top of the ordering page, and each trade's item names are its own: two lines
    per item, and Repeat last order pinned to the bottom of the screen with the one suggestion ("Places like yours also
    order ...", without its price) pinned above it, over a fade, so the button the caption names and the cross-sell are
    always on the phone, whatever the names, the prospect's name and the screen's height (node scripts/demo-still.mjs
    --names measures it). The real page is unchanged. */
-.dm-stage .dm-phone-screen .or-lines li > :first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the page's card sits under its blue head here, so the button and the suggestion pin to the screen, not the card */
+.dm-stage .dm-phone-screen .or-head { padding-bottom: var(--s-4); }
+.dm-stage .dm-phone-screen .or-head + .or-main { position: static; margin-top: var(--s-3); }
 .dm-stage .dm-phone-screen::after { content: ""; position: absolute; inset: auto 0 0; height: 160px; background: linear-gradient(to bottom, transparent, var(--paper) 15%); pointer-events: none; z-index: 1; }
 .dm-stage .dm-phone-screen .or-go { position: absolute; left: var(--s-4); right: var(--s-4); bottom: var(--s-4); width: auto; margin: 0; z-index: 2; }
 .dm-stage .dm-phone-screen .or-suggest { position: absolute; left: var(--s-4); right: var(--s-4); bottom: calc(var(--s-4) + 56px + var(--s-2)); z-index: 2;
-  display: grid; grid-template-columns: 1fr auto; column-gap: var(--s-3); padding: var(--s-3); font-size: var(--t-16); line-height: 1.35; }
-.dm-stage .dm-phone-screen .or-more { min-height: 0; padding: 0; }
+  padding: var(--s-2) var(--s-3); font-size: var(--t-14); line-height: 1.35; box-shadow: var(--shadow-soft); }
+.dm-stage .dm-phone-screen .or-lines li { gap: var(--s-2); padding: 4px 0; font-size: 15px; }
+.dm-stage .dm-phone-screen .or-pic { width: 38px; height: 38px; border-radius: 10px; }
+.dm-stage .dm-phone-screen .or-pic svg { width: 24px; height: 24px; }
+.dm-stage .dm-phone-screen .or-more { min-height: 0; padding: 0 0 0 46px; }
+.dm-stage .dm-phone-screen .or-total { margin-top: 0; font-size: 1.75rem; }
 .dm-stage .dm-phone-screen .or-suggest-p { display: none; }
 .dm-stage .dm-phone-screen :is(.or-book, .or-foot) { display: none; }
 /* a mono label that wraps keeps air between its lines */

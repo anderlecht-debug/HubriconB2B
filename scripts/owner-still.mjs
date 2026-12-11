@@ -228,7 +228,7 @@ function page(view, s) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner app · ${s.name}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail,.ask{right:auto;width:${s.width}px}.mcp-dialog[open]{width:${s.width - 24}px!important;left:12px!important;right:auto!important}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
+<link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${css.replace("hubricon.css", "order.css")}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail,.ask{right:auto;width:${s.width}px}.mcp-dialog[open]{width:${s.width - 24}px!important;left:12px!important;right:auto!important}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
 ${pasted(settingsOpen(connected(withAnswer(openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined, alerts: s.plan ? "off" : null }), s.open), s.openBooking), view.asked), s.connect), s.settings), s.paste)}
 </body></html>`;
 }
@@ -248,7 +248,7 @@ async function motion(views, exe) {
   const htmlOf = (v, module) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner app · motion</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${css}"><style>body{margin:0;width:${W}px}</style>
+<link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${css.replace("hubricon.css", "order.css")}"><style>body{margin:0;width:${W}px}</style>
 <script>
 // ?clock=hand: the glide's frames come when the capture turns the clock, not when the screen refreshes
 window.__paint = window.requestAnimationFrame.bind(window);

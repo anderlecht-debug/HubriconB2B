@@ -1596,7 +1596,7 @@ html:not(.js) .course-page .pager { display: none; }
 .fullbleed { position: relative; isolation: isolate; overflow: hidden; padding-block: var(--section); background: var(--blue); color: var(--paper-3); }
 .fullbleed .waves { display: none; }
 /* the rosette: at the band's edges, behind the stage */
-.fullbleed::before, .fullbleed::after, .home-phone::before { content: ""; position: absolute; z-index: -1; top: 50%; width: min(78vw, 860px); aspect-ratio: 1;
+.fullbleed::before, .fullbleed::after { content: ""; position: absolute; z-index: -1; top: 50%; width: min(78vw, 860px); aspect-ratio: 1;
   background: var(--paper-3); opacity: 0.2; -webkit-mask: var(--rosette) center / contain no-repeat; }
 .fullbleed::before { left: 0; transform: translate(-58%, -50%); }
 .fullbleed::after { right: 0; transform: translate(58%, -50%); }
@@ -2418,7 +2418,7 @@ a.ow-action { text-decoration: none; }
 .ow-ready-w { min-width: 0; display: grid; gap: var(--s-3); align-content: start; }
 .ow-ready-phone { margin: 0; grid-column: 2; grid-row: 1 / span 2; }
 .ow-ready-f { grid-column: 1; grid-row: 2; min-width: 0; display: grid; gap: var(--s-3); align-content: start; }
-.ow-ready-phone .dm-phone-screen { height: 500px; position: relative; }
+.ow-ready-phone .dm-phone-screen { height: 552px; position: relative; }
 .ow-ready-phone .dm-phone-screen .or-usuals { display: none; }
 .ow-ready-phone .dm-phone-screen::after { content: ""; position: absolute; inset: auto 0 0; height: 24px; background: linear-gradient(to bottom, transparent, var(--paper)); pointer-events: none; }
 .ow-ready-who { display: grid; gap: 2px; }
@@ -3057,16 +3057,6 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .is-demo .ow-main :is(button, input, select, textarea, label.ow-action, form) { opacity: 1; }
 .fo-demo-wait { padding: var(--s-7); }
 .is-demo .ow-top { top: 0; }
-/* The phone frame the owner app's ordering-page preview and the demo share; the demo's own screens are in /assets/demo.css */
-/* Foundation: the ordering page in a phone */
-.dm-phone { display: grid; justify-items: center; gap: var(--s-4); margin: 0; }
-.dm-phone-body { width: 340px; padding: 12px; background: var(--ink); border-radius: 48px; box-sizing: border-box; }
-.dm-phone-screen { position: relative; height: min(640px, 66vh); overflow: hidden; background: var(--paper); border-radius: 36px; transform: translateZ(0); }
-.dm-phone-screen .or { padding-top: var(--s-3); }
-.dm-phone-screen .or-bar { position: absolute; }
-.dm-phone-screen .or-biz { font-size: 1.75rem; }
-.dm-phone figcaption { max-width: 34rem; text-align: center; font: var(--display-weight) var(--t-18) / 1.45 var(--font-display); color: var(--ink); }
-@media (max-width: 760px) { .dm-phone-body { width: 300px; } }
 .cl-settings { display: grid; gap: var(--s-3); width: min(32rem, 100%); padding: var(--s-6) var(--s-5); }
 .cl-settings label { display: grid; gap: var(--s-1); font-size: var(--t-14); color: var(--ink); }
 .cl-settings label.cl-text { display: flex; }
@@ -3166,90 +3156,6 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .ht-stop .mono-n { font-size: 10px; }
 @media (min-width: 760px) { .ht-stops { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* ---------------------------------------------------------------------------------------------------
-   The buyer ordering page (/order, docs/build/SPEC.md section 11, task 11b): one column on a phone 390px
-   wide, the distributor's name large, the reorder on the first screen, tap targets of 44px and more.
-   Built by lib/order_page.js. No photographs, no menu; the seal mark small at the foot.
-   --------------------------------------------------------------------------------------------------- */
-.or-body { background: var(--paper); color: var(--ink); font-family: var(--font); margin: 0; }
-.or { max-width: 480px; margin: 0 auto; padding: 0 var(--s-4) var(--s-5); }
-.or-loading { padding-top: var(--s-8); color: var(--ink-3); text-align: center; }
-.or-head { min-height: 96px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-block: var(--s-4) var(--s-3); }
-.or-biz { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-display-s); letter-spacing: var(--track-serif); line-height: 1.05; margin: 0; }
-.or-for, .or-tag, .or-number { font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: var(--track-mono); color: var(--ink-3); margin: var(--s-2) 0 0; font-weight: var(--regular); }
-.or-main { display: flex; flex-direction: column; gap: var(--s-4); }
-.or-repeat, .or-review { background: var(--paper-3); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); }
-.or-repeat .or-tag, .or-review .or-tag { margin: 0; }
-.or-lines { list-style: none; margin: 0; padding: 0; }
-.or-lines li { display: flex; justify-content: space-between; gap: var(--s-3); padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: var(--t-16); }
-.or-lines li:last-child { border-bottom: 0; }
-.or-q { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); }
-.or-more { align-self: flex-start; background: none; border: 0; padding: var(--s-2) 0; min-height: 44px; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
-.or-total { font-family: var(--font-display); font-size: var(--t-display-s); letter-spacing: var(--track-serif); line-height: 1.1; margin: var(--s-2) 0 0; font-variant-numeric: tabular-nums; }
-.or-when { margin: 0; color: var(--ink-2); }
-.or-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: var(--s-2); border: 0; border-radius: var(--radius);
-  background: var(--ink); color: var(--paper); font: inherit; font-size: var(--t-18); font-weight: var(--strong); cursor: pointer; text-decoration: none; }
-.or-go[disabled] { opacity: 0.6; cursor: default; }
-.or-back { min-height: 44px; background: none; border: 0; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
-.or-suggest { background: var(--paper-2); border-radius: var(--radius); padding: var(--s-3) var(--s-4); margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
-.or-suggest-p { color: var(--ink-2); }
-.or-add { margin-left: auto; min-height: 44px; min-width: 64px; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--paper-3); font: inherit; font-weight: var(--strong); cursor: pointer; }
-.or-added { margin-left: auto; font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: var(--track-mono); color: var(--ink-3); }
-.or-usuals h2 { margin: var(--s-3) 0 var(--s-2); }
-.or-search { width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); font: inherit; margin-bottom: var(--s-2); }
-.or-list { list-style: none; margin: 0; padding: 0; }
-.or-usual { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); border-bottom: 1px solid var(--rule); }
-.or-u-name { display: flex; flex-direction: column; gap: 2px; }
-.or-u-price { font-size: var(--t-14); color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.or-step { display: flex; align-items: center; gap: var(--s-1); }
-.or-pm { width: 44px; height: 44px; border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); font-size: var(--t-24); line-height: 1; color: var(--ink); cursor: pointer; }
-.or-pm[disabled] { color: var(--ink-4); cursor: default; }
-.or-n { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; font-weight: var(--strong); }
-.or-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom)); background: var(--paper-3); border-top: 1px solid var(--rule-2); }
-.or-bar-go { min-height: 48px; padding: 0 var(--s-4); border: 0; border-radius: var(--radius); background: var(--ink); color: var(--paper); font: inherit; font-weight: var(--strong); cursor: pointer; }
-.has-bar .or { padding-bottom: 96px; }
-.or-note { display: flex; flex-direction: column; gap: var(--s-1); margin-top: var(--s-2); font-size: var(--t-14); color: var(--ink-3); }
-.or-note textarea { font: inherit; font-size: var(--t-16); color: var(--ink); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: var(--s-2) var(--s-3); resize: vertical; }
-.or-asks { border-left: var(--line-step) solid var(--ink); padding-left: var(--s-3); margin-top: var(--s-2); }
-.or-asks p { margin: 0 0 var(--s-2); font-weight: var(--strong); }
-.or-ask-do { display: flex; flex-direction: column; gap: var(--s-1); }
-.or-say { margin: 0; color: var(--ink-2); }
-.or-done { align-items: center; text-align: center; padding-top: var(--s-8); }
-.or-tick { font-size: 96px; line-height: 1; margin: 0; color: var(--ink); }
-.or-done-h { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-display-s); letter-spacing: var(--track-serif); margin: 0; }
-.or-done-when { font-size: var(--t-20); margin: 0; }
-.or-change { color: var(--ink-2); margin: var(--s-4) 0 0; }
-.or-change a { color: var(--ink); }
-.or-call { max-width: 320px; }
-.or-foot { display: flex; justify-content: center; padding-top: var(--s-7); }
-.or-seal { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: var(--track-mono); color: var(--ink-4); }
-.or-seal svg { width: 16px; height: 16px; }
-/* Booking a time (task 15a): quiet, under the usuals, behind a hairline; outlined buttons, never the solid
-   ink of the order's own, so the reorder stays the one thing that stands out. */
-.or-book { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
-.or-book .or-tag { margin: 0; }
-.or-bk-sub { margin: 0; font-size: var(--t-14); color: var(--ink-3); }
-.or-booked li { font-size: var(--t-14); }
-.or-bk-open, .or-bk-go { min-height: 48px; width: 100%; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--paper-3); color: var(--ink);
-  font: inherit; font-weight: var(--strong); cursor: pointer; }
-.or-bk-go[disabled] { border-color: var(--rule-2); color: var(--ink-4); cursor: default; }
-.or-bk-types { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.or-bk-type { min-height: 44px; padding: 0 var(--s-4); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); color: var(--ink); font: inherit; cursor: pointer; }
-.or-bk-type[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: var(--strong); }
-.or-bk-field { display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--t-14); color: var(--ink-3); }
-.or-bk-field select { min-height: 48px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); color: var(--ink); font: inherit; font-size: var(--t-16); }
-.or-bk-field select[disabled] { color: var(--ink-4); }
-.or-bk-done { display: flex; flex-direction: column; gap: var(--s-1); }
-.or-bk-done .or-change { margin: 0; }
-.or-bk-h { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-24); letter-spacing: var(--track-serif); margin: 0; }
-
-/* Standing orders and the email on the buyer's page (task 15b): the booking section's quiet look, ink and paper only. */
-.or-st { display: flex; flex-direction: column; gap: var(--s-2); padding-bottom: var(--s-3); }
-.or-st + .or-st { border-top: 1px solid var(--rule); padding-top: var(--s-3); }
-.or-note input { min-height: 48px; font: inherit; font-size: var(--t-16); color: var(--ink); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: 0 var(--s-3); background: var(--paper-3); }
-.or-done .or-bk-open { max-width: 360px; }
-.or-done .or-book { width: 100%; max-width: 360px; text-align: left; }
 .op-st { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
 .op-st p { margin: 0; }
 .op-st .ow-note { margin-top: 2px; }
@@ -3279,12 +3185,3 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .ow-ready.is-on .op-buyer { padding-block: var(--s-2); }
 @media (min-width: 1000px) { .ow-home .ow-ready.is-on { max-width: none; } .ow-home .ow-ready.is-on .op-list { max-width: 46rem; } }
 .op-item [aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-
-/* The stage (v5) */
-.home-phone { position: relative; isolation: isolate; overflow: hidden; padding: var(--s-7) var(--s-7) var(--s-5); border-radius: 22px; background: var(--blue); }
-.home-phone::before { left: 50%; top: 45%; width: 152%; transform: translate(-50%, -50%); opacity: 0.34; }
-.home-phone .dm-phone-body { box-shadow: var(--shadow-float); }
-.dm-phone.home-phone figcaption { max-width: 320px; font: var(--t-14) / 1.45 var(--font); }
-.dm-phone.home-phone figcaption, .home-phone figcaption .label { color: var(--paper-3); }
-.home-phone figcaption .label-box { border-color: var(--on-blue-rule); }
-@media (max-width: 560px) { .home-phone { padding: var(--s-6) var(--s-4) var(--s-4); border-radius: 18px; } }

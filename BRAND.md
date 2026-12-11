@@ -49,6 +49,15 @@ keeps the pages and their pieces, and gives them what is ours.
 Not done in this pass, and next: the "Included" row and the numbered step cards still use the outline
 glyph tiles; `og.png` (the picture a shared link shows) is still the v4 drawing.
 
+**The ordering page, the same day** (Hagen: "There's no color, no pictures. It's just more to read on the page."). The
+page Hubricon builds for a client's customers (`lib/order_page.js`, `/assets/order.css`) carries the brand to people who
+have never heard of it: the distributor's name on a blue band with the rosette, the last order on a white card with
+16px corners, the buttons in the blue with 14px corners, and a picture on every item. The pictures are one family:
+thirteen line drawings on a 32 grid, one 1.6 stroke, round ends, white on a blue tile with 12px corners, each showing
+how an item comes (a jug, a pail, a sack, a box) and chosen from the pack words in its name. They are drawn, never
+photographed, and never in another colour. The hero's phone shows the page in four trades under one label, "An
+invented example".
+
 ## Amended by the founder, 2026-12-02: the engraved world, and no red or green
 
 The design system is now section 9 of `docs/build/SPEC.md`, on the same paper, ink, blue and
