@@ -18,7 +18,7 @@ const f = (n) => (Math.round(n * 10) / 10).toString();
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const NS = 'vector-effect="non-scaling-stroke"';
 export const INK = "var(--ink, #0a0e17)";
-export const PAPER = "var(--paper, #f8f7f3)";
+export const PAPER = "var(--paper, #f3f5f9)";
 export const BLUE = "var(--blue, #0b5fff)";
 const FINE = "var(--line-fine, 0.5px)", BRANCH = "var(--line-branch, 1px)", TRUNK = "var(--line-trunk, 1.5px)";
 export const stroke = (w = BRANCH, c = INK) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${NS}`;

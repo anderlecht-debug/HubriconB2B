@@ -52,6 +52,13 @@ proven. This replaces "the card is charged when the first $1,000 is proven" abov
 promise is now "If our first 30 days don't make you $1,000, you get your $1,000 back." Real charges
 still wait for Hagen's live switch.
 
+## Amended by the founder, 2026-12-11
+
+Hagen, of the site's look: "True brand recognition needs to be met now." The blue is Hubricon's colour
+(`BRAND.md`, "v5"): money and the leak as before, and now the one button, a hero's label and turn, the
+stage a product screen stands on, and the band. The paper is cool, headlines are in Besley. No red and
+no green, and the honesty rules, do not change.
+
 ## Non-negotiables
 
 - **Nothing untrue on a client surface.** No result, testimonial, client count, logo or
@@ -86,7 +93,8 @@ still wait for Hagen's live switch.
   close on the one blue band with the headline, the main button and the price line. No proof that
   does not exist, no unexplained "sealed", "graded", "Record" or "called" above the fold, no form.
   The tests hold all of it.
-- **Colour.** Blue is money and the leak. No red and no green anywhere (the master build plan's
+- **Colour.** Blue is Hubricon's colour: money and the leak, and since 2026-12-11 the button, the stage
+  and the band (`BRAND.md`, "v5"). No red and no green anywhere (the master build plan's
   section 9.2, 2026-12-02, replacing the green and red marks of 2026-11-30): a landed call's ✓
   is blue, a missed call's ✗ is ink, the card-saved tick is ink (`BRAND.md`).
   Every other section lives on the page under its tab: Proof is
@@ -100,7 +108,7 @@ still wait for Hagen's live switch.
   `node scripts/case-study.mjs` (the Amazon listing) and `engine/scripts/store_case_study.py`
   (the store study), then `node scripts/build-pages.mjs`; the test fails a stale page.
 - **One design system.** Every page reads `/assets/hubricon.css`. No page keeps a private
-  palette. Blue is for money and the leak, nothing else.
+  palette. The blue's uses are the ones `BRAND.md` names, nothing else.
 - **Model changes re-run the bench.** Any change to elasticity, pricing, forecast,
   inventory, the ad models or measurement re-runs `engine/bench` on seeds 101/202/303
   and 404/505/606.

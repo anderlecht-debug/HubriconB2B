@@ -9,6 +9,46 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-12-11: v5, the blue is ours
+
+Hagen Simmons, 11 December 2026, verbatim, of the offer page, /how-it-works and the Record: "What MCP
+or what tools can we use to not make the AI look like Claude slop?", then "go look at Hyros.com … I
+want you to simply go ahead and design the UI right now. True brand recognition needs to be met now."
+
+Where this section and anything below disagree, this section wins. The honesty rules are not amended,
+and neither is "no red and no green anywhere".
+
+What the look at hyros.com on that day showed: v2 to v4 took Hyros's skeleton (warm paper, a thin
+display serif, mono labels, an ink button) and left out the parts that make it Hyros's (its violet on
+every band, its mascot, its texture). The skeleton alone is what every generated page looks like. So v5
+keeps the pages and their pieces, and gives them what is ours.
+
+- **The blue is Hubricon's colour.** #0b5fff is no longer rationed to money. It is money and the leak as
+  before, and now also: the one button (`.btn`, the bar's and the dock's too), a hero's label and the turn
+  of its headline (`.vhero .label`, `.vhero h1 .then`), the stage, and the band. This replaces "where Hyros
+  sets its accent, we set ink" (2026-11-29) and "the button stays ink" (2026-11-28). On the blue band the
+  button is the white sheet with ink lettering. The home page's headline stays in plain ink (2026-12-07).
+- **Bond paper.** The ground turns cool: `--paper` #f3f5f9, `--paper-2` #e9edf4, hairlines `--rule`
+  #dfe4ec and `--rule-2` #c6cdd9. Ink, the greys, the white sheet and the night palette are unchanged.
+- **Besley for headlines.** h1, h2, the giant words and every figure set in the display face are in
+  **Besley**, a Clarendon, at weight 500 (`--font-display`, `--display-weight`), chosen on frames of the
+  real offer hero over Fraunces, Bodoni Moda, Gloock, Young Serif and Archivo: it is sturdy, its figures
+  line up with its capitals so "$1,000" reads as a price, and it is the lettering of ledgers, banknotes
+  and freight, which is the trade we sell to. Newsreader is retired. Inter still carries everything a
+  reader reads.
+- **Labels leave the mono face.** `.label` (the eyebrow, and the honesty label's box) is Inter, strong,
+  in capitals. Geist Mono stays inside figures: table heads, figure labels, a screen's own tags.
+- **The rosette is our engraving.** One pair of ellipses turned round a centre 64 times, as a banknote's
+  is cut: the same family as the tree's frame and the seal. It is a mask in the stylesheet (`--rosette`),
+  so its colour is a token. It stands behind the stage and at each edge of the band, where the waves
+  taken from Hyros used to be.
+- **The stage.** A hero's product screen (`.home-phone`: the ordering page on a customer's phone) stands
+  on a panel of the blue with the rosette behind it. Its honesty label and caption are white on it.
+- **Corners.** `--radius` is 6px.
+
+Not done in this pass, and next: the "Included" row and the numbered step cards still use the outline
+glyph tiles; `og.png` (the picture a shared link shows) is still the v4 drawing.
+
 ## Amended by the founder, 2026-12-02: the engraved world, and no red or green
 
 The design system is now section 9 of `docs/build/SPEC.md`, on the same paper, ink, blue and

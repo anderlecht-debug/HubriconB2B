@@ -1,37 +1,29 @@
 /* ============================================================================
    Hubricon: the design system. Every page reads this file; no page keeps a
-   private palette, type scale or spacing.
+   private palette, type scale or spacing. BRAND.md describes it in words.
 
-   Precision in service of trust. Warm paper, a lot of air, ink for everything,
-   and one cold electric blue used only on money and the leak. Dark sections
-   separate acts; they never decorate. Written 2026-09-30 from HUBRICON_SPEC.md
-   ("Visual direction"); BRAND.md describes it in words.
-
-   v2, 2026-11-28, the founder's call ("Do exactly what Hyros .com does … and put
-   the Hubricon twist on it"): the paper turns warm, headlines take a display
-   serif, a mono face carries eyebrows, table heads, figure labels and tags, and
-   the blueprint pieces (rulers, crosshairs, grid paper, "Fig." labels) frame
-   the proof. The blue, the ink and the honesty labels are unchanged.
+   v5, 2026-12-11, the founder's call ("True brand recognition needs to be met now"):
+   cool bond paper, ink, and the blue as Hubricon's own colour: money and the leak, the one
+   button, a hero's label and turn, the stage a product screen stands on, and the band.
+   Headlines in Besley. The rosette is our engraving.
    ============================================================================ */
 
-/* The two faces v2 adds, loaded here so every page that reads this file gets them,
-   including the pages that load only Inter themselves. A page that wants them sooner
-   links the same URL in its head; the browser fetches it once. */
-@import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap");
+/* The display and mono faces, for pages that link only Inter. */
+@import url("https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=Geist+Mono:wght@400;500&display=swap");
 
 :root {
   /* colour */
-  --paper: #f8f7f3;                  /* warm paper, every page's ground (v2) */
-  --paper-2: #f0eee8;                /* a quiet panel, a step darker, never a card shadow */
+  --paper: #f3f5f9;                  /* bond paper, cool, every page's ground (v5) */
+  --paper-2: #e9edf4;                /* a quiet panel, a step darker, never a card shadow */
   --paper-3: #ffffff;                /* a sheet lifted off the paper: the product mock, a card */
   --ink: #0a0e17;
   --ink-2: #3b4250;                  /* body copy */
   --ink-3: #636b7a;                  /* captions, labels, axes: 5.1:1 on paper */
   --ink-4: #9aa1ae;                  /* a chart's second neutral: a fee, a cost, a ghosted series */
-  --rule: #e6e3db;                   /* warm hairlines */
-  --rule-2: #d3cfc4;
+  --rule: #dfe4ec;                   /* cool hairlines (v5) */
+  --rule-2: #c6cdd9;
   --grid: rgb(10 14 23 / 0.05);      /* grid paper behind a figure */
-  --blue: #0b5fff;                   /* money and the leak. Nothing else. 4.9:1 on paper */
+  --blue: #0b5fff;                   /* Hubricon's colour (v5). 4.9:1 on paper */
   --blue-wash: rgb(11 95 255 / 0.07);
   /* no red and no green anywhere (docs/build/SPEC.md 9.2, 2026-12-02): a landed call's ✓ is blue, a
      missed call's ✗ is ink, and a problem is shown by texture and words */
@@ -45,17 +37,15 @@
   --night-rule: #1d2431;
   --night-blue: #5b94ff;
 
-  /* type: three faces since v2 (2026-11-28). Inter for everything a reader reads, loaded
-     with its optical-size axis so text from about 20px up takes Inter Display (2026-09-30).
-     A display serif for h1, h2 and the giant words, on its display optical size. Geist Mono
-     for eyebrows, table heads, figure labels, counters' indices and tags: the instrument's
-     own lettering. Never mono for a hash (BRAND.md) or for prose. */
+  /* type: three faces. Inter for everything a reader reads, on its optical-size axis. Besley, a Clarendon,
+     for h1, h2 and the giant words (v5, 2026-12-11). Geist Mono inside figures: table heads, figure labels,
+     counters' indices. Never mono for a hash (BRAND.md) or for prose. */
   --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Newsreader", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-display: "Besley", Rockwell, Georgia, serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --regular: 400;
   --strong: 600;
-  --display-weight: 400;
+  --display-weight: 500;
   --t-12: 0.75rem;
   --t-14: 0.875rem;
   --t-16: 1rem;
@@ -68,7 +58,7 @@
   --t-display-xl: clamp(2.75rem, 1rem + 6.2vw, 6rem);    /* the one or two lines a page is remembered by */
   --t-giant: clamp(4rem, 1.6rem + 9vw, 8.5rem);          /* a giant word: "Before", "After", "Anyone" */
   --track-display: -0.032em;                              /* Inter Display, at size */
-  --track-serif: -0.018em;                                /* the display serif, at size */
+  --track-serif: -0.022em;                                /* the display face, at size */
   --track-label: 0.08em;
   --track-mono: 0.1em;
 
@@ -87,7 +77,7 @@
   --gutter: clamp(var(--s-4), 4vw, var(--s-6));
   --wide: 1120px;
   --measure: 60ch;
-  --radius: 10px;
+  --radius: 6px;
 
   /* charts: weights, washes and motion read from here, never set in a chart */
   --line-hair: 1px;
@@ -105,6 +95,7 @@
   --mc-draw-ms: 2000ms;
   --mc-band-ms: 400ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --rosette: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-200 -200 400 400' fill='none' stroke='%23000' stroke-width='.6'><defs><g id='a'><ellipse cy='-100' rx='40' ry='98'/><ellipse cy='-160' rx='22' ry='38'/></g><g id='b'><use href='%23a'/><use href='%23a' transform='rotate(5.625)'/></g><g id='c'><use href='%23b'/><use href='%23b' transform='rotate(11.25)'/></g><g id='d'><use href='%23c'/><use href='%23c' transform='rotate(22.5)'/></g><g id='e'><use href='%23d'/><use href='%23d' transform='rotate(45)'/></g><g id='f'><use href='%23e'/><use href='%23e' transform='rotate(90)'/></g></defs><use href='%23f'/><use href='%23f' transform='rotate(180)'/></svg>");
 }
 
 /* A dark section is the same system with the ink and paper swapped, so every
@@ -155,8 +146,7 @@ h1, h2, h3 {
   line-height: 1.06;
   text-wrap: balance;
 }
-/* v2: h1 and h2 are set in the display serif, regular weight, on its display cut */
-h1, h2 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--track-serif); line-height: 1.04; }
+h1, h2 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--track-serif); line-height: 1.06; }
 h1 { font-size: var(--t-display-l); }
 h2 { font-size: var(--t-display-m); }
 h3 { font-size: var(--t-24); letter-spacing: -0.018em; line-height: 1.25; }
@@ -175,12 +165,12 @@ p { text-wrap: pretty; }
 /* Every number tabular. Not set on body: Inter's tabular feature also widens the
    hyphen, and prose like "founder-operated" would read "founder - operated". */
 .tnum, .money, .price, .est, .chart, .board, [data-fill]:not([data-fill^="who"]) { font-variant-numeric: tabular-nums; }
-.money { color: var(--blue); }            /* the only use of the accent in text */
+.money { color: var(--blue); }
 
 .label {
   display: inline-flex; align-items: center; gap: var(--s-2);
-  font-family: var(--font-mono); font-size: var(--t-12); font-weight: var(--regular);
-  letter-spacing: var(--track-mono); text-transform: uppercase;
+  font: var(--strong) var(--t-12) / 1.6 var(--font);
+  letter-spacing: var(--track-label); text-transform: uppercase;
   color: var(--ink-3);
 }
 .label-box {                               /* the honesty label: present on every proof screen */
@@ -201,12 +191,12 @@ p { text-wrap: pretty; }
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-3);
   min-height: 52px; padding: 0 var(--s-6);
   font: var(--strong) var(--t-16) / 1 var(--font); letter-spacing: -0.005em;
-  color: var(--paper); background: var(--ink);
+  color: var(--paper-3); background: var(--blue);
   border: 0; border-radius: var(--radius); cursor: pointer;
   text-decoration: none; white-space: nowrap;
   transition: background-color 0.2s ease;
 }
-.btn:hover { background: color-mix(in srgb, var(--ink) 84%, var(--paper)); }
+.btn:hover { background: color-mix(in srgb, var(--blue) 86%, var(--ink)); }
 .btn .arrow { transition: transform 0.25s var(--ease-out); }
 .btn:hover .arrow { transform: translateX(3px); }
 .btn:active { transform: translateY(1px); }
@@ -283,7 +273,7 @@ p { text-wrap: pretty; }
    behind the bar's contents: a backdrop-filter on the bar itself would trap the phone
    menu inside it, and nothing between the bar and a panel is positioned, so a panel
    spans the whole window. */
-:root { --nav-h: 60px; --glass: rgb(248 247 243 / 0.88); --scrim: rgb(248 247 243 / 0.5); }
+:root { --nav-h: 60px; --glass: rgb(243 245 249 / 0.88); --scrim: rgb(243 245 249 / 0.5); }
 html { scroll-padding-top: calc(var(--nav-h) + var(--s-4)); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
@@ -1091,12 +1081,8 @@ html:not(.js) .course-page .pager { display: none; }
   .strip-tile { scroll-snap-align: start; }
 }
 
-/* ═══ v2: the pieces from the Hyros pattern, in Hubricon's identity (2026-11-28) ═══════════
-   The founder: "Do exactly what Hyros .com does … and put the Hubricon twist on it." Taken:
-   the paper, the serif and mono, the product mock as the proof, the chip strip, numbered
-   counters, giant-word rows, the full-bleed band with numbered routing cards, the blueprint
-   framing. The twist: every piece of proof framed this way is real and checkable, and the
-   blue stays on money alone. BRAND.md, "v2", says it in words. */
+/* ═══ v2 (2026-11-28): the product mock as the proof, the chip strip, numbered counters, giant-word rows,
+   the full-bleed band with numbered routing cards, the blueprint framing. BRAND.md says it in words. */
 
 /* The instrument's lettering: every small uppercase label is mono. */
 .go-badge, .fly-k, .sheet-k, .foot-k, .cover-k, .lib-k, .rcpt th, .step-time, .call dt, .course-page .yours-k {
@@ -1215,18 +1201,11 @@ html:not(.js) .course-page .pager { display: none; }
 @media (pointer: coarse) { .nav-sign { min-height: 44px; } }
 @media (max-width: 480px) { .nav-sign { display: none; } }
 
-/* ═══ v3: the visual system at hyros.com's level (2026-11-29) ════════════════════════════════
-   The founder: "Really harp on the level of visualization that he adds. I really want it to look
-   just like that. On all levels of the site." Every piece Hyros's home page draws, rebuilt in our
-   identity, each taking its content as data (scripts/visuals.mjs bakes the still frame) and played
-   by /assets/visuals.js. Gallery: lab/visuals.html. BRAND.md, "Amended by the founder, 2026-11-29".
-
-   Two rules hold the motion honest. Every finished frame is in the HTML; a rule that hides or moves
-   anything here names a state only the script adds (.v-motion, .armed, .v-play, .is-live,
-   .is-build, .is-point, .is-away), so without the script, or for a visitor who asked for
-   less motion, the still frame is all there is (scripts/visuals.test.mjs checks it). And the colours
-   are the tokens above, nothing else: where Hyros sets its accent on any word, we set ink, so the
-   blue keeps meaning money (and one full-bleed band a page, the amendment's second relaxation). */
+/* ═══ v3: (2026-11-29) the pieces that move, each taking its content as data (scripts/visuals.mjs bakes
+   the still frame) and played by /assets/visuals.js. Gallery: lab/visuals.html. Every finished frame is in
+   the HTML; a rule that hides or moves anything names a state only the script adds (.v-motion, .armed,
+   .v-play, .is-live, .is-build, .is-point, .is-away), and the colours are the tokens above, nothing else
+   (scripts/visuals.test.mjs checks both). */
 :root {
   --shadow-lift: 0 1px 0 var(--rule), 0 30px 60px -30px rgb(10 14 23 / 0.3);
   --shadow-float: 0 22px 44px -20px rgb(10 14 23 / 0.42);
@@ -1318,7 +1297,7 @@ html:not(.js) .course-page .pager { display: none; }
 .prompt-body .btn, .prompt-body .btn-ghost { width: 100%; }
 .dock { position: fixed; z-index: 45; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 22px 0 16px; border-radius: 999px;
-  background: var(--ink); color: var(--paper-3); font-size: var(--t-16); font-weight: var(--strong); text-decoration: none; white-space: nowrap;
+  background: var(--blue); color: var(--paper-3); font-size: var(--t-16); font-weight: var(--strong); text-decoration: none; white-space: nowrap;
   box-shadow: 0 16px 36px -12px rgb(10 14 23 / 0.55), inset 0 0 0 1px var(--on-blue-fill); transition: transform 0.5s var(--ease-out), visibility 0s linear 0.5s; }
 .dock[hidden] { display: none; }
 .dock .glyph { width: 22px; height: 22px; }
@@ -1615,7 +1594,14 @@ html:not(.js) .course-page .pager { display: none; }
 
 /* -- the full-bleed band on the blue (one a page) -------------------------------------------- */
 .fullbleed { position: relative; isolation: isolate; overflow: hidden; padding-block: var(--section); background: var(--blue); color: var(--paper-3); }
-.fullbleed .waves { color: var(--paper-3); opacity: 0.12; }
+.fullbleed .waves { display: none; }
+/* the rosette: at the band's edges, behind the stage */
+.fullbleed::before, .fullbleed::after, .home-phone::before { content: ""; position: absolute; z-index: -1; top: 50%; width: min(78vw, 860px); aspect-ratio: 1;
+  background: var(--paper-3); opacity: 0.2; -webkit-mask: var(--rosette) center / contain no-repeat; }
+.fullbleed::before { left: 0; transform: translate(-58%, -50%); }
+.fullbleed::after { right: 0; transform: translate(58%, -50%); }
+.fullbleed .btn { background: var(--paper-3); color: var(--ink); }
+.fullbleed .btn:hover { background: color-mix(in srgb, var(--paper-3) 90%, var(--ink)); }
 .fullbleed :focus-visible { outline-color: var(--paper-3); }
 .fb-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); align-items: center; }
 .fb-head .mono { color: var(--on-blue); }
@@ -1641,7 +1627,7 @@ html:not(.js) .course-page .pager { display: none; }
 .fb-below { margin-top: var(--s-7); display: flex; justify-content: center; }
 /* the close on the blue: the headline, the one button (ink, as everywhere), one line of what is true today */
 .fb-closein { display: grid; justify-items: center; gap: var(--s-4); text-align: center; }
-.fb-close .fb-head h2 { margin-top: 0; max-width: 16ch; }
+.fb-close .fb-head h2 { margin-top: 0; max-width: 22ch; }
 .fb-close .cta { justify-content: center; margin-top: var(--s-2); }
 .fb-close .btn { box-shadow: 0 18px 40px -16px rgb(10 14 23 / 0.6); }
 .fb-close .cta-note { max-width: 44ch; color: var(--on-blue); }
@@ -1849,7 +1835,8 @@ html:not(.v-js) .segmented { display: none; }
 .vhero-grid { display: grid; grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr); gap: var(--s-8); align-items: center; }
 .vhero-copy { container-type: inline-size; }
 .vhero h1 { margin-top: var(--s-4); font-size: clamp(2.375rem, 9.2cqi, 4rem); line-height: 1.03; letter-spacing: -0.022em; }
-.vhero h1 .then { display: block; }
+.vhero h1 .then { display: block; color: var(--blue); }
+.vhero .label:not(.label-box) { color: var(--blue); }
 .vhero .lede { margin-top: var(--s-5); max-width: 36ch; }
 .vhero .prompt-card, .vhero .cta { margin-top: var(--s-6); }
 .vhero-note { margin-top: var(--s-4); max-width: 46ch; font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); }
@@ -3292,3 +3279,12 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .ow-ready.is-on .op-buyer { padding-block: var(--s-2); }
 @media (min-width: 1000px) { .ow-home .ow-ready.is-on { max-width: none; } .ow-home .ow-ready.is-on .op-list { max-width: 46rem; } }
 .op-item [aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* The stage (v5) */
+.home-phone { position: relative; isolation: isolate; overflow: hidden; padding: var(--s-7) var(--s-7) var(--s-5); border-radius: 22px; background: var(--blue); }
+.home-phone::before { left: 50%; top: 45%; width: 152%; transform: translate(-50%, -50%); opacity: 0.34; }
+.home-phone .dm-phone-body { box-shadow: var(--shadow-float); }
+.dm-phone.home-phone figcaption { max-width: 320px; font: var(--t-14) / 1.45 var(--font); }
+.dm-phone.home-phone figcaption, .home-phone figcaption .label { color: var(--paper-3); }
+.home-phone figcaption .label-box { border-color: var(--on-blue-rule); }
+@media (max-width: 560px) { .home-phone { padding: var(--s-6) var(--s-4) var(--s-4); border-radius: 18px; } }

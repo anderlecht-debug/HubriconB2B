@@ -2,6 +2,24 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-11: v5, the blue is ours (claude/project-thread-yt0xy7)
+
+Hagen sent the offer page, /how-it-works and the Record as examples of "Claude slop", pointed at hyros.com and said "design the UI right now. True brand recognition needs to be met now." A look at hyros.com that day showed the site already had Hyros's skeleton (warm paper, thin serif, mono labels, ink button) without the parts that make a brand: a colour used everywhere, and a texture of its own. The wording of the amendment is by best judgment and Hagen's to reverse.
+
+- **The blue is Hubricon's colour.** The one button, a hero's label and headline turn, the stage and the band, as well as money and the leak.
+- **Bond paper.** The ground is cool (#f3f5f9), with cool hairlines.
+- **Besley for headlines,** a Clarendon at weight 500, in place of Newsreader. Labels are Inter capitals, not mono.
+- **The rosette,** a banknote's engraving cut as a mask, behind the stage and at the band's edges in place of the waves.
+- **The stage.** The ordering page on a customer's phone stands on a blue panel on the home page, /offer and /how-it-works.
+- **Every page takes it,** because every page reads the one stylesheet. No page's words or structure changed.
+- **Budget kept.** The stylesheet stays inside /start's byte budget by folding the changes into the rules they replace and shortening comments BRAND.md already holds; the budget was not raised. It has 54 bytes to spare.
+
+Verified: `npm test` passes. Home, /offer and /how-it-works were rendered on desktop and phone and looked at; /start, /book, /learn and the case study on desktop.
+
+Not verified: the owner app's screens and the buyer's ordering page were not looked at one by one. `og.png` is still the v4 drawing.
+
+Next: the "Included" row and the step cards, which still use the outline glyph tiles.
+
 ## 2026-12-09: /how-it-works tells a distributor's story (ui/hiw-path)
 
 A $50M distributor said the site "doesn't even make sense", and /how-it-works, in the nav of every page, still told the referee's story to an A/C shop. It is rebuilt for a wholesale distributor or a maker selling to businesses. The wording is by best judgment on Hagen's 2026-12-09 "do the pages that matter", and his to reverse.
