@@ -31,7 +31,7 @@ that." What changes, each as the plan's section 0.5 records it:
   The software builds the lead list. The software sends no text messages.
 - The old home-page standard (one button, the word caps, the reel and the card-saved band) is
   replaced by the plan's section 14.1 (task 10c, 2026-12-04), and the green and red marks by its
-  section 9.2: no red and no green anywhere (task 6a). The v4 page is in `archive/`.
+  section 9.2: no red and no green anywhere (task 6a). `archive/` was emptied on 2026-12-11 (Hagen's yes) except `archive/method.html`, which `engine/tests/test_degeneracy.py` holds to the code; every other file it held, the v4 page among them, is in git history: `git show 77f5496b:archive/<file>`.
 - The build runs on `build/hubris-distributors`; Claude merges task pull requests into it and never
   into `main`. TEST_MODE stays on until Hagen flips it.
 

@@ -17,3 +17,5 @@ scripts/case-study/listing.json
 runs/
 brands/
 .cache/
+# The demo stills scripts/demo-still.mjs takes, one set per trade: re-taken on demand, never kept (2026-12-11).
+docs/review/demo-*.png

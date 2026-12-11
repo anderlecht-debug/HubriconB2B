@@ -103,9 +103,9 @@ behind: `start.html`, `book.html:60`, `case-study.html`, `manifesto.html`, the p
 holds today's figures and a per-file ceiling of typed ones, so a new typed figure fails. No page was edited: the
 open site pull request owns them.
 
-**The engineer (musk-first-principles-engineer), what to delete.** Nothing deleted. Deletes worth about 71 MB of
+**The engineer (musk-first-principles-engineer), what to delete.** Deleted on Hagen's yes (2026-12-11), about 71 MB of
 the 161 MB tracked, 0 s of test time: the 462 per-trade demo screenshots in `docs/review` (54 MB, nothing reads
-them), `archive/` (13 MB, nothing runs it; keep the `/archive` redirect), 14 unused images in `brand/`. Ask Hagen:
+them), `archive/` (13 MB; kept the `/archive` redirect. One counterexample to "nothing runs it": `engine/tests/test_degeneracy.py` reads `archive/method.html`, and `npm run t` caught it before the push, so that one file stays), 14 unused images in `brand/`. Ask Hagen:
 the engine's price and ad models (74% of engine test time, needs `cli.py` changed and the bench re-run);
 `harvest/` and `cold/` (O4 already chose to delete them); the daily and weekly Amazon and Shopify workflows
 (`issue.yml`, `sweep.yml`) that run with no clients; loading `@SUPPLY_VARIABILITY.md` (113 KB) into every agent
