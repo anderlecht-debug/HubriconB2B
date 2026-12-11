@@ -1,0 +1,19 @@
+Product Code,Product,Supplier,On Hand,Count Date,Case Pack,Min Order,Lead Days
+CHK40,"Chicken thighs, 40 lb case",GULF COAST POULTRY,114,2026-11-02,1,,2
+CHB40,"Chicken breast, 40 lb case",GULF COAST POULTRY,44,2026-11-02,1,,2
+FRY35,"Fryer oil, 35 lb jug",LONE STAR OILS,95,2026-11-02,2,20,5
+FLR50,"Flour, 50 lb bag",BRAZOS MILLING,251,2026-11-02,1,,4
+RCE50,"Rice, 50 lb bag",BRAZOS MILLING,121,2026-11-02,1,,4
+TOR12,"Flour tortillas, 12 in, 120 ct",BRAZOS MILLING,159,2026-11-02,1,,4
+TOM10,"Diced tomatoes, #10, 6 ct",RIO GRANDE CANNING,159,2026-11-02,1,,5
+BEN10,"Black beans, #10 can, 6 ct",RIO GRANDE CANNING,404,2026-11-02,1,,5
+SAL04,"Salsa, 1 gal, 4 ct",RIO GRANDE CANNING,105,2026-11-02,1,,5
+CHE05,"Cheddar, 5 lb block, 4 ct",HILL COUNTRY DAIRY,56,2026-11-02,1,,6
+BTR36,"Butter, 36 lb case",HILL COUNTRY DAIRY,51,2026-11-02,1,,6
+EGG15,"Eggs, 15 dozen",HILL COUNTRY DAIRY,223,2026-11-02,1,,6
+ONI50,"Yellow onions, 50 lb",VALLEY PRODUCE,372,2026-11-02,1,,7
+POT50,"Russet potatoes, 50 lb",VALLEY PRODUCE,133,2026-11-02,1,,7
+LET24,"Romaine, 24 ct",VALLEY PRODUCE,194,2026-11-02,1,,7
+NAP06,"Napkins, 6,000 ct",METRO PAPER,303,2026-11-02,1,,2
+TGC20,"To-go containers, 200 ct",METRO PAPER,135,2026-11-02,1,,2
+GLV10,"Nitrile gloves, 1,000 ct",METRO PAPER,81,2026-11-02,1,,2
