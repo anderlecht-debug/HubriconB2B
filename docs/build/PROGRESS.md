@@ -2,6 +2,14 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-11: the hero's phone by product, with photos (claude/project-thread-yt0xy7)
+
+Hagen: "I don't like how the phone demo really looks right now ... Maybe add some more color and fix the images up. Just use Higgsfield and generate something that makes sense for each one. We also have it separated ... to the type of businesses they are. But that still puts like a cap on us. I would rather go by SKUs."
+
+- **Find a product you sell**: the "Your trade" chooser is gone. Over the phone a search box offers every product of every sample (191 across 34 trades); the one picked is drawn first in its sample's last order (`lib/hero_phone.js` `firstIn`: moved up if it was there, else added at its usual count, the total summed again), from `/assets/phone-orders.json`, which `scripts/build-pages.mjs` writes and `--check` holds. It replaces `/assets/phone-trades.json`. The four samples the phone turns through are unchanged.
+- **A photo of every product**: one studio shot each, pale blue, 3/4 view, no text, logos or people, made with Higgsfield (gpt_image_2_6, medium, 1 credit each) and kept at 160 px WebP in `assets/sku/` (about 3 KB each). `lib/order_page.js` draws a photo only where the view brings one, so a client's own page still draws its packs and fetches no image. On the phone the last order's tiles are a size up (56 px).
+- **Changed by judgment, his to reverse**: the home page's "no logos" check allowed no `<img>` at all; it now allows exactly the phone's product photos (`/assets/sku/…webp`) and nothing else.
+
 ## 2026-12-11: what it reads, under the hero (claude/project-thread-yt0xy7)
 
 Hagen: "put QuickBooks, Shopify, Amazon FBA, and Xero. Trust markers on our website as well". One band under the home page's hero: "Reads what you already export from" QuickBooks, Xero, Shopify, Amazon FBA, set in our narrow type in the caption grey (`homeWorks` in `scripts/pages-v2.mjs`, section 14.1 item 4b). Marks only where Hagen holds the program that lets a member show one: QuickBooks and Shopify (the same evening: "not the pictures like every other business does"); Amazon's waits for the file its approval came with, Xero's for its app partner program. "Export" because files are what is built; the test fails any logo or "connect", "integration", "partner", "certified" or "official" in the band.

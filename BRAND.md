@@ -67,8 +67,11 @@ have never heard of it: the distributor's name on a blue band with the rosette, 
 16px corners, the buttons in the blue with 14px corners, and a picture on every item. The pictures are one family:
 thirteen line drawings on a 32 grid, one 1.6 stroke, round ends, white on a blue tile with 12px corners, each showing
 how an item comes (a jug, a pail, a sack, a box) and chosen from the pack words in its name. They are drawn, never
-photographed, and never in another colour. The hero's phone shows the page in the trade a visitor picks over it
-("Your trade", every trade a sample exists for, distributors and makers apart), can be tried (Repeat last order,
+photographed, and never in another colour, on a client's own page. The hero's phone is the one exception (Hagen, that
+evening: "add some more color and fix the images up. Just use Higgsfield"): its samples' products are photographed, one
+studio shot each on the pale blue, 3/4 view, no text, no logos, no people, made once and kept in `assets/sku/`. Over it
+a visitor finds a product they sell ("Find a product you sell", every sample's products, no trade to pick: "I would
+rather go by SKUs") and sees the page with it first. It can be tried (Repeat last order,
 Confirm order, placed), and drops a white card off its lower edge with the order as it lands on the owner's side. One
 label covers it, "An invented example".
 
@@ -448,7 +451,8 @@ coloured letter. Favicon: the white mark on an ink rounded square.
 
 ### Data is the only imagery
 
-No photographs, no stock, no people. The pictures are the house visuals, drawn from real
+No photographs, no stock, no people (one exception: the product shots on the hero's phone, above, labelled with the
+phone "An invented example"). The pictures are the house visuals, drawn from real
 numbers by `/assets/charts.mjs`:
 
 - **The staircase.** Amazon's published fee card as steps, one real listing as a solid dot,

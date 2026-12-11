@@ -257,17 +257,15 @@ document.querySelectorAll("form[data-join]").forEach((form) => {
 });
 
 /* -- A page meant for paper: the one-page course cards ------------------------------- */
-/* The hero's phone (scripts/pages-v2.mjs homePhone): left alone it turns through the trades the page holds, and stays
-   still for a visitor who asks for less motion. A visitor who picks their own trade stops the turning and sees that
-   trade's page: the page's own copy if it holds one, else the one in /assets/phone-trades.json, fetched once. */
+/* The hero's phone (scripts/pages-v2.mjs homePhone): left alone it turns through the samples the page holds, and stays
+   still for a visitor who asks for less motion. A visitor who finds a product they sell stops the turning and sees the
+   page with that product first, drawn by /lib/hero_phone.js from /assets/phone-orders.json, both fetched once. */
 for (const fig of document.querySelectorAll("[data-turn]")) {
-  // the hero's phone (scripts/pages-v2.mjs homePhone): turns through the trades it holds until a visitor touches it, a
-  // visitor's own trade is fetched once from /assets/phone-trades.json, and the one path can be walked on any of them:
-  // Repeat last order, Confirm order, placed, and back to the page a few seconds later
-  const win = fig.querySelector(".dm-phone-screen"), pick = fig.querySelector("[data-trade-pick]");
+  // the one path can be walked on any page it shows: Repeat last order, Confirm order, placed, and back a few seconds later
+  const win = fig.querySelector(".dm-phone-screen"), pick = fig.querySelector("[data-sku-pick]");
   const held = () => [...win.querySelectorAll(".or")];
   const on = () => win.querySelector(".or.is-on");
-  let all = null, back = 0;
+  let all = null, draw = null, back = 0;
   const pages = new WeakMap();
   const step = (s, name) => {
     const pane = s.querySelector(".hp-step");
@@ -281,7 +279,6 @@ for (const fig of document.querySelectorAll("[data-turn]")) {
     const t = held().find((s) => s.dataset.trade === trade)?.querySelector('template[data-step="in"]');
     if (card && t) card.innerHTML = t.innerHTML;
     held().forEach((s) => { const it = s.dataset.trade === trade; if (!it && s.dataset.step && s.dataset.step !== "order") step(s, "order"); s.classList.toggle("is-on", it); s.inert = !it; });
-    if (pick) pick.value = trade;
   };
   const turns = held().map((s) => s.dataset.trade);
   let turning = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0
@@ -303,19 +300,25 @@ for (const fig of document.querySelectorAll("[data-turn]")) {
       back = setTimeout(() => { go("done"); card?.classList.remove("is-new"); card?.offsetWidth; card?.classList.add("is-new"); back = setTimeout(() => s.classList.contains("is-on") && step(s, "order"), 6000); }, 500);
     }
   });
-  pick?.addEventListener("change", async () => {
+  // a product the visitor names: the one with that exact name, or, once they press Enter or leave the box, the first
+  // whose name holds what they typed
+  const choose = async (exact) => {
+    const q = pick.value.trim().toLowerCase();
+    if (q.length < 2) return;
+    try { all ??= await (await fetch("/assets/phone-orders.json")).json(); draw ??= await import("/lib/hero_phone.js"); } catch { return; }
+    const every = Object.entries(all).flatMap(([trade, o]) => [...(o.usuals ?? []), ...(o.suggestion ? [o.suggestion] : [])].map((u) => ({ trade, item: u.item, name: u.name.toLowerCase() })));
+    const hit = every.find((k) => k.name === q) ?? (exact ? null : every.find((k) => k.name.includes(q)));
+    if (!hit) return;
     hold();
-    const trade = pick.value;
-    track("phone_trade", { trade });
-    if (!held().some((s) => s.dataset.trade === trade)) {
-      try { all ??= await (await fetch("/assets/phone-trades.json")).json(); } catch { all = null; }
-      if (!all?.[trade]) { pick.value = on().dataset.trade; return; }
-      const s = document.createElement("div");
-      s.className = "or"; s.dataset.trade = trade; s.inert = true; s.innerHTML = all[trade];
-      win.append(s); s.offsetWidth;
-    }
-    if (pick.value === trade) show(trade);
-  });
+    track("phone_sku", { trade: hit.trade, item: hit.item });
+    win.querySelector('.or[data-trade="pick"]')?.remove();
+    const s = document.createElement("div");
+    s.className = "or"; s.dataset.trade = "pick"; s.inert = true; s.innerHTML = draw.phoneScreen(draw.firstIn(all[hit.trade], hit.item));
+    win.append(s); s.offsetWidth;
+    show("pick");
+  };
+  pick?.addEventListener("input", () => choose(true));
+  pick?.addEventListener("change", () => choose(false));
 }
 
 document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => { track("card_print", { page: location.pathname }); window.print(); }));

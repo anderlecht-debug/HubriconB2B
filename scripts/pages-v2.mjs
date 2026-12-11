@@ -8,12 +8,13 @@
 // study (data/store-study.json, "Modeled from public data"), the price (data/offer.json) and what an
 // owner can hand over (data/inputs.json). No number is typed into a page; scripts/build-pages.mjs
 // bakes these blocks between <!-- build:NAME --> markers.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
 import { CALL, houseVisual } from "./site-blocks.mjs";
 import { firstMoves } from "../lib/start.js";
 import { drawTapestry, treeList } from "../lib/tree.js";
-import { doneScreen, money, orderScreen, reviewScreen } from "../lib/order_page.js";
+import { catalogOf, money } from "../lib/order_page.js";
+import { phoneIn, phoneScreen as screenOf } from "../lib/hero_phone.js";
 import { TRADES } from "../lib/trades.js";
 import { waitingMoves } from "../lib/owner_page.js";
 import { GRADE_WORDS } from "../lib/owner_verdict.js";
@@ -384,59 +385,41 @@ export function homeToday(demo = json("assets/demo-henderson.json")) {
     + `<figcaption><span class="label label-box">An invented example</span> The owner&#39;s first screen of the day, with the moves that wait for a yes.</figcaption></figure>`;
 }
 
-/** The samples the hero's phone turns through, each a made-up business in its own trade: a distributor of food and
- *  one of steel, a maker of chemicals and a foundry (scripts/fixtures/trades.mjs), by the word its button carries. */
 /** The trades the hero's phone turns through by itself: two distributors and two makers (lib/trades.js keys). */
 export const PHONE_TRADES = ["food", "metals", "chemicals", "castings"];
-const MAKER = /maker|foundry|shop/;
-/** Every trade a sample exists for, as the chooser lists it: [key, label], distributors then makers, each by name. */
-export const phoneChoices = () => {
-  const all = Object.entries(TRADES).map(([key, t]) => [key, t.label]).sort((x, y) => x[1].localeCompare(y[1]));
-  return { distributors: all.filter(([, l]) => !MAKER.test(l)), makers: all.filter(([, l]) => MAKER.test(l)) };
-};
-/** One trade's ordering page as the phone shows it: the code's own first screen on the sample's last order, inert, with
- *  its headings and landmarks as plain boxes so the page that holds it keeps one h1 and one main. */
-export function phoneScreen(trade) {
+/** A product's photo, made once for the sample with Higgsfield and kept small: assets/sku/<trade>-<item>.webp. */
+const photoOf = (trade, item) => `/assets/sku/${trade}-${item.toLowerCase()}.webp`;
+/** A trade's sample as the phone draws it: its ordering page's view, with a photo of every product it sells. */
+export function phoneOrder(trade) {
   const order = json(TRADES[trade].file.slice(1)).demo?.order;
   if (!order?.last?.lines?.length) throw new Error(`the hero's phone: ${TRADES[trade].file} has no ordering page with a last order`);
-  const cart = { items: Object.fromEntries(order.last.lines.map((l) => [l.item, l.qty])) };
-  // the page as the code draws it, its landmarks and ids taken out (four of it sit on one page); the one path a visitor
-  // can walk is Repeat last order, Confirm order, placed, so what is off that path is held still (inert)
-  const flat = (html) => html
-    .replace(/<(\/?)(h1|h2|main|header|footer|section)\b/g, (_, slash, tag) => `<${slash}${tag === "h1" || tag === "h2" ? "p" : "div"}`)
-    .replace(/\s(?:id|aria-labelledby)="[^"]*"/g, "")
-    .replace(/<p class="or-suggest"/g, '<p class="or-suggest" inert').replace(/<button type="button" class="or-more"/g, '<button type="button" class="or-more" inert')
-    .replace(/<label class="or-note">[\s\S]*?<\/label>/g, "");
-  // placed, without an order number: none was placed
-  const done = doneScreen({ delivery: order.delivery }).replace(/<p class="or-number">[\s\S]*?<\/p>/, "");
-  return `<div class="hp-step">${flat(orderScreen(order, { items: {} }, { rows: 3 }))}</div>`
-    + `<template data-step="review">${flat(reviewScreen(order, cart))}</template><template data-step="done">${flat(done)}</template>`
-    + `<template data-step="in">${phoneIn(order)}</template>`;
+  const photos = Object.fromEntries([...catalogOf(order).keys()].map((item) => [item, photoOf(trade, item)]));
+  for (const src of Object.values(photos)) if (!existsSync(new URL(`..${src}`, import.meta.url))) throw new Error(`the hero's phone: ${src} is missing`);
+  return { ...order, photos };
 }
-/** The other side of the same tap, beside the phone: the order as it lands in the distributor's or maker's own list,
- *  typed and priced (the demo's "In your orders", lib/demo_page.js). Companies that sell to makers float a card like
- *  this off their phone; ours says what Hubris does with the tap. */
-const phoneIn = (order) => `<p class="hp-in-k">In your orders, a moment later</p>`
-  + `<p class="hp-in-h"><span>${esc(order.account)}</span><b class="ow-money">${money(order.last.total)}</b></p>`
-  + `<p class="hp-in-n">${order.last.lines.length} lines, typed and priced.</p>`;
-/** /assets/phone-trades.json: every trade's screens, fetched by /assets/site.js when a visitor picks a trade the page
- *  does not already hold. Written by scripts/build-pages.mjs, so it is never typed and never stale. */
-export const phoneTrades = () => `${JSON.stringify(Object.fromEntries(Object.keys(TRADES).map((t) => [t, phoneScreen(t)])))}\n`;
+/** Every product a sample sells, by name, as the chooser lists it: [{ trade, item, name }], A to Z. */
+export const phoneSkus = () => Object.keys(TRADES).flatMap((trade) => [...catalogOf(phoneOrder(trade)).values()].map((u) => ({ trade, item: u.item, name: u.name })))
+  .sort((x, y) => x.name.localeCompare(y.name));
+/** One trade's phone: its page, then Review and Placed for the script to swap in (lib/hero_phone.js). */
+export const phoneScreen = (trade) => screenOf(phoneOrder(trade));
+/** /assets/phone-orders.json: every sample's view, fetched by /assets/site.js when a visitor picks a product, so the
+ *  phone can be drawn with that product first. Written by scripts/build-pages.mjs, so it is never typed and never stale. */
+export const phoneOrders = () => `${JSON.stringify(Object.fromEntries(Object.keys(TRADES).map((t) => [t, phoneOrder(t)])))}\n`;
 /**
  * The hero's picture: the ordering page Hubricon builds, as a customer sees it on a phone, labelled an invented
- * example. Over the phone a visitor picks their own trade from every trade a sample exists for (the founder,
- * 2026-12-11: "the food, the metals, chemicals in one spot when there's obviously more than that"). The food
- * distributor's is drawn first and stands with no script; left alone, /assets/site.js turns through PHONE_TRADES.
- * With the script the phone can be tried (the companies that sell to makers let a visitor click around their product):
- * Repeat last order, Confirm order, placed. Without it, every screen is held still (inert) and it is a picture.
+ * example, with a photo of every product. Over the phone a visitor finds a product they sell, any of every sample's,
+ * and sees the page with it first (the founder, 2026-12-11: "I would rather go by SKUs ... That's a big part of my
+ * business"). The food distributor's is drawn first and stands with no script; left alone, /assets/site.js turns
+ * through PHONE_TRADES. With the script the phone can be tried: Repeat last order, Confirm order, placed. Without it,
+ * every screen is held still (inert) and it is a picture.
  */
 export function homePhone() {
-  const { distributors, makers } = phoneChoices();
-  const group = (label, list) => `<optgroup label="${label}">${list.map(([key, l]) => `<option value="${key}"${key === PHONE_TRADES[0] ? " selected" : ""}>${esc(l[0].toUpperCase() + l.slice(1))}</option>`).join("")}</optgroup>`;
+  const skus = phoneSkus();
   return `<figure class="dm-phone home-phone" data-turn>`
-    + `<label class="hp-pick"><span>Your trade</span><select data-trade-pick>${group("Distributors", distributors)}${group("Makers", makers)}</select></label>`
+    + `<label class="hp-pick"><span>Find a product you sell</span><input type="search" list="hp-skus" placeholder="Salsa, steel, valves" autocomplete="off" data-sku-pick></label>`
+    + `<datalist id="hp-skus">${skus.map((k) => `<option value="${esc(k.name)}"></option>`).join("")}</datalist>`
     + `<div class="dm-phone-body"><div class="dm-phone-screen">${PHONE_TRADES.map((t, i) => `<div class="or${i ? "" : " is-on"}" data-trade="${t}" inert>${phoneScreen(t)}</div>`).join("")}</div></div>`
-    + `<div class="hp-in" aria-live="polite">${phoneIn(json(TRADES[PHONE_TRADES[0]].file.slice(1)).demo.order)}</div>`
+    + `<div class="hp-in" aria-live="polite">${phoneIn(phoneOrder(PHONE_TRADES[0]))}</div>`
     + `<figcaption><span class="hp-try">Tap Repeat last order to try it.</span><span class="label label-box">An invented example</span></figcaption></figure>`;
 }
 

@@ -34,7 +34,7 @@ import { smallDropFigures } from "./learn/small-drop-figures.mjs";
 import { slowPayerFigures } from "./learn/slow-payer-figures.mjs";
 import { forgottenRebateFigures } from "./learn/forgotten-rebate-figures.mjs";
 import { costToServeFigures } from "./learn/cost-to-serve-figures.mjs";
-import { homeBlocks, offerBlocks, howBlocks, caseBlocks, textPageBlocks, startBlocks, honestyBlocks, phoneTrades } from "./pages-v2.mjs";
+import { homeBlocks, offerBlocks, howBlocks, caseBlocks, textPageBlocks, startBlocks, honestyBlocks, phoneOrders } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -740,7 +740,7 @@ export function homeWords(html) {
     .replace(/<table class="(?:mock-table|rs-table)(?: [^"]*)?">[\s\S]*?<\/table>/g, " ")
     .replace(/<section class="reel-screen[^"]*"[^>]*aria-hidden="true" inert>[\s\S]*?<\/section>/g, " ")
     .replace(/<div class="dm-phone-body"><div class="dm-phone-screen"><div class="or(?: is-on)?" data-trade="[a-z]+" inert>[\s\S]*?(?=<figcaption>|<\/figure>)/g, " ")
-    .replace(/<option value="[a-z]+">[^<]*<\/option>/g, " ")
+    .replace(/<datalist\b[\s\S]*?<\/datalist>/g, " ")
     .replace(/<(span|div)\b[^>]*\baria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g, " ");
   return mainWords(h);
 }
@@ -828,10 +828,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const check = process.argv.includes("--check");
   writeFileSync(new URL("sitemap.xml", root), sitemap());
   let stale = 0;
-  {  // every trade's screen for the hero's phone, fetched when a visitor picks one the page does not hold
-    const before = existsSync(new URL("assets/phone-trades.json", root)) ? read("assets/phone-trades.json") : "", after = phoneTrades();
-    if (check) { if (before !== after) { stale++; console.error("assets/phone-trades.json is out of date: run node scripts/build-pages.mjs"); } }
-    else writeFileSync(new URL("assets/phone-trades.json", root), after);
+  {  // every sample's view for the hero's phone, fetched when a visitor picks a product
+    const before = existsSync(new URL("assets/phone-orders.json", root)) ? read("assets/phone-orders.json") : "", after = phoneOrders();
+    if (check) { if (before !== after) { stale++; console.error("assets/phone-orders.json is out of date: run node scripts/build-pages.mjs"); } }
+    else writeFileSync(new URL("assets/phone-orders.json", root), after);
   }
   for (const page of PAGES) {
     const before = read(page.file);

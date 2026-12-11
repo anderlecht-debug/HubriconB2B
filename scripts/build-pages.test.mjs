@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { figures, build, homeWords, PAGES, CALL_TOLERANCE, FILE_CHIPS, engineExports } from "./build-pages.mjs";
 import { siteBlocks, CALL, SIGN_IN } from "./site-blocks.mjs";
 
@@ -97,26 +97,35 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   // the hero since 2026-12-11 (the founder: "Just name the offer, name what you do, book a demo, something just sweet
   // and simple"): who it is for, the headline, the promise and the two buttons, and not a sentence more; and it is for a
   // maker as much as a distributor ("Serves both people."), so the phone beside it shows the ordering page, and since
-  // the same day ("the food, the metals, chemicals in one spot when there's obviously more than that") a visitor picks
-  // their own trade from every trade a sample exists for, distributors and makers apart; Henderson's is drawn first and
-  // stands without a script, each an invented example of the page the code draws
+  // the same day ("the food, the metals, chemicals in one spot when there's obviously more than that") it holds every
+  // trade a sample exists for; Henderson's is drawn first and stands without a script, each an invented example of the
+  // page the code draws
   const copy = top.slice(top.indexOf('<div class="home-copy">'), top.indexOf("<figure"));
   assert.match(copy, /^<div class="home-copy">\s*<span class="label">For distributors and makers<\/span>\s*<h1 /);
   assert.equal((copy.match(/<p\b/g) || []).length, 1, "one line under the headline: the promise");
-  const { homePhone, PHONE_TRADES, phoneScreen, phoneTrades } = await import("./pages-v2.mjs");
+  const { homePhone, PHONE_TRADES, phoneScreen, phoneOrders, phoneSkus } = await import("./pages-v2.mjs");
   const { TRADES } = await import("../lib/trades.js");
   assert.ok(top.includes(homePhone()), "the phone is built from the samples, not typed");
   assert.deepEqual(PHONE_TRADES, ["food", "metals", "chemicals", "castings"]);
   assert.deepEqual([...top.matchAll(/<div class="or( is-on)?" data-trade="([a-z]+)" inert><div class="hp-step"><div class="or-head"><p class="or-biz">([^<]+)</g)].map(([, on, t, b]) => `${t} ${b}${on ? " (on)" : ""}`),
     PHONE_TRADES.map((t, i) => `${t} ${json(TRADES[t].file.slice(1)).business.replace(/&/g, "&amp;")}${i ? "" : " (on)"}`), "each trade's own sample, the first one showing, every one still until the script wakes it");
-  const pick = top.match(/<select data-trade-pick>([\s\S]*?)<\/select>/)?.[1] ?? "";
-  const options = [...pick.matchAll(/<option value="([a-z]+)"( selected)?>/g)];
-  assert.deepEqual(options.map(([, t]) => t).sort(), Object.keys(TRADES).sort(), "every trade a sample exists for, none left out");
-  assert.deepEqual(options.filter(([, , on]) => on).map(([, t]) => t), ["food"], "the one on the phone is the one picked");
-  assert.deepEqual([...pick.matchAll(/<optgroup label="([^"]+)">/g)].map(([, g]) => g), ["Distributors", "Makers"], "distributors and makers apart");
-  const makers = pick.slice(pick.indexOf('label="Makers"'));
-  for (const t of ["castings", "valves", "fabrication", "foodmakers"]) assert.match(makers, new RegExp(`value="${t}"`), `${t} is a maker`);
-  assert.equal(read("assets/phone-trades.json"), phoneTrades(), "the trades a visitor picks are built, not typed, and current");
+  // the same evening ("I would rather go by SKUs ... That's a big part of my business") a visitor finds a product they
+  // sell, any of every sample's, by its name: no trade to pick, so no cap by the kind of business
+  const pick = top.match(/<label class="hp-pick"><span>Find a product you sell<\/span><input type="search" list="hp-skus" [^>]*data-sku-pick><\/label><datalist id="hp-skus">([\s\S]*?)<\/datalist>/)?.[1] ?? "";
+  const unesc = (s) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  const every = Object.keys(TRADES).flatMap((t) => { const o = json(TRADES[t].file.slice(1)).demo.order; return [...o.usuals, ...(o.suggestion ? [o.suggestion] : [])].map((u) => u.name); });
+  assert.ok(every.length >= 150, `every sample's products: ${every.length}`);
+  assert.deepEqual([...pick.matchAll(/<option value="([^"]+)"><\/option>/g)].map(([, n]) => unesc(n)).sort(), every.sort(), "every product of every sample, none left out");
+  assert.doesNotMatch(top, /data-trade-pick|<optgroup|<span>Your trade</, "no trade to pick");
+  // every product has its photo, made once for the samples and kept small; a client's own page draws its pack instead
+  for (const k of phoneSkus()) {
+    const f = `assets/sku/${k.trade}-${k.item.toLowerCase()}.webp`;
+    assert.ok(existsSync(new URL(f, root)), `${k.name}: ${f}`);
+    assert.ok(statSync(new URL(f, root)).size < 12000, `${f} stays small`);
+  }
+  assert.match(phoneScreen("food"), /<span class="or-pic or-photo" aria-hidden="true"><img src="\/assets\/sku\/food-sal04\.webp" alt="" width="64" height="64" loading="lazy"><\/span><span>Salsa, 1 gal, 4 ct<\/span>/);
+  assert.equal(read("assets/phone-orders.json"), phoneOrders(), "the samples a visitor's product is drawn from are built, not typed, and current");
+  assert.ok(!existsSync(new URL("assets/phone-trades.json", root)), "the old trades file is gone");
   // the phone can be tried: Repeat last order, Confirm order, placed (no order number: none was placed), and the order as
   // it lands on the owner's side beside it, typed and priced
   const food = phoneScreen("food");
@@ -144,7 +153,9 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   // what the page must never say, because each would be untrue for us today
   const seen = text(mainOf(html).replace(/<script[\s\S]*?<\/script>/g, " "));
   assert.doesNotMatch(seen, /countdown|days left|hrs left|hours left|spots left|ends soon|black friday|act now/i, "no countdown, no invented urgency");
-  assert.doesNotMatch(mainOf(html), /<blockquote|frame-said|data-wall|<img\b/, "no testimonial, no wall, no logos");
+  // an image only where it is a product on the hero's phone (the founder, 2026-12-11: "Just use Higgsfield and generate
+  // something that makes sense for each one"), an invented example's goods, never a logo
+  assert.doesNotMatch(mainOf(html), /<blockquote|frame-said|data-wall|<img\b(?! src="\/assets\/sku\/[a-z]+-[a-z0-9]+\.webp" alt="" width="64" height="64" loading="lazy">)/, "no testimonial, no wall, no logos");
   assert.doesNotMatch(seen, /trusted by|\bclients? (include|like)|\d[\d,]*\+? (brands|clients|customers|shops|owners|distributors) (use|trust)|tracking \$|\+ ?[\d,]+ more (brands|clients|shops)/i, "no client count, no logo strip, no tracked-dollars counter");
   // the one promise about money is the term itself, the $1,000 back (the founder, 2026-12-06), said in its own
   // words: no "guarantee", no "risk-free", nothing a visitor would read as more than the term
