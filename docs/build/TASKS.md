@@ -549,4 +549,4 @@ Checks:
 - [x] A running-low line is never sealed or billed
 - [x] The connector's `stock` tool answers for its own key only; a stock count and purchase orders are told apart in Settings' file drop
 - [x] npm test is green
-Notes: a card on Today is the next sub-task. Migration 20261211000001_stock_inputs.sql is not applied (HAGEN.md).
+Notes: 17a (lib/stock.js, the connector's stock tool, the two file kinds) built 2026-12-11. 17b, the stock card on Today (lib/owner_stock.js, stockCard), built 2026-12-11; stills docs/review/owner-desktop-stock.png and owner-phone-stock.png. Migration 20261211000001_stock_inputs.sql is not applied (HAGEN.md).
