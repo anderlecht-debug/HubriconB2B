@@ -2,6 +2,14 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-11: The stock card on Today (claude/stock-card-today)
+
+Hagen: "You go ahead and build the stock card." Today now shows what's low, the day it is out, and the order to each supplier with "Copy the order"; before a stock count it shows what's selling most and asks for the count through the same file drop. Henderson's fryer oil shows four days left, out around Friday, December 4, with an order to Lone Star Oils that would arrive a week later. Every trade's demo sample was rebuilt (`node scripts/demo-view.mjs`) and shows the card on its own item.
+
+Verified: `npm test` passes (1,215), with 5 new tests in `lib/owner_stock.test.mjs`, including the owner's never-say words. Stills: `docs/review/owner-desktop-stock.png`, `owner-phone-stock.png`.
+
+Next: steps 4 to 6 of the stock plan.
+
 ## 2026-12-11: Stock, steps 1 to 3 (claude/project-thread-zao7dj)
 
 Hagen asked what Cin7 does and where it falls short, then chose "Build steps 1 to 3 now". `lib/stock.js` reads what each product sells and to whom (step 1), what's on hand from one stock count plus the bills less the invoices since, and what's running low (step 2), and each supplier's lead time measured from purchase orders, with a draft order per supplier rounded to its case pack and minimum (step 3). It shows through the connector's new `stock` tool (1.12.0), and the owner's file drop stores a stock count and purchase orders as two new kinds (migration not applied). A running-low line is never billed or sealed. Henderson Supply gains two invented files from a separate seed: fryer oil is planted four days from running out, from a supplier that quotes 5 days and takes about 10. Details in `docs/build/STOCK.md`.

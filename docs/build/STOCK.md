@@ -49,7 +49,7 @@ budget, and nothing on /start reads stock.
   product sells and supplier lead times.
 - **The owner's file drop** (Settings) takes a stock count or purchase orders and stores them as their own kinds,
   `stock_count` and `purchase_orders` (migration `20261211000001_stock_inputs.sql`, not applied).
-- **Not yet:** a card on Today. That is the next pull request.
+- **Today** (`lib/owner_stock.js` `stockView`, `lib/owner_page.js` `stockCard`): when something is low, the first item and the day it is out, the order to each supplier with "Copy the order", and the count it starts from; once counted with nothing low, one quiet line; before a count, the three items selling most and "Send a stock count", which goes through the same file drop. The owner's screens never say "run" (`NEVER_SAY`), so an item is "out around" a day. Stills: `docs/review/owner-desktop-stock.png` and `owner-phone-stock.png`. Every trade's demo sample shows the card, on its own cross-sell item.
 
 ## Henderson Supply
 
