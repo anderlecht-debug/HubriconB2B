@@ -98,7 +98,9 @@ letterspaced, and there is no serif and no mono face. The owner app, the demo an
   `proven_to_charge_usd`, `money_back_days` and `monthly_fee_usd`), one main button "See my numbers
   →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
   third-party calendar), and nothing else in the hero but "For distributors and makers" over the
-  headline and the ordering page on a phone in every trade, the visitor's picked over it (since 2026-12-11), "Your morning, once it's built." (Hubris as an engineer deployed inside
+  headline and the ordering page on a phone in every trade, the visitor's picked over it (since 2026-12-11), under it
+  "Reads what you already export from" QuickBooks, Xero, Shopify and Amazon FBA, named in our type and never their
+  logos (Hagen, 2026-12-11: "Trust markers"; files are what is built, no live connection), "Your morning, once it's built." (Hubris as an engineer deployed inside
   the business, and the morning it leaves, on Henderson's sample), "After you say yes." (three steps,
   the button and the price line, since 2026-12-08), a live sample tree of Henderson
   Supply labelled "An invented example"

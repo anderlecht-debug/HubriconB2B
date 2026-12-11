@@ -296,6 +296,18 @@ export function homeTree(demo = json("assets/demo-henderson.json")) {
  * by the time the owner looks, each line naming the account its own made-up file names, so the page never says
  * a thing the sample does not show. Throws if the sample stops having a slipping account or an old price.
  */
+/**
+ * What Hubris reads, under the hero (Hagen, 2026-12-11: "put QuickBooks, Shopify, Amazon FBA, and Xero. Trust markers on
+ * our website"). True as it stands: the importer reads QuickBooks and Xero invoice exports (lib/importer.js COLUMN_NAMES)
+ * and the engine Shopify's and Amazon's FBA reports (engine/src/hubricon_engine/ingest). It says "exports" because that
+ * is what is built: no live connection to any of them exists yet. The names are set in our own type, not their logos,
+ * which each company licenses on its own terms.
+ */
+export const READS = ["QuickBooks", "Xero", "Shopify", "Amazon FBA"];
+export const homeWorks = () => `<section class="home-works" id="works" aria-label="What it reads">
+  <div class="wrap hw-row"><p class="hw-k">Reads what you already export from</p><ul class="hw-list">${READS.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>
+</section>`;
+
 export function homeMorning(demo = json("assets/demo-henderson.json")) {
   const finds = demo.demo?.found?.finds ?? [];
   const slip = finds.find((x) => x.kind === "slipping"), price = finds.find((x) => x.kind === "stale_price");
@@ -448,6 +460,7 @@ export function homeBlocks() {
   </div>
   ${homePhone()}
 </div>`,
+      "home-works": homeWorks(),
       "home-morning": homeMorning(),
       "home-after": homeAfter(offer),
       "home-tree": homeTree(),

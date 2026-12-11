@@ -47,7 +47,15 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   const offer = json("data/offer.json");
   assert.match(html, /<section class="vhero hero" id="top"/);
   const order = [...mainOf(html).matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id).filter((id) => id !== "result");
-  assert.deepEqual(order, ["top", "morning", "after", "tree", "close"], "the promise, the morning they are buying, the steps after yes, the live sample tree, then the button again on the blue");
+  assert.deepEqual(order, ["top", "works", "morning", "after", "tree", "close"], "the promise, what it reads, the morning they are buying, the steps after yes, the live sample tree, then the button again on the blue");
+  // 1a · what it reads (Hagen, 2026-12-11: "put QuickBooks, Shopify, Amazon FBA, and Xero. Trust markers"): the exports
+  // the code reads today, named in our type, no logo, and no word that claims a live connection none of them has yet
+  const works = html.match(/<section class="home-works" id="works"[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(works, /<p class="hw-k">Reads what you already export from<\/p><ul class="hw-list"><li>QuickBooks<\/li><li>Xero<\/li><li>Shopify<\/li><li>Amazon FBA<\/li><\/ul>/);
+  assert.doesNotMatch(works, /<img|<svg|connect|integrat|partner|certified|official/i, "their names, not their marks, and nothing it is not");
+  const { COLUMN_NAMES } = await import("../lib/importer.js");
+  assert.ok(COLUMN_NAMES.who.includes("customer") && read("lib/importer.js").includes("QuickBooks, Xero"), "the importer reads QuickBooks' and Xero's invoice exports");
+  for (const f of ["shopify_orders.py", "fba_inventory.py"]) assert.ok(existsSync(new URL(`../engine/src/hubricon_engine/ingest/${f}`, import.meta.url)), `the engine reads ${f}`);
   // 1 · the headline is the pitch in full, in plain ink
   assert.equal((html.match(/<h1 id="headline">([\s\S]*?)<\/h1>/) || [, ""])[1], PITCH);
   assert.equal(plain(PITCH), pitchText());

@@ -2,6 +2,10 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-11: what it reads, under the hero (claude/project-thread-yt0xy7)
+
+Hagen: "put QuickBooks, Shopify, Amazon FBA, and Xero. Trust markers on our website as well". One band under the home page's hero: "Reads what you already export from" QuickBooks, Xero, Shopify, Amazon FBA, set in our narrow type in the caption grey (`homeWorks` in `scripts/pages-v2.mjs`, section 14.1 item 4b). Names, not logos: each company licenses its marks on its own terms. "Export" because files are what is built; the test fails any logo or "connect", "integration", "partner", "certified" or "official" in the band.
+
 ## 2026-12-11: the hero's phone, rated against nine companies that sell to makers, three runs (claude/project-thread-yt0xy7)
 
 Hagen: "go through companies that serve manufacturers and makers and see if they have a UX like phone model on their website ... See if they put it into a box like we did ... rate it 1 to 10. Go through 3 runs". Looked at Pepperi, Choco, Katana, Skynamo, inSitu Sales, B2B Wave, Proton.ai, Fulcrum and Cin7: none fences its trades into the picture (they sit in the menu or a lower section, with "all industries"), phones stand free with cards floating off them, and the strongest let a visitor click around.
