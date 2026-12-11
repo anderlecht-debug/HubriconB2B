@@ -4,7 +4,7 @@ Newest first. What was done, what was verified, what comes next.
 
 ## 2026-12-11: what it reads, under the hero (claude/project-thread-yt0xy7)
 
-Hagen: "put QuickBooks, Shopify, Amazon FBA, and Xero. Trust markers on our website as well". One band under the home page's hero: "Reads what you already export from" QuickBooks, Xero, Shopify, Amazon FBA, set in our narrow type in the caption grey (`homeWorks` in `scripts/pages-v2.mjs`, section 14.1 item 4b). Names, not logos: each company licenses its marks on its own terms. "Export" because files are what is built; the test fails any logo or "connect", "integration", "partner", "certified" or "official" in the band.
+Hagen: "put QuickBooks, Shopify, Amazon FBA, and Xero. Trust markers on our website as well". One band under the home page's hero: "Reads what you already export from" QuickBooks, Xero, Shopify, Amazon FBA, set in our narrow type in the caption grey (`homeWorks` in `scripts/pages-v2.mjs`, section 14.1 item 4b). Marks only where Hagen holds the program that lets a member show one: QuickBooks and Shopify (the same evening: "not the pictures like every other business does"); Amazon's waits for the file its approval came with, Xero's for its app partner program. "Export" because files are what is built; the test fails any logo or "connect", "integration", "partner", "certified" or "official" in the band.
 
 ## 2026-12-11: the hero's phone, rated against nine companies that sell to makers, three runs (claude/project-thread-yt0xy7)
 

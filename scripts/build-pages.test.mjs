@@ -51,8 +51,10 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   // 1a · what it reads (Hagen, 2026-12-11: "put QuickBooks, Shopify, Amazon FBA, and Xero. Trust markers"): the exports
   // the code reads today, named in our type, no logo, and no word that claims a live connection none of them has yet
   const works = html.match(/<section class="home-works" id="works"[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.match(works, /<p class="hw-k">Reads what you already export from<\/p><ul class="hw-list"><li>QuickBooks<\/li><li>Xero<\/li><li>Shopify<\/li><li>Amazon FBA<\/li><\/ul>/);
-  assert.doesNotMatch(works, /<img|<svg|connect|integrat|partner|certified|official/i, "their names, not their marks, and nothing it is not");
+  const names = [...works.matchAll(/<li>(<svg class="hw-mark"[^>]*aria-hidden="true">[\s\S]*?<\/svg>)?([^<]+)<\/li>/g)].map(([, m, n]) => `${n}${m ? " (mark)" : ""}`);
+  assert.deepEqual(names, ["QuickBooks (mark)", "Xero", "Shopify (mark)", "Amazon FBA"], "a mark only where Hagen holds the program that lets a member show it");
+  assert.match(works, /<p class="hw-k">Reads what you already export from<\/p>/);
+  assert.doesNotMatch(works, /<img|connect|integrat|partner|certified|official/i, "nothing it is not");
   const { COLUMN_NAMES } = await import("../lib/importer.js");
   assert.ok(COLUMN_NAMES.who.includes("customer") && read("lib/importer.js").includes("QuickBooks, Xero"), "the importer reads QuickBooks' and Xero's invoice exports");
   for (const f of ["shopify_orders.py", "fba_inventory.py"]) assert.ok(existsSync(new URL(`../engine/src/hubricon_engine/ingest/${f}`, import.meta.url)), `the engine reads ${f}`);
