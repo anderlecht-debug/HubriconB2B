@@ -563,5 +563,5 @@ Checks:
 - [x] Today's card shows the ones due today in the owner's words, with no word the owner's screens keep out
 - [x] A watch sends, seals and charges nothing, and the agent never reads it
 - [x] npm test is green
-Notes: 18a built 2026-12-12. Migration 20261212000001_own_watches.sql is not applied (HAGEN.md). 18b, the demo's fifth screen on it, follows.
+Notes: 18a built 2026-12-12 (PR 233). Migration 20261212000001_own_watches.sql is not applied (HAGEN.md). 18b built 2026-12-12: the demo's fifth screen, "Built your way", one ask tried and saved with today's rows and two more with their counts, every trade's own item (scripts/demo-view.mjs ownAsks, lib/demo.test.mjs); their morning shows it; /offer and the paid page name the fifth piece "Built your way".
 

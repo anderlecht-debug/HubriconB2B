@@ -41,6 +41,22 @@ drops; supplier rebates and price rises; stock running low with the order to cop
 - A low-adoption warning to keep in mind: a BlueCart reviewer's wholesale accounts never took to its app. The two-tap
   reorder and the pasted-text order are the answer to that.
 
+## Shaping it to one business (read 2026-12-12)
+
+Hagen: "companies like HubSpot, Choco, Sin7, all of them have their own just templates that they give everybody." What
+the vendors' own pages say:
+
+- **HubSpot**: workflows are a builder of triggers and actions, "available with a Professional or Enterprise
+  subscription"; Starter gets "simple automation" [sourced: knowledge.hubspot.com]. A pricing write-up puts Marketing
+  Hub Professional at $890 a month with a $3,000 onboarding fee [sourced: dev.to, a third party, not HubSpot].
+- **Cin7 Core**: a workflow builder in Settings, Automation, Workflow: pick a module, set conditions, add events and
+  actions; it needs the Automation module, an upgrade [sourced: help.core.cin7.com].
+- **Choco**: no customer-built rules found on its pages; its agents and webshop are configured for the distributor.
+
+So the others do let a business build its own, through a builder of triggers and actions, on a higher tier. Hubricon's
+is said in the owner's own words to their own assistant, and is in the $1,000 (docs/build/OWN.md). The demo says what
+Hubricon does and names no one else.
+
 ## Sources
 
 - https://www.usepepper.com/products/order-agent
@@ -50,3 +66,6 @@ drops; supplier rebates and price rises; stock running low with the order to cop
 - https://cutanddry.com/distributors/features/
 - https://www.capterra.com/p/150106/BlueCart/reviews/
 - https://www.proton.ai/crm-overview
+- https://knowledge.hubspot.com/account-management/use-your-hubspot-subscription
+- https://dev.to/2gelbuy/hubspot-pricing-2026-plans-and-hidden-costs-a8k
+- https://help.core.cin7.com/hc/en-us/articles/9034471319823-Workflow-automation-overview

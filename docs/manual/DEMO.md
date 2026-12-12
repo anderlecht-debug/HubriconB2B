@@ -277,19 +277,27 @@ estimate, written first" and "$1,000: your first month". The card's last line is
 than the top. Say: *"Every note and new price is written down before it goes out, with what it should earn. Then
 it's checked on your own invoices for the 30 days after. You can check every one yourself."*
 
-### 7. Their AI
+### 7. Built your way
 
-![Screen 7: Ask from ChatGPT or Claude](../review/demo-07-ai.png)
+![Screen 7: Built your way](../review/demo-07-ai.png)
 
-The fifth thing built: "Ask “who's slipping?” and get the answer from your own invoices." On the right, "IN
-CLAUDE OR CHATGPT, ONCE YOU'RE SET UP" over an assistant's window, no one product's: its bar ("Your assistant,
-with Hubricon connected"), the question ("Which of my accounts are slipping or gone quiet?"), "Checked your
-invoices in Hubricon", the answer naming each account and how long it has been quiet, the offer to draft a note to
-each ("Nothing goes out until you say yes."), and the box to ask in. Under the window: "An invented example". Say:
-*"And if you or your team use AI, ask Claude or ChatGPT about your accounts. It answers from your own invoices."*
-Its button reads "Next: Your morning, all five →": five of five, then the morning. The same band as screen 6 sits above it, in
-ink, its lead line "All five, on these terms." Every build screen has a quiet "← Back" beside its Next (under it on a
-phone).
+The fifth thing built, and what makes Hubricon different: each business shapes Hubris to itself, in its own words
+(docs/build/OWN.md). Over the headline: "The first four, every business gets. The fifth is yours to shape." The
+headline: "Ask for whatever your business needs, in your own words. Hubris builds it." On the right, "IN CLAUDE OR
+CHATGPT, ONCE YOU'RE SET UP" over an assistant's window, no one product's ("Your assistant, with Hubricon
+connected"). The owner asks, in their words, "Every Monday, show me anyone who buys fryer oil and hasn't in two
+weeks." (the item most of the sample's accounts buy again and again, so every trade shows its own); "Tried it on your
+invoices in Hubricon"; the plain sentence it became ("Every Monday: accounts that buy Fryer oil, 35 lb jug, with none
+of it in over 14 days."), today's accounts with the days since each last bought it, "Want me to save it?", "Yes, save
+it.", "Saved in Hubricon", "Done. It's on your Today every Monday." Under the window, "OR WHATEVER YOUR BUSINESS
+NEEDS": two more asks with today's count each ("Tell me when an account spends 20% less than usual.", "Every Friday,
+who's taking more than 45 days to pay?"), then "On the sample file · An invented example". Every row and count is
+lib/own.js's, worked out on the sample when its screens were made (scripts/demo-view.mjs ownAsks), as the connector's
+`make_my_own` does it. Say: *"Fifth, and this is what makes us different. Every business is different, so you don't
+just get our template. Tell Claude or ChatGPT what you want kept an eye on, in your own words, and Hubris builds it on
+your own invoices. It's on your Today from then on. Whatever you need, that's up to you."* Its button reads "Next:
+Your morning, all five →": five of five, then the morning. The same band as screen 6 sits above it, in ink, its lead
+line "All five, on these terms." Every build screen has a quiet "← Back" beside its Next (under it on a phone).
 
 ### 8. Your morning
 
