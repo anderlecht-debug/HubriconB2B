@@ -8,6 +8,7 @@ what to do. "Mike" stands for the owner's first name.
 
 1. Stand up. Read the owner's first name out loud once.
 2. Have a pen ready. You will write down one thing: his exact words for what his setup makes him do by hand.
+   Do not open with your name. Your name and age come out when he asks who you are.
 3. Remember the one idea: **his business isn't a template, and you build around it.** If everything else goes, say that.
 
 ## Getting through
@@ -18,19 +19,22 @@ what to do. "Mike" stands for the owner's first name.
 
 ## The call, in order
 
-1. **Open.** "Hey, is this Mike?" Pause. "Mike, my name's Hagen. I'll be straight with you: I'm 20, this is a cold call, and I'm building a company for distributors here in Dallas. Can I take 30 seconds to tell you why I called you, and then you tell me if I'm wasting your time?"
-   **Stop. Wait.** Most people say "go ahead". A no goes to *Not interested* below.
-2. **Why I called.** "Thanks. Palantir, the data company, doesn't hand its biggest customers a box of software. It sends an engineer to work inside the business and build what that one business needs. They call it a forward-deployed engineer. I'm doing that for distributors."
-3. **The problem.** "I'm calling distributors because most of what they get sold, HubSpot, Choco, Cin7, is good software, but it's one template for everyone, and you end up bending the way you work to fit it. We do the opposite: we mold ourselves to your business. I'm not sure if that's something you've run into or not?"
-   **Stop talking. Count to three in your head.** The silence is his to fill.
+1. **Open.** "Hey, is this Mike?" Pause. "Mike, quick one, and I want you to be blunt with me. I think every ordering app sold to distributors, Choco, Pepper, all of them, makes you bend the way you run your business to fit their template. Am I right, or am I wrong?"
+   **Stop. Let him answer. Do not say your name first.**
+2. **His answer.**
+   - He says you're right: "What does yours make you do by hand?"
+   - He says you're wrong: "Huh. Tell me why. You know this better than I do."
+   - He asks who this is: "Sorry, I'm Hagen. I'm 20, I'm building a company for distributors here in Dallas, so I call people who've actually run one. So, am I right about the apps?"
+   **Write his words down.**
+3. **Why I'm building this.** Once he's talked: "That's exactly why I'm building this. Palantir sends an engineer into a business to build what that one business needs, instead of handing it a template. They call it a forward-deployed engineer. I'm doing that for distributors."
 4. **Ask for his expertise.** "Can I ask you something, since you've built this and I'm just starting? How'd you land your very first customer?" Let him tell the whole story.
-   Then: "And today, what does your setup still make you or your team do by hand?" **Write his words down.**
+   Then: "And besides that, what else does your setup make you or your team do by hand?"
    Then: "If you could have one thing built exactly your way, what would it be?"
 5. **What it costs.** "And if that's still how it works a year from now, what does that cost you?" Let the silence sit.
 6. **Who decides.** "Is that something you'd look at yourself, or would anyone else usually be involved?"
 7. **The fix.** "That's the kind of gap we build around." When he asks how: "Hubris, our engine, works from your own invoices: an ordering page for your customers, a flag on the accounts going quiet, the prices that haven't moved since your costs went up. And you can tell it, in your own words, what else to keep an eye on. That's the creative freedom: it gets built your way, not ours. It's easier to show you than explain."
 8. **The deal.** "We build the system that takes your orders and keeps your accounts. Your first $1,000 starts it, and after that you only pay in a month we've made you $1,000. We keep working for you no matter what."
-9. **The close.** "So Mike, from what you said, *[his words from step 4]*. Would it be worth 20 minutes on a Google Meet to see what we'd build around it, on your own numbers? And if there's nothing there, I'll tell you straight. I've actually got time this afternoon. Does 2 or 4 work better?"
+9. **The close.** "So Mike, from what you said, *[his words from step 2]*. Would it be worth 20 minutes on a Google Meet to see what we'd build around it, on your own numbers? And if there's nothing there, I'll tell you straight. I've actually got time this afternoon. Does 2 or 4 work better?"
    Send the invite while he's on the line. Then: "Are you near your computer? Can I text you the link? It takes two minutes to drop the export."
 
 ## When they push back
@@ -39,7 +43,7 @@ Always first, calm and curious: "What do you mean by that?" Then answer, then go
 
 | He says | You say |
 | --- | --- |
-| Not interested. | "Totally fair. Before I go, since you know this business better than I do: what's the one thing your setup makes you do by hand that drives you nuts?" If he answers, go to step 4. If not: "Thanks for picking up. Have a good one." |
+| Not interested. | "Totally fair. Before I go, since you know this business better than I do: what's the one thing your setup makes you do by hand that drives you nuts?" If he answers, go to step 2. If not: "Thanks for picking up. Have a good one." |
 | We use Pepper, Choco, or an ordering app. | "Good, then your customers already order online. What does it still make you do by hand, and are you on a contract?" Let him answer. "That's the difference: that app is one template for everyone, and we build around the way you work. We set up on the call, month to month, and after the first month you only pay in a month that's paid for itself. We can sit next to what you have. Nothing to switch off on day one." |
 | We already have software. | "Makes sense. What does it still make you do by hand?" Then: "That's the gap we build around. We sit underneath what you've got. Nothing to switch off on day one." |
 | How much is it? | "Your first $1,000 starts it, and after that you only pay in a month we've made you $1,000, on your own invoices. We keep working for you no matter what. Whether it's worth it depends on what's in your numbers, which is what the Meet's for." |
@@ -56,7 +60,7 @@ The full list of eighteen is on the caller dashboard and in `docs/build/SPEC.md`
 
 | What happens | What to do |
 | --- | --- |
-| You lose your place. | Say: "Sorry, let me back up. The short version: I build the system your business runs on, around the way you already work, instead of handing you a template." Then ask step 4's second question. |
+| You lose your place. | Say: "Sorry, let me back up. The short version: I build the system your business runs on, around the way you already work, instead of handing you a template." Then ask: "What does your setup make you do by hand?" |
 | He goes quiet after a question. | Count to three in your head. Do not fill it. If it goes past five: "Take your time." |
 | He talks for a long time. | Good. Let him. Nod out loud: "Yeah." "Right." Write down his words. When he stops: "So it sounds like *[his words]*. Did I get that right?" |
 | He makes a joke you don't follow. | "Ha, fair." Then carry on with the next line. |
