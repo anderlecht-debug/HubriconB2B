@@ -31,7 +31,7 @@ that." What changes, each as the plan's section 0.5 records it:
   The software builds the lead list. The software sends no text messages.
 - The old home-page standard (one button, the word caps, the reel and the card-saved band) is
   replaced by the plan's section 14.1 (task 10c, 2026-12-04), and the green and red marks by its
-  section 9.2: no red and no green anywhere (task 6a). The v4 page is in `archive/`.
+  section 9.2: no red and no green anywhere (task 6a). `archive/` was emptied on 2026-12-11 (Hagen's yes) except `archive/method.html`, which `engine/tests/test_degeneracy.py` holds to the code; every other file it held, the v4 page among them, is in git history: `git show 77f5496b:archive/<file>`.
 - The build runs on `build/hubris-distributors`; Claude merges task pull requests into it and never
   into `main`. TEST_MODE stays on until Hagen flips it.
 
@@ -109,13 +109,18 @@ still wait for Hagen's live switch.
 
 ## Tests
 
-- Node: `npm test`, which is `node --test` from the repo root (under a second: the API
-  helpers, the Record verifier, the home page, the tab pages, the lessons and both case
-  studies). Give it no folders: `node --test lib/ scripts/` fails on Node 22. A new clone
-  runs `npm ci` once first: one test imports `@supabase/supabase-js`.
+- While you work: `npm run t` (scripts/fast/t.mjs). It runs only the test files, Node and
+  engine, whose recorded reads hold a file you changed: about 2 to 10 s for a one-file change
+  to `lib/` or the engine. The record is kept in `.cache/fast/` (out of git); the first run,
+  or `npm run t -- --all`, runs everything and writes it. `--dry` says what would run.
+- Node: `npm test`, which is `node --test` from the repo root with the network guard
+  (scripts/fast/no-network.mjs): about 40 s on four cores, CPU-bound. Give it no folders:
+  `node --test lib/ scripts/` fails on Node 22. A new clone runs `npm ci` once first: one test
+  imports `@supabase/supabase-js`.
 - Engine: `npm run test:engine`, which is
-  `cd engine && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest -q` (about 2 minutes).
-- Both: `npm run check`.
+  `cd engine && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest -q -n auto --dist worksteal`
+  (about 50 s on four cores; one worker per core).
+- Both, every test: `npm run check`.
 - A test that reads the clock or a rate card pins the day it means. A test that passes
   today and fails next month is a bug in the test.
 
@@ -130,8 +135,10 @@ still wait for Hagen's live switch.
 5. Look at the Vercel preview link on the pull request before asking for the merge.
 6. Hagen merges to `main`. That merge deploys production.
 
-Run `npm ci` and `npm run hooks` once per clone. After that git runs the Node tests before every push,
-and the engine tests too when the push goes to `main` (`.githooks/pre-push`).
+Run `npm ci` and `npm run hooks` once per clone. After that git runs `npm run t` (the tests of both
+suites that read what the branch changed) before every push, and every test of both suites when the
+push goes to `main` (`.githooks/pre-push`). CI runs every test on every pull request either way, plus
+the Node tests 400 days ahead at UTC+14 (scripts/fast/shift-clock.mjs).
 
 ## Hubricon agent team
 - Nine subagents live in .claude/agents/. Shared brief: @docs/agents/CONTEXT.md

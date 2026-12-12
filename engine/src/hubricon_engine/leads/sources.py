@@ -35,7 +35,9 @@ PLACES_TERMS = ("wholesale food distributor", "foodservice distributor", "produc
                 "wholesale distributor")
 UA = "Hubricon-leads/1.0 (+https://www.hubricon.com)"
 
-SUFFIX = re.compile(r"[,\s]+(?:l\.?l\.?c\.?|inc\.?|incorporated|corp\.?|corporation|co\.?|company|ltd\.?|l\.?p\.?|lp|llp|pllc|p\.?c\.?|plc)\.?$", re.I)
+# the Mexican forms too ("S. de R.L. de C.V.", "S.A. de C.V."): El Paso and the Valley hold their outlets
+SUFFIX = re.compile(r"[,\s]+(?:l\.?l\.?c\.?|inc\.?|incorporated|corp\.?|corporation|co\.?|company|ltd\.?|l\.?p\.?|lp|llp|pllc|p\.?c\.?|plc|"
+                    r"s\.?\s?a\.?\s?de\s?c\.?\s?v|s\.?\s?de\s?r\.?\s?l\.?(?:\s?de\s?c\.?\s?v)?)\.?$", re.I)
 SMALL = {"and", "of", "the", "de", "la", "los", "las", "del", "y", "for", "a", "an", "in", "on", "by"}
 # read aloud, an acronym is said letter by letter: "Rexel USA", "DFW HVAC Supply", never "Rexel Usa"
 ACRONYMS = {"usa", "us", "tx", "llc", "ii", "iii", "iv", "hvac", "ac", "dfw", "ups", "rv", "bbq", "cnc", "pvc", "lng", "led", "tv"}
@@ -52,7 +54,12 @@ def _cased(part: str) -> str:
     if core in ACRONYMS or re.fullmatch(r"\([a-z]{2,3}\)[,.]?", part) or (
             re.fullmatch(r"\(?[a-z]{2,4}[),.]?", part) and not re.search(r"[aeiouy]", core) and core not in NOT_ACRONYM):
         return part.upper()
-    return re.sub(r"^([^a-z0-9]*)([a-z])", lambda m: m.group(1) + m.group(2).upper(), part)
+    if re.fullmatch(r"[a-z]{1,2}(?:&[a-z]{1,2})+[,.]?", part):   # "A&M", "H&R", said letter by letter
+        return part.upper()
+    out = re.sub(r"^([^a-z0-9]*)([a-z])", lambda m: m.group(1) + m.group(2).upper(), part)
+    # "O'Brien", "D'Angelo" and "McAllen", as their owners write them; "Joe's" and "Int'l" stay as they are
+    out = re.sub(r"^([^a-z0-9]*[OD]')([a-z])", lambda m: m.group(1) + m.group(2).upper(), out)
+    return re.sub(r"^([^a-z0-9]*Mc)([a-z])(?=[a-z]{2})", lambda m: m.group(1) + m.group(2).upper(), out)
 
 
 def clean_name(raw: str | None) -> str:
