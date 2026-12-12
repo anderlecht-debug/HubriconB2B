@@ -2,6 +2,17 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-11: What the competitors have, and the item gone quiet (claude/project-thread-35fenm)
+
+Hagen: "research our competitors, seeing what they have, seeing what we should have built out right now that we can build tonight". Pepper, Choco, Fresho, Cut+Dry, BlueCart and Proton were read; the findings, with sources, are in `docs/build/COMPETITORS.md`. Built from them:
+
+- **An item gone quiet** (SPEC 7.4, 3a). An account that still orders but has stopped buying one item it bought again and again is now an attack find, `item_stopped`, with its own note in the owner's name ("I noticed fryer oil hasn't been on your last few orders..."), graded on what comes back above the client's own come-back rate. No sample plants one, so every demo figure is unchanged.
+- **Two objections** for the calls, o and q: "We already use Pepper, Choco or an ordering app." and "Our app already reads our texts and emails."
+
+Verified: `npm run t` passes, with 6 new tests in `lib/item_stopped.test.mjs` and the caller's keys checked against its keyboard.
+
+Next: planting an item gone quiet in the samples so the demo shows one (it rebuilds every sample), and the gaps left in COMPETITORS.md.
+
 ## 2026-12-12: the Meet's demo, ready for Saturday's calls (claude/project-thread-yt0xy7)
 
 Hagen, the night before a day of calls: "everything, especially demo-wise, needs to be absolutely concrete and top of
