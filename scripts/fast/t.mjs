@@ -213,6 +213,15 @@ async function main(argv) {
   }
   const results = await Promise.all(jobs);
   let failed = false;
+  // A full run notes the test files that fail as things stand, so the mutation check (scripts/fast/mutate.mjs)
+  // never counts a failure that was already there as a test this loop skipped.
+  if (all) {
+    const failing = results.flatMap((r) => r.name === "Node"
+      ? [...r.out.matchAll(/^not ok \d+ - (\S+\.test\.m?js)$/gm)].map((m) => m[1])
+      : [...new Set([...r.out.matchAll(/^FAILED (tests\/\S+?\.py)/gm)].map((m) => `engine/${m[1]}`))]);
+    mkdirSync(path.dirname(MAP), { recursive: true });
+    writeFileSync(path.join(path.dirname(MAP), "failing.json"), JSON.stringify(failing) + "\n");
+  }
   for (const r of results) {
     const summary = r.name === "Node" ? lines(r.out).filter((l) => /^# (pass|fail) /.test(l)).join(", ") : lines(r.out).filter((l) => /passed|failed|error/.test(l)).pop();
     console.log(`t: ${r.name} ${r.code === 0 ? "passed" : "FAILED"} in ${(r.ms / 1000).toFixed(1)} s (${summary ?? "no summary"})`);

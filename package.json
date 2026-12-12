@@ -13,7 +13,8 @@
     "invite-user": "node --env-file-if-exists=.env scripts/invite-user.mjs",
     "mcp-key": "node --env-file-if-exists=.env scripts/mcp-key.mjs",
     "mcp-proposals": "node --env-file-if-exists=.env scripts/mcp-proposals.mjs",
-    "t": "node scripts/fast/t.mjs"
+    "t": "node scripts/fast/t.mjs",
+    "hunt": "node scripts/hunt/hunt.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
