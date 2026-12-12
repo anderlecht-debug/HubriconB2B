@@ -171,12 +171,20 @@ is added up anywhere.
 |---|---|---|
 | 1 | Frame: their name on the tree | 1 |
 | 2 | Discovery: their answers, on screen as you type them | 5 |
-| 3 to 7 | What Hubris builds: their ordering page, the win-back notes, prices and payments, the Record, their AI | 6 |
+| 3 to 7 | What Hubris builds: their ordering page, the win-back notes, prices and payments, the Record, built your way | 6 |
 | 8 | Your morning | 1 |
 | 9 | The price | 2 |
 | 10 | The money back | 2 |
 | 11 | The cost of waiting | one line |
 | 12 | The close | 3 |
+
+**It runs as a slideshow** (since 2026-12-12). Along the top of every screen: who it's for, the
+chapters with the one you're on underlined, and the slide's number ("07 / 12"). The screens that show
+a thing Hubris builds (1, 3 to 7, and 8) have yellow numbered pins on its parts, and beside it, under
+"What you're looking at", the same numbers each say what that part does in one line. Point at a pin
+and read its line: "Number one, their own page. Number two, ..." The pins pop in one at a time as the
+screen arrives, so you can talk through them in order. The point of each slide is marked in yellow in
+its headline. The yellow is only ever pointing: money stays blue.
 
 The line to say is always at the top of your presenter. Below is the default script; section 4
 says how to change it.
@@ -374,6 +382,8 @@ From the top:
 - **The clock:** "4 min left", or "2 min over".
 - **SAY:** the line for this screen, already filled in with what they told you and the figures
   on screen.
+- **POINT TO:** on the screens with pins, each pin's number and its line, in order, so you can
+  walk them through it without reading the shared screen.
 - **Back** and **Next.**
 - **WHO IT'S FOR:** their business, first name and city. Shown when you opened the demo
   without a booked Meet.
