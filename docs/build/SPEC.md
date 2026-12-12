@@ -507,6 +507,7 @@ These are calculations on the data contract and its optional columns. A module w
 1. **Slipping accounts.** Learn each account's reorder rhythm (one orders every nine days, another every three weeks) and flag any that is late or ordering less. The engine's `models/clv.py` already does this: `engine/scripts/store_case_study.py` backtested it on a real wholesaler's public orders, naming regulars who were slipping. It is the only learned model in Hubris. The scheduled run uses the engine; the first-run in the browser uses a simple rhythm rule in `lib/`, and says which one produced a figure.
 2. **Lapsed accounts.** Accounts that stopped, ranked by what winning them back is worth. `lib/money.js` already counts "gone quiet" to the file's last date and never for a gap the account has gone before. Keep those rules.
 3. **Cross-sell.** Products that similar accounts order and this one does not.
+3a. **An item gone quiet** (added 2026-12-11, from the competitor research in `docs/build/COMPETITORS.md`). An account that still orders, at least twice since, but has stopped buying one item it bought at least 3 times in the year, gone more than twice its usual gap and 21 days without it (`RULES.ITEM_STOPPED`, the rule "Ask Hubris" already answered with). Only the account's largest such item, and only one it spent $500 or more on in the year. When the account also reads as ordering less, the item is the find, never "your usual order hasn't come in". It is graded on what the account buys of that item in the 30 days after the note, above the share of spells that long without an item, in the client's own files, that ended with no note (`lib/attack.js` itemComeBackRate); with no such history nothing is credited.
 4. **Outreach.** Prepare the message, send it by the channel in section 8, and log what happened.
 
 ### 7.5 Seal, act, grade
@@ -1176,6 +1177,8 @@ Shown above every answer: clarify first, calm and curious. "What do you mean by 
 | "I don't trust AI with my customers." | "Fair. Nothing goes out past the limits you set, and you can stop anything. Mostly it's maths on your invoices." |
 | "We tried something like this." | "What happened?" Let him explain. Then: "The difference is you get your $1,000 back unless the moves of our first 30 days prove $1,000 on your own numbers." (amended 2026-12-06, section 0.6) |
 | "Call me next quarter." | "Sure. Out of curiosity, what changes next quarter?" |
+| "We already use Pepper, Choco or an ordering app." | "Good, then your customers already order online. What did setting it up take, and are you on a contract?" Let him answer. Then: "We set up on the call, month to month, and if our first month doesn't pay for itself, you get your money back. We can sit next to what you have. Nothing to switch off on day one." (added 2026-12-11, from the competitor research in `docs/build/COMPETITORS.md`) |
+| "Our app already reads our texts and emails." | "Then keep it doing that. Does it also tell you who's ordering less, who stopped buying one of their usual items, whose prices are a year old, and who's paying late? That's what Hubris reads from the invoices you already have." (added 2026-12-11) |
 
 ### Done means
 

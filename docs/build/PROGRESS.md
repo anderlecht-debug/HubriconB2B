@@ -2,6 +2,17 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-11: What the competitors have, and the item gone quiet (claude/project-thread-35fenm)
+
+Hagen: "research our competitors, seeing what they have, seeing what we should have built out right now that we can build tonight". Pepper, Choco, Fresho, Cut+Dry, BlueCart and Proton were read; the findings, with sources, are in `docs/build/COMPETITORS.md`. Built from them:
+
+- **An item gone quiet** (SPEC 7.4, 3a). An account that still orders but has stopped buying one item it bought again and again is now an attack find, `item_stopped`, with its own note in the owner's name ("I noticed fryer oil hasn't been on your last few orders..."), graded on what comes back above the client's own come-back rate. No sample plants one, so every demo figure is unchanged.
+- **Two objections** for the calls, o and q: "We already use Pepper, Choco or an ordering app." and "Our app already reads our texts and emails."
+
+Verified: `npm run t` passes, with 6 new tests in `lib/item_stopped.test.mjs` and the caller's keys checked against its keyboard.
+
+Next: planting an item gone quiet in the samples so the demo shows one (it rebuilds every sample), and the gaps left in COMPETITORS.md.
+
 ## 2026-12-11: The stock card on Today (claude/stock-card-today)
 
 Hagen: "You go ahead and build the stock card." Today now shows what's low, the day it is out, and the order to each supplier with "Copy the order"; before a stock count it shows what's selling most and asks for the count through the same file drop. Henderson's fryer oil shows four days left, out around Friday, December 4, with an order to Lone Star Oils that would arrive a week later. Every trade's demo sample was rebuilt (`node scripts/demo-view.mjs`) and shows the card on its own item.
