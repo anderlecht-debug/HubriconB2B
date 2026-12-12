@@ -276,6 +276,17 @@
 .dm-chat-ai ul { padding-left: var(--s-5); display: grid; gap: var(--s-2); }
 .dm-chat-ai b { font-weight: var(--strong); }
 .dm-chat-ai .money { white-space: nowrap; }
+/* the fifth screen, Built your way (task 18b): the ask, the plain sentence it became, today's rows, saved; then two more */
+.dm-own .dm-win .dm-chat { gap: var(--s-3); padding: var(--s-5) var(--s-6) var(--s-5); }
+.dm-own .dm-chat-you { font-size: var(--t-16); }
+.dm-own .dm-chat-ai { gap: var(--s-2); font-size: var(--t-16); line-height: 1.45; }
+.dm-own .dm-chat-ai ul { gap: var(--s-1); }
+.dm-own-said { padding: var(--s-2) var(--s-3); background: var(--paper-2); border-left: 2px solid var(--ink); }
+.dm-own-more { display: grid; gap: var(--s-2); }
+.dm-own-more ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+.dm-own-more li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); padding: var(--s-2) var(--s-4); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); font-size: var(--t-16); }
+.dm-own-more q { color: var(--ink); }
+.dm-own-more span { flex: none; font-family: var(--font-mono); font-size: var(--t-14); color: var(--ink-2); }
 .dm-llm .dm-llm-with { font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); }
 
 /* The price: everything it's worth against what it costs */

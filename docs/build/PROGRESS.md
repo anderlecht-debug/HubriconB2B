@@ -2,6 +2,12 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12: The demo's fifth screen, Built your way (claude/project-thread-zao7dj)
+
+Hagen: "I want the demo to show them what makes us different." The fifth piece of the offer, once "Your AI", is "Built your way": the screen shows the owner asking their assistant, in their own words, for "anyone who buys fryer oil and hasn't in two weeks", the plain sentence it became, today's three accounts, and "Saved. It's on your Today every Monday."; then two more asks with their counts. Every trade's sample asks about its own item (welding wire, floor finish, exam gloves...), all 34 worked out by lib/own.js. Their morning gains a "YOURS · MONDAY" line. /offer and the paid page name the fifth piece the same way. Competitors' customisation (HubSpot and Cin7 workflow builders, on paid tiers) is in `docs/build/COMPETITORS.md`.
+
+Verified: `npm test` passes. Stills in the project files: `demo-built-your-way/`.
+
 ## 2026-12-12: Your own, through the connector (claude/project-thread-zao7dj)
 
 Hagen: "our MCP can allow them to create their own workflow straight for their business... We allow them to create whatever they need atop of our template." Built first, so the demo shows something real: the owner tells their own Claude or ChatGPT what to keep an eye on, in their words; the connector's new `make_my_own` tries it on their files, reads it back, and saves it; it shows on their Today on the days they chose (`docs/build/OWN.md`). On Henderson's sample, "every Monday, anyone who buys fryer oil and hasn't in two weeks" shows Blue Door Catering, Acme Foods and Garland Road Tex-Mex.

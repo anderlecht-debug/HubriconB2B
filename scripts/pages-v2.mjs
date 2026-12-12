@@ -580,7 +580,7 @@ export const OFFER_STACK = {
   attack: { glyph: "users", line: "Slipping accounts hear from you in time." },
   defense: { glyph: "receipt", line: "Current prices, late invoices chased." },
   proof: { glyph: "seal", line: "What each note and price earned you." },
-  ai: { glyph: "chat", line: "Ask Claude or ChatGPT about your accounts." },
+  ai: { glyph: "chat", line: "Your words, built on your invoices." },
 };
 /** What $1,000 a month builds: each piece of lib/demo.js BUILT by its title, with one short line of what it does. */
 /** Under the main button: what the next page asks for and gives back (/start reads the file in the browser). */
