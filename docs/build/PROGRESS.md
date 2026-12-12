@@ -2,6 +2,12 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12: The demo as a guided slideshow (claude/project-thread-zao7dj)
+
+Hagen: "it's not good enough. That truly looks like the Claude Code simple design ... use human-like design elements instead ... go as a slideshow and actually explain things to them and make it easy for me to be like, this is what this does, this is what that does." Every screen now sits in a deck: who it's for, the eight chapters with the one on screen underlined by a pen line, the five of "What we build" as numbers, and "07 / 12". The screens that show a thing Hubris builds (the app, the five, the morning) carry yellow numbered pins on its parts, and beside it "What you're looking at" says what each part does in one line; the presenter shows the same list under POINT TO. Each offer slide opens with its number circled by hand, the point of its headline in highlighter, a hand-drawn arrow to the thing, and the terms on a taped note. The marker yellow is a new token, `--mark`, for pointing only; money stays blue (BRAND.md, 2026-12-12). The guide's lines are read from the sample's own finds, and the stop-window test caught one that said every move waits for a yes: fixed to "This one waits for your yes".
+
+Verified: `npm test` passes (lib/demo.test.mjs: the deck on every screen, pins and lines agree, the presenter points at the same parts, no money marked). Stills in the project files: `demo-slideshow/`.
+
 ## 2026-12-12: The demo's fifth screen, Built your way (claude/project-thread-zao7dj)
 
 Hagen: "I want the demo to show them what makes us different." The fifth piece of the offer, once "Your AI", is "Built your way": the screen shows the owner asking their assistant, in their own words, for "anyone who buys fryer oil and hasn't in two weeks", the plain sentence it became, today's three accounts, and "Saved. It's on your Today every Monday."; then two more asks with their counts. Every trade's sample asks about its own item (welding wire, floor finish, exam gloves...), all 34 worked out by lib/own.js. Their morning gains a "YOURS · MONDAY" line. /offer and the paid page name the fifth piece the same way. Competitors' customisation (HubSpot and Cin7 workflow builders, on paid tiers) is in `docs/build/COMPETITORS.md`.

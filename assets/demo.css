@@ -558,3 +558,143 @@
   .dm-stage [data-visual="foundation"] .dm-arrive-l { display: none; }
   .dm-stage [data-visual="foundation"] .dm-arrive { width: 100%; }
 }
+
+/* ═══ The slideshow layer (Hagen, 2026-12-12: "use human-like design elements ... go as a slideshow and actually explain
+   things to them"). A deck along the top; on the screens that show a thing Hubris builds, numbered marker pins on its
+   parts and, beside it, the same numbers said in a line. The marker (--mark) is the pointing, drawn as a pen and a
+   highlighter would; it is never money, which stays blue. ═══ */
+.dm-stage { --deck-h: 68px; }
+.dm-deck { position: fixed; z-index: 6; top: 0; left: 0; right: 0; height: var(--deck-h); display: grid; grid-template-columns: minmax(12rem, 1fr) auto minmax(12rem, 1fr); align-items: center; gap: var(--s-5); padding: 0 var(--s-6); box-sizing: border-box; background: color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter: blur(8px); border-bottom: var(--line-hair) solid var(--rule); }
+.dm-deck p { margin: 0; }
+.dm-deck-for { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font: var(--strong) var(--t-14) / 1.2 var(--font); color: var(--ink); }
+.dm-deck-for span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dm-deck-mark { flex: none; width: 22px; height: 22px; }
+.dm-deck-ch { display: flex; align-items: center; gap: var(--s-5); list-style: none; margin: 0; padding: 0; }
+.dm-deck-ch li { display: flex; align-items: center; gap: 6px; font: 400 var(--t-14) / 1 var(--font); color: var(--ink-3); white-space: nowrap; }
+.dm-deck-ch li.is-seen { color: var(--ink-2); }
+.dm-deck-ch li.is-here { color: var(--ink); font-weight: var(--strong); }
+.dm-deck-t { position: relative; }
+.dm-scribble { max-width: none; position: absolute; left: -5px; right: -5px; bottom: -11px; width: calc(100% + 10px); height: 10px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.dm-deck-sub { display: inline-flex; gap: 3px; }
+.dm-deck-sub i { display: grid; place-items: center; width: 17px; height: 17px; font: 600 10px / 1 var(--font); font-style: normal; color: var(--ink-3); border: var(--line-hair) solid var(--rule-2); border-radius: 50%; }
+.dm-deck-sub i.is-on { color: var(--ink); border-color: var(--ink-3); }
+.dm-deck-sub i.is-at { background: var(--mark); border-color: var(--ink); }
+.dm-deck-n { justify-self: end; display: flex; align-items: baseline; gap: 4px; font: 400 var(--t-14) / 1 var(--font-display); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.dm-deck-n b { font-size: 30px; font-weight: 400; color: var(--ink); letter-spacing: -0.02em; }
+/* every screen starts below the deck; the sample's tag moves to the corner, out of the deck's way */
+.dm-stage > :is(.dm-board, .dm-offer, .dm-price, .dm-guarantee, .dm-close, .dm-morning) { padding-top: calc(var(--deck-h) + var(--s-6)); padding-bottom: var(--s-6); }
+.dm-stage .dm-win:has(.dm-pin) { overflow: visible; }
+.dm-stage .dm-win:has(.dm-pin) > .dm-win-bar { border-radius: var(--radius) var(--radius) 0 0; }
+.dm-stage > .dm-alone { padding-top: calc(var(--deck-h) + var(--s-7)); }
+.dm-stage > .fo-demo-tag, .dm-stage[data-shows="open"] > .fo-demo-tag { position: fixed; z-index: 6; top: auto; bottom: var(--s-3); right: var(--s-4); background: var(--paper-3); }
+
+/* the marker pin: a yellow disc with its number, stuck on the edge of what it points at */
+.dm-stage :has(> .dm-pin:not(.is-list)) { position: relative; }
+.dm-pin { position: absolute; z-index: 4; display: grid; place-items: center; width: 32px; height: 32px; box-sizing: border-box; font: 500 18px / 1 var(--font-display); font-style: normal; color: var(--ink); background: var(--mark); border: 1.5px solid var(--ink); border-radius: 50%; transform: rotate(-6deg); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 16%, transparent); pointer-events: none; font-variant-numeric: tabular-nums; }
+.dm-pin:nth-of-type(even) { transform: rotate(5deg); }
+.dm-pin.is-l { left: -46px; top: 0; }
+.dm-stage .dm-mail:has(> .dm-pin) { overflow: visible; }
+.dm-pin.is-r { right: -14px; top: -16px; }
+.dm-pin.is-ph1 { left: -20px; top: 152px; }
+.dm-pin.is-ph2 { left: -20px; bottom: 98px; }
+.dm-pin.is-ph3 { left: -20px; bottom: 30px; }
+.dm-pin.is-list { position: static; flex: none; }
+
+/* what you're looking at: the pins said, one line each */
+.dm-guide-w { position: relative; display: grid; gap: var(--s-3); margin-top: var(--s-2); }
+.dm-guide-k { margin: 0; font: italic 400 var(--t-18) / 1.2 var(--font-display); color: var(--ink-2); }
+.dm-guide { display: grid; gap: var(--s-3); list-style: none; margin: 0; padding: 0; }
+.dm-guide li { display: flex; align-items: flex-start; gap: var(--s-3); }
+.dm-guide p { margin: 3px 0 0; font: 400 var(--t-16) / 1.45 var(--font); color: var(--ink-2); text-wrap: pretty; }
+.dm-guide b { font-weight: var(--strong); color: var(--ink); }
+.dm-arrow { max-width: none; position: absolute; top: -10px; right: calc(-1 * var(--s-7) - 12px); width: 80px; height: 48px; overflow: visible; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the piece's number, circled by hand, and its name */
+.dm-kick { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--s-4); align-items: center; margin: 0; }
+.dm-kick-n { position: relative; grid-row: 1 / span 2; display: grid; place-items: center; width: 54px; height: 54px; font: 400 38px / 1 var(--font-display); color: var(--ink); }
+.dm-kick-t { align-self: end; font: var(--strong) var(--t-20) / 1.2 var(--font); color: var(--ink); }
+.dm-kick-of { align-self: start; font-size: var(--t-14); color: var(--ink-3); }
+.dm-circle { max-width: none; position: absolute; left: -16%; top: -10%; width: 132%; height: 122%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.dm-circled { position: relative; display: inline-block; }
+.dm-circled .dm-circle { left: -9%; top: -4%; width: 118%; height: 112%; stroke-width: 2; }
+.dm-kick-t + .dm-kick-of { margin-top: 2px; }
+
+/* the point of the slide, marked as a highlighter would */
+.dm-mark { color: inherit; padding: 0 0.14em; margin: 0 -0.08em; background: linear-gradient(100deg, transparent 0.5%, color-mix(in srgb, var(--mark) 85%, transparent) 2%, color-mix(in srgb, var(--mark) 72%, transparent) 96%, transparent 99.5%) 0 82% / 100% 58% no-repeat; border-radius: 0.3em 0.7em 0.35em 0.6em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* what they said, as said: a pull quote, not a caption */
+.dm-offer .dm-was { font: italic 400 var(--t-20) / 1.4 var(--font-display); color: var(--ink-2); }
+.dm-offer .dm-side { min-height: 0; align-content: start; }
+.dm-offer .dm-stack-col { gap: var(--s-5); }
+
+/* the terms, on a note stuck to the slide with tape */
+.dm-offer > .dm-terms { position: relative; padding: var(--s-4) var(--s-5); font: 400 var(--t-18) / 1.4 var(--font-display); background: color-mix(in srgb, var(--mark) 24%, var(--paper-3)); border-radius: 3px; transform: rotate(-1.2deg); box-shadow: 0 14px 24px -18px color-mix(in srgb, var(--ink) 55%, transparent), 0 1px 0 var(--rule-2); }
+.dm-offer > .dm-terms::before { content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 24px; margin-left: -48px; background: color-mix(in srgb, var(--paper-3) 60%, transparent); border: var(--line-hair) solid color-mix(in srgb, var(--rule-2) 80%, transparent); transform: rotate(2.5deg); }
+.dm-offer > .dm-terms .dm-band-k { display: block; margin-bottom: var(--s-1); font: 400 var(--t-14) / 1.3 var(--font); color: var(--ink-2); }
+
+/* the first slide: the app on the left with its parts pinned, what each does on the right */
+.dm-open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem); column-gap: var(--s-6); padding-right: var(--s-6); }
+.dm-open .dm-app { padding-top: var(--deck-h); }
+.dm-open-guide { position: sticky; top: var(--deck-h); align-self: start; display: grid; gap: var(--s-4); padding-top: calc(var(--deck-h) + var(--s-6)); }
+.dm-open-guide .dm-kick-t { margin: 0; font: 400 var(--t-28, 1.75rem) / 1.15 var(--font-display); }
+.dm-open .ow-move ~ .ow-move { display: none; }
+@media (min-width: 761px) {
+  .dm-open .dm-app .ow-home { zoom: 1.05; }
+  .dm-open .dm-app .ow-waiting { grid-template-columns: minmax(0, 1fr); }
+  .dm-open .dm-app .ow-waiting .ow-move ~ .ow-move, .dm-open .dm-app .ow-waiting .ow-more { grid-column: 1; }
+  .dm-open .dm-app .ow-waiting .ow-move:first-child { grid-row: auto; }
+}
+.dm-morning-copy .dm-guide-w { margin-top: var(--s-3); }
+.dm-morning-end .dm-mark { font: inherit; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dm-stage.v-play .dm-pin:not(.is-list) { animation: dm-pin 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.9s + var(--n) * 0.5s) both; }
+  .dm-stage.v-play .dm-guide li { animation: dm-in 0.5s var(--ease-out) calc(0.9s + var(--n) * 0.5s) both; }
+  .dm-stage.v-play .dm-mark { animation: dm-mark 0.9s var(--ease-out) 0.45s both; }
+  .dm-stage.v-play :is(.dm-scribble, .dm-circle, .dm-arrow) path { stroke-dasharray: 1; animation: dm-pen 0.9s var(--ease-out) 0.3s both; }
+  .dm-stage.v-play .dm-arrow path:last-child { animation-delay: 1.05s; animation-duration: 0.35s; }
+  .dm-stage.v-play .dm-offer > .dm-terms { animation: dm-stick 0.6s var(--ease-out) 1.4s both; }
+}
+@keyframes dm-pin { from { opacity: 0; transform: scale(0.2) rotate(-40deg); } }
+@keyframes dm-mark { from { background-size: 0% 58%; } }
+@keyframes dm-pen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes dm-stick { from { opacity: 0; transform: translateY(-10px) rotate(-4deg); } }
+
+@media (max-width: 1180px) {
+  .dm-deck-ch { gap: var(--s-3); }
+  .dm-deck-ch li:not(.is-here) .dm-deck-t { display: none; }
+  .dm-deck-ch li:not(.is-here)::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+}
+@media (max-width: 760px) {
+  .dm-stage { --deck-h: 56px; }
+  .dm-deck { grid-template-columns: minmax(0, 1fr) auto; padding: 0 var(--s-4); }
+  .dm-deck-for { display: none; }
+  .dm-deck-ch li:not(.is-here) { display: none; }
+  .dm-deck-ch li.is-here::before { content: none; }
+  .dm-deck-n b { font-size: 24px; }
+  /* the guide comes under the thing it explains */
+  .dm-offer .dm-stack-col { display: contents; }
+  .dm-offer .dm-kick { order: -3; }
+  .dm-offer .dm-side { order: -2; }
+  .dm-offer > .dm-visual { order: -1; }
+  .dm-arrow { display: none; }
+  .dm-open { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .dm-open-guide { position: static; padding: var(--s-5) var(--s-4) var(--s-8); }
+  /* no margin to stand in on a phone: the pin sits on the corner, over the line above */
+  .dm-pin:not(.is-list) { width: 26px; height: 26px; font-size: 15px; }
+  .dm-pin.is-l { left: -8px; top: -20px; }
+  .dm-pin.is-r { right: -6px; top: -18px; }
+  .dm-stage > .fo-demo-tag, .dm-stage[data-shows="open"] > .fo-demo-tag { top: calc(var(--deck-h) + 6px); bottom: auto; right: var(--s-2); font-size: 10px; }
+  .dm-offer > .dm-terms { transform: rotate(-0.6deg); }
+}
+
+/* the five on the price slide and the two steps at the close, numbered as the pins were */
+.dm-stage :is(.dm-price-list, .dm-close-steps) .dm-n { display: grid; place-items: center; width: 30px; height: 30px; box-sizing: border-box; font: 500 16px / 1 var(--font-display); letter-spacing: 0; color: var(--ink); background: var(--mark); border: 1.5px solid var(--ink); border-radius: 50%; transform: rotate(-5deg); }
+.dm-stage :is(.dm-price-list, .dm-close-steps) li:nth-child(even) .dm-n { transform: rotate(4deg); }
+.dm-stage .dm-wait-so .dm-mark, .dm-stage .dm-after-h .dm-mark { font: inherit; }
+.dm-stage .dm-price-list li, .dm-stage .dm-close-steps li { align-items: start; }
+/* the presenter's own list of what each pin on the shared screen points at */
+.dm-point { display: grid; gap: var(--s-2); list-style: none; margin: 0; padding: 0; }
+.dm-point li { display: flex; align-items: flex-start; gap: var(--s-2); font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
+.dm-point b { color: var(--ink); }
+.dm-point .mono-n { flex: none; display: grid; place-items: center; width: 20px; height: 20px; font: 600 11px / 1 var(--font); background: var(--mark); border: 1px solid var(--ink); border-radius: 50%; }

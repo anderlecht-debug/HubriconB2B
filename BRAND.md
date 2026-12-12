@@ -9,6 +9,23 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-12-12: the demo's marker
+
+Hagen, on the demo at hubricon.com/demo: "That truly looks like the Claude Code simple design ... use
+human-like design elements instead. Design elements that, while still being a demo, also go as a
+slideshow and actually explain things to them." So the demo gains a pointing layer, drawn as a person
+marking up a printout would: numbered pins on the parts of a screen, a highlighter over the point of a
+slide, a pen line under the chapter on screen, a hand-drawn circle and arrow, and the terms on a note
+taped to the slide.
+
+- **One colour joins the palette, with one job.** `--mark` #f6d55c, a marker yellow, is pointing: a
+  pin, a highlighted phrase, the taped note's tint. It never touches money, which stays blue, and it is
+  not red or green (`scripts/visuals.test.mjs`). It lives on the demo; no other page uses it yet.
+- The pen lines are ink, drawn once as a slide arrives; with less motion asked for, they are simply there.
+- The faces stay three. The hand is in the drawing, not in a handwriting font.
+
+---
+
 ## Amended by the founder, 2026-12-02: the engraved world, and no red or green
 
 The design system is now section 9 of `docs/build/SPEC.md`, on the same paper, ink, blue and

@@ -32,6 +32,7 @@
   --rule-2: #d3cfc4;
   --grid: rgb(10 14 23 / 0.05);      /* grid paper behind a figure */
   --blue: #0b5fff;                   /* money and the leak. Nothing else. 4.9:1 on paper */
+  --mark: #f6d55c; /* demo marker, never money */
   --blue-wash: rgb(11 95 255 / 0.07);
   /* no red and no green anywhere (docs/build/SPEC.md 9.2, 2026-12-02): a landed call's ✓ is blue, a
      missed call's ✗ is ink, and a problem is shown by texture and words */
