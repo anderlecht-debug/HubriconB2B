@@ -55,7 +55,9 @@ the vendors' own pages say:
 
 So the others do let a business build its own, through a builder of triggers and actions, on a higher tier. Hubricon's
 is said in the owner's own words to their own assistant, and is in the $1,000 (docs/build/OWN.md). The demo says what
-Hubricon does and names no one else.
+Hubricon does and names no one else. Since 2026-12-12 (task 18d) its fourth screen sets "template software" against Hubricon, built on these pages:
+the builder row says "a builder of triggers and actions, often on a higher plan". The slide still names no one; Hagen's
+own line names HubSpot, Choco and Cin7 aloud.
 
 ## Sources
 

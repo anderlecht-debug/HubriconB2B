@@ -2,6 +2,28 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12: the demo around one pain, and the offer as Hagen said it (claude/project-thread-zao7dj, task 18d)
+
+Hagen, 14:25 UTC: "The risk reversal is they don't pay that month unless we do it. We keep working for them no matter
+what ... We don't give them money back" and, of the demo, "The only pain point I want it to go after is ... Other
+companies don't build themselves around you. We are the FDE. Explain what an FDE is to them on one page."
+
+- **The offer, everywhere.** PR 232's two offer commits (48a65249, 1880dbe4: pages, terms, checkout, the caller, the
+  engine's per-month charge) are brought onto the build branch here, its demo commit left out (this PR rebuilds the
+  demo). `/offer`'s hand-set band, which the merge kept on the old words, says the month-by-month terms; `/start`'s
+  paid-line comment is shorter so the first screen stays inside its 640,000-byte budget.
+- **The demo** (`docs/manual/DEMO.md` section 2): thirteen screens. A cover, "Your business isn't a template. So we don't
+  hand you one."; discovery about the systems they run on and the gaps those leave (three new questions: where it makes
+  them work its way, what they still do by hand, what they'd have built); what an FDE is on one page (Palantir's "one
+  customer, many capabilities", sourced in `docs/build/FDE.md`); template software against Hubricon, naming no one,
+  with their gaps quoted back and "Creative freedom." said; the five things Hubris builds, each headed "Built around
+  you", the fifth "Creative freedom: name the gap in your own words. Hubris builds it on your invoices."; their
+  morning; the price; "When you pay" on his terms with "We keep working for you no matter what"; the close. The
+  cost-of-waiting screen and the questions that only fed it are gone.
+
+Verified: `npm test` (all Node tests), the engine suite, every screen shot at 1440x900 and on a phone
+(`/mnt/project-files/demo-fde/`).
+
 ## 2026-12-12: one offer everywhere, no refund (claude/project-thread-35fenm)
 
 Hagen chose "Yes, one offer everywhere": the refund goes, and after the first $1,000 only a month that has made the

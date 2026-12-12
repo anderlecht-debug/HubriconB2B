@@ -66,6 +66,14 @@ page's promise is now "Your first $1,000 starts it. After that, you only pay in 
 $1,000." The engine charges each proven month as its own PaymentIntent (`engine/src/hubricon_engine/golive.py`);
 no subscription is made. Real charges still wait for Hagen's live switch.
 
+Said again at 14:25 UTC the same day, when the demo still showed the money back: "The risk reversal is they don't pay
+that month unless we do it. We keep working for them no matter what ... We don't give them money back they're with us.
+They will never pay again. If we never made them that money." The demo says these terms, and beside them "We keep
+working for you no matter what". In the same message, of the demo: "The only pain point I want it to go after is ...
+Other companies don't build themselves around you. We are the FDE." The demo (`docs/build/SPEC.md` section 14.4)
+opens on "Your business isn't a template", says what an FDE is on one page, sets template software against Hubricon,
+and says "creative freedom" in so many words.
+
 ## Non-negotiables
 
 - **Nothing untrue on a client surface.** No result, testimonial, client count, logo or
