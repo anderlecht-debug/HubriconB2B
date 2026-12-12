@@ -105,7 +105,10 @@ and says "creative freedom" in so many words.
   `lib/demo_page.js`, since 2026-12-12), "Your morning, once it's built." (Hubris as an engineer deployed inside
   the business, and the morning it leaves, on Henderson's sample), "Our math, in plain sight." (one move
   on Henderson's sample from its sealed range to the month it counts toward, and the three ways a move is
-  counted, since 2026-12-12), "After you say yes." (three steps,
+  counted, since 2026-12-12), "The Same-Day Build, for distributors" (the grand slam offer: every problem
+  beside the piece built to end it, the sample's worth on the rows that have one, before you pay, how fast, your
+  part and whose risk in the term's own words, and the sample's worth against the price, since 2026-12-12),
+  "After you say yes." (three steps,
   the button and the price line, since 2026-12-08), a live sample tree of Henderson
   Supply labelled "An invented example"
   with four stops (the whole tree, a slipping branch, a stitched-back one, a grey root), and the

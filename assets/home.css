@@ -133,6 +133,45 @@
 .hx-more { margin: var(--s-6) 0 0; text-align: center; font-size: var(--t-16); color: var(--ink-2); }
 .hx-more a { color: var(--ink); text-underline-offset: 3px; }
 
+/* The offer (#offer): every problem beside the piece built to end it, read across as one ledger; then how fast, your
+   part and whose risk, the last one lifted in ink; then one account's worth against the price, on the sample. */
+.home-offer { padding-block: clamp(var(--s-8), 6vw, var(--s-9)); }
+.home-offer .vhead { margin-bottom: var(--s-7); }
+.home-offer .vhead h2 { max-width: 24ch; }
+.ho-stack { background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius-l); box-shadow: var(--shadow-lift); overflow: hidden; }
+.ho-cols { display: none; margin: 0; }
+.ho-rows { list-style: none; margin: 0; padding: 0; }
+.ho-rows li { display: grid; gap: var(--s-2); padding: var(--s-5); }
+.ho-rows li + li { border-top: var(--line-hair) solid var(--rule); }
+.ho-rows p { margin: 0; }
+.ho-pain { font-size: var(--t-16); line-height: 1.5; color: var(--ink-3); }
+.ho-fix { display: flex; align-items: flex-start; gap: var(--s-3); font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.ho-fix b { color: var(--ink); }
+@media (min-width: 860px) {
+  .ho-cols { display: grid; grid-template-columns: 5fr 7fr; padding: var(--s-4) var(--s-5); background: var(--paper-2); border-bottom: var(--line-hair) solid var(--rule);
+    font: 500 var(--t-12) / 1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .ho-cols span + span { padding-left: var(--s-6); }
+  .ho-rows li { grid-template-columns: 5fr 7fr; align-items: start; }
+  .ho-fix { padding-left: var(--s-6); border-left: 2px solid var(--ink); }
+}
+.ho-tiles { display: grid; gap: var(--s-4); margin-top: var(--s-6); }
+@media (min-width: 640px) { .ho-tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1080px) { .ho-tiles { grid-template-columns: repeat(4, 1fr); } }
+.ho-name { margin: 0 auto; font: 500 var(--t-12) / 1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
+.ho-name::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--s-2); border-radius: 50%; background: var(--mark); vertical-align: 1px; }
+.ho-val { display: block; margin-top: var(--s-1); font-size: var(--t-14); color: var(--ink-3); }
+.ho-val .ow-money, .ho-worth .ow-money { color: var(--blue); }
+.ho-src { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0; padding: var(--s-3) var(--s-5); border-top: var(--line-hair) solid var(--rule);
+  font-size: var(--t-14); color: var(--ink-3); }
+.ho-tile { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
+.ho-tile p { margin: 0; }
+.ho-tile.is-lead { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.ho-tile.is-lead .hf-k, .ho-tile.is-lead .ho-l { color: color-mix(in srgb, var(--paper) 78%, transparent); }
+.ho-tile .ho-t { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: inherit; }
+.ho-l { font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.ho-worth { margin: var(--s-6) auto 0; max-width: 60ch; text-align: center;
+  font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+
 @media (max-width: 640px) {
   .home-head { gap: var(--s-6); }
   .home-head .lede { font-size: var(--t-18); }
@@ -158,6 +197,9 @@
   .hx-move { padding: var(--s-5); }
   .hx-eq { padding: var(--s-4) 0 0; font-size: var(--t-14); }
   .hx-more { text-align: left; }
+  .home-offer .vhead { text-align: left; }
+  .home-offer .vhead h2, .home-offer .vhead .lede { margin-left: 0; }
+  .ho-worth { text-align: left; margin-left: 0; }
   .home-morning .vhead h2, .home-after .vhead h2, .home-tree .vhead h2, .home-morning .vhead .lede, .home-after .vhead .lede, .home-tree .vhead .lede { margin-left: 0; }
   .hm-foot { justify-content: flex-start; text-align: left; }
   .hm-app { padding: var(--s-4); }
