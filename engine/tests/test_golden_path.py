@@ -90,7 +90,7 @@ def test_step_6_the_first_thirty_days_calls_prove_a_thousand_so_the_month_stands
 
     graded = lifecycle.ts(h["graded_at"])
     paid = lifecycle.ts(h["paid_at"])
-    assert graded - paid > timedelta(days=golive.MONEY_BACK_DAYS), "graded after the first 30 days, as every call is"
+    assert graded - paid > timedelta(days=golive.MONTH_DAYS), "graded after the first 30 days, as every call is"
     fake = g._stripe(monkeypatch, paid=_first_month(h))
     proof = golive.month_one_proof(db, client, billing.first_month("cus_1"))
     assert proof["usd"] >= golive.PROVEN_TO_CHARGE_USD and proof["crossed_at"] == total["crossed_at"], proof

@@ -38,7 +38,7 @@ const sections = [...page.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section>/g)].
 }));
 const band = (name) => sections.find((s) => s.band === name);
 const [beforePay, afterPay] = js.split("// ---- after payment ----");
-const PAY_LINE = "$1,000 a month. $1,000 today, back in full if our first 30 days don't prove $1,000. Cancel online.";
+const PAY_LINE = "$1,000 a month. $1,000 today starts it, then only a month that's made you $1,000. Cancel online.";
 const html = (s) => s.replace(/'/g, "&#39;");
 const TUNE_UP = { jobs: [{ name: "A/C tune-up", price: "89", perMonth: "120" }, { name: "Service call", price: "79", perMonth: "60" }], share: "60" };
 
@@ -205,7 +205,7 @@ test("State B: what the file shows beside the button; the button, the payment li
   assert.match(b, /Card checkout is run by Stripe\./);
 });
 
-test("nothing untrue: no client count, no guarantee, no clock, no scarcity; money back only as the term says it", () => {
+test("nothing untrue: no client count, no guarantee, no clock, no scarcity, no money back", () => {
   for (const [name, src] of [["start.html", page], ["assets/start.js", js], ["lib/start.js", read("lib/start.js")], ["lib/bank.js", read("lib/bank.js")], ["lib/paid.js", read("lib/paid.js")]]) {
     assert.doesNotMatch(src, /refund|guarantee|Proven or Void|money.back|risk.free|24 hours|within \d+ (hours|days)|spots? left|countdown|limited offer|testimonial/i, `${name} promises nothing it cannot keep`);
     if (name !== "start.html") assert.doesNotMatch(src, /type="checkbox"|type="email"|type="tel"|type="password"/, `${name} adds no consent box and no typed identity`);
@@ -218,11 +218,11 @@ test("nothing untrue: no client count, no guarantee, no clock, no scarcity; mone
   assert.doesNotMatch(offered, /QuickBooks|Jobber|Housecall|ServiceTitan|invoicing export|\bPDF\b|\bOFX\b|\bQFX\b/i);
   // "proven" only as the charge term (when the card is charged), never as a claimed result
   assert.doesNotMatch(page.replace(/(once|until) \$1,000 is proven/g, ""), /Paid on proof|proven/i);
-  // the money back is said one way, the term's (lib/checkout.js, engine golive.settle_month_one): the first 30 days'
-  // moves, graded on their own numbers, and never as a refund promised for anything else
-  const back = [...text(page).matchAll(/[^.]*\bback in full\b[^.]*\./gi)].map(([s]) => s.trim());
-  assert.ok(back.length >= 3, back.join(" | "));
-  for (const s of back) assert.match(s, /back in full,? if our first 30 days don&#39;t prove \$1,000/i, s);
+  // the founder, 2026-12-12 ("one offer everywhere"): the first $1,000 starts it, and after that only a month that's
+  // made the client $1,000 is charged (lib/checkout.js, engine golive.settle_month); no money back is promised
+  assert.doesNotMatch(text(page), /back in full|comes back|you get your \$[\d,]+ back/i);
+  const after = [...text(page).matchAll(/[^.]*\bonly a month that&#39;s made you \$1,000\b[^.]*\./gi)].map(([s]) => s.trim());
+  assert.ok(after.length >= 3, after.join(" | "));
 });
 
 test("the only things typed are a store's cost share, the number to text and the walk-through; Stripe collects the card's email", () => {
@@ -427,15 +427,15 @@ test("the checkout contract, built to exactly", () => {
   // first month's line, and for a setup session from 2 to 6 Dec 2026 (nothing charged) the line it was saved under
   assert.match(afterPay, /if \(route === "tree"\) \{[\s\S]*?\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidTree;\s*const paid = await import\("\/lib\/paid\.js"\)\.catch\(\(\) => null\);\s*setLine\("paid-line-1", answer\.charged === false \? "Nothing was charged\. Your card is charged once \$1,000 is proven on your own numbers\." : paid\?\.dated\(savedAt\) \?\? start\.PAID_LINE\);[\s\S]*?return;\s*\}\s*\$\("paid-open"\)\.href/);
   assert.equal(start.HEADLINES.paidTree, "You're in. Let's build your ordering pages.");
-  // the first month's dates, from the day the card was saved, in Texas: what goes out by day 30 decides it; back by day 75
-  assert.equal(paid.dated(Date.UTC(2026, 11, 9, 18)), "$1,000 paid on December 9, 2026. What Hubris sends out by January 8, 2027 decides your first month: if it doesn't make you $1,000, your $1,000 comes back, by February 22, 2027 at the latest.");
+  // the first month's date, from the day the card was saved, in Texas: it covers the first 30 days; then only a proven month
+  assert.equal(paid.dated(Date.UTC(2026, 11, 9, 18)), "$1,000 paid on December 9, 2026. It covers your first month, to January 8, 2027. After that, you only pay in a month Hubris has made you $1,000.");
   assert.equal(paid.dated(undefined), null, "no day known: the page says its plain line");
   // fetched only once the card is saved, so the first screen never carries it
   assert.match(afterPay, /const paid = await import\("\/lib\/paid\.js"\)\.catch\(\(\) => null\);/);
   assert.ok(!firstScreen().some((f) => f.file === "lib/paid.js"), "lib/paid.js waits for the card");
   const offer = JSON.parse(readFileSync(new URL("../data/offer.json", import.meta.url), "utf8"));
-  assert.deepEqual([paid.FIRST_MONTH_DAYS, paid.LATEST_DAY, paid.FEE_USD], [offer.money_back_days, offer.money_back_last_day, offer.monthly_fee_usd], "the dates are the offer's");
-  assert.equal(start.PAID_LINE, "$1,000 paid today. Back in full if our first 30 days don't prove $1,000 on your own numbers.");
+  assert.deepEqual([paid.FIRST_MONTH_DAYS, paid.LATEST_DAY, paid.FEE_USD], [offer.month_days, offer.month_decided_day, offer.monthly_fee_usd], "the dates are the offer's");
+  assert.equal(start.PAID_LINE, "$1,000 paid today. It starts everything. After that, you only pay in a month we've made you $1,000 on your own numbers.");
   const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<\/div>\s*<div class="sp-c" id="paid-upload" hidden>/)[0];
   assert.match(tree, /<a class="btn btn-lg" id="paid-app" href="\/app">Set up Hubris <span class="arrow" aria-hidden="true">→<\/span><\/a>/);
   // steps 2 and 3 said optional, and only the first needed to start (lib/owner.js: the app opens once the sales file is in)
@@ -840,7 +840,7 @@ test("what goes out on repeat: the recurring charges a call can act on plus card
   assert.equal(late.upcoming[0].date, "2026-02-28");
 });
 
-test("the paid screen: his own reading as where we start, $1,000 paid today, and back in full unless the first 30 days prove it", () => {
+test("the paid screen: his own reading as where we start, $1,000 paid today, and after it only a month that's made him $1,000", () => {
   const offer = JSON.parse(read("data/offer.json"));
   assert.equal(start.FEE_MONTHLY_USD, offer.monthly_fee_usd, "the fee is data/offer.json's");
   assert.equal(checkout.MONTHLY_FEE_USD, start.FEE_MONTHLY_USD, "and the checkout's");
@@ -849,12 +849,12 @@ test("the paid screen: his own reading as where we start, $1,000 paid today, and
   const w = start.paidModel({ bank: bankOf("MADE-UP-chase-checking.csv"), today: new Date(savedAt) });
   assert.equal(w.head, start.HEADLINES.paidCall);
   assert.ok(wordCount(w.head) <= 8);
-  assert.equal(w.flag, "Paid · back in full if our first 30 days don't prove $1,000", "checkout charges the first month");
-  assert.deepEqual(w.rail.map((r) => r.k), ["Paid", "Send your file", "Your first sealed call", "Kept once $1,000 is proven"]);
+  assert.equal(w.flag, "Paid · after today, only a month that's made you $1,000", "checkout charges the first month");
+  assert.deepEqual(w.rail.map((r) => r.k), ["Paid", "Send your file", "Your first sealed call", "Each month after: only once $1,000 is proven"]);
   assert.equal(w.rail[0].v, start.PAID_LINE);
   assert.match(w.rail[2].v, /A call alone charges nothing\.$/);
-  assert.match(w.rail[3].v, /Proven, it's \$1,000 a month from then\.$/);
-  assert.ok(!("dueOn" in w) && !("noCall" in w), "no date printed: the first 30 days' calls decide it once graded");
+  assert.match(w.rail[3].v, /A month that doesn't make you \$1,000, you don't pay for\.$/);
+  assert.ok(!("dueOn" in w) && !("noCall" in w), "no date printed: a month's calls decide it once graded");
   assert.equal(w.year.figure, "$46,166", "the year leads: it is more than a year of the fee");
   assert.match(w.year.sub, /From your file\./);
   assert.equal(w.first.what, "Lone Star Fleet Ins · $612 → $668");
@@ -865,8 +865,8 @@ test("the paid screen: his own reading as where we start, $1,000 paid today, and
   assert.equal(small.year, null);
   // nothing kept, nothing invented
   assert.equal(start.paidModel({}), null);
-  // the page never prints a guarantee, a refund or a result here (the money back and the charge are terms, not results)
-  const all = JSON.stringify(w).replace(start.KEPT_ONCE, "").replace("Proven, it's $1,000 a month from then.", "");
+  // the page never prints a guarantee, a refund or a result here (the charge is a term, not a result)
+  const all = JSON.stringify(w).replace(start.KEPT_ONCE, "");
   for (const bad of [/guarantee/i, /refund/i, /proven/i, /you will save/i]) assert.doesNotMatch(all, bad);
 });
 
