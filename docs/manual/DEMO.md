@@ -160,27 +160,32 @@ entire screen. The presenter stays on your side.
 
 ---
 
-## 2. The twelve screens
+## 2. The thirteen screens
 
-Hubris works as their forward-deployed engineer. It doesn't tell them what it's worth: it shows them
-the thing, already built for them. Their ordering page has their name on it. The notes it wrote go
-to their slipping accounts, signed with their name. Then comes the morning they're buying. No figure
-is added up anywhere.
+Rebuilt on Hagen's word of 2026-12-12: "The only pain point I want it to go after is what I said before. Other
+companies don't build themselves around you. We are the FDE. Explain what an FDE is to them on one page. And then the
+rest of it will be around how we beat out our competitors by molding ourselves to their business instead of giving
+them a template. And we allow them the creative freedom, literally say that, to get their systems built. By any gaps
+they feel by their current systems." So the demo opens on that one idea, asks about the systems they run on and the
+gaps those leave, says what an FDE is on one page, sets template software against Hubricon, and only then shows what
+Hubris builds around them. The cost-of-waiting screen is gone: it sold a different pain. No figure is added up
+anywhere.
 
 | # | Screen | Minutes |
 |---|---|---|
-| 1 | Frame: their name on the tree | 1 |
-| 2 | Discovery: their answers, on screen as you type them | 5 |
-| 3 to 7 | What Hubris builds: their ordering page, the win-back notes, prices and payments, the Record, built your way | 6 |
-| 8 | Your morning | 1 |
-| 9 | The price | 2 |
-| 10 | The money back | 2 |
-| 11 | The cost of waiting | one line |
-| 12 | The close | 3 |
+| 1 | Hello: "Your business isn't a template." | 1 |
+| 2 | Your systems: their answers, on screen as you type them | 5 |
+| 3 | What an FDE is, on one page | 2 |
+| 4 | Not a template: template software against Hubricon, and their gaps in their words | 2 |
+| 5 to 9 | Built around you: their ordering page, the win-back notes, prices and payments, the Record, built your way | 5 |
+| 10 | Your morning | 1 |
+| 11 | The price | 1 |
+| 12 | When you pay | 1 |
+| 13 | The close | 3 |
 
 **It runs as a slideshow** (since 2026-12-12). Along the top of every screen: who it's for, the
-chapters with the one you're on underlined, and the slide's number ("07 / 12"). The screens that show
-a thing Hubris builds (1, 3 to 7, and 8) have yellow numbered pins on its parts, and beside it, under
+chapters with the one you're on underlined, and the slide's number ("07 / 13"). The screens that show
+a thing Hubris builds (5 to 9, and 10) have yellow numbered pins on its parts, and beside it, under
 "What you're looking at", the same numbers each say what that part does in one line. Point at a pin
 and read its line: "Number one, their own page. Number two, ..." The pins pop in one at a time as the
 screen arrives, so you can talk through them in order. The point of each slide is marked in yellow in
@@ -189,55 +194,92 @@ its headline. The yellow is only ever pointing: money stays blue.
 The line to say is always at the top of your presenter. Below is the default script; section 4
 says how to change it.
 
-### 1. Frame
+### 1. Hello
 
-![Screen 1: their name on the sample tree](../review/demo-01-open.png)
+![Screen 1: the cover](../review/demo-01-open.png)
 
-They see "Your morning, once Hubris is built" over the owner app, with their name across the top and on the tree,
-and the drafts waiting for their yes. Say: *"I'll ask a few
-questions, then show you what Hubris builds for you, and at the end you tell me yes or no. Either
-answer is fine. Fair?"*
+The one idea, large: "Your business isn't a template. So we don't hand you one." Under it: "Hubricon is your
+forward-deployed engineer. We mold ourselves to how you run, and you get the creative freedom to build what your
+current systems leave out." ("creative freedom" marked in yellow). On the right, a drawing: the same template six
+times, an arrow, and one shape with what's built fitted inside it ("Yours, built around you"); under it, "On this
+call": their systems, what an FDE is, what we'd build around them, the price and when they pay. Say: *"One idea
+before anything else: no two businesses run the same way, so we don't hand you a template. I'll ask about the systems
+you run on, show you what an FDE is, then what we'd build around you. At the end you tell me yes or no. Either answer
+is fine. Fair?"*
 
-If they want a look around, the rail on the left opens the sample's rooms. The next arrow
-press brings the demo back.
-
-### 2. Discovery
+### 2. Your systems
 
 ![Screen 2: their answers on the board](../review/demo-02-listen.png)
 
-"Your business, in your words." Each card shows its question in grey until you answer it; each
-answer you type in the presenter replaces the question as you type it. Your presenter shows the next
-question nobody has answered yet.
+"Your systems, and the gaps they leave, in your words." Seven cards; each shows its question in grey until you answer
+it, and each answer you type in the presenter replaces the question as you type it. Your presenter shows the next
+question nobody has answered yet, in this order: what they run the business on and what it costs a month; how their
+customers order; where it makes them work its way instead of theirs; what they still do by hand or in a spreadsheet
+because it can't; what it would do if it were built just for them; their active accounts and what a good one is worth
+a year; who takes the orders and for how many hours a day.
 
-Three answers make the screens after this one theirs:
+What makes the screens after this one theirs:
 
-- **How orders come in** ("Texts to my cell, mostly after 9pm"). Their ordering page quotes it
-  back, as today.
-- **Who takes orders** and **Hours a day** (Maria, 3). Their morning gives those hours back, and
-  the cost of waiting names them.
+- **The three gap answers** (where it makes them work its way, what they still do by hand, what they'd have built).
+  Screen 4 quotes all three back under "Your gaps, in your words", and screen 9 quotes what they still do by hand.
+- **How orders come in** ("Texts to my cell, mostly after 9pm"). Their ordering page quotes it back, as today.
+- **A good account, a year.** The price screen sets it against $1,000 a month.
+- **Who takes orders** and **Hours a day** (Maria, 3). Their morning gives those hours back.
 
-### 3. Their ordering page
+### 3. What an FDE is
 
-![Screen 3: their ordering page, in a phone](../review/demo-03-foundation.png)
+![Screen 3: what an FDE is, on one page](../review/demo-03-fde.png)
+
+"A forward-deployed engineer works inside your business, and builds around it." Two cards side by side: a software
+company's engineer, "One product, for thousands of customers. You learn its screens, and fit your business to them.",
+drawn as one box fanned out to many; and theirs, "One customer, you. Whatever you need. It learns how you run, and fits
+itself to you.", drawn as many parts drawn in to one. Under them, what the FDE does, in three numbered steps: moves in
+(reads their invoices: accounts, items, prices, who buys what and when); finds the gaps (where their systems make them
+work their way, or leave them doing it by hand); builds what fills them (around them, not a template, and they can ask
+for more any time). Then: "Hubricon is your FDE. Hubris, our engine, does the building." and where the word comes from:
+Palantir, where an FDE works on "one customer, many capabilities" (docs/build/FDE.md). Say: *"So, what's an FDE? A
+forward-deployed engineer. Most software companies build one product for thousands of customers, and you fit yourself
+to it. An FDE works the other way round: inside one business, yours, building whatever it needs. That's what we are.
+Hubris, our engine, does the building."*
+
+### 4. Not a template
+
+![Screen 4: template software against Hubricon](../review/demo-04-template.png)
+
+"Other software hands you a template. Hubricon molds itself to your business." Then four rows, template software
+(crossed, in grey) against Hubricon (ticked, in ink): the same screens for every customer, against built from their
+own invoices; they change how they work to fit it, against it changes to fit how they work; need more, a builder of
+triggers and actions, often on a higher plan, against say it in their own words, in the $1,000; the gaps stay theirs
+to work around, against the gaps are what we build. The slide names no one; the vendors' own pages back the builder
+row (docs/build/COMPETITORS.md, "Shaping it to one business"). Under it, on a note, "Your gaps, in your words": the
+three gap answers from screen 2. Last: "Creative freedom. Those gaps are yours to have built, your way." (with nothing
+typed yet: "Whatever your current systems leave out, you choose what gets built."). Say, naming them yourself:
+*"HubSpot, Choco, Cin7: good software, but every customer gets the same template, and you bend the way you work to fit
+it. You told me what you still do by hand: '...' That's exactly the kind of gap we build around. You get the creative
+freedom to have it built your way."*
+
+### 5. Their ordering page
+
+![Screen 5: their ordering page, in a phone](../review/demo-05-foundation.png)
 
 On the left, the first thing built for them, then what they told you about today ("Today, in your words: ...")
-and the file's orders a week ("The sample file has about N orders a week.", counted from the last 12 weeks), then tomorrow: "Tomorrow: every order reaches you already typed and priced." On the right, "WHAT [THE CUSTOMER]
+then the headline: "Built around you: every customer gets their own page, and every order reaches you typed and priced." (with nothing typed, the line over it is what a template does: "A template: one catalogue, the same for every customer.") On the right, "WHAT [THE CUSTOMER]
 SEES" over a phone: their ordering page with their name on it, the first three lines of that customer's last order
 and its total, then the one thing places like that customer also order, with Add, inside the order above the page's
 own filled "Repeat last order". Beside it (under it on a phone), joined by an arrow, the same order as it lands with
 them, the screen's point: "[The customer] taps Repeat. In your orders:", the heading "Typed and priced. Ready to
 pick.", every line with its count, the customer and the total, and "The sample file has about N orders a week. Each one placed on your page lands like this, with nothing for you to type." (the same count as the lead-in). On a small phone the customer's phone keeps a slim frame, and the order as it lands
 shows its heading, customer, total and that line, not its lines again. Say:
-*"First, your ordering page, already built with your name on it. Your customers open it and tap
+*"Here's what molding to you looks like. First, your ordering page, already built with your name on it. Your customers open it and tap
 Repeat last order, and Maria can stop typing orders. And see the box above the button: it offers each
 customer what places like theirs buy and they don't."*
 
-### 4. The win-back notes
+### 6. The win-back notes
 
-![Screen 4: the note to the slipping account, as the email it opens](../review/demo-04-attack.png)
+![Screen 6: the note to the slipping account, as the email it opens](../review/demo-06-attack.png)
 
-On the left, if they told you about the last account they lost, it is quoted back ("Last time, in your words:
-..."), then: "Next time: the account that's slipping hears from you while it's still yours." On the right, one
+On the left, what a template does ("A template: a list of contacts that waits for you to notice."), then: "Built around
+you: Hubris knows each account's rhythm from your invoices, and writes to the one slipping, in your name." On the right, one
 card, "ACME FOODS · SLIPPING", "Waiting for your yes": the money first ("18 days quiet. It usually orders about
 $2,095 every 9 days."), the rhythm drawn under it (each order a dot, the one that didn't come a ring, the days
 quiet in blue), then the note as the email the account opens: From (their first name and business), To (the
@@ -247,13 +289,13 @@ edge says where it comes from. If they dropped their file, the notes go to their
 the accounts that are slipping. In the sample, an invented distributor, Acme Foods has gone quiet. Hubris has
 already written the note, in your name, so they hear from you before they're gone."*
 
-### 5. Prices and payments
+### 7. Prices and payments
 
-![Screen 5: the notes about an old price and a late payer](../review/demo-05-defense.png)
+![Screen 7: the notes about an old price and a late payer](../review/demo-07-defense.png)
 
 Over the headline, what the file shows, in words: "In the sample file: one account still on last year's prices, and
 one paying late." ("In the file you sent" when they dropped one; the cards carry the figures, so none is said twice). The
-headline says what changes, as screens 3 and 4 do: "From now on: this year's prices, and every late invoice chased."
+headline says what changes, as screens 5 and 6 do: "Built around you: each account's prices brought up to date, and every late invoice chased in your words."
 The account still on last year's prices leads, its note open: "ON
 OLD PRICES", waiting for their yes, the money in one large line ("Cedar Creek Café is still on last year's prices:
 about $X a month left on the table."), then the note as the email the account opens (From, To, Subject, the words, as on screen 4), with Yes and
@@ -263,14 +305,13 @@ usually pays N days late: about $X tied up") and "Show the note Hubris wrote", w
 invoice on a line, "Invoiced", "Due, day 30", "Paid, day 57", the days late in blue; its words; Yes and No). Say: *"Third, the money that's already yours. Cedar Creek Café is still on last year's
 prices, and Northside Grill pays late. Both notes are written, and they go out inside the rules you set."*
 
-### 6. The Record
+### 8. The Record
 
-![Screen 6: one entry of their Record](../review/demo-06-proof.png)
+![Screen 8: one entry of their Record](../review/demo-08-proof.png)
 
-Over the headline, as on screens 3 to 5: "In the sample file: one reorder reminder, worked through to day 30." ("In
-the file you sent" when they dropped one). The headline: "You'll see what every note and price made you, on your own invoices." Above the Next button, in
-ink on a quiet band (the same band on screen 7): "This is how your first 30 days are counted." then "$1,000 when you sign. If our first 30 days
-don't make you $1,000, you get your $1,000 back." On the right, one entry of the Record, in a card as the Record
+Over the headline, as on screens 5 to 7: "In the sample file: one reorder reminder, worked through to day 30." ("In
+the file you sent" when they dropped one). The headline: "Built around you: what every note and price made you, counted on your own invoices." Above the Next button, in
+ink on a quiet band (the same band on screen 9): "This is how each month is counted." then "Your first $1,000 starts it. After that, you only pay in a month we've made you $1,000." On the right, one entry of the Record, in a card as the Record
 lists it, worked through to day 30, so it carries no state of its own (the notes on screens 4 and 5 wait for a yes):
 what it is ("A reorder reminder to Acme Foods, with its usual order attached. If you say yes:"), then three numbered
 rows in time order, a hairline between them, each answer in the serif the notes on screens 4 and 5 use: "1 · Estimate,
@@ -285,13 +326,14 @@ estimate, written first" and "$1,000: your first month". The card's last line is
 than the top. Say: *"Every note and new price is written down before it goes out, with what it should earn. Then
 it's checked on your own invoices for the 30 days after. You can check every one yourself."*
 
-### 7. Built your way
+### 9. Built your way
 
-![Screen 7: Built your way](../review/demo-07-ai.png)
+![Screen 9: Built your way](../review/demo-09-ai.png)
 
 The fifth thing built, and what makes Hubricon different: each business shapes Hubris to itself, in its own words
-(docs/build/OWN.md). Over the headline: "The first four, every business gets. The fifth is yours to shape." The
-headline: "Ask for whatever your business needs, in your own words. Hubris builds it." On the right, "IN CLAUDE OR
+(docs/build/OWN.md). Over the headline, what they still do by hand, quoted ("By hand today: ..."), or with nothing typed
+"A template stops where its settings stop." The headline, in Hagen's words: "Creative freedom: name the gap in your own
+words. Hubris builds it on your invoices." ("Creative freedom" marked). On the right, "IN CLAUDE OR
 CHATGPT, ONCE YOU'RE SET UP" over an assistant's window, no one product's ("Your assistant, with Hubricon
 connected"). The owner asks, in their words, "Every Monday, show me anyone who buys fryer oil and hasn't in two
 weeks." (the item most of the sample's accounts buy again and again, so every trade shows its own); "Tried it on your
@@ -301,15 +343,15 @@ it.", "Saved in Hubricon", "Done. It's on your Today every Monday." Under the wi
 NEEDS": two more asks with today's count each ("Tell me when an account spends 20% less than usual.", "Every Friday,
 who's taking more than 45 days to pay?"), then "On the sample file · An invented example". Every row and count is
 lib/own.js's, worked out on the sample when its screens were made (scripts/demo-view.mjs ownAsks), as the connector's
-`make_my_own` does it. Say: *"Fifth, and this is what makes us different. Every business is different, so you don't
-just get our template. Tell Claude or ChatGPT what you want kept an eye on, in your own words, and Hubris builds it on
-your own invoices. It's on your Today from then on. Whatever you need, that's up to you."* Its button reads "Next:
-Your morning, all five →": five of five, then the morning. The same band as screen 6 sits above it, in ink, its lead
+`make_my_own` does it. Say: *"Fifth, and this is what makes us different. You don't get stuck with our template. Tell
+Claude or ChatGPT the gap, in your own words, and Hubris builds it on your own invoices. It's on your Today from then
+on. That's the creative freedom: what gets built is up to you."* Its button reads "Next:
+Your morning, all five →": five of five, then the morning. The same band as screen 8 sits above it, in ink, its lead
 line "All five, on these terms." Every build screen has a quiet "← Back" beside its Next (under it on a phone).
 
-### 8. Your morning
+### 10. Your morning
 
-![Screen 8: their morning, once it runs](../review/demo-08-morning.png)
+![Screen 10: their morning, once it runs](../review/demo-10-morning.png)
 
 This is the dream outcome, in their names: on the left, "Rosa, here's your morning." and "You check one screen with
 your coffee. Hubris did the rest."; on the right, a picture of their Today screen, each line under
@@ -320,55 +362,48 @@ you're buying, Rosa: a morning like this one. Orders came in overnight and nobod
 Foods heard from you. You check one screen with your coffee, and Hubris did the rest."* Then let
 them read it.
 
-### 9. The price
+### 11. The price
 
-![Screen 9: everything it builds, for $1,000 a month](../review/demo-09-price.png)
+![Screen 11: everything it builds, for $1,000 a month](../review/demo-11-price.png)
 
 The headline sets their figure against the price: "All five, for less than one good account pays you." (only when
 what they said one is worth, by the month, is more than $1,000; otherwise "Everything Hubris builds, for one price.").
-Under it, the five things it builds, and the price card: **$1,000 a month** for all five, the money back with "Cancel
+Under it, the five things it builds, and the price card: **$1,000 a month** for all five, "Your first $1,000 starts it. After that, you only pay in a month we've made you $1,000. Cancel
 online.", then "You said one good account pays you" (their figure, by the month) above "Hubricon costs $1,000 a month", and what
 one good account leaves over the price, by the month (only when theirs is the larger). On a phone the five come
 first, then the price. Say: *"All of it is $1,000
 a month."* Then stop talking.
 
-### 10. The money back
+### 12. When you pay
 
-![Screen 10: the promise, and when each part happens](../review/demo-10-guarantee.png)
+![Screen 12: the promise, and when each month is paid](../review/demo-12-guarantee.png)
 
-The promise in a box on the left, and four stops down its right (under it on a phone): today; days 1 to 30, when
-notes, offers and new prices go out, each written down first; days 31 to 60, when each is checked on their
-invoices, 30 days after it went out; and by day 75 at the latest, the answer: did the first 30 days make $1,000? Then the two ways
-it ends, side by side (across the screen, under both, on a wide one): yes, they did, $1,000 a month from the day it's proven, never before day 30; if they didn't,
-their $1,000 back in full, automatically, and nothing more is charged until $1,000 is proven. Say: *"If our first 30 days
-don't make you $1,000, you get your $1,000 back. Automatically. You don't have to ask. Leave
-any time, and take everything with you."*
+Hagen's risk reversal of 2026-12-12: "they don't pay that month unless we do it. We keep working for them no matter
+what ... We don't give them money back they're with us. They will never pay again. If we never made them that money."
+The promise in a box on the left, "Your first $1,000 starts it. After that, you only pay in a month we've made you
+$1,000.", and under it, marked, "We keep working for you no matter what." Down the right: today, $1,000 starts it and
+pays for the first month; every month after, we keep working, each move counted on their own invoices 30 days after it
+goes out. Then the two ways a month ends, side by side: that month made them $1,000, they pay $1,000 for it, charged
+once, the day it's proven; it didn't, they don't pay for it, ever, decided by day 75 at the latest, and their card isn't
+charged again until a month makes them $1,000. Say: *"And here's how you pay. Your first $1,000 starts it. After
+that, you only pay in a month we've made you $1,000. We keep working for you no matter what, and a month we don't make
+you $1,000, you don't pay for. Leave any time, and take everything with you."*
 
-### 11. The cost of waiting
+### 13. The close
 
-![Screen 11: one line](../review/demo-11-waiting.png)
-
-What a good account that sits quiet costs them a week, from what they said one is worth; under it, what they told you
-in a card (the account worth, with the sums done: by the month and by the week; and the last one they lost); then two
-bars to one scale, one quiet account a month in blue, drawn in weekly blocks ("Each block is about $346: a week of one quiet account."), and Hubricon's
-$1,000 a month in grey blocks of the same size, and, when theirs is the
-longer, "One quiet account costs you more than Hubricon does."; then the line, in plain words. Say, from what they told you:
-*"Every week without Hubricon, Maria will spend three hours a day typing orders, and the accounts going quiet
-stay quiet."* Say it and let it sit.
-
-### 12. The close
-
-![Screen 12: Welcome, their business, and the two steps](../review/demo-12-setup.png)
+![Screen 13: Welcome, their business, and the two steps](../review/demo-13-setup.png)
 
 "Welcome, Trinity Produce Co.", "Your ordering page is ready the first time you sign in.", then a box with what
 they said a good account is worth over the button to press on the link
-you texted, and the terms under it in three short lines: $1,000 today; if our first 30 days don't make
-them that, all of it back, automatically, by day 75; once they do, $1,000 a month from that day, never before day 30. Beside it, "WHAT HAPPENS AFTER YOU PRESS": "Only your invoices are needed. We
+you texted, and the terms under it in three short lines: $1,000 today, which starts it and pays for the first month;
+every month after, $1,000 only for a month that's made them $1,000, and we keep working either way; cancel online, any
+time. Beside it, "WHAT HAPPENS AFTER YOU PRESS": "Only your invoices are needed. We
 do it together, on this call.", then two numbered steps: your invoices, on this call; and your ordering pages, one for every
 customer, with a picture of one (the sample's own last order, labelled "An invented example"). The bank, the bills
 and the rules come up in setup itself, not here.
 Say: *"Let's
-set it up now. It takes about two minutes, on this call."* Then walk them through section 5.
+set it up now. It takes about two minutes, on this call. Your first $1,000 today starts it, and after that you only pay
+in a month we've made you $1,000."* Then walk them through section 5.
 
 ---
 

@@ -1,5 +1,11 @@
 # Legal review: the card plan's terms and privacy policy
 
+> **Superseded on billing again, 12 Dec 2026.** There is no refund: the first $1,000 is charged when
+> the client signs and kept, and after it each 30-day month is charged $1,000 only once the moves made
+> in it prove $1,000 on the client's own numbers; a month that doesn't, by day 75 after it began at the
+> latest, is not charged (docs/build/SPEC.md section 0.11). The note of 6 Dec below describes 6 to 12
+> December.
+
 > **Superseded on billing again, 6 Dec 2026.** The first $1,000 is now charged when the client
 > signs and refunded in full, automatically, if the moves Hubris makes in the first 30 days don't
 > prove $1,000 on their own numbers once graded, by day 75 at the latest (docs/build/SPEC.md

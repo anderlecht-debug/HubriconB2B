@@ -7,15 +7,16 @@
 // 1. Today every surface that states an offer term states data/offer.json's figures, and the charge line
 //    (itself typed text inside data/offer.json) says what the figures say.
 // 2. A counterexample run: in a throwaway copy of the tree, every figure is moved (the fee 1,000 -> 1,200, the
-//    proven amount 1,000 -> 1,500, the money-back days 30 -> 45, the last day 75 -> 90) in data/offer.json and
+//    proven amount 1,000 -> 1,500, a month's days 30 -> 45, a month's last day 75 -> 90) in data/offer.json and
 //    in every mirror the other tests already pin to it (lib/checkout.js, lib/forest.js, engine golive.py), the
 //    pages are rebuilt with scripts/build-pages.mjs, and every client surface is read for the OLD figures in a
 //    sentence about the offer. Each one left is a figure typed by hand. TYPED below is the ledger of them, per
 //    file, as a ceiling: a new one fails (derive it from data/offer.json or a mirror instead); one fixed passes,
 //    and its count should then be lowered so it cannot come back.
 // 3. Terms that the card plan does not have: a fee other than data/offer.json's stated as a monthly price,
-//    or the pre-6-December promise that the card is charged only once the money is proven. KNOWN_OTHER_TERMS
-//    is the ledger of the ones on the site today; a new one fails.
+//    the pre-6-December promise that the card is charged only once the money is proven, or the money back of
+//    6 to 12 December (the founder, 2026-12-12: "one offer everywhere"). KNOWN_OTHER_TERMS is the ledger of the
+//    ones on the site today; a new one fails.
 //
 // Run alone: node --test scripts/offer-terms.test.mjs (about a second; it copies no engine, docs or git).
 import { test } from "node:test";
@@ -60,10 +61,10 @@ export function words(file, text) {
 
 const sentences = (s) => s.split(/(?<=[.!?])\s+|\n+/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
 
-// A sentence is about the offer when it speaks of the price, the charge or the money back.
-const ABOUT_OFFER = /a month|\/mo\b|per month|today|you sign|back in full|money back|comes back|refund|prove|charged|first month|never before day|at the latest|Pay \$/i;
-// a day count alone is everywhere in the lessons ("last 30 days"); it is an offer term only beside the money back
-const DAYS_ABOUT_OFFER = /back|refund|prove|charged|never before day|at the latest/i;
+// A sentence is about the offer when it speaks of the price or the charge.
+const ABOUT_OFFER = /a month|\/mo\b|per month|today|you sign|back in full|money back|comes back|refund|prove|charged|first month|never before day|at the latest|after it began|starts (?:it|everything)|only pay|Pay \$/i;
+// a day count alone is everywhere in the lessons ("last 30 days"); it is an offer term only beside the charge
+const DAYS_ABOUT_OFFER = /back|refund|prove|charged|never before day|at the latest|after it began|each month runs/i;
 const WORD = { 30: "thirty", 45: "forty-five", 75: "seventy-five", 90: "ninety" };
 const money = (v) => new RegExp(`\\$${Number(v).toLocaleString("en-US").replace(/,/g, ",?")}(?![\\d]|,\\d)`);
 const days = (d) => new RegExp(`\\b(?:${d}|${WORD[d] || d})[- ]days?\\b|\\bday (?:${d}|${WORD[d] || d})\\b`, "i");
@@ -84,7 +85,7 @@ export function offerSentences(root, figs) {
 // 1. Today: the charge line says what the figures say.
 test("data/offer.json's charge line is its figures, not a second copy of them", () => {
   assert.equal(offer.charge_line,
-    `${usd(offer.monthly_fee_usd)} today. Back in full if our first ${offer.money_back_days} days don't prove ${usd(offer.proven_to_charge_usd)} on your own numbers. Cancel online.`,
+    `${usd(offer.monthly_fee_usd)} today starts it. After that, ${usd(offer.monthly_fee_usd)} only for a month that's made you ${usd(offer.proven_to_charge_usd)}. Cancel online.`,
     "charge_line is typed text inside data/offer.json: when a figure moves, rewrite it to match (the home page's close and /start print it)");
 });
 
@@ -95,15 +96,12 @@ test("every offer sentence on every surface uses today's figures", () => {
   for (const f of surfaces(ROOT)) {
     for (const s of sentences(words(f, readIn(ROOT, f)))) {
       // the promise and the charge line, in any of their wordings
-      const m = s.match(/first (\w+(?:-\w+)?) days don't (?:make you|prove) (\$\d{1,3}(?:,\d{3})*)/);
-      if (m) {
-        const d = /^\d+$/.test(m[1]) ? Number(m[1]) : Number(Object.keys(WORD).find((k) => WORD[k] === m[1]));
-        if (d !== offer.money_back_days || !ok.has(m[2])) bad.push(`${f}: ${s}`);
-      }
-      const back = s.match(/you get your (\$\d{1,3}(?:,\d{3})*) back/);
-      if (back && back[1] !== usd(offer.monthly_fee_usd)) bad.push(`${f}: ${s}`);
-      const last = s.match(/by day (\d+) at the latest/);
-      if (last && Number(last[1]) !== offer.money_back_last_day) bad.push(`${f}: ${s}`);
+      const m = s.match(/only (?:pay in|for) a month (?:that's|that has|we've|it has|Hubris has) made you (\$\d{1,3}(?:,\d{3})*)/);
+      if (m && !ok.has(m[1])) bad.push(`${f}: ${s}`);
+      const first = s.match(/(?:Your|the) first (\$\d{1,3}(?:,\d{3})*) starts/i);
+      if (first && first[1] !== usd(offer.monthly_fee_usd)) bad.push(`${f}: ${s}`);
+      const last = s.match(/by day (\d+) after it began/);
+      if (last && Number(last[1]) !== offer.month_decided_day) bad.push(`${f}: ${s}`);
     }
   }
   assert.deepEqual(bad, [], "a surface states the promise with figures data/offer.json does not hold");
@@ -115,15 +113,15 @@ const MOVED = { fee: 1200, proven: 1500, days: 45, last: 90 };
 // Each mirror another test pins to data/offer.json, moved as a careful change would move it.
 const MIRRORS = [
   ["lib/checkout.js", /MONTHLY_FEE_USD = \d+/, `MONTHLY_FEE_USD = ${MOVED.fee}`],
-  ["lib/checkout.js", /MONEY_BACK_DAYS = \d+/, `MONEY_BACK_DAYS = ${MOVED.days}`],
-  ["lib/checkout.js", /MONEY_BACK_LAST_DAY = \d+/, `MONEY_BACK_LAST_DAY = ${MOVED.last}`],
+  ["lib/checkout.js", /MONTH_DAYS = \d+/, `MONTH_DAYS = ${MOVED.days}`],
+  ["lib/checkout.js", /MONTH_DECIDED_DAY = \d+/, `MONTH_DECIDED_DAY = ${MOVED.last}`],
   ["lib/forest.js", /FEE_CENTS = [\d_]+;/, `FEE_CENTS = ${MOVED.fee * 100};`],
   ["lib/forest.js", /FIRST_PROVEN_CENTS = [\d_]+;/, `FIRST_PROVEN_CENTS = ${MOVED.proven * 100};`],
-  ["lib/forest.js", /MONEY_BACK_DAYS = \d+;/, `MONEY_BACK_DAYS = ${MOVED.days};`],
-  ["lib/forest.js", /MONEY_BACK_LAST_DAY = \d+;/, `MONEY_BACK_LAST_DAY = ${MOVED.last};`],
+  ["lib/forest.js", /MONTH_DAYS = \d+;/, `MONTH_DAYS = ${MOVED.days};`],
+  ["lib/forest.js", /MONTH_DECIDED_DAY = \d+;/, `MONTH_DECIDED_DAY = ${MOVED.last};`],
   ["engine/src/hubricon_engine/golive.py", /^PROVEN_TO_CHARGE_USD = [\d.]+/m, `PROVEN_TO_CHARGE_USD = ${MOVED.proven}.0`],
-  ["engine/src/hubricon_engine/golive.py", /^MONEY_BACK_DAYS = \d+/m, `MONEY_BACK_DAYS = ${MOVED.days}`],
-  ["engine/src/hubricon_engine/golive.py", /^MONEY_BACK_LAST_DAY = \d+/m, `MONEY_BACK_LAST_DAY = ${MOVED.last}`],
+  ["engine/src/hubricon_engine/golive.py", /^MONTH_DAYS = \d+/m, `MONTH_DAYS = ${MOVED.days}`],
+  ["engine/src/hubricon_engine/golive.py", /^MONTH_DECIDED_DAY = \d+/m, `MONTH_DECIDED_DAY = ${MOVED.last}`],
 ];
 
 // The figures typed by hand, per file: sentences that kept the OLD figures after every figure was moved in
@@ -165,8 +163,8 @@ function movedRun() {
   fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(tmp, "node_modules"));
 
   const o = JSON.parse(readIn(tmp, "data/offer.json"));
-  Object.assign(o, { monthly_fee_usd: MOVED.fee, proven_to_charge_usd: MOVED.proven, money_back_days: MOVED.days, money_back_last_day: MOVED.last,
-    charge_line: `${usd(MOVED.fee)} today. Back in full if our first ${MOVED.days} days don't prove ${usd(MOVED.proven)} on your own numbers. Cancel online.` });
+  Object.assign(o, { monthly_fee_usd: MOVED.fee, proven_to_charge_usd: MOVED.proven, month_days: MOVED.days, month_decided_day: MOVED.last,
+    charge_line: `${usd(MOVED.fee)} today starts it. After that, ${usd(MOVED.fee)} only for a month that's made you ${usd(MOVED.proven)}. Cancel online.` });
   fs.writeFileSync(path.join(tmp, "data/offer.json"), JSON.stringify(o, null, 2) + "\n");
   for (const [f, re, to] of MIRRORS) {
     const s = readIn(tmp, f);
@@ -174,16 +172,18 @@ function movedRun() {
     fs.writeFileSync(path.join(tmp, f), s.replace(re, to));
   }
   execFileSync(process.execPath, ["scripts/build-pages.mjs"], { cwd: tmp, stdio: "pipe" });
-  moved = { tmp, hits: offerSentences(tmp, { fee: offer.monthly_fee_usd, proven: offer.proven_to_charge_usd, days: offer.money_back_days, last: offer.money_back_last_day }) };
+  moved = { tmp, hits: offerSentences(tmp, { fee: offer.monthly_fee_usd, proven: offer.proven_to_charge_usd, days: offer.month_days, last: offer.month_decided_day }) };
   return moved;
 }
 
 test("the counterexample run moves every figure the builders read", () => {
   const { tmp } = movedRun();
   const home = words("index.html", readIn(tmp, "index.html"));
-  assert.ok(home.includes(`If our first ${MOVED.days} days don't make you ${usd(MOVED.proven)}, you get your ${usd(MOVED.fee)} back.`),
+  assert.ok(home.includes(`Your first ${usd(MOVED.fee)} starts it. After that, you only pay in a month we've made you ${usd(MOVED.proven)}.`),
     "the home page's promise did not follow data/offer.json");
-  assert.ok(words("offer.html", readIn(tmp, "offer.html")).includes(`by day ${MOVED.last}`), "/offer's last day did not follow");
+  assert.ok(words("offer.html", readIn(tmp, "offer.html")).includes(`After today, you only pay in a month we've made you ${usd(MOVED.proven)}.`),
+    "/offer's band did not follow");
+  assert.ok(words("how-it-works.html", readIn(tmp, "how-it-works.html")).includes(`${usd(MOVED.fee)} when you sign`), "/how-it-works's fee did not follow");
 });
 
 test("no offer figure is typed by hand beyond the ledger (a ceiling per file)", () => {
@@ -209,12 +209,13 @@ const KNOWN_OTHER_TERMS = {
   "terms.html": [
     "If you stay, it is $6,000 a month, flat, month to month.",
     "If you stay past day thirty, the fee is $6,000 per month, flat.",
-    "The card plan: the system your business runs on, paid for once it has made you $1,000",
   ],
 };
 const OTHER_TERM = (fee) => [
   new RegExp(`(?:fee is|it is|price is|plan,? at|Hubricon costs) \\$(?!${Number(fee).toLocaleString("en-US")}\\b)[\\d,]+ (?:a|per) month`, "i"),
   /paid for once it has made you|charged (?:only )?once (?:the first )?\$[\d,]+ is proven|card is charged when the first/i,
+  // the money back of 6 to 12 December, replaced by "after that, you only pay in a month we've made you $1,000"
+  /you get your \$[\d,]+ back|back in full|money back|money-back|refunded in full, automatically|comes back in full/i,
 ];
 
 test("no surface states a price or a charge rule the card plan does not have, beyond the known ones", () => {

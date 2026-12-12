@@ -24,7 +24,10 @@ the 30 days after it goes out, so the moves made in the first 30 days decide the
 don't prove $1,000, the $1,000 is refunded in full, automatically, once they are graded and by day 75
 at the latest; once $1,000 is proven, it is $1,000 a month from that day (never before day 30); after
 a refund, nothing more is charged until $1,000 is proven. The pitch's second sentence is now "If our
-first 30 days don't make you $1,000, you get your $1,000 back." This replaces the card saved at $0
+first 30 days don't make you $1,000, you get your $1,000 back." (Replaced on 2026-12-12, `docs/build/SPEC.md`
+section 0.11: no refund; the first $1,000 is kept, and after it a month is charged only once its moves prove
+$1,000. The promise is now "Your first $1,000 starts it. After that, you only pay in a month we've made you
+$1,000.") This replaces the card saved at $0
 in the section below.
 
 ## Amended by the founder, 2026-12-02

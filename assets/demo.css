@@ -698,3 +698,88 @@
 .dm-point li { display: flex; align-items: flex-start; gap: var(--s-2); font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
 .dm-point b { color: var(--ink); }
 .dm-point .mono-n { flex: none; display: grid; place-items: center; width: 20px; height: 20px; font: 600 11px / 1 var(--font); background: var(--mark); border: 1px solid var(--ink); border-radius: 50%; }
+
+/* ═══ The idea first (Hagen, 2026-12-12: "Other companies don't build themselves around you. We are the FDE. Explain what
+   an FDE is to them on one page. And then the rest of it will be around how we beat out our competitors by molding
+   ourselves to their business"). The cover, the FDE on one page, and template software against Hubricon. Ink and the
+   marker only: none of it is money. ═══ */
+.dm-deck-ch { gap: var(--s-4); }
+.dm-stage > :is(.dm-cover, .dm-fde, .dm-tpl) { box-sizing: border-box; min-height: 100vh; padding: calc(var(--deck-h) + var(--s-7)) var(--s-7) var(--s-7); }
+.dm-stage > :is(.dm-cover, .dm-fde, .dm-tpl) p { margin: 0; }
+
+/* the cover: the line, what it means, the drawing, and what the call covers */
+.dm-cover { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: var(--s-7); row-gap: var(--s-6); align-items: center; }
+.dm-cover-side { display: grid; gap: var(--s-6); }
+.dm-cover-copy { display: grid; gap: var(--s-5); align-content: start; }
+.dm-cover-h { margin: 0; font: var(--display-weight) clamp(3rem, 1.8rem + 3.6vw, 5.5rem) / 1 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); text-wrap: balance; }
+.dm-cover-h span { display: block; margin-top: 0.12em; color: var(--ink-2); }
+.dm-cover-sub { max-width: 36rem; font: 400 var(--t-24) / 1.4 var(--font); color: var(--ink-2); text-wrap: pretty; }
+.dm-cover-fig { margin: 0; }
+.dm-cover-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dm-cover-svg .is-tpl { fill: var(--paper-3); stroke: var(--ink-3); stroke-width: 1.5; }
+.dm-cover-svg .is-tpl-l { stroke: var(--rule-2); stroke-width: 3; stroke-linecap: round; }
+.dm-cover-svg .is-arrow { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dm-cover-svg .is-biz { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.dm-cover-svg .is-fit { fill: color-mix(in srgb, var(--mark) 70%, transparent); stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 4; }
+.dm-cover-svg .is-k { font: italic 400 15px var(--font-display); fill: var(--ink-2); text-anchor: middle; }
+.dm-cover-plan { display: grid; gap: var(--s-3); padding: var(--s-5) var(--s-6); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
+.dm-cover-plan ol { display: grid; gap: var(--s-3); list-style: none; margin: 0; padding: 0; }
+.dm-cover-plan li { display: flex; align-items: center; gap: var(--s-3); font: 400 var(--t-18) / 1.3 var(--font); color: var(--ink); }
+
+/* the FDE on one page: two engineers side by side, the three things yours does, and whose it is */
+.dm-fde { display: grid; gap: var(--s-6); align-content: center; max-width: 76rem; margin: 0 auto; }
+.dm-fde .dm-h { max-width: 22ch; text-wrap: balance; }
+.dm-fde-vs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
+.dm-fde-col { display: grid; gap: var(--s-3); align-content: start; padding: var(--s-5) var(--s-6); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); color: var(--ink-2); }
+.dm-fde-col.is-you { background: var(--paper); border: 2px solid var(--ink); box-shadow: 6px 6px 0 color-mix(in srgb, var(--mark) 80%, transparent); color: var(--ink); }
+.dm-fde-big { font: var(--display-weight) var(--t-28, 1.75rem) / 1.2 var(--font-display); letter-spacing: var(--track-serif); color: inherit; }
+.dm-fde-svg { display: block; width: 220px; max-width: 100%; height: auto; overflow: visible; }
+.dm-fde-svg .is-one, .dm-fde-svg .is-part { fill: var(--paper); stroke: currentColor; stroke-width: 1.5; }
+.dm-fde-svg .is-line { stroke: currentColor; stroke-width: 1; opacity: 0.45; fill: none; }
+.dm-fde-svg .is-dot { fill: var(--paper); stroke: currentColor; stroke-width: 1.2; opacity: 0.7; }
+.dm-fde-svg .is-you { fill: var(--mark); stroke: var(--ink); stroke-width: 2; }
+.dm-fde-svg .is-you-t { font: 600 14px var(--font); fill: var(--ink); text-anchor: middle; }
+.dm-fde-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-5); list-style: none; margin: 0; padding: 0; }
+.dm-fde-steps li { display: flex; align-items: flex-start; gap: var(--s-3); }
+.dm-fde-steps p { font: 400 var(--t-18) / 1.45 var(--font); color: var(--ink-2); }
+.dm-fde-steps b { display: block; font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: var(--ink); }
+.dm-fde-end { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3); font: 400 var(--t-20) / 1.4 var(--font); color: var(--ink); }
+.dm-fde-end .dm-src { flex-basis: 100%; }
+
+/* template software against Hubricon: the template's side grey and crossed by hand, ours in ink with a tick */
+.dm-tpl { display: grid; gap: var(--s-4); align-content: center; max-width: 78rem; margin: 0 auto; }
+.dm-tpl .dm-h { max-width: 30ch; font-size: clamp(2.25rem, 1.5rem + 2vw, 3.5rem); text-wrap: balance; }
+.dm-tpl-grid { display: grid; border-top: 2px solid var(--ink); }
+.dm-tpl-row { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s-6); padding: var(--s-2) 0; border-bottom: var(--line-hair) solid var(--rule-2); }
+.dm-tpl-row p { position: relative; padding-left: 34px; font: 400 var(--t-18) / 1.35 var(--font); }
+.dm-tpl-row .is-them { color: var(--ink-3); }
+.dm-tpl-row .is-us { color: var(--ink); font-weight: var(--strong); }
+.dm-tpl-row:not(.is-head) .is-them::before { content: "\2715"; position: absolute; left: 4px; top: 0; color: var(--ink-3); }
+.dm-tpl-row:not(.is-head) .is-us::before { content: "\2713"; position: absolute; left: 0; top: -3px; display: grid; place-items: center; width: 24px; height: 24px; font-size: 15px; background: var(--mark); border: 1.5px solid var(--ink); border-radius: 50%; transform: rotate(-6deg); }
+.dm-tpl-row.is-head p { padding-left: 0; font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); }
+.dm-tpl-row.is-head .is-them { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 2px; }
+.dm-tpl-gaps { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5); background: color-mix(in srgb, var(--mark) 22%, var(--paper-3)); border-radius: 3px; transform: rotate(-0.6deg); box-shadow: 0 14px 24px -18px color-mix(in srgb, var(--ink) 55%, transparent); }
+.dm-tpl-gaps ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--s-4); list-style: none; margin: 0; padding: 0; }
+.dm-tpl-gaps li { display: grid; gap: 4px; }
+.dm-tpl-gaps li span { font-size: var(--t-14); color: var(--ink-2); }
+.dm-tpl-gaps q { font: italic 400 var(--t-18) / 1.35 var(--font-display); color: var(--ink); }
+.dm-tpl-free { font: var(--display-weight) var(--t-24) / 1.25 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.dm-stage :is(.dm-cover-plan, .dm-fde-steps) .dm-n { flex: none; display: grid; place-items: center; width: 30px; height: 30px; box-sizing: border-box; font: 500 16px / 1 var(--font-display); letter-spacing: 0; color: var(--ink); background: var(--mark); border: 1.5px solid var(--ink); border-radius: 50%; transform: rotate(-5deg); }
+.dm-stage :is(.dm-cover-plan, .dm-fde-steps) li:nth-child(even) .dm-n { transform: rotate(4deg); }
+:is(.dm-cover-sub, .dm-tpl-free, .dm-fde .dm-h) .dm-mark { font: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .dm-stage.v-play .dm-tpl-row:not(.is-head) { animation: dm-in 0.5s var(--ease-out) calc(0.5s + var(--i) * 0.25s) both; }
+  .dm-stage.v-play .dm-cover-svg .is-arrow { stroke-dasharray: 1; animation: dm-pen 0.8s var(--ease-out) 0.4s both; }
+  .dm-stage.v-play .dm-cover-svg .is-fit { animation: dm-in 0.6s var(--ease-out) 1s both; }
+}
+@media (max-width: 1180px) {
+  .dm-cover { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .dm-stage > :is(.dm-cover, .dm-fde, .dm-tpl) { min-height: 0; padding: calc(var(--deck-h) + var(--s-5)) var(--s-4) var(--s-7); }
+  .dm-fde-vs, .dm-fde-steps { grid-template-columns: minmax(0, 1fr); }
+  .dm-tpl-row { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-2); }
+  .dm-tpl-row.is-head { display: none; }
+  .dm-cover-sub { font-size: var(--t-20); }
+}
+.dm-offer[data-at="4"] .dm-stack-col { gap: var(--s-4); }

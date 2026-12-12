@@ -166,7 +166,7 @@ def test_a_card_client_who_leaves_gets_one_true_letter_and_no_stripe_call(monkey
         p.data_requests()
         assert p.warnings == [] or all("export" in w for w in p.warnings)
     [mail] = sent                                                           # never twice
-    assert mail["kind"] == "exit_true_up" and mail["subject"] == "Your Hubricon subscription has ended"
+    assert mail["kind"] == "exit_true_up" and mail["subject"] == "Your Hubricon plan has ended"
     text = _text(mail["blocks"])
     assert "Your card is not charged again." in text and "changed nothing in your account" in text
     assert "Profit Record export" in text                                   # the export, stored or on its way
@@ -221,7 +221,7 @@ def test_the_exit_clock_of_a_cancelled_card_client_closes_with_the_letter(monkey
     assert len(sent) == 1
     closed = [r for r in db.rows("data_requests") if r["kind"] == "exit"][0]
     assert closed["closed_at"] and closed["outcome"] == selfserve.EXIT_OUTCOME
-    # a first month may have come back under the money-back promise, so the outcome never says nothing was refunded
+    # an exit may true up a Managed Profit bill, so the outcome never says nothing was refunded
     assert "nothing voided" in closed["outcome"] and "refunded" not in closed["outcome"]
 
 
@@ -234,11 +234,11 @@ def test_the_exit_letter_reads_true_with_a_stored_export_and_with_none():
             assert subject == selfserve.EXIT_SUBJECT and blocks[-1] == selfserve.EXIT_CLOSE
             assert "Profit Record" in text
             _no_old_words(subject + " " + text)
-    # Go-live never came because the card was declined every day: the short letter, as true.
+    # A month's charge declined every day: the short letter, as true.
     subject, blocks = billing.self_serve_exit_letter(None, (None, []), charged=False, declined_days=7)
     assert subject == selfserve.DECLINED_OUT_SUBJECT and blocks[-1] == selfserve.EXIT_CLOSE
     text = _text(blocks)
-    assert "first sealed call" not in text and "Your bank declined your first $1,000 charge" in text
+    assert "first sealed call" not in text and "Your bank declined a month's $1,000 charge each day for 7 days" in text
     assert not re.search(r"\b(refund|invoice|Managed Profit|Proving Month|\$6,000)\b", text, re.I)
 
 

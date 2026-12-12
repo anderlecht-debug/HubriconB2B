@@ -15,6 +15,7 @@ class FakeStripe:
         self.credit_note_refunds = credit_note_refunds
         self.golive_charges = golive_charges
         self.cards, self.default = [], None        # the customer's saved cards
+        self.pis, self.keys = [], {}               # the month charges, and the idempotency keys that made them
 
     def _new_invoice(self, **kw):
         inv = {"id": f"in_{next(self.ids)}", "status": "draft", "amount_due": 0, "amount_paid": 0, "total": 0,
@@ -51,23 +52,23 @@ class FakeStripe:
             self.cards.remove(pm)
             self.default = None if self.default == pm else self.default
             return {"id": pm}
-        if path == "subscriptions" and data.get("payment_behavior") == "error_if_incomplete":
-            # The card plan's go-live: made now on the saved card, the first month charged at once.
-            assert data["off_session"] == "true" and idempotency_key.startswith("golive-")
-            if data["default_payment_method"] == "pm_fail":
-                raise RuntimeError('Stripe subscriptions: HTTP 402 {"error": {"code": "card_declined"}}')
-            sub = {"id": f"sub_c{next(self.ids)}", "status": "active",
-                   "metadata": {"hubricon_plan": "self_serve", "hubricon_client_id": data["metadata[hubricon_client_id]"]}}
-            paid = 100000 if self.golive_charges else 0
-            sub["latest_invoice"] = self._new_invoice(subscription=sub["id"], amount_due=100000, total=100000,
-                                                      status="paid" if paid else "open", amount_paid=paid)
-            self.subs[sub["id"]] = sub
-            return dict(sub)
-        if path.startswith("subscriptions/sub_c"):
-            sub = self.subs[path.split("/")[1]]
-            if method == "DELETE":
-                sub["status"] = "canceled"
-            return dict(sub)
+        if path.startswith("payment_intents?"):
+            return {"data": [dict(p) for p in self.pis]}
+        if path == "payment_intents":
+            # A proven month's charge: made now on the saved card, off session, once per idempotency key.
+            assert data["off_session"] == "true" and data["confirm"] == "true"
+            assert idempotency_key.startswith("hubricon-month-")
+            if idempotency_key in self.keys:
+                return dict(self.keys[idempotency_key])
+            if data["payment_method"] == "pm_fail":
+                raise RuntimeError('Stripe payment_intents: HTTP 402 {"error": {"code": "card_declined"}}')
+            took = data["amount"] if self.golive_charges else 0
+            pi = {"id": f"pi_{next(self.ids)}", "status": "succeeded" if took else "requires_payment_method",
+                  "amount": data["amount"], "amount_received": took,
+                  "metadata": {k[9:-1]: v for k, v in data.items() if k.startswith("metadata[")}}
+            self.pis.append(pi)
+            self.keys[idempotency_key] = pi
+            return dict(pi)
         if path == "subscriptions":
             first = self._new_invoice(amount_due=600000, total=600000)
             sub = {"id": "sub_t", "status": "active", "latest_invoice": first["id"],
@@ -119,22 +120,21 @@ def test_the_smoke_run_walks_every_step_and_cleans_up(monkeypatch, capsys):
     assert "FAIL" not in out and "Every Stripe call the billing path makes worked." in out
     assert ("DELETE", "customers/cus_t") in fake.calls and ("DELETE", "subscriptions/sub_t") in fake.calls
     assert ("POST", "invoices/in_1/send") in fake.calls          # the held first invoice was released
-    # The retainer's subscription: asked for twice, created once. The card plan's: asked for
-    # twice, created once, and the declined card's asked once and never made.
-    assert fake.calls.count(("POST", "subscriptions")) == 3
+    # The retainer's subscription: asked for twice, created once. The card plan makes none.
+    assert fake.calls.count(("POST", "subscriptions")) == 1
     assert "PASS  saved_card: the card the buyer saved, and no subscription yet" in out
-    assert "PASS  start_card_subscription (go-live): made now, the first $1,000 paid at once" in out
-    assert "PASS  a declined go-live: HTTP 402, no subscription made, nothing charged" in out
-    assert "PASS  detach_cards (a cancel before go-live): every saved card removed" in out
-    live = [s for s in fake.subs.values() if s["id"].startswith("sub_c")]
-    assert len(live) == 1 and live[0]["status"] == "canceled"      # cleaned up
+    assert "PASS  charge_month: a proven month 2, $1,000 charged at once, off session" in out
+    assert "PASS  charge_month again, another day, returns the same charge, never a second" in out
+    assert "PASS  a declined month's charge: HTTP 402, nothing charged" in out
+    assert "PASS  detach_cards (a cancel): every saved card removed" in out
+    assert [p["metadata"]["hubricon_month"] for p in fake.pis] == ["2"], "one charge, for month 2"
     assert fake.cards == []
 
 
-def test_a_go_live_that_charges_nothing_is_a_named_failure(monkeypatch, capsys):
+def test_a_month_charge_that_takes_nothing_is_a_named_failure(monkeypatch, capsys):
     monkeypatch.setattr(billing, "_stripe", FakeStripe(golive_charges=False))
     assert stripe_smoke.run("sk_test_x") == 1
-    assert "FAIL  start_card_subscription (go-live)" in capsys.readouterr().out
+    assert "FAIL  charge_month: a proven month 2" in capsys.readouterr().out
 
 
 def test_a_wrong_answer_from_stripe_is_a_named_failure(monkeypatch, capsys):

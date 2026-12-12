@@ -35,7 +35,7 @@ drops; supplier rebates and price rises; stock running low with the order to cop
 
 ## Where Hubricon is ahead, for the calls
 
-- A public price ($1,000 a month) and the money back; none of the six shows a price.
+- A public price ($1,000 a month), and after the first $1,000 a month is paid only once it has made the client $1,000 (the money back until 2026-12-12); none of the six shows a price.
 - Set up on the call, against 2 weeks (Choco) to 1 to 3 months (Pepper).
 - Month to month, against annual contracts (Pepper) and a reported 2-year contract (BlueCart).
 - A low-adoption warning to keep in mind: a BlueCart reviewer's wholesale accounts never took to its app. The two-tap
@@ -55,7 +55,9 @@ the vendors' own pages say:
 
 So the others do let a business build its own, through a builder of triggers and actions, on a higher tier. Hubricon's
 is said in the owner's own words to their own assistant, and is in the $1,000 (docs/build/OWN.md). The demo says what
-Hubricon does and names no one else.
+Hubricon does and names no one else. Since 2026-12-12 (task 18d) its fourth screen sets "template software" against Hubricon, built on these pages:
+the builder row says "a builder of triggers and actions, often on a higher plan". The slide still names no one; Hagen's
+own line names HubSpot, Choco and Cin7 aloud.
 
 ## Sources
 

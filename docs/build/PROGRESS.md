@@ -2,6 +2,47 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12: the demo around one pain, and the offer as Hagen said it (claude/project-thread-zao7dj, task 18d)
+
+Hagen, 14:25 UTC: "The risk reversal is they don't pay that month unless we do it. We keep working for them no matter
+what ... We don't give them money back" and, of the demo, "The only pain point I want it to go after is ... Other
+companies don't build themselves around you. We are the FDE. Explain what an FDE is to them on one page."
+
+- **The offer, everywhere.** PR 232's two offer commits (48a65249, 1880dbe4: pages, terms, checkout, the caller, the
+  engine's per-month charge) are brought onto the build branch here, its demo commit left out (this PR rebuilds the
+  demo). `/offer`'s hand-set band, which the merge kept on the old words, says the month-by-month terms; `/start`'s
+  paid-line comment is shorter so the first screen stays inside its 640,000-byte budget.
+- **The demo** (`docs/manual/DEMO.md` section 2): thirteen screens. A cover, "Your business isn't a template. So we don't
+  hand you one."; discovery about the systems they run on and the gaps those leave (three new questions: where it makes
+  them work its way, what they still do by hand, what they'd have built); what an FDE is on one page (Palantir's "one
+  customer, many capabilities", sourced in `docs/build/FDE.md`); template software against Hubricon, naming no one,
+  with their gaps quoted back and "Creative freedom." said; the five things Hubris builds, each headed "Built around
+  you", the fifth "Creative freedom: name the gap in your own words. Hubris builds it on your invoices."; their
+  morning; the price; "When you pay" on his terms with "We keep working for you no matter what"; the close. The
+  cost-of-waiting screen and the questions that only fed it are gone.
+
+Verified: `npm test` (all Node tests), the engine suite, every screen shot at 1440x900 and on a phone
+(`/mnt/project-files/demo-fde/`).
+
+## 2026-12-12: one offer everywhere, no refund (claude/project-thread-35fenm)
+
+Hagen chose "Yes, one offer everywhere": the refund goes, and after the first $1,000 only a month that has made the
+client $1,000 is charged (`docs/build/SPEC.md` section 0.11; CLAUDE.md, "Amended by the founder, 2026-12-12").
+
+- **Pages and terms.** The home page, /offer, /how-it-works, /start, /book, /terms, /privacy, the learn pages, the
+  demo and the caller script say: "Your first $1,000 starts it. After that, you only pay in a month we've made you
+  $1,000." No surface promises money back; `scripts/offer-terms.test.mjs` fails one that does.
+- **Billing.** `engine/src/hubricon_engine/golive.py` charges each month after the first once its own moves prove
+  $1,000 (one PaymentIntent per month, `billing.charge_month`), marks a month not proven by day 75 after it began free,
+  and tells the client once either way. The refund, the day-30 subscription and their letters are gone. A cancel
+  detaches the card and refunds nothing.
+- **Tests.** `engine/tests/test_golive.py` rewritten for the month charge (47 tests); the money-back counterexamples
+  ported to `engine/tests/test_month_charge_counterexamples.py` (21). The call manual (`docs/manual/MANUAL.md`)
+  says the new lines.
+
+Verified: engine 1,713 pass. Live charges stay off until Hagen's switch. Open: "Pause for a month" in the terms has no
+self-serve button (by hand), and whether signing day is day 0 or day 1 (HAGEN.md).
+
 ## 2026-12-12: The demo as a guided slideshow (claude/project-thread-zao7dj)
 
 Hagen: "it's not good enough. That truly looks like the Claude Code simple design ... use human-like design elements instead ... go as a slideshow and actually explain things to them and make it easy for me to be like, this is what this does, this is what that does." Every screen now sits in a deck: who it's for, the eight chapters with the one on screen underlined by a pen line, the five of "What we build" as numbers, and "07 / 12". The screens that show a thing Hubris builds (the app, the five, the morning) carry yellow numbered pins on its parts, and beside it "What you're looking at" says what each part does in one line; the presenter shows the same list under POINT TO. Each offer slide opens with its number circled by hand, the point of its headline in highlighter, a hand-drawn arrow to the thing, and the terms on a taped note. The marker yellow is a new token, `--mark`, for pointing only; money stays blue (BRAND.md, 2026-12-12). The guide's lines are read from the sample's own finds, and the stop-window test caught one that said every move waits for a yes: fixed to "This one waits for your yes".
