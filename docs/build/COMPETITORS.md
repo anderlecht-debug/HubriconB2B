@@ -35,7 +35,7 @@ drops; supplier rebates and price rises; stock running low with the order to cop
 
 ## Where Hubricon is ahead, for the calls
 
-- A public price ($1,000 a month) and the money back; none of the six shows a price.
+- A public price ($1,000 a month), and after the first $1,000 a month is paid only once it has made the client $1,000 (the money back until 2026-12-12); none of the six shows a price.
 - Set up on the call, against 2 weeks (Choco) to 1 to 3 months (Pepper).
 - Month to month, against annual contracts (Pepper) and a reported 2-year contract (BlueCart).
 - A low-adoption warning to keep in mind: a BlueCart reviewer's wholesale accounts never took to its app. The two-tap
