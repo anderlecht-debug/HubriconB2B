@@ -2,7 +2,7 @@
 call, money back") Checkout charges the first $1,000 at signing and makes no
 subscription. That $1,000 is refunded in full, automatically, unless the
 dollars proven for the client reach golive.PROVEN_TO_CHARGE_USD within
-golive.MONEY_BACK_DAYS of it, or at once when the client cancels before they
+golive.MONTH_DAYS of it, or at once when the client cancels before they
 do. Proven in time, the $1,000 monthly subscription starts on day 30. A card
 saved without paying (setup mode, before 6 Dec 2026), or a first month
 refunded, waits as before: the subscription is made, and its first month
@@ -168,13 +168,13 @@ def test_the_constants_are_the_numbers_checkout_and_the_buyer_are_told():
     js = (Path(__file__).resolve().parents[2] / "lib" / "checkout.js").read_text()
     assert "DEADLINE" not in js and not hasattr(golive, "DEADLINE_DAYS"), "there is no deadline"
     assert golive.PROVEN_TO_CHARGE_USD == 1000 == golive.FEE_USD, "kept, and charged monthly, once the fee is proven"
-    assert golive.MONEY_BACK_DAYS == 30 and "export const MONEY_BACK_DAYS = 30;" in js, "the same 30 days"
+    assert golive.MONTH_DAYS == 30 and "export const MONTH_DAYS = 30;" in js, "the same 30 days"
     agent = (Path(__file__).resolve().parents[2] / "lib" / "agent.js").read_text()
     # a call is graded over the 30 days after it, so the first 30 days' calls are decided by day 75 at the latest
     assert "export const MEASURE_AFTER_DAYS = 30;" in agent and "export const GRADED_OVER_DAYS = 30;" in js
     assert "export const STOP_WINDOW_HOURS = 24;" in agent
-    assert golive.MONEY_BACK_LAST_DAY == 75 == golive.MONEY_BACK_DAYS + 1 + 30 + 14
-    assert "export const MONEY_BACK_LAST_DAY = 75;" in js
+    assert golive.MONTH_DECIDED_DAY == 75 == golive.MONTH_DAYS + 1 + 30 + 14
+    assert "export const MONTH_DECIDED_DAY = 75;" in js
     assert golive.CALL_DONE == ("landed", "missed", "stopped") and 'DONE = ["landed", "missed", "stopped"]' in agent
     assert golive.WAITING == "pending" and golive.WAITING_LABEL.startswith("not on monthly billing yet")
     assert 'mode: "payment"' in js and 'setup_future_usage: "off_session"' in js, \

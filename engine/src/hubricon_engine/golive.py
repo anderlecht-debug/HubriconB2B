@@ -11,11 +11,11 @@ monthly charge, these ways and no other:
   money back  each call is graded on the client's own files over the 30 days
               after it goes out (lib/agent.js MEASURE_AFTER_DAYS), so nothing
               can be proven inside 30 days of signing. The first month is
-              decided by the calls made in the MONEY_BACK_DAYS after the charge
+              decided by the calls made in the MONTH_DAYS after the charge
               (month_one_proof): unless their landed dollars reach
               PROVEN_TO_CHARGE_USD, the $1,000 is refunded in full,
               automatically, once every one of them is graded or on day
-              MONEY_BACK_LAST_DAY, whichever comes first, and at once if the
+              MONTH_DECIDED_DAY, whichever comes first, and at once if the
               client cancels before it is proven (settle_month_one). Stripe is
               the record of what was paid and refunded (billing.first_month);
               the refund carries the payment's own idempotency key, so it is
@@ -56,14 +56,14 @@ from datetime import datetime, timedelta, timezone
 from . import lifecycle, selfserve
 
 # What must be proven on the client's own files: by the calls of the first
-# MONEY_BACK_DAYS to keep the first month, and before any monthly charge (docs/build/SPEC.md 7.7).
+# MONTH_DAYS to keep the first month, and before any monthly charge (docs/build/SPEC.md 7.7).
 PROVEN_TO_CHARGE_USD = 1000.0
 # The calls made in this many days after the first month's charge decide it.
-MONEY_BACK_DAYS = 30
+MONTH_DAYS = 30
 # The day after the charge by which the first month is decided at the latest: the last call of the
 # window goes out after its day's stop window (lib/agent.js STOP_WINDOW_HOURS), is graded over the
 # 30 days after it (MEASURE_AFTER_DAYS), and its files get 14 days to arrive. 30 + 1 + 30 + 14.
-MONEY_BACK_LAST_DAY = 75
+MONTH_DECIDED_DAY = 75
 # A call in one of these states is graded or will never be (lib/agent.js DONE).
 CALL_DONE = ("landed", "missed", "stopped")
 # An engine move (directive) in one of these states went out and is graded later; a draft, declined, closed or
@@ -233,14 +233,14 @@ def retry_until(db, client_id: str, now: datetime | None = None) -> datetime:
 
 
 def month_one_ends(month: dict) -> datetime:
-    """The end of the month paid at signing, MONEY_BACK_DAYS after the charge: the
+    """The end of the month paid at signing, MONTH_DAYS after the charge: the
     calls made until then decide it, and month two is never charged before it."""
-    return month["paid_at"] + timedelta(days=MONEY_BACK_DAYS)
+    return month["paid_at"] + timedelta(days=MONTH_DAYS)
 
 
 def money_back_last(month: dict) -> datetime:
-    """The day the first month is decided at the latest: MONEY_BACK_LAST_DAY after the charge."""
-    return month["paid_at"] + timedelta(days=MONEY_BACK_LAST_DAY)
+    """The day the first month is decided at the latest: MONTH_DECIDED_DAY after the charge."""
+    return month["paid_at"] + timedelta(days=MONTH_DECIDED_DAY)
 
 
 def month_one_open(month: dict | None) -> bool:
@@ -249,7 +249,7 @@ def month_one_open(month: dict | None) -> bool:
 
 
 def month_one_proof(db, client: dict, month: dict) -> dict:
-    """What the calls made in the MONEY_BACK_DAYS after the first month's
+    """What the calls made in the MONTH_DAYS after the first month's
     charge have proven on the client's own files, whenever they were graded:
     Hubris's calls in public.hubris_calls graded landed, at the dollars they
     credited, the engine's directives with a measurement (as proven_total
@@ -308,10 +308,10 @@ def month_one_proof(db, client: dict, month: dict) -> dict:
 def settle_month_one(db, client: dict, *, proof: dict | None = None, month: dict | None = None,
                      now: datetime | None = None, dry: bool = False, cancelled: bool = False, stripe=None) -> dict:
     """The money-back promise on the first month paid at signing (terms, the
-    card plan): kept once the calls of the first MONEY_BACK_DAYS have proven
+    card plan): kept once the calls of the first MONTH_DAYS have proven
     the fee on the client's own files (month_one_proof), refunded in full
     otherwise: once every one of those calls is graded, on day
-    MONEY_BACK_LAST_DAY at the latest, and at once when the client has
+    MONTH_DECIDED_DAY at the latest, and at once when the client has
     cancelled. Refunds only, never a charge. `proof` is month_one_proof's, when
     the caller has read it.
 
@@ -357,7 +357,7 @@ def settle_month_one(db, client: dict, *, proof: dict | None = None, month: dict
     if proof["usd"] >= PROVEN_TO_CHARGE_USD and proof.get("crossed_at") is not None:
         crossed = lifecycle.ts(proof["crossed_at"])
         return {"status": "kept", "charged": False, "refunded_usd": 0.0, **facts,
-                "detail": f"{name}: the calls of its first {MONEY_BACK_DAYS} days from {paid_on} proved "
+                "detail": f"{name}: the calls of its first {MONTH_DAYS} days from {paid_on} proved "
                           f"${proof['usd']:,.2f}, reaching the fee {nopad(crossed):%b %-d}, so the first "
                           f"${paid:,.0f} stands."}
     decided = now >= last or (now >= ends and pending == 0)
@@ -368,15 +368,15 @@ def settle_month_one(db, client: dict, *, proof: dict | None = None, month: dict
                     f"${PROVEN_TO_CHARGE_USD:,.0f}, the ${paid:,.0f} is refunded in full once they are graded, by "
                     f"{nopad(last):%b %-d} at the latest.")
         else:
-            wait = (f"{name}'s first {MONEY_BACK_DAYS} days' calls have proven ${proof['usd']:,.2f} so far, with "
+            wait = (f"{name}'s first {MONTH_DAYS} days' calls have proven ${proof['usd']:,.2f} so far, with "
                     f"{pending} still to be graded. Unless they prove ${PROVEN_TO_CHARGE_USD:,.0f}, the "
                     f"${paid:,.0f} is refunded in full once they are, by {nopad(last):%b %-d} at the latest.")
         return _no("month_one", wait, pending=pending, **facts)
     why = "not_proven" if decided else "cancelled"
     owed = round(paid - float(month.get("refunded_usd") or 0), 2)
-    ungraded = f", {pending} of them never graded by day {MONEY_BACK_LAST_DAY}" if pending else ""
+    ungraded = f", {pending} of them never graded by day {MONTH_DECIDED_DAY}" if pending else ""
     reason = (f"cancelled before ${PROVEN_TO_CHARGE_USD:,.0f} was proven" if why == "cancelled" else
-              f"the calls of its first {MONEY_BACK_DAYS} days from {paid_on} proved ${proof['usd']:,.2f}{ungraded}, "
+              f"the calls of its first {MONTH_DAYS} days from {paid_on} proved ${proof['usd']:,.2f}{ungraded}, "
               f"short of ${PROVEN_TO_CHARGE_USD:,.0f}")
     if dry:
         return _no("dry", f"{name}: {reason}; would refund the first ${owed:,.2f} in full. Nothing was changed.",
@@ -547,7 +547,7 @@ def go_live(db, client: dict, *, proven: dict | None = None, dry: bool = False, 
     when = when_charged(proven_at, now)
     if prepaid:
         return {**out, "status": "live", "first_month_paid": True,
-                "detail": (f"{name}'s first month stands (its first {MONEY_BACK_DAYS} days' calls proved the fee) and "
+                "detail": (f"{name}'s first month stands (its first {MONTH_DAYS} days' calls proved the fee) and "
                            f"month two "
                            + (f"is charged: ${amount:,.0f} today, {nopad(now):%b %-d}" if paid else
                               f"is invoiced today ({invoice.get('status') or 'raised'}); Stripe collects it from the "

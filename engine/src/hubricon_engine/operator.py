@@ -1050,7 +1050,7 @@ class Pass:
             asked of Stripe): the money-back promise settles it
             (golive.settle_month_one). The calls of its first 30 days decide
             it, each graded over the 30 days after it: not proven once they are
-            graded (by day golive.MONEY_BACK_LAST_DAY at the latest), refunded
+            graded (by day golive.MONTH_DECIDED_DAY at the latest), refunded
             in full and the client told once. Proven: it stands, and go-live
             makes the subscription and charges month two that day, never
             before day 30.
@@ -1151,7 +1151,7 @@ class Pass:
         inside the promise's window are asked about; a client once settled is
         marked so and never asked again."""
         from . import billing, golive, selfserve
-        since = (now - timedelta(days=golive.MONEY_BACK_LAST_DAY + 7)).isoformat()
+        since = (now - timedelta(days=golive.MONTH_DECIDED_DAY + 7)).isoformat()
         try:
             rows = (self.db.table("clients").select("*").eq("status", "churned").eq("plan", selfserve.PLAN)
                     .gte("retainer_started_at", since).execute().data) or []
@@ -1196,7 +1196,7 @@ class Pass:
                                       selfserve.MONEY_BACK_SUBJECT,
                                       selfserve.money_back_blocks(res.get("why") or "not_proven",
                                                                   float(res.get("refunded_usd") or 0), paid_on,
-                                                                  days=golive.MONEY_BACK_DAYS,
+                                                                  days=golive.MONTH_DAYS,
                                                                   proven_usd=float(res.get("proven_usd") or 0)),
                                       self.send, footer="")
         if sent:

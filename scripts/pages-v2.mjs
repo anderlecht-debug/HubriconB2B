@@ -223,10 +223,10 @@ export const HOME = {
 /** The headline as text (the close and the page's title) and as HTML: plain ink, since it names no money. */
 export const pitchText = () => HOME.pitch;
 const pitchHtml = () => esc(HOME.pitch);
-/** The line under it, the money back (the founder, 2026-12-06): the first month is charged at signing and refunded
- *  in full if the moves Hubris makes in the days data/offer.json names do not prove the amount once graded. */
+/** The line under it, the founder's risk reversal (2026-12-12: "after their first $1,000 charge, which is their
+ *  initiation. They will never be charged again until that $1,000 is proven every single month"), from data/offer.json. */
 export const promise = (offer = json("data/offer.json")) =>
-  `If our first ${offer.money_back_days} days don't make you ${usd(offer.proven_to_charge_usd)}, you get your ${usd(offer.monthly_fee_usd)} back.`;
+  `Your first ${usd(offer.monthly_fee_usd)} starts it. After that, you only pay in a month we've made you ${usd(offer.proven_to_charge_usd)}.`;
 
 // The tree as the build draws it: the whole of it, at the far level, the size of the page's widest column.
 // screen is the frame it is shown in on a 1120px laptop (the page's measure less its gutters and the
@@ -355,7 +355,7 @@ export function homeAfter(offer = json("data/offer.json")) {
   const steps = stepCards([
     { glyph: "card", time: "The day you start", t: "Pay, and add your invoice export.", html: "Your accounts open as a tree, and your customers&#39; ordering page is ready the first time you sign in." },
     { glyph: "users", time: "From then on", t: "Hubris drafts each move.", html: "The note to a slipping account, the price to raise. You approve or skip each one." },
-    { glyph: "seal", time: `Graded at ${offer.money_back_days} days`, t: "Each move is graded on your own numbers.", html: esc(`If our first ${offer.money_back_days} days don't make you ${usd(offer.proven_to_charge_usd)}, you get your ${usd(offer.monthly_fee_usd)} back.`) },
+    { glyph: "seal", time: `Graded at ${offer.month_days} days`, t: "Each move is graded on your own numbers.", html: esc(`After the first ${usd(offer.monthly_fee_usd)}, you only pay in a month we've made you ${usd(offer.proven_to_charge_usd)}.`) },
   ]);
   return `
 <section class="vsec home-after" id="after" aria-labelledby="after-h">
@@ -459,7 +459,7 @@ export function homeBlocks() {
       "home-jsonld": `<script type="application/ld+json">
 ${JSON.stringify({
         "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
-        description: `Hubricon builds the system a wholesale distributor's orders and accounts run on: the page its customers reorder from, and a note in its name to every account going quiet. The first ${usd(offer.monthly_fee_usd)} is refunded in full if the moves of its first ${offer.money_back_days} days don't prove ${usd(offer.proven_to_charge_usd)} on the distributor's own numbers.`,
+        description: `Hubricon builds the system a wholesale distributor's orders and accounts run on: the page its customers reorder from, and a note in its name to every account going quiet. The first ${usd(offer.monthly_fee_usd)} starts it; after that, a month is paid only once Hubris has made the distributor ${usd(offer.proven_to_charge_usd)} in it, on its own numbers.`,
         priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
       }, null, 2)}
 </script>`,
@@ -636,10 +636,9 @@ export function offerStack() {
   }).join("")}
 </ol></figure>`;
 }
-/** The money back, as the terms say it (SPEC 0.6): paid today, the moves of the first days go out and are each
-    checked on the client's invoices; then one of two outcomes, side by side: once the amount is proven the month stands
-    and it is monthly from that day (never before the last day of the window), and if not, it all comes back by the
-    last day. */
+/** Only when it pays, as the terms say it (the founder, 2026-12-12): the first fee today starts it; each move is checked
+    on the client's invoices over the days after it; then each month, one of two outcomes, side by side: a month that made
+    them the amount is charged it once that's proven, and a month that didn't is not charged. */
 export function offerBack(offer = json("data/offer.json")) {
   const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
   const stop = (k, t, cls = "") => `
@@ -649,9 +648,9 @@ export function offerBack(offer = json("data/offer.json")) {
   ${V.wavesSVG({ w: 1440, h: 760, bands: 10, seed: 23, tilt: 0.1 })}
   <div class="wrap fb-grid">
     <div class="fb-head" data-v-play>
-      <h2>Your first ${offer.money_back_days} days decide it.</h2>
+      <h2>${esc(`After today, you only pay in a month we've made you ${proven}.`)}</h2>
     </div>
-    <ol class="fb-time">${stop("Today", `You pay ${fee} and send your invoices.`)}${stop(`Days 1 to ${offer.money_back_days}`, "Notes and new prices go out, each checked on your invoices.")}${stop(`If ${proven} is proven`, `Then ${fee} a month from that day, never before day ${offer.money_back_days}.`, "is-fork")}${stop(`If not, by day ${offer.money_back_last_day}`, `Short of ${proven}? It all comes back, automatically.`, "is-fork is-lead")}
+    <ol class="fb-time">${stop("Today", `You pay ${fee} and send your invoices.`)}${stop("Each month after", "Notes and new prices go out, each checked on your invoices.")}${stop(`Made you ${proven}`, `${fee} for that month.`, "is-fork")}${stop(`Short of ${proven}`, "You don't pay for it.", "is-fork is-lead")}
     </ol>
   </div>
 </section>`;
@@ -719,7 +718,7 @@ export function howRecord(demo = json("assets/demo-henderson.json"), offer = jso
     <div class="vhead">
       <p class="eyebrow-rule"><span>Your Record</span></p>
       <h2 id="record-h">Each move, written down before it goes out.</h2>
-      <p class="lede">Then it is checked on your own numbers over the ${days} days after. The moves of your first ${offer.money_back_days} days decide the money back: short of ${usd(offer.proven_to_charge_usd)}, your ${usd(offer.monthly_fee_usd)} comes back.</p>
+      <p class="lede">Then it is checked on your own numbers over the ${days} days after. After your first ${usd(offer.monthly_fee_usd)}, a month is paid only once its moves have made you ${usd(offer.proven_to_charge_usd)}.</p>
     </div>
     <div class="hr-grid">
       <ol class="hr-steps">${steps.map(([k, t], i) => `
@@ -746,8 +745,8 @@ export function howFaq(offer = json("data/offer.json")) {
     ["customers", "What do my customers see?", "Their own ordering page: your name at the top, their usual items at their own prices, and one button to repeat their last order. No app and no login, and only once you send them their link."],
     ["texts", "What if a customer still texts or calls?", "Paste the text, or what the voicemail said, on Today. Hubris types up the order at that customer&#39;s prices and writes your reply, for you to send from your own phone."],
     ["yes", "Does anything go out without me?", `Every move shows on Today first, with the note it sends in your name. Anything outside the rules you set waits for your yes; the rest waits ${stopWindow()}, so you can stop it.`],
-    ["cost", "What does it cost, and what if it doesn&#39;t work?", `${fee} when you sign. If the moves of our first ${offer.money_back_days} days don&#39;t prove ${proven} on your own numbers, the ${fee} comes back in full, automatically, by day ${offer.money_back_last_day}. Once ${proven} is proven, it&#39;s ${fee} a month from that day. <a href="/terms#card-plan">The terms</a>.`],
-    ["cancel", "How do I cancel?", `Online, under Your plan in your app, in two clicks. Cancel before ${proven} is proven and your ${fee} comes back within a day.`],
+    ["cost", "What does it cost, and what if it doesn&#39;t work?", `${fee} when you sign: it starts everything. After that, a month is charged ${fee} only once the moves Hubris made in it have proven ${proven} on your own numbers. A month that doesn&#39;t, you don&#39;t pay for. <a href="/terms#card-plan">The terms</a>.`],
+    ["cancel", "How do I cancel?", `Online, under Your plan in your app, in two clicks. Nothing more is charged after, and your Record is yours to keep.`],
   ];
   return qs.map(([k, q, a]) => `
       <details class="fold" data-q="${k}"${k === "cost" ? " open" : ""}><summary>${q}</summary>

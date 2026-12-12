@@ -170,12 +170,12 @@ async function walk({ stills = true } = {}) {
       href: document.getElementById("paid-app").getAttribute("href"), address: location.pathname + location.search + location.hash,
       sitting: localStorage.getItem("hubricon_sitting"), upload: !document.getElementById("paid-open").hidden })`);
     check(saved.head === "You're in. Let's build your ordering pages.", "the paid screen says so", saved.head);
-    // the browser's own day, so the line is the one lib/paid.js says for some day: paid, decided by day 30, back by day 75
-    check(/^\$1,000 paid on [A-Z][a-z]+ \d{1,2}, \d{4}\. What Hubris sends out by [A-Z][a-z]+ \d{1,2}, \d{4} decides your first month: if it doesn't make you \$1,000, your \$1,000 comes back, by [A-Z][a-z]+ \d{1,2}, \d{4} at the latest\.$/.test(saved.line ?? ""),
-      "$1,000 paid, back in full if the first 30 days' moves don't prove $1,000 (the founder, 2026-12-06), with its dates", saved.line);
+    // the browser's own day, so the line is the one lib/paid.js says for some day: paid, the first month to day 30, then only a proven month
+    check(/^\$1,000 paid on [A-Z][a-z]+ \d{1,2}, \d{4}\. It covers your first month, to [A-Z][a-z]+ \d{1,2}, \d{4}\. After that, you only pay in a month Hubris has made you \$1,000\.$/.test(saved.line ?? ""),
+      "$1,000 paid, then only a month that's made you $1,000 (the founder, 2026-12-12), with its date", saved.line);
     const made = db.store.clients ?? [];
     const client = made[0];
-    check(made.length === 1 && client?.status === "pending" && client?.plan === "self_serve", "the card page made one business, waiting for its first proven $1,000");
+    check(made.length === 1 && client?.status === "pending" && client?.plan === "self_serve", "the card page made one business, on the card plan");
     const sat = readSitting(ENV.CHECKOUT_TOKEN_SECRET, saved.sitting, { now: NOW });
     check(sat?.clientId === client?.id, "this browser holds a sitting for that business");
     check(sat && sat.until - NOW.getTime() <= 2 * 3600 * 1000 && sat.until > NOW.getTime(), "it ends within two hours of the card page opening");

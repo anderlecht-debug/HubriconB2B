@@ -573,7 +573,7 @@ shop's, are in `archive/start-five-numbers-2026-12-04.html`. On it, the rules ab
 four places, and nowhere else:
 
 - **The button.** On /start the one button reads **Start my Record →** and opens Stripe's card
-  page (`POST /api/checkout`); under it, word for word, the price line from `data/offer.json`: *$1,000 a month. $1,000 today, back in full if our first 30 days don't prove $1,000. Cancel online.* (since 2026-12-06) It does not read "Book your call →"
+  page (`POST /api/checkout`); under it, word for word, the price line from `data/offer.json`: *$1,000 a month. $1,000 today starts it, then only a month that's made you $1,000. Cancel online.* (since 2026-12-12; from 2026-12-06 it promised the $1,000 back) It does not read "Book your call →"
   and does not go to `/apply`: there is no calendar and no booked call anywhere in the flow.
   After checkout the one button is **Set up Hubris →** for a distributor (an invoice export, or
   the card saved on a Meet's own link: it opens the owner app's setup, and the page asks for no
@@ -601,9 +601,8 @@ four places, and nowhere else:
     year of the fee (`yearLead`); otherwise the first call leads;
   - the first call as a card, with its payee, its dollars and the move;
   - a four-step rail: card saved and the first $1,000 paid, send your file, the first sealed call
-    (which charges nothing), and the $1,000 kept once $1,000 is proven, back in full if the moves of
-    the first 30 days don't prove it (since 2026-12-06; it ended on the card charged once $1,000 is
-    proven);
+    (which charges nothing), and each month after charged only once $1,000 is proven in it (since
+    2026-12-12; from 2026-12-06 it ended on the $1,000 back in full if the first 30 days didn't prove it);
   - then the upload, the next 30 days of autopays "expected from your file's pattern", and the
     next calls on the list.
 
@@ -614,7 +613,7 @@ four places, and nowhere else:
   - a processor's own series, because its fees are counted once, as card fees;
   - anything that stopped before the file's end.
 
-  It names one span at most, the first 30 days, whose moves decide the first $1,000. C is the
+  It names one span at most, the first 30 days, which the first $1,000 covers. C is the
   plain upload screen in three cases:
   - nothing was kept (another device, or a reading over a day old);
   - the server says the card was charged;
@@ -623,8 +622,8 @@ four places, and nowhere else:
   So no line about today's charge is printed for a client who is past it.
 - **Numbers.** No figure the visitor's own file did not produce. Each says which file it came
   from, and "estimate". The price is ink; blue only on a figure that is the visitor's money.
-  One refund, and only in its own words: the first $1,000 back in full if the moves of the first 30
-  days don't prove $1,000 on their own numbers (the founder said yes to it on 2026-12-06). Never "guarantee",
+  No refund is promised (the founder, 2026-12-12, replacing the money back of 2026-12-06): the first $1,000
+  starts it, and after that only a month that's made the client $1,000 is charged. Never "guarantee",
   "risk-free" or "money-back guarantee": the term says what it is.
 - **Layout only.** The page's own `<style>` holds layout and nothing else. Every face, size,
   colour and line is `/assets/hubricon.css`'s, and the pieces are the shared ones (the course

@@ -1168,7 +1168,7 @@ Show these words exactly. They draw on Jeremy Miner (calm, problem-first questio
 5. **The consequence.** "So if two or three are doing that right now and nobody's flagged it, what does that end up costing you this year?" Let the silence sit.
 6. **Decision maker, gently.** "Is that something you'd look at yourself, or would anyone else usually be involved?"
 7. **The fix.** "Your next lost account is already showing up in your numbers. We find it before it's gone." Pause. When he asks how: "Every account has a rhythm. One restaurant orders every nine days, another every three weeks. Hubris learns each account's rhythm from your invoices, and the moment one's late or ordering less than it should, it flags it, usually weeks before you'd notice. We're not another software; we're the infrastructure underneath your business. It's easier to show you than explain."
-8. **The deal.** "We build the system that takes your orders and keeps your accounts, and if our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6, and 2026-12-07, section 0.7)
+8. **The deal.** "We build the system that takes your orders and keeps your accounts. Your first $1,000 starts it, and after that you only pay in a month we've made you $1,000." (amended 2026-12-06, section 0.6, and 2026-12-07, section 0.7)
 9. **The close.** "So Mike, from what you said, you usually find out an account's slipping once the orders have already stopped. Would it be worth 20 minutes to see what's actually in your numbers? And if there's nothing there, I'll tell you straight. I've actually got time this afternoon. Does 2 or 4 work better?" Send the invite while he is on the line and ask him to accept it. Then: "Are you near your computer? Can I text you the link? It takes two minutes to drop the export."
 
 **If the call is going nowhere:** "Can I send you our free guide on spotting slipping accounts?"
@@ -1187,17 +1187,17 @@ Shown above every answer: clarify first, calm and curious. "What do you mean by 
 | "Not interested." | "Fair enough. So I don't bother you later, is that because you already catch accounts that slip, or it's just not a priority right now?" |
 | "We already have software." | "Makes sense. How's that working when it comes to spotting an account that's ordering less?" Then: "We sit underneath what you've got. Nothing to switch on day one." |
 | "I already use AI." | "Good. This isn't a chatbot. It's sealed predictions on your own numbers, with proof, and your own AI can plug straight into it." |
-| "How much is it?" | "$1,000 a month, and if our first 30 days don't make you $1,000, you get your $1,000 back, automatically. Whether it's worth it depends on what's in your numbers, which is what the Meet's for." |
+| "How much is it?" | "$1,000 to start, and after that you only pay in a month we've made you $1,000, on your own invoices. Whether it's worth it depends on what's in your numbers, which is what the Meet's for." |
 | "I don't share our data." | "I get that. It's read-only and walled off, and you see exactly what we see. Or I can send you a sample run on a made-up distributor right now." |
 | "I'm busy, call me later." | "No problem. Is later today better, or tomorrow morning?" Pin an exact time. |
 | "We're doing fine." | "Good to hear, most of the ones we talk to are. The question is whether a few accounts are quietly slipping underneath that. Would it hurt to know?" |
-| "Who else are you working with?" | "We're new with distributors. That's exactly why, if our first 30 days don't make you $1,000, you get your $1,000 back. You take no risk; I take all of it." |
+| "Who else are you working with?" | "We're new with distributors. That's exactly why, after your first $1,000, you only pay in a month we've made you $1,000. If we don't make you money, we don't get paid." |
 | "How'd you get my number?" | "Your business listing. I'm calling distributors around \[city\]." Then back to the problem. |
 | "We're too small." | "How many accounts do you have?" Under about 50: agree, thank him, move on. Over: "That's right in the range where a few slipping ones really add up." |
 | "I don't trust AI with my customers." | "Fair. Nothing goes out past the limits you set, and you can stop anything. Mostly it's maths on your invoices." |
-| "We tried something like this." | "What happened?" Let him explain. Then: "The difference is you get your $1,000 back unless the moves of our first 30 days prove $1,000 on your own numbers." (amended 2026-12-06, section 0.6) |
+| "We tried something like this." | "What happened?" Let him explain. Then: "The difference is that after your first $1,000, you only pay in a month our moves have proven $1,000 on your own numbers." (amended 2026-12-06, section 0.6) |
 | "Call me next quarter." | "Sure. Out of curiosity, what changes next quarter?" |
-| "We already use Pepper, Choco or an ordering app." | "Good, then your customers already order online. What did setting it up take, and are you on a contract?" Let him answer. Then: "We set up on the call, month to month, and if our first month doesn't pay for itself, you get your money back. We can sit next to what you have. Nothing to switch off on day one." (added 2026-12-11, from the competitor research in `docs/build/COMPETITORS.md`) |
+| "We already use Pepper, Choco or an ordering app." | "Good, then your customers already order online. What did setting it up take, and are you on a contract?" Let him answer. Then: "We set up on the call, month to month, and after the first month you only pay in a month that's paid for itself. We can sit next to what you have. Nothing to switch off on day one." (added 2026-12-11, from the competitor research in `docs/build/COMPETITORS.md`) |
 | "Our app already reads our texts and emails." | "Then keep it doing that. Does it also tell you who's ordering less, who stopped buying one of their usual items, whose prices are a year old, and who's paying late? That's what Hubris reads from the invoices you already have." (added 2026-12-11) |
 
 ### Done means
