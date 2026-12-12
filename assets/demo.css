@@ -783,3 +783,8 @@
   .dm-cover-sub { font-size: var(--t-20); }
 }
 .dm-offer[data-at="4"] .dm-stack-col { gap: var(--s-4); }
+
+/* the pay link for the Meet chat (lib/demo_page.js payBlock): the link in full, selectable, and on the close's
+   screens set off with the one blue rule, since it is the money */
+.dm-paylink-url { font-family: var(--font-mono); overflow-wrap: anywhere; user-select: all; color: var(--ink); }
+.dm-paylink.is-now { padding-left: var(--s-2); border-left: 2px solid var(--blue); }
