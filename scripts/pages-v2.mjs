@@ -14,7 +14,7 @@ import { CALL, houseVisual } from "./site-blocks.mjs";
 import { firstMoves } from "../lib/start.js";
 import { drawTapestry, treeList } from "../lib/tree.js";
 import { catalogOf, money } from "../lib/order_page.js";
-import { phoneIn, phoneScreen as screenOf } from "../lib/hero_phone.js";
+import { phoneIn, phoneScreen as screenOf, withPhotos } from "../lib/hero_phone.js";
 import { TRADES } from "../lib/trades.js";
 import { waitingMoves } from "../lib/owner_page.js";
 import { GRADE_WORDS } from "../lib/owner_verdict.js";
@@ -388,14 +388,13 @@ export function homeToday(demo = json("assets/demo-henderson.json")) {
 /** The trades the hero's phone turns through by itself: two distributors and two makers (lib/trades.js keys). */
 export const PHONE_TRADES = ["food", "metals", "chemicals", "castings"];
 /** A product's photo, made once for the sample with Higgsfield and kept small: assets/sku/<trade>-<item>.webp. */
-const photoOf = (trade, item) => `/assets/sku/${trade}-${item.toLowerCase()}.webp`;
 /** A trade's sample as the phone draws it: its ordering page's view, with a photo of every product it sells. */
 export function phoneOrder(trade) {
   const order = json(TRADES[trade].file.slice(1)).demo?.order;
   if (!order?.last?.lines?.length) throw new Error(`the hero's phone: ${TRADES[trade].file} has no ordering page with a last order`);
-  const photos = Object.fromEntries([...catalogOf(order).keys()].map((item) => [item, photoOf(trade, item)]));
-  for (const src of Object.values(photos)) if (!existsSync(new URL(`..${src}`, import.meta.url))) throw new Error(`the hero's phone: ${src} is missing`);
-  return { ...order, photos };
+  const shot = withPhotos(order, trade);
+  for (const src of Object.values(shot.photos)) if (!existsSync(new URL(`..${src}`, import.meta.url))) throw new Error(`the hero's phone: ${src} is missing`);
+  return shot;
 }
 /** Every product a sample sells, by name, as the chooser lists it: [{ trade, item, name }], A to Z. */
 export const phoneSkus = () => Object.keys(TRADES).flatMap((trade) => [...catalogOf(phoneOrder(trade)).values()].map((u) => ({ trade, item: u.item, name: u.name })))

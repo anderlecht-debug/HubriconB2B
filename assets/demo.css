@@ -50,8 +50,9 @@
 .dm-go { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); }
 .dm-back { min-height: 44px; padding: 0; font: var(--regular) var(--t-16) / 1.4 var(--font); color: var(--ink-2); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .dm-back:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.dm-next { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 52px; padding: 0 var(--s-5); font: var(--strong) var(--t-18) / 1 var(--font); color: var(--paper); background: var(--ink); border: 0; border-radius: var(--radius); cursor: pointer; }
-.dm-next:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.dm-next { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 52px; padding: 0 var(--s-5); font: var(--strong) var(--t-18) / 1 var(--font); color: #fff; background: var(--blue); border: 0; border-radius: var(--radius); cursor: pointer; }
+.dm-next:hover { background: color-mix(in srgb, var(--blue) 86%, var(--ink)); }
+.dm-next:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 /* read over a screen-share: the small labels a step up */
 .dm-offer :is(.ow-tag, .dm-src, .dm-note-src, .dm-rec-k, .dm-rec-st, .dm-n) { font-size: 14px; color: var(--ink-2); }
 .dm-stack-col { display: grid; gap: var(--s-4); align-content: start; }
@@ -98,6 +99,13 @@
 .dm-arrive-l { display: grid; gap: 4px; margin: var(--s-1) 0 0; padding: 0; list-style: none; }
 .dm-arrive-l li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: var(--s-1); font-size: var(--t-16); line-height: 1.35; color: var(--ink); }
 .dm-arrive-l li > :first-child { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+/* a sample product's photo beside its line (assets/sku/), the phone's own tile at a smaller size */
+.dm-thumb { flex: none; width: 32px; height: 32px; border-radius: 8px; object-fit: cover; background: var(--blue-wash); }
+.dm-arrive-l li:has(.dm-thumb) { grid-template-columns: 32px 1.5rem minmax(0, 1fr); align-items: center; }
+.dm-arrive-l li:has(.dm-thumb) > .dm-thumb + span { color: var(--ink-2); }
+.dm-day-lines > span:has(.dm-thumb) { display: flex; align-items: center; gap: var(--s-2); }
+.dm-day-lines > span:has(.dm-thumb) b { min-width: 1.5ch; }
+.dm-after-or li > span:has(.dm-thumb) { display: inline-flex; align-items: center; gap: var(--s-3); }
 .dm-arrive-t { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); margin-top: var(--s-1); padding-top: var(--s-2); border-top: var(--line-hair) solid var(--rule-2); }
 .dm-arrive-t > :first-child { font: var(--strong) var(--t-16) / 1.4 var(--font); color: var(--ink); }
 .dm-arrive-t .ow-money { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); font-stretch: var(--narrow); }
@@ -127,6 +135,8 @@
 .dm-stage .dm-phone-screen :is(.or-book, .or-foot) { display: none; }
 /* a mono label that wraps keeps air between its lines */
 .dm-stage .ow-tag { line-height: 1.45; }
+/* the demo's tags in sentence case, strong, in the text face (BRAND.md, "One family, two widths") */
+.dm-stage :is(.ow-tag, .dm-after-or-k, .dm-rec-src) { font-weight: 600; }
 
 /* Attack, on the sample: the slipping account, its usual rhythm and the days since, and the note to it, on one card */
 .dm-note.dm-acct { width: min(40rem, 100%); }
@@ -404,9 +414,9 @@
 .dm-after-or p { margin: 0; }
 .dm-after-or-k { font: 13px / 1.4 var(--font); font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .dm-after-or ul { list-style: none; margin: 0; padding: 0; display: grid; }
-.dm-after-or li { display: flex; justify-content: space-between; gap: var(--s-4); padding: var(--s-2) 0; border-bottom: var(--line-hair) solid var(--rule-2); font-size: var(--t-16); line-height: 1.4; color: var(--ink); }
+.dm-after-or li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-2) 0; border-bottom: var(--line-hair) solid var(--rule-2); font-size: var(--t-16); line-height: 1.4; color: var(--ink); }
 .dm-after-or-t { display: flex; justify-content: space-between; gap: var(--s-4); font: var(--strong) var(--t-16) / 1.4 var(--font); color: var(--ink); }
-.dm-after-or-go { justify-self: stretch; text-align: center; padding: var(--s-2) var(--s-4); border: var(--line-hair) solid var(--rule-2); border-radius: 999px; font: var(--strong) var(--t-14) / 1.3 var(--font); color: var(--ink-2); }
+.dm-after-or-go { justify-self: stretch; text-align: center; padding: var(--s-2) var(--s-4); border: var(--line-hair) solid var(--rule-2); border-radius: 999px; font: var(--strong) var(--t-14) / 1.3 var(--font); color: #fff; background: var(--blue); border-color: var(--blue); }
 .dm-after-pic .dm-src { margin: 0; }
 .dm-close-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: var(--line-hair) solid var(--rule-2); }
 .dm-close-steps > li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: var(--s-3); align-items: baseline; padding: var(--s-4) 0; border-bottom: var(--line-hair) solid var(--rule); }
@@ -426,7 +436,7 @@
 .dm-pay { display: grid; gap: var(--s-3); justify-items: start; padding: var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
 .dm-pay p { margin: 0; }
 .dm-pay-k { font-size: var(--t-16); color: var(--ink-2); }
-.dm-pay-btn { display: inline-flex; align-items: center; min-height: 56px; padding: 0 var(--s-6); font: var(--strong) var(--t-20) / 1 var(--font); color: var(--paper); background: var(--ink); border-radius: var(--radius); }
+.dm-pay-btn { display: inline-flex; align-items: center; min-height: 56px; padding: 0 var(--s-6); font: var(--strong) var(--t-20) / 1 var(--font); color: #fff; background: var(--blue); border-radius: var(--radius); }
 
 /* the keys, once, on the shared window */
 .dm-hint { position: fixed; z-index: 7; left: 0; right: 0; bottom: var(--s-5); width: max-content; margin: 0 auto; padding: var(--s-2) var(--s-4); font: 12px / 1.6 var(--font); font-variant-numeric: tabular-nums; color: var(--ink-2); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: 999px; white-space: nowrap; }

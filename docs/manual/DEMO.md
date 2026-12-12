@@ -443,6 +443,8 @@ yet. Nothing was charged." Part 8 of `MANUAL.md` has the close's words and its o
 ## 7. Five minutes before
 
 - Demo window on screen 1, full screen (F). Presenter open (P), on your other screen.
+- Any laptop window works: a screen taller than the window is drawn smaller to fit it, so you never scroll on the
+  Meet (from 1280 by 720 up; the opening app keeps its Yes in view down to about 1366 by 768).
 - Their name is on the demo. The presenter's last line says whose accounts are on screen.
 - Every other tab closed, notifications off.
 - As they join: share the demo window only, and ask "Can you see your name on the screen?"

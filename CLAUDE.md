@@ -66,12 +66,13 @@ the ordering page has a blue head, blue buttons and a picture on every item, dra
 name; a hero is who it is for, the headline, the promise and the two buttons; and the hero's phone shows the ordering
 page and can be tried. That evening, "I would rather go by SKUs ... That's a big part of my business": over the phone a
 visitor finds a product they sell, any of every sample's, and sees that sample with it first, every product
-photographed once for the samples with Higgsfield. A client's own page still draws its packs and fetches no image.
+photographed once for the samples with Higgsfield, and the Meet's demo shows the same photos (2026-12-12). A client's own page still draws its packs and fetches no image.
 
 The same day again, of the type: "I would like the typography to be fixed. It's just so Claude looking ... I want it
 to look like a human did it end to end on their own." (`BRAND.md`, "One family, two widths"): every page is set in
 Archivo, narrow and heavy for headlines and at its normal width for everything read; nothing is set in capitals or
-letterspaced, and there is no serif and no mono face. The owner app, the demo and the caller still carry capital tags.
+letterspaced, and there is no serif and no mono face. The owner app and the caller still carry capital tags; the demo's own screens are in sentence case since 2026-12-12, its
+"SAMPLE DATA" stamp aside.
 
 ## Non-negotiables
 

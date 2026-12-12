@@ -48,8 +48,10 @@ keeps the pages and their pieces, and gives them what is ours.
   - **No mono.** A figure is the text face with tabular digits (`font-variant-numeric: tabular-nums`).
   - Chosen on frames of the real home hero over Libre Franklin and Barlow Condensed. Besley (v5's first
     cut, that morning), Newsreader, Inter and Geist Mono are retired from the site. Client emails keep
-    their own stack, and the owner app, the demo and the caller still carry capital tags in their own
-    words: that pass is not done.
+    their own stack, and the owner app and the caller still carry capital tags in their own
+    words: that pass is not done. The demo's own screens were set in sentence case on 2026-12-12 (its tags strong, in the text face),
+    all but the "SAMPLE DATA" stamp the spec names, and its buttons (Next, Pay $1,000 and start, the sample's Repeat
+    last order) are the blue.
 - **The rosette is our engraving.** One pair of ellipses turned round a centre 64 times, as a banknote's
   is cut: the same family as the tree's frame and the seal. It is a mask in the stylesheet (`--rosette`),
   so its colour is a token. It stands behind the stage and at each edge of the band, where the waves
@@ -67,7 +69,8 @@ have never heard of it: the distributor's name on a blue band with the rosette, 
 16px corners, the buttons in the blue with 14px corners, and a picture on every item. The pictures are one family:
 thirteen line drawings on a 32 grid, one 1.6 stroke, round ends, white on a blue tile with 12px corners, each showing
 how an item comes (a jug, a pail, a sack, a box) and chosen from the pack words in its name. They are drawn, never
-photographed, and never in another colour, on a client's own page. The hero's phone is the one exception (Hagen, that
+photographed, and never in another colour, on a client's own page. The hero's phone, and the same samples on the Meet's
+demo (2026-12-12), are the one exception (Hagen, that
 evening: "add some more color and fix the images up. Just use Higgsfield"): its samples' products are photographed, one
 studio shot each on the pale blue, 3/4 view, no text, no logos, no people, made once and kept in `assets/sku/`. Over it
 a visitor finds a product they sell ("Find a product you sell", every sample's products, no trade to pick: "I would

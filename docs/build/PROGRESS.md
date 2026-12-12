@@ -2,6 +2,31 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12: the Meet's demo, ready for Saturday's calls (claude/project-thread-yt0xy7)
+
+Hagen, the night before a day of calls: "everything, especially demo-wise, needs to be absolutely concrete and top of
+industry by Saturday". All twelve screens of hubricon.com/demo were walked as a prospect sees them on a shared laptop,
+and what looked unfinished beside the home page was fixed:
+
+- **The same photos as the home page's phone.** The demo's phone, the order as it lands beside it, the morning's order
+  and the close's last order show each sample product's photo (`assets/sku/`), in every one of the 34 trades. One helper
+  gives a sample's order its photos for both (`lib/hero_phone.js` `withPhotos`); a client's own page still draws packs.
+- **The blue button.** Next, Pay $1,000 and start, and the sample's Repeat last order are Hubricon's blue (BRAND v5),
+  where they were ink.
+- **No capitals on the demo's own screens.** "1 OF 5 · BUILT BY HUBRIS FOR …", "THE MONEY BACK", "LET'S SET IT UP" and
+  the rest now read in sentence case, strong, in the text face. The "SAMPLE DATA" stamp stays as the spec names it.
+- **Nothing to scroll on the Meet.** At 1280 by 720 five screens ran past the window's foot (the money back by 152 px)
+  and the opening app's Yes sat below it. A screen taller than the window is now drawn smaller until it fits, and
+  centred (`fit()` in `assets/demo-app.js`, no smaller than 0.7). Measured at 1280x720, 1366x768, 1280x800, 1440x900,
+  1536x864 and 1920x1080: every screen fits, but the opening app at 1280x720 and 1366x768, which still shows its Yes.
+
+Verified: `npm test` (1,203 pass, 0 fail, two new tests: the photos on three screens, and the fit);
+`node scripts/build-pages.mjs --check`; the twelve screens walked in a browser at the six sizes above, in the food,
+industrial and printing samples, with no script errors.
+
+Not done: `docs/review/demo-*.png` are still the screenshots from before this change (`scripts/demo-still.mjs` needs
+an installed Chrome); the owner app and the caller keep their capital tags.
+
 ## 2026-12-11: the hero's phone by product, with photos (claude/project-thread-yt0xy7)
 
 Hagen: "I don't like how the phone demo really looks right now ... Maybe add some more color and fix the images up. Just use Higgsfield and generate something that makes sense for each one. We also have it separated ... to the type of businesses they are. But that still puts like a cap on us. I would rather go by SKUs."

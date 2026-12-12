@@ -171,7 +171,7 @@ Hagen, 11 December 2026: "I would like the typography to be fixed. It's just so 
 - **One family in two widths.** Every page is set in Archivo. Headlines, the giant words, the wordmark, and a name or a total on a product screen are narrow (84%) and heavy (800). Everything read is at the normal width.
 - **No serif and no mono face.** A figure is the text face with tabular digits.
 - **Nothing in capitals and nothing letterspaced.** A label, a table's head and a tag are short lines in sentence case. On the ordering page (section 11) the tags read "Order for Joe's Diner", "Your last order · Mon 30 Nov", "Your usuals", "Bookings" and "Standing orders"; on the owner's Home, "Waiting for your yes". The tree's banners keep their engraved capitals.
-- **Not done in this pass:** the tags the owner app, the demo, the caller and the Forest write in capitals in their own words, and client emails, which keep their stack.
+- **Not done in this pass:** the tags the owner app, the caller and the Forest write in capitals in their own words, and client emails, which keep their stack. The demo's own screens followed on 2026-12-12, all but its "SAMPLE DATA" stamp (section 14.4).
 
 ## 1. Mission and context
 
