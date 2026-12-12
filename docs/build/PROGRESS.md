@@ -2,6 +2,100 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12: the Meet's demo, ready for Saturday's calls (claude/project-thread-yt0xy7)
+
+Hagen, the night before a day of calls: "everything, especially demo-wise, needs to be absolutely concrete and top of
+industry by Saturday". All twelve screens of hubricon.com/demo were walked as a prospect sees them on a shared laptop,
+and what looked unfinished beside the home page was fixed:
+
+- **The same photos as the home page's phone.** The demo's phone, the order as it lands beside it, the morning's order
+  and the close's last order show each sample product's photo (`assets/sku/`), in every one of the 34 trades. One helper
+  gives a sample's order its photos for both (`lib/hero_phone.js` `withPhotos`); a client's own page still draws packs.
+- **The blue button.** Next, Pay $1,000 and start, and the sample's Repeat last order are Hubricon's blue (BRAND v5),
+  where they were ink.
+- **No capitals on the demo's own screens.** "1 OF 5 · BUILT BY HUBRIS FOR …", "THE MONEY BACK", "LET'S SET IT UP" and
+  the rest now read in sentence case, strong, in the text face. The "SAMPLE DATA" stamp stays as the spec names it.
+- **Nothing to scroll on the Meet.** At 1280 by 720 five screens ran past the window's foot (the money back by 152 px)
+  and the opening app's Yes sat below it. A screen taller than the window is now drawn smaller until it fits, and
+  centred (`fit()` in `assets/demo-app.js`, no smaller than 0.7). Measured at 1280x720, 1366x768, 1280x800, 1440x900,
+  1536x864 and 1920x1080: every screen fits, but the opening app at 1280x720 and 1366x768, which still shows its Yes.
+
+Verified: `npm test` (1,203 pass, 0 fail, two new tests: the photos on three screens, and the fit);
+`node scripts/build-pages.mjs --check`; the twelve screens walked in a browser at the six sizes above, in the food,
+industrial and printing samples, with no script errors.
+
+Not done: `docs/review/demo-*.png` are still the screenshots from before this change (`scripts/demo-still.mjs` needs
+an installed Chrome); the owner app and the caller keep their capital tags.
+
+## 2026-12-11: the hero's phone by product, with photos (claude/project-thread-yt0xy7)
+
+Hagen: "I don't like how the phone demo really looks right now ... Maybe add some more color and fix the images up. Just use Higgsfield and generate something that makes sense for each one. We also have it separated ... to the type of businesses they are. But that still puts like a cap on us. I would rather go by SKUs."
+
+- **Find a product you sell**: the "Your trade" chooser is gone. Over the phone a search box offers every product of every sample (191 across 34 trades); the one picked is drawn first in its sample's last order (`lib/hero_phone.js` `firstIn`: moved up if it was there, else added at its usual count, the total summed again), from `/assets/phone-orders.json`, which `scripts/build-pages.mjs` writes and `--check` holds. It replaces `/assets/phone-trades.json`. The four samples the phone turns through are unchanged.
+- **A photo of every product**: one studio shot each, pale blue, 3/4 view, no text, logos or people, made with Higgsfield (gpt_image_2_6, medium, 1 credit each) and kept at 160 px WebP in `assets/sku/` (about 3 KB each). `lib/order_page.js` draws a photo only where the view brings one, so a client's own page still draws its packs and fetches no image. On the phone the last order's tiles are a size up (56 px).
+- **Changed by judgment, his to reverse**: the home page's "no logos" check allowed no `<img>` at all; it now allows exactly the phone's product photos (`/assets/sku/…webp`) and nothing else.
+
+## 2026-12-11: what it reads, under the hero (claude/project-thread-yt0xy7)
+
+Hagen: "put QuickBooks, Shopify, Amazon FBA, and Xero. Trust markers on our website as well". One band under the home page's hero: "Reads what you already export from" QuickBooks, Xero, Shopify, Amazon FBA, set in our narrow type in the caption grey (`homeWorks` in `scripts/pages-v2.mjs`, section 14.1 item 4b). Marks only where Hagen holds the program that lets a member show one: QuickBooks and Shopify (the same evening: "not the pictures like every other business does"); Amazon's waits for the file its approval came with, Xero's for its app partner program. "Export" because files are what is built; the test fails any logo or "connect", "integration", "partner", "certified" or "official" in the band.
+
+## 2026-12-11: the hero's phone, rated against nine companies that sell to makers, three runs (claude/project-thread-yt0xy7)
+
+Hagen: "go through companies that serve manufacturers and makers and see if they have a UX like phone model on their website ... See if they put it into a box like we did ... rate it 1 to 10. Go through 3 runs". Looked at Pepperi, Choco, Katana, Skynamo, inSitu Sales, B2B Wave, Proton.ai, Fulcrum and Cin7: none fences its trades into the picture (they sit in the menu or a lower section, with "all industries"), phones stand free with cards floating off them, and the strongest let a visitor click around.
+
+- **Run 1, "Your trade"**: the four buttons over the phone are a chooser of all 34 trades, distributors and makers apart; a trade not on the page is fetched once from `/assets/phone-trades.json`, which `scripts/build-pages.mjs` writes and `--check` holds. A closed chooser's other choices are not counted as the page's words.
+- **Run 2, it can be tried**: Repeat last order, Confirm order, "Order placed.", back to the page six seconds later; held still without the script, and the turning stops once a visitor reaches for it.
+- **Run 3, the other side of the tap**: a white card off the phone's lower edge, "In your orders, a moment later", the account, the total and its lines, typed and priced. The suggestion left the hero's phone (the demo keeps it).
+
+Scores (the seven criteria and each run's are in the pull request): 5.4 before, 6.6, 7.4, 7.7.
+
+Verified: `npm test` (1,198 pass, 0 fail); walked the path on the home page at 1440 and 390 with a held trade and fetched ones (Valve and fitting maker, Foundry, Machine and fab shop), no script errors; looked at /offer and /how-it-works.
+
+## 2026-12-11: the type, one family in two widths (claude/project-thread-yt0xy7)
+
+Hagen: "I would like the typography to be fixed. It's just so Claude looking ... I want it to look like a human did it end to end on their own." The set every generated page wears is a display serif over Inter, small capital labels with wide tracking, and a mono face inside figures. The site wore all four.
+
+- **Archivo, everywhere** (`BRAND.md`, "One family, two widths"; `docs/build/SPEC.md` section 0.10): narrow (84%) and heavy (800) for h1, h2, the giant words, the wordmark and a name or total on a product screen; the normal width at 400 for everything read. One font file in place of three.
+- **No capitals and no letterspacing.** 97 rules lost `text-transform: uppercase` and its tracking; `.label` is 14px, strong, in sentence case. The ordering page's tags, the owner's "Waiting for your yes" and /start's tags are written in sentence case.
+- **No mono.** The 116 places that named it are the text face with tabular digits. `--font-mono`, `--track-label` and `--track-mono` are gone; `--track-serif` is `--track-head`.
+- **The home hero**: the headline is larger (up to 68px), the promise is a weight up with no rule beside it, and "For distributors and makers" is 16px.
+- Body copy leads 1.5, not 1.6.
+
+Verified: `npm test` (1,198 pass, 0 fail); `node scripts/demo-still.mjs --names` (every name in all 34 trades still fits beside its picture); looked at the home page, /offer, /how-it-works, the case study, /start, /learn, a course, /verify and /book on desktop, the home page, /offer and /start at 390px, and /demo and the owner app's Home and Activity.
+
+Not done: the owner app, the demo, the caller and the Forest still write their small tags in capitals in their own words (about 200 strings, each held by a test); client emails keep their stack; `og.png` is still v4's. Found and left: on /book, scrolled, the sticky "Your booking" card overlaps the list under the founder's name, as it did before this change.
+
+## 2026-12-11: pictures on the ordering page, heroes in three lines, four trades on the phone (claude/project-thread-yt0xy7)
+
+Hagen on v5: "it's the same thing with add more color ... The issue is what the app looks like itself ... There's no color, no pictures. It's just more to read on the page ... Just name the offer, name what you do, book a demo." And: "if you just do restaurants, then the other people will be left out ... There's makers too ... Serves both people." (`docs/build/SPEC.md` section 0.9.)
+
+- **The ordering page, the real one** (`lib/order_page.js`): a blue head with the distributor's name, the last order on a white card, blue buttons, and a picture on every item, chosen from the pack words in the item's name (`packOf`: thirteen drawings; a box for anything else). A usual shows one plus until something is in the order. No image is fetched and nothing is asked of the client.
+- **Heroes cut** on the home page, /offer and /how-it-works to who it is for, the headline, the promise and the two buttons. The home page's morning keeps three lines; the tree's key is one line. The home page's own words fell from 1,104 to 1,006 (`homeWords`, the samples' data aside).
+- **The hero's phone shows four trades** (food, metals, a chemical maker, a foundry), Henderson's first and drawn without a script, the rest behind buttons over the phone; `/assets/site.js` turns through them, never for a visitor who asks for less motion.
+- **`/assets/order.css`** now holds the ordering page, the phone and the stage, read by /order, the home page, /offer, /how-it-works, /demo, the owner app and the Forest. `/assets/hubricon.css` is 10 KB lighter, so `/start`'s first screen is too.
+
+Verified: `npm test` (1,198 pass, 0 fail); `node scripts/demo-still.mjs --names` (every name in all 34 trades fits two lines beside its picture, and the suggestion and Repeat last order show); looked at, in a browser: the home page, /offer and /how-it-works on a laptop and a phone, each of the four trades on the phone, the ordering page's order, review and done screens at 390px, the demo's ordering screen on a laptop and a phone, and the owner app's ordering card on both. Not verified: the engine tests (no engine change), /order against the live route, and the Forest's demo of the owner app.
+
+Changed by judgment, his to reverse: the buyer page's own-files cap in `lib/order_route.test.mjs` went from 24,000 to 28,000 bytes for the drawings; the demo's phone lets a name take two lines beside its picture, where it kept each to one. Not done: photographs of a client's own products (the catalog comes from invoice lines, which carry none), the owner's morning screen on the home page (still ink on paper), `og.png`.
+
+## 2026-12-11: v5, the blue is ours (claude/project-thread-yt0xy7)
+
+Hagen sent the offer page, /how-it-works and the Record as examples of "Claude slop", pointed at hyros.com and said "design the UI right now. True brand recognition needs to be met now." A look at hyros.com that day showed the site already had Hyros's skeleton (warm paper, thin serif, mono labels, ink button) without the parts that make a brand: a colour used everywhere, and a texture of its own. The wording of the amendment is by best judgment and Hagen's to reverse.
+
+- **The blue is Hubricon's colour.** The one button, a hero's label and headline turn, the stage and the band, as well as money and the leak.
+- **Bond paper.** The ground is cool (#f3f5f9), with cool hairlines.
+- **Besley for headlines,** a Clarendon at weight 500, in place of Newsreader. Labels are Inter capitals, not mono.
+- **The rosette,** a banknote's engraving cut as a mask, behind the stage and at the band's edges in place of the waves.
+- **The stage.** The ordering page on a customer's phone stands on a blue panel on the home page, /offer and /how-it-works.
+- **Every page takes it,** because every page reads the one stylesheet. No page's words or structure changed.
+- **Budget kept.** The stylesheet stays inside /start's byte budget by folding the changes into the rules they replace and shortening comments BRAND.md already holds; the budget was not raised. It has 54 bytes to spare.
+
+Verified: `npm test` passes. Home, /offer and /how-it-works were rendered on desktop and phone and looked at; /start, /book, /learn and the case study on desktop.
+
+Not verified: the owner app's screens and the buyer's ordering page were not looked at one by one. `og.png` is still the v4 drawing.
+
+Next: the "Included" row and the step cards, which still use the outline glyph tiles.
+
 ## 2026-12-09: /how-it-works tells a distributor's story (ui/hiw-path)
 
 A $50M distributor said the site "doesn't even make sense", and /how-it-works, in the nav of every page, still told the referee's story to an A/C shop. It is rebuilt for a wholesale distributor or a maker selling to businesses. The wording is by best judgment on Hagen's 2026-12-09 "do the pages that matter", and his to reverse.

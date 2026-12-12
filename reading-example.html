@@ -12,16 +12,16 @@
 body { background: var(--paper); color: var(--ink); }
 .rd { width: min(36rem, 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: var(--s-5) var(--s-9); font-size: var(--t-20); line-height: 1.5; }
 .rd-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-6); }
-.rd-top .brand { font-family: var(--font-display); font-size: var(--t-24); color: var(--ink); text-decoration: none; }
+.rd-top .brand { font-family: var(--font-display); font-stretch: var(--narrow); font-size: var(--t-24); color: var(--ink); text-decoration: none; }
 .rd-top small { font-size: var(--t-16); color: var(--ink-3); text-align: right; }
-.rd h1 { font-family: var(--font-display); font-size: clamp(1.75rem, 6vw, 2.25rem); line-height: 1.2; margin: var(--s-3) 0 var(--s-3); }
-.rd h2 { font-family: var(--font-mono); font-size: var(--t-14); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); margin: var(--s-8) 0 var(--s-4); }
+.rd h1 { font-family: var(--font-display); font-stretch: var(--narrow); font-size: clamp(1.75rem, 6vw, 2.25rem); line-height: 1.2; margin: var(--s-3) 0 var(--s-3); }
+.rd h2 { font-variant-numeric: tabular-nums; font-size: var(--t-14); color: var(--ink-3); margin: var(--s-8) 0 var(--s-4); }
 .rd p { margin: 0 0 var(--s-3); }
 .rd .sub { color: var(--ink-2); font-size: var(--t-18); }
 .rd-move { border: 2px solid var(--ink); border-radius: var(--radius-l); padding: var(--s-5); background: var(--paper); }
-.rd-move .k { font-family: var(--font-mono); font-size: var(--t-14); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); margin-bottom: var(--s-3); }
+.rd-move .k { font-variant-numeric: tabular-nums; font-size: var(--t-14); color: var(--ink-3); margin-bottom: var(--s-3); }
 .rd-move .what { font-size: var(--t-24); line-height: 1.3; font-weight: var(--strong); }
-.rd-move .worth { font-family: var(--font-display); font-size: clamp(2.75rem, 12vw, 3.25rem); line-height: 1.05; color: var(--blue); margin: var(--s-4) 0 var(--s-1); }
+.rd-move .worth { font-family: var(--font-display); font-stretch: var(--narrow); font-size: clamp(2.75rem, 12vw, 3.25rem); line-height: 1.05; color: var(--blue); margin: var(--s-4) 0 var(--s-1); }
 .rd-move .note { color: var(--ink-3); font-size: var(--t-16); margin-bottom: var(--s-4); }
 .rd-move .do { font-size: var(--t-20); margin-bottom: var(--s-5); }
 .rd-btns { display: grid; gap: var(--s-3); margin-bottom: var(--s-4); }
@@ -43,7 +43,7 @@ body { background: var(--paper); color: var(--ink); }
 .rd .rows .amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rd .rows .r2 { font-size: var(--t-14); color: var(--ink-3); overflow-wrap: anywhere; }
 .rd .rows .mark { color: var(--blue); font-weight: var(--strong); }
-.rd .math { font-family: var(--font-mono); font-size: var(--t-16); overflow-wrap: anywhere; }
+.rd .math { font-variant-numeric: tabular-nums; font-size: var(--t-16); overflow-wrap: anywhere; }
 .rd .rule { color: var(--ink-2); font-size: var(--t-16); }
 .rd .next li { margin-bottom: var(--s-3); }
 .rd .every h3 { font-size: var(--t-18); margin: var(--s-5) 0 var(--s-2); }

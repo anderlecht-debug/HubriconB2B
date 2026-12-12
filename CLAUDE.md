@@ -52,6 +52,28 @@ proven. This replaces "the card is charged when the first $1,000 is proven" abov
 promise is now "If our first 30 days don't make you $1,000, you get your $1,000 back." Real charges
 still wait for Hagen's live switch.
 
+## Amended by the founder, 2026-12-11
+
+Hagen, of the site's look: "True brand recognition needs to be met now." The blue is Hubricon's colour
+(`BRAND.md`, "v5"): money and the leak as before, and now the one button, a hero's label and turn, the
+stage a product screen stands on, and the band. The paper is cool. No red and
+no green, and the honesty rules, do not change.
+
+The same day, of the ordering page on the hero's phone: "There's no color, no pictures. It's just more to read on the
+page", of the site: "Just name the offer, name what you do, book a demo, something just sweet and simple", and of who it
+is for: "There's makers too ... We need to make it evergreen. Serves both people." (`docs/build/SPEC.md` section 0.9):
+the ordering page has a blue head, blue buttons and a picture on every item, drawn from the pack words in the item's own
+name; a hero is who it is for, the headline, the promise and the two buttons; and the hero's phone shows the ordering
+page and can be tried. That evening, "I would rather go by SKUs ... That's a big part of my business": over the phone a
+visitor finds a product they sell, any of every sample's, and sees that sample with it first, every product
+photographed once for the samples with Higgsfield, and the Meet's demo shows the same photos (2026-12-12). A client's own page still draws its packs and fetches no image.
+
+The same day again, of the type: "I would like the typography to be fixed. It's just so Claude looking ... I want it
+to look like a human did it end to end on their own." (`BRAND.md`, "One family, two widths"): every page is set in
+Archivo, narrow and heavy for headlines and at its normal width for everything read; nothing is set in capitals or
+letterspaced, and there is no serif and no mono face. The owner app and the caller still carry capital tags; the demo's own screens are in sentence case since 2026-12-12, its
+"SAMPLE DATA" stamp aside.
+
 ## Non-negotiables
 
 - **Nothing untrue on a client surface.** No result, testimonial, client count, logo or
@@ -78,7 +100,11 @@ still wait for Hagen's live switch.
   $1,000, you get your $1,000 back.", since 2026-12-06, its amounts and days `data/offer.json`'s
   `proven_to_charge_usd`, `money_back_days` and `monthly_fee_usd`), one main button "See my numbers
   →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
-  third-party calendar), "Your morning, once it's built." (Hubris as an engineer deployed inside
+  third-party calendar), and nothing else in the hero but "For distributors and makers" over the
+  headline and the ordering page on a phone, a product the visitor sells found over it and shown first (since 2026-12-11), under it
+  "Reads what you already export from" QuickBooks, Xero, Shopify and Amazon FBA, named in our type, a company's mark beside
+  its name only where Hagen holds the program that lets a member show it (QuickBooks and Shopify since 2026-12-11; Hagen,
+  "Trust markers"; files are what is built, no live connection), "Your morning, once it's built." (Hubris as an engineer deployed inside
   the business, and the morning it leaves, on Henderson's sample), "After you say yes." (three steps,
   the button and the price line, since 2026-12-08), a live sample tree of Henderson
   Supply labelled "An invented example"
@@ -86,7 +112,8 @@ still wait for Hagen's live switch.
   close on the one blue band with the headline, the main button and the price line. No proof that
   does not exist, no unexplained "sealed", "graded", "Record" or "called" above the fold, no form.
   The tests hold all of it.
-- **Colour.** Blue is money and the leak. No red and no green anywhere (the master build plan's
+- **Colour.** Blue is Hubricon's colour: money and the leak, and since 2026-12-11 the button, the stage
+  and the band (`BRAND.md`, "v5"). No red and no green anywhere (the master build plan's
   section 9.2, 2026-12-02, replacing the green and red marks of 2026-11-30): a landed call's ✓
   is blue, a missed call's ✗ is ink, the card-saved tick is ink (`BRAND.md`).
   Every other section lives on the page under its tab: Proof is
@@ -100,7 +127,8 @@ still wait for Hagen's live switch.
   `node scripts/case-study.mjs` (the Amazon listing) and `engine/scripts/store_case_study.py`
   (the store study), then `node scripts/build-pages.mjs`; the test fails a stale page.
 - **One design system.** Every page reads `/assets/hubricon.css`. No page keeps a private
-  palette. Blue is for money and the leak, nothing else.
+  palette. The ordering page, its phone and the stage are `/assets/order.css`, read after it by the
+  pages that draw them. The blue's uses are the ones `BRAND.md` names, nothing else.
 - **Model changes re-run the bench.** Any change to elasticity, pricing, forecast,
   inventory, the ad models or measurement re-runs `engine/bench` on seeds 101/202/303
   and 404/505/606.

@@ -17,6 +17,7 @@ import { TRADES, demoFile } from "/lib/trades.js";
 import { BEATS, answersOf, figuresFor, move, prospectOf, sayFor } from "/lib/demo.js";
 import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
 import { ownerPage } from "/lib/owner_page.js";
+import { withPhotos } from "/lib/hero_phone.js";
 import { breathe, calmNow } from "/lib/motion.js";
 import { forestApi } from "/assets/forest-session.js";
 
@@ -107,7 +108,26 @@ function draw({ quiet = false } = {}) {
   // the ordering page is a picture of what their customers see: nothing on it answers a click, and nothing on it greys
   for (const el of $("#app").querySelectorAll(".dm-phone-screen")) el.inert = true;
   document.title = `${v.sample.business} · Hubricon`;
+  fit();
 }
+// a screen taller than the window is drawn smaller until it fits, as a slide is, so nothing on the Meet waits on a scroll
+// (a 1280 by 720 window held five of the twelve screens past its foot, and the opening app's Yes below it); a phone scrolls
+function fit() {
+  const st = $(".dm-stage");
+  if (!st) return;
+  st.style.zoom = st.style.marginLeft = "";
+  if (innerWidth <= 760) return;
+  let z = 1;
+  for (let i = 0; i < 3; i++) {
+    const over = document.documentElement.scrollHeight / innerHeight;
+    if (over <= 1.005) break;
+    z = Math.max(0.7, Math.floor((z / over) * 100) / 100);
+    st.style.zoom = String(z);
+  }
+  // centred in the window, the room it gave up shared on both sides
+  if (z < 1) st.style.marginLeft = `${Math.max(0, (innerWidth - st.getBoundingClientRect().width) / 2 / z).toFixed(1)}px`;
+}
+document.fonts?.ready.then(() => { if (role() === "stage") fit(); });
 
 function drawPresenter(v, { quiet }) {
   document.body.classList.add("dm-body-strip");
@@ -207,6 +227,8 @@ async function start() {
   const booked = MEET ? await forestApi(`?demo=${encodeURIComponent(MEET)}`) : null;
   const trade = (booked?.status === 200 ? booked.data.demo.trade : null) ?? talk.trade ?? null;
   sample = await fetch(demoFile(trade)).then((r) => r.json());
+  // the sample's products are photographed once (assets/sku/), as on the home page's phone; a client's own page never is
+  if (sample?.demo?.order) sample.demo.order = withPhotos(sample.demo.order, Object.hasOwn(TRADES, trade ?? "") ? trade : "food");
   if (booked?.status === 200) meet = booked.data.demo;
   else if (MEET) {
     meetSay = booked?.status === 401 || booked?.status === 403

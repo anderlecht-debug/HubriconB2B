@@ -262,7 +262,7 @@ test("below the fold: what $1,000 buys and the objections, one line each", () =>
 test("on the house design: the shared stylesheet, and a page style that is layout only", () => {
   assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(page, /<link rel="stylesheet" href="\/assets\/hubricon\.css">/);
-  assert.match(page, /family=Inter:opsz,wght@14\.\.32/);
+  assert.match(page, /family=Archivo:wdth,wght@62\.\.125,100\.\.900/);
   assert.doesNotMatch(style, /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i, "no colour of its own");
   const LAYOUT = new Set(["display", "grid-template-columns", "gap", "align-items", "align-content", "justify-content",
     "padding-block", "padding-top", "padding-bottom", "margin-top", "margin-bottom", "max-width", "position", "top"]);
@@ -971,7 +971,7 @@ test("no file at hand: the sample is Henderson Supply's made-up invoices, the fi
   assert.match(beforePay, /\$\("found-ribbon"\)\.hidden = !sample;/);
   assert.match(read("assets/found.css"), /\.fd-ribbon \{ position: sticky; top: 0;/, "the label stays in view over every figure");
   assert.match(beforePay, /sample \? "to win back, found in the invoices of Henderson Supply, an invented distributor\." : foundM\.under/);
-  assert.match(beforePay, /HENDERSON SUPPLY'S TREE, AN INVENTED EXAMPLE/);
+  assert.match(beforePay, /Henderson Supply's tree, an invented example/);
   assert.match(page, /<p class="fd-sample-note">This is Henderson Supply, an invented distributor\./);
   // and hands over to the visitor's own file: where the export is, the sample to see its layout, a phone's way to the computer
   assert.match(page, /<p class="fd-how">In QuickBooks: the Sales by Customer Detail report\. Elsewhere: the invoice register, as CSV\. <a href="\/samples\/MADE-UP-henderson-invoice-lines\.csv" download>/);

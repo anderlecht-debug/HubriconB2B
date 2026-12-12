@@ -28,9 +28,9 @@ test("nothing of the reader's leaves the browser: one request, for the public he
   assert.match(html, /<script type="module" src="\/assets\/verify\.js"><\/script>/);
 });
 
-test("on the one design system, in the one face: no palette, no monospace, hashes in Inter in eights", () => {
+test("on the one design system, in the one face: no palette, no monospace, hashes in the text face in eights", () => {
   assert.match(html, /href="\/assets\/hubricon\.css"/);
-  assert.match(html, /family=Inter:opsz,wght@14\.\.32/);
+  assert.match(html, /family=Archivo:wdth,wght@62\.\.125,100\.\.900/);
   assert.doesNotMatch(style, /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i, "colours belong in /assets/hubricon.css");
   for (const src of [html, js]) assert.doesNotMatch(src, /monospace|Menlo|Consolas|Courier|SF Mono|<code\b|<pre\b|<kbd\b|<tt\b/i, "one face: no monospace anywhere");
   const rule = style.match(/\.hash \{([^}]*)\}/)[1];

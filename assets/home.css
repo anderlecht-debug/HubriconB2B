@@ -7,8 +7,17 @@
 /* The hero, as the best product pages lay it out: what it is, the promise and the two buttons on the left; the
    thing itself on the right, Henderson Supply's ordering page (an invented example) on a customer's phone. */
 .home-head { display: grid; gap: var(--s-7); align-items: center; }
-@media (min-width: 960px) { .home-head { grid-template-columns: minmax(0, 1fr) 340px; column-gap: var(--s-8); } }
+@media (min-width: 960px) { .home-head { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-8); } }
 /* the bands after the hero sit one even step apart */
+/* What it reads: the names a distributor already exports from, in our narrow type, quiet, under the hero */
+.home-works { padding-block: var(--s-6); border-block: 1px solid var(--rule); }
+.hw-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-7); }
+.hw-k { margin: 0; color: var(--ink-2); font-size: var(--t-16); }
+.hw-list { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-8); margin: 0; padding: 0; list-style: none; }
+.hw-list li { display: flex; align-items: center; gap: var(--s-2); font: var(--display-weight) 1.625rem / 1 var(--font-display); font-stretch: var(--narrow); letter-spacing: var(--track-display); color: var(--ink); }
+.hw-mark { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; }
+@media (max-width: 760px) { .hw-list { gap: var(--s-3) var(--s-6); } .hw-list li { font-size: 1.25rem; } }
+.home-works + .vsec { border-top: 0; }
 .home-morning, .home-after, .home-tree { padding-block: clamp(var(--s-8), 6vw, var(--s-9)); }
 /* the morning: the owner's first screen beside the lines it leaves; on a phone the screen comes first */
 .home-morning .vhead { margin-bottom: var(--s-7); }
@@ -24,7 +33,7 @@
 }
 .hm-today { display: grid; gap: var(--s-3); margin: 0; }
 .hm-screen { overflow: hidden; background: var(--paper); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius-l); box-shadow: var(--shadow-lift); }
-.hm-bar { display: flex; align-items: center; gap: 6px; margin: 0; padding: var(--s-2) var(--s-4); background: var(--paper-2); border-bottom: var(--line-hair) solid var(--rule); font: 500 var(--t-12) / 1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.hm-bar { display: flex; align-items: center; gap: 6px; margin: 0; padding: var(--s-2) var(--s-4); background: var(--paper-2); border-bottom: var(--line-hair) solid var(--rule); font: 500 var(--t-12) / 1 var(--font); font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .hm-bar span:last-child { margin-left: var(--s-3); }
 .hm-dot { width: 9px; height: 9px; border-radius: 50%; border: var(--line-hair) solid var(--rule-2); }
 .hm-app { display: grid; gap: var(--s-3); padding: var(--s-5); }
@@ -41,37 +50,20 @@
 .ha-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-3) var(--s-5); margin: var(--s-7) 0 0; }
 .ha-cta .cta-note { max-width: 46ch; font-size: var(--t-16); color: var(--ink-2); }
 .home-copy { min-width: 0; }
-.home-head h1 { margin: 0; font-size: clamp(2.5rem, 1.5rem + 3.2vw, 4.25rem); line-height: 1.03; letter-spacing: -0.022em; text-wrap: balance; }
-/* the promise reads as the term it is: in ink, beside a rule */
-.home-head .lede { margin: var(--s-5) 0 0; max-width: 34ch; padding-left: var(--s-4); border-left: 3px solid var(--ink);
-  font-size: var(--t-20); line-height: 1.45; color: var(--ink); }
+/* who it is for, over the headline, in the blue */
+.home-copy .label { display: block; margin-bottom: var(--s-4); font-size: var(--t-16); font-weight: 700; color: var(--blue); }
+.home-head h1 { margin: 0; font-size: clamp(2.5rem, 1.2rem + 3.4vw, 4.25rem); line-height: 1; letter-spacing: var(--track-head); text-wrap: balance; }
+/* the promise reads as the term it is: in ink, a weight up from the page's copy */
+.home-head .lede { margin: var(--s-5) 0 0; max-width: 30ch; font-size: 1.375rem; font-weight: 500; line-height: 1.35; color: var(--ink); }
 .home-cta { margin-top: var(--s-6); align-items: stretch; }
 /* the quieter button stands as tall as the main one */
 .home-cta .btn-ghost { min-height: 60px; padding: 0 var(--s-6); font-size: var(--t-18); }
-.home-what { margin: var(--s-4) 0 0; max-width: 48ch; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
-.home-what b { color: var(--ink); }
-.home-who { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-6) 0 0; font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
-.home-who b { color: var(--ink); }
-.home-who a { color: var(--ink-2); text-underline-offset: 3px; }
-.home-face { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--paper);
-  font: var(--display-weight) var(--t-16) / 1 var(--font-display); letter-spacing: 0.02em; }
-
-.home-phone { justify-self: center; gap: var(--s-3); }
-.home-phone .dm-phone-body { width: 340px; }
-.home-phone .or-foot { display: none; }
-.home-phone .or-tag { letter-spacing: 0.06em; }
-.home-phone .or-when { font-size: var(--t-16); }
-/* the top of the page, whole: the last order, its total, Repeat last order and the one suggestion; the screen ends there */
-.home-phone .dm-phone-screen { height: auto; }
-.home-phone .or-usuals, .home-phone .or-book { display: none; }
 /* after the tree, the button that draws their own */
 .ht-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); margin: var(--s-6) 0 0; font-size: var(--t-16); color: var(--ink-2); }
 /* the band's price line reads in full on the blue */
 .fb-close .cta-note { font-size: var(--t-16); color: var(--paper); }
 /* the sample tree carries Henderson's name and its accounts; the house motto at its foot is left off here */
 .ht-svg .tp-motto { display: none; }
-.home-phone figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-2); max-width: 320px;
-  font: var(--regular) var(--t-14) / 1.45 var(--font); color: var(--ink-3); }
 
 @media (max-width: 640px) {
   .home-head { gap: var(--s-6); }
@@ -79,8 +71,6 @@
   .home-cta { flex-direction: column; }
   .home-cta .btn, .home-cta .btn-ghost { width: 100%; }
   /* the mock is a picture: on a phone it is drawn smaller, so the page and its one suggestion fit a screen */
-  .home-phone .dm-phone-body { width: 320px; padding: 10px; border-radius: 42px; zoom: 0.8; }
-  .home-phone .dm-phone-screen { border-radius: 32px; }
   /* the stops sit over the tree as four chips, and only the chosen one's line shows, so a tap changes what is on screen */
   .ht { display: flex; flex-direction: column; }
   .ht-stops { order: -1; grid-template-columns: 1fr 1fr; gap: var(--s-2); }

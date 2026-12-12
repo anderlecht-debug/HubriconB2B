@@ -1,0 +1,151 @@
+/* ============================================================================
+   The ordering page Hubricon builds (/order, docs/build/SPEC.md section 11), the
+   phone it is shown in, and the blue stage that phone stands on. Read after
+   /assets/hubricon.css by every page that draws it: /order, the home page, /offer,
+   /how-it-works, /demo, the owner app and the Forest. Every colour, size and
+   weight is a token of that sheet: no private palette.
+   ============================================================================ */
+
+/* The phone frame the owner app's ordering-page preview and the demo share; the demo's own screens are in /assets/demo.css */
+/* Foundation: the ordering page in a phone */
+.dm-phone { display: grid; justify-items: center; gap: var(--s-4); margin: 0; }
+.dm-phone-body { width: 340px; padding: 12px; background: var(--ink); border-radius: 48px; box-sizing: border-box; }
+.dm-phone-screen { position: relative; height: min(640px, 66vh); overflow: hidden; background: var(--paper); border-radius: 36px; transform: translateZ(0); }
+.dm-phone-screen .or-bar { position: absolute; }
+.dm-phone-screen .or-biz { font-size: 1.5rem; }
+.dm-phone figcaption { max-width: 34rem; text-align: center; font: var(--display-weight) var(--t-18) / 1.45 var(--font-display); font-stretch: var(--narrow); color: var(--ink); }
+@media (max-width: 760px) { .dm-phone-body { width: 300px; } }
+
+/* The buyer ordering page (/order, SPEC section 11; its look the founder's of 2026-12-11): one column on a phone,
+   the distributor's name on the blue, a picture on every item, the reorder on the first screen, tap targets of
+   44px and more. Built by lib/order_page.js. No menu; the seal mark small at the foot. */
+.or-body { background: var(--paper); color: var(--ink); font-family: var(--font); margin: 0; }
+.or { max-width: 480px; margin: 0 auto; padding: 0 var(--s-4) var(--s-5); }
+.or-loading { padding-top: var(--s-8); color: var(--ink-3); text-align: center; }
+.or-head { position: relative; isolation: isolate; overflow: hidden; min-height: 96px; margin-inline: calc(-1 * var(--s-4)); padding: var(--s-5) var(--s-4) var(--s-8); background: var(--blue); color: var(--paper-3); }
+.or-head::after { content: ""; position: absolute; z-index: -1; right: -72px; top: -56px; width: 240px; aspect-ratio: 1; background: var(--paper-3); opacity: 0.22; -webkit-mask: var(--rosette) center / contain no-repeat; }
+.or-head + .or-main { margin-top: calc(-1 * var(--s-7)); position: relative; }
+.or-biz { font: var(--display-weight) 1.75rem / 1.1 var(--font-display); font-stretch: var(--narrow); letter-spacing: var(--track-head); margin: 0; color: inherit; }
+.or-for, .or-tag { font: var(--strong) 0.8125rem / 1.5 var(--font); color: var(--ink-3); margin: var(--s-2) 0 0; }
+.or-head .or-for { color: var(--on-blue); }
+.or-number { font: var(--t-12) var(--font); font-variant-numeric: tabular-nums; color: var(--ink-3); margin: var(--s-2) 0 0; }
+.or-pic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--blue); color: var(--paper-3); }
+.or-photo { overflow: hidden; background: var(--blue-wash); }
+.or-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.or-pic svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.or-main { display: flex; flex-direction: column; gap: var(--s-4); }
+.or-repeat, .or-review { background: var(--paper-3); border-radius: var(--radius-l); box-shadow: var(--shadow-soft); padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); }
+.or-repeat .or-tag, .or-review .or-tag { margin: 0; }
+.or-lines { list-style: none; margin: 0; padding: 0; }
+.or-lines li { display: flex; align-items: center; gap: var(--s-3); padding: 5px 0; font-size: var(--t-16); line-height: 1.25; }
+.or-lines li > .or-pic + span, .or-suggest-t { flex: 1; min-width: 0; }
+.or-q { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: var(--strong); }
+.or-more { align-self: flex-start; background: none; border: 0; padding: 0 0 0 56px; min-height: 44px; font: inherit; color: var(--blue); font-weight: var(--strong); cursor: pointer; }
+.or-total { font: var(--display-weight) 2rem / 1.1 var(--font-display); font-stretch: var(--narrow); letter-spacing: var(--track-head); margin: var(--s-2) 0 0; font-variant-numeric: tabular-nums; }
+.or-when { margin: 0; color: var(--ink-2); }
+.or-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: var(--s-2); border: 0; border-radius: 14px;
+  background: var(--blue); color: var(--paper-3); font: inherit; font-size: var(--t-18); font-weight: var(--strong); cursor: pointer; text-decoration: none; }
+.or-go[disabled] { opacity: 0.6; cursor: default; }
+.or-back { min-height: 44px; background: none; border: 0; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+.or-suggest { background: var(--paper-3); border-radius: var(--radius-l); padding: var(--s-3); margin: 0; display: flex; align-items: center; gap: var(--s-3); font-size: var(--t-14); line-height: 1.35; }
+.or-suggest-p { display: block; color: var(--ink); font-weight: var(--strong); }
+.or-add { margin-left: auto; min-height: 44px; min-width: 64px; border: 0; border-radius: 22px; background: var(--blue-wash); color: var(--blue); font: inherit; font-weight: var(--strong); cursor: pointer; }
+.or-added { margin-left: auto; font-variant-numeric: tabular-nums; font-size: var(--t-12); color: var(--ink-3); }
+.or-usuals h2 { margin: var(--s-3) 0 var(--s-2); }
+.or-search { width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 14px; font: inherit; margin-bottom: var(--s-2); }
+.or-list { list-style: none; margin: 0; padding: 0; }
+.or-usual { min-height: 64px; display: flex; align-items: center; gap: var(--s-3); border-bottom: 1px solid var(--rule); }
+.or-u-name { display: flex; flex-direction: column; gap: 2px; line-height: 1.25; }
+.or-u-price { font-size: var(--t-14); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.or-step { margin-left: auto; display: flex; align-items: center; gap: var(--s-1); }
+.or-pm { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--blue-wash); font-size: var(--t-24); line-height: 1; color: var(--blue); cursor: pointer; }
+.or-plus { background: var(--blue); color: var(--paper-3); }
+.or-n { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; font-weight: var(--strong); }
+.or-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom)); background: var(--paper-3); border-top: 1px solid var(--rule-2); }
+.or-bar-go { min-height: 48px; padding: 0 var(--s-5); border: 0; border-radius: 14px; background: var(--blue); color: var(--paper-3); font: inherit; font-weight: var(--strong); cursor: pointer; }
+.has-bar .or { padding-bottom: 96px; }
+.or-note { display: flex; flex-direction: column; gap: var(--s-1); margin-top: var(--s-2); font-size: var(--t-14); color: var(--ink-3); }
+.or-note textarea { font: inherit; font-size: var(--t-16); color: var(--ink); border: 1px solid var(--rule-2); border-radius: 14px; padding: var(--s-2) var(--s-3); resize: vertical; }
+.or-asks { border-left: var(--line-step) solid var(--ink); padding-left: var(--s-3); margin-top: var(--s-2); }
+.or-asks p { margin: 0 0 var(--s-2); font-weight: var(--strong); }
+.or-ask-do { display: flex; flex-direction: column; gap: var(--s-1); }
+.or-say { margin: 0; color: var(--ink-2); }
+.or-done { align-items: center; text-align: center; padding-top: var(--s-8); }
+.or-tick { font-size: 96px; line-height: 1; margin: 0; color: var(--ink); }
+.or-done-h { font-family: var(--font-display); font-stretch: var(--narrow); font-weight: var(--display-weight); font-size: var(--t-display-s); letter-spacing: var(--track-head); margin: 0; }
+.or-done-when { font-size: var(--t-20); margin: 0; }
+.or-change { color: var(--ink-2); margin: var(--s-4) 0 0; }
+.or-change a { color: var(--ink); }
+.or-call { max-width: 320px; }
+.or-foot { display: flex; justify-content: center; padding-top: var(--s-7); }
+.or-seal { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; font-size: var(--t-12); color: var(--ink-4); }
+.or-seal svg { width: 16px; height: 16px; }
+/* Booking a time (task 15a): quiet, under the usuals, behind a hairline; outlined buttons, never the solid
+   ink of the order's own, so the reorder stays the one thing that stands out. */
+.or-book { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+.or-book .or-tag { margin: 0; }
+.or-bk-sub { margin: 0; font-size: var(--t-14); color: var(--ink-3); }
+.or-booked li { font-size: var(--t-14); }
+.or-bk-open, .or-bk-go { min-height: 48px; width: 100%; border: 1px solid var(--ink); border-radius: 14px; background: var(--paper-3); color: var(--ink);
+  font: inherit; font-weight: var(--strong); cursor: pointer; }
+.or-bk-go[disabled] { border-color: var(--rule-2); color: var(--ink-4); cursor: default; }
+.or-bk-types { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.or-bk-type { min-height: 44px; padding: 0 var(--s-4); border: 1px solid var(--rule-2); border-radius: 14px; background: var(--paper-3); color: var(--ink); font: inherit; cursor: pointer; }
+.or-bk-type[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: var(--strong); }
+.or-bk-field { display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--t-14); color: var(--ink-3); }
+.or-bk-field select { min-height: 48px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 14px; background: var(--paper-3); color: var(--ink); font: inherit; font-size: var(--t-16); }
+.or-bk-field select[disabled] { color: var(--ink-4); }
+.or-bk-done { display: flex; flex-direction: column; gap: var(--s-1); }
+.or-bk-done .or-change { margin: 0; }
+.or-bk-h { font-family: var(--font-display); font-stretch: var(--narrow); font-weight: var(--display-weight); font-size: var(--t-24); letter-spacing: var(--track-head); margin: 0; }
+
+/* Standing orders and the email on the buyer's page (task 15b): the booking section's quiet look, ink and paper only. */
+.or-st { display: flex; flex-direction: column; gap: var(--s-2); padding-bottom: var(--s-3); }
+.or-st + .or-st { border-top: 1px solid var(--rule); padding-top: var(--s-3); }
+.or-note input { min-height: 48px; font: inherit; font-size: var(--t-16); color: var(--ink); border: 1px solid var(--rule-2); border-radius: 14px; padding: 0 var(--s-3); background: var(--paper-3); }
+.or-done .or-bk-open { max-width: 360px; }
+.or-done .or-book { width: 100%; max-width: 360px; text-align: left; }
+
+/* The stage (v5): the blue the phone stands on, the rosette behind it */
+.home-phone { position: relative; isolation: isolate; overflow: hidden; justify-self: center; gap: var(--s-4); margin: 0; padding: var(--s-5) var(--s-7); border-radius: 22px; background: var(--blue); }
+.home-phone .dm-phone-body { width: 340px; zoom: 0.92; }
+.home-phone .or-suggest { display: none; }  /* the hero shows the order and where it lands; the demo keeps the suggestion */
+.home-phone .or-repeat .or-pic { width: 56px; height: 56px; border-radius: 14px; }  /* its photos, a size up where there is room */
+/* the top of the page, whole: the last order, its total, Repeat last order and the one suggestion; the screen ends there */
+.home-phone .dm-phone-screen { height: auto; }
+.home-phone :is(.or-foot, .or-usuals, .or-book) { display: none; }
+.home-phone::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 45%; width: 152%; aspect-ratio: 1; transform: translate(-50%, -50%); background: var(--paper-3); opacity: 0.34; -webkit-mask: var(--rosette) center / contain no-repeat; }
+.home-phone .dm-phone-body { box-shadow: var(--shadow-float); }
+.dm-phone.home-phone figcaption { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); max-width: 340px; font: var(--t-14) / 1.45 var(--font); }
+.dm-phone.home-phone figcaption, .home-phone figcaption .label { color: var(--paper-3); }
+.home-phone figcaption .label-box { border-color: var(--on-blue-rule); }
+@media (max-width: 560px) { .home-phone { padding: var(--s-5) var(--s-4); border-radius: 18px; } .home-phone .dm-phone-body { padding: 10px; border-radius: 42px; zoom: 0.84; } .home-phone .dm-phone-screen { border-radius: 32px; } }
+/* The phone turns through its trades (scripts/pages-v2.mjs homePhone, /assets/site.js): every sample's page in the one
+   window, the one that is on showing; Henderson's is on in the HTML, so the window is never blank. */
+.home-phone .dm-phone-screen { display: grid; }
+.home-phone .or { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0s 0.35s; }
+.home-phone .or.is-on { opacity: 1; visibility: visible; transition-delay: 0s; }
+/* the chooser over the phone: a product the visitor sells, any of every sample's, and the page shows it first */
+.hp-pick { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); width: 100%; max-width: 320px; color: var(--paper-3); font: var(--strong) var(--t-16) / 1.2 var(--font); }
+.hp-pick input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 var(--s-4) 0 42px; border: 0; border-radius: 22px; color: var(--ink); font: var(--t-16) / 1 var(--font);
+  background: var(--paper-3) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230b5fff' stroke-width='2' stroke-linecap='round'><circle cx='7' cy='7' r='4.5'/><path d='m10.5 10.5 3.5 3.5'/></svg>") no-repeat 16px center / 16px; }
+.hp-pick input::placeholder { color: var(--ink-2); }
+.hp-pick input::-webkit-search-cancel-button { display: none; }
+.hp-pick input:focus-visible { outline: 2px solid var(--paper-3); outline-offset: 3px; }
+/* the phone can be tried (assets/site.js): its cue shows only once the script is there to answer the tap */
+.home-phone .hp-try { display: none; font-weight: var(--strong); }
+.home-phone.is-live .hp-try { display: block; }
+.home-phone.is-live .or-go[data-repeat], .home-phone.is-live .or-go[data-confirm] { cursor: pointer; }
+.home-phone .or-review .or-back, .home-phone .or-done { text-align: center; }
+/* the order as it lands on the owner's side, off the phone's lower edge */
+.hp-in { position: relative; z-index: 1; justify-self: end; width: 272px; margin: -64px -28px 0 0; padding: var(--s-3) var(--s-4); border-radius: var(--radius-l); background: var(--paper-3); box-shadow: var(--shadow-float); color: var(--ink); text-align: left; }
+.hp-in p { margin: 0; }
+.hp-in-k { font-size: var(--t-12); color: var(--ink-2); }
+.hp-in-h { display: flex; justify-content: space-between; gap: var(--s-3); margin-top: 2px !important; font-weight: var(--strong); font-size: var(--t-16); }
+.hp-in-h b { color: var(--blue); }
+.hp-in-n { font-size: var(--t-14); color: var(--ink-2); }
+.hp-in.is-new { animation: hp-in 0.6s ease; }
+@keyframes hp-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 560px) { .hp-in { justify-self: center; width: 280px; margin: -56px 0 0; } }
+@media (prefers-reduced-motion: reduce) { .hp-in.is-new { animation: none; } }

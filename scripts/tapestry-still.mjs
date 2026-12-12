@@ -46,7 +46,7 @@ const HEAD = 44;
 function page(tree, v) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The Tapestry · ${v.name}</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
 <link rel="stylesheet" href="${css}">
 <style>body{margin:0;background:var(--paper);width:${v.width}px} .tp-head{height:${HEAD}px;display:flex;align-items:center;justify-content:space-between;padding:0 ${v.phone ? 10 : 18}px}
 ${v.phone ? ".tp-head .fig-k,.tp-head .label{font-size:9px;letter-spacing:.06em;white-space:nowrap}.tp-head .label{padding:3px 6px}.tp-head .fig-k::before{display:none}" : ""}
