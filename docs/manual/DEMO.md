@@ -395,7 +395,7 @@ you $1,000, you don't pay for. Leave any time, and take everything with you."*
 
 "Welcome, Trinity Produce Co.", "Your ordering page is ready the first time you sign in.", then a box with what
 they said a good account is worth over the button to press on the link
-you texted, and the terms under it in three short lines: $1,000 today, which starts it and pays for the first month;
+you sent ("On the link I just sent you:"), and the terms under it in three short lines: $1,000 today, which starts it and pays for the first month;
 every month after, $1,000 only for a month that's made them $1,000, and we keep working either way; cancel online, any
 time. Beside it, "WHAT HAPPENS AFTER YOU PRESS": "Only your invoices are needed. We
 do it together, on this call.", then two numbered steps: your invoices, on this call; and your ordering pages, one for every
@@ -403,7 +403,18 @@ customer, with a picture of one (the sample's own last order, labelled "An inven
 and the rules come up in setup itself, not here.
 Say: *"Let's
 set it up now. It takes about two minutes, on this call. Your first $1,000 today starts it, and after that you only pay
-in a month we've made you $1,000."* Then walk them through section 5.
+in a month we've made you $1,000."* Then press **Copy the pay link** in your presenter, paste it in the Meet chat, and
+walk them through section 5.
+
+**The pay link.** Your presenter keeps a box, "PAY LINK · FOR THE MEET CHAT", on every screen, set off with a blue rule
+on the close: the link in full (`hubricon.com/pay?for=Trinity%20Produce%20Co.&first=Rosa&city=Plano`, from who you typed
+or booked) and **Copy the pay link**. One tap on it opens Stripe's card page for the first $1,000, with nothing extra
+to fill in but the card and their email (add `&email=them@their.co` to the link and that's filled in too). Stripe
+gets who it's for: the business, their first name and city ride on the payment, and once it's paid the customer in
+Stripe is named for the business ("Rosa at Trinity Produce Co., Plano (from the call)"), not only the cardholder.
+Paid, they land on /start, and setup opens in the owner app on that same screen. Opening the link charges nothing; an
+unpaid card page expires by itself. While TEST_MODE is on, the card page is Stripe's test page (card 4242 4242 4242
+4242), so no real card is charged until you turn it off (api/pay.js, lib/checkout_routes.js `handlePayLink`).
 
 ---
 
