@@ -111,5 +111,24 @@
     "2026-12-01",
     "2026-12-02",
     "2026-12-03"
-  ]
+  ],
+  "stock": {
+    "count_day": "2026-11-02",
+    "running_low": {
+      "product": "FRY35",
+      "supplier": "LONE STAR OILS",
+      "on_hand": 90,
+      "days_on_hand": 4,
+      "min_order": 20,
+      "case_pack": 2
+    },
+    "lead_time": {
+      "supplier": "LONE STAR OILS",
+      "quoted_days": 5,
+      "measured_days": 10.5,
+      "orders": 12
+    },
+    "purchase_order_lines": 1384,
+    "counted_products": 18
+  }
 }

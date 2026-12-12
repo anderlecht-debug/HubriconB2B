@@ -40,7 +40,7 @@ One consequence matters for speed. A full Python engine run has been timed at ab
 ### 0.3 How this repo ships
 
 - Once per clone: `npm ci`, then `npm run hooks`.
-- Tests: `npm test` (Node, under a second; give it no folders), `npm run test:engine` (about two minutes), `npm run check` for both. A test that reads the clock pins its day.
+- Tests: `npm run t` while you work (only the tests that read what changed), `npm test` (Node, about 40 s; give it no folders), `npm run test:engine` (about 50 s on four cores), `npm run check` for both. A test that reads the clock pins its day.
 - Work on a branch. One change per pull request, small enough to read in one sitting. Fix any document the change makes untrue in the same pull request.
 - Every commit body carries a moat line: `Moat: tech`, `network`, `scale`, `brand`, or `none (why)`.
 - CI runs on every pull request. Red means not ready. Fix the stale side; never weaken the check.

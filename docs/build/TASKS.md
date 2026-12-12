@@ -536,3 +536,17 @@ to a branch off screen and back. Every animation is a class and CSS variables on
 is the still frame exactly (checked in the browser); with less motion nothing plays and the line still shows.
 Tests: lib/tree_events.test.mjs. Frames: docs/review/motion-order-1 to -5, motion-slip-*, motion-lost-*,
 motion-wonback-*, motion-takeover-* and motion-acted-1 to -3, from `node scripts/owner-still.mjs --motion`.
+
+## 17. Stock, steps 1 to 3 (added 2026-12-11)
+Status: passing
+Spec: docs/build/STOCK.md
+Branch: claude/project-thread-zao7dj
+Checks:
+- [x] What each product sells, its biggest buyers and its trend, from the invoices alone (lib/stock.test.mjs)
+- [x] On hand from one count plus the bills less the invoices since; a product never counted has no reading
+- [x] Lead time measured from purchase orders, the quote said beside it, the quote used under 3 orders
+- [x] Henderson's planted product is the one running low; its draft order goes up to the level, the case pack and the minimum
+- [x] A running-low line is never sealed or billed
+- [x] The connector's `stock` tool answers for its own key only; a stock count and purchase orders are told apart in Settings' file drop
+- [x] npm test is green
+Notes: 17a (lib/stock.js, the connector's stock tool, the two file kinds) built 2026-12-11. 17b, the stock card on Today (lib/owner_stock.js, stockCard), built 2026-12-11; stills docs/review/owner-desktop-stock.png and owner-phone-stock.png. Migration 20261211000001_stock_inputs.sql is not applied (HAGEN.md).

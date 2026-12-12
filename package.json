@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
-    "test:engine": "cd engine && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest -q",
+    "test": "node --test --import ./scripts/fast/no-network.mjs",
+    "test:engine": "cd engine && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest -q -n auto --dist worksteal",
     "check": "npm test && npm run test:engine",
     "hooks": "git config core.hooksPath .githooks",
     "stripe:setup": "node --env-file-if-exists=.env scripts/stripe-setup.mjs",
@@ -12,7 +12,9 @@
     "new-client": "node --env-file-if-exists=.env scripts/new-client.mjs",
     "invite-user": "node --env-file-if-exists=.env scripts/invite-user.mjs",
     "mcp-key": "node --env-file-if-exists=.env scripts/mcp-key.mjs",
-    "mcp-proposals": "node --env-file-if-exists=.env scripts/mcp-proposals.mjs"
+    "mcp-proposals": "node --env-file-if-exists=.env scripts/mcp-proposals.mjs",
+    "t": "node scripts/fast/t.mjs",
+    "hunt": "node scripts/hunt/hunt.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

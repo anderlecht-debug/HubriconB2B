@@ -17,6 +17,7 @@
 //                                           slipping, lost and won back, a tool taken over, and Hubris acting
 //                                           (motion-order-*, -slip-*, -lost-*, -wonback-*, -takeover-*, -acted-*.png)
 // Every still above is a page with no script, so nothing on it moves: the pulse rests off its path, as drawn.
+import { importPurchaseOrders, importStockSheet } from "../lib/stock.js";
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -60,6 +61,8 @@ export async function sampleOf(P = FOOD) {
     invoices: { name: `${P.prefix}invoice-lines.csv`, rows: importInvoices(files[`${P.prefix}invoice-lines.csv`]).rows, at },
     bills: { name: `${P.prefix}supplier-bills.csv`, rows: importBills(files[`${P.prefix}supplier-bills.csv`]).rows, at },
     statement: { name: `${P.prefix}bank-statement.csv`, rows: readStatement(files[`${P.prefix}bank-statement.csv`]).rows, at },
+    stock_count: { name: `${P.prefix}stock-count.csv`, rows: importStockSheet(files[`${P.prefix}stock-count.csv`]).rows, at },
+    purchase_orders: { name: `${P.prefix}purchase-orders.csv`, rows: importPurchaseOrders(files[`${P.prefix}purchase-orders.csv`]).rows, at },
   } } });
   await handleArrival({ store, clientId: "h", kind: "file", now: T0 });
   const owner = { name: P.owner };

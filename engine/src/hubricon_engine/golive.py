@@ -66,6 +66,9 @@ MONEY_BACK_DAYS = 30
 MONEY_BACK_LAST_DAY = 75
 # A call in one of these states is graded or will never be (lib/agent.js DONE).
 CALL_DONE = ("landed", "missed", "stopped")
+# An engine move (directive) in one of these states went out and is graded later; a draft, declined, closed or
+# lapsed one never is (supabase/migrations directives_status_check).
+DIRECTIVE_OUT = ("issued", "approved", "done")
 # The note on an order Hubris typed from a buyer's message (lib/defense.js TYPED_NOTE): the owner still took
 # that order, so it saves no order entry and credits no hours.
 TYPED_NOTE = "Typed by Hubris from a message"
@@ -183,9 +186,16 @@ def proven_total(db, client: dict) -> dict:
     total, crossed, did = 0.0, None, None
     for when, usd, i in graded:
         total += usd
-        if crossed is None and total >= PROVEN_TO_CHARGE_USD:
+        if crossed is None and reached(total):
             crossed, did = when, i
     return {"usd": round(total, 2), "crossed_at": crossed, "directive_id": did}
+
+
+def reached(total_usd: float) -> bool:
+    """Has a running total of proven dollars reached PROVEN_TO_CHARGE_USD? Compared in whole cents, the unit
+    every credit is graded in: added as floats, $180.26 + $400.59 + $419.15 is 999.9999999999999, and a
+    month proven at exactly $1,000.00 was refunded as "short of $1,000" (test_money_back_counterexamples.py)."""
+    return round(total_usd * 100) >= round(PROVEN_TO_CHARGE_USD * 100)
 
 
 def _no(status: str, detail: str, **extra) -> dict:
@@ -246,8 +256,9 @@ def month_one_proof(db, client: dict, month: dict) -> dict:
     counts them), and the hours saved by the orders buyers placed on the
     ordering page in those days (hours_saved). A call counts by the day it was made (issued_at). Returns
     {usd, crossed_at, directive_id, pending}: crossed_at and directive_id as
-    proven_total's, and pending the number of the window's Hubris calls not yet
-    graded (any state but CALL_DONE). A read that fails raises, so "could not
+    proven_total's, and pending the number of the window's moves not yet graded:
+    Hubris's calls in any state but CALL_DONE, and directives in DIRECTIVE_OUT
+    with no measurement. A read that fails raises, so "could not
     look" is never taken for "nothing proven"."""
     start, ends = month["paid_at"], month_one_ends(month)
 
@@ -262,7 +273,11 @@ def month_one_proof(db, client: dict, month: dict) -> dict:
         if not made_in_window(r.get("issued_at"), r.get("created_at")):
             continue
         when, usd = lifecycle.ts(r.get("measured_at")), r.get("measured_impact_usd")
-        if when is None or usd is None or r.get("attribution") == "unmeasurable":
+        if r.get("attribution") == "unmeasurable":
+            continue
+        if when is None or usd is None:
+            # out and not graded yet: it holds the refund like one of Hubris's calls ("once they are graded")
+            pending += r.get("status") in DIRECTIVE_OUT
             continue
         if float(usd) > 0:
             graded.append((when, float(usd), str(r["id"])))
@@ -285,7 +300,7 @@ def month_one_proof(db, client: dict, month: dict) -> dict:
     total, crossed, did = 0.0, None, None
     for when, usd, i in graded:
         total += usd
-        if crossed is None and total >= PROVEN_TO_CHARGE_USD:
+        if crossed is None and reached(total):
             crossed, did = when, i
     return {"usd": round(total, 2), "crossed_at": crossed, "directive_id": did, "pending": pending}
 

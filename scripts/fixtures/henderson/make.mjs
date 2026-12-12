@@ -267,6 +267,40 @@ export function build(P = FOOD) {
   const billCsv = csv(["Bill No", "Bill Date", "Supplier", "Product Code", "Product", "Qty", "Unit Cost", "Amount"],
     bills.map((b) => [b.no, b.date, b.sup, b.code, b.credit ? "Volume rebate, 2nd quarter 2026" : productName(b.code), b.qty, usd(b.unit), usd(b.qty * b.unit)]));
 
+  // ------------------------------------------- the purchase orders and the stock count --
+  // (docs/build/STOCK.md) Every bill is a purchase order received that day, ordered its supplier's lead time
+  // before. The cross-sell product's supplier quotes 5 days and takes about 10. A stock count on COUNT_DAY,
+  // sized so that on the fixed day every product has three to five weeks on hand, except the cross-sell
+  // product: about four days, so it runs out before an order placed today can arrive. Drawn from a separate
+  // seed, so every file above stays byte for byte what it was.
+  const rs = rng(P.seed ^ 0x5707c);
+  const COUNT_DAY = "2026-11-02";
+  const crossSup = productOf(CROSS)[3];
+  const suppliers = [...new Set(PRODUCTS.map((p) => p[3]))];
+  const quotedLead = new Map(suppliers.map((s, i) => [s, s === crossSup ? 5 : [2, 3, 4, 5, 6, 7][i % 6]]));
+  const leadOn = (sup) => (sup === crossSup ? 8 + Math.round(rs() * 4) : Math.max(1, quotedLead.get(sup) + Math.round(rs() * 2) - 1));
+  const pos = [];
+  const poLead = new Map();
+  for (const b of bills) {
+    if (b.credit) continue;
+    if (!poLead.has(b.no)) poLead.set(b.no, leadOn(b.sup));
+    pos.push({ no: b.no.replace("B-", "PO-"), ordered: plus(b.date, -poLead.get(b.no)), received: b.date, sup: b.sup, code: b.code, qty: b.qty });
+  }
+  pos.sort((x, y) => (x.ordered < y.ordered ? -1 : x.ordered > y.ordered ? 1 : x.no.localeCompare(y.no) || x.code.localeCompare(y.code)));
+  const poCsv = csv(["PO No", "Order Date", "Received Date", "Supplier", "Product Code", "Product", "Qty"],
+    pos.map((p) => [p.no, p.ordered, p.received, p.sup, p.code, productName(p.code), p.qty]));
+  const soldBetween = (code, a, b) => invoices.filter((v) => v.date > a && v.date <= b).reduce((s, v) => s + v.lines.filter((l) => l.code === code).reduce((t, l) => t + l.qty, 0), 0);
+  const inBetween = (code, a, b) => bills.filter((x) => !x.credit && x.code === code && x.date > a && x.date <= b).reduce((s, x) => s + x.qty, 0);
+  const perDayOf = (code) => soldBetween(code, plus(FIXED_DAY, -112), FIXED_DAY) / 112;
+  const casePack = (code) => (code === CROSS ? 2 : 1);
+  const minOrder = (code) => (code === CROSS ? 20 : 0);
+  const onHandTarget = new Map(PRODUCTS.map(([code]) => [code, code === CROSS ? Math.round(perDayOf(code) * 4) : Math.round(perDayOf(code) * (21 + Math.round(rs() * 14)))]));
+  const counts = PRODUCTS.filter(([code]) => perDayOf(code) > 0).map(([code, , , sup]) => ({ code, sup,
+    onHand: onHandTarget.get(code) - inBetween(code, COUNT_DAY, FIXED_DAY) + soldBetween(code, COUNT_DAY, FIXED_DAY) }));
+  const countCsv = csv(["Product Code", "Product", "Supplier", "On Hand", "Count Date", "Case Pack", "Min Order", "Lead Days"],
+    counts.map((c) => [c.code, productName(c.code), c.sup, c.onHand, COUNT_DAY, casePack(c.code), minOrder(c.code) || "", quotedLead.get(c.sup)]));
+  const crossLeads = [...new Map(pos.filter((p) => p.sup === crossSup).map((p) => [p.no, dayNo(p.received) - dayNo(p.ordered)])).values()].slice(-12);
+
   // --------------------------------------------------------- the bank statement --
   const bank = [];
   for (const v of invoices) if (v.paid) bank.push({ date: v.paid, desc: `ACH CREDIT ${v.a.name.toUpperCase().replace(/[^A-Z0-9& ]/g, "")} INV ${v.no}`, cents: total(v) });
@@ -357,6 +391,13 @@ export function build(P = FOOD) {
     order_entry: setup.order_entry,
     calls: { sealed: calls.length, landed: calls.filter((c) => c.outcome === "landed").length, missed: calls.filter((c) => c.outcome === "missed").length },
     bookings: bookings.map((b) => b.date),
+    stock: {
+      count_day: COUNT_DAY,
+      running_low: { product: CROSS, supplier: crossSup, on_hand: onHandTarget.get(CROSS), days_on_hand: 4, min_order: minOrder(CROSS), case_pack: casePack(CROSS) },
+      lead_time: { supplier: crossSup, quoted_days: quotedLead.get(crossSup), measured_days: median(crossLeads), orders: crossLeads.length },
+      purchase_order_lines: pos.length,
+      counted_products: counts.length,
+    },
   };
 
   const files = {
@@ -364,6 +405,8 @@ export function build(P = FOOD) {
     [`${P.prefix}price-list.csv`]: priceCsv,
     [`${P.prefix}supplier-bills.csv`]: billCsv,
     [`${P.prefix}bank-statement.csv`]: bankCsv,
+    [`${P.prefix}purchase-orders.csv`]: poCsv,
+    [`${P.prefix}stock-count.csv`]: countCsv,
     [`${P.prefix}setup.json`]: JSON.stringify(setup, null, 2) + "\n",
     [`${P.prefix}calls.json`]: JSON.stringify(calls, null, 2) + "\n",
     [`${P.prefix}bookings.json`]: JSON.stringify(bookings, null, 2) + "\n",
