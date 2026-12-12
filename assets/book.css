@@ -43,7 +43,7 @@
 .bk-eg { display: grid; gap: var(--s-3); padding: var(--s-5); background: var(--paper-2); border: 0; border-radius: 12px; }
 .bk-eg-what { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
 .bk-eg-total { margin: 0; font: var(--regular) var(--t-18) / 1.4 var(--font); color: var(--ink-2); }
-.bk-eg-total .money { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); }
+.bk-eg-total .money { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); font-stretch: var(--narrow); }
 .bk-eg .label-box { font-family: var(--font); letter-spacing: 0; text-transform: none; }
 .bk-eg-list { list-style: none; margin: 0; padding: 0; display: grid; }
 .bk-eg-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-3); padding-block: var(--s-2); border-top: 1px solid var(--rule); font-size: var(--t-16); }
@@ -65,7 +65,7 @@
 .bk-sum .bk-k { margin: 0; }
 .bk-sum-list { margin: 0; display: grid; gap: var(--s-3); }
 .bk-sum-list > div { display: grid; gap: 2px; }
-.bk-sum-list dt { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+.bk-sum-list dt { font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-3); }
 .bk-sum-list dd { margin: 0; display: grid; font-size: var(--t-16); color: var(--ink-3); overflow-wrap: anywhere; }
 .bk-sum-list dd.is-set { color: var(--ink); font-weight: var(--strong); }
 .bk-sum-list dd span:not(.money) { font-size: var(--t-14); font-weight: var(--regular); color: var(--ink-3); }
@@ -99,7 +99,7 @@
 .bk-day, .bk-slot { position: relative; cursor: pointer; border: 1px solid var(--rule-2); background: var(--paper-3); color: var(--ink); transition: border-color 0.15s ease, background-color 0.15s ease; }
 .bk-day input, .bk-slot input, .bk-check input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .bk-day { display: grid; justify-items: center; gap: 2px; padding: var(--s-3) var(--s-1); border-radius: 12px; text-align: center; }
-.bk-day-w { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+.bk-day-w { font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-3); }
 .bk-day-n { font-size: var(--t-24); font-weight: var(--strong); line-height: 1.1; letter-spacing: -0.01em; }
 .bk-day-m { font-size: var(--t-14); color: var(--ink-2); }
 .bk-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
@@ -234,7 +234,7 @@
 .bk-found p { margin: 0; }
 .bk-found-head { display: grid; gap: var(--s-2); }
 .bk-found-head .bk-k { margin: 0; }
-.bk-found-total { font: var(--display-weight) var(--t-display-s) / 1.1 var(--font-display); letter-spacing: var(--track-serif); }
+.bk-found-total { font: var(--display-weight) var(--t-display-s) / 1.1 var(--font-display); font-stretch: var(--narrow); letter-spacing: var(--track-head); }
 .bk-found-yr { white-space: nowrap; font: var(--regular) var(--t-18) / 1.4 var(--font); color: var(--ink-2); }
 .bk-found-what { font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
 .bk-finds { list-style: none; margin: 0; padding: 0; display: grid; }
@@ -300,7 +300,7 @@
 .bk-recap-list > div:first-child { border-top: 0; padding-top: 0; }
 .bk-recap-list dt { font-size: var(--t-16); color: var(--ink-3); }
 .bk-recap-list .bk-recap-total { display: block; font-size: var(--t-18); font-weight: var(--regular); color: var(--ink-2); }
-.bk-recap-total .money { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); }
+.bk-recap-total .money { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); font-stretch: var(--narrow); }
 .bk-recap-list dd { margin: 0; display: grid; font-size: var(--t-16); font-weight: var(--strong); color: var(--ink); overflow-wrap: anywhere; }
 .bk-recap-list dd > span:not([class]) { font-size: var(--t-14); font-weight: var(--regular); color: var(--ink-3); }
 .bk-next-wrap { padding-top: var(--s-5); border-top: 1px solid var(--rule); }

@@ -18,8 +18,8 @@ import { handleCheckoutSession } from "../lib/checkout_routes.js";
  *
  * "paid" means the first month is paid and the card saved (Checkout runs in
  * payment mode: no subscription exists until go-live). `charged` is true: the
- * first $1,000 is taken at checkout and refunded in full if the calls of the
- * first 30 days don't prove $1,000 (lib/checkout.js); false only for a setup
+ * first $1,000 is taken at checkout and kept, and a month after it is charged
+ * only once its calls prove $1,000 (lib/checkout.js); false only for a setup
  * session from 2 to 6 Dec 2026. `waiting` says the client is not on monthly
  * billing yet.
  *     404 { error: "not_found" }    unknown or malformed session id

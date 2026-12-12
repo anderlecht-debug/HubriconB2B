@@ -45,7 +45,8 @@ business is losing, says in advance what fixing each thing should earn, acts ins
 owner sets, and then grades itself where the owner can see the grade.
 
 **The pitch, word for word:** "We build the system that takes your orders and keeps your
-accounts. If our first 30 days don't make you $1,000, you get your $1,000 back."
+accounts. Your first $1,000 starts it, and after that you only pay in a month we've made you
+$1,000."
 
 **What the client gets,** in three parts:
 
@@ -61,10 +62,10 @@ accounts. If our first 30 days don't make you $1,000, you get your $1,000 back."
 behind your business, not another software for you to use."
 
 **How it makes money:** $1,000 a month per client by card (term). The first $1,000 is charged
-on the call (since 6 Dec 2026). If the moves Hubris makes for that client in their first 30 days
-don't prove $1,000 on the client's own files once they are graded, the $1,000 is refunded in full,
-automatically, by day 75 at the latest; once $1,000 is proven, it is $1,000 a month from that day
-(term).
+on the call and pays for the first month; it is kept (since 12 Dec 2026, your decision "Yes, one
+offer everywhere"). After it, each 30-day month is charged $1,000 only once the moves Hubris made in
+that month prove $1,000 on the client's own files. A month that doesn't, once its moves are graded
+and by day 75 after it began at the latest, is not charged, ever (term).
 
 **How it gets clients:** you call 300 new businesses a day (target). A good call ends in a
 20-minute Google Meet the same day. On the Meet you show the demo, the owner pays the first $1,000
@@ -130,14 +131,14 @@ say so you can.
   dollars or of the buyers' orders.
 - **The first $1,000 is charged on the call** (term, since 6 Dec 2026). On the Meet the owner
   pays $1,000 on Stripe's page, and Stripe saves the card for the charges after it.
-- **The first 30 days' calls decide it.** Each call is graded on the client's own files over the
-  30 days after it goes out, so nothing can be proven inside 30 days of signing. An hourly job
-  checks. Once the calls made in the first 30 days have proven $1,000, the $1,000 stands, and the
-  monthly subscription starts that day (never before day 30). If they are all graded short of
-  $1,000, or day 75 comes first, the $1,000 is refunded in full, automatically, and the client is
-  emailed. They never have to ask.
-- **After a refund there is no deadline.** Nothing more is charged until their proof reaches
-  $1,000; then the card is charged $1,000 that day, and monthly from it.
+- **Each month after the first is decided by its own calls.** Each call is graded on the client's
+  own files over the 30 days after it goes out, and counts toward the month it went out in. An
+  hourly job checks. The day a month's calls have proven $1,000, the saved card is charged $1,000
+  for that month, once, and the client is emailed. If they are all graded short of $1,000, or day
+  75 after the month began comes first, that month is free and the client is emailed. They never
+  have to ask. No subscription is made: each proven month is its own charge.
+- **There is no refund.** The first $1,000 pays for the first month. A cancel stops every charge
+  after it and removes the card; a month already paid stays paid.
 - **A cancel before $1,000 is proven** refunds the $1,000 within a day.
 
 ### What this means for your cash
@@ -193,13 +194,13 @@ is charged until their proof reaches $1,000, then $1,000 a month from that day.
 ### What you promise and what you do not
 
 You promise the **method**: every move is called before it is made, measured afterwards on
-their own files, and the misses are kept. You do **not** promise a result. You do promise
-the money back, as a term (your decision of 6 Dec 2026): the first $1,000 is charged when they sign,
-and if the moves Hubris makes in their first 30 days don't prove $1,000 on their own numbers once
-graded, the $1,000 is refunded in full, automatically, by day 75 at the latest, and they get an
-email saying so. They never have to ask. Once $1,000 is proven, it is $1,000 a month from that day
-(never before day 30); after a refund nothing more is charged until $1,000 is proven. Once $1,000 is proven, the fee no longer depends on what a month measures. Call it
-"your $1,000 back", never a "guarantee" or "risk-free".
+their own files, and the misses are kept. You do **not** promise a result. You do promise,
+as a term (your decision of 12 Dec 2026), that after the first $1,000 they only pay in a month
+Hubris has made them $1,000: each month's moves are graded on their own numbers, a month that
+proves $1,000 is charged $1,000 that day, and a month that doesn't, by day 75 after it began at the
+latest, is not charged, and they get an email saying so either way. They never have to ask. There
+is no refund of the first $1,000. Say "you only pay in a month we've made you $1,000", never a
+"guarantee", "risk-free" or "money back".
 
 The line you leave them with: "Leave any time, and take everything with you."
 
@@ -460,8 +461,8 @@ phone, and only if they agreed to a text.
 **hubricon.com/demo**, the screen you share on the Meet, with no sign-in. Hubris works as
 their forward-deployed engineer. One screen at a time, it shows what it built for them: their
 ordering page with their name on it, the notes it wrote to their slipping and late accounts in
-their name, the Record and their AI. Then comes their morning once it runs, then the price and the
-money back. No figure is added up. The prospect's
+their name, the Record and their AI. Then comes their morning once it runs, then the price and
+"Only when it pays". No figure is added up. The prospect's
 name is on every screen and a "SAMPLE DATA" tag is always visible. The sample is in their own
 trade: an industrial, building, janitorial, metals, packaging, electrical, medical, oil and lube, electronics,
 auto parts, sporting goods, home furnishings, jewelry, office, plastics, restaurant equipment, flower, marine, equipment parts, apparel, beverage, appliance, lab and field or toy and hobby supplier, or a print and sign shop, a machine and fab shop, an equipment maker, an
@@ -637,8 +638,8 @@ Log it and dial the next.]
 
 **Step 8. The deal.**
 
-> "We build the system that takes your orders and keeps your accounts, and if our first 30
-> days don't make you $1,000, you get your $1,000 back."
+> "We build the system that takes your orders and keeps your accounts. Your first $1,000 starts
+> it, and after that you only pay in a month we've made you $1,000."
 
 **Step 9. The ask.** You are selling 20 minutes, not Hubricon.
 
@@ -698,20 +699,20 @@ first: not interested, send me an email, we already have something, I'm busy.
 |---|---|
 | **Not interested.** | "That's fair, I'm the one who called you. So I don't bother you again: is that because you already catch accounts that slip, or it's just not a priority right now?" |
 | **Send me some info.** | "Happy to. So I send the right thing, what would you want to see to know it's worth 20 minutes?" [Then:] "Honestly, the best info is your own numbers. Drop the export and the Meet is the info. You'll know in the first 15 minutes if there's anything there." |
-| **We already use Pepper, Choco or an ordering app.** | "Good, then your customers already order online. What did setting it up take, and are you on a contract?" [Let him answer. Then:] "We set up on the call, month to month, and if our first month doesn't pay for itself, you get your money back. We can sit next to what you have. Nothing to switch off on day one." |
+| **We already use Pepper, Choco or an ordering app.** | "Good, then your customers already order online. What did setting it up take, and are you on a contract?" [Let him answer. Then:] "We set up on the call, month to month, and after the first month you only pay in a month that's paid for itself. We can sit next to what you have. Nothing to switch off on day one." |
 | **Our app already reads our texts and emails.** | "Then keep it doing that. Does it also tell you who's ordering less, who stopped buying one of their usual items, whose prices are a year old, and who's paying late? That's what Hubris reads from the invoices you already have." |
 | **We already have software.** | "Good, I'd be surprised if you didn't. Mind if I ask one thing about it? How does it do at spotting an account that's ordering less?" [Then:] "We sit underneath what you've got. Nothing to switch on day one. Would you be against a look, just so you know it's out there?" |
 | **I'm busy.** / **Call me later.** | "I figured you would be. Is later today better, or tomorrow morning?" [Pin an exact time. Log outcome 5 with the time.] |
-| **How much is it?** | "$1,000 a month, and if our first 30 days don't make you $1,000, you get your $1,000 back, automatically. Whether it's worth it depends on what's in your numbers, which is what the 20 minutes is for." |
+| **How much is it?** | "$1,000 to start, and after that you only pay in a month we've made you $1,000, on your own invoices. Whether it's worth it depends on what's in your numbers, which is what the 20 minutes is for." |
 | **We're doing fine.** | "Good to hear. The question is whether a few accounts are quietly slipping underneath that. Would it hurt to know?" |
-| **Who else are you working with?** | "We're new with distributors. That's exactly why, if our first 30 days don't make you $1,000, you get your $1,000 back. You take no risk; I take all of it." |
+| **Who else are you working with?** | "We're new with distributors. That's exactly why, after your first $1,000, you only pay in a month we've made you $1,000. If we don't make you money, we don't get paid." |
 | **How'd you get my number?** | "Your business listing. I'm calling distributors around {city}." [Then back to the problem.] |
 | **Is this a sales call?** | "It is. Do you want to hang up, or give me 30 seconds?" |
 | **I don't share our data.** | "I get that. It's read-only and walled off, and you see exactly what we see. Or I can send you a sample run on a made-up distributor right now." |
 | **I already use AI.** | "Good. This isn't a chatbot. It's sealed predictions on your own numbers, with proof, and your own AI can plug straight into it." |
 | **I don't trust AI with my customers.** | "Fair. Nothing goes out past the limits you set, and you can stop anything. Mostly it's maths on your invoices." |
 | **We're too small.** | "How many accounts do you have?" [Under about 50: agree, thank them, move on. Over:] "That's right in the range where a few slipping ones really add up." |
-| **We tried something like this.** | "What happened?" [Let them explain. Then:] "The difference is you get your $1,000 back unless the moves of our first 30 days prove $1,000 on your own numbers." |
+| **We tried something like this.** | "What happened?" [Let them explain. Then:] "The difference is that after your first $1,000, you only pay in a month our moves have proven $1,000 on your own numbers." |
 | **Call me next quarter.** | "Sure. Out of curiosity, what changes next quarter?" |
 | **I'd have to talk to my partner.** | "That makes sense. Could the two of you do 20 minutes together, today at 4 or tomorrow morning?" |
 | **Take me off your list.** | "Done. Sorry to have bothered you." [Press 0. Never argue with this one.] |
@@ -806,10 +807,11 @@ read it.
 
 **5. The price (2 minutes).** "All of it is $1,000 a month." Then stop talking.
 
-**6. The money back (2 minutes).**
+**6. Only when it pays (2 minutes).**
 
-> "If our first 30 days don't make you $1,000, you get your $1,000 back. Automatically. You
-> don't have to ask. Leave any time, and take everything with you."
+> "Your first $1,000 starts it. After that, a month that doesn't make you $1,000 on your own
+> invoices costs you nothing. You don't have to ask. Leave any time, and take everything with
+> you."
 
 **7. The cost of waiting (one line).** The one line, from what they told you. This is the only
 urgency you ever use. Efti's view is the same: real urgency is whatever is urgent in the
@@ -859,11 +861,11 @@ three or four times, and a no in that moment means there is something still to l
 | They say | You say |
 |---|---|
 | **I need to think about it.** | "Of course. What do you need to think about? I can probably help you get the answer right now." |
-| **It's too expensive.** | "If our first 30 days don't make you $1,000, you get your $1,000 back. After that, how much is fixing this worth to you each month?" [Use the number they gave at step 5 of the call.] |
+| **It's too expensive.** | "After the first $1,000, you only pay in a month we've made you $1,000. So what would fixing this be worth to you each month?" [Use the number they gave at step 5 of the call.] |
 | **Send me a proposal.** | "The terms are one page and they're the same for everyone. I'll put the link in the chat now. What on it would you want changed?" |
 | **I need to talk to my partner.** | "That makes sense. Could I join that conversation with the two of you? Is tomorrow at 10 possible?" |
 | **Let's do it next quarter.** | "I understand. What's going to be different next quarter from this one?" [Then the cost of waiting line.] |
-| **What if it doesn't work?** | "Then you get your $1,000 back. Every move is graded on your own numbers over the 30 days after it. If the moves of your first 30 days don't prove $1,000, it's refunded in full, automatically, by day 75 at the latest, and you don't have to ask. Cancel before $1,000 is proven and it comes back within a day." |
+| **What if it doesn't work?** | "Then you don't pay for that month. Every move is graded on your own numbers over the 30 days after it. A month whose moves don't prove $1,000 isn't charged, and you don't have to ask. The first $1,000 is what starts it, and it isn't refunded. Cancel any time and nothing more is charged." |
 | **Not for us.** | "Thanks for telling me straight. What was it that didn't fit?" [Type the answer in. Then let them go.] |
 
 ### If the answer is yes: setup on the call
@@ -990,7 +992,7 @@ enough to own. Every change to the business is tested against four moats.
 
 - **Technology.** Seal, act, grade: the number is written down before the move and measured
   after it on the client's own files, with the misses kept, and anyone can check the chain. A
-  rival can copy the words "if our first 30 days don't make you $1,000, you get your $1,000 back". Without the
+  rival can copy the words "you only pay in a month we've made you $1,000". Without the
   measuring machine behind it they either go broke or cheat on a record the client can
   export.
 - **Scale.** One codebase and one database serve every client. The maths is deterministic,

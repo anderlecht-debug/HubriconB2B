@@ -8,12 +8,14 @@
 // study (data/store-study.json, "Modeled from public data"), the price (data/offer.json) and what an
 // owner can hand over (data/inputs.json). No number is typed into a page; scripts/build-pages.mjs
 // bakes these blocks between <!-- build:NAME --> markers.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
 import { CALL, houseVisual } from "./site-blocks.mjs";
 import { firstMoves } from "../lib/start.js";
 import { drawTapestry, treeList } from "../lib/tree.js";
-import { orderScreen } from "../lib/order_page.js";
+import { catalogOf, money } from "../lib/order_page.js";
+import { phoneIn, phoneScreen as screenOf, withPhotos } from "../lib/hero_phone.js";
+import { TRADES } from "../lib/trades.js";
 import { waitingMoves } from "../lib/owner_page.js";
 import { GRADE_WORDS } from "../lib/owner_verdict.js";
 import { MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../lib/agent.js";
@@ -207,13 +209,13 @@ export function refereeCalls(ex = json("data/referee-example.json")) {
 export const HOME = {
   pitch: "We build the system that takes your orders and keeps your accounts.",
   morningHead: "Your morning, once it's built.",
-  morningLine: "Hubris, Hubricon's software, works like an engineer deployed inside your business. It builds the page your customers reorder from, writes to the accounts going quiet, and keeps your prices current, all in your name.",
+  // who it is for, over the headline: a distributor and a maker both (the founder, 2026-12-11: "Serves both people.")
+  who: "For distributors and makers",
+  morningLine: "Hubris, Hubricon's software, works like an engineer deployed inside your business.",
   book: { label: "Book a Meet", href: "/book" },
-  // what the main button does, said under it, so it is never a mystery click
-  what: "<b>See my numbers</b> reads your invoice export in your browser and shows, in seconds, which accounts are slipping and what each is worth a year. No file at hand? It runs on a sample too.",
   treeHead: "Every customer, one branch.",
   // the key: what a branch, its blue figure and the roots are, so no figure on the drawing is left to guess
-  treeLine: "Each branch is a customer, with what it bought in the last year in blue. The roots are the files and tools the business runs on. Tap a stop.",
+  treeLine: "Each branch is a customer. The blue is what it bought this year. Tap a stop.",
   treeCta: "Your own accounts, drawn like this from your invoice export.",
   afterHead: "After you say yes.",
   afterLine: "Three steps, from the day you pay.",
@@ -221,10 +223,10 @@ export const HOME = {
 /** The headline as text (the close and the page's title) and as HTML: plain ink, since it names no money. */
 export const pitchText = () => HOME.pitch;
 const pitchHtml = () => esc(HOME.pitch);
-/** The line under it, the money back (the founder, 2026-12-06): the first month is charged at signing and refunded
- *  in full if the moves Hubris makes in the days data/offer.json names do not prove the amount once graded. */
+/** The line under it, the founder's risk reversal (2026-12-12: "after their first $1,000 charge, which is their
+ *  initiation. They will never be charged again until that $1,000 is proven every single month"), from data/offer.json. */
 export const promise = (offer = json("data/offer.json")) =>
-  `If our first ${offer.money_back_days} days don't make you ${usd(offer.proven_to_charge_usd)}, you get your ${usd(offer.monthly_fee_usd)} back.`;
+  `Your first ${usd(offer.monthly_fee_usd)} starts it. After that, you only pay in a month we've made you ${usd(offer.proven_to_charge_usd)}.`;
 
 // The tree as the build draws it: the whole of it, at the far level, the size of the page's widest column.
 // screen is the frame it is shown in on a 1120px laptop (the page's measure less its gutters and the
@@ -295,6 +297,26 @@ export function homeTree(demo = json("assets/demo-henderson.json")) {
  * by the time the owner looks, each line naming the account its own made-up file names, so the page never says
  * a thing the sample does not show. Throws if the sample stops having a slipping account or an old price.
  */
+/**
+ * What Hubris reads, under the hero (Hagen, 2026-12-11: "put QuickBooks, Shopify, Amazon FBA, and Xero. Trust markers on
+ * our website"). True as it stands: the importer reads QuickBooks and Xero invoice exports (lib/importer.js COLUMN_NAMES)
+ * and the engine Shopify's and Amazon's FBA reports (engine/src/hubricon_engine/ingest). It says "exports" because that
+ * is what is built: no live connection to any of them exists yet. The names are set in our own type; a company's mark
+ * stands beside its name only under the program rules below.
+ */
+export const READS = ["QuickBooks", "Xero", "Shopify", "Amazon FBA"];
+/** The marks shown beside a name: only those of a program Hagen holds whose rules let a member show it (2026-12-11:
+ *  QuickBooks and Shopify; Amazon's waits for the file its approval came with, Xero's for its app partner program).
+ *  One colour, unaltered, from Simple Icons (CC0 paths; each mark stays its owner's). */
+export const MARKS = {
+  QuickBooks: "M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm.642 4.1335c.9554 0 1.7296.776 1.7296 1.7332v9.0667h1.6c1.614 0 2.9275-1.3156 2.9275-2.933 0-1.6173-1.3136-2.9333-2.9276-2.9333h-.6654V7.3334h.6654c2.5722 0 4.6577 2.0897 4.6577 4.667 0 2.5774-2.0855 4.6666-4.6577 4.6666H12.642zM7.9837 7.333h3.3291v12.533c-.9555 0-1.73-.7759-1.73-1.7332V9.0662H7.9837c-1.6146 0-2.9277 1.316-2.9277 2.9334 0 1.6175 1.3131 2.9333 2.9277 2.9333h.6654v1.7332h-.6654c-2.5725 0-4.6577-2.0892-4.6577-4.6665 0-2.5771 2.0852-4.6666 4.6577-4.6666Z",
+  Shopify: "M15.337 23.979l7.216-1.561s-2.604-17.613-2.625-17.73c-.018-.116-.114-.192-.211-.192s-1.929-.136-1.929-.136-1.275-1.274-1.439-1.411c-.045-.037-.075-.057-.121-.074l-.914 21.104h.023zM11.71 11.305s-.81-.424-1.774-.424c-1.447 0-1.504.906-1.504 1.141 0 1.232 3.24 1.715 3.24 4.629 0 2.295-1.44 3.76-3.406 3.76-2.354 0-3.54-1.465-3.54-1.465l.646-2.086s1.245 1.066 2.28 1.066c.675 0 .975-.545.975-.932 0-1.619-2.654-1.694-2.654-4.359-.034-2.237 1.571-4.416 4.827-4.416 1.257 0 1.875.361 1.875.361l-.945 2.715-.02.01zM11.17.83c.136 0 .271.038.405.135-.984.465-2.064 1.639-2.508 3.992-.656.213-1.293.405-1.889.578C7.697 3.75 8.951.84 11.17.84V.83zm1.235 2.949v.135c-.754.232-1.583.484-2.394.736.466-1.777 1.333-2.645 2.085-2.971.193.501.309 1.176.309 2.1zm.539-2.234c.694.074 1.141.867 1.429 1.755-.349.114-.735.231-1.158.366v-.252c0-.752-.096-1.371-.271-1.871v.002zm2.992 1.289c-.02 0-.06.021-.078.021s-.289.075-.714.21c-.423-1.233-1.176-2.37-2.508-2.37h-.115C12.135.209 11.669 0 11.265 0 8.159 0 6.675 3.877 6.21 5.846c-1.194.365-2.063.636-2.16.674-.675.213-.694.232-.772.87-.075.462-1.83 14.063-1.83 14.063L15.009 24l.927-21.166z",
+};
+const mark = (n) => (MARKS[n] ? `<svg class="hw-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARKS[n]}"/></svg>` : "");
+export const homeWorks = () => `<section class="home-works" id="works" aria-label="What it reads">
+  <div class="wrap hw-row"><p class="hw-k">Reads what you already export from</p><ul class="hw-list">${READS.map((n) => `<li>${mark(n)}${esc(n)}</li>`).join("")}</ul></div>
+</section>`;
+
 export function homeMorning(demo = json("assets/demo-henderson.json")) {
   const finds = demo.demo?.found?.finds ?? [];
   const slip = finds.find((x) => x.kind === "slipping"), price = finds.find((x) => x.kind === "stale_price");
@@ -303,8 +325,6 @@ export function homeMorning(demo = json("assets/demo-henderson.json")) {
     "Orders came in overnight. Your customers typed them, on their phones.",
     `${slip.who} heard from you before it slipped away.`,
     `${price.who}'s next invoice has this year's prices.`,
-    "Nobody spent the morning typing orders.",
-    "You check one screen with your coffee. Hubris did the rest.",
   ];
   return `
 <section class="vsec home-morning" id="morning" aria-labelledby="morning-h">
@@ -335,7 +355,7 @@ export function homeAfter(offer = json("data/offer.json")) {
   const steps = stepCards([
     { glyph: "card", time: "The day you start", t: "Pay, and add your invoice export.", html: "Your accounts open as a tree, and your customers&#39; ordering page is ready the first time you sign in." },
     { glyph: "users", time: "From then on", t: "Hubris drafts each move.", html: "The note to a slipping account, the price to raise. You approve or skip each one." },
-    { glyph: "seal", time: `Graded at ${offer.money_back_days} days`, t: "Each move is graded on your own numbers.", html: esc(`If our first ${offer.money_back_days} days don't make you ${usd(offer.proven_to_charge_usd)}, you get your ${usd(offer.monthly_fee_usd)} back.`) },
+    { glyph: "seal", time: `Graded at ${offer.month_days} days`, t: "Each move is graded on your own numbers.", html: esc(`After the first ${usd(offer.monthly_fee_usd)}, you only pay in a month we've made you ${usd(offer.proven_to_charge_usd)}.`) },
   ]);
   return `
 <section class="vsec home-after" id="after" aria-labelledby="after-h">
@@ -365,19 +385,41 @@ export function homeToday(demo = json("assets/demo-henderson.json")) {
     + `<figcaption><span class="label label-box">An invented example</span> The owner&#39;s first screen of the day, with the moves that wait for a yes.</figcaption></figure>`;
 }
 
+/** The trades the hero's phone turns through by itself: two distributors and two makers (lib/trades.js keys). */
+export const PHONE_TRADES = ["food", "metals", "chemicals", "castings"];
+/** A product's photo, made once for the sample with Higgsfield and kept small: assets/sku/<trade>-<item>.webp. */
+/** A trade's sample as the phone draws it: its ordering page's view, with a photo of every product it sells. */
+export function phoneOrder(trade) {
+  const order = json(TRADES[trade].file.slice(1)).demo?.order;
+  if (!order?.last?.lines?.length) throw new Error(`the hero's phone: ${TRADES[trade].file} has no ordering page with a last order`);
+  const shot = withPhotos(order, trade);
+  for (const src of Object.values(shot.photos)) if (!existsSync(new URL(`..${src}`, import.meta.url))) throw new Error(`the hero's phone: ${src} is missing`);
+  return shot;
+}
+/** Every product a sample sells, by name, as the chooser lists it: [{ trade, item, name }], A to Z. */
+export const phoneSkus = () => Object.keys(TRADES).flatMap((trade) => [...catalogOf(phoneOrder(trade)).values()].map((u) => ({ trade, item: u.item, name: u.name })))
+  .sort((x, y) => x.name.localeCompare(y.name));
+/** One trade's phone: its page, then Review and Placed for the script to swap in (lib/hero_phone.js). */
+export const phoneScreen = (trade) => screenOf(phoneOrder(trade));
+/** /assets/phone-orders.json: every sample's view, fetched by /assets/site.js when a visitor picks a product, so the
+ *  phone can be drawn with that product first. Written by scripts/build-pages.mjs, so it is never typed and never stale. */
+export const phoneOrders = () => `${JSON.stringify(Object.fromEntries(Object.keys(TRADES).map((t) => [t, phoneOrder(t)])))}\n`;
 /**
- * The hero's picture: Henderson Supply's ordering page as its customers see it on a phone (lib/order_page.js on the
- * sample's own last order, assets/demo-henderson.json), the thing Hubricon builds, labelled an invented example. It is
- * inert, and its headings and landmarks are plain boxes here, so the home page keeps one h1 and one main.
+ * The hero's picture: the ordering page Hubricon builds, as a customer sees it on a phone, labelled an invented
+ * example, with a photo of every product. Over the phone a visitor finds a product they sell, any of every sample's,
+ * and sees the page with it first (the founder, 2026-12-11: "I would rather go by SKUs ... That's a big part of my
+ * business"). The food distributor's is drawn first and stands with no script; left alone, /assets/site.js turns
+ * through PHONE_TRADES. With the script the phone can be tried: Repeat last order, Confirm order, placed. Without it,
+ * every screen is held still (inert) and it is a picture.
  */
-export function homePhone(demo = json("assets/demo-henderson.json"), { caption = "Henderson Supply&#39;s ordering page, on a customer&#39;s phone." } = {}) {
-  const order = demo.demo?.order;
-  if (!order) throw new Error("the home page's phone: assets/demo-henderson.json has no ordering page");
-  const page = orderScreen(order, { items: {} }, { rows: 3 })
-    .replace(/<(\/?)(h1|h2|main|header|footer|section)\b/g, (_, slash, tag) => `<${slash}${tag === "h1" || tag === "h2" ? "p" : "div"}`)
-    .replace(/\s(?:id|aria-labelledby)="[^"]*"/g, "");
-  return `<figure class="dm-phone home-phone"><div class="dm-phone-body"><div class="dm-phone-screen"><div class="or" inert>${page}</div></div></div>`
-    + `<figcaption><span class="label label-box">An invented example</span>${caption ? ` ${caption}` : ""}</figcaption></figure>`;
+export function homePhone() {
+  const skus = phoneSkus();
+  return `<figure class="dm-phone home-phone" data-turn>`
+    + `<label class="hp-pick"><span>Find a product you sell</span><input type="search" list="hp-skus" placeholder="Salsa, steel, valves" autocomplete="off" data-sku-pick></label>`
+    + `<datalist id="hp-skus">${skus.map((k) => `<option value="${esc(k.name)}"></option>`).join("")}</datalist>`
+    + `<div class="dm-phone-body"><div class="dm-phone-screen">${PHONE_TRADES.map((t, i) => `<div class="or${i ? "" : " is-on"}" data-trade="${t}" inert>${phoneScreen(t)}</div>`).join("")}</div></div>`
+    + `<div class="hp-in" aria-live="polite">${phoneIn(phoneOrder(PHONE_TRADES[0]))}</div>`
+    + `<figcaption><span class="hp-try">Tap Repeat last order to try it.</span><span class="label label-box">An invented example</span></figcaption></figure>`;
 }
 
 /** What an owner can hand over, from data/inputs.json: an engine export only if the engine has its parsers. */
@@ -398,17 +440,17 @@ export function homeBlocks() {
       "home-hero": `
 <div class="wrap home-head">
   <div class="home-copy">
+    <span class="label">${esc(HOME.who)}</span>
     <h1 id="headline">${pitchHtml()}</h1>
     <p class="lede">${esc(promise(offer))}</p>
     <div class="cta home-cta">
       <a class="btn btn-lg" href="${CALL.href}" data-cta="hero">${esc(CALL.label)} ${arrow}</a>
       <a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a>
     </div>
-    <p class="home-what">${HOME.what}</p>
-    <p class="home-who"><span class="home-face" aria-hidden="true">HS</span><span><b>Hagen Simmons</b>, founder · Dallas, Texas. Your Meet is with him.</span></p>
   </div>
   ${homePhone()}
 </div>`,
+      "home-works": homeWorks(),
       "home-morning": homeMorning(),
       "home-after": homeAfter(offer),
       "home-tree": homeTree(),
@@ -417,7 +459,7 @@ export function homeBlocks() {
       "home-jsonld": `<script type="application/ld+json">
 ${JSON.stringify({
         "@context": "https://schema.org", "@type": "ProfessionalService", name: "Hubricon", url: "https://www.hubricon.com/",
-        description: `Hubricon builds the system a wholesale distributor's orders and accounts run on: the page its customers reorder from, and a note in its name to every account going quiet. The first ${usd(offer.monthly_fee_usd)} is refunded in full if the moves of its first ${offer.money_back_days} days don't prove ${usd(offer.proven_to_charge_usd)} on the distributor's own numbers.`,
+        description: `Hubricon builds the system a wholesale distributor's orders and accounts run on: the page its customers reorder from, and a note in its name to every account going quiet. The first ${usd(offer.monthly_fee_usd)} starts it; after that, a month is paid only once Hubris has made the distributor ${usd(offer.proven_to_charge_usd)} in it, on its own numbers.`,
         priceRange: `${fee}/month`, founder: { "@type": "Person", name: "Hagen Simmons", jobTitle: "Founder" }, areaServed: "US",
       }, null, 2)}
 </script>`,
@@ -570,8 +612,8 @@ export function caseBlocks() {
 /* ---------------------------------------------------------------------- /offer ---- */
 // /offer, rebuilt on 2026-12-09 for the offer as it stands (docs/build/SPEC.md sections 0.6 and 0.7): the outcome and
 // the price beside the ordering page Hubris builds (the home page's phone, on Henderson's sample, labelled), the five
-// things it builds in one row (lib/demo.js BUILT's titles, each in one short line), the money back on the page's one
-// blue band (its first stop says your part, its third the month once proven), and the close with the promise under its
+// things it builds in one row (lib/demo.js BUILT's titles, each in one short line), the terms after today on the page's
+// one blue band (its first stop says your part, its third a month once proven), and the close with the promise under its
 // button and the three places it is written. What the main button does is said under it, so it is never a mystery click. Its days and dollars are
 // data/offer.json's; its own words stay under 180 (the founder, 2026-11-30: "so many words that people don't want
 // to read"). The v4 page, the referee's call card and its four lines, is in archive/.
@@ -583,10 +625,8 @@ export const OFFER_STACK = {
   ai: { glyph: "chat", line: "Ask Claude or ChatGPT about your accounts." },
 };
 /** What $1,000 a month builds: each piece of lib/demo.js BUILT by its title, with one short line of what it does. */
-/** Under the main button: what the next page asks for and gives back (/start reads the file in the browser). */
 /** Where each promise is written down, under the close's button. */
 export const OFFER_WRITTEN = [{ label: "The terms", href: "/terms#card-plan" }, { label: "Your data", href: "/your-data" }, { label: "Check our work", href: "/verify" }];
-export const OFFER_NEXT = "Next: drop in your invoice export and see who's slipping. No charge.";
 export function offerStack() {
   return `<figure class="ostack" data-v-play><p class="ostack-k mono">Included</p><ol>${BUILT.map((b, i) => {
     const s = OFFER_STACK[b.key];
@@ -596,10 +636,9 @@ export function offerStack() {
   }).join("")}
 </ol></figure>`;
 }
-/** The money back, as the terms say it (SPEC 0.6): paid today, the moves of the first days go out and are each
-    checked on the client's invoices; then one of two outcomes, side by side: once the amount is proven the month stands
-    and it is monthly from that day (never before the last day of the window), and if not, it all comes back by the
-    last day. */
+/** Only when it pays, as the terms say it (the founder, 2026-12-12): the first fee today starts it; each move is checked
+    on the client's invoices over the days after it; then each month, one of two outcomes, side by side: a month that made
+    them the amount is charged it once that's proven, and a month that didn't is not charged. */
 export function offerBack(offer = json("data/offer.json")) {
   const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
   const stop = (k, t, cls = "") => `
@@ -609,9 +648,9 @@ export function offerBack(offer = json("data/offer.json")) {
   ${V.wavesSVG({ w: 1440, h: 760, bands: 10, seed: 23, tilt: 0.1 })}
   <div class="wrap fb-grid">
     <div class="fb-head" data-v-play>
-      <h2>Your first ${offer.money_back_days} days decide it.</h2>
+      <h2>${esc(`After today, you only pay in a month we've made you ${proven}.`)}</h2>
     </div>
-    <ol class="fb-time">${stop("Today", `You pay ${fee} and send your invoices.`)}${stop(`Days 1 to ${offer.money_back_days}`, "Notes and new prices go out, each checked on your invoices.")}${stop(`If ${proven} is proven`, `Then ${fee} a month from that day, never before day ${offer.money_back_days}.`, "is-fork")}${stop(`If not, by day ${offer.money_back_last_day}`, `Short of ${proven}? It all comes back, automatically.`, "is-fork is-lead")}
+    <ol class="fb-time">${stop("Today", `You pay ${fee} and send your invoices.`)}${stop("Each month after", "Notes and new prices go out, each checked on your invoices.")}${stop(`Made you ${proven}`, `${fee} for that month.`, "is-fork")}${stop(`Short of ${proven}`, "You don't pay for it.", "is-fork is-lead")}
     </ol>
   </div>
 </section>`;
@@ -624,9 +663,8 @@ export function offerBlocks() {
       <span class="label">The offer</span>
       <h1 id="offer-h">Orders taken. Accounts kept. <span class="then">${usd(offer.monthly_fee_usd)} a month.</span></h1>
       <p class="offer-promise">${esc(promise(offer))}</p>
-      <div class="cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="offer">${esc(CALL.label)} ${arrow}</a><span class="cta-or">or</span><a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a></div>
-      <p class="offer-next">${OFFER_NEXT}</p>`,
-    "offer-phone": homePhone(undefined, { caption: "" }),
+      <div class="cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="offer">${esc(CALL.label)} ${arrow}</a><span class="cta-or">or</span><a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a></div>`,
+    "offer-phone": homePhone(),
     "offer-stack": offerStack(),
     "offer-back": offerBack(offer),
     // the promise beside the button that acts on it, and the three places it is written down
@@ -646,7 +684,7 @@ export function offerBlocks() {
 export const HOW = {
   head: "Your invoices in.",
   then: "Your ordering system out.",
-  lede: "Hubris reads the invoice export your accounting software already makes. It builds every customer an ordering page at their own prices, and each morning it lists the moves that keep accounts buying, for you to approve or stop.",
+  lede: "Hubris reads the invoice export you already have. It builds every customer an ordering page, and finds the accounts and prices that are costing you.",
   close: "See what Hubris would build from your invoices.",
   closeSub: "Drop in your invoice export and see which accounts are slipping, in your browser. No charge.",
 };
@@ -680,7 +718,7 @@ export function howRecord(demo = json("assets/demo-henderson.json"), offer = jso
     <div class="vhead">
       <p class="eyebrow-rule"><span>Your Record</span></p>
       <h2 id="record-h">Each move, written down before it goes out.</h2>
-      <p class="lede">Then it is checked on your own numbers over the ${days} days after. The moves of your first ${offer.money_back_days} days decide the money back: short of ${usd(offer.proven_to_charge_usd)}, your ${usd(offer.monthly_fee_usd)} comes back.</p>
+      <p class="lede">Then it is checked on your own numbers over the ${days} days after. After your first ${usd(offer.monthly_fee_usd)}, a month is paid only once its moves have made you ${usd(offer.proven_to_charge_usd)}.</p>
     </div>
     <div class="hr-grid">
       <ol class="hr-steps">${steps.map(([k, t], i) => `
@@ -707,8 +745,8 @@ export function howFaq(offer = json("data/offer.json")) {
     ["customers", "What do my customers see?", "Their own ordering page: your name at the top, their usual items at their own prices, and one button to repeat their last order. No app and no login, and only once you send them their link."],
     ["texts", "What if a customer still texts or calls?", "Paste the text, or what the voicemail said, on Today. Hubris types up the order at that customer&#39;s prices and writes your reply, for you to send from your own phone."],
     ["yes", "Does anything go out without me?", `Every move shows on Today first, with the note it sends in your name. Anything outside the rules you set waits for your yes; the rest waits ${stopWindow()}, so you can stop it.`],
-    ["cost", "What does it cost, and what if it doesn&#39;t work?", `${fee} when you sign. If the moves of our first ${offer.money_back_days} days don&#39;t prove ${proven} on your own numbers, the ${fee} comes back in full, automatically, by day ${offer.money_back_last_day}. Once ${proven} is proven, it&#39;s ${fee} a month from that day. <a href="/terms#card-plan">The terms</a>.`],
-    ["cancel", "How do I cancel?", `Online, under Your plan in your app, in two clicks. Cancel before ${proven} is proven and your ${fee} comes back within a day.`],
+    ["cost", "What does it cost, and what if it doesn&#39;t work?", `${fee} when you sign: it starts everything. After that, a month is charged ${fee} only once the moves Hubris made in it have proven ${proven} on your own numbers. A month that doesn&#39;t, you don&#39;t pay for. <a href="/terms#card-plan">The terms</a>.`],
+    ["cancel", "How do I cancel?", `Online, under Your plan in your app, in two clicks. Nothing more is charged after, and your Record is yours to keep.`],
   ];
   return qs.map(([k, q, a]) => `
       <details class="fold" data-q="${k}"${k === "cost" ? " open" : ""}><summary>${q}</summary>
@@ -722,7 +760,6 @@ export function howBlocks() {
       <h1 id="hw-h">${esc(HOW.head)} <span class="then">${esc(HOW.then)}</span></h1>
       <p class="lede">${esc(HOW.lede)}</p>
       <div class="cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="how-hero">${esc(CALL.label)} ${arrow}</a><span class="cta-or">or</span><a class="btn-ghost" href="${HOME.book.href}" data-cta="book">${esc(HOME.book.label)}</a></div>
-      <p class="how-next">${esc(HOW.closeSub)}</p>
       <p class="how-promise">${esc(promise(offer))}</p>`,
     "how-phone": homePhone(),
     "how-steps": stepCards(HOW_STEPS),

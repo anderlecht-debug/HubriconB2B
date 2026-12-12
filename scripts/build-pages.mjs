@@ -21,7 +21,7 @@
 //     (HUBRICON_SPEC.md, "A short first page", 2026-10-01 evening).
 // scripts/build-pages.test.mjs runs the --check path, so a stale page fails CI.
 import * as lsFig from "../assets/learn-late-supplier.mjs";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import * as fees from "../lib/fees.js";
 import { monteCarloSVG, staircaseSVG, agingSVG, agingStripSVG, fitSVG, profitSVG, cashSVG, lateSVG, parcelSVG, orderSVG, waterfallSVG, responseSVG, paybackSVG, callsSVG, slippingSVG, demandSVG, usd } from "../assets/charts.mjs";
@@ -34,7 +34,7 @@ import { smallDropFigures } from "./learn/small-drop-figures.mjs";
 import { slowPayerFigures } from "./learn/slow-payer-figures.mjs";
 import { forgottenRebateFigures } from "./learn/forgotten-rebate-figures.mjs";
 import { costToServeFigures } from "./learn/cost-to-serve-figures.mjs";
-import { homeBlocks, offerBlocks, howBlocks, caseBlocks, textPageBlocks, startBlocks, honestyBlocks } from "./pages-v2.mjs";
+import { homeBlocks, offerBlocks, howBlocks, caseBlocks, textPageBlocks, startBlocks, honestyBlocks, phoneOrders } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -731,14 +731,16 @@ export function mainWords(html) {
 /** The home page's own words (v2, 2026-11-28; the referee's sequence since 2026-11-30): <main> as a
     visitor reads it on load, less the mock's data (a frame's browser bar, a screen's table: figures, not
     copy), the sequence's other screens (one is on screen at a time; the still frame is what loads), and
-    what is drawn for the eye alone (aria-hidden: the ruler's marks, the counters' indices). The on-screen
+    what is drawn for the eye alone (aria-hidden: the ruler's marks, the counters' indices), and a closed
+    chooser's other choices (the hero's "Your trade" shows the one picked until it is opened). The on-screen
     caption, the label and the steps still count. */
 export function homeWords(html) {
   const h = html
     .replace(/<div class="(?:mock-bar|wbar)">[\s\S]*?<\/div>/g, " ")
     .replace(/<table class="(?:mock-table|rs-table)(?: [^"]*)?">[\s\S]*?<\/table>/g, " ")
     .replace(/<section class="reel-screen[^"]*"[^>]*aria-hidden="true" inert>[\s\S]*?<\/section>/g, " ")
-    .replace(/<div class="dm-phone-body"><div class="dm-phone-screen"><div class="or" inert>[\s\S]*?(?=<figcaption>|<\/figure>)/g, " ")
+    .replace(/<div class="dm-phone-body"><div class="dm-phone-screen"><div class="or(?: is-on)?" data-trade="[a-z]+" inert>[\s\S]*?(?=<figcaption>|<\/figure>)/g, " ")
+    .replace(/<datalist\b[\s\S]*?<\/datalist>/g, " ")
     .replace(/<(span|div)\b[^>]*\baria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g, " ");
   return mainWords(h);
 }
@@ -826,6 +828,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const check = process.argv.includes("--check");
   writeFileSync(new URL("sitemap.xml", root), sitemap());
   let stale = 0;
+  {  // every sample's view for the hero's phone, fetched when a visitor picks a product
+    const before = existsSync(new URL("assets/phone-orders.json", root)) ? read("assets/phone-orders.json") : "", after = phoneOrders();
+    if (check) { if (before !== after) { stale++; console.error("assets/phone-orders.json is out of date: run node scripts/build-pages.mjs"); } }
+    else writeFileSync(new URL("assets/phone-orders.json", root), after);
+  }
   for (const page of PAGES) {
     const before = read(page.file);
     const after = build(before, built, { requireAllFills: page.requireAllFills, name: page.file });

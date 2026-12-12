@@ -257,6 +257,70 @@ document.querySelectorAll("form[data-join]").forEach((form) => {
 });
 
 /* -- A page meant for paper: the one-page course cards ------------------------------- */
+/* The hero's phone (scripts/pages-v2.mjs homePhone): left alone it turns through the samples the page holds, and stays
+   still for a visitor who asks for less motion. A visitor who finds a product they sell stops the turning and sees the
+   page with that product first, drawn by /lib/hero_phone.js from /assets/phone-orders.json, both fetched once. */
+for (const fig of document.querySelectorAll("[data-turn]")) {
+  // the one path can be walked on any page it shows: Repeat last order, Confirm order, placed, and back a few seconds later
+  const win = fig.querySelector(".dm-phone-screen"), pick = fig.querySelector("[data-sku-pick]");
+  const held = () => [...win.querySelectorAll(".or")];
+  const on = () => win.querySelector(".or.is-on");
+  let all = null, draw = null, back = 0;
+  const pages = new WeakMap();
+  const step = (s, name) => {
+    const pane = s.querySelector(".hp-step");
+    if (!pages.has(s)) pages.set(s, pane.innerHTML);
+    pane.innerHTML = name === "order" ? pages.get(s) : s.querySelector(`template[data-step="${name}"]`).innerHTML;
+    s.dataset.step = name;
+  };
+  const card = fig.querySelector(".hp-in");
+  const show = (trade) => {
+    clearTimeout(back);
+    const t = held().find((s) => s.dataset.trade === trade)?.querySelector('template[data-step="in"]');
+    if (card && t) card.innerHTML = t.innerHTML;
+    held().forEach((s) => { const it = s.dataset.trade === trade; if (!it && s.dataset.step && s.dataset.step !== "order") step(s, "order"); s.classList.toggle("is-on", it); s.inert = !it; });
+  };
+  const turns = held().map((s) => s.dataset.trade);
+  let turning = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0
+    : setInterval(() => show(turns[(turns.indexOf(on().dataset.trade) + 1) % turns.length]), 3600);
+  const hold = () => { clearInterval(turning); turning = 0; };
+  fig.classList.add("is-live");
+  on().inert = false;
+  fig.addEventListener("pointerenter", hold);
+  fig.addEventListener("focusin", hold);
+  win.addEventListener("click", (e) => {
+    const b = e.target.closest("button"), s = on();
+    if (!b || !s || b.disabled) return;
+    hold(); clearTimeout(back);
+    const go = (name) => { step(s, name); track("phone_try", { trade: s.dataset.trade, step: name }); };
+    if (b.hasAttribute("data-repeat")) go("review");
+    else if (b.hasAttribute("data-back")) go("order");
+    else if (b.hasAttribute("data-confirm")) {
+      b.disabled = true; b.textContent = "Sending…";
+      back = setTimeout(() => { go("done"); card?.classList.remove("is-new"); card?.offsetWidth; card?.classList.add("is-new"); back = setTimeout(() => s.classList.contains("is-on") && step(s, "order"), 6000); }, 500);
+    }
+  });
+  // a product the visitor names: the one with that exact name, or, once they press Enter or leave the box, the first
+  // whose name holds what they typed
+  const choose = async (exact) => {
+    const q = pick.value.trim().toLowerCase();
+    if (q.length < 2) return;
+    try { all ??= await (await fetch("/assets/phone-orders.json")).json(); draw ??= await import("/lib/hero_phone.js"); } catch { return; }
+    const every = Object.entries(all).flatMap(([trade, o]) => [...(o.usuals ?? []), ...(o.suggestion ? [o.suggestion] : [])].map((u) => ({ trade, item: u.item, name: u.name.toLowerCase() })));
+    const hit = every.find((k) => k.name === q) ?? (exact ? null : every.find((k) => k.name.includes(q)));
+    if (!hit) return;
+    hold();
+    track("phone_sku", { trade: hit.trade, item: hit.item });
+    win.querySelector('.or[data-trade="pick"]')?.remove();
+    const s = document.createElement("div");
+    s.className = "or"; s.dataset.trade = "pick"; s.inert = true; s.innerHTML = draw.phoneScreen(draw.firstIn(all[hit.trade], hit.item));
+    win.append(s); s.offsetWidth;
+    show("pick");
+  };
+  pick?.addEventListener("input", () => choose(true));
+  pick?.addEventListener("change", () => choose(false));
+}
+
 document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => { track("card_print", { page: location.pathname }); window.print(); }));
 
 /* -- What a visitor reaches for, on every page ------------------------------------------- */

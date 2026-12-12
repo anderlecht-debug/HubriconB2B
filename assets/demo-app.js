@@ -15,8 +15,9 @@
 import { personalise } from "/lib/meet.js";
 import { TRADES, demoFile } from "/lib/trades.js";
 import { BEATS, answersOf, figuresFor, move, prospectOf, sayFor } from "/lib/demo.js";
-import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
+import { demoStage, leftSay, liveOut, presenterStrip } from "/lib/demo_page.js";
 import { ownerPage } from "/lib/owner_page.js";
+import { withPhotos } from "/lib/hero_phone.js";
 import { breathe, calmNow } from "/lib/motion.js";
 import { forestApi } from "/assets/forest-session.js";
 
@@ -32,16 +33,17 @@ const TRADE = Object.hasOwn(TRADES, params.get("trade") ?? "") ? params.get("tra
 let sample = null;        // the trade's sample screens (lib/trades.js demoFile)
 let meet = null;          // a booked Meet's prospect and figures, when the Forest answered
 let meetSay = "";         // why a booked Meet's own figures are not here, for the presenter
-let talk = null;          // { pos, startedAt, answers, who, saved }
+let talk = null;          // { pos, startedAt, answers, who, saved, live }
 let room = null;          // a room of the sample app the prospect asked to see, on the shared window only
 let shownPos = -1;        // the screen the shared window last drew in full, so motion plays once per arrival
 
 // ── the talk, kept on this device and passed between the two windows ──
-const fresh = () => ({ pos: 0, startedAt: Date.now(), answers: {}, who: {}, saved: "" });
+const fresh = () => ({ pos: 0, startedAt: Date.now(), answers: {}, who: {}, saved: "", live: "" });
 function loadTalk() {
   try { talk = JSON.parse(localStorage.getItem(KEY)); } catch { talk = null; }
   if (!talk || !Number.isInteger(talk.pos)) talk = fresh();
   talk.answers ??= {};
+  talk.live ??= "";
   talk.who = prospectOf(talk.who ?? {});
 }
 const channel = "BroadcastChannel" in window ? new BroadcastChannel(KEY) : null;
@@ -72,7 +74,7 @@ function sizes() {
   const width = Math.round(Math.min(1280, innerWidth - (phone ? 24 : 96)));
   return { phone, width, height: Math.round(Math.min(innerHeight - 160, width * 0.69)) };
 }
-const ctx = (v) => ({ view: v, answers: talk.answers, figures: figures(v), who: who(), saved: talk.saved, left: leftSay(talk.pos, talk.startedAt),
+const ctx = (v) => ({ view: v, answers: talk.answers, figures: figures(v), who: who(), saved: talk.saved, left: leftSay(talk.pos, talk.startedAt), live: talk.live,
   canSave: Boolean(meet), askWho: !meet, ...sizes() });
 
 // ── drawing ──
@@ -94,6 +96,14 @@ function draw({ quiet = false } = {}) {
     }
     const tag = next.querySelector(".dm-board > .ow-tag");
     if (tag) $(".dm-board > .ow-tag").textContent = tag.textContent;
+  } else if (quiet && BEATS[talk.pos].shows === "live" && $(".dm-live-out")) {
+    // an order being typed, here or in the presenter: only the order and the reply change; the box keeps its caret
+    $(".dm-stage")?.classList.remove("v-play");
+    $(".dm-live-out").innerHTML = liveOut(v, c);
+    const box = $(".dm-stage [data-live]");
+    if (box && document.activeElement !== box && box.value !== talk.live) box.value = talk.live;
+    fit();
+    return;
   } else {
     const arrived = talk.pos !== shownPos;
     $("#app").innerHTML = demoStage(talk.pos, c);
@@ -107,13 +117,32 @@ function draw({ quiet = false } = {}) {
   // the ordering page is a picture of what their customers see: nothing on it answers a click, and nothing on it greys
   for (const el of $("#app").querySelectorAll(".dm-phone-screen")) el.inert = true;
   document.title = `${v.sample.business} · Hubricon`;
+  fit();
 }
+// a screen taller than the window is drawn smaller until it fits, as a slide is, so nothing on the Meet waits on a scroll
+// (a 1280 by 720 window held five of the twelve screens past its foot, and the opening app's Yes below it); a phone scrolls
+function fit() {
+  const st = $(".dm-stage");
+  if (!st) return;
+  st.style.zoom = st.style.marginLeft = "";
+  if (innerWidth <= 760) return;
+  let z = 1;
+  for (let i = 0; i < 3; i++) {
+    const over = document.documentElement.scrollHeight / innerHeight;
+    if (over <= 1.005) break;
+    z = Math.max(0.7, Math.floor((z / over) * 100) / 100);
+    st.style.zoom = String(z);
+  }
+  // centred in the window, the room it gave up shared on both sides
+  if (z < 1) st.style.marginLeft = `${Math.max(0, (innerWidth - st.getBoundingClientRect().width) / 2 / z).toFixed(1)}px`;
+}
+document.fonts?.ready.then(() => { if (role() === "stage") fit(); });
 
 function drawPresenter(v, { quiet }) {
   document.body.classList.add("dm-body-strip");
   const c = ctx(v);
   // the strip keeps the field being typed in: only the lines that depend on what is typed change under it
-  if (quiet && $(".dm-strip")?.contains(document.activeElement) && document.activeElement.matches("input")) {
+  if (quiet && $(".dm-strip")?.contains(document.activeElement) && document.activeElement.matches("input, textarea")) {
     $("[data-say]").textContent = sayFor(talk.pos, talk.answers, c.figures, c.who);
     return;
   }
@@ -123,6 +152,13 @@ function drawPresenter(v, { quiet }) {
 
 // ── the presenter's typing reaches the shared window as it is typed ──
 document.addEventListener("input", (e) => {
+  // an order typed in either window's box (the prospect's words, pasted from the Meet's chat) reaches the other
+  if (e.target.matches?.("[data-live]")) {
+    talk.live = e.target.value.slice(0, 600);
+    share({ redraw: false });
+    if (role() === "stage") draw({ quiet: true });
+    return;
+  }
   if (role() !== "presenter") return;
   if (e.target.matches?.("[data-answer]")) talk.answers = { ...talk.answers, [e.target.name]: e.target.value };
   else if (e.target.matches?.("[data-who]")) talk.who = prospectOf({ ...talk.who, [e.target.name]: e.target.value });
@@ -167,6 +203,8 @@ document.addEventListener("click", async (e) => {
 // ── keys: the arrows (and a clicker's page keys) in either window; P opens the presenter, F goes full screen ──
 const typing = (el) => el?.matches?.("input, textarea, select");
 addEventListener("keydown", (e) => {
+  // Escape leaves the order box, so the arrow keys move the demo again
+  if (e.key === "Escape" && typing(e.target)) { e.target.blur(); return; }
   if (!talk || typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
   const by = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
   if (by) { e.preventDefault(); hint(false); stepBy(by); return; }
@@ -207,6 +245,8 @@ async function start() {
   const booked = MEET ? await forestApi(`?demo=${encodeURIComponent(MEET)}`) : null;
   const trade = (booked?.status === 200 ? booked.data.demo.trade : null) ?? talk.trade ?? null;
   sample = await fetch(demoFile(trade)).then((r) => r.json());
+  // the sample's products are photographed once (assets/sku/), as on the home page's phone; a client's own page never is
+  if (sample?.demo?.order) sample.demo.order = withPhotos(sample.demo.order, Object.hasOwn(TRADES, trade ?? "") ? trade : "food");
   if (booked?.status === 200) meet = booked.data.demo;
   else if (MEET) {
     meetSay = booked?.status === 401 || booked?.status === 403

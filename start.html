@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>See the money in your invoices. — Hubricon</title>
-<meta name="description" content="Drop your invoice export: the accounts slipping, the prices left behind and who pays late, read in your browser. $1,000 a month: $1,000 today, back in full if our first 30 days don&#39;t prove $1,000.">
+<meta name="description" content="Drop your invoice export: the accounts slipping, the prices left behind and who pays late, read in your browser. $1,000 today starts it. After that, $1,000 only for a month that&#39;s made you $1,000.">
 <link rel="canonical" href="https://www.hubricon.com/start">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -14,8 +14,7 @@
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
 <!-- Every module the page's script imports before a file is dropped, asked for at once rather than one import at a
      time, so a phone waits one round trip for them instead of four (scripts/start-page.test.mjs holds the list). -->
@@ -125,10 +124,10 @@ html.returning #paid { display: block !important; }
       <p class="lede sp-meet-lede">Your export goes in at setup, right after you pay.</p>
       </div>
       <div class="sp-meet-go">
-        <p class="fig-k">YOUR FIRST MONTH</p>
+        <p class="fig-k">Your first month</p>
         <p class="sp-meet-bill"><span>Charged today</span> <b data-fill="offer_fee">$1,000</b></p>
         <div><button class="btn" id="meet-card-btn" type="button">Pay $1,000 and start</button></div>
-        <p class="cta-note"><span data-fill="charge_line">$1,000 today. Back in full if our first 30 days don&#39;t prove $1,000 on your own numbers. Cancel online.</span> Paying means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>. Card checkout is run by Stripe.</p>
+        <p class="cta-note"><span data-fill="charge_line">$1,000 today starts it. After that, $1,000 only for a month that&#39;s made you $1,000. Cancel online.</span> Paying means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>. Card checkout is run by Stripe.</p>
       </div>
       <ol class="fd-next sp-meet-next">
         <li><b>Pay here.</b> The card form opens on the next screen.</li>
@@ -306,7 +305,7 @@ html.returning #paid { display: block !important; }
             <li><b>Each move is graded on your own numbers</b> over the 30 days after it goes out.</li>
           </ol>
           <button class="btn" id="found-card" type="button">Pay $1,000 and start</button>
-          <p class="cta-note"><span data-fill="charge_line">$1,000 today. Back in full if our first 30 days don&#39;t prove $1,000 on your own numbers. Cancel online.</span></p>
+          <p class="cta-note"><span data-fill="charge_line">$1,000 today starts it. After that, $1,000 only for a month that&#39;s made you $1,000. Cancel online.</span></p>
           <p class="cta-note" id="found-msg" role="status" hidden></p>
           <p class="cta-note" id="found-off" role="status" hidden><b>Card payment is not switched on yet. Nothing was charged.</b> To start today, email <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p>
           <p class="cta-note">Paying means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
@@ -317,7 +316,7 @@ html.returning #paid { display: block !important; }
         </div>
       </div>
       <form class="fd-meet" id="found-meet" hidden novalidate>
-        <p class="fig-k">WANT ME TO WALK YOU THROUGH IT?</p>
+        <p class="fig-k">Want me to walk you through it?</p>
         <fieldset class="bk-times" id="found-times"><legend class="cta-note">Open times, Central time.</legend></fieldset>
         <div class="bk-fields">
           <label class="bk-field"><span>Your first name</span><input type="text" name="first" maxlength="60" autocomplete="given-name"></label>
@@ -408,7 +407,7 @@ html.returning #paid { display: block !important; }
         <p class="cc-title">Every call sealed before you act.</p>
         <div class="cta">
           <button class="btn btn-lg" id="pay" type="button">Start my Record <span class="arrow" aria-hidden="true">→</span></button>
-          <p class="lede" data-line><b>$1,000 a month.</b> $1,000 today, back in full if our first 30 days don&#39;t prove $1,000. Cancel online.</p>
+          <p class="lede" data-line><b>$1,000 a month.</b> $1,000 today starts it, then only a month that&#39;s made you $1,000. Cancel online.</p>
         </div>
         <p class="cta-note" id="pay-terms">Paying means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
         <p class="cta-note" id="pay-msg" role="status" hidden></p>
@@ -443,7 +442,7 @@ html.returning #paid { display: block !important; }
 
       <!-- The second the card is saved: his own file, read back as where we start (lib/start.js paidModel). -->
       <div class="pw" id="paid-win" hidden>
-        <p class="pw-flag"><span class="pw-tick" aria-hidden="true">✓</span><span id="pw-flag">Paid · back in full if our first 30 days don&#39;t prove $1,000</span></p>
+        <p class="pw-flag"><span class="pw-tick" aria-hidden="true">✓</span><span id="pw-flag">Paid · after today, only a month that&#39;s made you $1,000</span></p>
         <div class="pw-year" id="pw-year" hidden>
           <p class="pw-num"><span class="money" id="pw-year-num"></span></p>
           <p class="pw-unit" id="pw-year-unit"></p>
@@ -519,7 +518,7 @@ html.returning #paid { display: block !important; }
     <div class="sp-split">
       <div class="sp-split-k">
         <h2>What $1,000 a month buys</h2>
-        <p class="sp-split-line"><span data-fill="charge_line">$1,000 today. Back in full if our first 30 days don&#39;t prove $1,000 on your own numbers. Cancel online.</span></p>
+        <p class="sp-split-line"><span data-fill="charge_line">$1,000 today starts it. After that, $1,000 only for a month that&#39;s made you $1,000. Cancel online.</span></p>
         <div class="sp-split-go"><button class="btn" id="stack-go" type="button">Choose your file</button><p class="cta-note" id="stack-go-note">Read free, in this browser, before any card.</p></div>
       </div>
       <ol class="scope sp-buys">
@@ -544,7 +543,7 @@ html.returning #paid { display: block !important; }
       <details class="fold"><summary>I already have an ordering app, my accounting system and my reps.</summary><div class="fold-body"><p>Keep them. Hubris reads the invoice export your accounting system already makes.</p></div></details>
       <details class="fold"><summary>Will a price change cost me an account?</summary><div class="fold-body"><p>Sized as a range before you act, then graded on your invoices: price paid and orders, before and after.</p></div></details>
       <details class="fold"><summary>Is my invoice file safe?</summary><div class="fold-body"><p>Read in this browser. Hagen sees what it found, never the file. Kept after sign-up: encrypted, deleted when you ask.</p></div></details>
-      <details class="fold"><summary>$1,000 a month is a lot.</summary><div class="fold-body"><p>You see your numbers free first. Then $1,000 today, back in full if our first 30 days don&#39;t prove $1,000.</p></div></details>
+      <details class="fold"><summary>$1,000 a month is a lot.</summary><div class="fold-body"><p>You see your numbers free first. Then $1,000 starts it, and after that, only a month that&#39;s made you $1,000.</p></div></details>
       </div>
     </div>
   </section>

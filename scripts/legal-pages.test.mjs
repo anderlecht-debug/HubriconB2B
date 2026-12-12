@@ -7,9 +7,9 @@
 // lines are kept and disclosed, and bank and invoice files are deleted 30 days after cancelling.
 // The review notes live in docs/offer/legal-review.md, which is never deployed (.vercelignore /docs).
 // Task 10e (docs/build/SPEC.md section 14, 2026-12-04): the pages move to distributors. The card plan
-// (since 2026-12-06, the founder: charge on the call, money back) charges the first $1,000 the day the
-// client signs and refunds it in full if the moves Hubris makes in the first 30 days don't prove $1,000
-// once graded (each over the 30 days after it), by day 75 at the latest; four kinds of dollars count toward it, the buyers
+// (since 2026-12-12, the founder: "one offer everywhere") charges the first $1,000 the day the client
+// signs and keeps it, and charges a month after it $1,000 only once the moves Hubris made in that month
+// prove $1,000 once graded (each over the 30 days after it), by day 75 after it began; four kinds of dollars count toward it, the buyers
 // who order through the page are the distributor's data held for the distributor, and email sent on a
 // client's behalf carries the client's postal address and an unsubscribe link.
 //   npm test
@@ -34,27 +34,32 @@ test("neither page carries a note for the founder: its only comments are the bui
   assert.ok(read(".vercelignore").split("\n").includes("/docs"), "docs/ is never deployed");
 });
 
-test("the terms charge $1,000 at signing and refund it in full if the first 30 days' moves don't prove $1,000, as the engine does", () => {
+test("the terms charge $1,000 at signing, then a month only once its moves prove $1,000, as the engine does", () => {
   const t = words(terms);
-  assert.ok(words(privacy).includes("the first $1,000 the day you sign, refunded in full if the moves of your first 30 days don't prove $1,000 on your own numbers, then once a month once it is proven."));
+  assert.ok(words(privacy).includes("the first $1,000 the day you sign, then $1,000 for a month only once the moves made in it have proven $1,000 on your own numbers."));
   for (const page of [t, words(privacy)]) {
     assert.doesNotMatch(page, /\d+ days of checkout|first sealed call is delivered|14-day/, "the old 14-day rule is gone");
     assert.doesNotMatch(page, /nothing is charged that day|No money-back guarantee|Until then the card is never charged/,
       "the card saved at $0 is gone: the first month is charged at signing");
   }
-  // the charge, in what happens, whatever Stripe does underneath (the founder, 2026-12-06)
+  // the founder, 2026-12-12 ("one offer everywhere"): the money back of 6 December is gone from the card plan
+  const card = words(terms.slice(terms.indexOf('<div class="panel">'), terms.indexOf("Managed Profit: only for")))
+    + words(terms.slice(terms.indexOf('<h2 id="card-plan">')));
+  assert.doesNotMatch(card.replace(/[^.]*Managed Profit[^.]*\./g, ""), /refunded in full, automatically|back in full|money back|\$1,000 back|day 75 at the latest|before \$1,000 is proven/i,
+    "the card plan promises no refund");
+  // the charge, in what happens, whatever Stripe does underneath (the founder, 2026-12-12)
   for (const clause of [
+    "$1,000 to start, by card, charged the day you sign.",
+    "After that, you only pay in a month Hubris has made you $1,000.",
     "The first $1,000 is charged the day you sign",
     "and your card is saved for the charges after it.",
+    "It pays for your first month and starts the plan, and it is not refunded, except where the law requires it.",
+    "Each month runs 30 days, the first from the day you sign.",
     "Each move Hubris makes is graded on your own numbers over the 30 days after it goes out.",
-    "If the moves made in your first 30 days prove $1,000",
-    "the $1,000 stands. The card is then charged $1,000 on the day it is proven (never before day 30) and once a month from that day",
-    "If the moves made in your first 30 days don't prove $1,000, the $1,000 is refunded in full",
-    "automatically, to the card it was paid with, once they are graded, and by day 75 at the latest. We email you to say so. You do not have to ask.",
-    "After that nothing more is charged until what Hubris has proven for you reaches $1,000",
+    "the card is charged $1,000 for that month on the day it is proven.",
+    "A month whose moves don't prove $1,000 by day 75 after it began is not charged, ever. You do not have to ask.",
     "A call that lost money or could not be measured adds nothing. Delivering a call charges nothing.",
-    "If you cancel before $1,000 is proven, any $1,000 you have paid is refunded in full within a day, and nothing more is charged.",
-    "the next charge stops: the month already paid for runs to its end",
+    "When you cancel, nothing more is ever charged, a month in progress or one not yet decided included, and your saved card is removed.",
     "If a charge fails, it is tried again over the following days, and you are emailed. If it still fails, the plan ends and nothing more is charged.",
   ]) assert.ok(t.includes(clause), `the terms no longer say "${clause}"`);
 });
@@ -120,17 +125,17 @@ test("the privacy policy names Anthropic, says what it reads, and when bank and 
   assert.ok(words(terms).includes("Your bank statements and invoicing exports are deleted 30 days after you cancel, or at once if you ask."));
 });
 
-test("the terms say what counts toward the first $1,000, each kind graded by the Record's rules (task 10e)", () => {
+test("the terms say what counts toward a month's $1,000, each kind graded by the Record's rules (task 10e)", () => {
   const t = words(terms);
-  assert.match(terms, /<h3 id="card-counts">What counts toward the first \$1,000<\/h3>/);
+  assert.match(terms, /<h3 id="card-counts">What counts toward a month's \$1,000<\/h3>/);
   for (const kind of ["A tool you no longer pay for.", "Hours saved on order entry.", "A leak fixed.", "An account won back."]) {
     assert.ok(t.includes(kind), `the terms no longer count "${kind}"`);
   }
   // each kind at the cautious end of what the Record can show, never a share of revenue
   assert.ok(t.includes("counts only above the rate at which accounts that quiet came back on their own in your own past invoices, at the cautious end"));
   assert.ok(t.includes("The fee is never a percentage of your revenue, of what a move makes or saves, or of your buyers' orders."));
-  // the first 30 days' moves decide the first $1,000, by day 75 at the latest; after a refund the next charge has no deadline
-  assert.ok(t.includes("A move is graded over the 30 days after it goes out, so nothing can be proven inside 30 days of the day you sign: your first $1,000 is decided by the moves made in your first 30 days, once they are graded, and by day 75 at the latest. After a refund there is no deadline: the next charge comes when $1,000 is proven, whenever that is."));
+  // a month's moves decide that month, by day 75 after it began; not proven by then, it is free
+  assert.ok(t.includes("A move counts toward the month it goes out in, and only that month. It is graded over the 30 days after it goes out, so a month is decided once its moves are graded, and by day 75 after it began at the latest: proven by then, it is charged $1,000; not proven by then, it is free, and what its moves made stays on your Record."));
 });
 
 test("the buyers who order through the page are the distributor's data, held for the distributor, on all three pages", () => {

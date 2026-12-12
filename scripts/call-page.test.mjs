@@ -28,7 +28,7 @@ test("not indexed, not linked from the home page, on the design system", () => {
   assert.doesNotMatch(read("index.html"), /href="\/call"/);
   assert.match(page, /href="\/assets\/hubricon\.css"/);
   assert.doesNotMatch(style, /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i, "colours belong in /assets/hubricon.css, the print styles' included");
-  assert.match(page, /family=Inter:opsz,wght@14\.\.32/);
+  assert.match(page, /family=Archivo:wdth,wght@62\.\.125,100\.\.900/);
   assert.doesNotMatch(page, /class="(btn|tile)\b/, "the call is the only solid button, and the course tile is the library's");
   assert.doesNotMatch(page, /<header class="nav"/, "no tab bar on /call");
 });

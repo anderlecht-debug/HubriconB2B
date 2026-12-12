@@ -3115,9 +3115,10 @@ def _ended_in_trial(sub: dict | None) -> bool:
 def cmd_call(args):
     """The referee's delivery path (referee.py): one move, from a JSON file,
     written on the client's Record, sealed, emailed to them and marked
-    delivered. For a card client still waiting it then asks go-live, which
-    charges only once $1,000 is proven: delivering a call charges nothing, and
-    "not proven yet" is a delivery done, not a failure. `--dry` checks the file
+    delivered. For a card client on the plan it then asks for the month
+    charges, which charge a month only once its calls have proven $1,000:
+    delivering a call charges nothing, and "not proven yet" is a delivery done,
+    not a failure. `--dry` checks the file
     and prints the email, writing nothing. Run again with the same file to
     resume."""
     from . import referee
@@ -3137,36 +3138,33 @@ def cmd_call(args):
     if res["status"] not in ("delivered", "already_delivered", "dry"):
         sys.exit(1)
     gl = (res.get("golive") or {}).get("status")
-    if gl and gl not in ("live", "already_live", "not_proven"):
+    if gl and gl not in ("charged", "free", "open", "already_live", "not_waiting"):
         sys.exit(1)
 
 
 GOLIVE_HELP = (
-    "Card plan: once $1,000 is proven on the client's own files, make the $1,000 monthly subscription on the card "
-    "saved at checkout and charge the first month. It refuses, charging nothing and saying how much is proven so "
-    "far, until then, and unless the saved card is still there. There is no deadline. The operator's hourly pass "
-    "asks the same each pass. This command charges on the day it is run, which can be later than the day the "
-    "total reached $1,000: the go-live event keeps charged_on, proven_on and days_after_proven, and the line "
-    "printed names both days."
+    "Card plan: the first $1,000 was paid at signing and is kept. Charge $1,000 for every month after it whose "
+    "calls have proven $1,000 on the client's own files, once, on the card saved at checkout; mark free a month not "
+    "proven by day 75 after it began; leave an open month alone, saying how much it has proven so far. The "
+    "operator's hourly pass asks the same each pass. This command charges on the day it is run, which can be later "
+    "than the day the month reached $1,000: the event keeps charged_on, proven_on and days_after_proven, and the "
+    "line printed names both days."
 )
 
 
 def cmd_golive(args):
-    """The card plan's go-live: $1,000 has been proven on the client's own
-    files, so the $1,000 monthly subscription is made now on the card saved at
-    checkout and its first invoice charged (golive.py). A first month paid at
-    signing is settled first: refunded in full if the calls of its first 30
-    days did not prove $1,000 once graded (by day 75 at the latest), and if
-    they did, the subscription is made that day, never before day 30. Until
-    then it refuses, charging nothing, and says how much is proven so far.
+    """The card plan's month charges (golive.py): the first $1,000 was paid at
+    signing and is kept; every month after it whose calls have proven $1,000 on
+    the client's own files is charged $1,000 now on the card saved at checkout,
+    once; a month not proven by day 75 after it began is marked free; a month
+    still open waits, and this says how much it has proven so far. Delivering a
+    call charges nothing.
 
-    It refuses, charging nothing, unless the client is on the card plan and
-    waiting, $1,000 is proven (golive.proven_total), and the saved card is
-    still there. Delivering a call charges nothing.
-
-    When it charges: on the day it is run, which can be later than the day the
-    proven total reached $1,000; the go-live event records the charge day, the
-    day of proof and the days between, and the line printed here says both."""
+    It refuses, charging nothing, unless the client is on the card plan and the
+    saved card is still there. When it charges: on the day it is run, which can
+    be later than the day the month's total reached $1,000; the event records
+    the charge day, the day of proof and the days between, and the line printed
+    here says both."""
     from . import billing, golive
     db = dbmod.connect()
     found = dbmod.resolve_client(db, args.client)
@@ -3175,7 +3173,7 @@ def cmd_golive(args):
         sys.exit("STRIPE_SECRET_KEY is not set, so Stripe cannot be asked. Nothing was charged.")
     res = golive.go_live(db, client, dry=args.dry, via="cli")
     print(res["detail"])
-    if res["status"] not in ("live", "already_live", "dry", "month_one", "refunded"):
+    if res["status"] not in ("charged", "free", "open", "already_live", "dry"):
         sys.exit(1)
 
 
@@ -3208,30 +3206,26 @@ def cmd_cancel(args):
     name = client.get("company_name") or client["contact_email"]
     from . import golive, outbound
     if golive.is_waiting(client) and not client.get("stripe_subscription_id") and client.get("stripe_customer_id"):
-        # The card plan before go-live (golive.py): no subscription exists, so
-        # nothing more is charged; the saved card is detached so nothing ever
-        # is, and a first month paid at signing is settled now under the
-        # money-back promise (refunded unless $1,000 was proven in time).
+        # The card plan (golive.py): no subscription exists, and once the row is
+        # churned no month is charged, one not yet decided included; the saved
+        # card is detached so nothing ever can be. Nothing is refunded (the
+        # founder's terms, 12 Dec 2026).
         if not billing.stripe_configured():
-            sys.exit(f"{name}'s saved card cannot be removed: STRIPE_SECRET_KEY is not set. Nothing more can be "
-                     f"charged (no subscription exists). Set the key and rerun to remove the card and settle its "
-                     f"first month.")
-        settled = golive.settle_month_one(db, client, cancelled=True)
+            sys.exit(f"{name}'s saved card cannot be removed: STRIPE_SECRET_KEY is not set. Set the key and rerun "
+                     f"to remove the card. Nothing was changed.")
         removed = billing.detach_cards(client["stripe_customer_id"])
         outbound.log_event(db, golive.CANCELLED_EVENT, note=client["stripe_customer_id"], client_id=client["id"],
-                           payload={"via": "cli", "cards_removed": removed, "month_one": settled["status"]})
-        print(f"{name}: not on monthly billing yet, so nothing more is charged. {removed} saved card(s) removed in "
-              f"Stripe. First month: {settled['detail']}")
-        if settled["status"] in ("stripe_error", "record_unreadable"):
-            print("  The operator's next hourly pass settles the first month again.")
+                           payload={"via": "cli", "cards_removed": removed})
+        print(f"{name}: on the card plan, so nothing more is charged once it is cancelled. {removed} saved card(s) "
+              f"removed in Stripe. Nothing is refunded.")
     if client.get("stripe_subscription_id"):
         if not billing.stripe_configured():
             sys.exit(f"{name}'s subscription cannot be ended: STRIPE_SECRET_KEY is not set, and left running it "
                      "keeps raising invoices. Set the key and rerun.")
         ended = _end_subscription(billing, client["stripe_subscription_id"])
         print(f"{name}: subscription {client['stripe_subscription_id']} ended in Stripe, no final invoice.")
-        # The card plan before go-live (golive.py): ended inside its trial, so
-        # nothing was charged, and the exit letter says so.
+        # A card subscription from before setup mode: ended inside its trial,
+        # so nothing was charged, and the exit letter says so.
         if _ended_in_trial(ended):
             print(f"  It was still waiting for its first $1,000 proven: ended inside its trial, so nothing was "
                   f"charged and nothing will be.")
@@ -4454,9 +4448,9 @@ def main():
                    help="day the cancel email arrived; the refund clock runs seven days from it (default: today)")
     p.set_defaults(fn=cmd_cancel)
 
-    p = sub.add_parser("golive", help="card plan: once $1,000 is proven, make the $1,000 monthly subscription "
-                                      "and charge the first month (refuses, charging nothing and saying how much is "
-                                      "proven so far, until then). It charges the day it is run",
+    p = sub.add_parser("golive", help="card plan: charge $1,000 for each month after the first whose calls have "
+                                      "proven $1,000, once; mark free a month not proven by day 75 after it began. "
+                                      "It charges the day it is run",
                        description=GOLIVE_HELP)
     p.add_argument("client")
     p.add_argument("--dry", action="store_true",
@@ -4464,7 +4458,7 @@ def main():
     p.set_defaults(fn=cmd_golive)
 
     p = sub.add_parser("call", help="the referee's delivery path: seal one move from a JSON file on the client's "
-                                    "Record, email it, mark it delivered, then go-live for a waiting card client")
+                                    "Record, email it, mark it delivered, then any month charge a card client owes")
     p.add_argument("client")
     p.add_argument("--file", required=True, metavar="MOVE.json",
                    help="the move: kind, move, expected_usd, low_usd, high_usd, per, grade {kind, on, by}, "

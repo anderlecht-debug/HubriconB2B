@@ -9,8 +9,9 @@
 //   node scripts/demo-still.mjs --trade industrial   another trade's sample (lib/trades.js), shot as demo-industrial-*.png,
 //                                          for an invented prospect in that trade
 //   node scripts/demo-still.mjs --names    every trade's product names, each set in turn in an order line of the demo's
-//                                          phone (beside a two-digit quantity): lists any the phone cuts short, and
-//                                          fails. Counting letters can't say (scripts/trades.test.mjs): it's the width.
+//                                          phone (between its picture and a two-digit quantity): lists any that takes
+//                                          more than two lines there, and fails. Counting letters can't say
+//                                          (scripts/trades.test.mjs): it's the width.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -20,6 +21,7 @@ import { BEATS, figuresFor } from "../lib/demo.js";
 import { demoStage, presenterStrip } from "../lib/demo_page.js";
 import { personalise } from "../lib/meet.js";
 import { TRADES } from "../lib/trades.js";
+import { withPhotos } from "../lib/hero_phone.js";
 import { PROFILES } from "./fixtures/trades.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -98,14 +100,16 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A toy store, last spring. Started buying from an online wholesaler.", how: "Emails, and photos of the empty shelf.", tool: "Order Desk App", toolMonthly: "75", who: "Becky" } },
 };
 const STAGE = { width: 1440, height: 900 };
+// what a prospect might type in the Meet's chat at the live order (an invented message)
+const TYPED = "hey its maria at joe's. need 3 salsa, 2 tortillas and some fryer oil. thx";
 
 function page(html, { width, strip = false }) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
+  const orderCss = pathToFileURL(path.join(root, "assets", "order.css")).href;
   const demoCss = pathToFileURL(path.join(root, "assets", "demo.css")).href;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demo</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${demoCss}"><style>body{margin:0;width:${width}px}.ow-pulse i{animation:none!important}</style></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${orderCss}"><link rel="stylesheet" href="${demoCss}"><style>body{margin:0;width:${width}px}.ow-pulse i{animation:none!important}</style></head>
 <body class="dm-body${strip ? " dm-body-strip" : ""}"><div id="app">${html}</div></body></html>`;
 }
 
@@ -120,11 +124,14 @@ export function demoShots(trade = "food") {
   const { who: WHO, said: SAID } = PROSPECTS[trade];
   const view = personalise(JSON.parse(readFileSync(path.join(root, ...TRADES[trade].file.split("/").filter(Boolean)), "utf8")), WHO);
   const tag = trade === "food" ? "demo" : `demo-${trade}`;
+  // the sample's products photographed, as assets/demo-app.js draws them
+  if (view.demo?.order) view.demo.order = withPhotos(view.demo.order, trade);
   const figures = figuresFor({}, view.demo.found, view.demo.made);
   // assets/demo-app.js sizes: the screen's width less its margins, up to 1280, and a tree 0.69 as tall
   const width = Math.min(1280, STAGE.width - 96), height = Math.round(Math.min(STAGE.height - 160, width * 0.69));
+  // on the live order, Henderson's still shows an order as a prospect might type it; another trade's, its own example
   const ctx = (pos) => ({ view, answers: pos <= 1 ? { accounts: SAID.accounts, worth: SAID.worth, how: SAID.how, tool: SAID.tool } : SAID, figures, who: WHO,
-    left: "4 min left", width, height, phone: false, askWho: true });
+    left: "4 min left", width, height, phone: false, askWho: true, live: trade === "food" && BEATS[pos].shows === "live" ? TYPED : "" });
   const shots = BEATS.map((b, pos) => ({ name: `${tag}-${String(pos + 1).padStart(2, "0")}-${b.shows}`, html: demoStage(pos, ctx(pos)), ...STAGE }));
   for (const shows of ["listen", "attack"]) {
     const pos = BEATS.findIndex((b) => b.shows === shows);
@@ -148,13 +155,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const t of at > 0 ? [trade] : Object.keys(PROFILES)) {
       const s = demoShots(t)[BEATS.findIndex((b) => b.shows === "foundation")];
       const names = PROFILES[t].products.map(([, name]) => name);
-      // once the page and Inter itself have loaded (fonts.ready alone can resolve before Google's stylesheet declares
+      // once the page and Archivo itself have loaded (fonts.ready alone can resolve before Google's stylesheet declares
       // it, and then the fallback is measured), each name in the first order line beside a two-digit quantity
       const measure = `<script>addEventListener("load", async () => { const li = document.querySelector(".dm-stage .dm-phone-screen .or-lines li");
-  const [cell, qty] = li.children; const font = getComputedStyle(cell); await document.fonts.load(font.fontWeight + " " + font.fontSize + " Inter");
-  if (![...document.fonts].some((f) => f.family.replace(/"/g, "") === "Inter" && f.status === "loaded")) return;
-  qty.textContent = "10"; const cut = [];
-  for (const n of ${JSON.stringify(names)}) { cell.textContent = n; if (cell.scrollWidth > cell.clientWidth) cut.push(n); }
+  const [, cell, qty] = li.children; const font = getComputedStyle(cell); await document.fonts.load(font.fontWeight + " " + font.fontSize + " Archivo");
+  if (![...document.fonts].some((f) => f.family.replace(/"/g, "") === "Archivo" && f.status === "loaded")) return;
+  qty.textContent = "× 10"; const cut = [];
+  const two = 2 * parseFloat(font.lineHeight) + 1;
+  for (const n of ${JSON.stringify(names)}) { cell.textContent = n; if (cell.offsetHeight > two) cut.push(n); }
   const at = (s) => document.querySelector(".dm-stage .dm-phone-screen " + s)?.getBoundingClientRect();
   document.querySelector(".dm-stage .dm-phone-screen .or-biz").textContent = "Southwest Industrial & Oilfield Supply Company";
   const screen = document.querySelector(".dm-stage .dm-phone-screen").getBoundingClientRect(), sug = at(".or-suggest"), go = at(".or-go"), first = at(".or-lines li");
@@ -172,7 +180,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       if (!found) { console.error(`${t}: the phone didn't measure (no order line, or the fonts never loaded)`); cut++; continue; }
       const short = JSON.parse(found[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
       const hidden = JSON.parse((dom.match(/data-hidden="([^"]*)"/)?.[1] ?? "[]").replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
-      for (const n of short) console.log(`${t}: "${n}" is cut short on the phone`);
+      for (const n of short) console.log(`${t}: "${n}" takes more than two lines on the phone`);
       for (const h of hidden) console.log(`${t}: ${h}`);
       if (!short.length && !hidden.length) console.log(`${t}: all ${names.length} names fit, and the suggestion and Repeat last order show`);
       cut += short.length + hidden.length;

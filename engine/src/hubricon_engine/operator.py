@@ -668,10 +668,9 @@ class Pass:
         their files when they landed (lib/intake.js settleByHand), and their
         moves are prepared by hand through the inner loop
         (docs/agents/INNER_LOOP.md), then sealed, emailed and marked delivered
-        by `hubricon call` (referee.py). Go-live and the 14-day backstop are the
-        golive pass's, unchanged. Each pass says so in the log; while the
-        client waits for go-live with a file in, the founder is told it is
-        theirs to prepare."""
+        by `hubricon call` (referee.py). A month's charge is the golive pass's,
+        unchanged. Each pass says so in the log; while the client is on the
+        plan with a file in, the founder is told it is theirs to prepare."""
         from . import golive
         company = c.get("company_name") or c["contact_email"]
         rows = (self.db.table("uploads").select("report_type,status").eq("client_id", c["id"])
@@ -682,8 +681,8 @@ class Pass:
             self.human.append(
                 f"{company} paid on /start with a bank statement or prices and has {len(read)} file(s) in: "
                 f"prepare its first call through the inner loop (docs/agents/INNER_LOOP.md) and deliver it with "
-                f"`hubricon call <client> --file move.json`. The card is charged once "
-                f"${golive.PROVEN_TO_CHARGE_USD:,.0f} is proven on its own files, and not before.")
+                f"`hubricon call <client> --file move.json`. After its first month, the card is charged only for a "
+                f"month whose calls prove ${golive.PROVEN_TO_CHARGE_USD:,.0f} on its own files.")
 
     # -- the first read, per platform ----------------------------------------------
     FIRST_READ_TITLE = "Your first full read"
@@ -1040,81 +1039,40 @@ class Pass:
             outbound.log_event(self.db, "first_moves_issued", client_id=c["id"], payload={"issued": total})
         return total
 
-    # -- 5b. the card plan's go-live (golive.py) ------------------------------
+    # -- 5b. the card plan's month charges (golive.py) ------------------------
     def golive(self) -> None:
-        """The card plan charges the first $1,000 at signing and makes no
-        subscription (golive.py). Each pass, for every card client still
-        waiting for monthly billing:
+        """The card plan charges the first $1,000 at signing, keeps it, and makes
+        no subscription (golive.py). Each pass, for every card client on the plan
+        (golive.WAITING):
 
-          - a first month paid at signing and not refunded (billing.first_month,
-            asked of Stripe): the money-back promise settles it
-            (golive.settle_month_one). The calls of its first 30 days decide
-            it, each graded over the 30 days after it: not proven once they are
-            graded (by day golive.MONEY_BACK_LAST_DAY at the latest), refunded
-            in full and the client told once. Proven: it stands, and go-live
-            makes the subscription and charges month two that day, never
-            before day 30.
-          - no first month (a card saved before 6 Dec 2026), or one refunded:
-            $1,000 or more proven on its own files (golive.proven_total) makes
-            the subscription and charges $1,000 (golive.go_live); less waits,
-            charged nothing.
+          - every month after the first whose calls have proven $1,000 on the
+            client's own files is charged $1,000 on the saved card, once
+            (golive.go_live, golive.settle_month), and the client told once;
+          - a month not proven by day golive.MONTH_DECIDED_DAY after it began
+            is marked free, and the client told once; a month still open waits;
           - a decline is told to the client once, and tried again each day for
-            golive.RETRY_DAYS, then the client is marked expired.
+            golive.RETRY_DAYS, then the plan ends with nothing more charged.
 
-        Then every card client who cancelled with a first month still open is
-        settled the same way, at once (cancelled=True).
-
-        A dry pass asks Stripe nothing and writes nothing, and says what it
-        would do."""
+        A cancelled client is never asked: nothing is charged after a cancel,
+        and nothing is refunded. A dry pass asks Stripe nothing and writes
+        nothing, and says what it would do."""
         from . import billing, golive, selfserve
         try:
             rows = (self.db.table("clients").select("*").eq("status", golive.WAITING)
                     .eq("plan", selfserve.PLAN).execute().data) or []
         except Exception as err:
-            self.warnings.append(f"go-live: the card clients waiting for it could not be read ({err})")
+            self.warnings.append(f"month charges: the card clients on the plan could not be read ({err})")
             return
         now = _now()
-        asks = (not self.dry) and billing.stripe_configured()
         for c in rows:
             company = c.get("company_name") or c["contact_email"]
             if c.get("stripe_subscription_id"):
-                # A subscription on a row still marked waiting: a missed webhook.
-                # go_live asks Stripe and brings the row in step; it makes nothing.
-                if asks:
+                # A card subscription from before 12 Dec 2026 on a row still marked pending: a missed
+                # webhook. go_live asks Stripe and brings the row in step; it makes nothing.
+                if not self.dry and billing.stripe_configured():
                     self._golive_said(golive.go_live(self.db, c, via="operator", now=now))
                 continue
-            try:
-                proven = golive.proven_total(self.db, c)
-            except Exception as err:
-                # Never charged or refunded blind: the graded calls could not be read.
-                self.warnings.append(f"{company}: waiting for go-live, and its graded calls cannot be read ({err}). "
-                                     f"Nothing was charged. Nothing was refunded.")
-                continue
-            month = None
-            if asks and c.get("stripe_customer_id"):
-                try:
-                    month = billing.first_month(c["stripe_customer_id"])
-                except Exception as err:
-                    self.warnings.append(f"{company}: Stripe could not say whether its first month was paid ({err}). "
-                                         f"Nothing was charged. Nothing was refunded.")
-                    continue
-            if month and not golive.month_one_open(month):
-                # refunded, here or by `hubricon golive`/`cancel`: the letter goes once whoever refunded
-                self._tell_money_back(c, golive.money_back_facts(self.db, c["id"]))
-            if golive.month_one_open(month):
-                settled = golive.settle_month_one(self.db, c, month=month, now=now)
-                if settled["status"] == "refunded":
-                    self._golive_said(settled)
-                    self._tell_money_back(c, settled)
-                    continue
-                if settled["status"] != "kept":
-                    if settled["status"] != "month_one":
-                        self._golive_said(settled)
-                    continue
-                if now < golive.month_one_ends(month):
-                    continue            # kept: month two is never charged before day 30
-            elif proven["crossed_at"] is None:
-                continue
+            self._tell_settled_months(c)
             tried = golive.declines(self.db, c["id"])
             if tried:
                 self._tell_declined(c, golive.retry_until(self.db, c["id"], now))
@@ -1123,98 +1081,67 @@ class Pass:
                     continue
                 if tried[-1].date() == now.date():
                     continue            # declined today: the next try is tomorrow's
-            if self.dry:
-                if not os.environ.get(golive.PRICE_ENV):
-                    self.warnings.append(f"[dry] {company}: ${proven['usd']:,.2f} proven, but "
-                                         f"{golive.PRICE_ENV} is not set, so go-live would refuse with no_price. "
-                                         f"Nothing was charged.")
-                    continue
-                self.say(f"[dry] {company}: ${proven['usd']:,.2f} proven; would settle any first month paid at "
-                         f"signing, then make the ${golive.FEE_USD:,.0f} monthly subscription on the saved card and "
-                         f"charge it {golive.when_charged(proven['crossed_at'], now)}.")
+            if not self.dry and not billing.stripe_configured():
+                due = golive.go_live(self.db, c, dry=True, via="operator", now=now)
+                if any(m["status"] == "dry" for m in due.get("months") or []):
+                    self.warnings.append(f"{company}: a month is ready to decide, but month charges wait for a pass "
+                                         f"with STRIPE_SECRET_KEY. Nothing was charged.")
                 continue
-            if not billing.stripe_configured():
-                self.warnings.append(f"{company}: ${proven['usd']:,.2f} proven, but go-live waits for a pass with "
-                                     f"STRIPE_SECRET_KEY. Nothing was charged.")
-                continue
-            res = golive.go_live(self.db, c, proven=proven, via="operator", now=now, month=month)
-            self._golive_said(res)
-            if res["status"] == "declined":
-                self._tell_declined(c, golive.retry_until(self.db, c["id"], now))
-        if asks:
-            self._money_back_for_cancels(now)
-
-    def _money_back_for_cancels(self, now) -> None:
-        """A card client who cancelled before go-live with its first month still
-        open: settled at once (golive.settle_month_one, cancelled=True), refunded
-        unless the calls of its first 30 days had proven $1,000. Only cancels
-        inside the promise's window are asked about; a client once settled is
-        marked so and never asked again."""
-        from . import billing, golive, selfserve
-        since = (now - timedelta(days=golive.MONEY_BACK_LAST_DAY + 7)).isoformat()
-        try:
-            rows = (self.db.table("clients").select("*").eq("status", "churned").eq("plan", selfserve.PLAN)
-                    .gte("retainer_started_at", since).execute().data) or []
-        except Exception as err:
-            self.warnings.append(f"money back: the card clients who cancelled could not be read ({err})")
-            return
-        for c in rows:
-            if c.get("stripe_subscription_id") or not c.get("stripe_customer_id"):
-                continue
-            given = golive.money_back_facts(self.db, c["id"])
-            if given:
-                self._tell_money_back(c, given)     # refunded by `hubricon cancel`: told once
-                continue
-            if golive.money_back_given(self.db, c["id"]) or self._has_event(c["id"], golive.KEPT_EVENT):
-                continue
-            res = golive.settle_month_one(self.db, c, now=now, cancelled=True)
-            if res["status"] == "refunded":
+            res = golive.go_live(self.db, c, dry=self.dry, via="operator", now=now)
+            months = res.get("months") or []
+            if not months and res["status"] not in ("open", "already_live"):
                 self._golive_said(res)
-                self._tell_money_back(c, res)
-            elif res["status"] == "kept":
-                outbound.log_event(self.db, golive.KEPT_EVENT, note=res.get("payment_intent"), client_id=c["id"],
-                                   payload={k: res.get(k) for k in ("proven_usd", "paid_on", "due")})
-                self.say(res["detail"])
-            elif res["status"] in ("stripe_error", "record_unreadable"):
-                self.warnings.append(res["detail"])
+            for m in months:
+                if m["status"] == "open":
+                    continue
+                if self.dry:
+                    self.say(f"[dry] {m['detail']}")
+                    continue
+                self._golive_said(m)
+                if m["status"] == "declined":
+                    self._tell_declined(c, golive.retry_until(self.db, c["id"], now))
+            if not self.dry:
+                self._tell_settled_months(c)
 
-    def _has_event(self, client_id, kind: str) -> bool:
-        try:
-            return bool(self.db.table("funnel_events").select("id").eq("client_id", client_id)
-                        .eq("kind", kind).limit(1).execute().data)
-        except Exception:
-            return True             # cannot tell: never refund twice on a failed read
-
-    def _tell_money_back(self, c: dict, res: dict | None) -> None:
-        """The one letter when the first month is refunded (once per client,
-        whoever refunded it: `res` is the refund's result or its record)."""
+    def _tell_settled_months(self, c: dict) -> None:
+        """The one letter for each decided month (once per client and month, whoever decided it): charged, or
+        free. Read from the record, so a letter that failed to send goes on the next pass."""
         from . import cli, golive, selfserve
-        if self.dry or not res:
+        if self.dry:
             return
-        paid_on = date.fromisoformat(res["paid_on"]) if res.get("paid_on") else _now().date()
-        sent = cli._send_client_email(self.db, c, selfserve.MONEY_BACK_KIND, str(c["id"]),
-                                      selfserve.MONEY_BACK_SUBJECT,
-                                      selfserve.money_back_blocks(res.get("why") or "not_proven",
-                                                                  float(res.get("refunded_usd") or 0), paid_on,
-                                                                  days=golive.MONEY_BACK_DAYS,
-                                                                  proven_usd=float(res.get("proven_usd") or 0)),
-                                      self.send, footer="")
-        if sent:
-            self.say(f"{c.get('company_name') or c['contact_email']}: told the first month is refunded in full.")
+        try:
+            done = golive.settled_months(self.db, c["id"])
+        except Exception:
+            return
+        for k, p in sorted(done.items()):
+            try:
+                start, end = date.fromisoformat(p["start"][:10]), date.fromisoformat(p["end"][:10])
+            except (KeyError, TypeError, ValueError):
+                continue
+            proven = float(p.get("proven_usd") or 0)
+            if p["outcome"] == "charged":
+                kind, subject = selfserve.MONTH_CHARGED_KIND, selfserve.month_charged_subject(k)
+                blocks = selfserve.month_charged_blocks(k, start, end, proven, float(p.get("amount_usd") or 0))
+            else:
+                kind, subject = selfserve.MONTH_FREE_KIND, selfserve.month_free_subject(k)
+                blocks = selfserve.month_free_blocks(k, start, end, proven)
+            sent = cli._send_client_email(self.db, c, kind, f"{c['id']}:{k}", subject, blocks, self.send, footer="")
+            if sent:
+                self.say(f"{c.get('company_name') or c['contact_email']}: told month {k} is {p['outcome']}.")
 
     def _tell_declined(self, c: dict, until) -> None:
-        """The one letter after a declined go-live charge (once per client)."""
+        """The one letter after a declined month's charge (once per client)."""
         from . import cli, selfserve
         if self.dry:
             return
         sent = cli._send_client_email(self.db, c, selfserve.DECLINED_KIND, str(c["id"]), selfserve.DECLINED_SUBJECT,
                                       selfserve.declined_blocks(until), self.send, footer="")
         if sent:
-            self.say(f"{c.get('company_name') or c['contact_email']}: told the go-live charge was declined.")
+            self.say(f"{c.get('company_name') or c['contact_email']}: told a month's charge was declined.")
 
     def _golive_said(self, res: dict) -> None:
-        """A go-live result into the digest: a Stripe or Record failure, or a
-        decline, is a warning for Hagen, everything else a note."""
+        """A month charge's result into the digest: a Stripe or Record failure,
+        or a decline, is a warning for Hagen, everything else a note."""
         if res["status"] in ("stripe_error", "record_unreadable", "declined", "no_card", "no_price"):
             self.warnings.append(res["detail"])
         else:
@@ -1503,8 +1430,7 @@ class Pass:
                 directives = self.db.table("directives").select("*").eq("client_id", c["id"]).execute().data
                 subject, blocks = billing.self_serve_exit_letter(self._exit_export(c, cli),
                                                                  billing.watch_lines(rows, directives),
-                                                                 charged=golive.was_charged(self.db, c["id"], c),
-                                                                 refunded=golive.money_back_given(self.db, c["id"]))
+                                                                 charged=golive.was_charged(self.db, c["id"], c))
             sent = cli._send_client_email(self.db, c, self.EXIT_LETTER, str(c["id"]), subject, blocks, True)
             if not (sent or self._exit_letter_sent(c)):
                 self.warnings.append(f"{company}: the exit letter did not send; the next pass tries again.")

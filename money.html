@@ -13,8 +13,7 @@
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
 <style>
 /* /money: layout only; every colour and face is /assets/hubricon.css's. Phone first, large type,
@@ -23,11 +22,11 @@
 body { background: var(--paper); color: var(--ink); }
 .mt { width: min(36rem, 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: var(--s-5) var(--s-9); font-size: var(--t-20); line-height: 1.5; }
 .mt-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-6); }
-.mt-top .brand { font-family: var(--font-display); font-size: var(--t-24); color: var(--ink); text-decoration: none; }
+.mt-top .brand { font-family: var(--font-display); font-stretch: var(--narrow); font-size: var(--t-24); color: var(--ink); text-decoration: none; }
 .mt-top small { font-size: var(--t-16); color: var(--ink-3); text-align: right; }
-.mt h1 { font-family: var(--font-display); font-size: clamp(1.75rem, 6vw, 2.25rem); line-height: 1.2; margin: 0 0 var(--s-3); }
-.mt h2 { font-family: var(--font-display); font-size: clamp(1.5rem, 5vw, 1.875rem); line-height: 1.25; margin: var(--s-8) 0 var(--s-2); }
-.mt .k { font-family: var(--font-mono); font-size: var(--t-14); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); margin: var(--s-7) 0 var(--s-3); }
+.mt h1 { font-family: var(--font-display); font-stretch: var(--narrow); font-size: clamp(1.75rem, 6vw, 2.25rem); line-height: 1.2; margin: 0 0 var(--s-3); }
+.mt h2 { font-family: var(--font-display); font-stretch: var(--narrow); font-size: clamp(1.5rem, 5vw, 1.875rem); line-height: 1.25; margin: var(--s-8) 0 var(--s-2); }
+.mt .k { font-variant-numeric: tabular-nums; font-size: var(--t-14); color: var(--ink-3); margin: var(--s-7) 0 var(--s-3); }
 .mt p { margin: 0 0 var(--s-3); }
 .mt .sub { color: var(--ink-2); font-size: var(--t-18); }
 .mt .fine { color: var(--ink-3); font-size: var(--t-16); }
@@ -39,7 +38,7 @@ body { background: var(--paper); color: var(--ink); }
 .mt label.f { display: grid; gap: var(--s-1); font-size: var(--t-16); color: var(--ink-2); }
 .mt .go { width: 100%; min-height: 56px; font: inherit; font-size: var(--t-20); border-radius: var(--radius); border: 2px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; }
 .mt .ghost { background: var(--paper); color: var(--ink); }
-.mt .big { font-family: var(--font-display); font-size: clamp(2.5rem, 11vw, 3.25rem); line-height: 1.05; color: var(--blue); margin: var(--s-2) 0 var(--s-3); }
+.mt .big { font-family: var(--font-display); font-stretch: var(--narrow); font-size: clamp(2.5rem, 11vw, 3.25rem); line-height: 1.05; color: var(--blue); margin: var(--s-2) 0 var(--s-3); }
 .mt .row { border-top: 1px solid var(--rule); padding: var(--s-4) 0; display: grid; gap: var(--s-2); }
 .mt .row .r1 { display: flex; justify-content: space-between; gap: var(--s-3); font-weight: var(--strong); }
 .mt .row .amt { font-variant-numeric: tabular-nums; white-space: nowrap; }

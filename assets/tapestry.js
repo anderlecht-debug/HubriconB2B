@@ -18,7 +18,7 @@ const f = (n) => (Math.round(n * 10) / 10).toString();
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const NS = 'vector-effect="non-scaling-stroke"';
 export const INK = "var(--ink, #0a0e17)";
-export const PAPER = "var(--paper, #f8f7f3)";
+export const PAPER = "var(--paper, #f3f5f9)";
 export const BLUE = "var(--blue, #0b5fff)";
 const FINE = "var(--line-fine, 0.5px)", BRANCH = "var(--line-branch, 1px)", TRUNK = "var(--line-trunk, 1.5px)";
 export const stroke = (w = BRANCH, c = INK) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${NS}`;
@@ -204,12 +204,12 @@ export function titleScroll(cx, y, name, sub, { size = 22, sub: ss = size * 0.42
   const w = Math.max(name.length * size * 0.72, sub.length * ss * 1.07) + size * 2.2, hgt = Math.max(size * 2.6, 2 * (size * 0.45 + ss * 1.25)) + 8;
   return `<g class="tp-title">${banner(cx, y, w, hgt)}`
     + `<text x="${f(cx)}" y="${f(y - size * 0.05)}" text-anchor="middle" font-family="var(--font-display)" font-size="${f(size)}" letter-spacing="${f(size * 0.08)}" fill="${INK}">${esc(name.toUpperCase())}</text>`
-    + `<text x="${f(cx)}" y="${f(y + size * 0.45 + ss * 0.95)}" text-anchor="middle" font-family="var(--font-mono)" font-size="${f(ss)}" letter-spacing="${f(ss * 0.19)}" fill="var(--ink-3, #636b7a)">${esc(sub)}</text></g>`;
+    + `<text x="${f(cx)}" y="${f(y + size * 0.45 + ss * 0.95)}" text-anchor="middle" font-family="var(--font)" font-size="${f(ss)}" letter-spacing="${f(ss * 0.19)}" fill="var(--ink-3, #636b7a)">${esc(sub)}</text></g>`;
 }
 
 export const MOTTO = "BOLD ENOUGH TO SAY IT FIRST";
 /** The motto ribbon at the foot of the tapestry. */
 export function mottoRibbon(cx, y, size = 11) {
   const w = MOTTO.length * size * 0.66 + size * 3, hgt = size * 2.3;
-  return `<g class="tp-motto">${banner(cx, y, w, hgt)}<text x="${f(cx)}" y="${f(y + size * 0.36)}" text-anchor="middle" font-family="var(--font-mono)" font-size="${f(size)}" letter-spacing="${f(size * 0.14)}" fill="${INK}">${MOTTO}</text></g>`;
+  return `<g class="tp-motto">${banner(cx, y, w, hgt)}<text x="${f(cx)}" y="${f(y + size * 0.36)}" text-anchor="middle" font-family="var(--font)" font-size="${f(size)}" letter-spacing="${f(size * 0.14)}" fill="${INK}">${MOTTO}</text></g>`;
 }

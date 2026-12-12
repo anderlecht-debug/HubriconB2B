@@ -9,6 +9,75 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-12-11: v5, the blue is ours
+
+Hagen Simmons, 11 December 2026, verbatim, of the offer page, /how-it-works and the Record: "What MCP
+or what tools can we use to not make the AI look like Claude slop?", then "go look at Hyros.com … I
+want you to simply go ahead and design the UI right now. True brand recognition needs to be met now."
+
+Where this section and anything below disagree, this section wins. The honesty rules are not amended,
+and neither is "no red and no green anywhere".
+
+What the look at hyros.com on that day showed: v2 to v4 took Hyros's skeleton (warm paper, a thin
+display serif, mono labels, an ink button) and left out the parts that make it Hyros's (its violet on
+every band, its mascot, its texture). The skeleton alone is what every generated page looks like. So v5
+keeps the pages and their pieces, and gives them what is ours.
+
+- **The blue is Hubricon's colour.** #0b5fff is no longer rationed to money. It is money and the leak as
+  before, and now also: the one button (`.btn`, the bar's and the dock's too), a hero's label and the turn
+  of its headline (`.vhero .label`, `.vhero h1 .then`), the stage, and the band. This replaces "where Hyros
+  sets its accent, we set ink" (2026-11-29) and "the button stays ink" (2026-11-28). On the blue band the
+  button is the white sheet with ink lettering. The home page's headline stays in plain ink (2026-12-07).
+- **Bond paper.** The ground turns cool: `--paper` #f3f5f9, `--paper-2` #e9edf4, hairlines `--rule`
+  #dfe4ec and `--rule-2` #c6cdd9. Ink, the greys, the white sheet and the night palette are unchanged.
+- **One family, two widths** (the founder, the same day, of the type: "It's just so Claude looking ... I
+  want it to look like a human did it end to end on their own"). The page was a display serif over Inter
+  with small capital labels and a mono face inside figures, which is the set every generated page wears.
+  All of it is retired. Everything is **Archivo**, a grotesque, from Google Fonts on its width and weight
+  axes (`family=Archivo:wdth,wght@62..125,100..900`, one file):
+  - **Narrow and heavy for what is said once**: h1, h2, the giant words, the wordmark, and a name or a
+    total on a product screen, at 84% width and weight 800 (`--font-display`, `--narrow`,
+    `--display-weight`), leading 1. It is the lettering of freight labels and trade catalogues, which is
+    the trade we sell to. A rule that names the display face sets `font-stretch: var(--narrow)` after it.
+  - **Normal width for what is read** (`--font`): 400, with 600 for a strong word and 700 for an h3.
+    Leading 1.5.
+  - **Nothing in capitals, nothing letterspaced.** A label (`.label`, a table's head, a figure's tag, a
+    tag on the ordering page) is a short line in sentence case, strong, in the text face. The tree's
+    banners keep their engraved capitals: they are a drawing's lettering. No stylesheet carries
+    `text-transform: uppercase`; `scripts/visuals.test.mjs` holds `/assets/hubricon.css` to it.
+  - **No mono.** A figure is the text face with tabular digits (`font-variant-numeric: tabular-nums`).
+  - Chosen on frames of the real home hero over Libre Franklin and Barlow Condensed. Besley (v5's first
+    cut, that morning), Newsreader, Inter and Geist Mono are retired from the site. Client emails keep
+    their own stack, and the owner app and the caller still carry capital tags in their own
+    words: that pass is not done. The demo's own screens were set in sentence case on 2026-12-12 (its tags strong, in the text face),
+    all but the "SAMPLE DATA" stamp the spec names, and its buttons (Next, Pay $1,000 and start, the sample's Repeat
+    last order) are the blue.
+- **The rosette is our engraving.** One pair of ellipses turned round a centre 64 times, as a banknote's
+  is cut: the same family as the tree's frame and the seal. It is a mask in the stylesheet (`--rosette`),
+  so its colour is a token. It stands behind the stage and at each edge of the band, where the waves
+  taken from Hyros used to be.
+- **The stage.** A hero's product screen (`.home-phone`: the ordering page on a customer's phone) stands
+  on a panel of the blue with the rosette behind it. Its honesty label and caption are white on it.
+- **Corners.** `--radius` is 6px.
+
+Not done in this pass, and next: the "Included" row and the numbered step cards still use the outline
+glyph tiles; `og.png` (the picture a shared link shows) is still the v4 drawing.
+
+**The ordering page, the same day** (Hagen: "There's no color, no pictures. It's just more to read on the page."). The
+page Hubricon builds for a client's customers (`lib/order_page.js`, `/assets/order.css`) carries the brand to people who
+have never heard of it: the distributor's name on a blue band with the rosette, the last order on a white card with
+16px corners, the buttons in the blue with 14px corners, and a picture on every item. The pictures are one family:
+thirteen line drawings on a 32 grid, one 1.6 stroke, round ends, white on a blue tile with 12px corners, each showing
+how an item comes (a jug, a pail, a sack, a box) and chosen from the pack words in its name. They are drawn, never
+photographed, and never in another colour, on a client's own page. The hero's phone, and the same samples on the Meet's
+demo (2026-12-12), are the one exception (Hagen, that
+evening: "add some more color and fix the images up. Just use Higgsfield"): its samples' products are photographed, one
+studio shot each on the pale blue, 3/4 view, no text, no logos, no people, made once and kept in `assets/sku/`. Over it
+a visitor finds a product they sell ("Find a product you sell", every sample's products, no trade to pick: "I would
+rather go by SKUs") and sees the page with it first. It can be tried (Repeat last order,
+Confirm order, placed), and drops a white card off its lower edge with the order as it lands on the owner's side. One
+label covers it, "An invented example".
+
 ## Amended by the founder, 2026-12-02: the engraved world, and no red or green
 
 The design system is now section 9 of `docs/build/SPEC.md`, on the same paper, ink, blue and
@@ -42,7 +111,7 @@ three typefaces as today. What changes:
 - **The home page** is the plan's section 14.1 (task 10c, 2026-12-04), and the v4 caps, the reel and
   the card-saved band below give way to it (the v4 page is `archive/index-2026-12-04.html`). The
   headline is the pitch in full, *We build the system that takes your orders and keeps your accounts.*,
-  in plain ink (since 2026-12-07: it names what Hubris builds, not money); under it *If our first 30 days don't make you $1,000, you get your $1,000 back.* (since 2026-12-06); "See my
+  in plain ink (since 2026-12-07: it names what Hubris builds, not money); under it *Your first $1,000 starts it. After that, you only pay in a month we've made you $1,000.* (since 2026-12-12; from 2026-12-06 it promised the $1,000 back); "See my
   numbers →" as the main button and "Book a Meet" as the quieter ghost beside it; "Your morning, once it's
   built." and, since 2026-12-08, "After you say yes." (three steps, the button and the price line); then a live sample
   tree of Henderson Supply (An invented example), drawn whole and finished in the HTML at build time
@@ -351,15 +420,11 @@ a warm one as retail urgency. Our own price is ink: the blue is for the client's
 
 ### Type
 
-One sans, two weights: **Inter** 400 and 600, from Google Fonts, always loaded with its
-optical-size axis (`family=Inter:opsz,wght@14..32,400;14..32,600`) so text from about 20px
-up takes **Inter Display**, the cut Inter draws for large sizes: tighter, crisper. Requested
-without that axis, every headline falls back to the small-text cut and reads generic (found
-and fixed 2026-09-30, the founder's pick of four on real frames). Headlines at -0.032em,
-balanced. Every number tabular (`font-variant-numeric: tabular-nums`) on figures, money,
-charts and every `data-fill` value, but not on prose: Inter's tabular feature also widens
-the hyphen, and "founder-operated" would read "founder - operated". A figure standing alone
-at display size in a film takes proportional digits; tabular digits are for columns.
+One family in two widths since 2026-12-11: **Archivo** (see "One family, two widths" at the top
+of this file, which replaces Inter 400 and 600 on its optical-size axis). Headlines balanced.
+Every number tabular (`font-variant-numeric: tabular-nums`) on figures, money, charts and every
+`data-fill` value, but not on prose: in a sentence a figure keeps its own width. A figure
+standing alone at display size in a film takes proportional digits; tabular digits are for columns.
 
 ### Space and layout
 
@@ -380,7 +445,7 @@ same on every page: the mark, *Paid on proof.*, four columns, the one legal line
 
 ### The mark
 
-The ring and geometric H, now in ink; the wordmark is "Hubricon" in Inter 600 with no
+The ring and geometric H, now in ink; the wordmark is "Hubricon" in the narrow face (Archivo, weight 800) with no
 coloured letter. Favicon: the white mark on an ink rounded square.
 
 ```html
@@ -389,7 +454,8 @@ coloured letter. Favicon: the white mark on an ink rounded square.
 
 ### Data is the only imagery
 
-No photographs, no stock, no people. The pictures are the house visuals, drawn from real
+No photographs, no stock, no people (one exception: the product shots on the hero's phone, above, labelled with the
+phone "An invented example"). The pictures are the house visuals, drawn from real
 numbers by `/assets/charts.mjs`:
 
 - **The staircase.** Amazon's published fee card as steps, one real listing as a solid dot,
@@ -467,7 +533,7 @@ Built from data in `scripts/site-blocks.mjs` (since 2026-10-01):
   title, the home page's education band; on a phone, one row that swipes inside its own box.
 - **The receipt** (`.rcpt`): a move, how we know, the dollars called before, measured after,
   and what they count for under the rules.
-- **A hash** (`.hash`, on `/verify` and the printed Record): set in Inter with
+- **A hash** (`.hash`, on `/verify` and the printed Record): set in the text face with
   `font-feature-settings: "zero"` and tabular numerals, in groups of eight; never a monospace face.
 - **The course's email field** (`.join-tile`): optional, since every lesson is open (the
   founder's call, 2026-10-01). On /learn's featured course card under "Start lesson 1, no email
@@ -507,7 +573,7 @@ shop's, are in `archive/start-five-numbers-2026-12-04.html`. On it, the rules ab
 four places, and nowhere else:
 
 - **The button.** On /start the one button reads **Start my Record →** and opens Stripe's card
-  page (`POST /api/checkout`); under it, word for word, the price line from `data/offer.json`: *$1,000 a month. $1,000 today, back in full if our first 30 days don't prove $1,000. Cancel online.* (since 2026-12-06) It does not read "Book your call →"
+  page (`POST /api/checkout`); under it, word for word, the price line from `data/offer.json`: *$1,000 a month. $1,000 today starts it, then only a month that's made you $1,000. Cancel online.* (since 2026-12-12; from 2026-12-06 it promised the $1,000 back) It does not read "Book your call →"
   and does not go to `/apply`: there is no calendar and no booked call anywhere in the flow.
   After checkout the one button is **Set up Hubris →** for a distributor (an invoice export, or
   the card saved on a Meet's own link: it opens the owner app's setup, and the page asks for no
@@ -535,9 +601,8 @@ four places, and nowhere else:
     year of the fee (`yearLead`); otherwise the first call leads;
   - the first call as a card, with its payee, its dollars and the move;
   - a four-step rail: card saved and the first $1,000 paid, send your file, the first sealed call
-    (which charges nothing), and the $1,000 kept once $1,000 is proven, back in full if the moves of
-    the first 30 days don't prove it (since 2026-12-06; it ended on the card charged once $1,000 is
-    proven);
+    (which charges nothing), and each month after charged only once $1,000 is proven in it (since
+    2026-12-12; from 2026-12-06 it ended on the $1,000 back in full if the first 30 days didn't prove it);
   - then the upload, the next 30 days of autopays "expected from your file's pattern", and the
     next calls on the list.
 
@@ -548,7 +613,7 @@ four places, and nowhere else:
   - a processor's own series, because its fees are counted once, as card fees;
   - anything that stopped before the file's end.
 
-  It names one span at most, the first 30 days, whose moves decide the first $1,000. C is the
+  It names one span at most, the first 30 days, which the first $1,000 covers. C is the
   plain upload screen in three cases:
   - nothing was kept (another device, or a reading over a day old);
   - the server says the card was charged;
@@ -557,8 +622,8 @@ four places, and nowhere else:
   So no line about today's charge is printed for a client who is past it.
 - **Numbers.** No figure the visitor's own file did not produce. Each says which file it came
   from, and "estimate". The price is ink; blue only on a figure that is the visitor's money.
-  One refund, and only in its own words: the first $1,000 back in full if the moves of the first 30
-  days don't prove $1,000 on their own numbers (the founder said yes to it on 2026-12-06). Never "guarantee",
+  No refund is promised (the founder, 2026-12-12, replacing the money back of 2026-12-06): the first $1,000
+  starts it, and after that only a month that's made the client $1,000 is charged. Never "guarantee",
   "risk-free" or "money-back guarantee": the term says what it is.
 - **Layout only.** The page's own `<style>` holds layout and nothing else. Every face, size,
   colour and line is `/assets/hubricon.css`'s, and the pieces are the shared ones (the course

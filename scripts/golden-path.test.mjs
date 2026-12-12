@@ -168,7 +168,8 @@ step(3, "a sample invoice export dropped on See my numbers returns a stacked yea
 
 step(4, "owner setup completes, roots appear on the tree, and the first-run finds show", async () => {
   // the yes: the first $1,000 paid on the call and the card saved (Stripe Checkout in payment mode; the webhook runs
-  // provisionSelfServe). The moves of the first 30 days decide whether it is kept (engine golive.settle_month_one)
+  // provisionSelfServe). It pays for the first month and is kept; a month after it is charged only once its moves
+  // prove $1,000 (engine golive.settle_month)
   world.now = CARD;
   const mail = fakeResend();
   const made = await provisionSelfServe({ db: world.db, env: ENV, now: CARD, welcome: true, fetchImpl: mail.fetchImpl,
