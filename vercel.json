@@ -22,6 +22,10 @@
       "destination": "/api/pay"
     },
     {
+      "source": "/pay/:slug",
+      "destination": "/api/pay?slug=:slug"
+    },
+    {
       "source": "/mcp/:key",
       "destination": "/api/mcp?k=:key"
     }
