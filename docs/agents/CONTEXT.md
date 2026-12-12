@@ -2,6 +2,15 @@
 
 Read this before any task. It is the brief every agent on the team shares.
 
+## Amended by the founder, 2026-12-12
+
+This section is newer than everything below it. Hagen chose one offer everywhere, with no refund: the
+first month's fee is charged when the client signs and is kept. Each month after it runs thirty days, and
+the moves made in it decide it: the day they prove the fee on the client's own numbers, that month is
+charged the fee, once; a month not proven once its moves are graded, and by day seventy-five after it began
+at the latest, is not charged, ever. Cancelling stops every charge after it and refunds nothing. The terms
+are in `docs/build/SPEC.md` section 0.11; the refund below no longer applies.
+
 ## Amended by the founder, 2026-12-06
 
 Hagen: "we need to prove the money instantly for the first client because I need the cash right

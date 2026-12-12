@@ -185,6 +185,7 @@ test("in the stylesheet, only a state the script sets can move or hide a piece",
 test("nothing in /assets/hubricon.css adds a colour outside its tokens", () => {
   // the palette BRAND.md names, day and night: nothing else may appear
   const BRAND = ["#f8f7f3", "#f0eee8", "#ffffff", "#0a0e17", "#3b4250", "#636b7a", "#9aa1ae", "#e6e3db", "#d3cfc4", "#0b5fff",
+    "#f6d55c", // --mark, the demo's marker yellow (BRAND.md, 2026-12-12): pointing, never money
     "#070a11", "#0d121c", "#f3f5f9", "#a8b0bf", "#7c8596", "#4f5768", "#1d2431", "#5b94ff", "#2c3443"];
   const rgb = (lit) => {
     let m = lit.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);

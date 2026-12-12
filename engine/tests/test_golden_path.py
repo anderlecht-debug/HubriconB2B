@@ -6,8 +6,10 @@ from public.call_leads, to scripts/fixtures/golden-path/list-engine-lead.json. T
 This test fails when the engine would now write a different lead.
 
 Step 6: the client and Hubris's graded calls the Node story leaves (hubris-calls.json), read the way the
-hourly pass reads them. Go-live charges the saved card exactly once, in test mode, on a fake Stripe, and
-not a cent sooner than the call that took the proven total to $1,000.
+hourly pass reads them. The story's calls are made the day the client pays, so they fall in the first month,
+which the $1,000 at signing pays for: they prove $1,000 and nothing more is charged. The same calls made in
+month 2 charge the saved card exactly once for it, in test mode, on a fake Stripe, and not a cent sooner than
+the call that took that month's proven total to $1,000.
 
 After a change that moves either file, rerun both sides with GOLDEN_WRITE=1 (the Node test's header
 says how). Nothing here reaches Supabase, Stripe or the web.
@@ -22,7 +24,7 @@ from pathlib import Path
 
 import pytest
 
-from hubricon_engine import billing, golive, lifecycle
+from hubricon_engine import golive, lifecycle
 from hubricon_engine.leads.store import MemoryStore
 from fakedb import FakeDB
 import test_golive as g
@@ -62,12 +64,25 @@ def _handoff() -> dict:
     return h
 
 
-def _first_month(h: dict) -> dict:
-    """The first $1,000 as Stripe keeps it: checkout's PaymentIntent, paid on the call (lib/checkout.js)."""
-    created = int(lifecycle.ts(h["paid_at"]).timestamp())
-    return {"id": "pi_golden", "status": "succeeded", "amount": 100000, "amount_received": 100000, "created": created,
-            "metadata": {"hubricon_charge": "first_month", "hubricon_plan": "self_serve"},
-            "latest_charge": {"id": "ch_golden", "created": created, "amount_refunded": 0}}
+def _db(h: dict, calls: list | None = None) -> FakeDB:
+    """The client as provision left it: the first $1,000 paid at signing (lib/provision.js writes the note)."""
+    paid = {"client_id": h["client"]["id"], "kind": "self_serve_paid", "payload": {"charged": True}}
+    return FakeDB(clients=[dict(h["client"])], hubris_calls=calls if calls is not None else h["hubris_calls"],
+                  directives=[], funnel_events=[paid], invoices=[], client_emails=[], data_requests=[],
+                  record_months=[], record_seals=[])
+
+
+def _a_month_later(calls: list) -> list:
+    """The same calls, each made and graded 30 days later: in month 2."""
+    def later(t):
+        return (lifecycle.ts(t) + timedelta(days=golive.MONTH_DAYS)).isoformat() if t else t
+    out = []
+    for r in calls:
+        call = dict(r["call"])
+        if call.get("measured"):
+            call["measured"] = {**call["measured"], "at": later(call["measured"]["at"])}
+        out.append({**r, "issued_at": later(r.get("issued_at")), "call": call})
+    return out
 
 
 @pytest.fixture(autouse=True)
@@ -76,42 +91,49 @@ def _test_mode_stripe(monkeypatch):
     monkeypatch.setenv(golive.PRICE_ENV, "price_card")
 
 
-def test_step_6_the_first_thirty_days_calls_prove_a_thousand_so_the_month_stands_and_month_two_is_charged_once(monkeypatch):
+def test_step_6_the_first_months_calls_prove_a_thousand_and_nothing_more_is_charged_for_it(monkeypatch):
     h = _handoff()
     client = h["client"]
     assert client["status"] == golive.WAITING and client["plan"] == "self_serve" and client["stripe_subscription_id"] is None
-    db = FakeDB(clients=[dict(client)], hubris_calls=h["hubris_calls"], directives=[], funnel_events=[], invoices=[],
-                client_emails=[], data_requests=[], record_months=[], record_seals=[])
-    total = golive.proven_total(db, client)
-    assert total["usd"] >= golive.PROVEN_TO_CHARGE_USD, total
-    crossing = next(r for r in h["hubris_calls"] if r["id"] == total["directive_id"])
-    assert crossing["state"] == "landed"
-    assert total["crossed_at"] == lifecycle.ts(crossing["call"]["measured"]["at"])
-
-    graded = lifecycle.ts(h["graded_at"])
-    paid = lifecycle.ts(h["paid_at"])
-    assert graded - paid > timedelta(days=golive.MONEY_BACK_DAYS), "graded after the first 30 days, as every call is"
-    fake = g._stripe(monkeypatch, paid=_first_month(h))
-    proof = golive.month_one_proof(db, client, billing.first_month("cus_1"))
-    assert proof["usd"] >= golive.PROVEN_TO_CHARGE_USD and proof["crossed_at"] == total["crossed_at"], proof
+    db = _db(h)
+    paid, graded = lifecycle.ts(h["paid_at"]), lifecycle.ts(h["graded_at"])
+    assert graded - paid > timedelta(days=golive.MONTH_DAYS), "graded after the first 30 days, as every call is"
+    one = golive.month_proof(db, client, golive.month_window(paid, 1))
+    assert one["usd"] >= golive.PROVEN_TO_CHARGE_USD, one
+    crossing = next(r for r in h["hubris_calls"] if r["id"] == one["directive_id"])
+    assert crossing["state"] == "landed" and one["crossed_at"] == lifecycle.ts(crossing["call"]["measured"]["at"])
+    fake = g._stripe(monkeypatch)
     res = golive.go_live(db, client, now=graded)
-    assert res["status"] == "live" and res["charged"] is True and res["first_month_paid"] is True, res
-    assert len(fake.made()) == 1, "one subscription, month two charged at once"
-    assert not any(path == "refunds" for _, path, *_ in fake.writes()), "the first month stands"
-    again = golive.go_live(db, db.rows("clients")[0], now=graded)
-    assert again["status"] == "already_live" and len(fake.made()) == 1, "charged once"
+    assert res["charged"] is False and fake.writes() == [], "the first month was paid at signing, and is kept"
+    assert [m["month"] for m in res["months"]] == [2] and res["months"][0]["status"] == "open"
 
 
-def test_step_6_before_the_call_that_crosses_it_is_graded_nothing_is_charged_or_refunded(monkeypatch):
+def test_step_6_the_same_calls_made_in_month_two_charge_it_exactly_once(monkeypatch):
     h = _handoff()
     client = h["client"]
-    crossing = golive.proven_total(FakeDB(hubris_calls=h["hubris_calls"]), client)["directive_id"]
-    # the crossing call still out, waiting for the files that grade it: it holds the money back
+    db = _db(h, _a_month_later(h["hubris_calls"]))
+    graded = lifecycle.ts(h["graded_at"]) + timedelta(days=golive.MONTH_DAYS)
+    fake = g._stripe(monkeypatch)
+    res = golive.go_live(db, client, now=graded)
+    [two] = [m for m in res["months"] if m["month"] == 2]
+    assert two["status"] == "charged" and res["charged"] is True, res
+    assert len(fake.charges()) == 1 and fake.charges()[0][2]["metadata[hubricon_month]"] == "2"
+    again = golive.go_live(db, db.rows("clients")[0], now=graded)
+    assert again["charged"] is False and len(fake.charges()) == 1, "charged once"
+
+
+def test_step_6_before_the_call_that_crosses_it_is_graded_nothing_is_charged(monkeypatch):
+    h = _handoff()
+    client = h["client"]
+    later = _a_month_later(h["hubris_calls"])
+    paid = lifecycle.ts(h["paid_at"])
+    crossing = golive.month_proof(_db(h, later), client, golive.month_window(paid, 2))["directive_id"]
+    # the crossing call still out, waiting for the files that grade it: month 2 stays open
     before = [r if r["id"] != crossing else {**r, "state": "out", "call": {**r["call"], "measured": None,
                                                                            "credited_cents": None}}
-              for r in h["hubris_calls"]]
-    db = FakeDB(clients=[dict(client)], hubris_calls=before, funnel_events=[], invoices=[])
-    fake = g._stripe(monkeypatch, paid=_first_month(h))
-    res = golive.go_live(db, client, now=lifecycle.ts(h["graded_at"]))
-    assert res["status"] == "month_one" and res["charged"] is False and res["pending"] >= 1, res
+              for r in later]
+    fake = g._stripe(monkeypatch)
+    res = golive.go_live(_db(h, before), client, now=lifecycle.ts(h["graded_at"]) + timedelta(days=golive.MONTH_DAYS))
+    [two] = [m for m in res["months"] if m["month"] == 2]
+    assert two["status"] == "open" and two["pending"] >= 1 and res["charged"] is False, res
     assert fake.writes() == []

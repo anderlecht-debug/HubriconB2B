@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 
 from .criteria import BROAD_KINDS, qualify, screen
 from .metros import phone_place
+from .names import is_given_name
 from .store import WAITING, digits, group_of, namecity
 from .website import find_site, read_site, resolves
 
@@ -66,8 +67,11 @@ def read_business(b: dict, metro: dict, get, resolve, at: str) -> dict:
     url = None if screen(b) else find_site(get, b, resolve)
     site = read_site(get, url, rank=lambda d: PLACE_RANK[phone_place(d, metro)]) if url else None
     q = qualify(b, site)
-    # the state's permit names a sole owner; a website's owner only when the name is a person's (website.py)
-    owner = b.get("owner") or (site or {}).get("owner")
+    # the state's permit names a sole owner, a directory its contact; a website's owner only when the name is a
+    # person's (website.py). Hagen opens with the first name, so a source's owner is kept only when its first word is
+    # a given name: a sole owner filed as "ACME PRODUCE" or a directory's "Acme Holdings LLC" would have him ask for
+    # "Acme" (lead counterexamples, 2026-12-11)
+    owner = next((o for o in (b.get("owner"), (site or {}).get("owner")) if o and is_given_name(o.split()[0])), None)
     listed = digits(b.get("phone"))
     # the owner's own line off the website beats a directory's main number; else the directory's, else the site's
     if site and site.get("phone_kind") == "direct":

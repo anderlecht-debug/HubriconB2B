@@ -16,3 +16,6 @@ scripts/case-study/listing.json
 # (SUPPLY_VARIABILITY.md section 8.3). `python3 tools/check_run.py --tracked` fails if any is tracked.
 runs/
 brands/
+.cache/
+# The demo stills scripts/demo-still.mjs takes, one set per trade: re-taken on demand, never kept (2026-12-11).
+docs/review/demo-*.png

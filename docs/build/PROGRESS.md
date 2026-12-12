@@ -2,6 +2,94 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12: the demo around one pain, and the offer as Hagen said it (claude/project-thread-zao7dj, task 18d)
+
+Hagen, 14:25 UTC: "The risk reversal is they don't pay that month unless we do it. We keep working for them no matter
+what ... We don't give them money back" and, of the demo, "The only pain point I want it to go after is ... Other
+companies don't build themselves around you. We are the FDE. Explain what an FDE is to them on one page."
+
+- **The offer, everywhere.** PR 232's two offer commits (48a65249, 1880dbe4: pages, terms, checkout, the caller, the
+  engine's per-month charge) are brought onto the build branch here, its demo commit left out (this PR rebuilds the
+  demo). `/offer`'s hand-set band, which the merge kept on the old words, says the month-by-month terms; `/start`'s
+  paid-line comment is shorter so the first screen stays inside its 640,000-byte budget.
+- **The demo** (`docs/manual/DEMO.md` section 2): thirteen screens. A cover, "Your business isn't a template. So we don't
+  hand you one."; discovery about the systems they run on and the gaps those leave (three new questions: where it makes
+  them work its way, what they still do by hand, what they'd have built); what an FDE is on one page (Palantir's "one
+  customer, many capabilities", sourced in `docs/build/FDE.md`); template software against Hubricon, naming no one,
+  with their gaps quoted back and "Creative freedom." said; the five things Hubris builds, each headed "Built around
+  you", the fifth "Creative freedom: name the gap in your own words. Hubris builds it on your invoices."; their
+  morning; the price; "When you pay" on his terms with "We keep working for you no matter what"; the close. The
+  cost-of-waiting screen and the questions that only fed it are gone.
+
+Verified: `npm test` (all Node tests), the engine suite, every screen shot at 1440x900 and on a phone
+(`/mnt/project-files/demo-fde/`).
+
+## 2026-12-12: one offer everywhere, no refund (claude/project-thread-35fenm)
+
+Hagen chose "Yes, one offer everywhere": the refund goes, and after the first $1,000 only a month that has made the
+client $1,000 is charged (`docs/build/SPEC.md` section 0.11; CLAUDE.md, "Amended by the founder, 2026-12-12").
+
+- **Pages and terms.** The home page, /offer, /how-it-works, /start, /book, /terms, /privacy, the learn pages, the
+  demo and the caller script say: "Your first $1,000 starts it. After that, you only pay in a month we've made you
+  $1,000." No surface promises money back; `scripts/offer-terms.test.mjs` fails one that does.
+- **Billing.** `engine/src/hubricon_engine/golive.py` charges each month after the first once its own moves prove
+  $1,000 (one PaymentIntent per month, `billing.charge_month`), marks a month not proven by day 75 after it began free,
+  and tells the client once either way. The refund, the day-30 subscription and their letters are gone. A cancel
+  detaches the card and refunds nothing.
+- **Tests.** `engine/tests/test_golive.py` rewritten for the month charge (47 tests); the money-back counterexamples
+  ported to `engine/tests/test_month_charge_counterexamples.py` (21). The call manual (`docs/manual/MANUAL.md`)
+  says the new lines.
+
+Verified: engine 1,713 pass. Live charges stay off until Hagen's switch. Open: "Pause for a month" in the terms has no
+self-serve button (by hand), and whether signing day is day 0 or day 1 (HAGEN.md).
+
+## 2026-12-12: The demo as a guided slideshow (claude/project-thread-zao7dj)
+
+Hagen: "it's not good enough. That truly looks like the Claude Code simple design ... use human-like design elements instead ... go as a slideshow and actually explain things to them and make it easy for me to be like, this is what this does, this is what that does." Every screen now sits in a deck: who it's for, the eight chapters with the one on screen underlined by a pen line, the five of "What we build" as numbers, and "07 / 12". The screens that show a thing Hubris builds (the app, the five, the morning) carry yellow numbered pins on its parts, and beside it "What you're looking at" says what each part does in one line; the presenter shows the same list under POINT TO. Each offer slide opens with its number circled by hand, the point of its headline in highlighter, a hand-drawn arrow to the thing, and the terms on a taped note. The marker yellow is a new token, `--mark`, for pointing only; money stays blue (BRAND.md, 2026-12-12). The guide's lines are read from the sample's own finds, and the stop-window test caught one that said every move waits for a yes: fixed to "This one waits for your yes".
+
+Verified: `npm test` passes (lib/demo.test.mjs: the deck on every screen, pins and lines agree, the presenter points at the same parts, no money marked). Stills in the project files: `demo-slideshow/`.
+
+## 2026-12-12: The demo's fifth screen, Built your way (claude/project-thread-zao7dj)
+
+Hagen: "I want the demo to show them what makes us different." The fifth piece of the offer, once "Your AI", is "Built your way": the screen shows the owner asking their assistant, in their own words, for "anyone who buys fryer oil and hasn't in two weeks", the plain sentence it became, today's three accounts, and "Saved. It's on your Today every Monday."; then two more asks with their counts. Every trade's sample asks about its own item (welding wire, floor finish, exam gloves...), all 34 worked out by lib/own.js. Their morning gains a "YOURS · MONDAY" line. /offer and the paid page name the fifth piece the same way. Competitors' customisation (HubSpot and Cin7 workflow builders, on paid tiers) is in `docs/build/COMPETITORS.md`.
+
+Verified: `npm test` passes. Stills in the project files: `demo-built-your-way/`.
+
+## 2026-12-12: Your own, through the connector (claude/project-thread-zao7dj)
+
+Hagen: "our MCP can allow them to create their own workflow straight for their business... We allow them to create whatever they need atop of our template." Built first, so the demo shows something real: the owner tells their own Claude or ChatGPT what to keep an eye on, in their words; the connector's new `make_my_own` tries it on their files, reads it back, and saves it; it shows on their Today on the days they chose (`docs/build/OWN.md`). On Henderson's sample, "every Monday, anyone who buys fryer oil and hasn't in two weeks" shows Blue Door Catering, Acme Foods and Garland Road Tex-Mex.
+
+Verified: `npm test` passes, with 11 new tests in `lib/own.test.mjs` and `lib/mcp/own.test.mjs`. The /start byte budget holds: the card reuses the stock card's styles.
+
+Next: the demo's fifth screen on it (task 18b).
+
+## 2026-12-11: What the competitors have, and the item gone quiet (claude/project-thread-35fenm)
+
+Hagen: "research our competitors, seeing what they have, seeing what we should have built out right now that we can build tonight". Pepper, Choco, Fresho, Cut+Dry, BlueCart and Proton were read; the findings, with sources, are in `docs/build/COMPETITORS.md`. Built from them:
+
+- **An item gone quiet** (SPEC 7.4, 3a). An account that still orders but has stopped buying one item it bought again and again is now an attack find, `item_stopped`, with its own note in the owner's name ("I noticed fryer oil hasn't been on your last few orders..."), graded on what comes back above the client's own come-back rate. No sample plants one, so every demo figure is unchanged.
+- **Two objections** for the calls, o and q: "We already use Pepper, Choco or an ordering app." and "Our app already reads our texts and emails."
+
+Verified: `npm run t` passes, with 6 new tests in `lib/item_stopped.test.mjs` and the caller's keys checked against its keyboard.
+
+Next: planting an item gone quiet in the samples so the demo shows one (it rebuilds every sample), and the gaps left in COMPETITORS.md.
+
+## 2026-12-11: The stock card on Today (claude/stock-card-today)
+
+Hagen: "You go ahead and build the stock card." Today now shows what's low, the day it is out, and the order to each supplier with "Copy the order"; before a stock count it shows what's selling most and asks for the count through the same file drop. Henderson's fryer oil shows four days left, out around Friday, December 4, with an order to Lone Star Oils that would arrive a week later. Every trade's demo sample was rebuilt (`node scripts/demo-view.mjs`) and shows the card on its own item.
+
+Verified: `npm test` passes (1,215), with 5 new tests in `lib/owner_stock.test.mjs`, including the owner's never-say words. Stills: `docs/review/owner-desktop-stock.png`, `owner-phone-stock.png`.
+
+Next: steps 4 to 6 of the stock plan.
+
+## 2026-12-11: Stock, steps 1 to 3 (claude/project-thread-zao7dj)
+
+Hagen asked what Cin7 does and where it falls short, then chose "Build steps 1 to 3 now". `lib/stock.js` reads what each product sells and to whom (step 1), what's on hand from one stock count plus the bills less the invoices since, and what's running low (step 2), and each supplier's lead time measured from purchase orders, with a draft order per supplier rounded to its case pack and minimum (step 3). It shows through the connector's new `stock` tool (1.12.0), and the owner's file drop stores a stock count and purchase orders as two new kinds (migration not applied). A running-low line is never billed or sealed. Henderson Supply gains two invented files from a separate seed: fryer oil is planted four days from running out, from a supplier that quotes 5 days and takes about 10. Details in `docs/build/STOCK.md`.
+
+Verified: `npm test` passes, with 11 new tests in `lib/stock.test.mjs`, one in `lib/mcp/hubris.test.mjs` and two file kinds in `lib/owner.test.mjs`.
+
+Next: a stock card on Today, then steps 4 to 6.
+
 ## 2026-12-09: /how-it-works tells a distributor's story (ui/hiw-path)
 
 A $50M distributor said the site "doesn't even make sense", and /how-it-works, in the nav of every page, still told the referee's story to an A/C shop. It is rebuilt for a wholesale distributor or a maker selling to businesses. The wording is by best judgment on Hagen's 2026-12-09 "do the pages that matter", and his to reverse.

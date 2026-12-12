@@ -536,3 +536,32 @@ to a branch off screen and back. Every animation is a class and CSS variables on
 is the still frame exactly (checked in the browser); with less motion nothing plays and the line still shows.
 Tests: lib/tree_events.test.mjs. Frames: docs/review/motion-order-1 to -5, motion-slip-*, motion-lost-*,
 motion-wonback-*, motion-takeover-* and motion-acted-1 to -3, from `node scripts/owner-still.mjs --motion`.
+
+## 17. Stock, steps 1 to 3 (added 2026-12-11)
+Status: passing
+Spec: docs/build/STOCK.md
+Branch: claude/project-thread-zao7dj
+Checks:
+- [x] What each product sells, its biggest buyers and its trend, from the invoices alone (lib/stock.test.mjs)
+- [x] On hand from one count plus the bills less the invoices since; a product never counted has no reading
+- [x] Lead time measured from purchase orders, the quote said beside it, the quote used under 3 orders
+- [x] Henderson's planted product is the one running low; its draft order goes up to the level, the case pack and the minimum
+- [x] A running-low line is never sealed or billed
+- [x] The connector's `stock` tool answers for its own key only; a stock count and purchase orders are told apart in Settings' file drop
+- [x] npm test is green
+Notes: 17a (lib/stock.js, the connector's stock tool, the two file kinds) built 2026-12-11. 17b, the stock card on Today (lib/owner_stock.js, stockCard), built 2026-12-11; stills docs/review/owner-desktop-stock.png and owner-phone-stock.png. Migration 20261211000001_stock_inputs.sql is not applied (HAGEN.md).
+
+## 18. Your own, through the connector (added 2026-12-12)
+Status: passing
+Spec: docs/build/OWN.md
+Branch: claude/project-thread-zao7dj
+Checks:
+- [x] Eight measures worked out on the owner's own files, the furthest first, past the owner's line only (lib/own.test.mjs)
+- [x] An item or account the owner names is matched to the invoices, or the assistant is told which ones it could be
+- [x] Each watch reads back as one plain sentence; what an assistant gets wrong is said in plain words
+- [x] make_my_own tries (try_only) and saves; my_own lists with today's rows; drop_my_own takes one away; one client's watches never reach another; at most 12 (lib/mcp/own.test.mjs)
+- [x] Today's card shows the ones due today in the owner's words, with no word the owner's screens keep out
+- [x] A watch sends, seals and charges nothing, and the agent never reads it
+- [x] npm test is green
+Notes: 18a built 2026-12-12 (PR 233). Migration 20261212000001_own_watches.sql is not applied (HAGEN.md). 18b built 2026-12-12: the demo's fifth screen, "Built your way", one ask tried and saved with today's rows and two more with their counts, every trade's own item (scripts/demo-view.mjs ownAsks, lib/demo.test.mjs); their morning shows it; /offer and the paid page name the fifth piece "Built your way". 18c built 2026-12-12: the demo as a guided slideshow, the deck along the top, numbered pins and "What you're looking at" on the app, the five and the morning, POINT TO in the presenter (lib/demo_page.js, assets/demo.css, lib/demo.test.mjs). 18d built 2026-12-12: the demo rebuilt around the one pain Hagen named (SPEC 14.4, second amendment of 12 Dec): the cover, discovery about their systems and gaps, what an FDE is, template software against Hubricon, "creative freedom", "When you pay" on his terms; the cost-of-waiting screen gone. The same PR brings PR 232's one-offer commits (terms, pages, checkout, engine billing) onto the build branch, so no surface promises money back.
+

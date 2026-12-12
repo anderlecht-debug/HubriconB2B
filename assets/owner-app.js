@@ -759,6 +759,13 @@ document.addEventListener("click", async (e) => {
     if (said) said.textContent = data.mcp.said;
     return;
   }
+  const stockCopy = e.target.closest?.("[data-stock-copy]");
+  if (stockCopy) {
+    const say = stockCopy.closest("[data-stock]")?.querySelector("[data-stock-said]");
+    try { await navigator.clipboard.writeText(stockCopy.dataset.stockCopy); if (say) say.textContent = "Copied. Paste it into an email to the supplier."; }
+    catch { if (say) say.textContent = "Select the order above and copy it."; }
+    return;
+  }
   const copy = e.target.closest?.("[data-mcp-copy]");
   if (copy) {
     try { await navigator.clipboard.writeText(copy.dataset.mcpCopy); if (said) said.textContent = "Copied."; }

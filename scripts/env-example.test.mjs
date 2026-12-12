@@ -14,7 +14,13 @@ const example = readFileSync(join(root, ".env.example"), "utf8");
 const named = new Set([...example.matchAll(/^#?\s*([A-Z][A-Z0-9_]{2,})=/gm)].map(([, n]) => n));
 
 // Read by the runtime or the machine, never set by hand.
-const NOT_SETTINGS = new Set(["GITHUB_ACTIONS", "TMPDIR", "HOME", "PATH", "NODE_ENV", "VERCEL_ENV", "PORT"]);
+const NOT_SETTINGS = new Set(["GITHUB_ACTIONS", "TMPDIR", "HOME", "PATH", "NODE_ENV", "VERCEL_ENV", "PORT",
+  // set by `npm run t` (scripts/fast/t.mjs) for its own test processes
+  "HUBRICON_TRACE", "HUBRICON_TRACE_TEST", "NODE_OPTIONS",
+  // set by CI's clock job (scripts/fast/shift-clock.mjs)
+  "HUBRICON_SHIFT_DAYS",
+  // set by GitHub Actions for the hunt (scripts/hunt/issue.mjs)
+  "GITHUB_REPOSITORY"]);
 
 // The Amazon harvest's knobs. Its steps are off (Amazon refuses automated reads,
 // 2026-10-01), so they keep their defaults in code and are not put to the founder.

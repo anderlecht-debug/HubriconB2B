@@ -276,6 +276,17 @@
 .dm-chat-ai ul { padding-left: var(--s-5); display: grid; gap: var(--s-2); }
 .dm-chat-ai b { font-weight: var(--strong); }
 .dm-chat-ai .money { white-space: nowrap; }
+/* the fifth screen, Built your way (task 18b): the ask, the plain sentence it became, today's rows, saved; then two more */
+.dm-own .dm-win .dm-chat { gap: var(--s-3); padding: var(--s-5) var(--s-6) var(--s-5); }
+.dm-own .dm-chat-you { font-size: var(--t-16); }
+.dm-own .dm-chat-ai { gap: var(--s-2); font-size: var(--t-16); line-height: 1.45; }
+.dm-own .dm-chat-ai ul { gap: var(--s-1); }
+.dm-own-said { padding: var(--s-2) var(--s-3); background: var(--paper-2); border-left: 2px solid var(--ink); }
+.dm-own-more { display: grid; gap: var(--s-2); }
+.dm-own-more ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+.dm-own-more li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); padding: var(--s-2) var(--s-4); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); font-size: var(--t-16); }
+.dm-own-more q { color: var(--ink); }
+.dm-own-more span { flex: none; font-family: var(--font-mono); font-size: var(--t-14); color: var(--ink-2); }
 .dm-llm .dm-llm-with { font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); }
 
 /* The price: everything it's worth against what it costs */
@@ -547,3 +558,233 @@
   .dm-stage [data-visual="foundation"] .dm-arrive-l { display: none; }
   .dm-stage [data-visual="foundation"] .dm-arrive { width: 100%; }
 }
+
+/* ═══ The slideshow layer (Hagen, 2026-12-12: "use human-like design elements ... go as a slideshow and actually explain
+   things to them"). A deck along the top; on the screens that show a thing Hubris builds, numbered marker pins on its
+   parts and, beside it, the same numbers said in a line. The marker (--mark) is the pointing, drawn as a pen and a
+   highlighter would; it is never money, which stays blue. ═══ */
+.dm-stage { --deck-h: 68px; }
+.dm-deck { position: fixed; z-index: 6; top: 0; left: 0; right: 0; height: var(--deck-h); display: grid; grid-template-columns: minmax(12rem, 1fr) auto minmax(12rem, 1fr); align-items: center; gap: var(--s-5); padding: 0 var(--s-6); box-sizing: border-box; background: color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter: blur(8px); border-bottom: var(--line-hair) solid var(--rule); }
+.dm-deck p { margin: 0; }
+.dm-deck-for { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font: var(--strong) var(--t-14) / 1.2 var(--font); color: var(--ink); }
+.dm-deck-for span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dm-deck-mark { flex: none; width: 22px; height: 22px; }
+.dm-deck-ch { display: flex; align-items: center; gap: var(--s-5); list-style: none; margin: 0; padding: 0; }
+.dm-deck-ch li { display: flex; align-items: center; gap: 6px; font: 400 var(--t-14) / 1 var(--font); color: var(--ink-3); white-space: nowrap; }
+.dm-deck-ch li.is-seen { color: var(--ink-2); }
+.dm-deck-ch li.is-here { color: var(--ink); font-weight: var(--strong); }
+.dm-deck-t { position: relative; }
+.dm-scribble { max-width: none; position: absolute; left: -5px; right: -5px; bottom: -11px; width: calc(100% + 10px); height: 10px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.dm-deck-sub { display: inline-flex; gap: 3px; }
+.dm-deck-sub i { display: grid; place-items: center; width: 17px; height: 17px; font: 600 10px / 1 var(--font); font-style: normal; color: var(--ink-3); border: var(--line-hair) solid var(--rule-2); border-radius: 50%; }
+.dm-deck-sub i.is-on { color: var(--ink); border-color: var(--ink-3); }
+.dm-deck-sub i.is-at { background: var(--mark); border-color: var(--ink); }
+.dm-deck-n { justify-self: end; display: flex; align-items: baseline; gap: 4px; font: 400 var(--t-14) / 1 var(--font-display); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.dm-deck-n b { font-size: 30px; font-weight: 400; color: var(--ink); letter-spacing: -0.02em; }
+/* every screen starts below the deck; the sample's tag moves to the corner, out of the deck's way */
+.dm-stage > :is(.dm-board, .dm-offer, .dm-price, .dm-guarantee, .dm-close, .dm-morning) { padding-top: calc(var(--deck-h) + var(--s-6)); padding-bottom: var(--s-6); }
+.dm-stage .dm-win:has(.dm-pin) { overflow: visible; }
+.dm-stage .dm-win:has(.dm-pin) > .dm-win-bar { border-radius: var(--radius) var(--radius) 0 0; }
+.dm-stage > .dm-alone { padding-top: calc(var(--deck-h) + var(--s-7)); }
+.dm-stage > .fo-demo-tag, .dm-stage[data-shows="open"] > .fo-demo-tag { position: fixed; z-index: 6; top: auto; bottom: var(--s-3); right: var(--s-4); background: var(--paper-3); }
+
+/* the marker pin: a yellow disc with its number, stuck on the edge of what it points at */
+.dm-stage :has(> .dm-pin:not(.is-list)) { position: relative; }
+.dm-pin { position: absolute; z-index: 4; display: grid; place-items: center; width: 32px; height: 32px; box-sizing: border-box; font: 500 18px / 1 var(--font-display); font-style: normal; color: var(--ink); background: var(--mark); border: 1.5px solid var(--ink); border-radius: 50%; transform: rotate(-6deg); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 16%, transparent); pointer-events: none; font-variant-numeric: tabular-nums; }
+.dm-pin:nth-of-type(even) { transform: rotate(5deg); }
+.dm-pin.is-l { left: -46px; top: 0; }
+.dm-stage .dm-mail:has(> .dm-pin) { overflow: visible; }
+.dm-pin.is-r { right: -14px; top: -16px; }
+.dm-pin.is-ph1 { left: -20px; top: 152px; }
+.dm-pin.is-ph2 { left: -20px; bottom: 98px; }
+.dm-pin.is-ph3 { left: -20px; bottom: 30px; }
+.dm-pin.is-list { position: static; flex: none; }
+
+/* what you're looking at: the pins said, one line each */
+.dm-guide-w { position: relative; display: grid; gap: var(--s-3); margin-top: var(--s-2); }
+.dm-guide-k { margin: 0; font: italic 400 var(--t-18) / 1.2 var(--font-display); color: var(--ink-2); }
+.dm-guide { display: grid; gap: var(--s-3); list-style: none; margin: 0; padding: 0; }
+.dm-guide li { display: flex; align-items: flex-start; gap: var(--s-3); }
+.dm-guide p { margin: 3px 0 0; font: 400 var(--t-16) / 1.45 var(--font); color: var(--ink-2); text-wrap: pretty; }
+.dm-guide b { font-weight: var(--strong); color: var(--ink); }
+.dm-arrow { max-width: none; position: absolute; top: -10px; right: calc(-1 * var(--s-7) - 12px); width: 80px; height: 48px; overflow: visible; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the piece's number, circled by hand, and its name */
+.dm-kick { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--s-4); align-items: center; margin: 0; }
+.dm-kick-n { position: relative; grid-row: 1 / span 2; display: grid; place-items: center; width: 54px; height: 54px; font: 400 38px / 1 var(--font-display); color: var(--ink); }
+.dm-kick-t { align-self: end; font: var(--strong) var(--t-20) / 1.2 var(--font); color: var(--ink); }
+.dm-kick-of { align-self: start; font-size: var(--t-14); color: var(--ink-3); }
+.dm-circle { max-width: none; position: absolute; left: -16%; top: -10%; width: 132%; height: 122%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.dm-circled { position: relative; display: inline-block; }
+.dm-circled .dm-circle { left: -9%; top: -4%; width: 118%; height: 112%; stroke-width: 2; }
+.dm-kick-t + .dm-kick-of { margin-top: 2px; }
+
+/* the point of the slide, marked as a highlighter would */
+.dm-mark { color: inherit; padding: 0 0.14em; margin: 0 -0.08em; background: linear-gradient(100deg, transparent 0.5%, color-mix(in srgb, var(--mark) 85%, transparent) 2%, color-mix(in srgb, var(--mark) 72%, transparent) 96%, transparent 99.5%) 0 82% / 100% 58% no-repeat; border-radius: 0.3em 0.7em 0.35em 0.6em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* what they said, as said: a pull quote, not a caption */
+.dm-offer .dm-was { font: italic 400 var(--t-20) / 1.4 var(--font-display); color: var(--ink-2); }
+.dm-offer .dm-side { min-height: 0; align-content: start; }
+.dm-offer .dm-stack-col { gap: var(--s-5); }
+
+/* the terms, on a note stuck to the slide with tape */
+.dm-offer > .dm-terms { position: relative; padding: var(--s-4) var(--s-5); font: 400 var(--t-18) / 1.4 var(--font-display); background: color-mix(in srgb, var(--mark) 24%, var(--paper-3)); border-radius: 3px; transform: rotate(-1.2deg); box-shadow: 0 14px 24px -18px color-mix(in srgb, var(--ink) 55%, transparent), 0 1px 0 var(--rule-2); }
+.dm-offer > .dm-terms::before { content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 24px; margin-left: -48px; background: color-mix(in srgb, var(--paper-3) 60%, transparent); border: var(--line-hair) solid color-mix(in srgb, var(--rule-2) 80%, transparent); transform: rotate(2.5deg); }
+.dm-offer > .dm-terms .dm-band-k { display: block; margin-bottom: var(--s-1); font: 400 var(--t-14) / 1.3 var(--font); color: var(--ink-2); }
+
+/* the first slide: the app on the left with its parts pinned, what each does on the right */
+.dm-open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem); column-gap: var(--s-6); padding-right: var(--s-6); }
+.dm-open .dm-app { padding-top: var(--deck-h); }
+.dm-open-guide { position: sticky; top: var(--deck-h); align-self: start; display: grid; gap: var(--s-4); padding-top: calc(var(--deck-h) + var(--s-6)); }
+.dm-open-guide .dm-kick-t { margin: 0; font: 400 var(--t-28, 1.75rem) / 1.15 var(--font-display); }
+.dm-open .ow-move ~ .ow-move { display: none; }
+@media (min-width: 761px) {
+  .dm-open .dm-app .ow-home { zoom: 1.05; }
+  .dm-open .dm-app .ow-waiting { grid-template-columns: minmax(0, 1fr); }
+  .dm-open .dm-app .ow-waiting .ow-move ~ .ow-move, .dm-open .dm-app .ow-waiting .ow-more { grid-column: 1; }
+  .dm-open .dm-app .ow-waiting .ow-move:first-child { grid-row: auto; }
+}
+.dm-morning-copy .dm-guide-w { margin-top: var(--s-3); }
+.dm-morning-end .dm-mark { font: inherit; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dm-stage.v-play .dm-pin:not(.is-list) { animation: dm-pin 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.9s + var(--n) * 0.5s) both; }
+  .dm-stage.v-play .dm-guide li { animation: dm-in 0.5s var(--ease-out) calc(0.9s + var(--n) * 0.5s) both; }
+  .dm-stage.v-play .dm-mark { animation: dm-mark 0.9s var(--ease-out) 0.45s both; }
+  .dm-stage.v-play :is(.dm-scribble, .dm-circle, .dm-arrow) path { stroke-dasharray: 1; animation: dm-pen 0.9s var(--ease-out) 0.3s both; }
+  .dm-stage.v-play .dm-arrow path:last-child { animation-delay: 1.05s; animation-duration: 0.35s; }
+  .dm-stage.v-play .dm-offer > .dm-terms { animation: dm-stick 0.6s var(--ease-out) 1.4s both; }
+}
+@keyframes dm-pin { from { opacity: 0; transform: scale(0.2) rotate(-40deg); } }
+@keyframes dm-mark { from { background-size: 0% 58%; } }
+@keyframes dm-pen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes dm-stick { from { opacity: 0; transform: translateY(-10px) rotate(-4deg); } }
+
+@media (max-width: 1180px) {
+  .dm-deck-ch { gap: var(--s-3); }
+  .dm-deck-ch li:not(.is-here) .dm-deck-t { display: none; }
+  .dm-deck-ch li:not(.is-here)::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+}
+@media (max-width: 760px) {
+  .dm-stage { --deck-h: 56px; }
+  .dm-deck { grid-template-columns: minmax(0, 1fr) auto; padding: 0 var(--s-4); }
+  .dm-deck-for { display: none; }
+  .dm-deck-ch li:not(.is-here) { display: none; }
+  .dm-deck-ch li.is-here::before { content: none; }
+  .dm-deck-n b { font-size: 24px; }
+  /* the guide comes under the thing it explains */
+  .dm-offer .dm-stack-col { display: contents; }
+  .dm-offer .dm-kick { order: -3; }
+  .dm-offer .dm-side { order: -2; }
+  .dm-offer > .dm-visual { order: -1; }
+  .dm-arrow { display: none; }
+  .dm-open { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .dm-open-guide { position: static; padding: var(--s-5) var(--s-4) var(--s-8); }
+  /* no margin to stand in on a phone: the pin sits on the corner, over the line above */
+  .dm-pin:not(.is-list) { width: 26px; height: 26px; font-size: 15px; }
+  .dm-pin.is-l { left: -8px; top: -20px; }
+  .dm-pin.is-r { right: -6px; top: -18px; }
+  .dm-stage > .fo-demo-tag, .dm-stage[data-shows="open"] > .fo-demo-tag { top: calc(var(--deck-h) + 6px); bottom: auto; right: var(--s-2); font-size: 10px; }
+  .dm-offer > .dm-terms { transform: rotate(-0.6deg); }
+}
+
+/* the five on the price slide and the two steps at the close, numbered as the pins were */
+.dm-stage :is(.dm-price-list, .dm-close-steps) .dm-n { display: grid; place-items: center; width: 30px; height: 30px; box-sizing: border-box; font: 500 16px / 1 var(--font-display); letter-spacing: 0; color: var(--ink); background: var(--mark); border: 1.5px solid var(--ink); border-radius: 50%; transform: rotate(-5deg); }
+.dm-stage :is(.dm-price-list, .dm-close-steps) li:nth-child(even) .dm-n { transform: rotate(4deg); }
+.dm-stage .dm-wait-so .dm-mark, .dm-stage .dm-after-h .dm-mark { font: inherit; }
+.dm-stage .dm-price-list li, .dm-stage .dm-close-steps li { align-items: start; }
+/* the presenter's own list of what each pin on the shared screen points at */
+.dm-point { display: grid; gap: var(--s-2); list-style: none; margin: 0; padding: 0; }
+.dm-point li { display: flex; align-items: flex-start; gap: var(--s-2); font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
+.dm-point b { color: var(--ink); }
+.dm-point .mono-n { flex: none; display: grid; place-items: center; width: 20px; height: 20px; font: 600 11px / 1 var(--font); background: var(--mark); border: 1px solid var(--ink); border-radius: 50%; }
+
+/* ═══ The idea first (Hagen, 2026-12-12: "Other companies don't build themselves around you. We are the FDE. Explain what
+   an FDE is to them on one page. And then the rest of it will be around how we beat out our competitors by molding
+   ourselves to their business"). The cover, the FDE on one page, and template software against Hubricon. Ink and the
+   marker only: none of it is money. ═══ */
+.dm-deck-ch { gap: var(--s-4); }
+.dm-stage > :is(.dm-cover, .dm-fde, .dm-tpl) { box-sizing: border-box; min-height: 100vh; padding: calc(var(--deck-h) + var(--s-7)) var(--s-7) var(--s-7); }
+.dm-stage > :is(.dm-cover, .dm-fde, .dm-tpl) p { margin: 0; }
+
+/* the cover: the line, what it means, the drawing, and what the call covers */
+.dm-cover { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: var(--s-7); row-gap: var(--s-6); align-items: center; }
+.dm-cover-side { display: grid; gap: var(--s-6); }
+.dm-cover-copy { display: grid; gap: var(--s-5); align-content: start; }
+.dm-cover-h { margin: 0; font: var(--display-weight) clamp(3rem, 1.8rem + 3.6vw, 5.5rem) / 1 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); text-wrap: balance; }
+.dm-cover-h span { display: block; margin-top: 0.12em; color: var(--ink-2); }
+.dm-cover-sub { max-width: 36rem; font: 400 var(--t-24) / 1.4 var(--font); color: var(--ink-2); text-wrap: pretty; }
+.dm-cover-fig { margin: 0; }
+.dm-cover-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dm-cover-svg .is-tpl { fill: var(--paper-3); stroke: var(--ink-3); stroke-width: 1.5; }
+.dm-cover-svg .is-tpl-l { stroke: var(--rule-2); stroke-width: 3; stroke-linecap: round; }
+.dm-cover-svg .is-arrow { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dm-cover-svg .is-biz { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.dm-cover-svg .is-fit { fill: color-mix(in srgb, var(--mark) 70%, transparent); stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 4; }
+.dm-cover-svg .is-k { font: italic 400 15px var(--font-display); fill: var(--ink-2); text-anchor: middle; }
+.dm-cover-plan { display: grid; gap: var(--s-3); padding: var(--s-5) var(--s-6); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
+.dm-cover-plan ol { display: grid; gap: var(--s-3); list-style: none; margin: 0; padding: 0; }
+.dm-cover-plan li { display: flex; align-items: center; gap: var(--s-3); font: 400 var(--t-18) / 1.3 var(--font); color: var(--ink); }
+
+/* the FDE on one page: two engineers side by side, the three things yours does, and whose it is */
+.dm-fde { display: grid; gap: var(--s-6); align-content: center; max-width: 76rem; margin: 0 auto; }
+.dm-fde .dm-h { max-width: 22ch; text-wrap: balance; }
+.dm-fde-vs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
+.dm-fde-col { display: grid; gap: var(--s-3); align-content: start; padding: var(--s-5) var(--s-6); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); color: var(--ink-2); }
+.dm-fde-col.is-you { background: var(--paper); border: 2px solid var(--ink); box-shadow: 6px 6px 0 color-mix(in srgb, var(--mark) 80%, transparent); color: var(--ink); }
+.dm-fde-big { font: var(--display-weight) var(--t-28, 1.75rem) / 1.2 var(--font-display); letter-spacing: var(--track-serif); color: inherit; }
+.dm-fde-svg { display: block; width: 220px; max-width: 100%; height: auto; overflow: visible; }
+.dm-fde-svg .is-one, .dm-fde-svg .is-part { fill: var(--paper); stroke: currentColor; stroke-width: 1.5; }
+.dm-fde-svg .is-line { stroke: currentColor; stroke-width: 1; opacity: 0.45; fill: none; }
+.dm-fde-svg .is-dot { fill: var(--paper); stroke: currentColor; stroke-width: 1.2; opacity: 0.7; }
+.dm-fde-svg .is-you { fill: var(--mark); stroke: var(--ink); stroke-width: 2; }
+.dm-fde-svg .is-you-t { font: 600 14px var(--font); fill: var(--ink); text-anchor: middle; }
+.dm-fde-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-5); list-style: none; margin: 0; padding: 0; }
+.dm-fde-steps li { display: flex; align-items: flex-start; gap: var(--s-3); }
+.dm-fde-steps p { font: 400 var(--t-18) / 1.45 var(--font); color: var(--ink-2); }
+.dm-fde-steps b { display: block; font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: var(--ink); }
+.dm-fde-end { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3); font: 400 var(--t-20) / 1.4 var(--font); color: var(--ink); }
+.dm-fde-end .dm-src { flex-basis: 100%; }
+
+/* template software against Hubricon: the template's side grey and crossed by hand, ours in ink with a tick */
+.dm-tpl { display: grid; gap: var(--s-4); align-content: center; max-width: 78rem; margin: 0 auto; }
+.dm-tpl .dm-h { max-width: 30ch; font-size: clamp(2.25rem, 1.5rem + 2vw, 3.5rem); text-wrap: balance; }
+.dm-tpl-grid { display: grid; border-top: 2px solid var(--ink); }
+.dm-tpl-row { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s-6); padding: var(--s-2) 0; border-bottom: var(--line-hair) solid var(--rule-2); }
+.dm-tpl-row p { position: relative; padding-left: 34px; font: 400 var(--t-18) / 1.35 var(--font); }
+.dm-tpl-row .is-them { color: var(--ink-3); }
+.dm-tpl-row .is-us { color: var(--ink); font-weight: var(--strong); }
+.dm-tpl-row:not(.is-head) .is-them::before { content: "\2715"; position: absolute; left: 4px; top: 0; color: var(--ink-3); }
+.dm-tpl-row:not(.is-head) .is-us::before { content: "\2713"; position: absolute; left: 0; top: -3px; display: grid; place-items: center; width: 24px; height: 24px; font-size: 15px; background: var(--mark); border: 1.5px solid var(--ink); border-radius: 50%; transform: rotate(-6deg); }
+.dm-tpl-row.is-head p { padding-left: 0; font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); }
+.dm-tpl-row.is-head .is-them { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 2px; }
+.dm-tpl-gaps { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5); background: color-mix(in srgb, var(--mark) 22%, var(--paper-3)); border-radius: 3px; transform: rotate(-0.6deg); box-shadow: 0 14px 24px -18px color-mix(in srgb, var(--ink) 55%, transparent); }
+.dm-tpl-gaps ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--s-4); list-style: none; margin: 0; padding: 0; }
+.dm-tpl-gaps li { display: grid; gap: 4px; }
+.dm-tpl-gaps li span { font-size: var(--t-14); color: var(--ink-2); }
+.dm-tpl-gaps q { font: italic 400 var(--t-18) / 1.35 var(--font-display); color: var(--ink); }
+.dm-tpl-free { font: var(--display-weight) var(--t-24) / 1.25 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.dm-stage :is(.dm-cover-plan, .dm-fde-steps) .dm-n { flex: none; display: grid; place-items: center; width: 30px; height: 30px; box-sizing: border-box; font: 500 16px / 1 var(--font-display); letter-spacing: 0; color: var(--ink); background: var(--mark); border: 1.5px solid var(--ink); border-radius: 50%; transform: rotate(-5deg); }
+.dm-stage :is(.dm-cover-plan, .dm-fde-steps) li:nth-child(even) .dm-n { transform: rotate(4deg); }
+:is(.dm-cover-sub, .dm-tpl-free, .dm-fde .dm-h) .dm-mark { font: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .dm-stage.v-play .dm-tpl-row:not(.is-head) { animation: dm-in 0.5s var(--ease-out) calc(0.5s + var(--i) * 0.25s) both; }
+  .dm-stage.v-play .dm-cover-svg .is-arrow { stroke-dasharray: 1; animation: dm-pen 0.8s var(--ease-out) 0.4s both; }
+  .dm-stage.v-play .dm-cover-svg .is-fit { animation: dm-in 0.6s var(--ease-out) 1s both; }
+}
+@media (max-width: 1180px) {
+  .dm-cover { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .dm-stage > :is(.dm-cover, .dm-fde, .dm-tpl) { min-height: 0; padding: calc(var(--deck-h) + var(--s-5)) var(--s-4) var(--s-7); }
+  .dm-fde-vs, .dm-fde-steps { grid-template-columns: minmax(0, 1fr); }
+  .dm-tpl-row { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-2); }
+  .dm-tpl-row.is-head { display: none; }
+  .dm-cover-sub { font-size: var(--t-20); }
+}
+.dm-offer[data-at="4"] .dm-stack-col { gap: var(--s-4); }
+
+/* the pay link for the Meet chat (lib/demo_page.js payBlock): the link in full, selectable, and on the close's
+   screens set off with the one blue rule, since it is the money */
+.dm-paylink-url { font-family: var(--font-mono); overflow-wrap: anywhere; user-select: all; color: var(--ink); }
+.dm-paylink.is-now { padding-left: var(--s-2); border-left: 2px solid var(--blue); }

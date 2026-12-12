@@ -31,7 +31,7 @@ that." What changes, each as the plan's section 0.5 records it:
   The software builds the lead list. The software sends no text messages.
 - The old home-page standard (one button, the word caps, the reel and the card-saved band) is
   replaced by the plan's section 14.1 (task 10c, 2026-12-04), and the green and red marks by its
-  section 9.2: no red and no green anywhere (task 6a). The v4 page is in `archive/`.
+  section 9.2: no red and no green anywhere (task 6a). `archive/` was emptied on 2026-12-11 (Hagen's yes) except `archive/method.html`, which `engine/tests/test_degeneracy.py` holds to the code; every other file it held, the v4 page among them, is in git history: `git show 77f5496b:archive/<file>`.
 - The build runs on `build/hubris-distributors`; Claude merges task pull requests into it and never
   into `main`. TEST_MODE stays on until Hagen flips it.
 
@@ -50,7 +50,29 @@ automatically, once they are graded and by day 75 at the latest; once $1,000 is 
 month from that day (never before day 30); after a refund, nothing more is charged until $1,000 is
 proven. This replaces "the card is charged when the first $1,000 is proven" above. The home page's
 promise is now "If our first 30 days don't make you $1,000, you get your $1,000 back." Real charges
-still wait for Hagen's live switch.
+still wait for Hagen's live switch. (The refund in this section is replaced by the amendment of 2026-12-12
+below.)
+
+## Amended by the founder, 2026-12-12
+
+Hagen, of the risk reversal: "The only risk reversal we have is after their first $1,000 charge, which is
+their initiation. They will never be charged again until that $1,000 is proven every single month." He
+chose "Yes, one offer everywhere" (`docs/build/SPEC.md` section 0.11): the first $1,000 is charged when the
+client signs, pays for the first month and is kept (no refund). Each month after it runs 30 days; the
+moves made in a month decide it; the day they prove $1,000 on the client's own numbers, the card is charged
+$1,000 for that month, once; a month not proven once its moves are graded, and by day 75 after it began at
+the latest, is not charged, ever. Cancelling stops every charge after it and refunds nothing. The home
+page's promise is now "Your first $1,000 starts it. After that, you only pay in a month we've made you
+$1,000." The engine charges each proven month as its own PaymentIntent (`engine/src/hubricon_engine/golive.py`);
+no subscription is made. Real charges still wait for Hagen's live switch.
+
+Said again at 14:25 UTC the same day, when the demo still showed the money back: "The risk reversal is they don't pay
+that month unless we do it. We keep working for them no matter what ... We don't give them money back they're with us.
+They will never pay again. If we never made them that money." The demo says these terms, and beside them "We keep
+working for you no matter what". In the same message, of the demo: "The only pain point I want it to go after is ...
+Other companies don't build themselves around you. We are the FDE." The demo (`docs/build/SPEC.md` section 14.4)
+opens on "Your business isn't a template", says what an FDE is on one page, sets template software against Hubricon,
+and says "creative freedom" in so many words.
 
 ## Non-negotiables
 
@@ -74,12 +96,19 @@ still wait for Hagen's live switch.
 - **The home page is the master build plan's section 14.1** (since 2026-12-04, task 10c): the
   pitch in full as the headline ("We build the system that takes your orders and keeps your
   accounts.", in plain ink since 2026-12-07: Hagen, "become the FDE instead of the CFO", section 0.7),
-  the promise under it ("If our first 30 days don't make you
-  $1,000, you get your $1,000 back.", since 2026-12-06, its amounts and days `data/offer.json`'s
-  `proven_to_charge_usd`, `money_back_days` and `monthly_fee_usd`), one main button "See my numbers
+  the promise under it ("Your first $1,000 starts it. After that, you only pay in a month we've made
+  you $1,000.", since 2026-12-12, its amounts and days `data/offer.json`'s `proven_to_charge_usd`,
+  `month_days` and `monthly_fee_usd`), one main button "See my numbers
   →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
-  third-party calendar), "Your morning, once it's built." (Hubris as an engineer deployed inside
-  the business, and the morning it leaves, on Henderson's sample), "After you say yes." (three steps,
+  third-party calendar), "Your business isn't a template." (Hubricon as the forward-deployed engineer,
+  template software set against it and "creative freedom" in so many words, in the demo's own words from
+  `lib/demo_page.js`, since 2026-12-12), "Your morning, once it's built." (Hubris as an engineer deployed inside
+  the business, and the morning it leaves, on Henderson's sample), "Our math, in plain sight." (one move
+  on Henderson's sample from its sealed range to the month it counts toward, and the three ways a move is
+  counted, since 2026-12-12), "The Same-Day Build, for distributors" (the grand slam offer: every problem
+  beside the piece built to end it, the sample's worth on the rows that have one, before you pay, how fast, your
+  part and whose risk in the term's own words, and the sample's worth against the price, since 2026-12-12),
+  "After you say yes." (three steps,
   the button and the price line, since 2026-12-08), a live sample tree of Henderson
   Supply labelled "An invented example"
   with four stops (the whole tree, a slipping branch, a stitched-back one, a grey root), and the
@@ -109,13 +138,18 @@ still wait for Hagen's live switch.
 
 ## Tests
 
-- Node: `npm test`, which is `node --test` from the repo root (under a second: the API
-  helpers, the Record verifier, the home page, the tab pages, the lessons and both case
-  studies). Give it no folders: `node --test lib/ scripts/` fails on Node 22. A new clone
-  runs `npm ci` once first: one test imports `@supabase/supabase-js`.
+- While you work: `npm run t` (scripts/fast/t.mjs). It runs only the test files, Node and
+  engine, whose recorded reads hold a file you changed: about 2 to 10 s for a one-file change
+  to `lib/` or the engine. The record is kept in `.cache/fast/` (out of git); the first run,
+  or `npm run t -- --all`, runs everything and writes it. `--dry` says what would run.
+- Node: `npm test`, which is `node --test` from the repo root with the network guard
+  (scripts/fast/no-network.mjs): about 40 s on four cores, CPU-bound. Give it no folders:
+  `node --test lib/ scripts/` fails on Node 22. A new clone runs `npm ci` once first: one test
+  imports `@supabase/supabase-js`.
 - Engine: `npm run test:engine`, which is
-  `cd engine && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest -q` (about 2 minutes).
-- Both: `npm run check`.
+  `cd engine && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest -q -n auto --dist worksteal`
+  (about 50 s on four cores; one worker per core).
+- Both, every test: `npm run check`.
 - A test that reads the clock or a rate card pins the day it means. A test that passes
   today and fails next month is a bug in the test.
 
@@ -130,8 +164,10 @@ still wait for Hagen's live switch.
 5. Look at the Vercel preview link on the pull request before asking for the merge.
 6. Hagen merges to `main`. That merge deploys production.
 
-Run `npm ci` and `npm run hooks` once per clone. After that git runs the Node tests before every push,
-and the engine tests too when the push goes to `main` (`.githooks/pre-push`).
+Run `npm ci` and `npm run hooks` once per clone. After that git runs `npm run t` (the tests of both
+suites that read what the branch changed) before every push, and every test of both suites when the
+push goes to `main` (`.githooks/pre-push`). CI runs every test on every pull request either way, plus
+the Node tests 400 days ahead at UTC+14 (scripts/fast/shift-clock.mjs).
 
 ## Hubricon agent team
 - Nine subagents live in .claude/agents/. Shared brief: @docs/agents/CONTEXT.md

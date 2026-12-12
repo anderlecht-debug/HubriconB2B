@@ -65,7 +65,7 @@ MAX_MINUTES = 1440
 
 # The scheduled workflows, as .github/workflows states them (UTC).
 # tests/test_economics.py holds this in step with the files.
-SCHEDULE = {"operator": "17 * * * *", "issue": "0 14 * * *", "sweep": "0 11 * * 1", "leads": "5 7 * * *"}
+SCHEDULE = {"operator": "17 * * * *", "issue": "0 14 * * *", "sweep": "0 11 * * 1", "leads": "5 7 * * *", "hunt": "17 8 * * *"}
 
 # Every input the arithmetic multiplies by, exactly as the migration seeds it.
 # `placeholder` means nobody has checked it; `site` is what the site tells a

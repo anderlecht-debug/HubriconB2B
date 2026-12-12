@@ -14,7 +14,7 @@
 // Henderson Supply's when there is none.
 import { personalise } from "/lib/meet.js";
 import { TRADES, demoFile } from "/lib/trades.js";
-import { BEATS, answersOf, figuresFor, move, prospectOf, sayFor } from "/lib/demo.js";
+import { BEATS, answersOf, figuresFor, move, payLink, prospectOf, sayFor } from "/lib/demo.js";
 import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
 import { ownerPage } from "/lib/owner_page.js";
 import { breathe, calmNow } from "/lib/motion.js";
@@ -73,7 +73,7 @@ function sizes() {
   return { phone, width, height: Math.round(Math.min(innerHeight - 160, width * 0.69)) };
 }
 const ctx = (v) => ({ view: v, answers: talk.answers, figures: figures(v), who: who(), saved: talk.saved, left: leftSay(talk.pos, talk.startedAt),
-  canSave: Boolean(meet), askWho: !meet, ...sizes() });
+  canSave: Boolean(meet), askWho: !meet, payBase: location.origin, ...sizes() });
 
 // ── drawing ──
 function draw({ quiet = false } = {}) {
@@ -115,6 +115,8 @@ function drawPresenter(v, { quiet }) {
   // the strip keeps the field being typed in: only the lines that depend on what is typed change under it
   if (quiet && $(".dm-strip")?.contains(document.activeElement) && document.activeElement.matches("input")) {
     $("[data-say]").textContent = sayFor(talk.pos, talk.answers, c.figures, c.who);
+    const url = $("[data-paylink-url]");
+    if (url) url.textContent = payLink(c.who, location.origin);
     return;
   }
   $("#app").innerHTML = presenterStrip(talk.pos, c) + (meetSay ? `<p class="dm-small dm-meet-say">${meetSay}</p>` : "");
@@ -139,6 +141,13 @@ document.addEventListener("click", async (e) => {
   if (role() === "presenter") {
     const by = e.target.closest?.("[data-step-by]");
     if (by) { stepBy(Number(by.dataset.stepBy)); return; }
+    // the pay link for the Meet chat (api/pay.js): copied as it reads now, with who the demo is for
+    if (e.target.closest?.("[data-copy-pay]")) {
+      const link = payLink(who(), location.origin), said = $("[data-pay-copied]");
+      try { await navigator.clipboard.writeText(link); if (said) said.textContent = "Copied. Paste it in the Meet chat."; }
+      catch { if (said) said.textContent = "Couldn't copy here. Select the link above and copy it."; }
+      return;
+    }
     if (e.target.closest?.("[data-clear]")) {
       if (!confirm("Start this demo over? What you typed in discovery is cleared.")) return;
       talk = { ...fresh(), who: talk.who };

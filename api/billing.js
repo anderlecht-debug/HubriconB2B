@@ -13,9 +13,9 @@ import { handleBilling } from "../lib/checkout_routes.js";
  *     subscription"; if Stripe will not open one, the same one-button page.
  *   POST /api/billing   form or JSON { c, k, action: "cancel" }
  *     Before go-live: the client is cancelled and the saved card detached,
- *     nothing more charged, and the first month refunded in full unless $1,000
- *     was proven (the engine's next pass, golive.settle_month_one)
- *     ({ ok: true, cancel_at_period_end: false, ends_at, money_back: true, card_removed }).
+ *     nothing more charged, a month not yet decided included, and nothing
+ *     refunded (engine golive.settle_month)
+ *     ({ ok: true, cancel_at_period_end: false, ends_at, card_removed }).
  *     After: the subscription ends with the month already paid, no further
  *     charge ({ ok: true, cancel_at_period_end: true, ends_at }).
  *

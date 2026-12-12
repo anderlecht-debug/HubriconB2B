@@ -18,6 +18,10 @@
       "destination": "/api/mcp"
     },
     {
+      "source": "/pay",
+      "destination": "/api/pay"
+    },
+    {
       "source": "/mcp/:key",
       "destination": "/api/mcp?k=:key"
     }

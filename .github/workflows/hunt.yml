@@ -1,0 +1,55 @@
+name: Hunt
+
+# The nightly hunt (scripts/hunt/hunt.mjs): every test run on other days, in other time zones and under a
+# shifted clock, and a check that `npm run t` still picks every failing test. Each failure opens or updates one
+# GitHub issue labelled `hunt` (scripts/hunt/issue.mjs); a hunt that passes again closes its issue. The daily
+# Claude run (docs/build/LOOP.md) writes the fixes. It reads the repository and writes issues, nothing else:
+# no secrets, no Production environment, no pushes.
+#
+# GitHub runs a schedule only from the default branch, so the nightly run starts once this file reaches main.
+# Until then it runs on demand (Actions → Hunt → Run workflow, on any branch).
+on:
+  schedule:
+    - cron: "17 8 * * *"   # 2:17 AM in Texas (CST), before Hagen's calls
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: hunt-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: engine/uv.lock
+      - run: sudo apt-get install -y -qq faketime
+      - run: npm ci
+      - run: cd engine && uv sync --locked
+      - name: Hunt
+        id: hunt
+        continue-on-error: true
+        run: node scripts/hunt/hunt.mjs
+      - name: File what failed, close what passes again
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/labels -f name=hunt -f color=1f4fd8 -f description="A counterexample the nightly hunt found" >/dev/null 2>&1 || true
+          node scripts/hunt/issue.mjs
+      - name: Red when a hunt failed
+        if: steps.hunt.outcome == 'failure'
+        run: exit 1

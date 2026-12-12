@@ -33,7 +33,27 @@ jobs:
       # scripts/learn/learn.test.mjs imports note.mjs, which imports @supabase/supabase-js.
       # npm ci installs exactly what package-lock.json names, in about a second.
       - run: npm ci
-      - run: node --test
+      # The guard makes a test that reaches past this machine fail (scripts/fast/no-network.mjs).
+      - run: node --test --import ./scripts/fast/no-network.mjs
+
+  clock:
+    # The same Node tests 400 days from now, in the first time zone to reach each day (UTC+14). A test that
+    # reads the real clock, or a UTC day where the visitor's own day is meant, fails here and nowhere else.
+    # It found one on its first run (scripts/start-page.test.mjs, 2026-12-11).
+    name: Node tests, another day and time zone
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test --import ./scripts/fast/no-network.mjs --import ./scripts/fast/shift-clock.mjs
+        env:
+          HUBRICON_SHIFT_DAYS: "400"
+          TZ: Pacific/Kiritimati
 
   engine:
     name: Engine tests
@@ -55,7 +75,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: engine/uv.lock
       # --locked: a dependency changed in pyproject.toml without uv.lock fails here, not in production.
-      - run: uv run --locked pytest -q
+      # -n auto: one worker per core (pytest-xdist); worksteal hands the long tests out first.
+      - run: uv run --locked pytest -q -n auto --dist worksteal
         env:
           OMP_NUM_THREADS: "1"
           OPENBLAS_NUM_THREADS: "1"
