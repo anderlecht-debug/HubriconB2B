@@ -18,7 +18,8 @@ import { waitingMoves } from "../lib/owner_page.js";
 import { GRADE_WORDS } from "../lib/owner_verdict.js";
 import { MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../lib/agent.js";
 import { GRADING } from "../lib/calls.js";
-import { BUILT } from "../lib/demo.js";
+import { BUILT, KINDS_OF } from "../lib/demo.js";
+import { COVER_FIG, FDE_SOURCE, FDE_STEPS, VERSUS } from "../lib/demo_page.js";
 import { importInvoices } from "../lib/importer.js";
 import { foundModel } from "../lib/found.js";
 import { PREFIX as HENDERSON, build as buildHenderson } from "./fixtures/henderson/make.mjs";
@@ -215,6 +216,16 @@ export const HOME = {
   // the key: what a branch, its blue figure and the roots are, so no figure on the drawing is left to guess
   treeLine: "Each branch is a customer, with what it bought in the last year in blue. The roots are the files and tools the business runs on. Tap a stop.",
   treeCta: "Your own accounts, drawn like this from your invoice export.",
+  fdeHead: "Your business isn't a template.",
+  fdeThen: "So we don't hand you one.",
+  fdeLine: "Hubricon is your forward-deployed engineer. We mold ourselves to how you run, and you get the creative freedom to build what your current systems leave out.",
+  fdeFree: "Whatever your current systems leave out, you choose what gets built. Name the gap in your own words, and Hubris builds it on your invoices.",
+  mathHead: "Our math, in plain sight.",
+  mathLine: "Every move Hubris makes is written down with what it expects to make before it goes out, then graded on your own invoices and statements. Here is one, start to finish.",
+  offerHead: "Every problem between you and orders that keep coming.",
+  // the offer's name (Hormozi's naming: a reason to look, who it is for, what it is), by best judgment; Hagen's to change
+  offerName: "The Same-Day Build, for distributors",
+  offerLine: "Orders your customers type themselves. Slipping accounts caught in time. Prices kept current. Late invoices chased.",
   afterHead: "After you say yes.",
   afterLine: "Three steps, from the day you pay.",
 };
@@ -351,6 +362,139 @@ export function homeAfter(offer = json("data/offer.json")) {
 }
 
 /**
+ * Your business isn't a template (the founder, 2026-12-12: "concentration on how Hubricon does the FDE part of the
+ * business and how we give them creative freedom. We need to make that be shown on our main landing page"). The words
+ * are the demo's own (lib/demo_page.js: its cover, its FDE slide and its template slide), so the page and the call say
+ * the same thing: Hubricon as the forward-deployed engineer, template software against it, and creative freedom in so
+ * many words. Ink and the marker only: nothing here is money.
+ */
+export function homeFde() {
+  const rows = VERSUS.map(([t, u]) => `
+        <tr><td>${esc(t)}</td><td>${esc(u)}</td></tr>`).join("");
+  return `
+<section class="vsec home-fde" id="fde" aria-labelledby="fde-h">
+  <div class="wrap">
+    <div class="vhead">
+      <h2 id="fde-h">${esc(HOME.fdeHead)} <span class="then">${esc(HOME.fdeThen)}</span></h2>
+      <p class="lede">${esc(HOME.fdeLine).replace("creative freedom", '<mark class="dm-mark">creative freedom</mark>')}</p>
+    </div>
+    <div class="hf-body">
+      <figure class="hf-fig">${COVER_FIG}</figure>
+      <table class="hf-vs">
+        <thead><tr><th scope="col">Template software</th><th scope="col">Hubricon</th></tr></thead>
+        <tbody>${rows}
+        </tbody>
+      </table>
+    </div>
+    <div class="hf-what">
+      <p class="hf-k">What a forward-deployed engineer does</p>
+      <ol class="hf-steps">${FDE_STEPS.map(([t, w], i) => `
+        <li><span class="hf-n" aria-hidden="true">${i + 1}</span><p><b>${esc(t)}</b> ${esc(w)}</p></li>`).join("")}
+      </ol>
+      <p class="hf-end"><b>Hubricon is your FDE.</b> Hubris, our engine, does the building. <span class="hf-src">${esc(FDE_SOURCE)}</span></p>
+    </div>
+    <p class="hf-free"><mark class="dm-mark">Creative freedom.</mark> ${esc(HOME.fdeFree)}</p>
+  </div>
+</section>`;
+}
+
+/**
+ * Our math, in plain sight (the same message: "showing them, or at least telling them, about our math"): one move on
+ * Henderson's sample, from the range written down before it goes out to the month it counts toward, each figure read
+ * from the sample (assets/demo-henderson.json), the grading rules (lib/calls.js GRADING, lib/agent.js
+ * MEASURE_AFTER_DAYS) and the offer (data/offer.json); then the three ways a move is counted. Throws if the sample stops
+ * having a waiting note to an account it can say the rhythm of.
+ */
+export function homeMath(demo = json("assets/demo-henderson.json"), offer = json("data/offer.json")) {
+  const move = (demo.calls?.coming ?? []).find((m) => m.side === "attack" && m.needsYes);
+  const find = move && (demo.demo?.found?.finds ?? []).find((x) => x.who === move.who && (x.kind === "slipping" || x.kind === "lapsed"));
+  const top = move?.range?.split(" to ")[1];
+  if (!move || !find || !top) throw new Error("the home page's math: the sample needs a waiting note, its range, and the rhythm of the account it goes to");
+  const days = MEASURE_AFTER_DAYS, floor = usd(GRADING.floorCents / 100);
+  const steps = [
+    ["Before it goes out", "Written down, then sealed.", `${move.move} Hubris expects \u0000${move.range}\u0001 from it in the next ${days} days. The number is sealed before the note goes, so it can't be moved afterwards without it showing.`],
+    ["What would have come anyway", "Your own history sets the bar.", `${find.detail} Some quiet accounts come back with no note at all. Your past invoices say how often, and that share comes off.`],
+    [`Graded at ${days} days`, "Only what's above it counts.", `Never more than ${top}, the top of what was written down. Under ${floor} counts nothing.`],
+    ["The month", "Your numbers decide it.", `After the first month: the day a month's moves reach ${usd(offer.proven_to_charge_usd)} on your numbers, that month is charged ${usd(offer.monthly_fee_usd)}, once. A month that doesn't reach it costs nothing.`],
+  ];
+  return `
+<section class="vsec home-math" id="math" aria-labelledby="math-h">
+  <div class="wrap">
+    <div class="vhead">
+      <h2 id="math-h">${esc(HOME.mathHead)}</h2>
+      <p class="lede">${esc(HOME.mathLine)}</p>
+    </div>
+    <figure class="hx-move">
+      <ol class="hx-steps">${steps.map(([k, t, s], i) => `
+        <li><p class="hx-k"><span class="hx-n" aria-hidden="true">${i + 1}</span>${esc(k)}</p><p class="hx-t">${esc(t)}</p><p class="hx-s">${esc(s).replace("\u0000", '<b class="ow-money">').replace("\u0001", "</b>")}</p></li>`).join("")}
+      </ol>
+      <p class="hx-eq"><b>Counted</b> = orders after the note &minus; what would have come anyway, never above the top of the range.</p>
+      <figcaption><span class="label label-box">An invented example</span> One move from Henderson Supply&#39;s made-up files.</figcaption>
+    </figure>
+    <div class="hx-kinds">
+      <p class="hf-k">Every move is counted one of three ways</p>
+      ${gradeCards()}
+    </div>
+    <p class="hx-more">Every rule is in <a href="/terms#how-a-dollar-counts">the terms</a>, and a Record export can be rechecked in your browser on <a href="/verify">/verify</a>.</p>
+  </div>
+</section>`;
+}
+
+/**
+ * The offer, as a grand slam (the founder, 2026-12-12: "make sure the Grand Slam offer shows ... beyond a shadow of a
+ * doubt. That Alex Hormozi would think it's a great offer"). Hormozi's value equation (*$100M Offers*, 2021): the dream
+ * outcome up, the likelihood up, the time and the effort down. So: every problem a distributor has on the way to orders
+ * taken and accounts kept, each beside the piece built to end it (lib/demo.js BUILT, the stack /offer shows); then how
+ * fast, how little is theirs to do, and whose risk it is, in the terms' own words (data/offer.json, the demo's "We keep
+ * working for you no matter what"); then what one account is worth against the price, on Henderson's sample, labelled.
+ * No guarantee, refund or invented urgency: the term is the promise.
+ */
+export function homeOffer(demo = json("assets/demo-henderson.json"), offer = json("data/offer.json")) {
+  const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
+  const found = demo.demo?.found;
+  if (!found?.finds?.length || !found.low || !found.high) throw new Error("the home page's offer: the sample needs its finds and their yearly total");
+  // a year's worth, rounded down to the hundred as lib/found.js says a range
+  const hundreds = (c) => `$${(Math.floor(c / 10000) * 100).toLocaleString("en-US")}`;
+  const worthOf = (key) => {
+    const xs = found.finds.filter((x) => (KINDS_OF[key] ?? []).includes(x.kind));
+    return xs.length ? `${hundreds(xs.reduce((t, x) => t + x.low, 0))} to ${hundreds(xs.reduce((t, x) => t + x.high, 0))} a year` : "";
+  };
+  const rows = BUILT.map((b) => {
+    const s = OFFER_STACK[b.key];
+    if (!s?.pain) throw new Error(`the home page's offer: no problem named for ${b.key}`);
+    const worth = worthOf(b.key);
+    return `
+        <li><p class="ho-pain">${esc(s.pain)}</p><p class="ho-fix">${V.gtile(s.glyph, { tone: "paper", size: "s" })}<span><b>${esc(b.title)}.</b> ${esc(s.home ?? b.line)}${worth ? `<span class="ho-val">Henderson Supply: <b class="ow-money">${worth}</b></span>` : ""}</span></p></li>`;
+  }).join("");
+  const tiles = [
+    ["Before you pay", "Your own numbers first.", OFFER_NEXT.replace(/^Next: (\w)/, (_, c) => c.toUpperCase())],
+    ["How fast", "Built the same day.", "Hubris builds your system the day you send the file. Your customers' ordering page is ready the first time you sign in."],
+    ["Your part", "One file, then a yes.", "Send the invoice export you already have. We set up the rest on the call. Then you approve or skip each move."],
+    ["Whose risk", `After the first ${fee}, ours.`, `You only pay in a month we've made you ${proven}, on your own numbers. We keep working for you no matter what. Cancel online any time.`],
+  ];
+  return `
+<section class="vsec home-offer" id="offer" aria-labelledby="offer-h">
+  <div class="wrap">
+    <div class="vhead">
+      <p class="ho-name">${esc(HOME.offerName)}</p>
+      <h2 id="offer-h">${esc(HOME.offerHead)} <span class="then">${esc(`All of it, ${fee} a month.`)}</span></h2>
+      <p class="lede">${esc(HOME.offerLine)}</p>
+    </div>
+    <div class="ho-stack">
+      <p class="ho-cols" aria-hidden="true"><span>What it costs you now</span><span>What we build to end it</span></p>
+      <ol class="ho-rows">${rows}
+      </ol>
+      <p class="ho-src"><span class="label label-box">An invented example</span> The figures are Henderson Supply&#39;s, from its made-up files.</p>
+    </div>
+    <div class="ho-tiles">${tiles.map(([k, t, l], i) => `
+      <article class="ho-tile${i === tiles.length - 1 ? " is-lead" : ""}"><p class="hf-k">${esc(k)}</p><p class="ho-t">${esc(t)}</p><p class="ho-l">${esc(l)}</p></article>`).join("")}
+    </div>
+    <p class="ho-worth"><span class="label label-box">An invented example</span> Henderson Supply&#39;s file shows <b class="ow-money">${hundreds(found.low)} to ${hundreds(found.high)}</b> a year to win back. Hubricon is ${fee} a month.</p>
+  </div>
+</section>`;
+}
+
+/**
  * The owner's first screen of the day, on Henderson's sample (assets/demo-henderson.json, as /app draws it with
  * lib/owner_page.js): the greeting, the line, and the first move of each kind that waits for a yes, with its note in
  * the owner's name. Inert, and its headings are plain boxes, so the home page keeps one h1 and no form.
@@ -409,7 +553,10 @@ export function homeBlocks() {
   </div>
   ${homePhone()}
 </div>`,
+      "home-fde": homeFde(),
       "home-morning": homeMorning(),
+      "home-math": homeMath(undefined, offer),
+      "home-offer": homeOffer(undefined, offer),
       "home-after": homeAfter(offer),
       "home-tree": homeTree(),
       "home-close": V.fullbleedClose({ id: "close", title: esc(pitchText()), button: { label: CALL.label, href: CALL.href, cta: "close" }, note: priceLine(offer) }),
@@ -576,11 +723,12 @@ export function caseBlocks() {
 // data/offer.json's; its own words stay under 180 (the founder, 2026-11-30: "so many words that people don't want
 // to read"). The v4 page, the referee's call card and its four lines, is in archive/.
 export const OFFER_STACK = {
-  foundation: { glyph: "cart", line: "Customers reorder in two taps." },
-  attack: { glyph: "users", line: "Slipping accounts hear from you in time." },
-  defense: { glyph: "receipt", line: "Current prices, late invoices chased." },
-  proof: { glyph: "seal", line: "What each note and price earned you." },
-  ai: { glyph: "chat", line: "Your words, built on your invoices." },
+  foundation: { glyph: "cart", line: "Customers reorder in two taps.", pain: "Orders come in by phone, text and email, and someone types every one." },
+  attack: { glyph: "users", line: "Slipping accounts hear from you in time.", pain: "An account goes quiet, and nobody notices until it's gone." },
+  defense: { glyph: "receipt", line: "Current prices, late invoices chased.", pain: "Prices sit at last year's, and invoices get paid late." },
+  proof: { glyph: "seal", line: "What each note and price earned you.", pain: "Nobody can say which call, note or price change made money." },
+  // the home page says it as #fde does: the gap in their words, built on their invoices (lib/demo.js BUILT says it for the demo)
+  ai: { glyph: "chat", line: "Your words, built on your invoices.", pain: "Your software makes you work its way, and the rest is done by hand.", home: "Name the gap in your own words. Hubris builds it on your invoices." },
 };
 /** What $1,000 a month builds: each piece of lib/demo.js BUILT by its title, with one short line of what it does. */
 /** Under the main button: what the next page asks for and gives back (/start reads the file in the browser). */

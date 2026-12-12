@@ -47,7 +47,7 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   const offer = json("data/offer.json");
   assert.match(html, /<section class="vhero hero" id="top"/);
   const order = [...mainOf(html).matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id).filter((id) => id !== "result");
-  assert.deepEqual(order, ["top", "morning", "after", "tree", "close"], "the promise, the morning they are buying, the steps after yes, the live sample tree, then the button again on the blue");
+  assert.deepEqual(order, ["top", "fde", "morning", "math", "offer", "after", "tree", "close"], "the promise, the FDE built around you, the morning they are buying, the math on one move, the grand slam offer, the steps after yes, the live sample tree, then the button again on the blue");
   // 1 · the headline is the pitch in full, in plain ink
   assert.equal((html.match(/<h1 id="headline">([\s\S]*?)<\/h1>/) || [, ""])[1], PITCH);
   assert.equal(plain(PITCH), pitchText());
@@ -68,6 +68,50 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   assert.ok(morning.includes(homeToday()), "the morning's screen is the sample's, not typed");
   assert.match(morning, /<div class="hm-screen" inert>/, "a picture: nothing on it can be pressed");
   assert.doesNotMatch(morning, /<(?:form|h1|h3)\b/, "no form, and the page keeps its one h1");
+  // 2b · your business isn't a template (the founder, 2026-12-12: "how Hubricon does the FDE part of the business and how
+  // we give them creative freedom ... shown on our main landing page"): the demo's own words, so the page and the call match
+  const fde = section(html, "fde");
+  const { homeFde, homeMath } = await import("./pages-v2.mjs");
+  const { VERSUS, FDE_STEPS } = await import("../lib/demo_page.js");
+  assert.ok(html.includes(homeFde().trim()), "built from the demo's words, not typed");
+  assert.match(fde, /<h2 id="fde-h">Your business isn&#39;t a template\. <span class="then">So we don&#39;t hand you one\.<\/span><\/h2>/);
+  assert.match(fde, /forward-deployed engineer/);
+  assert.match(fde, /<mark class="dm-mark">creative freedom<\/mark>/, "creative freedom, in so many words, on the marker");
+  assert.match(fde, /<mark class="dm-mark">Creative freedom\.<\/mark>/);
+  for (const [them, us] of VERSUS) { assert.ok(plain(fde).includes(them), them); assert.ok(plain(fde).includes(us), us); }
+  for (const [t] of FDE_STEPS) assert.ok(plain(fde).includes(t), t);
+  assert.match(fde, /The role comes from Palantir/, "where the role comes from is said beside it");
+  assert.doesNotMatch(fde, /ow-money|chip-money|--blue/, "nothing here is money, so nothing here is blue");
+  // 3b · our math, in plain sight (the same message: "telling them, about our math"): one move on the sample, from its
+  // range to the month, every figure read from the sample, the grading rules and data/offer.json
+  const math = section(html, "math");
+  assert.ok(html.includes(homeMath().trim()), "built from the sample and the rules, not typed");
+  assert.match(math, /<h2 id="math-h">Our math, in plain sight\.<\/h2>/);
+  assert.equal((math.match(/<ol class="hx-steps">[\s\S]*?<\/ol>/)[0].match(/<li\b/g) || []).length, 4, "four stops, start to finish");
+  assert.match(math, /Hubris expects <b class="ow-money">\$1,695 to \$3,390<\/b>/, "the range the morning's screen shows, in blue");
+  assert.ok(plain(math).includes("Acme Foods orders every 9 days"), "the bar is the account's own rhythm, from the sample");
+  assert.ok(plain(math).includes("Never more than $3,390, the top of what was written down. Under $25 counts nothing."), "lib/calls.js grade()");
+  assert.match(math, /<span class="label label-box">An invented example<\/span>/, "the sample says what it is");
+  assert.equal((math.match(/<article class="mcard"/g) || []).length, 3, "the three ways a move is counted");
+  assert.match(math, /href="\/terms#how-a-dollar-counts"/);
+  assert.doesNotMatch(math, /<(?:form|h1|h3)\b/);
+  // 3c · the offer as a grand slam (the founder, 2026-12-12: "make sure the Grand Slam offer shows ... That Alex Hormozi
+  // would think it's a great offer"): every problem beside the piece built to end it, the sample's worth on the rows that
+  // have one, before you pay, how fast, your part, whose risk in the term's own words, and the worth against the price
+  const offerSec = section(html, "offer");
+  const { homeOffer, OFFER_STACK } = await import("./pages-v2.mjs");
+  const { BUILT: built } = await import("../lib/demo.js");
+  assert.ok(html.includes(homeOffer().trim()), "built from lib/demo.js, the sample and data/offer.json, not typed");
+  assert.match(offerSec, /<p class="ho-name">The Same-Day Build, for distributors<\/p>/, "the offer has a name");
+  assert.equal((offerSec.match(/<ol class="ho-rows">[\s\S]*?<\/ol>/)[0].match(/<li\b/g) || []).length, built.length, "one row per piece built");
+  for (const b of built) { assert.ok(plain(offerSec).includes(OFFER_STACK[b.key].pain), b.key); assert.ok(plain(offerSec).includes(`${b.title}.`), b.title); }
+  assert.ok(plain(offerSec).includes("Henderson Supply: $24,300 to $54,000 a year"), "the win-back notes' worth, the sample's slipping and lapsed accounts summed");
+  assert.ok(plain(offerSec).includes("Henderson Supply: $3,900 to $7,800 a year"), "the prices and payments' worth, the sample's old prices and slow payer summed");
+  assert.ok(plain(offerSec).includes("Henderson Supply's file shows $28,000 to $61,000 a year to win back. Hubricon is $1,000 a month."), "the worth against the price, in the same unit as /book's example");
+  assert.ok(plain(offerSec).includes(`You only pay in a month we've made you $${offer.proven_to_charge_usd.toLocaleString("en-US")}, on your own numbers. We keep working for you no matter what.`), "whose risk, in the term's own words");
+  assert.ok(plain(offerSec).includes("No charge."), "their own numbers first, free");
+  assert.equal((offerSec.match(/An invented example/g) || []).length, 2, "every sample figure says what it is");
+  assert.doesNotMatch(offerSec, /<(?:form|h1|h3)\b/);
   // 2 · under it, the promise: the founder's one offer (2026-12-12), its amounts the card's own
   // (data/offer.json, held to the engine and the checkout below)
   const top = section(html, "top");
