@@ -44,7 +44,8 @@ pick. A new file a test finds through `git ls-files`; a rename (git reports only
 loaded. All four fixed in `scripts/fast/`, each held by a test in `fast.test.mjs`. Open: a Python process started
 by a Node test is not traced (none does today).
 
-**The offer architect (hormozi-offer-architect), the money-back terms** (`engine/tests/test_money_back_counterexamples.py`, 20 tests).
+**The offer architect (hormozi-offer-architect), the money-back terms** (ported on 2026-12-12, when the refund went, to
+`engine/tests/test_month_charge_counterexamples.py`, 21 tests: each assumption below is held against the month charge).
 Two bugs fixed in `golive.py`:
 - Calls proving exactly $1,000.00 were refunded: $180.26 + $400.59 + $419.15 sums to 999.9999999999999 in floating
   point. Now compared in whole cents.

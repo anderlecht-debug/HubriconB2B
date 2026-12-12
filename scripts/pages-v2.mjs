@@ -612,8 +612,8 @@ export function caseBlocks() {
 /* ---------------------------------------------------------------------- /offer ---- */
 // /offer, rebuilt on 2026-12-09 for the offer as it stands (docs/build/SPEC.md sections 0.6 and 0.7): the outcome and
 // the price beside the ordering page Hubris builds (the home page's phone, on Henderson's sample, labelled), the five
-// things it builds in one row (lib/demo.js BUILT's titles, each in one short line), the money back on the page's one
-// blue band (its first stop says your part, its third the month once proven), and the close with the promise under its
+// things it builds in one row (lib/demo.js BUILT's titles, each in one short line), the terms after today on the page's
+// one blue band (its first stop says your part, its third a month once proven), and the close with the promise under its
 // button and the three places it is written. What the main button does is said under it, so it is never a mystery click. Its days and dollars are
 // data/offer.json's; its own words stay under 180 (the founder, 2026-11-30: "so many words that people don't want
 // to read"). The v4 page, the referee's call card and its four lines, is in archive/.

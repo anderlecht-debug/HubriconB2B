@@ -4,8 +4,8 @@ The red team (29 Nov 2026, R1 and R4): a buyer who paid on /start with a bank
 statement or typed prices could not be served. No model runs for them
 (selfserve.BY_HAND), the inner loop's seal is a hash in a local run folder,
 not a Record entry, and nothing wrote the call, sealed it on the Record or
-marked when it reached them, so go-live could only ever charge on the day a
-person happened to run it. This is the one path that does, in this order:
+marked when it reached them, so a month's charge could only ever fall on the
+day a person happened to run it. This is the one path that does, in this order:
 
   1. read the move file and check it; every problem is named at once and
      nothing is written (check);
@@ -19,9 +19,9 @@ person happened to run it. This is the one path that does, in this order:
   5. mark it delivered: directives.notified_at, the moment the email was
      accepted for delivery.
 
-Then, for a card client still waiting, it asks go-live (golive.go_live), which
-charges only once $1,000 is proven on the client's own files: delivering a call
-charges nothing.
+Then, for a card client on the plan, it asks for the month charges
+(golive.go_live), which charge a month only once its calls have proven $1,000 on
+the client's own files: delivering a call charges nothing.
 
 Run again with the same file and it resumes where it stopped: the call is found
 by its fingerprint (dedupe_key), never written twice, sealed once and sent
@@ -327,8 +327,8 @@ def deliver(db, client: dict, move: dict, *, dry: bool = False, charge: bool = T
                 "directive_id": d.get("id"),
                 "detail": (f"{name}: the call checks out" + (" (already written; a run resumes it)" if found else "")
                            + f". It would be sealed on the Record, emailed to {row['contact_email']} and marked "
-                             f"delivered. Delivering it charges nothing: the card is charged once "
-                             f"${golive.PROVEN_TO_CHARGE_USD:,.0f} is proven. Nothing was written.")}
+                             f"delivered. Delivering it charges nothing: after the first month, a month is charged "
+                             f"only once its calls prove ${golive.PROVEN_TO_CHARGE_USD:,.0f}. Nothing was written.")}
     if not email_configured():
         return _no("cannot_send", "RESEND_API_KEY is not set: a call that cannot be emailed is not delivered. "
                                   "Nothing was written.")

@@ -50,7 +50,8 @@ automatically, once they are graded and by day 75 at the latest; once $1,000 is 
 month from that day (never before day 30); after a refund, nothing more is charged until $1,000 is
 proven. This replaces "the card is charged when the first $1,000 is proven" above. The home page's
 promise is now "If our first 30 days don't make you $1,000, you get your $1,000 back." Real charges
-still wait for Hagen's live switch.
+still wait for Hagen's live switch. (The refund in this section is replaced by the amendment of 2026-12-12
+below.)
 
 ## Amended by the founder, 2026-12-11
 
@@ -74,6 +75,19 @@ Archivo, narrow and heavy for headlines and at its normal width for everything r
 letterspaced, and there is no serif and no mono face. The owner app and the caller still carry capital tags; the demo's own screens are in sentence case since 2026-12-12, its
 "SAMPLE DATA" stamp aside.
 
+## Amended by the founder, 2026-12-12
+
+Hagen, of the risk reversal: "The only risk reversal we have is after their first $1,000 charge, which is
+their initiation. They will never be charged again until that $1,000 is proven every single month." He
+chose "Yes, one offer everywhere" (`docs/build/SPEC.md` section 0.11): the first $1,000 is charged when the
+client signs, pays for the first month and is kept (no refund). Each month after it runs 30 days; the
+moves made in a month decide it; the day they prove $1,000 on the client's own numbers, the card is charged
+$1,000 for that month, once; a month not proven once its moves are graded, and by day 75 after it began at
+the latest, is not charged, ever. Cancelling stops every charge after it and refunds nothing. The home
+page's promise is now "Your first $1,000 starts it. After that, you only pay in a month we've made you
+$1,000." The engine charges each proven month as its own PaymentIntent (`engine/src/hubricon_engine/golive.py`);
+no subscription is made. Real charges still wait for Hagen's live switch.
+
 ## Non-negotiables
 
 - **Nothing untrue on a client surface.** No result, testimonial, client count, logo or
@@ -96,9 +110,9 @@ letterspaced, and there is no serif and no mono face. The owner app and the call
 - **The home page is the master build plan's section 14.1** (since 2026-12-04, task 10c): the
   pitch in full as the headline ("We build the system that takes your orders and keeps your
   accounts.", in plain ink since 2026-12-07: Hagen, "become the FDE instead of the CFO", section 0.7),
-  the promise under it ("If our first 30 days don't make you
-  $1,000, you get your $1,000 back.", since 2026-12-06, its amounts and days `data/offer.json`'s
-  `proven_to_charge_usd`, `money_back_days` and `monthly_fee_usd`), one main button "See my numbers
+  the promise under it ("Your first $1,000 starts it. After that, you only pay in a month we've made
+  you $1,000.", since 2026-12-12, its amounts and days `data/offer.json`'s `proven_to_charge_usd`,
+  `month_days` and `monthly_fee_usd`), one main button "See my numbers
   →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
   third-party calendar), and nothing else in the hero but "For distributors and makers" over the
   headline and the ordering page on a phone, a product the visitor sells found over it and shown first (since 2026-12-11), under it

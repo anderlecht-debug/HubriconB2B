@@ -2,6 +2,25 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12: one offer everywhere, no refund (claude/project-thread-35fenm)
+
+Hagen chose "Yes, one offer everywhere": the refund goes, and after the first $1,000 only a month that has made the
+client $1,000 is charged (`docs/build/SPEC.md` section 0.11; CLAUDE.md, "Amended by the founder, 2026-12-12").
+
+- **Pages and terms.** The home page, /offer, /how-it-works, /start, /book, /terms, /privacy, the learn pages, the
+  demo and the caller script say: "Your first $1,000 starts it. After that, you only pay in a month we've made you
+  $1,000." No surface promises money back; `scripts/offer-terms.test.mjs` fails one that does.
+- **Billing.** `engine/src/hubricon_engine/golive.py` charges each month after the first once its own moves prove
+  $1,000 (one PaymentIntent per month, `billing.charge_month`), marks a month not proven by day 75 after it began free,
+  and tells the client once either way. The refund, the day-30 subscription and their letters are gone. A cancel
+  detaches the card and refunds nothing.
+- **Tests.** `engine/tests/test_golive.py` rewritten for the month charge (47 tests); the money-back counterexamples
+  ported to `engine/tests/test_month_charge_counterexamples.py` (21). The call manual (`docs/manual/MANUAL.md`)
+  says the new lines.
+
+Verified: engine 1,713 pass. Live charges stay off until Hagen's switch. Open: "Pause for a month" in the terms has no
+self-serve button (by hand), and whether signing day is day 0 or day 1 (HAGEN.md).
+
 ## 2026-12-12: the demo, the end result first, an order they type, and Hagen's risk reversal (claude/project-thread-35fenm)
 
 Hagen: make the demo "100 times better", with the wow factor, the Grand Slam offer and his risk reversal, after
@@ -25,7 +44,7 @@ researching how competitors demo. What the research found and what changed:
   example had read "Boiler" in "Channelview Boiler Works" as an order).
 
 Verified: `npm run t` (Node 971 pass, engine 31 pass); every screen shot at 1440x900 (`docs/review/demo-*.png`, now
-current). Waiting on Hagen: whether the site, `terms.html` and the billing code drop the refund for his terms.
+current). Hagen then chose that the site, `terms.html` and the billing code drop the refund (the entry above).
 ## 2026-12-11: What the competitors have, and the item gone quiet (claude/project-thread-35fenm)
 
 Hagen: "research our competitors, seeing what they have, seeing what we should have built out right now that we can build tonight". Pepper, Choco, Fresho, Cut+Dry, BlueCart and Proton were read; the findings, with sources, are in `docs/build/COMPETITORS.md`. Built from them:

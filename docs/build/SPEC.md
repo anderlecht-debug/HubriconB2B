@@ -111,6 +111,8 @@ Hagen dictated these by voice. Quote only the words given here, and never invent
 
 ### 0.6 Amended by the founder, 2026-12-06: charge on the call, money back
 
+*Terms 2 to 5 below are replaced by section 0.11 (2026-12-12): no refund; after the first month, a month is charged only once proven.*
+
 Hagen, 6 December 2026: "we need to prove the money instantly for the first client because I need the cash right now". Offered three ways, he chose "Charge on the call, money back". Where this document said the card is saved at $0 and charged once $1,000 is proven, this replaces it:
 
 1. $1,000 is charged to the card when the client signs, on the Meet's link or on `/start`.
@@ -173,15 +175,27 @@ Hagen, 11 December 2026: "I would like the typography to be fixed. It's just so 
 - **Nothing in capitals and nothing letterspaced.** A label, a table's head and a tag are short lines in sentence case. On the ordering page (section 11) the tags read "Order for Joe's Diner", "Your last order · Mon 30 Nov", "Your usuals", "Bookings" and "Standing orders"; on the owner's Home, "Waiting for your yes". The tree's banners keep their engraved capitals.
 - **Not done in this pass:** the tags the owner app, the caller and the Forest write in capitals in their own words, and client emails, which keep their stack. The demo's own screens followed on 2026-12-12, all but its "SAMPLE DATA" stamp (section 14.4).
 
+### 0.11 Amended by the founder, 2026-12-12: one offer everywhere, no refund
+
+Hagen, 12 December 2026, of the risk reversal: "The only risk reversal we have is after their first $1,000 charge, which is their initiation. They will never be charged again until that $1,000 is proven every single month. So the risk reversal is it's free until we pay for it, with proper wording, of course." Asked whether the refund should come off the site and terms too, he chose "Yes, one offer everywhere". This replaces section 0.6's terms 2 to 5 (the money back):
+
+1. $1,000 is charged to the card when the client signs, on the Meet's link or on `/start`, as in section 0.6. It pays for the first month and is kept: it is not refunded, except where the law requires it.
+2. Each month after the first runs 30 days from that charge (`golive.month_window`). Each move Hubris makes is graded on the client's own numbers over the 30 days after it goes out, and counts toward the month it goes out in, and only that month.
+3. The day a month's moves prove $1,000, the saved card is charged $1,000 for that month, once (`golive.settle_month`, `billing.charge_month`: one PaymentIntent per month, never a subscription).
+4. A month whose moves don't prove $1,000, once they are all graded and by day 75 after it began at the latest, is not charged, ever. Nothing to ask for; an email says so either way.
+5. Cancel online any time: nothing more is charged, a month in progress or not yet decided included, and the saved card is removed. A month already paid is not refunded.
+
+Day 75 is the same arithmetic as before (a move out a day after the month ends, its 30 days, and 14 days for the files that grade it), now `golive.MONTH_DECIDED_DAY` and `data/offer.json`'s `month_decided_day`. The home page's promise becomes "Your first $1,000 starts it. After that, you only pay in a month we've made you $1,000." and the charge line "$1,000 today starts it. After that, $1,000 only for a month that's made you $1,000. Cancel online." (both from `data/offer.json`). Wherever this document still says the $1,000 comes back, this section wins. What does not change: the $1,000 a month, the four kinds of proven dollars (section 7.7), and TEST_MODE staying on until Hagen flips it.
+
 ## 1. Mission and context
 
 You are building the product behind Hubricon, a one-person company. Come back to this section whenever you have to judge a trade-off.
 
 **The founder.** Hagen Simmons, Dallas, trained in applied mathematics. No capital, no clients yet, no team. He will spend his days making 300 cold calls to wholesale distributors, so he is on the phone while you build. That is why this document asks you to decide and keep moving instead of stopping to ask.
 
-**The company.** Hubricon is infrastructure, not software: the system a distributor's business runs on. Its engine is called Hubris. The pitch, word for word: "We build the system that takes your orders and keeps your accounts. If our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-07, section 0.7; it was "We find the money you're losing and build the system that keeps it", and before 2026-12-06 its second sentence was "You pay nothing until we've made you $1,000.")
+**The company.** Hubricon is infrastructure, not software: the system a distributor's business runs on. Its engine is called Hubris. The pitch, word for word: "We build the system that takes your orders and keeps your accounts. Your first $1,000 starts it, and after that you only pay in a month we've made you $1,000." (amended 2026-12-12, section 0.11; from 2026-12-06 its second sentence was "If our first 30 days don't make you $1,000, you get your $1,000 back."; amended 2026-12-07, section 0.7: it was "We find the money you're losing and build the system that keeps it", and before 2026-12-06 its second sentence was "You pay nothing until we've made you $1,000.")
 
-**The chain everything serves.** A lead appears on Hagen's caller dashboard. He calls. A good call ends in a same-day Google Meet. The demo shows the prospect their own money. A yes ends with $1,000 charged and setup finished on the call (amended 2026-12-06, section 0.6). The moves Hubris makes in the first 30 days prove $1,000, or the $1,000 goes back. The card is charged $1,000 a month. The client's buyers order through Hubricon, and the client never wants to leave. A feature that does not move someone along this chain waits (section 4).
+**The chain everything serves.** A lead appears on Hagen's caller dashboard. He calls. A good call ends in a same-day Google Meet. The demo shows the prospect their own money. A yes ends with $1,000 charged and setup finished on the call (amended 2026-12-06, section 0.6). The $1,000 pays for the first month. After it, a month is charged $1,000 only once Hubris's moves in it prove $1,000 (amended 2026-12-12, section 0.11). The client's buyers order through Hubricon, and the client never wants to leave. A feature that does not move someone along this chain waits (section 4).
 
 **What matters most, in this order.**
 

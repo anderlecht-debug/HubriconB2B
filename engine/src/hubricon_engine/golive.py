@@ -1,48 +1,38 @@
-"""Go-live and the money-back promise: the card plan's charges.
+"""The card plan's charges after the first $1,000: a month is charged only once it is proven.
 
-Hagen, 6 Dec 2026 ("we need to prove the money instantly for the first client
-because I need the cash right now"), choosing "charge on the call, money back":
-Stripe Checkout (lib/checkout.js) runs in payment mode. It charges the first
-$1,000 when the client signs, saves the card for later charges, and makes no
-subscription. lib/provision.js files the client as WAITING ('pending': no
-monthly billing yet). This module settles that first month and starts the
-monthly charge, these ways and no other:
+Hagen, 12 Dec 2026, choosing "Yes, one offer everywhere" (replacing the money
+back of 6 Dec): "The only risk reversal we have is after their first $1,000
+charge, which is their initiation. They will never be charged again until that
+$1,000 is proven every single month." Stripe Checkout (lib/checkout.js) runs in
+payment mode: it charges the first $1,000 when the client signs, saves the card
+for later charges, and makes no subscription. lib/provision.js files the client
+as WAITING ('pending': on the card plan, no subscription). This module charges
+what is owed after that, these ways and no other:
 
-  money back  each call is graded on the client's own files over the 30 days
-              after it goes out (lib/agent.js MEASURE_AFTER_DAYS), so nothing
-              can be proven inside 30 days of signing. The first month is
-              decided by the calls made in the MONTH_DAYS after the charge
-              (month_one_proof): unless their landed dollars reach
-              PROVEN_TO_CHARGE_USD, the $1,000 is refunded in full,
-              automatically, once every one of them is graded or on day
-              MONTH_DECIDED_DAY, whichever comes first, and at once if the
-              client cancels before it is proven (settle_month_one). Stripe is
-              the record of what was paid and refunded (billing.first_month);
-              the refund carries the payment's own idempotency key, so it is
-              made once whoever asks. The client is told once
-              (selfserve.money_back_blocks).
-  kept        the first 30 days' calls proved $1,000: the first month stands.
-  go-live     the monthly $1,000 subscription is made on the saved card
-              (billing.start_card_subscription), its first invoice charged at
-              once, monthly from that day. For a client whose first month was
-              kept, that is the day it was proven (never before day 30, the end
-              of the month already paid). For a client who never paid at
-              signing (a card saved in setup mode, before 6 Dec 2026) or whose
-              first month was refunded, it is the day the proven total first
-              reaches the fee: nothing more is charged until then. The operator's hourly pass asks each pass;
-              `hubricon golive <client>` asks the same. The go-live event
-              records the charge day, the day the total crossed the fee and the
-              days between. Delivering a call charges nothing.
-  cancel      the client cancels before go-live (api/billing.js, `hubricon
-              cancel`): marked churned, the card detached, and the first month
-              settled as above on the next pass.
-  declined    the bank declined the go-live charge. With
-              payment_behavior=error_if_incomplete Stripe makes no
-              subscription, so nothing was charged and nothing is left that
-              could charge later. The client is told once
-              (selfserve.declined_blocks), the card is tried again once a day,
-              and still declined RETRY_DAYS after the first decline, the client
-              is marked expired.
+  month 1     paid at signing (billing.first_month is Stripe's record of it),
+              and kept: there is no refund.
+  month k     each month runs MONTH_DAYS from the charge at signing
+              (month_window). The calls made in it, each graded on the
+              client's own files over the 30 days after it goes out
+              (lib/agent.js MEASURE_AFTER_DAYS), decide it (month_proof). The
+              day their landed dollars reach PROVEN_TO_CHARGE_USD, the saved
+              card is charged FEE_USD for that month, off session, once
+              (settle_month, billing.charge_month: an idempotency key per
+              client, month and day, and a succeeded charge for the month found
+              in Stripe is never made twice). A month not proven once every one
+              of its calls is graded, or by MONTH_DECIDED_DAY after it began at
+              the latest, is free, for good. The operator's hourly pass asks
+              each pass (go_live); `hubricon golive <client>` asks the same.
+              Delivering a call charges nothing.
+  setup mode  a card saved without paying (2 to 6 Dec 2026) has month 1
+              charged the same way, once proven (first_billed_month).
+  cancel      the client cancels (api/billing.js, `hubricon cancel`): marked
+              churned and the card detached. No month is charged after it, one
+              not yet decided included, and nothing is refunded.
+  declined    the bank declined a month's charge: nothing was charged. The
+              client is told once (selfserve.declined_blocks), the card is
+              tried again once a day, and still declined RETRY_DAYS after the
+              first decline, the plan ends (expire) with nothing more charged.
 
 Every refusal is a named status with a sentence, and charges nothing.
 """
@@ -55,14 +45,14 @@ from datetime import datetime, timedelta, timezone
 
 from . import lifecycle, selfserve
 
-# What must be proven on the client's own files: by the calls of the first
-# MONTH_DAYS to keep the first month, and before any monthly charge (docs/build/SPEC.md 7.7).
+# What the calls made in a month must prove on the client's own files for that month to be charged
+# (docs/build/SPEC.md 0.11).
 PROVEN_TO_CHARGE_USD = 1000.0
-# The calls made in this many days after the first month's charge decide it.
+# A month's days, counted from the charge at signing: the calls made in a month decide it.
 MONTH_DAYS = 30
-# The day after the charge by which the first month is decided at the latest: the last call of the
-# window goes out after its day's stop window (lib/agent.js STOP_WINDOW_HOURS), is graded over the
-# 30 days after it (MEASURE_AFTER_DAYS), and its files get 14 days to arrive. 30 + 1 + 30 + 14.
+# The day after a month began by which it is decided at the latest: the month's last call goes out
+# after its day's stop window (lib/agent.js STOP_WINDOW_HOURS), is graded over the 30 days after it
+# (MEASURE_AFTER_DAYS), and its files get 14 days to arrive. 30 + 1 + 30 + 14.
 MONTH_DECIDED_DAY = 75
 # A call in one of these states is graded or will never be (lib/agent.js DONE).
 CALL_DONE = ("landed", "missed", "stopped")
@@ -72,27 +62,25 @@ DIRECTIVE_OUT = ("issued", "approved", "done")
 # The note on an order Hubris typed from a buyer's message (lib/defense.js TYPED_NOTE): the owner still took
 # that order, so it saves no order entry and credits no hours.
 TYPED_NOTE = "Typed by Hubris from a message"
-# A declined go-live is tried once a day for this many days, then expired.
+# A declined month's charge is tried once a day for this many days, then the plan ends.
 RETRY_DAYS = 7
 WAITING = "pending"
-WAITING_LABEL = "not on monthly billing yet: its first month paid at signing, or waiting for $1,000 proven"
+WAITING_LABEL = "on the card plan: its first month paid at signing, each month after charged only once $1,000 is proven in it"
 GOLIVE_EVENT = "self_serve_golive"
 DECLINED_EVENT = "self_serve_golive_declined"
 DECLINED_OUT_EVENT = "self_serve_golive_declined_out"
 CANCELLED_EVENT = "self_serve_cancelled_before_golive"
-MONEY_BACK_EVENT = "self_serve_money_back"
-KEPT_EVENT = "self_serve_month_one_kept"
+MONTH_CHARGED_EVENT = "self_serve_month_charged"
+MONTH_FREE_EVENT = "self_serve_month_free"
 FEE_USD = selfserve.MONTHLY_FEE_USD
-# The $1,000 monthly price (scripts/stripe-setup.mjs), the one the pay button
-# names too (lib/checkout.js CHECKOUT_ENV).
+# The $1,000 price (scripts/stripe-setup.mjs) the pay button names (lib/checkout.js CHECKOUT_ENV). A proven
+# month's charge names its amount itself (billing.charge_month), so nothing here reads it any more.
 PRICE_ENV = "STRIPE_CHECKOUT_PRICE_ID"
 
 # A subscription's status in Stripe, as the client row records it.
 ROW_STATUS = {"trialing": WAITING, "active": "active", "past_due": "past_due", "unpaid": "past_due",
               "incomplete": "past_due", "canceled": "churned", "incomplete_expired": "churned"}
 ENDED = ("canceled", "incomplete_expired")
-# go_live's `month` when the caller has not asked Stripe about the first month yet
-_ASK = object()
 
 
 def _now() -> datetime:
@@ -194,7 +182,7 @@ def proven_total(db, client: dict) -> dict:
 def reached(total_usd: float) -> bool:
     """Has a running total of proven dollars reached PROVEN_TO_CHARGE_USD? Compared in whole cents, the unit
     every credit is graded in: added as floats, $180.26 + $400.59 + $419.15 is 999.9999999999999, and a
-    month proven at exactly $1,000.00 was refunded as "short of $1,000" (test_money_back_counterexamples.py)."""
+    month proven at exactly $1,000.00 was decided as "short of $1,000" (test_month_charge_counterexamples.py)."""
     return round(total_usd * 100) >= round(PROVEN_TO_CHARGE_USD * 100)
 
 
@@ -216,7 +204,7 @@ def _declined(err: Exception) -> bool:
 
 
 def declines(db, client_id: str) -> list[datetime]:
-    """When each go-live charge was declined, oldest first."""
+    """When each month's charge was declined, oldest first."""
     try:
         rows = (db.table("funnel_events").select("payload, created_at").eq("client_id", client_id)
                 .eq("kind", DECLINED_EVENT).execute().data) or []
@@ -232,51 +220,53 @@ def retry_until(db, client_id: str, now: datetime | None = None) -> datetime:
     return (seen[0] if seen else (now or _now())) + timedelta(days=RETRY_DAYS)
 
 
-def month_one_ends(month: dict) -> datetime:
-    """The end of the month paid at signing, MONTH_DAYS after the charge: the
-    calls made until then decide it, and month two is never charged before it."""
-    return month["paid_at"] + timedelta(days=MONTH_DAYS)
+def month_window(paid_at: datetime, k: int) -> dict:
+    """Month `k` of the card plan, counted from the charge at signing (k = 1 is the month the first $1,000
+    pays for): {k, start, end, last}. It runs MONTH_DAYS from `start`; the calls made in it decide it; and it is
+    decided by `last`, MONTH_DECIDED_DAY after `start`, at the latest. Days, not calendar months: a client who
+    signs on the 31st has 30-day months like everyone else."""
+    start = paid_at + timedelta(days=MONTH_DAYS * (k - 1))
+    return {"k": k, "start": start, "end": start + timedelta(days=MONTH_DAYS),
+            "last": start + timedelta(days=MONTH_DECIDED_DAY)}
 
 
-def money_back_last(month: dict) -> datetime:
-    """The day the first month is decided at the latest: MONTH_DECIDED_DAY after the charge."""
-    return month["paid_at"] + timedelta(days=MONTH_DECIDED_DAY)
+def first_billed_month(db, client_id: str) -> int | None:
+    """The first month a proven month's charge can fall on: 2 when checkout took the first $1,000 at signing (it
+    pays for month 1, and is kept), 1 for a card saved without paying (setup mode, 2 to 6 Dec 2026). None when
+    the notes cannot be read, so a month is never charged on missing evidence."""
+    signed = paid_at_signing(db, client_id)
+    if signed is None:
+        return None
+    return 2 if signed else 1
 
 
-def month_one_open(month: dict | None) -> bool:
-    """A first month paid at signing and not yet refunded."""
-    return bool(month) and float(month.get("refunded_usd") or 0) < float(month.get("amount_usd") or 0)
+def month_proof(db, client: dict, window: dict) -> dict:
+    """What the calls made in one month (window, from month_window) have proven on the client's own files,
+    whenever they were graded: Hubris's calls in public.hubris_calls graded landed, at the dollars they
+    credited, the engine's directives with a measurement (as proven_total counts them), and the hours saved by
+    the orders buyers placed on the ordering page in that month (hours_saved). A call counts toward the month
+    it was made in (issued_at), and only that month. Returns {usd, crossed_at, directive_id, pending}:
+    crossed_at is when the month's running total first reached PROVEN_TO_CHARGE_USD and directive_id the call
+    that took it there (both None until it does), and pending the number of the month's moves not yet graded:
+    Hubris's calls in any state but CALL_DONE, and directives in DIRECTIVE_OUT with no measurement. A read that
+    fails raises, so "could not look" is never taken for "nothing proven"."""
+    start, ends = window["start"], window["end"]
 
-
-def month_one_proof(db, client: dict, month: dict) -> dict:
-    """What the calls made in the MONTH_DAYS after the first month's
-    charge have proven on the client's own files, whenever they were graded:
-    Hubris's calls in public.hubris_calls graded landed, at the dollars they
-    credited, the engine's directives with a measurement (as proven_total
-    counts them), and the hours saved by the orders buyers placed on the
-    ordering page in those days (hours_saved). A call counts by the day it was made (issued_at). Returns
-    {usd, crossed_at, directive_id, pending}: crossed_at and directive_id as
-    proven_total's, and pending the number of the window's moves not yet graded:
-    Hubris's calls in any state but CALL_DONE, and directives in DIRECTIVE_OUT
-    with no measurement. A read that fails raises, so "could not
-    look" is never taken for "nothing proven"."""
-    start, ends = month["paid_at"], month_one_ends(month)
-
-    def made_in_window(*stamps) -> bool:
+    def made_in_month(*stamps) -> bool:
         made = next((t for t in (lifecycle.ts(s) for s in stamps) if t is not None), None)
-        return made is not None and start <= made <= ends
+        return made is not None and start <= made < ends
 
     graded, pending = [], 0
-    rows = (db.table("directives").select("id, measured_impact_usd, attribution, measured_at, issued_at, created_at")
-            .eq("client_id", client["id"]).execute().data) or []
+    rows = (db.table("directives").select("id, measured_impact_usd, attribution, measured_at, issued_at, created_at, "
+                                          "status").eq("client_id", client["id"]).execute().data) or []
     for r in rows:
-        if not made_in_window(r.get("issued_at"), r.get("created_at")):
+        if not made_in_month(r.get("issued_at"), r.get("created_at")):
             continue
         when, usd = lifecycle.ts(r.get("measured_at")), r.get("measured_impact_usd")
         if r.get("attribution") == "unmeasurable":
             continue
         if when is None or usd is None:
-            # out and not graded yet: it holds the refund like one of Hubris's calls ("once they are graded")
+            # out and not graded yet: it holds the month open like one of Hubris's calls ("once they are graded")
             pending += r.get("status") in DIRECTIVE_OUT
             continue
         if float(usd) > 0:
@@ -285,7 +275,7 @@ def month_one_proof(db, client: dict, month: dict) -> dict:
              .execute().data) or []
     for r in calls:
         call = r.get("call") or {}
-        if not made_in_window(r.get("issued_at"), call.get("issued_at")):
+        if not made_in_month(r.get("issued_at"), call.get("issued_at")):
             continue
         if r.get("state") not in CALL_DONE:
             pending += 1
@@ -295,7 +285,7 @@ def month_one_proof(db, client: dict, month: dict) -> dict:
             continue
         if int(cents) > 0:
             graded.append((when, int(cents) / 100, str(r["id"])))
-    graded += hours_saved(db, client, start=start, until=ends)
+    graded += [h for h in hours_saved(db, client, start=start, until=ends) if h[0] < ends]
     graded.sort()
     total, crossed, did = 0.0, None, None
     for when, usd, i in graded:
@@ -305,141 +295,135 @@ def month_one_proof(db, client: dict, month: dict) -> dict:
     return {"usd": round(total, 2), "crossed_at": crossed, "directive_id": did, "pending": pending}
 
 
-def settle_month_one(db, client: dict, *, proof: dict | None = None, month: dict | None = None,
-                     now: datetime | None = None, dry: bool = False, cancelled: bool = False, stripe=None) -> dict:
-    """The money-back promise on the first month paid at signing (terms, the
-    card plan): kept once the calls of the first MONTH_DAYS have proven
-    the fee on the client's own files (month_one_proof), refunded in full
-    otherwise: once every one of those calls is graded, on day
-    MONTH_DECIDED_DAY at the latest, and at once when the client has
-    cancelled. Refunds only, never a charge. `proof` is month_one_proof's, when
-    the caller has read it.
-
-    Returns {status, charged: False, detail, ...}. status is one of
-      kept          the first 30 days' calls proved the fee: the first month stands
-      month_one     not proven yet, with calls still to make or to grade, not cancelled: it waits
-      refunded      the first month refunded in full now (`refunded_usd`, `why`: not_proven or cancelled)
-      settled       already refunded in full
-      no_month_one  nothing was paid at signing (a card saved before 6 Dec 2026)
-      dry           would refund; nothing was changed
-    or not_card, stripe_error, record_unreadable."""
-    from . import billing, outbound
-    now = now or _now()
-    name = _name(client)
-    if not selfserve.is_self_serve(client):
-        return _no("not_card", f"{name} is not on the card plan, so there is no first month to settle.")
-    if month is None:
-        customer = client.get("stripe_customer_id")
-        if not customer:
-            return _no("no_month_one", f"{name} has no Stripe customer, so there is no first month to settle.")
+def settled_months(db, client_id: str) -> dict[int, dict]:
+    """Every month already decided for this client, as {k: the event's payload, with `outcome` "charged" or
+    "free"}. A read that fails raises, so a month is never charged twice on a failed read."""
+    rows = (db.table("funnel_events").select("kind, payload").eq("client_id", client_id)
+            .in_("kind", [MONTH_CHARGED_EVENT, MONTH_FREE_EVENT]).execute().data) or []
+    out: dict[int, dict] = {}
+    for r in rows:
+        p = r.get("payload") or {}
         try:
-            month = billing.first_month(customer, stripe)
-        except Exception as err:
-            return _no("stripe_error", f"Stripe could not say whether {name} paid its first month ({err}). "
-                                       f"Nothing was refunded.")
-    if not month:
-        return _no("no_month_one", f"{name} paid nothing at signing (a card saved before 6 Dec 2026), so there is "
-                                   f"no first month to settle.")
-    paid = float(month["amount_usd"])
-    if not month_one_open(month):
-        return _no("settled", f"{name}'s first ${paid:,.0f} is already refunded in full.")
-    if proof is None:
-        try:
-            proof = month_one_proof(db, client, month)
-        except Exception as err:
-            return _no("record_unreadable", f"{name}'s graded calls cannot be read ({err}), so what is proven "
-                                            f"cannot be shown. Nothing was refunded.")
-    ends, last = month_one_ends(month), money_back_last(month)
-    paid_on = f"{nopad(month['paid_at']):%b %-d}"
-    pending = int(proof.get("pending") or 0)
-    facts = {"proven_usd": proof["usd"], "paid_on": month["paid_at"].date().isoformat(),
-             "due": last.isoformat(), "payment_intent": month["payment_intent"]}
-    if proof["usd"] >= PROVEN_TO_CHARGE_USD and proof.get("crossed_at") is not None:
-        crossed = lifecycle.ts(proof["crossed_at"])
-        return {"status": "kept", "charged": False, "refunded_usd": 0.0, **facts,
-                "detail": f"{name}: the calls of its first {MONTH_DAYS} days from {paid_on} proved "
-                          f"${proof['usd']:,.2f}, reaching the fee {nopad(crossed):%b %-d}, so the first "
-                          f"${paid:,.0f} stands."}
-    decided = now >= last or (now >= ends and pending == 0)
-    if not decided and not cancelled:
-        if now < ends:
-            wait = (f"{name} paid ${paid:,.0f} for its first month on {paid_on}, with ${proof['usd']:,.2f} proven so "
-                    f"far. The calls it makes until {nopad(ends):%b %-d} decide it: unless they prove "
-                    f"${PROVEN_TO_CHARGE_USD:,.0f}, the ${paid:,.0f} is refunded in full once they are graded, by "
-                    f"{nopad(last):%b %-d} at the latest.")
-        else:
-            wait = (f"{name}'s first {MONTH_DAYS} days' calls have proven ${proof['usd']:,.2f} so far, with "
-                    f"{pending} still to be graded. Unless they prove ${PROVEN_TO_CHARGE_USD:,.0f}, the "
-                    f"${paid:,.0f} is refunded in full once they are, by {nopad(last):%b %-d} at the latest.")
-        return _no("month_one", wait, pending=pending, **facts)
-    why = "not_proven" if decided else "cancelled"
-    owed = round(paid - float(month.get("refunded_usd") or 0), 2)
-    ungraded = f", {pending} of them never graded by day {MONTH_DECIDED_DAY}" if pending else ""
-    reason = (f"cancelled before ${PROVEN_TO_CHARGE_USD:,.0f} was proven" if why == "cancelled" else
-              f"the calls of its first {MONTH_DAYS} days from {paid_on} proved ${proof['usd']:,.2f}{ungraded}, "
-              f"short of ${PROVEN_TO_CHARGE_USD:,.0f}")
-    if dry:
-        return _no("dry", f"{name}: {reason}; would refund the first ${owed:,.2f} in full. Nothing was changed.",
-                   **facts)
-    try:
-        refund = billing.refund_first_month(month, why, stripe)
-    except Exception as err:
-        return _no("stripe_error", f"Stripe did not confirm {name}'s money-back refund ({err}). The next pass asks "
-                                   f"again with the same key, so it is refunded once at most. Nothing was refunded "
-                                   f"here.", **facts)
-    outbound.log_event(db, MONEY_BACK_EVENT, note=month["payment_intent"], client_id=client["id"], payload={
-        **facts, "why": why, "refunded_usd": owed, "refund": (refund or {}).get("id"), "pending": pending,
-        "at": now.isoformat()})
-    return {"status": "refunded", "charged": False, "refunded_usd": owed, "why": why,
-            "refund": (refund or {}).get("id"), **facts,
-            "detail": f"{name}: {reason}, so the first ${owed:,.2f} is refunded in full to the card it came from. "
-                      f"Nothing more is charged until ${PROVEN_TO_CHARGE_USD:,.0f} is proven."}
+            k = int(p.get("month"))
+        except (TypeError, ValueError):
+            continue
+        if r.get("kind") == MONTH_CHARGED_EVENT or k not in out:
+            out[k] = {**p, "outcome": "charged" if r.get("kind") == MONTH_CHARGED_EVENT else "free"}
+    return out
 
 
-def money_back_given(db, client_id: str) -> bool:
-    """Was this client's first month refunded under the money-back promise?"""
-    return _has_event(db, client_id, MONEY_BACK_EVENT)
+def _on(t: datetime) -> str:
+    return f"{nopad(t):%b %-d}"
 
 
-def money_back_facts(db, client_id: str) -> dict | None:
-    """What the money-back refund recorded (why, refunded_usd, paid_on, ...),
-    for the letter that tells the client; None when there was none or the
-    record cannot be read."""
-    try:
-        rows = (db.table("funnel_events").select("payload").eq("client_id", client_id)
-                .eq("kind", MONEY_BACK_EVENT).limit(1).execute().data) or []
-    except Exception:
-        return None
-    return (rows[0].get("payload") or None) if rows else None
-
-
-def go_live(db, client: dict, *, proven: dict | None = None, dry: bool = False, via: str = "cli",
-            stripe=None, now: datetime | None = None, month=_ASK) -> dict:
-    """Make the $1,000 monthly subscription on the saved card and charge its
-    first invoice, if and only if every rule holds. A first month paid at
-    signing is settled first (settle_month_one): refunded if the calls of its
-    first 30 days did not prove the fee, waiting while they may, and if it was
-    kept, the subscription is made that day, never before day 30, the end of
-    the month already paid. `month` is what billing.first_month said, when the
-    caller has asked already (None: nothing was paid at signing).
+def settle_month(db, client: dict, window: dict, *, proof: dict | None = None, now: datetime | None = None,
+                 dry: bool = False, stripe=None, via: str = "cli") -> dict:
+    """Decide one month after the first (terms, the card plan): once the calls made in it have proven
+    PROVEN_TO_CHARGE_USD on the client's own files (month_proof), the saved card is charged FEE_USD for that
+    month, that day; a month not proven once every one of its calls is graded, or by its `last` day at the
+    latest, is free. Never a refund.
 
     Returns {status, charged, detail, ...}. status is one of
-      live            the subscription is made; `charged` says whether its first invoice is paid yet
-      already_live    a subscription already exists: nothing more is charged
-      dry             every rule holds; nothing was changed
-      month_one       the first month paid at signing waits: for its calls to prove the fee, or for day 30
-      refunded        the first month refunded in full under the money-back promise
-    or a refusal that charges nothing: not_card, not_waiting, no_card, record_unreadable,
-    not_proven, no_price, declined, stripe_error, cancelled."""
+      charged      the month's FEE_USD is charged now (`payment_intent`, `amount_usd`)
+      free         the month is decided and not charged, ever
+      open         not proven yet, with calls still to make or to grade: it waits
+      dry          would charge or would mark free; nothing was changed
+    or a refusal that charges nothing: no_card, declined, stripe_error, record_unreadable."""
     from . import billing, outbound
+    now = now or _now()
+    name, k = _name(client), window["k"]
+    if proof is None:
+        try:
+            proof = month_proof(db, client, window)
+        except Exception as err:
+            return _no("record_unreadable", f"{name}'s graded calls cannot be read ({err}), so what month {k} has "
+                                            f"proven cannot be shown. Nothing was charged.", month=k)
+    pending = int(proof.get("pending") or 0)
+    span = f"month {k} ({_on(window['start'])} to {_on(window['end'])})"
+    facts = {"month": k, "start": window["start"].isoformat(), "end": window["end"].isoformat(),
+             "last": window["last"].isoformat(), "proven_usd": proof["usd"], "pending": pending}
+    if reached(proof["usd"]) and proof.get("crossed_at") is not None:
+        crossed = lifecycle.ts(proof["crossed_at"])
+        if dry:
+            return _no("dry", f"{name}: the calls of {span} proved ${proof['usd']:,.2f}, reaching the fee "
+                              f"{_on(crossed)}; would charge ${FEE_USD:,.0f} for it on the saved card now. Nothing "
+                              f"was changed.", **facts)
+        customer = client.get("stripe_customer_id")
+        try:
+            card = billing.saved_card(customer, stripe) if customer else None
+        except Exception as err:
+            return _no("stripe_error", f"Stripe could not say which card {name} saved ({err}). Nothing was "
+                                       f"charged.", **facts)
+        if not card:
+            return _no("no_card", f"{name}: {span} proved ${proof['usd']:,.2f}, but there is no saved card "
+                                  f"(removed at a cancel, or never saved). Nothing was charged.", **facts)
+        payload = {**facts, "via": via, "directive_id": proof.get("directive_id"),
+                   "proven_at": crossed.isoformat() if crossed else "", "at": now.isoformat(),
+                   **charge_dates(crossed, now)}
+        try:
+            paid = billing.charge_month(client, card, k, FEE_USD, stripe, day=now.date().isoformat())
+        except Exception as err:
+            if _declined(err):
+                outbound.log_event(db, DECLINED_EVENT, note=customer, client_id=client["id"],
+                                   payload={**payload, "detail": str(err)[:300]})
+                until = retry_until(db, client["id"], now)
+                return _no("declined",
+                           f"{name}: the bank declined the ${FEE_USD:,.0f} for {span}. Nothing was charged. The card "
+                           f"is tried again once a day until {_on(until)}; still declined then, the plan ends with "
+                           f"nothing more charged. They are told once.", retry_until=until.isoformat(), **facts)
+            return _no("stripe_error",
+                       f"Stripe did not confirm the charge for {span} ({err}). Look in Stripe before running this "
+                       f"again; a rerun today is the same request, so it charges once at most. Nothing was "
+                       f"charged here.", **facts)
+        amount = round((paid.get("amount_received") or paid.get("amount") or 0) / 100, 2)
+        outbound.log_event(db, MONTH_CHARGED_EVENT, note=f"month {k}", client_id=client["id"], payload={
+            **payload, "payment_intent": paid.get("id"), "amount_usd": amount, "existing": bool(paid.get("_existing"))})
+        return {"status": "charged", "charged": not paid.get("_existing"), "payment_intent": paid.get("id"),
+                "amount_usd": amount, **facts, **charge_dates(crossed, now),
+                "detail": (f"{name}: the calls of {span} proved ${proof['usd']:,.2f}, so ${amount:,.0f} is charged "
+                           f"for it {when_charged(crossed, now)}."
+                           if not paid.get("_existing") else
+                           f"{name}: {span} was already charged in Stripe ({paid.get('id')}); the record now says "
+                           f"so. Nothing more was charged.")}
+    decided = now >= window["last"] or (now >= window["end"] and pending == 0)
+    if not decided:
+        if now < window["end"]:
+            wait = (f"{name}: {span} has ${proof['usd']:,.2f} proven so far. It is charged ${FEE_USD:,.0f} once its "
+                    f"calls prove ${PROVEN_TO_CHARGE_USD:,.0f}; not proven by {_on(window['last'])}, it is free.")
+        else:
+            wait = (f"{name}: {span}'s calls have proven ${proof['usd']:,.2f} so far, with {pending} still to be "
+                    f"graded. It is charged once they prove ${PROVEN_TO_CHARGE_USD:,.0f}; not proven by "
+                    f"{_on(window['last'])}, it is free.")
+        return _no("open", wait, **facts)
+    ungraded = f", {pending} of them never graded by {_on(window['last'])}" if pending else ""
+    reason = f"the calls of {span} proved ${proof['usd']:,.2f}{ungraded}, short of ${PROVEN_TO_CHARGE_USD:,.0f}"
+    if dry:
+        return _no("dry", f"{name}: {reason}; would mark it free. Nothing was changed.", **facts)
+    outbound.log_event(db, MONTH_FREE_EVENT, note=f"month {k}", client_id=client["id"],
+                       payload={**facts, "via": via, "at": now.isoformat()})
+    return _no("free", f"{name}: {reason}, so it is free: nothing is charged for it, ever.", **facts)
+
+
+def go_live(db, client: dict, *, dry: bool = False, via: str = "cli", stripe=None,
+            now: datetime | None = None) -> dict:
+    """Charge what the card plan owes today, and nothing else (terms, the card plan): every month after the
+    first whose calls have proven the fee is charged FEE_USD once (settle_month), oldest first; a month not
+    proven by its last day is marked free; a month still open waits. The first month was paid at signing and is
+    kept. A client from before 6 Dec 2026 who paid nothing at signing has month 1 charged the same way, once
+    proven. Nothing is charged to a client who is not waiting (cancelled, expired) or not on the card plan.
+
+    Returns {status, charged, detail, months: [settle_month's results]}. status is the newest month's that
+    decided anything: charged, free, open (nothing due today), dry, already_live (a subscription from before
+    12 Dec 2026 exists: Stripe bills it, nothing is made here), or a refusal that charges nothing: not_card,
+    not_waiting, no_card, declined, stripe_error, record_unreadable."""
+    from . import billing
     now = now or _now()
     name = _name(client)
     if not selfserve.is_self_serve(client):
-        return _no("not_card", f"{name} is not on the card plan, so there is no go-live to charge. Nothing was charged.")
+        return _no("not_card", f"{name} is not on the card plan, so there is nothing to charge. Nothing was charged.")
     sub_id = client.get("stripe_subscription_id")
     if sub_id:
-        # Go-live has happened (or a checkout from before setup mode charged at
-        # once): Stripe says where the subscription stands, nothing is made.
+        # A monthly subscription made before 12 Dec 2026: Stripe says where it stands, nothing is made here.
         try:
             sub = billing.get_subscription(sub_id, stripe)
         except Exception as err:
@@ -447,125 +431,59 @@ def go_live(db, client: dict, *, proven: dict | None = None, dry: bool = False, 
         status = sub.get("status")
         _sync_row(db, client, status)
         if status in ENDED:
-            return _no("cancelled", f"{name}'s subscription {sub_id} is {status}: there is nothing to go live. "
-                                    f"Nothing was charged.")
-        return {"status": "already_live", "charged": False,
-                "detail": f"{name} already has its subscription {sub_id} ({status}): go-live has happened. "
-                          f"Nothing more was charged."}
+            return _no("cancelled", f"{name}'s subscription {sub_id} is {status}. Nothing was charged.")
+        return {"status": "already_live", "charged": False, "months": [],
+                "detail": f"{name} has its subscription {sub_id} ({status}) from before 12 Dec 2026, which Stripe "
+                          f"bills. Nothing more was charged."}
     if client.get("status") != WAITING:
-        return _no("not_waiting", f"{name} is {client.get('status')}, not waiting for its first $1,000 proven. "
-                                  f"Nothing was charged.")
-    customer = client.get("stripe_customer_id")
-    if not customer:
-        return _no("no_card", f"{name} has no saved card on file. Nothing was charged.")
-    if proven is None:
-        try:
-            proven = proven_total(db, client)
-        except Exception as err:
-            return _no("record_unreadable", f"{name}'s graded calls cannot be read ({err}), so what is proven "
-                                            f"cannot be shown. Nothing was charged.")
-    asked = month is not _ASK
-    if not asked and (stripe is not None or billing.stripe_configured()):
-        try:
-            month, asked = billing.first_month(customer, stripe), True
-        except Exception as err:
-            return _no("stripe_error", f"Stripe could not say whether {name} paid its first month ({err}). "
-                                       f"Nothing was charged.")
-    prepaid = asked and month_one_open(month)
-    if prepaid:
-        settled = settle_month_one(db, client, month=month, now=now, dry=dry, stripe=stripe)
-        if settled["status"] != "kept":
-            return settled
-        ends = month_one_ends(month)
-        if now < ends:
-            return _no("month_one", f"{name}: its first calls proved ${settled['proven_usd']:,.2f}, so the first "
-                                    f"${float(month['amount_usd']):,.0f} stands. The next ${FEE_USD:,.0f} is charged "
-                                    f"on {nopad(ends):%b %-d}, the end of the month paid, then monthly.",
-                       proven_usd=settled["proven_usd"], due=ends.isoformat())
-    if proven["usd"] < PROVEN_TO_CHARGE_USD or proven.get("crossed_at") is None:
-        return _no("not_proven",
-                   f"{name} has ${proven['usd']:,.2f} proven so far. The card is charged once "
-                   f"${PROVEN_TO_CHARGE_USD:,.0f} is proven on {name}'s own files, and not before. Nothing was charged.",
-                   proven_usd=proven["usd"])
-    proven_at = lifecycle.ts(proven["crossed_at"])
-    if dry:
-        unasked = "" if asked else " Stripe was not asked whether a first month was paid at signing."
-        return {"status": "dry", "charged": False,
-                "detail": f"{name}: every rule holds (${proven['usd']:,.2f} proven, the fee reached "
-                          f"{nopad(proven_at):%b %-d}). Go-live would make the ${FEE_USD:,.0f} monthly subscription "
-                          f"on the saved card and charge {'month two' if prepaid else 'the first month'} now. "
-                          f"Nothing was changed.{unasked}"}
-    price_id = os.environ.get(PRICE_ENV)
-    if not price_id:
-        return _no("no_price", f"{PRICE_ENV} is not set, so the ${FEE_USD:,.0f} price cannot be named. Nothing "
-                               f"was charged.")
+        return _no("not_waiting", f"{name} is {client.get('status')}, not on the card plan's monthly charge. "
+                                  f"Nothing was charged.", months=[])
+    start = started_at(client)
+    if start is None:
+        return _no("record_unreadable", f"{name} has no signing date on file, so its months cannot be counted. "
+                                        f"Nothing was charged.", months=[])
+    first = first_billed_month(db, client["id"])
     try:
-        card = billing.saved_card(customer, stripe)
+        done = settled_months(db, client["id"]) if first is not None else None
     except Exception as err:
-        return _no("stripe_error", f"Stripe could not say which card {name} saved ({err}). Nothing was charged.")
-    if not card:
-        return _no("no_card", f"{name} has no saved card in Stripe (removed at a cancel, or never saved). Nothing "
-                              f"was charged.")
-    payload = {"via": via, "directive_id": proven.get("directive_id"), "proven_usd": proven["usd"],
-               "proven_at": proven_at.isoformat() if proven_at else "", "at": now.isoformat(),
-               "first_month_paid": bool(prepaid), **charge_dates(proven_at, now)}
-    try:
-        sub = billing.start_card_subscription(client, price_id, card, stripe, day=now.date().isoformat())
-    except Exception as err:
-        if _declined(err):
-            outbound.log_event(db, DECLINED_EVENT, note=customer, client_id=client["id"],
-                               payload={**payload, "detail": str(err)[:300]})
-            until = retry_until(db, client["id"], now)
-            return _no("declined",
-                       f"{name}: the bank declined the first ${FEE_USD:,.0f}. No subscription was made and nothing "
-                       f"was charged. The card is tried again once a day until {nopad(until):%b %-d}; still declined "
-                       f"then, the client is marked expired with nothing charged. They are told once.",
-                       retry_until=until.isoformat())
-        return _no("stripe_error",
-                   f"Stripe did not confirm the subscription ({err}). Look in Stripe before running this again; a "
-                   f"rerun today is the same request, so it charges once at most. Nothing was charged here.")
-    invoice = sub.get("latest_invoice") if isinstance(sub.get("latest_invoice"), dict) else {}
-    paid = invoice.get("status") == "paid"
-    amount = (invoice.get("amount_paid") or 0) / 100
-    after = sub.get("status")
-    patch = {"stripe_subscription_id": sub["id"]}
-    if ROW_STATUS.get(after or ""):
-        patch["status"] = ROW_STATUS[after]
-    db.table("clients").update(patch).eq("id", client["id"]).execute()
-    if sub.get("_existing"):
-        return {"status": "already_live", "charged": False, "subscription": sub["id"],
-                "detail": f"{name} already has its subscription {sub['id']} ({after}); the row now says so. "
-                          f"Nothing more was charged."}
-    outbound.log_event(db, GOLIVE_EVENT, note=sub["id"], client_id=client["id"], payload={
-        **payload, "subscription": sub["id"], "subscription_status": after,
-        "invoice": invoice.get("id") or sub.get("latest_invoice"), "invoice_status": invoice.get("status"),
-        "amount_paid_usd": amount,
-    })
-    out = {"charged": paid and amount > 0, "subscription": sub["id"], "subscription_status": after,
-           "invoice": invoice.get("id"), "amount_paid_usd": amount, "directive_id": proven.get("directive_id"),
-           "proven_usd": proven["usd"], **charge_dates(proven_at, now)}
-    when = when_charged(proven_at, now)
-    if prepaid:
-        return {**out, "status": "live", "first_month_paid": True,
-                "detail": (f"{name}'s first month stands (its first {MONTH_DAYS} days' calls proved the fee) and "
-                           f"month two "
-                           + (f"is charged: ${amount:,.0f} today, {nopad(now):%b %-d}" if paid else
-                              f"is invoiced today ({invoice.get('status') or 'raised'}); Stripe collects it from the "
-                              f"saved card and the webhook records the payment")
-                           + ". Monthly from today.")}
-    return {**out, "status": "live",
-            "detail": (f"{name} went live with ${proven['usd']:,.2f} proven: ${amount:,.0f} charged {when}, monthly "
-                       f"from today."
-                       if paid else
-                       f"{name} went live with ${proven['usd']:,.2f} proven: the first ${FEE_USD:,.0f} invoice is "
-                       f"{invoice.get('status') or 'raised'} {when}, and Stripe collects it from the saved card; "
-                       f"the webhook records the payment. Monthly from today.")}
+        done = None
+        first = None
+        why = str(err)
+    else:
+        why = "the note of what checkout took cannot be read"
+    if first is None or done is None:
+        return _no("record_unreadable", f"{name}'s billing record cannot be read ({why}), so no month is charged "
+                                        f"blind. Nothing was charged.", months=[])
+    results, k = [], first
+    while True:
+        w = month_window(start, k)
+        if w["start"] > now:
+            break
+        if k not in done:
+            res = settle_month(db, client, w, now=now, dry=dry, stripe=stripe, via=via)
+            results.append(res)
+            if res["status"] in ("declined", "stripe_error", "no_card", "record_unreadable"):
+                break
+        k += 1
+    if not results:
+        nxt = month_window(start, max(first, k))
+        return {"status": "open", "charged": False, "months": [],
+                "detail": f"{name}: nothing is due. The first ${FEE_USD:,.0f} covers its first month; month "
+                          f"{nxt['k']} begins {_on(nxt['start'])} and is charged only once its calls prove "
+                          f"${PROVEN_TO_CHARGE_USD:,.0f}."}
+    charged = [r for r in results if r["status"] == "charged"]
+    worst = next((r for r in results if r["status"] in ("declined", "stripe_error", "no_card", "record_unreadable")), None)
+    lead = worst or (charged[-1] if charged else None) or next(
+        (r for r in reversed(results) if r["status"] in ("free", "dry")), results[-1])
+    return {**{k2: v for k2, v in lead.items() if k2 not in ("detail",)}, "status": lead["status"],
+            "charged": any(r.get("charged") for r in results), "months": results,
+            "detail": " ".join(r["detail"] for r in results if r["status"] != "open") or lead["detail"]}
 
 
 def charge_dates(proven_at, now: datetime) -> dict:
-    """The two days a go-live charge rests on, as the record keeps them: the day
-    it was charged, the day the proven total first reached the fee, and the days
-    between. `proven_at` is a datetime or the database's ISO text."""
+    """The two days a month's charge rests on, as the record keeps them: the day
+    it was charged, the day the month's proven total first reached the fee, and
+    the days between. `proven_at` is a datetime or the database's ISO text."""
     proven_at = lifecycle.ts(proven_at)
     if not proven_at:
         return {"charged_on": now.date().isoformat(), "proven_on": None, "days_after_proven": None}
@@ -574,26 +492,25 @@ def charge_dates(proven_at, now: datetime) -> dict:
 
 
 def when_charged(proven_at, now: datetime) -> str:
-    """The charge's day in words: "today, Dec 9, the day the first $1,000 was
-    proven", or "today, Dec 9, 2 days after the first $1,000 was proven on
-    Dec 7"."""
+    """The charge's day in words: "today, Dec 9, the day its $1,000 was
+    proven", or "today, Dec 9, 2 days after its $1,000 was proven on Dec 7"."""
     proven_at = lifecycle.ts(proven_at)
     days = charge_dates(proven_at, now)["days_after_proven"]
     if days is None:
         return f"today, {nopad(now):%b %-d}"
     if days <= 0:
-        return f"today, {nopad(now):%b %-d}, the day the first ${PROVEN_TO_CHARGE_USD:,.0f} was proven"
-    return (f"today, {nopad(now):%b %-d}, {days} day{'s' if days != 1 else ''} after the first "
+        return f"today, {nopad(now):%b %-d}, the day its ${PROVEN_TO_CHARGE_USD:,.0f} was proven"
+    return (f"today, {nopad(now):%b %-d}, {days} day{'s' if days != 1 else ''} after its "
             f"${PROVEN_TO_CHARGE_USD:,.0f} was proven on {nopad(proven_at):%b %-d}")
 
 
 def expire(db, client: dict, *, reason: str = "declined", dry: bool = False, now: datetime | None = None) -> dict:
-    """End the wait with nothing charged: the go-live charge declined every day
-    for RETRY_DAYS (reason 'declined'). Any other reason is refused: there is
-    no deadline. No subscription
-    exists, so nothing is cancelled in Stripe and no key is needed: the row is
-    marked churned and the event names why, so the billing pass sends the letter
-    that says so.
+    """End the plan with nothing more charged: a month's charge declined every
+    day for RETRY_DAYS (reason 'declined'; terms, "If it still fails, the plan
+    ends"). Any other reason is refused: a month not proven is free, and there
+    is no deadline. No subscription exists, so nothing is cancelled in Stripe
+    and no key is needed: the row is marked churned and the event names why, so
+    the billing pass sends the letter that says so.
 
     Returns {status, charged: False, detail}: declined_out, dry, not_due,
     not_waiting or not_card."""
@@ -603,11 +520,12 @@ def expire(db, client: dict, *, reason: str = "declined", dry: bool = False, now
     if not selfserve.is_self_serve(client):
         return _no("not_card", f"{name} is not on the card plan.")
     if client.get("stripe_subscription_id") or client.get("status") != WAITING:
-        return _no("not_waiting", f"{name} is not waiting for go-live ({client.get('status')}): nothing was marked.")
+        return _no("not_waiting", f"{name} is not on the card plan's monthly charge ({client.get('status')}): "
+                                  f"nothing was marked.")
     if reason != "declined":
-        return _no("not_due", f"{name} waits, charged nothing, until ${PROVEN_TO_CHARGE_USD:,.0f} is proven or they "
-                              f"cancel: there is no deadline.")
-    why = f"the go-live charge declined each day for {RETRY_DAYS} days"
+        return _no("not_due", f"{name} is charged only for a month that proves ${PROVEN_TO_CHARGE_USD:,.0f}, and a "
+                              f"month that doesn't is free: there is no deadline.")
+    why = f"a month's charge declined each day for {RETRY_DAYS} days"
     if dry:
         return _no("dry", f"{name}: {why}; would mark it expired with nothing charged. Nothing was changed.")
     db.table("clients").update({"status": "churned"}).eq("id", client["id"]).execute()
@@ -616,9 +534,8 @@ def expire(db, client: dict, *, reason: str = "declined", dry: bool = False, now
                            "reason": reason, "retry_days": RETRY_DAYS,
                            "started_at": str(started_at(client) or ""), "expired_at": now.isoformat(),
                        })
-    return _no("declined_out", f"{name}: the go-live charge was declined each day for {RETRY_DAYS} days, so it is "
-                               f"marked expired. No subscription was made and nothing was charged; the exit "
-                               f"letter says so.")
+    return _no("declined_out", f"{name}: a month's charge was declined each day for {RETRY_DAYS} days, so the plan "
+                               f"ends, marked expired, with nothing more charged; the exit letter says so.")
 
 
 def paid_at_signing(db, client_id: str) -> bool | None:
@@ -637,14 +554,14 @@ def paid_at_signing(db, client_id: str) -> bool | None:
 
 def was_charged(db, client_id: str, client: dict | None = None) -> bool | None:
     """Was this card client's card ever charged? True when checkout took the
-    first month at signing (paid_at_signing; a refund later does not undo the
-    charge, money_back_given says that), or when any invoice in the mirror took
+    first month at signing (paid_at_signing), when a proven month was charged
+    (MONTH_CHARGED_EVENT), or when any invoice in the mirror took
     money (what Stripe collected, lib/stripe_events.js). False when the mirror
     holds their invoices and none did, or when the client row (given) never had
     a subscription and nothing was taken at signing; None when neither can be
     said, so a letter never says "not charged" on missing evidence."""
     signed = paid_at_signing(db, client_id)
-    if signed:
+    if signed or _has_event(db, client_id, MONTH_CHARGED_EVENT):
         return True
     try:
         rows = db.table("invoices").select("amount_paid").eq("client_id", client_id).execute().data or []
@@ -668,5 +585,5 @@ def _has_event(db, client_id: str, kind: str) -> bool:
 
 
 def declined_out(db, client_id: str) -> bool:
-    """Was this client ended because every daily go-live charge was declined?"""
+    """Was this client ended because every daily try of a month's charge was declined?"""
     return _has_event(db, client_id, DECLINED_OUT_EVENT)
