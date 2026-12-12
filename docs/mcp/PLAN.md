@@ -176,6 +176,13 @@ owner app and Hubris already run (lib/mcp/hubris.js), names its file, and calls 
 `lib/mcp/hubris.test.mjs` holds the two clients apart: client B's marker never reaches client A's
 answers, and client A's accounts never reach client B's.
 
+**The owner's own (2026-12-12, task 18).** Three more tools let the owner have Hubris keep an eye on whatever
+matters to their business, in their own words (docs/build/OWN.md): `make_my_own` turns what they ask for into a
+watch from eight measures (lib/own.js), tries it on their files with `try_only`, and saves it; `my_own` lists them
+with what each shows today; `drop_my_own` takes one away. A watch shows on the owner's Today and does nothing else.
+The list is one more `hubris_inputs` row, kind `own`, written only by `mcp_own_save` through the key's own hash
+(`20261212000001_own_watches.sql`). `lib/mcp/own.test.mjs` holds the two clients apart.
+
 **The owner makes the key (2026-12-04, task 13b).** SPEC section 15 puts a "Connect your LLM" button in the
 owner app's Wiring and beside its Ask Hubris bar. It opens a panel that makes the key (`mcp_issue_key`,
 replacing any key before it), shows the address with a copy button, one line each for Claude, ChatGPT, Cursor

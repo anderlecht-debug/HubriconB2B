@@ -2,6 +2,14 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12: Your own, through the connector (claude/project-thread-zao7dj)
+
+Hagen: "our MCP can allow them to create their own workflow straight for their business... We allow them to create whatever they need atop of our template." Built first, so the demo shows something real: the owner tells their own Claude or ChatGPT what to keep an eye on, in their words; the connector's new `make_my_own` tries it on their files, reads it back, and saves it; it shows on their Today on the days they chose (`docs/build/OWN.md`). On Henderson's sample, "every Monday, anyone who buys fryer oil and hasn't in two weeks" shows Blue Door Catering, Acme Foods and Garland Road Tex-Mex.
+
+Verified: `npm test` passes, with 11 new tests in `lib/own.test.mjs` and `lib/mcp/own.test.mjs`. The /start byte budget holds: the card reuses the stock card's styles.
+
+Next: the demo's fifth screen on it (task 18b).
+
 ## 2026-12-11: What the competitors have, and the item gone quiet (claude/project-thread-35fenm)
 
 Hagen: "research our competitors, seeing what they have, seeing what we should have built out right now that we can build tonight". Pepper, Choco, Fresho, Cut+Dry, BlueCart and Proton were read; the findings, with sources, are in `docs/build/COMPETITORS.md`. Built from them:

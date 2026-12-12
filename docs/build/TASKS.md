@@ -550,3 +550,18 @@ Checks:
 - [x] The connector's `stock` tool answers for its own key only; a stock count and purchase orders are told apart in Settings' file drop
 - [x] npm test is green
 Notes: 17a (lib/stock.js, the connector's stock tool, the two file kinds) built 2026-12-11. 17b, the stock card on Today (lib/owner_stock.js, stockCard), built 2026-12-11; stills docs/review/owner-desktop-stock.png and owner-phone-stock.png. Migration 20261211000001_stock_inputs.sql is not applied (HAGEN.md).
+
+## 18. Your own, through the connector (added 2026-12-12)
+Status: passing
+Spec: docs/build/OWN.md
+Branch: claude/project-thread-zao7dj
+Checks:
+- [x] Eight measures worked out on the owner's own files, the furthest first, past the owner's line only (lib/own.test.mjs)
+- [x] An item or account the owner names is matched to the invoices, or the assistant is told which ones it could be
+- [x] Each watch reads back as one plain sentence; what an assistant gets wrong is said in plain words
+- [x] make_my_own tries (try_only) and saves; my_own lists with today's rows; drop_my_own takes one away; one client's watches never reach another; at most 12 (lib/mcp/own.test.mjs)
+- [x] Today's card shows the ones due today in the owner's words, with no word the owner's screens keep out
+- [x] A watch sends, seals and charges nothing, and the agent never reads it
+- [x] npm test is green
+Notes: 18a built 2026-12-12. Migration 20261212000001_own_watches.sql is not applied (HAGEN.md). 18b, the demo's fifth screen on it, follows.
+
