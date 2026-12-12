@@ -100,8 +100,12 @@ and says "creative freedom" in so many words.
   you $1,000.", since 2026-12-12, its amounts and days `data/offer.json`'s `proven_to_charge_usd`,
   `month_days` and `monthly_fee_usd`), one main button "See my numbers
   →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
-  third-party calendar), "Your morning, once it's built." (Hubris as an engineer deployed inside
-  the business, and the morning it leaves, on Henderson's sample), "After you say yes." (three steps,
+  third-party calendar), "Your business isn't a template." (Hubricon as the forward-deployed engineer,
+  template software set against it and "creative freedom" in so many words, in the demo's own words from
+  `lib/demo_page.js`, since 2026-12-12), "Your morning, once it's built." (Hubris as an engineer deployed inside
+  the business, and the morning it leaves, on Henderson's sample), "Our math, in plain sight." (one move
+  on Henderson's sample from its sealed range to the month it counts toward, and the three ways a move is
+  counted, since 2026-12-12), "After you say yes." (three steps,
   the button and the price line, since 2026-12-08), a live sample tree of Henderson
   Supply labelled "An invented example"
   with four stops (the whole tree, a slipping branch, a stitched-back one, a grey root), and the

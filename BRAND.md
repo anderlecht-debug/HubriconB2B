@@ -20,7 +20,9 @@ taped to the slide.
 
 - **One colour joins the palette, with one job.** `--mark` #f6d55c, a marker yellow, is pointing: a
   pin, a highlighted phrase, the taped note's tint. It never touches money, which stays blue, and it is
-  not red or green (`scripts/visuals.test.mjs`). It lives on the demo; no other page uses it yet.
+  not red or green (`scripts/visuals.test.mjs`). It lives on the demo and, since 2026-12-12, on the home page's
+  "Your business isn't a template." and "Our math, in plain sight." (the highlighted phrase, the numbered stops,
+  the business built to fit), the same pointing job.
 - The pen lines are ink, drawn once as a slide arrives; with less motion asked for, they are simply there.
 - The faces stay three. The hand is in the drawing, not in a handwriting font.
 

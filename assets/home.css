@@ -73,6 +73,66 @@
 .home-phone figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-2); max-width: 320px;
   font: var(--regular) var(--t-14) / 1.45 var(--font); color: var(--ink-3); }
 
+/* The demo's marker and its drawing of a template against a business built to fit, as assets/demo.css draws them
+   (BRAND.md, 2026-12-12): kept here, not in /assets/hubricon.css, so /start's first screen stays inside its byte budget. */
+.dm-mark { color: inherit; padding: 0 0.14em; margin: 0 -0.08em; background: linear-gradient(100deg, transparent 0.5%, color-mix(in srgb, var(--mark) 85%, transparent) 2%, color-mix(in srgb, var(--mark) 72%, transparent) 96%, transparent 99.5%) 0 82% / 100% 58% no-repeat; border-radius: 0.3em 0.7em 0.35em 0.6em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.dm-cover-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dm-cover-svg .is-tpl { fill: var(--paper-3); stroke: var(--ink-3); stroke-width: 1.5; }
+.dm-cover-svg .is-tpl-l { stroke: var(--rule-2); stroke-width: 3; stroke-linecap: round; }
+.dm-cover-svg .is-arrow { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dm-cover-svg .is-biz { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.dm-cover-svg .is-fit { fill: color-mix(in srgb, var(--mark) 70%, transparent); stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 4; }
+.dm-cover-svg .is-k { font: italic 400 15px var(--font-display); fill: var(--ink-2); text-anchor: middle; }
+/* Your business isn't a template (#fde): the demo's words and drawing. The template against the business built to
+   fit beside the four rows that set them apart; under them what an FDE does in three steps; then creative freedom on
+   the marker. Ink and the marker only: nothing here is money. */
+.home-fde, .home-math { padding-block: clamp(var(--s-8), 6vw, var(--s-9)); }
+.home-fde .vhead, .home-math .vhead { margin-bottom: var(--s-7); }
+.vhead h2 .then { display: block; color: var(--ink-2); }
+.home-fde .vhead h2 { max-width: 24ch; }
+.home-fde .vhead .lede { max-width: 44ch; font-size: var(--t-20); }
+.hf-body { display: grid; gap: var(--s-6); align-items: center; }
+@media (min-width: 960px) { .hf-body { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--s-8); } }
+.hf-fig { margin: 0; }
+.hf-vs { width: 100%; border-collapse: collapse; font-size: var(--t-16); line-height: 1.45; }
+.hf-vs th { padding: 0 var(--s-4) var(--s-3); text-align: left; font: 500 var(--t-12) / 1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.hf-vs td { padding: var(--s-4); vertical-align: top; border-top: var(--line-hair) solid var(--rule); color: var(--ink-3); }
+.hf-vs td + td, .hf-vs th + th { color: var(--ink); }
+.hf-vs td + td { background: var(--paper-3); border-left: 2px solid var(--ink); font-weight: var(--strong); }
+.hf-vs th + th { border-left: 2px solid var(--ink); }
+.hf-what { display: grid; gap: var(--s-5); margin-top: var(--s-8); }
+.hf-k { margin: 0; font: 500 var(--t-12) / 1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.hf-steps { display: grid; gap: var(--s-5); list-style: none; margin: 0; padding: 0; }
+@media (min-width: 860px) { .hf-steps { grid-template-columns: repeat(3, 1fr); } }
+.hf-steps li { display: flex; align-items: flex-start; gap: var(--s-3); }
+.hf-steps p { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.hf-steps b { display: block; margin-bottom: var(--s-1); font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: var(--ink); }
+.hf-n, .hx-n { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--mark); color: var(--ink);
+  font: 600 var(--t-14) / 1 var(--font); }
+.hf-end { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.hf-end b { color: var(--ink); }
+.hf-src { display: block; margin-top: var(--s-1); font-size: var(--t-14); color: var(--ink-3); }
+.hf-free { margin: var(--s-8) auto 0; max-width: 34ch; text-align: center; text-wrap: balance;
+  font: var(--display-weight) clamp(1.5rem, 1rem + 1.4vw, 2.25rem) / 1.25 var(--font-display); color: var(--ink); }
+.hf-free .dm-mark { font: inherit; }
+
+/* Our math, in plain sight (#math): one move on the sample, start to finish, as four stops on one sheet, the sum under
+   them, then the three ways a move is counted. */
+.hx-move { display: grid; gap: var(--s-4); margin: 0; padding: var(--s-6); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2);
+  border-radius: var(--radius-l); box-shadow: var(--shadow-lift); }
+.hx-steps { display: grid; gap: var(--s-5); list-style: none; margin: 0; padding: 0; counter-reset: hx; }
+@media (min-width: 960px) { .hx-steps { grid-template-columns: repeat(4, 1fr); column-gap: var(--s-6); }
+  .hx-steps li + li { padding-left: var(--s-6); border-left: var(--line-hair) solid var(--rule); } }
+.hx-steps p { margin: 0; }
+.hx-k { display: flex; align-items: center; gap: var(--s-2); font: 500 var(--t-12) / 1.2 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.hx-steps .hx-t { margin-top: var(--s-3); font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: var(--ink); }
+.hx-steps .hx-s { margin-top: var(--s-2); font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.hx-eq { margin: var(--s-2) 0 0; padding: var(--s-4) var(--s-5); border-top: var(--line-hair) solid var(--rule); font: 400 var(--t-16) / 1.5 var(--font-mono); color: var(--ink); }
+.hx-move figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font: var(--regular) var(--t-14) / 1.45 var(--font); color: var(--ink-3); }
+.hx-kinds { display: grid; gap: var(--s-4); margin-top: var(--s-8); }
+.hx-more { margin: var(--s-6) 0 0; text-align: center; font-size: var(--t-16); color: var(--ink-2); }
+.hx-more a { color: var(--ink); text-underline-offset: 3px; }
+
 @media (max-width: 640px) {
   .home-head { gap: var(--s-6); }
   .home-head .lede { font-size: var(--t-18); }
@@ -91,7 +151,13 @@
   .ht-cta .btn, .ha-cta .btn { width: 100%; }
   .ha-cta { justify-content: flex-start; }
   /* on a phone a section's lines read from the left edge, like the lines under them */
-  .home-morning .vhead, .home-after .vhead, .home-tree .vhead { text-align: left; }
+  .home-morning .vhead, .home-after .vhead, .home-tree .vhead, .home-fde .vhead, .home-math .vhead { text-align: left; }
+  .home-fde .vhead h2, .home-math .vhead h2, .home-fde .vhead .lede, .home-math .vhead .lede { margin-left: 0; }
+  .hf-free { text-align: left; margin-left: 0; }
+  .hf-vs td { padding: var(--s-3); font-size: var(--t-14); }
+  .hx-move { padding: var(--s-5); }
+  .hx-eq { padding: var(--s-4) 0 0; font-size: var(--t-14); }
+  .hx-more { text-align: left; }
   .home-morning .vhead h2, .home-after .vhead h2, .home-tree .vhead h2, .home-morning .vhead .lede, .home-after .vhead .lede, .home-tree .vhead .lede { margin-left: 0; }
   .hm-foot { justify-content: flex-start; text-align: left; }
   .hm-app { padding: var(--s-4); }
