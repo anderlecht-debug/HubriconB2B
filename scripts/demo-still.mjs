@@ -21,6 +21,7 @@ import { BEATS, figuresFor } from "../lib/demo.js";
 import { demoStage, presenterStrip } from "../lib/demo_page.js";
 import { personalise } from "../lib/meet.js";
 import { TRADES } from "../lib/trades.js";
+import { withPhotos } from "../lib/hero_phone.js";
 import { PROFILES } from "./fixtures/trades.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -99,6 +100,8 @@ const PROSPECTS = {
     said: { ...SAID, lost: "A toy store, last spring. Started buying from an online wholesaler.", how: "Emails, and photos of the empty shelf.", tool: "Order Desk App", toolMonthly: "75", who: "Becky" } },
 };
 const STAGE = { width: 1440, height: 900 };
+// what a prospect might type in the Meet's chat at the live order (an invented message)
+const TYPED = "hey its maria at joe's. need 3 salsa, 2 tortillas and some fryer oil. thx";
 
 function page(html, { width, strip = false }) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
@@ -121,11 +124,14 @@ export function demoShots(trade = "food") {
   const { who: WHO, said: SAID } = PROSPECTS[trade];
   const view = personalise(JSON.parse(readFileSync(path.join(root, ...TRADES[trade].file.split("/").filter(Boolean)), "utf8")), WHO);
   const tag = trade === "food" ? "demo" : `demo-${trade}`;
+  // the sample's products photographed, as assets/demo-app.js draws them
+  if (view.demo?.order) view.demo.order = withPhotos(view.demo.order, trade);
   const figures = figuresFor({}, view.demo.found, view.demo.made);
   // assets/demo-app.js sizes: the screen's width less its margins, up to 1280, and a tree 0.69 as tall
   const width = Math.min(1280, STAGE.width - 96), height = Math.round(Math.min(STAGE.height - 160, width * 0.69));
+  // on the live order, Henderson's still shows an order as a prospect might type it; another trade's, its own example
   const ctx = (pos) => ({ view, answers: pos <= 1 ? { accounts: SAID.accounts, worth: SAID.worth, how: SAID.how, tool: SAID.tool } : SAID, figures, who: WHO,
-    left: "4 min left", width, height, phone: false, askWho: true });
+    left: "4 min left", width, height, phone: false, askWho: true, live: trade === "food" && BEATS[pos].shows === "live" ? TYPED : "" });
   const shots = BEATS.map((b, pos) => ({ name: `${tag}-${String(pos + 1).padStart(2, "0")}-${b.shows}`, html: demoStage(pos, ctx(pos)), ...STAGE }));
   for (const shows of ["listen", "attack"]) {
     const pos = BEATS.findIndex((b) => b.shows === shows);

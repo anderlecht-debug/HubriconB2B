@@ -30,7 +30,7 @@
 .dm-n { font: 13px / 1 var(--font); font-variant-numeric: tabular-nums; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* Discovery: their words on the board as Hagen types them */
-.dm-board, .dm-offer, .dm-price, .dm-guarantee, .dm-close, .dm-morning { width: min(76rem, calc(100% - 2 * var(--s-7))); min-height: 100vh; margin: 0 auto; padding: var(--s-8) 0; box-sizing: border-box; }
+.dm-board, .dm-offer, .dm-live, .dm-price, .dm-guarantee, .dm-close, .dm-morning { width: min(76rem, calc(100% - 2 * var(--s-7))); min-height: 100vh; margin: 0 auto; padding: var(--s-8) 0; box-sizing: border-box; }
 .dm-board { display: grid; gap: var(--s-6); align-content: center; }
 .dm-said { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3) var(--s-5); margin: 0; }
 .dm-said-i { transition: background-color 0.4s var(--ease-out), border-color 0.4s var(--ease-out); display: grid; gap: var(--s-2); align-content: start; min-height: 88px; padding: var(--s-4) var(--s-5); background: var(--paper-2); border: var(--line-hair) solid transparent; border-radius: var(--radius); box-sizing: border-box; }
@@ -333,7 +333,7 @@
 .dm-promise-t { margin: 0; max-width: 24ch; font: var(--display-weight) clamp(2.25rem, 1.5rem + 2.4vw, 3.75rem) / 1.1 var(--font-display); font-stretch: var(--narrow); letter-spacing: var(--track-head); }
 .dm-promise-t .ow-money { font-weight: inherit; }
 .dm-g-steps { display: grid; gap: var(--s-7); align-content: start; }
-.dm-time { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5); }
+.dm-time { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
 .dm-time::before { content: ""; position: absolute; top: 5px; left: 6px; right: 6px; height: 1px; background: var(--ink-3); }
 /* the two ways it ends, at the same weight */
 .dm-fork { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
@@ -562,4 +562,40 @@
   .dm-stage [data-visual="foundation"] .dm-phone-screen .or { zoom: 0.86; padding-bottom: var(--s-4); }
   .dm-stage [data-visual="foundation"] .dm-arrive-l { display: none; }
   .dm-stage [data-visual="foundation"] .dm-arrive { width: 100%; }
+}
+
+/* Try it (2026-12-12): the prospect's own text in the box on the left, the order Hubris typed from it and the reply on
+   the right, redrawn as each word is typed. The box is the one thing on the shared window that takes typing. */
+.dm-live { display: grid; grid-template-columns: minmax(20rem, 30rem) minmax(0, 1fr); gap: var(--s-6) var(--s-8); align-items: center; align-content: center; }
+.dm-live-copy { display: grid; gap: var(--s-4); align-content: start; }
+.dm-live-copy .dm-h { font-size: clamp(2.25rem, 1.5rem + 2vw, 3.5rem); text-wrap: balance; }
+.dm-live-copy p { margin: 0; }
+.dm-live-box { display: grid; gap: var(--s-2); margin-top: var(--s-2); }
+.dm-live-k { font-size: var(--t-14); color: var(--ink-2); }
+.dm-live-box textarea { min-height: 7.5rem; padding: var(--s-4); font: var(--regular) var(--t-18) / 1.45 var(--font); color: var(--ink); background: var(--paper-3); border: 1px solid var(--ink); border-radius: 18px 18px 18px 4px; resize: vertical; box-sizing: border-box; }
+.dm-live-box textarea::placeholder { color: var(--ink-3); }
+.dm-live-box textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.dm-live-out { display: grid; gap: var(--s-4); align-content: start; }
+.dm-live-card { position: relative; display: grid; gap: var(--s-2); padding: var(--s-5) var(--s-6); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); box-shadow: var(--shadow-card); }
+.dm-live-card p { margin: 0; }
+.dm-live-l { display: grid; gap: 0; margin: var(--s-2) 0 0; padding: 0; list-style: none; }
+.dm-live-l .dm-thumb { width: 44px; height: 44px; border-radius: 10px; }
+.dm-live-l li { display: grid; grid-template-columns: 44px 2rem minmax(0, 1fr) auto; gap: var(--s-3); align-items: center; padding: var(--s-2) 0; border-top: var(--line-hair) solid var(--rule); font-size: var(--t-18); line-height: 1.35; color: var(--ink); }
+.dm-live-l li:not(:has(.dm-thumb)) { grid-template-columns: 2rem minmax(0, 1fr) auto; }
+.dm-live-q { font-variant-numeric: tabular-nums; font-weight: var(--strong); }
+.dm-live-n small { display: block; font-size: var(--t-14); color: var(--ink-2); }
+.dm-live-l .ow-money { font-variant-numeric: tabular-nums; }
+.dm-live-ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: var(--t-16); color: var(--ink); }
+.dm-live-ask span { padding: 2px var(--s-3); border: 1px solid var(--rule-2); border-radius: 999px; font-size: var(--t-14); }
+.dm-live-un { font-size: var(--t-16); color: var(--ink-2); }
+.dm-live-reply { display: grid; gap: var(--s-2); justify-items: end; }
+.dm-live-reply p { margin: 0; }
+.dm-live-bubble { max-width: 34rem; padding: var(--s-3) var(--s-4); font-size: var(--t-16); line-height: 1.45; color: var(--ink); background: var(--paper-2); border: var(--line-hair) solid var(--rule-2); border-radius: 18px 18px 4px 18px; }
+.dm-live-copy .dm-go { grid-row: auto; grid-column: auto; margin-top: var(--s-3); }
+.dm-strip .dm-field textarea { padding: var(--s-1) var(--s-2); font: inherit; font-size: var(--t-14); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: var(--radius); resize: vertical; }
+@media (max-width: 960px) { .dm-live { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) {
+  .dm-stage.v-play :is(.dm-live-copy > *, .dm-live-out > *) { animation: dm-in 0.7s var(--ease-out) both; }
+  .dm-stage.v-play .dm-live-out > * { animation-delay: 0.25s; }
+  .dm-stage.v-play .dm-live-out > .dm-live-reply { animation-delay: 0.55s; }
 }

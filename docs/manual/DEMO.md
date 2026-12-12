@@ -160,23 +160,24 @@ entire screen. The presenter stays on your side.
 
 ---
 
-## 2. The twelve screens
+## 2. The thirteen screens
 
 Hubris works as their forward-deployed engineer. It doesn't tell them what it's worth: it shows them
-the thing, already built for them. Their ordering page has their name on it. The notes it wrote go
-to their slipping accounts, signed with their name. Then comes the morning they're buying. No figure
-is added up anywhere.
+the thing, already built for them. Since 2026-12-12 the demo does the last thing first (Peter Cohan's *Great Demo!*:
+show the result, then how): right after discovery comes the morning they're buying, then each thing Hubris builds,
+and between the ordering page and the notes, they type an order themselves and watch it land, typed and priced. No
+figure is added up anywhere.
 
 | # | Screen | Minutes |
 |---|---|---|
 | 1 | Frame: their name on the tree | 1 |
 | 2 | Discovery: their answers, on screen as you type them | 5 |
-| 3 to 7 | What Hubris builds: their ordering page, the win-back notes, prices and payments, the Record, their AI | 6 |
-| 8 | Your morning | 1 |
-| 9 | The price | 2 |
-| 10 | The money back | 2 |
-| 11 | The cost of waiting | one line |
-| 12 | The close | 3 |
+| 3 | Your morning: the end result first | 1 |
+| 4 to 9 | What Hubris builds: their ordering page, an order they type, the win-back notes, prices and payments, the Record, their AI | 6 |
+| 10 | The price | 2 |
+| 11 | Only when it pays: your risk reversal | 2 |
+| 12 | The cost of waiting | one line |
+| 13 | The close | 3 |
 
 The line to say is always at the top of your presenter. Below is the default script; section 4
 says how to change it.
@@ -208,9 +209,22 @@ Three answers make the screens after this one theirs:
 - **Who takes orders** and **Hours a day** (Maria, 3). Their morning gives those hours back, and
   the cost of waiting names them.
 
-### 3. Their ordering page
+### 3. Your morning
 
-![Screen 3: their ordering page, in a phone](../review/demo-03-foundation.png)
+![Screen 3: their morning, once it runs](../review/demo-03-morning.png)
+
+This is the dream outcome, in their names: on the left, "Rosa, here's your morning." and "You check one screen with
+your coffee. Hubris did the rest."; on the right, a picture of their Today screen, each line under
+its kind and each arriving on its own: the sample's last order, its account and total, "typed and priced", with its first lines (Ready to
+pick); "Acme Foods had gone quiet. Hubris sent them your note.", with the note's subject (Read the note); the account on this year's
+prices, with the gap from the find (See the invoice); and the hours they get back (See the orders it typed). It comes right after discovery, before any of the how, so everything after it is how they get here. Say: *"Before I
+show you how, Rosa, here's where you end up: a morning like this one. Orders came in overnight and nobody typed them. Acme
+Foods heard from you. You check one screen with your coffee, and Hubris did the rest."* Then let
+them read it.
+
+### 4. Their ordering page
+
+![Screen 4: their ordering page, in a phone](../review/demo-04-foundation.png)
 
 On the left, the first thing built for them, then what they told you about today ("Today, in your words: ...")
 and the file's orders a week ("The sample file has about N orders a week.", counted from the last 12 weeks), then tomorrow: "Tomorrow: every order reaches you already typed and priced." On the right, "WHAT [THE CUSTOMER]
@@ -224,9 +238,28 @@ shows its heading, customer, total and that line, not its lines again. Say:
 Repeat last order, and Maria can stop typing orders. And see the box above the button: it offers each
 customer what places like theirs buy and they don't."*
 
-### 4. The win-back notes
+Its button reads "Next: Try it with an order →".
 
-![Screen 4: the note to the slipping account, as the email it opens](../review/demo-04-attack.png)
+### 5. Try it: an order they type
+![Screen 5: an order they typed, typed up and priced](../review/demo-05-live.png)
+
+"Text an order the way Joe's Diner would." (the sample's own buyer), "Hubris types it up at their prices, and writes
+your reply.", and a box for the text. Before anything is typed, the box shows an example in that buyer's own usual
+items ("hey it's Joe's Diner. need 3 black beans, 3 eggs and some flour tortillas. thx"), and the right side shows it
+already read, so the screen is never blank. Ask them to type an order in the Meet's chat, the way their customers
+text one, as messy as they like. Paste it into the box, on the demo window or in your presenter (the presenter has
+the same box on this screen; either one reaches the other). As each word lands, the right side redraws: "Joe's Diner ·
+just now", "Typed and priced. Ready to pick.", each line with its photo, count, name and price, "Their usual count"
+where they gave no number, "New for them" on an item that buyer never ordered (at the last price anyone paid), a
+question when a word fits two items ("Which grease?"), and "Couldn't place ..." for a word that's no item, then the
+total and the reply in a bubble, signed with their name: "You send it from your own phone." Nothing is guessed
+silently. Press **Esc** to leave the box, and the arrow keys work again. Say: *"Now you try. Type an order in the chat,
+the way your customers text you, as messy as you like. Watch it come out typed and priced, with the reply written for
+you."*
+
+### 6. The win-back notes
+
+![Screen 6: the note to the slipping account, as the email it opens](../review/demo-06-attack.png)
 
 On the left, if they told you about the last account they lost, it is quoted back ("Last time, in your words:
 ..."), then: "Next time: the account that's slipping hears from you while it's still yours." On the right, one
@@ -239,33 +272,33 @@ edge says where it comes from. If they dropped their file, the notes go to their
 the accounts that are slipping. In the sample, an invented distributor, Acme Foods has gone quiet. Hubris has
 already written the note, in your name, so they hear from you before they're gone."*
 
-### 5. Prices and payments
+### 7. Prices and payments
 
-![Screen 5: the notes about an old price and a late payer](../review/demo-05-defense.png)
+![Screen 7: the notes about an old price and a late payer](../review/demo-07-defense.png)
 
 Over the headline, what the file shows, in words: "In the sample file: one account still on last year's prices, and
 one paying late." ("In the file you sent" when they dropped one; the cards carry the figures, so none is said twice). The
-headline says what changes, as screens 3 and 4 do: "From now on: this year's prices, and every late invoice chased."
+headline says what changes, as screens 4 and 6 do: "From now on: this year's prices, and every late invoice chased."
 The account still on last year's prices leads, its note open: "ON
 OLD PRICES", waiting for their yes, the money in one large line ("Cedar Creek Café is still on last year's prices:
-about $X a month left on the table."), then the note as the email the account opens (From, To, Subject, the words, as on screen 4), with Yes and
+about $X a month left on the table."), then the note as the email the account opens (From, To, Subject, the words, as on screen 6), with Yes and
 No and "Your yes sends it from your email.", and on the card's edge "IN THE SAMPLE FILE · AN INVENTED EXAMPLE", as
-on screen 4. Under it, the late payer folded to one row: "NORTHSIDE GRILL · PAYS LATE", its one line ("It
+on screen 6. Under it, the late payer folded to one row: "NORTHSIDE GRILL · PAYS LATE", its one line ("It
 usually pays N days late: about $X tied up") and "Show the note Hubris wrote", which opens its whole card in place (its usual
 invoice on a line, "Invoiced", "Due, day 30", "Paid, day 57", the days late in blue; its words; Yes and No). Say: *"Third, the money that's already yours. Cedar Creek Café is still on last year's
 prices, and Northside Grill pays late. Both notes are written, and they go out inside the rules you set."*
 
-### 6. The Record
+### 8. The Record
 
-![Screen 6: one entry of their Record](../review/demo-06-proof.png)
+![Screen 8: one entry of their Record](../review/demo-08-proof.png)
 
-Over the headline, as on screens 3 to 5: "In the sample file: one reorder reminder, worked through to day 30." ("In
+Over the headline, as on screens 4 to 7: "In the sample file: one reorder reminder, worked through to day 30." ("In
 the file you sent" when they dropped one). The headline: "You'll see what every note and price made you, on your own invoices." Above the Next button, in
-ink on a quiet band (the same band on screen 7): "This is how your first 30 days are counted." then "$1,000 when you sign. If our first 30 days
-don't make you $1,000, you get your $1,000 back." On the right, one entry of the Record, in a card as the Record
-lists it, worked through to day 30, so it carries no state of its own (the notes on screens 4 and 5 wait for a yes):
+ink on a quiet band (the same band on screen 9): "This is how every month is counted." then "$1,000 today starts it. After that, $1,000 only for a month that's
+made you $1,000. Cancel online." On the right, one entry of the Record, in a card as the Record
+lists it, worked through to day 30, so it carries no state of its own (the notes on screens 6 and 7 wait for a yes):
 what it is ("A reorder reminder to Acme Foods, with its usual order attached. If you say yes:"), then three numbered
-rows in time order, a hairline between them, each answer in the serif the notes on screens 4 and 5 use: "1 · Estimate,
+rows in time order, a hairline between them, each answer in the serif the notes on screens 6 and 7 use: "1 · Estimate,
 written before it goes out", $X to $Y more in orders; "2 · Counted on day 30", $Z more than Acme Foods would have
 ordered on its own ($Z the middle of the range, in round figures), and under it "“On its own”: how often a quiet
 account came back without a note, read from your own invoices." Only orders above that count. "3 · Against your
@@ -277,9 +310,9 @@ estimate, written first" and "$1,000: your first month". The card's last line is
 than the top. Say: *"Every note and new price is written down before it goes out, with what it should earn. Then
 it's checked on your own invoices for the 30 days after. You can check every one yourself."*
 
-### 7. Their AI
+### 9. Their AI
 
-![Screen 7: Ask from ChatGPT or Claude](../review/demo-07-ai.png)
+![Screen 9: Ask from ChatGPT or Claude](../review/demo-09-ai.png)
 
 The fifth thing built: "Ask “who's slipping?” and get the answer from your own invoices." On the right, "IN
 CLAUDE OR CHATGPT, ONCE YOU'RE SET UP" over an assistant's window, no one product's: its bar ("Your assistant,
@@ -287,50 +320,39 @@ with Hubricon connected"), the question ("Which of my accounts are slipping or g
 invoices in Hubricon", the answer naming each account and how long it has been quiet, the offer to draft a note to
 each ("Nothing goes out until you say yes."), and the box to ask in. Under the window: "An invented example". Say:
 *"And if you or your team use AI, ask Claude or ChatGPT about your accounts. It answers from your own invoices."*
-Its button reads "Next: Your morning, all five →": five of five, then the morning. The same band as screen 6 sits above it, in
+Its button reads "Next: The price, all five →". The same band as screen 8 sits above it, in
 ink, its lead line "All five, on these terms." Every build screen has a quiet "← Back" beside its Next (under it on a
 phone).
 
-### 8. Your morning
+### 10. The price
 
-![Screen 8: their morning, once it runs](../review/demo-08-morning.png)
-
-This is the dream outcome, in their names: on the left, "Rosa, here's your morning." and "You check one screen with
-your coffee. Hubris did the rest."; on the right, a picture of their Today screen, each line under
-its kind and each arriving on its own: the sample's last order, its account and total, "typed and priced", with its first lines (Ready to
-pick); "Acme Foods had gone quiet. Hubris sent them your note.", with the note's subject (Read the note); the account on this year's
-prices, with the gap from the find (See the invoice); and the hours they get back (See the orders it typed). Say: *"So here's what
-you're buying, Rosa: a morning like this one. Orders came in overnight and nobody typed them. Acme
-Foods heard from you. You check one screen with your coffee, and Hubris did the rest."* Then let
-them read it.
-
-### 9. The price
-
-![Screen 9: everything it builds, for $1,000 a month](../review/demo-09-price.png)
+![Screen 10: everything it builds, for $1,000 a month](../review/demo-10-price.png)
 
 The headline sets their figure against the price: "All five, for less than one good account pays you." (only when
 what they said one is worth, by the month, is more than $1,000; otherwise "Everything Hubris builds, for one price.").
-Under it, the five things it builds, and the price card: **$1,000 a month** for all five, the money back with "Cancel
-online.", then "You said one good account pays you" (their figure, by the month) above "Hubricon costs $1,000 a month", and what
+Under it, the five things it builds, and the price card: **$1,000 a month** for all five, the terms in one line ("$1,000 today starts it. After that, $1,000 only for a month that's made you $1,000. Cancel
+online."), then "You said one good account pays you" (their figure, by the month) above "Hubricon costs $1,000 a month", and what
 one good account leaves over the price, by the month (only when theirs is the larger). On a phone the five come
 first, then the price. Say: *"All of it is $1,000
 a month."* Then stop talking.
 
-### 10. The money back
+### 11. Only when it pays
+![Screen 11: your risk reversal, and when each part happens](../review/demo-11-guarantee.png)
 
-![Screen 10: the promise, and when each part happens](../review/demo-10-guarantee.png)
+Your risk reversal, in your words of 2026-12-12: "after their first $1,000 charge, which is their initiation. They will
+never be charged again until that $1,000 is proven every single month." In a box on the left, "Only when it pays" over
+"After today, you only pay in a month we've made you $1,000.", and under it "Your first $1,000 starts it. After that, a
+month that doesn't make you $1,000 on your own invoices costs you nothing." Down its right, three stops: today, $1,000
+starts it (set up on this call, the card saved); every day after, notes, offers and new prices go out, each written
+down first; 30 days after each, each one checked on their own invoices. Then each month's two ends, side by side: a
+month it made them $1,000, $1,000 for that month, charged once it's proven, never before; a month it didn't, they
+don't pay for that month, and Hubris keeps working. Say: *"And here's the part I like best. Your first $1,000 starts
+it. After that, you only pay in a month we've made you $1,000, on your own invoices. A month we don't, you don't pay.
+Leave any time, and take everything with you."*
 
-The promise in a box on the left, and four stops down its right (under it on a phone): today; days 1 to 30, when
-notes, offers and new prices go out, each written down first; days 31 to 60, when each is checked on their
-invoices, 30 days after it went out; and by day 75 at the latest, the answer: did the first 30 days make $1,000? Then the two ways
-it ends, side by side (across the screen, under both, on a wide one): yes, they did, $1,000 a month from the day it's proven, never before day 30; if they didn't,
-their $1,000 back in full, automatically, and nothing more is charged until $1,000 is proven. Say: *"If our first 30 days
-don't make you $1,000, you get your $1,000 back. Automatically. You don't have to ask. Leave
-any time, and take everything with you."*
+### 12. The cost of waiting
 
-### 11. The cost of waiting
-
-![Screen 11: one line](../review/demo-11-waiting.png)
+![Screen 12: one line](../review/demo-12-waiting.png)
 
 What a good account that sits quiet costs them a week, from what they said one is worth; under it, what they told you
 in a card (the account worth, with the sums done: by the month and by the week; and the last one they lost); then two
@@ -340,19 +362,20 @@ longer, "One quiet account costs you more than Hubricon does."; then the line, i
 *"Every week without Hubricon, Maria will spend three hours a day typing orders, and the accounts going quiet
 stay quiet."* Say it and let it sit.
 
-### 12. The close
+### 13. The close
 
-![Screen 12: Welcome, their business, and the two steps](../review/demo-12-setup.png)
+![Screen 13: Welcome, their business, and the two steps](../review/demo-13-setup.png)
 
 "Welcome, Trinity Produce Co.", "Your ordering page is ready the first time you sign in.", then a box with what
 they said a good account is worth over the button to press on the link
-you texted, and the terms under it in three short lines: $1,000 today; if our first 30 days don't make
-them that, all of it back, automatically, by day 75; once they do, $1,000 a month from that day, never before day 30. Beside it, "WHAT HAPPENS AFTER YOU PRESS": "Only your invoices are needed. We
+you texted, and the terms under it in three short lines: "Today: $1,000. It starts everything."; "After that: $1,000 only for a
+month Hubris has made you $1,000, on your own invoices."; "A month it doesn't: you don't pay for it. Cancel online." Beside it, "WHAT HAPPENS AFTER YOU PRESS": "Only your invoices are needed. We
 do it together, on this call.", then two numbered steps: your invoices, on this call; and your ordering pages, one for every
 customer, with a picture of one (the sample's own last order, labelled "An invented example"). The bank, the bills
 and the rules come up in setup itself, not here.
 Say: *"Let's
-set it up now. It takes about two minutes, on this call."* Then walk them through section 5.
+set it up now. It takes about two minutes, on this call. $1,000 today starts it. After that, you're only charged for
+a month Hubris has made you $1,000."* Then walk them through section 5.
 
 ---
 

@@ -52,10 +52,36 @@ async function orderOf(P, files) {
 export async function demoView(P = FOOD) {
   const { files, live, setupStart } = await sampleOf(P);
   const file = `${P.prefix}invoice-lines.csv`;
-  const found = keptOf(firstRun(importInvoices(files[file]).rows, { file }));
+  const rows = importInvoices(files[file]).rows;
+  const found = keptOf(firstRun(rows, { file }));
   const order = await orderOf(P, files);
   return JSON.stringify({ ...live, demo: { found, setup: { ...setupStart.setup, sample: null, tree: setupStart.tree }, order,
+    say: sayOf(P, rows, order),
     made: { trade: P.trade, business: P.business, owner: P.owner, is: P.is ?? "distributor" } } }) + "\n";
+}
+
+/** How far back the live order reads the buyer's own lines: its usuals and its last order are inside it. */
+export const SAY_DAYS = 182;
+/**
+ * The demo's live order (2026-12-11, Hagen: "make my demo 100 times better"): the sample buyer's own invoice lines for
+ * the last half year, and one line, the latest, for every other item, so an item it never ordered still has the price
+ * the last account paid (lib/ordering.js lastPaid). lib/text_order.js reads what the prospect types against them, in
+ * the browser, on the Meet. Only these fields, and only the sample's invented lines.
+ */
+export function sayOf(P, rows, order) {
+  const buyer = P.planted.find((a) => a.noCross).name;
+  const end = rows.reduce((m, r) => (r.when > m ? r.when : m), "");
+  const from = new Date(Date.parse(`${end}T00:00:00Z`) - SAY_DAYS * 86400000).toISOString().slice(0, 10);
+  const keep = ({ who, when, invoice, code, what, qty, unitCents, cents }) => ({ who, when, invoice, code, what, qty, unitCents, cents });
+  const mine = rows.filter((r) => r.who === buyer && r.when >= from);
+  const have = new Set(mine.map((r) => r.code ?? r.what));
+  const latest = new Map();
+  for (const r of rows) {
+    const k = r.code ?? r.what;
+    if (!have.has(k) && r.cents > 0 && (latest.get(k)?.when ?? "") < r.when) latest.set(k, r);
+  }
+  return { account: buyer, asOf: end, delivery: order?.delivery?.words ?? null, sign: [P.owner, P.business].filter(Boolean).join(", "),
+    rows: [...mine, ...latest.values()].map(keep) };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

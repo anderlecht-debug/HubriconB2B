@@ -2,6 +2,30 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12: the demo, the end result first, an order they type, and Hagen's risk reversal (claude/project-thread-35fenm)
+
+Hagen: make the demo "100 times better", with the wow factor, the Grand Slam offer and his risk reversal, after
+researching how competitors demo. What the research found and what changed:
+
+- **How the others demo** (`docs/build/COMPETITORS.md`, "How they demo"): Pepper and Choco show no public demo, only
+  logos and "Book a demo". Gong's study of 67,149 demos: winners give under two minutes of context, show first what
+  discovery cared about most, never pitch more than 76 seconds without the buyer speaking, and leave price late. Peter
+  Cohan's *Great Demo!*: do the last thing first.
+- **The end result first.** Their morning now comes right after discovery, before any of the how.
+- **They type an order, and watch it land.** A new screen between the ordering page and the notes: "Text an order the way
+  Joe's Diner would." The prospect types in the Meet's chat, Hagen pastes it (on the demo window or the presenter), and
+  it lands typed and priced at that buyer's prices, with photos, "Their usual count", "New for them", a question for a
+  word that fits two items, what it couldn't place, and the reply written for them. Before anything is typed, an
+  example in that buyer's own usual items is already read, so the screen is never blank. All 34 trades read their
+  example back clean.
+- **Hagen's risk reversal, in his words.** "Only when it pays": "After today, you only pay in a month we've made you
+  $1,000." The money-back screen, the close's terms, the price card and the Record's band say it; the refund is not
+  said anywhere in the demo.
+- **A reading fix.** An account's own name in a message is no longer read as an item (the owner app's chemicals
+  example had read "Boiler" in "Channelview Boiler Works" as an order).
+
+Verified: `npm run t` (Node 971 pass, engine 31 pass); every screen shot at 1440x900 (`docs/review/demo-*.png`, now
+current). Waiting on Hagen: whether the site, `terms.html` and the billing code drop the refund for his terms.
 ## 2026-12-11: What the competitors have, and the item gone quiet (claude/project-thread-35fenm)
 
 Hagen: "research our competitors, seeing what they have, seeing what we should have built out right now that we can build tonight". Pepper, Choco, Fresho, Cut+Dry, BlueCart and Proton were read; the findings, with sources, are in `docs/build/COMPETITORS.md`. Built from them:

@@ -41,6 +41,25 @@ drops; supplier rebates and price rises; stock running low with the order to cop
 - A low-adoption warning to keep in mind: a BlueCart reviewer's wholesale accounts never took to its app. The two-tap
   reorder and the pasted-text order are the answer to that.
 
+## How they demo (2026-12-12)
+
+Hagen asked how competitors run their demos, so his could be better. What was found [sourced unless marked]:
+
+- **Pepper and Choco show no public demo.** Their sites carry logos, counts and a "Book a demo" button; the demo itself
+  happens on a call. Pepper onboards over one to three months on annual contracts, Choco in about two weeks.
+- **Gong's study of 67,149 recorded demos** (Gong Labs): winning demos give under two minutes of context, show first
+  what the buyer talked about most in discovery, never run a pitch longer than 76 seconds without the buyer speaking,
+  switch speakers more often, leave price late, and spend more time on next steps.
+- **Gong's study of about three million calls**: top sellers spend less time on features; trying to prove ROI on the call
+  and leaning on social proof both went with lower close rates.
+- **Peter Cohan, *Great Demo!***: "Do the Last Thing First": show the end result, then peel back how it was reached.
+- **Navattic** (interactive demos): two or three moments that make the point, short boxes of about 25 to 30 words,
+  and the viewer addressed as "you".
+
+What the demo took from it [inference]: the morning they're buying right after discovery; an order the prospect types
+themselves in the Meet's chat, read live, so they speak and drive instead of watching; the price late; no client logos
+or counts, which Hubricon doesn't have and doesn't claim.
+
 ## Sources
 
 - https://www.usepepper.com/products/order-agent
