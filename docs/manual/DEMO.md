@@ -407,11 +407,10 @@ in a month we've made you $1,000."* Then press **Copy the pay link** in your pre
 walk them through section 5.
 
 **The pay link.** Your presenter keeps a box, "PAY LINK · FOR THE MEET CHAT", on every screen, set off with a blue rule
-on the close: the link in full (`hubricon.com/pay?for=Trinity%20Produce%20Co.&first=Rosa&city=Plano`, from who you typed
-or booked) and **Copy the pay link**. One tap on it opens Stripe's card page for the first $1,000, with nothing extra
-to fill in but the card and their email (add `&email=them@their.co` to the link and that's filled in too). Stripe
-gets who it's for: the business, their first name and city ride on the payment, and once it's paid the customer in
-Stripe is named for the business ("Rosa at Trinity Produce Co., Plano (from the call)"), not only the cardholder.
+on the close: the link in full (`hubricon.com/pay/trinity-produce-co`: their business, from what you typed or booked, and
+nothing else, no name and no city) and **Copy the pay link**. One tap on it opens Stripe's card page for the first $1,000, with nothing extra
+to fill in but the card and their email. Stripe gets who it's for: the business rides on the payment, and once it's
+paid the customer in Stripe is named for the business ("Trinity Produce Co"), not only the cardholder.
 Paid, they land on /start, and setup opens in the owner app on that same screen. Opening the link charges nothing; an
 unpaid card page expires by itself. While TEST_MODE is on, the card page is Stripe's test page (card 4242 4242 4242
 4242), so no real card is charged until you turn it off (api/pay.js, lib/checkout_routes.js `handlePayLink`).

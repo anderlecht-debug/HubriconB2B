@@ -3,8 +3,8 @@ import Stripe from "stripe";
 import { handlePayLink } from "../lib/checkout_routes.js";
 
 /**
- * The pay link from the call: hubricon.com/pay?for=<business>&first=<name>&city=<city>[&email=<email>]
- * (vercel.json rewrites /pay here). One tap opens Stripe's card page for the first $1,000, with who it is for on
+ * The pay link from the call: hubricon.com/pay/<business-slug>, e.g. hubricon.com/pay/trinity-produce-co
+ * (vercel.json rewrites /pay and /pay/:slug here). One tap opens Stripe's card page for the first $1,000, with who it is for on
  * the session and, once paid, on the Stripe customer. The demo's presenter builds and copies it (lib/demo.js
  * payLink). In TEST_MODE only a test key is used, so no real card is charged until Hagen turns it off.
  * The logic and its tests live in lib/checkout_routes.js.
