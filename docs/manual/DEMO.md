@@ -309,17 +309,19 @@ prices, and Northside Grill pays late. Both notes are written, and they go out i
 
 ![Screen 8: one entry of their Record](../review/demo-08-proof.png)
 
-Over the headline, as on screens 5 to 7: "In the sample file: one reorder reminder, worked through to day 30." ("In
+Over the headline, as on screens 5 to 7: "In the sample file: one entry, worked through to day 30." ("In
 the file you sent" when they dropped one). The headline: "Built around you: what every note and price brought you, counted on your own invoices." Above the Next button, in
 ink on a quiet band (the same band on screen 9): "This is how each month is counted." then "Your first $1,000 starts it. After that, you only pay in a month we've brought you $1,000 in sales or savings." On the right, one entry of the Record, in a card as the Record
 lists it, worked through to day 30, so it carries no state of its own (the notes on screens 4 and 5 wait for a yes):
-what it is ("A reorder reminder to Acme Foods, with its usual order attached. If you say yes:"), then three numbered
-rows in time order, a hairline between them, each answer in the serif the notes on screens 4 and 5 use: "1 · Estimate,
-written before it goes out", $X to $Y more in orders; "2 · Counted on day 30", $Z more than Acme Foods would have
-ordered on its own ($Z the middle of the range, in round figures), and under it "“On its own”: how often a quiet
-account came back without a note, read from your own invoices." Only orders above that count. "3 · Against your
-$1,000", "Covered: this one entry, $Z, is more than your $1,000." Money made is in blue; the $1,000 is in ink. Step
-3's picture is under it: one track from $0 to $Y, a blue line at $Z, the estimate a band in the blue wash and the
+what it is: the first waiting move with a range that is graded on its own (since 13 Dec 2026 a reminder to a late
+account has no range and a win-back, a note about an item or an offer is counted with its month's notes of the kind,
+and a price is graded over 6 weeks, so on Henderson's sample it is "Ask Lone Star Oils to hold the old price on fryer
+oil, or get one other quote. If you say yes:"), then three numbered rows in time order, a hairline between them, each
+answer in the serif the notes on screens 4 and 5 use: "1 · Estimate, written before it goes out", $X to $Y; "2 ·
+Counted on day 30", $Z less on the supplier's bills than the raised price ($Z the middle of the range, in round
+figures). "3 · Against your $1,000": "Covered: this one entry, $Z, is more than your $1,000." when it is, and
+otherwise "This one entry, $Z, toward your $1,000: a month adds up all its moves." Money made is in blue; the $1,000 is in ink. Step
+3's picture is under it: one track from $0 to the larger of $Y and $1,000, a blue line at $Z, the estimate a band in the blue wash and the
 $1,000 an ink tick, $0, $1,000 and $Y under it, and a key for all three marks: "$Z: counted on day 30", "$X to $Y: the
 estimate, written first" and "$1,000: your first month". The card's last line is "AN INVENTED EXAMPLE". What counts is the Record's own rule
 (lib/calls.js, lib/forest.js): an entry counts once its invoices reach the low end of its range, and never more

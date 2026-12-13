@@ -142,8 +142,12 @@ test("the terms say what counts toward a month's $1,000, each kind graded by the
   assert.ok(!/Hours saved|order entry|taking an order by hand/i.test(t), "hours saved on order entry count toward no month");
   assert.doesNotMatch(read("engine/src/hubricon_engine/golive.py"), /hours_saved\(/, "and the engine bills none");
   // the red team's four (2026-12-13), each as the code keeps it (lib/agent.js measure, lib/attack.js cautiousRate)
-  assert.ok(t.includes("only above how often, in your own past invoices, an account started buying a product most of your accounts buy, with no note."), "a cross-sell above its baseline");
-  assert.ok(t.includes("Each share above is taken at the top of its 90% range (the Wilson score bound), so a share read from only a few cases is taken high, and less is credited, never more. One quiet spell in your files that ended with no order is read as about 73% coming back on their own, not 0%."), "the cautious end, said exactly");
+  assert.ok(t.includes("less what it might have bought anyway: how often, in your own past invoices, an account started buying a product most of your accounts buy with no note, times what accounts like it spend on it in a month."), "a cross-sell above its baseline");
+  assert.ok(t.includes("Each rate and share above is taken at the top of its 90% range, so one read from only a few cases is taken high, and less is credited, never more: two times in your files that both ended with no order read as 57% of a usual month coming anyway, not 0%."), "the cautious end, said exactly");
+  // the estimation scientist's cohort (2026-12-13): a month's notes of a kind together, never one by one, never below nothing
+  assert.ok(t.includes("The notes of one kind made in a month (reminders, win-backs, notes about an item, offers) are counted together, never one by one"), "counted together");
+  assert.ok(t.includes("a month of notes that did nothing is credited nothing nineteen times in twenty."));
+  assert.ok(t.includes("A note to an account that is only late on its usual order is called with no dollar range, because most late orders come anyway, and counts at most that account's usual 30 days."), "a reminder has no range");
   assert.ok(t.includes("One line on your invoices counts toward one move only, the oldest, whatever kinds of move both are"), "once, across kinds");
   assert.ok(t.includes("On the products the move repriced, and no others: over the 6 weeks after it goes out, the new price less the price paid before, times the units bought, less the units that went away against the 6 weeks before, at the old price."), "a price on its own products, lost orders against it");
   // the held-back twin (Hagen, 2026-12-13: "Build it"), in plain words, with the house rule that turns it off
@@ -151,7 +155,7 @@ test("the terms say what counts toward a month's $1,000, each kind graded by the
   assert.ok(t.includes("about one in four of the accounts Hubris would write to"));
   assert.ok(t.includes("no note of any kind goes to it for 30 days, so you only pay for what beats them."));
   assert.ok(t.includes("the draw and every account held back are written on your Record"));
-  assert.ok(t.includes("Once at least five accounts of a kind have been held back and measured, a win of that kind counts only above the share of them that came back anyway, taken at the cautious end."));
+  assert.ok(t.includes("Once at least five accounts of a kind have been held back and measured, a win of that kind counts only above what they ordered with no note, taken at the cautious end."));
   assert.ok(t.includes("say so and we turn holding back off as one of your house rules."));
   assert.ok(t.includes("The fee is never a percentage of your revenue, of what a move makes or saves, or of your buyers' orders."));
   // a month's moves decide that month, by day 75 after it began; not proven by then, it is free
