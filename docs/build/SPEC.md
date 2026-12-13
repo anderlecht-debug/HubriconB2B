@@ -186,7 +186,10 @@ said "Build it" of the held-back twin: about one account in four of the kinds sl
 payer is held back by a draw from its call's fingerprint, sealed, sent nothing for 30 days, and a win of that kind is
 credited above the held-back accounts that came back anyway (`lib/agent.js` HOLD_BACK; terms.html, "The accounts held
 back"). A house rule turns it off. CLAUDE.md records the decision. Wherever this document still says "made you $1,000",
-this section wins.
+this section wins. Later that day, on the estimation scientist's held-out backtest: a come-back note (a reminder, a
+win-back, a note about an item, an offer) is graded as its 30 days' orders less what an account in its state orders with
+no note, and a month's notes of a kind are counted together, never one by one and never below nothing; and a reminder to
+an account only late on its usual order is called with no dollar range, because most late orders come anyway.
 
 ## 1. Mission and context
 

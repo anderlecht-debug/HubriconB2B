@@ -121,6 +121,19 @@ measured; once five of a kind are measured, a win of that kind is credited above
 anyway, and the Record says which basis it used. A house rule (`house_rules.hold_back: false`) turns it off; the invented
 samples run with it off. terms.html says all of it ("What counts toward a month's $1,000", "The accounts held back").
 
+Later the same day, the estimation scientist's held-out backtest on a public store's orders ("Online Retail II"),
+relayed by the coordinator, found two more things, and the code now keeps them. First, crediting (1 − rate) of each
+returner's orders, with nothing against the accounts that did not return, pays a note that did nothing r(1 − r) of an
+account's orders (on the store data, £34,843 of £48,109 credited with no notes sent). So a come-back call (slipping,
+lapsed, item stopped, cross-sell: `COHORT_KINDS`) is graded as its orders less what an account in its state orders in 30
+days with no note, read over the same 30 days, and a month's calls of a kind are settled together (`settleCohorts`):
+summed, each at most its cap, at the low end of the sum's 90% range, never below zero in total, shared among those that
+made more. On a made-up store, cohorts of reminders that did nothing were credited $0 in 11 of 12 seeds (`lib/
+held_back.test.mjs`). Second, the slipping rule flags late orders that mostly come anyway (92% of flagged accounts ordered
+again within 185 days, 48% within 30; the data caps a reminder near 13.6% of a year, not the 25% to 50% `WORTH.slipping`
+assumes). So a reminder to a late account is called with no dollar range (`lib/rules.js NO_RANGE`, on its call, Today and
+the readings) and counts at most its usual 30 days, through the cohort only. Nothing says who is "likely to stop".
+
 ## Non-negotiables
 
 - **Nothing untrue on a client surface.** No result, testimonial, client count, logo or
