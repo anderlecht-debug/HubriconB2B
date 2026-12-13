@@ -36,6 +36,8 @@ import { mcpMade, ownerPage } from "../lib/owner_page.js";
 import { connectSteps } from "../lib/mcp/keys.js";
 import { oneLines } from "../lib/owner_mcp.js";
 import { readOwn } from "../lib/own.js";
+import { answersOf } from "../lib/demo.js";
+import { elmStreet } from "./fixtures/elm_street.mjs";
 import { planView } from "../lib/owner_wiring.js";
 import { actedLine, eventsBetween, seenOf, stepsOf } from "../lib/tree_events.js";
 
@@ -70,6 +72,13 @@ export async function sampleOf(P = FOOD) {
   const setupStart = ownerView({ inputs: null, owner: { ...owner, setup: { business: setup.business, steps: {} } }, now: T0 });
   return { files, golden, T0, at, setup, store, owner, bookings, view, live, setupStart };
 }
+
+/** What an owner might tell Hagen on the demo (lib/demo.js DISCOVERY), for the day-one stills: invented. */
+export const DAY_ONE_HEARD = {
+  tool: "Fresho", toolMonthly: "499", bend: "Fresho makes my customers order its way, through its own app.",
+  gaps: "I keep a spreadsheet of who hasn't reordered, and I chase late payments by phone on Fridays.",
+  wish: "Tell me the minute a restaurant stops buying fryer oil.",
+};
 
 /** Home's view for Henderson in each state, from its own files after the agent has read them. */
 export async function hendersonViews() {
@@ -123,7 +132,15 @@ export async function hendersonViews() {
     log: [...x.log, { client_id: "h", at: new Date(Date.parse(sent) + 60000).toISOString(), trigger: "file", what: "done", detail: {} }] }), vs);
   // Yours before anything is built, and before the owner's AI is connected
   const fresh = await view(T0);
-  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, today, fresh };
+  // ready on day one (docs/build/FDE.md, 2026-12-13): the first morning after Today opened, no AI connected, with one more
+  // invented account that stopped buying fryer oil (scripts/fixtures/elm_street.mjs) and what an owner might tell Hagen on
+  // the demo (invented, DAY_ONE_HEARD), carried to the business when its card was saved
+  const d1 = memoryStore({ clients: { h: { ...structuredClone(store.inputsOf.h), setup: { ...setup, steps: { opened_at: at } }, discovery: answersOf(DAY_ONE_HEARD),
+    invoices: { ...store.inputsOf.h.invoices, rows: [...store.inputsOf.h.invoices.rows, ...elmStreet()] } } } });
+  await handleArrival({ store: d1, clientId: "h", kind: "file", now: T0 });
+  const heard = await d1.discovery("h");
+  const dayOne = await view(new Date(T0.getTime() + 23 * 3600000), (x) => ({ ...x, discovery: heard }), d1);
+  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, today, fresh, "day-one": dayOne };
 }
 
 // a room: the first screen at 1440x900 and on a 390px phone, and the whole of it on each
@@ -138,6 +155,9 @@ export const SHOTS = [
   ...ROOM_SHOTS("yours", "today", "yours"),
   { name: "yours-empty-phone", state: "fresh", room: "yours", width: 390, height: 844, phone: true, whole: true },
   ...ROOM_SHOTS("settings", "today", "wiring", { plan: true }),
+  // ready on day one: the first morning's Today, the item an account stopped buying first, and Yours with three lists ready
+  ...ROOM_SHOTS("day-one-today", "day-one", "home"),
+  ...ROOM_SHOTS("day-one-yours", "day-one", "yours"),
   { name: "settings-connect-desktop", state: "fresh", room: "wiring", width: 1440, height: 900, plan: true, connect: true },
   { name: "settings-connect-phone", state: "fresh", room: "wiring", width: 390, height: 844, phone: true, plan: true, connect: true },
   ...["live", "quiet", "loading", "broken", "stale", "empty"].map((s) => ({ name: `today-${s}-desktop`, state: s, room: "home", width: 1440, height: 900 })),

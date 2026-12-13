@@ -2,6 +2,36 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-13: the owner app is worth opening the first morning, with or without their AI (fde/ready-day-one)
+
+Hagen, 2026-12-13: "Works without AI; the owner's AI amplifies." What was built, one commit each (docs/build/FDE.md,
+"Ready on day one"):
+- **Yours is ready.** `lib/own_propose.js` (new) proposes three lists from what the owner told Hagen on the demo (read by
+  plain word rules), then their top items, then accounts spending less, each worked out by lib/own.js on their file
+  with today's names. **Keep** (`POST /api/owner { own: { do: "keep", key } }`) is signed in only; the server works the
+  proposals out again, so the request carries a key and nothing else. "Try next" is gone. Today says "YOURS · 3 READY"
+  until one is kept.
+- **The demo's answers reach the client.** `lib/discovery_carry.js` (new), called from `lib/provision.js`: the newest
+  `demo_done` for the pay link's business, from the last 30 days, written for the client as `demo_carried`, once; read by
+  `lib/agent_store.js` discovery. No migration, and no setup row before a file.
+- **Today leads with the item an account stopped buying**, then late, then quiet (`lib/owner_calls.js` RANK; before, by
+  issue time), under STOPPED BUYING AN ITEM, and the line names it.
+- **The first morning's push and the Monday push** (`lib/owner_mornings.js`, new, run by `scripts/hubris-catchup.mjs`),
+  delivered by `lib/owner_push.js` (email when no device takes pushes).
+- **"If you use one"** on /offer, /how-it-works (whose "Do I need an AI app?" said yes and named the Ask box that went on
+  2026-12-12), the demo's fifth piece, the card-saved page, setup and Settings.
+
+Verified [measured]: `npm test` 1,115 tests, 1,111 pass, 0 fail, 4 skipped (16 new: `lib/own_propose.test.mjs`,
+`lib/discovery_carry.test.mjs`, `lib/today_first.test.mjs`, `lib/owner_mornings.test.mjs`). Stills of Today and Yours on
+the first morning at 1440x900 and on a 390px phone (`node scripts/owner-still.mjs day-one --out <folder>`), on
+Henderson's invented files with one more invented account, Elm Street Grill (`scripts/fixtures/elm_street.mjs`), and
+invented demo answers; none scrolls sideways.
+
+Not done: the pay link carries no Meet id, so a business typed differently on the pay link than on the booked Meet
+carries nothing (the lists then come from the top items); a demo with no booked Meet saves no answers; a client row made
+by the pay link has no `company_name` (the app's welcome then has no business name). The Monday push skips a week when no
+kept list shows anybody.
+
 ## 2026-12-13: the hindsight test, on the owner's own file and in the demo (fde/hindsight)
 
 Accepted from the offer architect and the red team: cut the owner's invoice file back 90 days, let the same rules name
