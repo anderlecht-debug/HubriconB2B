@@ -2,7 +2,8 @@
 // keep the session on this device, ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given. Three rooms since 2026-12-12:
-// Today, Yours and Settings. There is no Ask box: the owner's own AI is the only place to ask.
+// Today, Yours and Settings. There is no Ask box, and nothing here needs an AI: the lists in Yours are proposed and kept
+// with a tap (2026-12-13); an owner who uses an AI connects it in Settings to ask for more.
 import { alertsPanel, mcpMade, ownerPage, planPanel } from "/lib/owner_page.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
 import { beat, breathe, calmNow } from "/lib/motion.js";
