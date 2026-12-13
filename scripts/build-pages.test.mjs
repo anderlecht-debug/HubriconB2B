@@ -1,7 +1,7 @@
-// The baked pages, as built: current with their data, the home page as section 14.1 of the master build
-// plan lays it out (the pitch, two buttons, the live sample tree), every section it gave up on the page under its tab,
-// the attribution rules identical wherever they appear, and every page honest about what
-// its figures are.
+// The baked pages, as built: current with their data, the home page as the founder laid it out on 2026-12-12 (evening:
+// Hubricon as the forward-deployed engineer, one button, "Book a demo", and white space on the pattern of
+// acquisition.com's main page), every section it gave up on the page under its tab, the attribution rules identical
+// wherever they appear, and every page honest about what its figures are.
 //   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -20,20 +20,17 @@ const section = (h, id) => (h.match(new RegExp(`<section[^>]*\\bid="${id}"[\\s\\
 const mainOf = (h) => h.slice(h.indexOf("<main"), h.indexOf("</main>"));
 // The pages behind the tabs (HUBRICON_SPEC.md, "A short first page", 2026-10-01 evening)
 const TAB_PAGES = { "/case-study": "case-study.html", "/how-it-works": "how-it-works.html", "/offer": "offer.html" };
-// The home page since the master build plan of 2 Dec 2026, section 14.1, which replaced the v4 page and its
-// caps (section 0.5; the v4 page and its tests are in archive/): the pitch in full (in plain ink since
-// 2026-12-07: it names what Hubris builds, and blue is money alone), the promise under it, "See my numbers →" and a quieter "Book a Meet", a live sample tree of
-// Henderson Supply (an invented example), and the close on the one blue band.
-const PITCH = 'We build the system that takes your orders and keeps your accounts.';
+// The home page since the founder's call of 2026-12-12 (evening): "Your business isn't a template, so we don't hand you
+// one. Hubricon is your forward deployed engineer. We mold ourselves to how you run, and you get the creative freedom to
+// build what your current systems leave out. And then that's what it should be." One button, "Book a demo"; no "See my
+// numbers", no phone, no morning, no math, no offer stack, no steps after yes, no tree, no band.
+const PITCH = 'Your business isn&#39;t a template. <span class="then">So we don&#39;t hand you one.</span>';
 // the page's text with its escaped apostrophes read back
 const plain = (h) => text(h).replace(/&#39;/g, "'");
 // Words an owner fresh off a cold call does not know yet: never unexplained above the fold
 const JARGON = /\b(seal(ed)?|grade[ds]?|graded|Record|called)\b/;
-// The main button, everywhere (scripts/site-blocks.mjs CALL), and the quieter one beside it in the hero
+// The one button, everywhere (scripts/site-blocks.mjs CALL)
 const CALL_TEXT = `${CALL.label} →`;
-const BOOK = { label: "Book a Meet", href: "/book" };
-// The live sample tree, and the stops under it
-const treeFig = (html.match(/<figure class="ht"[\s\S]*?<\/figure>/) || [""])[0];
 
 for (const page of PAGES) {
   test(`${page.file} is current with its data (node scripts/build-pages.mjs)`, () => {
@@ -42,101 +39,59 @@ for (const page of PAGES) {
   });
 }
 
-test("the home page, section 14.1: the pitch, the promise, two buttons, the tree, the close", async () => {
-  const { pitchText } = await import("./pages-v2.mjs");
+test("the home page, the founder's call of 2026-12-12: the FDE promise, one button, template software against Hubricon, what an FDE does, creative freedom", async () => {
+  const { pitchText, homeVersus, homeFde, homeClose } = await import("./pages-v2.mjs");
+  const { VERSUS, FDE_STEPS, FDE_SOURCE, COVER_FIG } = await import("../lib/demo_page.js");
   const offer = json("data/offer.json");
-  assert.match(html, /<section class="vhero hero" id="top"/);
-  const order = [...mainOf(html).matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id).filter((id) => id !== "result");
-  assert.deepEqual(order, ["top", "fde", "morning", "math", "offer", "after", "tree", "close"], "the promise, the FDE built around you, the morning they are buying, the math on one move, the grand slam offer, the steps after yes, the live sample tree, then the button again on the blue");
-  // 1 · the headline is the pitch in full, in plain ink
-  assert.equal((html.match(/<h1 id="headline">([\s\S]*?)<\/h1>/) || [, ""])[1], PITCH);
-  assert.equal(plain(PITCH), pitchText());
-  assert.match(html, /<title>Hubricon — We build the system that takes your orders and keeps your accounts\.<\/title>/);
-  // the founder, 2026-12-07: "become the FDE instead of the CFO": the page builds, it does not claim to find money
-  assert.doesNotMatch(text(mainOf(html)), /money you(?:'|&#39;)re losing|finds? the money/i);
-  // 3 · the morning they are buying, on the sample, labelled, each account one the sample's own file names
-  const morning = section(html, "morning");
-  const { homeMorning } = await import("./pages-v2.mjs");
-  assert.ok(html.includes(homeMorning().trim()), "built from the sample, not typed");
-  assert.match(morning, /<h2 id="morning-h">Your morning, once it&#39;s built\.<\/h2>/);
-  assert.match(morning, /Hubris, Hubricon&#39;s software, works like an engineer deployed inside your business\./);
-  assert.match(morning, /<li>Acme Foods heard from you before it slipped away\.<\/li>/);
-  assert.match(morning, /<li>Cedar Creek Café&#39;s next invoice has this year&#39;s prices\.<\/li>/);
-  assert.match(morning, /<span class="label label-box">An invented example<\/span>/, "the sample says what it is");
-  // the owner's first screen of the day, the sample's own waiting moves (2026-12-08), inert and labelled
-  const { homeToday } = await import("./pages-v2.mjs");
-  assert.ok(morning.includes(homeToday()), "the morning's screen is the sample's, not typed");
-  assert.match(morning, /<div class="hm-screen" inert>/, "a picture: nothing on it can be pressed");
-  assert.doesNotMatch(morning, /<(?:form|h1|h3)\b/, "no form, and the page keeps its one h1");
-  // 2b · your business isn't a template (the founder, 2026-12-12: "how Hubricon does the FDE part of the business and how
-  // we give them creative freedom ... shown on our main landing page"): the demo's own words, so the page and the call match
-  const fde = section(html, "fde");
-  const { homeFde, homeMath } = await import("./pages-v2.mjs");
-  const { VERSUS, FDE_STEPS } = await import("../lib/demo_page.js");
-  assert.ok(html.includes(homeFde().trim()), "built from the demo's words, not typed");
-  assert.match(fde, /<h2 id="fde-h">Your business isn&#39;t a template\. <span class="then">So we don&#39;t hand you one\.<\/span><\/h2>/);
-  assert.match(fde, /forward-deployed engineer/);
-  assert.match(fde, /<mark class="dm-mark">creative freedom<\/mark>/, "creative freedom, in so many words, on the marker");
-  assert.match(fde, /<mark class="dm-mark">Creative freedom\.<\/mark>/);
-  for (const [them, us] of VERSUS) { assert.ok(plain(fde).includes(them), them); assert.ok(plain(fde).includes(us), us); }
-  for (const [t] of FDE_STEPS) assert.ok(plain(fde).includes(t), t);
-  assert.match(fde, /The role comes from Palantir/, "where the role comes from is said beside it");
-  assert.doesNotMatch(fde, /ow-money|chip-money|--blue/, "nothing here is money, so nothing here is blue");
-  // 3b · our math, in plain sight (the same message: "telling them, about our math"): one move on the sample, from its
-  // range to the month, every figure read from the sample, the grading rules and data/offer.json
-  const math = section(html, "math");
-  assert.ok(html.includes(homeMath().trim()), "built from the sample and the rules, not typed");
-  assert.match(math, /<h2 id="math-h">Our math, in plain sight\.<\/h2>/);
-  assert.equal((math.match(/<ol class="hx-steps">[\s\S]*?<\/ol>/)[0].match(/<li\b/g) || []).length, 4, "four stops, start to finish");
-  assert.match(math, /Hubris expects <b class="ow-money">\$1,695 to \$3,390<\/b>/, "the range the morning's screen shows, in blue");
-  assert.ok(plain(math).includes("Acme Foods orders every 9 days"), "the bar is the account's own rhythm, from the sample");
-  assert.ok(plain(math).includes("Never more than $3,390, the top of what was written down. Under $25 counts nothing."), "lib/calls.js grade()");
-  assert.match(math, /<span class="label label-box">An invented example<\/span>/, "the sample says what it is");
-  assert.equal((math.match(/<article class="mcard"/g) || []).length, 3, "the three ways a move is counted");
-  assert.match(math, /href="\/terms#how-a-dollar-counts"/);
-  assert.doesNotMatch(math, /<(?:form|h1|h3)\b/);
-  // 3c · the offer as a grand slam (the founder, 2026-12-12: "make sure the Grand Slam offer shows ... That Alex Hormozi
-  // would think it's a great offer"): every problem beside the piece built to end it, the sample's worth on the rows that
-  // have one, before you pay, how fast, your part, whose risk in the term's own words, and the worth against the price
-  const offerSec = section(html, "offer");
-  const { homeOffer, OFFER_STACK } = await import("./pages-v2.mjs");
-  const { BUILT: built } = await import("../lib/demo.js");
-  assert.ok(html.includes(homeOffer().trim()), "built from lib/demo.js, the sample and data/offer.json, not typed");
-  assert.match(offerSec, /<p class="ho-name">The Same-Day Build, for distributors<\/p>/, "the offer has a name");
-  assert.equal((offerSec.match(/<ol class="ho-rows">[\s\S]*?<\/ol>/)[0].match(/<li\b/g) || []).length, built.length, "one row per piece built");
-  for (const b of built) { assert.ok(plain(offerSec).includes(OFFER_STACK[b.key].pain), b.key); assert.ok(plain(offerSec).includes(`${b.title}.`), b.title); }
-  assert.ok(plain(offerSec).includes("Henderson Supply: $24,300 to $54,000 a year"), "the win-back notes' worth, the sample's slipping and lapsed accounts summed");
-  assert.ok(plain(offerSec).includes("Henderson Supply: $3,900 to $7,800 a year"), "the prices and payments' worth, the sample's old prices and slow payer summed");
-  assert.ok(plain(offerSec).includes("Henderson Supply's file shows $28,000 to $61,000 a year to win back. Hubricon is $1,000 a month."), "the worth against the price, in the same unit as /book's example");
-  assert.ok(plain(offerSec).includes(`You only pay in a month we've made you $${offer.proven_to_charge_usd.toLocaleString("en-US")}, on your own numbers. We keep working for you no matter what.`), "whose risk, in the term's own words");
-  assert.ok(plain(offerSec).includes("No charge."), "their own numbers first, free");
-  assert.equal((offerSec.match(/An invented example/g) || []).length, 2, "every sample figure says what it is");
-  assert.doesNotMatch(offerSec, /<(?:form|h1|h3)\b/);
-  // 2 · under it, the promise: the founder's one offer (2026-12-12), its amounts the card's own
-  // (data/offer.json, held to the engine and the checkout below)
-  const top = section(html, "top");
   const usd = (v) => `$${v.toLocaleString("en-US")}`;
+  assert.match(html, /<section class="vhero hero home-hero" id="top"/);
+  const order = [...mainOf(html).matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id).filter((id) => id !== "result");
+  assert.deepEqual(order, ["top", "versus", "fde", "close"], "the promise, template software against Hubricon, what an FDE does, then creative freedom and the button again: nothing else");
+  // 1 · the headline and the line under it are the founder's words, creative freedom on the marker
+  assert.equal((html.match(/<h1 id="headline">([\s\S]*?)<\/h1>/) || [, ""])[1], PITCH);
+  assert.equal(pitchText(), "Your business isn't a template. So we don't hand you one.");
+  assert.match(html, /<title>Hubricon — Your business isn&#39;t a template\. So we don&#39;t hand you one\.<\/title>/);
+  const top = section(html, "top");
   assert.equal(plain((top.match(/<p class="lede">([\s\S]*?)<\/p>/) || [, ""])[1]),
+    "Hubricon is your forward-deployed engineer. We mold ourselves to how you run, and you get the creative freedom to build what your current systems leave out.");
+  assert.match(top, /<mark class="dm-mark">creative freedom<\/mark>/, "creative freedom, in so many words, on the marker");
+  // 2 · one button, "Book a demo →", to Hubricon's own booking page; the terms under it, data/offer.json's; who the demo is with
+  assert.deepEqual(CALL, { label: "Book a demo", href: "/book" });
+  assert.equal((top.match(/<a\b/g) || []).length, 1, "the hero's one link is the button");
+  assert.match(top, /<a class="btn btn-lg" href="\/book" data-cta="hero">Book a demo <span class="arrow"/);
+  assert.ok(existsSync(new URL("book.html", root)), "/book is a page");
+  assert.equal(plain((top.match(/<p class="home-terms">([\s\S]*?)<\/p>/) || [, ""])[1]),
     `Your first ${usd(offer.monthly_fee_usd)} starts it. After that, you only pay in a month we've made you ${usd(offer.proven_to_charge_usd)}.`);
   assert.doesNotMatch(plain(mainOf(html)), /pay nothing until/i, "the old promise is gone: the first month is charged at signing");
   assert.doesNotMatch(plain(mainOf(html)), /back in full|you get your \$[\d,]+ back|money back|refund/i, "no refund is promised (the founder, 2026-12-12)");
-  // 3b · after you say yes (2026-12-08): three steps, the days and dollars data/offer.json's, then the button and the price
-  const after = section(html, "after");
-  const { homeAfter } = await import("./pages-v2.mjs");
-  assert.ok(html.includes(homeAfter().trim()), "built from data/offer.json, not typed");
-  assert.equal((after.match(/<li\b/g) || []).length, 3, "three steps");
-  assert.ok(plain(after).includes(`After the first ${usd(offer.monthly_fee_usd)}, you only pay in a month we've made you ${usd(offer.proven_to_charge_usd)}.`), "the promise, as the hero says it");
-  assert.match(after, /data-fill="charge_line"/, "the price line every close carries");
-  // 4 · the main button to /start, and a quieter "Book a Meet" to the booking page
-  assert.match(top, new RegExp(`<a class="btn btn-lg" href="${CALL.href}" data-cta="hero">${CALL.label} <span class="arrow"`));
-  assert.match(top, new RegExp(`<a class="btn-ghost" href="${BOOK.href}" data-cta="book">${BOOK.label}</a>`));
-  assert.ok(top.indexOf('data-cta="hero"') < top.indexOf('data-cta="book"'), "the main button first");
-  assert.ok(existsSync(new URL("book.html", root)), "/book is a page");
-  // above the fold the words are an owner's: nothing he must look up
+  assert.match(top, /<b>Hagen Simmons<\/b>, founder · Dallas, Texas\. Your demo is with him\./, "who the demo is with");
   assert.doesNotMatch(text(top), JARGON, `no unexplained word above the fold: "${(text(top).match(JARGON) || [])[0]}"`);
-  // 5 · the close: the headline, the main button and the price line on the one blue band
+  // 3 · template software against Hubricon, and what an FDE does: the demo's own words and drawing, so the page and the
+  // call say the same thing
+  const vs = section(html, "versus"), fde = section(html, "fde");
+  assert.ok(html.includes(homeVersus().trim()), "built from the demo's words, not typed");
+  assert.ok(html.includes(homeFde().trim()), "built from the demo's words, not typed");
+  assert.ok(vs.includes(COVER_FIG), "the demo's drawing: the same template for everyone, against yours, built around you");
+  for (const [them, us] of VERSUS) { assert.ok(plain(vs).includes(them), them); assert.ok(plain(vs).includes(us), us); }
+  for (const [t, w] of FDE_STEPS) assert.ok(plain(fde).includes(`${t} ${w}`), t);
+  assert.ok(plain(fde).includes(FDE_SOURCE), "where the role comes from is said beside it");
+  // 4 · the close: creative freedom, the one button again, and the price line every close carries
   const close = section(html, "close");
-  assert.equal(plain((close.match(/<h2>([\s\S]*?)<\/h2>/) || [, ""])[1]), pitchText());
+  assert.ok(html.includes(homeClose(offer).trim()), "built from data/offer.json, not typed");
+  assert.match(close, /<h2 id="close-h" class="hc-free"><mark class="dm-mark">Creative freedom\.<\/mark>/);
+  assert.match(close, /data-fill="charge_line"/);
+  // nothing here is money, so nothing is blue; and the page is white space to its last line: no band
+  assert.doesNotMatch(mainOf(html), /ow-money|chip-money|class="money|--blue/, "nothing on the home page is money, so nothing on it is blue");
+  assert.doesNotMatch(html, /<section class="fullbleed/, "no band: the page is the paper to its last line");
+  // what the founder took off (2026-12-12, evening), each by name
+  for (const gone of ["We build the system that takes your orders", "See my numbers", "Book a Meet", "Your morning, once it's built",
+    "Our math, in plain sight", "Every problem between you and orders", "After you say yes", "Every customer, one branch", "Henderson Supply"]) {
+    assert.ok(!plain(html).includes(gone), `"${gone}" is off the home page`);
+  }
+  assert.doesNotMatch(html, /dm-phone|data-home-tree|home-tree\.js|visuals\.js|href="\/start"/, "no phone, no tree, nothing that plays, nothing to /start");
+  // short: the words a visitor reads on load, capped so the page stays the point and nothing else
+  const words = homeWords(html);
+  assert.ok(words <= 320, `the home page's own words: ${words}, capped at 320`);
   // what the page must never say, because each would be untrue for us today
   const seen = text(mainOf(html).replace(/<script[\s\S]*?<\/script>/g, " "));
   assert.doesNotMatch(seen, /countdown|days left|hrs left|hours left|spots left|ends soon|black friday|act now/i, "no countdown, no invented urgency");
@@ -156,55 +111,6 @@ test("the home page, section 14.1: the pitch, the promise, two buttons, the tree
   for (const id of ["steps", "record", "who", "faq"]) assert.ok(section(how, id), `/how-it-works has #${id}`);
   assert.match(how, /"@type": "FAQPage"/, "the questions carry their structured data where they are");
   for (const id of ["customers", "slipping", "demand", "method", "problem", "staircase", "case-study"]) assert.ok(section(cs, id), `/case-study has #${id}`);
-});
-
-test("the live sample tree: Henderson Supply's own made-up files on a fixed day, labelled, whole before it moves, and its stops true to the drawing", async () => {
-  const { homeTour, TREE } = await import("./pages-v2.mjs");
-  const { drawTapestry, treeList, focusOn, CLOSE_ZOOM } = await import("../lib/tree.js");
-  const demo = json("assets/demo-henderson.json"), t = demo.tree;
-  // no number typed: the drawing is lib/tree.js on the tree scripts/demo-view.mjs made from the made-up files
-  // (scripts/demo-view.test or the Forest's own test holds assets/demo-henderson.json fresh)
-  assert.ok(treeFig.includes(drawTapestry(t, { level: "far", ...TREE })), "the whole tree, finished, in the HTML");
-  assert.ok(treeFig.includes(treeList(t)), "and the same accounts as a list, for a screen reader");
-  assert.equal(t.label, "An invented example");
-  assert.match(treeFig, /<span class="label label-box">An invented example<\/span>/, "the example says what it is, on the frame itself");
-  assert.equal(t.business, "Henderson Supply");
-  assert.equal(t.asOf, "2026-11-30", "a fixed day: the page does not change by itself");
-  // the stops: the whole tree, a slipping branch, a stitched-back one, a grey root (section 14.1)
-  const stops = [...treeFig.matchAll(/<button type="button" class="ht-stop" data-stop="([^"]*)" aria-pressed="(true|false)"><span class="mono-n" aria-hidden="true">\d+<\/span>([^<]+)<\/button><p>([^<]+)<\/p>/g)]
-    .map(([, stop, pressed, k, line]) => ({ stop, pressed, k, line: line.replace(/&#39;/g, "'") }));
-  const tour = homeTour(demo);
-  assert.deepEqual(stops.map(({ stop, k, line }) => ({ stop, k, line })), tour.map(({ stop, k, line }) => ({ stop, k, line })));
-  assert.deepEqual(stops.map((x) => x.pressed), ["true", "false", "false", "false"], "the whole tree is where it starts");
-  assert.deepEqual(stops.map((x) => x.k), ["The whole tree", "Slipping", "Won back", "Still paid for"]);
-  const acc = (name) => t.accounts.find((a) => a.name === name);
-  assert.equal(acc("Acme Foods").state, "slipping");
-  assert.equal(acc("Marigold Café").state, "won_back");
-  assert.equal(t.grey[0].key, "tool:Fresho");
-  assert.equal(stops[1].line, "Acme Foods orders every 9 days. Its last order came 18 days ago.");
-  assert.equal(stops[2].line, "Marigold Café stopped for ten weeks, and has ordered again since October 12. Its branch is marked in blue.");
-  assert.equal(stops[3].line, "Fresho, the app its buyers order through, costs $499 a month. The ordering page Hubricon builds does the same job, so it is drawn in grey.");
-  // each stop's camera finds its thing, inside the frame, on a desktop and a phone
-  for (const size of [TREE, { width: 390, height: 560, phone: true }]) {
-    for (const s of tour.slice(1)) {
-      const v = focusOn(t, s.stop, size);
-      assert.ok(v && v.zoom === CLOSE_ZOOM && v.x >= 0 && v.y >= 0 && v.x + size.width / v.zoom <= size.width + 1 && v.y + size.height / v.zoom <= size.height + 1, `${s.stop}: ${JSON.stringify(v)}`);
-    }
-  }
-  assert.equal(focusOn(t, "Nobody Here", TREE), null);
-  // the script moves the camera only: it reads the same tree, sends nothing, and cuts when asked for less motion
-  const js = read("assets/home-tree.js");
-  assert.match(html, /<script type="module" src="\/assets\/home-tree\.js"><\/script>/);
-  assert.match(js, /import \{ CLOSE_ZOOM, drawTapestry, focusOn \} from "\/lib\/tree\.js";/);
-  assert.deepEqual([...js.matchAll(/fetch\(([^)]*)\)/g)].map(([, a]) => a), ['"/assets/demo-henderson.json"']);
-  // asked for less motion (lib/motion.js calmNow), the camera cuts and the pulse up the trunk never travels: the
-  // glide is the owner app's own (lib/motion.js, whose calm path lib/motion.test.mjs holds), not a copy of it
-  assert.match(js, /import \{ boxOf, breathe, calmNow, glide \} from "\/lib\/motion\.js";/);
-  assert.match(js, /const calm = calmNow\(\);\s*breathe\(fig, \{ calm \}\);/);
-  assert.match(js, /glide\(box\.querySelector\("svg"\), boxOf\(v, size\), \{ calm \}\);/);
-  assert.doesNotMatch(js, /requestAnimationFrame\(step\)|MS = \d/, "no glide of its own");
-  assert.match(read("lib/motion.js"), /\(prefers-reduced-motion: reduce\)/);
-  assert.doesNotMatch(treeFig, /\shidden[\s>]|\barmed\b/, "nothing in the figure waits for a script");
 });
 
 test("the invented shop says only what the code does: its calls count, its range adds up, its check runs (R10, R12 to R15)", async () => {
@@ -310,34 +216,28 @@ test("the price on the page is the checkout's, said as the checkout charges it t
     if (/^<b class="money">/.test(tag)) { assert.match(inner, /[$£][\d,]+/, `a money point names its money: "${inner}"`); continue; }
     assert.match(inner.trim(), /^(paid\.|money|dollars|[+−-]?[$£][\d,]+(–[\d,]+)?( at most| at worst| a month)?)$/, `blue on money alone: "${inner.trim()}"`);
   }
-  // the close is on the page's one blue band, the price under the button
-  assert.match(close, /^<section class="fullbleed fb-close" id="close" data-dock-hide>/);
-  assert.equal((html.match(/<section class="fullbleed/g) || []).length, 1, "one blue band");
+  // the close carries the price under the button, on the paper: the home page has no band since 2026-12-12
+  assert.match(close, /^<section class="vsec home-close" id="close" aria-labelledby="close-h" data-dock-hide>/);
 });
 
-test("one main action on the home page and in the bar: \"See my numbers →\" to /start, and in the hero a quieter \"Book a Meet\"", () => {
-  // The main button in the bar, the hero, under the steps after yes and under the sample tree (2026-12-08: what it
-  // draws is what the button shows),
-  // the close and the dock; since section 14.1 (2 Dec 2026) the hero also carries a quieter "Book a Meet", to the
-  // booking page on Hubricon's own site (never a third-party calendar).
+test("one action on the home page and in the bar: \"Book a demo →\" to /book (the founder, 2026-12-12)", () => {
+  // The founder, 2026-12-12 (evening): "get rid of see my numbers. It should literally only be book a demo." The bar, the
+  // hero, the close and the dock carry it, to the booking page on Hubricon's own site (never a third-party calendar).
   const ctas = [...html.matchAll(/<a\b[^>]*data-cta="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.deepEqual(ctas.map(([, w]) => w), ["nav", "hero", "book", "after", "tree", "close", "dock"]);
-  const book = ctas.find(([, w]) => w === "book");
-  assert.match(book[0], new RegExp(`^<a class="btn-ghost" href="${BOOK.href}"`), "quieter: the ghost, not the solid button");
-  assert.equal(text(book[2]), BOOK.label);
-  for (const [tag, , inner] of ctas.filter(([, w]) => w !== "book")) {
+  assert.deepEqual(ctas.map(([, w]) => w), ["nav", "hero", "close", "dock"]);
+  for (const [tag, , inner] of ctas) {
     assert.match(tag, new RegExp(`href="${CALL.href}"`));
     assert.equal(inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(), CALL_TEXT);
   }
+  assert.doesNotMatch(html, /Book a Meet|See my numbers|class="btn-ghost"/, "one way forward, said one way");
   for (const [tag] of html.matchAll(/<a\b[^>]*class="btn[\s"][^>]*>/g)) assert.match(tag, new RegExp(`href="${CALL.href}"`), "only the call is a button");
-  for (const x of [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, h]) => h).filter((h) => h !== CALL.href && h !== BOOK.href)) {
+  for (const x of [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, h]) => h).filter((h) => h !== CALL.href)) {
     if (x.startsWith("#")) { assert.ok(html.includes(`id="${x.slice(1)}"`), `${x}: an anchor to a band on this page`); continue; }
     assert.match(x, /^\/(#[a-z-]+|start\?(platform=(shopify|amazon)|kind=(trades|owner|store))|app|learn(\/[a-z-]+(#[a-z-]+)?|\/files\/[a-z-]+\.xlsx)?|honesty|your-data|verify|manifesto|case-study(#[a-z-]+)?|how-it-works(#[a-z-]+)?|offer(#[a-z-]+)?|privacy(#[a-z-]+)?|terms(#[a-z-]+)?)?$/, `${x}: every other link is the site's own page, a section of one, a free course, or where an owner starts`);
   }
-  // the blue band holds the one button again and nothing else that links: no routing cards since 2026-11-30
+  // the close holds the one button again and nothing else that links
   const band = section(html, "close");
-  assert.deepEqual([...band.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, h]) => h), [CALL.href], "the band's one link is the button");
-  assert.doesNotMatch(band, /class="bcard/);
+  assert.deepEqual([...band.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, h]) => h), [CALL.href], "the close's one link is the button");
   // on a phone the bar holds the button: the dock never floats over the page there
   assert.match(read("assets/hubricon.css"), /@media \(max-width: 560px\) \{ \.dock \{ display: none; \} \}/);
   // The bar: the mark, the tabs, Sign in, and the button. Built once, the same on every page.
@@ -366,20 +266,14 @@ test("one main action on the home page and in the bar: \"See my numbers →\" to
 // agent is removing Calendly and /apply from the other pages at the same time"). Until that lands this
 // is reported as a todo, not passed; the moment no tab page links /apply it enforces like any test.
 const pendingApply = Object.values(TAB_PAGES).filter((f) => /href="\/apply"/.test(read(f)));
-test("one action on the pages behind the tabs: the same button, to /start", { todo: pendingApply.length ? `waiting on the companion branch for ${pendingApply.join(", ")}` : false }, () => {
+test("one action on the pages behind the tabs: the same button, to /book", { todo: pendingApply.length ? `waiting on the companion branch for ${pendingApply.join(", ")}` : false }, () => {
   const SOURCES = /^https:\/\/(archive\.ics\.uci\.edu\/dataset\/502\/online\+retail\+ii|doi\.org\/10\.24432\/C5CG6D)$/;   // the store study's data, cited
   for (const file of Object.values(TAB_PAGES)) {
     const h = read(file);
     const ctas = [...h.matchAll(/<a\b[^>]*data-cta="[^"]+"[^>]*>([\s\S]*?)<\/a>/g)];
     assert.ok(ctas.length >= 2, `${file}: the button repeats`);
+    assert.doesNotMatch(h, /Book a Meet|See my numbers|cta-or/, `${file}: one way forward, said one way (the founder, 2026-12-12)`);
     for (const [tag, inner] of ctas) {
-      // the quieter way forward the home page has (section 14.1), a link and never a button: "Book a Meet", to
-      // Hubricon's own booking page (docs/build/SPEC.md section 0.8, note of 2026-12-09)
-      if (/data-cta="book"/.test(tag)) {
-        assert.match(tag, /^<a class="btn-ghost" href="\/book" data-cta="book">/, `${file}: Book a Meet is the quiet link`);
-        assert.equal(inner.trim(), "Book a Meet", file);
-        continue;
-      }
       assert.match(tag, new RegExp(`href="${CALL.href}"`), file);
       assert.equal(inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(), CALL_TEXT, file);
     }
@@ -454,13 +348,10 @@ test("nothing is blank for want of a scroll: only an armed element or the hero's
     if (/@keyframes|^\s*(from|to)\b/.test(sel) || /nav|fly|sheet|scrim|motion \.nav|drop input/.test(sel)) continue;
     assert.match(sel, /\.armed|data-play="load"/, `"${sel.trim()}" hides content without being armed`);
   }
-  // the live sample tree is drawn whole in the HTML; the script only moves the camera
-  assert.match(treeFig, /<div class="ht-svg" data-ht-svg aria-live="polite"><svg /, "the tree is there before any script runs");
   assert.doesNotMatch(html, /data-play="load"/, "nothing is held at its start from the first paint");
 });
 
 test("the case studies say what they are on their own screens", () => {
-  assert.match(treeFig, /<span class="label label-box">An invented example<\/span>/, "the home page's example says what it is, on the frame itself");
   const cs = read("case-study.html");
   assert.match(cs.slice(cs.indexOf("<main>"), cs.indexOf('id="customers"')), /<span class="label label-box">Modeled on published data<\/span>/, "the store study's head names its source");
   for (const [f] of cs.matchAll(/<figure class="exhibit"[\s\S]*?<\/figure>/g)) assert.match(f, /class="label-box"/, "every exhibit carries its label");
@@ -565,8 +456,8 @@ test("/how-it-works tells a distributor's story: invoices in, an ordering system
   const hero = section(how, "top");
   assert.ok(hero.includes(`<h1 id="hw-h">${HOW.head} <span class="then">${HOW.then}</span></h1>`), "the outcome is the headline");
   assert.ok(hero.includes(`Your first ${usd(o.monthly_fee_usd)} starts it. After that, you only pay in a month we&#39;ve made you ${usd(o.proven_to_charge_usd)}.`), "the promise, data/offer.json's");
-  assert.match(hero, /href="\/start"[^>]*data-cta="how-hero"/);
-  assert.match(hero, /href="\/book"/, "the quieter way forward is Hubricon's own booking page");
+  assert.match(hero, /href="\/book"[^>]*data-cta="how-hero">Book a demo /, "the one way forward, Hubricon's own booking page");
+  assert.doesNotMatch(hero, /Book a Meet|cta-or/);
   assert.match(hero, /<figure class="dm-phone home-phone">[\s\S]*<span class="label label-box">An invented example<\/span>/, "the ordering page on a phone, labelled");
   // the Record: Henderson's own moves, as Today shows them, labelled, and none says what it made
   const rec = section(how, "record");
@@ -600,13 +491,14 @@ test("/offer, the offer as it stands: under 180 words of its own, the five thing
   assert.doesNotMatch(offer, /<p class="lede">/, "no lede: each band is its headline and its piece");
   assert.ok(!section(offer, "grades"), "the kinds of grade live on /how-it-works");
   assert.ok(section(read("how-it-works.html"), "grades") || read("how-it-works.html").includes("<!-- build:how-grades -->"), "and /how-it-works has them");
-  // the hero: the outcome, the price and the promise, every figure data/offer.json's, and the two ways forward
+  // the hero: the outcome, the price and the promise, every figure data/offer.json's, and the one way forward
   const o = json("data/offer.json"), usd = (x) => `$${x.toLocaleString("en-US")}`;
   const hero = section(offer, "offer");
   assert.match(hero, new RegExp(`<h1 id="offer-h">Orders taken\\. Accounts kept\\. <span class="then">\\${usd(o.monthly_fee_usd)} a month\\.</span></h1>`));
   assert.ok(hero.includes(`<p class="offer-promise">Your first ${usd(o.monthly_fee_usd)} starts it. After that, you only pay in a month we&#39;ve made you ${usd(o.proven_to_charge_usd)}.</p>`));
-  assert.match(hero, /href="\/start" data-cta="offer">See my numbers [\s\S]*href="\/book" data-cta="book">Book a Meet</);
-  // what the main button does, said under it: the file is read in the browser, and nothing is charged (/start)
+  assert.match(hero, /href="\/book" data-cta="offer">Book a demo /);
+  assert.doesNotMatch(hero, /Book a Meet|cta-or/);
+  // what the main button does, said under it: a time for the Meet (/book)
   const { OFFER_NEXT } = await import("./pages-v2.mjs");
   assert.ok(hero.includes(`<p class="offer-next">${OFFER_NEXT}</p>`));
   assert.match(read("start.html"), /in this browser|in your browser/i, "/start says where the file is read");

@@ -84,10 +84,10 @@ test("Henderson Supply runs through every lesson, and every figure says it is in
   for (const [m] of prose.matchAll(/\$\d(?:[\d,]*\d)?/g)) assert.equal(m, "$1,000", `${m} is typed; it must be a fill`);
 });
 
-test("the course ends with the plan's line and the See my numbers button; the rest of it sells nothing", () => {
+test("the course ends with the plan's line and the Book a demo button; the rest of it sells nothing", () => {
   const end = page.match(/<section class="course-end"[\s\S]*?<\/section>/)[0];
-  assert.equal(text(end).replace(" →", ""), "That's how to do it by hand. Or drop your file and Hubris does it in seconds. See my numbers");
-  assert.match(end, /<a class="btn" href="\/start"[^>]*>See my numbers/);
+  assert.equal(text(end).replace(" →", ""), "That's how to do it by hand. Or have Hubris do it for you, every week. Book a demo");
+  assert.match(end, /<a class="btn" href="\/book"[^>]*>Book a demo/);
   assert.ok(page.indexOf(end) > page.lastIndexOf("</article>"), "after the last lesson");
   const lessons = page.slice(page.indexOf('<article class="lesson"'), page.lastIndexOf("</article>"));
   assert.doesNotMatch(lessons, /href="\/(apply|start|book)"|See my numbers|Book a Meet/, "nothing inside a lesson sells");

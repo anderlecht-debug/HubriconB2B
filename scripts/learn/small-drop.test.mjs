@@ -137,10 +137,10 @@ test("Henderson Supply runs through every lesson, and every figure says it is in
   for (const s of [...drops, ...book]) assert.doesNotMatch(s, /red|green|#(?:e5|d9|dc|c0)[0-9a-f]{4}/i);
 });
 
-test("the course ends with the plan's line and the See my numbers button; the rest of it sells nothing", () => {
+test("the course ends with the plan's line and the Book a demo button; the rest of it sells nothing", () => {
   const end = page.match(/<section class="course-end"[\s\S]*?<\/section>/)[0];
   assert.equal(end, read("learn/account-rhythm.html").match(/<section class="course-end"[\s\S]*?<\/section>/)[0], "the same close as the first course");
-  assert.equal(text(end).replace(" →", ""), "That's how to do it by hand. Or drop your file and Hubris does it in seconds. See my numbers");
+  assert.equal(text(end).replace(" →", ""), "That's how to do it by hand. Or have Hubris do it for you, every week. Book a demo");
   assert.ok(page.indexOf(end) > page.lastIndexOf("</article>"), "after the last lesson");
   assert.match(page, /<\/article>\s*<section class="course-end"/, "it follows the last lesson directly, so the sibling rule finds it");
   const lessons = page.slice(page.indexOf('<article class="lesson"'), page.lastIndexOf("</article>"));

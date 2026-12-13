@@ -2,6 +2,28 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12 (evening): the home page is the FDE, and the one button is Book a demo (home/fde-only)
+
+Hagen: "The offer now is we are the FDE ... Your business isn't a template, so we don't hand you one ... Get rid of see my
+numbers. It should literally only be book a demo ... It needs to be like acquisition.com."
+
+- **The home page** (`index.html`, `scripts/pages-v2.mjs`, `assets/home.css`): four bands. The promise, centred, in his
+  words, "creative freedom" on the marker, one "Book a demo →", the terms from `data/offer.json`, and "Your demo is with
+  him"; "Other software hands you a template. Hubricon molds itself to your business." with the demo's drawing and its four
+  rows; "A forward-deployed engineer works inside your business, and builds around it." with the three steps and the
+  Palantir source; creative freedom and the button again, the price line under it, on the paper. The two middle headlines
+  are the demo's own slides. The page went from 308 KB to 18 KB: the morning, the math, the offer stack, the steps after
+  yes, the sample tree (and `assets/home-tree.js`), the phone and the blue band are gone, with their builders.
+- **One button everywhere**: `CALL` is "Book a demo" to `/book`, so the bar on every page changed; the typed-in "See my
+  numbers" buttons on the courses, `/case-study`, `/manifesto` and `/lateness` became "Book a demo", and the courses' "Or
+  drop your file and Hubris does it in seconds." became "Or have Hubris do it for you, every week." `/offer` and
+  `/how-it-works` lost their second "Book a Meet" link, and the lines under their buttons now say what `/book` does.
+- **The share picture** (`og.png`, from `scripts/og.html`) says "Your business isn't a template."
+
+Verified: `npm test`, 1,305 pass, 3 skipped, 0 fail; the home page shot at 1440x900 and on a 390px phone (DevTools
+emulation), no sideways scroll. Not run: the engine suite (no engine file changed). Open: `/offer` and `/how-it-works`
+still lead with ordering; the FDE itself is still to be designed.
+
 ## 2026-12-12: the demo around one pain, and the offer as Hagen said it (claude/project-thread-zao7dj, task 18d)
 
 Hagen, 14:25 UTC: "The risk reversal is they don't pay that month unless we do it. We keep working for them no matter
