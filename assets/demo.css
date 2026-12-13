@@ -788,3 +788,20 @@
    screens set off with the one blue rule, since it is the money */
 .dm-paylink-url { font-family: var(--font-mono); overflow-wrap: anywhere; user-select: all; color: var(--ink); }
 .dm-paylink.is-now { padding-left: var(--s-2); border-left: 2px solid var(--blue); }
+
+/* ── Beside the slides: hindsight on the sample file (lib/demo_page.js hindsightStage, 2026-12-13). The sample cut back
+   90 days, who the rules named then, what each did after. A stopped account is the leak, so it is the one blue. ── */
+.dm-hs { width: min(76rem, calc(100% - 2 * var(--s-7))); min-height: 100vh; margin: 0 auto; padding: var(--s-8) 0; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); align-items: center; gap: var(--s-8); }
+.dm-stage > .dm-hs { padding-top: calc(var(--deck-h) + var(--s-6)); padding-bottom: var(--s-6); }
+.dm-hs p { margin: 0; }
+.dm-hs-copy { display: grid; gap: var(--s-5); align-content: center; }
+.dm-hs-sum { font: var(--display-weight) clamp(1.25rem, 1rem + 0.8vw, 1.75rem) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); max-width: 34ch; }
+.dm-hs-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.dm-hs-list li { display: grid; gap: 4px; padding: var(--s-4) 0; border-bottom: var(--line-hair) solid var(--rule-2); }
+.dm-hs-who { font: var(--display-weight) var(--t-24) / 1.25 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.dm-hs-then { font: var(--regular) var(--t-16) / 1.45 var(--font); color: var(--ink-2); }
+.dm-hs-after { font: var(--strong) var(--t-18, 1.125rem) / 1.4 var(--font); color: var(--ink); }
+.dm-hs-after .money { font-weight: inherit; }
+@media (max-width: 1100px) { .dm-hs { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); } }
+@media (max-width: 760px) { .dm-hs { width: calc(100% - 2 * var(--s-4)); } }

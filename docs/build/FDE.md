@@ -101,7 +101,7 @@ rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
 |---|---|---|
 | `describe` | Reads | The owner's tables in a line each (rows, days covered, fields by type), which files are missing, the lists kept; with `table`, one table's fields in full, each with its unit and meaning |
 | `query` | Reads | A JSON query (never SQL) on one table: where, group_by (a date by week or month too), count, sum, avg, median, min, max, sort, fields; 10 rows unless `limit` asks for up to 200; each row cites its file lines; checked by `lib/mcp/schema.js` and `lib/model.js` checkQuery |
-| `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account; 10 rows each unless `limit` asks for up to 200; each worth labelled Estimate |
+| `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; each worth labelled Estimate; `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
 | `my_record` | Reads | Calls and grades, Hubris's calls on the accounts, and the seal check folded in |
 | `try_list` | Reads | A list (a measure, a query or a reading, with a line and a day) worked out once, kept nowhere |
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
@@ -155,6 +155,54 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 What a proposal is not: a call. Keeping one sends nothing, seals nothing and charges nothing, like every list (OWN.md).
 Where no demo answers were carried (a card saved on /start, a Meet nobody saved answers for, a pay link whose business
 was typed differently from the booked Meet's), the lists come from the owner's top items.
+
+## The hindsight test (2026-12-13)
+
+Accepted from `hormozi-offer-architect` and `feynman-red-team`, 2026-12-13: cut the owner's own invoice file back N days
+(90 by default), let the same rules name who was slipping or quiet that day, then show what the file says happened
+after: who stopped, who came back, who kept ordering. It shows how the rules read lapsing on the owner's own history. It
+is hindsight: it measures no win-back, and no dollar is credited or promised, and it says so in those words.
+
+Built (branch `fde/hindsight`):
+
+| Piece | Where |
+|---|---|
+| `as_of` on `readings`: "YYYY-MM-DD" or "N days ago" from the invoices' last day; every reading worked out from the files as they stood that day | `lib/mcp/readings.js`; `lib/model.js` `cutAt` (no line, bill, statement line or purchase order after the day; a paid or received date after it reads as not yet; a stock count after it left out), `asOfFrom`; `tablesOf` applies the cut whenever asked for a day before the last |
+| `readings` `which: ["hindsight"]`: the summary first, then at most 10 named accounts (usual gap, days quiet that day, what happened after, the lines it rests on) and how many more, the steady accounts that stopped, the item line, the limit said in plain words | `lib/hindsight.js` (`hindsight`, `summaryOf`, `kindsSaid`, `afterSaid`, `itemsSaid`); 1,115 characters on Henderson, about 280 tokens [inference: characters / 4] |
+| Who counts: a regular has the rules' own minimum before the day (3 orders that are not credits); named is a regular the rules call slipping or lapsed that day; steady is every other regular; stopped is no order after the day, to the file's last day. A Hubricon note that went out after the day and before the comeback is shown beside it, so a comeback after a note is never said to have come with none; a draft waiting for a yes is not a note | `lib/hindsight.js` |
+| The demo: "Show hindsight on the sample file" in the presenter puts it on the shared window, in the deck of the slide it was opened from; the next arrow key takes it off. The 13 slides are unchanged | `lib/demo_page.js` `hindsightStage`, `assets/demo-app.js`, `scripts/demo-view.mjs` (`demoHindsight`, once per trade's sample) |
+
+The labels. The connector says "Hindsight on your own file"; the demo says "Hindsight on the sample file · An invented
+example", because a booked prospect's own file reaches the demo as totals and finds, never rows, so the demo's
+hindsight is always the sample's. The words "not a result" asked for in the brief are not used: HUBRICON.md's rule of
+2026-11-29 ("each thing says what it is, never what it isn't") bans them from every client surface, and
+`scripts/lib/says-what-it-is.mjs` fails "Not a client · Not a result" by name. The limit is said as what the view rests
+on instead: "Hindsight reads who ordered again after the day, from the invoices alone. It measures no win-back, and no
+dollar is credited or promised." No dollar figure appears in it at all.
+
+On the store study's own data (Modeled from public data · Not a client · Not a result: Online Retail II, a UK online
+retailer's 2009 to 2011 order lines, UCI, CC BY 4.0; `scripts/hindsight-store-study.mjs`, run on the cached CSV, which
+is never committed). The rows are read as the engine reads them (cancellations, returns and lines that are not products
+left out, one order a customer a day), and the JavaScript rules run unchanged:
+
+| Cut, and the days after it | Regulars | Named | Of them, no order by Dec 9, 2011 | Steady | Of them, no order |
+|---|---|---|---|---|---|
+| The engine (BG/NBD, `data/store-study.json`): Jun 7, 2011, 185 days | 2,444 | 498 | 274 (55%) | 1,946 | 386 (20%) |
+| The JavaScript rules: Jun 7, 2011, 185 days | 2,444 | 682 (467 lapsed, 215 slipping) | 266 (39%): lapsed 251 of 467 (54%), slipping 15 of 215 (7%) | 1,762 | 394 (22%) |
+| The JavaScript rules: Sep 10, 2011, 90 days (the default) | 2,698 | 835 (566 lapsed, 269 slipping) | 398 (48%): lapsed 355 of 566 (63%), slipping 43 of 269 (16%) | 1,863 | 648 (35%) |
+
+[measured, on public data] The regulars match the engine's count exactly at its cut, so the two name from the same
+pool. The lapsed rule alone reads lapsing about as the engine's named list does (54% against 55%, steady 22% against
+20%). The slipping rule does not on this store: the accounts it named came back more often than the steady ones (7%
+stopped against 22%), so together the rules separate less sharply than the engine (39% against 22%, where the engine
+has 55% against 20%). [inference] On a wholesale-and-retail store, "late on its rhythm" or "ordering less" marks a
+customer still buying irregularly, not one leaving; on a distributor's standing accounts it may read differently, which
+is what the hindsight on the owner's own file shows them. That is why the answer gives each kind's share apart when the
+rules named both. Whether the slipping rule should change is a model question for Hagen, not changed here.
+
+A large file is slow: 800,000 lines took 16 to 29 seconds [measured, one Mac], because the item-stopped pass in
+`lib/attack.js` walks every line once per account. A distributor's file (Henderson's 7,195 lines,
+40 accounts) takes about 30 ms.
 
 ## For Hagen to decide
 
