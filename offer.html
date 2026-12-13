@@ -66,7 +66,6 @@
 /* the quieter way forward, a text link beside the main button, here and at the close */
 :is(#offer, #close) .cta { align-items: center; column-gap: var(--s-5); }
 :is(#offer, #close) .btn-ghost { min-height: 0; padding: 0; font-size: var(--t-16); color: var(--ink); background: none; border: 0; border-radius: 0; text-decoration: underline; text-underline-offset: 4px; }
-#offer .cta-or { margin-right: calc(-1 * var(--s-3)); font-size: var(--t-16); color: var(--ink-3); }
 /* the headline a size up: it is the page's biggest words */
 #offer-h { font-size: clamp(2.75rem, 1.6rem + 3vw, 4.25rem); }
 /* a month's two outcomes, side by side on a wide screen: one or the other */
@@ -134,7 +133,7 @@
     </nav>
     <div class="nav-end">
       <a class="nav-sign" href="/app">Sign in</a>
-      <a class="btn btn-nav" href="/start" data-cta="nav">See my numbers <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn-nav" href="/book" data-cta="nav">Book a demo <span class="arrow" aria-hidden="true">→</span></a>
       <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-sheet" aria-label="Menu"><span></span><span></span></button>
     </div>
   </div>
@@ -160,8 +159,8 @@
       <span class="label">The offer</span>
       <h1 id="offer-h">Orders taken. Accounts kept. <span class="then">$1,000 a month.</span></h1>
       <p class="offer-promise">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve made you $1,000.</p>
-      <div class="cta"><a class="btn btn-lg" href="/start" data-cta="offer">See my numbers <span class="arrow" aria-hidden="true">→</span></a><span class="cta-or">or</span><a class="btn-ghost" href="/book" data-cta="book">Book a Meet</a></div>
-      <p class="offer-next">Next: drop in your invoice export and see who's slipping. No charge.</p><!-- /build:offer-hero -->
+      <div class="cta"><a class="btn btn-lg" href="/book" data-cta="offer">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
+      <p class="offer-next">Next: pick a time for a 20-minute Google Meet with Hagen.</p><!-- /build:offer-hero -->
     </div>
     <div class="vhero-visual">
 <!-- build:offer-phone --><figure class="dm-phone home-phone"><div class="dm-phone-body"><div class="dm-phone-screen"><div class="or" inert><div class="or-head"><p class="or-biz">Henderson Supply</p><p class="or-for">ORDER FOR JOE&#39;S DINER</p></div><div class="or-main"><div class="or-repeat"><p class="or-tag">YOUR LAST ORDER · MON 30 NOV</p><ul class="or-lines"><li><span>Salsa, 1 gal, 4 ct</span><span class="or-q">3</span></li><li><span>Flour tortillas, 12 in, 120 ct</span><span class="or-q">2</span></li><li><span>Russet potatoes, 50 lb</span><span class="or-q">4</span></li></ul><button type="button" class="or-more" data-more>and 2 more</button><p class="or-total">$577.20</p><p class="or-when">Arrives Thursday 3 December</p><button type="button" class="or-go" data-repeat>Repeat last order</button></div><p class="or-suggest">Places like yours also order fryer oil. <span class="or-suggest-p">Fryer oil, 35 lb jug, $45.30.</span><button type="button" class="or-add" data-add="FRY35">Add</button></p><div class="or-usuals"><p class="or-tag">YOUR USUALS</p><ul class="or-list"><li class="or-usual" data-row="BEN10"><div class="or-u-name"><span>Black beans, #10 can, 6 ct</span><span class="or-u-price">$33.05</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="BEN10" aria-label="One fewer Black beans, #10 can, 6 ct" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="BEN10" aria-label="One more Black beans, #10 can, 6 ct">+</button></div></li><li class="or-usual" data-row="EGG15"><div class="or-u-name"><span>Eggs, 15 dozen</span><span class="or-u-price">$45.45</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="EGG15" aria-label="One fewer Eggs, 15 dozen" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="EGG15" aria-label="One more Eggs, 15 dozen">+</button></div></li><li class="or-usual" data-row="TOR12"><div class="or-u-name"><span>Flour tortillas, 12 in, 120 ct</span><span class="or-u-price">$39.95</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="TOR12" aria-label="One fewer Flour tortillas, 12 in, 120 ct" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="TOR12" aria-label="One more Flour tortillas, 12 in, 120 ct">+</button></div></li><li class="or-usual" data-row="POT50"><div class="or-u-name"><span>Russet potatoes, 50 lb</span><span class="or-u-price">$34.45</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="POT50" aria-label="One fewer Russet potatoes, 50 lb" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="POT50" aria-label="One more Russet potatoes, 50 lb">+</button></div></li><li class="or-usual" data-row="SAL04"><div class="or-u-name"><span>Salsa, 1 gal, 4 ct</span><span class="or-u-price">$52.35</span></div><div class="or-step"><button type="button" class="or-pm" data-step="-1" data-item="SAL04" aria-label="One fewer Salsa, 1 gal, 4 ct" disabled>−</button><span class="or-n" aria-live="polite">0</span><button type="button" class="or-pm" data-step="1" data-item="SAL04" aria-label="One more Salsa, 1 gal, 4 ct">+</button></div></li></ul></div><div class="or-book"><p class="or-tag">BOOKINGS</p><button type="button" class="or-bk-open" data-book-open>Book a time</button></div></div><div class="or-foot"><span class="or-seal"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle cx="36" cy="32" r="7.5" fill="currentColor"/></svg>Hubricon</span></div></div></div></div><figcaption><span class="label label-box">An invented example</span></figcaption></figure><!-- /build:offer-phone -->
@@ -205,8 +204,8 @@
 <!-- build:offer-close -->
 <div class="closecard" data-v-play>
   <span class="gtile gtile-line gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span>
-  <h2>See your numbers first.</h2>
-  <div class="cta"><a class="btn btn-lg" href="/start" data-cta="offer-close">See my numbers <span class="arrow" aria-hidden="true">→</span></a><a class="btn-ghost" href="/book">Book a Meet</a></div>
+  <h2>See what we&#39;d build around you.</h2>
+  <div class="cta"><a class="btn btn-lg" href="/book" data-cta="offer-close">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
   <p class="cta-note">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve made you $1,000.</p>
   <p class="cc-links"><a href="/terms#card-plan">The terms</a><span aria-hidden="true"> · </span><a href="/your-data">Your data</a><span aria-hidden="true"> · </span><a href="/verify">Check our work</a></p>
 </div><!-- /build:offer-close -->
@@ -215,7 +214,7 @@
 
 </main>
 
-<!-- build:home-dock --><a class="dock" href="/start" data-dock data-cta="dock" hidden><svg class="glyph" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor" stroke="none"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff" stroke="none"/></svg><span>See my numbers</span> <span class="arrow" aria-hidden="true">→</span></a><!-- /build:home-dock -->
+<!-- build:home-dock --><a class="dock" href="/book" data-dock data-cta="dock" hidden><svg class="glyph" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor" stroke="none"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff" stroke="none"/></svg><span>Book a demo</span> <span class="arrow" aria-hidden="true">→</span></a><!-- /build:home-dock -->
 
 <!-- build:foot -->
 <footer class="site-foot night">

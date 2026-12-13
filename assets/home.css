@@ -1,77 +1,25 @@
 /* ============================================================================
-   The home page (docs/build/SPEC.md section 14.1). Layout only. Every colour,
-   size, weight and timing is a token from /assets/hubricon.css, which the page
-   reads first: no private palette.
+   The home page (the founder, 2026-12-12 evening): Hubricon as the forward-
+   deployed engineer, one button ("Book a demo"), and white space that gets
+   straight to the point, on the pattern of acquisition.com's main page.
+   Layout only. Every colour, size, weight and timing is a token from
+   /assets/hubricon.css, which the page reads first: no private palette.
    ============================================================================ */
 
-/* The hero, as the best product pages lay it out: what it is, the promise and the two buttons on the left; the
-   thing itself on the right, Henderson Supply's ordering page (an invented example) on a customer's phone. */
-.home-head { display: grid; gap: var(--s-7); align-items: center; }
-@media (min-width: 960px) { .home-head { grid-template-columns: minmax(0, 1fr) 340px; column-gap: var(--s-8); } }
-/* the bands after the hero sit one even step apart */
-.home-morning, .home-after, .home-tree { padding-block: clamp(var(--s-8), 6vw, var(--s-9)); }
-/* the morning: the owner's first screen beside the lines it leaves; on a phone the screen comes first */
-.home-morning .vhead { margin-bottom: var(--s-7); }
-.hm-body { display: grid; gap: var(--s-6); }
-.hm-body .hm-day { margin: 0; max-width: none; }
-.hm-lines { display: grid; gap: var(--s-4); align-content: start; }
-.hm-lines .hm-foot { margin: 0; }
-@media (min-width: 960px) {
-  .hm-body { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: var(--s-8); align-items: start; }
-  .hm-body .hm-day li { padding: var(--s-5) 0; font-size: clamp(1.25rem, 0.9rem + 0.8vw, 1.5rem); }
-  .hm-body .hm-today { order: 2; }
-  .home-morning .hm-foot { justify-content: flex-start; text-align: left; }
-}
-.hm-today { display: grid; gap: var(--s-3); margin: 0; }
-.hm-screen { overflow: hidden; background: var(--paper); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius-l); box-shadow: var(--shadow-lift); }
-.hm-bar { display: flex; align-items: center; gap: 6px; margin: 0; padding: var(--s-2) var(--s-4); background: var(--paper-2); border-bottom: var(--line-hair) solid var(--rule); font: 500 var(--t-12) / 1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
-.hm-bar span:last-child { margin-left: var(--s-3); }
-.hm-dot { width: 9px; height: 9px; border-radius: 50%; border: var(--line-hair) solid var(--rule-2); }
-.hm-app { display: grid; gap: var(--s-3); padding: var(--s-5); }
-.hm-app .ow-greeting { font-size: var(--t-24); }
-.hm-app .ow-line { margin: 0; font-size: var(--t-16); color: var(--ink-2); }
-.hm-app .ow-waiting { margin: 0; padding: var(--s-4); }
-.hm-app .ow-move .ow-note { display: none; }
-/* the first move shows its note in the owner's name; the second, what it is and what it should bring */
-.hm-app .ow-move + .ow-move .ow-move-note { display: none; }
-.hm-app .ow-dreply { font-size: var(--t-14); }
-.hm-today figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font: var(--regular) var(--t-14) / 1.45 var(--font); color: var(--ink-3); }
-/* after you say yes: the three steps, then the button with the price beside it */
-.home-after .vhead { margin-bottom: var(--s-7); }
-.ha-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-3) var(--s-5); margin: var(--s-7) 0 0; }
-.ha-cta .cta-note { max-width: 46ch; font-size: var(--t-16); color: var(--ink-2); }
-.home-copy { min-width: 0; }
-.home-head h1 { margin: 0; font-size: clamp(2.5rem, 1.5rem + 3.2vw, 4.25rem); line-height: 1.03; letter-spacing: -0.022em; text-wrap: balance; }
-/* the promise reads as the term it is: in ink, beside a rule */
-.home-head .lede { margin: var(--s-5) 0 0; max-width: 34ch; padding-left: var(--s-4); border-left: 3px solid var(--ink);
-  font-size: var(--t-20); line-height: 1.45; color: var(--ink); }
-.home-cta { margin-top: var(--s-6); align-items: stretch; }
-/* the quieter button stands as tall as the main one */
-.home-cta .btn-ghost { min-height: 60px; padding: 0 var(--s-6); font-size: var(--t-18); }
-.home-what { margin: var(--s-4) 0 0; max-width: 48ch; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
-.home-what b { color: var(--ink); }
-.home-who { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-6) 0 0; font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
+/* The hero, centred with room on every side: the promise, the line under it, the one button, the terms, and who the
+   demo is with. Nothing beside it. */
+.home-hero { padding-block: clamp(var(--s-8), 10vw, 168px) clamp(var(--s-8), 8vw, 136px); }
+.home-head { display: grid; justify-items: center; text-align: center; }
+/* two lines on a laptop, "Your business isn't a template." over "So we don't hand you one." */
+.home-head h1 { margin: 0; font-size: clamp(2.5rem, 1.1rem + 4vw, 4.75rem); line-height: 1.04; letter-spacing: -0.026em; text-wrap: balance; }
+.home-head h1 .then { display: block; color: var(--ink-2); }
+.home-head .lede { margin: var(--s-6) 0 0; max-width: 42ch; font-size: clamp(var(--t-18), 1rem + 0.55vw, var(--t-24)); line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+.home-head .home-cta, .home-close .home-cta { justify-content: center; margin-top: var(--s-7); }
+.home-terms { margin: var(--s-4) 0 0; max-width: 46ch; font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); }
+.home-who { display: flex; align-items: center; justify-content: center; gap: var(--s-3); margin: var(--s-7) 0 0; font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); text-align: left; }
 .home-who b { color: var(--ink); }
-.home-who a { color: var(--ink-2); text-underline-offset: 3px; }
 .home-face { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--paper);
-  font: var(--display-weight) var(--t-16) / 1 var(--font-display); letter-spacing: 0.02em; }
-
-.home-phone { justify-self: center; gap: var(--s-3); }
-.home-phone .dm-phone-body { width: 340px; }
-.home-phone .or-foot { display: none; }
-.home-phone .or-tag { letter-spacing: 0.06em; }
-.home-phone .or-when { font-size: var(--t-16); }
-/* the top of the page, whole: the last order, its total, Repeat last order and the one suggestion; the screen ends there */
-.home-phone .dm-phone-screen { height: auto; }
-.home-phone .or-usuals, .home-phone .or-book { display: none; }
-/* after the tree, the button that draws their own */
-.ht-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); margin: var(--s-6) 0 0; font-size: var(--t-16); color: var(--ink-2); }
-/* the band's price line reads in full on the blue */
-.fb-close .cta-note { font-size: var(--t-16); color: var(--paper); }
-/* the sample tree carries Henderson's name and its accounts; the house motto at its foot is left off here */
-.ht-svg .tp-motto { display: none; }
-.home-phone figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-2); max-width: 320px;
-  font: var(--regular) var(--t-14) / 1.45 var(--font); color: var(--ink-3); }
+  font: 600 var(--t-14) / 1 var(--font); letter-spacing: 0.02em; }
 
 /* The demo's marker and its drawing of a template against a business built to fit, as assets/demo.css draws them
    (BRAND.md, 2026-12-12): kept here, not in /assets/hubricon.css, so /start's first screen stays inside its byte budget. */
@@ -83,15 +31,15 @@
 .dm-cover-svg .is-biz { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
 .dm-cover-svg .is-fit { fill: color-mix(in srgb, var(--mark) 70%, transparent); stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 4; }
 .dm-cover-svg .is-k { font: italic 400 15px var(--font-display); fill: var(--ink-2); text-anchor: middle; }
-/* Your business isn't a template (#fde): the demo's words and drawing. The template against the business built to
-   fit beside the four rows that set them apart; under them what an FDE does in three steps; then creative freedom on
-   the marker. Ink and the marker only: nothing here is money. */
-.home-fde, .home-math { padding-block: clamp(var(--s-8), 6vw, var(--s-9)); }
-.home-fde .vhead, .home-math .vhead { margin-bottom: var(--s-7); }
-.vhead h2 .then { display: block; color: var(--ink-2); }
-.home-fde .vhead h2 { max-width: 24ch; }
-.home-fde .vhead .lede { max-width: 44ch; font-size: var(--t-20); }
-.hf-body { display: grid; gap: var(--s-6); align-items: center; }
+
+/* The bands after the hero: one even step apart, a headline each, centred. Ink and the marker only: nothing is money. */
+.home-vs, .home-fde, .home-close { padding-block: clamp(var(--s-8), 8vw, 136px); }
+.home-vs .vhead, .home-fde .vhead { margin-bottom: var(--s-8); }
+.home-vs .vhead h2, .home-fde .vhead h2 { max-width: 22ch; text-wrap: balance; }
+.home-vs .vhead h2 .dm-mark, .home-fde .vhead h2 .dm-mark { font: inherit; }
+
+/* Template software against Hubricon: the drawing beside the four rows that set them apart. */
+.hf-body { display: grid; gap: var(--s-7); align-items: center; }
 @media (min-width: 960px) { .hf-body { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--s-8); } }
 .hf-fig { margin: 0; }
 .hf-vs { width: 100%; border-collapse: collapse; font-size: var(--t-16); line-height: 1.45; }
@@ -100,111 +48,21 @@
 .hf-vs td + td, .hf-vs th + th { color: var(--ink); }
 .hf-vs td + td { background: var(--paper-3); border-left: 2px solid var(--ink); font-weight: var(--strong); }
 .hf-vs th + th { border-left: 2px solid var(--ink); }
-.hf-what { display: grid; gap: var(--s-5); margin-top: var(--s-8); }
-.hf-k { margin: 0; font: 500 var(--t-12) / 1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
-.hf-steps { display: grid; gap: var(--s-5); list-style: none; margin: 0; padding: 0; }
-@media (min-width: 860px) { .hf-steps { grid-template-columns: repeat(3, 1fr); } }
+
+/* What a forward-deployed engineer does: three steps, then where the role comes from. */
+.hf-steps { display: grid; gap: var(--s-6); list-style: none; margin: 0 auto; padding: 0; max-width: 1040px; }
+@media (min-width: 860px) { .hf-steps { grid-template-columns: repeat(3, 1fr); column-gap: var(--s-7); } }
 .hf-steps li { display: flex; align-items: flex-start; gap: var(--s-3); }
 .hf-steps p { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
 .hf-steps b { display: block; margin-bottom: var(--s-1); font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: var(--ink); }
-.hf-n, .hx-n { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--mark); color: var(--ink);
+.hf-n { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--mark); color: var(--ink);
   font: 600 var(--t-14) / 1 var(--font); }
-.hf-end { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.hf-end { margin: var(--s-8) auto 0; max-width: 60ch; text-align: center; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
 .hf-end b { color: var(--ink); }
 .hf-src { display: block; margin-top: var(--s-1); font-size: var(--t-14); color: var(--ink-3); }
-.hf-free { margin: var(--s-8) auto 0; max-width: 34ch; text-align: center; text-wrap: balance;
-  font: var(--display-weight) clamp(1.5rem, 1rem + 1.4vw, 2.25rem) / 1.25 var(--font-display); color: var(--ink); }
-.hf-free .dm-mark { font: inherit; }
 
-/* Our math, in plain sight (#math): one move on the sample, start to finish, as four stops on one sheet, the sum under
-   them, then the three ways a move is counted. */
-.hx-move { display: grid; gap: var(--s-4); margin: 0; padding: var(--s-6); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2);
-  border-radius: var(--radius-l); box-shadow: var(--shadow-lift); }
-.hx-steps { display: grid; gap: var(--s-5); list-style: none; margin: 0; padding: 0; counter-reset: hx; }
-@media (min-width: 960px) { .hx-steps { grid-template-columns: repeat(4, 1fr); column-gap: var(--s-6); }
-  .hx-steps li + li { padding-left: var(--s-6); border-left: var(--line-hair) solid var(--rule); } }
-.hx-steps p { margin: 0; }
-.hx-k { display: flex; align-items: center; gap: var(--s-2); font: 500 var(--t-12) / 1.2 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
-.hx-steps .hx-t { margin-top: var(--s-3); font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: var(--ink); }
-.hx-steps .hx-s { margin-top: var(--s-2); font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
-.hx-eq { margin: var(--s-2) 0 0; padding: var(--s-4) var(--s-5); border-top: var(--line-hair) solid var(--rule); font: 400 var(--t-16) / 1.5 var(--font-mono); color: var(--ink); }
-.hx-move figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font: var(--regular) var(--t-14) / 1.45 var(--font); color: var(--ink-3); }
-.hx-kinds { display: grid; gap: var(--s-4); margin-top: var(--s-8); }
-.hx-more { margin: var(--s-6) 0 0; text-align: center; font-size: var(--t-16); color: var(--ink-2); }
-.hx-more a { color: var(--ink); text-underline-offset: 3px; }
-
-/* The offer (#offer): every problem beside the piece built to end it, read across as one ledger; then how fast, your
-   part and whose risk, the last one lifted in ink; then one account's worth against the price, on the sample. */
-.home-offer { padding-block: clamp(var(--s-8), 6vw, var(--s-9)); }
-.home-offer .vhead { margin-bottom: var(--s-7); }
-.home-offer .vhead h2 { max-width: 24ch; }
-.ho-stack { background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius-l); box-shadow: var(--shadow-lift); overflow: hidden; }
-.ho-cols { display: none; margin: 0; }
-.ho-rows { list-style: none; margin: 0; padding: 0; }
-.ho-rows li { display: grid; gap: var(--s-2); padding: var(--s-5); }
-.ho-rows li + li { border-top: var(--line-hair) solid var(--rule); }
-.ho-rows p { margin: 0; }
-.ho-pain { font-size: var(--t-16); line-height: 1.5; color: var(--ink-3); }
-.ho-fix { display: flex; align-items: flex-start; gap: var(--s-3); font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
-.ho-fix b { color: var(--ink); }
-@media (min-width: 860px) {
-  .ho-cols { display: grid; grid-template-columns: 5fr 7fr; padding: var(--s-4) var(--s-5); background: var(--paper-2); border-bottom: var(--line-hair) solid var(--rule);
-    font: 500 var(--t-12) / 1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
-  .ho-cols span + span { padding-left: var(--s-6); }
-  .ho-rows li { grid-template-columns: 5fr 7fr; align-items: start; }
-  .ho-fix { padding-left: var(--s-6); border-left: 2px solid var(--ink); }
-}
-.ho-tiles { display: grid; gap: var(--s-4); margin-top: var(--s-6); }
-@media (min-width: 640px) { .ho-tiles { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1080px) { .ho-tiles { grid-template-columns: repeat(4, 1fr); } }
-.ho-name { margin: 0 auto; font: 500 var(--t-12) / 1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
-.ho-name::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--s-2); border-radius: 50%; background: var(--mark); vertical-align: 1px; }
-.ho-val { display: block; margin-top: var(--s-1); font-size: var(--t-14); color: var(--ink-3); }
-.ho-val .ow-money, .ho-worth .ow-money { color: var(--blue); }
-.ho-src { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0; padding: var(--s-3) var(--s-5); border-top: var(--line-hair) solid var(--rule);
-  font-size: var(--t-14); color: var(--ink-3); }
-.ho-tile { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
-.ho-tile p { margin: 0; }
-.ho-tile.is-lead { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.ho-tile.is-lead .hf-k, .ho-tile.is-lead .ho-l { color: color-mix(in srgb, var(--paper) 78%, transparent); }
-.ho-tile .ho-t { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: inherit; }
-.ho-l { font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
-.ho-worth { margin: var(--s-6) auto 0; max-width: 60ch; text-align: center;
-  font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
-
-@media (max-width: 640px) {
-  .home-head { gap: var(--s-6); }
-  .home-head .lede { font-size: var(--t-18); }
-  .home-cta { flex-direction: column; }
-  .home-cta .btn, .home-cta .btn-ghost { width: 100%; }
-  /* the mock is a picture: on a phone it is drawn smaller, so the page and its one suggestion fit a screen */
-  .home-phone .dm-phone-body { width: 320px; padding: 10px; border-radius: 42px; zoom: 0.8; }
-  .home-phone .dm-phone-screen { border-radius: 32px; }
-  /* the stops sit over the tree as four chips, and only the chosen one's line shows, so a tap changes what is on screen */
-  .ht { display: flex; flex-direction: column; }
-  .ht-stops { order: -1; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
-  .ht-stops li { display: contents; }
-  .ht-stop { justify-self: stretch; justify-content: center; }
-  .ht-stops p { display: none; grid-column: 1 / -1; order: 1; margin-top: var(--s-1); }
-  .ht-stops li:has([aria-pressed="true"]) p { display: block; }
-  .ht-cta .btn, .ha-cta .btn { width: 100%; }
-  .ha-cta { justify-content: flex-start; }
-  /* on a phone a section's lines read from the left edge, like the lines under them */
-  .home-morning .vhead, .home-after .vhead, .home-tree .vhead, .home-fde .vhead, .home-math .vhead { text-align: left; }
-  .home-fde .vhead h2, .home-math .vhead h2, .home-fde .vhead .lede, .home-math .vhead .lede { margin-left: 0; }
-  .hf-free { text-align: left; margin-left: 0; }
-  .hf-vs td { padding: var(--s-3); font-size: var(--t-14); }
-  .hx-move { padding: var(--s-5); }
-  .hx-eq { padding: var(--s-4) 0 0; font-size: var(--t-14); }
-  .hx-more { text-align: left; }
-  .home-offer .vhead { text-align: left; }
-  .home-offer .vhead h2, .home-offer .vhead .lede { margin-left: 0; }
-  .ho-worth { text-align: left; margin-left: 0; }
-  .home-morning .vhead h2, .home-after .vhead h2, .home-tree .vhead h2, .home-morning .vhead .lede, .home-after .vhead .lede, .home-tree .vhead .lede { margin-left: 0; }
-  .hm-foot { justify-content: flex-start; text-align: left; }
-  .hm-app { padding: var(--s-4); }
-  /* a picture of a screen: drawn a little smaller on a phone, as the hero's phone is */
-  .hm-screen { zoom: 0.85; }
-  /* the bar is solid on a phone, so nothing under it shows through */
-  .nav::before { background: var(--paper); }
-}
+/* The close: creative freedom, in so many words, then the button again with the price under it. */
+.home-close .wrap { display: grid; justify-items: center; text-align: center; }
+.hc-free { margin: 0; max-width: 30ch; text-wrap: balance; font: var(--display-weight) clamp(1.625rem, 1rem + 1.8vw, 2.625rem) / 1.22 var(--font-display); color: var(--ink); }
+.hc-free .dm-mark { font: inherit; }
+.home-close .cta-note { margin: var(--s-4) 0 0; max-width: 52ch; }

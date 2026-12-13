@@ -74,6 +74,26 @@ Other companies don't build themselves around you. We are the FDE." The demo (`d
 opens on "Your business isn't a template", says what an FDE is on one page, sets template software against Hubricon,
 and says "creative freedom" in so many words.
 
+## Amended by the founder, 2026-12-12 (evening)
+
+Hagen, of the home page: "The offer now is we are the FDE. We still have everything else, all the mathematics and stuff,
+but that's just going to be background information ... Your business isn't a template, so we don't hand you one. Hubricon
+is your forward deployed engineer. We mold ourselves to how you run, and you get the creative freedom to build what your
+current systems leave out. And then that's what it should be." And: "Get rid of we build the system that takes your orders
+and keeps your accounts. We are no longer doing that. Everyone from what I found, takes their orders on their website."
+"Get rid of see my numbers. It should literally only be book a demo ... Get rid of the phone." "It needs to be like
+acquisition.com. Their main lander is just white space gets straight to the meat and bones."
+
+- The home page is four bands: the promise (his words, centred, one "Book a demo →" button, the terms, who the demo is
+  with), template software against Hubricon, what an FDE does, and creative freedom with the button again. Off the page:
+  the order-taking headline, "See my numbers", "Book a Meet", the phone, the morning, the math, the offer stack, the steps
+  after yes, the sample tree and the blue band. `scripts/build-pages.test.mjs` holds it, its own words capped at 320.
+- The one button on every page is "Book a demo →" to `/book` (`scripts/site-blocks.mjs` CALL). `/start` stays a page;
+  no site button leads there.
+- Still to redo for the FDE offer: `/offer` ("Orders taken. Accounts kept.") and `/how-it-works` ("Your invoices in.
+  Your ordering system out.") lead with ordering, and the FDE itself is still to be designed ("We still have to design
+  the FDE").
+
 ## Non-negotiables
 
 - **Nothing untrue on a client surface.** No result, testimonial, client count, logo or
