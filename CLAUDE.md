@@ -88,6 +88,9 @@ acquisition.com. Their main lander is just white space gets straight to the meat
   with), template software against Hubricon, what an FDE does, and creative freedom with the button again. Off the page:
   the order-taking headline, "See my numbers", "Book a Meet", the phone, the morning, the math, the offer stack, the steps
   after yes, the sample tree and the blue band. `scripts/build-pages.test.mjs` holds it, its own words capped at 320.
+- Under the hero, Hagen's pick for the white space (same evening): "Already on Cin7, Shopify, HubSpot or Choco? Keep
+  them. We build what they leave out." He first asked for "Trusted by users of Cin7, Shopify, HubSpot and Choco"; no
+  business uses Hubricon yet, so that stays off until real clients agree to be named.
 - The one button on every page is "Book a demo →" to `/book` (`scripts/site-blocks.mjs` CALL). `/start` stays a page;
   no site button leads there.
 - Still to redo for the FDE offer: `/offer` ("Orders taken. Accounts kept.") and `/how-it-works` ("Your invoices in.

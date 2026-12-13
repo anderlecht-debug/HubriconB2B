@@ -216,6 +216,9 @@ export const HOME = {
   fdeMark: "your business",
   free: "Whatever your current systems leave out, you choose what gets built. Name the gap in your own words, and Hubris builds it on your invoices.",
   who: "Your demo is with him.",
+  // the founder's pick of 2026-12-12 for the white space under the hero, in place of "Trusted by users of Cin7, Shopify,
+  // HubSpot and Choco" (untrue: no business uses Hubricon yet). A sentence about how Hubricon works, never a logo strip.
+  keep: { tools: "Cin7, Shopify, HubSpot or Choco", line: "Keep them. We build what they leave out." },
 };
 /** The headline as text (the page's title) and as HTML: plain ink, since it names no money. */
 export const pitchText = () => `${HOME.head} ${HOME.then}`;
@@ -315,6 +318,7 @@ export function homeBlocks() {
   <div class="cta home-cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="hero">${esc(CALL.label)} ${arrow}</a></div>
   <p class="home-terms">${esc(promise(offer))}</p>
   <p class="home-who"><span class="home-face" aria-hidden="true">HS</span><span><b>Hagen Simmons</b>, founder · Dallas, Texas. ${esc(HOME.who)}</span></p>
+  <p class="home-keep">Already on <b>${esc(HOME.keep.tools)}</b>? ${esc(HOME.keep.line)}</p>
 </div>`,
       "home-versus": homeVersus(),
       "home-fde": homeFde(),
