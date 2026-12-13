@@ -28,6 +28,10 @@
     {
       "source": "/mcp/:key",
       "destination": "/api/mcp?k=:key"
+    },
+    {
+      "source": "/order/:slug",
+      "destination": "/order-sample"
     }
   ],
   "redirects": [
