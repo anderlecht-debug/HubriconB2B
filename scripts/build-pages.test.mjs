@@ -112,7 +112,7 @@ test("the home page, the founder's call of 2026-12-12: the FDE promise, one butt
   assert.doesNotMatch(html, /<figure class="reel"|id="saved"/, "the reel and the card-saved band are retired (archive/index-2026-12-04.html)");
   // the pages behind the tabs keep the sections the short first page moved there
   const how = read("how-it-works.html"), cs = read("case-study.html");
-  for (const id of ["steps", "record", "who", "faq"]) assert.ok(section(how, id), `/how-it-works has #${id}`);
+  for (const id of ["steps", "never", "record", "faq"]) assert.ok(section(how, id), `/how-it-works has #${id}`);
   assert.match(how, /"@type": "FAQPage"/, "the questions carry their structured data where they are");
   for (const id of ["customers", "slipping", "demand", "method", "problem", "staircase", "case-study"]) assert.ok(section(cs, id), `/case-study has #${id}`);
 });
@@ -444,69 +444,115 @@ test("the offer promises the moves we find and the ones you send, never every de
   for (const page of ["offer.html", "index.html", "start.html", "how-it-works.html", "manifesto.html"]) {
     assert.doesNotMatch(read(page), /every price change|every money decision|referee for every|Every move called/i, `${page} promises no more than is called`);
   }
-  // since 2026-12-09 the stack is what Hubris builds, by the demo's own titles (lib/demo.js BUILT), each in one line
-  const { OFFER_STACK } = await import("./pages-v2.mjs");
-  const { BUILT } = await import("../lib/demo.js");
-  const stack = (read("offer.html").match(/<!-- build:offer-stack -->([\s\S]*?)<!-- \/build:offer-stack -->/) || [, ""])[1];
-  assert.deepEqual([...stack.matchAll(/<b>([^<]+)<\/b><span>([^<]+)<\/span>/g)].map(([, t, l]) => [t, l]), BUILT.map((x) => [x.title, OFFER_STACK[x.key].line]));
-  assert.doesNotMatch(stack, /class="flag|Status|\$\d/, "no status and no figure: everything listed is what it builds");
+  // since 2026-12-12 (evening) /offer lists what the owner gets from their FDE, four lines and nothing about ordering
+  // (Hagen: "Get rid of the whole ordering thing"); the demo's stack of five (lib/demo.js BUILT) is the demo's alone
+  const { OFFER } = await import("./pages-v2.mjs");
+  const gets = section(read("offer.html"), "included");
+  assert.deepEqual([...gets.matchAll(/<p><b>([^<]+)<\/b> ([^<]+)<\/p>/g)].map(([, t, l]) => [t, l.replace(/&#39;/g, "'")]), OFFER.gets);
+  assert.doesNotMatch(gets, /class="flag|Status|\$\d/, "no status and no figure: everything listed is what it does");
 });
 
-test("/how-it-works tells a distributor's story: invoices in, an ordering system out, Henderson's moves written down and labelled, and only the grades its moves carry", async () => {
-  // Rebuilt on 2026-12-09 for a wholesale distributor (SPEC 0.6 to 0.8); the referee's page is archive/how-it-works-2026-12-09.html.
-  const { HOW, GRADES } = await import("./pages-v2.mjs");
+// Hagen, 2026-12-12 (evening): "Get rid of we build the system that takes your orders and keeps your accounts. We are no
+// longer doing that." and "Get rid of the whole ordering thing. That's not what they're paying for." Neither tab page
+// sells an ordering page, a reorder, an order typed up or a phone showing one.
+const ORDERING = /\border(?:s|ing|ed)?\b|\breorder|two taps|standing order|types? up|typed up|ordering page/i;
+test("the pages behind the tabs sell no ordering: no ordering page, no reorder, no phone (the founder, 2026-12-12)", () => {
+  for (const file of ["offer.html", "how-it-works.html"]) {
+    const h = read(file);
+    const seen = plain(mainOf(h));
+    assert.doesNotMatch(seen, ORDERING, `${file}: "${(seen.match(ORDERING) || [])[0]}"`);
+    assert.doesNotMatch(h, /dm-phone|home-phone|class="or"|Orders taken|ordering system|Your ordering page/, `${file}: no phone and no ordering page`);
+    const head = h.slice(0, h.indexOf("<body"));
+    assert.doesNotMatch(head.replace(/<style>[\s\S]*?<\/style>/, ""), /ordering|reorder/i, `${file}: the description sells no ordering either`);
+  }
+});
+
+test("/how-it-works, the FDE from the demo on: three steps, what it never does, what makes a month's $1,000 on Henderson's moves, the questions", async () => {
+  // Rebuilt on 2026-12-12 (evening) for the FDE offer (CLAUDE.md, "Amended by the founder, 2026-12-12 (evening)"); the
+  // distributor's page of 2026-12-09 (invoices in, an ordering system out, the phone) is in git history.
+  const { HOW, HOW_STEPS, HOW_NEVER } = await import("./pages-v2.mjs");
+  const { STOP_WINDOW_HOURS, MEASURE_AFTER_DAYS } = await import("../lib/agent.js");
   const how = read("how-it-works.html"), o = json("data/offer.json"), demo = json("assets/demo-henderson.json");
   const usd = (x) => `$${x.toLocaleString("en-US")}`;
+  // the hero, centred on the home page's white space: the headline, what happens in a sentence, the one button, the terms
   const hero = section(how, "top");
-  assert.ok(hero.includes(`<h1 id="hw-h">${HOW.head} <span class="then">${HOW.then}</span></h1>`), "the outcome is the headline");
+  assert.match(hero, /^<section class="home-hero" id="top"/);
+  assert.ok(hero.includes(`<h1 id="hw-h">${HOW.head}</h1>`), "the headline");
   assert.ok(hero.includes(`Your first ${usd(o.monthly_fee_usd)} starts it. After that, you only pay in a month we&#39;ve made you ${usd(o.proven_to_charge_usd)}.`), "the promise, data/offer.json's");
   assert.match(hero, /href="\/book"[^>]*data-cta="how-hero">Book a demo /, "the one way forward, Hubricon's own booking page");
-  assert.doesNotMatch(hero, /Book a Meet|cta-or/);
-  assert.match(hero, /<figure class="dm-phone home-phone">[\s\S]*<span class="label label-box">An invented example<\/span>/, "the ordering page on a phone, labelled");
-  // the Record: Henderson's own moves, as Today shows them, labelled, and none says what it made
+  assert.equal((hero.match(/<a\b/g) || []).length, 1, "the hero's one link is the button");
+  assert.doesNotMatch(hero, /Book a Meet|cta-or|<figure/);
+  // three steps from the demo on: the demo with Hagen, their own AI connected, ask and keep what fits; then the month
+  const steps = plain(section(how, "steps"));
+  assert.equal(HOW_STEPS.length, 3);
+  for (const [t, w] of HOW_STEPS) assert.ok(steps.includes(`${t} ${w}`), t);
+  assert.match(steps, /Claude, ChatGPT, Gemini or another AI app you use/, "their own AI, by name");
+  assert.ok(steps.includes(`After your first ${usd(o.monthly_fee_usd)}, a month is paid only once it has made you ${usd(o.proven_to_charge_usd)}, on your own numbers.`), "a month is paid only once it has made them the amount");
+  // what it never does, each as the terms say it; the stop window is the agent's own
+  const never = plain(section(how, "never"));
+  for (const [t, w] of HOW_NEVER()) assert.ok(never.includes(`${t} ${w}`), t);
+  assert.equal(STOP_WINDOW_HOURS, 24, "\"a day\" is the agent's stop window");
+  assert.match(never, /Change your books\. It has no sign-in to your bank or your accounting software\./);
+  assert.match(read("terms.html"), /Hubricon has no sign-in to your bank, your invoicing software or any other account of yours/, "the terms say it too");
+  assert.match(read("terms.html"), /Anything your AI app\s+sends Hubricon is a proposal for the founder to read/, "and that what an owner's AI sends is a proposal");
+  // what makes a month's amount: Henderson's own moves, as Today shows them, labelled, none about an order, none says what it made
   const rec = section(how, "record");
-  const moves = [...rec.matchAll(/<p class="hr-move">([^<]+)<\/p><p class="hr-exp">Hubris expects <b class="money">([^<]+)<\/b>/g)].map(([, m, r]) => [m, r]);
-  assert.ok(moves.length >= 3, "three moves or more");
+  const moves = [...rec.matchAll(/<p class="hr-move">([^<]+)<\/p><p class="hr-exp">Hubris expects <b class="money">([^<]+)<\/b> from it in its (\d+) days\./g)].map(([, m, r, d]) => [m, r, Number(d)]);
+  assert.equal(moves.length, 3, "three moves");
   const said = (s) => s.replace(/&#39;/g, "'").replace(/&amp;/g, "&");
-  for (const [m, r] of moves) assert.ok(demo.calls.coming.some((c) => c.move === said(m) && c.range === said(r)), `${m}: Henderson's own move and range`);
-  // the grades shown are the ones Hubris's finds are sealed with, by the Scorecard's names
-  const used = new Set(["lib/attack.js", "lib/defense.js", "lib/firstrun.js"].flatMap((f) => [...read(f).matchAll(/\bgrade: "([a-z_]+)"/g)].map(([, g]) => g)));
-  assert.deepEqual(GRADES.map((g) => g.key).sort(), [...used].sort(), "the page names every grade a distributor's move carries, and no other");
-  const grades = section(how, "grades");
-  for (const g of GRADES) assert.ok(grades.includes(`<span>${g.k}</span>`), g.k);
-  // the referee's page is gone from here: no layer stack, no A/C shop, no terminal, no sealed or graded jargon
+  for (const [m, r, d] of moves) {
+    assert.ok(demo.calls.coming.some((c) => c.move === said(m) && c.range === said(r)), `${m}: Henderson's own move and range`);
+    assert.equal(d, MEASURE_AFTER_DAYS);
+  }
+  assert.match(rec, /<span class="label label-box">An invented example<\/span>/);
+  assert.match(rec, /href="\/terms#card-counts"/, "what counts toward a month, where the terms say it");
+  // no layer stack, no A/C shop, no terminal, no sealed or graded jargon
   assert.doesNotMatch(how, /class="iso"|class="terminal|verify-record|Tune-up|A\/C|Shopify|Amazon|See which one|Called before|\bsealed\b|\bgraded\b|\bjobs?\b/i);
-  // every figure in the questions is data/offer.json's
+  // every figure in the questions is data/offer.json's, and each question about data links where it is written
   const faq = section(how, "faq");
   assert.ok(faq.includes(`${usd(o.monthly_fee_usd)} when you sign`) && faq.includes(`proven ${usd(o.proven_to_charge_usd)} on your own numbers`));
   assert.match(faq, /href="\/your-data"/, "where data access is asked, it links where it is written");
+  assert.match(faq, /href="\/privacy#llm"/, "what is kept when their AI asks, where the privacy policy says it");
+  assert.match(read("privacy.html"), /<h3 id="llm">/);
+  assert.deepEqual([...faq.matchAll(/data-q="([^"]+)"/g)].map(([, k]) => k), ["software", "ai", "build", "no-ai", "cost", "cancel"]);
   assert.doesNotMatch(how, /\(\d{3}\)|\d{3}[-.]\d{3}[-.]\d{4}/, "no phone number");
+  // the close: the button again and the promise under it, on the paper
+  const close = section(how, "book");
+  assert.match(close, /^<section class="vsec home-close" id="book"/);
+  assert.ok(close.includes(`<p class="cta-note">${`Your first ${usd(o.monthly_fee_usd)} starts it. After that, you only pay in a month we&#39;ve made you ${usd(o.proven_to_charge_usd)}.`}</p>`));
 });
 
-test("/offer, the offer as it stands: under 180 words of its own, the five things beside the price, the month-by-month price on the blue", async () => {
+test("/offer, the FDE offer: under 180 words of its own, what you get in four lines, the month-by-month price on the blue", async () => {
   // The founder, 2026-11-30: "There's still so many words that people don't want to read." Counted the way the home
-  // page's are (homeWords: <main> on load, less what is drawn for the eye alone). Rebuilt on 2026-12-09 for the offer
-  // of SPEC 0.6 and 0.7: the outcome and the price beside the five things built, what the button does under it, the
-  // money back on the one blue band (its first stop says your part), three trust tiles that each answer in one line,
-  // and the close.
+  // page's are (homeWords: <main> on load, less what is drawn for the eye alone). Rebuilt on 2026-12-12 (evening) for the
+  // FDE offer, on the home page's white space: the promise and the price, the one button and what it does, what the owner
+  // gets, the month-by-month price on the one blue band, and the close with where each promise is written.
   const offer = read("offer.html");
   const words = homeWords(offer);
   assert.ok(words <= 180, `/offer's own words: ${words}, capped at 180`);
-  assert.doesNotMatch(offer, /<p class="lede">/, "no lede: each band is its headline and its piece");
-  assert.ok(!section(offer, "grades"), "the kinds of grade live on /how-it-works");
-  assert.ok(section(read("how-it-works.html"), "grades") || read("how-it-works.html").includes("<!-- build:how-grades -->"), "and /how-it-works has them");
-  // the hero: the outcome, the price and the promise, every figure data/offer.json's, and the one way forward
+  assert.ok(!section(offer, "grades"), "the kinds of grade live in the terms");
+  // the hero: the founder's words, the price and the promise, every figure data/offer.json's, and the one way forward
+  const { OFFER, OFFER_NEXT } = await import("./pages-v2.mjs");
   const o = json("data/offer.json"), usd = (x) => `$${x.toLocaleString("en-US")}`;
   const hero = section(offer, "offer");
-  assert.match(hero, new RegExp(`<h1 id="offer-h">Orders taken\\. Accounts kept\\. <span class="then">\\${usd(o.monthly_fee_usd)} a month\\.</span></h1>`));
+  assert.match(hero, /^<section class="home-hero" id="offer"/);
+  assert.equal(OFFER.head, "Hubricon is your forward-deployed engineer.", "the founder's words (2026-12-12, evening)");
+  const h1 = (hero.match(/<h1 id="offer-h">([\s\S]*?)<\/h1>/) || [, ""])[1];
+  assert.equal(plain(h1), `${OFFER.head} ${usd(o.monthly_fee_usd)} a month.`, "the founder's words, then the price");
+  assert.match(h1, /<span class="then">\$[\d,]+ a month\.<\/span>$/);
   assert.ok(hero.includes(`<p class="offer-promise">Your first ${usd(o.monthly_fee_usd)} starts it. After that, you only pay in a month we&#39;ve made you ${usd(o.proven_to_charge_usd)}.</p>`));
   assert.match(hero, /href="\/book" data-cta="offer">Book a demo /);
-  assert.doesNotMatch(hero, /Book a Meet|cta-or/);
+  assert.equal((hero.match(/<a\b/g) || []).length, 1, "the hero's one link is the button");
+  assert.doesNotMatch(hero, /Book a Meet|cta-or|<figure/);
   // what the main button does, said under it: a time for the Meet (/book)
-  const { OFFER_NEXT } = await import("./pages-v2.mjs");
   assert.ok(hero.includes(`<p class="offer-next">${OFFER_NEXT}</p>`));
-  assert.match(read("start.html"), /in this browser|in your browser/i, "/start says where the file is read");
-  // after today, as the terms say it (SPEC 0.10): today, each month's moves, and a month's two outcomes
+  // what you get: their invoices read, their own AI, what their systems leave out built from shared parts, shown first
+  const gets = plain(section(offer, "included"));
+  assert.equal(OFFER.gets.length, 4);
+  for (const [t, w] of OFFER.gets) assert.ok(gets.includes(`${t} ${w}`), t);
+  assert.match(gets, /Claude, ChatGPT, Gemini or another AI app you use/);
+  assert.match(gets, /from shared parts/, "built from parts every owner shares, never code for one (docs/build/FDE.md)");
+  // after today, as the terms say it (SPEC 0.11): today, each month's moves, and a month's two outcomes
   const back = section(offer, "back");
   assert.match(back, /^<section class="fullbleed" id="back">/, "the page's one blue band");
   assert.equal((offer.match(/class="fullbleed/g) || []).length, 1, "one blue band");
@@ -518,28 +564,22 @@ test("/offer, the offer as it stands: under 180 words of its own, the five thing
   ]);
   assert.match(back, new RegExp(`<h2>After today, you only pay in a month we&#39;ve made you \\${usd(o.proven_to_charge_usd)}\\.</h2>`));
   assert.doesNotMatch(offer, /back in full|comes back|money back|refund/i, "no refund is promised (the founder, 2026-12-12)");
-  // your part is the band's first stop since 2026-12-09 (the connector the stack's fifth line), so no band of steps
-  assert.ok(!section(offer, "part"), "your part is said in the band's first stop");
-  // the hero's picture is the ordering page Hubris builds, the home page's phone on Henderson's sample, labelled; its
-  // drawn screen is left out of the count above, its label is not
-  const { homePhone } = await import("./pages-v2.mjs");
-  assert.ok(hero.includes(homePhone(undefined, { caption: "" })), "the ordering page, as the home page draws it");
-  assert.match(hero, /<figcaption><span class="label label-box">An invented example<\/span><\/figcaption><\/figure>/);
-  assert.match(hero, /<div class="or" inert>/, "a picture: nothing on it answers a click");
-  // the close: the promise under its button, then the three places it is written down, each a link
+  assert.match(read("start.html"), /in this browser|in your browser/i, "/start says where the file is read");
+  // the close: the button again, then the three places its promises are written down, each a link
   const close = section(offer, "close");
-  assert.ok(close.includes(`<p class="cta-note">Your first ${usd(o.monthly_fee_usd)} starts it. After that, you only pay in a month we&#39;ve made you ${usd(o.proven_to_charge_usd)}.</p>`), "the promise beside the button");
+  assert.match(close, /^<section class="vsec home-close" id="close"/);
+  assert.match(close, /href="\/book" data-cta="offer-close">Book a demo /);
   assert.deepEqual([...close.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map(([, h, t]) => `${t} ${h}`), ["The terms /terms#card-plan", "Your data /your-data", "Check our work /verify"]);
-  assert.ok(!section(offer, "trust"), "no band of tiles: the three places are under the close's promise");
+  assert.ok(!section(offer, "trust"), "no band of tiles: the three places are under the close's button");
 });
 
 test("/offer states the price and the promise as data/offer.json says them, and nothing more; /apply redirects to /start", () => {
-  // Since 2026-12-12 (SPEC 0.10) the first $1,000 is charged at signing and starts it, and a month after it is paid
+  // Since 2026-12-12 (SPEC 0.11) the first $1,000 is charged at signing and starts it, and a month after it is paid
   // only once Hubris has made the client $1,000 in it. The page says that, from data/offer.json, and no older promise:
   // no money back, no guarantee layers, no free month, no start without a card.
   const offer = read("offer.html");
   assert.match(text(section(offer, "offer")), /\$1,000 a month/, "/offer states the price");
-  assert.match(section(offer, "close"), /<p class="cta-note">Your first \$[\d,]+ starts it\. After that, you only pay in a month we&#39;ve made you \$[\d,]+\.<\/p>/, "the close says the promise beside its button");
+  assert.match(section(offer, "offer"), /<p class="offer-promise">Your first \$[\d,]+ starts it\. After that, you only pay in a month we&#39;ve made you \$[\d,]+\.<\/p>/, "the hero says the promise above its button");
   assert.match(read("terms.html"), /cancel/i, "and the terms say how to leave");
   assert.doesNotMatch(offer, /<div class="layer"|proven or void|first month is free|free month|no card/i, "/offer promises nothing the terms don't say");
   assert.match(section(offer, "close"), /<p class="cc-links"><a href="\/terms#card-plan">The terms<\/a>/, "/offer says where every promise is written down");

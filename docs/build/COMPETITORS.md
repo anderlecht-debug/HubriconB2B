@@ -28,10 +28,14 @@ drops; supplier rebates and price rises; stock running low with the order to cop
 2. **Orders from photos, PDFs and voicemail audio, and a phone agent.** Every one of them reads photos and PDFs;
    Choco answers the phone [sourced: choco.com/us/orderagent]. Hubricon reads pasted text, by plain rules, with
    nothing leaving the app. Reading a photo or audio needs a model, so it is not a one-night build.
+   **Superseded 2026-12-12: ordering is out (Hagen).**
 3. **Shorts, damage and substitutions.** A trade guide tells distributors to look for them [sourced: retail-insider];
-   Cut+Dry has credit requests [sourced: cutanddry.com]. The ordering page has neither.
+   Cut+Dry has credit requests [sourced: cutanddry.com]. The ordering page has neither. **Superseded 2026-12-12: ordering
+   is out (Hagen).**
 4. **Several delivery addresses under one account.** A BlueCart reviewer asks for it; Cut+Dry has parent-child accounts.
+   **Superseded 2026-12-12: ordering is out (Hagen).**
 5. **Invoices paid online.** Pepper, Cut+Dry and BlueCart take payments. Hubricon doesn't move a buyer's money.
+   **Superseded 2026-12-12: ordering is out (Hagen).**
 
 ## Where Hubricon is ahead, for the calls
 

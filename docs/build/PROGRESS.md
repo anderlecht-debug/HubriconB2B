@@ -2,6 +2,42 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12 (night): ordering off /offer, /how-it-works and the terms (fde/ordering-out)
+
+Hagen: "Get rid of we build the system that takes your orders and keeps your accounts. We are no longer doing that."
+"Get rid of the whole ordering thing. That's not what they're paying for. If they want to build that, they can."
+
+- **/offer** (`offer.html`, `scripts/pages-v2.mjs` offerBlocks), on the home page's white space (`assets/home.css`): "Hubricon
+  is your forward-deployed engineer. $1,000 a month.", the promise from `data/offer.json`, the one "Book a demo →" and
+  what it does; what you get in four lines (it reads your invoices; you connect your own AI, Claude, ChatGPT, Gemini or
+  another; it builds what your systems leave out, from shared parts on your invoices; it shows you first); the
+  month-by-month price on the one blue band; the close with the button and The terms, Your data, Check our work. 178
+  words of its own (cap 180).
+- **/how-it-works** (howBlocks): "How Hubricon molds itself to your business."; three steps from the demo on (the demo
+  with Hagen; connect your own AI; ask, and keep what fits) and "a month is paid only once it has made you $1,000"; what
+  it never does (change your books; send in your name without showing you first; let your AI send or charge), each as
+  the terms say it; what makes a month's $1,000, on three of Henderson's invented moves, none about an order (so the
+  footer's "the Record on How it works is an invented example" stays true); six questions, the ordering ones gone.
+  "Never sends without a tap" is said as "without showing you first": a move inside the house rules goes out after its
+  day's stop window with no tap (`lib/agent.js`), the red team's finding in `docs/build/FDE.md`.
+- **Removed**: the ordering-page phone (`homePhone`), the five-piece stack (`OFFER_STACK`, `offerStack`), the grade cards
+  (`GRADES`, `gradeCards`), the step cards (`stepCards`) and the "For the owner who still answers the phone" band.
+- **The terms**: "Three kinds of dollars count" (a tool you no longer pay for, a leak fixed, an account won back); hours
+  saved on order entry is gone from that list and from "What you send us". Noted in `HAGEN.md`'s legal read.
+- **The engine**: `golive.py` loses `hours_saved` and `TYPED_NOTE`, so `proven_total` and `month_proof` count graded calls
+  and directives only and billing matches the terms; `test_golive.py` holds that orders count toward no month, and the
+  day-12 counterexample proves its month with landed calls instead of ordering-page hours.
+- **Docs**: SPEC 7.2 carries the dated note (and the "four kinds" line in 0.6 and 0.11 says three since today);
+  `FDE.md`'s hours-saved row, `DECISIONS.md`, and `COMPETITORS.md` gaps 2 to 5 are marked superseded.
+
+Verified: `npm test`, 1,306 pass, 3 skipped, 0 fail; the engine suite (`uv run pytest -q`), 1,712 passed, 1 skipped; both pages shot at 1440x900 from a
+local server and read top to bottom. Not run: the bench (no model changed). Still selling ordering, left alone on
+purpose: the demo (`lib/demo.js` BUILT's "Your ordering page", `lib/demo_page.js`, `lib/demo_script.js`), the call script
+(`lib/caller.js` THE DEAL, "We build the system that takes your orders and keeps your accounts.", and
+`docs/manual/CALLS.md`, `DEMO.md`, `MANUAL.md`), `/start`'s "Let's build your ordering pages." (`lib/start.js`), the owner
+app's Infrastructure card, which still counts hours saved as made and kept (`lib/owner_calls.js`), and the ordering-page
+paragraphs of the terms, `/privacy` and `/your-data` (held word for word together by `scripts/legal-pages.test.mjs`).
+
 ## 2026-12-12 (evening): the home page is the FDE, and the one button is Book a demo (home/fde-only)
 
 Hagen: "The offer now is we are the FDE ... Your business isn't a template, so we don't hand you one ... Get rid of see my
