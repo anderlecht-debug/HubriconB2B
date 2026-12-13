@@ -2,6 +2,40 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-13: the hindsight test, on the owner's own file and in the demo (fde/hindsight)
+
+Accepted from the offer architect and the red team: cut the owner's invoice file back 90 days, let the same rules name
+who was slipping or quiet that day, then show what happened after. docs/build/FDE.md, "The hindsight test", has the
+whole of it.
+
+- **`readings` takes `as_of`** ("YYYY-MM-DD" or "N days ago"): every reading as the files stood that day. `lib/model.js`
+  `cutAt` leaves out every line, bill, statement line and purchase order after the day, reads a later paid or received
+  date as not yet, and drops a later stock count; `tablesOf` applies it whenever asked for an earlier day (before, a paid
+  date after the day still showed). The readings also leave out calls issued after it.
+- **`readings` `which: ["hindsight"]`** (`lib/hindsight.js`): the summary first ("Of the 2 accounts the rules named on Sep
+  1, 2026 (1 slipping, 1 lapsed), 1 (50%) had not ordered again by Nov 30, 2026; of the 34 steady accounts, every one
+  ordered again."), each kind apart when both were named, at most 10 named accounts with what each did after and the
+  lines it rests on, then how many more. Counts, days and dates only. tools/list went from 12,134 to 12,349 bytes (cap
+  12,500).
+- **The demo**: "Show hindsight on the sample file" in the presenter puts it on the shared window beside the slides; the
+  next arrow key takes it off; the 13 slides are unchanged. Labelled "Hindsight on the sample file · An invented example".
+- **Labels**: "Hindsight on your own file" in the connector. The brief's "not a result" is not used: HUBRICON.md's
+  2026-11-29 rule and `scripts/lib/says-what-it-is.mjs` ban it on client surfaces; the limit is said as what the view rests
+  on ("It measures no win-back, and no dollar is credited or promised.").
+- **On the store study's public data** (Modeled from public data · Not a client · Not a result;
+  `scripts/hindsight-store-study.mjs` on the cached Online Retail II CSV, never committed): at the engine's own cut (Jun 7,
+  2011, 185 days), the same 2,444 regulars; the JavaScript rules named 682, of whom 266 (39%) had not ordered again by
+  Dec 9, 2011, against 394 of 1,762 steady (22%). The engine named 498: 274 (55%) against 386 of 1,946 (20%). By kind, the
+  rules' lapsed: 251 of 467 (54%); slipping: 15 of 215 (7%) [measured, on public data]. The lapsed rule reads lapsing
+  about as the engine does; the slipping rule does not on this store. Not changed: a model question for Hagen.
+
+Verified: `npm test`, 1,106 tests, 1,102 pass, 4 skipped, 0 fail, on Node 22.14 (7 tests new: `lib/hindsight.test.mjs`
+5, the readings and the demo 1 each, plus checks added to the server's schema test and the connector's honesty test).
+`tools/agent_check.py --client` passes on the hindsight answer's first line. No model changed (the rules, the forecast and
+the measurement are untouched), so the bench was not run. Not done: hindsight on a booked prospect's own file in the
+demo (the demo keeps their totals and finds, never rows); an `as_of` on `query` (the model takes the day; the connector's
+query block does not offer it, to keep tools/list small).
+
 ## 2026-12-13: the connector costs an owner's AI a third of the tokens (fde/lean-answers)
 
 Hagen, 2026-12-12: "We need to save compute. Especially for clients." In the live test that day, Claude (as an owner's
