@@ -1,11 +1,11 @@
 {
   "file": "learn/files/hubricon-slow-payer.xlsx",
-  "file_sha256": "594e9529fe91e410264682d7e480b18fcfa78088821ab5fcf337156007d82bd6",
+  "file_sha256": "720f51516f7a08cfaaf7d68b6de0c0b0a10f406d6964772a818697c99d85eea0",
   "generator_sha256": "92593b0a2bd320c00645bbceb91d5691a9483518ca2016e4301371eec7d75ec5",
   "data_sha256": "947ad5cc8c763fd88c6a3ff2c46660b9c80e3dab3a2593a73b94b39513bc680c",
   "fixtures_sha256": {
     "invoices": "9337acfc3fd78300e314522411f51aa15f8c0cb58b81bbd025f2216a5e963422",
-    "setup": "2d3465d0a340d5381f8186935f5428c1c86d5cc2d09fa2a272be2053865d75e9"
+    "setup": "206797bdc1c271b63d1ae4a13ab5c12d6f6efb0bc875c489bc61ccdc80cd3b5d"
   },
   "rules": {
     "invoices": 6,

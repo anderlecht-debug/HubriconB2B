@@ -45,8 +45,8 @@ business is losing, says in advance what fixing each thing should earn, acts ins
 owner sets, and then grades itself where the owner can see the grade.
 
 **The pitch, word for word:** "We build the system that takes your orders and keeps your
-accounts. Your first $1,000 starts it, and after that you only pay in a month we've made you
-$1,000."
+accounts. Your first $1,000 starts it, and after that you only pay in a month we've brought you
+$1,000 in sales or savings."
 
 **What the client gets,** in three parts:
 
@@ -196,11 +196,12 @@ is charged until their proof reaches $1,000, then $1,000 a month from that day.
 You promise the **method**: every move is called before it is made, measured afterwards on
 their own files, and the misses are kept. You do **not** promise a result. You do promise,
 as a term (your decision of 12 Dec 2026), that after the first $1,000 they only pay in a month
-Hubris has made them $1,000: each month's moves are graded on their own numbers, a month that
+Hubris has brought them $1,000 in sales or savings: each month's moves are graded on their own numbers, a month that
 proves $1,000 is charged $1,000 that day, and a month that doesn't, by day 75 after it began at the
 latest, is not charged, and they get an email saying so either way. They never have to ask. There
-is no refund of the first $1,000. Say "you only pay in a month we've made you $1,000", never a
-"guarantee", "risk-free" or "money back".
+is no refund of the first $1,000. Say "you only pay in a month we've brought you $1,000 in sales or savings", never a
+"guarantee", "risk-free" or "money back". Never "made you $1,000" or "profit" either: the Record counts sales won back
+or added and savings found, not profit after costs (your decision of 13 Dec 2026, CLAUDE.md).
 
 The line you leave them with: "Leave any time, and take everything with you."
 
@@ -639,7 +640,7 @@ Log it and dial the next.]
 **Step 8. The deal.**
 
 > "We build the system that takes your orders and keeps your accounts. Your first $1,000 starts
-> it, and after that you only pay in a month we've made you $1,000."
+> it, and after that you only pay in a month we've brought you $1,000 in sales or savings."
 
 **Step 9. The ask.** You are selling 20 minutes, not Hubricon.
 
@@ -703,9 +704,9 @@ first: not interested, send me an email, we already have something, I'm busy.
 | **Our app already reads our texts and emails.** | "Then keep it doing that. Does it also tell you who's ordering less, who stopped buying one of their usual items, whose prices are a year old, and who's paying late? That's what Hubris reads from the invoices you already have." |
 | **We already have software.** | "Good, I'd be surprised if you didn't. Mind if I ask one thing about it? How does it do at spotting an account that's ordering less?" [Then:] "We sit underneath what you've got. Nothing to switch on day one. Would you be against a look, just so you know it's out there?" |
 | **I'm busy.** / **Call me later.** | "I figured you would be. Is later today better, or tomorrow morning?" [Pin an exact time. Log outcome 5 with the time.] |
-| **How much is it?** | "$1,000 to start, and after that you only pay in a month we've made you $1,000, on your own invoices. Whether it's worth it depends on what's in your numbers, which is what the 20 minutes is for." |
+| **How much is it?** | "$1,000 to start, and after that you only pay in a month we've brought you $1,000 in sales or savings, on your own invoices. Whether it's worth it depends on what's in your numbers, which is what the 20 minutes is for." |
 | **We're doing fine.** | "Good to hear. The question is whether a few accounts are quietly slipping underneath that. Would it hurt to know?" |
-| **Who else are you working with?** | "We're new with distributors. That's exactly why, after your first $1,000, you only pay in a month we've made you $1,000. If we don't make you money, we don't get paid." |
+| **Who else are you working with?** | "We're new with distributors. That's exactly why, after your first $1,000, you only pay in a month we've brought you $1,000 in sales or savings. If a month doesn't bring you that, we don't get paid for it." |
 | **How'd you get my number?** | "Your business listing. I'm calling distributors around {city}." [Then back to the problem.] |
 | **Is this a sales call?** | "It is. Do you want to hang up, or give me 30 seconds?" |
 | **I don't share our data.** | "I get that. It's read-only and walled off, and you see exactly what we see. Or I can send you a sample run on a made-up distributor right now." |
@@ -861,7 +862,7 @@ three or four times, and a no in that moment means there is something still to l
 | They say | You say |
 |---|---|
 | **I need to think about it.** | "Of course. What do you need to think about? I can probably help you get the answer right now." |
-| **It's too expensive.** | "After the first $1,000, you only pay in a month we've made you $1,000. So what would fixing this be worth to you each month?" [Use the number they gave at step 5 of the call.] |
+| **It's too expensive.** | "After the first $1,000, you only pay in a month we've brought you $1,000 in sales or savings. So what would fixing this be worth to you each month?" [Use the number they gave at step 5 of the call.] |
 | **Send me a proposal.** | "The terms are one page and they're the same for everyone. I'll put the link in the chat now. What on it would you want changed?" |
 | **I need to talk to my partner.** | "That makes sense. Could I join that conversation with the two of you? Is tomorrow at 10 possible?" |
 | **Let's do it next quarter.** | "I understand. What's going to be different next quarter from this one?" [Then the cost of waiting line.] |
@@ -992,7 +993,7 @@ enough to own. Every change to the business is tested against four moats.
 
 - **Technology.** Seal, act, grade: the number is written down before the move and measured
   after it on the client's own files, with the misses kept, and anyone can check the chain. A
-  rival can copy the words "you only pay in a month we've made you $1,000". Without the
+  rival can copy the words "you only pay in a month we've brought you $1,000 in sales or savings". Without the
   measuring machine behind it they either go broke or cheat on a record the client can
   export.
 - **Scale.** One codebase and one database serve every client. The maths is deterministic,

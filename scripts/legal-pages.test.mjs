@@ -37,7 +37,7 @@ test("neither page carries a note for the founder: its only comments are the bui
 
 test("the terms charge $1,000 at signing, then a month only once its moves prove $1,000, as the engine does", () => {
   const t = words(terms);
-  assert.ok(words(privacy).includes("the first $1,000 the day you sign, then $1,000 for a month only once the moves made in it have proven $1,000 on your own numbers."));
+  assert.ok(words(privacy).includes("the first $1,000 the day you sign, then $1,000 for a month only once the moves made in it have proven $1,000 in sales or savings on your own numbers."));
   for (const page of [t, words(privacy)]) {
     assert.doesNotMatch(page, /\d+ days of checkout|first sealed call is delivered|14-day/, "the old 14-day rule is gone");
     assert.doesNotMatch(page, /nothing is charged that day|No money-back guarantee|Until then the card is never charged/,
@@ -51,12 +51,12 @@ test("the terms charge $1,000 at signing, then a month only once its moves prove
   // the charge, in what happens, whatever Stripe does underneath (the founder, 2026-12-12)
   for (const clause of [
     "$1,000 to start, by card, charged the day you sign.",
-    "After that, you only pay in a month Hubris has made you $1,000.",
+    "After that, you only pay in a month Hubris has brought you $1,000 in sales or savings.",
     "The first $1,000 is charged the day you sign",
     "and your card is saved for the charges after it.",
     "It pays for your first month and starts the plan, and it is not refunded, except where the law requires it.",
     "Each month runs 30 days, the first from the day you sign.",
-    "Each move Hubris makes is graded on your own numbers over the 30 days after it goes out.",
+    "Each move Hubris makes is graded on your own numbers over the 30 days after it goes out (a price, over the 6 weeks after it).",
     "the card is charged $1,000 for that month on the day it is proven.",
     "A month whose moves don't prove $1,000 by day 75 after it began is not charged, ever. You do not have to ask.",
     "A call that lost money or could not be measured adds nothing. Delivering a call charges nothing.",
@@ -70,8 +70,8 @@ test("a price is graded on what invoices show, on both pages", () => {
     const w = words(page);
     // (Managed Profit's month runs from "the day you said yes": that yes is the client's own)
     assert.doesNotMatch(w, /customers said yes|of them said yes|accepted or paid/i, `${name}: an invoice exists only for a job that was done`);
-    // R8: the window it compares, and that the season is in it; a distributor's invoices count orders
-    assert.ok(w.includes("the price paid and the number of orders in the 6 weeks after the raise against the 6 weeks before it, with the season not taken out"), name);
+    // R8: the window it compares, and that the season is in it; on the products the move repriced, in units bought
+    assert.ok(w.includes("the price paid and the units bought in the 6 weeks after it goes out against the 6 weeks before it, with the season not taken out"), name);
   }
 });
 
@@ -129,18 +129,37 @@ test("the privacy policy names Anthropic, says what it reads, and when bank and 
 test("the terms say what counts toward a month's $1,000, each kind graded by the Record's rules (task 10e)", () => {
   const t = words(terms);
   assert.match(terms, /<h3 id="card-counts">What counts toward a month's \$1,000<\/h3>/);
-  assert.ok(t.includes("Three kinds of dollars count"), "the terms say how many kinds count");
-  for (const kind of ["A tool you no longer pay for.", "A leak fixed.", "An account won back."]) {
-    assert.ok(t.includes(kind), `the terms no longer count "${kind}"`);
+  // the founder, 2026-12-13: every dollar that counts is a sale or a saving, never profit, and the terms say which
+  assert.ok(t.includes("What the moves Hubris made in a month have brought you in sales or savings decides whether that month is charged."));
+  assert.ok(t.includes("None of it is profit after your costs: a sale counts as the sale."));
+  // every kind lib/agent.js measure grades, each named sale or saving
+  for (const [kind, what] of [["A tool you no longer pay for", "a saving"], ["A supplier's rise caught, or a rebate claimed", "a saving"],
+    ["A drop that costs less", "a saving, or a fee you now charge"], ["A slow payer paying sooner", "a saving"],
+    ["A price brought back in line", "sales"], ["An account won back, or an item bought again", "sales"], ["A product offered to an account", "sales"]]) {
+    assert.ok(t.includes(`${kind} (${what}).`), `the terms no longer count "${kind}" as ${what}`);
   }
   // hours saved on the ordering page left with ordering (Hagen, 2026-12-12), and the engine counts them toward no month
   assert.ok(!/Hours saved|order entry|taking an order by hand/i.test(t), "hours saved on order entry count toward no month");
   assert.doesNotMatch(read("engine/src/hubricon_engine/golive.py"), /hours_saved\(/, "and the engine bills none");
-  // each kind at the cautious end of what the Record can show, never a share of revenue
-  assert.ok(t.includes("counts only above the rate at which accounts that quiet came back on their own in your own past invoices, at the cautious end"));
+  // the red team's four (2026-12-13), each as the code keeps it (lib/agent.js measure, lib/attack.js cautiousRate)
+  assert.ok(t.includes("less what it might have bought anyway: how often, in your own past invoices, an account started buying a product most of your accounts buy with no note, times what accounts like it spend on it in a month."), "a cross-sell above its baseline");
+  assert.ok(t.includes("Each rate and share above is taken at the top of its 90% range, so one read from only a few cases is taken high, and less is credited, never more: two times in your files that both ended with no order read as 57% of a usual month coming anyway, not 0%."), "the cautious end, said exactly");
+  // the estimation scientist's cohort (2026-12-13): a month's notes of a kind together, never one by one, never below nothing
+  assert.ok(t.includes("The notes of one kind made in a month (reminders, win-backs, notes about an item, offers) are counted together, never one by one"), "counted together");
+  assert.ok(t.includes("a month of notes that did nothing is credited nothing nineteen times in twenty."));
+  assert.ok(t.includes("A note to an account that is only late on its usual order is called with no dollar range, because most late orders come anyway, and counts at most that account's usual 30 days."), "a reminder has no range");
+  assert.ok(t.includes("One line on your invoices counts toward one move only, the oldest, whatever kinds of move both are"), "once, across kinds");
+  assert.ok(t.includes("On the products the move repriced, and no others: over the 6 weeks after it goes out, the new price less the price paid before, times the units bought, less the units that went away against the 6 weeks before, at the old price."), "a price on its own products, lost orders against it");
+  // the held-back twin (Hagen, 2026-12-13: "Build it"), in plain words, with the house rule that turns it off
+  assert.match(terms, /<h3 id="card-held-back">The accounts held back<\/h3>/);
+  assert.ok(t.includes("about one in four of the accounts Hubris would write to"));
+  assert.ok(t.includes("no note of any kind goes to it for 30 days, so you only pay for what beats them."));
+  assert.ok(t.includes("the draw and every account held back are written on your Record"));
+  assert.ok(t.includes("Once at least five accounts of a kind have been held back and measured, a win of that kind counts only above what they ordered with no note, taken at the cautious end."));
+  assert.ok(t.includes("say so and we turn holding back off as one of your house rules."));
   assert.ok(t.includes("The fee is never a percentage of your revenue, of what a move makes or saves, or of your buyers' orders."));
   // a month's moves decide that month, by day 75 after it began; not proven by then, it is free
-  assert.ok(t.includes("A move counts toward the month it goes out in, and only that month. It is graded over the 30 days after it goes out, so a month is decided once its moves are graded, and by day 75 after it began at the latest: proven by then, it is charged $1,000; not proven by then, it is free, and what its moves made stays on your Record."));
+  assert.ok(t.includes("A move counts toward the month it goes out in, and only that month. It is graded over the 30 days after it goes out (a price, over the 6 weeks after it), so a month is decided once its moves are graded, and by day 75 after it began at the latest: proven by then, it is charged $1,000; not proven by then, it is free, and what its moves brought in or saved stays on your Record."));
 });
 
 test("the buyers who order through the page are the distributor's data, held for the distributor, on all three pages", () => {

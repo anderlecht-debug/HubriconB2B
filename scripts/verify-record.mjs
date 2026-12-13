@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Checks a Hubricon Profit Record export offline, with nothing but Node.
+ * Checks a Hubricon Record export offline, with nothing but Node.
  *
  *   node verify-record.mjs <export.zip | record-seal.json> [--seal 3f9a1c0b2e7d]... [--head <64 hex>]... [--list] [--json]
  *
- * Every move on the Profit Record is sealed twice: a "called" entry written
+ * Every move on the Record is sealed twice: a "called" entry written
  * before the email that announced it was sent (what was promised, the
  * expected dollars, a SHA-256 of the evidence), and a "measured" entry when
  * it was banked or closed (what it earned, and how we know). This script
@@ -426,7 +426,7 @@ function main(argv) {
     console.error(`${files[0]} is not a Hubricon Record seal file (${FORMAT}).`);
     return 2;
   }
-  console.log(`Hubricon Profit Record — client ${b.client_id}`);
+  console.log(`Hubricon Record — client ${b.client_id}`);
   if (r.status === "empty") {
     console.log(`Nothing sealed yet${b.reason ? `: ${b.reason}` : "."}`);
     return 0;

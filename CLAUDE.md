@@ -97,6 +97,43 @@ acquisition.com. Their main lander is just white space gets straight to the meat
   Your ordering system out.") lead with ordering, and the FDE itself is still to be designed ("We still have to design
   the FDE").
 
+## Amended by the founder, 2026-12-13
+
+The red team found the promise of 2026-12-12 untrue as built: "you only pay in a month we've made you $1,000" claims
+profit, and the Record credits a won-back account on the sales it orders. Hagen chose to keep counting sales and change
+the words. The promise is now "Your first $1,000 starts it. After that, you only pay in a month we've brought you $1,000
+in sales or savings." and the charge line "$1,000 today starts it. After that, $1,000 only for a month that's brought you
+$1,000 in sales or savings. Cancel online." (`data/offer.json`); every surface, the demo, the caller's script, the emails
+and the engine's month letters say it, and `scripts/offer-terms.test.mjs` fails any surface that says a month "made" or
+"makes" you a sum. Every kind of dollar the Record counts is a sale (orders won back above what would have come anyway, an
+item bought again, a cross-sell, a higher price actually paid) or a saving (a supplier's rise caught, a rebate claimed, a
+tool cancelled, a drop that costs less, the cost of the cash a slow payer kept waiting, counted at 5% a year). Where a
+client surface said "Profit Record", it now says "Record", as the app already did. The fee numbers do not change.
+
+On the same day the code was made to keep the terms' promises (`lib/agent.js` measure, `lib/attack.js`): a cross-sell
+counts only above how often the client's accounts start buying a product on their own; a come-back rate is taken at the
+top of its 90% range (`cautiousRate`), so one quiet spell with no return reads 73%, not 0%; one invoice line counts
+toward one call only, the oldest, across kinds; and a price is graded on the products it repriced, over 6 weeks against
+the 6 weeks before, with the units that went away counted against it at the old price. And Hagen, of the held-back
+twin: "Build it". About one account in four of the kinds slipping, lapsed, item stopped and slow payer is held back by a
+draw from its call's own fingerprint (`HOLD_BACK`, `holdBackDraw`), sealed with the draw, sent nothing for 30 days and
+measured; once five of a kind are measured, a win of that kind is credited above the share of them that came back
+anyway, and the Record says which basis it used. A house rule (`house_rules.hold_back: false`) turns it off; the invented
+samples run with it off. terms.html says all of it ("What counts toward a month's $1,000", "The accounts held back").
+
+Later the same day, the estimation scientist's held-out backtest on a public store's orders ("Online Retail II"),
+relayed by the coordinator, found two more things, and the code now keeps them. First, crediting (1 − rate) of each
+returner's orders, with nothing against the accounts that did not return, pays a note that did nothing r(1 − r) of an
+account's orders (on the store data, £34,843 of £48,109 credited with no notes sent). So a come-back call (slipping,
+lapsed, item stopped, cross-sell: `COHORT_KINDS`) is graded as its orders less what an account in its state orders in 30
+days with no note, read over the same 30 days, and a month's calls of a kind are settled together (`settleCohorts`):
+summed, each at most its cap, at the low end of the sum's 90% range, never below zero in total, shared among those that
+made more. On a made-up store, cohorts of reminders that did nothing were credited $0 in 11 of 12 seeds (`lib/
+held_back.test.mjs`). Second, the slipping rule flags late orders that mostly come anyway (92% of flagged accounts ordered
+again within 185 days, 48% within 30; the data caps a reminder near 13.6% of a year, not the 25% to 50% `WORTH.slipping`
+assumes). So a reminder to a late account is called with no dollar range (`lib/rules.js NO_RANGE`, on its call, Today and
+the readings) and counts at most its usual 30 days, through the cohort only. Nothing says who is "likely to stop".
+
 ## Non-negotiables
 
 - **Nothing untrue on a client surface.** No result, testimonial, client count, logo or
@@ -119,8 +156,8 @@ acquisition.com. Their main lander is just white space gets straight to the meat
 - **The home page is the master build plan's section 14.1** (since 2026-12-04, task 10c): the
   pitch in full as the headline ("We build the system that takes your orders and keeps your
   accounts.", in plain ink since 2026-12-07: Hagen, "become the FDE instead of the CFO", section 0.7),
-  the promise under it ("Your first $1,000 starts it. After that, you only pay in a month we've made
-  you $1,000.", since 2026-12-12, its amounts and days `data/offer.json`'s `proven_to_charge_usd`,
+  the promise under it ("Your first $1,000 starts it. After that, you only pay in a month we've brought
+  you $1,000 in sales or savings.", since 2026-12-13, its amounts and days `data/offer.json`'s `proven_to_charge_usd`,
   `month_days` and `monthly_fee_usd`), one main button "See my numbers
   →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
   third-party calendar), "Your business isn't a template." (Hubricon as the forward-deployed engineer,

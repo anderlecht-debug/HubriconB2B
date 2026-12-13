@@ -46,7 +46,7 @@ const HOW = {
   isolated: "measured on the exact line the move named",
   attributable: "measured against a stated counterfactual",
   recovered: "paid by Amazon on a claim we filed",
-  gate: "the Profit Record against the invoice",
+  gate: "the Record against the invoice",
 };
 const KIND = {
   first_recovered: "First reimbursement recovered",

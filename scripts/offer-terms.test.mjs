@@ -85,7 +85,7 @@ export function offerSentences(root, figs) {
 // 1. Today: the charge line says what the figures say.
 test("data/offer.json's charge line is its figures, not a second copy of them", () => {
   assert.equal(offer.charge_line,
-    `${usd(offer.monthly_fee_usd)} today starts it. After that, ${usd(offer.monthly_fee_usd)} only for a month that's made you ${usd(offer.proven_to_charge_usd)}. Cancel online.`,
+    `${usd(offer.monthly_fee_usd)} today starts it. After that, ${usd(offer.monthly_fee_usd)} only for a month that's brought you ${usd(offer.proven_to_charge_usd)} in sales or savings. Cancel online.`,
     "charge_line is typed text inside data/offer.json: when a figure moves, rewrite it to match (the home page's close and /start print it)");
 });
 
@@ -96,7 +96,7 @@ test("every offer sentence on every surface uses today's figures", () => {
   for (const f of surfaces(ROOT)) {
     for (const s of sentences(words(f, readIn(ROOT, f)))) {
       // the promise and the charge line, in any of their wordings
-      const m = s.match(/only (?:pay in|for) a month (?:that's|that has|we've|it has|Hubris has) made you (\$\d{1,3}(?:,\d{3})*)/);
+      const m = s.match(/only (?:pay in|for) a month (?:that's|that has|we've|it has|Hubris has) (?:made|brought) you (\$\d{1,3}(?:,\d{3})*)/);
       if (m && !ok.has(m[1])) bad.push(`${f}: ${s}`);
       const first = s.match(/(?:Your|the) first (\$\d{1,3}(?:,\d{3})*) starts/i);
       if (first && first[1] !== usd(offer.monthly_fee_usd)) bad.push(`${f}: ${s}`);
@@ -164,7 +164,7 @@ function movedRun() {
 
   const o = JSON.parse(readIn(tmp, "data/offer.json"));
   Object.assign(o, { monthly_fee_usd: MOVED.fee, proven_to_charge_usd: MOVED.proven, month_days: MOVED.days, month_decided_day: MOVED.last,
-    charge_line: `${usd(MOVED.fee)} today starts it. After that, ${usd(MOVED.fee)} only for a month that's made you ${usd(MOVED.proven)}. Cancel online.` });
+    charge_line: `${usd(MOVED.fee)} today starts it. After that, ${usd(MOVED.fee)} only for a month that's brought you ${usd(MOVED.proven)} in sales or savings. Cancel online.` });
   fs.writeFileSync(path.join(tmp, "data/offer.json"), JSON.stringify(o, null, 2) + "\n");
   for (const [f, re, to] of MIRRORS) {
     const s = readIn(tmp, f);
@@ -179,9 +179,9 @@ function movedRun() {
 test("the counterexample run moves every figure the builders read", () => {
   const { tmp } = movedRun();
   const home = words("index.html", readIn(tmp, "index.html"));
-  assert.ok(home.includes(`Your first ${usd(MOVED.fee)} starts it. After that, you only pay in a month we've made you ${usd(MOVED.proven)}.`),
+  assert.ok(home.includes(`Your first ${usd(MOVED.fee)} starts it. After that, you only pay in a month we've brought you ${usd(MOVED.proven)} in sales or savings.`),
     "the home page's promise did not follow data/offer.json");
-  assert.ok(words("offer.html", readIn(tmp, "offer.html")).includes(`After today, you only pay in a month we've made you ${usd(MOVED.proven)}.`),
+  assert.ok(words("offer.html", readIn(tmp, "offer.html")).includes(`After today, you only pay in a month we've brought you ${usd(MOVED.proven)} in sales or savings.`),
     "/offer's band did not follow");
   assert.ok(words("how-it-works.html", readIn(tmp, "how-it-works.html")).includes(`${usd(MOVED.fee)} when you sign`), "/how-it-works's fee did not follow");
 });
@@ -214,8 +214,12 @@ const KNOWN_OTHER_TERMS = {
 const OTHER_TERM = (fee) => [
   new RegExp(`(?:fee is|it is|price is|plan,? at|Hubricon costs) \\$(?!${Number(fee).toLocaleString("en-US")}\\b)[\\d,]+ (?:a|per) month`, "i"),
   /paid for once it has made you|charged (?:only )?once (?:the first )?\$[\d,]+ is proven|card is charged when the first/i,
-  // the money back of 6 to 12 December, replaced by "after that, you only pay in a month we've made you $1,000"
+  // the money back of 6 to 12 December, replaced by "after that, you only pay in a month we've made you $1,000" (and that,
+  // on 13 December, by "... we've brought you $1,000 in sales or savings")
   /you get your \$[\d,]+ back|back in full|money back|money-back|refunded in full, automatically|comes back in full/i,
+  // the promise of 12 December, untrue as built: the Record counts sales and savings, not what a month "made" (the
+  // founder, 2026-12-13, CLAUDE.md)
+  /(?:that\x27s|that has|we\x27ve|it has|Hubris has|until a month) (?:made|makes) (?:you|them) \$[\d,]+/i,
 ];
 
 test("no surface states a price or a charge rule the card plan does not have, beyond the known ones", () => {

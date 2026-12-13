@@ -19,7 +19,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import Stripe from "stripe";
 import { WEBHOOK_EVENTS } from "../lib/stripe_events.js";
-import { CARD_PRODUCT, portalProblems } from "../lib/checkout.js";
+import { CARD_PRODUCT, CARD_PRODUCT_WAS, portalProblems } from "../lib/checkout.js";
 
 const ENV_FILE = new URL("../.env", import.meta.url);
 
@@ -51,7 +51,7 @@ const PRODUCT_NAME = "Hubricon Managed Profit";
 const LEGACY_PRODUCT_NAME = "Hubricon Quantitative CFO Protocol";
 // HUBRICON_SPEC.md, "Offer, attribution and the scoreboard": the offer is one line.
 const PRODUCT_DESCRIPTION = "More profit than our bill every month, or you don't pay: a month is invoiced only " +
-                            "when your Profit Record measured more than the $6,000 fee.";
+                            "when your Record measured more than the $6,000 fee.";
 const MONTHLY_USD_CENTS = 600000; // $6,000.00 / month
 // www, never the apex: hubricon.com 308-redirects and Stripe treats
 // redirected webhook deliveries as failures.
@@ -106,13 +106,15 @@ if (managedProfit) {
 // The card offer on /start (plan self_serve, lib/checkout.js): its own product,
 // because Stripe's card page prints the product's name and description, and the
 // retainer's promise a month must clear a fee is untrue for a card charged monthly.
-let cardProduct = products.find((p) => p.name === CARD_PRODUCT.name);
+// The same product under its name before 2026-12-13 ("Hubricon Record", which claimed more than the Record
+// counts: the founder, CLAUDE.md) is renamed in place, never made twice.
+let cardProduct = products.find((p) => p.name === CARD_PRODUCT.name) || products.find((p) => p.name === CARD_PRODUCT_WAS);
 if (!cardProduct) {
   cardProduct = await stripe.products.create({ name: CARD_PRODUCT.name, description: CARD_PRODUCT.description });
   console.log("Created card product:", cardProduct.id);
-} else if (cardProduct.description !== CARD_PRODUCT.description) {
-  cardProduct = await stripe.products.update(cardProduct.id, { description: CARD_PRODUCT.description });
-  console.log("Card product description brought up to date:", cardProduct.id);
+} else if (cardProduct.name !== CARD_PRODUCT.name || cardProduct.description !== CARD_PRODUCT.description) {
+  cardProduct = await stripe.products.update(cardProduct.id, { name: CARD_PRODUCT.name, description: CARD_PRODUCT.description });
+  console.log("Card product name and description brought up to date:", cardProduct.id);
 } else {
   console.log("Card product already exists:", cardProduct.id);
 }

@@ -33,7 +33,7 @@ import { ENV as CARD_ENV, fakeDb, fakeResend, paidSession } from "../lib/checkou
 import { provisionSelfServe } from "../lib/provision.js";
 import { memoryStore } from "../lib/agent_store.js";
 import { handleOwner } from "../lib/owner_route.js";
-import { runAgent, MEASURE_AFTER_DAYS } from "../lib/agent.js";
+import { runAgent, PRICE_DAYS } from "../lib/agent.js";
 import { verifyBundle } from "../assets/verify.js";
 import { rosette } from "../lib/rosette.js";
 import { handleOrder } from "../lib/order_route.js";
@@ -54,8 +54,8 @@ const at = (iso) => new Date(iso);
 const CALL = at("2026-11-30T15:00:00Z"), MEET = "2026-11-30T20:00:00.000Z", DROP = at("2026-11-30T20:05:00Z");
 const CARD = at("2026-11-30T20:15:00Z"), SETUP = at("2026-11-30T20:20:00Z");
 const OUT = new Date(SETUP.getTime() + 1.5 * DAY);                        // the stop window passed: the calls go out
-const GRADED = new Date(OUT.getTime() + (MEASURE_AFTER_DAYS + 3) * DAY);   // a month on, the next files graded
-const BUYER = at("2027-01-07T12:00:00Z");                                  // a Thursday, 6 a.m. in Dallas
+const GRADED = new Date(OUT.getTime() + (PRICE_DAYS + 3) * DAY);           // six weeks on (a price call's window), the next files graded
+const BUYER = at("2027-01-21T12:00:00Z");                                  // a Thursday, 6 a.m. in Dallas
 const MEET_LINK = "https://meet.google.com/abc-defg-hij";
 const SECRET = "golden-path-order-secret-not-a-real-one";
 const KEYS = newVapidKeys();
@@ -221,9 +221,10 @@ step(5, "Hubris seals a call, acts inside the house rules, grades it later; its 
   // the owner reads Coming up and says yes to what waited: the top account's reminder and the reprices; each goes out at once
   for (const c of held) assert.equal((await owner("POST", { answer: { call: c.id, do: "yes" } })).status, 200, c.action_text);
   assert.ok(held.every((c) => s.callsById.get(c.id).state === "out"));
-  // a month on, the next files. On the statement, Fresho's charge stops. In the invoices, the next five weeks look
-  // like the last five, except that each repriced account now pays the raised price, and each late account the
-  // reminder went to orders what it used to, ten days after the call
+  // six weeks on, the next files. On the statement, Fresho's charge stops. In the invoices, the next six weeks and more look
+  // like the last six (a price is graded on the 6 weeks after it against the 6 weeks before), except that each
+  // repriced account now pays the raised price, and each late account the reminder went to orders what it used to,
+  // ten days after the call
   const inputs = { rows: s.inputsOf[clientId].invoices.rows, statement: s.inputsOf[clientId].statement };
   const repriced = new Map(held.filter((c) => c.kind === "stale_price").map((c) => [c.find.who, c.find.raisePct]));
   assert.ok(repriced.size > 0, "the reprices waited for a yes: each raises more than the house rule allows");
@@ -232,10 +233,10 @@ step(5, "Hubris seals a call, acts inside the house rules, grades it later; its 
   let line = Math.max(...rows.map((x) => x.line)) + 1;
   const shift = (iso, days) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10);
   const end = rows.reduce((m, x) => (x.when > m ? x.when : m), "");
-  for (const x of rows.filter((x) => x.when > shift(end, -35))) {
+  for (const x of rows.filter((x) => x.when > shift(end, -45))) {
     const pct = repriced.get(x.who);
     const unitCents = pct && x.unitCents != null ? Math.round(x.unitCents * (1 + pct / 100)) : x.unitCents;
-    rows.push({ ...x, line: line++, invoice: `N-${x.invoice}`, when: shift(x.when, 35), unitCents, cents: x.qty && unitCents != null ? x.qty * unitCents : x.cents });
+    rows.push({ ...x, line: line++, invoice: `N-${x.invoice}`, when: shift(x.when, 45), unitCents, cents: x.qty && unitCents != null ? x.qty * unitCents : x.cents });
   }
   for (const c of late) {
     const last = inputs.rows.filter((x) => x.who === c.evidence.account).sort((a, b) => (a.when < b.when ? 1 : -1))[0];

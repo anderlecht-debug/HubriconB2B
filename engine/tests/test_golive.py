@@ -266,6 +266,20 @@ def test_calls_still_out_hold_a_month_open_and_unmeasurable_ones_do_not():
     assert proof["pending"] == 4, "two directives out and two of Hubris's calls not yet graded"
 
 
+def test_an_account_held_back_neither_holds_a_month_open_nor_counts():
+    # lib/agent.js HOLD_BACK: an account held back by the draw is sealed, sent nothing and measured to compare; it is
+    # not a move, so a month waits for none of them and none of their dollars count, measured or not
+    paid = NOW - timedelta(days=70)
+    w2 = golive.month_window(paid, 2)
+    made = w2["start"] + timedelta(days=2)
+    held = _call("h-held", "held_back", issued=made)
+    measured = _call("h-held-2", "held_back", 90000, w2["start"] + timedelta(days=33), made)
+    db = _db(clients=[_signed(70)], hubris_calls=[held, measured, _call("h-1", "landed", 40000, w2["start"] + timedelta(days=33), made)])
+    proof = golive.month_proof(db, db.rows("clients")[0], w2)
+    assert proof["usd"] == 400.0 and proof["pending"] == 0
+    assert golive.proven_total(db, db.rows("clients")[0])["usd"] == 400.0
+
+
 def test_losses_are_not_subtracted_and_only_positive_grades_count():
     paid = NOW - timedelta(days=70)
     w2 = golive.month_window(paid, 2)
@@ -627,8 +641,8 @@ def test_the_pass_charges_a_proven_month_once_and_tells_the_client_once(monkeypa
     assert len(fake.charges()) == 1 and p.warnings == []
     assert any("so $1,000 is charged for it today" in n for n in p.notes)
     [mail] = sent
-    assert mail["subject"] == "Month 2 made you $1,000: $1,000 charged" and mail["ref_id"] == "c1:2"
-    assert "have proven $1,000.00 on your own numbers, so your card was charged $1,000 for that month" in \
+    assert mail["subject"] == "Month 2 brought you $1,000 in sales or savings: $1,000 charged" and mail["ref_id"] == "c1:2"
+    assert "have proven $1,000.00 in sales or savings on your own numbers, so your card was charged $1,000 for that month" in \
         _text(mail["blocks"])
     assert db.rows("clients")[0]["status"] == "pending", "still on the card plan: next month is decided the same way"
     operator.Pass(db, send=True, dry=False).golive()
@@ -645,7 +659,7 @@ def test_the_pass_marks_a_month_short_of_a_thousand_free_and_tells_the_client_on
     assert fake.charges() == []
     [mail] = sent
     assert mail["subject"] == "Month 2 is not charged"
-    assert "proved $400.00 on your own numbers, short of $1,000, so month 2 is not charged" in _text(mail["blocks"])
+    assert "proved $400.00 in sales or savings on your own numbers, short of $1,000, so month 2 is not charged" in _text(mail["blocks"])
 
 
 def test_the_pass_leaves_a_month_that_is_still_running_alone(monkeypatch):
