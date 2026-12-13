@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// The owner app's Home in each state of section 9.5 (docs/build/SPEC.md, task 7a), and setup on the call
-// at its start, midway and finished (section 10.1, task 7b), and The Calls a day after the first file
-// (section 10.3, task 7c), one account's page (10.4, task 7d), The Verdict (10.5, task 7e), The Audience (10.6,
-// task 7f-2, and a buyer's booking from their ordering link open, task 15a), The Wiring (10.7, task 7f) and its Connect your LLM panel once a key is made (section 15, task 13b),
-// and its ordering panel with the buyers' standing orders and the postal address every buyer email carries (task 15b), and Home with a
-// buyer's text pasted into "Type an order for me" and read into a draft (lib/text_order.js), drawn from Henderson
-// Supply's made-up files by lib/owner_page.js exactly as the browser draws it, and photographed for
-// Hagen's look. Pages go to the system's temp folder; the screenshots to docs/review/.
+// The owner app's three rooms (docs/build/SPEC.md section 10, three tabs since 2026-12-12): Today, Yours and
+// Settings, each at 1440x900 and on a 390px phone, the first screen and the whole room, with Settings' panel for the
+// owner's own AI once its key is made; Today in each state of section 9.5 (task 7a); setup on the call at its start,
+// midway and finished (section 10.1, task 7b); and one account's page (10.4, task 7d). Drawn from Henderson Supply's
+// made-up files by lib/owner_page.js exactly as the browser draws it, and photographed over the DevTools protocol, so a
+// phone is a phone (Emulation.setDeviceMetricsOverride: headless Chrome on a Mac clamps a window below about 500px).
+// Pages go to the system's temp folder; the screenshots to docs/review/, or to --out <folder>.
 //   node scripts/owner-still.mjs            pages and screenshots (needs Edge or Chrome installed)
 //   node scripts/owner-still.mjs --pages    the pages only, and prints where they are
-//   node scripts/owner-still.mjs audience-buyer   only the shots whose name holds it
+//   node scripts/owner-still.mjs today      only the shots whose name holds it
+//   node scripts/owner-still.mjs --out /some/folder   the screenshots there instead of docs/review/
 //   node scripts/owner-still.mjs --motion   the tree's motion as frames (task 16a): the pulse up the trunk over one
 //                                           6 s cycle, the Hubris pulse's ring, the camera mid-glide into an account
 //                                           and back out, and Home with less motion asked for (docs/review/motion-*.png);
@@ -19,7 +19,7 @@
 // Every still above is a page with no script, so nothing on it moves: the pulse rests off its path, as drawn.
 import { importPurchaseOrders, importStockSheet } from "../lib/stock.js";
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
-import { execFileSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { devtools } from "./visitor-still.mjs";
 import { tmpdir } from "node:os";
@@ -28,20 +28,16 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { FOOD, PREFIX, build } from "./fixtures/henderson/make.mjs";
 import { historyOf, playHistory } from "./fixtures/henderson/history.mjs";
 import { importBills, importInvoices } from "../lib/importer.js";
-import { readTextOrder } from "../lib/text_order.js";
-import { draftCard } from "../lib/owner_page.js";
 import { readStatement } from "../lib/bank.js";
 import { handleArrival, runAgent } from "../lib/agent.js";
 import { memoryStore } from "../lib/agent_store.js";
 import { ownerView } from "../lib/owner.js";
-import { askAnswer, mcpMade, ownerPage } from "../lib/owner_page.js";
+import { mcpMade, ownerPage } from "../lib/owner_page.js";
 import { connectSteps } from "../lib/mcp/keys.js";
 import { oneLines } from "../lib/owner_mcp.js";
-import { askHubris } from "../lib/owner_ask.js";
+import { readOwn } from "../lib/own.js";
 import { planView } from "../lib/owner_wiring.js";
 import { actedLine, eventsBetween, seenOf, stepsOf } from "../lib/tree_events.js";
-
-const PASTED = "Hey it's Maria from Joe's Diner. Need 4 fryer oil, 2 cases of tortillas, some chicken and paper towels. Thanks!";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DAY = 86400000;
@@ -69,7 +65,7 @@ export async function sampleOf(P = FOOD) {
   // the three made-up bookings, each the owner's own; a buyer's from their ordering link joins them for The Audience (task 15a)
   const bookings = JSON.parse(files[`${P.prefix}bookings.json`]).map((b, i) => ({ id: `made-up-${i + 1}`, client_id: "h", ...b,
     note: P.bookingNotes?.[b.type] ?? "", by: "owner", state: "booked", made_at: at, updated_at: at }));
-  const view = async (now, tweak = (x) => x, st = store) => ownerView({ bookings, ...tweak({ inputs: await st.inputs("h"), calls: await st.calls("h"), record: await st.record("h"), log: await st.recent("h") }), owner, now });
+  const view = async (now, tweak = (x) => x, st = store) => ownerView({ bookings, owner, ...tweak({ inputs: await st.inputs("h"), calls: await st.calls("h"), record: await st.record("h"), log: await st.recent("h") }), now });
   const live = await view(T0);
   const setupStart = ownerView({ inputs: null, owner: { ...owner, setup: { business: setup.business, steps: {} } }, now: T0 });
   return { files, golden, T0, at, setup, store, owner, bookings, view, live, setupStart };
@@ -94,15 +90,16 @@ export async function hendersonViews() {
   const setupMid = ownerView({ inputs: { ...inputs, setup: begun, statement: null, bills: null }, owner, now: T0 });
   const setupDone = ownerView({ inputs: { ...inputs, setup: { ...begun, tools: setup.tools?.length ? setup.tools : [{ name: "QuickBooks", monthly_usd: 90 }],
     order_entry: { minutes_per_order: 5, hourly_usd: 20 }, house_rules: {}, steps: { bank_at: T0.toISOString(), rules_at: T0.toISOString() } } }, owner, now: T0 });
-  // The Calls a day after the first file: the moves inside the house rules have gone out; the rest wait for a yes
+  // a day after the first file: the moves inside the house rules have gone out; the rest wait for a yes (the motion's
+  // events play on it: --motion)
   const day2 = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });
   await handleArrival({ store: day2, clientId: "h", kind: "file", now: T0 });
   await runAgent({ store: day2, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });
   const calls = await view(new Date(T0.getTime() + 26 * 3600000), (x) => x, day2);
   // an account's page: the slipping account, the tree zoomed in on its branch (task 7d)
   const account = await view(T0, (x) => ({ ...x, account: golden.slipping.account }));
-  // The Verdict on December 15: the made-up calls of September to November sealed and graded, then the
-  // first file's calls sealed on November 30 and sent the next day, not graded yet (task 7e)
+  // Today, Yours and Settings on December 15: the made-up calls of September to November sealed and graded, then the
+  // first file's calls sealed on November 30 and sent the next day, not graded yet, and four still waiting for a yes
   const vs = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });
   const hist = historyOf(JSON.parse(files[`${PREFIX}calls.json`]), { clientId: "h", file: `${PREFIX}invoice-lines.csv`, rows: store.inputsOf.h.invoices.rows });
   await playHistory(vs, "h", hist, { until: T0.toISOString() });
@@ -110,119 +107,62 @@ export async function hendersonViews() {
   await runAgent({ store: vs, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });
   const dec15 = new Date(T0.getTime() + 15 * DAY);
   await playHistory(vs, "h", hist, { after: T0.toISOString(), until: dec15.toISOString() });
-  const verdict = await view(dec15, (x) => x, vs);
-  // The Wiring twelve days on, when the invoice export is overdue (task 7f); the plan is a made-up one
-  const wiring = stale;
-  // The Audience early on December 1, before the first delivery: today's stone on its strip (task 7f-2)
-  const audience = await view(new Date("2026-12-01T11:00:00Z"));
-  // Joe's Diner booked a delivery from its ordering link on Monday morning, with a note for the driver (task 15a)
-  const fromBuyer = { id: "made-up-buyer", client_id: "h", date: "2026-12-03", time: "07:30", type: "Delivery", account: "Joe's Diner",
-    note: "Back door, please. Kitchen opens at 7.", by: "buyer", state: "booked", made_at: "2026-11-30T12:05:00.000Z", updated_at: "2026-11-30T12:05:00.000Z" };
-  const audienceBuyer = await view(new Date("2026-12-01T11:00:00Z"), (x) => ({ ...x, bookings: [...bookings, fromBuyer] }));
-  // Ask Hubris on Home: the slipping account asked about by name (task 7g)
-  const question = "Why did Acme order less this month?";
-  const asked = { question, ...askHubris({ question, inputs: await store.inputs("h"), calls: await store.calls("h"), tree: live.tree, now: T0 }) };
-  const ask = { ...live, asked };
-  // The Wiring with the postal address given and three standing orders from buyers' links, one skipping Thursday, one paused (task 15b)
-  const so = (id, account, every, day, lines, extra = {}) => ({ id, client_id: "h", account, lines, every, day, note: "", state: "active", skip: [], starts: "2026-11-26",
-    through: "2026-11-30", reminded: null, history: [{ at: "2026-11-23T15:00:00.000Z", what: "created", by: "buyer", words: "" }], created_at: "2026-11-23T15:00:00.000Z", updated_at: at, ...extra });
-  const standing = [
-    so("so-made-up-1", "Joe's Diner", "delivery", null, [{ item: "EGG15", name: "Eggs, 15 dozen", qty: 3 }, { item: "POT50", name: "Russet potatoes, 50 lb", qty: 4 }]),
-    so("so-made-up-2", "Marigold Café", "week", 4, [{ item: "TOR12", name: "Flour tortillas, 12 in, 120 ct", qty: 2 }], { skip: ["2026-12-03"] }),
-    so("so-made-up-3", "Joe's Diner", "week", 1, [{ item: "SAL04", name: "Salsa, 1 gal, 4 ct", qty: 2 }], { state: "paused" })];
-  // Home on the first open, before the ordering page is on: the page the biggest account would open (section 11)
-  const ready = await view(T0, (x) => { const { ordering: _o, ...rest } = x.inputs.setup; return { ...x, inputs: { ...x.inputs, setup: rest } }; });
-  const wiringStanding = await view(T0, (x) => ({ ...x, standing, inputs: { ...x.inputs, setup: { ...x.inputs.setup, postal_address: "1200 Commerce St, Dallas, TX 75202" } } }));
-  return { ready, "wiring-standing": wiringStanding, ask, audience, "audience-buyer": audienceBuyer, live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, verdict, wiring };
+  // made up for the stills: the day the card was charged (so the month line counts the month from it), two lists the
+  // owner built with their own AI, and that AI's last question
+  const rows = vs.inputsOf.h.invoices.rows;
+  const own = [
+    { name: "Fryer oil watch", asked: "Every Monday, show me anyone who buys fryer oil and hasn't in two weeks", measure: "days_since_item", op: "over", value: 14, item: "fryer oil", every: "monday" },
+    { name: "Spending less", asked: "Who's spending a lot less with me than usual?", measure: "spend_change_pct", op: "under", value: -30, every: "day" },
+  ].map((raw) => ({ ...readOwn(raw, { rows }).own, made_at: "2026-12-01T16:10:00.000Z" }));
+  vs.inputsOf.h.own = { name: "Your own", rows: own, at: "2026-12-01T16:10:00.000Z" };
+  const llm = { on: true, made: "2026-12-01T16:00:00.000Z", since: "2026-12-01T16:04:00.000Z", last: { at: "2026-12-15T14:12:00.000Z", tool: "my_own" } };
+  // the files sent again the day before, so Today is a normal morning, not a stale one
+  const sent = new Date(dec15.getTime() - DAY).toISOString();
+  const today = await view(dec15, (x) => ({ ...x, llm, owner: { ...owner, started_at: "2026-10-01T12:00:00.000Z" },
+    inputs: { ...x.inputs, received: Object.fromEntries(Object.keys(x.inputs.received).map((k) => [k, sent])) },
+    log: [...x.log, { client_id: "h", at: new Date(Date.parse(sent) + 60000).toISOString(), trigger: "file", what: "done", detail: {} }] }), vs);
+  // Yours before anything is built, and before the owner's AI is connected
+  const fresh = await view(T0);
+  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, today, fresh };
 }
 
+// a room: the first screen at 1440x900 and on a 390px phone, and the whole of it on each
+const ROOM_SHOTS = (name, state, room, extra = {}) => [
+  { name: `${name}-desktop`, state, room, width: 1440, height: 900, ...extra },
+  { name: `${name}-phone`, state, room, width: 390, height: 844, phone: true, ...extra },
+  { name: `${name}-desktop-whole`, state, room, width: 1440, height: 900, whole: true, ...extra },
+  { name: `${name}-phone-whole`, state, room, width: 390, height: 844, phone: true, whole: true, ...extra },
+];
 export const SHOTS = [
-  ...["live", "quiet", "loading", "broken", "stale", "empty"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),
-  { name: "phone-live", state: "live", width: 390, height: 1000, phone: true },
-  // the whole of Today on a normal morning, for a grade of everything under the first screen
-  { name: "desktop-live-whole", state: "live", width: 1440, height: 2600 },
-  { name: "phone-live-whole", state: "live", width: 390, height: 4600, phone: true },
-  { name: "desktop-ready", state: "ready", width: 1440, height: 2200 },
-  { name: "phone-ready", state: "ready", width: 390, height: 3350, phone: true },
-  { name: "desktop-paste", state: "live", width: 1440, height: 3600, paste: PASTED },
-  { name: "phone-paste", state: "live", width: 390, height: 5200, phone: true, paste: PASTED },
-  ...["setup-start", "setup-mid", "setup-done"].map((s) => ({ name: `desktop-${s}`, state: s, width: 1440, height: 1100 })),
-  { name: "phone-setup-mid", state: "setup-mid", width: 390, height: 1700, phone: true },
-  { name: "desktop-calls", state: "calls", room: "calls", width: 1440, height: 1500 },
-  { name: "phone-calls", state: "calls", room: "calls", width: 390, height: 2400, phone: true },
-  { name: "desktop-account", state: "account", room: "account", width: 1440, height: 1250 },
-  { name: "phone-account", state: "account", room: "account", width: 390, height: 2200, phone: true },
-  { name: "desktop-verdict", state: "verdict", room: "verdict", width: 1440, height: 3500, open: true },
-  { name: "phone-verdict", state: "verdict", room: "verdict", width: 390, height: 2600, phone: true },
-  { name: "desktop-audience", state: "audience", room: "audience", width: 1440, height: 1000, openBooking: "made-up-1" },
-  { name: "phone-audience", state: "audience", room: "audience", width: 390, height: 1450, phone: true },
-  { name: "desktop-audience-buyer", state: "audience-buyer", room: "audience", width: 1440, height: 1050, openBooking: "made-up-buyer" },
-  { name: "phone-audience-buyer", state: "audience-buyer", room: "audience", width: 390, height: 1750, phone: true, openBooking: "made-up-buyer" },
-  { name: "desktop-ask", state: "ask", width: 1440, height: 1100 },
-  { name: "phone-ask", state: "ask", width: 390, height: 1000, phone: true },
-  { name: "desktop-wiring", state: "wiring", room: "wiring", width: 1440, height: 1600, plan: true },
-  { name: "phone-wiring", state: "wiring", room: "wiring", width: 390, height: 2900, phone: true, plan: true },
-  { name: "desktop-connect", state: "wiring", room: "wiring", width: 1440, height: 1250, plan: true, connect: true },
-  { name: "phone-connect", state: "wiring", room: "wiring", width: 390, height: 1900, phone: true, plan: true, connect: true },
-  { name: "desktop-wiring-standing", state: "wiring-standing", room: "wiring", width: 1440, height: 2900, plan: true, settings: true },
-  { name: "phone-wiring-standing", state: "wiring-standing", room: "wiring", width: 390, height: 3800, phone: true, plan: true },
+  ...ROOM_SHOTS("today", "today", "home"),
+  ...ROOM_SHOTS("yours", "today", "yours"),
+  { name: "yours-empty-phone", state: "fresh", room: "yours", width: 390, height: 844, phone: true, whole: true },
+  ...ROOM_SHOTS("settings", "today", "wiring", { plan: true }),
+  { name: "settings-connect-desktop", state: "fresh", room: "wiring", width: 1440, height: 900, plan: true, connect: true },
+  { name: "settings-connect-phone", state: "fresh", room: "wiring", width: 390, height: 844, phone: true, plan: true, connect: true },
+  ...["live", "quiet", "loading", "broken", "stale", "empty"].map((s) => ({ name: `today-${s}-desktop`, state: s, room: "home", width: 1440, height: 900 })),
+  ...["setup-start", "setup-mid", "setup-done"].map((s) => ({ name: `${s}-desktop`, state: s, width: 1440, height: 900 })),
+  { name: "setup-mid-phone", state: "setup-mid", width: 390, height: 844, phone: true, whole: true },
+  { name: "account-desktop", state: "account", room: "account", width: 1440, height: 900 },
+  { name: "account-phone", state: "account", room: "account", width: 390, height: 844, phone: true, whole: true },
 ];
 
-// Connect your LLM's panel as "Make my key" leaves it, with a key made up for the still: it opens nothing
+// the panel for the owner's own AI as pressing "Connect your AI" leaves it, with a key made up for the still: it opens nothing
 const STILL_STEPS = connectSteps("hbr_mcp_MADExUPxFORxTHISxSTILLxONLYxxxx");
 const MADE_STILL = { link: STILL_STEPS.link, url: STILL_STEPS.url, lines: oneLines(STILL_STEPS),
-  keep: STILL_STEPS.keep.replace("reply to any Hubricon email for a new one", "make a new key here (Settings, Ask from ChatGPT or Claude)") };
+  keep: STILL_STEPS.keep.replace("reply to any Hubricon email for a new one", "make a new key here (Settings, Your AI)") };
 function connected(html, on) {
   if (!on) return html;
-  return html.replace('<dialog class="mcp-dialog" data-mcp-dialog aria-labelledby="mcp-title">',
-    '<div style="position:fixed;inset:0;z-index:9;background:color-mix(in srgb, var(--ink) 40%, transparent)"></div><dialog class="mcp-dialog" data-mcp-dialog aria-labelledby="mcp-title" open style="position:fixed;inset:24px 0 auto;margin:0 auto;z-index:10">')
-    .replace('data-mcp-make>Make my key</button>', 'data-mcp-make>Make a new key</button>')
+  return html.replace(/<dialog class="mcp-dialog" data-mcp-dialog data-mcp-on="\d" aria-labelledby="mcp-title">/,
+    '<div style="position:fixed;inset:0;z-index:9;background:color-mix(in srgb, var(--ink) 40%, transparent)"></div><dialog class="mcp-dialog" data-mcp-dialog data-mcp-on="1" aria-labelledby="mcp-title" open style="position:fixed;inset:24px 0 auto;margin:0 auto;z-index:10">')
+    .replace(/<p class="ow-line" data-mcp-state>[^<]*<\/p>/, '<p class="ow-line" data-mcp-state>Your key is made. Copy your address, or the step for your AI, now: it shows only here.</p>')
     .replace('<div class="mcp-made" data-mcp-made hidden></div>', `<div class="mcp-made" data-mcp-made>${mcpMade(MADE_STILL)}</div>`)
+    .replace(/ data-mcp-make hidden>/, " data-mcp-make>").replace(/ data-mcp-off hidden>/, " data-mcp-off>")
     .replace('<p class="ow-said" role="status" aria-live="polite" data-mcp-said></p>', '<p class="ow-said" role="status" aria-live="polite" data-mcp-said>Your key is made. It shows here once: copy the address or download the setup file now. Making another turns this one off.</p>');
 }
 
 // a made-up live plan for the still: a Visa ending 4242, the next charge on January 12, 2027
 const PLAN_STILL = planView({ client: { status: "live", stripe_subscription_id: "sub_made_up" }, sub: { status: "active", current_period_end: Date.parse("2027-01-12T12:00:00Z") / 1000 }, card: { brand: "visa", last4: "4242" } });
-
-/** A still with one certificate open, as a tap on its row leaves it: the newest call that landed. */
-function opened(html, open) {
-  if (!open) return html;
-  const id = /<li class="vd-row" data-vd-row="([^"]+)" data-state="landed">/.exec(html)?.[1];
-  if (!id) return html;
-  return html.replace(`<div class="vd-cert" id="cert-${id}" hidden>`, `<div class="vd-cert" id="cert-${id}">`)
-    .replace(`aria-expanded="false" aria-controls="cert-${id}"`, `aria-expanded="true" aria-controls="cert-${id}"`)
-    .replace(`<li class="vd-row" data-vd-row="${id}"`, `<li class="vd-row is-lit" data-vd-row="${id}"`)
-    .replace(`class="vd-ros" data-vd-call="${id}"`, `class="vd-ros is-lit" data-vd-call="${id}"`);
-}
-
-/** A still with one booking open, as a tap on its stone leaves it. */
-function openedBooking(html, id) {
-  if (!id) return html;
-  return html.replace(`data-booking-card="${id}" hidden>`, `data-booking-card="${id}">`)
-    .replace(`data-booking-open="${id}" aria-controls="booking-${id}" aria-expanded="false"`, `data-booking-open="${id}" aria-controls="booking-${id}" aria-expanded="true"`)
-    .replace(`class="au-stone" data-booking="${id}"`, `class="au-stone is-lit" data-booking="${id}"`);
-}
-
-/** A still with Ask Hubris's panel open on an answer, as asking leaves it. */
-function withAnswer(html, asked) {
-  if (!asked) return html;
-  return html.replace('<section class="ask-panel" data-ask-panel hidden aria-live="polite"></section>', `<section class="ask-panel" data-ask-panel aria-live="polite">${askAnswer(asked)}</section>`)
-    .replace('placeholder="Ask Hubris about your business">', `placeholder="Ask Hubris about your business" value="${asked.question}">`);
-}
-
-/** A still with a buyer's text pasted into "Type an order for me" and read, as "Type it up" leaves it (an invented message). */
-function pasted(html, text) {
-  if (!text) return html;
-  const rows = importInvoices(readFileSync(path.join(root, "scripts", "fixtures", "henderson", `${PREFIX}invoice-lines.csv`), "utf8")).rows;
-  const draft = { ...readTextOrder(text, { rows, sign: "Dale, Henderson Supply", delivery: "Tuesday 1 December" }), delivery: "Tuesday 1 December" };
-  const accounts = [...new Set(rows.map((r) => r.who))].sort((a, b) => a.localeCompare(b));
-  return html.replace(/(<form class="ow-form" data-paste-read>[\s\S]*?<textarea [^>]*>)(<\/textarea>)/, (_, a, b) => `${a}${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}${b}`)
-    .replace('<div class="ow-draft" data-paste-draft aria-live="polite"></div>', `<div class="ow-draft" data-paste-draft aria-live="polite">${draftCard(draft, accounts)}</div>`);
-}
-
-/** A still with the ordering page's settings open, as a tap on their heading leaves them: the postal address among them. */
-const settingsOpen = (html, on) => (on ? html.replace('<details class="op-sec"><summary>Days, cut-off, postal address and hidden items</summary>',
-  '<details class="op-sec" open><summary>Days, cut-off, postal address and hidden items</summary>') : html);
 
 function page(view, s) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
@@ -231,9 +171,48 @@ function page(view, s) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner app · ${s.name}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail,.ask{right:auto;width:${s.width}px}.mcp-dialog[open]{width:${s.width - 24}px!important;left:12px!important;right:auto!important}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
-${pasted(settingsOpen(connected(withAnswer(openedBooking(opened(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined, alerts: s.plan ? "off" : null }), s.open), s.openBooking), view.asked), s.connect), s.settings), s.paste)}
+<link rel="stylesheet" href="${css}"><style>body{margin:0}${s.phone ? `.mcp-dialog[open]{width:${s.width - 24}px!important;left:12px!important;right:auto!important}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
+${connected(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined, alerts: s.plan ? "off" : null }), s.connect)}
 </body></html>`;
+}
+
+/**
+ * The stills, in one browser over the DevTools protocol: each shot's width as the page's own viewport (a phone emulated
+ * as one, 390px wide), the fonts loaded, then the first screen or the whole room. Says for each whether the page scrolls
+ * sideways (it must not).
+ */
+async function stills(views, exe, shots, { dir, out }) {
+  const chrome = spawn(exe, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--remote-debugging-port=0", "--window-size=1440,900", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  try {
+    const ws = await new Promise((ok, no) => {
+      let err = "";
+      chrome.stderr.on("data", (d) => { err += d; const m = err.match(/DevTools listening on (ws:\/\/\S+)/); if (m) ok(m[1]); });
+      chrome.on("exit", () => no(new Error(`the browser stopped: ${err.slice(0, 300)}`)));
+    });
+    const port = new URL(ws).port;
+    const tab = devtools((await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page").webSocketDebuggerUrl);
+    await tab.open;
+    await tab.send("Page.enable");
+    const run = async (expression) => (await tab.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
+    for (const s of shots) {
+      const file = path.join(dir, `${s.name}.html`);
+      writeFileSync(file, page(views[s.state], s));
+      await tab.send("Emulation.setDeviceMetricsOverride", { width: s.width, height: s.height, deviceScaleFactor: 2, mobile: Boolean(s.phone) });
+      const loaded = tab.once("Page.loadEventFired");
+      await tab.send("Page.navigate", { url: pathToFileURL(file).href });
+      await loaded;
+      await run("document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))))");
+      const sideways = await run("document.documentElement.scrollWidth - document.documentElement.clientWidth");
+      const tall = await run("Math.ceil(document.documentElement.scrollHeight)");
+      const { data } = await tab.send("Page.captureScreenshot", { format: "png", ...(s.whole ? { clip: { x: 0, y: 0, width: s.width, height: tall, scale: 1 }, captureBeyondViewport: true } : {}) });
+      const shot = path.join(out, `owner-${s.name}.png`);
+      writeFileSync(shot, Buffer.from(data, "base64"));
+      console.log(`${s.name}: ${shot}${sideways > 0 ? `  SCROLLS SIDEWAYS by ${sideways}px` : ""}`);
+    }
+    tab.close();
+  } finally {
+    chrome.kill();
+  }
 }
 
 /**
@@ -433,20 +412,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const views = await hendersonViews();
   const dir = path.join(tmpdir(), "hubricon-owner");
   mkdirSync(dir, { recursive: true });
-  const out = path.join(root, "docs", "review");
+  const outAt = process.argv.indexOf("--out");
+  const out = outAt > 0 && process.argv[outAt + 1] ? path.resolve(process.argv[outAt + 1]) : path.join(root, "docs", "review");
   mkdirSync(out, { recursive: true });
   const only = process.argv.includes("--pages");
   const exe = only ? null : browser();
   if (!only && !exe) { console.error("owner-still: no Chrome or Edge found; run with --pages for the pages only."); process.exit(1); }
   if (process.argv.includes("--motion")) { await motion(views, exe); process.exit(0); }
-  const pick = process.argv.slice(2).find((a) => !a.startsWith("--"));   // a name, or part of one, takes those shots alone
-  for (const s of SHOTS.filter((x) => !pick || x.name.includes(pick))) {
-    const file = path.join(dir, `${s.name}.html`);
-    writeFileSync(file, page(views[s.state], s));
-    if (only) { console.log(file); continue; }
-    const shot = path.join(out, `owner-${s.name}.png`);
-    execFileSync(exe, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--window-size=${s.width},${s.height}`,
-      "--force-device-scale-factor=2", "--virtual-time-budget=6000", `--screenshot=${shot}`, pathToFileURL(file).href], { stdio: "ignore" });
-    console.log(`${s.name}: ${path.relative(root, shot)}`);
-  }
+  // a name, or part of one, takes those shots alone (the folder after --out is not one)
+  const pick = process.argv.slice(2).find((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--out");
+  const shots = SHOTS.filter((x) => !pick || x.name.includes(pick));
+  if (only) {
+    for (const s of shots) { const file = path.join(dir, `${s.name}.html`); writeFileSync(file, page(views[s.state], s)); console.log(file); }
+  } else await stills(views, exe, shots, { dir, out });
 }

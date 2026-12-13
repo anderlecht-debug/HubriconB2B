@@ -134,6 +134,8 @@ states and checks the seals of the Record `mcp_record` returns.
 
 - Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,
   Activity, Scorecard, Bookings and Settings, and "Connect your LLM" is "Ask from ChatGPT or Claude" (SPEC section 0.8).
+  Replaced 2026-12-12 ("clutter-free ... 3 max"): three rooms, Today, Yours and Settings, and no Ask bar in the app; the
+  owner's own AI is the only place to ask (SPEC section 10, "three tabs").
 - Whether the owner's AI may put proposals in the owner's "Needs your yes" line. The red team advises against: a yes
   there sends a note in the owner's name, so a misled AI or a leaked key would be one tap from a buyer. Its cheapest
   test: ask owners on the next ten Meets whether they use ChatGPT or Claude for the business; if fewer than two say

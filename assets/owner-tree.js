@@ -95,13 +95,6 @@ export function treeCamera(fig, tree, { from = null, onWalk = () => {}, calm = c
   // ── the controls ──
   for (const b of home.querySelectorAll("[data-zoom]")) b.addEventListener("click", () => flyTo(zoomed(aim ?? cam, b.dataset.zoom === "in" ? STEP : 1 / STEP)));
   $("[data-whole]")?.addEventListener("click", whole);
-  $("[data-find]")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const said = $("[data-find-said]");
-    const q = e.target.elements.q.value;
-    const hit = find(q);
-    if (said) said.textContent = hit ? "" : q.trim() ? `No account called "${q.trim()}" is on your tree.` : "";
-  });
 
   // ── scroll to zoom: each turn of the wheel glides on from where the camera is heading ──
   const unitAt = (cx, cy, v) => {
