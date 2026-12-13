@@ -239,10 +239,9 @@ def test_a_month_charged_is_never_charged_twice_and_a_free_month_is_never_charge
 # -- 7. proven early in a month: charged that day, not at the month's end -------------------------------------------
 
 def test_proven_on_day_12_of_a_month_its_charge_is_that_day_and_the_next_month_starts_from_zero():
-    orders = [{"id": f"o{i}", "client_id": "c1", "number": i, "placed_at": _iso(day(31 + i))} for i in range(10)]
-    db = _db(hubris_inputs=[{"client_id": "c1", "kind": "setup",
-                             "rows": {"order_entry": {"minutes_per_order": 60, "hourly_usd": 100}}}],
-             hubris_orders=orders)
+    # ten calls made and landed on days 31 to 40, $100 each: the tenth, on day 40 (day 10 of month 2), proves it.
+    # (Until 2026-12-12 this was ten orders on the ordering page at an hour each; hours saved count toward no month now.)
+    db = _db([_call(f"h{i}", 10000, day(31 + i), day(31 + i)) for i in range(10)])
     stripe = Charges()
     res = golive.go_live(db, db.rows("clients")[0], now=day(42), stripe=stripe)
     assert res["status"] == "charged" and res["proven_on"] == day(40).date().isoformat()
