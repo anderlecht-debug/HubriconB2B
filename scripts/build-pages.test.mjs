@@ -66,6 +66,10 @@ test("the home page, the founder's call of 2026-12-12: the FDE promise, one butt
   assert.doesNotMatch(plain(mainOf(html)), /back in full|you get your \$[\d,]+ back|money back|refund/i, "no refund is promised (the founder, 2026-12-12)");
   assert.match(top, /<b>Hagen Simmons<\/b>, founder · Dallas, Texas\. Your demo is with him\./, "who the demo is with");
   assert.doesNotMatch(text(top), JARGON, `no unexplained word above the fold: "${(text(top).match(JARGON) || [])[0]}"`);
+  // under it, the founder's pick for the white space (2026-12-12): the tools they run on, kept, as a sentence. Not
+  // "Trusted by users of ...": no business uses Hubricon yet, and a row of names would read as a logo strip.
+  assert.equal(plain((top.match(/<p class="home-keep">([\s\S]*?)<\/p>/) || [, ""])[1]).replace(/ \?/g, "?"), "Already on Cin7, Shopify, HubSpot or Choco? Keep them. We build what they leave out.");
+  assert.doesNotMatch(top, /<img\b|trusted|used by|loved by/i, "no logos, and no claim about who uses Hubricon");
   // 3 · template software against Hubricon, and what an FDE does: the demo's own words and drawing, so the page and the
   // call say the same thing
   const vs = section(html, "versus"), fde = section(html, "fde");
