@@ -61,7 +61,7 @@ three typefaces as today. What changes:
 - **The home page** is the plan's section 14.1 (task 10c, 2026-12-04), and the v4 caps, the reel and
   the card-saved band below give way to it (the v4 page is `archive/index-2026-12-04.html`). The
   headline is the pitch in full, *We build the system that takes your orders and keeps your accounts.*,
-  in plain ink (since 2026-12-07: it names what Hubris builds, not money); under it *Your first $1,000 starts it. After that, you only pay in a month we've made you $1,000.* (since 2026-12-12; from 2026-12-06 it promised the $1,000 back); "See my
+  in plain ink (since 2026-12-07: it names what Hubris builds, not money); under it *Your first $1,000 starts it. After that, you only pay in a month we've brought you $1,000 in sales or savings.* (since 2026-12-13, the founder's choice: the Record counts sales and savings, not profit; from 2026-12-12 "a month we've made you $1,000"; from 2026-12-06 it promised the $1,000 back); "See my
   numbers →" as the main button and "Book a Meet" as the quieter ghost beside it; "Your morning, once it's
   built." and, since 2026-12-08, "After you say yes." (three steps, the button and the price line); then a live sample
   tree of Henderson Supply (An invented example), drawn whole and finished in the HTML at build time
@@ -218,7 +218,7 @@ are not amended: nothing untrue on the page.
   it (`.ruler`), crosshair marks at a frame's corners (`.xh`, and on every `.exhibit`), and "Fig. 01"
   labels in mono (`.fig-k`). Decoration that measures, never ornament.
 - **The pieces v2 adds** (all in `/assets/hubricon.css`): the product mock (`.mock`: a browser frame
-  around a page of the Profit Record, holding only real figures, its label on it, a mark per row in
+  around a page of the Record, holding only real figures, its label on it, a mark per row in
   ink only: a filled mark for a call that landed, an outlined one for a miss, the gap printed beside
   each); the chip strip (`.chips`, `.chip`); numbered counters (`.counters`); giant-word rows (`.giants`);
   routing cards on a full-bleed band (`.route`); the softer "show me" link (`.btn-ghost`, an outline,
@@ -289,7 +289,7 @@ Hormozi standard: one action, and no proof that does not exist. Since 2026-10-01
 also short, the founder's call ("a short first page, not a lot of scrolling … the rest on the
 tabs"): five bands, its own words capped, and every other section on the page under its tab.
 The creed opens /offer, in three lines, the third in ink: *Your agency is paid on spend. Your software is paid to report. We're paid on
-proof.* The method names the Profit Record's section: *Called before. Measured after.* And
+proof.* The method names the Record's section: *Called before. Measured after.* And
 the product is shown, not said: every move on the scoreboard illustration has its receipt.
 
 ## Positioning
@@ -526,7 +526,7 @@ shop's, are in `archive/start-five-numbers-2026-12-04.html`. On it, the rules ab
 four places, and nowhere else:
 
 - **The button.** On /start the one button reads **Start my Record →** and opens Stripe's card
-  page (`POST /api/checkout`); under it, word for word, the price line from `data/offer.json`: *$1,000 a month. $1,000 today starts it, then only a month that's made you $1,000. Cancel online.* (since 2026-12-12; from 2026-12-06 it promised the $1,000 back) It does not read "Book your call →"
+  page (`POST /api/checkout`); under it, word for word, the price line from `data/offer.json`: *$1,000 a month. $1,000 today, then only a month that's brought you $1,000 in sales or savings.* (since 2026-12-13; from 2026-12-12 "a month that's made you $1,000", which claimed more than the Record counts; from 2026-12-06 it promised the $1,000 back) It does not read "Book your call →"
   and does not go to `/apply`: there is no calendar and no booked call anywhere in the flow.
   After checkout the one button is **Set up Hubris →** for a distributor (an invoice export, or
   the card saved on a Meet's own link: it opens the owner app's setup, and the page asks for no
@@ -576,7 +576,7 @@ four places, and nowhere else:
 - **Numbers.** No figure the visitor's own file did not produce. Each says which file it came
   from, and "estimate". The price is ink; blue only on a figure that is the visitor's money.
   No refund is promised (the founder, 2026-12-12, replacing the money back of 2026-12-06): the first $1,000
-  starts it, and after that only a month that's made the client $1,000 is charged. Never "guarantee",
+  starts it, and after that only a month that's brought the client $1,000 in sales or savings is charged. Never "guarantee",
   "risk-free" or "money-back guarantee": the term says what it is.
 - **Layout only.** The page's own `<style>` holds layout and nothing else. Every face, size,
   colour and line is `/assets/hubricon.css`'s, and the pieces are the shared ones (the course

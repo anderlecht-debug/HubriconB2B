@@ -310,8 +310,8 @@ prices, and Northside Grill pays late. Both notes are written, and they go out i
 ![Screen 8: one entry of their Record](../review/demo-08-proof.png)
 
 Over the headline, as on screens 5 to 7: "In the sample file: one reorder reminder, worked through to day 30." ("In
-the file you sent" when they dropped one). The headline: "Built around you: what every note and price made you, counted on your own invoices." Above the Next button, in
-ink on a quiet band (the same band on screen 9): "This is how each month is counted." then "Your first $1,000 starts it. After that, you only pay in a month we've made you $1,000." On the right, one entry of the Record, in a card as the Record
+the file you sent" when they dropped one). The headline: "Built around you: what every note and price brought you, counted on your own invoices." Above the Next button, in
+ink on a quiet band (the same band on screen 9): "This is how each month is counted." then "Your first $1,000 starts it. After that, you only pay in a month we've brought you $1,000 in sales or savings." On the right, one entry of the Record, in a card as the Record
 lists it, worked through to day 30, so it carries no state of its own (the notes on screens 4 and 5 wait for a yes):
 what it is ("A reorder reminder to Acme Foods, with its usual order attached. If you say yes:"), then three numbered
 rows in time order, a hairline between them, each answer in the serif the notes on screens 4 and 5 use: "1 · Estimate,
@@ -368,7 +368,7 @@ them read it.
 
 The headline sets their figure against the price: "All five, for less than one good account pays you." (only when
 what they said one is worth, by the month, is more than $1,000; otherwise "Everything Hubris builds, for one price.").
-Under it, the five things it builds, and the price card: **$1,000 a month** for all five, "Your first $1,000 starts it. After that, you only pay in a month we've made you $1,000. Cancel
+Under it, the five things it builds, and the price card: **$1,000 a month** for all five, "Your first $1,000 starts it. After that, you only pay in a month we've brought you $1,000 in sales or savings. Cancel
 online.", then "You said one good account pays you" (their figure, by the month) above "Hubricon costs $1,000 a month", and what
 one good account leaves over the price, by the month (only when theirs is the larger). On a phone the five come
 first, then the price. Say: *"All of it is $1,000
@@ -380,14 +380,14 @@ a month."* Then stop talking.
 
 Hagen's risk reversal of 2026-12-12: "they don't pay that month unless we do it. We keep working for them no matter
 what ... We don't give them money back they're with us. They will never pay again. If we never made them that money."
-The promise in a box on the left, "Your first $1,000 starts it. After that, you only pay in a month we've made you
-$1,000.", and under it, marked, "We keep working for you no matter what." Down the right: today, $1,000 starts it and
+The promise in a box on the left, "Your first $1,000 starts it. After that, you only pay in a month we've brought you
+$1,000 in sales or savings.", and under it, marked, "We keep working for you no matter what." Down the right: today, $1,000 starts it and
 pays for the first month; every month after, we keep working, each move counted on their own invoices 30 days after it
-goes out. Then the two ways a month ends, side by side: that month made them $1,000, they pay $1,000 for it, charged
+goes out. Then the two ways a month ends, side by side: that month brought them $1,000 in sales or savings, they pay $1,000 for it, charged
 once, the day it's proven; it didn't, they don't pay for it, ever, decided by day 75 at the latest, and their card isn't
-charged again until a month makes them $1,000. Say: *"And here's how you pay. Your first $1,000 starts it. After
-that, you only pay in a month we've made you $1,000. We keep working for you no matter what, and a month we don't make
-you $1,000, you don't pay for. Leave any time, and take everything with you."*
+charged again until a month brings them $1,000 in sales or savings. Say: *"And here's how you pay. Your first $1,000 starts it. After
+that, you only pay in a month we've brought you $1,000 in sales or savings. We keep working for you no matter what, and a month that
+falls short, you don't pay for. Leave any time, and take everything with you."*
 
 ### 13. The close
 
@@ -396,14 +396,14 @@ you $1,000, you don't pay for. Leave any time, and take everything with you."*
 "Welcome, Trinity Produce Co.", "Your ordering page is ready the first time you sign in.", then a box with what
 they said a good account is worth over the button to press on the link
 you sent ("On the link I just sent you:"), and the terms under it in three short lines: $1,000 today, which starts it and pays for the first month;
-every month after, $1,000 only for a month that's made them $1,000, and we keep working either way; cancel online, any
+every month after, $1,000 only for a month that's brought them $1,000 in sales or savings, and we keep working either way; cancel online, any
 time. Beside it, "WHAT HAPPENS AFTER YOU PRESS": "Only your invoices are needed. We
 do it together, on this call.", then two numbered steps: your invoices, on this call; and your ordering pages, one for every
 customer, with a picture of one (the sample's own last order, labelled "An invented example"). The bank, the bills
 and the rules come up in setup itself, not here.
 Say: *"Let's
 set it up now. It takes about two minutes, on this call. Your first $1,000 today starts it, and after that you only pay
-in a month we've made you $1,000."* Then press **Copy the pay link** in your presenter, paste it in the Meet chat, and
+in a month we've brought you $1,000 in sales or savings."* Then press **Copy the pay link** in your presenter, paste it in the Meet chat, and
 walk them through section 5.
 
 **The pay link.** Your presenter keeps a box, "PAY LINK · FOR THE MEET CHAT", on every screen, set off with a blue rule

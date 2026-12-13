@@ -224,7 +224,7 @@ const onMark = (line, phrase) => esc(line).replace(esc(phrase), `<mark class="dm
 /** The line under it, the founder's risk reversal (2026-12-12: "after their first $1,000 charge, which is their
  *  initiation. They will never be charged again until that $1,000 is proven every single month"), from data/offer.json. */
 export const promise = (offer = json("data/offer.json")) =>
-  `Your first ${usd(offer.monthly_fee_usd)} starts it. After that, you only pay in a month we've made you ${usd(offer.proven_to_charge_usd)}.`;
+  `Your first ${usd(offer.monthly_fee_usd)} starts it. After that, you only pay in a month we've brought you ${usd(offer.proven_to_charge_usd)} in sales or savings.`;
 
 /** Template software against Hubricon: the demo's drawing beside the four rows that set them apart (lib/demo_page.js). */
 export function homeVersus() {
@@ -462,7 +462,7 @@ export const OFFER = {
 /** Where each promise is written down, under the close's button. */
 export const OFFER_WRITTEN = [{ label: "The terms", href: "/terms#card-plan" }, { label: "Your data", href: "/your-data" }, { label: "Check our work", href: "/verify" }];
 /** Under the main button: what the booking page asks for. */
-export const OFFER_NEXT = "Next: pick a time for a 20-minute Google Meet with Hagen.";
+export const OFFER_NEXT = "Next: a 20-minute Google Meet with Hagen.";
 /** Only when it pays, as the terms say it (the founder, 2026-12-12): the first fee today starts it; each move is checked
     on the client's invoices over the days after it; then each month, one of two outcomes, side by side: a month that made
     them the amount is charged it once that's proven, and a month that didn't is not charged. */
@@ -475,9 +475,9 @@ export function offerBack(offer = json("data/offer.json")) {
   ${V.wavesSVG({ w: 1440, h: 760, bands: 10, seed: 23, tilt: 0.1 })}
   <div class="wrap fb-grid">
     <div class="fb-head" data-v-play>
-      <h2>${esc(`After today, you only pay in a month we've made you ${proven}.`)}</h2>
+      <h2>${esc(`After today, you only pay in a month we've brought you ${proven} in sales or savings.`)}</h2>
     </div>
-    <ol class="fb-time">${stop("Today", `You pay ${fee} and send your invoices.`)}${stop("Each month after", "Notes and new prices go out, each checked on your invoices.")}${stop(`Made you ${proven}`, `${fee} for that month.`, "is-fork")}${stop(`Short of ${proven}`, "You don't pay for it.", "is-fork is-lead")}
+    <ol class="fb-time">${stop("Today", `You pay ${fee} and send your invoices.`)}${stop("Each month after", "Notes and new prices go out, checked on your invoices.")}${stop(`Reached ${proven}`, `${fee} for that month.`, "is-fork")}${stop(`Short of ${proven}`, "You don't pay for it.", "is-fork is-lead")}
     </ol>
   </div>
 </section>`;
@@ -613,7 +613,7 @@ export function howBlocks() {
       <h2>${esc(HOW.stepsHead)}</h2>
     </div>
     ${numbered(HOW_STEPS)}
-    <p class="hf-end"><b>Then, month by month.</b> ${esc(`After your first ${usd(offer.monthly_fee_usd)}, a month is paid only once it has made you ${usd(offer.proven_to_charge_usd)}, on your own numbers.`)}</p>`,
+    <p class="hf-end"><b>Then, month by month.</b> ${esc(`After your first ${usd(offer.monthly_fee_usd)}, a month is paid only once it has brought you ${usd(offer.proven_to_charge_usd)} in sales or savings, on your own numbers.`)}</p>`,
     "how-never": `
     <div class="vhead">
       <h2 id="never-h">${esc(HOW.neverHead)}</h2>

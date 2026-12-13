@@ -38,7 +38,7 @@ const sections = [...page.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section>/g)].
 }));
 const band = (name) => sections.find((s) => s.band === name);
 const [beforePay, afterPay] = js.split("// ---- after payment ----");
-const PAY_LINE = "$1,000 a month. $1,000 today starts it, then only a month that's made you $1,000. Cancel online.";
+const PAY_LINE = "$1,000 a month. $1,000 today, then only a month that's brought you $1,000 in sales or savings.";
 const html = (s) => s.replace(/'/g, "&#39;");
 const TUNE_UP = { jobs: [{ name: "A/C tune-up", price: "89", perMonth: "120" }, { name: "Service call", price: "79", perMonth: "60" }], share: "60" };
 
@@ -221,7 +221,7 @@ test("nothing untrue: no client count, no guarantee, no clock, no scarcity, no m
   // the founder, 2026-12-12 ("one offer everywhere"): the first $1,000 starts it, and after that only a month that's
   // made the client $1,000 is charged (lib/checkout.js, engine golive.settle_month); no money back is promised
   assert.doesNotMatch(text(page), /back in full|comes back|you get your \$[\d,]+ back/i);
-  const after = [...text(page).matchAll(/[^.]*\bonly a month that&#39;s made you \$1,000\b[^.]*\./gi)].map(([s]) => s.trim());
+  const after = [...text(page).matchAll(/[^.]*\bonly a month that&#39;s brought you \$1,000 in sales or savings\b[^.]*\./gi)].map(([s]) => s.trim());
   assert.ok(after.length >= 3, after.join(" | "));
 });
 
@@ -428,14 +428,14 @@ test("the checkout contract, built to exactly", () => {
   assert.match(afterPay, /if \(route === "tree"\) \{[\s\S]*?\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidTree;\s*const paid = await import\("\/lib\/paid\.js"\)\.catch\(\(\) => null\);\s*setLine\("paid-line-1", answer\.charged === false \? "Nothing was charged\. Your card is charged once \$1,000 is proven on your own numbers\." : paid\?\.dated\(savedAt\) \?\? start\.PAID_LINE\);[\s\S]*?return;\s*\}\s*\$\("paid-open"\)\.href/);
   assert.equal(start.HEADLINES.paidTree, "You're in. Let's build your ordering pages.");
   // the first month's date, from the day the card was saved, in Texas: it covers the first 30 days; then only a proven month
-  assert.equal(paid.dated(Date.UTC(2026, 11, 9, 18)), "$1,000 paid on December 9, 2026. It covers your first month, to January 8, 2027. After that, you only pay in a month Hubris has made you $1,000.");
+  assert.equal(paid.dated(Date.UTC(2026, 11, 9, 18)), "$1,000 paid on December 9, 2026. It covers your first month, to January 8, 2027. After that, you only pay in a month Hubris has brought you $1,000 in sales or savings.");
   assert.equal(paid.dated(undefined), null, "no day known: the page says its plain line");
   // fetched only once the card is saved, so the first screen never carries it
   assert.match(afterPay, /const paid = await import\("\/lib\/paid\.js"\)\.catch\(\(\) => null\);/);
   assert.ok(!firstScreen().some((f) => f.file === "lib/paid.js"), "lib/paid.js waits for the card");
   const offer = JSON.parse(readFileSync(new URL("../data/offer.json", import.meta.url), "utf8"));
   assert.deepEqual([paid.FIRST_MONTH_DAYS, paid.LATEST_DAY, paid.FEE_USD], [offer.month_days, offer.month_decided_day, offer.monthly_fee_usd], "the dates are the offer's");
-  assert.equal(start.PAID_LINE, "$1,000 paid today. It starts everything. After that, you only pay in a month we've made you $1,000 on your own numbers.");
+  assert.equal(start.PAID_LINE, "$1,000 paid today. It starts everything. After that, you only pay in a month we've brought you $1,000 in sales or savings, on your own numbers.");
   const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<\/div>\s*<div class="sp-c" id="paid-upload" hidden>/)[0];
   assert.match(tree, /<a class="btn btn-lg" id="paid-app" href="\/app">Set up Hubris <span class="arrow" aria-hidden="true">→<\/span><\/a>/);
   // steps 2 and 3 said optional, and only the first needed to start (lib/owner.js: the app opens once the sales file is in)
@@ -849,11 +849,11 @@ test("the paid screen: his own reading as where we start, $1,000 paid today, and
   const w = start.paidModel({ bank: bankOf("MADE-UP-chase-checking.csv"), today: new Date(savedAt) });
   assert.equal(w.head, start.HEADLINES.paidCall);
   assert.ok(wordCount(w.head) <= 8);
-  assert.equal(w.flag, "Paid · after today, only a month that's made you $1,000", "checkout charges the first month");
+  assert.equal(w.flag, "Paid · after today, only a month that's brought you $1,000 in sales or savings", "checkout charges the first month");
   assert.deepEqual(w.rail.map((r) => r.k), ["Paid", "Send your file", "Your first sealed call", "Each month after: only once $1,000 is proven"]);
   assert.equal(w.rail[0].v, start.PAID_LINE);
   assert.match(w.rail[2].v, /A call alone charges nothing\.$/);
-  assert.match(w.rail[3].v, /A month that doesn't make you \$1,000, you don't pay for\.$/);
+  assert.match(w.rail[3].v, /A month that doesn't bring you \$1,000 in sales or savings, you don't pay for\.$/);
   assert.ok(!("dueOn" in w) && !("noCall" in w), "no date printed: a month's calls decide it once graded");
   assert.equal(w.year.figure, "$46,166", "the year leads: it is more than a year of the fee");
   assert.match(w.year.sub, /From your file\./);

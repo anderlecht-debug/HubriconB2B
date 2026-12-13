@@ -129,7 +129,7 @@ def _span(start, end) -> str:
 
 
 def month_charged_subject(k: int, fee: float = MONTHLY_FEE_USD) -> str:
-    return f"Month {k} made you ${fee:,.0f}: ${fee:,.0f} charged"
+    return f"Month {k} brought you ${fee:,.0f} in sales or savings: ${fee:,.0f} charged"
 
 
 def month_charged_blocks(k: int, start, end, proven_usd: float, amount_usd: float,
@@ -137,9 +137,9 @@ def month_charged_blocks(k: int, start, end, proven_usd: float, amount_usd: floa
     """The one letter when a month is charged: which month, what its moves proved, and what was charged.
     `start` and `end` are dates."""
     return [
-        {"p": f"The moves Hubris made in month {k}, {_span(start, end)}, have proven ${proven_usd:,.2f} on your "
+        {"p": f"The moves Hubris made in month {k}, {_span(start, end)}, have proven ${proven_usd:,.2f} in sales or savings on your "
               f"own numbers, so your card was charged ${amount_usd:,.0f} for that month."},
-        {"p": f"You only pay in a month Hubris has made you ${fee:,.0f}. Every move and its grade is on your "
+        {"p": f"You only pay in a month Hubris has brought you ${fee:,.0f} in sales or savings. Every move and its grade is on your "
               f"Record, in your app."},
         {"p": "Reply to this email and it reaches me."},
     ]
@@ -153,9 +153,9 @@ def month_free_blocks(k: int, start, end, proven_usd: float, fee: float = MONTHL
     """The one letter when a month is decided free: which month, what its moves proved, and that it is not
     charged. `start` and `end` are dates."""
     return [
-        {"p": f"The moves Hubris made in month {k}, {_span(start, end)}, proved ${proven_usd:,.2f} on your own "
+        {"p": f"The moves Hubris made in month {k}, {_span(start, end)}, proved ${proven_usd:,.2f} in sales or savings on your own "
               f"numbers, short of ${fee:,.0f}, so month {k} is not charged. You did not have to ask."},
-        {"p": "What they made stays on your Record, in your app."},
+        {"p": "What they brought in or saved stays on your Record, in your app."},
         {"p": "Reply to this email and it reaches me."},
     ]
 
@@ -209,7 +209,7 @@ def moves_how(lapse_days: int) -> str:
             f"lapses after {lapse_days} days: silence is never a yes. A reply to this email reaches Hagen.")
 
 
-MOVES_AFTER = ("Each move you make lands on your Profit Record afterwards with what it actually earned, including "
+MOVES_AFTER = ("Each move you make lands on your Record afterwards with what it actually earned, including "
                "the ones that come in under.")
 
 # The Profit Brief's line about the moves it lists (briefing.MANDATE_SENTENCE's
