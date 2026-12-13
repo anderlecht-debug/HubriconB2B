@@ -99,9 +99,9 @@ rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
 
 | Block | Reads or writes | What it is for |
 |---|---|---|
-| `describe` | Reads | The owner's tables, their fields and units, row counts, the days covered, which files are missing, the readings and the lists kept |
-| `query` | Reads | A JSON query (never SQL) on one table: where, group_by (a date by week or month too), count, sum, avg, median, min, max, sort, fields, at most 200 rows; each row cites its file lines; checked by `lib/mcp/schema.js` and `lib/model.js` checkQuery |
-| `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account; each worth labelled Estimate |
+| `describe` | Reads | The owner's tables in a line each (rows, days covered, fields by type), which files are missing, the lists kept; with `table`, one table's fields in full, each with its unit and meaning |
+| `query` | Reads | A JSON query (never SQL) on one table: where, group_by (a date by week or month too), count, sum, avg, median, min, max, sort, fields; 10 rows unless `limit` asks for up to 200; each row cites its file lines; checked by `lib/mcp/schema.js` and `lib/model.js` checkQuery |
+| `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account; 10 rows each unless `limit` asks for up to 200; each worth labelled Estimate |
 | `my_record` | Reads | Calls and grades, Hubris's calls on the accounts, and the seal check folded in |
 | `try_list` | Reads | A list (a measure, a query or a reading, with a line and a day) worked out once, kept nowhere |
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
@@ -118,6 +118,13 @@ page's orders, `make_my_own`, `my_own` and `drop_my_own` (now `try_list`, `keep_
 (`scripts/mcp-proposals.mjs` still reads the proposals stored before), the seven prompts, the `hubricon://rules`
 document, and the trades instructions. `lib/checks.js` and `lib/deal.js` went with them: nothing else used them.
 tools/list went from about 41 KB to under 19 KB.
+
+2026-12-13, lean answers (Hagen, 2026-12-12: "We need to save compute. Especially for clients."): each answer travels
+once, as readable text that carries every row and figure (`lib/mcp/text.test.mjs`), plus structuredContent from protocol
+2025-06-18; describe is short, with `table` for one table in full; query and readings show 10 rows unless asked for more;
+tools/list is about 12 KB and the instructions keep only the rules. On the live test's seven calls the connector went
+from about 14,900 tokens to 5,600, each counted once, and a modelled 8-turn session from about 87,600 to 36,100
+[inference: characters / 4, `scripts/mcp-tokens.mjs`; docs/build/PROGRESS.md has the table].
 
 The connect steps an owner sees (`lib/mcp/keys.js`, `lib/owner_mcp.js`): Claude (Customize → Connectors → + → Add custom
 connector; the Free plan allows one custom connector), ChatGPT (chatgpt.com, Plugins → + → Add custom MCP server, on plans
