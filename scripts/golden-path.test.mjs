@@ -23,6 +23,7 @@ import { handleForest } from "../lib/forest_route.js";
 import { personalise, EXPORT_LINK } from "../lib/meet.js";
 import { DISCOVERY, figuresFor } from "../lib/demo.js";
 import { ownerPage } from "../lib/owner_page.js";
+import { orderingAnswer, orderingView } from "../lib/owner_ordering.js";
 import { importBills, importInvoices } from "../lib/importer.js";
 import { readStatement } from "../lib/bank.js";
 import { dropNotice, foundModel } from "../lib/found.js";
@@ -299,13 +300,21 @@ step(6, "the first 30 days' calls prove $1,000: the first month stands, and Stri
   assert.equal(inv.client_id, clientId);
 });
 
-step(7, "a buyer repeats an order in two taps; it lands in the Foundation, on the tree, in the feed and in the distributor's email", async () => {
+step(7, "a buyer repeats an order in two taps; it lands in the Foundation, on the tree and in the distributor's email", async () => {
   world.now = BUYER;
-  const on = await owner("POST", { ordering: { do: "on", days: [1, 4], cutoff: "14:00", phone: "469-555-0100", hidden: [] } });
+  // the owner app offers no ordering page since the three rooms of 2026-12-12 ("That's not what they're paying for"):
+  // its route refuses it, and the page is set up through lib/owner_ordering.js itself
+  assert.equal((await owner("POST", { ordering: { do: "on", days: [1, 4], cutoff: "14:00", phone: "469-555-0100", hidden: [] } })).status, 400);
+  const ordering = async (body) => {
+    const inputs = await world.store.inputs(clientId);
+    return orderingAnswer({ store: world.store, clientId, body, setup: { ...inputs.setup, business: inputs.setup.business ?? LEAD.business }, inputs, env: ENV, now: BUYER });
+  };
+  const on = await ordering({ do: "on", days: [1, 4], cutoff: "14:00", phone: "469-555-0100", hidden: [] });
   assert.equal(on.status, 200);
-  const joe = (await (await owner("GET")).json()).view.wiring.ordering.buyers.find((b) => b.account === "Joe's Diner");
+  const inputs = await world.store.inputs(clientId);
+  const joe = orderingView({ setup: inputs.setup, inputs, now: BUYER }).buyers.find((b) => b.account === "Joe's Diner");
   assert.ok(joe, "an account from the invoices");
-  joeLink = (await (await owner("POST", { ordering: { do: "link", account: "Joe's Diner" } })).json()).link;
+  joeLink = (await ordering({ do: "link", account: "Joe's Diner" })).body.link;
   assert.match(joeLink.text, new RegExp(`^Hi, it's ${LEAD.business}\\.`));
   const t = joeLink.url.split("#")[1];
   // tap one: the page opens on the last order; tap two: Repeat last order, then Confirm order sends it
@@ -317,11 +326,10 @@ step(7, "a buyer repeats an order in two taps; it lands in the Foundation, on th
   // the Foundation: the order joins the invoice rows Hubris reads
   const after = await world.store.inputs(clientId);
   assert.equal(after.rows.length, before + view.last.lines.length);
-  // the tree: one more order on Joe's branch; the feed: the order's row
+  // the tree: one more order on Joe's branch
   const { view: ov } = await (await owner("GET")).json();
-  assert.ok(ov.tree.accounts.some((a) => a.name === "Joe's Diner"));
-  const feed = JSON.stringify(ov.calls.feed);
-  assert.match(feed, /Joe's Diner ordered on your ordering page/);
+  const branch = ov.tree.accounts.find((a) => a.name === "Joe's Diner");
+  assert.ok(branch && branch.last === BUYER.toISOString().slice(0, 10), "the order is the newest on Joe's branch");
   // the distributor's email, from the outbox, to Hagen while TEST_MODE is on
   await deliverOrders({ store: world.store, env: ENV, now: BUYER, fetchFn: wire });
   const email = world.emails.find((e) => /New order from Joe's Diner/.test(e.subject));
