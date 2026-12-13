@@ -90,6 +90,17 @@ test("data/offer.json's charge line is its figures, not a second copy of them", 
 });
 
 // 1b. Today: no surface states a fee, an amount or a day the offer does not have, in the offer's own sentences.
+test("the promise says sales or savings everywhere, inside tags too (meta descriptions, link previews)", () => {
+  // Hagen, 2026-12-13: the promise counts sales, so it is worded "brought you $1,000 in sales or savings". words()
+  // drops tags, so this reads the raw file: a meta description or og:description is a client surface too.
+  const bad = [];
+  for (const f of surfaces(ROOT)) {
+    const raw = readIn(ROOT, f).replace(/&#39;/g, "'");
+    for (const m of raw.matchAll(/(?:we've|that's|it has|Hubris has) made you \$[\d,]+/g)) bad.push(`${f}: ${m[0]}`);
+  }
+  assert.deepEqual(bad, [], "the old promise wording is still on a surface");
+});
+
 test("every offer sentence on every surface uses today's figures", () => {
   const ok = new Set([usd(offer.monthly_fee_usd), usd(offer.proven_to_charge_usd)]);
   const bad = [];
