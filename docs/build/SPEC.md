@@ -169,6 +169,25 @@ Hagen, 12 December 2026, of the risk reversal: "The only risk reversal we have i
 
 Day 75 is the same arithmetic as before (a move out a day after the month ends, its 30 days, and 14 days for the files that grade it), now `golive.MONTH_DECIDED_DAY` and `data/offer.json`'s `month_decided_day`. The home page's promise becomes "Your first $1,000 starts it. After that, you only pay in a month we've made you $1,000." and the charge line "$1,000 today starts it. After that, $1,000 only for a month that's made you $1,000. Cancel online." (both from `data/offer.json`). Wherever this document still says the $1,000 comes back, this section wins. What does not change: the $1,000 a month, the four kinds of proven dollars (section 7.7; three since 2026-12-12, when hours saved on the ordering page left with ordering, section 7.2), and TEST_MODE staying on until Hagen flips it.
 
+### 0.12 Amended by the founder, 2026-12-13: "in sales or savings", and the held-back twin
+
+The red team found the promise of 0.11 untrue as built: the Record credits a won-back account on the sales it orders,
+not on profit, so "a month we've made you $1,000" claimed more than the code counts. Hagen chose to keep counting sales
+and change the words. The promise is now "Your first $1,000 starts it. After that, you only pay in a month we've brought
+you $1,000 in sales or savings." and the charge line "$1,000 today starts it. After that, $1,000 only for a month that's
+brought you $1,000 in sales or savings. Cancel online." (`data/offer.json`). Every kind of dollar the Record counts is a
+sale (orders won back above what would have come anyway, an item bought again, a cross-sell, a higher price actually
+paid) or a saving (a supplier's price rise caught, a rebate claimed, a tool cancelled, a cheaper drop, the cost of cash
+a slow payer kept waiting). Where a client surface said "Profit Record", it says "Record". Of the red team's other
+findings, the code now keeps the terms: a cross-sell counts above how often accounts start buying on their own; a
+come-back rate is taken at the cautious end of its range; one invoice line counts toward one call only, across kinds;
+a price is graded on its own products over 6 weeks against the 6 weeks before, with lost orders against it. And Hagen
+said "Build it" of the held-back twin: about one account in four of the kinds slipping, lapsed, item stopped and slow
+payer is held back by a draw from its call's fingerprint, sealed, sent nothing for 30 days, and a win of that kind is
+credited above the held-back accounts that came back anyway (`lib/agent.js` HOLD_BACK; terms.html, "The accounts held
+back"). A house rule turns it off. CLAUDE.md records the decision. Wherever this document still says "made you $1,000",
+this section wins.
+
 ## 1. Mission and context
 
 You are building the product behind Hubricon, a one-person company. Come back to this section whenever you have to judge a trade-off.
@@ -1176,7 +1195,7 @@ Show these words exactly. They draw on Jeremy Miner (calm, problem-first questio
 5. **The consequence.** "And if that's still how it works a year from now, what does that cost you?" Let the silence sit.
 6. **Decision maker, gently.** "Is that something you'd look at yourself, or would anyone else usually be involved?"
 7. **The fix.** "That's the kind of gap we build around." Pause. When he asks how: "Hubris, our engine, works from your own invoices: an ordering page for your customers, a flag on the accounts going quiet, the prices that haven't moved since your costs went up. And you can tell it, in your own words, what else to keep an eye on. That's the creative freedom: it gets built your way, not ours. It's easier to show you than explain."
-8. **The deal.** "We build the system that takes your orders and keeps your accounts. Your first $1,000 starts it, and after that you only pay in a month we've made you $1,000. We keep working for you no matter what." (amended 2026-12-06, section 0.6, 2026-12-07, section 0.7, and 2026-12-12, section 0.11)
+8. **The deal.** "We build the system that takes your orders and keeps your accounts. Your first $1,000 starts it, and after that you only pay in a month we've brought you $1,000 in sales or savings. We keep working for you no matter what." (amended 2026-12-06, section 0.6, 2026-12-07, section 0.7, and 2026-12-12, section 0.11)
 9. **The close.** "So Mike, from what you said, that's the part your setup still makes you do by hand. Would it be worth 20 minutes on a Google Meet to see what we'd build around it, on your own numbers? And if there's nothing there, I'll tell you straight. I've actually got time this afternoon. Does 2 or 4 work better?" Say his words back where it says "that's the part". Send the invite while he is on the line and ask him to accept it. Then: "Are you near your computer? Can I text you the link? It takes two minutes to drop the export."
 
 **If the call is going nowhere:** "Can I send you our free guide on spotting slipping accounts?"
@@ -1195,11 +1214,11 @@ Shown above every answer: clarify first, calm and curious. "What do you mean by 
 | "Not interested." | "Totally fair. Before I go, since you know this business better than I do: what's the one thing your setup makes you do by hand that drives you nuts?" If he answers, go to step 2. If not: "Thanks for picking up. Have a good one." (2026-12-12) |
 | "We already have software." | "Makes sense. What does it still make you do by hand?" Then: "That's the gap we build around. We sit underneath what you've got. Nothing to switch off on day one." (2026-12-12) |
 | "I already use AI." | "Good. This isn't a chatbot. It's sealed predictions on your own numbers, with proof, and your own AI can plug straight into it." |
-| "How much is it?" | "Your first $1,000 starts it, and after that you only pay in a month we've made you $1,000, on your own invoices. We keep working for you no matter what. Whether it's worth it depends on what's in your numbers, which is what the Meet's for." If he asks whether the first month comes back: "No, the first month is what starts it. After that, if a month doesn't make you that much, you don't pay for it." (section 0.11) |
+| "How much is it?" | "Your first $1,000 starts it, and after that you only pay in a month we've brought you $1,000 in sales or savings, on your own invoices. We keep working for you no matter what. Whether it's worth it depends on what's in your numbers, which is what the Meet's for." If he asks whether the first month comes back: "No, the first month is what starts it. After that, if a month doesn't make you that much, you don't pay for it." (section 0.11) |
 | "I don't share our data." | "I get that. It's read-only and walled off, and you see exactly what we see. Or I can send you a sample run on a made-up distributor right now." |
 | "I'm busy, call me later." | "No problem. Is later today better, or tomorrow morning?" Pin an exact time. |
 | "We're doing fine." | "Good to hear, most of the ones we talk to are. The question is whether a few accounts are quietly slipping underneath that. Would it hurt to know?" |
-| "Who else are you working with?" | "We're new with distributors. That's exactly why, after your first $1,000, you only pay in a month we've made you $1,000. If we don't make you money, we don't get paid." |
+| "Who else are you working with?" | "We're new with distributors. That's exactly why, after your first $1,000, you only pay in a month we've brought you $1,000 in sales or savings. If a month doesn't bring you that, we don't get paid for it." |
 | "How'd you get my number?" | "Your business listing. I'm calling distributors around \[city\]." Then back to the problem. |
 | "We're too small." | "How many accounts do you have?" Under about 50: agree, thank him, move on. Over: "That's right in the range where a few slipping ones really add up." |
 | "I don't trust AI with my customers." | "Fair. Nothing goes out past the limits you set, and you can stop anything. Mostly it's maths on your invoices." |
@@ -1234,7 +1253,7 @@ phone, the morning, the math, the offer stack, the steps after yes, the tree and
 The home page is rebuilt to the decisions of 2 December. The older home page standard, with its single button and its word caps, is replaced (section 0.5). Rewrite `scripts/build-pages.test.mjs` and `scripts/site-blocks.test.mjs` to hold the page described here, and update the home page paragraphs in `CLAUDE.md` and `BRAND.md` in the same pull request.
 
 1. **Headline, the pitch in full:** "We build the system that takes your orders and keeps your accounts." In plain ink: it names no money (amended 2026-12-07, section 0.7; it was "We find the money you're losing and build the system that keeps it.", its money word in the blue).
-2. **Under it:** "If our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6; it was "You pay nothing until we've made you $1,000.")
+2. **Under it:** "If our first 30 days don't make you $1,000, you get your $1,000 back." (amended 2026-12-06, section 0.6; it was "You pay nothing until we've brought you $1,000 in sales or savings.")
 3. **Your morning, once it's built** (added 2026-12-07, section 0.7): Hubris as an engineer deployed inside the business, and the morning it leaves, line by line, on Henderson Supply's made-up files, labelled "An invented example". Beside the lines (added 2026-12-08, by best judgment; his to reverse), the owner's first screen of the day as `/app` draws it on the same sample: the greeting and the first move of each kind waiting for a yes, its note in the owner's name. Two graders of how the page converts found the owner's side described but never shown.
 2a. **Your business isn't a template** (added 2026-12-12, on Hagen's "concentration on how Hubricon does the FDE part of the business and how we give them creative freedom. We need to make that be shown on our main landing page"): the demo's own words (section 14.4, `lib/demo_page.js`), so the page and the call say the same thing. Hubricon as the forward-deployed engineer, the drawing of one template for everyone against a business built to fit, template software set against Hubricon in four rows, what an FDE does in three steps with where the role comes from, and "Creative freedom." on the marker. Ink and the marker only: nothing in it is money.
 3c. **Our math, in plain sight** (added 2026-12-12, the same message: "showing them, or at least telling them, about our math"): one move on Henderson's sample, start to finish. The range written down and sealed before the note goes; the account's own rhythm and the share of quiet accounts that come back with no note, which comes off; graded at 30 days, never above the top of the range and nothing under $25; and the month it counts toward. Then the three ways a move is counted, and links to the terms and `/verify`. Every figure is read from the sample, `lib/calls.js`, `lib/agent.js` and `data/offer.json`.
