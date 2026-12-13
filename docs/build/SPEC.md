@@ -1215,6 +1215,12 @@ Build these on the existing hubricon.com and keep its look. The site's examples 
 
 ### 14.1 Home page
 
+**Replaced on 2026-12-12 (evening), the founder's call (CLAUDE.md, "Amended by the founder, 2026-12-12 (evening)"):** the
+home page is Hubricon as the forward-deployed engineer and nothing else. The promise in his words, centred, with one
+button, "Book a demo →", to `/book`; template software against Hubricon; what an FDE does; creative freedom and the button
+again. Items 1 to 5 below, and 2a to 3d, are history: the order-taking headline, "See my numbers", "Book a Meet", the
+phone, the morning, the math, the offer stack, the steps after yes, the tree and the blue band are off the page.
+
 The home page is rebuilt to the decisions of 2 December. The older home page standard, with its single button and its word caps, is replaced (section 0.5). Rewrite `scripts/build-pages.test.mjs` and `scripts/site-blocks.test.mjs` to hold the page described here, and update the home page paragraphs in `CLAUDE.md` and `BRAND.md` in the same pull request.
 
 1. **Headline, the pitch in full:** "We build the system that takes your orders and keeps your accounts." In plain ink: it names no money (amended 2026-12-07, section 0.7; it was "We find the money you're losing and build the system that keeps it.", its money word in the blue).

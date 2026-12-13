@@ -33,7 +33,6 @@
 .vhero-copy .cta { margin-top: var(--s-6); }
 :is(#top, #book) .cta { align-items: center; column-gap: var(--s-5); }
 :is(#top, #book) .btn-ghost { min-height: 0; padding: 0; font-size: var(--t-16); color: var(--ink); background: none; border: 0; border-radius: 0; text-decoration: underline; text-underline-offset: 4px; }
-#top .cta-or { margin-right: calc(-1 * var(--s-3)); font-size: var(--t-16); color: var(--ink-3); }
 .how-next { margin-top: var(--s-4); max-width: 40ch; font-size: var(--t-16); line-height: 1.5; color: var(--ink); }
 .how-next + .how-promise { margin-top: var(--s-2); }
 .how-promise { margin-top: var(--s-4); max-width: 40ch; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
@@ -197,7 +196,7 @@
     </nav>
     <div class="nav-end">
       <a class="nav-sign" href="/app">Sign in</a>
-      <a class="btn btn-nav" href="/start" data-cta="nav">See my numbers <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn-nav" href="/book" data-cta="nav">Book a demo <span class="arrow" aria-hidden="true">→</span></a>
       <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-sheet" aria-label="Menu"><span></span><span></span></button>
     </div>
   </div>
@@ -223,8 +222,8 @@
       <span class="label">How it works</span>
       <h1 id="hw-h">Your invoices in. <span class="then">Your ordering system out.</span></h1>
       <p class="lede">Hubris reads the invoice export your accounting software already makes. It builds every customer an ordering page at their own prices, and each morning it lists the moves that keep accounts buying, for you to approve or stop.</p>
-      <div class="cta"><a class="btn btn-lg" href="/start" data-cta="how-hero">See my numbers <span class="arrow" aria-hidden="true">→</span></a><span class="cta-or">or</span><a class="btn-ghost" href="/book" data-cta="book">Book a Meet</a></div>
-      <p class="how-next">Drop in your invoice export and see which accounts are slipping, in your browser. No charge.</p>
+      <div class="cta"><a class="btn btn-lg" href="/book" data-cta="how-hero">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
+      <p class="how-next">Pick a time for a 20-minute Google Meet with Hagen. Add your invoice export, and the demo runs on your own numbers.</p>
       <p class="how-promise">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve made you $1,000.</p><!-- /build:how-hero -->
     </div>
     <div class="vhero-visual">
@@ -273,7 +272,7 @@
         <figcaption><span class="label label-box">An invented example</span> Henderson Supply&#39;s moves, each written down before it goes out.</figcaption>
       </figure>
     </div>
-    <div class="cta hr-cta"><a class="btn" href="/start" data-cta="how-record">See my numbers <span class="arrow" aria-hidden="true">→</span></a><span class="cta-note">See the moves Hubris would write down from your invoices. No charge.</span></div><!-- /build:how-record -->
+    <div class="cta hr-cta"><a class="btn" href="/book" data-cta="how-record">Book a demo <span class="arrow" aria-hidden="true">→</span></a><span class="cta-note">On the demo, the moves Hubris would write down from your own invoices.</span></div><!-- /build:how-record -->
   </div>
 </section>
 
@@ -351,8 +350,8 @@
 <div class="closecard" data-v-play>
   <span class="gtile gtile-line gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span>
   <h2>See what Hubris would build from your invoices.</h2>
-  <p class="cc-sub">Drop in your invoice export and see which accounts are slipping, in your browser. No charge.</p>
-  <div class="cta"><a class="btn btn-lg" href="/start" data-cta="how">See my numbers <span class="arrow" aria-hidden="true">→</span></a><a class="btn-ghost" href="/book">Book a Meet</a></div>
+  <p class="cc-sub">Pick a time for a 20-minute Google Meet with Hagen. Add your invoice export, and the demo runs on your own numbers.</p>
+  <div class="cta"><a class="btn btn-lg" href="/book" data-cta="how">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
   <p class="cta-note">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve made you $1,000.</p>
 </div><!-- /build:how-close -->
   </div>
@@ -360,7 +359,7 @@
 
 </main>
 
-<!-- build:home-dock --><a class="dock" href="/start" data-dock data-cta="dock" hidden><svg class="glyph" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor" stroke="none"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff" stroke="none"/></svg><span>See my numbers</span> <span class="arrow" aria-hidden="true">→</span></a><!-- /build:home-dock -->
+<!-- build:home-dock --><a class="dock" href="/book" data-dock data-cta="dock" hidden><svg class="glyph" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor" stroke="none"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff" stroke="none"/></svg><span>Book a demo</span> <span class="arrow" aria-hidden="true">→</span></a><!-- /build:home-dock -->
 
 <!-- build:foot -->
 <footer class="site-foot night">

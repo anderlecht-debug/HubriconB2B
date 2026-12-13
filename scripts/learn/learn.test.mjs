@@ -265,7 +265,7 @@ test("each course on one page: every cell points at a lesson that teaches it, no
 test("the invitation is one quiet call to the call; nothing inside a lesson sells", () => {
   const invite = course.match(/<aside class="invite"[\s\S]*?<\/aside>/)[0];
   assert.equal([...invite.matchAll(/<a\b/g)].length, 1);
-  assert.match(invite, /href="\/start"[^>]*>See my numbers/);
+  assert.match(invite, /href="\/book"[^>]*>Book a demo/);
   const lessons = course.slice(course.indexOf('<article class="lesson"'), course.lastIndexOf("</article>"));
   assert.doesNotMatch(lessons, /href="\/(apply|start)"|\$[16],000|Book your call|See my numbers|Managed Profit/, "no second ask inside the content");
 });

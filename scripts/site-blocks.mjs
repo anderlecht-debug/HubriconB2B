@@ -42,9 +42,10 @@ const TRUST = [
 ];
 // "The guarantee" left the bar on 2026-11-28: at $1,000 a month no guarantee is on offer until the founder says yes.
 const WRITING = [["The terms", "/terms"], ["Privacy", "/privacy"]];
-/** The one button, everywhere (fixed on 2026-11-28 so every page, and both agents building them, match):
-    it reads "See my numbers →" and goes to /start, where an owner pays on the page. No call, no calendar. */
-export const CALL = { label: "See my numbers", href: "/start" };
+/** The one button, everywhere, so every page matches: since the founder's call of 2026-12-12 (evening: "get rid of
+    see my numbers. It should literally only be book a demo"), it reads "Book a demo →" and goes to /book, Hubricon's
+    own booking page (never a third-party calendar). /start stays a page; nothing on the site's buttons leads there. */
+export const CALL = { label: "Book a demo", href: "/book" };
 /** Where a client signs in: the owner app's magic link (/portal leads there too). */
 export const SIGN_IN = "/app";
 const PROOF = [["The case study", "/case-study"], ["Check a Profit Record", "/verify"]];
