@@ -2,6 +2,61 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-13: the connector costs an owner's AI a third of the tokens (fde/lean-answers)
+
+Hagen, 2026-12-12: "We need to save compute. Especially for clients." In the live test that day, Claude (as an owner's
+own AI, through the Anthropic API's MCP connector) answered one request on Henderson's made-up files with seven tool
+calls and 100,084 input tokens [measured, Anthropic API usage]. `scripts/mcp-tokens.mjs` (new) runs the connector
+in-process on the same fixture, no network, and counts tokens as characters / 4 [inference: a rule of thumb, applied the
+same way before and after]: tools/list, the instructions, and the seven calls of the live test.
+
+| What the assistant reads | Before | After |
+|---|---|---|
+| tools/list (resent every turn) | 4,750 | 3,034 |
+| Instructions (resent every turn) | 586 | 280 |
+| describe | 3,873 | 610 |
+| query items where item contains "fryer" | 353 | 122 |
+| try_list fryer-oil watch | 354 | 174 |
+| keep_list fryer-oil watch | 371 | 186 |
+| readings account Blue Door Catering | 3,330 | 605 |
+| readings slipping and stale_prices | 1,139 | 503 |
+| ask_for_a_part | 159 | 113 |
+| **Total, each once** | **14,915** | **5,627** (−62%) |
+| One question as an 8-turn session [inference] | 87,598 | 36,062 (−59%) |
+
+The session line models what the live test paid for: every turn resends tools/list, the instructions and every answer
+before it. It gives 87,598 against the measured 100,084; the rest is the assistant's own system prompt, the owner's
+words and its own replies [inference]. The answers count the text blocks; structuredContent (protocol 2025-06-18 and
+later) is counted apart by the script, since whether an assistant also hands it to the model is the assistant's choice.
+
+What changed, in the order measured (one commit each):
+- **One copy of each answer** (`lib/mcp/protocol.js` toolResult): the JSON text block that repeated every structured
+  answer is gone; the readable text carries every row and figure, and structuredContent travels from 2025-06-18. This
+  departs on purpose from the specification's SHOULD (also return the serialized JSON as text), said in the comment.
+  `lib/mcp/text.test.mjs` (new) walks every value of each answer's structuredContent and finds it in the text, for the
+  seven calls and twelve more, both clients: what Gemini (text only) reads is the whole answer. To make that true, query
+  shows every column and row it returns, readings each find's move and call reference, stock the supplier, on order and
+  the draft's quantities, and a row's data cites exactly the lines its text shows. Totals 14,915 → 9,191.
+- **describe is short** (`lib/mcp/data.js`): each table in a line (rows, days covered, fields by type, a unit only where
+  the name does not say it), what is missing in one line, the lists kept. `describe` with `table` gives one table in
+  full, each field with its unit and meaning. 9,191 → 7,803.
+- **10 rows by default**: a query without a limit returns 10 (was 50; `lib/model.js` DEFAULT_ROWS), and readings takes
+  `limit` (10 by default, 200 at most), each saying how many are left and how to see them. 7,803 → 7,703 (the fixed
+  calls ask for few rows; the default matters on the open-ended queries an assistant writes itself).
+- **tools/list and instructions say each thing once** (`lib/mcp/server.js`): the instructions keep the rules and drop
+  the second list of blocks; descriptions are tighter; keep_list takes try_list's pieces without their descriptions; a
+  list's query points at query's own schema (lib/own.js still checks it with checkQuery); a tool's title travels once.
+  7,703 → 5,627. The commit message for this step gives 6,218 and 40,790: measured before its last cut, superseded here.
+
+Kept, on purpose: the tool annotations (about 200 tokens a turn; they tell an assistant which blocks only read), the
+query example in its description (about 100 tokens; it shows the JSON shape at once), the input caps (maxLength,
+maxItems: the server's guard), and the account reading's order lines (most of its 605 tokens; `limit` lowers them).
+my_record's text is unchanged but for its two tables, which no longer stop at 25 rows.
+
+Verified: `npm test`, 1,095 pass, 4 skipped, 0 fail, on Node 22.14. Not run: the engine suite (no engine file changed),
+a live assistant (no paid API was called). Next: rerun the live test on this branch's preview and compare its usage with
+100,084.
+
 ## 2026-12-12 (night): the owner app is three tabs, Today, Yours and Settings (fde/three-tabs)
 
 Hagen: "I want it to be clutter-free. Not a ton of tabs, 3 max." Ordering is out ("That's not what they're paying for"),
