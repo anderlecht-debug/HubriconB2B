@@ -21,6 +21,7 @@ import { handleOrder } from "../lib/order_route.js";
 import { orderToken } from "../lib/order_link.js";
 import { WEEKDAYS, ownResult, ownSaid, readOwn } from "../lib/own.js";
 import { productSales } from "../lib/stock.js";
+import { demoHindsight } from "../lib/hindsight.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /** Where a trade's sample is written: the path lib/trades.js tells the browser to fetch. */
@@ -85,11 +86,14 @@ export function ownAsks(inputs) {
 // or what a maker's sample is (the profile's `is`; a distributor unless it says).
 export async function demoView(P = FOOD) {
   const { files, live, setupStart, store } = await sampleOf(P);
-  const own = ownAsks(await store.inputs("h"));
+  const inputs = await store.inputs("h");
+  const own = ownAsks(inputs);
+  // the hindsight screen (lib/demo_page.js hindsightStage): the sample's file cut back 90 days, the rules then, what came after
+  const hindsight = demoHindsight(inputs);
   const file = `${P.prefix}invoice-lines.csv`;
   const found = keptOf(firstRun(importInvoices(files[file]).rows, { file }));
   const order = await orderOf(P, files);
-  return JSON.stringify({ ...live, demo: { found, setup: { ...setupStart.setup, sample: null, tree: setupStart.tree }, order, own,
+  return JSON.stringify({ ...live, demo: { found, setup: { ...setupStart.setup, sample: null, tree: setupStart.tree }, order, own, hindsight,
     made: { trade: P.trade, business: P.business, owner: P.owner, is: P.is ?? "distributor" } } }) + "\n";
 }
 
