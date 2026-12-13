@@ -30,6 +30,75 @@ suite (no engine file changed). Open: `lib/mcp/server.js` and `lib/mcp/record.js
 the Scorecard" (it is at the foot of Today), and `lib/owner_mcp.js`'s key note says "Settings, Ask from ChatGPT or
 Claude" (the row is "Your AI"): the connector's files, left to its agent.
 
+## 2026-12-12 (night): the connector, cut to nine building blocks (fde/connector-parts)
+
+Hagen: the FDE is the owner's own assistant connected through the MCP connector, "We give them the resources to mold
+their business in whatever way they want", and ordering is out as something sold. docs/build/FDE.md, "The connector's
+building blocks (2026-12-12)", has the table.
+
+- **One data model** (`lib/model.js`, new): ten tables built from the owner's own files (accounts, buyers, items, dated
+  prices, orders, invoice_lines, payments, bills, stock, purchase_orders), each with its fields and units; a JSON query
+  (never SQL) with filters, grouping by week or month, counts, sums, medians, a sort and at most 200 rows, each row citing
+  its file lines; a query the data does not have is refused with every problem named.
+- **The nine blocks** (`lib/mcp/server.js`, version 2.0.0): describe, query, readings, my_record and try_list read;
+  keep_list, drop_list, draft and ask_for_a_part write inside Hubricon only. `lib/mcp/data.js`, `readings.js` (was
+  hubris.js), `lists.js` (was own.js), `drafts.js` (new), `record.js` (my_record folds the seal check in). A kept list can
+  now be any query or reading with a line, not only the eight measures (`lib/own.js`), under the same caps.
+- **Removed**: the 13 statement and trades tools, get_call, check_seal, the four distributor tools (now readings),
+  todays_orders and every read of the ordering page's orders, make_my_own, my_own, drop_my_own, propose_move, the seven
+  prompts, the rules document, the trades instructions, and with them `lib/mcp/{maths,checks,moves,week,check,files,
+  proposals}.js`, `lib/checks.js`, `lib/deal.js`, their tests and `scripts/fixtures/mcp/`. tools/list: about 41 KB to
+  under 19 KB.
+- **Connect steps** (`lib/mcp/keys.js`, `lib/owner_mcp.js`, `scripts/mcp-key.mjs`): Claude, ChatGPT (Plugins, no
+  developer mode, on plans that allow custom connectors), Gemini (Connected Apps), any other assistant; no developer lines
+  for an owner. The owner app's exports are unchanged.
+- **Privacy**: /privacy (#llm) and /your-data say drafts and the words for a part are kept, and until when.
+- **Hagen's reader**: `npm run part-asks` lists what owners asked for, in their words.
+
+Verified: `npm test`, 1,112 tests, 1,108 pass, 4 skipped, 0 fail (the drop from 1,308 is the deleted modules' tests).
+New tests: every block read-only unless in the write list; a marker planted in client B's data reaches none of client
+A's answers through any of the nine, and B's lists and asks stay B's; describe; query on hand-counted rows and on
+Henderson's sample, and a bad query refused before any file is read; readings; try_list keeps nothing where keep_list
+keeps the same list; draft and ask_for_a_part. Not run: the engine suite (no engine file changed). Written and not
+applied: `supabase/migrations/20261212000002_connector_parts.sql` (HAGEN.md). Open: the owner app's screen to see a draft
+and tap it out; its connect panel still says "It only reads", which keep_list already made untrue.
+
+## 2026-12-12 (night): ordering off /offer, /how-it-works and the terms (fde/ordering-out)
+
+Hagen: "Get rid of we build the system that takes your orders and keeps your accounts. We are no longer doing that."
+"Get rid of the whole ordering thing. That's not what they're paying for. If they want to build that, they can."
+
+- **/offer** (`offer.html`, `scripts/pages-v2.mjs` offerBlocks), on the home page's white space (`assets/home.css`): "Hubricon
+  is your forward-deployed engineer. $1,000 a month.", the promise from `data/offer.json`, the one "Book a demo →" and
+  what it does; what you get in four lines (it reads your invoices; you connect your own AI, Claude, ChatGPT, Gemini or
+  another; it builds what your systems leave out, from shared parts on your invoices; it shows you first); the
+  month-by-month price on the one blue band; the close with the button and The terms, Your data, Check our work. 178
+  words of its own (cap 180).
+- **/how-it-works** (howBlocks): "How Hubricon molds itself to your business."; three steps from the demo on (the demo
+  with Hagen; connect your own AI; ask, and keep what fits) and "a month is paid only once it has made you $1,000"; what
+  it never does (change your books; send in your name without showing you first; let your AI send or charge), each as
+  the terms say it; what makes a month's $1,000, on three of Henderson's invented moves, none about an order (so the
+  footer's "the Record on How it works is an invented example" stays true); six questions, the ordering ones gone.
+  "Never sends without a tap" is said as "without showing you first": a move inside the house rules goes out after its
+  day's stop window with no tap (`lib/agent.js`), the red team's finding in `docs/build/FDE.md`.
+- **Removed**: the ordering-page phone (`homePhone`), the five-piece stack (`OFFER_STACK`, `offerStack`), the grade cards
+  (`GRADES`, `gradeCards`), the step cards (`stepCards`) and the "For the owner who still answers the phone" band.
+- **The terms**: "Three kinds of dollars count" (a tool you no longer pay for, a leak fixed, an account won back); hours
+  saved on order entry is gone from that list and from "What you send us". Noted in `HAGEN.md`'s legal read.
+- **The engine**: `golive.py` loses `hours_saved` and `TYPED_NOTE`, so `proven_total` and `month_proof` count graded calls
+  and directives only and billing matches the terms; `test_golive.py` holds that orders count toward no month, and the
+  day-12 counterexample proves its month with landed calls instead of ordering-page hours.
+- **Docs**: SPEC 7.2 carries the dated note (and the "four kinds" line in 0.6 and 0.11 says three since today);
+  `FDE.md`'s hours-saved row, `DECISIONS.md`, and `COMPETITORS.md` gaps 2 to 5 are marked superseded.
+
+Verified: `npm test`, 1,306 pass, 3 skipped, 0 fail; the engine suite (`uv run pytest -q`), 1,712 passed, 1 skipped; both pages shot at 1440x900 from a
+local server and read top to bottom. Not run: the bench (no model changed). Still selling ordering, left alone on
+purpose: the demo (`lib/demo.js` BUILT's "Your ordering page", `lib/demo_page.js`, `lib/demo_script.js`), the call script
+(`lib/caller.js` THE DEAL, "We build the system that takes your orders and keeps your accounts.", and
+`docs/manual/CALLS.md`, `DEMO.md`, `MANUAL.md`), `/start`'s "Let's build your ordering pages." (`lib/start.js`), the owner
+app's Infrastructure card, which still counts hours saved as made and kept (`lib/owner_calls.js`), and the ordering-page
+paragraphs of the terms, `/privacy` and `/your-data` (held word for word together by `scripts/legal-pages.test.mjs`).
+
 ## 2026-12-12 (evening): the home page is the FDE, and the one button is Book a demo (home/fde-only)
 
 Hagen: "The offer now is we are the FDE ... Your business isn't a template, so we don't hand you one ... Get rid of see my

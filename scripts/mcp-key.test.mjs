@@ -1,5 +1,5 @@
 // npm run mcp-key: a key is issued to exactly one client, stored only as its hash, and the
-// message Hagen sends carries the steps for every app.
+// message Hagen sends carries the steps for every assistant an owner uses.
 //   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -61,13 +61,12 @@ test("revoke says how many keys stopped working", async () => {
   assert.equal(r.client.company_name, "Birch & Co");
 });
 
-test("the message carries the link, the Claude Code line, both config files and the password warning", async () => {
+test("the message carries the link for Claude, ChatGPT, Gemini and any other assistant, no developer lines, and the password warning", async () => {
   const r = await issue(fakeDb(), "jane@acme.com", { makeKey: () => KEY });
   const text = message(r);
   assert.ok(text.includes(`https://www.hubricon.com/mcp/${KEY}`));
-  assert.ok(text.includes(`claude mcp add --transport http hubricon https://www.hubricon.com/mcp --header "Authorization: Bearer ${KEY}"`));
-  assert.match(text, /"mcpServers"/);
-  assert.match(text, /"servers"/);
-  assert.match(text, /password to your Record/);
+  for (const app of ["Claude", "ChatGPT", "Gemini", "Another assistant"]) assert.match(text, new RegExp(`\\n  ${app}: In `), app);
+  assert.doesNotMatch(text, /claude mcp add|mcpServers|"servers"|Cursor|VS Code|developer mode|bank statement/);
+  assert.match(text, /password to your business/);
   assert.match(text, /for Acme Goods/);
 });

@@ -16,7 +16,14 @@ from their own files each time.
 A watch only shows. It sends nothing, seals nothing, charges nothing and never feeds the agent. The owner decides what
 to do with what it shows.
 
-## The pieces (lib/own.js MEASURES)
+## The pieces
+
+Since 2026-12-12 (docs/build/FDE.md, "The connector's building blocks") a list is one of three: one of the measures
+below with a line, any query on the owner's data model (`lib/model.js`, as the connector's `query` takes it) with an
+optional line on one of its number columns, or one of the shared readings (`lib/own.js` LIST_READINGS: slipping,
+lapsed, stale_prices, slow_payers, running_low) with an optional line. A kept query takes at most 6 conditions and 2 KB.
+
+### The measures (lib/own.js MEASURES)
 
 An assistant picks one measure, a line (over or under a number), and optionally an item or some accounts:
 
@@ -37,8 +44,9 @@ When it shows: every morning, or one weekday. At most 12 watches a business, 10 
 
 - `lib/own.js`: pure. readOwn checks a watch and matches its item and accounts to the invoices (or says which ones it
   could be); ownSaid reads it back; ownResult works it out; ownView is Today's card.
-- `lib/mcp/own.js`: the connector's `make_my_own` (with `try_only`), `my_own` and `drop_my_own`, connector version
-  1.13.0.
+- `lib/mcp/lists.js`: the connector's `try_list` (reads only, keeps nothing), `keep_list` and `drop_list`, connector
+  version 2.0.0; `describe` lists the lists kept (it replaces `my_own`). Until 2026-12-12 these were `make_my_own`
+  (with `try_only`), `my_own` and `drop_my_own`.
 - `lib/owner_page.js` ownCard: Today's card, "What you asked me to keep an eye on.", each due one in the owner's words
   with its first three rows; the others named with their day.
 - Storage: one more row of `hubris_inputs`, kind `own`, written only by `mcp_own_save` through the key's own hash

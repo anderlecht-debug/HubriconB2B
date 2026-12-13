@@ -275,34 +275,24 @@ def test_losses_are_not_subtracted_and_only_positive_grades_count():
     assert golive.month_proof(db, db.rows("clients")[0], w2)["usd"] == 1000.0
 
 
-def test_hours_saved_on_the_ordering_page_count_toward_the_month_the_orders_were_placed_in():
-    # terms.html, "What counts toward a month's $1,000": each order a buyer places on the ordering page credits the
-    # minutes an order takes by hand at the owner's hourly cost (docs/build/SPEC.md 7.2). An order Hubris typed from a
-    # message, a standing order's run, another client's order, and one placed outside the month credit nothing.
+def test_orders_on_the_ordering_page_count_toward_no_month():
+    # Hagen, 2026-12-12: "Get rid of the whole ordering thing." Hours saved on order entry left the terms
+    # (terms.html, "What counts toward a month's $1,000": three kinds, none of them an order) and docs/build/SPEC.md
+    # 7.2, so an order a buyer places on an ordering page credits nothing toward any month, whatever the owner agreed
+    # at setup, and a month's total is its landed calls alone.
     paid = NOW - timedelta(days=70)
     w2 = golive.month_window(paid, 2)
-    orders = [_order(1001, w2["start"] + timedelta(days=1)), _order(1002, w2["end"] - timedelta(hours=1)),
-              _order(1003, w2["start"] + timedelta(days=2), note=golive.TYPED_NOTE),
-              _order(1004, w2["start"] + timedelta(days=2), standing_id="s1"),
-              _order(1005, w2["start"] + timedelta(days=2), client_id="c2"),
-              _order(1000, w2["start"] - timedelta(hours=1)), _order(1006, w2["end"] + timedelta(hours=1))]
-    db = _db(clients=[_signed(70)], hubris_orders=orders,
-             hubris_inputs=[_setup(minutes=6, hourly=30), _setup(minutes=60, hourly=500, client_id="c2")])
+    orders = [_order(1000 + i, w2["start"] + timedelta(days=1 + i)) for i in range(20)]
+    db = _db(clients=[_signed(70)], hubris_orders=orders, hubris_inputs=[_setup(minutes=60, hourly=500)])
     client = db.rows("clients")[0]
-    assert golive.month_proof(db, client, w2) == {"usd": 6.0, "crossed_at": None, "directive_id": None, "pending": 0}
-    # with a landed call it adds up, and the order that takes the total to $1,000 is the one named
-    db = _db(clients=[_signed(70)], hubris_orders=orders, hubris_inputs=[_setup(minutes=6, hourly=30)],
+    assert golive.month_proof(db, client, w2) == {"usd": 0.0, "crossed_at": None, "directive_id": None, "pending": 0}
+    assert golive.proven_total(db, client)["usd"] == 0.0
+    # a landed call short of $1,000 stays short, however many orders came in beside it
+    db = _db(clients=[_signed(70)], hubris_orders=orders, hubris_inputs=[_setup(minutes=60, hourly=500)],
              hubris_calls=[_call("h-1", "landed", 99700, w2["start"], w2["start"])])
     proof = golive.month_proof(db, client, w2)
-    assert proof["usd"] == 1003.0 and proof["directive_id"] == "order 1001"
-    # no hourly cost given at setup: nothing is assumed
-    db = _db(clients=[_signed(70)], hubris_orders=orders, hubris_inputs=[_setup(hourly=None)])
-    assert golive.hours_saved(db, client) == [] and golive.month_proof(db, client, w2)["usd"] == 0.0
-
-
-def test_the_typed_order_note_is_the_one_the_owner_app_writes():
-    js = (Path(__file__).resolve().parents[2] / "lib" / "defense.js").read_text(encoding="utf-8")
-    assert f'export const TYPED_NOTE = "{golive.TYPED_NOTE}";' in js
+    assert proof["usd"] == 997.0 and proof["crossed_at"] is None and proof["directive_id"] is None
+    assert not hasattr(golive, "hours_saved"), "nothing in the engine credits hours saved"
 
 
 def test_proven_total_still_adds_every_graded_dollar_since_signing():

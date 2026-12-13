@@ -12,11 +12,7 @@ import { readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
 import { CALL, houseVisual } from "./site-blocks.mjs";
 import { firstMoves } from "../lib/start.js";
-import { orderScreen } from "../lib/order_page.js";
-import { GRADE_WORDS } from "../lib/owner_verdict.js";
 import { MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../lib/agent.js";
-import { GRADING } from "../lib/calls.js";
-import { BUILT } from "../lib/demo.js";
 import { COVER_FIG, FDE_SOURCE, FDE_STEPS, VERSUS } from "../lib/demo_page.js";
 import { importInvoices } from "../lib/importer.js";
 import { foundModel } from "../lib/found.js";
@@ -281,21 +277,6 @@ export function homeClose(offer = json("data/offer.json")) {
 </section>`;
 }
 
-/**
- * The hero's picture: Henderson Supply's ordering page as its customers see it on a phone (lib/order_page.js on the
- * sample's own last order, assets/demo-henderson.json), the thing Hubricon builds, labelled an invented example. It is
- * inert, and its headings and landmarks are plain boxes here, so the home page keeps one h1 and one main.
- */
-export function homePhone(demo = json("assets/demo-henderson.json"), { caption = "Henderson Supply&#39;s ordering page, on a customer&#39;s phone." } = {}) {
-  const order = demo.demo?.order;
-  if (!order) throw new Error("the home page's phone: assets/demo-henderson.json has no ordering page");
-  const page = orderScreen(order, { items: {} }, { rows: 3 })
-    .replace(/<(\/?)(h1|h2|main|header|footer|section)\b/g, (_, slash, tag) => `<${slash}${tag === "h1" || tag === "h2" ? "p" : "div"}`)
-    .replace(/\s(?:id|aria-labelledby)="[^"]*"/g, "");
-  return `<figure class="dm-phone home-phone"><div class="dm-phone-body"><div class="dm-phone-screen"><div class="or" inert>${page}</div></div></div>`
-    + `<figcaption><span class="label label-box">An invented example</span>${caption ? ` ${caption}` : ""}</figcaption></figure>`;
-}
-
 /** What an owner can hand over, from data/inputs.json: an engine export only if the engine has its parsers. */
 export function inputChips(inputs = json("data/inputs.json").inputs) {
   const parsers = engineExports();
@@ -337,33 +318,11 @@ ${JSON.stringify({
 }
 
 /* ------------------------------------------------------------ shared pieces ---- */
-/**
- * The kinds of grade a distributor's moves carry, each saying how its dollars are known: the grades Hubris's finds are
- * sealed with (lib/attack.js, lib/defense.js, lib/firstrun.js), by the names the owner's Scorecard gives them
- * (lib/owner_verdict.js GRADE_WORDS and HOW). A credit or a stopped charge is direct; a new price is read line by line on
- * the invoices; a note's orders count only above what the client's own past invoices say would have come anyway
- * (lib/attack.js creditWins). scripts/build-pages.test.mjs holds the list to the finds' own grades.
- */
-export const GRADES = [
-  { key: "direct", glyph: "check", t: "The money moved.", s: "On your own statement, bills or invoices: a credit in, a charge stopped, a payment on time. Counted as it stands." },
-  { key: "price_realised", glyph: "receipt", t: "What customers paid.", s: "Line by line on your invoices: each item's new price against its old one, times how many sold since." },
-  { key: "attributable", glyph: "users", t: "Orders above the usual.", s: "The orders an account placed after its note, less what your own past invoices say would have come anyway." },
-].map((g) => ({ ...g, k: GRADE_WORDS[g.key] }));
-export function gradeCards(items = GRADES) {
-  // three fit the three-column grid; four sit on the stat cards' own four columns
-  return `<div class="meters${items.length === 3 ? " kinds" : ""}">${items.map((g, i) => `
-  <article class="mcard" data-v-play style="--i:${i}">
-    <p class="mcard-k"><span>${esc(g.k)}</span>${V.gtile(g.glyph, { tone: i === 0 ? "ink" : "paper", size: "s" })}</p>
-    <p class="mcard-t">${esc(g.t)}</p>
-    <p class="mcard-l">${esc(g.s)}</p>
-  </article>`).join("")}
-</div>`;
-}
-/** Three steps, each a card with its time and its glyph; a line under the title only where one is given. */
-export function stepCards(items) {
-  return `<ol class="steps vsteps">${items.map((s, i) => `
-  <li data-reveal style="--d: ${i * 120}ms"><span class="vstep-top">${V.gtile(s.glyph, { tone: i === items.length - 1 ? "ink" : "paper", size: "m" })}<span class="step-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span></span><span class="step-time">${esc(s.time)}</span><h3>${esc(s.t)}</h3>${s.html ? `<p>${s.html}</p>` : ""}</li>`).join("")}
-</ol>`;
+/** Numbered lines on the home page's pattern (assets/home.css .hf-steps): a bold lead, then its one sentence. */
+export function numbered(items, cls = "") {
+  return `<ol class="hf-steps${cls ? ` ${cls}` : ""}">${items.map(([t, w], i) => `
+      <li><span class="hf-n" aria-hidden="true">${i + 1}</span><p><b>${esc(t)}</b> ${esc(w)}</p></li>`).join("")}
+    </ol>`;
 }
 /* ------------------------------------------------- the pages that open on words ---- */
 /** /verify, /call, /lateness, /honesty, /manifesto and /your-data each open on a visual made of that
@@ -478,35 +437,32 @@ export function caseBlocks() {
 }
 
 /* ---------------------------------------------------------------------- /offer ---- */
-// /offer, rebuilt on 2026-12-09 for the offer as it stands (docs/build/SPEC.md sections 0.6 and 0.7): the outcome and
-// the price beside the ordering page Hubris builds (the home page's phone, on Henderson's sample, labelled), the five
-// things it builds in one row (lib/demo.js BUILT's titles, each in one short line), the terms after today on the page's
-// one blue band (its first stop says your part, its third a month once proven), and the close with the promise under its
-// button and the three places it is written. What the main button does is said under it, so it is never a mystery click. Its days and dollars are
-// data/offer.json's; its own words stay under 180 (the founder, 2026-11-30: "so many words that people don't want
-// to read"). The v4 page, the referee's call card and its four lines, is in archive/.
-export const OFFER_STACK = {
-  foundation: { glyph: "cart", line: "Customers reorder in two taps.", pain: "Orders come in by phone, text and email, and someone types every one." },
-  attack: { glyph: "users", line: "Slipping accounts hear from you in time.", pain: "An account goes quiet, and nobody notices until it's gone." },
-  defense: { glyph: "receipt", line: "Current prices, late invoices chased.", pain: "Prices sit at last year's, and invoices get paid late." },
-  proof: { glyph: "seal", line: "What each note and price earned you.", pain: "Nobody can say which call, note or price change made money." },
-  // the home page says it as #fde does: the gap in their words, built on their invoices (lib/demo.js BUILT says it for the demo)
-  ai: { glyph: "chat", line: "Your words, built on your invoices.", pain: "Your software makes you work its way, and the rest is done by hand.", home: "Name the gap in your own words. Hubris builds it on your invoices." },
+// /offer, rebuilt on 2026-12-12 (evening) for the FDE offer (CLAUDE.md, "Amended by the founder, 2026-12-12 (evening)").
+// Hagen: "Get rid of the whole ordering thing. That's not what they're paying for. If they want to build that, they can."
+// So no ordering page, no phone and no stack of what it builds: on the home page's white space, the promise and the price,
+// centred, with the one button and what it does; what the owner gets, four lines (their invoices read, their own AI
+// connected, what their systems leave out built from shared parts on their invoices, and every note in their name shown
+// to them first); the month-by-month price on the page's one blue band; and the close, the button again and where each
+// promise is written. Its days and dollars are data/offer.json's; its own words stay under 180 (the founder, 2026-11-30:
+// "so many words that people don't want to read").
+export const OFFER = {
+  head: "Hubricon is your forward-deployed engineer.",
+  getsHead: "What you get.",
+  // the FDE as built (docs/build/FDE.md's one rule; docs/build/OWN.md): what an owner's AI builds is composed from parts
+  // every owner shares, on their own files, and only shows on their Today; a note in their name waits there first
+  // (terms.html, "What Hubricon does": every planned move shows in the app with a "Stop this" button)
+  gets: [
+    ["It reads your invoices.", "The export your accounting software already makes."],
+    ["You connect your own AI.", "Claude, ChatGPT, Gemini or another AI app you use."],
+    ["It builds what your systems leave out.", "Say it in your words. Hubris builds it from shared parts, on your invoices."],
+    ["It shows you first.", "What it builds sends nothing. A note in your name waits on your Today, and you can stop it."],
+  ],
+  close: "See what we&#39;d build around you.",
 };
-/** What $1,000 a month builds: each piece of lib/demo.js BUILT by its title, with one short line of what it does. */
-/** Under the main button: what the booking page asks for (a time for the Meet; the invoice export is optional). */
 /** Where each promise is written down, under the close's button. */
 export const OFFER_WRITTEN = [{ label: "The terms", href: "/terms#card-plan" }, { label: "Your data", href: "/your-data" }, { label: "Check our work", href: "/verify" }];
+/** Under the main button: what the booking page asks for. */
 export const OFFER_NEXT = "Next: pick a time for a 20-minute Google Meet with Hagen.";
-export function offerStack() {
-  return `<figure class="ostack" data-v-play><p class="ostack-k mono">Included</p><ol>${BUILT.map((b, i) => {
-    const s = OFFER_STACK[b.key];
-    if (!s) throw new Error(`/offer: no line for ${b.key}`);
-    return `
-  <li style="--i:${i}">${V.gtile(s.glyph, { tone: "paper", size: "m" })}<span class="ostack-t"><b>${esc(b.title)}</b><span>${esc(s.line)}</span></span></li>`;
-  }).join("")}
-</ol></figure>`;
-}
 /** Only when it pays, as the terms say it (the founder, 2026-12-12): the first fee today starts it; each move is checked
     on the client's invoices over the days after it; then each month, one of two outcomes, side by side: a month that made
     them the amount is charged it once that's proven, and a month that didn't is not charged. */
@@ -529,94 +485,109 @@ export function offerBack(offer = json("data/offer.json")) {
 export function offerBlocks() {
   const offer = json("data/offer.json");
   return {
-    // the outcome, the price, the promise and the one way forward (Book a demo), all from data
+    // the promise and the price, centred, the one way forward (Book a demo) and what it does, all from data
     "offer-hero": `
-      <span class="label">The offer</span>
-      <h1 id="offer-h">Orders taken. Accounts kept. <span class="then">${usd(offer.monthly_fee_usd)} a month.</span></h1>
-      <p class="offer-promise">${esc(promise(offer))}</p>
-      <div class="cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="offer">${esc(CALL.label)} ${arrow}</a></div>
-      <p class="offer-next">${OFFER_NEXT}</p>`,
-    "offer-phone": homePhone(undefined, { caption: "" }),
-    "offer-stack": offerStack(),
+<div class="wrap home-head">
+  <span class="label">The offer</span>
+  <h1 id="offer-h">${esc(OFFER.head).replace("forward-deployed", '<span class="nw">forward-deployed</span>')} <span class="then">${usd(offer.monthly_fee_usd)} a month.</span></h1>
+  <p class="offer-promise">${esc(promise(offer))}</p>
+  <div class="cta home-cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="offer">${esc(CALL.label)} ${arrow}</a></div>
+  <p class="offer-next">${esc(OFFER_NEXT)}</p>
+</div>`,
+    "offer-gets": `
+<section class="vsec home-fde" id="included" aria-labelledby="included-h">
+  <div class="wrap">
+    <div class="vhead">
+      <h2 id="included-h">${esc(OFFER.getsHead)}</h2>
+    </div>
+    ${numbered(OFFER.gets, "offer-gets")}
+  </div>
+</section>`,
     "offer-back": offerBack(offer),
-    // the promise beside the button that acts on it, and the three places it is written down
-    "offer-close": V.closeCard({ title: "See what we&#39;d build around you.", button: { label: CALL.label, href: CALL.href, cta: "offer-close" }, note: esc(promise(offer)), links: OFFER_WRITTEN }),
+    // the one button again, and the three places its promises are written down
+    "offer-close": `
+<section class="vsec home-close" id="close" aria-labelledby="close-h" data-dock-hide>
+  <div class="wrap">
+    <h2 id="close-h" class="hc-free">${OFFER.close}</h2>
+    <div class="cta home-cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="offer-close">${esc(CALL.label)} ${arrow}</a></div>
+    <p class="cc-links">${OFFER_WRITTEN.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('<span aria-hidden="true"> · </span>')}</p>
+  </div>
+</section>`,
   };
 }
 
 /* --------------------------------------------------------------- /how-it-works ---- */
-// /how-it-works, rebuilt on 2026-12-09 for a wholesale distributor (docs/build/SPEC.md sections 0.6 to 0.8), by best
-// judgment on Hagen's "do the pages that matter": the invoices in and the ordering system out, beside the ordering page
-// Hubris builds (the home page's phone, on Henderson's sample, labelled); three steps from the call to every morning; how
-// each move is written down before it goes out and checked after, on Henderson's own moves (assets/demo-henderson.json,
-// "An invented example"); the kinds of grade its moves carry; who it is for; the questions; the close. Every figure is
-// data/offer.json's or the code's (lib/agent.js, lib/calls.js); the words are plain. The v3 page, the referee's layer
-// stack, the A/C shop's Record and the check as a terminal, is in archive/how-it-works-2026-12-09.html, its build code
-// in archive/how-it-works-v3-2026-12-09.mjs.
+// /how-it-works, rebuilt on 2026-12-12 (evening) for the FDE offer, on the home page's white space. Hagen: "Get rid of the
+// whole ordering thing." So no ordering page, no phone and nothing about customers reordering: the promise, centred; three
+// steps from the demo on (the demo with Hagen; the owner connects their own AI; they ask, and keep what fits), and the
+// month that is paid only once it has made them the amount; what Hubricon never does (change their books, send in their
+// name without showing them first, let their AI send or charge); what makes a month's amount, on Henderson Supply's moves
+// (assets/demo-henderson.json, "An invented example"), which keeps the footer's word true; the questions; the close. Every
+// figure is data/offer.json's or the code's (lib/agent.js).
 export const HOW = {
-  head: "Your invoices in.",
-  then: "Your ordering system out.",
-  lede: "Hubris reads the invoice export your accounting software already makes. It builds every customer an ordering page at their own prices, and each morning it lists the moves that keep accounts buying, for you to approve or stop.",
-  close: "See what Hubris would build from your invoices.",
-  closeSub: "Pick a time for a 20-minute Google Meet with Hagen. Add your invoice export, and the demo runs on your own numbers.",
+  head: "How Hubricon molds itself to your business.",
+  lede: "Hubris reads your invoices. You connect your own AI, say what your systems leave out in your own words, and keep what fits.",
+  next: "Pick a time for a 20-minute Google Meet with Hagen. Add your invoice export, and the demo runs on your own numbers.",
+  stepsHead: "From the demo to what you keep.",
+  neverHead: "What it never does.",
+  close: "See what we&#39;d build around you.",
 };
-/** The three steps, from the call to every morning: each says only what the code does (lib/owner.js, lib/owner_page.js). */
+/** The three steps from the demo on: each says only what is built (lib/demo_page.js, lib/owner_mcp.js, lib/mcp/own.js). */
 export const HOW_STEPS = [
-  { glyph: "file", time: "On the call", t: "Send your invoice export.", html: "The one your accounting software already makes. Hubris reads it. Nothing in your books changes." },
-  { glyph: "cart", time: "The same day", t: "Hubris builds your system.", html: "An ordering page for every customer, at their own prices. The accounts that have gone quiet. The prices left behind." },
-  { glyph: "check", time: "Every morning", t: "You decide.", html: "The moves wait on Today, each with the note it sends in your name. Approve it, or stop it." },
+  ["The demo, with Hagen.", "How you run, what your systems leave out, and what we'd build around you."],
+  ["Connect your own AI.", "Make a key in your app and add it to Claude, ChatGPT, Gemini or another AI app you use. It reads your business through Hubricon, and only yours."],
+  ["Ask, and keep what fits.", "Say what you need in your own words. Hubris builds it from shared parts on your invoices and reads it back. Keep it on your Today, or take it out."],
 ];
 const stopWindow = () => (STOP_WINDOW_HOURS === 24 ? "a day" : `${STOP_WINDOW_HOURS} hours`);
+/** What it never does, each as the terms say it: no sign-in to the owner's books (terms.html, "What stays yours to
+    decide"); every planned move shown first, inside the house rules for a day, outside them until a yes (lib/agent.js
+    STOP_WINDOW_HOURS); and what the owner's AI sends Hubricon is a proposal for Hagen (terms.html, "ChatGPT or Claude
+    can read it"; a watch it saves only shows, docs/build/OWN.md). */
+export const HOW_NEVER = () => [
+  ["Change your books.", "It has no sign-in to your bank or your accounting software. It reads the files you send."],
+  ["Send in your name without showing you first.", `Every note waits on your Today. Outside the rules you set, it waits for your yes; inside them, ${stopWindow()}, so you can stop it.`],
+  ["Let your AI send or charge.", "What your AI builds through Hubricon only shows on your Today. A move it suggests is a proposal for Hagen to read."],
+];
 /**
- * How a move is checked, on Henderson's own moves: each one as Today shows it (lib/owner_calls.js coming), with what
- * Hubris expects from it in its first days, and whether it waits for a yes. Nothing on it says what any move made: they
- * are written down, not yet checked. Throws if the sample stops having a waiting move of each kind and one inside the rules.
+ * What makes a month's amount, on Henderson's own moves: each one as Today shows it (lib/owner_calls.js coming), with what
+ * Hubris expects from it in its first days, and whether it waits for a yes. A note to an account, a price brought up to
+ * date: none is about taking an order. Nothing on it says what any move made: they are written down, not yet checked.
+ * Throws if the sample stops having a waiting note, a waiting price and a note inside the rules.
  */
 export function howRecord(demo = json("assets/demo-henderson.json"), offer = json("data/offer.json")) {
-  const coming = demo.calls?.coming ?? [];
+  const coming = (demo.calls?.coming ?? []).filter((m) => !/\border/i.test(m.move));
   const pick = [
-    coming.find((m) => m.needsYes && m.side === "attack" && m.words),
+    coming.find((m) => m.needsYes && m.side === "attack"),
     coming.find((m) => m.needsYes && m.side === "defense"),
-    coming.find((m) => !m.needsYes && m.side === "attack" && m.words),
+    coming.find((m) => !m.needsYes && m.side === "attack"),
   ];
-  if (pick.some((m) => !m)) throw new Error("/how-it-works: assets/demo-henderson.json needs a waiting move of each kind and one inside the rules");
+  if (pick.some((m) => !m)) throw new Error("/how-it-works: assets/demo-henderson.json needs a waiting note, a waiting price and a note inside the rules");
   const days = MEASURE_AFTER_DAYS;
-  const steps = [
-    ["Written down", "The move, and what Hubris expects from it, before it goes out."],
-    ["Goes out", "With your yes, or inside the rules you set."],
-    ["Checked", `On your own invoices and statements, over the ${days} days after.`],
-  ];
   return `
     <div class="vhead">
       <p class="eyebrow-rule"><span>Your Record</span></p>
-      <h2 id="record-h">Each move, written down before it goes out.</h2>
-      <p class="lede">Then it is checked on your own numbers over the ${days} days after. After your first ${usd(offer.monthly_fee_usd)}, a month is paid only once its moves have made you ${usd(offer.proven_to_charge_usd)}.</p>
+      <h2 id="record-h">What makes a month&#39;s ${usd(offer.proven_to_charge_usd)}.</h2>
+      <p class="lede">Hubris&#39;s own moves: a note to an account going quiet, a price brought up to date, a cost cut. Each is written down before it goes out, and checked on your own numbers over the ${days} days after.</p>
     </div>
-    <div class="hr-grid">
-      <ol class="hr-steps">${steps.map(([k, t], i) => `
-        <li><span class="mono-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><b>${esc(k)}</b><span>${esc(t)}</span></li>`).join("")}
+    <figure class="hr">
+      <p class="hr-bar"><span class="mono">Record · ${esc(demo.business)}</span><span class="mono">${Word(pick.length)} moves written down</span></p>
+      <ol class="hr-list">${pick.map((m) => `
+        <li><p class="hr-who">${esc(m.who)}</p><p class="hr-move">${esc(m.move)}</p>`
+        + `<p class="hr-exp">Hubris expects <b class="money">${esc(m.range)}</b> from it in its ${days} days.</p>`
+        + `<p class="hr-when">${esc(m.when)}</p></li>`).join("")}
       </ol>
-      <figure class="hr">
-        <p class="hr-bar"><span class="mono">Record · ${esc(demo.business)}</span><span class="mono">${Word(pick.length)} moves written down</span></p>
-        <ol class="hr-list">${pick.map((m, i) => `
-          <li><p class="hr-who">${esc(m.who)}</p><p class="hr-move">${esc(m.move)}</p>`
-          + `<p class="hr-exp">Hubris expects <b class="money">${esc(m.range)}</b> from it in its ${days} days.</p>`
-          + (i === 0 && m.words ? `<p class="hr-note"><span class="mono">The note, in your name</span>${esc(m.words)}</p>` : "")
-          + `<p class="hr-when">${esc(m.when)}</p></li>`).join("")}
-        </ol>
-        <figcaption><span class="label label-box">An invented example</span> Henderson Supply&#39;s moves, each written down before it goes out.</figcaption>
-      </figure>
-    </div>
-    <div class="cta hr-cta"><a class="btn" href="${CALL.href}" data-cta="how-record">${esc(CALL.label)} ${arrow}</a><span class="cta-note">On the demo, the moves Hubris would write down from your own invoices.</span></div>`;
+      <figcaption><span class="label label-box">An invented example</span> Henderson Supply&#39;s moves, each written down before it goes out.</figcaption>
+    </figure>
+    <p class="hr-more"><a href="/terms#card-counts">What counts toward a month</a></p>`;
 }
-/** The questions a distributor's owner asks, each answered in a sentence or two, the figures data/offer.json's. */
+/** The questions an owner asks before the demo, each answered in a sentence or two, the figures data/offer.json's. */
 export function howFaq(offer = json("data/offer.json")) {
   const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
   const qs = [
     ["software", "Do I change my accounting software?", `No. Hubris reads the invoice export it already makes, from QuickBooks, Xero, NetSuite, Sage or a spreadsheet, and never changes your books. <a href="/your-data">What we can see, and what we can&#39;t</a>.`],
-    ["customers", "What do my customers see?", "Their own ordering page: your name at the top, their usual items at their own prices, and one button to repeat their last order. No app and no login, and only once you send them their link."],
-    ["texts", "What if a customer still texts or calls?", "Paste the text, or what the voicemail said, on Today. Hubris types up the order at that customer&#39;s prices and writes your reply, for you to send from your own phone."],
-    ["yes", "Does anything go out without me?", `Every move shows on Today first, with the note it sends in your name. Anything outside the rules you set waits for your yes; the rest waits ${stopWindow()}, so you can stop it.`],
+    ["ai", "Which AI can I connect?", `Claude, ChatGPT, Gemini or another AI app you use. Your key reaches only your business, and it stops when you make a new one or turn it off in your app. <a href="/privacy#llm">What we keep</a>.`],
+    ["build", "What can I ask it to build?", "What your systems leave out, in your own words, like a list every Monday of anyone who buys fryer oil and hasn&#39;t in two weeks. Hubris builds it from shared parts, and it shows on your Today, worked out fresh from your files each time."],
+    ["no-ai", "Do I need an AI app?", "To build your own, yes. Without one, Hubris still reads your invoices and puts its moves on your Today, and your app&#39;s Ask box answers questions about your business."],
     ["cost", "What does it cost, and what if it doesn&#39;t work?", `${fee} when you sign: it starts everything. After that, a month is charged ${fee} only once the moves Hubris made in it have proven ${proven} on your own numbers. A month that doesn&#39;t, you don&#39;t pay for. <a href="/terms#card-plan">The terms</a>.`],
     ["cancel", "How do I cancel?", `Online, under Your plan in your app, in two clicks. Nothing more is charged after, and your Record is yours to keep.`],
   ];
@@ -628,24 +599,33 @@ export function howBlocks() {
   const offer = json("data/offer.json");
   return {
     "how-hero": `
-      <span class="label">How it works</span>
-      <h1 id="hw-h">${esc(HOW.head)} <span class="then">${esc(HOW.then)}</span></h1>
-      <p class="lede">${esc(HOW.lede)}</p>
-      <div class="cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="how-hero">${esc(CALL.label)} ${arrow}</a></div>
-      <p class="how-next">${esc(HOW.closeSub)}</p>
-      <p class="how-promise">${esc(promise(offer))}</p>`,
-    "how-phone": homePhone(),
-    "how-steps": stepCards(HOW_STEPS),
-    "how-record": howRecord(undefined, offer),
-    "how-grades": `
+<div class="wrap home-head">
+  <span class="label">How it works</span>
+  <h1 id="hw-h">${esc(HOW.head)}</h1>
+  <p class="lede">${esc(HOW.lede)}</p>
+  <div class="cta home-cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="how-hero">${esc(CALL.label)} ${arrow}</a></div>
+  <p class="home-terms">${esc(promise(offer))}</p>
+  <p class="how-next">${esc(HOW.next)}</p>
+</div>`,
+    "how-steps": `
     <div class="vhead">
-      <p class="eyebrow-rule"><span>How a dollar is known</span></p>
-      <h2>Every dollar we count, you can find in your own books.</h2>
-      <p class="lede">Each move is counted one of three ways. Never above the top of its range. Nothing under ${usd(GRADING.floorCents / 100)}. A move that can&#39;t be told apart from the rest counts nothing.</p>
+      <p class="eyebrow-rule"><span>Three steps</span></p>
+      <h2>${esc(HOW.stepsHead)}</h2>
     </div>
-    ${gradeCards()}`,
-    "how-who": `<div class="who-card"><p class="label">Who you work with</p>${V.brackets(V.titleBlock({ Founder: "Hagen Simmons", Trained: "Applied mathematics", Based: "Dallas, Texas", "Sets it up": "With you, on the call" }))}</div>`,
+    ${numbered(HOW_STEPS)}
+    <p class="hf-end"><b>Then, month by month.</b> ${esc(`After your first ${usd(offer.monthly_fee_usd)}, a month is paid only once it has made you ${usd(offer.proven_to_charge_usd)}, on your own numbers.`)}</p>`,
+    "how-never": `
+    <div class="vhead">
+      <h2 id="never-h">${esc(HOW.neverHead)}</h2>
+    </div>
+    <ul class="hw-never">${HOW_NEVER().map(([t, w]) => `
+      <li><b>${esc(t)}</b><span>${esc(w)}</span></li>`).join("")}
+    </ul>`,
+    "how-record": howRecord(undefined, offer),
     "how-faq": howFaq(offer),
-    "how-close": V.closeCard({ title: esc(HOW.close), sub: HOW.closeSub, button: { label: CALL.label, href: CALL.href, cta: "how" }, note: esc(promise(offer)) }),
+    "how-close": `
+    <h2 id="book-h" class="hc-free">${HOW.close}</h2>
+    <div class="cta home-cta"><a class="btn btn-lg" href="${CALL.href}" data-cta="how">${esc(CALL.label)} ${arrow}</a></div>
+    <p class="cta-note">${esc(promise(offer))}</p>`,
   };
 }
