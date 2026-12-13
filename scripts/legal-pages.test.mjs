@@ -9,7 +9,8 @@
 // Task 10e (docs/build/SPEC.md section 14, 2026-12-04): the pages move to distributors. The card plan
 // (since 2026-12-12, the founder: "one offer everywhere") charges the first $1,000 the day the client
 // signs and keeps it, and charges a month after it $1,000 only once the moves Hubris made in that month
-// prove $1,000 once graded (each over the 30 days after it), by day 75 after it began; four kinds of dollars count toward it, the buyers
+// prove $1,000 once graded (each over the 30 days after it), by day 75 after it began; three kinds of dollars count toward it (four
+// until 2026-12-12, when hours saved on the ordering page left with ordering, Hagen: "Get rid of the whole ordering thing"), the buyers
 // who order through the page are the distributor's data held for the distributor, and email sent on a
 // client's behalf carries the client's postal address and an unsubscribe link.
 //   npm test
@@ -128,9 +129,13 @@ test("the privacy policy names Anthropic, says what it reads, and when bank and 
 test("the terms say what counts toward a month's $1,000, each kind graded by the Record's rules (task 10e)", () => {
   const t = words(terms);
   assert.match(terms, /<h3 id="card-counts">What counts toward a month's \$1,000<\/h3>/);
-  for (const kind of ["A tool you no longer pay for.", "Hours saved on order entry.", "A leak fixed.", "An account won back."]) {
+  assert.ok(t.includes("Three kinds of dollars count"), "the terms say how many kinds count");
+  for (const kind of ["A tool you no longer pay for.", "A leak fixed.", "An account won back."]) {
     assert.ok(t.includes(kind), `the terms no longer count "${kind}"`);
   }
+  // hours saved on the ordering page left with ordering (Hagen, 2026-12-12), and the engine counts them toward no month
+  assert.ok(!/Hours saved|order entry|taking an order by hand/i.test(t), "hours saved on order entry count toward no month");
+  assert.doesNotMatch(read("engine/src/hubricon_engine/golive.py"), /hours_saved\(/, "and the engine bills none");
   // each kind at the cautious end of what the Record can show, never a share of revenue
   assert.ok(t.includes("counts only above the rate at which accounts that quiet came back on their own in your own past invoices, at the cautious end"));
   assert.ok(t.includes("The fee is never a percentage of your revenue, of what a move makes or saves, or of your buyers' orders."));
