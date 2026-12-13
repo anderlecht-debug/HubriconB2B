@@ -69,7 +69,8 @@
     "max_raise_without_asking_pct": 5,
     "top_accounts_heads_up": 5,
     "win_back_discount_cap_pct": 10,
-    "max_messages_per_buyer_per_week": 1
+    "max_messages_per_buyer_per_week": 1,
+    "hold_back": false
   },
   "accounts": [
     {

@@ -56,6 +56,9 @@ MONTH_DAYS = 30
 MONTH_DECIDED_DAY = 75
 # A call in one of these states is graded or will never be (lib/agent.js DONE).
 CALL_DONE = ("landed", "missed", "stopped")
+# An account held back by the draw (lib/agent.js HOLD_BACK, terms.html "The accounts held back"): sealed, sent
+# nothing, measured to compare, credited nothing. It is not a move, so it neither holds a month open nor counts.
+CALL_HELD = "held_back"
 # An engine move (directive) in one of these states went out and is graded later; a draft, declined, closed or
 # lapsed one never is (supabase/migrations directives_status_check).
 DIRECTIVE_OUT = ("issued", "approved", "done")
@@ -242,7 +245,7 @@ def month_proof(db, client: dict, window: dict) -> dict:
              .execute().data) or []
     for r in calls:
         call = r.get("call") or {}
-        if not made_in_month(r.get("issued_at"), call.get("issued_at")):
+        if r.get("state") == CALL_HELD or not made_in_month(r.get("issued_at"), call.get("issued_at")):
             continue
         if r.get("state") not in CALL_DONE:
             pending += 1
