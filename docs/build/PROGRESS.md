@@ -2,6 +2,34 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12 (night): the owner app is three tabs, Today, Yours and Settings (fde/three-tabs)
+
+Hagen: "I want it to be clutter-free. Not a ton of tabs, 3 max." Ordering is out ("That's not what they're paying for"),
+and the owner's own AI is the only place to ask. The design is the jobs-product-designer agent's, accepted; the full
+note is `docs/build/SPEC.md` section 10, "Amended by the founder, 2026-12-12: three tabs".
+
+- **Today**: what needs the owner, each with Yes and Not now and its reason opened in place; the moves inside the house
+  rules, folded, with Stop this; one line for the month from the month proof (`lib/owner_month.js`, mirroring
+  `golive.month_proof`, counted from `clients.retainer_started_at`); their own lists due today; what is low; the Record
+  and the tree at the foot.
+- **Yours** (`lib/owner_yours.js`): every list built with their own AI, in their words, with Take it out (new signed-in
+  route, `own: { do: "drop" }`); three questions from their own top items; the connection and when it was last used
+  (`store.llmState`, from `mcp_log`'s time and tool).
+- **Settings**: their AI (the key is made when they press Connect your AI and none is on; no "Make my key"), files, rules,
+  plan, alerts.
+- **Removed**: Activity, Scorecard and its rings, Bookings (and the stones on the tree), the ordering card and panel and the
+  ordering root, the pasted order (`lib/text_order.js`, `lib/owner_text_order.js`), the postal-address request, the Ask
+  bar, microphone and find-an-account (`lib/owner_ask.js`; no question is logged now), "Take this over", the developer
+  setup lines. Their routes answer 400. Setup's way in is "Open Today →". /privacy and /your-data lost their Ask-box
+  sentences; the buyer booking and standing-order emails no longer point to Bookings or a feed; pushes open `#home`.
+  `NEVER_SAY` no longer bans "AI": it names only the owner's own (`OWN_AI`). The demo's drawn No is "Not now".
+
+Verified: `npm test`, 1,286 pass, 4 skipped, 0 fail; `node scripts/owner-still.mjs --out <folder>` shot the three rooms
+at 1440x900 and on a 390px phone (DevTools emulation, now the script's own way), no sideways scroll. Not run: the engine
+suite (no engine file changed). Open: `lib/mcp/server.js` and `lib/mcp/record.js` still say the Record downloads "from
+the Scorecard" (it is at the foot of Today), and `lib/owner_mcp.js`'s key note says "Settings, Ask from ChatGPT or
+Claude" (the row is "Your AI"): the connector's files, left to its agent.
+
 ## 2026-12-12 (evening): the home page is the FDE, and the one button is Book a demo (home/fde-only)
 
 Hagen: "The offer now is we are the FDE ... Your business isn't a template, so we don't hand you one ... Get rid of see my
