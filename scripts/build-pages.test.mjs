@@ -482,12 +482,16 @@ test("/how-it-works, the FDE from the demo on: three steps, what it never does, 
   assert.match(hero, /href="\/book"[^>]*data-cta="how-hero">Book a demo /, "the one way forward, Hubricon's own booking page");
   assert.equal((hero.match(/<a\b/g) || []).length, 1, "the hero's one link is the button");
   assert.doesNotMatch(hero, /Book a Meet|cta-or|<figure/);
-  // three steps from the demo on: the demo with Hagen, their own AI connected, ask and keep what fits; then the month
+  // three steps from the demo on: the demo with Hagen, their lists ready the first morning, more asked for through their own
+  // AI if they use one; then the month. Nothing needs an AI (Hagen, 2026-12-13: "Works without AI; the owner's AI amplifies")
   const steps = plain(section(how, "steps"));
   assert.equal(HOW_STEPS.length, 3);
   for (const [t, w] of HOW_STEPS) assert.ok(steps.includes(`${t} ${w}`), t);
-  assert.match(steps, /Claude, ChatGPT, Gemini or another AI app you use/, "their own AI, by name");
-  assert.ok(steps.includes(`After your first ${usd(o.monthly_fee_usd)}, a month is paid only once it has brought you ${usd(o.proven_to_charge_usd)} in sales or savings, on your own numbers.`), "a month is paid only once it has made them the amount");
+  assert.match(steps, /Your lists, ready the first morning\./, "ready without an AI");
+  assert.match(steps, /Ask for more, if you use an AI\. Connect Claude, ChatGPT, Gemini or another AI app/, "their own AI, by name, if they use one");
+  assert.doesNotMatch(plain(how), /Ask box/, "the app has no Ask box since 2026-12-12");
+  assert.doesNotMatch(plain(how), /You connect your own AI|To build your own, yes/, "no AI is required");
+  assert.ok(steps.includes(`After your first ${usd(o.monthly_fee_usd)}, a month is paid only once it has brought you ${usd(o.proven_to_charge_usd)} in sales or savings, on your own numbers.`), "a month is paid only once it has brought them the amount in sales or savings");
   // what it never does, each as the terms say it; the stop window is the agent's own
   const never = plain(section(how, "never"));
   for (const [t, w] of HOW_NEVER()) assert.ok(never.includes(`${t} ${w}`), t);
@@ -546,11 +550,14 @@ test("/offer, the FDE offer: under 180 words of its own, what you get in four li
   assert.doesNotMatch(hero, /Book a Meet|cta-or|<figure/);
   // what the main button does, said under it: a time for the Meet (/book)
   assert.ok(hero.includes(`<p class="offer-next">${OFFER_NEXT}</p>`));
-  // what you get: their invoices read, their own AI, what their systems leave out built from shared parts, shown first
+  // what you get: their invoices read, their lists ready the first morning, what their systems leave out built from shared
+  // parts (through their own AI if they use one: nothing needs an AI, 2026-12-13), shown first
   const gets = plain(section(offer, "included"));
   assert.equal(OFFER.gets.length, 4);
   for (const [t, w] of OFFER.gets) assert.ok(gets.includes(`${t} ${w}`), t);
-  assert.match(gets, /Claude, ChatGPT, Gemini or another AI app you use/);
+  assert.match(gets, /Your lists, ready the first morning\./);
+  assert.match(gets, /Ask your AI, if you use one\./);
+  assert.doesNotMatch(plain(offer), /You connect your own AI|you connect your own AI/, "no AI is required");
   assert.match(gets, /from shared parts/, "built from parts every owner shares, never code for one (docs/build/FDE.md)");
   // after today, as the terms say it (SPEC 0.11): today, each month's moves, and a month's two outcomes
   const back = section(offer, "back");

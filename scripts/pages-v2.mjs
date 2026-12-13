@@ -440,9 +440,9 @@ export function caseBlocks() {
 // /offer, rebuilt on 2026-12-12 (evening) for the FDE offer (CLAUDE.md, "Amended by the founder, 2026-12-12 (evening)").
 // Hagen: "Get rid of the whole ordering thing. That's not what they're paying for. If they want to build that, they can."
 // So no ordering page, no phone and no stack of what it builds: on the home page's white space, the promise and the price,
-// centred, with the one button and what it does; what the owner gets, four lines (their invoices read, their own AI
-// connected, what their systems leave out built from shared parts on their invoices, and every note in their name shown
-// to them first); the month-by-month price on the page's one blue band; and the close, the button again and where each
+// centred, with the one button and what it does; what the owner gets, four lines (their invoices read, their lists ready
+// the first morning, what their systems leave out built from shared parts on their invoices, through their own AI if they
+// use one, and every note in their name shown to them first); the month-by-month price on the page's one blue band; and the close, the button again and where each
 // promise is written. Its days and dollars are data/offer.json's; its own words stay under 180 (the founder, 2026-11-30:
 // "so many words that people don't want to read").
 export const OFFER = {
@@ -451,11 +451,13 @@ export const OFFER = {
   // the FDE as built (docs/build/FDE.md's one rule; docs/build/OWN.md): what an owner's AI builds is composed from parts
   // every owner shares, on their own files, and only shows on their Today; a note in their name waits there first
   // (terms.html, "What Hubricon does": every planned move shows in the app with a "Stop this" button)
+  // nothing here needs an AI (Hagen, 2026-12-13: "Works without AI; the owner's AI amplifies"): the lists are proposed in
+  // the app and kept with a tap (lib/own_propose.js); an owner who uses an AI connects it to ask for more
   gets: [
-    ["It reads your invoices.", "The export your accounting software already makes."],
-    ["You connect your own AI.", "Claude, ChatGPT, Gemini or another AI app you use."],
-    ["It builds what your systems leave out.", "Say it in your words. Hubris builds it from shared parts, on your invoices."],
-    ["It shows you first.", "What it builds sends nothing. A note in your name waits on your Today, and you can stop it."],
+    ["It reads your invoices.", "The export your accounting software makes."],
+    ["Your lists, ready the first morning.", "From what you tell Hagen. Keep them with a tap."],
+    ["It builds what your systems leave out.", "Ask your AI, if you use one. Built from shared parts, on your invoices."],
+    ["It shows you first.", "What it builds sends nothing. A note in your name waits on Today, and you can stop it."],
   ],
   close: "See what we&#39;d build around you.",
 };
@@ -519,24 +521,25 @@ export function offerBlocks() {
 /* --------------------------------------------------------------- /how-it-works ---- */
 // /how-it-works, rebuilt on 2026-12-12 (evening) for the FDE offer, on the home page's white space. Hagen: "Get rid of the
 // whole ordering thing." So no ordering page, no phone and nothing about customers reordering: the promise, centred; three
-// steps from the demo on (the demo with Hagen; the owner connects their own AI; they ask, and keep what fits), and the
+// steps from the demo on (the demo with Hagen; their lists ready the first morning, kept with a tap; more asked for
+// through their own AI, if they use one: Hagen, 2026-12-13, "Works without AI; the owner's AI amplifies"), and the
 // month that is paid only once it has made them the amount; what Hubricon never does (change their books, send in their
 // name without showing them first, let their AI send or charge); what makes a month's amount, on Henderson Supply's moves
 // (assets/demo-henderson.json, "An invented example"), which keeps the footer's word true; the questions; the close. Every
 // figure is data/offer.json's or the code's (lib/agent.js).
 export const HOW = {
   head: "How Hubricon molds itself to your business.",
-  lede: "Hubris reads your invoices. You connect your own AI, say what your systems leave out in your own words, and keep what fits.",
+  lede: "Hubris reads your invoices and has your first lists ready the first morning. If you use an AI, connect it and ask for what your systems leave out, in your own words.",
   next: "Pick a time for a 20-minute Google Meet with Hagen. Add your invoice export, and the demo runs on your own numbers.",
   stepsHead: "From the demo to what you keep.",
   neverHead: "What it never does.",
   close: "See what we&#39;d build around you.",
 };
-/** The three steps from the demo on: each says only what is built (lib/demo_page.js, lib/owner_mcp.js, lib/mcp/own.js). */
+/** The three steps from the demo on: each says only what is built (lib/demo_page.js, lib/own_propose.js, lib/owner_mcp.js, lib/mcp/lists.js). */
 export const HOW_STEPS = [
   ["The demo, with Hagen.", "How you run, what your systems leave out, and what we'd build around you."],
-  ["Connect your own AI.", "Make a key in your app and add it to Claude, ChatGPT, Gemini or another AI app you use. It reads your business through Hubricon, and only yours."],
-  ["Ask, and keep what fits.", "Say what you need in your own words. Hubris builds it from shared parts on your invoices and reads it back. Keep it on your Today, or take it out."],
+  ["Your lists, ready the first morning.", "From what you told Hagen and what your customers buy, each worked out on your invoices with today's names. Keep the ones you want on your Today with a tap."],
+  ["Ask for more, if you use an AI.", "Connect Claude, ChatGPT, Gemini or another AI app with a key from your app, and say what you need in your own words. Hubris builds it from shared parts on your invoices. Keep it, or take it out."],
 ];
 const stopWindow = () => (STOP_WINDOW_HOURS === 24 ? "a day" : `${STOP_WINDOW_HOURS} hours`);
 /** What it never does, each as the terms say it: no sign-in to the owner's books (terms.html, "What stays yours to
@@ -587,7 +590,7 @@ export function howFaq(offer = json("data/offer.json")) {
     ["software", "Do I change my accounting software?", `No. Hubris reads the invoice export it already makes, from QuickBooks, Xero, NetSuite, Sage or a spreadsheet, and never changes your books. <a href="/your-data">What we can see, and what we can&#39;t</a>.`],
     ["ai", "Which AI can I connect?", `Claude, ChatGPT, Gemini or another AI app you use. Your key reaches only your business, and it stops when you make a new one or turn it off in your app. <a href="/privacy#llm">What we keep</a>.`],
     ["build", "What can I ask it to build?", "What your systems leave out, in your own words, like a list every Monday of anyone who buys fryer oil and hasn&#39;t in two weeks. Hubris builds it from shared parts, and it shows on your Today, worked out fresh from your files each time."],
-    ["no-ai", "Do I need an AI app?", "To build your own, yes. Without one, Hubris still reads your invoices and puts its moves on your Today, and your app&#39;s Ask box answers questions about your business."],
+    ["no-ai", "Do I need an AI app?", "No. Your first lists are ready the first morning, built from what you told Hagen and what your customers buy, and you keep them with a tap. Hubris reads your invoices and puts its moves on your Today either way. An AI app lets you ask for more in your own words."],
     ["cost", "What does it cost, and what if it doesn&#39;t work?", `${fee} when you sign: it starts everything. After that, a month is charged ${fee} only once the moves Hubris made in it have proven ${proven} on your own numbers. A month that doesn&#39;t, you don&#39;t pay for. <a href="/terms#card-plan">The terms</a>.`],
     ["cancel", "How do I cancel?", `Online, under Your plan in your app, in two clicks. Nothing more is charged after, and your Record is yours to keep.`],
   ];

@@ -9,6 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 import { runAll } from "../lib/agent.js";
 import { supabaseStore } from "../lib/agent_store.js";
 import { deliverPushes } from "../lib/owner_push.js";
+import { morningPushes } from "../lib/owner_mornings.js";
 import { deliverOrders } from "../lib/order_mail.js";
 import { placeStanding } from "../lib/order_place.js";
 import { deliverToHagen, supabaseFounderStore } from "../lib/founder_push.js";
@@ -26,6 +27,10 @@ for (const r of res.results) {
     : `${r.clientId}: FAILED: ${r.error}`);
 }
 console.log(`${res.ran} client(s) run, ${res.failed.length} failed.`);
+// the first morning after Today opens, and each Monday's kept lists: written to the outbox here, sent just below (lib/owner_mornings.js)
+const mornings = await morningPushes({ store });
+console.log(`Mornings: ${mornings.first} first-morning, ${mornings.monday} Monday${mornings.failed.length ? `, ${mornings.failed.length} client(s) failed` : ""}.`);
+for (const f of mornings.failed) console.error(`${f.clientId}: mornings FAILED: ${f.error}`);
 // every push nobody has had yet, from these runs or ones that couldn't go out before (lib/owner_push.js)
 const sent = await deliverPushes({ store, env: process.env });
 console.log(`Alerts: ${sent.pushed} pushed, ${sent.emailed} by email, ${sent.waiting} still waiting.`);
