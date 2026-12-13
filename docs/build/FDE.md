@@ -94,7 +94,7 @@ Hubricon through the MCP connector, molding the business with it. "We give them 
 whatever way they want." Ordering is no longer sold: "If they want to build that, they can." Nothing the connector does
 may send to a buyer or a supplier, charge money, seal a call or change the owner's books; those need the owner's own tap
 in the signed-in app. The connector is now nine building blocks on one data model built from the owner's own files
-(`lib/model.js`: accounts, buyers, items, prices, orders, invoice_lines, payments, bills, stock, purchase_orders), the one
+(`lib/model.js`: accounts, items, prices, orders, invoice_lines, payments, bills, stock, purchase_orders), the one
 rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
 
 | Block | Reads or writes | What it is for |
