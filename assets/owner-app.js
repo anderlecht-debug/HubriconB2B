@@ -417,11 +417,23 @@ async function download() {
   }
 }
 
-// ── Yours (docs/build/OWN.md): a list taken out, and a question copied for the owner's own AI ──
+// ── Yours (docs/build/OWN.md; ready on day one, docs/build/FDE.md): a list ready for the owner kept, and a list taken out ──
 document.addEventListener("click", async (e) => {
+  // Keep: the request names the proposal by its key alone; the server works the list out again from the owner's own files
+  const keep = e.target.closest?.("[data-own-keep]");
+  if (keep) {
+    keep.disabled = true;
+    const { status, data } = await api("POST", { own: { do: "keep", key: keep.dataset.ownKeep } });
+    if (status === 401) return showSignin();
+    if (status === 200) { view = data.view; draw(); }
+    else keep.disabled = false;
+    const said = $("[data-yours-said]");
+    if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+    return;
+  }
   const drop = e.target.closest?.("[data-own-drop]");
   if (drop) {
-    if (!confirm(`Take out ${drop.dataset.ownDrop}? It stops showing on Today. Your AI can make it again any time.`)) return;
+    if (!confirm(`Take out ${drop.dataset.ownDrop}? It stops showing on Today.`)) return;
     drop.disabled = true;
     const { status, data } = await api("POST", { own: { do: "drop", name: drop.dataset.ownDrop } });
     if (status === 401) return showSignin();
@@ -429,13 +441,6 @@ document.addEventListener("click", async (e) => {
     else drop.disabled = false;
     const said = $("[data-yours-said]");
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
-    return;
-  }
-  const q = e.target.closest?.("[data-copy]");
-  if (q) {
-    const said = $("[data-yours-said]");
-    try { await navigator.clipboard.writeText(q.dataset.copy); if (said) said.textContent = "Copied. Paste it into your AI."; }
-    catch { if (said) said.textContent = "Select the question and copy it."; }
   }
 });
 
