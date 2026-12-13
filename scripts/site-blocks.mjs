@@ -48,7 +48,7 @@ const WRITING = [["The terms", "/terms"], ["Privacy", "/privacy"]];
 export const CALL = { label: "Book a demo", href: "/book" };
 /** Where a client signs in: the owner app's magic link (/portal leads there too). */
 export const SIGN_IN = "/app";
-const PROOF = [["The case study", "/case-study"], ["Check a Profit Record", "/verify"]];
+const PROOF = [["The case study", "/case-study"], ["Check a Record", "/verify"]];
 
 // ------------------------------------------------------------------ the nav ----
 /* The motion switch, first thing in the body: .motion only when scripts run and the
@@ -102,7 +102,7 @@ ${planned.length ? `            <div class="fly-col"><p class="fly-k">Planned</p
     <div class="sheet-in">
       <div class="sheet-group">${TABS.map(([t, h]) => `<a class="sheet-big" href="${h}">${esc(t)}</a>`).join("")}</div>
       <div class="sheet-group"><p class="sheet-k">Education</p><a class="sheet-mid" href="/learn">All courses</a>${live.map((c) => `<a class="sheet-mid" href="${c.path}">${esc(c.title)}</a>`).join("")}</div>
-      <div class="sheet-group"><p class="sheet-k">Trust</p>${TRUST.map(([t, h]) => `<a class="sheet-mid" href="${h}">${esc(t)}</a>`).join("")}<a class="sheet-mid" href="/terms">The terms</a><a class="sheet-mid" href="/verify">Check a Profit Record</a></div>
+      <div class="sheet-group"><p class="sheet-k">Trust</p>${TRUST.map(([t, h]) => `<a class="sheet-mid" href="${h}">${esc(t)}</a>`).join("")}<a class="sheet-mid" href="/terms">The terms</a><a class="sheet-mid" href="/verify">Check a Record</a></div>
       <div class="sheet-group"><p class="sheet-k">Clients</p><a class="sheet-mid" href="${SIGN_IN}">Sign in</a></div>
     </div>
   </div>`;
@@ -145,7 +145,7 @@ function foot(lib) {
     <div class="foot-cols">
       ${col("The work", [...TABS, ["The manifesto", "/manifesto"]])}
       ${col("Education", [["All courses", "/learn"], ...live.map((c) => [c.title, c.path])])}
-      ${col("Trust", [...TRUST.map(([t, h]) => [t, h]), ["Check a Profit Record", "/verify"]])}
+      ${col("Trust", [...TRUST.map(([t, h]) => [t, h]), ["Check a Record", "/verify"]])}
       ${col("Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Sign in", SIGN_IN]])}
     </div>
     <p class="foot-legal">Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>

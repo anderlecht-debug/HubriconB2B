@@ -171,8 +171,8 @@ async function walk({ stills = true } = {}) {
       sitting: localStorage.getItem("hubricon_sitting"), upload: !document.getElementById("paid-open").hidden })`);
     check(saved.head === "You're in. Let's build your ordering pages.", "the paid screen says so", saved.head);
     // the browser's own day, so the line is the one lib/paid.js says for some day: paid, the first month to day 30, then only a proven month
-    check(/^\$1,000 paid on [A-Z][a-z]+ \d{1,2}, \d{4}\. It covers your first month, to [A-Z][a-z]+ \d{1,2}, \d{4}\. After that, you only pay in a month Hubris has made you \$1,000\.$/.test(saved.line ?? ""),
-      "$1,000 paid, then only a month that's made you $1,000 (the founder, 2026-12-12), with its date", saved.line);
+    check(/^\$1,000 paid on [A-Z][a-z]+ \d{1,2}, \d{4}\. It covers your first month, to [A-Z][a-z]+ \d{1,2}, \d{4}\. After that, you only pay in a month Hubris has brought you \$1,000 in sales or savings\.$/.test(saved.line ?? ""),
+      "$1,000 paid, then only a month that's brought you $1,000 in sales or savings (the founder, 2026-12-12), with its date", saved.line);
     const made = db.store.clients ?? [];
     const client = made[0];
     check(made.length === 1 && client?.status === "pending" && client?.plan === "self_serve", "the card page made one business, on the card plan");

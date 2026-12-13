@@ -1,4 +1,4 @@
-// hubricon.com/verify: a Profit Record export, checked in the reader's own browser.
+// hubricon.com/verify: a Record export, checked in the reader's own browser.
 //
 // The core below is scripts/verify-record.mjs's core, line for line (the checker every
 // export carries as verify-record.mjs; scripts/verify-record.test.mjs fails if the two
@@ -409,7 +409,7 @@ const CHECKS = {
   duplicate: "sealed once", double_entry: "the promise it answers", supersedes: "the correction", evidence: "the evidence",
   evidence_after: "the evidence", global: "the chain across clients", global_count: "the chain across clients", witness: "a witness",
 };
-const GRADE = { direct: "direct", isolated: "isolated", price_realised: "price realised", forecast_check: "forecast check", attributable: "attributable", unmeasurable: "unmeasurable" };
+const GRADE = { direct: "direct", isolated: "isolated", price_realised: "price realised", forecast_check: "forecast check", attributable: "attributable", unmeasurable: "unmeasurable", held_back: "held back on purpose, to compare (credited nothing)" };
 
 /** What a pasted hash means, in words, given the Record and whether it checked out. */
 export function describeFind(state, raw) {

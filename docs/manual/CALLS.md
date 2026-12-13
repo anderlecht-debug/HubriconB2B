@@ -33,7 +33,7 @@ what to do. "Mike" stands for the owner's first name.
 5. **What it costs.** "And if that's still how it works a year from now, what does that cost you?" Let the silence sit.
 6. **Who decides.** "Is that something you'd look at yourself, or would anyone else usually be involved?"
 7. **The fix.** "That's the kind of gap we build around." When he asks how: "Hubris, our engine, works from your own invoices: an ordering page for your customers, a flag on the accounts going quiet, the prices that haven't moved since your costs went up. And you can tell it, in your own words, what else to keep an eye on. That's the creative freedom: it gets built your way, not ours. It's easier to show you than explain."
-8. **The deal.** "We build the system that takes your orders and keeps your accounts. Your first $1,000 starts it, and after that you only pay in a month we've made you $1,000. We keep working for you no matter what."
+8. **The deal.** "We build the system that takes your orders and keeps your accounts. Your first $1,000 starts it, and after that you only pay in a month we've brought you $1,000 in sales or savings. We keep working for you no matter what."
 9. **The close.** "So Mike, from what you said, *[his words from step 2]*. Would it be worth 20 minutes on a Google Meet to see what we'd build around it, on your own numbers? And if there's nothing there, I'll tell you straight. I've actually got time this afternoon. Does 2 or 4 work better?"
    Send the invite while he's on the line. Then: "Are you near your computer? Can I text you the link? It takes two minutes to drop the export."
 
@@ -46,11 +46,11 @@ Always first, calm and curious: "What do you mean by that?" Then answer, then go
 | Not interested. | "Totally fair. Before I go, since you know this business better than I do: what's the one thing your setup makes you do by hand that drives you nuts?" If he answers, go to step 2. If not: "Thanks for picking up. Have a good one." |
 | We use Pepper, Choco, or an ordering app. | "Good, then your customers already order online. What does it still make you do by hand, and are you on a contract?" Let him answer. "That's the difference: that app is one template for everyone, and we build around the way you work. We set up on the call, month to month, and after the first month you only pay in a month that's paid for itself. We can sit next to what you have. Nothing to switch off on day one." |
 | We already have software. | "Makes sense. What does it still make you do by hand?" Then: "That's the gap we build around. We sit underneath what you've got. Nothing to switch off on day one." |
-| How much is it? | "Your first $1,000 starts it, and after that you only pay in a month we've made you $1,000, on your own invoices. We keep working for you no matter what. Whether it's worth it depends on what's in your numbers, which is what the Meet's for." |
+| How much is it? | "Your first $1,000 starts it, and after that you only pay in a month we've brought you $1,000 in sales or savings, on your own invoices. We keep working for you no matter what. Whether it's worth it depends on what's in your numbers, which is what the Meet's for." |
 | Do I get the first one back? | "No, the first month is what starts it. After that, if a month doesn't make you that much, you don't pay for it." |
 | You're 20? What do you know about distribution? | "Not as much as you. That's why I call people like you. I'm trained in applied math, and I don't tell you how to run your business. What we build gets built around how you already work." |
 | Are you with Palantir? | "No. Hubricon is my company. I borrowed one idea from how Palantir works: the engineer goes to the business, not the other way round." |
-| Who else are you working with? | "We're new with distributors. That's exactly why, after your first $1,000, you only pay in a month we've made you $1,000. If we don't make you money, we don't get paid." |
+| Who else are you working with? | "We're new with distributors. That's exactly why, after your first $1,000, you only pay in a month we've brought you $1,000 in sales or savings. If a month doesn't bring you that, we don't get paid for it." |
 | Send me some info. | "Happy to. So I send the right thing, what would you need to see to know it's worth 20 minutes?" Then: "Honestly, the best info is your own numbers. Send the export and the Meet is the info." |
 | I'm busy, call me later. | "No problem. Is later today better, or tomorrow morning?" Get an exact time. |
 
@@ -74,5 +74,5 @@ The full list of eighteen is on the caller dashboard and in `docs/build/SPEC.md`
 
 - Never say or suggest that Hubricon works with or for Palantir. The idea is borrowed, and you say so.
 - Never say we have clients or results we don't have.
-- The offer is said in these words only: your first $1,000 starts it, after that you only pay in a month we've made you $1,000, and we keep working for you no matter what.
+- The offer is said in these words only: your first $1,000 starts it, after that you only pay in a month we've brought you $1,000 in sales or savings, and we keep working for you no matter what.
 - He should talk more than you do.

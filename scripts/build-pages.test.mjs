@@ -61,7 +61,7 @@ test("the home page, the founder's call of 2026-12-12: the FDE promise, one butt
   assert.match(top, /<a class="btn btn-lg" href="\/book" data-cta="hero">Book a demo <span class="arrow"/);
   assert.ok(existsSync(new URL("book.html", root)), "/book is a page");
   assert.equal(plain((top.match(/<p class="home-terms">([\s\S]*?)<\/p>/) || [, ""])[1]),
-    `Your first ${usd(offer.monthly_fee_usd)} starts it. After that, you only pay in a month we've made you ${usd(offer.proven_to_charge_usd)}.`);
+    `Your first ${usd(offer.monthly_fee_usd)} starts it. After that, you only pay in a month we've brought you ${usd(offer.proven_to_charge_usd)} in sales or savings.`);
   assert.doesNotMatch(plain(mainOf(html)), /pay nothing until/i, "the old promise is gone: the first month is charged at signing");
   assert.doesNotMatch(plain(mainOf(html)), /back in full|you get your \$[\d,]+ back|money back|refund/i, "no refund is promised (the founder, 2026-12-12)");
   assert.match(top, /<b>Hagen Simmons<\/b>, founder · Dallas, Texas\. Your demo is with him\./, "who the demo is with");
@@ -192,7 +192,7 @@ test("the price on the page is the checkout's, said as the checkout charges it t
   assert.match(close, new RegExp(`<span data-fill="offer_fee">\\$${offer.monthly_fee_usd.toLocaleString("en-US")}</span> a month\\. <span data-fill="charge_line">${offer.charge_line.replace(/[.$]/g, "\\$&").replace(/'/g, "&#39;")}</span>`));
   // the first $1,000 is charged at signing and starts it; after that a month is charged only once its moves prove
   // $1,000 (engine golive.py), and the page says so in those words
-  assert.equal(offer.charge_line, "$1,000 today starts it. After that, $1,000 only for a month that's made you $1,000. Cancel online.",
+  assert.equal(offer.charge_line, "$1,000 today starts it. After that, $1,000 only for a month that's brought you $1,000 in sales or savings. Cancel online.",
     "the line says what is charged today and what charges after");
   assert.equal(offer.month_days, 30, "a month is thirty days");
   assert.equal(offer.month_decided_day, 75, "a month is decided by day 75 after it began at the latest");
@@ -478,7 +478,7 @@ test("/how-it-works, the FDE from the demo on: three steps, what it never does, 
   const hero = section(how, "top");
   assert.match(hero, /^<section class="home-hero" id="top"/);
   assert.ok(hero.includes(`<h1 id="hw-h">${HOW.head}</h1>`), "the headline");
-  assert.ok(hero.includes(`Your first ${usd(o.monthly_fee_usd)} starts it. After that, you only pay in a month we&#39;ve made you ${usd(o.proven_to_charge_usd)}.`), "the promise, data/offer.json's");
+  assert.ok(hero.includes(`Your first ${usd(o.monthly_fee_usd)} starts it. After that, you only pay in a month we&#39;ve brought you ${usd(o.proven_to_charge_usd)} in sales or savings.`), "the promise, data/offer.json's");
   assert.match(hero, /href="\/book"[^>]*data-cta="how-hero">Book a demo /, "the one way forward, Hubricon's own booking page");
   assert.equal((hero.match(/<a\b/g) || []).length, 1, "the hero's one link is the button");
   assert.doesNotMatch(hero, /Book a Meet|cta-or|<figure/);
@@ -491,7 +491,7 @@ test("/how-it-works, the FDE from the demo on: three steps, what it never does, 
   assert.match(steps, /Ask for more, if you use an AI\. Connect Claude, ChatGPT, Gemini or another AI app/, "their own AI, by name, if they use one");
   assert.doesNotMatch(plain(how), /Ask box/, "the app has no Ask box since 2026-12-12");
   assert.doesNotMatch(plain(how), /You connect your own AI|To build your own, yes/, "no AI is required");
-  assert.ok(steps.includes(`After your first ${usd(o.monthly_fee_usd)}, a month is paid only once it has made you ${usd(o.proven_to_charge_usd)}, on your own numbers.`), "a month is paid only once it has made them the amount");
+  assert.ok(steps.includes(`After your first ${usd(o.monthly_fee_usd)}, a month is paid only once it has brought you ${usd(o.proven_to_charge_usd)} in sales or savings, on your own numbers.`), "a month is paid only once it has brought them the amount in sales or savings");
   // what it never does, each as the terms say it; the stop window is the agent's own
   const never = plain(section(how, "never"));
   for (const [t, w] of HOW_NEVER()) assert.ok(never.includes(`${t} ${w}`), t);
@@ -523,7 +523,7 @@ test("/how-it-works, the FDE from the demo on: three steps, what it never does, 
   // the close: the button again and the promise under it, on the paper
   const close = section(how, "book");
   assert.match(close, /^<section class="vsec home-close" id="book"/);
-  assert.ok(close.includes(`<p class="cta-note">${`Your first ${usd(o.monthly_fee_usd)} starts it. After that, you only pay in a month we&#39;ve made you ${usd(o.proven_to_charge_usd)}.`}</p>`));
+  assert.ok(close.includes(`<p class="cta-note">${`Your first ${usd(o.monthly_fee_usd)} starts it. After that, you only pay in a month we&#39;ve brought you ${usd(o.proven_to_charge_usd)} in sales or savings.`}</p>`));
 });
 
 test("/offer, the FDE offer: under 180 words of its own, what you get in four lines, the month-by-month price on the blue", async () => {
@@ -544,7 +544,7 @@ test("/offer, the FDE offer: under 180 words of its own, what you get in four li
   const h1 = (hero.match(/<h1 id="offer-h">([\s\S]*?)<\/h1>/) || [, ""])[1];
   assert.equal(plain(h1), `${OFFER.head} ${usd(o.monthly_fee_usd)} a month.`, "the founder's words, then the price");
   assert.match(h1, /<span class="then">\$[\d,]+ a month\.<\/span>$/);
-  assert.ok(hero.includes(`<p class="offer-promise">Your first ${usd(o.monthly_fee_usd)} starts it. After that, you only pay in a month we&#39;ve made you ${usd(o.proven_to_charge_usd)}.</p>`));
+  assert.ok(hero.includes(`<p class="offer-promise">Your first ${usd(o.monthly_fee_usd)} starts it. After that, you only pay in a month we&#39;ve brought you ${usd(o.proven_to_charge_usd)} in sales or savings.</p>`));
   assert.match(hero, /href="\/book" data-cta="offer">Book a demo /);
   assert.equal((hero.match(/<a\b/g) || []).length, 1, "the hero's one link is the button");
   assert.doesNotMatch(hero, /Book a Meet|cta-or|<figure/);
@@ -565,11 +565,11 @@ test("/offer, the FDE offer: under 180 words of its own, what you get in four li
   assert.equal((offer.match(/class="fullbleed/g) || []).length, 1, "one blue band");
   assert.deepEqual([...back.matchAll(/<span class="mono">([^<]+)<\/span><b>([^<]+)<\/b>/g)].map(([, k, t]) => `${k}: ${t}`), [
     `Today: You pay ${usd(o.monthly_fee_usd)} and send your invoices.`,
-    "Each month after: Notes and new prices go out, each checked on your invoices.",
-    `Made you ${usd(o.proven_to_charge_usd)}: ${usd(o.monthly_fee_usd)} for that month.`,
+    "Each month after: Notes and new prices go out, checked on your invoices.",
+    `Reached ${usd(o.proven_to_charge_usd)}: ${usd(o.monthly_fee_usd)} for that month.`,
     `Short of ${usd(o.proven_to_charge_usd)}: You don&#39;t pay for it.`,
   ]);
-  assert.match(back, new RegExp(`<h2>After today, you only pay in a month we&#39;ve made you \\${usd(o.proven_to_charge_usd)}\\.</h2>`));
+  assert.match(back, new RegExp(`<h2>After today, you only pay in a month we&#39;ve brought you \\${usd(o.proven_to_charge_usd)} in sales or savings\\.</h2>`));
   assert.doesNotMatch(offer, /back in full|comes back|money back|refund/i, "no refund is promised (the founder, 2026-12-12)");
   assert.match(read("start.html"), /in this browser|in your browser/i, "/start says where the file is read");
   // the close: the button again, then the three places its promises are written down, each a link
@@ -586,7 +586,7 @@ test("/offer states the price and the promise as data/offer.json says them, and 
   // no money back, no guarantee layers, no free month, no start without a card.
   const offer = read("offer.html");
   assert.match(text(section(offer, "offer")), /\$1,000 a month/, "/offer states the price");
-  assert.match(section(offer, "offer"), /<p class="offer-promise">Your first \$[\d,]+ starts it\. After that, you only pay in a month we&#39;ve made you \$[\d,]+\.<\/p>/, "the hero says the promise above its button");
+  assert.match(section(offer, "offer"), /<p class="offer-promise">Your first \$[\d,]+ starts it\. After that, you only pay in a month we&#39;ve brought you \$[\d,]+ in sales or savings\.<\/p>/, "the hero says the promise above its button");
   assert.match(read("terms.html"), /cancel/i, "and the terms say how to leave");
   assert.doesNotMatch(offer, /<div class="layer"|proven or void|first month is free|free month|no card/i, "/offer promises nothing the terms don't say");
   assert.match(section(offer, "close"), /<p class="cc-links"><a href="\/terms#card-plan">The terms<\/a>/, "/offer says where every promise is written down");
