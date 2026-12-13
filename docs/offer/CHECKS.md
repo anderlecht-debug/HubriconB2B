@@ -1,5 +1,7 @@
 # The checks: forty books, mapped to what Hubricon runs
 
+> **Superseded 2026-12-12.** The connector is now nine building blocks on one data model (docs/build/FDE.md, "The connector's building blocks (2026-12-12)"). The tools this page names were removed from it, with their code and tests, including lib/checks.js and lib/deal.js; git keeps them. Kept as the record of what was built.
+
 Hagen, 2026-12-01: "The problem with the business remains, its not worth $1000/mo. But I found ideas
 that might make it." He pasted forty ideas, one per operations or pricing book, and asked for all of
 them to be built, "worth the money & compute".
