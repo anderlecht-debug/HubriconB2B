@@ -1,5 +1,7 @@
 /**
- * The moves clients' own AIs proposed through the MCP connector (propose_move), for Hagen.
+ * The moves clients' own AIs proposed through the MCP connector (propose_move), for Hagen. propose_move left the
+ * connector on 2026-12-12 (docs/build/FDE.md, "The connector's building blocks"); this still reads and marks the
+ * proposals already stored.
  *
  *   npm run mcp-proposals                                   every proposal waiting, oldest first
  *   npm run mcp-proposals -- --write <dir>                  also writes each as <dir>/<ref>.move.json

@@ -49,7 +49,7 @@ async function orderOf(P, files) {
 /**
  * The fifth screen, Your own (docs/build/OWN.md, task 18b): what an owner of this sample might ask their assistant to
  * keep an eye on, in their own words, each worked out by lib/own.js on the sample's own files, as the connector's
- * make_my_own would. The first is the one the screen's conversation shows: anyone who buys the item most accounts buy
+ * try_list and keep_list would. The first is the one the screen's conversation shows: anyone who buys the item most accounts buy
  * again and again and hasn't in two weeks (the first such item that shows anyone); the other two are the screen's
  * "anything else". Nothing here is typed: every row is lib/own.js's.
  */

@@ -588,7 +588,7 @@ test("a bank statement on State B: every figure from the file, and says so", () 
   assert.ok(!start.firstMoves({ bank: probe }).some((c) => /TXU|Payroll|Capital/i.test(c.text) && /rose/.test(c.text)));
 });
 
-test("typed prices (the connector's size_a_raise, lib/mcp/maths.js): what a raise is worth, as a range, with its arithmetic and one stated assumption", () => {
+test("typed prices (pricesModel): what a raise is worth, as a range, with its arithmetic and one stated assumption", () => {
   const p = start.pricesModel(TUNE_UP);
   // the copy chief's worked example: 120 × $89 + 60 × $79, a 10% raise at 60% parts and labor
   assert.equal(p.revenue, 15420);
