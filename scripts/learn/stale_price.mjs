@@ -2,8 +2,8 @@
 // supplier bills (scripts/fixtures/henderson/, made up and labelled so) by the code Hubris itself runs:
 // the importer (lib/importer.js), the two rules for a price left behind (lib/firstrun.js against the other
 // accounts, lib/defense.js against cost, both in lib/rules.js), the ranking and the house rules the agent
-// applies (lib/agent.js, lib/house_rules.js). It is the same path the connector's stale_prices tool takes
-// (lib/mcp/hubris.js: findAll). Writes data/learn-stale-price.json; scripts/build-pages.mjs prints the course
+// applies (lib/agent.js, lib/house_rules.js). It is the same path the connector's stale_prices reading takes
+// (lib/mcp/readings.js: findAll). Writes data/learn-stale-price.json; scripts/build-pages.mjs prints the course
 // from it, and scripts/learn/stale-price.test.mjs fails a stale page.
 //
 // Each account's figure by product is laid out here for the lessons, and is held to Hubris twice: each

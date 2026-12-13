@@ -2,6 +2,39 @@
 
 Newest first. What was done, what was verified, what comes next.
 
+## 2026-12-12 (night): the connector, cut to nine building blocks (fde/connector-parts)
+
+Hagen: the FDE is the owner's own assistant connected through the MCP connector, "We give them the resources to mold
+their business in whatever way they want", and ordering is out as something sold. docs/build/FDE.md, "The connector's
+building blocks (2026-12-12)", has the table.
+
+- **One data model** (`lib/model.js`, new): ten tables built from the owner's own files (accounts, buyers, items, dated
+  prices, orders, invoice_lines, payments, bills, stock, purchase_orders), each with its fields and units; a JSON query
+  (never SQL) with filters, grouping by week or month, counts, sums, medians, a sort and at most 200 rows, each row citing
+  its file lines; a query the data does not have is refused with every problem named.
+- **The nine blocks** (`lib/mcp/server.js`, version 2.0.0): describe, query, readings, my_record and try_list read;
+  keep_list, drop_list, draft and ask_for_a_part write inside Hubricon only. `lib/mcp/data.js`, `readings.js` (was
+  hubris.js), `lists.js` (was own.js), `drafts.js` (new), `record.js` (my_record folds the seal check in). A kept list can
+  now be any query or reading with a line, not only the eight measures (`lib/own.js`), under the same caps.
+- **Removed**: the 13 statement and trades tools, get_call, check_seal, the four distributor tools (now readings),
+  todays_orders and every read of the ordering page's orders, make_my_own, my_own, drop_my_own, propose_move, the seven
+  prompts, the rules document, the trades instructions, and with them `lib/mcp/{maths,checks,moves,week,check,files,
+  proposals}.js`, `lib/checks.js`, `lib/deal.js`, their tests and `scripts/fixtures/mcp/`. tools/list: about 41 KB to
+  under 19 KB.
+- **Connect steps** (`lib/mcp/keys.js`, `lib/owner_mcp.js`, `scripts/mcp-key.mjs`): Claude, ChatGPT (Plugins, no
+  developer mode, on plans that allow custom connectors), Gemini (Connected Apps), any other assistant; no developer lines
+  for an owner. The owner app's exports are unchanged.
+- **Privacy**: /privacy (#llm) and /your-data say drafts and the words for a part are kept, and until when.
+- **Hagen's reader**: `npm run part-asks` lists what owners asked for, in their words.
+
+Verified: `npm test`, 1,112 tests, 1,108 pass, 4 skipped, 0 fail (the drop from 1,308 is the deleted modules' tests).
+New tests: every block read-only unless in the write list; a marker planted in client B's data reaches none of client
+A's answers through any of the nine, and B's lists and asks stay B's; describe; query on hand-counted rows and on
+Henderson's sample, and a bad query refused before any file is read; readings; try_list keeps nothing where keep_list
+keeps the same list; draft and ask_for_a_part. Not run: the engine suite (no engine file changed). Written and not
+applied: `supabase/migrations/20261212000002_connector_parts.sql` (HAGEN.md). Open: the owner app's screen to see a draft
+and tap it out; its connect panel still says "It only reads", which keep_list already made untrue.
+
 ## 2026-12-12 (night): ordering off /offer, /how-it-works and the terms (fde/ordering-out)
 
 Hagen: "Get rid of we build the system that takes your orders and keeps your accounts. We are no longer doing that."

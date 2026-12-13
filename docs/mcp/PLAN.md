@@ -1,5 +1,7 @@
 # The Hubricon MCP connector
 
+> **Superseded 2026-12-12.** The connector is now nine building blocks on one data model (docs/build/FDE.md, "The connector's building blocks (2026-12-12)"). The tools this page names were removed from it, with their code and tests; git keeps them. Kept as the record of what was built.
+
 Written 2026-11-30 for Hagen and for the Claude sessions that build it. Status: **steps 2
 and 3 built and live** (step 2 on 2026-11-30; on 2026-12-01 "made useful", below, which
 includes step 3, propose_move); steps 4 and 5 planned. No page mentions it, and no real

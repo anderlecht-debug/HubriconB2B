@@ -50,25 +50,18 @@ export async function revoke(db, ref) {
   return { client: found.client, revoked: Number(data ?? 0) };
 }
 
-/** What Hagen sends the client, as plain text. */
+/** What Hagen sends the client, as plain text: one line an assistant, no developer lines. */
 export function message({ client, steps }) {
   return [
-    `Your Hubricon connector${client.company_name ? ` for ${client.company_name}` : ""}: your own AI can now read your Record and run Hubricon's readings on your files.`,
+    `Your Hubricon connector${client.company_name ? ` for ${client.company_name}` : ""}: your own AI assistant can now build on your business as Hubricon holds it, from your own files.`,
     "",
-    "Claude or ChatGPT, the link:",
-    `  ${steps.claude}`,
-    `  ${steps.chatgpt}`,
+    "Add it as a custom connector, with the link:",
+    `  Claude: ${steps.claude}`,
+    `  ChatGPT: ${steps.chatgpt}`,
+    `  Gemini: ${steps.gemini}`,
+    `  Another assistant: ${steps.other}`,
     "",
-    "Claude Code, one line:",
-    `  ${steps.claudeCode}`,
-    "",
-    "Cursor (~/.cursor/mcp.json):",
-    steps.cursor.split("\n").map((l) => `  ${l}`).join("\n"),
-    "",
-    "VS Code (.vscode/mcp.json):",
-    steps.vscode.split("\n").map((l) => `  ${l}`).join("\n"),
-    "",
-    "Then ask it: \"Where do my Hubricon calls stand?\" or share a bank statement CSV and ask \"What goes out on repeat?\"",
+    "Then ask it: \"What does Hubricon hold for my business?\" or \"Which of my accounts are slipping?\"",
     "",
     steps.keep,
   ].join("\n");
