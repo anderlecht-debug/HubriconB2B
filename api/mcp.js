@@ -2,14 +2,17 @@ import { createClient } from "@supabase/supabase-js";
 import { handleMcp } from "../lib/mcp/routes.js";
 
 /**
- * Hubricon's MCP server: a card client's own AI (Claude, ChatGPT, Cursor, VS Code) reads their
- * Record and runs the /start maths on their files. docs/mcp/PLAN.md says what it is for.
+ * Hubricon's MCP connector: the owner's own AI assistant (Claude, ChatGPT, Gemini or any other) builds on the owner's
+ * business as Hubricon holds it, with nine building blocks (docs/build/FDE.md, "The connector's building blocks
+ * (2026-12-12)").
  *
  *   POST https://www.hubricon.com/mcp            Authorization: Bearer hbr_mcp_…
  *   POST https://www.hubricon.com/mcp/hbr_mcp_…  the same, with the key in the link
  *                                                (vercel.json rewrites both here)
  *
- * The logic and its tests live in lib/mcp/. Every tool is read-only.
+ * The logic and its tests live in lib/mcp/. Five blocks only read; four write inside Hubricon only (lib/mcp/server.js
+ * WRITES: a list on the owner's Today, a draft for the owner, the owner's words for a part). None sends to a buyer or a
+ * supplier, charges, seals a call or changes the owner's books.
  */
 const deps = () => ({
   env: process.env,

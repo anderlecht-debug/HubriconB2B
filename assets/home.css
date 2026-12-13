@@ -18,6 +18,10 @@
 .home-terms { margin: var(--s-4) 0 0; max-width: 46ch; font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); }
 .home-who { display: flex; align-items: center; justify-content: center; gap: var(--s-3); margin: var(--s-7) 0 0; font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); text-align: left; }
 .home-who b { color: var(--ink); }
+/* under it, in the white space: the tools they already run on, kept, said as a sentence (never a logo strip) */
+.home-keep { margin: clamp(var(--s-8), 7vw, 112px) 0 0; padding-top: var(--s-6); width: min(100%, 680px); border-top: var(--line-hair) solid var(--rule);
+  font-size: clamp(var(--t-16), 0.9rem + 0.4vw, var(--t-20)); line-height: 1.5; color: var(--ink-2); text-wrap: balance; }
+.home-keep b { color: var(--ink); font-weight: var(--strong); }
 .home-face { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--paper);
   font: 600 var(--t-14) / 1 var(--font); letter-spacing: 0.02em; }
 

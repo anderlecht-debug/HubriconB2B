@@ -45,7 +45,8 @@ Hagen and built once for everyone (proposed: when three owners have asked).
   and keeps its history.
 - **The owner's own AI** (ChatGPT, Claude) reads through the connector and can hand over a list as a link the owner
   opens and keeps. Only the owner's tap in the signed-in app keeps anything. The AI never seals, sends, charges or
-  keeps; the one thing it stores is a proposal for Hagen (`propose_move`).
+  keeps; the one thing it stores is a proposal for Hagen (`propose_move`). (Changed 2026-12-12: the connector is now
+  nine building blocks, and four of them keep something inside Hubricon; see "The connector's building blocks" below.)
 - **On the Meet,** the owner sees their ordering page and a pasted order typed up (built). In the first week Hubris
   offers to keep what the owner told Hagen they track by hand.
 
@@ -75,7 +76,7 @@ In this order:
 | Piece | State |
 |---|---|
 | Ask knows the owner's items (who buys, who stopped, who buys less; asks which when two items share a word; never the late list for a named item) | Built (this pull request) |
-| Hours saved on the ordering page counted toward the first month's fee, as the terms and the plan's section on infrastructure savings promise | Built (the second pull request) |
+| Hours saved on the ordering page counted toward the first month's fee, as the terms and the plan's section on infrastructure savings promise | Built (the second pull request). Superseded 2026-12-12: ordering is out (Hagen), and hours saved count toward no month (terms; SPEC 7.2; `golive.py`) |
 | Kept lists: "Keep this on Home", YOUR LISTS on Home, the owner's AI's read-only preview and keep link | After hours saved, with the fixes below |
 | A follow-up on a list: a note drafted when an account enters it, waiting for a yes, sealed and graded where its kind has a worth | After kept lists |
 | The Forest lists what owners asked that Hubris couldn't answer, with their words and a count | With kept lists |
@@ -86,10 +87,55 @@ conditions and the lists an owner keeps (the red team proposed 2 KB, six conditi
 in their own row), so a list never overwrites a house-rules change; a Meet sitting cannot keep one; a test that client
 B posting client A's link changes nothing.
 
+## The connector's building blocks (2026-12-12)
+
+Decided by Hagen, 2026-12-12: the FDE is the owner's own assistant (Claude, Gemini, ChatGPT or any other) connected to
+Hubricon through the MCP connector, molding the business with it. "We give them the resources to mold their business in
+whatever way they want." Ordering is no longer sold: "If they want to build that, they can." Nothing the connector does
+may send to a buyer or a supplier, charge money, seal a call or change the owner's books; those need the owner's own tap
+in the signed-in app. The connector is now nine building blocks on one data model built from the owner's own files
+(`lib/model.js`: accounts, items, prices, orders, invoice_lines, payments, bills, stock, purchase_orders), the one
+rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
+
+| Block | Reads or writes | What it is for |
+|---|---|---|
+| `describe` | Reads | The owner's tables, their fields and units, row counts, the days covered, which files are missing, the readings and the lists kept |
+| `query` | Reads | A JSON query (never SQL) on one table: where, group_by (a date by week or month too), count, sum, avg, median, min, max, sort, fields, at most 200 rows; each row cites its file lines; checked by `lib/mcp/schema.js` and `lib/model.js` checkQuery |
+| `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account; each worth labelled Estimate |
+| `my_record` | Reads | Calls and grades, Hubris's calls on the accounts, and the seal check folded in |
+| `try_list` | Reads | A list (a measure, a query or a reading, with a line and a day) worked out once, kept nowhere |
+| `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
+| `drop_list` | Writes, Hubricon only | Takes a list off Today |
+| `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves until the owner taps it in the app |
+| `ask_for_a_part` | Writes, Hubricon only | The owner's words for something no block does yet, kept for Hagen (`npm run part-asks` reads them) |
+
+What was removed from the connector, with its code and tests (git keeps them): the statement and trades tools
+(`money_moves`, `every_check`, `check_a_deal`, `can_i_afford_this`, `money_on_the_table`, `what_my_changes_did`,
+`this_week`, `my_reading`, `my_files`, `check_my_files`, `read_bank_statement`, `read_invoices`, `compare_months`,
+`get_lines`, `size_a_raise`), `get_call` and `check_seal` (folded into `my_record`), `slipping_accounts`,
+`account_rhythm`, `stale_prices` and `stock` (folded into `readings`), `todays_orders` and every read of the ordering
+page's orders, `make_my_own`, `my_own` and `drop_my_own` (now `try_list`, `keep_list` and `drop_list`), `propose_move`
+(`scripts/mcp-proposals.mjs` still reads the proposals stored before), the seven prompts, the `hubricon://rules`
+document, and the trades instructions. `lib/checks.js` and `lib/deal.js` went with them: nothing else used them.
+tools/list went from about 41 KB to under 19 KB.
+
+The connect steps an owner sees (`lib/mcp/keys.js`, `lib/owner_mcp.js`): Claude (Customize → Connectors → + → Add custom
+connector; the Free plan allows one custom connector), ChatGPT (chatgpt.com, Plugins → + → Add custom MCP server, on plans
+that allow custom connectors; no developer mode), Gemini (Settings → Connected Apps → Add a custom app; a personal Google
+account, in the US, 18 or over, in English) and any other assistant that takes a custom connector. No Cursor or Claude Code
+lines for an owner.
+
+Not built yet: the draft and ask stores need `supabase/migrations/20261212000002_connector_parts.sql` applied (written,
+not applied; HAGEN.md), and the owner app's screen where the owner sees a draft and taps to send it. The distributor's
+own sealed record (`hubris_records`) is not handed to the connector, so `my_record` lists Hubris's calls with their
+states and checks the seals of the Record `mcp_record` returns.
+
 ## For Hagen to decide
 
 - Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,
   Activity, Scorecard, Bookings and Settings, and "Connect your LLM" is "Ask from ChatGPT or Claude" (SPEC section 0.8).
+  Replaced 2026-12-12 ("clutter-free ... 3 max"): three rooms, Today, Yours and Settings, and no Ask bar in the app; the
+  owner's own AI is the only place to ask (SPEC section 10, "three tabs").
 - Whether the owner's AI may put proposals in the owner's "Needs your yes" line. The red team advises against: a yes
   there sends a note in the owner's name, so a misled AI or a leaked key would be one tap from a buyer. Its cheapest
   test: ask owners on the next ten Meets whether they use ChatGPT or Claude for the business; if fewer than two say

@@ -13,7 +13,7 @@ self.addEventListener("push", (e) => {
   try { m = e.data ? e.data.json() : {}; } catch { m = { body: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(m.title || "Hubris", {
     body: m.body || "", icon: m.icon || "/assets/app-icon-180.png", badge: "/assets/app-icon-180.png",
-    tag: m.tag || undefined, data: { url: m.url || "/app#calls" },
+    tag: m.tag || undefined, data: { url: m.url || "/app#home" },
   }));
 });
 
@@ -21,7 +21,7 @@ self.addEventListener("push", (e) => {
 // when one is already open
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || "/app#calls", self.location.origin).href;
+  const url = new URL((e.notification.data && e.notification.data.url) || "/app#home", self.location.origin).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((open) => {
     const where = new URL(url).pathname;
     const app = open.find((c) => new URL(c.url).pathname === where);
