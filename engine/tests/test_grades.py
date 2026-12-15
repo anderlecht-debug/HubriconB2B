@@ -51,10 +51,9 @@ def test_the_price_window_is_the_one_the_invoices_upload_can_fill():
         assert "6 weeks after" in text and "6 weeks before" in text and "season" in text, page
 
 
-def test_every_grade_the_example_shop_shows_is_on_the_list():
-    example = __import__("json").loads((ROOT / "data" / "referee-example.json").read_text())
-    kinds = [c["kind"] for c in example["calls"]]
-    assert kinds and all(grades.parse(k) in grades.CALLABLE for k in kinds), kinds
+def test_a_grade_no_call_can_take_is_not_on_the_list():
+    # The invented shop whose calls this once read (data/referee-example.json) left the site with the old home
+    # page on 2026-12-15; what it held about the list itself stays.
     assert grades.parse("Isolated") == "isolated" and "isolated" not in grades.REFEREE
 
 
