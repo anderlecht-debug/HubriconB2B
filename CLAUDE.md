@@ -147,7 +147,10 @@ set, each held by `scripts/site-rules.test.mjs`, `scripts/build-pages.test.mjs` 
   and 2026-12-13). Hubricon is no add-on: no line tells a visitor to keep their current software.
 - **Hard rules on every public page.** The tab title is exactly `Hubricon.com` (the pitch lives in the description
   tags). No em dash or en dash. No other company is named (the privacy policy's table of processors is the one place
-  that must). No person is named: no founder, no city, "we" and "our team", demos are "with our team". No invented
+  that must). No person is named: no founder, no city, "we" and "our team", demos are "with our team". The one
+  exception is the mailbox: the same day, of the role address the overhaul first used, Hagen said "just use
+  hagen.simmons@hubricon.com as the main sender". So that address is the sender of the booking emails (its name is
+  always "Hubricon"), their reply address and the contact printed on the site; his name appears nowhere else. No invented
   proof: `data/proof.json` keeps the home page's proof section off until a client's own words exist with the day they
   consented. Banned words: revolutionary, seamless, best-in-class, cutting-edge, game-changing, next-generation,
   innovative, world-class, powerful, robust, leverage, unlock, empower, streamline.

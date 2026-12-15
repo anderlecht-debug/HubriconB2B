@@ -508,7 +508,7 @@ async function checkout(btn, { msg, off, route = null }) {
     btn.hidden = true;
     $(off).hidden = false;
     // the first screen carries no words for this until it happens: the Meet's button gets them here
-    if (!$(off).textContent) $(off).textContent = `${start.NOT_SWITCHED_ON} To start today, email team@hubricon.com.`;
+    if (!$(off).textContent) $(off).textContent = `${start.NOT_SWITCHED_ON} To start today, email hagen.simmons@hubricon.com.`;
     return;
   }
   if (!res.ok || !body.url) {

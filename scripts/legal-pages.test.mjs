@@ -255,8 +255,8 @@ test("the privacy policy says what the booking application takes, why, and how t
   }
   assert.ok(book.includes("to arrange the call and to prepare for it"));
   assert.ok(book.includes("We send emails about that call: a confirmation and reminders. We text a reminder only if you tick the box that asks for one."));
-  assert.ok(book.includes("To have your application deleted, write to team@hubricon.com."));
-  assert.match(privacy, /<a href="mailto:team@hubricon\.com">team@hubricon\.com<\/a>/);
+  assert.ok(book.includes("To have your application deleted, write to hagen.simmons@hubricon.com."));
+  assert.match(privacy, /<a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>/);
   // what a booking keeps of a file read before the call (lib/book.js readKept): the finds carry the account's name
   assert.match(read("lib/book.js"), /finds: r\.finds\.slice\(0, 11\)\.map\(\(f\) => \(\{ kind: f\.kind, who: f\.who,/);
   assert.ok(p.includes("up to eleven findings, each with the account's name, what kind of finding it is and a dollar range"));
@@ -333,9 +333,10 @@ test("the privacy policy's table names exactly the providers the code uses, and 
   }
 });
 
-// The hard rules of 2026-12-15. The founder's name is spelled from character codes so that this file, which is read
-// as closely as the pages, does not carry it either.
+// The hard rules of 2026-12-15. The founder's name is spelled from character codes; the one place it may appear, on a
+// page or here, is inside the contact mailbox, the address that receives mail (the founder, 2026-12-15).
 const NAME = [[72, 97, 103, 101, 110], [83, 105, 109, 109, 111, 110, 115]].map((c) => String.fromCharCode(...c));
+const MAILBOX = `${NAME[0]}.${NAME[1]}@hubricon.com`.toLowerCase();
 const DASH = /[‒–—―]/;
 const BANNED = /\b(?:revolutionary|seamless(?:ly)?|best-in-class|cutting-edge|game-changing|next-generation|innovative|world-class|powerful|robust|leverag(?:e|es|ed|ing)|unlock(?:s|ed|ing)?|empower(?:s|ed|ing)?|streamlin(?:e|es|ed|ing))\b/i;
 const DEAD = /\b(?:Amazon|Shopify|courses?|case stud(?:y|ies)|teardowns?|ordering (?:page|link)s?|Managed Profit|Profit Record|Profit Briefs?|Proving Month|Recovery Only|Seller Central|ASINs?|SKUs?|reimbursements?|Buy Box|standing mandate)\b|\$6,000/i;
@@ -343,7 +344,9 @@ const DEAD = /\b(?:Amazon|Shopify|courses?|case stud(?:y|ies)|teardowns?|orderin
 test("no page carries a dash, the founder's name, a banned word, a dead-offer word or an announced absence", () => {
   for (const [name, page] of Object.entries(PAGE)) {
     assert.doesNotMatch(page, DASH, `${name}: a dash. Use a period, a comma or a colon`);
-    for (const part of NAME) assert.ok(!page.toLowerCase().includes(part.toLowerCase()), `${name} names the founder`);
+    // the contact mailbox is an address that receives mail (the founder, 2026-12-15); the name stays off the page
+    const lessMailbox = page.split(MAILBOX).join("").toLowerCase();
+    for (const part of NAME) assert.ok(!lessMailbox.includes(part.toLowerCase()), `${name} names the founder`);
     assert.doesNotMatch(page, /\bfounder\b/i, `${name}: Hubricon speaks as a company: "we", "our team"`);
     assert.doesNotMatch(page, BANNED, `${name}: a banned word`);
     assert.doesNotMatch(page, DEAD, `${name}: a word from an offer that is gone`);

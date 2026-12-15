@@ -282,9 +282,9 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   // and, once a distributor's card is saved, the owner app, where setup is
   // and, under the questions, a way to ask another: the address, or a Meet booked on /book
   // and, on the sample, the sample file itself and a mail with no recipient: the visitor sends this page to themselves
-  assert.deepEqual(hrefs.sort(), ["/app", "/book", "/intake", "/intake", "/privacy", "/samples/MADE-UP-henderson-invoice-lines.csv", "/terms", "/terms#card-plan", "/terms#card-plan", "/terms#card-plan", "mailto:?body=https%3A%2F%2Fhubricon.com%2Fstart", "mailto:team@hubricon.com", "mailto:team@hubricon.com", "mailto:team@hubricon.com", "mailto:team@hubricon.com"].sort());
+  assert.deepEqual(hrefs.sort(), ["/app", "/book", "/intake", "/intake", "/privacy", "/samples/MADE-UP-henderson-invoice-lines.csv", "/terms", "/terms#card-plan", "/terms#card-plan", "/terms#card-plan", "mailto:?body=https%3A%2F%2Fhubricon.com%2Fstart", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
   // the photo goes to a person, by mail, outside this page: nothing on the page uploads it
-  assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your invoice report or bank statement to <a href="mailto:team@hubricon\.com">team@hubricon\.com<\/a>\. Our team reads it\.<\/p>/);
+  assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your invoice report or bank statement to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. Our team reads it\.<\/p>/);
   assert.match(read("privacy.html"), /If you send a statement as a photo or a PDF instead, it reaches our team's phone or mailbox/, "and the Privacy Policy says where a photo goes");
   assert.match(page, /<a href="\/privacy" target="_blank" rel="noopener">Privacy<\/a>/);
   assert.match(page, /<script type="module" src="\/assets\/start\.js"><\/script>/);
@@ -407,7 +407,7 @@ test("the checkout contract, built to exactly", () => {
   // POST /api/checkout { platform } -> { url, session_id }; 503 is "not switched on"
   assert.equal(start.NOT_SWITCHED_ON, checkout.NOT_SWITCHED_ON, "the page and the API say the same sentence");
   assert.ok(band("numbers").body.includes(`<b>${checkout.NOT_SWITCHED_ON}</b>`));
-  assert.match(band("numbers").body, /email <a href="mailto:team@hubricon\.com">team@hubricon\.com<\/a>/);
+  assert.match(band("numbers").body, /email <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>/);
   assert.match(beforePay, /if \(res\.status === 503\) \{\s*btn\.hidden = true;\s*\$\(off\)\.hidden = false;/);
   // the pay button and the invoice result's "Pay $1,000 and start" open the same card page
   assert.match(beforePay, /pay\.addEventListener\("click", \(\) => checkout\(pay, \{ msg: "pay-msg", off: "pay-off" \}\)\);/);
@@ -806,7 +806,7 @@ test("a Meet's own link: the first month can be paid on the first screen, before
   assert.match(beforePay, /\$\("meet-card-btn"\)\.addEventListener\("click", \(\) => checkout\(\$\("meet-card-btn"\), \{ msg: "meet-msg", off: "meet-off", route: "tree" \}\)\);/);
   // what it says when card payment is off is written only if that happens: the first screen announces no absence
   assert.match(a, /<p class="cta-note" id="meet-off" role="status" hidden><\/p>/);
-  assert.match(beforePay, /if \(!\$\(off\)\.textContent\) \$\(off\)\.textContent = `\$\{start\.NOT_SWITCHED_ON\} To start today, email team@hubricon\.com\.`;/);
+  assert.match(beforePay, /if \(!\$\(off\)\.textContent\) \$\(off\)\.textContent = `\$\{start\.NOT_SWITCHED_ON\} To start today, email hagen\.simmons@hubricon\.com\.`;/);
 });
 
 test("the terms are beside the pay button, before any card", () => {

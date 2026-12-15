@@ -3,7 +3,7 @@
   "min_annual_revenue_usd": 250000,
   "min_annual_revenue_note": "PLACEHOLDER, to be set by the owner. An applicant qualifies when the lower bound (min_usd) of the revenue range they pick is at or above this figure, so set it to one of the min_usd values below. Nobody under it is ever sent a time.",
   "site": "https://www.hubricon.com",
-  "contact_email": "team@hubricon.com",
+  "contact_email": "hagen.simmons@hubricon.com",
   "days_shown": 3,
   "days_max": 5,
   "video": {

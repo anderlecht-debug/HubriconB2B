@@ -45,7 +45,12 @@ const said = (f) => {
 const where = (s, rx) => { const m = s.match(rx); return m ? s.slice(Math.max(0, m.index - 60), m.index + m[0].length + 40).replace(/\s+/g, " ") : ""; };
 
 const DASH = /[‒–—―]/;
-const PERSON = /\bhagen\b|\bsimmons\b|\bdallas\b|hagen\.simmons|>HS<|\byour demo is with him\b/i;
+const PERSON = /\bhagen\b|\bsimmons\b|\bdallas\b|>HS<|\byour demo is with him\b/i;
+/** The one mailbox the site writes from and gives as its contact (the founder, 2026-12-15: "just use
+ *  hagen.simmons@hubricon.com as the main sender"). It is the address that receives mail, so it is the address a page
+ *  may print; the sender's name beside it is always "Hubricon", and the name is banned everywhere else. */
+export const MAILBOX = "hagen.simmons@hubricon.com";
+const lessMailbox = (s) => s.split(MAILBOX).join("");
 const COMPANIES = /\bcin7\b|\bshopify\b|\bhubspot\b|\bchoco\b|\bpalantir\b|\bquickbooks\b|\bxero\b|\bnetsuite\b|\bacquisition\.com\b|\bhyros\b|\bhormozi\b|\bchatgpt\b|\bgemini\b|\bamazon\b/i;
 const OLD_OFFER = /write the number down|online retail|\buci\b|henderson supply|acme foods|invented example: a reading|case[- ]study|manifesto/i;
 // the retired courses, by their titles (the words themselves still describe real things: "a slow payer")
@@ -58,6 +63,8 @@ const BANNED_RX = new RegExp(`\\b(?:${STEMS.join("|")})\\w*`, "i");
 test("the checks catch what the founder named", () => {
   for (const bad of ["Hubricon — Your business", "2009–2011"]) assert.match(bad, DASH, bad);
   for (const bad of ["Hagen Simmons, founder", "Dallas, Texas", "Your demo is with him."]) assert.match(bad, PERSON, bad);
+  assert.doesNotMatch(lessMailbox(`Write to ${MAILBOX}.`), PERSON, "the mailbox is an address, not a name");
+  assert.match(lessMailbox(`Hagen at ${MAILBOX}`), PERSON, "the name beside the mailbox is still caught");
   for (const bad of ["Already on Cin7?", "the role comes from Palantir", "a Shopify export"]) assert.match(bad, COMPANIES, bad);
   for (const bad of ["a seamless setup", "unlocks growth", "best in class", "leveraging your data", "A robust engine"]) assert.match(bad, BANNED_RX, bad);
   for (const good of ["template software", "our team", "the AI app you already use", "It learns how you run"]) {
@@ -99,7 +106,7 @@ test("2 to 6 · no dash, no person, no other company, no banned word and no old 
     assert.equal(where(s, DASH), "", `${f}: a dash`);
     // the terms' governing-law clause names a state and a county: a legal term a lawyer decides, not a person or a pitch
     const unplaced = f === "terms.html" ? s.replace(/governed by the laws of the State of Texas, and the courts sitting in Dallas County, Texas have jurisdiction/, "") : s;
-    assert.equal(where(unplaced, PERSON), "", `${f}: a person is named`);
+    assert.equal(where(lessMailbox(unplaced), PERSON), "", `${f}: a person is named`);
     assert.equal(where(s, BANNED_RX), "", `${f}: a banned word`);
     assert.equal(where(s, OLD_OFFER), "", `${f}: an old offer`);
     assert.equal(where(s, OLD_COURSES), "", `${f}: a retired course`);
