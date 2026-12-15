@@ -17,22 +17,23 @@
 /* The two faces v2 adds, loaded here so every page that reads this file gets them,
    including the pages that load only Inter themselves. A page that wants them sooner
    links the same URL in its head; the browser fetches it once. */
-@import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&family=Geist+Mono:wght@400;500&display=swap");
 
 :root {
   /* colour */
-  --paper: #f8f7f3;                  /* warm paper, every page's ground (v2) */
-  --paper-2: #f0eee8;                /* a quiet panel, a step darker, never a card shadow */
+  --paper: #f3f4f6;                  /* cool grey, every page's ground (v4, 2026-12-15) */
+  --paper-2: #e7e9ee;                /* a quiet panel, a step darker, never a card shadow */
   --paper-3: #ffffff;                /* a sheet lifted off the paper: the product mock, a card */
   --ink: #0a0e17;
   --ink-2: #3b4250;                  /* body copy */
-  --ink-3: #636b7a;                  /* captions, labels, axes: 5.1:1 on paper */
+  --ink-3: #596070;                  /* captions, labels, axes: 5.6:1 on paper, 5.1:1 on paper-2 */
   --ink-4: #9aa1ae;                  /* a chart's second neutral: a fee, a cost, a ghosted series */
-  --rule: #e6e3db;                   /* warm hairlines */
-  --rule-2: #d3cfc4;
+  --rule: #dde0e6;                   /* cool hairlines */
+  --rule-2: #c5cad4;
   --grid: rgb(10 14 23 / 0.05);      /* grid paper behind a figure */
-  --blue: #0b5fff;                   /* money and the leak. Nothing else. 4.9:1 on paper */
-  --mark: #f6d55c; /* demo marker, never money */
+  --blue: #0b5fff;                   /* the one accent: the button, the key word, the guarantee. 4.6:1 on paper, 5.1:1 under white */
+  --blue-ink: #0a4fd6;               /* the accent as small text on grey: 6.2:1 on paper */
+  --mark: rgb(11 95 255 / 0.14);     /* the marker: a wash of the one accent */
   --blue-wash: rgb(11 95 255 / 0.07);
   /* no red and no green anywhere (docs/build/SPEC.md 9.2, 2026-12-02): a landed call's ✓ is blue, a
      missed call's ✗ is ink, and a problem is shown by texture and words */
@@ -52,11 +53,12 @@
      for eyebrows, table heads, figure labels, counters' indices and tags: the instrument's
      own lettering. Never mono for a hash (BRAND.md) or for prose. */
   --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Newsreader", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --regular: 400;
   --strong: 600;
-  --display-weight: 400;
+  --display-weight: 600;                              /* medium-size display lines; h1 and h2 take --head-weight */
+  --head-weight: 800;
   --t-12: 0.75rem;
   --t-14: 0.875rem;
   --t-16: 1rem;
@@ -69,7 +71,7 @@
   --t-display-xl: clamp(2.75rem, 1rem + 6.2vw, 6rem);    /* the one or two lines a page is remembered by */
   --t-giant: clamp(4rem, 1.6rem + 9vw, 8.5rem);          /* a giant word: "Before", "After", "Anyone" */
   --track-display: -0.032em;                              /* Inter Display, at size */
-  --track-serif: -0.018em;                                /* the display serif, at size */
+  --track-serif: -0.035em;                                /* the heavy display sans, at size */
   --track-label: 0.08em;
   --track-mono: 0.1em;
 
@@ -284,7 +286,7 @@ p { text-wrap: pretty; }
    behind the bar's contents: a backdrop-filter on the bar itself would trap the phone
    menu inside it, and nothing between the bar and a panel is positioned, so a panel
    spans the whole window. */
-:root { --nav-h: 60px; --glass: rgb(248 247 243 / 0.88); --scrim: rgb(248 247 243 / 0.5); }
+:root { --nav-h: 60px; --glass: rgb(243 244 246 / 0.88); --scrim: rgb(10 14 23 / 0.35); }
 html { scroll-padding-top: calc(var(--nav-h) + var(--s-4)); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
@@ -3105,3 +3107,84 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .or-done .or-bk-open { max-width: 360px; }
 .or-done .or-book { width: 100%; max-width: 360px; text-align: left; }
 @media (min-width: 1000px) { .ow-home .ow-ready.is-on { max-width: none; } }
+
+/* ============================================================================
+   v4, 2026-12-15: the shell of the founder's "full public-site overhaul".
+   Layered tonal stacking, dark to light, so the eye lands on the content: a
+   saturated blue bar, a near-black header easing to charcoal, then the grey page.
+   One accent, blue, kept for what matters: the button, the key word of a
+   headline, the promise. Headlines in a heavy sans. No warm paper, no marker
+   yellow, no serif. Everything above this block that set the bar, the header,
+   the button or the footer is overridden here.
+   ============================================================================ */
+:root {
+  --btn: #0b5fff;                    /* the button's blue: the same on light and on night, white on it is 5.1:1 */
+  --btn-hover: #0a4fd6;
+  --charcoal: #161c28;               /* where near-black eases to, inside a dark band */
+  --bar-h: 40px;
+}
+h1, h2 { font-weight: var(--head-weight); line-height: 1.02; }
+h3 { font-weight: var(--head-weight); letter-spacing: -0.02em; }
+.key { font-style: normal; color: var(--blue); }
+.mono { font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: var(--track-mono); text-transform: uppercase; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.btn { color: #fff; background: var(--btn); box-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 10px 24px -12px rgb(11 95 255 / 0.7); font-weight: var(--strong); }
+.btn:hover { background: var(--btn-hover); }
+.btn:focus-visible { outline-color: var(--ink); }
+.btn[disabled], .btn.is-wait { background: var(--ink-4); box-shadow: none; cursor: not-allowed; }
+
+/* the announcement bar: the promise, full width, in the accent */
+.topbar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px var(--s-3); min-height: var(--bar-h); padding: var(--s-2) var(--gutter);
+  background: var(--btn); color: #fff; font-size: var(--t-14); line-height: 1.35; text-align: center; text-decoration: none; }
+.topbar-t { font-weight: var(--strong); }
+.topbar-go { white-space: nowrap; }
+.topbar-label { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) { .topbar { display: block; padding-block: 10px; font-size: 13px; } .topbar-label { display: none; } }
+a.topbar:hover { background: var(--btn-hover); }
+a.topbar .arrow { display: inline-block; transition: transform 0.25s var(--ease-out); }
+a.topbar:hover .arrow { transform: translateX(3px); }
+
+/* the header: near-black easing to charcoal under the bar */
+.nav.night { background: none; color: var(--night-ink-2); }
+.nav.night::before { background: linear-gradient(180deg, var(--night) 0%, var(--charcoal) 140%); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--night-rule); }
+.nav.night.open::before { background: var(--night); }
+.nav-mark, .foot-mark { font-weight: var(--head-weight); letter-spacing: -0.035em; color: var(--ink); }
+.nav-mark svg, .foot-mark svg { color: var(--blue); }
+.night .nav-mark, .night .foot-mark { color: #fff; }
+.nav-mark { font-size: 1.3125rem; gap: 10px; }
+.nav-mark svg { width: 26px; height: 26px; }
+.nav-tabs { justify-self: center; }
+.nav-tab { color: var(--night-ink-2); font-weight: var(--regular); }
+.nav-tab:hover, .nav-tab:focus-visible { color: #fff; }
+.nav-sign { background: transparent; color: #fff; border-color: var(--rule-2); }
+.nav-sign:hover { border-color: #fff; }
+.nav .btn-nav { box-shadow: none; }
+.nav-menu { color: #fff; }
+.nav-sheet { inset: calc(var(--nav-h)) 0 0; position: absolute; top: 100%; bottom: auto; height: calc(100vh - var(--nav-h)); height: calc(100dvh - var(--nav-h)); background: var(--night); }
+.sheet-big { display: block; padding: var(--s-3) 0; font: var(--head-weight) var(--t-24) / 1.2 var(--font); letter-spacing: -0.03em; color: #fff; text-decoration: none; border-bottom: 1px solid var(--night-rule); }
+.sheet-mid { display: block; padding: var(--s-3) 0; color: var(--night-ink-2); text-decoration: none; font-size: var(--t-18); }
+.sheet-group .btn { margin-top: var(--s-4); }
+.nav-funnel .nav-in { grid-template-columns: minmax(0, 1fr) auto; }
+@media (max-width: 480px) { .nav .nav-sign { display: none; } .nav-funnel .nav-sign { display: inline-flex; } .nav-mark span { display: inline; } }
+@media (max-width: 380px) { .nav .btn-nav { padding: 0 var(--s-3); } .nav-mark span { display: inline; } }
+
+/* the footer: near-black easing to charcoal */
+.site-foot.night { background: linear-gradient(180deg, var(--night) 0%, var(--charcoal) 160%); border-top: 0; color: var(--night-ink-3); }
+.foot-mark { font-size: 1.5rem; }
+.foot-motto { color: #fff; font-weight: var(--head-weight); letter-spacing: -0.03em; max-width: 18ch; }
+.foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.foot-k { font-family: var(--font-mono); font-weight: var(--regular); color: var(--night-ink-3); }
+.foot-col a { color: var(--night-ink-2); min-height: 28px; display: inline-flex; align-items: center; }
+.foot-col a:hover { color: #fff; }
+.foot-legal { border-top-color: var(--night-rule); color: var(--night-ink-3); }
+@media (max-width: 900px) { .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* the promise, set large: the strongest line of the offer */
+.pledge { max-width: 34ch; margin: var(--s-6) 0 0; padding: var(--s-4) var(--s-5); background: var(--paper-3); border: 1px solid var(--rule); border-left: 5px solid var(--btn); border-radius: var(--radius);
+  font-size: var(--t-20); line-height: 1.35; letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
+.pledge b { display: block; font-weight: var(--head-weight); font-size: 1.2em; letter-spacing: -0.03em; }
+.night .pledge { background: rgb(255 255 255 / 0.06); border-color: var(--night-rule); border-left-color: var(--night-blue); color: #fff; }
+.pledge-xl { max-width: 22ch; padding: 0 0 0 var(--s-5); background: none; border-width: 0 0 0 5px; border-radius: 0; font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem); line-height: 1.18; font-weight: var(--strong); letter-spacing: -0.03em; }
+.night .pledge-xl { background: none; }
+.pledge-xl b { font-size: 1em; color: var(--night-blue); }

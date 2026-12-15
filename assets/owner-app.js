@@ -126,7 +126,7 @@ function draw({ glide = false } = {}) {
   // one beat of movement into the room the owner chose; nothing is hidden before it plays. Coming back to the
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
-  document.title = `${view.business || "Your tree"} · Hubricon`;
+  document.title = "Hubricon.com";
   if (roomNow() === "wiring") { loadPlan(); loadAlerts(); }
 }
 

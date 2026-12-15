@@ -113,7 +113,7 @@ function draw({ quiet = false } = {}) {
   for (const el of $("#app").querySelectorAll(".ow-main :is(button, input, select, textarea)")) el.disabled = true;
   // the ordering page is a picture of what their customers see: nothing on it answers a click, and nothing on it greys
   for (const el of $("#app").querySelectorAll(".dm-phone-screen")) el.inert = true;
-  document.title = `${v.sample.business} · Hubricon`;
+  document.title = "Hubricon.com";
 }
 
 function drawPresenter(v, { quiet }) {
