@@ -3,55 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How it works — Hubricon</title>
-<meta name="description" content="How Hubricon works as your forward-deployed engineer: a demo with Hagen, your lists ready the first morning, and what your systems leave out built on your invoices, for you to keep or take out.">
+<title>Hubricon.com</title>
+<meta name="description" content="How Hubricon works. An AI engineer reads the invoice export your books already make, has your first tools ready the first morning, and builds more when you ask in your own words. And exactly how the $1,000 in sales or savings is counted.">
 <link rel="canonical" href="https://www.hubricon.com/how-it-works">
-<meta property="og:type" content="article">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hubricon.com">
 <meta property="og:url" content="https://www.hubricon.com/how-it-works">
-<meta property="og:title" content="How it works — Hubricon">
-<meta property="og:description" content="How Hubricon works as your forward-deployed engineer: a demo with Hagen, your lists ready the first morning, and what your systems leave out built on your invoices, for you to keep or take out.">
+<meta property="og:title" content="Hubricon.com">
+<meta property="og:description" content="How Hubricon works. An AI engineer reads the invoice export your books already make, has your first tools ready the first morning, and builds more when you ask in your own words. And exactly how the $1,000 in sales or savings is counted.">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f8f7f3">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Cg transform='translate(6.4 6.4) scale(.8)'%3E%3Cpath d='M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z' fill='%23fff'/%3E%3Ccircle cx='36' cy='32' r='7.5' fill='%235b8cff'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="twitter:title" content="Hubricon.com">
+<meta name="twitter:description" content="How Hubricon works. An AI engineer reads the invoice export your books already make, has your first tools ready the first morning, and builds more when you ask in your own words. And exactly how the $1,000 in sales or savings is counted.">
+<meta name="twitter:image" content="https://www.hubricon.com/og.png">
+<!-- build:head-shell -->
+<meta name="theme-color" content="#0b5fff">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
+<!-- /build:head-shell -->
 <link rel="stylesheet" href="/assets/home.css">
-<style>
-/* /how-it-works (2026-12-12, evening): how Hubricon works as the owner's forward-deployed engineer, on the home page's
-   white space (assets/home.css), with no ordering page. The promise, centred; three steps from the demo on; what it never
-   does; what makes a month's amount, on Henderson Supply's invented moves; the questions; the close. Layout only, every
-   colour a token; every figure comes from data/ through scripts/build-pages.mjs. */
-#top .label { margin-bottom: var(--s-5); }
-#hw-h { font-size: clamp(2.5rem, 1.2rem + 3.4vw, 4.25rem); max-width: 16ch; }
-#top .lede { text-wrap: balance; }
-.how-next { margin: var(--s-2) 0 0; max-width: 46ch; font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); }
-/* what it never does: three plain lines, an ink rule over each */
-.hw-never { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: var(--s-6); max-width: 1040px; }
-@media (min-width: 860px) { .hw-never { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-7); } }
-.hw-never li { display: grid; align-content: start; gap: var(--s-2); padding-top: var(--s-4); border-top: var(--line-trunk) solid var(--ink); }
-.hw-never b { font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: var(--ink); text-wrap: balance; }
-.hw-never span { font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
-/* what makes a month's amount: Henderson's moves, each as Today shows it, one sheet on the paper */
-.hr { max-width: 760px; margin: 0 auto; padding: var(--s-4) var(--s-5) var(--s-5); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 18px; box-shadow: var(--shadow-float); }
-.hr-bar { display: flex; justify-content: space-between; gap: var(--s-1) var(--s-4); flex-wrap: wrap; margin: 0; padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule); color: var(--ink-3); }
-.hr-list { list-style: none; margin: 0; padding: 0; }
-.hr-list li { display: grid; gap: var(--s-1); padding: var(--s-4) 0; border-bottom: 1px solid var(--rule); }
-.hr-who { margin: 0; font-size: var(--t-14); font-weight: var(--strong); color: var(--ink-3); }
-.hr-move { margin: 0; font-size: var(--t-18); line-height: 1.4; color: var(--ink); }
-.hr-exp { margin: 0; font-size: var(--t-16); color: var(--ink-2); }
-.hr-when { margin: var(--s-1) 0 0; font-size: var(--t-14); color: var(--ink-3); }
-.hr figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2); margin-top: var(--s-4); font-size: var(--t-14); color: var(--ink-3); }
-.hr-more { margin: var(--s-5) 0 0; text-align: center; font-size: var(--t-14); }
-.hr-more a { color: var(--ink-2); text-underline-offset: 3px; }
-#faq .fold summary { font-size: var(--t-18); }
-@media (max-width: 560px) {
-  .hr { padding: var(--s-3) var(--s-4) var(--s-4); }
-  .hr-move { font-size: var(--t-16); }
-}
-</style>
 <!-- build:faq-jsonld -->
 <script type="application/ld+json">
 {
@@ -60,18 +35,18 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Do I change my accounting software?",
+      "name": "What do you need from me?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Hubris reads the invoice export it already makes, from QuickBooks, Xero, NetSuite, Sage or a spreadsheet, and never changes your books. What we can see, and what we can't ."
+        "text": "One file to start: the invoice export your books already make. No sign-in to your bank or your accounting. What we can see, and what we can't ."
       }
     },
     {
       "@type": "Question",
-      "name": "Which AI can I connect?",
+      "name": "Do I need an AI app of my own?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Claude, ChatGPT, Gemini or another AI app you use. Your key reaches only your business, and it stops when you make a new one or turn it off in your app. What we keep ."
+        "text": "No. Your first lists are ready the first morning without one, and you keep them with a tap. If you use an AI app, you connect it and ask for more in your own words."
       }
     },
     {
@@ -79,31 +54,23 @@
       "name": "What can I ask it to build?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "What your systems leave out, in your own words, like a list every Monday of anyone who buys fryer oil and hasn't in two weeks. Hubris builds it from shared parts, and it shows on your Today, worked out fresh from your files each time."
+        "text": "What your software leaves out. For example: a list every Monday of anyone who buys fryer oil and hasn't in two weeks. It is worked out fresh from your files each time."
       }
     },
     {
       "@type": "Question",
-      "name": "Do I need an AI app?",
+      "name": "Is the engineer a person?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Your first lists are ready the first morning, built from what you told Hagen and what your customers buy, and you keep them with a tap. Hubris reads your invoices and puts its moves on your Today either way. An AI app lets you ask for more in your own words."
+        "text": "No. It is AI: software we call Hubris. Our team runs your demo and answers when you write."
       }
     },
     {
       "@type": "Question",
-      "name": "What does it cost, and what if it doesn't work?",
+      "name": "What if it gets something wrong?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "$1,000 when you sign: it starts everything. After that, a month is charged $1,000 only once the moves Hubris made in it have proven $1,000 on your own numbers. A month that doesn't, you don't pay for. The terms ."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do I cancel?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Online, under Your plan in your app, in two clicks. Nothing more is charged after, and your Record is yours to keep."
+        "text": "Nothing goes out in your name without showing on your screen first. And a month that has not brought you $1,000 is not charged."
       }
     }
   ]
@@ -114,13 +81,13 @@
 <body>
 
 <!-- build:nav -->
-<header class="nav" data-nav>
+<a class="topbar" href="/book" data-cta="bar"><span class="topbar-t">You don&#39;t pay for month two unless we&#39;ve brought you $1,000 in sales or savings.</span> <span class="topbar-go"><span class="topbar-label">Book a demo</span> <span class="arrow" aria-hidden="true">→</span></span></a>
+<header class="nav night" data-nav>
 <script>
 (function (d) {
   d.classList.add("js");
   try {
     if (!("IntersectionObserver" in window)) return;
-    // asked for less motion: sections dissolve in, nothing slides, draws or counts
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { d.classList.add("calm"); return; }
     d.classList.add("motion");
     setTimeout(function () { if (!window.__hubriconMotion) d.classList.remove("motion"); }, 3000);
@@ -128,30 +95,12 @@
 })(document.documentElement);
 </script>
   <div class="nav-in">
-    <a class="nav-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff"/></svg><span>Hubricon</span></a>
+    <a class="nav-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg><span>Hubricon</span></a>
     <nav class="nav-tabs" aria-label="Main">
-      <a class="nav-tab" href="/case-study">Proof</a>
       <a class="nav-tab" href="/how-it-works">How it works</a>
       <a class="nav-tab" href="/offer">The offer</a>
-      <div class="nav-group">
-        <a class="nav-tab" href="/learn" aria-controls="fly-education">Education<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
-        <div class="nav-fly" id="fly-education">
-          <div class="fly-in">
-            <div class="fly-col"><p class="fly-k">Education</p><a class="fly-big" href="/learn">All courses</a><a class="fly-big" href="/learn/account-rhythm">The Account Rhythm</a><a class="fly-big" href="/learn/stale-price">The Stale Price</a><a class="fly-big" href="/learn/small-drop">The Small Drop</a><a class="fly-big" href="/learn/slow-payer">The Slow Payer</a><a class="fly-big" href="/learn/forgotten-rebate">The Forgotten Rebate</a><a class="fly-big" href="/learn/cost-to-serve">Cost to Serve</a></div>
-            <div class="fly-col"><p class="fly-k">Start tonight</p><a class="fly-small" href="/learn/account-rhythm#tonight">Lesson 7: find your own slipping accounts tonight</a><a class="fly-small" href="/learn/files/hubricon-account-rhythm.xlsx">The Account Rhythm spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/stale-price#prices-tonight">Lesson 7: find your own stale prices tonight</a><a class="fly-small" href="/learn/files/hubricon-stale-price.xlsx">The Stale Price spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/small-drop#drops-tonight">Lesson 7: find your own small drops tonight</a><a class="fly-small" href="/learn/files/hubricon-small-drop.xlsx">The Small Drop spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/slow-payer#payers-tonight">Lesson 7: find your own slow payers tonight</a><a class="fly-small" href="/learn/files/hubricon-slow-payer.xlsx">The Slow Payer spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/forgotten-rebate#tiers-tonight">Lesson 7: check your own rebate tiers tonight</a><a class="fly-small" href="/learn/files/hubricon-forgotten-rebate.xlsx">The Forgotten Rebate spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/cost-to-serve#book-tonight">Lesson 7: read your own book tonight</a><a class="fly-small" href="/learn/files/hubricon-cost-to-serve.xlsx">Cost to Serve spreadsheet (.xlsx)</a></div>
-          </div>
-        </div>
-      </div>
-      <div class="nav-group">
-        <a class="nav-tab" href="/offer#trust" aria-controls="fly-trust">Trust<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
-        <div class="nav-fly" id="fly-trust">
-          <div class="fly-in">
-            <div class="fly-col"><p class="fly-k">Trust</p><a class="fly-big" href="/terms#how-a-dollar-counts">How a dollar counts</a><a class="fly-big" href="/honesty">What is true today</a><a class="fly-big" href="/your-data">Your data</a></div>
-            <div class="fly-col"><p class="fly-k">In writing</p><a class="fly-small" href="/terms">The terms</a><a class="fly-small" href="/privacy">Privacy</a></div>
-            <div class="fly-col"><p class="fly-k">The proof</p><a class="fly-small" href="/case-study">The case study</a><a class="fly-small" href="/verify">Check a Record</a></div>
-          </div>
-        </div>
-      </div>
+      <a class="nav-tab" href="/how-it-works#counted">How we count</a>
+      <a class="nav-tab" href="/your-data">Your data</a>
     </nav>
     <div class="nav-end">
       <a class="nav-sign" href="/app">Sign in</a>
@@ -161,145 +110,120 @@
   </div>
   <div class="nav-sheet" id="nav-sheet">
     <div class="sheet-in">
-      <div class="sheet-group"><a class="sheet-big" href="/case-study">Proof</a><a class="sheet-big" href="/how-it-works">How it works</a><a class="sheet-big" href="/offer">The offer</a></div>
-      <div class="sheet-group"><p class="sheet-k">Education</p><a class="sheet-mid" href="/learn">All courses</a><a class="sheet-mid" href="/learn/account-rhythm">The Account Rhythm</a><a class="sheet-mid" href="/learn/stale-price">The Stale Price</a><a class="sheet-mid" href="/learn/small-drop">The Small Drop</a><a class="sheet-mid" href="/learn/slow-payer">The Slow Payer</a><a class="sheet-mid" href="/learn/forgotten-rebate">The Forgotten Rebate</a><a class="sheet-mid" href="/learn/cost-to-serve">Cost to Serve</a></div>
-      <div class="sheet-group"><p class="sheet-k">Trust</p><a class="sheet-mid" href="/terms#how-a-dollar-counts">How a dollar counts</a><a class="sheet-mid" href="/honesty">What is true today</a><a class="sheet-mid" href="/your-data">Your data</a><a class="sheet-mid" href="/terms">The terms</a><a class="sheet-mid" href="/verify">Check a Record</a></div>
-      <div class="sheet-group"><p class="sheet-k">Clients</p><a class="sheet-mid" href="/app">Sign in</a></div>
+      <div class="sheet-group"><a class="sheet-big" href="/how-it-works">How it works</a><a class="sheet-big" href="/offer">The offer</a><a class="sheet-big" href="/how-it-works#counted">How we count</a><a class="sheet-big" href="/your-data">Your data</a></div>
+      <div class="sheet-group"><a class="btn btn-lg" href="/book" data-cta="sheet">Book a demo <span class="arrow" aria-hidden="true">→</span></a><a class="sheet-mid" href="/app">Sign in</a></div>
     </div>
   </div>
-  <div class="nav-scrim" aria-hidden="true"></div>
 </header>
 <!-- /build:nav -->
 
 <main>
 
-<!-- The promise, centred: how Hubricon molds itself to your business, the one button, the terms -->
-<section class="home-hero" id="top" aria-labelledby="hw-h" data-dock-after>
+<section class="hero" id="top" aria-labelledby="hw-h">
 <!-- build:how-hero -->
-<div class="wrap home-head">
-  <span class="label">How it works</span>
-  <h1 id="hw-h">How Hubricon molds itself to your business.</h1>
-  <p class="lede">Hubris reads your invoices and has your first lists ready the first morning. If you use an AI, connect it and ask for what your systems leave out, in your own words.</p>
-  <div class="cta home-cta"><a class="btn btn-lg" href="/book" data-cta="how-hero">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
-  <p class="home-terms">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.</p>
-  <p class="how-next">Pick a time for a 20-minute Google Meet with Hagen. Add your invoice export, and the demo runs on your own numbers.</p>
+<div class="wrap hero-solo">
+  <p class="eyebrow mono">How it works</p>
+  <h1 id="hw-h">How <em class="key">your engineer</em> gets to work.</h1>
+  <p class="lede">It starts from one file you already have, and it is working by the first morning. A forward-deployed engineer (FDE) is an engineer who works inside one customer&#39;s business and builds around it. Ours is AI, so every client gets one. Hubris is the engine that does the building.</p>
+  <div class="cta"><a class="btn btn-lg" href="/book" data-cta="how-hero">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
+  <p class="pledge"><b>$1,000 starts it.</b> After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.</p>
 </div><!-- /build:how-hero -->
 </section>
 
-<!-- Three steps, from the demo on -->
-<section class="vsec home-fde" id="steps">
+<section class="band band-white" id="steps" aria-labelledby="steps-h">
   <div class="wrap">
 <!-- build:how-steps -->
-    <div class="vhead">
-      <p class="eyebrow-rule"><span>Three steps</span></p>
-      <h2>From the demo to what you keep.</h2>
-    </div>
-    <ol class="hf-steps">
-      <li><span class="hf-n" aria-hidden="true">1</span><p><b>The demo, with Hagen.</b> How you run, what your systems leave out, and what we&#39;d build around you.</p></li>
-      <li><span class="hf-n" aria-hidden="true">2</span><p><b>Your lists, ready the first morning.</b> From what you told Hagen and what your customers buy, each worked out on your invoices with today&#39;s names. Keep the ones you want on your Today with a tap.</p></li>
-      <li><span class="hf-n" aria-hidden="true">3</span><p><b>Ask for more, if you use an AI.</b> Connect Claude, ChatGPT, Gemini or another AI app with a key from your app, and say what you need in your own words. Hubris builds it from shared parts on your invoices. Keep it, or take it out.</p></li>
-    </ol>
-    <p class="hf-end"><b>Then, month by month.</b> After your first $1,000, a month is paid only once it has brought you $1,000 in sales or savings, on your own numbers.</p><!-- /build:how-steps -->
+    <h2 id="steps-h">From the demo to your first tools.</h2>
+    <ol class="steps steps-4">
+      <li><span class="step-n" aria-hidden="true">1</span><h3>The demo, with our team.</h3><p>Twenty minutes. You say how you run and what your software leaves out. We show the first thing we would build for you.</p></li>
+      <li><span class="step-n" aria-hidden="true">2</span><h3>You send one file.</h3><p>The invoice export your books already make. Your engineer reads it: every account, every item, every price.</p></li>
+      <li><span class="step-n" aria-hidden="true">3</span><h3>Your first tools, the first morning.</h3><p>The lists you asked for, worked out on your own numbers with today&#39;s names. Keep the ones you want with a tap.</p></li>
+      <li><span class="step-n" aria-hidden="true">4</span><h3>You ask for more, in your own words.</h3><p>Connect the AI app you already use and say what you need. Hubris builds it on your invoices. Keep it, or take it out.</p></li>
+    </ol><!-- /build:how-steps -->
   </div>
 </section>
 
-<!-- What it never does -->
-<section class="vsec" id="never" aria-labelledby="never-h">
+<section class="band band-light" id="never" aria-labelledby="never-h">
   <div class="wrap">
 <!-- build:how-never -->
-    <div class="vhead">
-      <h2 id="never-h">What it never does.</h2>
-    </div>
-    <ul class="hw-never">
-      <li><b>Change your books.</b><span>It has no sign-in to your bank or your accounting software. It reads the files you send.</span></li>
-      <li><b>Send in your name without showing you first.</b><span>Every note waits on your Today. Outside the rules you set, it waits for your yes; inside them, a day, so you can stop it.</span></li>
-      <li><b>Let your AI send or charge.</b><span>What your AI builds through Hubricon only shows on your Today. A move it suggests is a proposal for Hagen to read.</span></li>
+    <h2 id="never-h">What it never does.</h2>
+    <ul class="never">
+      <li><b>Change your books.</b><span>It has no sign-in to your bank or your accounting. It reads the files you send.</span></li>
+      <li><b>Send in your name without showing you.</b><span>Every note waits on your screen. Outside the rules you set, it waits for your yes. Inside them, you have a day to stop it.</span></li>
+      <li><b>Charge for a month that fell short.</b><span>A month that has not brought you the amount is not charged, then or later.</span></li>
     </ul><!-- /build:how-never -->
   </div>
 </section>
 
-<!-- What makes a month's amount: Hubris's own moves, each written down before it goes out -->
-<section class="vsec" id="record" aria-labelledby="record-h">
+<!-- How the amount is counted: the plain-English proof behind the promise -->
+<section class="band band-white" id="counted" aria-labelledby="counted-h">
   <div class="wrap">
-<!-- build:how-record -->
-    <div class="vhead">
-      <p class="eyebrow-rule"><span>Your Record</span></p>
-      <h2 id="record-h">What makes a month&#39;s $1,000.</h2>
-      <p class="lede">Hubris&#39;s own moves: a note to an account going quiet, a price brought up to date, a cost cut. Each is written down before it goes out, and checked on your own numbers over the 30 days after.</p>
+<!-- build:how-counted -->
+    <p class="eyebrow mono">Behind the promise</p>
+    <h2 id="counted-h">How the $1,000 is counted.</h2>
+    <p class="lede">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings. Here is exactly what "brought you" means.</p>
+    <div class="counts">
+      <div class="counts-col"><h3>A sale counts when it is</h3><ul><li>Orders won back, above what would have come anyway.</li><li>An item a customer starts buying again.</li><li>A product sold to an account that did not buy it before.</li><li>A higher price a customer actually paid.</li></ul></div>
+      <div class="counts-col"><h3>A saving counts when it is</h3><ul><li>A supplier&#39;s price rise caught.</li><li>A rebate claimed.</li><li>A tool you cancelled.</li><li>A delivery that costs less to make.</li><li>Cash a slow payer kept waiting, paid sooner. Its cost is counted at 5% a year.</li></ul></div>
     </div>
-    <figure class="hr">
-      <p class="hr-bar"><span class="mono">Record · Henderson Supply</span><span class="mono">Three moves written down</span></p>
-      <ol class="hr-list">
-        <li><p class="hr-who">Trinity Groves Noodle House</p><p class="hr-move">Offer Trinity Groves Noodle House fryer oil.</p><p class="hr-exp">Hubris expects <b class="money">$350 to $700</b> from it in its 30 days.</p><p class="hr-when">Waits for your yes.</p></li>
-        <li><p class="hr-who">Cedar Creek Café</p><p class="hr-move">Reprice Cedar Creek Café to current cost.</p><p class="hr-exp">Hubris expects <b class="money">$144 to $287</b> from it in its 30 days.</p><p class="hr-when">Waits for your yes.</p></li>
-        <li><p class="hr-who">Blue Door Catering</p><p class="hr-move">A win-back note to Blue Door Catering, from your own phone or email.</p><p class="hr-exp">Hubris expects <b class="money">$338 to $1,116</b> from it in its 30 days.</p><p class="hr-when">Goes ahead in 24 hours unless you stop it.</p></li>
-      </ol>
-      <figcaption><span class="label label-box">An invented example</span> Henderson Supply&#39;s moves, each written down before it goes out.</figcaption>
-    </figure>
-    <p class="hr-more"><a href="/terms#card-counts">What counts toward a month</a></p><!-- /build:how-record -->
+    <ol class="rules">
+      <li><b>Written down first.</b><span>Every move is written into your Record, with what we expect from it, before it goes out.</span></li>
+      <li><b>Checked on your own numbers.</b><span>We read your invoices again over the 30 days after. What happened is what counts, not what we expected.</span></li>
+      <li><b>Only what we caused.</b><span>About one account in four gets no note from us for 30 days. What those accounts do on their own is taken off what we count.</span></li>
+      <li><b>Counted once, at the low end.</b><span>One invoice line counts toward one move. When the figure is a range, we count the low end.</span></li>
+      <li><b>Yours to check.</b><span>Your Record shows every move and its numbers. You can <a href="/verify">check it yourself</a>, without us.</span></li>
+    </ol>
+    <p class="offer-fine">A month is decided once its moves are checked, and by day 75 after it began at the latest. Reached $1,000: you pay $1,000 for it, once. Short: you pay nothing for it. <a href="/terms#card-counts">The same rules, in the terms</a>.</p><!-- /build:how-counted -->
   </div>
 </section>
 
-<!-- Questions -->
-<section class="vsec" id="faq">
-  <div class="wrap faq-grid">
-    <div>
-      <span class="label">Questions</span>
-      <h2>Before you book.</h2>
-    </div>
-    <div>
-<!-- build:how-faq -->
-      <details class="fold" data-q="software"><summary>Do I change my accounting software?</summary>
-        <div class="fold-body"><p>No. Hubris reads the invoice export it already makes, from QuickBooks, Xero, NetSuite, Sage or a spreadsheet, and never changes your books. <a href="/your-data">What we can see, and what we can&#39;t</a>.</p></div></details>
-      <details class="fold" data-q="ai"><summary>Which AI can I connect?</summary>
-        <div class="fold-body"><p>Claude, ChatGPT, Gemini or another AI app you use. Your key reaches only your business, and it stops when you make a new one or turn it off in your app. <a href="/privacy#llm">What we keep</a>.</p></div></details>
+<section class="band band-light" id="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-wrap">
+    <h2 id="faq-h">Before you book.</h2>
+    <!-- build:how-faq -->
+      <details class="fold" data-q="file" open><summary>What do you need from me?</summary>
+        <div class="fold-body"><p>One file to start: the invoice export your books already make. No sign-in to your bank or your accounting. <a href="/your-data">What we can see, and what we can't</a>.</p></div></details>
+      <details class="fold" data-q="ai"><summary>Do I need an AI app of my own?</summary>
+        <div class="fold-body"><p>No. Your first lists are ready the first morning without one, and you keep them with a tap. If you use an AI app, you connect it and ask for more in your own words.</p></div></details>
       <details class="fold" data-q="build"><summary>What can I ask it to build?</summary>
-        <div class="fold-body"><p>What your systems leave out, in your own words, like a list every Monday of anyone who buys fryer oil and hasn&#39;t in two weeks. Hubris builds it from shared parts, and it shows on your Today, worked out fresh from your files each time.</p></div></details>
-      <details class="fold" data-q="no-ai"><summary>Do I need an AI app?</summary>
-        <div class="fold-body"><p>No. Your first lists are ready the first morning, built from what you told Hagen and what your customers buy, and you keep them with a tap. Hubris reads your invoices and puts its moves on your Today either way. An AI app lets you ask for more in your own words.</p></div></details>
-      <details class="fold" data-q="cost" open><summary>What does it cost, and what if it doesn&#39;t work?</summary>
-        <div class="fold-body"><p>$1,000 when you sign: it starts everything. After that, a month is charged $1,000 only once the moves Hubris made in it have proven $1,000 on your own numbers. A month that doesn&#39;t, you don&#39;t pay for. <a href="/terms#card-plan">The terms</a>.</p></div></details>
-      <details class="fold" data-q="cancel"><summary>How do I cancel?</summary>
-        <div class="fold-body"><p>Online, under Your plan in your app, in two clicks. Nothing more is charged after, and your Record is yours to keep.</p></div></details>
+        <div class="fold-body"><p>What your software leaves out. For example: a list every Monday of anyone who buys fryer oil and hasn't in two weeks. It is worked out fresh from your files each time.</p></div></details>
+      <details class="fold" data-q="person"><summary>Is the engineer a person?</summary>
+        <div class="fold-body"><p>No. It is AI: software we call Hubris. Our team runs your demo and answers when you write.</p></div></details>
+      <details class="fold" data-q="wrong"><summary>What if it gets something wrong?</summary>
+        <div class="fold-body"><p>Nothing goes out in your name without showing on your screen first. And a month that has not brought you $1,000 is not charged.</p></div></details>
     <!-- /build:how-faq -->
-    </div>
   </div>
 </section>
 
-<!-- The close: the one button again, the promise under it -->
-<section class="vsec home-close" id="book" aria-labelledby="book-h" data-dock-hide>
+<section class="band band-white close-band" id="close" aria-labelledby="close-h">
   <div class="wrap">
 <!-- build:how-close -->
-    <h2 id="book-h" class="hc-free">See what we&#39;d build around you.</h2>
-    <div class="cta home-cta"><a class="btn btn-lg" href="/book" data-cta="how">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
-    <p class="cta-note">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.</p><!-- /build:how-close -->
+    <h2 id="close-h">See what we would build <em class="key">for you</em>.</h2>
+    <p class="lede">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings. Cancel online.</p>
+    <div class="cta"><a class="btn btn-lg" href="/book" data-cta="how">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div><!-- /build:how-close -->
   </div>
 </section>
 
 </main>
 
-<!-- build:home-dock --><a class="dock" href="/book" data-dock data-cta="dock" hidden><svg class="glyph" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor" stroke="none"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff" stroke="none"/></svg><span>Book a demo</span> <span class="arrow" aria-hidden="true">→</span></a><!-- /build:home-dock -->
-
 <!-- build:foot -->
 <footer class="site-foot night">
   <div class="foot-wrap">
     <div class="foot-brand">
-      <a class="foot-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff"/></svg><span>Hubricon</span></a>
-      <p class="foot-motto">Write the number down first.</p>
+      <a class="foot-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg><span>Hubricon</span></a>
+      <p class="foot-motto">Software built around your business, not the other way around.</p>
     </div>
     <div class="foot-cols">
-      <div class="foot-col"><p class="foot-k">The work</p><a href="/case-study">Proof</a><a href="/how-it-works">How it works</a><a href="/offer">The offer</a><a href="/manifesto">The manifesto</a></div>
-      <div class="foot-col"><p class="foot-k">Education</p><a href="/learn">All courses</a><a href="/learn/account-rhythm">The Account Rhythm</a><a href="/learn/stale-price">The Stale Price</a><a href="/learn/small-drop">The Small Drop</a><a href="/learn/slow-payer">The Slow Payer</a><a href="/learn/forgotten-rebate">The Forgotten Rebate</a><a href="/learn/cost-to-serve">Cost to Serve</a></div>
-      <div class="foot-col"><p class="foot-k">Trust</p><a href="/terms#how-a-dollar-counts">How a dollar counts</a><a href="/honesty">What is true today</a><a href="/your-data">Your data</a><a href="/verify">Check a Record</a></div>
+      <div class="foot-col"><p class="foot-k">Hubricon</p><a href="/how-it-works">How it works</a><a href="/offer">The offer</a><a href="/book">Book a demo</a></div>
+      <div class="foot-col"><p class="foot-k">The $1,000</p><a href="/how-it-works#counted">How the $1,000 is counted</a><a href="/verify">Check your Record</a><a href="/your-data">Your data</a></div>
       <div class="foot-col"><p class="foot-k">Legal</p><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/app">Sign in</a></div>
     </div>
-    <p class="foot-legal">Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
+    <p class="foot-legal">© 2026 Hubricon. The screens on this site are illustrations of the product.</p>
   </div>
 </footer>
 <!-- /build:foot -->
 
 <script type="module" src="/assets/site.js"></script>
-<script defer src="/assets/visuals.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

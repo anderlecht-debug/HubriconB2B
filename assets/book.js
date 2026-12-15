@@ -1,321 +1,301 @@
-// /book (docs/build/SPEC.md section 14.3, task 10a; rebuilt 2026-12-08 as a scheduler: the host and a summary of
-// the booking on the left, the next five weekdays with their dates on the right). The invoice export is optional and
-// read here, in this browser (lib/importer.js, lib/firstrun.js); only the figures Hubris computes from it are sent with
-// the booking (lib/book.js keptOf). Under the first-run bar the page says the honest note and takes no booking.
-import { HONEST_NOTE, KINDS, PAGE_TIMES, bookTimes, clears, keptOf } from "/lib/book.js";
-import { importInvoices } from "/lib/importer.js";
-import { firstRun } from "/lib/firstrun.js";
+// The booking funnel in the browser (the overhaul of 2026-12-15): /book (apply, then pick a time, on one page with no
+// reload) and /book/confirmed. The server decides everything that matters (lib/book.js): who qualifies, which times
+// are open, and what a booking's link opens. This file asks one question a screen, saves the application from the
+// first screen on, draws the times it is sent in the visitor's own time zone, and counts each step with the site's
+// own analytics (assets/site.js track).
+import { sourceCode, track } from "/assets/site.js";
 
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const usd = (cents) => `$${Math.floor(cents / 100).toLocaleString("en-US")}`;
-// a find's range on this page, rounded down to the hundred like the total above it is rounded: the figures stay
-// firstRun's, only fewer digits are shown
-const usd100 = (cents) => `$${(Math.floor(cents / 10000) * 100).toLocaleString("en-US")}`;
-const form = $("#book");
-const CENTRAL = "America/Chicago";
-// the visitor's own zone: a time reads in it, with Central beside it when the two differ
-const ZONE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || CENTRAL; } catch { return CENTRAL; } })();
-const OWN = ZONE !== CENTRAL && new Intl.DateTimeFormat("en-US", { timeZone: ZONE, timeZoneName: "short" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value;
-const clock = (at, tz) => new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(new Date(at));
-const said = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const page = document.body.dataset.bk;
+const ZONE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Chicago"; } catch { return "America/Chicago"; } })();
+const APPLY_KEY = "hubricon_apply", BOOKED_KEY = "hubricon_booked";
+const kept = (k) => { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch { return null; } };
+const keep = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* a private window: nothing is kept */ } };
+const fmt = (o) => new Intl.DateTimeFormat("en-US", { timeZone: ZONE, ...o });
+const spaced = (s) => s.replace(/ /g, " ");
+const clock = (at) => spaced(fmt({ hour: "numeric", minute: "2-digit" }).format(new Date(at)));
+const dayLong = (at) => fmt({ weekday: "long", month: "long", day: "numeric" }).format(new Date(at));
+const dayShort = (at) => fmt({ weekday: "short", month: "short", day: "numeric" }).format(new Date(at));
+const dayKey = (at) => fmt({ year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(at));
+// "Central Time", and the zone's own name where the browser has no word for it
+const zoneName = (() => { for (const timeZoneName of ["longGeneric", "long", "short"]) { try { const p = fmt({ timeZoneName }).formatToParts(new Date()).find((x) => x.type === "timeZoneName"); if (p?.value) return p.value; } catch { /* an older browser: the next form */ } } return ZONE; })();
 
-let times = bookTimes(new Date(), { max: PAGE_TIMES }), day = null, picked = null, kept = null, lines = 0, fileName = "", run = null;
-// the day strip opens on the first day, drawn as shown, not chosen, until a day or a time is picked
-let chose = false;
-// the accounts Hubris counted in the last file read, 0 before one: the answer is the count until they change it
-let counted = 0;
-// a link mailed from a phone carries the time picked there (?at=); it is picked again here while it is still open
-const asked = new URLSearchParams(location.search).get("at");
-const wanted = asked && times.find((t) => t.at === asked);
-let gone = Boolean(asked && !wanted);
-if (wanted) { picked = wanted.at; day = wanted.dayKey; chose = true; }
-
-if (OWN) { $("#bk-zone").textContent = `Times in your zone (${OWN}), Central beside them`; $("#bk-time-tag").textContent = `Your time, ${OWN}`; }
-
-function days() {
-  const seen = new Map();
-  for (const t of times) if (!seen.has(t.dayKey)) seen.set(t.dayKey, { key: t.dayKey, date: t.date, n: 0 });
-  for (const t of times) seen.get(t.dayKey).n++;
-  // five days in the strip: a part day today, then the weekdays after it
-  return [...seen.values()].slice(0, 5);
-}
-const pickedTime = () => times.find((t) => t.at === picked);
-const timeSaid = (p) => `${p.date}, ${OWN ? clock(p.at, ZONE) : p.when}`;
-
-// What is still needed to book, in the page's order: the time, then the questions left empty (the file is optional)
-const ASKED = [["first", "first name"], ["business", "business"], ["email", "email"]];
-function missing() {
-  const out = [];
-  if (!picked) out.push(["time", "a time"]);
-  for (const [name, words] of ASKED) {
-    const el = form.elements.namedItem(name);
-    if (!String(el.value).trim() || (name === "email" && !el.checkValidity())) out.push([name, words]);
-  }
-  return out;
-}
-// every missing thing is named, in the page's order: "a time, first name and email"
-// "ACCOUNT SLIPPING" reads as "Account slipping"
-const kindSaid = (k) => { const w = (KINDS[k] ?? k).toLowerCase(); return w.charAt(0).toUpperCase() + w.slice(1); };
-const listed = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
-
-/** Both buttons and the summary say the same thing: what is left, or the time they book. */
-function state() {
-  const p = pickedTime(), left = missing();
-  const book = p ? `<span>Book<span class="bk-long"> ${esc(timeSaid(p))}</span></span> <span class="arrow" aria-hidden="true">→</span>`
-    : `<span>Pick a time to book</span> <span class="arrow" aria-hidden="true">→</span>`;
-  // the button always books; what is still needed is said under it, and a press goes to the first of it
-  const still = left.length ? `Still needed: ${listed(left.map(([, w]) => w))}.` : "";
-  $("#bk-submit").innerHTML = book;
-  $("#bk-sum-go").innerHTML = book;
-  $("#bk-left").textContent = still;
-  $("#bk-sum-left").textContent = still;
-  // a step done shows a tick in place of its number
-  $("#bk-time-h").closest(".bk-card").classList.toggle("is-done", Boolean(p));
-  $("#bk-file-h").closest(".bk-card").classList.toggle("is-done", Boolean(kept));
-  $("#bk-you-h").closest(".bk-card").classList.toggle("is-done", !left.some(([k]) => k !== "time" && k !== "file"));
-  const to = form.elements.namedItem("email");
-  const mail = String(to.value).trim() && to.checkValidity() ? String(to.value).trim() : "";
-  $("#bk-sum-email").textContent = mail || "Not given yet";
-  $("#bk-sum-email").classList.toggle("is-set", Boolean(mail));
-  for (const b of [$("#bk-submit"), $("#bk-sum-go")]) b.classList.toggle("is-wait", left.length > 0);
-  $("#bk-acc-note").hidden = !counted || form.elements.namedItem("accounts").value !== String(counted);
-  $("#bk-sum-time").textContent = p ? `${timeSaid(p)}${OWN ? ` (${p.when} Central)` : " Central"}` : "Not picked yet";
-  $("#bk-sum-time").classList.toggle("is-set", Boolean(p));
-  $("#bk-sum").classList.toggle("has-time", Boolean(p));
-  const link = `${location.origin}/book${picked ? `?at=${encodeURIComponent(picked)}` : ""}`;
-  $("#bk-away").href = `mailto:?subject=${encodeURIComponent("Book my Hubricon call")}&body=${encodeURIComponent(`Twenty minutes with Hagen at Hubricon, on my own numbers. Open this on the computer with the invoice export:\n\n${link}`)}`;
-}
-
-function draw() {
-  const ds = days();
-  if (!ds.some((d) => d.key === day)) day = ds[0]?.key ?? null;
-  $("#bk-days").classList.toggle("is-chosen", chose);
-  $("#bk-days").innerHTML = `<legend class="sr-only">Day</legend>` + (ds.length
-    ? ds.map((d) => { const [w, m, n] = d.date.replace(",", "").split(" ");
-      return `<label class="bk-day"><input type="radio" name="day" value="${esc(d.key)}"${d.key === day ? " checked" : ""}>`
-        + `<span class="bk-day-w">${esc(w)}</span><span class="bk-day-n">${esc(n)}</span><span class="bk-day-m">${esc(m)}</span></label>`; }).join("")
-    : `<p class="bk-note">No open times this week. New ones open each morning.</p>`);
-  const slots = times.filter((t) => t.dayKey === day);
-  $("#bk-slots").innerHTML = `<legend class="sr-only">Time</legend>` + slots.map((t) => `<label class="bk-slot"><input type="radio" name="at" value="${esc(t.at)}"${t.at === picked ? " checked" : ""}>`
-    + `<span>${esc(OWN ? clock(t.at, ZONE) : t.when)}</span>${OWN ? `<small>${esc(t.when)} Central</small>` : ""}</label>`).join("");
-  const p = pickedTime(), d = ds.find((x) => x.key === day);
-  $("#bk-slot-note").textContent = gone && !p ? "The time in your link was taken. Pick another." : p ? `${p.date}, ${p.when} to ${clock(Date.parse(p.at) + 20 * 60e3, CENTRAL)} Central.` : d ? `Pick a time on ${d.date}.` : "";
-  state();
-}
-
-$("#bk-days").addEventListener("change", (e) => { if (e.target.name === "day") { day = e.target.value; chose = true; draw(); } });
-$("#bk-slots").addEventListener("change", (e) => { if (e.target.name === "at") { picked = e.target.value; chose = true; gone = false; $("#bk-said").textContent = ""; draw(); } });
-form.addEventListener("input", state);
-
-// what the file showed, in the same place and the same shape as the example it replaces: the total, then the
-// biggest three, each with its range and its reason; how each range was set is one fold below
-function found(r, day = null) {
-  const top = r.finds.slice(0, 3).map((f) => `<li class="bk-find"><span class="bk-find-k">${esc(kindSaid(f.kind))}</span>`
-    + `<b class="bk-find-who">${esc(f.who)}</b><span class="bk-find-usd"><span class="money">${usd100(f.worth.low)} to ${usd100(f.worth.high)}</span> <span class="bk-yr">a year</span></span>`
-    + `<span class="bk-find-why">${esc(f.detail)}</span></li>`).join("");
-  const how = r.finds.slice(0, 3).map((f) => `<li><b>${esc(f.who)}:</b> ${esc(f.assumption)}.</li>`).join("");
-  const more = r.finds.length - 3;
-  return `<div class="bk-found-head"><span class="bk-k">What your file shows</span>`
-    + `<p class="bk-found-total"><span class="money">${usd(r.total.low)} to ${usd(r.total.high)}</span> <span class="bk-found-yr">a year</span></p>`
-    + `<p class="bk-found-what">What your accounts could bring back each year, in sales and cash. An estimate from this file's lines${r.asOf ? `, up to ${esc(said(r.asOf))}` : ""}. The biggest three:</p></div>`
-    + `<ol class="bk-finds">${top}</ol>`
-    + `<p class="bk-found-next">Hagen walks you through ${more > 0 ? `these and the other ${more === 1 ? "one" : more}` : "each one"} ${day ? `on ${esc(day)}` : "on the call"}.</p>`
-    + `<details class="bk-more bk-how-set"><summary>How each range was set</summary><ul class="bk-more-body">${how}</ul></details>`;
-}
-
-async function read(file) {
-  const state_ = $("#bk-file-state");
-  $("#bk-file-open").open = true;
-  $("#bk-drop").classList.add("loaded");
-  $("#bk-choose").textContent = "Replace file";
-  $("#bk-file-label").textContent = file.name;
-  fileName = file.name;
-  state_.textContent = "Reading…";
-  const text = await file.text();
-  const got = importInvoices(text);
-  const box = $("#bk-found");
-  if (got.ask) {
-    // a file it cannot read is answered beside the box, and whatever was read before stays
-    $("#bk-ask").hidden = false; $("#bk-ask").textContent = got.ask; state_.textContent = "Not read yet. See below.";
-    $("#bk-drop").classList.remove("loaded"); $("#bk-choose").textContent = "Choose file";
-    if (!kept) $("#bk-sum-file").textContent = "Optional, not read";
-    state(); return;
-  }
-  $("#bk-ask").hidden = true;
-  const r = firstRun(got.rows, { file: file.name });
-  run = r;
-  $("#bk-grid").classList.add("has-file");
-  kept = keptOf(r);
-  lines = got.rows.length;
-  state_.textContent = `Read: ${lines.toLocaleString("en-US")} lines. Drop another file to replace it.`;
-  $(".bk-sends").textContent = "Your file was read here, in your browser. Hagen sees your answers, the totals and the accounts it names.";
-  $("#bk-needs").hidden = true;
-  // the summary carries what the file showed, so the ask sits beside the find
-  $("#bk-sum-file").innerHTML = `<span class="money">${usd(r.total.low)} to ${usd(r.total.high)}</span> a year, found in ${esc(file.name)}`;
-  $("#bk-sum-file").classList.add("is-set");
-  // the accounts question, answered from the file until they change it
-  const acc = form.elements.namedItem("accounts");
-  if ((!acc.value || acc.value === String(counted)) && r.accounts > 0) {
-    acc.value = String(r.accounts);
-    counted = r.accounts;
-    $("#bk-acc-note").hidden = false;
-    $("#bk-acc-note").textContent = `Hubris counted ${r.accounts.toLocaleString("en-US")} in your file. Change it if some no longer buy.`;
-  }
-  box.hidden = false;
-  if (!clears(kept)) {
-    // under the bar: the honest note, and no booking
-    box.innerHTML = `<p class="bk-honest">${esc(HONEST_NOTE)}</p>`;
-    $("#bk-rest").hidden = true; $("#bk-you").hidden = true;
-    $("#bk-sum").hidden = true;
-    return;
-  }
-  $("#bk-rest").hidden = false; $("#bk-you").hidden = false;
-  $("#bk-sum").hidden = false;
-  box.innerHTML = found(r);
-  state();
-}
-$("#bk-file").addEventListener("change", (e) => { const f = e.target.files?.[0]; if (f) read(f); });
-for (const ev of ["dragover", "dragenter"]) $("#bk-drop").addEventListener(ev, (e) => { e.preventDefault(); $("#bk-drop").classList.add("over"); });
-for (const ev of ["dragleave", "drop"]) $("#bk-drop").addEventListener(ev, () => $("#bk-drop").classList.remove("over"));
-$("#bk-drop").addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer?.files?.[0]; if (f) read(f); });
-$(".bk-file-sum").addEventListener("dragenter", () => { $("#bk-file-open").open = true; });
-
-// a press while something is missing goes to the first thing missing and says what it is
-const GO = { time: "#bk-days" };
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const said_ = $("#bk-said");
-  const left = missing();
-  if (left.length) {
-    const [key, words] = left[0];
-    said_.textContent = key === "time" ? "Pick a time first." : `Add ${words} to book.`;
-    const el = GO[key] ? $(GO[key]) : form.elements.namedItem(key);
-    el.scrollIntoView({ block: "center", behavior: "smooth" });
-    if (!GO[key]) el.focus({ preventScroll: true });
-    return;
-  }
-  const d = new FormData(form);
-  const body = { at: picked, figures: kept, accounts: d.get("accounts") ? Number(d.get("accounts")) : null, tools: d.get("tools"), first: d.get("first"), business: d.get("business"),
-    city: d.get("city"), email: d.get("email"), phone: d.get("phone"), okToText: d.get("okToText") === "on", website: d.get("website"), tz: ZONE };
-  const p = pickedTime();
-  for (const b of [$("#bk-submit"), $("#bk-sum-go")]) b.disabled = true;
-  said_.textContent = "Booking…";
-  let res, data = {};
-  try { res = await fetch("/api/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); data = await res.json(); }
-  catch { res = { status: 0 }; }
-  for (const b of [$("#bk-submit"), $("#bk-sum-go")]) b.disabled = false;
-  if (res.status !== 200) {
-    said_.textContent = data.say ?? "That didn't go through. Try again in a minute.";
-    if (data.times) { times = data.times; picked = null; draw(); }
-    return;
-  }
-  const b = data.booked;
-  $("#bk-grid").hidden = true;
-  $("#bk-done").hidden = false;
-  // the day, then the time on one line: "Thu 10 Dec," / "10:00 AM Central."
-  $("#bk-done-h").innerHTML = p ? `${esc(p.date)},<br><span class="bk-nowrap">${esc(OWN ? clock(p.at, ZONE) : p.when)}${OWN ? ` (${esc(p.when)} Central)` : " Central"}.</span>`
-    : esc(`Booked: ${b.label ?? new Date(b.at).toLocaleString()}.`);
-  $("#bk-done-to").textContent = body.email;
-  $("#bk-move").href = `mailto:hagen.simmons@hubricon.com?subject=${encodeURIComponent(`Move my Hubricon call${p ? ` (${timeSaid(p)})` : ""}`)}`;
-  if (p) $("#bk-done-when").textContent = `${timeSaid(p)}${OWN ? ` (${p.when} Central)` : " Central"}.`;
-  $("#bk-ics").href = URL.createObjectURL(new Blob([b.ics], { type: "text/calendar" }));
-  // the same event for Google's and Outlook's own add-an-event pages: the title, the time and one line, nothing else
-  const start = new Date(b.at), end = new Date(start.getTime() + 20 * 60e3);
-  $("#bk-done-long").textContent = `20 minutes, until ${clock(end, OWN ? ZONE : CENTRAL).replace(/ ([AP]M)/, "\u00a0$1")}. Nothing is charged for it.`;
-  const title = `Hubricon: ${body.business || "your numbers"} with Hagen`, about = b.link ? `Twenty minutes with Hagen. Google Meet: ${b.link}` : "Twenty minutes with Hagen. The Google Meet link is in his invite.";
-  const gcal = (x) => x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  $("#bk-cal-google").href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${gcal(start)}/${gcal(end)}&details=${encodeURIComponent(about)}${b.link ? `&location=${encodeURIComponent(b.link)}` : ""}`;
-  // a standing Meet link is shown at once, so the call does not wait on the invite
-  if (b.link && /^https:\/\/meet\.google\.com\//.test(b.link)) {
-    const a = `<a href="${esc(b.link)}" target="_blank" rel="noopener">${esc(b.link.slice(8))}</a>`;
-    $("#bk-done-line").innerHTML = `Your Google Meet: ${a}. Hagen's invite goes to <b class="bk-done-to">${esc(body.email)}</b> as well.`;
-    $("#bk-done-where").innerHTML = a;
-    $("#bk-done-fix").innerHTML = 'Wrong email? Write to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.';
-  }
-  $("#bk-cal-outlook").href = `https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=${encodeURIComponent(title)}&startdt=${encodeURIComponent(start.toISOString())}&enddt=${encodeURIComponent(end.toISOString())}&body=${encodeURIComponent(about)}`;
-  business = body.business; token = b.token ?? null; callDay = p?.date ?? null;
-  if (!kept) {
-    // with no file: an invented business in their trade, and the file can still be added here, onto this Meet
-    $("#bk-done-read").innerHTML = "<b>He gets a sample ready in your trade</b>, so the call has numbers to show before your file is in.";
-    $("#bk-done-prep").hidden = true;
-    $("#bk-done-walk").textContent = "He walks you through the sample, and your own numbers if you add the file.";
-    $("#bk-add").hidden = !token;
-    if (token) {
-      // the drop box first, then the labelled example from the form, in full (what the file turns into), then where
-      // to find the export, folded
-      const how = document.createElement("details");
-      how.className = "bk-more bk-how";
-      how.innerHTML = `<summary>Where do I find this file?</summary><div class="bk-more-body"><p>${$(".bk-how").innerHTML.replace(/^<b>[^<]*<\/b>\s*in /, "In ")}</p></div>`;
-      $("#bk-drop2").after($(".bk-eg").cloneNode(true), how);
-      // on a phone: the link from Hagen's invite, to their own inbox, from their own mail app
-      $("#bk-away2").href = `mailto:${String(body.email).replace(/[^\w.+@-]/g, "")}?subject=${encodeURIComponent("My invoice export for Hubricon")}&body=${encodeURIComponent(`Open this on the computer with the invoice export, and Hagen has your own numbers open on the call:\n\nhttps://hubricon.com/start`)}`;
-      $("#bk-add .bk-away-safe").innerHTML = `It goes to <b>${esc(body.email)}</b>. Your file stays on your computer: Hagen gets the totals and the account names, never the lines.`;
-      $("#bk-done").classList.add("is-nofile");
-    }
-    $("#bk-recap").innerHTML = row("Business", esc(business)) + row("Your numbers", token ? `<span class="bk-recap-vs"><span>Without your file: a sample in your trade.</span><span>With it: your own accounts.</span></span><a class="bk-recap-add bk-recap-wide" href="#bk-add">Add my invoice file</a><a class="bk-recap-add bk-recap-mail" href="${esc($("#bk-away2").getAttribute("href"))}">Email yourself the upload link</a>` : "Not added yet. Hagen's invite has a link to add your file; until then, he shows a sample in your trade.");
-    $("#bk-recap-kept").textContent = "";
-  } else recap();
-  scrollTo({ top: 0 });
-});
-
-// what Hagen will have open: the business, the file and the estimate, as the page showed them
-let business = "", token = null, callDay = null;
-const row = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
-function recap(late = false) {
-  // added on the done page: the result card is on the page already, so Hagen's card says it in one row
-  if (late) {
-    $("#bk-recap").innerHTML = row("Business", esc(business)) + row("Your numbers", `<span class="money bk-nowrap">${usd(kept.low)} to ${usd(kept.high)}</span> a year, in ${kept.finds.length}${kept.accounts ? ` of your ${kept.accounts.toLocaleString("en-US")}` : ""} account${kept.finds.length === 1 && !kept.accounts ? "" : "s"}`);
-    $("#bk-recap-kept").textContent = `Your file, ${fileName}, stayed in this browser. Hagen has the figures, never its lines.`;
-    return;
-  }
-  $("#bk-recap").innerHTML = row("Business", esc(business)) + (late ? "" : row("Your file shows", `<span class="bk-recap-total"><span class="money bk-nowrap">${usd(kept.low)} to ${usd(kept.high)}</span> <span class="bk-found-yr">a year</span></span><span>An estimate from your file</span>`)
-    + (row("The biggest three", run.finds.slice(0, 3).map((f) => `<span class="bk-recap-find"><b>${esc(f.who)}</b><span class="bk-recap-kind"><span>${esc(kindSaid(f.kind))}</span><span class="bk-nowrap"><span class="money">${usd100(f.worth.low)} to ${usd100(f.worth.high)}</span> a year</span></span></span>`).join(""))));
-  $("#bk-recap-kept").textContent = `Your file, ${fileName}, stayed in this browser. Hagen has the figures above, never its lines.`;
-}
-
-// booked with no file: the file dropped on the done page is read here, and its figures go onto this Meet by its token
-async function readLate(file) {
-  const st = $("#bk-file2-state");
-  st.textContent = "Reading…";
-  const got = importInvoices(await file.text());
-  if (got.ask) { st.textContent = got.ask; return; }
-  const r = firstRun(got.rows, { file: file.name }), k = keptOf(r);
-  $("#bk-drop2").classList.add("loaded"); $("#bk-file2-label").textContent = file.name; $("#bk-choose2").textContent = "Replace file";
-  if (!clears(k)) { st.textContent = "Hubris found your accounts healthy in this file. Your call stays booked, on a sample in your trade."; return; }
-  let ok = false;
+async function post(body) {
   try {
-    const res = await fetch("/api/book", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ drop: { low: k.low, high: k.high, accounts: k.accounts, finds: k.finds.length, meet: token, figures: k } }) });
-    ok = res.ok;
-  } catch { ok = false; }
-  if (!ok) { st.textContent = "Read here, but it didn't reach Hagen. Try again in a minute."; return; }
-  kept = k; run = r; fileName = file.name;
-  st.textContent = `Read in this browser: ${r.accounts != null ? `${r.accounts.toLocaleString("en-US")} customers, ` : ""}${got.rows.length.toLocaleString("en-US")} lines. Hagen gets the figures below, never the lines.`;
-  // what it shows, right under it: the form's own result card, with the day Hagen goes through it
-  $("#bk-late").hidden = false;
-  $("#bk-late").innerHTML = found(r, callDay);
-  // the figure, up under the date as well, so it is on the first screen beside the calendar button
-  $("#bk-done-got").innerHTML = `Your file shows <span class="money bk-nowrap">${usd(k.low)} to ${usd(k.high)}</span> a year, in ${k.finds.length}${k.accounts ? ` of your ${k.accounts.toLocaleString("en-US")}` : ""} accounts. Hagen walks you through them ${callDay ? `on ${esc(callDay)}` : "on the call"}.`;
-  $("#bk-done-got").hidden = false;
-  $("#bk-add-h").textContent = "Your invoice export, added"; $("#bk-add .bk-add-why").hidden = true;
-  $("#bk-add").classList.add("is-added"); for (const el of $("#bk-add").querySelectorAll(".bk-how, .bk-away, .bk-eg")) el.hidden = true;
-  $("#bk-done").classList.remove("is-nofile");
-  $("#bk-done-read").innerHTML = "<b>He reads what your file shows</b> before you join.";
-  $("#bk-done-prep").hidden = false;
-  $("#bk-done-walk").textContent = "he shares his screen and walks you through your accounts.";
-  recap(true);
+    const res = await fetch("/api/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    return { status: res.status, data: await res.json().catch(() => ({})) };
+  } catch { return { status: 0, data: {} }; }
 }
-$("#bk-file2").addEventListener("change", (e) => { const f = e.target.files?.[0]; if (f) readLate(f); });
-for (const ev of ["dragover", "dragenter"]) $("#bk-drop2").addEventListener(ev, (e) => { e.preventDefault(); $("#bk-drop2").classList.add("over"); });
-for (const ev of ["dragleave", "drop"]) $("#bk-drop2").addEventListener(ev, () => $("#bk-drop2").classList.remove("over"));
-$("#bk-drop2").addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer?.files?.[0]; if (f) readLate(f); });
+const FAILED = "That didn't go through. Check your connection and try again.";
 
-// on a phone the summary rides at the foot of the screen from the start, out of the way while the times are on
-// screen and once the form's own button shows; before a time is picked its button goes to the times
-if ("IntersectionObserver" in window) {
-  new IntersectionObserver(([en]) => $("#bk-sum").classList.toggle("is-near", en.isIntersecting)).observe($("#bk-submit"));
-  new IntersectionObserver(([en]) => $("#bk-sum").classList.toggle("is-picking", en.isIntersecting)).observe($("#bk-slots"));
+/** The video slot: nothing at all until data/booking.json names a video. */
+function video(url) {
+  const box = $("#bk-video");
+  if (!box || !url || !/^https:\/\//.test(url)) return false;
+  const el = document.createElement(/\.(mp4|webm|mov)(\?|$)/i.test(url) ? "video" : "iframe");
+  el.src = url;
+  if (el.tagName === "VIDEO") { el.controls = true; el.preload = "metadata"; el.playsInline = true; el.dataset.track = "booking"; }
+  else { el.title = "What happens on the call"; el.allow = "fullscreen; picture-in-picture"; el.loading = "lazy"; }
+  box.replaceChildren(el);
+  box.hidden = false;
+  return true;
 }
 
-draw();
+// ── /book ────────────────────────────────────────────────────────────────────────────────────────────────────────
+if (page === "apply") {
+  const form = $("#bk-form"), screens = [...form.querySelectorAll(".bk-screen")];
+  const names = { contact: ["first", "email", "phone", "business", "website"], industry: ["industry"], revenue: ["revenue"], team: ["team"], pain: ["pain"], software: ["software"], start: ["start"] };
+  const LAST = screens.length - 1;
+  const state = { id: null, i: 0, answers: {}, sms: false, stage: "apply", started: false, ...(kept(APPLY_KEY) ?? {}) };
+  // a booking being moved (its own link, /book?move=<token>): the token, and the time it holds now
+  let moving = null, current = null;
+  const field = (name) => form.elements.namedItem(name);
+  const labelOf = (name) => form.querySelector(`input[name="${name}"]:checked`)?.closest("label")?.textContent.trim() ?? "";
+  const save = () => keep(APPLY_KEY, { id: state.id, i: state.i, answers: state.answers, sms: state.sms, stage: state.stage, started: state.started });
+
+  function progress(pct, n, t) {
+    $("#bk-bar").style.setProperty("--bk-at", `${pct}%`);
+    $("#bk-bar").setAttribute("aria-valuenow", String(Math.round(pct)));
+    $("#bk-step-n").textContent = n; $("#bk-step-t").textContent = t;
+  }
+  /** The summary: what they entered, beside the step on a wide screen and as one line above it on a phone. */
+  function summary(next) {
+    const a = state.answers, rows = [];
+    const row = (k, v) => { if (v) rows.push([k, v]); };
+    if (moving) { row("Business", a.business); row("Booked for", current ? `${dayShort(current)}, ${clock(current)}` : ""); row("New time", state.pickedSaid); }
+    else {
+      row("Name", a.first); row("Business", a.business); row("What you do", labelOf("industry")); row("Yearly revenue", labelOf("revenue"));
+      row("Team", labelOf("team")); row("Start", labelOf("start")); row("Time", state.pickedSaid);
+    }
+    const dl = $("#bk-sum");
+    dl.replaceChildren(...rows.map(([k, v]) => { const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d; }));
+    $("#bk-sum-empty").hidden = rows.length > 0;
+    $("#bk-line").textContent = a.business ? `${a.business} · ${next}` : "Seven short questions, then pick a time.";
+    [...$("#bk-steps3").children].forEach((li, n) => li.classList.toggle("is-on", n === (state.stage === "book" ? 1 : 0)));
+  }
+
+  function show(i, { focus = true } = {}) {
+    state.i = i;
+    screens.forEach((s, n) => { s.hidden = n !== i; });
+    $("#bk-q-n").textContent = `Question ${i + 1} of ${screens.length}`;
+    $("#bk-back").hidden = i === 0;
+    $("#bk-next-t").textContent = i === LAST ? "See if I qualify" : "Continue";
+    $("#bk-error").textContent = "";
+    progress(4 + (i / screens.length) * 29, "Step 1 of 3", "Apply");
+    summary("Next: pick a time");
+    if (focus) (screens[i].querySelector("input:checked") ?? screens[i].querySelector("input:not(.bk-hp), textarea"))?.focus();
+    save();
+  }
+
+  /** What this screen still needs, in plain words, and the control to go to. */
+  function check(i) {
+    const key = screens[i].dataset.screen, v = (n) => String(field(n).value ?? "").trim();
+    const no = (say, el) => ({ say, el });
+    if (key === "contact") {
+      if (!v("first")) return no("What's your first name?", field("first"));
+      if (!v("email") || !field("email").checkValidity()) return no("That email doesn't look right.", field("email"));
+      const digits = v("phone").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+      if (digits && digits.length !== 10) return no("That number needs 10 digits. Leave it empty to skip it.", field("phone"));
+      if (!v("business")) return no("What's your business called?", field("business"));
+      if (v("website") && !/^[^\s]+\.[^\s]{2,}$/.test(v("website"))) return no("That website doesn't look right. Leave it empty if you have none.", field("website"));
+    } else if (key === "pain") {
+      if (v("pain").length < 10) return no("Tell us in a sentence what you want gone.", field("pain"));
+    } else if (key !== "software" && !form.querySelector(`input[name="${key}"]:checked`)) {
+      return no("Pick one to continue.", form.querySelector(`input[name="${key}"]`));
+    }
+    return null;
+  }
+  function wrong(say, el) {
+    $("#bk-error").textContent = say;
+    for (const x of form.querySelectorAll("[aria-invalid]")) { x.removeAttribute("aria-invalid"); x.removeAttribute("aria-describedby"); }
+    if (el && el.type !== "radio") { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", "bk-error"); }
+    el?.focus();
+  }
+  // a screen's answers: a picked option's id, or what was typed
+  const read = (i) => Object.fromEntries(names[screens[i].dataset.screen].map((n) => [n, String(field(n).value ?? "").trim()]));
+  const busy = (on, words) => { $("#bk-next").disabled = on; if (words) $("#bk-next-t").textContent = words; };
+
+  form.addEventListener("input", () => { if ($("#bk-error").textContent) wrong("", null); });
+  $("#bk-back").addEventListener("click", () => show(Math.max(0, state.i - 1)));
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const i = state.i, bad = check(i);
+    if (bad) return wrong(bad.say, bad.el);
+    const now = read(i);
+    Object.assign(state.answers, now);
+    if (i === 0) {
+      // who to follow up with: saved before anything else is asked
+      busy(true);
+      const r = await post({ apply: { ...(state.id ? { id: state.id } : {}), ...now, tz: ZONE, src: sourceCode() || undefined, fax: field("fax").value || undefined } });
+      busy(false);
+      if (r.status === 404) { state.id = null; return wrong("We lost your place. Press Continue again.", null); }
+      if (r.status !== 200) return wrong(r.data.say ?? FAILED, r.data.field ? field(r.data.field) : null);
+      state.id = r.data.application.id; state.sms = r.data.sms === true;
+      if (!state.started) { state.started = true; track("application_started", { src: sourceCode() || "direct" }); }
+      consentWords();
+      return show(1);
+    }
+    if (i < LAST) {
+      // each answer is saved as it is given; the last screen sends them all again, so a save that fails loses nothing
+      post({ apply: { id: state.id, ...now } });
+      return show(i + 1);
+    }
+    busy(true, "Checking");
+    const r = await post({ apply: { id: state.id, ...state.answers, tz: ZONE, consent: field("consent").checked, done: true } });
+    busy(false, "See if I qualify");
+    if (r.status !== 200) {
+      if (r.data.restart) { state.id = null; save(); show(0); return wrong("We lost your place. Check your details and continue.", null); }
+      const at = r.data.field ? screens.findIndex((s) => names[s.dataset.screen].includes(r.data.field)) : -1;
+      if (at >= 0 && at !== i) show(at);
+      return wrong(r.data.say ?? FAILED, r.data.field && field(r.data.field) instanceof Element ? field(r.data.field) : null);
+    }
+    track("application_submitted", { revenue: state.answers.revenue, team: state.answers.team, industry: state.answers.industry });
+    if (!r.data.qualified) {
+      track("application_not_qualified", { revenue: state.answers.revenue });
+      keep(APPLY_KEY, null);
+      location.assign(r.data.go || "/book/not-a-fit");
+      return;
+    }
+    track("application_qualified", { revenue: state.answers.revenue });
+    openBook(r.data);
+  });
+  function consentWords() {
+    for (const el of form.querySelectorAll("[data-consent]")) el.hidden = el.dataset.consent !== (state.sms ? "sms" : "email");
+  }
+
+  // ── step 2: the times, on the same page ──
+  let times = [], days = { shown: 3, max: 5 }, more = false, picked = null;
+  const bookForm = $("#bk-times");
+  function drawDays() {
+    const groups = new Map();
+    for (const t of times) { const k = dayKey(t.at); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
+    const all = [...groups.values()].slice(0, days.max), shown = all.slice(0, more ? days.max : days.shown);
+    if (!shown.some((g) => g.some((t) => t.at === picked))) picked = null;
+    const box = $("#bk-days");
+    box.replaceChildren(...shown.map((g) => {
+      const f = document.createElement("fieldset"), l = document.createElement("legend"), slots = document.createElement("div");
+      f.className = "bk-day"; l.textContent = dayLong(g[0].at); slots.className = "bk-slots";
+      for (const t of g) {
+        const lab = document.createElement("label"), inp = document.createElement("input"), s = document.createElement("span");
+        lab.className = "bk-slot"; inp.type = "radio"; inp.name = "at"; inp.value = t.at; inp.checked = t.at === picked; s.textContent = clock(t.at);
+        lab.append(inp, s); slots.append(lab);
+      }
+      f.append(l, slots); return f;
+    }));
+    if (!shown.length) { const p = document.createElement("p"); p.className = "bk-none-open"; p.textContent = "Every time in the next few days is taken. New times open each morning."; box.append(p); }
+    $("#bk-more-days").hidden = more || all.length <= days.shown;
+    said();
+  }
+  function said() {
+    state.pickedSaid = picked ? `${dayShort(picked)}, ${clock(picked)}` : "";
+    $("#bk-book-t").textContent = picked ? `${moving ? "Move my call to" : "Book"} ${dayShort(picked)}, ${clock(picked)}` : moving ? "Move my call" : "Book my call";
+    summary(moving ? "Pick a new time" : "Next: your confirmation");
+  }
+  function openBook(d, { focus = true } = {}) {
+    state.stage = "book"; save();
+    times = d.times ?? []; days = d.days ?? days;
+    $("#bk-apply").hidden = true; $("#bk-book").hidden = false;
+    $("#bk-map-biz").textContent = d.business || state.answers.business || "your business";
+    $("#bk-map-pain").textContent = d.pain ? `: “${d.pain}”` : ".";
+    $("#bk-zone").textContent = `Your time zone: ${zoneName}`;
+    video(d.video);
+    progress(50, "Step 2 of 3", "Pick a time");
+    drawDays();
+    if (focus) { scrollTo({ top: 0 }); $("#bk-book-h").focus({ preventScroll: true }); }
+  }
+  $("#bk-more-days").addEventListener("click", () => { more = true; drawDays(); $("#bk-days").querySelectorAll(".bk-day")[days.shown]?.querySelector("input")?.focus(); });
+  $("#bk-days").addEventListener("change", (e) => { if (e.target.name === "at") { picked = e.target.value; $("#bk-book-error").textContent = ""; said(); } });
+  bookForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("#bk-book-error");
+    if (!picked) { err.textContent = "Pick a time to continue."; $("#bk-days").querySelector("input")?.focus(); return; }
+    $("#bk-book-go").disabled = true;
+    const r = await post(moving ? { move: { token: moving, at: picked } } : { book: { application: state.id, at: picked, tz: ZONE } });
+    $("#bk-book-go").disabled = false;
+    const booked = r.data.booked;
+    if (r.status === 200 || (r.status === 409 && booked)) {
+      if (r.status === 200) track(moving ? "call_rescheduled" : "call_booked", { src: sourceCode() || "direct" });
+      keep(BOOKED_KEY, booked); keep(APPLY_KEY, null);
+      location.assign(`/book/confirmed${booked.token ? `?m=${encodeURIComponent(booked.token)}` : ""}`);
+      return;
+    }
+    if (r.data.go) { keep(APPLY_KEY, null); location.assign(r.data.go); return; }
+    err.textContent = r.data.say ?? FAILED;
+    if (r.data.times) { times = r.data.times; picked = null; drawDays(); }
+  });
+
+  // ── how the page opens: a booking being moved, an application picked up where it was left, or the first screen ──
+  for (const [n, val] of Object.entries(state.answers)) {
+    const el = field(n);
+    if (el instanceof RadioNodeList) { const r = form.querySelector(`input[name="${n}"][value="${CSS.escape(val)}"]`); if (r) r.checked = true; } else if (el) el.value = val;
+  }
+  consentWords();
+  const moveToken = new URLSearchParams(location.search).get("move");
+  track("book_view", { src: sourceCode() || "direct", mode: moveToken ? "move" : "apply" });
+  if (moveToken) {
+    show(0, { focus: false });
+    post({ times: { token: moveToken } }).then((r) => {
+      if (r.status !== 200) { $("#bk-notice").textContent = r.data.say ?? "That link no longer works. You can book a new call below."; $("#bk-notice").hidden = false; return; }
+      moving = moveToken; current = r.data.current.at; state.answers = { business: r.data.business };
+      $("#bk-side").setAttribute("aria-label", "Your booking"); $("#bk-side .bk-side-k").textContent = "Your booking";
+      openBook(r.data);
+      $("#bk-book-h").innerHTML = 'Pick a <em class="key">new time</em> for your call.';
+      $("#bk-map").textContent = `Your call is set for ${dayLong(r.data.current.at)} at ${clock(r.data.current.at)}. Pick a new time below, and that one opens again.`;
+    });
+  } else if (state.stage === "book" && state.id) {
+    show(Math.min(state.i, LAST), { focus: false });
+    post({ times: { application: state.id } }).then((r) => {
+      if (r.status === 200) return openBook(r.data, { focus: false });
+      state.stage = "apply"; save();
+      if (r.data.go && r.data.go !== "/book") location.assign(r.data.go);
+    });
+  } else show(Math.min(state.i, LAST), { focus: false });
+}
+
+// ── /book/confirmed ──────────────────────────────────────────────────────────────────────────────────────────────
+if (page === "confirmed") (async () => {
+  const token = new URLSearchParams(location.search).get("m");
+  const only = (id) => { for (const x of ["bk-done", "bk-cancelled", "bk-none"]) $(`#${x}`).hidden = x !== id; };
+  let b = kept(BOOKED_KEY);
+  if (b && token && b.token !== token) b = null;
+  if (!b && token) {
+    const r = await post({ booking: { token } });
+    if (r.status === 200 && r.data.cancelled) { only("bk-cancelled"); b = undefined; }
+    else if (r.status === 200) b = r.data.booked;
+  }
+  if (b === null) only("bk-none");
+  if (b) {
+    $("#bk-when").innerHTML = "";
+    $("#bk-when").append(`${dayLong(b.at)} at ${clock(b.at)}`, Object.assign(document.createElement("small"), { textContent: `${zoneName}. ${b.minutes ?? 20} minutes.` }));
+    if (b.moved) $("#bk-done-h").innerHTML = 'Your call is <em class="key">moved</em>.';
+    if (b.link && /^https:\/\//.test(b.link)) { $("#bk-join-a").href = b.link; $("#bk-join-a").target = "_blank"; $("#bk-join").hidden = false; }
+    $("#bk-cal-google").href = b.calendar.google;
+    $("#bk-cal-outlook").href = b.calendar.outlook;
+    $("#bk-cal-ics").href = URL.createObjectURL(new Blob([b.calendar.ics], { type: "text/calendar" }));
+    // the booking's own links: move it, cancel it, add a file to it. Without a token there is the address to write to.
+    const own = b.token ? encodeURIComponent(b.token) : null;
+    $("#bk-manage").hidden = !own; $("#bk-manage-mail").hidden = Boolean(own);
+    if (own) {
+      $("#bk-move").href = `/book?move=${own}`;
+      $("#bk-file-link").href = `/start?meet=${own}`; $("#bk-check-file").hidden = false;
+    }
+    $("#bk-check-video").hidden = !video(b.video);
+    $("#bk-check-text").hidden = !b.sms;
+    if (b.email) $("#bk-check-to").textContent = `, at ${b.email}`;
+    $("#bk-cancel-q").textContent = `Cancel your call on ${dayLong(b.at)} at ${clock(b.at)}?`;
+    only("bk-done");
+
+    const ask = $("#bk-cancel-ask"), open = (on) => { ask.hidden = !on; $("#bk-cancel").setAttribute("aria-expanded", String(on)); };
+    $("#bk-cancel").addEventListener("click", () => { open(ask.hidden); if (!ask.hidden) $("#bk-cancel-yes").focus(); });
+    $("#bk-cancel-no").addEventListener("click", () => { open(false); $("#bk-cancel").focus(); });
+    $("#bk-cancel-yes").addEventListener("click", async () => {
+      $("#bk-cancel-yes").disabled = true;
+      const r = await post({ cancel: { token: b.token } });
+      $("#bk-cancel-yes").disabled = false;
+      if (r.status !== 200) { $("#bk-cancel-error").textContent = r.data.say ?? FAILED; return; }
+      track("call_cancelled", {});
+      keep(BOOKED_KEY, null);
+      only("bk-cancelled"); scrollTo({ top: 0 }); $("#bk-cancelled-h").focus({ preventScroll: true });
+    });
+  }
+})();

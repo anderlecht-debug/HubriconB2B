@@ -1,0 +1,49 @@
+{
+  "about": "The booking funnel's settings (/book, /book/confirmed, /book/not-a-fit). Read on the server by api/book.js (lib/book_mail.js bookingConfig) and held to the pages by lib/book.test.mjs, so an option on the page is always an option the server knows.",
+  "min_annual_revenue_usd": 250000,
+  "min_annual_revenue_note": "PLACEHOLDER, to be set by the owner. An applicant qualifies when the lower bound (min_usd) of the revenue range they pick is at or above this figure, so set it to one of the min_usd values below. Nobody under it is ever sent a time.",
+  "site": "https://www.hubricon.com",
+  "contact_email": "team@hubricon.com",
+  "days_shown": 3,
+  "days_max": 5,
+  "video": {
+    "call_url": "",
+    "before_call_url": "",
+    "note": "call_url plays above the calendar on /book (60 seconds: what happens on the call). before_call_url plays on /book/confirmed and adds its line to the checklist. Each is a direct link to an .mp4 or .webm file, or an embed address. Empty means the slot draws nothing."
+  },
+  "sms": {
+    "enabled": false,
+    "note": "Texts go out only when this is true AND SMS_PROVIDER_URL, SMS_PROVIDER_KEY and SMS_FROM are set (.env.example), and only to an applicant who ticked the reminders box while texts were on. Until then the funnel runs on email alone."
+  },
+  "industries": [
+    { "id": "wholesale", "label": "Wholesale or distribution" },
+    { "id": "manufacturing", "label": "Manufacturing" },
+    { "id": "food", "label": "Food and beverage" },
+    { "id": "construction", "label": "Construction and trades" },
+    { "id": "retail", "label": "Retail or online store" },
+    { "id": "services", "label": "Professional services" },
+    { "id": "health", "label": "Healthcare" },
+    { "id": "logistics", "label": "Transport and logistics" },
+    { "id": "other", "label": "Something else" }
+  ],
+  "revenue_ranges": [
+    { "id": "under_250k", "label": "Under $250,000", "min_usd": 0 },
+    { "id": "250k_1m", "label": "$250,000 to $1 million", "min_usd": 250000 },
+    { "id": "1m_5m", "label": "$1 million to $5 million", "min_usd": 1000000 },
+    { "id": "5m_20m", "label": "$5 million to $20 million", "min_usd": 5000000 },
+    { "id": "over_20m", "label": "More than $20 million", "min_usd": 20000000 }
+  ],
+  "team_ranges": [
+    { "id": "solo", "label": "Just me" },
+    { "id": "2_10", "label": "2 to 10" },
+    { "id": "11_50", "label": "11 to 50" },
+    { "id": "51_200", "label": "51 to 200" },
+    { "id": "over_200", "label": "More than 200" }
+  ],
+  "start_options": [
+    { "id": "now", "label": "Right away" },
+    { "id": "month", "label": "Within a month" },
+    { "id": "quarter", "label": "In one to three months" },
+    { "id": "looking", "label": "Just looking for now" }
+  ]
+}

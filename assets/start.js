@@ -293,14 +293,9 @@ function drawTimes(times) {
     ? same.map((t) => `<label class="bk-time"><input type="radio" name="at" value="${esc(t.at)}"${t.at === walkAt ? " checked" : ""}> <span>${esc(t.day)} · ${esc(t.when)}</span></label>`).join("")
     : `<p class="cta-note">No open times in the next few days. Come back tomorrow for new ones.</p>`);
 }
-$("found-walk").addEventListener("click", () => {
-  // the sample is nobody's file: a Meet booked from it would carry invented figures, so it opens /book instead
-  if (sample) { location.href = "/book"; return; }
-  const open = $("found-meet").hidden;
-  $("found-meet").hidden = !open;
-  $("found-walk").setAttribute("aria-expanded", String(open));
-  if (open) { drawTimes(bookTimes(new Date())); $("found-meet").scrollIntoView({ block: "nearest" }); }
-});
+// A call is booked on /book since 2026-12-15 (the application, then the calendar). This page's own short form posts a
+// shape the booking endpoint no longer takes, so the button leads there, for the sample and for a real file alike.
+$("found-walk").addEventListener("click", () => { location.href = "/book"; });
 $("found-times").addEventListener("change", (e) => { if (e.target.name === "at") walkAt = e.target.value; });
 $("found-meet").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -513,7 +508,7 @@ async function checkout(btn, { msg, off, route = null }) {
     btn.hidden = true;
     $(off).hidden = false;
     // the first screen carries no words for this until it happens: the Meet's button gets them here
-    if (!$(off).textContent) $(off).textContent = `${start.NOT_SWITCHED_ON} To start today, email hagen.simmons@hubricon.com.`;
+    if (!$(off).textContent) $(off).textContent = `${start.NOT_SWITCHED_ON} To start today, email team@hubricon.com.`;
     return;
   }
   if (!res.ok || !body.url) {

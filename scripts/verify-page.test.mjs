@@ -1,13 +1,14 @@
-// /verify, the page anyone uses to check a Profit Record without trusting us: the file is
-// read in the reader's browser and nothing of theirs leaves it, the sample is labelled a
-// sample wherever it shows, a hash is never vouched for on its own, the page says plainly
-// what the Seal proves and what it rests on, and it is on the one design system in the one face.
-//   npm test
+// /verify, "Check your Record": the page a client uses to check their Record without trusting us. The file is
+// read in the reader's browser and nothing of theirs leaves it, the example is labelled an invented example
+// wherever it shows, a seal is never vouched for on its own, the page says in plain words what the check
+// proves and what it rests on, and it is on the shared shell and the one design system.
+//   node --test scripts/verify-page.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { verifyBundle, GENESIS } from "./verify-record.mjs";
 import * as page from "../assets/verify.js";
+import { exampleSealAnswer, sampleRecord } from "../lib/mcp/record.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const html = read("verify.html");
@@ -28,11 +29,11 @@ test("nothing of the reader's leaves the browser: one request, for the public he
   assert.match(html, /<script type="module" src="\/assets\/verify\.js"><\/script>/);
 });
 
-test("on the one design system, in the one face: no palette, no monospace, hashes in Inter in eights", () => {
+test("on the one design system: no palette of its own, and a fingerprint in Inter, in eights", () => {
   assert.match(html, /href="\/assets\/hubricon\.css"/);
   assert.match(html, /family=Inter:opsz,wght@14\.\.32/);
   assert.doesNotMatch(style, /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i, "colours belong in /assets/hubricon.css");
-  for (const src of [html, js]) assert.doesNotMatch(src, /monospace|Menlo|Consolas|Courier|SF Mono|<code\b|<pre\b|<kbd\b|<tt\b/i, "one face: no monospace anywhere");
+  for (const src of [html, js]) assert.doesNotMatch(src, /monospace|Menlo|Consolas|Courier|SF Mono|<code\b|<pre\b|<kbd\b|<tt\b/i, "a fingerprint is never set in a fixed-width face or a code tag");
   const rule = style.match(/\.hash \{([^}]*)\}/)[1];
   assert.match(rule, /font-family: var\(--font\)/);
   assert.match(rule, /font-feature-settings: "zero"/);
@@ -40,9 +41,10 @@ test("on the one design system, in the one face: no palette, no monospace, hashe
   assert.equal(page.groups("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"), "01234567 89abcdef 01234567 89abcdef 01234567 89abcdef 01234567 89abcdef");
   const own = html.replace(/<!-- build:(nav|foot) -->[\s\S]*?<!-- \/build:\1 -->/g, "");
   assert.doesNotMatch(own, /class="btn\b/, "this page books nothing: the only call on it is the site's own, in the bar");
-  // since v3 (2026-11-30) the page opens on a visual of a check, built from the invented shop's Record
-  // (scripts/pages-v2.mjs, labelled "An invented example"); the page's own reader is never built in
-  assert.deepEqual([...html.matchAll(/<!-- build:([a-z-]+) -->/g)].map(([, b]) => b), ["nav", "verify-visual", "foot"], "the bar, the opening visual and the footer are the site's, built in by scripts/build-pages.mjs; nothing else is");
+  // since the overhaul of 2026-12-15 the page is on the shared shell and opens on its headline: no built-in picture
+  assert.deepEqual([...html.matchAll(/<!-- build:([a-z-]+) -->/g)].map(([, b]) => b), ["head-shell", "nav", "foot"], "the head's shell, the bar and the footer are the site's, built in by scripts/build-pages.mjs; nothing else is");
+  assert.match(html, /<title>Hubricon\.com<\/title>/);
+  assert.match(html, /<main id="verify">\s*<section class="text-hero"/, "the page's script starts only where it finds #verify");
 });
 
 test("it says plainly what the Seal proves and what it rests on", () => {
@@ -55,19 +57,19 @@ test("it says plainly what the Seal proves and what it rests on", () => {
   assert.match(t, /the seals in your inbox, the heads on pages you printed, and the exports you downloaded/);
   assert.match(t, /So the Seal is evidence: a rewrite shows\./);
   assert.match(t, /is the next step, still to be built\./, "the anchor is future, and labelled so");
-  assert.match(t, /the export carries the same checker as a file beside the Record, verify-record\.mjs/);
+  assert.match(t, /The export carries the same checker as a file beside the Record, verify-record\.mjs/);
   // seal.write_export puts the checker in the zip beside record-seal.json.
   assert.match(readFileSync(new URL("../engine/src/hubricon_engine/seal.py", import.meta.url), "utf8"), /zf\.writestr\("verify-record\.mjs"/);
 });
 
-test("the sample is a sample wherever it shows, and it checks out until one figure is changed", () => {
+test("the example is labelled an invented example wherever it shows, and it checks out until one figure is changed", () => {
   assert.match(sample.sample, /^Invented for hubricon\.com\/verify to show how a check reads\.$/);
   assert.equal(verifyBundle(sample).status, "ok");
   for (const e of sample.entries) assert.ok(Date.parse(e.document.sealed_at) < Date.parse("2026-10-01"), "nothing in the sample is dated in the future");
   const t = text(html);
-  assert.match(t, /Try it on a sample Record \(invented\)/);
-  assert.match(t, /Change one figure in the sample, then check again/);
-  assert.match(t, /Sample Record · invented for this page/);
+  assert.match(t, /Try it on an invented example/);
+  assert.match(t, /Change one figure in the example, then check again/);
+  assert.match(html, /<span class="label" id="sample-tag" hidden><span class="label-box">An invented example<\/span><\/span>/);
   assert.match(js, /\$\("sample-tag"\)\.hidden = !sample;/, "the label shows whenever the sample does");
   assert.match(js, /"Intact \(sample\)\."/);
   const state = { record: sample, result: verifyBundle(sample), sample: true };
@@ -89,9 +91,39 @@ test("a pasted hash means something only after the export checks out", () => {
   assert.match(page.describeFind(state, "zz"), /not a head or a seal/);
 });
 
-test("the published head, read the way the site's other pages read public functions", () => {
+test("the published head, read with the public key the app uses", () => {
   assert.match(js, /const PUBLISHABLE = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";/);
-  assert.equal(js.match(/sb_publishable_[A-Za-z0-9_-]+/)[0], read("assets/site.js").match(/sb_publishable_[A-Za-z0-9_-]+/)[0], "the same public key as every other page");
+  // assets/site.js carried the key until the overhaul of 2026-12-15 took the public pages' own reads out; the app still signs in with it
+  assert.equal(js.match(/sb_publishable_[A-Za-z0-9_-]+/)[0], read("assets/owner-app.js").match(/sb_publishable_[A-Za-z0-9_-]+/)[0], "the same public key the app uses");
   assert.match(js, /Hubricon's chain is at its starting point: a head of 64 zeros, where every chain begins\./, "an empty chain is shown as what it is: its starting point");
   assert.match(js, /could not be read just now/, "and an unreachable one is said to be unreachable");
+});
+
+test("the page says in plain words what its answer's words mean, and where a client gets the file", () => {
+  const t = text(html);
+  assert.match(t, /Download your Record from the foot of Today in your app\. It comes as a \.zip file\./);
+  // each word the checker's answer uses is explained in the sentence that introduces it
+  assert.match(t, /Called means a move was written down, with what we expected from it, before it went out\. The answer calls that entry a promise\./);
+  assert.match(t, /Measured means the move was checked on your own numbers afterwards\./);
+  assert.match(t, /A seal is an entry's fingerprint: 64 characters worked out from its exact words\. Change one figure and the fingerprint changes\. The answer also calls it a leaf\./);
+  assert.match(t, /The chain joins each seal to the one before it\. The latest link is called the head\./);
+  assert.doesNotMatch(t, /\bgraded\b|\bgrade\b/i, "the page says checked and measured");
+  assert.match(t, /A seal on its own proves nothing\./);
+});
+
+test("the example is of the offer as it is, and the owner's connector still reads it from the page", () => {
+  // every word of the example is one a visitor can be shown: no dash, no company, no shop's name, nothing from an old offer
+  const said = JSON.stringify(sample);
+  assert.doesNotMatch(said, /[\u2012-\u2015]/, "a dash in the example");
+  assert.doesNotMatch(said, /Amazon|Shopify|\bSKU|\bASIN|reimburse|Seller Central|campaign/i);
+  for (const e of sample.entries.filter((x) => x.entry === "called")) {
+    assert.equal(e.document.channel, "hubris");
+    assert.match(e.document.target.account, /^Account \d+$/, "an account is a number here, never an invented business's name");
+  }
+  assert.deepEqual(sample.entries.map((e) => e.entry), ["called", "called", "called", "measured", "measured", "measured"]);
+  assert.equal(sample.entries[2].document.expected_usd, null, "a reminder to a late account carries no dollar range");
+  // lib/mcp/record.js reads this same example for my_record's example, so the two never differ
+  assert.deepEqual(sampleRecord(), sample);
+  assert.equal(exampleSealAnswer().data.status, "holds");
+  assert.equal(exampleSealAnswer({ changeAFigure: true }).data.status, "broken");
 });

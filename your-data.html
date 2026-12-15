@@ -3,56 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How we handle your data — Hubricon</title>
-<meta name="description" content="Six straight answers: what we read from your files, where it lives and who opens it, what we never do, what happens if something goes wrong, how you take it back, and who else touches it, AI included.">
+<title>Hubricon.com</title>
+<meta name="description" content="Is your data safe with Hubricon? We ask for one file your books already make. We have no sign-in to your bank or your accounting software. It stays yours: export it or have it deleted any day.">
 <link rel="canonical" href="https://www.hubricon.com/your-data">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Hubricon.com">
 <meta property="og:url" content="https://www.hubricon.com/your-data">
-<meta property="og:title" content="How we handle your data — Hubricon">
-<meta property="og:description" content="Six straight answers: what we read from your files, where it lives and who opens it, what we never do, what happens if something goes wrong, how you take it back, and who else touches it, AI included.">
+<meta property="og:title" content="Hubricon.com">
+<meta property="og:description" content="Is your data safe with Hubricon? We ask for one file your books already make. We have no sign-in to your bank or your accounting software. It stays yours: export it or have it deleted any day.">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Cg transform='translate(6.4 6.4) scale(.8)'%3E%3Cpath d='M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z' fill='%23fff'/%3E%3Ccircle cx='36' cy='32' r='7.5' fill='%235b8cff'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="twitter:title" content="Hubricon.com">
+<meta name="twitter:description" content="Is your data safe with Hubricon? We ask for one file your books already make. We have no sign-in to your bank or your accounting software. It stays yours: export it or have it deleted any day.">
+<meta name="twitter:image" content="https://www.hubricon.com/og.png">
+<!-- build:head-shell -->
+<meta name="theme-color" content="#0b5fff">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
-<style>
-/* /your-data's layout. Every value is a token from /assets/hubricon.css. */
-
-.page-head { padding-block: var(--s-8) var(--s-7); }
-.page-head h1 { margin-top: var(--s-3); max-width: 16ch; }
-.page-head .lede { margin-top: var(--s-5); max-width: 56ch; }
-
-.answers { list-style: none; counter-reset: a; border-top: 1px solid var(--rule); }
-.answers li { counter-increment: a; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s-8); padding-block: var(--s-7); border-bottom: 1px solid var(--rule); }
-.answers h2 { font-size: var(--t-24); letter-spacing: -0.018em; line-height: 1.25; }
-.answers h2::before { content: counter(a); display: block; font-size: var(--t-14); color: var(--ink-3); letter-spacing: 0; margin-bottom: var(--s-3); }
-.answers p { font-size: var(--t-18); }
-.answers p + p { margin-top: var(--s-4); }
-.legal-note { margin-top: var(--s-7); font-size: var(--t-16); color: var(--ink-3); max-width: 60ch; }
-.legal-note a { color: var(--ink-2); text-underline-offset: 3px; }
-
-
-@media (max-width: 900px) {
-  .answers li { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); padding-block: var(--s-6); }
-}
-@media (max-width: 640px) {
-  .page-head { padding-top: var(--s-5); }
-}
-</style>
+<!-- /build:head-shell -->
+<link rel="stylesheet" href="/assets/home.css">
 </head>
 <body>
 
 <!-- build:nav -->
-<header class="nav" data-nav>
+<a class="topbar" href="/book" data-cta="bar"><span class="topbar-t">You don&#39;t pay for month two unless we&#39;ve brought you $1,000 in sales or savings.</span> <span class="topbar-go"><span class="topbar-label">Book a demo</span> <span class="arrow" aria-hidden="true">→</span></span></a>
+<header class="nav night" data-nav>
 <script>
 (function (d) {
   d.classList.add("js");
   try {
     if (!("IntersectionObserver" in window)) return;
-    // asked for less motion: sections dissolve in, nothing slides, draws or counts
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { d.classList.add("calm"); return; }
     d.classList.add("motion");
     setTimeout(function () { if (!window.__hubriconMotion) d.classList.remove("motion"); }, 3000);
@@ -60,30 +45,12 @@
 })(document.documentElement);
 </script>
   <div class="nav-in">
-    <a class="nav-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff"/></svg><span>Hubricon</span></a>
+    <a class="nav-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg><span>Hubricon</span></a>
     <nav class="nav-tabs" aria-label="Main">
-      <a class="nav-tab" href="/case-study">Proof</a>
       <a class="nav-tab" href="/how-it-works">How it works</a>
       <a class="nav-tab" href="/offer">The offer</a>
-      <div class="nav-group">
-        <a class="nav-tab" href="/learn" aria-controls="fly-education">Education<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
-        <div class="nav-fly" id="fly-education">
-          <div class="fly-in">
-            <div class="fly-col"><p class="fly-k">Education</p><a class="fly-big" href="/learn">All courses</a><a class="fly-big" href="/learn/account-rhythm">The Account Rhythm</a><a class="fly-big" href="/learn/stale-price">The Stale Price</a><a class="fly-big" href="/learn/small-drop">The Small Drop</a><a class="fly-big" href="/learn/slow-payer">The Slow Payer</a><a class="fly-big" href="/learn/forgotten-rebate">The Forgotten Rebate</a><a class="fly-big" href="/learn/cost-to-serve">Cost to Serve</a></div>
-            <div class="fly-col"><p class="fly-k">Start tonight</p><a class="fly-small" href="/learn/account-rhythm#tonight">Lesson 7: find your own slipping accounts tonight</a><a class="fly-small" href="/learn/files/hubricon-account-rhythm.xlsx">The Account Rhythm spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/stale-price#prices-tonight">Lesson 7: find your own stale prices tonight</a><a class="fly-small" href="/learn/files/hubricon-stale-price.xlsx">The Stale Price spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/small-drop#drops-tonight">Lesson 7: find your own small drops tonight</a><a class="fly-small" href="/learn/files/hubricon-small-drop.xlsx">The Small Drop spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/slow-payer#payers-tonight">Lesson 7: find your own slow payers tonight</a><a class="fly-small" href="/learn/files/hubricon-slow-payer.xlsx">The Slow Payer spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/forgotten-rebate#tiers-tonight">Lesson 7: check your own rebate tiers tonight</a><a class="fly-small" href="/learn/files/hubricon-forgotten-rebate.xlsx">The Forgotten Rebate spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/cost-to-serve#book-tonight">Lesson 7: read your own book tonight</a><a class="fly-small" href="/learn/files/hubricon-cost-to-serve.xlsx">Cost to Serve spreadsheet (.xlsx)</a></div>
-          </div>
-        </div>
-      </div>
-      <div class="nav-group">
-        <a class="nav-tab" href="/offer#trust" aria-controls="fly-trust">Trust<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
-        <div class="nav-fly" id="fly-trust">
-          <div class="fly-in">
-            <div class="fly-col"><p class="fly-k">Trust</p><a class="fly-big" href="/terms#how-a-dollar-counts">How a dollar counts</a><a class="fly-big" href="/honesty">What is true today</a><a class="fly-big" href="/your-data">Your data</a></div>
-            <div class="fly-col"><p class="fly-k">In writing</p><a class="fly-small" href="/terms">The terms</a><a class="fly-small" href="/privacy">Privacy</a></div>
-            <div class="fly-col"><p class="fly-k">The proof</p><a class="fly-small" href="/case-study">The case study</a><a class="fly-small" href="/verify">Check a Record</a></div>
-          </div>
-        </div>
-      </div>
+      <a class="nav-tab" href="/how-it-works#counted">How we count</a>
+      <a class="nav-tab" href="/your-data">Your data</a>
     </nav>
     <div class="nav-end">
       <a class="nav-sign" href="/app">Sign in</a>
@@ -93,144 +60,98 @@
   </div>
   <div class="nav-sheet" id="nav-sheet">
     <div class="sheet-in">
-      <div class="sheet-group"><a class="sheet-big" href="/case-study">Proof</a><a class="sheet-big" href="/how-it-works">How it works</a><a class="sheet-big" href="/offer">The offer</a></div>
-      <div class="sheet-group"><p class="sheet-k">Education</p><a class="sheet-mid" href="/learn">All courses</a><a class="sheet-mid" href="/learn/account-rhythm">The Account Rhythm</a><a class="sheet-mid" href="/learn/stale-price">The Stale Price</a><a class="sheet-mid" href="/learn/small-drop">The Small Drop</a><a class="sheet-mid" href="/learn/slow-payer">The Slow Payer</a><a class="sheet-mid" href="/learn/forgotten-rebate">The Forgotten Rebate</a><a class="sheet-mid" href="/learn/cost-to-serve">Cost to Serve</a></div>
-      <div class="sheet-group"><p class="sheet-k">Trust</p><a class="sheet-mid" href="/terms#how-a-dollar-counts">How a dollar counts</a><a class="sheet-mid" href="/honesty">What is true today</a><a class="sheet-mid" href="/your-data">Your data</a><a class="sheet-mid" href="/terms">The terms</a><a class="sheet-mid" href="/verify">Check a Record</a></div>
-      <div class="sheet-group"><p class="sheet-k">Clients</p><a class="sheet-mid" href="/app">Sign in</a></div>
+      <div class="sheet-group"><a class="sheet-big" href="/how-it-works">How it works</a><a class="sheet-big" href="/offer">The offer</a><a class="sheet-big" href="/how-it-works#counted">How we count</a><a class="sheet-big" href="/your-data">Your data</a></div>
+      <div class="sheet-group"><a class="btn btn-lg" href="/book" data-cta="sheet">Book a demo <span class="arrow" aria-hidden="true">→</span></a><a class="sheet-mid" href="/app">Sign in</a></div>
     </div>
   </div>
-  <div class="nav-scrim" aria-hidden="true"></div>
 </header>
 <!-- /build:nav -->
 
-<main class="wrap">
-  <section class="page-head vsplit">
-   <div class="vsplit-copy">
-    <span class="label">How we handle your data</span>
-    <h1>Six straight answers, before you have to ask.</h1>
-    <p class="lede">Your invoices, your bank statement and your buyers' orders hold your revenue, your margins, your accounts and your weak spots. We treat them as the most sensitive thing you own.</p>
-   </div>
-   <div class="vsplit-visual">
-<!-- build:your-data-visual -->
-<figure class="pframe rs-k-log"><div class="app"><div class="wbar"><span class="wbar-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/your-data</span><span class="wbar-r"></span></div>
-      <div class="reel-body rs-logbody night">
-        <div class="rs-load" data-step style="--i:0"><p><span>Your data</span><span class="rs-done">✓ yours</span></p><i class="rs-bar" aria-hidden="true"><b></b></i><p class="rs-loadsteps">six answers · before you ask</p></div>
+<main>
 
-        <ol class="rs-log"><li data-step style="--i:2" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>We ask for the least the work needs.</li><li data-step style="--i:3" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>Where it lives, and who opens it.</li><li data-step style="--i:4" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>What we never do, in writing.</li><li data-step style="--i:5" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>If something goes wrong, you hear it from us.</li><li data-step style="--i:6" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>It stays yours.</li><li data-step style="--i:7" class="rs-ok"><span class="rs-p" aria-hidden="true">✓</span>Who else touches it, AI included, by name.</li></ol>
-      </div>
-  <p class="reel-cap">Your files hold your margins. <b>Here is how they are kept.</b></p>
-  
-</div></figure><!-- /build:your-data-visual -->
-   </div>
-  </section>
+<section class="text-hero" aria-labelledby="data-h">
+  <div class="wrap">
+    <h1 id="data-h">Your data stays <em class="key">yours</em>.</h1>
+    <p class="lede">What we ask for, what we never have, where it lives, and how you take it back.</p>
+  </div>
+</section>
 
-  <ol class="answers vanswers">
-    <li>
-      <div class="ans-head">
-        <h2>We ask for the least the work needs.</h2>
-        <p class="ans-line">From your invoice export, each line's customer, product, amount and date. From a bank statement, three columns: the date, the description and the amount.</p>
-      </div>
-      <div class="ans-body">
-        <div class="brackets"><dl class="titleblock ans-facts"><div><dt>Invoice export</dt><dd>Customer, product, amount, date</dd></div><div><dt>Bank statement</dt><dd>Date, description, amount</dd></div><div><dt>Long numbers</dt><dd>Masked to the last 4</dd></div><div><dt>Your original file</dt><dd>Stays on your computer</dd></div><div><dt>On the card plan</dt><dd>Only the files you send</dd></div></dl></div>
-        <details class="fold ans-fold"><summary>The whole answer</summary><div class="fold-body">
-        <p>From a distributor's invoice export we keep, for each line, the customer it was sold to, the product, the amount and the date, and where the file has them the invoice number, quantity, unit price and due and paid dates. Hubris needs the customer to run your accounts, so those names are kept, and used only for your own account. What we store is the lines read from the file, not the file itself.</p>
-        <p>From a bank statement or an invoicing export on the card plan's three-column upload we keep three things from each line: its date, its description and its amount. Your browser rewrites the file to those three columns before anything is sent, and masks every run of six or more digits to its last four, so an account or card number reaches us as its last four digits. The rewrite is what reaches us; your original file stays on your computer. Or type your prices for your most common jobs and how many of each you do a month. A description is kept as it appears, names included, and used only to match payees and jobs.</p>
-        <p>On the card plan we hold only the files you send, and sign in to none of your accounts. Managed Profit, agreed before 28 November 2026, uses one seat on each platform: on Amazon, one Seller Central user with exactly four permissions (Business Reports view, Fulfillment reports view, Pricing edit and Campaign Manager edit); on Shopify, one staff account whose role is limited to orders, products, discounts and analytics reports. Either is revocable any day: on Amazon in one click, on Shopify by removing the staff account under Settings → Users.</p>
-        </div></details>
-      </div>
-    </li>
-    <li>
-      <div class="ans-head">
-        <h2>Where it lives, and who opens it.</h2>
-        <p class="ans-line">One encrypted database and file store, a working copy on the founder's computer while a call is prepared, and one person who can open either.</p>
-      </div>
-      <div class="ans-body">
-        <div class="brackets"><dl class="titleblock ans-facts"><div><dt>Encrypted</dt><dd>In transit and at rest</dd></div><div><dt>Working copy</dt><dd>The founder's computer, with the call's notes</dd></div><div><dt>Opened by</dt><dd>The founder alone</dd></div><div><dt>Ask what we hold</dt><dd>Answered within seven days</dd></div></dl></div>
-        <details class="fold ans-fold"><summary>The whole answer</summary><div class="fold-body">
-        <p>Your files are stored in one database and one file store, encrypted in transit and at rest, with every read scoped to your workspace alone. While a call is prepared, a working copy of its lines sits on the founder's own computer with that call's notes, in a folder kept out of our code repository. The founder is the one person who can open the stored file or the copy, and the one person with access to production.</p>
-        <p>An upload link sent when you check out on the card plan lasts a year; any other upload link expires after ninety days. Ask what we hold of yours and where, and you get a straight answer within seven days.</p>
-        </div></details>
-      </div>
-    </li>
-    <li>
-      <div class="ans-head">
-        <h2>What we never do.</h2>
-        <p class="ans-line">Never sold, never used to advise another client, never used to train AI models, and your buyers are never contacted for us.</p>
-      </div>
-      <div class="ans-body">
-        <div class="brackets"><dl class="titleblock ans-facts"><div><dt>Sold</dt><dd>Never</dd></div><div><dt>Advises another client</dt><dd>Never</dd></div><div><dt>Trains AI models</dt><dd>Never</dd></div><div><dt>Your buyers</dt><dd>Never contacted for us</dd></div><div><dt>Pooled</dt><dd>Only with your separate yes</dd></div></dl></div>
-        <details class="fold ans-fold"><summary>The whole answer</summary><div class="fold-body">
-        <p>Never sold. Never used to advise another client. Never used to train AI models, and Anthropic's commercial terms prohibit it from training on what we send it.</p>
-        <p>Your buyers' names, contacts and orders are your data. We hold them for you, to run your ordering page and your moves, and never contact your buyers for ourselves, sell their details or use them for another client. Every email Hubris sends a buyer for you carries your business's postal address and an unsubscribe link, and the software sends no text messages. A buyer who leaves their email on the ordering page gets a confirmation and invoice for each of their orders and a receipt for each booking, each with the same address and a one-click unsubscribe.</p>
-        <p>Anything pooled across accounts needs your separate yes, and even then it is an anonymous aggregate, never a figure of yours, your name, a SKU or an ASIN. On the card plan it carries outcomes only, such as how a price raise changed the number of orders, or how often an account that went quiet came back.</p>
-        </div></details>
-      </div>
-    </li>
-    <li>
-      <div class="ans-head">
-        <h2>If something goes wrong, you hear it from us.</h2>
-        <p class="ans-line">Within seventy-two hours of confirming a breach, you hear it from us.</p>
-      </div>
-      <div class="ans-body">
-        <div class="brackets"><dl class="titleblock ans-facts"><div><dt>Told</dt><dd>Within seventy-two hours</dd></div><div><dt>What you hear</dt><dd>What happened</dd></div><div><dt>And</dt><dd>What we are doing about it</dd></div><div><dt>From</dt><dd>Us</dd></div></dl></div>
-        <details class="fold ans-fold"><summary>The whole answer</summary><div class="fold-body">
-        <p>If we learn of a breach affecting your data, we tell you within seventy-two hours of confirming it: what happened, and what we are doing about it.</p>
-        </div></details>
-      </div>
-    </li>
-    <li>
-      <div class="ans-head">
-        <h2>It stays yours.</h2>
-        <p class="ans-line">Export it free any day. Bank and invoicing files are deleted 30 days after you cancel, or at once if you ask.</p>
-      </div>
-      <div class="ans-body">
-        <div class="brackets"><dl class="titleblock ans-facts"><div><dt>Export</dt><dd>Free, any day</dd></div><div><dt>Bank and invoicing files</dt><dd>Deleted 30 days after you cancel</dd></div><div><dt>Anything else</dt><dd>Deleted within thirty days of asking</dd></div><div><dt>Kept</dt><dd>Your Record, and what invoicing and the law require</dd></div></dl></div>
-        <details class="fold ans-fold"><summary>The whole answer</summary><div class="fold-body">
-        <p>Your data and your whole Record export free, any day, within one working day, including the day you leave.</p>
-        <p>When you cancel, your buyers' ordering links keep working for 30 days, then show your own phone number. Your tree, your buyers' orders and the lines read from your files stay as they were for 90 days, so that if you come back it starts where it stopped, and are then deleted, except your Record; ask, and they go at once.</p>
-        <p>Bank statements and invoicing exports, and the founder's working copy of their lines, are deleted 30 days after you cancel, or at once if you ask. Ask, and your other reports, uploads and model outputs are deleted within thirty days. Your Record of sealed calls and their grades stays: it holds each call, with the vendor or payee it names, its dollars and its grade, and no line of your files. We keep only what invoicing and the law require, and any result you agreed we may publish in anonymised form.</p>
-        </div></details>
-      </div>
-    </li>
-    <li>
-      <div class="ans-head">
-        <h2>Who else touches it.</h2>
-        <p class="ans-line">A short list of providers, each named in the privacy policy. Anthropic's Claude reads the lines you send, and the founder checks every call.</p>
-      </div>
-      <div class="ans-body">
-        <div class="chips ans-chips"><span class="chip">Database and storage</span><span class="chip">Hosting</span><span class="chip">Email, yours and your buyers'</span><span class="chip">Card checkout</span><span class="chip">Preparing your calls</span><span class="chip">The wording of your briefs</span><span class="chip">Narration and video</span><span class="chip">Weekly monitoring</span></div>
-        <details class="fold ans-fold"><summary>The whole answer</summary><div class="fold-body">
-        <p>Hubris reads a distributor's files with Hubricon's own code. Email to your buyers, and the orders they place, go out through our email provider, and the notifications you turn on in your app are encrypted so that the push service carrying them cannot read them.</p>
-        <p>Anthropic's Claude helps prepare your calls. It reads the dates, descriptions and amounts in the files you send, after your browser has masked every run of six or more digits to its last four, and your typed prices. Descriptions reach it as they are stored, so a payee's or a customer's name in one reaches it too. The founder reviews every call before it is sent to you. Claude also drafts the wording of your written briefs from a short table of results our engine already computed, and our code rejects any draft containing a number the table did not supply.</p>
-        <p>If you connect ChatGPT, Claude, Gemini or another AI app from your app, it reads your business through Hubricon with your key, and what it reads goes to that app's maker under the terms you have with them. For each request we keep the time and the tool it used. When it saves a list for you, we keep the list's words (its name, what it should find and what you asked for), until you take the list out or ask us to delete them. When it keeps a draft for you (a note, a price change or an order), we keep the draft's words and who it is for, and nothing in it is sent unless you tap it in your app. When you ask it for something the connector has no part for yet, it can keep your words, and what it tried, for the founder to read. Drafts and those words are kept until you ask us to delete them. Apart from those, we don't keep the question or the answer. Your key stops the moment you make a new one or turn it off.</p>
-        <p>Every provider is named with what it does in the <a href="/privacy">privacy policy</a>: database and storage, hosting, email, card checkout, preparing your calls and the wording of your briefs, the narration and video of your briefs, and the job that runs your weekly monitoring. Nothing is added to that list without the page changing first.</p>
-        </div></details>
-      </div>
-    </li>
-  </ol>
+<section class="text-page">
+  <div class="wrap">
 
-  <p class="legal-note">The binding versions are the <a href="/privacy">privacy policy</a> and sections 10 and 11 of the <a href="/terms">terms</a>. This page says the same thing in fewer words.</p>
+    <h2 id="ask">What we ask for</h2>
+    <p class="plain">One file to start: the invoice export your books already make.</p>
+    <p>From each line we keep the customer, the product, the amount and the date. Where the file has them, we also keep the invoice number, the quantity, the unit price, and the due and paid dates. We store the lines read from the file, not the file itself.</p>
+    <p>A bank statement is optional. If you send one, your browser rewrites it to three columns before anything is sent: the date, the description and the amount. It masks every run of six or more digits to its last four, so an account number reaches us as its last four digits. Your original file stays on your computer.</p>
+
+    <h2 id="never-have">What we never have</h2>
+    <ul>
+      <li><b>No sign-in to your bank or your accounting software.</b> We read the files you send, and change nothing in your books.</li>
+      <li><b>No password of yours.</b> You sign in with a one-time link sent to your own email address.</li>
+      <li><b>No card number.</b> You enter your card on our payment processor's own page. It never reaches us.</li>
+    </ul>
+
+    <h2 id="where">Where it lives, and who can open it</h2>
+    <p>Your data lives in one database and one file store, encrypted in transit and at rest. Every read is scoped to your workspace alone. One person on our team holds access to production.</p>
+    <p>If we learn of a breach affecting your data, we tell you within seventy-two hours of confirming it. Ask what we hold of yours, and you get an answer within seven days.</p>
+
+    <h2 id="never-do">What we never do with it</h2>
+    <ul>
+      <li>Never sold.</li>
+      <li>Never used to advise another client.</li>
+      <li>Never used to train AI models.</li>
+      <li>Your customers are never contacted for us. Their names, contacts and orders are your data, held for you.</li>
+      <li>Nothing goes out in your name without showing on your screen first.</li>
+    </ul>
+    <p>Sharing anything across clients needs your separate yes, on a private page of your own. Even then it is outcomes only, such as how often an account that went quiet came back. Never your prices, your costs, your customers or your name.</p>
+
+    <h2 id="ai-app">When you connect your own AI app</h2>
+    <p>You can connect the AI app you already use, with a key you make in your app. The key reaches only your business, and it stops the moment you make a new one or turn it off.</p>
+    <p>What your AI app reads goes to that app, and so to its maker, under the terms you have with them. For each request we keep the time and the tool it used. When it saves a list or a draft for you, we keep those words so the list or draft works. Nothing in a draft is sent unless you tap it in your app.</p>
+
+    <h2 id="back">How you take it back</h2>
+    <ul>
+      <li><b>Export it.</b> Your data and your whole Record export free, any day, within one working day, the day you leave included.</li>
+      <li><b>Have it deleted.</b> Ask, and we delete it. Bank statements and invoicing exports go 30 days after you cancel, or at once if you ask. Anything else goes within thirty days of asking.</li>
+      <li><b>What stays.</b> Your Record of moves and their results, which holds no line of your files, and what billing and the law require us to keep.</li>
+    </ul>
+    <p>To ask, write to <a href="mailto:team@hubricon.com">team@hubricon.com</a>.</p>
+
+    <h2 id="who-else">Who else handles it</h2>
+    <p>A short list of providers: database and storage, hosting, email, card checkout, and an AI service that helps read a bank statement and draft the wording of letters. Each one is named, with what it does, in the <a href="/privacy#processors">privacy policy</a>. Nothing is added to that list without the page changing first.</p>
+    <p>The binding versions are the <a href="/privacy">privacy policy</a> and the <a href="/terms#card-data">terms</a>. This page says the same thing in fewer words.</p>
+
+  </div>
+</section>
+
+<section class="band band-light close-band" id="close" aria-labelledby="close-h">
+  <div class="wrap">
+    <h2 id="close-h">See what we would build <em class="key">for you</em>.</h2>
+    <p class="lede" data-fill="promise">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.</p>
+    <div class="cta"><a class="btn btn-lg" href="/book" data-cta="your-data">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
+  </div>
+</section>
+
 </main>
 
 <!-- build:foot -->
 <footer class="site-foot night">
   <div class="foot-wrap">
     <div class="foot-brand">
-      <a class="foot-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff"/></svg><span>Hubricon</span></a>
-      <p class="foot-motto">Write the number down first.</p>
+      <a class="foot-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg><span>Hubricon</span></a>
+      <p class="foot-motto">Software built around your business, not the other way around.</p>
     </div>
     <div class="foot-cols">
-      <div class="foot-col"><p class="foot-k">The work</p><a href="/case-study">Proof</a><a href="/how-it-works">How it works</a><a href="/offer">The offer</a><a href="/manifesto">The manifesto</a></div>
-      <div class="foot-col"><p class="foot-k">Education</p><a href="/learn">All courses</a><a href="/learn/account-rhythm">The Account Rhythm</a><a href="/learn/stale-price">The Stale Price</a><a href="/learn/small-drop">The Small Drop</a><a href="/learn/slow-payer">The Slow Payer</a><a href="/learn/forgotten-rebate">The Forgotten Rebate</a><a href="/learn/cost-to-serve">Cost to Serve</a></div>
-      <div class="foot-col"><p class="foot-k">Trust</p><a href="/terms#how-a-dollar-counts">How a dollar counts</a><a href="/honesty">What is true today</a><a href="/your-data">Your data</a><a href="/verify">Check a Record</a></div>
+      <div class="foot-col"><p class="foot-k">Hubricon</p><a href="/how-it-works">How it works</a><a href="/offer">The offer</a><a href="/book">Book a demo</a></div>
+      <div class="foot-col"><p class="foot-k">The $1,000</p><a href="/how-it-works#counted">How the $1,000 is counted</a><a href="/verify">Check your Record</a><a href="/your-data">Your data</a></div>
       <div class="foot-col"><p class="foot-k">Legal</p><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/app">Sign in</a></div>
     </div>
-    <p class="foot-legal">Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
+    <p class="foot-legal">© 2026 Hubricon. The screens on this site are illustrations of the product.</p>
   </div>
 </footer>
 <!-- /build:foot -->
+
 <script type="module" src="/assets/site.js"></script>
-<script defer src="/assets/visuals.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
