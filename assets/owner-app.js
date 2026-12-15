@@ -76,7 +76,7 @@ $("#signin-form").addEventListener("submit", async (e) => {
     if (!res.ok) throw new Error("not sent");
     said.textContent = "The link is on its way. Open it on this device. If it isn't there in a minute, look in spam for \"Hubricon\".";
   } catch {
-    said.textContent = "I couldn't send it to that address. Check it, or text Hagen.";
+    said.textContent = "I couldn't send it to that address. Check it, or write to us.";
   }
 });
 

@@ -47,7 +47,7 @@ const INTERNAL = /@(hubricon\.com|gethubricon\.com|tryhubricon\.com)$/i;
 const SITE = process.env.INTAKE_BASE_URL || "https://www.hubricon.com";
 // /apply and its booked call were retired on 2026-11-28; the offer is paid on the page at /start.
 const APPLY_URL = `${SITE}/start`;
-const FROM = process.env.EMAIL_FROM || "Hagen Simmons <hagen.simmons@hubricon.com>";
+const FROM = process.env.EMAIL_FROM || "Hubricon <hagen.simmons@hubricon.com>";
 const REPLY_TO = process.env.EMAIL_REPLY_TO || "hagen.simmons@hubricon.com";
 const MAX_BODY_BYTES = 16 * 1024;
 const DAILY_PER_IP = 5;

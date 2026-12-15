@@ -44,6 +44,7 @@ on:
     paths:
       - ".github/workflows/operator.yml"
       - "engine/**"
+      - "scripts/book-reminders.mjs"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -171,3 +172,34 @@ jobs:
           ORDER_LINK_SECRET: ${{ secrets.ORDER_LINK_SECRET }}
           BUYER_EMAIL_FROM: ${{ vars.BUYER_EMAIL_FROM }}
         run: node scripts/hubris-catchup.mjs
+
+  # The booking funnel's reminders (scripts/book-reminders.mjs, lib/book_mail.js): the day-before email to a visitor
+  # who ticked the reminders box, and the one follow-up after a call is marked a no-show. Its own job, so a failure
+  # in the operator or the agent never stops it. Every message is claimed before it is sent, so an extra pass sends
+  # nothing twice. Texts, when they are switched on, need a faster pass than this one (the script's header says how).
+  booking:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: Production
+    concurrency:
+      group: hubricon-booking
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Reminders for booked calls
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          # unset TEST_MODE means test mode: every email goes to FOUNDER_EMAIL, never to the visitor
+          TEST_MODE: ${{ vars.TEST_MODE }}
+          FOUNDER_EMAIL: ${{ secrets.FOUNDER_EMAIL }}
+          # signs the reschedule and cancel links; without it a reminder says "reply to this email" instead
+          CHECKOUT_TOKEN_SECRET: ${{ secrets.CHECKOUT_TOKEN_SECRET }}
+          BOOKING_EMAIL_FROM: ${{ vars.BOOKING_EMAIL_FROM }}
+        run: node scripts/book-reminders.mjs

@@ -36,6 +36,39 @@ The routine never sends email. The operator never reads the inbox. Both talk
 through Supabase (`bookings`, `prospect_messages`, `funnel_events`,
 `operator_state`).
 
+## The booking funnel, and what the first client needs (2026-12-15)
+
+A visitor books a demo on `/book` in three steps: an application (one question a screen, saved from the first), the
+calendar (only for a business at or above `min_annual_revenue_usd` in `data/booking.json`), and `/book/confirmed`.
+`api/book.js` is the one endpoint (`lib/book.js`); the words of every email and text are `lib/book_mail.js`.
+
+- **Where it is kept.** `public.applications` (every application, finished or not), `public.meets` (the booked call,
+  with `cancelled_at`, `moved_at`, `no_show_at`), `public.meet_messages` (what was sent, claimed before sending, so
+  nothing goes twice). Migration `20261215000001_applications.sql`, applied to production on 2026-12-15. The whole path
+  was run that day against the production database with fake senders (apply, qualify, book, the confirmed page's read,
+  the reminders pass, move, cancel) and its test rows removed.
+- **What is sent.** The confirmation email, from the booking itself. The day-before email, only to a visitor who ticked
+  the reminders box, from the hourly job `booking` in `.github/workflows/operator.yml` (`scripts/book-reminders.mjs`).
+  One follow-up after a call is marked a no-show, then nothing. A moved or cancelled call sends a notice to
+  `FOUNDER_EMAIL`. The sender is `Hubricon <hagen.simmons@hubricon.com>` (`BOOKING_EMAIL_FROM` overrides it).
+- **TEST_MODE.** While it is on (the default, `lib/test_mode.js`), every one of those emails goes to `FOUNDER_EMAIL`
+  and none to the visitor. A real visitor gets their confirmation only once `TEST_MODE` is `off` in Vercel and in the
+  repository's variables. That switch is the founder's.
+- **A no-show** is never guessed. Mark one with `POST /api/book {"task":"no_show","meet":"<id>"}` and the
+  `x-booking-secret` header (`BOOKING_CRON_SECRET`), or set `meets.no_show_at`; the next pass sends the follow-up.
+- **Texts are off** (`data/booking.json` `sms.enabled`). Turning them on needs a provider (`SMS_PROVIDER_URL`,
+  `SMS_PROVIDER_KEY`, `SMS_FROM`), a pass every five minutes instead of every hour (the text 15 minutes before a call),
+  the provider's row in the privacy policy, and the terms' line that the software sends no text messages changed.
+
+Still to set, by hand, before a visitor's booking is complete without anyone stepping in:
+
+1. **The call link.** `operator_state.caller.meetLink` is empty in production (Forest, Settings). Until it is set, the
+   confirmation says the link to join will be emailed before the call, and someone has to send it.
+2. **Vercel's variables.** `RESEND_API_KEY`, `FOUNDER_EMAIL` and `CHECKOUT_TOKEN_SECRET` must be there (the last signs
+   the reschedule and cancel links; without it the page and the emails say "reply to this email").
+   `BOOKING_CRON_SECRET` only matters for the no-show mark and a faster reminders pass.
+3. **The minimum.** `min_annual_revenue_usd` is 250000, a placeholder.
+
 ## The agent: Hubris on each new file or order (since 2026-12-03)
 
 `lib/agent.js` runs one client at a time: it reads the client's files, finds (attack, defense, the
