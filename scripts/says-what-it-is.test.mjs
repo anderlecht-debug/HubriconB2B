@@ -20,7 +20,7 @@ const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
 const json = (p) => JSON.parse(read(p));
 const html = (dir = "") => readdirSync(new URL(dir || ".", root)).filter((f) => f.endsWith(".html")).map((f) => (dir ? `${dir}/${f}` : f));
-const PAGES = [...html(), ...html("learn"), ...html("research")];
+const PAGES = [...html(), ...html("book"), ...html("research")];
 const SERVED = [
   ...readdirSync(new URL("assets", root)).filter((f) => /\.m?js$/.test(f)).map((f) => `assets/${f}`),
   ...readdirSync(new URL("data", root)).filter((f) => f.endsWith(".json")).map((f) => `data/${f}`),
@@ -34,7 +34,7 @@ const visible = (s) => words(s.replace(/<script[\s\S]*?<\/script>/g, " ").replac
 // ABSENCE, CLAIM and OTHERS live in scripts/lib/says-what-it-is.mjs, shared with the MCP connector's test.
 
 // What a figure can be, said on its own screen. A new kind of figure adds its source here.
-const SOURCE = /^(?:Modeled (?:from public|on published) data|Modeled estimate|Estimate|Simulated|Monte Carlo · Simulated|An invented example|Invented example|USPS's published rates · An invented parcel|Amazon's schedule|Sample Record · invented for this page|An invented example · a made-up A\/C shop's bank file)$/;
+const SOURCE = /^(?:Illustration|Modeled (?:from public|on published) data|Modeled estimate|Estimate|Simulated|Monte Carlo · Simulated|An invented example|Invented example|USPS's published rates · An invented parcel|Amazon's schedule|Sample Record · invented for this page|An invented example · a made-up A\/C shop's bank file)$/;
 
 const hits = (rx, s) => {
   const g = new RegExp(rx.source, "gi");
@@ -56,7 +56,7 @@ test("the checks catch what the founder named, and leave the terms alone", () =>
     assert.doesNotMatch(good, ABSENCE, `"${good}" is a term or a description, not an absence`);
   }
   for (const bad of ["Trusted by 40 brands", "120+ happy clients", "Our clients saved $2M", "Proven results", "Hubricon · Paid on proof."]) assert.match(bad, CLAIM, bad);
-  assert.ok(PAGES.includes("index.html") && PAGES.includes("learn/late-supplier.html") && PAGES.includes("research/fee-cliffs-2026.html") && PAGES.length >= 25, "every served page is read");
+  assert.ok(PAGES.includes("index.html") && PAGES.includes("how-it-works.html") && PAGES.includes("offer.html") && PAGES.includes("book.html") && PAGES.includes("terms.html") && PAGES.length >= 12, "every served page is read");
 });
 
 test("no page, script or data file announces an absence", () => {
@@ -81,7 +81,9 @@ test("no page, script or data file claims what no one else does (N8)", () => {
 });
 
 test("no page claims a client, a client's result, proof billing, a testimonial or a logo", () => {
-  const testimonials = json("data/testimonials.json").testimonials;
+  // proof is off until a client gives their words, with their consent and its date (data/proof.json, scripts/pages-v2.mjs homeProof)
+  const proof = json("data/proof.json");
+  assert.ok(proof.live === false || proof.items.every((i) => i.client && i.quote && /^\d{4}-\d{2}-\d{2}$/.test(i.consent_on)), "data/proof.json: live only with a client's words and the day they consented");
   for (const f of [...PAGES, ...SERVED]) {
     const s = read(f);
     const found = [...hits(CLAIM, s), ...hits(CLAIM, words(s))];
@@ -89,36 +91,13 @@ test("no page claims a client, a client's result, proof billing, a testimonial o
   }
   for (const f of PAGES) {
     const s = read(f);
-    // no client's words until a client gives them, with consent (scripts/site-blocks.mjs checkTestimonial)
-    if (!testimonials.length) assert.doesNotMatch(s, /<blockquote\b|frame-said|data-wall/, `${f}: no testimonial or results wall while none is given`);
+    if (!proof.live || !proof.items.length) assert.doesNotMatch(s, /<blockquote\b|frame-said|data-wall/, `${f}: no testimonial or results wall while none is given`);
     assert.doesNotMatch(s, /<h[1-6][^>]*>[^<]*testimonial/i, `${f}: no testimonial heading`);
     // no logo strip: Hubricon's own mark is an inline SVG, and no client's, customer's or partner's is shown
     // (the research page's trademark notice, that no third party's logos are reproduced, is a term)
     assert.doesNotMatch(visible(s), /\b(?:client|customer|partner|brand)s?'? logos?\b|\blogo (?:strip|wall|bar|row)\b/i, `${f}: no logo strip`);
     for (const [tag] of s.matchAll(/<img\b[^>]*>/g)) assert.doesNotMatch(tag, /logo|client|customer|testimonial|trusted|partner/i, `${f}: ${tag}`);
   }
-});
-
-test("the lateness page and the late-supplier course show only figures the repo's own simulation makes (N3, N4)", () => {
-  // The pooled forecast (5.7 to 4.5 days, "+20 brands 4.0 days", 60 suppliers, 16,000 orders, −21%, the
-  // 0.67 correlation) was typed in from a simulation outside the repo, and 5.7 to 4.0 is the figure
-  // docs/agents/CONTEXT.md never quotes. assets/lateness-sim.mjs has no forecast and no pooling.
-  const banned = /\b5\.7\b|\b4\.5 ?d|\b4\.0 ?d|\b4\.2 ?d|\b6\.5 ?d|21%|16,000|60 (?:simulated )?suppliers|\b0\.67\b|\bpool(?:s|ed|ing)?\b/i;
-  for (const page of ["lateness.html", "learn/late-supplier.html"]) {
-    const v = visible(read(page));
-    assert.doesNotMatch(v, banned, `${page}: ${(v.match(banned) || [""])[0]}`);
-  }
-  assert.doesNotMatch(read("lateness.html"), /Fig\. 3|Forecast error per order/, "/lateness's pooled Fig. 3 is gone");
-  const js = read("assets/lateness.js");
-  assert.doesNotMatch(js, /MISS_SEASON|MISS_POOLED|o-free/, "the calculator rests only on the simulation's own lateness");
-  assert.doesNotMatch(read("data/learn-late-supplier.json"), /pool|forecast_error|miss/i, "the course's data holds no forecast error");
-  // N4: the page says what its report does: lateness against the promise, by order and by month
-  const l = visible(read("lateness.html"));
-  for (const said of ["each supplier's real ready date against the date it promised, by order and by month",
-    "Send opens an email to Hagen with your rows in it.", "Figures on this page are Simulated"]) assert.ok(l.includes(said), said);
-  assert.doesNotMatch(l, /pooled reading|tested on 60|how well the engine would have called it|prove it with your numbers/i);
-  // N5: no claim about what nobody does, and no chips naming an absence
-  assert.doesNotMatch(l, /\bnobody\b|No tracker|No index|No insurance/);
 });
 
 test("every proof screen names its source, and says nothing else", () => {
@@ -133,9 +112,7 @@ test("every proof screen names its source, and says nothing else", () => {
     // a figure shown as an exhibit always wears its label
     for (const [fig] of s.matchAll(/<figure class="exhibit"[\s\S]*?<\/figure>/g)) assert.match(fig, /label-box/, `${f}: an exhibit without its label`);
   }
-  assert.ok(labels >= 30, `labels read: ${labels}`);
-  // the data the proof is built from says what it is too
-  assert.equal(json("data/case-study.json").label, "Modeled from public data.");
-  assert.equal(json("data/store-study.json").label, "Modeled on published data.");
-  assert.match(json("data/learn-late-supplier.json").about, /^Simulated by /);
+  assert.ok(labels >= 1, `labels read: ${labels}`);
+  // the home page's picture of the product is drawn, not captured, and says so
+  assert.match(read("index.html"), /<figcaption><span class="label label-box">Illustration<\/span><\/figcaption>/);
 });

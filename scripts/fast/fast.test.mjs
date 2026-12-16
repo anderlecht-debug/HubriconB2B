@@ -18,7 +18,7 @@ const map = {
   node: {
     "lib/a.test.mjs": { read: ["lib/a.test.mjs", "lib/a.js", "data/offer.json"], list: [] },
     "lib/b.test.mjs": { read: ["lib/b.test.mjs", "lib/b.js"], list: [] },
-    "scripts/c.test.mjs": { read: ["scripts/c.test.mjs"], list: ["learn"] },
+    "scripts/c.test.mjs": { read: ["scripts/c.test.mjs"], list: ["book"] },
   },
   engine: {
     "engine/tests/test_x.py": { read: ["engine/src/x.py", "portal.html"], list: [] },
@@ -42,7 +42,7 @@ test("a retired page runs the engine test that still reads it (CI, 2026-12-04: p
 });
 
 test("a new file in a folder a test lists runs that test", () => {
-  assert.deepEqual(pick(["learn/new-course/index.html"]), ["scripts/c.test.mjs"]);
+  assert.deepEqual(pick(["book/new-step.html"]), ["scripts/c.test.mjs"]);
 });
 
 test("a changed test runs itself, and a test the map has never seen always runs", () => {

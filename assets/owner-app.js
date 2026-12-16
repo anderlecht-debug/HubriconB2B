@@ -76,7 +76,7 @@ $("#signin-form").addEventListener("submit", async (e) => {
     if (!res.ok) throw new Error("not sent");
     said.textContent = "The link is on its way. Open it on this device. If it isn't there in a minute, look in spam for \"Hubricon\".";
   } catch {
-    said.textContent = "I couldn't send it to that address. Check it, or text Hagen.";
+    said.textContent = "I couldn't send it to that address. Check it, or write to us.";
   }
 });
 
@@ -126,7 +126,7 @@ function draw({ glide = false } = {}) {
   // one beat of movement into the room the owner chose; nothing is hidden before it plays. Coming back to the
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
-  document.title = `${view.business || "Your tree"} · Hubricon`;
+  document.title = "Hubricon.com";
   if (roomNow() === "wiring") { loadPlan(); loadAlerts(); }
 }
 

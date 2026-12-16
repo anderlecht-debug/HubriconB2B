@@ -399,7 +399,7 @@ export async function crossCheck(b) {
 export const groups = (hash) => (String(hash || "").match(/.{1,8}/g) || []).join(" ");
 const day = (iso) => {
   const t = Date.parse(iso || "");
-  return Number.isNaN(t) ? "–" : new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  return Number.isNaN(t) ? "no date" : new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 };
 const usd = (s) => (s == null ? "" : `$${Number(s).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const plural = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
@@ -526,11 +526,11 @@ function boot() {
       const d = isObject(e.document) ? e.document : {};
       const what = d.entry === "called"
         ? `Called: ${d.action_text || d.kind || "a move"}`
-        : d.entry === "measured" ? `Measured: ${GRADE[d.grade] || d.grade || "–"}${d.supersedes ? ", a correction" : ""}` : "–";
+        : d.entry === "measured" ? `Measured: ${GRADE[d.grade] || d.grade || "no label"}${d.supersedes ? ", a correction" : ""}` : "not readable";
       const dollars = d.entry === "called" ? (d.expected_usd != null ? `${usd(d.expected_usd)} expected` : "") : (d.measured_usd != null ? usd(d.measured_usd) : "");
       const when = day(d.sealed_at) + (d.sealed === "late" ? " (late)" : "");
       const seal = cell(groups(short(e.leaf) || ""), "hash");
-      return rowOf([cell(e.seq ?? "–", "num"), cell(when, "when"), cell(what), cell(dollars, "num"), seal]);
+      return rowOf([cell(e.seq ?? "?", "num"), cell(when, "when"), cell(what), cell(dollars, "num"), seal]);
     }));
 
     const agree = $("agree");

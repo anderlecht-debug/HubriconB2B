@@ -9,6 +9,41 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-12-15: the overhaul (v5)
+
+Hagen's "Hubricon.com: full public-site overhaul", with his notes on what works on two reference sites. This section is
+newer than everything below it; where they disagree, it wins. The honesty rules still override it.
+
+**The idea taken from the references, and nothing else of theirs:** how the important thing is made to pop. Their
+layouts, colours, people and capitals are not copied.
+
+- **Layered tonal stacking.** A saturated blue announcement bar on top, a near-black header under it, then a light grey
+  hero. Each band steps from darker to lighter so the eye lands on the content. Depth comes from quiet gradients:
+  near-black easing to charcoal (the header, the footer, the offer band), grey easing to lighter grey (the hero, the
+  light bands).
+- **One accent, kept for what matters.** Blue (`--btn`, `#0b5fff`) is on the button, the key word of a headline
+  (`<em class="key">`), the promise (`.pledge`), the announcement bar, a step's number and the Hubricon column of a
+  comparison. Nothing decorative gets it. As small text on grey it is `--blue-ink` (`#0a4fd6`); on dark it is
+  `--night-blue` (`#5b94ff`).
+- **The palette:** near-black (`--night #070a11`, `--ink #0a0e17`, `--charcoal #161c28`), a cool grey ramp
+  (`--paper #f3f4f6`, `--paper-2 #e7e9ee`, `--rule #dde0e6`, `--rule-2 #c5cad4`, the ink greys), white (`--paper-3`) and
+  blue. Nothing else. The warm paper, the marker yellow, the yellow numbered circles and the cream-to-black footer are
+  gone; the marker (`--mark`) is a wash of the blue. No red and no green, as before. Every pairing passes WCAG AA
+  (`scripts/site-rules.test.mjs` computes them).
+- **Type:** Inter for everything, 800 for h1 and h2 at about -0.04em (`--head-weight`), Geist Mono for small labels.
+  The display serif is retired: it did not carry weight.
+- **Emphasis:** the most important element of a section is its highest-contrast thing. The promise is never small grey
+  text under a button: it is set at 20px or more, in ink on white with a blue rule, and larger still on the offer band.
+- **The logo: the forward H.** Two stems and a bar, the right stem brought to a point, so the letter moves forward. One
+  path, one colour, readable at 16px, beside "Hubricon" in Inter 800. `node scripts/brand.mjs` writes every file from the
+  one drawing: `/assets/logo/hubricon-{light,dark,mark,mark-white,com-light,com-dark}.svg` (the wordmark outlined, so no
+  file needs the font), `/favicon.svg`, `/favicon.ico` (16, 32, 48), `/favicon-32.png`, `/apple-touch-icon.png` (180),
+  `/icon-512.png`, `/og.png`, and the app's icons. Two alternates wait in `brand/` (never served) for Hagen's pick:
+  "the fit" and "the bracket H". The Range H and its blue dot are retired.
+- **Voice on the public site:** one offer, one voice. Diagnose first, in the reader's own words; then the mechanism;
+  facts over adjectives; plain spoken sentences. "We" and "our team", never a person's name; no other company's name;
+  no dash; none of the banned words (CLAUDE.md, the amendment of 2026-12-15). The tab says `Hubricon.com`.
+
 ## Amended by the founder, 2026-12-12: the demo's marker
 
 Hagen, on the demo at hubricon.com/demo: "That truly looks like the Claude Code simple design ... use

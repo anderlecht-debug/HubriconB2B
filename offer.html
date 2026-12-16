@@ -3,62 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The offer — Hubricon</title>
-<meta name="description" content="Hubricon is your forward-deployed engineer: it reads your invoices, has your lists ready the first morning, and builds what your systems leave out. Your first $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.">
+<title>Hubricon.com</title>
+<meta name="description" content="The offer. An AI engineer that learns how your business runs and builds the tools your software never had. $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings. Cancel online.">
 <link rel="canonical" href="https://www.hubricon.com/offer">
-<meta property="og:type" content="article">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hubricon.com">
 <meta property="og:url" content="https://www.hubricon.com/offer">
-<meta property="og:title" content="The offer — Hubricon">
-<meta property="og:description" content="Hubricon is your forward-deployed engineer: it reads your invoices, has your lists ready the first morning, and builds what your systems leave out. Your first $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.">
+<meta property="og:title" content="Hubricon.com">
+<meta property="og:description" content="The offer. An AI engineer that learns how your business runs and builds the tools your software never had. $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings. Cancel online.">
 <meta property="og:image" content="https://www.hubricon.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f8f7f3">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Cg transform='translate(6.4 6.4) scale(.8)'%3E%3Cpath d='M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z' fill='%23fff'/%3E%3Ccircle cx='36' cy='32' r='7.5' fill='%235b8cff'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="twitter:title" content="Hubricon.com">
+<meta name="twitter:description" content="The offer. An AI engineer that learns how your business runs and builds the tools your software never had. $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings. Cancel online.">
+<meta name="twitter:image" content="https://www.hubricon.com/og.png">
+<!-- build:head-shell -->
+<meta name="theme-color" content="#0b5fff">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
+<!-- /build:head-shell -->
 <link rel="stylesheet" href="/assets/home.css">
-<style>
-/* /offer (2026-12-12, evening): the FDE offer, on the home page's white space (assets/home.css), with no ordering page.
-   The promise and the price, centred, the one button and what it does; what you get, four numbered lines; the
-   month-by-month price on the page's one blue band; the close, the button again and where each promise is written.
-   Layout only, every colour a token; every figure comes from data/ through scripts/build-pages.mjs. */
-#offer .label { margin-bottom: var(--s-5); }
-#offer-h { font-size: clamp(2.5rem, 1.2rem + 3.4vw, 4.25rem); max-width: 20ch; }
-#offer-h .nw { white-space: nowrap; }
-.offer-promise { margin: var(--s-6) 0 0; max-width: 38ch; font-size: clamp(var(--t-18), 1rem + 0.55vw, var(--t-24)); line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
-.offer-next { margin: var(--s-4) 0 0; max-width: 46ch; font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); }
-/* what you get: two by two on a wide screen, one column on a phone */
-@media (min-width: 860px) { .offer-gets { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 900px; row-gap: var(--s-7); } }
-/* the page's one blue band: today, each month after, and a month's two outcomes side by side */
-.fb-time { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.fb-time li { display: grid; gap: var(--s-1); padding: 18px 22px; border: 1px solid var(--on-blue-rule); border-radius: 14px; }
-.fb-time .mono { color: var(--on-blue); }
-.fb-time b { font-size: var(--t-20); line-height: 1.35; color: var(--paper-3); text-wrap: pretty; }
-.fb-time li.is-lead { background: var(--paper-3); border-color: var(--paper-3); box-shadow: var(--shadow-float); }
-.fb-time li.is-lead .mono { color: var(--ink-3); }
-.fb-time li.is-lead b { color: var(--ink); }
-@media (min-width: 961px) {
-  .fb-time { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .fb-time li:not(.is-fork) { grid-column: 1 / -1; }
-  .fb-time li.is-fork { align-content: start; }
+<!-- build:faq-jsonld -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What does it cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "$1,000 when you sign. That starts it, and it is kept. After that, a month is charged $1,000 only once the moves made in it have brought you $1,000 in sales or savings on your own numbers. The terms ."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if a month falls short?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You are not charged for it. A month is decided once its moves are checked, and by day 75 after it began at the latest. We keep working either way."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the first payment refunded?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The first $1,000 pays for the first month and is kept. Every month after it is paid only when it has brought you $1,000."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I cancel?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Online, under Your plan in your app, in two clicks. Nothing more is charged after."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I have to switch everything at once?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It starts from one file: the invoice export your books already make. Nothing else has to change on day one. You drop a tool when what we built does its job."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the engineer a person?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It is AI: software we call Hubris. Our team runs your demo and answers when you write. The building is done by Hubris."
+      }
+    }
+  ]
 }
-/* the close: where each promise is written, under the button */
-.cc-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-1); margin: var(--s-5) 0 0; font-size: var(--t-14); color: var(--ink-3); }
-.cc-links a { color: var(--ink-2); text-underline-offset: 3px; }
-</style>
+</script>
+<!-- /build:faq-jsonld -->
 </head>
 <body>
 
 <!-- build:nav -->
-<header class="nav" data-nav>
+<a class="topbar" href="/book" data-cta="bar"><span class="topbar-t">You don&#39;t pay for month two unless we&#39;ve brought you $1,000 in sales or savings.</span> <span class="topbar-go"><span class="topbar-label">Book a demo</span> <span class="arrow" aria-hidden="true">→</span></span></a>
+<header class="nav night" data-nav>
 <script>
 (function (d) {
   d.classList.add("js");
   try {
     if (!("IntersectionObserver" in window)) return;
-    // asked for less motion: sections dissolve in, nothing slides, draws or counts
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { d.classList.add("calm"); return; }
     d.classList.add("motion");
     setTimeout(function () { if (!window.__hubriconMotion) d.classList.remove("motion"); }, 3000);
@@ -66,30 +103,12 @@
 })(document.documentElement);
 </script>
   <div class="nav-in">
-    <a class="nav-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff"/></svg><span>Hubricon</span></a>
+    <a class="nav-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg><span>Hubricon</span></a>
     <nav class="nav-tabs" aria-label="Main">
-      <a class="nav-tab" href="/case-study">Proof</a>
       <a class="nav-tab" href="/how-it-works">How it works</a>
       <a class="nav-tab" href="/offer">The offer</a>
-      <div class="nav-group">
-        <a class="nav-tab" href="/learn" aria-controls="fly-education">Education<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
-        <div class="nav-fly" id="fly-education">
-          <div class="fly-in">
-            <div class="fly-col"><p class="fly-k">Education</p><a class="fly-big" href="/learn">All courses</a><a class="fly-big" href="/learn/account-rhythm">The Account Rhythm</a><a class="fly-big" href="/learn/stale-price">The Stale Price</a><a class="fly-big" href="/learn/small-drop">The Small Drop</a><a class="fly-big" href="/learn/slow-payer">The Slow Payer</a><a class="fly-big" href="/learn/forgotten-rebate">The Forgotten Rebate</a><a class="fly-big" href="/learn/cost-to-serve">Cost to Serve</a></div>
-            <div class="fly-col"><p class="fly-k">Start tonight</p><a class="fly-small" href="/learn/account-rhythm#tonight">Lesson 7: find your own slipping accounts tonight</a><a class="fly-small" href="/learn/files/hubricon-account-rhythm.xlsx">The Account Rhythm spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/stale-price#prices-tonight">Lesson 7: find your own stale prices tonight</a><a class="fly-small" href="/learn/files/hubricon-stale-price.xlsx">The Stale Price spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/small-drop#drops-tonight">Lesson 7: find your own small drops tonight</a><a class="fly-small" href="/learn/files/hubricon-small-drop.xlsx">The Small Drop spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/slow-payer#payers-tonight">Lesson 7: find your own slow payers tonight</a><a class="fly-small" href="/learn/files/hubricon-slow-payer.xlsx">The Slow Payer spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/forgotten-rebate#tiers-tonight">Lesson 7: check your own rebate tiers tonight</a><a class="fly-small" href="/learn/files/hubricon-forgotten-rebate.xlsx">The Forgotten Rebate spreadsheet (.xlsx)</a><a class="fly-small" href="/learn/cost-to-serve#book-tonight">Lesson 7: read your own book tonight</a><a class="fly-small" href="/learn/files/hubricon-cost-to-serve.xlsx">Cost to Serve spreadsheet (.xlsx)</a></div>
-          </div>
-        </div>
-      </div>
-      <div class="nav-group">
-        <a class="nav-tab" href="/offer#trust" aria-controls="fly-trust">Trust<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
-        <div class="nav-fly" id="fly-trust">
-          <div class="fly-in">
-            <div class="fly-col"><p class="fly-k">Trust</p><a class="fly-big" href="/terms#how-a-dollar-counts">How a dollar counts</a><a class="fly-big" href="/honesty">What is true today</a><a class="fly-big" href="/your-data">Your data</a></div>
-            <div class="fly-col"><p class="fly-k">In writing</p><a class="fly-small" href="/terms">The terms</a><a class="fly-small" href="/privacy">Privacy</a></div>
-            <div class="fly-col"><p class="fly-k">The proof</p><a class="fly-small" href="/case-study">The case study</a><a class="fly-small" href="/verify">Check a Record</a></div>
-          </div>
-        </div>
-      </div>
+      <a class="nav-tab" href="/how-it-works#counted">How we count</a>
+      <a class="nav-tab" href="/your-data">Your data</a>
     </nav>
     <div class="nav-end">
       <a class="nav-sign" href="/app">Sign in</a>
@@ -99,97 +118,116 @@
   </div>
   <div class="nav-sheet" id="nav-sheet">
     <div class="sheet-in">
-      <div class="sheet-group"><a class="sheet-big" href="/case-study">Proof</a><a class="sheet-big" href="/how-it-works">How it works</a><a class="sheet-big" href="/offer">The offer</a></div>
-      <div class="sheet-group"><p class="sheet-k">Education</p><a class="sheet-mid" href="/learn">All courses</a><a class="sheet-mid" href="/learn/account-rhythm">The Account Rhythm</a><a class="sheet-mid" href="/learn/stale-price">The Stale Price</a><a class="sheet-mid" href="/learn/small-drop">The Small Drop</a><a class="sheet-mid" href="/learn/slow-payer">The Slow Payer</a><a class="sheet-mid" href="/learn/forgotten-rebate">The Forgotten Rebate</a><a class="sheet-mid" href="/learn/cost-to-serve">Cost to Serve</a></div>
-      <div class="sheet-group"><p class="sheet-k">Trust</p><a class="sheet-mid" href="/terms#how-a-dollar-counts">How a dollar counts</a><a class="sheet-mid" href="/honesty">What is true today</a><a class="sheet-mid" href="/your-data">Your data</a><a class="sheet-mid" href="/terms">The terms</a><a class="sheet-mid" href="/verify">Check a Record</a></div>
-      <div class="sheet-group"><p class="sheet-k">Clients</p><a class="sheet-mid" href="/app">Sign in</a></div>
+      <div class="sheet-group"><a class="sheet-big" href="/how-it-works">How it works</a><a class="sheet-big" href="/offer">The offer</a><a class="sheet-big" href="/how-it-works#counted">How we count</a><a class="sheet-big" href="/your-data">Your data</a></div>
+      <div class="sheet-group"><a class="btn btn-lg" href="/book" data-cta="sheet">Book a demo <span class="arrow" aria-hidden="true">→</span></a><a class="sheet-mid" href="/app">Sign in</a></div>
     </div>
   </div>
-  <div class="nav-scrim" aria-hidden="true"></div>
 </header>
 <!-- /build:nav -->
 
 <main>
 
-<!-- The offer: the promise and the price, centred, the one button and what it does -->
-<section class="home-hero" id="offer" aria-labelledby="offer-h" data-dock-after>
+<section class="hero" id="top" aria-labelledby="offer-h">
 <!-- build:offer-hero -->
-<div class="wrap home-head">
-  <span class="label">The offer</span>
-  <h1 id="offer-h">Hubricon is your <span class="nw">forward-deployed</span> engineer. <span class="then">$1,000 a month.</span></h1>
-  <p class="offer-promise">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.</p>
-  <div class="cta home-cta"><a class="btn btn-lg" href="/book" data-cta="offer">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
-  <p class="offer-next">Next: a 20-minute Google Meet with Hagen.</p>
+<div class="wrap hero-solo">
+  <p class="eyebrow mono">The offer</p>
+  <h1 id="offer-h">One offer. An engineer for <em class="key">your business</em>.</h1>
+  <p class="lede">An AI engineer that learns how you run and builds the tools your software never had. You pay to start. After that, you pay only when it pays.</p>
+  <p class="pledge"><b>$1,000 starts it.</b> After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.</p>
+  <div class="cta"><a class="btn btn-lg" href="/book" data-cta="offer">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
 </div><!-- /build:offer-hero -->
 </section>
 
-<!-- What you get, in four lines -->
+<section class="band band-white" id="included" aria-labelledby="included-h">
+  <div class="wrap">
 <!-- build:offer-gets -->
-<section class="vsec home-fde" id="included" aria-labelledby="included-h">
+    <h2 id="included-h">What you get.</h2>
+    <ul class="stack stack-light">
+      <li><b>Your own AI engineer</b><span>Deployed in your business from day one. It learns how you run from your own invoices.</span></li>
+      <li><b>Your first tools, the first morning</b><span>The lists you asked for at the demo, worked out on your numbers with today&#39;s names.</span></li>
+      <li><b>New builds whenever you ask</b><span>Say what you need in your own words. It&#39;s in the price.</span></li>
+      <li><b>Nothing sent without you</b><span>Every note in your name shows on your screen first. You have a day to stop it, or it waits for your yes.</span></li>
+      <li><b>A Record of every dollar</b><span>Each move is written down before it goes out, then checked on your own numbers over the 30 days after.</span></li>
+      <li><b>Cancel online</b><span>Two clicks. Nothing more is charged after.</span></li>
+    </ul><!-- /build:offer-gets -->
+  </div>
+</section>
+
+<section class="band band-light" id="months" aria-labelledby="months-h">
   <div class="wrap">
-    <div class="vhead">
-      <h2 id="included-h">What you get.</h2>
-    </div>
-    <ol class="hf-steps offer-gets">
-      <li><span class="hf-n" aria-hidden="true">1</span><p><b>It reads your invoices.</b> The export your accounting software makes.</p></li>
-      <li><span class="hf-n" aria-hidden="true">2</span><p><b>Your lists, ready the first morning.</b> From what you tell Hagen. Keep them with a tap.</p></li>
-      <li><span class="hf-n" aria-hidden="true">3</span><p><b>It builds what your systems leave out.</b> Ask your AI, if you use one. Built from shared parts, on your invoices.</p></li>
-      <li><span class="hf-n" aria-hidden="true">4</span><p><b>It shows you first.</b> What it builds sends nothing. A note in your name waits on Today, and you can stop it.</p></li>
+<!-- build:offer-months -->
+    <h2 id="months-h">What you pay, month by month.</h2>
+    <ol class="months">
+      <li><span class="mono">Today</span><b>You pay $1,000. It starts everything, and it is kept.</b></li>
+      <li><span class="mono">Every 30 days after</span><b>Your engineer builds and makes its moves. Each one is checked on your own numbers.</b></li>
+      <li class="is-fork"><span class="mono">A month reaches $1,000</span><b>You pay $1,000 for that month, once.</b></li>
+      <li class="is-fork"><span class="mono">A month falls short</span><b>You pay nothing for it. Not then, not later.</b></li>
     </ol>
+    <p class="offer-fine"><a href="/how-it-works#counted">How the $1,000 is counted <span class="arrow" aria-hidden="true">→</span></a></p><!-- /build:offer-months -->
   </div>
-</section><!-- /build:offer-gets -->
+</section>
 
-<!-- After today: the page's one blue band -->
-<!-- build:offer-back -->
-<section class="fullbleed" id="back">
-  <svg class="waves" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M-200 26.4 C-16 -9.4, 76 -9.4, 260 -19.3 C444 19.1, 536 19.1, 720 -60.5 C904 -95.1, 996 -95.1, 1180 -108.2 C1364 -83.1, 1456 -83.1, 1640 -151.1" stroke-width="25" stroke-opacity="0.7"/><path d="M-200 94.9 C-16 54, 76 54, 260 43 C444 89.1, 536 89.1, 720 6.5 C904 -37.8, 996 -37.8, 1180 -53.4 C1364 2.4, 1456 2.4, 1640 -89.4" stroke-width="42.5" stroke-opacity="0.9"/><path d="M-200 199.7 C-16 157.5, 76 157.5, 260 149.5 C444 181.1, 536 181.1, 720 104.8 C904 63.6, 996 63.6, 1180 63.2 C1364 98.7, 1456 98.7, 1640 12.7" stroke-width="21.9" stroke-opacity="0.9"/><path d="M-200 257.4 C-16 230.1, 76 230.1, 260 216.5 C444 230.2, 536 230.2, 720 165.9 C904 140.7, 996 140.7, 1180 120.8 C1364 151.5, 1456 151.5, 1640 69.2" stroke-width="24.8" stroke-opacity="0.7"/><path d="M-200 325.8 C-16 280.2, 76 280.2, 260 288.8 C444 312.4, 536 312.4, 720 232.3 C904 195.7, 996 195.7, 1180 178.9 C1364 234.8, 1456 234.8, 1640 141.1" stroke-width="20" stroke-opacity="0.6"/><path d="M-200 397.2 C-16 361.6, 76 361.6, 260 341.2 C444 408, 536 408, 720 303.4 C904 246.7, 996 246.7, 1180 250.2 C1364 291.5, 1456 291.5, 1640 214.5" stroke-width="27" stroke-opacity="0.8"/><path d="M-200 490.5 C-16 446.8, 76 446.8, 260 453.2 C444 490.3, 536 490.3, 720 407.6 C904 366.9, 996 366.9, 1180 361.6 C1364 392.1, 1456 392.1, 1640 302.8" stroke-width="27.2" stroke-opacity="0.9"/><path d="M-200 592.6 C-16 558, 76 558, 260 547.3 C444 571, 536 571, 720 495.4 C904 468.8, 996 468.8, 1180 460.7 C1364 477.5, 1456 477.5, 1640 415" stroke-width="34.4" stroke-opacity="0.9"/><path d="M-200 646.7 C-16 613.9, 76 613.9, 260 609 C444 634.8, 536 634.8, 720 558 C904 522.8, 996 522.8, 1180 508.3 C1364 558.3, 1456 558.3, 1640 465.2" stroke-width="29.9" stroke-opacity="0.8"/><path d="M-200 706.5 C-16 678.8, 76 678.8, 260 654.1 C444 690.5, 536 690.5, 720 619.2 C904 577.3, 996 577.3, 1180 570 C1364 600.4, 1456 600.4, 1640 525.7" stroke-width="18" stroke-opacity="0.9"/></g></svg>
-  <div class="wrap fb-grid">
-    <div class="fb-head" data-v-play>
-      <h2>After today, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.</h2>
-    </div>
-    <ol class="fb-time">
-      <li data-v-play><span class="mono">Today</span><b>You pay $1,000 and send your invoices.</b></li>
-      <li data-v-play><span class="mono">Each month after</span><b>Notes and new prices go out, checked on your invoices.</b></li>
-      <li class="is-fork" data-v-play><span class="mono">Reached $1,000</span><b>$1,000 for that month.</b></li>
-      <li class="is-fork is-lead" data-v-play><span class="mono">Short of $1,000</span><b>You don&#39;t pay for it.</b></li>
-    </ol>
+<section class="band band-white" id="never" aria-labelledby="never-h">
+  <div class="wrap">
+<!-- build:offer-never -->
+    <h2 id="never-h">What it never does.</h2>
+    <ul class="never">
+      <li><b>Change your books.</b><span>It has no sign-in to your bank or your accounting. It reads the files you send.</span></li>
+      <li><b>Send in your name without showing you.</b><span>Every note waits on your screen. Outside the rules you set, it waits for your yes. Inside them, you have a day to stop it.</span></li>
+      <li><b>Charge for a month that fell short.</b><span>A month that has not brought you the amount is not charged, then or later.</span></li>
+    </ul><!-- /build:offer-never -->
   </div>
-</section><!-- /build:offer-back -->
+</section>
 
-<!-- The close: the one button again, and where each promise is written -->
+<section class="band band-light" id="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-wrap">
+    <h2 id="faq-h">Straight answers.</h2>
+    <!-- build:offer-faq -->
+      <details class="fold" data-q="cost" open><summary>What does it cost?</summary>
+        <div class="fold-body"><p>$1,000 when you sign. That starts it, and it is kept. After that, a month is charged $1,000 only once the moves made in it have brought you $1,000 in sales or savings on your own numbers. <a href="/terms">The terms</a>.</p></div></details>
+      <details class="fold" data-q="short"><summary>What if a month falls short?</summary>
+        <div class="fold-body"><p>You are not charged for it. A month is decided once its moves are checked, and by day 75 after it began at the latest. We keep working either way.</p></div></details>
+      <details class="fold" data-q="refund"><summary>Is the first payment refunded?</summary>
+        <div class="fold-body"><p>No. The first $1,000 pays for the first month and is kept. Every month after it is paid only when it has brought you $1,000.</p></div></details>
+      <details class="fold" data-q="cancel"><summary>How do I cancel?</summary>
+        <div class="fold-body"><p>Online, under Your plan in your app, in two clicks. Nothing more is charged after.</p></div></details>
+      <details class="fold" data-q="switch"><summary>Do I have to switch everything at once?</summary>
+        <div class="fold-body"><p>No. It starts from one file: the invoice export your books already make. Nothing else has to change on day one. You drop a tool when what we built does its job.</p></div></details>
+      <details class="fold" data-q="ai"><summary>Is the engineer a person?</summary>
+        <div class="fold-body"><p>No. It is AI: software we call Hubris. Our team runs your demo and answers when you write. The building is done by Hubris.</p></div></details>
+    <!-- /build:offer-faq -->
+  </div>
+</section>
+
+<section class="band band-white close-band" id="close" aria-labelledby="close-h">
+  <div class="wrap">
 <!-- build:offer-close -->
-<section class="vsec home-close" id="close" aria-labelledby="close-h" data-dock-hide>
-  <div class="wrap">
-    <h2 id="close-h" class="hc-free">See what we&#39;d build around you.</h2>
-    <div class="cta home-cta"><a class="btn btn-lg" href="/book" data-cta="offer-close">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
-    <p class="cc-links"><a href="/terms#card-plan">The terms</a><span aria-hidden="true"> · </span><a href="/your-data">Your data</a><span aria-hidden="true"> · </span><a href="/verify">Check our work</a></p>
+    <h2 id="close-h">See what we would build <em class="key">for you</em>.</h2>
+    <p class="lede">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings. Cancel online.</p>
+    <div class="cta"><a class="btn btn-lg" href="/book" data-cta="offer-close">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div><!-- /build:offer-close -->
   </div>
-</section><!-- /build:offer-close -->
+</section>
 
 </main>
-
-<!-- build:home-dock --><a class="dock" href="/book" data-dock data-cta="dock" hidden><svg class="glyph" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor" stroke="none"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff" stroke="none"/></svg><span>Book a demo</span> <span class="arrow" aria-hidden="true">→</span></a><!-- /build:home-dock -->
 
 <!-- build:foot -->
 <footer class="site-foot night">
   <div class="foot-wrap">
     <div class="foot-brand">
-      <a class="foot-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12h5a2 2 0 0 1 2 2v15.5h24V14a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v36a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V34.5H20V50a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="currentColor"/><circle class="mark-dot" cx="36" cy="32" r="7.5" fill="#0b5fff"/></svg><span>Hubricon</span></a>
-      <p class="foot-motto">Write the number down first.</p>
+      <a class="foot-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg><span>Hubricon</span></a>
+      <p class="foot-motto">Software built around your business, not the other way around.</p>
     </div>
     <div class="foot-cols">
-      <div class="foot-col"><p class="foot-k">The work</p><a href="/case-study">Proof</a><a href="/how-it-works">How it works</a><a href="/offer">The offer</a><a href="/manifesto">The manifesto</a></div>
-      <div class="foot-col"><p class="foot-k">Education</p><a href="/learn">All courses</a><a href="/learn/account-rhythm">The Account Rhythm</a><a href="/learn/stale-price">The Stale Price</a><a href="/learn/small-drop">The Small Drop</a><a href="/learn/slow-payer">The Slow Payer</a><a href="/learn/forgotten-rebate">The Forgotten Rebate</a><a href="/learn/cost-to-serve">Cost to Serve</a></div>
-      <div class="foot-col"><p class="foot-k">Trust</p><a href="/terms#how-a-dollar-counts">How a dollar counts</a><a href="/honesty">What is true today</a><a href="/your-data">Your data</a><a href="/verify">Check a Record</a></div>
+      <div class="foot-col"><p class="foot-k">Hubricon</p><a href="/how-it-works">How it works</a><a href="/offer">The offer</a><a href="/book">Book a demo</a></div>
+      <div class="foot-col"><p class="foot-k">The $1,000</p><a href="/how-it-works#counted">How the $1,000 is counted</a><a href="/verify">Check your Record</a><a href="/your-data">Your data</a></div>
       <div class="foot-col"><p class="foot-k">Legal</p><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/app">Sign in</a></div>
     </div>
-    <p class="foot-legal">Case studies are modeled from public data; the Record on How it works is an invented example. © 2026 Hubricon</p>
+    <p class="foot-legal">© 2026 Hubricon. The screens on this site are illustrations of the product.</p>
   </div>
 </footer>
 <!-- /build:foot -->
 
 <script type="module" src="/assets/site.js"></script>
-<script defer src="/assets/visuals.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hubricon.com</title>
+<meta name="description" content="Your call with our team is booked. Add it to your calendar, and see what to have ready for the 20 minutes.">
+<link rel="canonical" href="https://www.hubricon.com/book/confirmed">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hubricon.com">
+<meta property="og:url" content="https://www.hubricon.com/book/confirmed">
+<meta property="og:title" content="Hubricon.com">
+<meta property="og:description" content="Your call with our team is booked. Add it to your calendar, and see what to have ready for the 20 minutes.">
+<meta property="og:image" content="https://www.hubricon.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hubricon.com">
+<meta name="twitter:description" content="Your call with our team is booked. Add it to your calendar, and see what to have ready for the 20 minutes.">
+<meta name="twitter:image" content="https://www.hubricon.com/og.png">
+<!-- build:head-shell -->
+<meta name="theme-color" content="#0b5fff">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/hubricon.css">
+<!-- /build:head-shell -->
+<link rel="stylesheet" href="/assets/book.css">
+</head>
+<body class="bk-page" data-bk="confirmed">
+
+<!-- build:nav-funnel -->
+<div class="topbar"><span class="topbar-t">You don&#39;t pay for month two unless we&#39;ve brought you $1,000 in sales or savings.</span></div>
+<header class="nav nav-funnel night" data-nav>
+<script>
+(function (d) {
+  d.classList.add("js");
+  try {
+    if (!("IntersectionObserver" in window)) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { d.classList.add("calm"); return; }
+    d.classList.add("motion");
+    setTimeout(function () { if (!window.__hubriconMotion) d.classList.remove("motion"); }, 3000);
+  } catch (e) {}
+})(document.documentElement);
+</script>
+  <div class="nav-in">
+    <a class="nav-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg><span>Hubricon</span></a>
+    <div class="nav-end"><a class="nav-sign" href="/how-it-works">How it works</a></div>
+  </div>
+</header>
+<!-- /build:nav-funnel -->
+
+<main class="bk">
+  <div class="wrap bk-narrow">
+
+    <!-- Step 3: confirmed. The time and the links are filled from the booking itself (assets/book.js). -->
+    <div id="bk-done" hidden>
+      <div class="bk-progress">
+        <p class="bk-step-k mono" id="bk-step-k"><b>Step 3 of 3</b> <span>Confirmed</span></p>
+        <div class="bk-bar is-full" role="progressbar" aria-labelledby="bk-step-k" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span></span></div>
+      </div>
+
+      <header class="bk-hero">
+        <h1 id="bk-done-h">You&#39;re <em class="key">booked</em>.</h1>
+        <p class="bk-when" id="bk-when"></p>
+        <p class="bk-lede">A 20-minute video call with our team. Nothing is charged for it.<span id="bk-join" hidden> When it is time, <a id="bk-join-a" href="/book" rel="noopener">join the video call here</a>.</span></p>
+      </header>
+
+      <section class="bk-card" aria-labelledby="bk-cal-h">
+        <h2 class="bk-fit" id="bk-cal-h">Add it to your calendar</h2>
+        <div class="bk-cal-btns">
+          <a class="bk-btn2" id="bk-cal-google" href="/book" target="_blank" rel="noopener">Google Calendar</a>
+          <a class="bk-btn2" id="bk-cal-outlook" href="/book" target="_blank" rel="noopener">Outlook</a>
+          <a class="bk-btn2" id="bk-cal-ics" href="/book" download="hubricon-call.ics">Apple or other (.ics)</a>
+        </div>
+        <p class="bk-manage" id="bk-manage">
+          <a class="bk-link" id="bk-move" href="/book">Reschedule</a>
+          <button class="bk-link" type="button" id="bk-cancel" aria-expanded="false" aria-controls="bk-cancel-ask">Cancel this call</button>
+        </p>
+        <p class="bk-hint" id="bk-manage-mail" hidden>To move or cancel your call, write to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p>
+        <div class="bk-cancel-ask" id="bk-cancel-ask" hidden>
+          <p id="bk-cancel-q">Cancel your call?</p>
+          <div class="bk-cal-btns">
+            <button class="bk-btn2" type="button" id="bk-cancel-yes">Yes, cancel my call</button>
+            <button class="bk-link" type="button" id="bk-cancel-no">Keep my call</button>
+          </div>
+          <p class="bk-error" id="bk-cancel-error" role="alert" aria-live="assertive"></p>
+        </div>
+      </section>
+
+      <section class="bk-card" aria-labelledby="bk-prep-h">
+        <h2 class="bk-fit" id="bk-prep-h">Before your call</h2>
+        <ol class="bk-check">
+          <li><span><b>Be on time.</b> The call is 20 minutes.</span></li>
+          <li id="bk-check-video" hidden><span><b>Watch the short video below.</b> It shows what happens on the call.</span></li>
+          <li><span><b>Have your numbers ready:</b> the software you pay for, what it costs a month, and the jobs your team still does by hand.</span></li>
+          <li id="bk-check-file" hidden><span><b>Optional:</b> <a id="bk-file-link" href="/book">add your invoice export</a>, so the call runs on your real numbers.</span></li>
+          <li><span><b>Watch for an email</b><span id="bk-check-text" hidden> and a text</span> confirming your time<span id="bk-check-to"></span>.</span></li>
+        </ol>
+        <!-- the short video named in the checklist: drawn only when data/booking.json names one -->
+        <div class="bk-video" id="bk-video" hidden></div>
+      </section>
+
+      <section class="bk-doubts" aria-labelledby="bk-doubts-h">
+        <h2 class="bk-fit" id="bk-doubts-h">Short answers</h2>
+        <div class="bk-doubt">
+          <h3>What if it doesn&#39;t work for my business?</h3>
+          <p>Your first <span data-fill="offer_fee">$1,000</span> starts it, and is kept. After that, a month that has not brought you <span data-fill="proven">$1,000</span> in sales or savings is not charged. Cancel online at any time.</p>
+        </div>
+        <div class="bk-doubt">
+          <h3>Is my data safe?</h3>
+          <p>We never sign in to your bank or your accounting software. Hubricon reads only the files you send it. <a href="/your-data">What we keep, and what we never do with it</a></p>
+        </div>
+        <div class="bk-doubt">
+          <h3>Do I have to switch everything at once?</h3>
+          <p>No. It starts from one file, the invoice export your books already make. Nothing else changes on day one.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- the call cancelled from this page -->
+    <div id="bk-cancelled" hidden>
+      <header class="bk-hero">
+        <h1 tabindex="-1" id="bk-cancelled-h">Your call is <em class="key">cancelled</em>.</h1>
+        <p class="bk-lede">Nothing was charged, and nothing more will be sent about it. Changed your mind? You can book a new time whenever you like.</p>
+      </header>
+      <p class="bk-actions bk-actions-start"><a class="btn btn-lg" href="/book">Book a new time <span class="arrow" aria-hidden="true">→</span></a></p>
+    </div>
+
+    <!-- opened with no booking to show: a link that no longer works, or this page on its own -->
+    <div id="bk-none" hidden>
+      <header class="bk-hero">
+        <h1>We couldn&#39;t find <em class="key">your booking</em>.</h1>
+        <p class="bk-lede">The link may be an old one. Your confirmation email has the newest link to your booking. To book a call, start here.</p>
+      </header>
+      <p class="bk-actions bk-actions-start"><a class="btn btn-lg" href="/book">Book a call <span class="arrow" aria-hidden="true">→</span></a></p>
+    </div>
+
+    <noscript><p class="bk-lede">This page shows your booking with JavaScript. Your confirmation email has your time and your link to join.</p></noscript>
+  </div>
+</main>
+
+<!-- build:foot -->
+<footer class="site-foot night">
+  <div class="foot-wrap">
+    <div class="foot-brand">
+      <a class="foot-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg><span>Hubricon</span></a>
+      <p class="foot-motto">Software built around your business, not the other way around.</p>
+    </div>
+    <div class="foot-cols">
+      <div class="foot-col"><p class="foot-k">Hubricon</p><a href="/how-it-works">How it works</a><a href="/offer">The offer</a><a href="/book">Book a demo</a></div>
+      <div class="foot-col"><p class="foot-k">The $1,000</p><a href="/how-it-works#counted">How the $1,000 is counted</a><a href="/verify">Check your Record</a><a href="/your-data">Your data</a></div>
+      <div class="foot-col"><p class="foot-k">Legal</p><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/app">Sign in</a></div>
+    </div>
+    <p class="foot-legal">© 2026 Hubricon. The screens on this site are illustrations of the product.</p>
+  </div>
+</footer>
+<!-- /build:foot -->
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script type="module" src="/assets/book.js"></script>
+</body>
+</html>

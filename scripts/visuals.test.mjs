@@ -11,7 +11,6 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import * as V from "./visuals.mjs";
 import { build, PAGES } from "./build-pages.mjs";
-import { labBlocks, LAB } from "./visuals-lab.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -184,8 +183,9 @@ test("in the stylesheet, only a state the script sets can move or hide a piece",
 
 test("nothing in /assets/hubricon.css adds a colour outside its tokens", () => {
   // the palette BRAND.md names, day and night: nothing else may appear
-  const BRAND = ["#f8f7f3", "#f0eee8", "#ffffff", "#0a0e17", "#3b4250", "#636b7a", "#9aa1ae", "#e6e3db", "#d3cfc4", "#0b5fff",
-    "#f6d55c", // --mark, the demo's marker yellow (BRAND.md, 2026-12-12): pointing, never money
+  const BRAND = ["#f3f4f6", "#e7e9ee", "#ffffff", "#0a0e17", "#3b4250", "#596070", "#9aa1ae", "#dde0e6", "#c5cad4", "#0b5fff",
+    "#0a4fd6", // --blue-ink and --btn-hover: the accent as small text on grey, and the button under the pointer (v4, 2026-12-15)
+    "#161c28", // --charcoal: where near-black eases to inside a dark band
     "#070a11", "#0d121c", "#f3f5f9", "#a8b0bf", "#7c8596", "#4f5768", "#1d2431", "#5b94ff", "#2c3443"];
   const rgb = (lit) => {
     let m = lit.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
@@ -240,7 +240,7 @@ test("no red and no green anywhere: not in the stylesheet, and not in any file t
   assert.equal(redOrGreen("rgb(46 160 67)"), "green");
   assert.equal(redOrGreen("hsl(0 70% 45%)"), "red");
   assert.equal(redOrGreen("hsl(40 96% 33%)"), null, "an amber is neither");
-  for (const ok of ["#0b5fff", "#5b94ff", "#0a0e17", "#9aa1ae", "#f8f7f3", "#d3cfc4", "rgb(11 95 255 / 0.07)"]) assert.equal(redOrGreen(ok), null, ok);
+  for (const ok of ["#0b5fff", "#5b94ff", "#0a0e17", "#9aa1ae", "#f3f4f6", "#d3cfc4", "rgb(11 95 255 / 0.07)"]) assert.equal(redOrGreen(ok), null, ok);
   const files = execSync("git ls-files", { cwd: fileURLToPath(root), encoding: "utf8" }).split("\n")
     .filter((f) => /\.(html|css|js|mjs|svg)$/.test(f) && !NOT_SERVED.test(f) && !/\.test\.mjs$/.test(f));
   assert.ok(files.includes("index.html") && files.includes("assets/hubricon.css") && files.length > 100, `files read: ${files.length}`);
@@ -274,30 +274,12 @@ test("a landed mark is blue, a missed mark is ink, and the card-saved tick is in
   }
   // the engraving lines (docs/build/SPEC.md 9.2), beside the hairline
   assert.match(css, /--line-fine: 0\.5px;\s*--line-branch: 1px;\s*--line-trunk: 1\.5px;/);
-  // the three faces, and only through their tokens: Newsreader, Inter, Geist Mono
+  // two faces since v4 (2026-12-15), and only through their tokens: Inter, heavy for headlines, and Geist Mono
   assert.match(css, /--font: "Inter",/);
-  assert.match(css, /--font-display: "Newsreader",/);
+  assert.match(css, /--font-display: "Inter",/);
+  assert.match(css, /--head-weight: 800;/);
   assert.match(css, /--font-mono: "Geist Mono",/);
   const families = [...s.matchAll(/font-family:\s*([^;}]+)/g)].map((m) => m[1].trim());
   assert.ok(families.length > 20 && families.every((f) => /^(var\(--font(-display|-mono)?\)|inherit)$/.test(f)), `a face outside the tokens: ${families.filter((f) => !/^(var\(--font(-display|-mono)?\)|inherit)$/.test(f))}`);
 });
 
-test("the lab shows every piece, is current, and is never deployed or indexed", () => {
-  const html = read(LAB);
-  assert.equal(build(html, labBlocks(), { name: LAB }), html, "lab/visuals.html is out of date: run node scripts/visuals-lab.mjs");
-  assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
-  assert.match(read(".vercelignore"), /^\/lab$/m, "lab/ is never deployed");
-  assert.ok(!PAGES.some((p) => p.file.startsWith("lab/")), "the lab is not in the sitemap's pages");
-  assert.equal(count(html, /<script defer src="\/assets\/visuals\.js"><\/script>/g), 1, "the runtime, loaded once");
-  assert.match(html, /<link rel="stylesheet" href="\/assets\/hubricon\.css">/);
-  const style = (html.match(/<style>([\s\S]*?)<\/style>/) || [, ""])[1];
-  assert.doesNotMatch(style.replace(/\/\*[\s\S]*?\*\//g, ""), /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i, "the lab keeps layout only; colours are the tokens'");
-  for (const piece of ["reel", "rotor", "prompt-card", "chips", "meters", "gauge", "brackets", "iso", "giants", "fullbleed", "blueprint", "titleblock", "worklist", "dashboard", "segmented", "terminal", "counters", "closecard", "dock", "eyebrow-rule", "chip-ink", "btn-split", "callout", "stepper", "gtile", "flag", "waves", "spark"]) {
-    assert.match(html, new RegExp(`class="${piece}[" ]|class="[^"]* ${piece}[" ]`), `the lab shows .${piece}`);
-  }
-  // every label in the lab says what its figure is (scripts/says-what-it-is.test.mjs's kinds)
-  const labels = [...html.matchAll(/<span class="label label-box">([^<]*)<\/span>/g)].map((m) => m[1]);
-  assert.ok(labels.length >= 6, `labels: ${labels.length}`);
-  for (const l of labels) assert.match(l, /^(Modeled from public data|Simulated|An invented example)$/, l);
-  assert.doesNotMatch(html, /not a client|not a result|no clients/i, "it says what each thing is, never what it isn't");
-});

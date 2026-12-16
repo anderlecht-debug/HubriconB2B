@@ -134,6 +134,50 @@ again within 185 days, 48% within 30; the data caps a reminder near 13.6% of a y
 assumes). So a reminder to a late account is called with no dollar range (`lib/rules.js NO_RANGE`, on its call, Today and
 the readings) and counts at most its usual 30 days, through the cohort only. Nothing says who is "likely to stop".
 
+## Amended by the founder, 2026-12-15
+
+Hagen handed over "Hubricon.com: full public-site overhaul" with a PDF of notes, and said: "You have the keys ... make
+the calls yourself." It replaces the home-page standard and the colour rules below and in the amendments above. What it
+set, each held by `scripts/site-rules.test.mjs`, `scripts/build-pages.test.mjs` and `scripts/site-blocks.test.mjs`:
+
+- **One offer, and nothing else on the site.** Every business has its own problems and every software company sells it
+  the same template; Hubricon deploys an AI forward-deployed engineer that learns how the business runs and builds
+  around it (Hubris is the engine); the outcome is time and money back. The engineer is AI and the site says so: nothing
+  implies a person moves into anyone's office. The terms are unchanged (`data/offer.json`, the amendments of 2026-12-12
+  and 2026-12-13). Hubricon is no add-on: no line tells a visitor to keep their current software.
+- **Hard rules on every public page.** The tab title is exactly `Hubricon.com` (the pitch lives in the description
+  tags). No em dash or en dash. No other company is named (the privacy policy's table of processors is the one place
+  that must). No person is named: no founder, no city, "we" and "our team", demos are "with our team". The one
+  exception is the mailbox: the same day, of the role address the overhaul first used, Hagen said "just use
+  hagen.simmons@hubricon.com as the main sender". So that address is the sender of the booking emails (its name is
+  always "Hubricon"), their reply address and the contact printed on the site; his name appears nowhere else. No invented
+  proof: `data/proof.json` keeps the home page's proof section off until a client's own words exist with the day they
+  consented. Banned words: revolutionary, seamless, best-in-class, cutting-edge, game-changing, next-generation,
+  innovative, world-class, powerful, robust, leverage, unlock, empower, streamline.
+- **The look (BRAND.md, v4).** Layered tonal stacking, dark to light: a blue announcement bar, a near-black header
+  easing to charcoal, then the grey page. The palette is near-black, a cool grey ramp, white and blue; no beige, cream or
+  yellow, no serif. Blue is the one accent, kept for the button, the key word of a headline and the promise. Headlines
+  are Inter 800. The promise is set large wherever it appears (`.pledge`). The logo is the forward H
+  (`scripts/brand.mjs` writes every file; two alternates wait in `brand/` for Hagen's pick).
+- **The home page** is his section 4: the bar (the promise, into the demo), the header (logo, the tabs, Sign in, Book a
+  demo), a split hero (the outcome with its key word in blue, the mechanism in one line, the one button, the promise
+  under it; on the right an illustration of the engineer asking and the tool it builds, labelled "Illustration"), the
+  diagnosis (the reader's own words, then template software against Hubricon), how it works (three steps, FDE explained
+  once), the offer on the dark band (the stack, the promise, why a template company can't offer it, the button), proof
+  only when it exists, the close, the footer.
+- **What was deleted** (`docs/build/SITE_INVENTORY.md`): the case study, `/honesty`, the manifesto, the course library,
+  `/lateness`, `/money`, `/call`, the reading example, the lab, and everything built only for them. Every deleted URL
+  redirects with a 301. `/verify` stays as "Check your Record" because the app sends clients there to check the Record a
+  charge rests on. `/start` stays only as a booked call's own link (`/start?meet=<token>`).
+- **Booking** is a three-step funnel at `/book` (apply, one question a screen; book, inline, in the visitor's time
+  zone; confirmed at `/book/confirmed`), on the repo's own booking system. A business under
+  `data/booking.json`'s `min_annual_revenue_usd` never sees the calendar and lands on `/book/not-a-fit`. `/demo` is still
+  the deck shared on a call.
+- **Legal pages** (`/terms`, `/privacy`) are plain-English drafts for a lawyer's review.
+
+What does not change: the honesty rules, client data out of git, one client's data never advising another without the
+consent the terms name, and nothing sent, spent, merged to `main` or changed in production without Hagen's yes.
+
 ## Non-negotiables
 
 - **Nothing untrue on a client surface.** No result, testimonial, client count, logo or
@@ -153,43 +197,12 @@ the readings) and counts at most its usual 30 days, through the cohort only. Not
 - **The moat test.** Every commit body carries `Moat: tech`, `network`, `scale`,
   `brand`, or `none (why)`.
 - **One client's data never advises another** without the consent the terms name (§10).
-- **The home page is the master build plan's section 14.1** (since 2026-12-04, task 10c): the
-  pitch in full as the headline ("We build the system that takes your orders and keeps your
-  accounts.", in plain ink since 2026-12-07: Hagen, "become the FDE instead of the CFO", section 0.7),
-  the promise under it ("Your first $1,000 starts it. After that, you only pay in a month we've brought
-  you $1,000 in sales or savings.", since 2026-12-13, its amounts and days `data/offer.json`'s `proven_to_charge_usd`,
-  `month_days` and `monthly_fee_usd`), one main button "See my numbers
-  →" to `/start` and a quieter "Book a Meet" to `/book` (Hubricon's own booking page, never a
-  third-party calendar), "Your business isn't a template." (Hubricon as the forward-deployed engineer,
-  template software set against it and "creative freedom" in so many words, in the demo's own words from
-  `lib/demo_page.js`, since 2026-12-12), "Your morning, once it's built." (Hubris as an engineer deployed inside
-  the business, and the morning it leaves, on Henderson's sample), "Our math, in plain sight." (one move
-  on Henderson's sample from its sealed range to the month it counts toward, and the three ways a move is
-  counted, since 2026-12-12), "The Same-Day Build, for distributors" (the grand slam offer: every problem
-  beside the piece built to end it, the sample's worth on the rows that have one, before you pay, how fast, your
-  part and whose risk in the term's own words, and the sample's worth against the price, since 2026-12-12),
-  "After you say yes." (three steps,
-  the button and the price line, since 2026-12-08), a live sample tree of Henderson
-  Supply labelled "An invented example"
-  with four stops (the whole tree, a slipping branch, a stitched-back one, a grey root), and the
-  close on the one blue band with the headline, the main button and the price line. No proof that
-  does not exist, no unexplained "sealed", "graded", "Record" or "called" above the fold, no form.
-  The tests hold all of it.
-- **Colour.** Blue is money and the leak. No red and no green anywhere (the master build plan's
-  section 9.2, 2026-12-02, replacing the green and red marks of 2026-11-30): a landed call's ✓
-  is blue, a missed call's ✗ is ink, the card-saved tick is ink (`BRAND.md`).
-  Every other section lives on the page under its tab: Proof is
-  `/case-study`, How it works is `/how-it-works`, The offer is `/offer`, Education is `/learn`,
-  Trust opens the pages that say it. No results wall and no Results tab until a client's dated
-  consent fills a frame. A planned course says Planned and links nowhere; an empty video slot
-  says what will play there; the course's optional email lives on `/learn` and the course
-  pages, never the home page; and nothing that moves is ever blank before it plays.
-  `scripts/build-pages.test.mjs` and `scripts/site-blocks.test.mjs` check all of it.
-- **No number is typed into the home page.** Figures and charts come from `data/` through
-  `node scripts/case-study.mjs` (the Amazon listing) and `engine/scripts/store_case_study.py`
-  (the store study), then `node scripts/build-pages.mjs`; the test fails a stale page.
+- **The home page and the colours are the amendment of 2026-12-15's**, above (it replaces the master build plan's
+  section 14.1 and the "blue is money and the leak" rule). No red and no green anywhere still holds.
+- **No number is typed into a page.** The offer's figures come from `data/offer.json` through
+  `node scripts/build-pages.mjs` (`scripts/pages-v2.mjs`, `data-fill`); the test fails a stale page.
 - **One design system.** Every page reads `/assets/hubricon.css`. No page keeps a private
-  palette. Blue is for money and the leak, nothing else.
+  palette. Blue is the one accent: the button, the key word of a headline, the promise.
 - **Model changes re-run the bench.** Any change to elasticity, pricing, forecast,
   inventory, the ad models or measurement re-runs `engine/bench` on seeds 101/202/303
   and 404/505/606.

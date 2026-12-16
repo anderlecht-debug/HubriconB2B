@@ -33,7 +33,12 @@
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "forest.hubricon.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "forest.hubricon.com"
+        }
+      ],
       "destination": "/forest",
       "permanent": false
     },
@@ -43,34 +48,115 @@
       "permanent": false
     },
     {
+      "source": "/start",
+      "destination": "/book",
+      "statusCode": 301,
+      "missing": [
+        {
+          "type": "query",
+          "key": "meet"
+        }
+      ]
+    },
+    {
       "source": "/apply",
-      "destination": "/start",
-      "permanent": true
+      "destination": "/book",
+      "statusCode": 301
+    },
+    {
+      "source": "/call",
+      "destination": "/book",
+      "statusCode": 301
+    },
+    {
+      "source": "/case-study",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/honesty",
+      "destination": "/how-it-works",
+      "statusCode": 301
     },
     {
       "source": "/results",
-      "destination": "/honesty",
-      "permanent": false
+      "destination": "/",
+      "statusCode": 301
     },
     {
-      "source": "/teardown",
+      "source": "/manifesto",
       "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/sample-teardown",
-      "destination": "/",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/method",
       "destination": "/how-it-works",
-      "permanent": false
+      "statusCode": 301
+    },
+    {
+      "source": "/money",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lateness",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lateness-template.csv",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/reading-example",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/teardown",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sample-teardown",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/learn",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/learn/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lab/:path*",
+      "destination": "/",
+      "statusCode": 301
     },
     {
       "source": "/archive/:path*",
       "destination": "/",
-      "permanent": false
+      "statusCode": 301
+    },
+    {
+      "source": "/demo/confirmed",
+      "destination": "/book",
+      "statusCode": 301
+    },
+    {
+      "source": "/how-a-dollar-counts",
+      "destination": "/how-it-works#counted",
+      "statusCode": 301
+    },
+    {
+      "source": "/guarantee",
+      "destination": "/how-it-works#counted",
+      "statusCode": 301
     }
   ]
 }

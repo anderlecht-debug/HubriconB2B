@@ -36,9 +36,6 @@ test("the call email asks for what the call reads, and the upload stays optional
   assert.match(amazon, /Inventory Age/);
   assert.match(amazon, /Fee Preview/);
   assert.match(amazon, /Optional/);
-  const call = readFileSync(new URL("../call.html", import.meta.url), "utf8");
-  assert.match(call, /Inventory Age/);
-  assert.match(call, /Fee Preview/);
   const shopify = renderText(emailsFor({ firstName: "Jane", platform: "shopify", link: LINK }).call_prep);
   assert.doesNotMatch(shopify, /Seller Central/, "a Shopify store is never sent Seller Central steps");
 });

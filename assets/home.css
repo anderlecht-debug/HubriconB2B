@@ -1,72 +1,160 @@
-/* ============================================================================
-   The home page (the founder, 2026-12-12 evening): Hubricon as the forward-
-   deployed engineer, one button ("Book a demo"), and white space that gets
-   straight to the point, on the pattern of acquisition.com's main page.
-   Layout only. Every colour, size, weight and timing is a token from
-   /assets/hubricon.css, which the page reads first: no private palette.
-   ============================================================================ */
+/* The public pages' own pieces (the overhaul of 2026-12-15): the home page, /offer, /how-it-works and the text pages.
+   Layout only: every colour, face and step of the space scale is /assets/hubricon.css's. Bands step in tone so each
+   section reads as its own: grey, white, grey, near-black (the offer, the band that pops most), grey. */
+main { overflow-x: clip; }
+.band { padding-block: clamp(var(--s-8), 8vw, 112px); }
+.band-light { background: linear-gradient(180deg, var(--paper-2) 0%, var(--paper) 55%); }
+.band-white { background: var(--paper-3); border-block: 1px solid var(--rule); }
+.band.night { background: linear-gradient(170deg, var(--night) 0%, var(--charcoal) 100%); }
+.band h2 { max-width: 20ch; font-size: clamp(2rem, 1.2rem + 3.2vw, 3.5rem); letter-spacing: -0.04em; }
+.band .lede { margin-top: var(--s-5); max-width: 58ch; }
+.eyebrow { margin: 0 0 var(--s-4); color: var(--blue-ink); }
+.night .eyebrow { color: var(--night-blue); }
+.cta { margin-top: var(--s-6); }
 
-/* The hero, centred with room on every side: the promise, the line under it, the one button, the terms, and who the
-   demo is with. Nothing beside it. */
-.home-hero { padding-block: clamp(var(--s-8), 10vw, 168px) clamp(var(--s-8), 8vw, 136px); }
-.home-head { display: grid; justify-items: center; text-align: center; }
-/* two lines on a laptop, "Your business isn't a template." over "So we don't hand you one." */
-.home-head h1 { margin: 0; font-size: clamp(2.5rem, 1.1rem + 4vw, 4.75rem); line-height: 1.04; letter-spacing: -0.026em; text-wrap: balance; }
-.home-head h1 .then { display: block; color: var(--ink-2); }
-.home-head .lede { margin: var(--s-6) 0 0; max-width: 42ch; font-size: clamp(var(--t-18), 1rem + 0.55vw, var(--t-24)); line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
-.home-head .home-cta, .home-close .home-cta { justify-content: center; margin-top: var(--s-7); }
-.home-terms { margin: var(--s-4) 0 0; max-width: 46ch; font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); }
-.home-who { display: flex; align-items: center; justify-content: center; gap: var(--s-3); margin: var(--s-7) 0 0; font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); text-align: left; }
-.home-who b { color: var(--ink); }
-/* under it, in the white space: the tools they already run on, kept, said as a sentence (never a logo strip) */
-.home-keep { margin: clamp(var(--s-8), 7vw, 112px) 0 0; padding-top: var(--s-6); width: min(100%, 680px); border-top: var(--line-hair) solid var(--rule);
-  font-size: clamp(var(--t-16), 0.9rem + 0.4vw, var(--t-20)); line-height: 1.5; color: var(--ink-2); text-wrap: balance; }
-.home-keep b { color: var(--ink); font-weight: var(--strong); }
-.home-face { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--paper);
-  font: 600 var(--t-14) / 1 var(--font); letter-spacing: 0.02em; }
+/* the hero: the offer on the left, the product on the right; grey easing to lighter grey */
+.hero { background: linear-gradient(180deg, var(--paper-2) 0%, var(--paper) 70%); padding-block: clamp(var(--s-6), 5vw, var(--s-8)) clamp(var(--s-7), 6vw, var(--s-9)); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: clamp(var(--s-6), 5vw, var(--s-8)); align-items: center; }
+.hero h1 { font-size: clamp(2.5rem, 1.2rem + 4.4vw, 4.25rem); letter-spacing: -0.045em; max-width: 13ch; }
+.hero .lede { margin-top: var(--s-5); max-width: 46ch; color: var(--ink-2); }
+.hero-solo { text-align: left; }
+.hero-solo h1 { max-width: 16ch; }
+.hero-solo .lede { max-width: 60ch; }
 
-/* The demo's marker and its drawing of a template against a business built to fit, as assets/demo.css draws them
-   (BRAND.md, 2026-12-12): kept here, not in /assets/hubricon.css, so /start's first screen stays inside its byte budget. */
-.dm-mark { color: inherit; padding: 0 0.14em; margin: 0 -0.08em; background: linear-gradient(100deg, transparent 0.5%, color-mix(in srgb, var(--mark) 85%, transparent) 2%, color-mix(in srgb, var(--mark) 72%, transparent) 96%, transparent 99.5%) 0 82% / 100% 58% no-repeat; border-radius: 0.3em 0.7em 0.35em 0.6em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.dm-cover-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.dm-cover-svg .is-tpl { fill: var(--paper-3); stroke: var(--ink-3); stroke-width: 1.5; }
-.dm-cover-svg .is-tpl-l { stroke: var(--rule-2); stroke-width: 3; stroke-linecap: round; }
-.dm-cover-svg .is-arrow { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.dm-cover-svg .is-biz { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
-.dm-cover-svg .is-fit { fill: color-mix(in srgb, var(--mark) 70%, transparent); stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 4; }
-.dm-cover-svg .is-k { font: italic 400 15px var(--font-display); fill: var(--ink-2); text-anchor: middle; }
+.hero-fig { margin: 0; }
+.hf-win { border-radius: 16px; background: var(--paper-3); border: 1px solid var(--rule-2); box-shadow: 0 30px 60px -30px rgb(10 14 23 / 0.35), 0 2px 0 rgb(255 255 255 / 0.6) inset; overflow: hidden; }
+.hf-bar { display: flex; align-items: center; gap: 6px; margin: 0; padding: 12px var(--s-4); background: linear-gradient(180deg, var(--night) 0%, var(--charcoal) 160%); color: var(--night-ink-2); }
+.hf-bar .mono { margin-left: var(--s-3); }
+.hf-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--night-ink-4); }
+.hf-chat { display: grid; gap: var(--s-3); padding: var(--s-5) var(--s-5) var(--s-4); }
+.hf-chat p { margin: 0; max-width: 34ch; padding: var(--s-3) var(--s-4); border-radius: 14px; font-size: var(--t-16); line-height: 1.4; color: var(--ink); }
+.hf-who { display: block; margin-bottom: 2px; font: var(--regular) 11px / 1.4 var(--font-mono); letter-spacing: var(--track-mono); text-transform: uppercase; color: var(--ink-3); }
+.hf-q { background: var(--paper); border: 1px solid var(--rule); border-bottom-left-radius: 4px; }
+.hf-a { justify-self: end; background: var(--ink); color: #fff !important; border-bottom-right-radius: 4px; }
+.hf-a .hf-who { color: var(--night-ink-2); }
+.hf-tool { margin: 0 var(--s-5) var(--s-5); padding: var(--s-4); border: 2px solid var(--btn); border-radius: 12px; background: var(--blue-wash); }
+.hf-tool p { margin: 0; }
+.hf-tool-k { display: flex; justify-content: space-between; align-items: center; color: var(--blue-ink); }
+.hf-new { padding: 2px 8px; border-radius: 999px; background: var(--btn); color: #fff; font: var(--strong) 11px / 1.5 var(--font); }
+.hf-tool-t { margin-top: var(--s-2) !important; font: var(--head-weight) var(--t-18) / 1.25 var(--font); letter-spacing: -0.02em; color: var(--ink); }
+.hf-rows { list-style: none; display: grid; gap: 8px; margin-top: var(--s-3); }
+.hf-rows li { display: flex; justify-content: space-between; gap: var(--s-4); padding: 10px 12px; background: var(--paper-3); border: 1px solid var(--rule); border-radius: 8px; }
+.sk { display: block; height: 10px; border-radius: 5px; background: var(--ink-4); }
+.sk-2 { background: var(--rule-2); }
+.hf-tool-f { display: flex; justify-content: space-between; margin-top: var(--s-2) !important; font: var(--regular) 11px / 1.4 var(--font-mono); letter-spacing: var(--track-mono); text-transform: uppercase; color: var(--ink-3); }
+.hero-fig figcaption { margin-top: var(--s-3); text-align: right; }
 
-/* The bands after the hero: one even step apart, a headline each, centred. Ink and the marker only: nothing is money. */
-.home-vs, .home-fde, .home-close { padding-block: clamp(var(--s-8), 8vw, 136px); }
-.home-vs .vhead, .home-fde .vhead { margin-bottom: var(--s-8); }
-.home-vs .vhead h2, .home-fde .vhead h2 { max-width: 22ch; text-wrap: balance; }
-.home-vs .vhead h2 .dm-mark, .home-fde .vhead h2 .dm-mark { font: inherit; }
+/* the diagnosis: what the reader has said, then the two columns */
+.diag-head { max-width: 860px; }
+.said { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-6); }
+.said li { padding: var(--s-2) var(--s-4); border: 1px solid var(--rule-2); border-radius: 999px; background: var(--paper); font-size: var(--t-16); color: var(--ink-2); }
+.said li::before { content: "\201C"; } .said li::after { content: "\201D"; }
+.vs { margin-top: var(--s-7); border-radius: 16px; overflow: hidden; border: 1px solid var(--rule-2); }
+.vs-head, .vs-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.vs-head span { padding: var(--s-3) var(--s-5); font: var(--regular) var(--t-12) / 1.5 var(--font-mono); letter-spacing: var(--track-mono); text-transform: uppercase; }
+.vs-head span:first-child { background: var(--paper-2); color: var(--ink-3); }
+.vs-head span:last-child { background: var(--btn); color: #fff; }
+.vs-row span { padding: var(--s-4) var(--s-5); border-top: 1px solid var(--rule); font-size: var(--t-18); line-height: 1.4; }
+.vs-row span:first-child { background: var(--paper); color: var(--ink-3); }
+.vs-row span:last-child { background: var(--paper-3); color: var(--ink); font-weight: var(--strong); border-left: 3px solid var(--btn); }
 
-/* Template software against Hubricon: the drawing beside the four rows that set them apart. */
-.hf-body { display: grid; gap: var(--s-7); align-items: center; }
-@media (min-width: 960px) { .hf-body { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--s-8); } }
-.hf-fig { margin: 0; }
-.hf-vs { width: 100%; border-collapse: collapse; font-size: var(--t-16); line-height: 1.45; }
-.hf-vs th { padding: 0 var(--s-4) var(--s-3); text-align: left; font: 500 var(--t-12) / 1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
-.hf-vs td { padding: var(--s-4); vertical-align: top; border-top: var(--line-hair) solid var(--rule); color: var(--ink-3); }
-.hf-vs td + td, .hf-vs th + th { color: var(--ink); }
-.hf-vs td + td { background: var(--paper-3); border-left: 2px solid var(--ink); font-weight: var(--strong); }
-.hf-vs th + th { border-left: 2px solid var(--ink); }
+/* the steps: blue numbers */
+.steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); margin-top: var(--s-7); }
+.steps-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.steps li { padding: var(--s-5); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 16px; }
+.step-n { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--btn); color: #fff; font: var(--head-weight) var(--t-20) / 1 var(--font); }
+.steps h3 { margin-top: var(--s-4); font-size: var(--t-24); }
+.steps p { margin-top: var(--s-2); font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.fde-note { margin-top: var(--s-6); max-width: 70ch; font-size: var(--t-16); color: var(--ink-2); }
+.fde-note a { color: var(--blue-ink); font-weight: var(--strong); white-space: nowrap; }
 
-/* What a forward-deployed engineer does: three steps, then where the role comes from. */
-.hf-steps { display: grid; gap: var(--s-6); list-style: none; margin: 0 auto; padding: 0; max-width: 1040px; }
-@media (min-width: 860px) { .hf-steps { grid-template-columns: repeat(3, 1fr); column-gap: var(--s-7); } }
-.hf-steps li { display: flex; align-items: flex-start; gap: var(--s-3); }
-.hf-steps p { margin: 0; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
-.hf-steps b { display: block; margin-bottom: var(--s-1); font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: var(--ink); }
-.hf-n { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--mark); color: var(--ink);
-  font: 600 var(--t-14) / 1 var(--font); }
-.hf-end { margin: var(--s-8) auto 0; max-width: 60ch; text-align: center; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
-.hf-end b { color: var(--ink); }
-.hf-src { display: block; margin-top: var(--s-1); font-size: var(--t-14); color: var(--ink-3); }
+/* the offer: the dark band, the section that pops most */
+.offer-band h2 { color: #fff; }
+.offer-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(var(--s-6), 5vw, var(--s-8)); margin-top: var(--s-7); align-items: start; }
+.stack { list-style: none; display: grid; gap: 0; }
+.stack li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--s-3); padding: var(--s-4) 0; border-top: 1px solid var(--rule); }
+.stack li:last-child { border-bottom: 1px solid var(--rule); }
+.stack li::before { content: ""; grid-row: 1 / span 2; width: 22px; height: 22px; margin-top: 3px; border-radius: 50%;
+  background: var(--btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='m6.5 11.4 3 3 6-6.6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.stack b { grid-column: 2; font-size: var(--t-20); letter-spacing: -0.02em; color: var(--ink); }
+.stack span { grid-column: 2; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.offer-side { padding: var(--s-6); border-radius: 18px; background: rgb(255 255 255 / 0.05); border: 1px solid var(--night-rule); }
+.offer-k { margin: 0 0 var(--s-4); color: var(--night-ink-3); }
+.offer-side .pledge { margin-top: 0; }
+.offer-fine { margin-top: var(--s-5); font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); max-width: 60ch; }
+.offer-fine a { color: var(--blue-ink); font-weight: var(--strong); }
+.night .offer-fine { color: var(--night-ink-2); } .night .offer-fine a { color: #fff; }
+.why { margin-top: var(--s-8); padding-top: var(--s-6); border-top: 1px solid var(--night-rule); display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--s-6); }
+.why h3 { color: #fff; font-size: var(--t-24); max-width: 18ch; }
+.why p { font-size: var(--t-20); line-height: 1.5; color: var(--night-ink-2); max-width: 52ch; }
 
-/* The close: creative freedom, in so many words, then the button again with the price under it. */
-.home-close .wrap { display: grid; justify-items: center; text-align: center; }
-.hc-free { margin: 0; max-width: 30ch; text-wrap: balance; font: var(--display-weight) clamp(1.625rem, 1rem + 1.8vw, 2.625rem) / 1.22 var(--font-display); color: var(--ink); }
-.hc-free .dm-mark { font: inherit; }
-.home-close .cta-note { margin: var(--s-4) 0 0; max-width: 52ch; }
+/* the close */
+.close-band { text-align: center; }
+.close-band h2, .close-band .lede { margin-inline: auto; }
+.close-band h2 { max-width: 18ch; }
+.close-band .cta { justify-content: center; }
+
+/* /offer and /how-it-works: the months, what it never does, how the amount is counted, the questions */
+.months { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); margin-top: var(--s-7); }
+.months li { display: grid; align-content: start; gap: var(--s-3); padding: var(--s-5); border-radius: 16px; background: var(--paper-3); border: 1px solid var(--rule); }
+.months .mono { color: var(--ink-3); }
+.months b { font-size: var(--t-18); line-height: 1.35; letter-spacing: -0.015em; }
+.months .is-fork { border-color: var(--btn); border-width: 2px; }
+.months .is-fork .mono { color: var(--blue-ink); }
+.never, .rules { list-style: none; display: grid; gap: 0; margin-top: var(--s-6); max-width: 860px; }
+.never li, .rules li { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: var(--s-5); padding: var(--s-4) 0; border-top: 1px solid var(--rule-2); }
+.never li:last-child, .rules li:last-child { border-bottom: 1px solid var(--rule-2); }
+.never b, .rules b { font-size: var(--t-20); letter-spacing: -0.02em; }
+.never span, .rules span { color: var(--ink-2); font-size: var(--t-16); line-height: 1.5; }
+.rules a { color: var(--blue-ink); font-weight: var(--strong); }
+.counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); margin-top: var(--s-7); }
+.counts-col { padding: var(--s-5); border-radius: 16px; background: var(--paper); border: 1px solid var(--rule); }
+.counts-col h3 { font-size: var(--t-20); }
+.counts-col ul { list-style: none; display: grid; gap: var(--s-2); margin-top: var(--s-4); }
+.counts-col li { position: relative; padding-left: var(--s-5); font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); }
+.counts-col li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 10px; height: 10px; border-radius: 3px; background: var(--btn); }
+.faq-wrap { max-width: 860px; }
+.faq-wrap .fold summary { font-weight: var(--strong); font-size: var(--t-20); letter-spacing: -0.015em; color: var(--ink); cursor: pointer; padding: var(--s-4) 0; list-style: none; display: flex; justify-content: space-between; gap: var(--s-4); }
+.faq-wrap .fold a, .text-page a { color: var(--blue-ink); }
+.faq-wrap h2 { margin-bottom: var(--s-6); }
+
+/* proof, when it exists */
+.proof-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); margin-top: var(--s-7); }
+.proof-card { margin: 0; padding: var(--s-5); border-radius: 16px; background: var(--paper-3); border: 1px solid var(--rule); }
+.proof-card figcaption span { display: block; margin-top: var(--s-1); font-size: var(--t-14); color: var(--ink-3); }
+
+/* the text pages: terms, privacy, your data, check your Record */
+.text-hero { background: linear-gradient(180deg, var(--paper-2) 0%, var(--paper) 100%); padding-block: clamp(var(--s-6), 5vw, var(--s-8)); border-bottom: 1px solid var(--rule); }
+.text-hero h1 { font-size: clamp(2.25rem, 1.2rem + 3.6vw, 3.5rem); letter-spacing: -0.04em; max-width: 18ch; }
+.text-hero .lede { margin-top: var(--s-4); max-width: 62ch; }
+.text-page { padding-block: var(--s-7) var(--s-9); background: var(--paper-3); }
+.text-page .wrap { max-width: 820px; }
+.text-page h2 { margin-top: var(--s-8); font-size: var(--t-display-s); letter-spacing: -0.035em; scroll-margin-top: calc(var(--nav-h) + var(--s-5)); }
+.text-page h2:first-child { margin-top: 0; }
+.text-page h3 { margin-top: var(--s-6); font-size: var(--t-20); }
+.text-page p, .text-page li { font-size: var(--t-18); line-height: 1.6; color: var(--ink-2); }
+.text-page p { margin-top: var(--s-4); max-width: 70ch; }
+.text-page ul, .text-page ol { margin-top: var(--s-4); padding-left: 1.25em; display: grid; gap: var(--s-2); max-width: 70ch; }
+.text-page .plain { padding: var(--s-4) var(--s-5); border-left: 5px solid var(--btn); background: var(--paper); border-radius: 0 var(--radius) var(--radius) 0; color: var(--ink); }
+.text-page table { width: 100%; margin-top: var(--s-5); border-collapse: collapse; font-size: var(--t-16); }
+.text-page th, .text-page td { padding: var(--s-3); border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.text-page th { font: var(--regular) var(--t-12) / 1.5 var(--font-mono); letter-spacing: var(--track-mono); text-transform: uppercase; color: var(--ink-3); }
+.text-updated { margin-top: var(--s-4); color: var(--ink-3); font-size: var(--t-14); }
+
+@media (max-width: 1000px) {
+  .hero-grid, .offer-grid, .why { grid-template-columns: minmax(0, 1fr); }
+  .steps-4, .months { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-fig { max-width: 560px; }
+}
+@media (max-width: 760px) {
+  .steps, .steps-4, .months, .counts, .proof-grid { grid-template-columns: minmax(0, 1fr); }
+  .never li, .rules li { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
+  .vs-row span, .vs-head span { padding: var(--s-3); font-size: var(--t-16); }
+  .vs-head span { font-size: 11px; }
+  .hero h1 { font-size: clamp(2.125rem, 1.1rem + 5vw, 3rem); }
+  .hero .lede { font-size: var(--t-18); margin-top: var(--s-4); }
+  .hero .cta { margin-top: var(--s-5); }
+  .hero .cta .btn, .close-band .cta .btn, .offer-side .cta .btn { width: 100%; }
+  .pledge { margin-top: var(--s-4); font-size: var(--t-18); max-width: none; }
+  .offer-side { padding: var(--s-5); }
+}

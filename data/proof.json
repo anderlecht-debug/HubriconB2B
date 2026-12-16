@@ -1,0 +1,6 @@
+{
+  "about": "Proof for the home page, off until it exists. The section is built only when live is true AND at least one item has a client's name, their own words and the date they consented (YYYY-MM-DD). Until then the home page carries no proof section at all (scripts/pages-v2.mjs homeProof; scripts/build-pages.test.mjs holds it). Never put an invented name, quote, count, percentage or logo here.",
+  "live": false,
+  "head": "In their words.",
+  "items": []
+}

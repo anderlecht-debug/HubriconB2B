@@ -588,7 +588,7 @@
 .dm-stage > .dm-alone { padding-top: calc(var(--deck-h) + var(--s-7)); }
 .dm-stage > .fo-demo-tag, .dm-stage[data-shows="open"] > .fo-demo-tag { position: fixed; z-index: 6; top: auto; bottom: var(--s-3); right: var(--s-4); background: var(--paper-3); }
 
-/* the marker pin: a yellow disc with its number, stuck on the edge of what it points at */
+/* the marker pin: a disc with its number, stuck on the edge of what it points at */
 .dm-stage :has(> .dm-pin:not(.is-list)) { position: relative; }
 .dm-pin { position: absolute; z-index: 4; display: grid; place-items: center; width: 32px; height: 32px; box-sizing: border-box; font: 500 18px / 1 var(--font-display); font-style: normal; color: var(--ink); background: var(--mark); border: 1.5px solid var(--ink); border-radius: 50%; transform: rotate(-6deg); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 16%, transparent); pointer-events: none; font-variant-numeric: tabular-nums; }
 .dm-pin:nth-of-type(even) { transform: rotate(5deg); }

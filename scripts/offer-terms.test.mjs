@@ -42,7 +42,7 @@ export function surfaces(root) {
     : [];
   return [
     ...ls(".", /\.html$/),
-    ...ls("learn", /\.html$/),
+    ...ls("book", /\.html$/),
     ...ls("lib", /(_page|mail|checkout|caller|demo_script)\w*\.js$/),
     ...(fs.existsSync(path.join(root, "engine/src/hubricon_engine/notify.py")) ? ["engine/src/hubricon_engine/notify.py"] : []),
   ].map((f) => f.replace(/^\.\//, "")).sort();
@@ -136,29 +136,14 @@ const MIRRORS = [
 ];
 
 // The figures typed by hand, per file: sentences that kept the OLD figures after every figure was moved in
-// data/offer.json and its mirrors. Measured 2026-12-11. Lower a count when a sentence is made to read its
+// data/offer.json and its mirrors. Measured 2026-12-11, and again 2026-12-15 after the site was rewritten. Lower a count when a sentence is made to read its
 // figures; never raise one: derive the new sentence instead.
 const TYPED = process.env.OFFER_TERMS_DUMP ? {} : {
-  "book.html": 1,                    // the promise, typed in lib/book.js (only the fee beside it is a data-fill)
-  "case-study.html": 2,              // "$1,000 a month." and the charge line, typed into the page
-  "learn/account-rhythm.html": 1,    // "If its first 30 days don't make you $1,000, you get your $1,000 back."
-  "learn/capital-and-cash.html": 3,  // the price line: "$1,000 a month. $1,000 today. Back in full if our first 30 days ..."
-  "learn/cost-to-serve.html": 1,
-  "learn/fee-staircase.html": 3,
-  "learn/forgotten-rebate.html": 1,
-  "learn/operators-math.html": 3,
-  "learn/price-curve.html": 3,
-  "learn/shopify-margin.html": 3,
-  "learn/slow-payer.html": 1,
-  "learn/small-drop.html": 1,
-  "learn/stale-price.html": 1,
   "lib/caller.js": 4,                // the call script, said aloud: THE DEAL, "How much is it?", two more
-  "lib/checkout.js": 8,              // Stripe's card page and receipt: the days are read, "$1,000" is typed
+  "lib/checkout.js": 5,              // Stripe's card page and receipt: the days are read, "$1,000" is typed
   "lib/forest_page.js": 2,           // "a first $1,000 proven", "paying, at $1,000 a month"
-  "manifesto.html": 4,               // "$1,000 a month, never a percentage" and the close's price line
-  "privacy.html": 2,                 // "the first $1,000 the day you sign, refunded ... first 30 days ..."
   "start.html": 8,                   // "Pay $1,000 and start", "What $1,000 a month buys" ... (lib/start.js)
-  "terms.html": 28,                  // the card plan's terms: every figure typed
+  "terms.html": 4,                   // the day counts and two figures inside longer sentences; the rest are filled (2026-12-15)
 };
 
 let moved; // the moved copy's offer sentences, built once
@@ -192,9 +177,14 @@ test("the counterexample run moves every figure the builders read", () => {
   const home = words("index.html", readIn(tmp, "index.html"));
   assert.ok(home.includes(`Your first ${usd(MOVED.fee)} starts it. After that, you only pay in a month we've brought you ${usd(MOVED.proven)} in sales or savings.`),
     "the home page's promise did not follow data/offer.json");
-  assert.ok(words("offer.html", readIn(tmp, "offer.html")).includes(`After today, you only pay in a month we've brought you ${usd(MOVED.proven)} in sales or savings.`),
-    "/offer's band did not follow");
-  assert.ok(words("how-it-works.html", readIn(tmp, "how-it-works.html")).includes(`${usd(MOVED.fee)} when you sign`), "/how-it-works's fee did not follow");
+  // /offer: the promise, the price month by month and the answers all follow
+  const offerPage = words("offer.html", readIn(tmp, "offer.html"));
+  assert.ok(offerPage.includes(`A month reaches ${usd(MOVED.proven)}`) && offerPage.includes(`You pay ${usd(MOVED.fee)} for that month, once.`) && offerPage.includes(`Every ${MOVED.days} days after`), "/offer's months did not follow");
+  assert.ok(offerPage.includes(`by day ${MOVED.last} after it began at the latest`), "/offer's last day did not follow");
+  const how = words("how-it-works.html", readIn(tmp, "how-it-works.html"));
+  assert.ok(how.includes(`How the ${usd(MOVED.proven)} is counted.`) && how.includes(`by day ${MOVED.last} after it began at the latest`), "/how-it-works's figures did not follow");
+  // the bar on every page, and the booking pages' promise
+  assert.ok(home.includes(`You don't pay for month two unless we've brought you ${usd(MOVED.proven)} in sales or savings.`), "the announcement bar did not follow");
 });
 
 test("no offer figure is typed by hand beyond the ledger (a ceiling per file)", () => {
@@ -215,13 +205,7 @@ test("no offer figure is typed by hand beyond the ledger (a ceiling per file)", 
 // 3. Terms the card plan does not have.
 // A monthly price other than the fee, or the promise the card plan replaced on 6 Dec 2026 (charged only once
 // the money is proven). The ones on the site today, each a sentence a client can read:
-const KNOWN_OTHER_TERMS = {
-  // Managed Profit, the older retainer, still described in sections 1 to 9 of the terms
-  "terms.html": [
-    "If you stay, it is $6,000 a month, flat, month to month.",
-    "If you stay past day thirty, the fee is $6,000 per month, flat.",
-  ],
-};
+const KNOWN_OTHER_TERMS = {};   // none since the terms were rewritten for the one offer (2026-12-15)
 const OTHER_TERM = (fee) => [
   new RegExp(`(?:fee is|it is|price is|plan,? at|Hubricon costs) \\$(?!${Number(fee).toLocaleString("en-US")}\\b)[\\d,]+ (?:a|per) month`, "i"),
   /paid for once it has made you|charged (?:only )?once (?:the first )?\$[\d,]+ is proven|card is charged when the first/i,
