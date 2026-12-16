@@ -149,9 +149,9 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
     </section>
 
     <h2 class="send-head">Send what is missing</h2>
-    <p class="sub">Files upload straight into an isolated, encrypted store — nothing is sent by email.
+    <p class="sub">Files upload straight into an isolated, encrypted store. Nothing is sent by email.
     Add what you have; you can reopen this link to send the rest<span id="link-life"> (it expires after 90 days)</span>.
-    Every card's dates are already filled in to match the export it asks for — change them if you exported a
+    Every card's dates are already filled in to match the export it asks for. Change them if you exported a
     different span, because anything outside the dates you give us is ignored.</p>
     <!-- What the first full read waits for, on this client's platform: filled from the core set
          GET /api/intake returns (lib/intake.js CORE), so a seller on both is told all four. -->
@@ -159,7 +159,7 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
 
     <div class="card" data-type="business_report" data-platform="amazon">
       <h2><span class="num"></span>Sales &amp; traffic by product</h2>
-      <p class="why">One file per month, last 6 months — monthly files are what let us model your trend, not just a snapshot.</p>
+      <p class="why">One file per month, last 6 months. Monthly files are what let us model your trend, not just a snapshot.</p>
       <p class="path">Seller Central → Reports → Business Reports → Detail Page Sales and Traffic by Child Item → set the range to one month → Download CSV. Repeat per month.</p>
       <div class="rows"></div>
       <button type="button" class="add-row">+ add another month</button>
@@ -167,7 +167,7 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
 
     <div class="card" data-type="sku_economics" data-platform="amazon">
       <h2><span class="num"></span>SKU economics (fees)</h2>
-      <p class="why">Same months as above — this is where your true Amazon fees live.</p>
+      <p class="why">Same months as above. This is where your true Amazon fees live.</p>
       <p class="path">Seller Central → Reports → SKU Economics → one month per file → Download CSV.</p>
       <div class="rows"></div>
       <button type="button" class="add-row">+ add another month</button>
@@ -209,14 +209,14 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
       <h2>Before you export: three things Shopify does</h2>
       <ol>
         <li><b>Clear your filters first.</b> An export sends what is on screen. With a search box, a status filter or a tag still applied, the CSV quietly contains that slice and nothing else.</li>
-        <li><b>The file arrives by email, not in your browser.</b> Any export you set a date range on — and any list longer than 50 rows — is emailed to you and to the store owner, usually within a couple of minutes. Nothing downloading on the page is normal. Go to your inbox.</li>
+        <li><b>The file arrives by email, not in your browser.</b> Any export you set a date range on, and any list longer than 50 rows, is emailed to you and to the store owner, usually within a couple of minutes. Nothing downloading on the page is normal. Go to your inbox.</li>
         <li><b>Send the .csv itself.</b> Choose <b>Plain CSV file</b> when Shopify offers the choice. If what lands is a .zip, unzip it and upload the .csv inside.</li>
       </ol>
       <p class="note">About ten minutes of clicking, and most of the wait is email.</p>
     </div>
 
     <div class="card" data-type="shopify_orders" data-scope="range" data-repeat data-window="months:6" data-platform="shopify">
-      <h2><span class="num"></span>Orders — last 6 months</h2>
+      <h2><span class="num"></span>Orders: last 6 months</h2>
       <p class="why">Every order and line item. This is the sales, refund and discount history every model runs on, and six months is what lets us fit your trend and your season instead of photographing one week.</p>
       <p class="hint" id="orders-read"><b>What we read, and what we keep.</b> Eleven columns: Name (the order number), Email, Financial Status,
       Created at, Cancelled at, Refunded Amount, and each line's sku, name, quantity, price and discount. Our database keeps a per-SKU total for
@@ -229,14 +229,14 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
       data when you ask. You may delete the name, address and phone columns before you upload: nothing reads them. You may delete the Email
       column too, and everything else still works, but repeat-customer value is then off and your ad break-even counts the first order alone.</p>
       <p class="path">Shopify admin → Orders → clear any filters → Export → <b>Orders by date</b> → set the range → Plain CSV file → <b>Export orders</b> (not “Export transaction histories”).</p>
-      <p class="hint"><b>One file for all six months is ideal</b>, and the dates below are already set. If your store is busy enough that the file comes back over 50 MB, export one month at a time and add a range here for each — six monthly files land exactly like one six-month file.</p>
+      <p class="hint"><b>One file for all six months is ideal</b>, and the dates below are already set. If your store is busy enough that the file comes back over 50 MB, export one month at a time and add a range here for each. Six monthly files land exactly like one six-month file.</p>
       <div class="rows"></div>
       <button type="button" class="add-range">+ add another date range</button>
     </div>
 
     <div class="card" data-type="shopify_products" data-scope="snapshot" data-platform="shopify">
       <h2><span class="num"></span>Products &amp; costs</h2>
-      <p class="why">Today's export carries the one number no platform can work out for you: <b>Cost per item</b>. If that field is empty in Shopify, fill it in before you export — it is the difference between a margin and a guess. Ship from one location and this file is your stock snapshot too.</p>
+      <p class="why">Today's export carries the one number no platform can work out for you: <b>Cost per item</b>. If that field is empty in Shopify, fill it in before you export. It is the difference between a margin and a guess. Ship from one location and this file is your stock snapshot too.</p>
       <p class="path">Shopify admin → Products → Export → All products → Plain CSV file → Export products.</p>
       <p class="hint"><b>Ship from more than one location?</b> A 3PL plus your own shelf counts as two. Shopify prints stock quantities in this file only for single-location stores, so send the inventory export below as well.</p>
       <div class="row">
@@ -247,8 +247,8 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
     </div>
 
     <div class="card" data-type="shopify_inventory" data-scope="snapshot" data-platform="shopify">
-      <h2><span class="num"></span>Inventory — only with 2+ locations</h2>
-      <p class="why">One location? Skip this; your Products export already carried the stock. With two or more, Shopify prints no quantities in that file at all, and this is the only export that says what is really on the shelf — without it, reorder points, stockout risk and tied-up cash have nothing to run on. We sum your locations; the split is kept.</p>
+      <h2><span class="num"></span>Inventory: only with 2+ locations</h2>
+      <p class="why">One location? Skip this; your Products export already carried the stock. With two or more, Shopify prints no quantities in that file at all, and this is the only export that says what is really on the shelf. Without it, reorder points, stockout risk and tied-up cash have nothing to run on. We sum your locations; the split is kept.</p>
       <p class="path">Shopify admin → Products → Inventory → Export → All locations → Plain CSV file.</p>
       <div class="row">
         <input type="date" data-role="snapshot" aria-label="Snapshot date">
@@ -261,7 +261,7 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
       <h2><span class="num"></span>Payouts</h2>
       <p class="why">The processing fees you actually paid, in place of the 2.9% + 30¢ estimate. That estimate is Shopify Payments' standard card rate on the Basic plan; on Grow, Advanced or Plus you pay less, so without this file your fees read high and your margin low on every SKU. Ninety days is enough.</p>
       <p class="path">Shopify admin → Finances → Payouts → View transactions → Export → set the range → Plain CSV. (Same screen via Settings → Payments → View payouts → Transactions.)</p>
-      <p class="hint"><b>Only exists on Shopify Payments.</b> On another processor there is no such export — skip the card and we use the published rate.
+      <p class="hint"><b>Only exists on Shopify Payments.</b> On another processor there is no such export. Skip the card and we use the published rate.
       It sits under Finances, which the seat we ask for cannot open, so this file always comes from you, here, including in later months.</p>
       <div class="row">
         <input type="date" data-role="start" aria-label="Report start date">
@@ -274,7 +274,7 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
 
     <div class="card" data-type="meta_ads" data-scope="range" data-window="days:60" data-platform="shopify">
       <h2><span class="num"></span>Meta ads</h2>
-      <p class="why">Roughly the last 60 days, broken down by day — the daily points are what let us fit your spend-response curve and find where more spend stops paying. Skip if you don't run Meta ads.</p>
+      <p class="why">Roughly the last 60 days, broken down by day. The daily points are what let us fit your spend-response curve and find where more spend stops paying. Skip if you don't run Meta ads.</p>
       <p class="path">Meta Ads Manager → Campaigns → set the date range → Reports → Export → tick “Include today”, breakdown by Day → Export as .csv.</p>
       <div class="row">
         <input type="date" data-role="start" aria-label="Report start date">
@@ -286,7 +286,7 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
     </div>
 
     <div class="card" data-type="google_ads_campaign" data-scope="range" data-window="days:60" data-platform="shopify">
-      <h2><span class="num"></span>Google ads — campaigns</h2>
+      <h2><span class="num"></span>Google ads: campaigns</h2>
       <p class="why">Same 60 days, segmented by day. Skip both Google cards if you don't run Google Ads.</p>
       <p class="path">Google Ads → Campaigns → set the date range → Segment → Time → Day → Download → .csv.</p>
       <div class="row">
@@ -299,7 +299,7 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
     </div>
 
     <div class="card" data-type="google_ads_search_terms" data-scope="range" data-window="days:60" data-platform="shopify">
-      <h2><span class="num"></span>Google ads — search terms</h2>
+      <h2><span class="num"></span>Google ads: search terms</h2>
       <p class="why">Where the money actually went, term by term. This is the export that finds spend on terms that never convert.</p>
       <p class="path">Google Ads → Insights and reports → Search terms → set the date range → Download → .csv.</p>
       <div class="row">
@@ -357,7 +357,7 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
 
     <div class="card" data-type="cogs" data-platform="both">
       <h2><span class="num"></span>Your costs</h2>
-      <p class="why">No platform knows what you actually pay for your product — margin math is impossible without this.
+      <p class="why">No platform knows what you actually pay for your product. Margin math is impossible without this.
       <a href="/cogs-template.csv" download>Download the template</a>, fill in one row per SKU (estimates are fine), upload it back.
       <span id="cogs-shopify" class="hidden">If your Products export already carries <b>Cost per item</b>,
       that covers unit cost; this template adds freight, packaging, pick/pack/postage and lead times.</span></p>
@@ -369,7 +369,7 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
 
     <div class="card" data-type="fba_reimbursements" data-scope="range" data-window="days:540" data-platform="amazon">
       <h2><span class="num"></span>Reimbursements</h2>
-      <p class="why">What Amazon has already paid you back for lost or damaged units — the baseline for finding what it still owes.</p>
+      <p class="why">What Amazon has already paid you back for lost or damaged units. The baseline for finding what it still owes.</p>
       <p class="path">Seller Central → Reports → Fulfillment → Payments → Reimbursements → widest date range offered → Download.</p>
       <div class="row">
         <input type="date" data-role="start" aria-label="Report start date">
@@ -382,7 +382,7 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
 
     <div class="card" data-type="fba_returns" data-scope="range" data-window="days:540" data-platform="amazon">
       <h2><span class="num"></span>Customer returns</h2>
-      <p class="why">Every returned unit and what Amazon did with it — units marked damaged and never restocked are money you can claim.</p>
+      <p class="why">Every returned unit and what Amazon did with it. Units marked damaged and never restocked are money you can claim.</p>
       <p class="path">Seller Central → Reports → Fulfillment → Customer Concessions → FBA customer returns → date range → Download.</p>
       <div class="row">
         <input type="date" data-role="start" aria-label="Report start date">
@@ -408,7 +408,7 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
 
     <div class="card" data-type="inventory_health" data-scope="snapshot" data-platform="amazon">
       <h2><span class="num"></span>Inventory age</h2>
-      <p class="why">Today's snapshot — aged-inventory surcharges and low-stock fees show up here before they hit your statement.</p>
+      <p class="why">Today's snapshot. Aged-inventory surcharges and low-stock fees show up here before they hit your statement.</p>
       <p class="path">Seller Central → Inventory → FBA Inventory → Download → “Inventory Age” (or Manage Inventory Health → Download).</p>
       <div class="row">
         <input type="date" data-role="snapshot" aria-label="Snapshot date">
@@ -419,7 +419,7 @@ input[type=month], input[type=date], input[type=text], input[type=number], selec
 
     <div class="card" data-type="transactions" data-scope="range" data-platform="amazon">
       <h2><span class="num"></span>Payments transactions</h2>
-      <p class="why">The settlement-level detail behind your payouts — every fee line Amazon charged, by type. Last 90 days is ideal.</p>
+      <p class="why">The settlement-level detail behind your payouts. Every fee line Amazon charged, by type. Last 90 days is ideal.</p>
       <p class="path">Seller Central → Payments → Transaction View → set a custom date range → Download CSV.</p>
       <div class="row">
         <input type="date" data-role="start" aria-label="Report start date">
@@ -574,7 +574,7 @@ function applyPlatform(platform){
   if (p !== "amazon" && p !== "any") $("#cogs-shopify").classList.remove("hidden");
   if (p === "any") $("#read-note").textContent = "We read each file the moment it arrives. It shows Read here, or says what to fix.";
   // Numbered over the cards that survived, counting only cards that carry a
-  // number — the primer sits among them and must not consume one.
+  // number, the primer sits among them and must not consume one.
   let n = 0;
   document.querySelectorAll(".card").forEach((card) => {
     const num = $(".num", card);
@@ -630,7 +630,7 @@ function el(tag, cls, text){
 
 function period(c){
   if (!c.period_start) return "";
-  return c.period_end && c.period_end !== c.period_start ? `${day(c.period_start)} – ${day(c.period_end)}` : day(c.period_start);
+  return c.period_end && c.period_end !== c.period_start ? `${day(c.period_start)} to ${day(c.period_end)}` : day(c.period_start);
 }
 
 function renderLine(status){
@@ -660,12 +660,12 @@ function renderLine(status){
   if (status.first_call){
     const done = status.first_call.delivered;
     step("First sealed call", done ? "Delivered" : "Prepared from your file", done ? "done" : allIn ? "now" : "next",
-      done ? null : "checked by the founder before it reaches you");
+      done ? null : "checked by our team before it reaches you");
   }
   if (status.proving_month){
     const pm = status.proving_month;
     const today = now.toISOString().slice(0, 10);
-    step("Proving Month", `${shortDay(pm.start)} – ${shortDay(pm.end)}`, today > pm.end ? "done" : today >= pm.start ? "now" : "next", "free");
+    step("Proving Month", `${shortDay(pm.start)} to ${shortDay(pm.end)}`, today > pm.end ? "done" : today >= pm.start ? "now" : "next", "free");
   }
   if (status.move_notices){
     const mn = status.move_notices;
@@ -772,13 +772,13 @@ function render(data){
    SPEC), normalized the way the parser normalizes a header: lowercased with
    everything but letters and digits stripped. So a file that passes here
    cannot fail the server for a missing column, and one that fails here would
-   have failed tomorrow by email — which is the whole point of checking now,
+   have failed tomorrow by email, which is the whole point of checking now,
    while the client still has the Shopify tab open.
 
    One group is not a parser requirement: the products and inventory exports
    both carry a Handle and a SKU, so the products signature also asks for a
    column only the products export has. That can warn on a file that would
-   have parsed, which is why a failed signature never blocks an upload — it
+   have parsed, which is why a failed signature never blocks an upload, it
    only says what looks wrong, and the client decides. */
 const SIGNATURES = {
   business_report: [["childasin", "asin"], ["unitsordered"], ["orderedproductsales"]],
@@ -805,8 +805,8 @@ const CARD_NAME = {
   cogs: "Your costs", fba_reimbursements: "Reimbursements", fba_returns: "Customer returns",
   inventory_ledger: "Inventory ledger", inventory_health: "Inventory age", transactions: "Payments transactions",
   shopify_orders: "Orders", shopify_products: "Products & costs", shopify_inventory: "Inventory",
-  shopify_payouts: "Payouts", meta_ads: "Meta ads", google_ads_campaign: "Google ads — campaigns",
-  google_ads_search_terms: "Google ads — search terms",
+  shopify_payouts: "Payouts", meta_ads: "Meta ads", google_ads_campaign: "Google ads: campaigns",
+  google_ads_search_terms: "Google ads: search terms",
 };
 const HEADER_BYTES = 131072;   // the header is on line one; a preamble is never this long
 const HEADER_SCAN_LINES = 20;  // matches the reader's preamble tolerance
@@ -847,7 +847,7 @@ function headerLines(text){
 const matches = (headers, type) =>
   (SIGNATURES[type] || []).every((group) => group.some((c) => headers.includes(c)));
 
-/* The report types this client actually has cards for — never send anybody
+/* The report types this client actually has cards for, never send anybody
    looking for a card their platform does not show. */
 function typesOnPage(){
   const types = new Set();
@@ -862,8 +862,8 @@ const CARD_CHOICES = { ppc: ["ppc_search_terms", "ppc_campaign"] };
 function judge(headerRows, type, onPage){
   if (!SIGNATURES[type]) return { kind: "unknown" };
   for (const headers of headerRows) if (matches(headers, type)) return { kind: "ok" };
-  // Not this card's export. If it is unmistakably another card's — two or more
-  // required columns, so "has a SKU column" can never accuse anybody — say which.
+  // Not this card's export. If it is unmistakably another card's, two or more
+  // required columns, so "has a SKU column" can never accuse anybody, say which.
   // The line the file is judged on is the one that came closest, so a report
   // that opens with a prose preamble is not diagnosed by its first sentence.
   const score = (h) => SIGNATURES[type].filter((g) => g.some((c) => h.includes(c))).length;
@@ -874,13 +874,13 @@ function judge(headerRows, type, onPage){
   if (others.length){
     const best = others.sort((a, b) => SIGNATURES[b].length - SIGNATURES[a].length)[0];
     return { kind: "wrong", message: `That looks like the “${CARD_NAME[best]}” export, not “${CARD_NAME[type]}”. ` +
-      "Drop it on that card instead — or if it really is the right file, tell us and we'll take it from there." };
+      "Drop it on that card instead. Or if it really is the right file, tell us and we'll take it from there." };
   }
   const missing = SIGNATURES[type]
     .filter((group) => !group.some((c) => headers.includes(c)))
     .map((group) => group[0]);
   return { kind: "warn", message: `We couldn't find the column(s) “${missing.join("”, “")}” in this file. ` +
-    "Usually that means a filter was on, or a different export got picked. Upload it anyway if you're sure — " +
+    "Usually that means a filter was on, or a different export got picked. Upload it anyway if you're sure. " +
     "we'll tell you if it doesn't parse." };
 }
 
@@ -1124,7 +1124,7 @@ $("#submit").addEventListener("click", async () => {
   else if (failed === 0) showBanner(`Received: ${sent} file${sent === 1 ? "" : "s"}. We read your files on our next pass; ` +
     "this page shows each one as Read once we have, or says what to fix. You can close it, and add more with the same link.");
   else if (why) showBanner(why, true);
-  else showBanner(`${sent} received, ${failed} failed — hit “Upload files” again to retry the failed ones.`, true);
+  else showBanner(`${sent} received, ${failed} failed. Hit “Upload files” again to retry the failed ones.`, true);
   // The checklist and the status line catch up with what just landed.
   if (sent) refresh().then((data) => { if (data) render(data); }).catch(() => {});
 });
