@@ -51,9 +51,10 @@ calendar (only for a business at or above `min_annual_revenue_usd` in `data/book
   the reminders box, from the hourly job `booking` in `.github/workflows/operator.yml` (`scripts/book-reminders.mjs`).
   One follow-up after a call is marked a no-show, then nothing. A moved or cancelled call sends a notice to
   `FOUNDER_EMAIL`. The sender is `Hubricon <hagen.simmons@hubricon.com>` (`BOOKING_EMAIL_FROM` overrides it).
-- **TEST_MODE.** While it is on (the default, `lib/test_mode.js`), every one of those emails goes to `FOUNDER_EMAIL`
-  and none to the visitor. A real visitor gets their confirmation only once `TEST_MODE` is `off` in Vercel and in the
-  repository's variables. That switch is the founder's.
+- **TEST_MODE** is off since 2026-12-16 (the founder): in Vercel, which runs the site, and as the repository
+  variable `TEST_MODE`, which all three hourly jobs are handed (the engine, the agent's catch-up, the reminders). Set
+  either back to anything but `off` and that side returns to test mode: every email to `FOUNDER_EMAIL`, a test Stripe
+  key only, cold email in dry run. The fortnightly issue and the Monday sweep are not handed it and stay in test mode.
 - **A no-show** is never guessed. Mark one with `POST /api/book {"task":"no_show","meet":"<id>"}` and the
   `x-booking-secret` header (`BOOKING_CRON_SECRET`), or set `meets.no_show_at`; the next pass sends the follow-up.
 - **Texts are off** (`data/booking.json` `sms.enabled`). Turning them on needs a provider (`SMS_PROVIDER_URL`,

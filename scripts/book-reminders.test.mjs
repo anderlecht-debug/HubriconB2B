@@ -35,4 +35,9 @@ test("the hourly workflow runs the pass with the keys it needs, in the environme
   assert.match(job, /run: node scripts\/book-reminders\.mjs/);
   for (const k of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "RESEND_API_KEY", "FOUNDER_EMAIL", "TEST_MODE", "CHECKOUT_TOKEN_SECRET", "BOOKING_EMAIL_FROM"]) assert.match(job, new RegExp(`\\b${k}:`), k);
   assert.match(yml, /cron: "17 \* \* \* \*"/, "every hour");
+  // every job that sends reads the one switch, the engine's among them: a job that is not handed TEST_MODE stays in
+  // test mode whatever the variable says
+  const jobs = yml.slice(yml.indexOf("\njobs:")).split(/\n  (?=[a-z]+:\n    )/).slice(1);
+  assert.deepEqual(jobs.map((j) => j.split(":")[0]), ["operator", "hubris", "booking"]);
+  for (const j of jobs) assert.match(j, /TEST_MODE: \$\{\{ vars\.TEST_MODE \}\}/, `${j.split(":")[0]} is handed TEST_MODE`);
 });
