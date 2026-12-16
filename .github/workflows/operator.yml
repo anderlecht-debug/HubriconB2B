@@ -126,6 +126,11 @@ jobs:
           # subscription on the card saved at checkout, and names this price to
           # do it, on the first pass after the client's first $1,000 is proven.
           STRIPE_CHECKOUT_PRICE_ID: ${{ secrets.STRIPE_CHECKOUT_PRICE_ID }}
+          # The one switch between building and live (engine test_mode.py, lib/test_mode.js): anything but "off" is
+          # test mode, where every client email goes to FOUNDER_EMAIL, Stripe takes a test key only and cold email
+          # stays in dry run. It is the repository variable TEST_MODE, which the founder set to off on 2026-12-16;
+          # before that this job was never handed it, so the engine stayed in test mode whatever the variable said.
+          TEST_MODE: ${{ vars.TEST_MODE }}
           # The cold engine's safety flag defaults to on, and it is checked once
           # per teardown: without this line every approved teardown is denied at
           # dispatch with "COLD_DRY_RUN is on" while the campaign, the mailboxes
