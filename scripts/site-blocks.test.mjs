@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CALL, FOOT, MARK, SIGN_IN, TABS, TAGLINE, barLine, foot, headShell, nav, siteBlocks } from "./site-blocks.mjs";
+import { CALL, FIXES, FOOT, MARK, SIGN_IN, TABS, TAGLINE, barLine, foot, headShell, nav, siteBlocks } from "./site-blocks.mjs";
 import { ALTERNATES, MARK_D, WORD, ico, lockupSvg, markSvg, tileSvg } from "./brand.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -23,9 +23,10 @@ test("the header: the bar on top, the logo left, the tabs centred, Sign in and t
   assert.ok(TABS.length <= 4, "few enough to read at a glance");
   assert.match(n, /<a class="nav-sign" href="\/app">Sign in<\/a>\s*<a class="btn btn-nav" href="\/book" data-cta="nav">Book a demo /);
   assert.doesNotMatch(n, /nav-fly|Education|Trust|Proof/, "no menus of pages that are gone");
-  // the phone's menu holds the same tabs, the button and Sign in
+  // the menu holds every problem we fix by its own page, the other tabs, the button and Sign in
   const sheet = n.slice(n.indexOf('id="nav-sheet"'));
-  for (const [t] of TABS) assert.ok(sheet.includes(`>${t}</a>`), t);
+  for (const [t, h] of FIXES) assert.ok(sheet.includes(`href="${h}"`) && sheet.includes(`${t}</a>`), t);
+  for (const [t] of TABS.slice(1)) assert.ok(sheet.includes(`>${t}</a>`), t);
   assert.match(sheet, /data-cta="sheet"/);
 });
 

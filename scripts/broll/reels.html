@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hubricon.com</title>
+<!-- The site's B-roll, drawn by code and filmed frame by frame (scripts/broll/record.mjs). Every reel is an
+     illustration on invented records: no customer, no result. Open with ?r=NAME&t=SECONDS to look at one frame. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=block">
+<style>html,body{margin:0;background:#0a1226}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const P = new URLSearchParams(location.search);
+const NAME = P.get("r") || "hero";
+const SIZE = { hero: [1920, 1080] }[NAME] || [1600, 1000];
+const [W, H] = SIZE;
+const cv = document.getElementById("c");
+cv.width = W; cv.height = H;
+const g = cv.getContext("2d");
+
+// the palette: the site's navy, its cool greys and the one blue (assets/hubricon.css)
+const C = {
+  ground: "#0a1226", ground2: "#0e1830", rule: "rgba(160,178,214,0.16)", rule2: "rgba(160,178,214,0.30)",
+  ink: "#eef1f7", ink2: "#a9b4c8", ink3: "#6f7c96", blue: "#5b94ff", blueDeep: "#0b5fff",
+};
+const MONO = '"Geist Mono", ui-monospace, monospace';
+const SANS = '"Inter", system-ui, sans-serif';
+
+// a fixed sequence of numbers, so every take of a reel is the same
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (v) => { v = clamp(v); return v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+const ramp = (t, a, b) => ease((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+
+function text(s, x, y, { font = MONO, size = 14, color = C.ink2, weight = 400, align = "left", alpha = 1, track = 0 } = {}) {
+  g.save();
+  g.globalAlpha = alpha;
+  g.fillStyle = color;
+  g.font = `${weight} ${size}px ${font}`;
+  g.textAlign = align;
+  g.textBaseline = "alphabetic";
+  if (track) g.letterSpacing = `${track}px`;
+  g.fillText(s, x, y);
+  g.restore();
+}
+function line(x1, y1, x2, y2, color = C.rule, w = 1, alpha = 1) {
+  g.save(); g.globalAlpha = alpha; g.strokeStyle = color; g.lineWidth = w;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore();
+}
+function ground() {
+  g.fillStyle = C.ground; g.fillRect(0, 0, W, H);
+}
+function grid(step = 80, alpha = 0.35) {
+  g.save(); g.globalAlpha = alpha; g.strokeStyle = "rgba(160,178,214,0.07)"; g.lineWidth = 1;
+  for (let x = step; x < W; x += step) { g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); g.stroke(); }
+  for (let y = step; y < H; y += step) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke(); }
+  g.restore();
+}
+function corner(label, sub) {
+  text(label, 56, 64, { size: 13, color: C.ink3, track: 1.5 });
+  if (sub) text(sub, W - 56, 64, { size: 13, color: C.ink3, align: "right", track: 1.5 });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// hero: invoice lines stream in on the left and resolve into a connected model of the business on the right.
+// One account at a time lights up with what the engineer noticed. 16 seconds, seamless.
+const HERO_T = 16;
+const hr = rng(7);
+const NODES = [];
+const KINDS = ["ACCOUNT", "ITEM", "PRICE", "ORDER", "INVOICE", "PAYMENT", "SUPPLIER BILL", "BUYER"];
+for (let i = 0; i < 46; i++) {
+  const a = hr() * Math.PI * 2, r = Math.sqrt(hr());
+  NODES.push({ x: 1290 + Math.cos(a) * r * 520, y: 520 + Math.sin(a) * r * 360, k: KINDS[i % KINDS.length], ph: hr() * Math.PI * 2, s: 2 + hr() * 2.5 });
+}
+const EDGES = [];
+for (let i = 0; i < NODES.length; i++) {
+  const near = NODES.map((n, j) => [j, Math.hypot(n.x - NODES[i].x, n.y - NODES[i].y)]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 2 + (i % 2));
+  for (const [j] of near) if (!EDGES.some(([a, b]) => (a === j && b === i))) EDGES.push([i, j]);
+}
+const LINES = [];
+for (let i = 0; i < 60; i++) {
+  const inv = 20400 + Math.floor(hr() * 900), acct = `A-0${100 + Math.floor(hr() * 280)}`, item = `${10 + Math.floor(hr() * 80)}-${100 + Math.floor(hr() * 800)}`;
+  const qty = 2 + Math.floor(hr() * 40), price = (4 + hr() * 60).toFixed(2), day = 1 + Math.floor(hr() * 28);
+  LINES.push(`INV ${inv}  2025-11-${String(day).padStart(2, "0")}  ${acct}  ITEM ${item}  ${qty} x $${price}`);
+}
+const CALLOUTS = [
+  { n: 7, a: "ACCOUNT A-0142", b: "Orders every 14 days", c: "Last order 41 days ago" },
+  { n: 23, a: "ITEM 30-118", b: "Supplier cost up 6% since March", c: "Your price unchanged" },
+  { n: 35, a: "ACCOUNT A-0377", b: "Pays in 58 days on average", c: "Terms say 30" },
+  { n: 14, a: "ACCOUNT A-0219", b: "Stopped buying ITEM 12-440", c: "Still buys everything else" },
+];
+function hero(t) {
+  ground(); grid(96, 0.5);
+  const T = t % HERO_T;
+  // the stream: invoice lines rising on the left, fading at both ends
+  const lh = 30, speed = 26, top = 140, bottom = H - 120;
+  for (let i = 0; i < LINES.length; i++) {
+    let y = bottom - ((i * lh + t * speed) % (LINES.length * lh));
+    if (y < top - lh || y > bottom + lh) continue;
+    const fade = Math.min(clamp((y - top) / 160), clamp((bottom - y) / 160));
+    text(LINES[i], 120, y, { size: 15, color: C.ink3, alpha: 0.18 + 0.42 * fade });
+  }
+  // a reading head: a blue hairline that sweeps the stream
+  const scanY = lerp(top, bottom, (Math.sin(t * 0.9) + 1) / 2);
+  line(110, scanY, 720, scanY, C.blue, 1, 0.35);
+  // threads from the stream into the model
+  for (let k = 0; k < 5; k++) {
+    const near = NODES.filter((m) => m.x < 1150);
+    const n = near[(k * 7 + Math.floor(t / 2)) % near.length];
+    const phase = ((t * 0.5 + k / 5) % 1);
+    const sx = 720, sy = lerp(top + 80, bottom - 80, (k + 0.5) / 5);
+    g.save(); g.globalAlpha = 0.10 + 0.25 * Math.sin(phase * Math.PI); g.strokeStyle = C.ink2; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(sx, sy); g.bezierCurveTo(sx + 200, sy, n.x - 220, n.y, n.x, n.y); g.stroke(); g.restore();
+    const px = lerp(sx, n.x, phase), py = lerp(sy, n.y, ease(phase));
+    g.save(); g.fillStyle = C.ink; g.globalAlpha = 0.5 * Math.sin(phase * Math.PI); g.fillRect(px - 1.5, py - 1.5, 3, 3); g.restore();
+  }
+  // the model: edges, then nodes
+  for (const [a, b] of EDGES) {
+    const A = NODES[a], B = NODES[b];
+    line(A.x, A.y, B.x, B.y, C.rule2, 1, 0.55);
+  }
+  // pulses along edges
+  for (let e = 0; e < EDGES.length; e += 3) {
+    const [a, b] = EDGES[e], A = NODES[a], B = NODES[b];
+    const k = (t * 0.35 + e * 0.137) % 1;
+    g.save(); g.fillStyle = C.blue; g.globalAlpha = 0.65 * Math.sin(k * Math.PI);
+    g.fillRect(lerp(A.x, B.x, k) - 1.5, lerp(A.y, B.y, k) - 1.5, 3, 3); g.restore();
+  }
+  const ci = Math.floor(T / (HERO_T / CALLOUTS.length)), cl = CALLOUTS[ci], ct = (T % (HERO_T / CALLOUTS.length)) / (HERO_T / CALLOUTS.length);
+  NODES.forEach((n, i) => {
+    const on = i === cl.n;
+    const s = n.s + Math.sin(t * 1.3 + n.ph) * 0.6;
+    g.save();
+    g.fillStyle = on ? C.blue : C.ink2;
+    g.globalAlpha = on ? 1 : 0.75;
+    g.fillRect(n.x - s, n.y - s, s * 2, s * 2);
+    g.restore();
+    if (i % 5 === 0 && !on) text(n.k, n.x + 10, n.y + 4, { size: 11, color: C.ink3, alpha: 0.7, track: 1 });
+  });
+  // the callout: a square around the node, a leader, three lines of what was noticed
+  const n = NODES[cl.n];
+  const inA = ramp(ct, 0.05, 0.22), out = 1 - ramp(ct, 0.85, 0.98), al = Math.min(inA, out);
+  if (al > 0) {
+    const r = lerp(40, 14, inA);
+    g.save(); g.globalAlpha = al; g.strokeStyle = C.blue; g.lineWidth = 1.25; g.strokeRect(n.x - r, n.y - r, r * 2, r * 2); g.restore();
+    const lx = n.x + 30, ly = n.y - 60, len = 220 * ramp(ct, 0.15, 0.35);
+    line(n.x + 14, n.y - 14, lx, ly, C.blue, 1, al);
+    line(lx, ly, lx + len, ly, C.blue, 1, al);
+    const ta = al * ramp(ct, 0.3, 0.45);
+    g.save(); g.globalAlpha = ta * 0.92; g.fillStyle = C.ground; g.fillRect(lx - 8, ly - 36, 300, 98); g.restore();
+    line(lx, ly, lx + len, ly, C.blue, 1, al);
+    text(cl.a, lx, ly - 14, { size: 13, color: C.ink, weight: 500, alpha: ta, track: 1.2 });
+    text(cl.b, lx, ly + 26, { size: 13, color: C.ink2, alpha: ta });
+    text(cl.c, lx, ly + 48, { size: 13, color: C.blue, alpha: ta });
+  }
+  // the reel's own label, top right, where the page's text never sits
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// intake: whatever the business already has arrives, and each file is read
+const INTAKE_T = 12;
+const FILES = [
+  ["invoices-2024-2025.csv", "Invoice export", "18,412 lines"],
+  ["price-list.xlsx", "Spreadsheet", "1,203 items"],
+  ["supplier-bills.csv", "Supplier bills", "2,118 bills"],
+  ["open-orders.csv", "Orders", "644 orders"],
+  ["statement-nov.jpg", "Photo of a statement", "1 page"],
+];
+function intake(t) {
+  ground(); grid(100, 0.4);
+  const T = t % INTAKE_T;
+  corner("01  ·  SEND WHAT YOU HAVE", "ILLUSTRATION");
+  const x0 = 120, x1 = W - 120, y0 = 210, rowH = 108;
+  text("What arrived", x0, 160, { font: SANS, size: 30, color: C.ink, weight: 500 });
+  line(x0, y0 - 24, x1, y0 - 24, C.rule2);
+  FILES.forEach(([f, kind, n], i) => {
+    const at = 0.6 + i * 1.2, k = ramp(T, at, at + 0.6), y = y0 + i * rowH;
+    const fade = 1 - ramp(T, INTAKE_T - 1.0, INTAKE_T - 0.2);
+    if (k <= 0) return;
+    const a = k * fade;
+    text(String(i + 1).padStart(2, "0"), x0, y + 44, { size: 14, color: C.ink3, alpha: a });
+    text(f, x0 + 70, y + 44, { size: 22, color: C.ink, alpha: a, font: MONO });
+    text(kind, x0 + 70, y + 74, { size: 15, color: C.ink3, alpha: a, font: SANS });
+    // reading bar
+    const rk = ramp(T, at + 0.5, at + 2.2);
+    const bx = 860, bw = 420;
+    line(bx, y + 40, bx + bw, y + 40, C.rule2, 2, a);
+    line(bx, y + 40, bx + bw * rk, y + 40, C.blue, 2, a);
+    text(rk < 1 ? "Reading" : "Read", bx + bw + 40, y + 46, { size: 15, color: rk < 1 ? C.ink3 : C.blue, alpha: a });
+    text(n, x1, y + 46, { size: 15, color: C.ink2, align: "right", alpha: a * ramp(T, at + 2.0, at + 2.4) });
+    line(x0, y + rowH - 6, x1, y + rowH - 6, C.rule, 1, a);
+  });
+  const sk = ramp(T, 7.6, 8.4) * (1 - ramp(T, INTAKE_T - 1.0, INTAKE_T - 0.2));
+  const sy = y0 + FILES.length * rowH + 60;
+  text("286 accounts  ·  1,203 items  ·  24 months  ·  every price each account was charged", x0, sy, { size: 17, color: C.ink, alpha: sk });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// model: the objects every business shares, and how they connect
+const MODEL_T = 12;
+const OBJ = [
+  ["ACCOUNT", 300, 300], ["BUYER", 300, 620], ["ORDER", 640, 300], ["INVOICE", 980, 300], ["PAYMENT", 1300, 300],
+  ["ITEM", 640, 620], ["DATED PRICE", 980, 620], ["SUPPLIER BILL", 1300, 620], ["DELIVERY", 640, 860], ["MOVE", 1300, 860],
+];
+const REL = [[0, 2, "places"], [2, 3, "becomes"], [3, 4, "paid by"], [0, 1, "has"], [2, 5, "holds"], [5, 6, "priced at"], [7, 5, "costs"], [5, 8, "ships as"], [3, 6, "charged at"], [9, 0, "written for"]];
+function model(t) {
+  ground(); grid(100, 0.4);
+  const T = t % MODEL_T;
+  corner("02  ·  IT LEARNS HOW YOU RUN", "ILLUSTRATION");
+  const fade = 1 - ramp(T, MODEL_T - 1.0, MODEL_T - 0.2);
+  REL.forEach(([a, b, lbl], i) => {
+    const k = ramp(T, 1.2 + i * 0.35, 2.0 + i * 0.35) * fade;
+    if (k <= 0) return;
+    const A = OBJ[a], B = OBJ[b];
+    const ex = lerp(A[1], B[1], k), ey = lerp(A[2], B[2], k);
+    line(A[1], A[2], ex, ey, C.rule2, 1.25, 1);
+    if (k > 0.9) text(lbl, (A[1] + B[1]) / 2 + 8, (A[2] + B[2]) / 2 - 10, { size: 12, color: C.ink3, alpha: fade, font: MONO });
+    // a pulse travelling once the edge is drawn
+    if (T > 6) { const p = ((T - 6) * 0.45 + i * 0.21) % 1; g.save(); g.globalAlpha = Math.sin(p * Math.PI) * fade; g.fillStyle = C.blue; g.fillRect(lerp(A[1], B[1], p) - 2, lerp(A[2], B[2], p) - 2, 4, 4); g.restore(); }
+  });
+  OBJ.forEach(([name, x, y], i) => {
+    const k = ramp(T, 0.2 + i * 0.12, 0.8 + i * 0.12) * fade;
+    if (k <= 0) return;
+    const w = 12 * k;
+    g.save(); g.globalAlpha = k; g.fillStyle = C.ground; g.fillRect(x - 90, y - 24, 180, 48); g.restore();
+    line(x - 90, y + 24, x + 90, y + 24, i === 9 ? C.blue : C.rule2, 1, k);
+    g.save(); g.globalAlpha = k; g.fillStyle = i === 9 ? C.blue : C.ink; g.fillRect(x - 90, y - 4, w * 0.5, 8); g.restore();
+    text(name, x - 70, y + 5, { size: 14, color: C.ink, alpha: k, weight: 500, track: 1.4 });
+  });
+  text("One model of your business, built from your own records.", 120, H - 70, { font: SANS, size: 22, color: C.ink2, alpha: ramp(T, 5, 6) * fade });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// build: an owner's sentence becomes a list, kept on their screen, and a note waits for their yes
+const BUILD_T = 13;
+const ROWS = [
+  ["A-0142", "Fryer oil, 35 lb", "every 14 days", "41 days ago"],
+  ["A-0219", "Gloves, nitrile L", "every 21 days", "63 days ago"],
+  ["A-0377", "To-go cups, 16 oz", "every 10 days", "29 days ago"],
+  ["A-0408", "Degreaser, 1 gal", "every 30 days", "77 days ago"],
+  ["A-0451", "Sheet pans", "every 45 days", "112 days ago"],
+];
+function build(t) {
+  ground(); grid(100, 0.4);
+  const T = t % BUILD_T;
+  corner("03  ·  IT BUILDS WHAT'S MISSING", "ILLUSTRATION");
+  const fade = 1 - ramp(T, BUILD_T - 1.0, BUILD_T - 0.2);
+  const ask = "Every Monday, show me who stopped buying an item they used to buy.";
+  const n = Math.floor(clamp((T - 0.4) / 2.4) * ask.length);
+  text("YOU", 120, 170, { size: 13, color: C.ink3, track: 1.5, alpha: fade });
+  text(ask.slice(0, n) + (n < ask.length && Math.floor(T * 3) % 2 ? "▍" : ""), 120, 210, { font: SANS, size: 30, color: C.ink, weight: 500, alpha: fade });
+  const steps = ["Reading your invoices", "Finding each account's usual rhythm", "Building the list"];
+  steps.forEach((s, i) => {
+    const k = ramp(T, 3.0 + i * 0.6, 3.4 + i * 0.6) * fade;
+    text(String(i + 1).padStart(2, "0"), 120, 290 + i * 34, { size: 14, color: C.ink3, alpha: k });
+    text(s, 170, 290 + i * 34, { size: 15, color: C.ink2, alpha: k });
+    text(T > 3.6 + i * 0.6 ? "Done" : "", 620, 290 + i * 34, { size: 14, color: C.blue, alpha: k });
+  });
+  const ty = 430, x0 = 120, x1 = W - 120;
+  const hk = ramp(T, 5.0, 5.6) * fade;
+  text("Who stopped buying an item", x0, ty, { font: SANS, size: 26, color: C.ink, weight: 500, alpha: hk });
+  text("On your screen every Monday", x1, ty, { size: 14, color: C.blue, align: "right", alpha: hk });
+  const cols = [x0, x0 + 260, x0 + 700, x0 + 1040];
+  ["ACCOUNT", "ITEM", "USUALLY BUYS", "LAST BOUGHT"].forEach((c, i) => text(c, cols[i], ty + 50, { size: 12, color: C.ink3, track: 1.4, alpha: hk }));
+  line(x0, ty + 66, x1, ty + 66, C.rule2, 1, hk);
+  ROWS.forEach((r, i) => {
+    const k = ramp(T, 5.6 + i * 0.35, 6.0 + i * 0.35) * fade;
+    const y = ty + 110 + i * 56;
+    r.forEach((c, j) => text(c, cols[j], y, { size: 17, color: j === 3 ? C.ink : C.ink2, alpha: k, font: j === 1 ? SANS : MONO }));
+    line(x0, y + 22, x1, y + 22, C.rule, 1, k);
+  });
+  const nk = ramp(T, 9.0, 9.6) * fade;
+  const ny = ty + 110 + ROWS.length * 56 + 30;
+  line(x0, ny - 30, x0, ny + 10, C.blue, 3, nk);
+  text("5 notes drafted in your name.  Waiting for your yes.", x0 + 24, ny, { font: SANS, size: 19, color: C.ink, alpha: nk });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// record: a move is written down and sealed before it goes out, then graded on the owner's own numbers
+const RECORD_T = 13;
+function record(t) {
+  ground(); grid(100, 0.4);
+  const T = t % RECORD_T;
+  corner("04  ·  EVERY MOVE ON THE RECORD", "ILLUSTRATION");
+  const fade = 1 - ramp(T, RECORD_T - 1.0, RECORD_T - 0.2);
+  const x0 = 120, x1 = W - 120;
+  const k0 = ramp(T, 0.3, 1.0) * fade;
+  text("MOVE 0193", x0, 170, { size: 13, color: C.ink3, track: 1.5, alpha: k0 });
+  text("A note to account A-0142, who stopped buying fryer oil", x0, 214, { font: SANS, size: 30, color: C.ink, weight: 500, alpha: k0 });
+  const fields = [["Written down", "Nov 2, before it went out"], ["What we expect", "A range, from this account's own history"], ["Sealed", "7f3a 91c2 0be4 5d18"], ["Graded on", "Your invoices, the 30 days after"]];
+  fields.forEach(([a, b], i) => {
+    const k = ramp(T, 1.2 + i * 0.5, 1.7 + i * 0.5) * fade, y = 300 + i * 64;
+    text(a.toUpperCase(), x0, y, { size: 12, color: C.ink3, track: 1.4, alpha: k });
+    text(b, x0 + 300, y, { size: 18, color: i === 2 ? C.blue : C.ink2, alpha: k, font: i === 2 ? MONO : SANS });
+    line(x0, y + 22, x1, y + 22, C.rule, 1, k);
+  });
+  // the 30 days, ticking by
+  const by = 640, bk = ramp(T, 3.6, 4.0) * fade, days = Math.floor(30 * clamp((T - 4.0) / 5));
+  text("THE 30 DAYS AFTER", x0, by - 30, { size: 12, color: C.ink3, track: 1.4, alpha: bk });
+  for (let d = 0; d < 30; d++) {
+    const x = x0 + d * ((x1 - x0) / 30);
+    g.save(); g.globalAlpha = bk; g.fillStyle = d < days ? C.blue : "rgba(160,178,214,0.18)"; g.fillRect(x, by, (x1 - x0) / 30 - 6, 28); g.restore();
+  }
+  text(`Day ${Math.max(days, 0)}`, x1, by - 30, { size: 13, color: C.ink2, align: "right", alpha: bk });
+  const hk = ramp(T, 9.2, 9.8) * fade;
+  text("HELD BACK FOR COMPARISON", x0, by + 100, { size: 12, color: C.ink3, track: 1.4, alpha: hk });
+  text("About one account in four like it gets no note, so only what beats them counts.", x0, by + 136, { font: SANS, size: 19, color: C.ink, alpha: hk });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// margin: costs rise on supplier bills while a price stays put
+const MARGIN_T = 12;
+function margin(t) {
+  ground(); grid(100, 0.4);
+  const T = t % MARGIN_T;
+  corner("MARGIN  ·  COST AGAINST PRICE", "ILLUSTRATION");
+  const fade = 1 - ramp(T, MARGIN_T - 1.0, MARGIN_T - 0.2);
+  const x0 = 160, x1 = W - 160, y0 = 260, y1 = 760;
+  text("ITEM 30-118", 120, 160, { size: 13, color: C.ink3, track: 1.5, alpha: fade });
+  text("What it costs you, against what you charge", 120, 204, { font: SANS, size: 30, color: C.ink, weight: 500, alpha: fade });
+  for (let i = 0; i <= 4; i++) line(x0, lerp(y0, y1, i / 4), x1, lerp(y0, y1, i / 4), C.rule, 1, fade);
+  const months = ["MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV"];
+  months.forEach((m, i) => text(m, lerp(x0, x1, i / 8), y1 + 34, { size: 12, color: C.ink3, align: "center", alpha: fade, track: 1.2 }));
+  const k = clamp((T - 0.6) / 5);
+  const price = (u) => lerp(y0 + 120, y0 + 120, u);
+  const cost = (u) => lerp(y0 + 360, y0 + 210, Math.pow(u, 1.3));
+  const draw = (f, col, w) => { g.save(); g.globalAlpha = fade; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let s = 0; s <= 100 * k; s++) { const u = s / 100; const x = lerp(x0, x1, u), y = f(u); s ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore(); };
+  draw(price, C.ink, 2);
+  draw(cost, C.blue, 2);
+  const lk = ramp(T, 1.5, 2.2) * fade;
+  text("Your price", x0 + 10, price(0) - 16, { size: 14, color: C.ink, alpha: lk });
+  text("Supplier cost", x0 + 10, cost(0) + 30, { size: 14, color: C.blue, alpha: lk });
+  const ck = ramp(T, 6.2, 7.0) * fade;
+  if (ck > 0) {
+    const gx = x1, gy1 = price(1), gy2 = cost(1);
+    line(gx + 20, gy1, gx + 20, gy2, C.blue, 1, ck);
+    line(gx + 14, gy1, gx + 26, gy1, C.blue, 1, ck);
+    line(gx + 14, gy2, gx + 26, gy2, C.blue, 1, ck);
+    text("Margin gone since March", gx - 10, (gy1 + gy2) / 2 + 5, { size: 14, color: C.ink, align: "right", alpha: ck });
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// stock: what to order, from what actually sells
+const STOCK_T = 12;
+function stock(t) {
+  ground(); grid(100, 0.4);
+  const T = t % STOCK_T;
+  corner("STOCK  ·  WHAT TO ORDER", "ILLUSTRATION");
+  const fade = 1 - ramp(T, STOCK_T - 1.0, STOCK_T - 0.2);
+  const x0 = 120, x1 = W - 120;
+  text("Before you place this week's order", x0, 200, { font: SANS, size: 30, color: C.ink, weight: 500, alpha: fade });
+  const cols = [x0, x0 + 360, x0 + 640, x0 + 900, x0 + 1160];
+  ["ITEM", "ON HAND", "SELLS A WEEK", "LASTS", "ORDER"].forEach((c, i) => text(c, cols[i], 280, { size: 12, color: C.ink3, track: 1.4, alpha: fade }));
+  line(x0, 296, x1, 296, C.rule2, 1, fade);
+  const rows = [["Fryer oil, 35 lb", "84", "31", "2.7 weeks", "Now"], ["Gloves, nitrile L", "410", "52", "7.9 weeks", "Not yet"], ["To-go cups, 16 oz", "1,900", "620", "3.1 weeks", "Next week"], ["Degreaser, 1 gal", "22", "9", "2.4 weeks", "Now"], ["Sheet pans", "140", "6", "23 weeks", "Hold"]];
+  rows.forEach((r, i) => {
+    const k = ramp(T, 1 + i * 0.5, 1.5 + i * 0.5) * fade, y = 350 + i * 70;
+    r.forEach((c, j) => text(c, cols[j], y, { size: 18, color: j === 4 && c === "Now" ? C.blue : j === 0 ? C.ink : C.ink2, alpha: k, font: j === 0 ? SANS : MONO }));
+    // weeks-of-cover bar
+    const wk = parseFloat(r[3]); const bw = Math.min(wk / 24, 1) * 180 * ramp(T, 1.5 + i * 0.5, 2.5 + i * 0.5);
+    line(cols[3] + 120, y - 6, cols[3] + 120 + bw, y - 6, r[4] === "Now" ? C.blue : C.ink3, 3, k);
+    line(x0, y + 26, x1, y + 26, C.rule, 1, k);
+  });
+}
+
+const REELS = { hero: [hero, HERO_T], intake: [intake, INTAKE_T], model: [model, MODEL_T], build: [build, BUILD_T], record: [record, RECORD_T], margin: [margin, MARGIN_T], stock: [stock, STOCK_T] };
+window.REEL = { name: NAME, w: W, h: H, seconds: REELS[NAME][1], draw: REELS[NAME][0] };
+document.fonts.ready.then(() => { window.READY = true; REELS[NAME][0](Number(P.get("t") || 3)); });
+</script>
+</body>
+</html>

@@ -2938,7 +2938,7 @@ a.topbar:hover .arrow { transform: translateX(3px); }
 .site-foot.night { background: linear-gradient(180deg, var(--night) 0%, var(--charcoal) 160%); border-top: 0; color: var(--night-ink-3); }
 .foot-mark { font-size: 1.5rem; }
 .foot-motto { color: #fff; font-weight: var(--head-weight); letter-spacing: -0.03em; max-width: 18ch; }
-.foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.foot-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .foot-k { font-family: var(--font-mono); font-weight: var(--regular); color: var(--night-ink-3); }
 .foot-col a { color: var(--night-ink-2); min-height: 28px; display: inline-flex; align-items: center; }
 .foot-col a:hover { color: #fff; }
