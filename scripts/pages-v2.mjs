@@ -19,6 +19,7 @@ import * as V from "./visuals.mjs";
 import { ARROW, CALL, esc } from "./site-blocks.mjs";
 import { HOLD_BACK, MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../lib/agent.js";
 import { importInvoices } from "../lib/importer.js";
+import { DEFAULT_BACK } from "../lib/hindsight.js";
 import { foundModel } from "../lib/found.js";
 import { PREFIX as HENDERSON } from "./fixtures/henderson/make.mjs";
 
@@ -68,6 +69,9 @@ export const HOME = {
   offerKey: "your business",
   whyHead: "Why a template company can't offer this.",
   why: "Its software is the same for every customer, so it can't say what it will do for you. Ours is built on your own numbers, so we can count what it brought you, and charge only when it did.",
+  // check it yourself: proof of method a visitor can test with their own hands
+  checkHead: "Don't take our word for it. Check it.",
+  checkKey: "Check it.",
   // the close
   closeHead: "Say what your software leaves out. We build it.",
   closeKey: "We build it.",
@@ -94,6 +98,16 @@ export const STACK = () => [
   ["Nothing sent without you", `Every note in your name shows on your screen first. You have ${stopWindow()} to stop it, or it waits for your yes.`],
   ["A Record of every dollar", `Each move is written down before it goes out, then checked on your own numbers over the ${MEASURE_AFTER_DAYS} days after.`],
   ["Cancel online", "Two clicks. Nothing more is charged after."],
+];
+
+/** Check it yourself: what a visitor can test with their own hands, each card something built today.
+ *  Its own history (lib/hindsight.js: the invoices cut back DEFAULT_BACK days, the rules' names that day, then what the
+ *  file shows after) and the Record checked without us (/verify, which also runs on an invented example). The rules in
+ *  writing are already linked from the offer band (/how-it-works#counted). Proof of method: each card is something a
+ *  visitor can run, and the home page stays under its word cap. */
+export const CHECKS = () => [
+  ["Test it on your own history.", `Your engineer can read your invoices as they stood ${DEFAULT_BACK} days ago, and show what each account it flagged did next.`, null],
+  ["Check a Record without us.", "Your own browser checks every entry again. Try the example.", ["/verify", "Check a Record"]],
 ];
 
 /** The hero's picture: the engineer asks, the owner answers in their own words, and the tool it builds shows. An
@@ -194,6 +208,15 @@ export function homeBlocks() {
       <h3>${esc(HOME.whyHead)}</h3>
       <p>${esc(HOME.why)}</p>
     </div>
+  </div>
+</section>`,
+      "home-check": `
+<section class="band band-white" id="check" aria-labelledby="check-h">
+  <div class="wrap">
+    <h2 id="check-h">${keyed(HOME.checkHead, HOME.checkKey)}</h2>
+    <ul class="checks">${CHECKS().map(([t, w, a]) => `
+      <li><h3>${esc(t)}</h3><p>${esc(w)}</p>${a ? `<a href="${a[0]}">${esc(a[1])} ${ARROW}</a>` : ""}</li>`).join("")}
+    </ul>
   </div>
 </section>`,
       "home-proof": homeProof(),

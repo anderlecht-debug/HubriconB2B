@@ -1,15 +1,16 @@
 // The pages are what the build writes, and the home page is the founder's section 4 (the overhaul of 2026-12-15):
 // announcement bar, header, a split hero (the outcome with its key word in blue, the mechanism in one line, the one
 // button, the promise set large under it; the product on the right), the diagnosis, how it works, the offer on the
-// dark band, proof only when it exists, the close, the footer.
+// dark band, what a visitor can check for themselves, proof only when it exists, the close, the footer.
 //   node --test scripts/build-pages.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PAGES, build, figures, mainWords } from "./build-pages.mjs";
-import { HOME, HOW_STEPS, STACK, STEPS, VERSUS, countedRules, homeProof, months, promise, promiseParts } from "./pages-v2.mjs";
+import { CHECKS, HOME, HOW_STEPS, STACK, STEPS, VERSUS, countedRules, homeProof, months, promise, promiseParts } from "./pages-v2.mjs";
 import { HOLD_BACK, MEASURE_AFTER_DAYS } from "../lib/agent.js";
 import { MONTHLY_FEE_USD } from "../lib/checkout.js";
+import { DEFAULT_BACK } from "../lib/hindsight.js";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -30,9 +31,9 @@ test("the offer's figures are the checkout's, and the promise is said from them"
   assert.doesNotMatch(JSON.stringify([HOME, STACK(), VERSUS(), months()]), /\bma(?:de|kes) you\b/, "sales and savings are brought, never made");
 });
 
-test("the home page, top to bottom: bar, header, hero, diagnosis, how, the offer, the close, footer", () => {
+test("the home page, top to bottom: bar, header, hero, diagnosis, how, the offer, check it, the close, footer", () => {
   const page = read("index.html"), m = main("index.html");
-  const order = ['class="topbar"', '<header class="nav night"', 'id="top"', 'id="diagnosis"', 'id="how"', 'id="offer"', 'id="close"', '<footer class="site-foot night"'];
+  const order = ['class="topbar"', '<header class="nav night"', 'id="top"', 'id="diagnosis"', 'id="how"', 'id="offer"', 'id="check"', 'id="close"', '<footer class="site-foot night"'];
   const at = order.map((k) => page.indexOf(k));
   assert.ok(at.every((i) => i > 0), `each band is there: ${order.filter((_, i) => at[i] < 0).join(", ")}`);
   assert.deepEqual([...at].sort((a, b) => a - b), at, "in this order");
@@ -78,7 +79,7 @@ test("how it works: three steps with numbers, and FDE explained once in plain wo
 });
 
 test("the offer, on the dark band: the stack, the promise set large, why a template company can't offer it, the button", () => {
-  const o = main("index.html").split('id="offer"')[1].split('id="close"')[0];
+  const o = main("index.html").split('id="offer"')[1].split('id="check"')[0];
   assert.match(main("index.html"), /<section class="band night offer-band" id="offer"/);
   assert.equal((o.match(/<li><b>/g) || []).length, STACK().length);
   assert.match(o, /class="pledge pledge-xl"/);
@@ -87,6 +88,21 @@ test("the offer, on the dark band: the stack, the promise set large, why a templ
   assert.match(text(o), /The first \$1,000 is kept\. A month that falls short is never charged\./, "what the promise does not cover is said beside it");
   // what the stack says is built is what the code does
   assert.ok(STACK().some(([, w]) => w.includes(`${MEASURE_AFTER_DAYS} days`)));
+});
+
+test("check it yourself: proof a visitor can test, with no client, no quote and no result", () => {
+  const c = main("index.html").split('id="check"')[1].split('id="close"')[0], t = text(c);
+  assert.equal((c.match(/<li>/g) || []).length, CHECKS().length);
+  for (const [h, w] of CHECKS()) assert.ok(t.includes(h) && t.includes(w), h);
+  // each card points at something a visitor can open today
+  for (const [, , a] of CHECKS()) if (a) assert.ok(c.includes(`href="${a[0]}"`), a[0]);
+  assert.ok(read("verify.html").includes("Try it on an invented example"), "the check page runs on an example, as the card says");
+  // the history card's days are the hindsight test's own
+  assert.ok(t.includes(`as they stood ${DEFAULT_BACK} days ago`));
+  // it is proof of method: no client, no quote, no count, no result, no one else's name
+  assert.doesNotMatch(c, /<blockquote|class="key"[^>]*>[^<]*\d/);
+  assert.doesNotMatch(t, /\d+%|clients?\b|customers\b|trusted|proven|results?\b|testimonial|businesses like/i);
+  assert.equal((c.match(/class="btn/g) || []).length, 0, "the button stays with the offer and the close");
 });
 
 test("proof is off the page until a client's own words exist, with the day they consented", () => {

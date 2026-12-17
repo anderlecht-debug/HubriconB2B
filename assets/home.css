@@ -118,6 +118,13 @@ main { overflow-x: clip; }
 .faq-wrap .fold a, .text-page a { color: var(--blue-ink); }
 .faq-wrap h2 { margin-bottom: var(--s-6); }
 
+/* check it yourself */
+.checks { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 960px; gap: var(--s-5); margin-top: var(--s-7); }
+.checks li { display: grid; align-content: start; gap: var(--s-3); padding: var(--s-5); border-radius: 16px; background: var(--paper-3); border: 1px solid var(--rule); }
+.checks h3 { font-size: var(--t-20); letter-spacing: -0.02em; }
+.checks p { font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
+.checks a { color: var(--blue-ink); font-weight: var(--strong); }
+
 /* proof, when it exists */
 .proof-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); margin-top: var(--s-7); }
 .proof-card { margin: 0; padding: var(--s-5); border-radius: 16px; background: var(--paper-3); border: 1px solid var(--rule); }
@@ -147,7 +154,7 @@ main { overflow-x: clip; }
   .hero-fig { max-width: 560px; }
 }
 @media (max-width: 760px) {
-  .steps, .steps-4, .months, .counts, .proof-grid { grid-template-columns: minmax(0, 1fr); }
+  .steps, .steps-4, .months, .counts, .checks, .proof-grid { grid-template-columns: minmax(0, 1fr); }
   .never li, .rules li { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
   .vs-row span, .vs-head span { padding: var(--s-3); font-size: var(--t-16); }
   .vs-head span { font-size: 11px; }
