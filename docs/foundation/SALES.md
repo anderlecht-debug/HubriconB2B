@@ -82,6 +82,7 @@ W-2 employees managers down the road. Then have them build teams of contractors.
 
 1. **Now: contractors, Hagen as a sole owner.** Callers are paid from the Stripe account the checkout already uses.
    Hubricon pays a caller only after the customer's $1,000 has cleared, so it never pays out money it has not received.
+   Each caller gives a W-9 before their first payout.
 2. **After the first 5 sales clear and are paid out:** Hagen forms the LLC and opens the business bank account.
 3. **The best callers become W-2 employees,** then managers. From that day they need at least minimum wage each week
    plus payroll taxes, so the base pay comes from cash already collected. Managers earn recurring commission, set when
