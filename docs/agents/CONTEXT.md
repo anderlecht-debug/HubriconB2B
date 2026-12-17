@@ -22,7 +22,8 @@ instead of repeating them, so it cannot go stale on its own.
 - Headline numbers and their status are in `docs/agents/NUMBERS.md`. Quote from there and nowhere else.
   `python3 tools/agent_check.py docs/agents/CONTEXT.md --only numbers` fails any number in this file that is not a
   row of it.
-- Hagen sends every message and makes every call himself. Agents draft and check.
+- Hubricon sells through a commission team of cold callers, not through Hagen (`docs/foundation/SALES.md`). Agents
+  draft and check; nothing goes out from the software without Hagen's yes.
 
 ## Where things are
 

@@ -12,7 +12,7 @@ Read before changing anything, in this order (about 25 KB):
 1. `docs/foundation/RULES.md`: what never changes. It overrides everything, the founder's newest words included,
    until he changes it himself.
 2. `docs/foundation/COMPANY.md`: the direction. Where any other file disagrees with it, it wins.
-3. `docs/foundation/PROBLEMS.md` and `CUSTOMER.md`: how we speak, and to whom.
+3. `docs/foundation/PROBLEMS.md` and `CUSTOMER.md`: how we speak, and to whom. `SALES.md`: who sells.
 4. `docs/foundation/OFFER.md`: the terms. Figures live in `data/offer.json`.
 5. `BRAND.md` before touching a page, email or asset. `OPERATIONS.md` before touching a job, the database or billing.
    `engine/MATH_SCORECARD.md` before any model change. `docs/build/FDE.md` before touching the FDE or the owner app.

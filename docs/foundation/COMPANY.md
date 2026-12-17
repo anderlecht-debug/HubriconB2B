@@ -84,6 +84,7 @@ Every commit body carries a line `Moat: tech`, `network`, `scale`, `brand`, or `
 |---|---|
 | Who the customers are and what hurts | `docs/foundation/CUSTOMER.md` |
 | How to speak to them | `docs/foundation/PROBLEMS.md` |
+| Who sells, and how they are found, trained and paid | `docs/foundation/SALES.md` |
 | The terms and the price | `docs/foundation/OFFER.md` (figures in `data/offer.json`) |
 | What never changes | `docs/foundation/RULES.md` |
 | How pages and assets look | `BRAND.md` |
