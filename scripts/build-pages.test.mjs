@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PAGES, build, figures, mainWords } from "./build-pages.mjs";
-import { BUILDS, BUILD_LOG, CONSOLE, COST_EXAMPLE, HOME, HOW_STEPS, STACK, STEPS, VERSUS, costOf, countedRules, homeProof, months, promise, promiseParts } from "./pages-v2.mjs";
+import { BUILDS, BUILD_LOG, CONSOLE, TRY, COST_EXAMPLE, HOME, HOW_STEPS, STACK, STEPS, VERSUS, costOf, countedRules, homeProof, months, promise, promiseParts } from "./pages-v2.mjs";
 import { HOLD_BACK, MEASURE_AFTER_DAYS } from "../lib/agent.js";
 import { MONTHLY_FEE_USD } from "../lib/checkout.js";
 
@@ -49,7 +49,9 @@ test("the hero states the offer in one screen: outcome, mechanism, the button, t
   assert.match(HOME.line, /AI engineer/);
   const [btn, pledge, fig] = ['data-cta="hero"', 'class="pledge"', 'class="readout"'].map((k) => hero.indexOf(k));
   assert.ok(btn > 0 && pledge > btn && fig > pledge, "the button, the promise directly under it, then the picture");
-  assert.equal((hero.match(/class="btn/g) || []).length, 1, "one button");
+  // one button as the page opens; the second waits, hidden, until a visitor has said their own sentence
+  assert.equal((hero.match(/class="btn/g) || []).length, 2);
+  assert.match(hero, /<div class="cs-next" data-try-next hidden>/);
   assert.match(hero, /<p class="pledge"><b>\$1,000 starts it\.<\/b> After that, you only pay in a month we&#39;ve brought you \$1,000 in sales or savings\.<\/p>/);
   // the promise is not small grey text, and not a box: 20px or more, its lead in white, on a blue rule
   const css = read("assets/hubricon.css");
@@ -58,7 +60,7 @@ test("the hero states the offer in one screen: outcome, mechanism, the button, t
   // the picture is the product at work, drawn: the owner gives the order in their own words, the engineer says what
   // it is doing, the tool shows. A flat readout: no window chrome, no chat bubbles, no boxes. No one is named.
   assert.ok(text(hero).includes(CONSOLE.order) && CONSOLE.log.every((l) => text(hero).includes(l)) && text(hero).includes(CONSOLE.built));
-  assert.match(hero, /<p class="cs-k"><span>Hubris<\/span><span>Illustration<\/span><\/p>/);
+  assert.match(hero, /<p class="cs-k"><span>Hubris<\/span><span data-try-k>Illustration<\/span><\/p>/);
   assert.doesNotMatch(hero, /hf-dot|hf-bar|hf-chat|hf-win|label-box/, "no window dots, no bubbles, no boxed label");
   assert.doesNotMatch(text(hero.slice(fig)), /\$\d|\d+%|Supply|Foods|Inc\b|LLC\b/, "no customer and no result in the picture");
 });
@@ -194,4 +196,24 @@ test("the shading of the first brief holds on the dark site: the stack steps fro
   assert.match(css, /\.site \.close-band \{ background: linear-gradient\(180deg, var\(--graphite\) 0%, var\(--night\) 100%\)/);
   // the promise is white, every word, and at least 20px
   assert.match(css, /\.site \.pledge \{ color: var\(--night-ink\); font-size: clamp\(1\.25rem/);
+});
+
+
+test("a visitor can say their own sentence in the hero: nothing is claimed built, it stays in their browser, and it is waiting on /book", () => {
+  const hero = main("index.html").split('id="diagnosis"')[0];
+  // the form is hidden until the script runs, so a page without scripts shows no dead control
+  assert.match(hero, /<form class="cs-ask" data-try-form novalidate hidden>/);
+  assert.match(hero, new RegExp(`placeholder="${TRY.ask.replace("?", "\\?")}"`));
+  // what comes back says where the call starts, never that something was built for them
+  assert.doesNotMatch(JSON.stringify(TRY), /\bbuilt for you\b|\bwe built\b|\bis built\b/i);
+  assert.ok(TRY.log.slice(1).every(([, when]) => when === "On the call"), "what needs their invoices happens on the call, and says so");
+  const js = read("assets/home.js");
+  assert.match(js, /sessionStorage\.setItem\("hubricon_pain", said\)/);
+  assert.match(js, /track\("hero_try", \{ page: location\.pathname \}\)/, "only the fact that someone tried it is counted, never their words");
+  assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon/);
+  // and the application has it waiting in the question that asks for it
+  assert.match(read("assets/book.js"), /sessionStorage\.getItem\("hubricon_pain"\)[\s\S]*textarea\[name="pain"\]/);
+  // sections that arrive on scroll are hidden only by the script that reveals them
+  assert.match(js, /classList\.add\("will-rise"\)/);
+  assert.doesNotMatch(read("index.html"), /will-rise/);
 });

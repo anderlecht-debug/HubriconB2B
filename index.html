@@ -96,20 +96,31 @@
     <div class="cta"><a class="btn btn-lg" href="/book" data-cta="hero">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
     <p class="pledge"><b>$1,000 starts it.</b> After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.</p>
   </div>
-<figure class="readout" aria-label="An illustration: you say what you need in your own words, and the engineer builds it">
-  <p class="cs-k"><span>Hubris</span><span>Illustration</span></p>
-  <p class="cs-order"><span class="cs-who">You</span><span class="cs-say">Every Monday, show me who stopped ordering fryer oil.</span></p>
-  <ol class="cs-log">
+<figure class="readout" data-try aria-label="An illustration: you say what you need in your own words, and the engineer builds it">
+  <p class="cs-k"><span>Hubris</span><span data-try-k>Illustration</span></p>
+  <p class="cs-order"><span class="cs-who">You</span><span class="cs-say" data-try-say>Every Monday, show me who stopped ordering fryer oil.</span></p>
+  <ol class="cs-log" data-try-log>
     <li style="--i:0"><span class="cs-n">01</span><span class="cs-t">Reading your invoices</span><span class="cs-ok">Done</span></li>
     <li style="--i:1"><span class="cs-n">02</span><span class="cs-t">Finding who bought it and stopped</span><span class="cs-ok">Done</span></li>
     <li style="--i:2"><span class="cs-n">03</span><span class="cs-t">Building the list</span><span class="cs-ok">Done</span></li>
   </ol>
-  <div class="cs-built">
-    <p class="cs-built-k"><span>Built for you</span><span>On your screen every Monday.</span></p>
-    <p class="cs-built-t">Fryer oil: who stopped ordering</p>
-    <ul class="cs-rows" aria-hidden="true"><li><span class="sk" style="width:46%"></span><span class="sk sk-2" style="width:18%"></span></li><li><span class="sk" style="width:58%"></span><span class="sk sk-2" style="width:14%"></span></li><li><span class="sk" style="width:38%"></span><span class="sk sk-2" style="width:22%"></span></li></ul>
-    <p class="cs-cols"><span>Account</span><span>Last order</span></p>
+  <div class="cs-built" data-try-built>
+    <p class="cs-built-k"><span data-try-built-k>Built for you</span><span data-try-when>On your screen every Monday.</span></p>
+    <p class="cs-built-t" data-try-title>Fryer oil: who stopped ordering</p>
+    <ul class="cs-rows" data-try-rows aria-hidden="true"><li><span class="sk" style="width:46%"></span><span class="sk sk-2" style="width:18%"></span></li><li><span class="sk" style="width:58%"></span><span class="sk sk-2" style="width:14%"></span></li><li><span class="sk" style="width:38%"></span><span class="sk sk-2" style="width:22%"></span></li></ul>
+    <p class="cs-cols" data-try-rows><span>Account</span><span>Last order</span></p>
+    <div class="cs-next" data-try-next hidden>
+      <p>On the call we map this on your own invoices, and what it is worth to you.</p>
+      <a class="btn" href="/book" data-cta="hero-try">Book the call for this <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
   </div>
+  <form class="cs-ask" data-try-form novalidate hidden>
+    <label class="cs-who" for="try-say">Now you</label>
+    <input id="try-say" name="say" type="text" maxlength="160" autocomplete="off" enterkeyhint="go" placeholder="What do you still do by hand?" aria-describedby="try-note">
+    <button class="cs-go" type="submit" aria-label="Show me"><span class="arrow" aria-hidden="true">→</span></button>
+    <p class="cs-eg" id="try-note">Stays in your browser. For example: <button type="button" data-try-eg>Every Monday I check who stopped ordering.</button></p>
+  </form>
+  <script type="application/json" data-try-words>{"log":[["Kept for your call","Done"],["Read from your invoices","On the call"],["Built around it, and what it is worth","On the call"]],"k":"Where your call starts"}</script>
 </figure>
 </div><!-- /build:home-hero -->
 </section>

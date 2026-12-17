@@ -109,21 +109,43 @@ export const CONSOLE = {
   built: "Fryer oil: who stopped ordering",
   when: "On your screen every Monday.",
 };
+/** Trying it: the visitor says what they still do by hand. Nothing is built on the page and the page says so: their
+ *  sentence is kept in their own browser, shown back as where their call starts, and carried into the application on
+ *  /book (assets/home.js, assets/book.js), which carries it to the deck shared on the call (lib/demo.js withApplied). */
+export const TRY = {
+  ask: "What do you still do by hand?",
+  eg: "Every Monday I check who stopped ordering.",
+  log: [["Kept for your call", "Done"], ["Read from your invoices", "On the call"], ["Built around it, and what it is worth", "On the call"]],
+  k: "Where your call starts",
+  what: "On the call we map this on your own invoices, and what it is worth to you.",
+  go: "Book the call for this",
+};
 export function heroFigure() {
   const row = (w1, w2) => `<li><span class="sk" style="width:${w1}%"></span><span class="sk sk-2" style="width:${w2}%"></span></li>`;
   return `
-<figure class="readout" aria-label="An illustration: you say what you need in your own words, and the engineer builds it">
-  <p class="cs-k"><span>Hubris</span><span>Illustration</span></p>
-  <p class="cs-order"><span class="cs-who">You</span><span class="cs-say">${esc(CONSOLE.order)}</span></p>
-  <ol class="cs-log">${CONSOLE.log.map((l, i) => `
+<figure class="readout" data-try aria-label="An illustration: you say what you need in your own words, and the engineer builds it">
+  <p class="cs-k"><span>Hubris</span><span data-try-k>Illustration</span></p>
+  <p class="cs-order"><span class="cs-who">You</span><span class="cs-say" data-try-say>${esc(CONSOLE.order)}</span></p>
+  <ol class="cs-log" data-try-log>${CONSOLE.log.map((l, i) => `
     <li style="--i:${i}"><span class="cs-n">${String(i + 1).padStart(2, "0")}</span><span class="cs-t">${esc(l)}</span><span class="cs-ok">Done</span></li>`).join("")}
   </ol>
-  <div class="cs-built">
-    <p class="cs-built-k"><span>Built for you</span><span>${esc(CONSOLE.when)}</span></p>
-    <p class="cs-built-t">${esc(CONSOLE.built)}</p>
-    <ul class="cs-rows" aria-hidden="true">${row(46, 18)}${row(58, 14)}${row(38, 22)}</ul>
-    <p class="cs-cols"><span>Account</span><span>Last order</span></p>
+  <div class="cs-built" data-try-built>
+    <p class="cs-built-k"><span data-try-built-k>Built for you</span><span data-try-when>${esc(CONSOLE.when)}</span></p>
+    <p class="cs-built-t" data-try-title>${esc(CONSOLE.built)}</p>
+    <ul class="cs-rows" data-try-rows aria-hidden="true">${row(46, 18)}${row(58, 14)}${row(38, 22)}</ul>
+    <p class="cs-cols" data-try-rows><span>Account</span><span>Last order</span></p>
+    <div class="cs-next" data-try-next hidden>
+      <p>${esc(TRY.what)}</p>
+      <a class="btn" href="${CALL.href}" data-cta="hero-try">${esc(TRY.go)} ${ARROW}</a>
+    </div>
   </div>
+  <form class="cs-ask" data-try-form novalidate hidden>
+    <label class="cs-who" for="try-say">Now you</label>
+    <input id="try-say" name="say" type="text" maxlength="160" autocomplete="off" enterkeyhint="go" placeholder="${esc(TRY.ask)}" aria-describedby="try-note">
+    <button class="cs-go" type="submit" aria-label="Show me">${ARROW}</button>
+    <p class="cs-eg" id="try-note">Stays in your browser. For example: <button type="button" data-try-eg>${esc(TRY.eg)}</button></p>
+  </form>
+  <script type="application/json" data-try-words>${JSON.stringify({ log: TRY.log, k: TRY.k })}</script>
 </figure>`;
 }
 
