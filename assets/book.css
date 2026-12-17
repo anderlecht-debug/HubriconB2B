@@ -181,7 +181,7 @@
    sheet on the navy: the highest contrast on the page, under a blue rule. Around it the page stays flat. */
 .site .bk-hero h1 { max-width: 15ch; font-size: clamp(2.375rem, 1.2rem + 3.9vw, 4.25rem); letter-spacing: -0.045em; line-height: 1; }
 .site .bk-lede { margin-top: var(--s-5); font-size: var(--t-20); }
-.site .bk-facts { margin-top: var(--s-5); padding: 2px 0 2px var(--s-5); border-left: 3px solid var(--night-blue); font-size: var(--t-18); color: var(--night-ink); }
+.site .bk-facts { margin-top: var(--s-5); padding: 2px 0 2px var(--s-5); border-left: 1px solid var(--ink); font-size: var(--t-18); color: var(--ink-2); }
 .bk-gets { list-style: none; margin-top: var(--s-6); max-width: 58ch; border-top: 1px solid var(--rule-2); }
 .bk-gets li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--s-2); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-18); line-height: 1.45; color: var(--ink); }
 .bk-gets b { padding-top: 5px; font: var(--regular) var(--t-12) / 1 var(--font-mono); letter-spacing: 0.14em; color: var(--blue); }

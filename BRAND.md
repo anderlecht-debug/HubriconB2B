@@ -7,6 +7,24 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v8, 2026-12-17 (late evening): paper, ink and fewer moving parts
+
+Hagen, of v7's navy: "this darkness, the dark blue and stuff is not working well. It doesn't look good. It's hard to
+read. It looks like it was made by AI. Like literally animations, B-roll, everything. Make it look superb." v7's
+structure stays; its colour and motion change.
+
+- **Paper first.** Every public page (`.x-home`, `.x-page`) is white with near-black ink (`#0a0a0a`) and neutral greys.
+  The navy is retired everywhere: a dark section is a neutral near-black (`#0a0a0a`, `#151515`), never a blue-black.
+- **Black is for weight, not for ground.** The announcement bar, the offer band on the home page, every closing band,
+  the demo block and the footer are black. Nothing else is.
+- **The button is ink.** Black with white type on paper, white with black type on black. No glow, no shadow.
+- **The blue is a mark, not a colour scheme.** It stays for the bracketed indices, one key phrase and links, at
+  `#1d5ee8` on paper and `#7aa5ff` on black.
+- **The reels are drawn on paper** like the product itself (white ground, grey hairlines, ink type), and are to be
+  replaced by real footage for the hero and the image band.
+- **Motion is earned.** The reels, the featured tabs, the statement that fills as it is read and the row of questions
+  move. Nothing pulses, bobs, runs along a line or follows the pointer.
+
 ## v7, 2026-12-17 (evening): the enterprise layer
 
 Hagen, of the wireframe built on his reference site: "make the site just like [theirs], while still being a booking

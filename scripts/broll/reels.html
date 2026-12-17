@@ -6,7 +6,7 @@
 <!-- The site's B-roll, drawn by code and filmed frame by frame (scripts/broll/record.mjs). Every reel is an
      illustration on invented records: no customer, no result. Open with ?r=NAME&t=SECONDS to look at one frame. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=block">
-<style>html,body{margin:0;background:#0a1226}canvas{display:block}</style>
+<style>html,body{margin:0;background:#ffffff}canvas{display:block}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -19,10 +19,10 @@ const cv = document.getElementById("c");
 cv.width = W; cv.height = H;
 const g = cv.getContext("2d");
 
-// the palette: the site's navy, its cool greys and the one blue (assets/hubricon.css)
+// the palette (BRAND.md v8): white paper, neutral greys, near-black ink and the one blue, used sparingly
 const C = {
-  ground: "#0a1226", ground2: "#0e1830", rule: "rgba(160,178,214,0.16)", rule2: "rgba(160,178,214,0.30)",
-  ink: "#eef1f7", ink2: "#a9b4c8", ink3: "#6f7c96", blue: "#5b94ff", blueDeep: "#0b5fff",
+  ground: "#ffffff", ground2: "#f6f6f6", rule: "rgba(10,10,10,0.10)", rule2: "rgba(10,10,10,0.22)",
+  ink: "#0a0a0a", ink2: "#4b4b4b", ink3: "#8c8c8c", blue: "#1d5ee8", blueDeep: "#1d5ee8",
 };
 const MONO = '"Geist Mono", ui-monospace, monospace';
 const SANS = '"Inter", system-ui, sans-serif';
@@ -53,7 +53,7 @@ function ground() {
   g.fillStyle = C.ground; g.fillRect(0, 0, W, H);
 }
 function grid(step = 80, alpha = 0.35) {
-  g.save(); g.globalAlpha = alpha; g.strokeStyle = "rgba(160,178,214,0.07)"; g.lineWidth = 1;
+  g.save(); g.globalAlpha = alpha; g.strokeStyle = "rgba(10,10,10,0.045)"; g.lineWidth = 1;
   for (let x = step; x < W; x += step) { g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); g.stroke(); }
   for (let y = step; y < H; y += step) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke(); }
   g.restore();
@@ -301,7 +301,7 @@ function record(t) {
   text("THE 30 DAYS AFTER", x0, by - 30, { size: 12, color: C.ink3, track: 1.4, alpha: bk });
   for (let d = 0; d < 30; d++) {
     const x = x0 + d * ((x1 - x0) / 30);
-    g.save(); g.globalAlpha = bk; g.fillStyle = d < days ? C.blue : "rgba(160,178,214,0.18)"; g.fillRect(x, by, (x1 - x0) / 30 - 6, 28); g.restore();
+    g.save(); g.globalAlpha = bk; g.fillStyle = d < days ? C.blue : "rgba(10,10,10,0.10)"; g.fillRect(x, by, (x1 - x0) / 30 - 6, 28); g.restore();
   }
   text(`Day ${Math.max(days, 0)}`, x1, by - 30, { size: 13, color: C.ink2, align: "right", alpha: bk });
   const hk = ramp(T, 9.2, 9.8) * fade;
