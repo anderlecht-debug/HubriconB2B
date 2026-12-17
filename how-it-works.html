@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,800&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/hubricon.css">
 <!-- /build:head-shell -->
+<link rel="stylesheet" href="/assets/enterprise.css">
 <link rel="stylesheet" href="/assets/home.css">
 <!-- build:faq-jsonld -->
 <script type="application/ld+json">
@@ -78,7 +79,7 @@
 </script>
 <!-- /build:faq-jsonld -->
 </head>
-<body class="site night">
+<body class="site night x-page">
 
 <!-- build:nav -->
 <a class="topbar" href="/book" data-cta="bar"><span class="topbar-t">You don&#39;t pay for month two unless we&#39;ve brought you $1,000 in sales or savings.</span> <span class="topbar-go"><span class="topbar-label">Book a demo</span> <span class="arrow" aria-hidden="true">→</span></span></a>
@@ -98,9 +99,9 @@
     <a class="nav-mark" href="/" aria-label="Hubricon, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg><span>Hubricon</span></a>
     <nav class="nav-tabs" aria-label="Main">
       <a class="nav-tab" href="/#problems">What it fixes</a>
+      <a class="nav-tab" href="/hubris">Hubris</a>
       <a class="nav-tab" href="/how-it-works">How it works</a>
       <a class="nav-tab" href="/offer">The offer</a>
-      <a class="nav-tab" href="/your-data">Your data</a>
     </nav>
     <div class="nav-end">
       <a class="nav-sign" href="/app">Sign in</a>
@@ -111,14 +112,14 @@
   <div class="nav-sheet" id="nav-sheet">
     <div class="sheet-in">
       <div class="sheet-group"><p class="sheet-k">What it fixes</p><a class="sheet-big" href="/accounts"><span class="sheet-n">/01</span>Customers who stopped buying</a><a class="sheet-big" href="/margin"><span class="sheet-n">/02</span>Margin that leaks</a><a class="sheet-big" href="/stock"><span class="sheet-n">/03</span>What to order</a><a class="sheet-big" href="/lists"><span class="sheet-n">/04</span>Lists in your own words</a></div>
-      <div class="sheet-group"><p class="sheet-k">Hubricon</p><a class="sheet-mid" href="/how-it-works">How it works</a><a class="sheet-mid" href="/offer">The offer</a><a class="sheet-mid" href="/your-data">Your data</a></div>
+      <div class="sheet-group"><p class="sheet-k">Hubricon</p><a class="sheet-mid" href="/hubris">Hubris</a><a class="sheet-mid" href="/how-it-works">How it works</a><a class="sheet-mid" href="/offer">The offer</a></div>
       <div class="sheet-group"><a class="btn btn-lg" href="/book" data-cta="sheet">Book a demo <span class="arrow" aria-hidden="true">→</span></a><a class="sheet-mid" href="/app">Sign in</a></div>
     </div>
   </div>
 </header>
 <!-- /build:nav -->
 
-<main>
+<main class="x-light x-doc">
 
 <section class="hero" id="top" aria-labelledby="hw-h">
 <!-- build:how-hero -->
@@ -130,6 +131,8 @@
   <p class="pledge"><b>$1,000 starts it.</b> After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.</p>
 </div><!-- /build:how-hero -->
 </section>
+<nav class="x-sub" aria-label="On this page"><div class="wrap"><a href="#steps">The steps</a><a href="#never">What it never does</a><a href="#counted">How it is counted</a><a href="#faq">Before you book</a></div></nav>
+
 
 <section class="band" id="steps" aria-labelledby="steps-h">
   <div class="wrap">
@@ -216,7 +219,7 @@
     </div>
     <div class="foot-cols">
       <div class="foot-col"><p class="foot-k">What it fixes</p><a href="/accounts">Customers who stopped buying</a><a href="/margin">Margin that leaks</a><a href="/stock">What to order</a><a href="/lists">Lists in your own words</a></div>
-      <div class="foot-col"><p class="foot-k">Hubricon</p><a href="/how-it-works">How it works</a><a href="/offer">The offer</a><a href="/book">Book a demo</a></div>
+      <div class="foot-col"><p class="foot-k">Hubricon</p><a href="/hubris">Hubris</a><a href="/how-it-works">How it works</a><a href="/offer">The offer</a><a href="/book">Book a demo</a></div>
       <div class="foot-col"><p class="foot-k">The $1,000</p><a href="/how-it-works#counted">How the $1,000 is counted</a><a href="/verify">Check your Record</a><a href="/your-data">Your data</a></div>
       <div class="foot-col"><p class="foot-k">Legal</p><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/app">Sign in</a></div>
     </div>
@@ -227,5 +230,6 @@
 
 <script type="module" src="/assets/site.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script type="module" src="/assets/enterprise.js"></script>
 </body>
 </html>

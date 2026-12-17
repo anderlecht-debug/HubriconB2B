@@ -80,3 +80,58 @@ if (list && peek && matchMedia("(hover: hover) and (min-width: 901px)").matches 
   }));
   list.addEventListener("pointerleave", () => { peek.classList.remove("is-on"); v.pause(); });
 }
+
+// the featured tabs: they turn on their own until a visitor picks one, then stay where the visitor put them
+const tabs = document.querySelector("[data-tabs]");
+if (tabs) {
+  const btns = [...tabs.querySelectorAll('[role="tab"]')], panes = [...tabs.querySelectorAll('[role="tabpanel"]')];
+  const row = tabs.querySelector(".x-tabs");
+  const MS = 8000;
+  let at = 0, timer = 0, auto = !calm;
+  const show = (i) => {
+    at = i;
+    btns.forEach((b, j) => { b.classList.toggle("is-on", j === i); b.setAttribute("aria-selected", String(j === i)); });
+    panes.forEach((p, j) => { p.hidden = j !== i; p.classList.toggle("is-on", j === i); const v = p.querySelector("video"); if (v) { if (j === i) shown.add(v); else shown.delete(v); sync(v); } });
+    // restart the bar's fill
+    const bar = btns[i].querySelector(".x-tab-bar i"); if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; }
+    clearTimeout(timer);
+    if (auto) timer = setTimeout(() => show((at + 1) % btns.length), MS);
+  };
+  row.style.setProperty("--x-tab-ms", `${MS}ms`);
+  if (auto) row.classList.add("is-auto");
+  btns.forEach((b, i) => b.addEventListener("click", () => { auto = false; row.classList.remove("is-auto"); show(i); }));
+  row.addEventListener("keydown", (e) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    auto = false; row.classList.remove("is-auto");
+    const i = (at + d + btns.length) % btns.length; show(i); btns[i].focus();
+  });
+  // only turn while the tabs are on screen
+  if ("IntersectionObserver" in window && auto) new IntersectionObserver(([e]) => { if (!auto) return; clearTimeout(timer); if (e.isIntersecting) show(at); }).observe(tabs);
+}
+
+// the annotated screen: a beacon and its line in the list light together
+const anno = document.querySelector("[data-anno]");
+if (anno) {
+  const pick = (k) => {
+    anno.querySelectorAll(".x-beacon").forEach((b) => b.classList.toggle("is-on", b.dataset.beacon === k));
+    anno.querySelectorAll("[data-part]").forEach((li) => li.classList.toggle("is-on", li.dataset.part === k));
+  };
+  anno.querySelectorAll("[data-beacon]").forEach((b) => { b.addEventListener("click", () => pick(b.dataset.beacon)); b.addEventListener("pointerenter", () => pick(b.dataset.beacon)); });
+}
+
+// a chapter's Video and Details: one pane at a time
+document.querySelectorAll("[data-vd]").forEach((ch) => {
+  const btns = [...ch.querySelectorAll("[data-show]")];
+  btns.forEach((b) => b.addEventListener("click", () => {
+    btns.forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    ch.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== b.dataset.show; const v = p.querySelector("video"); if (v) sync(v); });
+  }));
+});
+
+// a name set across the page rises letter by letter
+document.querySelectorAll("[data-stagger]").forEach((h) => {
+  const word = h.textContent;
+  h.setAttribute("aria-label", word);
+  h.innerHTML = [...word].map((c, i) => `<span class="x-l" aria-hidden="true" style="--i:${i}">${c}</span>`).join("");
+});

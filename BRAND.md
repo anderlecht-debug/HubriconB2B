@@ -23,14 +23,23 @@ stay. `assets/enterprise.css` and `assets/enterprise.js` hold it; the home page 
   (`scripts/broll/reels.html`), filmed by `node scripts/broll/record.mjs` into `assets/broll/` (an MP4 and a poster
   each, under 1.5 MB), says "Illustration" in its corner, and plays only while on screen and never against a request
   for less motion.
-- **The home page:** the hero; a statement that fills in as it is read; an index of the problems we fix (`/01` to
-  `/04`, each its own page, a reel at the pointer); how it works as chapters held beside their footage; alongside
-  what they run (kinds of system, never a company); the cost on their own figures; the command band; the questions
-  owners ask, from the sales manual's objection bank; the offer on the one light band; two closing blocks, the first
-  the demo in blue. The footer ends on the name, set to the width of the page.
-- **A problem's page** (`/accounts`, `/margin`, `/stock`, `/lists`): a large title and one sentence, a sticky
+- **The home page:** the hero (one statement, the button and a link to the engine; the promise rides the bar above
+  it); four featured tabs that turn on their own, each a reel and a link; a statement that fills in as it is read; an
+  index of the problems we fix (`/0.1` to `/0.4`, each its own page, with its poster); a full-bleed image band; how it
+  works as chapters held beside their footage; alongside what they run (kinds of system, never a company); a moving
+  row of questions owners ask it, said to be examples; the cost on their own figures; the questions owners ask, from
+  the sales manual's objection bank; the offer on the one light band; two closing blocks, the first the demo in blue.
+  The footer ends on the name, set to the width of the page.
+- **The engine's page** (`/hubris`): the name set across the page over the owner's screen; what it is; the screen
+  with three marked parts that explain themselves; four chapters, each with Video and Details; the one rule (parts
+  built for everyone); your data; the two blocks.
+- **A problem's page** (`/accounts`, `/margin`, `/stock`, `/lists`) is white (`.x-light`, the same tokens turned to
+  paper): a large title and one sentence, a sticky
   sub-nav, their week in three lines, what the engineer builds (each line a thing the code does, with `↳`), what it
   needs, what counts toward a month, the other problems, and the same two blocks.
+- **How it works and The offer** are white reading pages (`.x-doc`): the title large on the left, the lede and the
+  button on the right, a sticky sub-nav, terms as hairline rows with `↳`, the questions beside a sticky heading, and a
+  night close.
 - **The funnel** keeps its one light sheet; its fields are a single underline under a mono label.
 
 ## v6, 2026-12-17: dark first, and one hand

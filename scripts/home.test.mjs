@@ -1,13 +1,14 @@
-// The home page and the problem pages (BRAND.md v7, the founder's direction of 2026-12-17): a full-bleed hero on
-// footage, the statement, the index of problems, the chapters of how it works, alongside, the cost, the command band,
-// the questions owners ask, the offer on the one light band, and two closing blocks. Every claim is what is built.
+// The home page, the problem pages and /hubris (BRAND.md v7, the founder's direction of 2026-12-17): a full-bleed hero
+// on footage, the featured tabs, the statement, the index of problems, the chapters of how it works, alongside, the
+// questions owners ask, the cost, the questions answered, the offer on the one light band, and two closing blocks.
+// The command band lives on /hubris. Every claim is what is built.
 //   node --test scripts/home.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { PAGES, mainWords } from "./build-pages.mjs";
-import { ALONGSIDE, CHAPTERS, FDE, HERO, PROBLEMS, PROBLEM_PAGES, QUESTIONS, STATEMENT } from "./pages-home.mjs";
-import { BUILDS, BUILD_LOG, COST_EXAMPLE, STACK, costOf, promise } from "./pages-v2.mjs";
+import { ALONGSIDE, ASKED, CHAPTERS, FDE, FEATURED, HERO, PARTS, PROBLEMS, PROBLEM_PAGES, QUESTIONS, STATEMENT } from "./pages-home.mjs";
+import { COST_EXAMPLE, STACK, costOf, promise } from "./pages-v2.mjs";
 import { HOLD_BACK, MEASURE_AFTER_DAYS } from "../lib/agent.js";
 
 const root = new URL("../", import.meta.url);
@@ -21,7 +22,7 @@ const band = (id, next) => { const m = main("index.html"); return m.slice(m.inde
 
 test("the home page, top to bottom", () => {
   const page = read("index.html");
-  const order = ['class="topbar"', '<header class="nav night"', 'id="top"', 'id="statement"', 'id="problems"', 'id="how"', 'id="alongside"', 'id="cost"', 'id="command"', 'id="faq"', 'id="offer"', 'id="close"', '<footer class="site-foot night"'];
+  const order = ['class="topbar"', '<header class="nav night"', 'id="top"', 'id="featured"', 'id="statement"', 'id="problems"', 'id="how"', 'id="alongside"', 'id="asked"', 'id="cost"', 'id="faq"', 'id="offer"', 'id="close"', '<footer class="site-foot night"'];
   const at = order.map((k) => page.indexOf(k));
   assert.ok(at.every((i) => i > 0), `each band is there: ${order.filter((_, i) => at[i] < 0).join(", ")}`);
   assert.deepEqual([...at].sort((a, b) => a - b), at, "in this order");
@@ -30,14 +31,14 @@ test("the home page, top to bottom", () => {
   assert.match(page, /<link rel="stylesheet" href="\/assets\/enterprise\.css">/);
 });
 
-test("the hero: one statement over footage, the mechanism, the one button, the promise, and a way to stop the motion", () => {
-  const h = band("top", "statement"), t = text(h);
+test("the hero: one statement over footage, the mechanism, the one button, a way to the engine, and a way to stop the motion", () => {
+  const h = band("top", "featured"), t = text(h);
   assert.match(h, /<h1 id="headline"><span>Your business isn&#39;t a template\.<\/span> <span class="x-dim">So we don&#39;t hand you one\.<\/span><\/h1>/);
   assert.ok(t.includes(HERO.line) && /AI engineer/.test(HERO.line) && /alongside the software you already have/.test(HERO.line));
   assert.equal((h.match(/class="btn/g) || []).length, 1, "one button");
-  const [b, p] = ['data-cta="hero"', 'class="pledge"'].map((k) => h.indexOf(k));
-  assert.ok(b > 0 && p > b, "the promise under the button");
-  assert.match(h, /<p class="pledge"><b>\$1,000 starts it\.<\/b> After that, you only pay in a month we&#39;ve brought you \$1,000 in sales or savings\.<\/p>/);
+  assert.ok(h.indexOf('data-cta="hero"') < h.indexOf('href="/hubris"'), "the button first, then the engine");
+  // the promise rides the bar above every page, so the hero can stay one statement
+  assert.match(read("index.html"), /<a class="topbar" href="\/book" data-cta="bar"><span class="topbar-t">You don&#39;t pay for month two unless we&#39;ve brought you \$1,000 in sales or savings\.<\/span>/);
   // the footage: muted, inline, never autoplayed by the markup; its poster stands in; it says what it is
   assert.match(h, /<video class="x-reel x-hero-reel" data-reel muted loop playsinline preload="none" poster="\/assets\/broll\/hero\.jpg"/);
   assert.doesNotMatch(main("index.html"), /\bautoplay\b/);
@@ -50,7 +51,7 @@ test("the statement is the problem in the owner's week, and it ends on the answe
   for (const line of STATEMENT) assert.ok(t.includes(line), line);
   assert.match(s, /<p class="x-st" data-fill-words>/);
   // the words are all on the page without scripts; only the script greys the ones not yet read
-  assert.match(read("assets/enterprise.css"), /\.motion \.x-st \.x-w \{ color: var\(--night-ink-4\)/);
+  assert.match(read("assets/enterprise.css"), /\.motion \.x-st \.x-w \{ color: var\(--x-ink4\)/);
 });
 
 test("the index of problems leads to a page for each, and each page is built", () => {
@@ -85,7 +86,7 @@ test("intake says only what is built: files the systems make, and a photo of a s
 });
 
 test("the cost is the visitor's own arithmetic: an example, said to be one, and nothing sent", () => {
-  const c = band("cost", "command"), t = text(c);
+  const c = band("cost", "faq"), t = text(c);
   const sum = COST_EXAMPLE.software * 12 + COST_EXAMPLE.hours * 52 * COST_EXAMPLE.rate;
   assert.deepEqual(costOf(COST_EXAMPLE), { year: sum, month: Math.round(sum / 12) });
   assert.ok(t.includes(`$${sum.toLocaleString("en-US")}`));
@@ -97,15 +98,35 @@ test("the cost is the visitor's own arithmetic: an example, said to be one, and 
   assert.doesNotMatch(t, /you(?:'ll| will) save|we(?:'ll| will) save|guarantee/i);
 });
 
-test("the command band: what can be built today, and a build log said to be an illustration", () => {
-  const c = band("command", "faq"), t = text(c);
-  assert.match(c, /<p class="tb-cmd"><b>\$<\/b> hubris --about<\/p>/);
-  for (const [name] of BUILDS) assert.ok(t.includes(name), name);
-  const server = read("lib/mcp/server.js");
-  for (const tool of ["keep_list", "query", "draft"]) assert.match(server, new RegExp(`name: "${tool}"`));
-  assert.match(c, /<span>build\.log<\/span><span class="tb-what">Illustration<\/span>/);
-  assert.equal((c.match(/<li class="is-(?:ask|done|run|next)"/g) || []).length, BUILD_LOG.length);
-  assert.match(read("assets/home.css"), /\.tb-log \.is-done \{ color: var\(--blue\); \}/);
+test("the featured tabs: four, each a problem or the engine, each with its footage and a link", () => {
+  const f = band("featured", "statement"), t = text(f);
+  assert.equal((f.match(/role="tab"/g) || []).length, FEATURED.length);
+  assert.equal((f.match(/role="tabpanel"/g) || []).length, FEATURED.length);
+  for (const x of FEATURED) {
+    assert.ok(t.includes(x.title), x.title);
+    assert.ok(f.includes(`href="${x.href}"`), x.href);
+    assert.ok(exists(`assets/broll/${x.reel}.mp4`), `${x.reel} footage exists`);
+  }
+  assert.doesNotMatch(f, /class="btn/, "no second button style");
+});
+
+test("the questions owners ask: examples, said to be examples, each one a build", () => {
+  const a = band("asked", "cost"), t = text(a);
+  for (const q of ASKED) assert.ok(t.includes(q), q);
+  assert.match(t, /Examples of what owners ask/);
+});
+
+test("the engine's page: the wordmark over its screen, the screen explained, the chapters, the parts", () => {
+  const m = main("hubris.html"), t = text(m);
+  assert.match(read("hubris.html"), /<title>Hubricon\.com<\/title>/);
+  assert.ok(PAGES.some((x) => x.file === "hubris.html"));
+  assert.match(m, /<h1[^>]*>Hubris<\/h1>/);
+  assert.ok(t.includes(FDE));
+  assert.equal((m.match(/class="x-beacon/g) || []).length, 3, "the screen's three parts, A to C");
+  assert.equal((m.match(/class="x-chap-i"/g) || []).length, 4);
+  for (const p of PARTS) assert.ok(t.includes(p), p);
+  assert.match(m, /<a class="x-block x-block-go" href="\/book" data-cta="close">/);
+  assert.doesNotMatch(t, /\bvideos?\b(?! )|\bvoice\b|guarantee|risk-free|free trial/i);
 });
 
 test("the questions owners ask, answered as the terms say", () => {
@@ -134,7 +155,7 @@ test("the close is two blocks: the demo first, carrying the promise, then how it
   assert.match(c, /<a class="x-block x-block-go" href="\/book" data-cta="close">/);
   assert.ok(t.includes(promise(offer)));
   assert.ok(c.indexOf('href="/book"') < c.indexOf('href="/how-it-works"'));
-  assert.equal((main("index.html").match(/class="btn/g) || []).length, 3, "the hero's, the command band's and the offer's");
+  assert.equal((main("index.html").match(/class="btn/g) || []).length, 2, "the hero's and the offer's");
 });
 
 test("the home page says what it needs to and no more", () => {

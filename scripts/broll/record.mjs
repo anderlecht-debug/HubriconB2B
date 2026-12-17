@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const here = fileURLToPath(new URL(".", import.meta.url));
 const out = fileURLToPath(new URL("../../assets/broll/", import.meta.url));
-const ALL = ["hero", "intake", "model", "build", "record", "margin", "stock"];
+const ALL = ["hero", "intake", "model", "build", "record", "margin", "stock", "screen"];
 const pick = process.argv.slice(2).filter((a) => ALL.includes(a));
 const FPS = 30;
 

@@ -31,13 +31,13 @@ export const CALL = { label: "Book a demo", href: "/book" };
 /** Where a client signs in: the owner app's magic link. */
 export const SIGN_IN = "/app";
 /** The tabs: only pages that sell or support the one offer. */
-export const TABS = [["What it fixes", "/#problems"], ["How it works", "/how-it-works"], ["The offer", "/offer"], ["Your data", "/your-data"]];
+export const TABS = [["What it fixes", "/#problems"], ["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"]];
 /** The problems we fix, each its own page: the menu's and the footer's first column. */
 export const FIXES = [["Customers who stopped buying", "/accounts"], ["Margin that leaks", "/margin"], ["What to order", "/stock"], ["Lists in your own words", "/lists"]];
 /** The footer's links, each a page that exists (scripts/site-rules.test.mjs follows every one). */
 export const FOOT = [
   ["What it fixes", FIXES],
-  ["Hubricon", [["How it works", "/how-it-works"], ["The offer", "/offer"], [CALL.label, CALL.href]]],
+  ["Hubricon", [["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"], [CALL.label, CALL.href]]],
   ["The $1,000", [["How the $1,000 is counted", "/how-it-works#counted"], ["Check your Record", "/verify"], ["Your data", "/your-data"]]],
   ["Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Sign in", SIGN_IN]]],
 ];

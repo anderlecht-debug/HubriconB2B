@@ -366,7 +366,76 @@ function stock(t) {
   });
 }
 
-const REELS = { hero: [hero, HERO_T], intake: [intake, INTAKE_T], model: [model, MODEL_T], build: [build, BUILD_T], record: [record, RECORD_T], margin: [margin, MARGIN_T], stock: [stock, STOCK_T] };
+
+// ---------------------------------------------------------------------------------------------------------------
+// screen: the owner's screen, the way Hubris shows a morning's work. Three regions the product page annotates:
+// A the moves waiting for the owner, B one move opened with where its numbers came from, C the Record beside it.
+const SCREEN_T = 14;
+const MOVES = [
+  ["Note", "A-0142 stopped buying fryer oil", "Waiting for your yes"],
+  ["Price", "Item 30-118: cost up since March", "Review"],
+  ["Note", "A-0219 went quiet", "Sends tomorrow"],
+  ["Bill", "Supplier bill 8841 above last price", "Review"],
+  ["Rebate", "Q3 volume rebate not claimed", "Review"],
+  ["List", "Who stopped buying an item", "Every Monday"],
+];
+function screen(t) {
+  ground();
+  const T = t % SCREEN_T;
+  // the frame of the app: a top bar and three columns, all hairlines
+  line(0, 72, W, 72, C.rule2);
+  text("HUBRIS", 40, 44, { size: 14, color: C.ink, weight: 500, track: 2 });
+  ["Today", "Lists", "Record", "Rules"].forEach((s, i) => text(s, 200 + i * 110, 44, { font: SANS, size: 15, color: i === 0 ? C.ink : C.ink3 }));
+  text("ILLUSTRATION", W - 40, 44, { size: 12, color: C.ink3, align: "right", track: 1.6 });
+  const c1 = 560, c2 = 1210;
+  line(c1, 72, c1, H, C.rule); line(c2, 72, c2, H, C.rule);
+  // A: the moves
+  text("TODAY  ·  6 WAITING", 40, 120, { size: 12, color: C.ink3, track: 1.4 });
+  const sel = Math.floor(T / (SCREEN_T / 3)) % 3;
+  const pick = [0, 1, 2][sel];
+  MOVES.forEach(([k, a, b], i) => {
+    const y = 160 + i * 92, kk = ramp(T, 0.2 + i * 0.15, 0.6 + i * 0.15);
+    if (i === sel) { g.save(); g.globalAlpha = kk; g.fillStyle = C.ground2; g.fillRect(0, y - 6, c1, 86); g.restore(); line(0, y - 6, 0, y + 80, C.blue, 4, kk); }
+    text(k.toUpperCase(), 40, y + 22, { size: 11, color: i === sel ? C.blue : C.ink3, track: 1.4, alpha: kk });
+    text(a, 40, y + 50, { font: SANS, size: 18, color: C.ink, alpha: kk });
+    text(b, c1 - 30, y + 22, { size: 12, color: C.ink2, align: "right", alpha: kk });
+    line(0, y + 80, c1, y + 80, C.rule, 1, kk);
+  });
+  // B: one move opened
+  const m = MOVES[sel], lt = (T % (SCREEN_T / 3)) / (SCREEN_T / 3);
+  const ok = ramp(lt, 0.02, 0.15);
+  text(m[0].toUpperCase(), c1 + 40, 120, { size: 12, color: C.blue, track: 1.4, alpha: ok });
+  text(m[1], c1 + 40, 164, { font: SANS, size: 26, color: C.ink, weight: 500, alpha: ok });
+  const WHY = [
+    [["Why", "Bought every 14 days for 2 years. Nothing in 41."], ["From", "Invoices 20418, 20977, 21305 and 31 more"], ["Draft", "Hi, we haven't sent your fryer oil since Oct 3."], ["Goes out", "Waiting for your yes"]],
+    [["Why", "Supplier cost up 6% since March. Your price unchanged."], ["From", "Supplier bills 8102, 8417, 8841"], ["Suggested", "Raise to $21.40 for 14 accounts"], ["Goes out", "Inside the rules you set"]],
+    [["Why", "Ordered about every 9 days. Nothing in 30."], ["From", "Invoices 19880, 20311 and 52 more"], ["Draft", "Checking in: anything we can get you this week?"], ["Goes out", "Tomorrow 9:00 unless you stop it"]],
+  ];
+  const why = WHY[sel];
+  why.forEach(([a, b], i) => {
+    const k = ramp(lt, 0.12 + i * 0.08, 0.22 + i * 0.08), y = 230 + i * 86;
+    text(a.toUpperCase(), c1 + 40, y, { size: 11, color: C.ink3, track: 1.4, alpha: k });
+    text(b, c1 + 40, y + 32, { font: i === 1 ? MONO : SANS, size: i === 1 ? 14 : 17, color: C.ink2, alpha: k });
+    line(c1 + 40, y + 52, c2 - 40, y + 52, C.rule, 1, k);
+  });
+  const bk = ramp(lt, 0.5, 0.6);
+  g.save(); g.globalAlpha = bk; g.fillStyle = C.blueDeep; g.fillRect(c1 + 40, 600, 150, 46); g.restore();
+  text("Approve", c1 + 115, 629, { font: SANS, size: 16, color: "#ffffff", align: "center", weight: 500, alpha: bk });
+  g.save(); g.globalAlpha = bk; g.strokeStyle = C.rule2; g.strokeRect(c1 + 204, 600, 120, 46); g.restore();
+  text("Stop", c1 + 264, 629, { font: SANS, size: 16, color: C.ink, align: "center", alpha: bk });
+  // C: the Record
+  text("THE RECORD", c2 + 40, 120, { size: 12, color: C.ink3, track: 1.4 });
+  for (let i = 0; i < 8; i++) {
+    const y = 160 + i * 70, k = ramp(T, 1 + i * 0.12, 1.4 + i * 0.12);
+    text(`MOVE 0${186 + i}`, c2 + 40, y + 20, { size: 12, color: C.ink3, alpha: k });
+    text(["Sealed", "Day 12 of 30", "Graded", "Day 4 of 30", "Sealed", "Graded", "Day 27 of 30", "Sealed"][i], W - 40, y + 20, { size: 12, color: i === 2 || i === 5 ? C.blue : C.ink2, align: "right", alpha: k });
+    const p = [0, 0.4, 1, 0.13, 0, 1, 0.9, 0][i];
+    line(c2 + 40, y + 40, W - 40, y + 40, C.rule2, 2, k);
+    line(c2 + 40, y + 40, c2 + 40 + (W - 80 - c2) * p, y + 40, C.blue, 2, k);
+  }
+}
+
+const REELS = { hero: [hero, HERO_T], intake: [intake, INTAKE_T], model: [model, MODEL_T], build: [build, BUILD_T], record: [record, RECORD_T], margin: [margin, MARGIN_T], stock: [stock, STOCK_T], screen: [screen, SCREEN_T] };
 window.REEL = { name: NAME, w: W, h: H, seconds: REELS[NAME][1], draw: REELS[NAME][0] };
 document.fonts.ready.then(() => { window.READY = true; REELS[NAME][0](Number(P.get("t") || 3)); });
 </script>

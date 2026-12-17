@@ -17,7 +17,7 @@
 import { readFileSync } from "node:fs";
 import { ARROW, CALL, esc } from "./site-blocks.mjs";
 import { HOLD_BACK, MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../lib/agent.js";
-import { COST_EXAMPLE, costOf, homeCommand, homeProof, promise, promiseParts, STACK } from "./pages-v2.mjs";
+import { COST_EXAMPLE, costOf, homeProof, promise, promiseParts, STACK } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const json = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
@@ -96,13 +96,67 @@ function hero(offer) {
     <p class="x-kicker">${esc(HERO.kicker)}</p>
     <h1 id="headline"><span>${esc(HERO.head)}</span> <span class="x-dim">${esc(HERO.head2)}</span></h1>
     <p class="x-lede">${esc(HERO.line)}</p>
-    <div class="x-cta">${btn("hero")}<a class="x-link" href="/how-it-works">How it works ${ARROW}</a></div>
-    ${pledge(offer)}
+    <div class="x-cta">${btn("hero")}<a class="x-link" href="/hubris">Meet Hubris ${ARROW}</a></div>
   </div>
   <div class="wrap x-hero-foot">
+    <a class="x-scroll" href="#featured" aria-label="Scroll to explore"><span aria-hidden="true">↓</span></a>
     <p>${esc(HERO.footage)}</p>
     <button class="x-pause" type="button" data-pause aria-pressed="false"><span class="x-pause-i" aria-hidden="true"></span><span data-pause-t>Pause</span></button>
   </div>
+</section>`;
+}
+
+/** The featured tabs under the hero: the engine and the three problems that cost most, each with its footage. They
+ *  turn on their own every few seconds, and stop the moment a visitor picks one. */
+export const FEATURED = [
+  { tab: "Hubris", k: "The engine", title: "One screen for what your systems leave out.", line: "What's waiting for you, where every number came from, and the Record of every move.", href: "/hubris", go: "Meet Hubris", reel: "screen" },
+  { tab: "Customers who stopped buying", k: "Problem /0.1", title: "Find the account that went quiet, before the month is over.", line: "Measured against each account's own rhythm, with a note in your name ready for your yes.", href: "/accounts", go: "Read more", reel: "build" },
+  { tab: "Margin that leaks", k: "Problem /0.2", title: "Catch the supplier's rise on the bill it came on.", line: "And the prices of yours that haven't moved since your costs did.", href: "/margin", go: "Read more", reel: "margin" },
+  { tab: "What to order", k: "Problem /0.3", title: "Order from what actually sells.", line: "Each item's real pace, the day it runs out, and each supplier's measured lead time.", href: "/stock", go: "Read more", reel: "stock" },
+];
+/** Things an owner can ask it, each a list or an answer the code can give today. Examples, said to be. */
+export const ASKED = [
+  "Who stopped ordering in the last 30 days?", "Which of my prices haven't moved since my costs did?", "Who pays late, and by how many days?",
+  "Which accounts stopped buying an item they used to buy?", "What did supplier bills go up by this quarter?", "Which rebates haven't we claimed?",
+  "What should I order this week?", "Who are the biggest buyers of item 30-118?",
+];
+function featured() {
+  return `
+<section class="x-feat" id="featured" aria-label="Featured" data-tabs>
+  <div class="wrap">
+    <div class="x-tabs" role="tablist">${FEATURED.map((f, i) => `
+      <button class="x-tab${i ? "" : " is-on"}" type="button" role="tab" id="ft-${i}" aria-controls="fp-${i}" aria-selected="${i ? "false" : "true"}"><span class="x-tab-bar" aria-hidden="true"><i></i></span>${esc(f.tab)}</button>`).join("")}
+    </div>
+    ${FEATURED.map((f, i) => `
+    <div class="x-fp${i ? "" : " is-on"}" role="tabpanel" id="fp-${i}" aria-labelledby="ft-${i}"${i ? " hidden" : ""}>
+      ${reel(f.reel, `An illustration: ${f.tab.toLowerCase()}`)}
+      <div class="x-fp-t">
+        <p class="x-mono">${esc(f.k)}</p>
+        <h2 class="x-fp-h">${esc(f.title)}</h2>
+        <p class="x-small">${esc(f.line)}</p>
+        <a class="x-link" href="${f.href}">${esc(f.go)} ${ARROW}</a>
+      </div>
+    </div>`).join("")}
+  </div>
+</section>`;
+}
+function imageBand() {
+  return `
+<section class="x-imgband" aria-label="One model of your business">
+  ${reel("model", "An illustration: the objects every business shares, and how they connect", "x-imgband-reel")}
+  <div class="wrap x-imgband-t">
+    <p class="x-mono">The model</p>
+    <p class="x-imgband-h">One model of your business. Every account, item, price, order, invoice, payment and supplier bill, connected.</p>
+  </div>
+</section>`;
+}
+function marquee() {
+  const row = ASKED.map((q) => `<li>${esc(q)}</li>`).join("");
+  return `
+<section class="x-band x-marq-band" id="asked" aria-labelledby="asked-h">
+  <div class="wrap">${label("05", "Asked of it")}<h2 id="asked-h" class="x-h2">Ask in your own words.</h2><p class="x-small">Examples of what owners ask it. Each one is a list or an answer worked out on your own invoices.</p></div>
+  <div class="x-marq" aria-hidden="true"><ul>${row}</ul><ul>${row}</ul></div>
+  <ul class="x-sr">${row}</ul>
 </section>`;
 }
 function statement() {
@@ -122,7 +176,7 @@ function problems() {
     ${label("02", "What it fixes")}
     <h2 id="problems-h" class="x-h2">Start with what costs you most.</h2>
     <ol class="x-index" data-peek>${PROBLEMS.map((p) => `
-      <li><a href="/${p.slug}" data-reel-name="${p.reel}"><span class="x-index-n">/${p.n}</span><span class="x-index-t">${esc(p.name)}</span><span class="x-index-l">${esc(p.line)}</span><span class="x-index-a" aria-hidden="true">→</span></a></li>`).join("")}
+      <li><a href="/${p.slug}" data-reel-name="${p.reel}"><span class="x-index-n">/0.${Number(p.n)}</span><span class="x-index-t">${esc(p.name)}</span><span class="x-index-l">${esc(p.line)}</span><img class="x-index-img" src="/assets/broll/${p.reel}.jpg" alt="" loading="lazy" width="160" height="100"><span class="x-index-a" aria-hidden="true">→</span></a></li>`).join("")}
     </ol>
     <div class="x-peek" aria-hidden="true">${reel("build", "", "x-peek-reel")}</div>
   </div>
@@ -171,7 +225,7 @@ function cost() {
   return `
 <section class="x-band x-raised" id="cost" aria-labelledby="cost-h">
   <div class="wrap">
-    ${label("05", "What it costs you")}
+    ${label("06", "What it costs you")}
     <div class="x-calc" data-calc>
       <div>
         <h2 id="cost-h" class="x-h2">Put a number on it.</h2>
@@ -193,7 +247,7 @@ function questions(offer) {
 <section class="x-band" id="faq" aria-labelledby="faq-h">
   <div class="wrap x-two x-two-top">
     <div>
-      ${label("06", "Questions owners ask")}
+      ${label("07", "Questions owners ask")}
       <h2 id="faq-h" class="x-h2">Straight answers.</h2>
       <p class="x-small"><a href="/your-data">Your data</a> · <a href="/how-it-works#counted">How a month is counted</a> · <a href="/verify">Check a seal</a></p>
     </div>
@@ -207,7 +261,7 @@ function offerBand(offer) {
   return `
 <section class="x-band day x-offer" id="offer" aria-labelledby="offer-h">
   <div class="wrap">
-    ${label("07", "The offer")}
+    ${label("08", "The offer")}
     <h2 id="offer-h" class="x-h2">${esc(OFFER7.head)}</h2>
     <div class="x-offer-grid">
       <ol class="x-stack">${STACK().map(([t, w], i) => `
@@ -233,9 +287,8 @@ function close(offer) {
 
 export function homeBlocks7() {
   const offer = json("data/offer.json");
-  const command = homeCommand().replace('<section class="band tband" id="command"', '<section class="band tband x-command" id="command"');
   return {
-    "home-main": [hero(offer), statement(), problems(), chapters(), alongside(), cost(), command, questions(offer), offerBand(offer), homeProof(), close(offer)].join("\n"),
+    "home-main": [hero(offer), featured(), statement(), problems(), imageBand(), chapters(), alongside(), marquee(), cost(), questions(offer), offerBand(offer), homeProof(), close(offer)].join("\n"),
     "home-description": `${HERO.line} ${promise(offer)}`,
   };
 }
@@ -351,7 +404,7 @@ function problemMain(slug, offer) {
     ${label("05", "Also fixed")}
     <h2 id="more-h" class="x-h2 x-sr">Other problems it fixes</h2>
     <ol class="x-index">${others.map((o) => `
-      <li><a href="/${o.slug}"><span class="x-index-n">/${o.n}</span><span class="x-index-t">${esc(o.name)}</span><span class="x-index-l">${esc(o.line)}</span><span class="x-index-a" aria-hidden="true">→</span></a></li>`).join("")}
+      <li><a href="/${o.slug}"><span class="x-index-n">/0.${Number(o.n)}</span><span class="x-index-t">${esc(o.name)}</span><span class="x-index-l">${esc(o.line)}</span><span class="x-index-a" aria-hidden="true">→</span></a></li>`).join("")}
     </ol>
   </div>
 </section>
@@ -362,3 +415,77 @@ export function problemBlocks() {
   const offer = json("data/offer.json");
   return Object.fromEntries(PROBLEMS.map((p) => [`problem-${p.slug}`, problemMain(p.slug, offer)]));
 }
+
+/* ------------------------------------------------------------------------------------------------ /hubris ---- */
+/** The engine's own page, in the reference's product-page form: the name set across the page over the product, a
+ *  screen with its parts marked, the engine in chapters with the footage or the details, the parts every customer's
+ *  system is built from, and what the owner can order built today. */
+export const SCREEN_PARTS = [
+  ["A", "What's waiting for you", "Every list, note, price and check that needs you, in one column. Nothing in your name goes out without showing here first.", 18, 30],
+  ["B", "Where every number came from", "Open any move and see why, the invoice and bill lines it rests on, and the draft itself.", 54, 22],
+  ["C", "The Record", "Each move written down and sealed before it goes out, then graded on your own numbers.", 86, 30],
+];
+export const ENGINE = () => [
+  ["intake", "Reads", "It reads the files your systems already make.", ["Invoice exports and spreadsheets, in the columns you have", "Supplier bills, purchase orders and payment dates, when a job needs them", "A statement copied from a photo", "Checked again on every file you send"]],
+  ["model", "Models", "It builds one model of your business from them.", ["Account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, move", "Each account's own rhythm: what it buys, how often, at what price", "The same model for every customer, so what is built for one is built for all"]],
+  ["build", "Builds", "It builds what your software leaves out.", ["Lists kept on your screen on the days you choose", "Answers that point back to the lines they came from", `Notes in your name that show first, with ${stopWindow()} to stop them`, "Checks on bills, prices, rebates and late payers"]],
+  ["record", "Proves", "It proves each move on your own numbers.", ["Written down and sealed before it goes out.", `Graded on your invoices over the ${MEASURE_AFTER_DAYS} days after.`, `About ${heldBack()} held back, so only what beats them counts.`, "Every seal checkable by anyone, without us."]],
+];
+export const PARTS = ["Account", "Buyer", "Item", "Dated price", "Order", "Invoice", "Payment", "Delivery", "Supplier bill", "Move"];
+function hubrisMain(offer) {
+  return `
+<section class="x-word" id="top" aria-labelledby="headline">
+  <div class="wrap">
+    <div class="x-word-meta"><p class="x-mono">The engine</p><p class="x-mono">Read time 3 min</p><p class="x-mono">Scroll to explore</p></div>
+    <h1 id="headline" class="x-word-h" data-stagger>Hubris</h1>
+  </div>
+  <div class="wrap x-word-screen">${reel("screen", "An illustration: the owner's screen in Hubris", "x-word-reel")}</div>
+</section>
+<section class="x-band" id="about" aria-labelledby="about-h">
+  <div class="wrap x-two x-two-top">
+    <div>${label("01", "What it is")}<h2 id="about-h" class="x-h2">The engine your engineer runs on.</h2></div>
+    <div><p class="x-lede">${esc(FDE)}</p><div class="x-cta">${btn("hubris-top")}</div></div>
+  </div>
+</section>
+<section class="x-band x-raised" id="screen" aria-labelledby="screen-h">
+  <div class="wrap">
+    ${label("02", "The screen")}
+    <h2 id="screen-h" class="x-h2">One screen. Everything it found, and why.</h2>
+    <div class="x-anno" data-anno>
+      <div class="x-anno-fig">${reel("screen", "An illustration: the owner's screen, with three parts marked")}${SCREEN_PARTS.map(([k, , , x, y], i) => `<button class="x-beacon${i ? "" : " is-on"}" type="button" style="left:${x}%;top:${y}%" data-beacon="${k}" aria-label="Part ${k}">${k}</button>`).join("")}</div>
+      <ol class="x-anno-list">${SCREEN_PARTS.map(([k, t, w], i) => `
+        <li class="${i ? "" : "is-on"}" data-part="${k}"><button type="button" data-beacon="${k}"><span class="x-anno-k">${k}</span><b>${esc(t)}</b></button><p>${esc(w)}</p></li>`).join("")}
+      </ol>
+    </div>
+    <p class="x-small">An illustration on invented records.</p>
+  </div>
+</section>
+<section class="x-band" id="engine" aria-labelledby="engine-h">
+  <div class="wrap">
+    ${label("03", "How it works")}
+    <h2 id="engine-h" class="x-h2">Reads. Models. Builds. Proves.</h2>
+    <ol class="x-chap">${ENGINE().map(([r, k, t, d], i) => `
+      <li class="x-chap-i" data-vd>
+        <div class="x-chap-head"><span class="x-ch-n">[0.${i + 1}]</span><h3>${esc(k)}</h3><p>${esc(t)}</p>
+          <div class="x-vd" role="group" aria-label="Show"><button type="button" class="is-on" data-show="video" aria-pressed="true">Video</button><button type="button" data-show="details" aria-pressed="false">Details</button></div></div>
+        <div class="x-chap-body"><div data-pane="video">${reel(r, `An illustration: Hubris ${k.toLowerCase()}`)}</div><ul class="x-arrows" data-pane="details" hidden>${d.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      </li>`).join("")}
+    </ol>
+  </div>
+</section>
+<section class="x-band x-raised" id="parts" aria-labelledby="parts-h">
+  <div class="wrap x-two x-two-top">
+    <div>${label("04", "The one rule")}<h2 id="parts-h" class="x-h2">Built for you from parts built for everyone.</h2></div>
+    <div><p class="x-lede">Hubris builds every customer's system from one shared model and a fixed set of parts. A request no part can serve is built once, for every customer. So each one makes it better for the next.</p>
+    <ul class="x-parts">${PARTS.map((p, i) => `<li><span class="x-index-n">${String(i + 1).padStart(2, "0")}</span>${esc(p)}</li>`).join("")}</ul></div>
+  </div>
+</section>
+<section class="x-band" id="data" aria-labelledby="data-h">
+  <div class="wrap x-two x-two-top">
+    <div>${label("05", "Your data")}<h2 id="data-h" class="x-h2">Yours. Read only inside your account.</h2></div>
+    <div><p class="x-lede">${esc(QUESTIONS(offer)[0][1])} <a href="/your-data">Your data</a></p></div>
+  </div>
+</section>
+${close(offer)}`;
+}
+export function hubrisBlocks() { return { "hubris-main": hubrisMain(json("data/offer.json")) }; }
