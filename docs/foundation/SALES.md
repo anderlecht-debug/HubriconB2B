@@ -35,32 +35,29 @@ training hours. The 300-a-day blocks in the caller dashboard stay as Hagen's own
 Training is offered and certified, not clocked. Each of these is a factor the IRS, the Department of Labor and the
 Texas Workforce Commission weigh when deciding whether a contractor is really an employee. [sourced]
 
-## The pay, worked out (recommended, waiting on Hagen's yes)
+## The pay
 
-**40% of every dollar a customer actually pays, for the first 12 months of that customer, to the caller who brought
-them.** [inference: recommendation]
+Hagen, 2026-12-17: "on the first 1,000 only. That way they don't slack off and begin to just see that monthly revenue
+coming in. We can start doing that once they're in manager positions to incentivize them to work even harder so that
+they can start getting to insane incomes. Doing that will incentivize growth. But that'll be on me to pick and choose
+who even deserves that, right? And I'll use Elon Musk's hiring playbook for that."
 
-| What the customer pays | The caller earns | When |
+**A caller earns 40% of the $1,000 that starts each customer they bring: $400, once.** Nothing on the months after.
+
+| What happens | The caller earns | When |
 | --- | --- | --- |
-| The $1,000 that starts it (kept, no refund) | $400 | 14 days after the charge clears |
-| Each month proven at $1,000 in sales or savings, months 2 to 12 | $400 each | 14 days after that charge clears |
-| A month not proven | $0 | Nothing was charged, so nothing is owed |
-| Month 13 on | $0 | Hubricon keeps the account |
+| A customer they brought signs and the $1,000 clears | $400 | 14 days after the charge clears (recommended) |
+| Any month after it, proven or not | $0 | Recurring pay is for managers only |
+| The customer disputes the $1,000 and wins, within 120 days | minus $400 | Off the next payout |
 
-Why this shape [inference]:
-- **Paid only from cash in.** Hagen has no money, so no commission is ever paid before the customer's money has
-  arrived. The 14-day hold covers card failures and early disputes.
-- **Clawback on a chargeback.** If a customer disputes a charge and wins within 120 days, that commission comes off the
-  caller's next payout. (No refund exists in the offer, so a chargeback is the only way money goes back.)
-- **Every proven month pays the caller,** so callers want customers Hubris can actually help, not anyone with a card.
-  That keeps them aligned with the offer's own promise.
-- **12 months, not forever,** keeps 60% for Hubricon in year one and 100% after it, which pays for Hubris, the data
-  and a future sales manager. A caller with 10 customers live and all months proven earns $4,000 a month from them.
-  [inference: arithmetic on the offer's $1,000]
-- **Setter and closer.** If Hagen does not want to run demos (his words: "not good at pitches"), the 40% splits:
-  **10% to the caller who books the demo that happens, 30% to the closer who runs it and signs the customer.** A
-  caller who does both earns all 40%. The demo deck at `/demo` and `manuals/How to run a demo call.pdf` are what a
-  closer is certified on.
+- **Paid only from cash in.** No commission is paid before the customer's $1,000 has arrived, so the team never costs
+  Hagen money he does not have. The 14-day hold covers card failures and early disputes. [inference: recommendation]
+- **Setter and closer.** If Hagen does not run demos (his words: "not good at pitches"), the $400 splits: **$100 to the
+  caller who books the demo that happens, $300 to the closer who runs it and signs the customer.** A caller who does
+  both earns all $400. Closers are certified on the deck at `/demo` and `manuals/How to run a demo call.pdf`.
+  [inference: recommendation]
+- **Managers.** Recurring commission (a share of the months customers are charged) is for managers only, and Hagen
+  picks each one himself, using Elon Musk's hiring approach as he describes it. Its size is not set yet.
 
 ## End to end: the six pieces
 
@@ -68,8 +65,7 @@ Why this shape [inference]:
 
 - **Where.** Free postings first (Hagen spends nothing without his yes): Indeed's free job post, LinkedIn, Facebook
   sales groups, r/salesjobs, and college sales clubs in Texas. Every posting says "commission only, independent
-  contractor" in its first line, with the real numbers: "$400 for each customer you bring, and $400 more for each month
-  they stay and we've brought them $1,000, for 12 months."
+  contractor" in its first line, with the real number: "$400 for each customer you bring."
 - **The application page,** `/join`, built like the booking funnel (one question a screen): name, where they are,
   sales experience, hours they expect to call, and a **60-second voice recording of them reading the opener**. The
   recording is the screen: tone and certainty are the job.
@@ -84,8 +80,8 @@ Why this shape [inference]:
   contractor status; commission terms exactly as above; the honesty rules as a condition (a caller who claims a
   client or result that does not exist is let go and loses unpaid commission on deals tied to the false claim); the
   do-not-call rules; confidentiality of leads and customer data; no authority to change the offer or sign on
-  Hubricon's behalf; what is owed when they leave (commission keeps paying for customers they brought, for the rest
-  of each customer's 12 months, as long as the agreement was not broken).
+  Hubricon's behalf; what is owed when they leave (the $400 for any customer they brought whose $1,000 cleared before
+  they left and is still in its hold, as long as the agreement was not broken).
 - **Signed online** on the same page as onboarding, with a typed name and the date stored, like the existing consent
   pages (`lib/consent_page.js`).
 - **Tax and bank details** are collected by Stripe, not by Hubricon (piece 6), so no Social Security or bank number
@@ -146,8 +142,8 @@ the prospect's consent to record), and let go of a caller who breaks the honesty
 - **Stripe Connect, Express accounts.** Hubricon already charges customers through Stripe. Each caller makes a Stripe
   Express account in onboarding; Stripe collects their W-9 and bank details, sends their payouts, and files their
   1099-NEC. [sourced: Stripe's Connect docs; to be confirmed before building]
-- **A commission ledger.** Each customer charge that clears writes a row: customer, caller (or setter and closer),
-  amount, commission, the day it is payable. A chargeback writes a negative row. Payouts go **weekly**, of every row
+- **A commission ledger.** Each customer's first $1,000 that clears writes a row: customer, caller (or setter and
+  closer), commission, the day it is payable. A chargeback writes a negative row. Payouts go **weekly**, of every row
   past its 14-day hold, and only after Hagen's live switch is on.
 - **Each caller sees their own ledger,** row by row, with the customer charge it rests on, the same way a customer can
   check their Record.
@@ -184,10 +180,11 @@ Each step its own pull request into `build/hubris-distributors`. Nothing is post
 
 ## Open questions for Hagen
 
-1. **40% of what?** Recommended: 40% of every dollar a customer pays for their first 12 months. (Other choices: the
-   first $1,000 only, or every month for as long as the customer stays.)
-2. **Paid when?** Recommended: weekly, 14 days after each charge clears, clawed back on a lost chargeback.
-3. **Who runs the demo?** Recommended: callers who pass the demo certification run their own (all 40%); otherwise a
-   10% setter and 30% closer split.
-4. **Contractors, not employees.** Recommended, because commission-only phone employees must get minimum wage. A
+Settled: callers earn 40% of the first $1,000 only (2026-12-17).
+
+1. **Paid when?** Recommended: weekly, 14 days after the $1,000 clears, taken back on a lost chargeback.
+2. **Who runs the demo?** Recommended: callers who pass the demo certification run their own ($400); otherwise $100 to
+   the setter and $300 to the closer.
+3. **Contractors, not employees.** Recommended, because commission-only phone employees must get minimum wage. A
    lawyer reads the agreement before the first caller signs.
+4. **What a manager earns,** when Hagen names the first one.
