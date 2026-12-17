@@ -74,6 +74,20 @@ who even deserves that, right? And I'll use Elon Musk's hiring playbook for that
 - **Managers.** Recurring commission (a share of the months customers are charged) is for managers only, and Hagen
   picks each one himself, using Elon Musk's hiring approach as he describes it. Its size is not set yet.
 
+## How the team grows
+
+Hagen, 2026-12-17: "I'll have to wait for 5 sales to come in first, pay them out, then get an LLC, which I don't have
+right now because I don't have the money, and have the business bank account, turn them into W-2 employees. Make the
+W-2 employees managers down the road. Then have them build teams of contractors."
+
+1. **Now: contractors, Hagen as a sole owner.** Callers are paid from the Stripe account the checkout already uses.
+   Hubricon pays a caller only after the customer's $1,000 has cleared, so it never pays out money it has not received.
+2. **After the first 5 sales clear and are paid out:** Hagen forms the LLC and opens the business bank account.
+3. **The best callers become W-2 employees,** then managers. From that day they need at least minimum wage each week
+   plus payroll taxes, so the base pay comes from cash already collected. Managers earn recurring commission, set when
+   Hagen names the first one.
+4. **Managers build their own teams of contractor callers,** on the same terms as step 1.
+
 ## End to end: the six pieces
 
 ### 1. Finding callers
