@@ -805,3 +805,16 @@
 .dm-hs-after .money { font-weight: inherit; }
 @media (max-width: 1100px) { .dm-hs { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); } }
 @media (max-width: 760px) { .dm-hs { width: calc(100% - 2 * var(--s-4)); } }
+
+/* v6.2 (2026-12-17): the deck on the dark main colour, in the site's hand. It opts in on its <body> (site night). No
+   window dots, no chat bubbles, no floating card: what the owner says sits on a blue rule, what comes back is plain
+   type, and the frame is two hairlines. */
+.site .dm-win { background: none; border: 0; border-top: var(--line-hair) solid var(--rule-2); border-bottom: var(--line-hair) solid var(--rule-2); border-radius: 0; box-shadow: none; }
+.site .dm-win-bar { padding-inline: 0; background: none; font: var(--regular) var(--t-12) / 1.4 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+.site .dm-win-bar span { margin-left: 0; }
+.site .dm-win .dm-chat { padding-inline: 0; }
+.site .dm-chat-you { justify-self: start; max-width: none; padding: 2px 0 2px var(--s-4); background: none; color: var(--ink); border-radius: 0; border-left: 3px solid var(--blue); font-weight: var(--strong); }
+.site .dm-llm .dm-win-ask { margin-inline: 0; }
+/* the terms beside each built thing: no taped, tilted note. The promise on a blue rule, as on the site. */
+.site .dm-offer > .dm-terms { transform: none; padding: 2px 0 2px var(--s-5); background: none; border: 0; border-left: 3px solid var(--blue); box-shadow: none; color: var(--ink); }
+.site .dm-offer > .dm-terms::before { content: none; }
