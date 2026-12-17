@@ -66,6 +66,7 @@ export const HOME = {
   // who is in command
   commandHead: "You give the order. It gets built.",
   commandKey: "It gets built.",
+  commandLine: "Hubris builds on your own invoices. A list, an answer, a note in your name: each one is a sentence away.",
   // the offer
   offerHead: "The offer: an engineer for your business.",
   offerKey: "your business",
@@ -157,12 +158,59 @@ export function homeCost() {
 </section>`;
 }
 
-/** Who is in command: three things that are true of how it is built, said as the owner's own powers. */
-export const COMMAND = () => [
-  ["You say it.", "In your own words. No builder to learn."],
-  ["You see it first.", "Nothing goes out in your name until it has shown on your screen."],
-  ["You keep control.", "Keep what it built, or take it out. Cancel online in two clicks."],
+/** What an owner can have built today, each a thing the connector does (lib/mcp/server.js: keep_list, query, draft). */
+export const BUILDS = [
+  ["Your own lists", "Who went quiet, who is late, who stopped buying an item. Kept on your screen, on the days you choose."],
+  ["Answers from your own numbers", "Ask a question of your invoices in plain words. It is worked out fresh from your files."],
+  ["Notes in your name", "Written for the accounts you pick, and waiting for your yes. Nothing sends without it."],
 ];
+/** The build log beside them: three orders in an owner's own words and what comes back. An illustration, labelled so:
+ *  it names no customer and shows no result. kind is ask (the owner), done (built), run (working) or next. */
+export const BUILD_LOG = [
+  ["ask", "Show me who has not ordered in thirty days."],
+  ["done", "List saved. On your screen every Monday."],
+  ["ask", "Which accounts stopped buying an item they used to buy?"],
+  ["done", "Answered from your invoices."],
+  ["ask", "Draft a note to each account that went quiet."],
+  ["run", "Reading your invoices"],
+  ["run", "Finding the accounts that went quiet"],
+  ["run", "Writing each note in your name"],
+  ["next", "Next: the notes wait for your yes"],
+];
+const LOG_MARK = { ask: "\u203a", done: "\u2713", run: "\u25cf", next: "\u00b7" };
+/** The terminal band: the command, the headline in mono capitals with its cursor, what you can build beside the log,
+ *  then the owner's three powers. */
+export function homeCommand() {
+  const [lead, key] = [HOME.commandHead.replace(` ${HOME.commandKey}`, ""), HOME.commandKey];
+  return `
+<section class="band tband" id="command" aria-labelledby="command-h">
+  <div class="wrap">
+    <p class="tb-cmd"><b>$</b> hubris --about</p>
+    <h2 id="command-h" class="tb-h">${esc(lead)} <em class="key">${esc(key)}</em><i class="tb-cur" aria-hidden="true"></i></h2>
+    <div class="tb-lede">
+      <p>${esc(HOME.commandLine)}</p>
+      <div class="tb-go">
+        <a class="btn btn-lg tb-btn" href="${CALL.href}" data-cta="command">${esc(CALL.label)}</a>
+        <p class="tb-or">Or read <a href="/how-it-works">how it works</a></p>
+      </div>
+    </div>
+    <div class="tb-panes">
+      <div class="tb-pane">
+        <p class="tb-tab"><b>1</b><span>what-you-can-build</span></p>
+        <ol class="tb-list">${BUILDS.map(([t, w], i) => `
+          <li><span class="tb-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div><h3>${esc(t)}</h3><p>${esc(w)}</p></div></li>`).join("")}
+        </ol>
+      </div>
+      <div class="tb-pane">
+        <p class="tb-tab"><b>2</b><span>build.log</span><span class="tb-what">Illustration</span></p>
+        <ol class="tb-log">${BUILD_LOG.map(([kind, t], i) => `
+          <li class="is-${kind}" style="--i:${i}"><span class="tl-n" aria-hidden="true">${String(i + 1).padStart(3, "0")}</span><span class="tl-m" aria-hidden="true">${LOG_MARK[kind]}</span><span class="tl-t">${esc(t)}</span></li>`).join("")}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>`;
+}
 
 /** Proof, kept off the page until it exists: data/proof.json's `live` and at least one item a client consented to,
  *  with its date. Until then the block is empty and nothing on the page speaks of it. */
@@ -222,20 +270,11 @@ export function homeBlocks() {
   </div>
 </section>`,
       "home-cost": homeCost(),
-      "home-command": `
-<section class="band" id="command" aria-labelledby="command-h">
-  <div class="wrap">
-    <p class="sec-k"><b>04</b> Who is in command</p>
-    <h2 id="command-h">${keyed(HOME.commandHead, HOME.commandKey)}</h2>
-    <ol class="cells cells-3">${COMMAND().map(([t, w], i) => `
-      <li><span class="cell-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t)}</h3><p>${esc(w)}</p></li>`).join("")}
-    </ol>
-  </div>
-</section>`,
+      "home-command": homeCommand(),
       "home-offer": `
-<section class="band night offer-band" id="offer" aria-labelledby="offer-h">
+<section class="band day offer-band" id="offer" aria-labelledby="offer-h">
   <div class="wrap">
-    <p class="sec-k"><b>05</b> The offer</p>
+    <p class="sec-k"><b>04</b> The offer</p>
     <h2 id="offer-h">${keyed(HOME.offerHead, HOME.offerKey)}</h2>
     <div class="offer-grid">
       <ul class="gets">${STACK().map(([t, w]) => `

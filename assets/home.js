@@ -20,3 +20,17 @@ if (box) {
   });
   box.querySelector("form")?.addEventListener("submit", (e) => e.preventDefault());
 }
+
+// The floating demo button: shown once the hero's own button has scrolled away, and hidden whenever one of the page's
+// own demo buttons is on the screen, so there is always one way to book in view and never two.
+const float = document.querySelector("[data-float]");
+const heroBtn = document.querySelector('[data-cta="hero"]');
+const own = [...document.querySelectorAll("main a.btn[data-cta]")];
+if (float && heroBtn && "IntersectionObserver" in window) {
+  let pastHero = false;
+  const seen = new Set();
+  const draw = () => { float.hidden = !(pastHero && seen.size === 0); };
+  new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; draw(); }).observe(heroBtn);
+  const watch = new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); } draw(); });
+  for (const b of own) watch.observe(b);
+}

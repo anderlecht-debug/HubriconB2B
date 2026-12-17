@@ -167,6 +167,51 @@ main { overflow-x: clip; }
 .text-page th { font: var(--regular) var(--t-12) / 1.5 var(--font-mono); letter-spacing: var(--track-mono); text-transform: uppercase; color: var(--ink-3); }
 .text-updated { margin-top: var(--s-4); color: var(--ink-3); font: var(--regular) var(--t-12) / 1.5 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
 
+/* the terminal band: a command, a headline in mono capitals with its cursor, what you can build beside the log */
+.tband { font-family: var(--font-mono); }
+.tb-cmd { margin: 0 0 var(--s-5); font-size: var(--t-16); color: var(--ink-3); }
+.tb-cmd b { font-weight: var(--regular); color: var(--blue); margin-right: 6px; }
+.band .tb-h { max-width: none; font: 500 clamp(2.125rem, 0.9rem + 5.4vw, 5.5rem) / 1.06 var(--font-mono); letter-spacing: -0.02em; text-transform: uppercase; text-wrap: balance; }
+.tb-cur { display: inline-block; width: 0.55em; height: 0.92em; margin-left: 0.12em; vertical-align: -0.08em; background: var(--blue); }
+.tb-lede { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-6) var(--s-8); align-items: start; margin-top: var(--s-7); padding-top: var(--s-6); border-top: 1px solid var(--rule-2); }
+.tb-lede > p { margin: 0; max-width: 46ch; font-size: var(--t-18); line-height: 1.7; color: var(--ink-2); }
+.tb-btn { gap: 0; font-family: var(--font-mono); font-weight: 500; }
+.tb-btn::before { content: "[\00a0"; } .tb-btn::after { content: "\00a0]"; }
+.tb-or { margin: var(--s-3) 0 0; font-size: var(--t-14); color: var(--ink-3); }
+.tb-or a { color: var(--ink); }
+.tb-panes { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); margin-top: var(--s-7); border-top: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule-2); }
+.tb-pane + .tb-pane { border-left: 1px solid var(--rule-2); }
+.tb-tab { display: flex; align-items: center; gap: var(--s-3); margin: 0; padding: var(--s-4) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-14); color: var(--ink-3); }
+.tb-pane + .tb-pane .tb-tab, .tb-pane + .tb-pane .tb-log { padding-left: var(--s-6); }
+.tb-tab b { display: grid; place-items: center; width: 22px; height: 22px; background: var(--ink-4); color: var(--paper); font-weight: 500; font-size: var(--t-12); }
+.tb-what { margin-left: auto; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+.tb-list { list-style: none; }
+.tb-list li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--s-2); padding: var(--s-6) var(--s-6) var(--s-6) 0; }
+.tb-list li + li { border-top: 1px dashed var(--rule-2); }
+.tb-n { padding-top: 5px; font-size: var(--t-14); color: var(--blue); }
+.tb-list h3 { font: 500 var(--t-20) / 1.3 var(--font-mono); letter-spacing: -0.01em; color: var(--ink); }
+.tb-list p { margin-top: var(--s-3); font-size: var(--t-14); line-height: 1.75; color: var(--ink-3); }
+.tb-log { list-style: none; padding-block: var(--s-5); }
+.tb-log li { display: grid; grid-template-columns: 40px 18px minmax(0, 1fr); gap: var(--s-2); padding: 8px 0; font-size: var(--t-14); line-height: 1.6; }
+.tl-n { color: var(--ink-4); }
+.tb-log .is-ask { color: var(--ink); } .tb-log .is-ask .tl-m { color: var(--blue); }
+.tb-log .is-ask:not(:first-child) { margin-top: var(--s-3); }
+.tb-log .is-done { color: var(--blue); }
+.tb-log .is-run { color: var(--ink-2); } .tb-log .is-run .tl-m { color: var(--blue); font-size: 10px; padding-top: 4px; }
+.tb-log .is-next { margin-top: var(--s-3); color: var(--ink-4); }
+.tband .cells { margin-top: var(--s-7); border-top: 0; font-family: var(--font); }
+@media (prefers-reduced-motion: no-preference) {
+  .motion .tb-cur { animation: cs-blink 1.1s steps(1) infinite; }
+}
+
+/* the floating demo button: one way to book, always in view once the hero's own has scrolled away */
+.float-cta { position: fixed; z-index: 40; left: 50%; bottom: var(--s-5); transform: translateX(-50%); display: inline-flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: 0 var(--s-6);
+  background: var(--btn); color: #fff; font: var(--strong) var(--t-16) / 1 var(--font); text-decoration: none; white-space: nowrap; border-radius: var(--radius); box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.1) inset; }
+.float-cta[hidden] { display: none; }
+.float-cta:hover { background: var(--btn-hover); }
+.float-cta .arrow { transition: transform 0.25s var(--ease-out); }
+.float-cta:hover .arrow { transform: translateX(3px); }
+
 @media (max-width: 1000px) {
   .hero-grid, .offer-grid, .why, .calc { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .cells-4, .months { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -189,4 +234,15 @@ main { overflow-x: clip; }
   .cs-order, .cs-log li { grid-template-columns: 34px minmax(0, 1fr) auto; }
   .cs-order { grid-template-columns: 34px minmax(0, 1fr); }
   .gets li { grid-template-columns: 40px minmax(0, 1fr); }
+}
+@media (max-width: 1000px) {
+  .tb-lede, .tb-panes { grid-template-columns: minmax(0, 1fr); }
+  .tb-pane + .tb-pane { border-left: 0; border-top: 1px solid var(--rule-2); }
+  .tb-pane + .tb-pane .tb-tab, .tb-pane + .tb-pane .tb-log { padding-left: 0; }
+}
+@media (max-width: 760px) {
+  .tb-go .btn { width: 100%; }
+  .tb-list li { padding-right: 0; grid-template-columns: 34px minmax(0, 1fr); }
+  .tb-log li { grid-template-columns: 34px 16px minmax(0, 1fr); }
+  .float-cta { left: var(--gutter); right: var(--gutter); bottom: var(--s-4); transform: none; justify-content: center; }
 }

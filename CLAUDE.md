@@ -179,7 +179,9 @@ set, each held by `scripts/site-rules.test.mjs`, `scripts/build-pages.test.mjs` 
   them to feel the POWER", and "the mac buttons are a tell tale giveaway, as well as the boxes". The public pages are
   near-black with hairlines: no cards, no shadows, no rounded boxes, no window dots, no chat bubbles. The home page
   gains two bands: the cost on the visitor's own figures (an example, said to be one; nothing sent) and who is in
-  command. This replaces the light bands and the "tonal stack" above; the blue bar and the one accent stay.
+  command. The first brief's shading holds on the dark ground (v6.1, "Remember the old things I said"): the stack
+  steps darker to lighter (blue bar, black header, a hero easing to graphite), the bands alternate, and the offer is the
+  one light band, the loudest on the page. A new design direction adds to the earlier ones unless he retires one.
 
 What does not change: the honesty rules, client data out of git, one client's data never advising another without the
 consent the terms name, and nothing sent, spent, merged to `main` or changed in production without Hagen's yes.

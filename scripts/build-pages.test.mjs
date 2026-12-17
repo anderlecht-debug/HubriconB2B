@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PAGES, build, figures, mainWords } from "./build-pages.mjs";
-import { COMMAND, CONSOLE, COST_EXAMPLE, HOME, HOW_STEPS, STACK, STEPS, VERSUS, costOf, countedRules, homeProof, months, promise, promiseParts } from "./pages-v2.mjs";
+import { BUILDS, BUILD_LOG, CONSOLE, COST_EXAMPLE, HOME, HOW_STEPS, STACK, STEPS, VERSUS, costOf, countedRules, homeProof, months, promise, promiseParts } from "./pages-v2.mjs";
 import { HOLD_BACK, MEASURE_AFTER_DAYS } from "../lib/agent.js";
 import { MONTHLY_FEE_USD } from "../lib/checkout.js";
 
@@ -82,7 +82,9 @@ test("how it works: three steps with numbers, and FDE explained once in plain wo
 
 test("the offer, on the dark band: the stack, the promise set large, why a template company can't offer it, the button", () => {
   const o = main("index.html").split('id="offer"')[1].split('id="close"')[0];
-  assert.match(main("index.html"), /<section class="band night offer-band" id="offer"/);
+  // the section that must pop most is the one light band on a dark page: the highest contrast there is
+  assert.match(main("index.html"), /<section class="band day offer-band" id="offer"/);
+  assert.equal((main("index.html").match(/<section class="band day/g) || []).length, 1, "one light band, so it stays the loudest");
   assert.equal((o.match(/<li><b>/g) || []).length, STACK().length);
   assert.match(o, /class="pledge pledge-xl"/);
   assert.ok(text(o).includes(HOME.whyHead) && text(o).includes(HOME.why));
@@ -112,7 +114,7 @@ test("the home page is short, and says nothing it had to give up", () => {
   const words = mainWords(read("index.html"));
   // longer since 2026-12-17: the founder asked for the page to make a visitor see the problem and feel in command,
   // which added the cost on their own figures and the command band
-  assert.ok(words <= 850, `${words} words`);
+  assert.ok(words <= 950, `${words} words`);
   const t = text(read("index.html"));
   assert.doesNotMatch(t, /Keep them|Already on|what they leave out\.|Trusted by|founder|Your demo is with/i);
   assert.doesNotMatch(read("index.html"), /dm-mark|<mark\b|home-face|home-who|home-keep/);
@@ -159,9 +161,37 @@ test("the cost is the visitor's own arithmetic: an example, said to be one, and 
   assert.doesNotMatch(t, /you(?:'ll| will) save|we(?:'ll| will) save|guarantee/i);
 });
 
-test("who is in command: three things that are true of how it is built", () => {
-  const c = main("index.html").split('id="command"')[1].split('id="offer"')[0];
-  assert.equal((c.match(/class="cell-n"/g) || []).length, COMMAND().length);
-  for (const [t] of COMMAND()) assert.ok(text(c).includes(t), t);
-  assert.match(text(c), /You give the order\. It gets built\./);
+test("the terminal band: the order, what can be built today, and a build log said to be an illustration", () => {
+  const c = main("index.html").split('id="command"')[1].split('id="offer"')[0], t = text(c);
+  assert.match(c, /<p class="tb-cmd"><b>\$<\/b> hubris --about<\/p>/);
+  assert.match(t, /You give the order\. It gets built\./);
+  assert.match(c, /<i class="tb-cur" aria-hidden="true"><\/i>/, "the block cursor");
+  // what can be built is what the connector does: a kept list, a question of the files, a draft
+  for (const [name] of BUILDS) assert.ok(t.includes(name), name);
+  const server = read("lib/mcp/server.js");
+  for (const tool of ["keep_list", "query", "draft"]) assert.match(server, new RegExp(`name: "${tool}"`), `${tool} is a tool the connector has`);
+  // the log is an illustration and says so; it names no one and shows no figure
+  assert.match(c, /<span>build\.log<\/span><span class="tb-what">Illustration<\/span>/);
+  assert.equal((c.match(/<li class="is-(?:ask|done|run|next)"/g) || []).length, BUILD_LOG.length);
+  assert.doesNotMatch(BUILD_LOG.map(([, l]) => l).join(" "), /\$\d|\d+%|Supply|Foods|Inc\b|LLC\b/);
+  // no red and no green: what is done is said in the accent
+  assert.match(read("assets/home.css"), /\.tb-log \.is-done \{ color: var\(--blue\); \}/);
+  // one button in the band, and one floating button on the page that the script shows and hides
+  assert.equal((c.match(/class="btn/g) || []).length, 1);
+  assert.match(read("index.html"), /<a class="float-cta" href="\/book" data-cta="float" data-float hidden>/);
+  assert.match(read("assets/home.js"), /float\.hidden = !\(pastHero && seen\.size === 0\)/, "never two demo buttons in view");
+});
+
+
+test("the shading of the first brief holds on the dark site: the stack steps from darker to lighter, and the offer pops most", () => {
+  const css = read("assets/hubricon.css");
+  // the bar is the accent, the header under it is the darkest ground, and the hero eases from charcoal to graphite
+  assert.match(css, /\.topbar \{[^}]*background: var\(--btn\)/);
+  assert.match(css, /\.site \.nav\.night::before \{ background: var\(--night\); \}/);
+  assert.match(css, /\.site \.hero, \.site \.text-hero \{ background: [^;]*linear-gradient\(180deg, var\(--charcoal\) 0%, var\(--graphite\) 100%\)/);
+  // bands alternate, each easing one step; the close eases back to black
+  assert.match(css, /section\.band:nth-of-type\(odd\):not\(\.day\):not\(\.close-band\) \{ background: linear-gradient\(180deg, var\(--charcoal\) 0%, var\(--night-2\) 100%\)/);
+  assert.match(css, /\.site \.close-band \{ background: linear-gradient\(180deg, var\(--graphite\) 0%, var\(--night\) 100%\)/);
+  // the promise is white, every word, and at least 20px
+  assert.match(css, /\.site \.pledge \{ color: var\(--night-ink\); font-size: clamp\(1\.25rem/);
 });

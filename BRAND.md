@@ -22,6 +22,13 @@ still override it. No other company's page, mark or wording is copied: what is t
   what must be read, grey for everything secondary, and the one blue for the button, the key word, the promise and a
   section's index. The blue announcement bar stays. The app and the team's tools keep the light sheet. `.day` turns one
   block back to light.
+- **The shading of the first brief stays (v6.1, the same day).** Hagen, re-reading his first notes after the dark
+  pages shipped flat: "Remember the old things I said." So the stack still steps from darker to lighter so the eye lands
+  on the content: the blue bar, the black header, then a hero easing from charcoal to graphite ("the black goes to grey
+  so it pops a little bit more"). Below it the bands alternate black and a raised charcoal, each easing one step, the
+  close eases back to black, and the offer is the one light band on the page: the highest contrast there is, because it
+  is the section that must pop most. The promise is white, every word. A new direction adds to the earlier ones; it
+  retires one only when he says so.
 - **No boxes.** No floating card, no shadow, no rounded box, no window chrome (never the three dots of a desktop
   window), no chat bubbles, no pill chips. Structure is drawn with hairlines on one measure. Corners are 2px.
 - **Cells, not cards.** Anything that counts or compares (the steps, who is in command, the months, the comparison) is
@@ -35,8 +42,13 @@ still override it. No other company's page, mark or wording is copied: what is t
 - **The page makes a visitor see the problem in their own figures** ("Put a number on it"): the software they pay for
   a month, the hours a week their team works by hand, what an hour costs. It opens on an example, said to be one; the
   sum is done in their browser and nothing is sent. It says what their setup costs, never what Hubricon will save.
-- **Who is in command** is said as the owner's own powers, each true of how it is built: you say it, you see it first,
-  you keep control.
+- **Who is in command** is the terminal band (the founder, the same day, of a section on one of his reference sites:
+  "Copy this"). The pattern is taken, in Hubricon's own words, type and blue, and nothing of theirs is reproduced: a
+  command line (`$ hubris --about`), the headline in mono capitals with a block cursor ("You give the order. It gets
+  built."), one line and the button, then two panes on shared hairlines: what you can build today (your own lists,
+  answers from your own numbers, notes in your name: each a thing the connector does) beside a build log of three
+  orders and what comes back, which says "Illustration". What is done is said in the blue; there is no green. A demo
+  button floats once the hero's own has scrolled away, and hides whenever one of the page's own is on screen.
 
 ## Amended by the founder, 2026-12-15: the overhaul (v5)
 

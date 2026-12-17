@@ -177,23 +177,49 @@
 
 <!-- 3b · Who is in command: what the owner says, sees and keeps -->
 <!-- build:home-command -->
-<section class="band" id="command" aria-labelledby="command-h">
+<section class="band tband" id="command" aria-labelledby="command-h">
   <div class="wrap">
-    <p class="sec-k"><b>04</b> Who is in command</p>
-    <h2 id="command-h">You give the order. <em class="key">It gets built.</em></h2>
-    <ol class="cells cells-3">
-      <li><span class="cell-n" aria-hidden="true">01</span><h3>You say it.</h3><p>In your own words. No builder to learn.</p></li>
-      <li><span class="cell-n" aria-hidden="true">02</span><h3>You see it first.</h3><p>Nothing goes out in your name until it has shown on your screen.</p></li>
-      <li><span class="cell-n" aria-hidden="true">03</span><h3>You keep control.</h3><p>Keep what it built, or take it out. Cancel online in two clicks.</p></li>
-    </ol>
+    <p class="tb-cmd"><b>$</b> hubris --about</p>
+    <h2 id="command-h" class="tb-h">You give the order. <em class="key">It gets built.</em><i class="tb-cur" aria-hidden="true"></i></h2>
+    <div class="tb-lede">
+      <p>Hubris builds on your own invoices. A list, an answer, a note in your name: each one is a sentence away.</p>
+      <div class="tb-go">
+        <a class="btn btn-lg tb-btn" href="/book" data-cta="command">Book a demo</a>
+        <p class="tb-or">Or read <a href="/how-it-works">how it works</a></p>
+      </div>
+    </div>
+    <div class="tb-panes">
+      <div class="tb-pane">
+        <p class="tb-tab"><b>1</b><span>what-you-can-build</span></p>
+        <ol class="tb-list">
+          <li><span class="tb-n" aria-hidden="true">01</span><div><h3>Your own lists</h3><p>Who went quiet, who is late, who stopped buying an item. Kept on your screen, on the days you choose.</p></div></li>
+          <li><span class="tb-n" aria-hidden="true">02</span><div><h3>Answers from your own numbers</h3><p>Ask a question of your invoices in plain words. It is worked out fresh from your files.</p></div></li>
+          <li><span class="tb-n" aria-hidden="true">03</span><div><h3>Notes in your name</h3><p>Written for the accounts you pick, and waiting for your yes. Nothing sends without it.</p></div></li>
+        </ol>
+      </div>
+      <div class="tb-pane">
+        <p class="tb-tab"><b>2</b><span>build.log</span><span class="tb-what">Illustration</span></p>
+        <ol class="tb-log">
+          <li class="is-ask" style="--i:0"><span class="tl-n" aria-hidden="true">001</span><span class="tl-m" aria-hidden="true">›</span><span class="tl-t">Show me who has not ordered in thirty days.</span></li>
+          <li class="is-done" style="--i:1"><span class="tl-n" aria-hidden="true">002</span><span class="tl-m" aria-hidden="true">✓</span><span class="tl-t">List saved. On your screen every Monday.</span></li>
+          <li class="is-ask" style="--i:2"><span class="tl-n" aria-hidden="true">003</span><span class="tl-m" aria-hidden="true">›</span><span class="tl-t">Which accounts stopped buying an item they used to buy?</span></li>
+          <li class="is-done" style="--i:3"><span class="tl-n" aria-hidden="true">004</span><span class="tl-m" aria-hidden="true">✓</span><span class="tl-t">Answered from your invoices.</span></li>
+          <li class="is-ask" style="--i:4"><span class="tl-n" aria-hidden="true">005</span><span class="tl-m" aria-hidden="true">›</span><span class="tl-t">Draft a note to each account that went quiet.</span></li>
+          <li class="is-run" style="--i:5"><span class="tl-n" aria-hidden="true">006</span><span class="tl-m" aria-hidden="true">●</span><span class="tl-t">Reading your invoices</span></li>
+          <li class="is-run" style="--i:6"><span class="tl-n" aria-hidden="true">007</span><span class="tl-m" aria-hidden="true">●</span><span class="tl-t">Finding the accounts that went quiet</span></li>
+          <li class="is-run" style="--i:7"><span class="tl-n" aria-hidden="true">008</span><span class="tl-m" aria-hidden="true">●</span><span class="tl-t">Writing each note in your name</span></li>
+          <li class="is-next" style="--i:8"><span class="tl-n" aria-hidden="true">009</span><span class="tl-m" aria-hidden="true">·</span><span class="tl-t">Next: the notes wait for your yes</span></li>
+        </ol>
+      </div>
+    </div>
   </div>
 </section><!-- /build:home-command -->
 
 <!-- 4 · The offer, on the dark band: what they get, the promise set large, why a template company can't offer it -->
 <!-- build:home-offer -->
-<section class="band night offer-band" id="offer" aria-labelledby="offer-h">
+<section class="band day offer-band" id="offer" aria-labelledby="offer-h">
   <div class="wrap">
-    <p class="sec-k"><b>05</b> The offer</p>
+    <p class="sec-k"><b>04</b> The offer</p>
     <h2 id="offer-h">The offer: an engineer for <em class="key">your business</em>.</h2>
     <div class="offer-grid">
       <ul class="gets">
@@ -232,6 +258,9 @@
 </section><!-- /build:home-close -->
 
 </main>
+
+<!-- The demo button, floating once the hero's own has scrolled away, and gone again at the close (assets/home.js) -->
+<a class="float-cta" href="/book" data-cta="float" data-float hidden>Book a demo <span class="arrow" aria-hidden="true">→</span></a>
 
 <!-- build:foot -->
 <footer class="site-foot night">
