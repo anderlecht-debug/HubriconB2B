@@ -29,6 +29,14 @@ do it, incentivize them with the money that they can make and potentially can ma
   their hours, use their own phone and computer, may sell other things, and are paid per result. Hagen manages
   **results**, not hours.
 
+**Why big summer earnings do not settle it.** Hagen asked, 2026-12-17, whether a college student who makes 100 sales
+from 20,000 numbers in a summer ($40,000 at $400 each) [inference: Hagen's example, not measured] is paid enough.
+For an employee, no: minimum wage is checked **one workweek at a time**, not averaged over the summer, and a
+commission counts toward the week it was earned. A week with 40 hours of calls and no cleared sale is a week paid $0,
+which breaks the law even if the summer ends at $40,000. Being a student changes nothing here. [sourced: DOL, FLSA
+minimum wage per workweek, 29 CFR 776.4 and 779.419] The usual fix for employees is a weekly draw against commission,
+which needs cash up front. That is why callers are contractors, and why the contractor setup has to be real.
+
 What this changes from the request: the words "employees" and "manage my employees" become "callers" and "see every
 caller's results". No required shifts, no "300 dials a day" quota, no timed blocks imposed on a caller, no mandatory
 training hours. The 300-a-day blocks in the caller dashboard stay as Hagen's own settings and a caller's optional ones.
@@ -46,12 +54,12 @@ who even deserves that, right? And I'll use Elon Musk's hiring playbook for that
 
 | What happens | The caller earns | When |
 | --- | --- | --- |
-| A customer they brought signs and the $1,000 clears | $400 | 14 days after the charge clears (recommended) |
+| A customer they brought signs and the $1,000 clears | $400 | In the first weekly payout after the charge clears |
 | Any month after it, proven or not | $0 | Recurring pay is for managers only |
 | The customer disputes the $1,000 and wins, within 120 days | minus $400 | Off the next payout |
 
 - **Paid only from cash in.** No commission is paid before the customer's $1,000 has arrived, so the team never costs
-  Hagen money he does not have. The 14-day hold covers card failures and early disputes. [inference: recommendation]
+  Hagen money he does not have. Hagen, 2026-12-17: "commission will only be when the charge clears."
 - **Setter and closer.** If Hagen does not run demos (his words: "not good at pitches"), the $400 splits: **$100 to the
   caller who books the demo that happens, $300 to the closer who runs it and signs the customer.** A caller who does
   both earns all $400. Closers are certified on the deck at `/demo` and `manuals/How to run a demo call.pdf`.
@@ -63,6 +71,7 @@ who even deserves that, right? And I'll use Elon Musk's hiring playbook for that
 
 ### 1. Finding callers
 
+- **Who first.** College students in Texas (Hagen, 2026-12-17). The same contractor setup applies to them.
 - **Where.** Free postings first (Hagen spends nothing without his yes): Indeed's free job post, LinkedIn, Facebook
   sales groups, r/salesjobs, and college sales clubs in Texas. Every posting says "commission only, independent
   contractor" in its first line, with the real number: "$400 for each customer you bring."
@@ -144,7 +153,7 @@ the prospect's consent to record), and let go of a caller who breaks the honesty
   1099-NEC. [sourced: Stripe's Connect docs; to be confirmed before building]
 - **A commission ledger.** Each customer's first $1,000 that clears writes a row: customer, caller (or setter and
   closer), commission, the day it is payable. A chargeback writes a negative row. Payouts go **weekly**, of every row
-  past its 14-day hold, and only after Hagen's live switch is on.
+  whose charge has cleared, and only after Hagen's live switch is on.
 - **Each caller sees their own ledger,** row by row, with the customer charge it rests on, the same way a customer can
   check their Record.
 - **The 1099 line:** for payments made in 2026 on, a Form 1099-NEC is due for a contractor paid $2,000 or more in the
@@ -173,18 +182,17 @@ Each step its own pull request into `build/hubris-distributors`. Nothing is post
 3. **Callers in the database:** a `callers` table, `caller_id` on leads, attempts and meets, one-lead-one-caller.
 4. **The caller app:** login, the course with its certifications, the multi-caller dashboard.
 5. **`/join`:** the application with the voice recording, and the tryout list in the Forest.
-6. **The commission ledger,** written from the Stripe events the checkout already receives, with the 14-day hold and
+6. **The commission ledger,** written from the Stripe events the checkout already receives, paid once the charge clears, with
    clawback, and each caller's own view of it.
 7. **Payouts through Stripe Connect Express,** off until the live switch.
 8. **Hagen's team screen** in the Forest.
 
 ## Open questions for Hagen
 
-Settled: callers earn 40% of the first $1,000 only (2026-12-17).
+Settled on 2026-12-17: callers earn 40% of the first $1,000 only, paid once the charge clears.
 
-1. **Paid when?** Recommended: weekly, 14 days after the $1,000 clears, taken back on a lost chargeback.
-2. **Who runs the demo?** Recommended: callers who pass the demo certification run their own ($400); otherwise $100 to
+1. **Who runs the demo?** Recommended: callers who pass the demo certification run their own ($400); otherwise $100 to
    the setter and $300 to the closer.
-3. **Contractors, not employees.** Recommended, because commission-only phone employees must get minimum wage. A
+2. **Contractors, not employees.** Recommended, because commission-only phone employees must get minimum wage. A
    lawyer reads the agreement before the first caller signs.
-4. **What a manager earns,** when Hagen names the first one.
+3. **What a manager earns,** when Hagen names the first one.
