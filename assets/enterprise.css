@@ -325,7 +325,8 @@
 .x-word-h { margin: 0; font-weight: 500; font-size: clamp(5rem, 26vw, 23rem); letter-spacing: -0.065em; line-height: 0.8; color: var(--x-ink); padding-top: var(--s-5); }
 .x-word-h .x-l { display: inline-block; }
 .motion .x-word-h .x-l { opacity: 0; transform: translateY(0.18em); animation: x-in 0.9s var(--ease-out) forwards; animation-delay: calc(var(--i) * 70ms); }
-.x-word-screen { position: relative; margin-top: calc(-1 * clamp(1.5rem, 7vw, 6rem)); }
+.x-word-screen { position: relative; margin-top: calc(-1 * clamp(0.5rem, 2.4vw, 2rem)); }
+@media (max-width: 600px) { .x-word-meta .x-mono:last-child { display: none; } }
 .x-word-screen .x-reel { border-color: var(--x-ink4); }
 
 /* the annotated screen: lettered beacons on the footage, the same letters in the list beside it */
