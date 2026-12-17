@@ -34,7 +34,7 @@ from . import narrate
 from . import value as valuemod
 
 # /honesty is the results wall since 2026-09-30: it reads zero until a client publishes, then
-# fills, with the method and the misses kept beneath (HUBRICON_SPEC.md). /results redirects there.
+# fills, with the method and the misses kept beneath (docs/history/HUBRICON_SPEC.md). /results redirects there.
 RESULTS_URL = os.environ.get("INTAKE_BASE_URL", "https://www.hubricon.com") + "/honesty"
 
 KINDS = ("first_recovered", "gate_cleared", "roi_3x", "roi_5x", "direct_measured")
@@ -65,7 +65,7 @@ MANY_RESULTS = ("{{proof_count}} brands have taken the free month and have {{pro
 
 _BAND = re.compile(r"rev\s*[:=]\s*([^|]+)")
 # The gate's revenue chips. The band is $1M–$30M since 2026-09-30 (the founder's
-# decision in HUBRICON_SPEC.md); it was $3M–$20M from 2026-09-13 and $1M–$20M
+# decision in docs/history/HUBRICON_SPEC.md); it was $3M–$20M from 2026-09-13 and $1M–$20M
 # before. Every retired chip stays readable so an older booking still reports its band.
 BANDS = {
     "under $1m": "under $1M",

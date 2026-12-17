@@ -248,7 +248,7 @@ function cleanShopifyInputs(raw) {
   };
 }
 
-// The 60-second Teardown is retired (HUBRICON_SPEC.md, "The Teardown is killed";
+// The 60-second Teardown is retired (docs/history/HUBRICON_SPEC.md, "The Teardown is killed";
 // /teardown redirects home and the page is archived). Nothing on the site posts
 // here any more, and the operator no longer provisions a `wants_teardown`
 // prospect, so the email this used to send ("your private upload page follows

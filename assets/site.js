@@ -81,7 +81,7 @@ if (nav) {
 }
 
 /* -- Motion: everything plays once as it arrives, then stays still ------------------- */
-// HUBRICON_SPEC.md, the Monte Carlo's contract, held for everything that moves: before it
+// docs/history/HUBRICON_SPEC.md, the Monte Carlo's contract, held for everything that moves: before it
 // plays, an element shows its finished still frame, never a blank box. So an element is put
 // back to its start (.armed) only while it is still below the screen, within a screen of
 // it, and plays as it arrives. What is on screen at load, or what a visitor jumps past,

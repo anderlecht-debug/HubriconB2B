@@ -1,10 +1,10 @@
-# SUPPLY_VARIABILITY.md: handoff to Claude Code for the HubriconB2B repo
+# docs/history/SUPPLY_VARIABILITY.md: handoff to Claude Code for the HubriconB2B repo
 
 ## Prompt for Claude Code (start here)
 
 You are Claude Code in VS Code, working in Hagen's HubriconB2B repo (anderlecht-debug/HubriconB2B). This file is your full brief. You have seen none of the conversations or project files it came from, and you don't need them.
 
-1. If this file isn't already at the repo root as `SUPPLY_VARIABILITY.md`, save it there, unchanged.
+1. If this file isn't already at the repo root as `docs/history/SUPPLY_VARIABILITY.md`, save it there, unchanged.
 2. Read the whole file once before changing anything.
 3. Follow the build order in section 10, steps 1 to 8, without waiting for Hagen between steps. Install the nine agents from Appendix A and the shared brief from Appendix B exactly as section 3 says.
 4. Every question that was open has been answered in section 9. Treat those answers as decided. Wherever an earlier section says OPEN with a number (O1 to O23), use the section 9 answer.
@@ -212,12 +212,12 @@ What is decided: BUILT (agents/README.md): "the files are already in Claude Code
    ```
    sed -i 's#/mnt/project-files/agents/CONTEXT.md#docs/agents/CONTEXT.md#g' .claude/agents/*.md docs/agents/CONTEXT.md
    ```
-   Every other `/mnt/project-files/...` reference (the problem PDF, `sim/`, `landing/`, `education/`, the "Get order data from brands" thread) points to something not in the repo. Leave the text alone, and add one line under each agent's "Read first" heading: "Files outside `docs/agents/` named here are not in this repo. Use SUPPLY_VARIABILITY.md section 1 instead, and don't reconstruct them." Change nothing else in the agent files without Hagen (section 5).
+   Every other `/mnt/project-files/...` reference (the problem PDF, `sim/`, `landing/`, `education/`, the "Get order data from brands" thread) points to something not in the repo. Leave the text alone, and add one line under each agent's "Read first" heading: "Files outside `docs/agents/` named here are not in this repo. Use docs/history/SUPPLY_VARIABILITY.md section 1 instead, and don't reconstruct them." Change nothing else in the agent files without Hagen (section 5).
 6. Add this to `CLAUDE.md` in the repo root (create the file if missing, append if it exists):
    ```
    ## Hubricon agent team
    - Nine subagents live in .claude/agents/. Shared brief: @docs/agents/CONTEXT.md
-   - Handoff and open decisions: @SUPPLY_VARIABILITY.md
+   - Handoff and open decisions: @docs/history/SUPPLY_VARIABILITY.md
    - Every agent reads docs/agents/CONTEXT.md before any task.
    - Label every number measured, sourced or inference. Never invent a quote.
    - Every agent output and client-facing text passes tools/agent_check.py (section 3.3) before anyone sees it.
@@ -235,7 +235,7 @@ Write `tools/check_agents.py`. It passes only if:
 - each mentions `docs/agents/CONTEXT.md`;
 - `docs/agents/CONTEXT.md` exists.
 
-Run `python3 tools/check_agents.py`. It should print nine OK lines and exit 0. Then, in the Claude Code panel in VS Code, type `/agents`. All nine should be listed under project agents. As a live test, ask: "Use the feynman-red-team agent to classify the claims in section 1.3 of SUPPLY_VARIABILITY.md." The answer should be a verdict table.
+Run `python3 tools/check_agents.py`. It should print nine OK lines and exit 0. Then, in the Claude Code panel in VS Code, type `/agents`. All nine should be listed under project agents. As a live test, ask: "Use the feynman-red-team agent to classify the claims in section 1.3 of docs/history/SUPPLY_VARIABILITY.md." The answer should be a verdict table.
 
 ### 3.3 Two kinds of rules, and the checker (PROPOSED: talk, agent-review; edit A, which Hagen approved for the prompt on 27 Nov)
 
@@ -570,7 +570,7 @@ runs/<client-code>/<YYYY-MM-DD>_<run-id>/
 - BUILT (TEN.md item 9; fleet.py): the network shares events, never figures: fee changes, and later supplier slips and port delays. Today only fee changes are built.
 - PROPOSED (MORE.md item 11, REDTEAM_SIXTEEN.md): pooled experiments only with the `network` consent (terms §10), at least 5 brands per test, billed at about 10% and labelled "pooled". Reorder dates are not pooled.
 - BUILT (hubricon-to-4/REVIEW_M1.md): the code review found that the GDPR redaction webhook did not erase a store's data. It was fixed on the branch with tests, and the orders query no longer asks for customer email.
-- Cold outreach rules (BUILT: OPERATIONS.md in the repo, per the agency thread): a mailing address on every cold email ("no address, no send"). No cold email to the EU or UK. Canada and Australia need prior consent.
+- Cold outreach rules (BUILT: docs/history/OPERATIONS.md in the repo, per the agency thread): a mailing address on every cold email ("no address, no send"). No cold email to the EU or UK. Canada and Australia need prior consent.
 
 ### 8.3 Keeping clients apart in the black box (PROPOSED: handoff, agent-review)
 - One folder per client code under `runs/`. Never a real brand name in a path or in git.
@@ -602,7 +602,7 @@ Hagen, 27 Nov: "answer the questions with best practice". Each answer below is l
 | O13 | Legal review of pooling consent | Until a lawyer reviews terms §10, share no client figures across brands, only events (fee changes, as built in fleet.py). Pooled experiments (item 11) stay switched off | Hagen: "Treat the legal side as unverified." The safe default is to share nothing that can't be taken back | A lawyer signs off on the consent terms |
 | O14 | Terry LaCore and Alex Cattoni | Leave them out of the agents until sourced material exists. No change to agent files | The no-invented-quotes rule | Hagen supplies their books, talks or posts |
 | O15 | Shopify Partner account and development store | Hagen's hands, about 1 hour. Doesn't block this build. Claude Code skips app installs until it exists | Only the account owner can create it | Done by Hagen |
-| O16 | Mailing address for cold email | No cold email goes out until an address is in OPERATIONS.md. Doesn't block this build | US law requires it ("no address, no send") | Hagen adds an address |
+| O16 | Mailing address for cold email | No cold email goes out until an address is in docs/history/OPERATIONS.md. Doesn't block this build | US law requires it ("no address, no send") | Hagen adds an address |
 | O17 | How many brands must pool to detect a 5% change | Assume about 20 (inside the 10 to 65 estimate). Until then, bill only platform-confirmed dollars (item 16: fee overcharges, zero-sale ad terms) | Never bill what can't be shown | Real installs measure σ and power |
 | O18 | Evidence to 4 | Shadow mode on every new brand until 8 or more sealed moves are graded with at least 80% inside the band. Hubricon doesn't act for a brand before that | The Red Team's stated trigger (REDTEAM_BUILD.md) | The first brand's results |
 | O19 | Where a real brand's lost days sit | Run autopsy/autopsy.py within 48 hours of the first brand's files, scored against PREDICTIONS.md. No default number is used before then | The predictions are frozen. The data decides | The autopsy result |

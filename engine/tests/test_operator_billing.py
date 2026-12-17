@@ -353,7 +353,7 @@ def test_a_payment_the_gate_voids_in_the_same_pass_is_never_chased(monkeypatch):
 
 def test_a_slow_first_issue_no_longer_adds_a_free_month(monkeypatch):
     """The Teardown and its late-month promise were retired on 2026-09-30
-    (HUBRICON_SPEC.md: "The Teardown is killed"), so a slow first read of a
+    (docs/history/HUBRICON_SPEC.md: "The Teardown is killed"), so a slow first read of a
     client's files writes nothing and sends nothing."""
     letters = []
     monkeypatch.setattr(cli, "_send_client_email", lambda db, c, kind, ref, subject, blocks, send: letters.append(kind) or False)
@@ -429,7 +429,7 @@ def test_the_promise_check_names_the_missing_migration_and_the_guarantees_it_blo
     assert rows["The billing pass can run"][2] is False and "20260925000001" in rows["The billing pass can run"][3]
 
 
-# -- the guarantee, month by month (HUBRICON_SPEC.md, "The mechanics") ----------------
+# -- the guarantee, month by month (docs/history/HUBRICON_SPEC.md, "The mechanics") ----------------
 
 from hubricon_engine import monthly  # noqa: E402
 

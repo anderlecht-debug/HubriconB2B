@@ -241,7 +241,7 @@ def _est_annual(got: dict, row: dict) -> float | None:
     """The existing review-based estimate, over the catalogue we just read.
 
     Reuses `harvest/shopify.py::estimate_annual` rather than inventing a second
-    size model. It is weak — OPERATIONS.md flags `ORDERS_PER_REVIEW = 50` as an
+    size model. It is weak — docs/history/OPERATIONS.md flags `ORDERS_PER_REVIEW = 50` as an
     uncalibrated guess the whole band rides on — which is exactly why `score.py`
     weights it low and the rank carries more.
     """

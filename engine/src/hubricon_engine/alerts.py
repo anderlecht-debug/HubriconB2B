@@ -218,7 +218,7 @@ def health_alerts(health: dict | None, previous_health: dict | None) -> list[dic
 
 # -- the aged-inventory cliff, seen before it is reached -----------------------------------
 #
-# HUBRICON_SPEC.md, the scoreboard's 10 of 5: "a SKU drifting toward the
+# docs/history/HUBRICON_SPEC.md, the scoreboard's 10 of 5: "a SKU drifting toward the
 # aged-inventory cliff, flagged early". inventory_econ prices the surcharge only
 # once units are already past 181 days; the Inventory Age export also carries the
 # 91–180-day bucket, and that is where the warning lives.

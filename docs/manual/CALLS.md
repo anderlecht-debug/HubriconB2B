@@ -1,6 +1,6 @@
 # The cold call, on one page
 
-The same words as the caller dashboard (`lib/caller.js`, `docs/build/SPEC.md` sections 13.3 and 13.4), laid out to
+The same words as the caller dashboard (`lib/caller.js`, `docs/history/SPEC.md` sections 13.3 and 13.4), laid out to
 read from mid-call, with what to do when the call leaves the script. Words in quotes are said. Everything else is
 what to do. "Mike" stands for the owner's first name.
 
@@ -54,7 +54,7 @@ Always first, calm and curious: "What do you mean by that?" Then answer, then go
 | Send me some info. | "Happy to. So I send the right thing, what would you need to see to know it's worth 20 minutes?" Then: "Honestly, the best info is your own numbers. Send the export and the Meet is the info." |
 | I'm busy, call me later. | "No problem. Is later today better, or tomorrow morning?" Get an exact time. |
 
-The full list of eighteen is on the caller dashboard and in `docs/build/SPEC.md` section 13.4.
+The full list of eighteen is on the caller dashboard and in `docs/history/SPEC.md` section 13.4.
 
 ## When the call leaves the script
 

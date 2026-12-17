@@ -197,7 +197,7 @@ test("nothing in /assets/hubricon.css adds a colour outside its tokens", () => {
     throw new Error(`a colour this test cannot read: ${lit} (write it as hex or rgb, from a token)`);
   };
   const allowed = new Set(BRAND.map(rgb));
-  assert.ok(!/--hit|--miss/.test(css), "the green and red tokens are gone (docs/build/SPEC.md 9.2)");
+  assert.ok(!/--hit|--miss/.test(css), "the green and red tokens are gone (docs/history/SPEC.md 9.2)");
   // print is paper, not the screen: its own black and greys are out of scope; masks' data URIs draw no colour
   let s = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/url\("data:[^"]*"\)/g, "url()");
   s = s.replace(/@media print\s*\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, "");
@@ -209,7 +209,7 @@ test("nothing in /assets/hubricon.css adds a colour outside its tokens", () => {
   assert.equal(named, null, `colours by name: ${named}`);
 });
 
-// no red and no green anywhere (docs/build/SPEC.md 9.2, 2026-12-02): blue stays the only colour the eye
+// no red and no green anywhere (docs/history/SPEC.md 9.2, 2026-12-02): blue stays the only colour the eye
 // goes to, and it always means money. A colour counts as red or green by its hue, so a new shade of
 // either fails too; the greys, the paper and the blues pass.
 const NOT_SERVED = /^(node_modules|scripts|supabase|engine|reports|teardowns|research|archive|brand|tools|agents|docs|runs|lab|\.githooks|\.github|\.claude|\.vscode)\//;
@@ -274,7 +274,7 @@ test("a landed mark is blue, a missed mark is ink, and the card-saved tick is in
     const [, y1, , y2] = m[1].split(",").map(Number);
     assert.ok(y1 >= 0 && y1 <= 1 && y2 >= 0 && y2 <= 1, `${m[0]} overshoots`);
   }
-  // the engraving lines (docs/build/SPEC.md 9.2), beside the hairline
+  // the engraving lines (docs/history/SPEC.md 9.2), beside the hairline
   assert.match(css, /--line-fine: 0\.5px;\s*--line-branch: 1px;\s*--line-trunk: 1\.5px;/);
   // two faces since v4 (2026-12-15), and only through their tokens: Inter, heavy for headlines, and Geist Mono
   assert.match(css, /--font: "Inter",/);

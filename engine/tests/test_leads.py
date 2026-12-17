@@ -1,4 +1,4 @@
-"""The list engine (docs/build/SPEC.md section 13.1, task 9a), on an invented metro.
+"""The list engine (docs/history/SPEC.md section 13.1, task 9a), on an invented metro.
 
 "Done means: the nightly refill adds at least 300 qualified, de-duplicated leads from a test metro,
 each with a competitor and its fact." Testville is made up: six hundred invented wholesale outlets in

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The Tapestry's still frame (docs/build/SPEC.md section 10.2, task 6b): Henderson Supply, an invented
+// The Tapestry's still frame (docs/history/SPEC.md section 10.2, task 6b): Henderson Supply, an invented
 // example, drawn by lib/tree.js at the three levels of detail and photographed for Hagen's look before
 // any motion is built. The pages are written to the system's temp folder (they are large and
 // generated); the screenshots go to docs/review/.

@@ -1,4 +1,4 @@
-"""The list engine (docs/build/SPEC.md section 13.1, task 9a): Hagen's call list, built every night.
+"""The list engine (docs/history/SPEC.md section 13.1, task 9a): Hagen's call list, built every night.
 
 Hagen calls 300 new businesses a day; if the list runs dry, his day stops. This keeps a buffer of
 qualified wholesale distributors, one metro at a time, starting in Dallas-Fort Worth, and refills it

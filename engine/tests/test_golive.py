@@ -291,7 +291,7 @@ def test_losses_are_not_subtracted_and_only_positive_grades_count():
 
 def test_orders_on_the_ordering_page_count_toward_no_month():
     # Hagen, 2026-12-12: "Get rid of the whole ordering thing." Hours saved on order entry left the terms
-    # (terms.html, "What counts toward a month's $1,000": three kinds, none of them an order) and docs/build/SPEC.md
+    # (terms.html, "What counts toward a month's $1,000": three kinds, none of them an order) and docs/history/SPEC.md
     # 7.2, so an order a buyer places on an ordering page credits nothing toward any month, whatever the owner agreed
     # at setup, and a month's total is its landed calls alone.
     paid = NOW - timedelta(days=70)

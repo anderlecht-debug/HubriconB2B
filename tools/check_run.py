@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a run folder of the run log (SUPPLY_VARIABILITY.md sections 6.3 and 8.3, O6, O7, O12).
+"""Validate a run folder of the run log (docs/history/SUPPLY_VARIABILITY.md sections 6.3 and 8.3, O6, O7, O12).
 
     python3 tools/check_run.py <run-folder>           validate one run
     python3 tools/check_run.py <run-folder> --clean   the same, and exit 1 unless the run is clean

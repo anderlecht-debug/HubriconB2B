@@ -1,4 +1,4 @@
-// Henderson Supply, the made-up distributor (docs/build/SPEC.md section 6): every planted fact is in
+// Henderson Supply, the made-up distributor (docs/history/SPEC.md section 6): every planted fact is in
 // the raw files, the files are the same every time they are built, and the ones in the repo are the
 // ones the script makes today. Every figure here is read from the files, never typed in.
 //   npm test

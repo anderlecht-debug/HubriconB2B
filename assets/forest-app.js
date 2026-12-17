@@ -1,4 +1,4 @@
-// The Forest in the browser (docs/build/SPEC.md section 12, task 8a): Hagen signs in with the magic
+// The Forest in the browser (docs/history/SPEC.md section 12, task 8a): Hagen signs in with the magic
 // link and a code from his authenticator app (Supabase's TOTP factor), the session stays on this
 // device, and /api/forest is asked again every 30 seconds while the page is in view, so it updates
 // without a refresh. A tree opens that client's own screens, read-only, with "Viewing as" across the top.

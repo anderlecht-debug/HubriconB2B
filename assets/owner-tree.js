@@ -1,4 +1,4 @@
-// The camera on the owner app's tree (docs/build/SPEC.md section 10.2: Use, and the motion table; task 16a).
+// The camera on the owner app's tree (docs/history/SPEC.md section 10.2: Use, and the motion table; task 16a).
 // Scroll or pinch on the tree to zoom, drag to look around once zoomed in, + and − to step, "The whole tree" to
 // go back in one tap, and a name typed in "Go to an account" flies the camera to that branch. Tapping a branch
 // glides into it before its page opens, and coming back from an account's page glides out to the whole tree.

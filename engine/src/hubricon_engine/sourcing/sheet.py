@@ -11,7 +11,7 @@ would mean a GCP project, an OAuth consent screen and a JSON key on the Mac
 and in the GitHub environment, to write rows to one spreadsheet. A `doPost`
 bound to the sheet is fifteen lines, one URL and one shared secret, and it
 works unattended from the Mac and from Actions alike. `scripts/sheet-sync.gs`
-holds the script; OPERATIONS.md holds the five-minute setup.
+holds the script; docs/history/OPERATIONS.md holds the five-minute setup.
 
 The CSV is written every run regardless, to `~/.hubricon/sourcing/leads.csv`.
 It costs nothing, it opens in Excel, and it means a webhook that is not set up
@@ -118,7 +118,7 @@ def post(rows: list[dict], url: str | None = None, secret: str | None = None,
     secret = secret or os.environ.get(SHEET_SECRET)
     if not url or not secret:
         raise SheetUnavailable(
-            f"{SHEET_URL} and {SHEET_SECRET} are not set — see OPERATIONS.md for the "
+            f"{SHEET_URL} and {SHEET_SECRET} are not set — see docs/history/OPERATIONS.md for the "
             "five-minute Apps Script setup. The CSV was still written.")
     body = json.dumps({"secret": secret, "columns": list(COLUMNS), "rows": rows}).encode()
     if opener:

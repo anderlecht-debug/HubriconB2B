@@ -949,7 +949,7 @@ def _close_months(db, client: dict, run_id: str, channel: str, today: date | Non
 
 
 def cmd_dispute(args):
-    """HUBRICON_SPEC.md, disputes: a dollar the client questions is settled by opening
+    """docs/history/HUBRICON_SPEC.md, disputes: a dollar the client questions is settled by opening
     its record together; if the record does not settle it, it comes off the month,
     removed, not split. This takes it off: record_months.disputed_usd rises (the
     trigger allows nothing else, and never downward), the note is kept, and the
@@ -2147,7 +2147,7 @@ def _publish_issue(db, client: dict, channel: str, send: bool, today: date) -> d
     email exactly as it will go.
 
     From Profit Brief No. 002 on, nothing reaches the client until the founder
-    approves it (`hubricon approve`): HUBRICON_SPEC.md, "Customer experience"
+    approves it (`hubricon approve`): docs/history/HUBRICON_SPEC.md, "Customer experience"
     4, has the system draft from the graded numbers and the founder approve,
     never write from scratch. The draft is not in the portal (the briefings
     policy shows members published rows only) and no email goes. Issue 001, the
@@ -2751,7 +2751,7 @@ def _sweep_channel(db, client: dict, channel: str, label: str, send_alerts: bool
                          recent)
     out["alerts"] = len(fresh)
     # The alerts land in the portal now, unsent. The Monday note carries them
-    # under "Watching" once the founder approves it (HUBRICON_SPEC.md, "Customer
+    # under "Watching" once the founder approves it (docs/history/HUBRICON_SPEC.md, "Customer
     # experience" 4), and it is drafted on a quiet week too: a sealed leak must
     # never go invisible (item 5). It replaces the old "This week's watch" email.
     written = (db.table("alerts").insert([
@@ -4118,7 +4118,7 @@ def cmd_teardown(args):
 
 
 def cmd_leads(args):
-    """Hagen's call list (docs/build/SPEC.md section 13.1): the nightly refill and the buffer in days.
+    """Hagen's call list (docs/history/SPEC.md section 13.1): the nightly refill and the buffer in days.
 
     Sources, in order: the Texas Comptroller's sales-tax permit holders, wholesalers and makers (free, no key); directory CSVs
     in LEADS_DIRECTORY_DIR; the Google Places API when GOOGLE_PLACES_API_KEY is set, at most
@@ -4260,7 +4260,7 @@ def cmd_harvest(args):
 
     # The crawl read Amazon's pages; Amazon refuses that now (harvest/fetch.py AMAZON_OFF), and
     # the leads it fed were for cold outreach, which is paused while content is the one channel
-    # (HUBRICON_SPEC.md). So the scheduled run and every Amazon step stop here, before anything
+    # (docs/history/HUBRICON_SPEC.md). So the scheduled run and every Amazon step stop here, before anything
     # is opened. A licensed source wired into the harvest is what turns them back on.
     if args.action in ("all", "crawl", "listings", "profiles", "requalify"):
         print(f"harvest {args.action}: off. {AMAZON_OFF}")

@@ -1,4 +1,4 @@
-"""Cold outreach is paused by default (HUBRICON_SPEC.md, channel decision): the hourly
+"""Cold outreach is paused by default (docs/history/HUBRICON_SPEC.md, channel decision): the hourly
 operator enrolls, pushes, dispatches and activates nothing, holds every Hubricon
 campaign paused, and still carries the conversations already started."""
 

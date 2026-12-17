@@ -1,4 +1,4 @@
-"""Counterexamples to the hidden assumptions in the card plan's month charges (docs/build/SPEC.md 0.11;
+"""Counterexamples to the hidden assumptions in the card plan's month charges (docs/history/SPEC.md 0.11;
 CLAUDE.md, "Amended by the founder, 2026-12-12"): the first $1,000 is charged at signing and kept; each month
 after it runs 30 days; each move is graded on the client's own numbers over the 30 days after it goes out; a
 month whose moves prove $1,000 is charged $1,000 that day, once; a month that doesn't, once its moves are graded

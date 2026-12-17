@@ -185,7 +185,7 @@ YES = {"id": "c1", "retainer_started_at": "2026-07-01T00:00:00Z", "monthly_fee_u
 
 
 def test_proven_since_day_one_is_the_closed_months_once_there_are_any():
-    """HUBRICON.md and the common contract: one number everywhere. With a closed
+    """docs/history/HUBRICON.md and the common contract: one number everywhere. With a closed
     month on the Record it is every month, every channel, after disputes; the
     ledger's own total (here far larger) plays no part."""
     from fakedb import FakeDB

@@ -124,7 +124,7 @@ once, as readable text that carries every row and figure (`lib/mcp/text.test.mjs
 2025-06-18; describe is short, with `table` for one table in full; query and readings show 10 rows unless asked for more;
 tools/list is about 12 KB and the instructions keep only the rules. On the live test's seven calls the connector went
 from about 14,900 tokens to 5,600, each counted once, and a modelled 8-turn session from about 87,600 to 36,100
-[inference: characters / 4, `scripts/mcp-tokens.mjs`; docs/build/PROGRESS.md has the table].
+[inference: characters / 4, `scripts/mcp-tokens.mjs`; docs/history/PROGRESS.md has the table].
 
 The connect steps an owner sees (`lib/mcp/keys.js`, `lib/owner_mcp.js`): Claude (Customize → Connectors → + → Add custom
 connector; the Free plan allows one custom connector), ChatGPT (chatgpt.com, Plugins → + → Add custom MCP server, on plans
@@ -174,7 +174,7 @@ Built (branch `fde/hindsight`):
 
 The labels. The connector says "Hindsight on your own file"; the demo says "Hindsight on the sample file · An invented
 example", because a booked prospect's own file reaches the demo as totals and finds, never rows, so the demo's
-hindsight is always the sample's. The words "not a result" asked for in the brief are not used: HUBRICON.md's rule of
+hindsight is always the sample's. The words "not a result" asked for in the brief are not used: docs/history/HUBRICON.md's rule of
 2026-11-29 ("each thing says what it is, never what it isn't") bans them from every client surface, and
 `scripts/lib/says-what-it-is.mjs` fails "Not a client · Not a result" by name. The limit is said as what the view rests
 on instead: "Hindsight reads who ordered again after the day, from the invoices alone. It measures no win-back, and no

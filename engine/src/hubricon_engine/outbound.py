@@ -228,7 +228,7 @@ def log_event(db, kind: str, note: str | None = None, **refs) -> None:
 
 # -- campaign ----------------------------------------------------------------
 
-# HUBRICON_SPEC.md, "Channel decision": cold outreach is paused on purpose until real
+# docs/history/HUBRICON_SPEC.md, "Channel decision": cold outreach is paused on purpose until real
 # proof exists, and content is the one channel. Paused is the default, so a deploy can
 # never restart it by accident; HUBRICON_COLD=on in the operator's environment resumes it.
 COLD_ENV = "HUBRICON_COLD"
@@ -258,7 +258,7 @@ def hold_campaigns(db, api: Instantly, dry: bool) -> list[str]:
         api.pause_campaign(cid)
         after = (next((x for x in api.campaigns() if x.get("id") == cid), None) or {}).get("status")
         log_event(db, "campaign_paused", payload={"id": cid, "name": name, "status_after": after,
-                                                   "why": "cold outreach paused (HUBRICON_SPEC.md)"})
+                                                   "why": "cold outreach paused (docs/history/HUBRICON_SPEC.md)"})
         notes.append(f"Paused {name!r} ({cid}); Instantly now reports {_status_name(after)}."
                      if after != CAMPAIGN_ACTIVE else
                      f"PAUSE DID NOT STICK: {name!r} ({cid}) still reports active. Pause it in Instantly's dashboard.")

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Still frames of the pages a visitor uses (task 10, docs/build/SPEC.md sections 14.1 to 14.3), for Hagen's
+// Still frames of the pages a visitor uses (task 10, docs/history/SPEC.md sections 14.1 to 14.3), for Hagen's
 // look: the home page as it opens and at the tour's first stop (Henderson Supply's slipping branch), /book
 // after picking the soonest open time and dropping Henderson Supply's invented invoice export, and /start
 // after dropping the same file (what the invoices show), on a desktop and a phone. The repo is

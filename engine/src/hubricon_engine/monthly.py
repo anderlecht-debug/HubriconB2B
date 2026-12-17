@@ -1,6 +1,6 @@
 """The Record, month by month: what each move earned in one closed month.
 
-HUBRICON_SPEC.md ("The mechanics"): each month closes on a fixed date, the
+docs/history/HUBRICON_SPEC.md ("The mechanics"): each month closes on a fixed date, the
 attribution runs once on the closed month, and that produces one number,
 attributed profit for the month. If it clears the fee the month is billed; if
 not, the month is free, with nothing credited or carried. This module makes

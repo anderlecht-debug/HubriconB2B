@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A made-up store's files, for testing the inner loop (SUPPLY_VARIABILITY.md section 10, steps 6 and 7).
+"""A made-up store's files, for testing the inner loop (docs/history/SUPPLY_VARIABILITY.md section 10, steps 6 and 7).
 
     python3 tools/make_test_data.py --seed 1 --out DIR [--days 180] [--skus 5] [--lead-time 45]
     python3 tools/make_test_data.py --grade DIR

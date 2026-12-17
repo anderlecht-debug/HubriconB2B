@@ -49,7 +49,7 @@ whole of it.
   12,500).
 - **The demo**: "Show hindsight on the sample file" in the presenter puts it on the shared window beside the slides; the
   next arrow key takes it off; the 13 slides are unchanged. Labelled "Hindsight on the sample file · An invented example".
-- **Labels**: "Hindsight on your own file" in the connector. The brief's "not a result" is not used: HUBRICON.md's
+- **Labels**: "Hindsight on your own file" in the connector. The brief's "not a result" is not used: docs/history/HUBRICON.md's
   2026-11-29 rule and `scripts/lib/says-what-it-is.mjs` ban it on client surfaces; the limit is said as what the view rests
   on ("It measures no win-back, and no dollar is credited or promised.").
 - **On the store study's public data** (Modeled from public data · Not a client · Not a result;
@@ -125,7 +125,7 @@ a live assistant (no paid API was called). Next: rerun the live test on this bra
 
 Hagen: "I want it to be clutter-free. Not a ton of tabs, 3 max." Ordering is out ("That's not what they're paying for"),
 and the owner's own AI is the only place to ask. The design is the jobs-product-designer agent's, accepted; the full
-note is `docs/build/SPEC.md` section 10, "Amended by the founder, 2026-12-12: three tabs".
+note is `docs/history/SPEC.md` section 10, "Amended by the founder, 2026-12-12: three tabs".
 
 - **Today**: what needs the owner, each with Yes and Not now and its reason opened in place; the moves inside the house
   rules, folded, with Stop this; one line for the month from the month proof (`lib/owner_month.js`, mirroring
@@ -265,7 +265,7 @@ Verified: `npm test` (all Node tests), the engine suite, every screen shot at 14
 ## 2026-12-12: one offer everywhere, no refund (claude/project-thread-35fenm)
 
 Hagen chose "Yes, one offer everywhere": the refund goes, and after the first $1,000 only a month that has made the
-client $1,000 is charged (`docs/build/SPEC.md` section 0.11; CLAUDE.md, "Amended by the founder, 2026-12-12").
+client $1,000 is charged (`docs/history/SPEC.md` section 0.11; CLAUDE.md, "Amended by the founder, 2026-12-12").
 
 - **Pages and terms.** The home page, /offer, /how-it-works, /start, /book, /terms, /privacy, the learn pages, the
   demo and the caller script say: "Your first $1,000 starts it. After that, you only pay in a month we've made you
@@ -1342,7 +1342,7 @@ page to be live.
 
 2026-12-06 · offer · Charge on the call, money back (this pull request)
 Hagen: "we need to prove the money instantly for the first client because I need the cash right now". He chose
-"charge on the call, money back" (docs/build/SPEC.md section 0.6). Stripe Checkout now runs in payment mode: the
+"charge on the call, money back" (docs/history/SPEC.md section 0.6). Stripe Checkout now runs in payment mode: the
 first $1,000 is charged when the client signs, the card is saved for the months after, and no subscription is
 made. A move is graded on the client's own files over the 30 days after it goes out (lib/agent.js
 MEASURE_AFTER_DAYS), so nothing can be proven inside 30 days of signing: the moves made in the first 30 days

@@ -1,6 +1,6 @@
 """Domains in, live Shopify stores out — cheapest test first.
 
-LEAD_SOURCING.md ranks the Meta Ad Library first and Common Crawl second.
+docs/history/LEAD_SOURCING.md ranks the Meta Ad Library first and Common Crawl second.
 Neither survived contact:
 
   * **Meta Ad Library.** Meta's own `ads_archive` documentation: "Ads that did

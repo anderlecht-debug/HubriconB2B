@@ -3,17 +3,17 @@
 > **Superseded on billing again, 12 Dec 2026.** There is no refund: the first $1,000 is charged when
 > the client signs and kept, and after it each 30-day month is charged $1,000 only once the moves made
 > in it prove $1,000 on the client's own numbers; a month that doesn't, by day 75 after it began at the
-> latest, is not charged (docs/build/SPEC.md section 0.11). The note of 6 Dec below describes 6 to 12
+> latest, is not charged (docs/history/SPEC.md section 0.11). The note of 6 Dec below describes 6 to 12
 > December.
 
 > **Superseded on billing again, 6 Dec 2026.** The first $1,000 is now charged when the client
 > signs and refunded in full, automatically, if the moves Hubris makes in the first 30 days don't
-> prove $1,000 on their own numbers once graded, by day 75 at the latest (docs/build/SPEC.md
+> prove $1,000 on their own numbers once graded, by day 75 at the latest (docs/history/SPEC.md
 > section 0.6). Where the note below says the card is charged once
 > $1,000 is proven, it describes the plan of 2 to 6 December.
 >
 > **Superseded on billing, 2 Dec 2026.** The card is now charged once $1,000 is proven on the
-> client's own numbers, with no 14-day wait (docs/build/SPEC.md 7.7; tasks 5c-1 and 5c-2).
+> client's own numbers, with no 14-day wait (docs/history/SPEC.md 7.7; tasks 5c-1 and 5c-2).
 > Where this review describes a charge on the first sealed call delivered or a 14-day wait, it
 > describes the earlier plan. Kept for the record; Hagen decided on 2 Dec 2026 there is no lawyer
 > review.
@@ -140,7 +140,7 @@ table, and the deletion sentences.
   the four on the pages. Also open: `hubricon measure` stamps a typed number *direct* (R9), and a
   smaller card fee on the next statement is not a direct dollar (R10).
 - **U9, the stop rests on the hourly job.** The job needs `STRIPE_SECRET_KEY` in GitHub's Production
-  environment, which HUBRICON.md recorded as absent on 2026-09-25. Without it the trial runs to
+  environment, which docs/history/HUBRICON.md recorded as absent on 2026-09-25. Without it the trial runs to
   Stripe's limit and then charges the fee [sourced: R2; lib/checkout.js TRIAL_BACKSTOP_DAYS, 730 days].
   The terms now state the wait plainly, so this has to hold before the first card is saved: confirm
   the key, or move the stop inside Stripe as R2 proposes.
@@ -162,7 +162,7 @@ table, and the deletion sentences.
   call is prepared and the weekly GitHub job in memory (section 4). Confirm no one else, a contractor
   or an assistant, will be given production access or the run folders.
 - **U15, your earlier rule.** *Ask for nothing that contains customer personal data* (Hagen, 23 Nov
-  2026, SUPPLY_VARIABILITY.md section 8.1). Bank and invoice lines can name customers, and H2 keeps
+  2026, docs/history/SUPPLY_VARIABILITY.md section 8.1). Bank and invoice lines can name customers, and H2 keeps
   them, disclosed. Say whether H2 replaces the earlier rule for these files.
 - **U16, privacy section 7** (CCPA, GDPR, processor for *your store's data*) is unchanged. Whether it
   fits bank and invoice lines that name private people is A5.

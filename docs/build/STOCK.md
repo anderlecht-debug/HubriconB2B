@@ -24,7 +24,7 @@ lead time measured instead of typed.
 On hand is the last count, plus what the bills brought in since, less what the invoices sent out since. It is only as
 good as that count, and every reading says which count it starts from.
 
-Running low uses the two-variance reorder point (`SUPPLY_VARIABILITY.md` 1.2) with both demand and lead time measured:
+Running low uses the two-variance reorder point (`docs/history/SUPPLY_VARIABILITY.md` 1.2) with both demand and lead time measured:
 safety = z·√(T·σd² + μd²·σL²), z = 1.645. The reorder point uses T = the lead time; the order-up-to level uses the
 lead time plus the supplier's order cycle (the middle gap between the owner's own order days). A product at or under
 its reorder point, counting what is on order, is running low. Its order goes up to the level, then up to the case
@@ -38,7 +38,7 @@ budget, and nothing on /start reads stock.
 ## What it is not
 
 - Not billed. An avoided stockout can't be observed, so a running-low line is a shadow figure (`shadow: true`), never
-  passed to the agent, never sealed, never counted toward the $1,000 (`SUPPLY_VARIABILITY.md` D9). A test holds it.
+  passed to the agent, never sealed, never counted toward the $1,000 (`docs/history/SUPPLY_VARIABILITY.md` D9). A test holds it.
 - Not a warehouse system: no bins, picking, barcodes, POS, EDI or manufacturing. A distributor who needs those keeps
   Cin7, and Hubricon reads its exports. Cin7's own reorder export columns (lead days, minimum to order) are read by
   name.

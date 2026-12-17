@@ -15,7 +15,7 @@ owner's accounts, this file names what it needs. Hubricon changes nothing in an 
 **The list's figures are not used.** The pasted list states outcomes such as "cutting changeovers by
 30–50%", "$5,000–$25,000 of overdue cash in week one" and "raising average deal size by 22–35%".
 None names a source, so none appears in code, on the site or in a connector answer. Each check uses
-the book's idea and the owner's own numbers only (HUBRICON.md, the honesty rules).
+the book's idea and the owner's own numbers only (docs/history/HUBRICON.md, the honesty rules).
 
 ## Where they run
 

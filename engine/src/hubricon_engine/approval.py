@@ -1,6 +1,6 @@
 """What waits for the founder's yes: the Monday note, and Profit Brief No. 002 on.
 
-HUBRICON_SPEC.md, "Customer experience" 4: the human layer is a short, calm
+docs/history/HUBRICON_SPEC.md, "Customer experience" 4: the human layer is a short, calm
 weekly note, "drafted by the system from the real graded numbers and approved
 by the founder, never written from scratch. That is the only way the rhythm
 survives volume." Until 2026-10-01 nothing was approved: the fortnightly Brief

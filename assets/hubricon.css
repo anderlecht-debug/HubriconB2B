@@ -4,7 +4,7 @@
 
    Precision in service of trust. Warm paper, a lot of air, ink for everything,
    and one cold electric blue used only on money and the leak. Dark sections
-   separate acts; they never decorate. Written 2026-09-30 from HUBRICON_SPEC.md
+   separate acts; they never decorate. Written 2026-09-30 from docs/history/HUBRICON_SPEC.md
    ("Visual direction"); BRAND.md describes it in words.
 
    v2, 2026-11-28, the founder's call ("Do exactly what Hyros .com does … and put
@@ -35,7 +35,7 @@
   --blue-ink: #0a4fd6;               /* the accent as small text on grey: 6.2:1 on paper */
   --mark: rgb(11 95 255 / 0.14);     /* the marker: a wash of the one accent */
   --blue-wash: rgb(11 95 255 / 0.07);
-  /* no red and no green anywhere (docs/build/SPEC.md 9.2, 2026-12-02): a landed call's ✓ is blue, a
+  /* no red and no green anywhere (docs/history/SPEC.md 9.2, 2026-12-02): a landed call's ✓ is blue, a
      missed call's ✗ is ink, and a problem is shown by texture and words */
 
   --night: #070a11;
@@ -94,7 +94,7 @@
 
   /* charts: weights, washes and motion read from here, never set in a chart */
   --line-hair: 1px;
-  /* engraving (docs/build/SPEC.md 9.2): hatching, branches, trunk and roots; all in ink, and drawn
+  /* engraving (docs/history/SPEC.md 9.2): hatching, branches, trunk and roots; all in ink, and drawn
      no thinner than one screen pixel */
   --line-fine: 0.5px;
   --line-branch: 1px;
@@ -735,7 +735,7 @@ html:not(.js) .course-page .pager { display: none; }
 
 /* ═══ The pages behind the tabs (since 2026-10-01, evening) ═══════════════════════════════
    The home page is short and the rest of the business has a page under each tab
-   (HUBRICON_SPEC.md, "A short first page"). These sections moved off the home page with
+   (docs/history/HUBRICON_SPEC.md, "A short first page"). These sections moved off the home page with
    their styles, so /case-study, /how-it-works and /offer draw them the same way. */
 .page-head { padding-block: var(--s-9) var(--s-6); }
 .page-head h1 { margin-top: var(--s-3); max-width: 20ch; }
@@ -1956,7 +1956,7 @@ html:not(.v-js) .segmented { display: none; }
 .v-motion .armed.pw .pw-tick { transform: scale(0); }
 .v-motion .v-play.pw .pw-tick { animation: pw-pop 420ms var(--ease-out) 200ms both; }
 
-/* ── The owner app (docs/build/SPEC.md section 10; lib/owner_page.js) ─────────────────────────────
+/* ── The owner app (docs/history/SPEC.md section 10; lib/owner_page.js) ─────────────────────────────
    A rail of rooms 72px wide on the left (a bar along the bottom on a phone), a top bar 56px tall
    (48px on a phone) with the business name and the Hubris pulse, and each room on the 1120px
    measure, centred, on bare paper. */
@@ -2788,7 +2788,7 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 
 
 /* ---------------------------------------------------------------------------------------------------
-   The buyer ordering page (/order, docs/build/SPEC.md section 11, task 11b): one column on a phone 390px
+   The buyer ordering page (/order, docs/history/SPEC.md section 11, task 11b): one column on a phone 390px
    wide, the distributor's name large, the reorder on the first screen, tap targets of 44px and more.
    Built by lib/order_page.js. No photographs, no menu; the seal mark small at the foot.
    --------------------------------------------------------------------------------------------------- */

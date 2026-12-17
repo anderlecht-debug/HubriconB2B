@@ -500,7 +500,7 @@ PARTNER_TARGETS = """The ten, one email each (verify each is current before send
 
 
 def partner_email(facts: dict, partner_name: str, referral_terms: str) -> dict:
-    """GROWTH.md channel 4: three lines, one number, naming a public listing.
+    """docs/history/GROWTH.md channel 4: three lines, one number, naming a public listing.
 
     The number must come from a public page and be labelled an estimate, and the
     email must never imply we know anything about the partner's client's account.

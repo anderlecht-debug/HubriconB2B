@@ -94,7 +94,7 @@ def prospect_platform(db, email: str | None) -> str | None:
             return p
     return None
 
-# Rewritten 2026-10-01 to HUBRICON_SPEC.md and the terms as they stand, and again on 2026-11-28
+# Rewritten 2026-10-01 to docs/history/HUBRICON_SPEC.md and the terms as they stand, and again on 2026-11-28
 # when the booked call went (Hagen: "get rid of Calendly"): the offer is $1,000 a month, paid on
 # the page at /start, with no call, no free month and no guarantee until Hagen decides one.
 FACTS = f"""Hubricon — what we may say to a prospect (nothing beyond this):
@@ -216,7 +216,7 @@ def draft_for(category: str, first_name: str | None, platform: str | None = None
             f"If you would rather run the method yourself first, it is taught free, in full: {learn_url(p)}\n\nHagen"
         )
     if category == "wants_teardown":
-        # The written Teardown is retired (HUBRICON_SPEC.md, "The Teardown is killed").
+        # The written Teardown is retired (docs/history/HUBRICON_SPEC.md, "The Teardown is killed").
         # Someone still replying TEARDOWN to an old email is asking for a look at
         # their own numbers: /start is that look, on their own reports.
         return (

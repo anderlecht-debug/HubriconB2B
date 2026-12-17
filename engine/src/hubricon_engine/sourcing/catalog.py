@@ -1,6 +1,6 @@
 """One `/products.json` call, and most of what a teardown needs.
 
-This is the fact LEAD_SOURCING.md is built around and it is worth restating:
+This is the fact docs/history/LEAD_SOURCING.md is built around and it is worth restating:
 every Shopify store publishes its whole catalogue, unauthenticated — every
 product, every variant, every price, every compare-at price, the vendor, the
 tags, `created_at` and `updated_at`. **A real pricing teardown can be run on a

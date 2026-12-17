@@ -1,4 +1,4 @@
-// Hagen's Forest sign-in on this device (docs/build/SPEC.md section 12, task 8a), shared by the Forest
+// Hagen's Forest sign-in on this device (docs/history/SPEC.md section 12, task 8a), shared by the Forest
 // (assets/forest-app.js) and the demo (assets/demo-app.js): the session the magic link and the authenticator
 // code leave in this browser, refreshed when it is about to run out, and /api/forest asked with it. A browser
 // with no Forest session gets 401 from forestApi and nothing else: the demo then shows the sample's figures.

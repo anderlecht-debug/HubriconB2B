@@ -1,4 +1,4 @@
-"""The golden path's two crossings into the engine (docs/build/SPEC.md section 1; the chain itself is
+"""The golden path's two crossings into the engine (docs/history/SPEC.md section 1; the chain itself is
 scripts/golden-path.test.mjs, in Node).
 
 Step 1: the list engine's first lead of an invented night on Testville, written as the caller reads it

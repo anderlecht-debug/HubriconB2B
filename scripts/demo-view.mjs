@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The demo's sample screens (docs/build/SPEC.md section 14.4, task 9c): a sample business's owner app, made up on a
+// The demo's sample screens (docs/history/SPEC.md section 14.4, task 9c): a sample business's owner app, made up on a
 // fixed day by scripts/owner-still.mjs sampleOf, one file per trade (scripts/fixtures/trades.mjs; Henderson Supply's
 // is assets/demo-henderson.json, the others assets/demo-<trade>.json, as lib/trades.js names them). The demo reads
 // the lead's trade's file and puts the prospect's company name, first name and city in it (lib/meet.js

@@ -3,7 +3,7 @@
 `hubricon teardown` can already model a store and draft the email; what it
 cannot do is *find* stores. The Shopify discovery that existed before this
 package was six Bing searches a run against `site:shop.app`, plus a Wayback
-index of `*.myshopify.com` homepages that OPERATIONS.md records as close to
+index of `*.myshopify.com` homepages that docs/history/OPERATIONS.md records as close to
 worthless — together about 120 stores a run, every page through headless
 Chrome at six seconds each.
 

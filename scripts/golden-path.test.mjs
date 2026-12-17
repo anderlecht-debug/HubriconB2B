@@ -1,4 +1,4 @@
-// The golden path (docs/build/SPEC.md section 1): the whole chain, from a lead the list engine found to a buyer
+// The golden path (docs/history/SPEC.md section 1): the whole chain, from a lead the list engine found to a buyer
 // reordering in two taps, run as one story in test mode on fakes. Nothing reaches a network, a database, Stripe
 // or an inbox, and every business, person and figure is invented.
 //

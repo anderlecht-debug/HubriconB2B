@@ -109,7 +109,7 @@ the 161 MB tracked, 0 s of test time: the 462 per-trade demo screenshots in `doc
 them), `archive/` (13 MB; kept the `/archive` redirect. One counterexample to "nothing runs it": `engine/tests/test_degeneracy.py` reads `archive/method.html`, and `npm run t` caught it before the push, so that one file stays), 14 unused images in `brand/`. Ask Hagen:
 the engine's price and ad models (74% of engine test time, needs `cli.py` changed and the bench re-run);
 `harvest/` and `cold/` (O4 already chose to delete them); the daily and weekly Amazon and Shopify workflows
-(`issue.yml`, `sweep.yml`) that run with no clients; loading `@SUPPLY_VARIABILITY.md` (113 KB) into every agent
+(`issue.yml`, `sweep.yml`) that run with no clients; loading `@docs/history/SUPPLY_VARIABILITY.md` (113 KB) into every agent
 session. Seen in passing: `operator.yml` sets `COLD_DRY_RUN: "false"` where SPEC line 281 says it stays on.
 
 **The strategist (thiel-monopoly-strategist), the plan's hidden assumptions.** Ranked by how much falls if false,

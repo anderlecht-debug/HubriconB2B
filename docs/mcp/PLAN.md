@@ -165,7 +165,7 @@ payment made twice and a job billed at many prices carry a proposal checked like
 `can_i_afford_this` weighs a big payment against the owner's worst month (lib/deal.js). One
 prompt, `run_every_check`. Not yet graded by a fresh grader.
 
-**1.11.0 (2026-12-04), the distributor tools** (docs/build/SPEC.md section 15, task 13a). Four tools
+**1.11.0 (2026-12-04), the distributor tools** (docs/history/SPEC.md section 15, task 13a). Four tools
 read what Hubris holds for a wholesale distributor, the invoice export, the supplier bills and the
 orders buyers place on the ordering page, through one database function, `mcp_hubris`
 (`20261204000010_mcp_hubris.sql`), which, like every function here, takes the key's hash and returns

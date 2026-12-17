@@ -13,7 +13,7 @@ How to read the labels. A number in this manual is one of four things, and it sa
 - **invented example**: a figure from Henderson Supply, the made-up distributor the demo and
   the courses run on. Never quote one as a result.
 
-Where the plan (`docs/build/SPEC.md`) and this manual disagree, the plan wins, and the
+Where the plan (`docs/history/SPEC.md`) and this manual disagree, the plan wins, and the
 honesty rules in part 10 override both.
 
 ## Contents

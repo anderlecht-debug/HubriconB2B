@@ -11,7 +11,7 @@ file.
 
 Scope: the pricing, elasticity, anomaly, inventory, cash and risk models. The
 ingest layer, the Decision Ledger mechanics and the billing arithmetic are
-documented in `OPERATIONS.md`.
+documented in `docs/history/OPERATIONS.md`.
 
 ---
 

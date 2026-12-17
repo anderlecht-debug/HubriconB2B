@@ -46,7 +46,7 @@ from datetime import datetime, timedelta, timezone
 from . import lifecycle, selfserve
 
 # What the calls made in a month must prove on the client's own files for that month to be charged
-# (docs/build/SPEC.md 0.11).
+# (docs/history/SPEC.md 0.11).
 PROVEN_TO_CHARGE_USD = 1000.0
 # A month's days, counted from the charge at signing: the calls made in a month decide it.
 MONTH_DAYS = 30
@@ -109,7 +109,7 @@ def proven_total(db, client: dict) -> dict:
     public.hubris_calls graded landed, at the dollars it credited (lib/agent.js
     grades them on the client's own files; a missed call counts nothing, as the
     owner's feed and the Forest say). Orders buyers place on an ordering page count for nothing:
-    hours saved on order entry left the terms with ordering (Hagen, 2026-12-12; docs/build/SPEC.md
+    hours saved on order entry left the terms with ordering (Hagen, 2026-12-12; docs/history/SPEC.md
     7.2). Returns
     {usd, crossed_at, directive_id}: crossed_at is when the running total first
     reached PROVEN_TO_CHARGE_USD, and directive_id the call that took it there;
@@ -128,7 +128,7 @@ def proven_total(db, client: dict) -> dict:
             continue
         if float(usd) > 0:
             graded.append((when, float(usd), str(r["id"])))
-    # Hubris's calls (docs/build/SPEC.md 7.5 and 7.7): a distributor's dollars are proven here
+    # Hubris's calls (docs/history/SPEC.md 7.5 and 7.7): a distributor's dollars are proven here
     calls = (db.table("hubris_calls").select("id, state, call").eq("client_id", client["id"]).execute().data) or []
     for r in calls:
         call = r.get("call") or {}

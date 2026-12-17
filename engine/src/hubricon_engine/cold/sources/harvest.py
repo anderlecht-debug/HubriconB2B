@@ -2,7 +2,7 @@
 
 COLD_ENGINE.md §2.1 specifies Keepa and Rainforest and forbids writing a
 scraper against Amazon. Hubricon has neither subscription and does have a
-harvest — `hubricon harvest`, GROWTH.md — that reads Best Sellers lists,
+harvest — `hubricon harvest`, docs/history/GROWTH.md — that reads Best Sellers lists,
 product pages and the seller profile Amazon has required every professional
 seller to publish since 2020, a few requests a minute from a home connection.
 That crawl is a standing decision of this business, not something introduced

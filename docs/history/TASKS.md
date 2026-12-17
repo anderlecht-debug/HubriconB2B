@@ -1,6 +1,6 @@
 # Tasks
 
-The build order of `docs/build/SPEC.md` section 16, split into sub-tasks that each ship one working
+The build order of `docs/history/SPEC.md` section 16, split into sub-tasks that each ship one working
 thing in one pull request into `build/hubris-distributors`. A task passes when all its checks pass
 and the "Done means" list of each section it names is true. Status is one of failing, passing or
 blocked.
@@ -10,10 +10,10 @@ Status: passing
 Spec: sections 0, 0.5, 2, 3, 17
 Branch: build/task-1a-spec
 Checks:
-- [x] `docs/build/SPEC.md` is the founder's document, word for word
+- [x] `docs/history/SPEC.md` is the founder's document, word for word
 - [x] TASKS, PROGRESS, DECISIONS and HAGEN exist in `docs/build/`
 - [x] Section 0 re-checked against the code; corrections in DECISIONS.md
-- [x] "Amended by the founder, 2026-12-02" in CLAUDE.md, HUBRICON_SPEC.md, BRAND.md and docs/agents/CONTEXT.md; SPEC.md first in CLAUDE.md's reading order
+- [x] "Amended by the founder, 2026-12-02" in CLAUDE.md, docs/history/HUBRICON_SPEC.md, BRAND.md and docs/agents/CONTEXT.md; SPEC.md first in CLAUDE.md's reading order
 - [x] npm test is green
 Notes:
 
@@ -255,7 +255,7 @@ Spec: section 10
 Checks:
 - [x] portal.html moves to archive/ with its tests (scripts/portal.test.mjs), and /portal leads to /app
 Notes: scripts/client-surfaces.test.mjs stays: it holds the sign-in email, welcome.html and every client
-email, which are all still served; none of it reads portal.html (docs/build/DECISIONS.md).
+email, which are all still served; none of it reads portal.html (docs/history/DECISIONS.md).
 
 ## 8. The Forest
 Status: passing
@@ -336,7 +336,7 @@ Spec: sections 14.1 to 14.4
 Checks:
 - [x] Section 14's "Done means" list is true, apart from the course
 Notes: split into 10a to 10e, booking first because the home page and /start both open it. The minute, measured
-(2026-12-04, docs/build/PROGRESS.md): landing to the stacked total in 0.62 s unthrottled and 5.22 s on an emulated
+(2026-12-04, docs/history/PROGRESS.md): landing to the stacked total in 0.62 s unthrottled and 5.22 s on an emulated
 mid-range phone on 4G (`node scripts/visitor-still.mjs start-timed [--phone]`); scripts/start-page.test.mjs holds the
 first screen to a budget of bytes and requests. A Meet booked on a call carries the prospect's file figures (#110).
 The course (task 14) is counted there.

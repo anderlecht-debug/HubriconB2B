@@ -1,4 +1,4 @@
-# LEAD_SOURCING.md
+# docs/history/LEAD_SOURCING.md
 
 Shopify prospect discovery, qualification, and contact resolution.
 Companion to `COLD_ENGINE.md` — this fills `prospects` and `prospect_snapshots`.
@@ -6,7 +6,7 @@ All §2 constraints in `COLD_ENGINE.md` still apply.
 
 > **Status, 2026-09-07.** This is the brief the `hubricon source` package was
 > built from. Three things in it did not survive being measured, and
-> OPERATIONS.md ("Sourcing Shopify leads") records what replaced them:
+> docs/history/OPERATIONS.md ("Sourcing Shopify leads") records what replaced them:
 >
 > * **§2 Tier 1, the Meta Ad Library, is not usable.** Meta's own `ads_archive`
 >   docs: ads that did not reach the EU come back only if they are political or

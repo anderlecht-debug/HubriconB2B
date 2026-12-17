@@ -1,4 +1,4 @@
-// The pages and emails a client meets after booking, held to what is true (HUBRICON.md, "What is true
+// The pages and emails a client meets after booking, held to what is true (docs/history/HUBRICON.md, "What is true
 // today") and to the retired vocabulary. The audit of 2026-10-01 found each of these on a client surface.
 import { test } from "node:test";
 import assert from "node:assert/strict";
