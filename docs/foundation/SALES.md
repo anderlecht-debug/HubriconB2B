@@ -196,10 +196,11 @@ Each step its own pull request into `build/hubris-distributors`. Nothing is post
 
 ## Open questions for Hagen
 
-Settled on 2026-12-17: callers earn 40% of the first $1,000 only, paid once the charge clears.
+Settled on 2026-12-17: callers earn 40% of the first $1,000 only, paid once the charge clears; callers are
+independent contractors (Hagen's choice, modelled on his own commission-only job).
 
 1. **Who runs the demo?** Recommended: callers who pass the demo certification run their own ($400); otherwise $100 to
    the setter and $300 to the closer.
-2. **Contractors, not employees.** Recommended, because commission-only phone employees must get minimum wage. A
-   lawyer reads the agreement before the first caller signs.
+2. **The lawyer's read.** A lawyer checks the contractor agreement once, before the first caller signs, and says
+   whether Hubricon must register as a telephone solicitor in Texas.
 3. **What a manager earns,** when Hagen names the first one.
