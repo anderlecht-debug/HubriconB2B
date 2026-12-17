@@ -1,6 +1,6 @@
 """What a storefront loads, and what it says about the money behind it.
 
-This module exists because the ad-spend signal LEAD_SOURCING.md leans on is
+This module exists because the ad-spend signal docs/history/LEAD_SOURCING.md leans on is
 not available (see `discover.py` on the Meta Ad Library). Something has to
 answer "is this a real operation or a dropshipper", and the honest free answer
 turns out to be sitting in the page source: **the apps a store pays for**.

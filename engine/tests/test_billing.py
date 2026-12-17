@@ -1,6 +1,6 @@
 """The guarantee, month by month.
 
-HUBRICON_SPEC.md: each month is measured once, on its own; above the fee it is
+docs/history/HUBRICON_SPEC.md: each month is measured once, on its own; above the fee it is
 billed, at or below it the month is free, with nothing credited or carried. The
 point of these tests is that the promise is structural: the code that judges a
 month is the only code that lets its invoice out.

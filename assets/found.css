@@ -1,5 +1,5 @@
 /* ============================================================================
-   /start: what the invoices show (docs/build/SPEC.md section 14.2, task 10b). Layout only: every colour,
+   /start: what the invoices show (docs/history/SPEC.md section 14.2, task 10b). Layout only: every colour,
    size and line is a token from /assets/hubricon.css. Asked for by assets/start.js the moment a file is
    dropped, with the tree's code, so the first screen never carries it; the result shows once it is in.
    ============================================================================ */

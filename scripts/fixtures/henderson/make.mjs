@@ -3,7 +3,7 @@
  * node scripts/fixtures/henderson/make.mjs
  *
  * Henderson Supply of Dallas: an invented food distributor, the one made-up client every test, the
- * demo and the site's examples use (docs/build/SPEC.md section 6, "Henderson Supply, exactly").
+ * demo and the site's examples use (docs/history/SPEC.md section 6, "Henderson Supply, exactly").
  * Built on a fixed day, Monday 30 November 2026, and seeded, so the files change only when this
  * script does. Every name is invented; every figure is made up, and anywhere a person sees it is
  * labelled "An invented example".

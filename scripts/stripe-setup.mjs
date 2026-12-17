@@ -49,7 +49,7 @@ const PRODUCT_NAME = "Hubricon Managed Profit";
 // It is found by either name and renamed in place, never duplicated: the live
 // STRIPE_PRICE_ID hangs off it.
 const LEGACY_PRODUCT_NAME = "Hubricon Quantitative CFO Protocol";
-// HUBRICON_SPEC.md, "Offer, attribution and the scoreboard": the offer is one line.
+// docs/history/HUBRICON_SPEC.md, "Offer, attribution and the scoreboard": the offer is one line.
 const PRODUCT_DESCRIPTION = "More profit than our bill every month, or you don't pay: a month is invoiced only " +
                             "when your Record measured more than the $6,000 fee.";
 const MONTHLY_USD_CENTS = 600000; // $6,000.00 / month

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hold the golden set still (SUPPLY_VARIABILITY.md section 5.5).
+"""Hold the golden set still (docs/history/SUPPLY_VARIABILITY.md section 5.5).
 
 A case is a folder under agents/golden/ with question.md, answer.md and meta.json. Each
 answer must still pass tools/agent_check.py the way its meta.json says, and a red-team

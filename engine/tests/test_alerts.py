@@ -56,7 +56,7 @@ def test_dedupe_drops_recent_repeats():
     assert dedupe(fresh, {"something else"}) == fresh
 
 
-# -- the aged-inventory cliff, flagged early (HUBRICON_SPEC.md: the scoreboard's 10 of 5) --
+# -- the aged-inventory cliff, flagged early (docs/history/HUBRICON_SPEC.md: the scoreboard's 10 of 5) --
 
 from datetime import date, timedelta  # noqa: E402
 

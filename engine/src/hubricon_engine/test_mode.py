@@ -1,4 +1,4 @@
-"""TEST_MODE: the one switch between building and going live (docs/build/SPEC.md section 3).
+"""TEST_MODE: the one switch between building and going live (docs/history/SPEC.md section 3).
 
 The same setting lib/test_mode.js reads, read the same way: on unless TEST_MODE is exactly "off".
 While it is on, nothing reaches a real person or a real card: every email goes to FOUNDER_EMAIL,

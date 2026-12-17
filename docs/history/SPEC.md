@@ -6,15 +6,15 @@ The reasons behind the rules are included on purpose. When you meet a case this 
 
 ## 0. The repository as it stands
 
-Checked against `main` at commit `5482b72` (30 November 2026). If `main` has moved, re-check this section in task 1 and correct it in `docs/build/DECISIONS.md`.
+Checked against `main` at commit `5482b72` (30 November 2026). If `main` has moved, re-check this section in task 1 and correct it in `docs/history/DECISIONS.md`.
 
 ### 0.1 Read the repo's own rules first
 
-Read `CLAUDE.md`, then `HUBRICON.md`, `MONOPOLY.md`, `BRAND.md` and `OPERATIONS.md`. Read `engine/MATH_SCORECARD.md` before any model change.
+Read `CLAUDE.md`, then `docs/history/HUBRICON.md`, `MONOPOLY.md`, `BRAND.md` and `docs/history/OPERATIONS.md`. Read `engine/MATH_SCORECARD.md` before any model change.
 
-Those files, and `HUBRICON_SPEC.md` and `docs/agents/CONTEXT.md`, still describe earlier offers: a $6,000 retainer for Amazon and Shopify brands, then a $1,000 "referee" for an A/C shop. This document is the founder's newer direction, set on 2 December 2026. Order of authority:
+Those files, and `docs/history/HUBRICON_SPEC.md` and `docs/agents/CONTEXT.md`, still describe earlier offers: a $6,000 retainer for Amazon and Shopify brands, then a $1,000 "referee" for an A/C shop. This document is the founder's newer direction, set on 2 December 2026. Order of authority:
 
-1. The honesty rules in `HUBRICON.md` and `CLAUDE.md`. They override everything, this document included.
+1. The honesty rules in `docs/history/HUBRICON.md` and `CLAUDE.md`. They override everything, this document included.
 2. This document, on the offer, the niche, the product and the design.
 3. The rest of the repo's documents.
 
@@ -68,7 +68,7 @@ One consequence matters for speed. A full Python engine run has been timed at ab
 | Client stages | `engine/.../lifecycle.py` | The pipeline in the Forest |
 | MCP connector, live at `/mcp`, version 1.9.1, with per-client keys | `lib/mcp/`, `api/mcp.js`, `docs/mcp/PLAN.md`, `npm run mcp-key` | Section 15 |
 | Hourly operator and the founder's daily digest | `operator.py`, `operator.yml` | Hubris's background agent |
-| Lead sourcing for Shopify stores, with a Google Sheet | `engine/.../sourcing/`, table `sourcing_prospects`, `LEAD_SOURCING.md`, `scripts/sheet-sync.gs` | The plumbing for the list engine |
+| Lead sourcing for Shopify stores, with a Google Sheet | `engine/.../sourcing/`, table `sourcing_prospects`, `docs/history/LEAD_SOURCING.md`, `scripts/sheet-sync.gs` | The plumbing for the list engine |
 | Cost per client and founder time | `hubricon economics`, table `founder_time` | The Forest's money view |
 | Six courses and their build scripts | `learn/`, `scripts/learn/`, `data/learn-*.json` | Section 14.5 |
 | The Range H mark | `BRAND.md`, "the mark is the Range H" | The seal mark |
@@ -83,7 +83,7 @@ One consequence matters for speed. A full Python engine run has been timed at ab
 
 ### 0.5 Founder amendments to record in task 1
 
-The repo's documents and tests encode earlier decisions. Before building, add a dated section, "Amended by the founder, 2026-12-02", to `CLAUDE.md`, `HUBRICON_SPEC.md`, `BRAND.md` and `docs/agents/CONTEXT.md`, and put `docs/build/SPEC.md` first in `CLAUDE.md`'s reading order. When a test holds an old rule, change the test to hold the new rule in the same pull request. That is updating a check to a new decision, which is different from weakening one.
+The repo's documents and tests encode earlier decisions. Before building, add a dated section, "Amended by the founder, 2026-12-02", to `CLAUDE.md`, `docs/history/HUBRICON_SPEC.md`, `BRAND.md` and `docs/agents/CONTEXT.md`, and put `docs/history/SPEC.md` first in `CLAUDE.md`'s reading order. When a test holds an old rule, change the test to hold the new rule in the same pull request. That is updating a check to a new decision, which is different from weakening one.
 
 Hagen dictated these by voice. Quote only the words given here, and never invent others.
 
@@ -229,10 +229,10 @@ Run straight through. Do not ask Hagen questions while you build. A stalled buil
 
 | File | Holds |
 | --- | --- |
-| `docs/build/SPEC.md` | This document, saved word for word. |
-| `docs/build/TASKS.md` | One entry per task in section 16: the spec sections it draws on, its checks, and a status of failing, passing or blocked. Every task starts as failing. |
-| `docs/build/PROGRESS.md` | A short log, newest first: what was done, what was verified, what comes next. |
-| `docs/build/DECISIONS.md` | One line for each decision you made where this document was silent: what, why, and where in the code. |
+| `docs/history/SPEC.md` | This document, saved word for word. |
+| `docs/history/TASKS.md` | One entry per task in section 16: the spec sections it draws on, its checks, and a status of failing, passing or blocked. Every task starts as failing. |
+| `docs/history/PROGRESS.md` | A short log, newest first: what was done, what was verified, what comes next. |
+| `docs/history/DECISIONS.md` | One line for each decision you made where this document was silent: what, why, and where in the code. |
 | `docs/build/HAGEN.md` | What only Hagen can supply or approve (section 3). |
 | `scripts/init.sh` | Runs `npm ci` and `npm run hooks`, seeds the sample data, and runs `npm test`. |
 
@@ -1006,7 +1006,7 @@ Settings, reached by scrolling down past the roots. Each root is a connection sh
 
 ### 10.8 Type an order for me (added 2026-12-07)
 
-Hagen, 7 December 2026: "Keep working on client side wow factor for instant sucess. The moment onboarding happens I want to to be what they want. Look into what they're missing from the current softwares the companies are likly using on the list and build out what they need". The research behind it is in `docs/build/DECISIONS.md` (2026-12-07). Its first finding: orders still arrive by text, voicemail, email and photo, and someone types every line in again. Ordering portals don't end that, because many buyers keep texting.
+Hagen, 7 December 2026: "Keep working on client side wow factor for instant sucess. The moment onboarding happens I want to to be what they want. Look into what they're missing from the current softwares the companies are likly using on the list and build out what they need". The research behind it is in `docs/history/DECISIONS.md` (2026-12-07). Its first finding: orders still arrive by text, voicemail, email and photo, and someone types every line in again. Ordering portals don't end that, because many buyers keep texting.
 
 1. **The box.** On Home, under the greeting, and on the setup screen as "TRY IT NOW: Got an order in a text? Paste it here." The owner pastes a text, an email or what a voicemail said. Under the empty box sits a finished example, there before the first tap (a grader's finding, 2026-12-07): a message their own biggest account might send, in their own items, already typed up at that account's prices with the reply, labelled "AN EXAMPLE, MADE FROM YOUR OWN ITEMS". It has no button that places an order, and it steps aside once they paste a real one (`lib/owner_text_order.js` exampleDraft).
 2. **The draft.** Hubris reads the message against the owner's own invoice lines (`lib/text_order.js`). It finds the account the message names, or asks which. Each line is priced at that account's own last price; an item it never ordered gets the last price anyone paid, and the draft says so. It never guesses silently:
@@ -1183,7 +1183,7 @@ Nothing here is decorative. There is no tree, no engraving and no blue except on
 
 Show these words exactly. They draw on Jeremy Miner (calm, problem-first questions), Jordan Belfort (certainty, looping back to the close), Dale Carnegie (their name, genuine interest, their idea), Robert Greene (say less, let them come to you) and Alex Hormozi (the offer, the voicemail). The one belief to plant: their business isn't a template, and the software they get sold makes them bend to one.
 
-**Rewritten on the founder's ask, 2026-12-12, twice** (his words are in `docs/build/DECISIONS.md`): a lever that puts him on a pedestal, built on being a 20-year-old founder borrowing Palantir's forward-deployed engineer, an opener unlike the usual one, scripted for someone who is not neurotypical. The first rewrite opened on his name, his age and a request for 30 seconds; he turned it down the same hour as the same old pattern. The open now starts on the owner: a blunt opinion about the ordering apps he is sold, and a request to be told if it is wrong. Hagen's name and age come only when the owner asks who is calling. Palantir's forward-deployed engineer comes once the owner has talked, as a borrowed idea, never an affiliation. The questions ask for his expertise first. Stage directions say exactly what to do next, so the script can be leaned on mid-call. `docs/manual/CALLS.md` is the same script as a one-page sheet with the off-script cues.
+**Rewritten on the founder's ask, 2026-12-12, twice** (his words are in `docs/history/DECISIONS.md`): a lever that puts him on a pedestal, built on being a 20-year-old founder borrowing Palantir's forward-deployed engineer, an opener unlike the usual one, scripted for someone who is not neurotypical. The first rewrite opened on his name, his age and a request for 30 seconds; he turned it down the same hour as the same old pattern. The open now starts on the owner: a blunt opinion about the ordering apps he is sold, and a request to be told if it is wrong. Hagen's name and age come only when the owner asks who is calling. Palantir's forward-deployed engineer comes once the owner has talked, as a borrowed idea, never an affiliation. The questions ask for his expertise first. Stage directions say exactly what to do next, so the script can be leaned on mid-call. `docs/manual/CALLS.md` is the same script as a one-page sheet with the off-script cues.
 
 **Tone note, shown above the script:** calm, certain, a little slower than normal. Voice drops at the end of statements. Curious on questions. No "how are you". Ready to walk away. You are a 20-year-old founder asking someone who knows the business: say it plainly, then let them talk.
 
@@ -1399,7 +1399,7 @@ Copy these into `TASKS.md` in this order. Each task is done when the checks in i
 ## 17. Start here
 
 1. Read `CLAUDE.md` and the documents it names. Run `npm ci` and `npm run hooks`.
-2. Create the branch `build/hubris-distributors` from `main`, and save this document, unchanged, as `docs/build/SPEC.md`.
+2. Create the branch `build/hubris-distributors` from `main`, and save this document, unchanged, as `docs/history/SPEC.md`.
 3. Do task 1. Re-check section 0 against the code and record the founder's amendments before you write any feature code, because the repo's documents and tests still hold the earlier offer.
 4. Follow the loop in section 2, task by task, until every task is passing, blocked, or waiting on Hagen. Then write DONE and the summary, and open one pull request from the build branch into `main` for Hagen to review. Do not merge it.
 

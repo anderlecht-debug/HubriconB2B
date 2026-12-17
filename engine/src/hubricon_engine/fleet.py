@@ -516,7 +516,7 @@ def visibility(own_rows: list[dict] | None, cell: dict, today: date) -> str:
 def alert_for(cell: dict, state: str) -> dict:
     """One alert: what changed, around when, how big, how many accounts stand
     behind it, and whether the recipient's own exports show it yet. Client
-    copy: HUBRICON.md's retired vocabulary does not appear."""
+    copy: docs/history/HUBRICON.md's retired vocabulary does not appear."""
     spec = KINDS[cell["kind"]]
     d = cell["direction"]
     platform = channels.label(cell["platform"])

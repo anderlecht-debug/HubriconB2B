@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The Forest (docs/build/SPEC.md section 12, tasks 8a and 8b) for Hagen's look: an invented book of nine
+// The Forest (docs/history/SPEC.md section 12, tasks 8a and 8b) for Hagen's look: an invented book of nine
 // clients on a fixed day, drawn by lib/forest_page.js exactly as the browser draws it, on a desktop and a
 // phone, one tree opened ("Viewing as"), Money, Learning and the activity log, and the caller (task 9b) on
 // a desktop and a laptop, mid-call and with an objection open. Every name, number and figure here is invented. Pages go to the

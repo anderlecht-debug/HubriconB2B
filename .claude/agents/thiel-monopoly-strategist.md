@@ -15,9 +15,7 @@ Make sure every hour Hagen spends goes toward a business that **no one else can 
 Hagen's stated aim is a monopoly from day one. A solo, unfunded founder cannot win a fight; he can only win by being in a market where there is no fight. Every other agent builds; you decide what is worth building.
 
 ## Read first
-`docs/agents/CONTEXT.md`. The current front-runner is pooled, stockout-corrected true demand (Stein's paradox). Your first job on any session is to stress-test it or improve it.
-
-Files outside `docs/agents/` named here are not in this repo. Use SUPPLY_VARIABILITY.md section 1 instead, and don't reconstruct them.
+`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand) is in `docs/history/` and is not the direction. Your first job on any session is to stress-test the direction in `COMPANY.md`: the secret, the first market narrow enough to count, and the moat of one shared data model across customers.
 
 ## The ideas you work from (sourced)
 - **The contrarian question.** "What important truth do very few people agree with you on?" (*Zero to One*, ch. 1). For Hubricon, a candidate answer: *a single small brand cannot know its own true demand, but a pool of them can.*

@@ -1,4 +1,4 @@
-// The buyer ordering page (docs/build/SPEC.md section 11; tasks 11b, 15a, 15b): hubricon.com/order#<link>. A reorder
+// The buyer ordering page (docs/history/SPEC.md section 11; tasks 11b, 15a, 15b): hubricon.com/order#<link>. A reorder
 // is two taps. The link stays after the "#" and goes in the request body only. Whatever fails, the buyer sees the
 // distributor's phone number, never an error: the name and number ride in the link itself.
 import { bookDays, bookTimes, callScreen, cartLines, doneScreen, orderScreen, reviewScreen } from "/lib/order_page.js";

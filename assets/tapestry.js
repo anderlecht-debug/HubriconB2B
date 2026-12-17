@@ -1,5 +1,5 @@
 /**
- * The Tapestry's fixed ornaments (docs/build/SPEC.md sections 9.3 and 10.2), drawn once, here, so
+ * The Tapestry's fixed ornaments (docs/history/SPEC.md sections 9.3 and 10.2), drawn once, here, so
  * the border, the corners, the title scroll and the motto ribbon are the same on every tree: the
  * owner's home, the sample on hubricon.com and each small tree in the Forest. Everything is ink
  * line work on paper: no fills but paper, no gradients, no shadows.

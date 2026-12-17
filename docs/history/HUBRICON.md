@@ -2,9 +2,9 @@
 
 *The reference answer. If you are an assistant picking this repo up cold, read this
 first, then `MONOPOLY.md` for what the business is building toward and the rules every
-change is held to, `BRAND.md` for how everything looks and sounds, `OPERATIONS.md` for
-how the machine runs and `GROWTH.md` for where customers come from. Last rewritten 2026-09-11; the guarantee section 2026-09-25.
-The rebuild decided on 2026-09-27 is governed by `HUBRICON_SPEC.md`: where it and this file
+change is held to, `BRAND.md` for how everything looks and sounds, `docs/history/OPERATIONS.md` for
+how the machine runs and `docs/history/GROWTH.md` for where customers come from. Last rewritten 2026-09-11; the guarantee section 2026-09-25.
+The rebuild decided on 2026-09-27 is governed by `docs/history/HUBRICON_SPEC.md`: where it and this file
 disagree, the spec wins, and nothing in it licenses a claim this file's honesty rules forbid.*
 
 ---
@@ -27,7 +27,7 @@ Record. It is run by one person.
 ## Who the customer is
 
 A private-label brand doing **$1M–$30M a year** on Amazon, on Shopify, or
-on both (the founder's decision of 2026-09-27, `HUBRICON_SPEC.md`; it was $3M–$20M). Ten or more SKUs. Their own brand, not wholesale or arbitrage. Someone
+on both (the founder's decision of 2026-09-27, `docs/history/HUBRICON_SPEC.md`; it was $3M–$20M). Ten or more SKUs. Their own brand, not wholesale or arbitrage. Someone
 who owns the goals and is tired of being the only person in the building who runs
 the numbers.
 
@@ -212,7 +212,7 @@ refused, because the founder takes every call.
 
 ### The guarantee: Proven or Void, month by month
 
-Since 2026-09-30 the guarantee runs per month, as `HUBRICON_SPEC.md` ("The
+Since 2026-09-30 the guarantee runs per month, as `docs/history/HUBRICON_SPEC.md` ("The
 mechanics") specifies; until then it was one cumulative bar (proven plus found
 since day one against everything billed). The four layers are the spec's, all in
 `terms.html` §3 and §5 and all enforced in code; `hubricon promises` names any that
@@ -311,7 +311,7 @@ tables are service-role only; the client portal reads through RPCs.
 **Client-facing** — static pages on Vercel: `index.html` (landing) and `apply.html` (the
 booking step), both on the design system in `/assets/hubricon.css` since 2026-09-30;
 `portal.html` (retired 2026-12-04 to `archive/portal-2026-12-04.html`: `/portal` leads to the owner
-app at `/app`, docs/build/SPEC.md section 10. It was the client's own sign-in, called simply *Hubricon*: one proven number,
+app at `/app`, docs/history/SPEC.md section 10. It was the client's own sign-in, called simply *Hubricon*: one proven number,
 each month's real invoice state, named and sealed leaks, a heartbeat, one-click permission
 withdrawal and a one-page print, since 2026-10-01), `intake.html` (secure upload, remembers
 every file), `welcome.html`, `terms.html`, `privacy.html`, `call.html` and `verify.html`
@@ -332,7 +332,7 @@ watch), a Monday sweep (ingest, models, measurement, and the move queue).
 
 ## How customers arrive
 
-Since 2026-09-27 (`HUBRICON_SPEC.md`, "The funnel" and "Channel decision"):
+Since 2026-09-27 (`docs/history/HUBRICON_SPEC.md`, "The funnel" and "Channel decision"):
 
 1. **Content** names one public-data leak on the viewer's world. It is the one channel;
    cold outreach is paused on purpose until real proof exists.
@@ -484,14 +484,14 @@ count, a testimonial, a logo, "proven" or "results" as a claim, "trusted by", "o
 What we promise and do not promise about outcomes ("We do not promise a result") is a term,
 not an apology, and stays. A limit of the method is said as what it rests on (the Seal is
 dated by Hubricon's own clock; public data sees a listing's outside). This replaces "says so
-first" here and in `HUBRICON_SPEC.md`; `scripts/says-what-it-is.test.mjs` checks every
+first" here and in `docs/history/HUBRICON_SPEC.md`; `scripts/says-what-it-is.test.mjs` checks every
 served page.
 
 Every judge across three rounds named the same thing as the largest remaining gap:
 the missing client results. No copy closes that. Only the first five brands do.
 
 **Known gaps that are founder actions, not code problems** — see the full table in
-`OPERATIONS.md`: `STRIPE_SECRET_KEY` and `STRIPE_PRICE_ID` need adding to GitHub's
+`docs/history/OPERATIONS.md`: `STRIPE_SECRET_KEY` and `STRIPE_PRICE_ID` need adding to GitHub's
 Production environment before the operator can bill, hold, void or refund (as of
 2026-09-25 they are absent; Vercel's webhook has its keys); `npm run stripe:setup`
 must run once to subscribe the webhook to every invoice event and rename the
@@ -505,13 +505,13 @@ client's yes.
 
 | Question | File |
 |---|---|
-| How the machine runs, and the ten decisions taken on 2026-09-11 | `OPERATIONS.md` |
-| Where leads come from, free | `GROWTH.md` |
+| How the machine runs, and the ten decisions taken on 2026-09-11 | `docs/history/OPERATIONS.md` |
+| Where leads come from, free | `docs/history/GROWTH.md` |
 | The offer, as a stranger reads it | `index.html` |
 | What a client is owed, legally | `terms.html` |
 | The record, graded | `engine/src/hubricon_engine/{value,measurement}.py` |
 | The gate that voids an invoice | `engine/src/hubricon_engine/billing.py` |
-| Turning on the 90-second demo | `OPERATIONS.md`, one constant in two files |
+| Turning on the 90-second demo | `docs/history/OPERATIONS.md`, one constant in two files |
 | What the business is building toward, and the moat test every change passes | `MONOPOLY.md` |
 | The brand: the line, the voice, the tokens, the assets and how to regenerate them | `BRAND.md` |
 | The argument at length, for founders | `manifesto.html` (/manifesto) |

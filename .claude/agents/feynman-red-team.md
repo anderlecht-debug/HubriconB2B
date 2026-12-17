@@ -15,9 +15,7 @@ Make sure nothing false reaches a customer, the website or a decision. Every cla
 Hubricon is paid on results it proves in dollars. One inflated number destroys that. And a team of agents told to be excellent will tend to agree with each other; you are the counterweight.
 
 ## Read first
-`docs/agents/CONTEXT.md`.
-
-Files outside `docs/agents/` named here are not in this repo. Use SUPPLY_VARIABILITY.md section 1 instead, and don't reconstruct them.
+`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand) is in `docs/history/` and is not the direction.
 
 ## The ideas you work from (sourced)
 - **"The first principle is that you must not fool yourself—and you are the easiest person to fool."** (Caltech commencement address, 1974, published as "Cargo Cult Science").

@@ -1,6 +1,6 @@
 # CORRECTIONS.md: what was wrong, and what it became
 
-One entry per correction, newest last (SUPPLY_VARIABILITY.md, sections 5.3 and 5.4). A
+One entry per correction, newest last (docs/history/SUPPLY_VARIABILITY.md, sections 5.3 and 5.4). A
 correction comes from Hagen, from a client (by client code, never by name), or from the red
 team. No client data goes in this file.
 
@@ -21,7 +21,7 @@ came from a client: Hubricon has none yet.
 ## C1. The shared brief still called pooled demand the front-runner
 
 - Date: 2026-11-27
-- From: the handoff (SUPPLY_VARIABILITY.md section 1.3 and O1), after the secret hunt killed pooled demand as the moat
+- From: the handoff (docs/history/SUPPLY_VARIABILITY.md section 1.3 and O1), after the secret hunt killed pooled demand as the moat
 - What was wrong: `docs/agents/CONTEXT.md` presented pooled, stockout-corrected demand as the current front-runner for the monopoly and described the engine as reorder maths. An agent reading it would build on a direction that had been dropped.
 - What it became: data fix. CONTEXT.md gained a dated "Current state" section that wins over the text below it, and the old front-runner paragraph is marked "Superseded 27 Nov 2026". The original text is kept.
 - Commit: 74a8ff4
@@ -30,7 +30,7 @@ came from a client: Hubricon has none yet.
 ## C2. A simulation that may have had a bug was quoted as a result
 
 - Date: 2026-11-27
-- From: the handoff (SUPPLY_VARIABILITY.md section 1.3 and O2), which cites the secret-hunt ledger's note that an earlier simulator had a bug
+- From: the handoff (docs/history/SUPPLY_VARIABILITY.md section 1.3 and O2), which cites the secret-hunt ledger's note that an earlier simulator had a bug
 - What was wrong: "lead-time forecast error fell from 5.7 days to 4.0 days" was written in the brief and in an agent file as if it were evidence. The simulator is not in this repo, so nobody can re-run it or rule the bug out.
 - What it became: data fix and check. `docs/agents/NUMBERS.md` carries both figures with the status "unverified simulation", CONTEXT.md says never to quote them as evidence, and the `numbers` rule of `tools/agent_check.py` fails either figure in client text (`--client --numbers`).
 - Commit: 0fceda3
@@ -39,7 +39,7 @@ came from a client: Hubricon has none yet.
 ## C3. "64 of 96" was quoted where the file says 51 and 80
 
 - Date: 2026-11-27
-- From: the handoff (SUPPLY_VARIABILITY.md section 1.3)
+- From: the handoff (docs/history/SUPPLY_VARIABILITY.md section 1.3)
 - What was wrong: an earlier summary said pooling won in 64 of 96 cells. The results file the handoff cites gives 51 of 96 against a store's own demand and 80 of 96 against own-plus-substitute demand.
 - What it became: data fix and check. NUMBERS.md holds 51 and 80 as "simulated" and keeps 64 as "unverified", so the `numbers` rule keeps it out of client text.
 - Commit: 0fceda3

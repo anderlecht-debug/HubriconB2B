@@ -18,7 +18,7 @@ categories where founder-run brands live. Nobody else publishes that, because
 nobody else built the crawl. Telling a seller that 38% of the Kitchen & Dining
 listings we have measured sit within an ounce of a cheaper band, and that theirs
 is one of them, is the sentence that makes them believe we measure this for a
-living. It is also the dataset behind the public fee-cliff post in GROWTH.md, so
+living. It is also the dataset behind the public fee-cliff post in docs/history/GROWTH.md, so
 the page and the post say the same thing.
 
 The arithmetic is the cold engine's own tier-aware ladder, not the flat

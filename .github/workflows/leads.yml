@@ -1,4 +1,4 @@
-# The list engine's nightly refill (docs/build/SPEC.md section 13.1, task 9a): Hagen's call list gains
+# The list engine's nightly refill (docs/history/SPEC.md section 13.1, task 9a): Hagen's call list gains
 # at least 300 qualified wholesale distributors every night, so his day never stops for want of numbers.
 #
 # It reads public listings (the Texas Comptroller's sales-tax permit holders; the Google Places API only

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The agent's hourly catch-up (docs/build/SPEC.md section 7.8): every client with files, each on its
+// The agent's hourly catch-up (docs/history/SPEC.md section 7.8): every client with files, each on its
 // own, so one client's failure never stops another's (lib/agent.js runAll). Files and orders are run
 // the moment they arrive (api/hubris.js); this pass only catches what that missed.
 //   node --env-file=.env scripts/hubris-catchup.mjs

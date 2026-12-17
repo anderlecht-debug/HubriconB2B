@@ -39,7 +39,7 @@ Discovery costs Shopify nothing either: the Wayback Machine's CDX index
 lists the myshopify.com homepages the archive has captured, which is a free
 list of store handles that never asks Shopify who we are.
 
-Posture, unchanged from the Amazon side (GROWTH.md, OPERATIONS.md): public
+Posture, unchanged from the Amazon side (docs/history/GROWTH.md, docs/history/OPERATIONS.md): public
 pages only, a home connection, roughly one request a second, US founder-run
 brands only, and a role inbox goes to the founder lane rather than the cold
 campaign. `Blocked` is an Amazon concept and does not appear here; a 429 or

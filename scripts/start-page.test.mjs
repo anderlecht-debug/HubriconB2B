@@ -2,7 +2,7 @@
 // on the page, and sends his files in the same sitting (the offer decisions of 27 Nov 2026, and
 // the referee of 29 Nov 2026: scratchpad REFEREE.md and the copy chief's words).
 // Held here: the states and their words, nothing untrue, nothing leaving the browser before payment
-// but the figures Hubris found (section 14.2 of docs/build/SPEC.md, 4 Dec 2026: Hagen hears of a drop at
+// but the figures Hubris found (section 14.2 of docs/history/SPEC.md, 4 Dec 2026: Hagen hears of a drop at
 // once, and the visitor may book a Meet after the numbers), a bank file leaving after payment only as
 // lib/bank.js's rewrite, the checkout contract,
 // the house design, and every figure coming from the visitor's own file or typed numbers
@@ -902,7 +902,7 @@ test("the card-saved screen names no deadline and no charge for a call: the card
 // Section 14's "Done means": "From landing to their own stacked total in under a minute." A browser does not run
 // in `npm test`, so this holds what the first screen of /start costs to load: the page, the stylesheet it links
 // from this site, every module its script imports before anything is dropped, and the rate card it fetches as it
-// starts. The timed run in a real browser is `node scripts/visitor-still.mjs start-timed` (docs/build/PROGRESS.md).
+// starts. The timed run in a real browser is `node scripts/visitor-still.mjs start-timed` (docs/history/PROGRESS.md).
 // Measured 2026-12-04 on this branch: 582,215 bytes (156,764 gzipped) in 16 requests, the module graph 13 files four
 // imports deep, all 13 hinted by modulepreload so they are asked for together. The budget is that plus about a tenth.
 // Estimate, not measured: on a mid-range phone on 4G, taken as DevTools' "Slow 4G" (1.6 Mbps down, 150 ms round trip;

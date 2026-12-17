@@ -9,7 +9,7 @@ every professional seller to publish a business name and address on its
 seller profile since 1 September 2020; Best Sellers lists name the
 products, product pages name the brand and the seller, and the brand's own
 site publishes the address it wants customers to write to. Chaining those
-four public pages is the harvester (`hubricon harvest`, see OPERATIONS.md).
+four public pages is the harvester (`hubricon harvest`, see docs/history/OPERATIONS.md).
 The Internet Archive's captures of those seller profiles are a second copy
 of the same database that never touches Amazon (`hubricon harvest wayback`).
 The seller's own feedback count on the profile page sizes the account, which

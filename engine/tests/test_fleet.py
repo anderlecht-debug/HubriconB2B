@@ -569,7 +569,7 @@ SWEEP_YML = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "swe
 
 
 # The sweep step is held on the local branch `workflow-fleet` until the GitHub
-# token can push workflow edits (OPERATIONS.md, "Where it runs"). Skipped only
+# token can push workflow edits (docs/history/OPERATIONS.md, "Where it runs"). Skipped only
 # while the step is absent: the day it lands, this runs again unchanged.
 @pytest.mark.skipif("hubricon fleet" not in SWEEP_YML.read_text(),
                     reason="the Monday sweep step waits on branch workflow-fleet")

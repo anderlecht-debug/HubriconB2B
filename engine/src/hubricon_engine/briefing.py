@@ -291,7 +291,7 @@ def build_script(company: str, first_name: str, deltas: dict | None,
 
 # -- the Monday note ----------------------------------------------------------------------
 #
-# HUBRICON_SPEC.md, "Customer experience" 4: the human layer is a short weekly
+# docs/history/HUBRICON_SPEC.md, "Customer experience" 4: the human layer is a short weekly
 # note in the brand voice, a doctor's follow-up: what was found, what is sealed
 # and holding, what is being watched. Drafted by the system from the graded
 # numbers and approved by the founder, never written from scratch. So every

@@ -22,7 +22,7 @@ apart is a score nobody can fix. Every rejection names the signal that sank it.
 scorer produces confident garbage: hand-label a hundred stores, run it, and
 read the threshold off the output rather than guessing one. Two numbers in
 particular are unverified until that happens — the rank bands below, and
-`HARVEST_SHOPIFY_ORDERS_PER_REVIEW` (50), which OPERATIONS.md flags as a guess
+`HARVEST_SHOPIFY_ORDERS_PER_REVIEW` (50), which docs/history/OPERATIONS.md flags as a guess
 that the whole $1.5M-$40M band rides on.
 """
 

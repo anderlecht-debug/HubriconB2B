@@ -3,7 +3,7 @@ name: Hourly operator
 # The funnel runs itself: outbound through Instantly, replies triaged and
 # answered (the Calendly bookings step is off since 2026-11-28), stalled clients
 # nudged, first teardowns published, the card plan's go-live charged, and a
-# daily digest to the founder at 13:17 UTC (8:17 am Chicago). See OPERATIONS.md.
+# daily digest to the founder at 13:17 UTC (8:17 am Chicago). See docs/history/OPERATIONS.md.
 #
 # Every secret the operator reads, all from the Production environment's secrets
 # (Settings -> Environments -> Production). The "Check secrets" step names each
@@ -25,7 +25,7 @@ name: Hourly operator
 #                       nothing is charged.
 #
 # The second job, hubris, is the agent's hourly catch-up (scripts/hubris-catchup.mjs,
-# docs/build/SPEC.md 7.8). Files and orders run the agent the moment they arrive
+# docs/history/SPEC.md 7.8). Files and orders run the agent the moment they arrive
 # (api/hubris.js); this only catches what that missed. It runs only while the
 # repository variable HUBRIS_AGENT is "on" (Settings -> Variables), which waits
 # for the tables of supabase/migrations/20261203000001_hubris_agent.sql. It is

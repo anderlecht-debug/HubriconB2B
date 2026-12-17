@@ -1,6 +1,6 @@
 """The guarantee, enforced by the code that writes the invoice.
 
-HUBRICON_SPEC.md, "The mechanics: when the guarantee triggers" (2026-09-30):
+docs/history/HUBRICON_SPEC.md, "The mechanics: when the guarantee triggers" (2026-09-30):
 
     Each month closes on a fixed date. The attribution engine runs once on the
     closed month [monthly.py] ... That produces one number: attributed profit

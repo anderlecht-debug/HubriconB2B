@@ -15,8 +15,8 @@ changing the order.
 
 The reorder point is 2,416 units at a 95% service level, from μd = 40 units a day, σd = 15.4 units a day, μL = 45 days and σL = 9 days, all assumed [inference].
 
-- The formula is ROP = μd·μL + z·√(μL·σd² + μd²·σL²), with z = 1.645 for a 95% service level and the μd, μL, σd, σL above [sourced: SUPPLY_VARIABILITY.md section 1.2].
-- The lead time of 45 days is assumed, not measured [sourced: SUPPLY_VARIABILITY.md section 1.2].
+- The formula is ROP = μd·μL + z·√(μL·σd² + μd²·σL²), with z = 1.645 for a 95% service level and the μd, μL, σd, σL above [sourced: docs/history/SUPPLY_VARIABILITY.md section 1.2].
+- The lead time of 45 days is assumed, not measured [sourced: docs/history/SUPPLY_VARIABILITY.md section 1.2].
 - Demand over the wait is 40 units a day for 45 days, which is 1,800 units [inference].
 - The demand part of the variance is 10,672 units squared and the lead-time part is 129,600 units squared [inference].
 - Spare stock is 1.645 times the square root of their sum, which is 616 units [inference].

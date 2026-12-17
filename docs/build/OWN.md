@@ -54,7 +54,7 @@ When it shows: every morning, or one weekday. At most 12 watches a business, 10 
 
 ## Next
 
-- Built 2026-12-12 (the three tabs, `docs/build/SPEC.md` section 10): the Yours room (`lib/owner_yours.js`,
+- Built 2026-12-12 (the three tabs, `docs/history/SPEC.md` section 10): the Yours room (`lib/owner_yours.js`,
   `lib/owner_page.js` yoursRoom) lists every watch in the owner's words with what it shows, and **Take it out** removes one
   (`POST /api/owner { own: { do: "drop", name } }`, signed-in only; its words stay in the log as `own_dropped`).
 - Change one from the app itself, for an owner who doesn't use an assistant.

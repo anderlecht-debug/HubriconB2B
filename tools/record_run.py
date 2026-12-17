@@ -10,7 +10,7 @@
     python3 tools/record_run.py <run> finish [--status ok|stuck|failed] [--note "..."] [--why-none "..."]
 
 The inner loop is run by whoever starts the agents. This is how they keep the record, so that
-no field of the table in SUPPLY_VARIABILITY.md section 6.3 is typed by hand:
+no field of the table in docs/history/SUPPLY_VARIABILITY.md section 6.3 is typed by hand:
 
     step       one agent has finished. Adds it to `agents_run`, sets its entry in `conclusions`
                (the last word of an agent that ran twice stands) and adds its tokens to `cost`.

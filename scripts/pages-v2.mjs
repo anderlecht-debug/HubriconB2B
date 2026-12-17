@@ -6,7 +6,7 @@
 //   the outcome     time and money back
 //   the terms       data/offer.json: the first fee starts it; after that, only a month that brought the amount is paid
 //
-// What a line here may claim is what is built (the honesty rules, HUBRICON.md): Hubris reads the invoice export a
+// What a line here may claim is what is built (the honesty rules, docs/history/HUBRICON.md): Hubris reads the invoice export a
 // business's books already make; its first lists are ready the first morning (lib/own_propose.js); an owner asks for
 // more in their own words through the AI app they already use (lib/mcp/, lib/owner_mcp.js), built from shared parts on
 // their own files; every note in their name shows on their Today first (lib/agent.js STOP_WINDOW_HOURS); every move is

@@ -15,7 +15,7 @@
  *
  * The session line is a model of one owner question [inference]: every turn resends tools/list and the
  * instructions, and every answer before it; turns = calls + 1 (the last turn writes the reply). Measured once
- * against the live test: see docs/build/PROGRESS.md.
+ * against the live test: see docs/history/PROGRESS.md.
  */
 import { pathToFileURL } from "node:url";
 import { handleMcp } from "../lib/mcp/routes.js";

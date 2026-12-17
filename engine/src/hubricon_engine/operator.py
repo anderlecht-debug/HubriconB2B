@@ -173,11 +173,11 @@ class Pass:
             self.warnings.append(f"Instantly: {err}")
 
     def _outbound_paused(self, api) -> None:
-        """Cold is paused (HUBRICON_SPEC.md): nothing is enrolled, pushed, dispatched or
+        """Cold is paused (docs/history/HUBRICON_SPEC.md): nothing is enrolled, pushed, dispatched or
         activated, and any Hubricon campaign still active is paused. The conversations
         already started keep going: replies still sync into triage and the replies the
         founder approved still send."""
-        self.say(f"Cold outreach is paused (HUBRICON_SPEC.md, channel decision). Set "
+        self.say(f"Cold outreach is paused (docs/history/HUBRICON_SPEC.md, channel decision). Set "
                  f"{outbound.COLD_ENV}=on in the operator's environment to resume.")
         try:
             for n in outbound.hold_campaigns(self.db, api, self.dry):
@@ -385,7 +385,7 @@ class Pass:
     def teardown_requests(self) -> None:
         """The Recovery Only door (api/gate), and what is left of TEARDOWN replies.
 
-        The written Teardown is retired (HUBRICON_SPEC.md: "The Teardown is
+        The written Teardown is retired (docs/history/HUBRICON_SPEC.md: "The Teardown is
         killed … exports are read on or after the call"). A prospect who still
         replies TEARDOWN to an old email is answered by triage with the call and
         the free course, and is moved to 'interested' here: no client row, no
@@ -1149,7 +1149,7 @@ class Pass:
 
     # -- 6. the day-30 guarantee ---------------------------------------------
     def billing(self) -> None:
-        """The guarantee, month by month (billing.py, HUBRICON_SPEC.md "The mechanics").
+        """The guarantee, month by month (billing.py, docs/history/HUBRICON_SPEC.md "The mechanics").
 
         When the free months end the subscription starts, trialed to the end of
         the first billed month, so every invoice Stripe raises bills a month that
@@ -1993,7 +1993,7 @@ class Pass:
                 lines.append(f"  - {q['prospects']['email']}: {(q.get('subject') or '')[:60]}")
             lines.append("")
         # The notes and Briefs the machine drafted and only the founder sends
-        # (approval.py; HUBRICON_SPEC.md, "Customer experience" 4).
+        # (approval.py; docs/history/HUBRICON_SPEC.md, "Customer experience" 4).
         try:
             from . import approval
             lines += approval.digest_lines(self.db)

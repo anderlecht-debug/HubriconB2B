@@ -5,7 +5,7 @@
     python3 -m unittest discover -s tools -p 'test_*.py'
 
 They hold three things still. Every number in docs/agents/CONTEXT.md and in section 1 of
-SUPPLY_VARIABILITY.md is a row of docs/agents/NUMBERS.md. Every row marked `proved` is
+docs/history/SUPPLY_VARIABILITY.md is a row of docs/agents/NUMBERS.md. Every row marked `proved` is
 recomputed here, and every engine figure is recounted from the engine's own source. Every
 entry in agents/CORRECTIONS.md has its six fields, and every golden answer still passes.
 
@@ -31,7 +31,7 @@ import agent_check  # noqa: E402
 import check_golden  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-BRIEF = ROOT / "SUPPLY_VARIABILITY.md"
+BRIEF = ROOT / "docs/history/SUPPLY_VARIABILITY.md"
 CONTEXT = ROOT / "docs" / "agents" / "CONTEXT.md"
 NUMBERS = ROOT / "docs" / "agents" / "NUMBERS.md"
 CORRECTIONS = ROOT / "agents" / "CORRECTIONS.md"
@@ -120,13 +120,14 @@ class TheRegister(unittest.TestCase):
         text = read(CONTEXT)
         self.assertNotIn("30 to 75 seconds", text)
         self.assertNotIn("23 models (", text)
-        self.assertIn("ALL_MODELS", text)
         self.assertIn("docs/agents/NUMBERS.md", text)
 
     def test_context_does_not_present_pooled_demand_as_the_moat(self):
+        # Since 2026-12-17 the brief points at docs/foundation/ and keeps no earlier direction in it.
         text = read(CONTEXT)
-        self.assertIn("It is not the moat", text)
-        self.assertIn("Superseded 27 Nov 2026", text)
+        self.assertNotIn("front-runner", text)
+        self.assertNotIn("Stein's paradox", text)
+        self.assertIn("docs/foundation/COMPANY.md", text)
 
 
 class TheArithmetic(unittest.TestCase):

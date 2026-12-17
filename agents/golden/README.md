@@ -1,6 +1,6 @@
 # The golden set
 
-Past questions with their accepted answers (SUPPLY_VARIABILITY.md, section 5.5). Before a
+Past questions with their accepted answers (docs/history/SUPPLY_VARIABILITY.md, section 5.5). Before a
 change to an agent file, `docs/agents/CONTEXT.md`, `docs/agents/NUMBERS.md` or the checker is
 kept, every answer here must still pass the checker and keep its verdict.
 

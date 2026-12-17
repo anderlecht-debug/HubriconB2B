@@ -81,7 +81,7 @@ def linkedin_url(pages: dict[str, str], page: str | None = None) -> str | None:
     """A company or person URL, captured for a human to open.
 
     LinkedIn is not read here — it is recorded. The URL is the second channel
-    LEAD_SOURCING.md points at, and a person opening one profile is both
+    docs/history/LEAD_SOURCING.md points at, and a person opening one profile is both
     faster and better behaved than anything a crawler would do to get it.
     """
     for text in list(pages.values()) + ([page] if page else []):

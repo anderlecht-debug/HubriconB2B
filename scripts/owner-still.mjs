@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The owner app's three rooms (docs/build/SPEC.md section 10, three tabs since 2026-12-12): Today, Yours and
+// The owner app's three rooms (docs/history/SPEC.md section 10, three tabs since 2026-12-12): Today, Yours and
 // Settings, each at 1440x900 and on a 390px phone, the first screen and the whole room, with Settings' panel for the
 // owner's own AI once its key is made; Today in each state of section 9.5 (task 7a); setup on the call at its start,
 // midway and finished (section 10.1, task 7b); and one account's page (10.4, task 7d). Drawn from Henderson Supply's
