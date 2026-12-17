@@ -2786,27 +2786,6 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .fd-next li { counter-increment: nx; position: relative; padding-left: 34px; font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); }
 .fd-next li::before { content: counter(nx); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: var(--t-12); font-weight: var(--strong); }
 
-/* ---- The home page's live sample tree (docs/build/SPEC.md section 14.1, task 10c): Henderson Supply, an
-   invented example, whole and finished in the HTML; the stops under it move the camera (assets/home-tree.js). */
-/* the home page's morning (section 14.1 as amended 2026-12-07): the dream, line by line */
-.hm-day { list-style: none; margin: var(--s-6) auto 0; padding: 0; max-width: 52rem; border-top: 2px solid var(--ink); }
-.hm-day li { padding: var(--s-4) 0; border-bottom: var(--line-hair) solid var(--rule-2); font: var(--display-weight) clamp(1.3rem, 1rem + 1vw, 1.85rem) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
-.hm-day li:last-child { border-bottom: 0; }
-.hm-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: var(--s-3); margin: var(--s-4) 0 0; font-size: var(--t-16); color: var(--ink-3); }
-.ht { margin: 0; display: grid; gap: var(--s-5); }
-.ht-frame { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); overflow: hidden; }
-.ht-svg svg { display: block; width: 100%; height: auto; }
-.ht[aria-busy="true"] .ht-svg { opacity: 0.6; transition: opacity 0.2s ease; }
-.ht-stops { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
-.ht-stops li { display: grid; gap: var(--s-1); align-content: start; }
-.ht-stops p { margin: 0; font-size: var(--t-14); color: var(--ink-2); }
-.ht-stop { display: inline-flex; align-items: baseline; gap: var(--s-2); justify-self: start; padding: 7px 12px; border: 1px solid var(--rule-2);
-  border-radius: 999px; background: var(--paper); color: var(--ink-2); font: inherit; font-size: var(--t-14); font-weight: 600; line-height: 1.2; cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease; }
-.ht-stop:hover { color: var(--ink); border-color: var(--ink-3); }
-.ht-stop[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); background: var(--paper-2); }
-.ht-stop .mono-n { font-size: 10px; }
-@media (min-width: 760px) { .ht-stops { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* ---------------------------------------------------------------------------------------------------
    The buyer ordering page (/order, docs/build/SPEC.md section 11, task 11b): one column on a phone 390px
@@ -2974,3 +2953,50 @@ a.topbar:hover .arrow { transform: translateX(3px); }
 .pledge-xl { max-width: 22ch; padding: 0 0 0 var(--s-5); background: none; border-width: 0 0 0 5px; border-radius: 0; font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem); line-height: 1.18; font-weight: var(--strong); letter-spacing: -0.03em; }
 .night .pledge-xl { background: none; }
 .pledge-xl b { font-size: 1em; color: var(--night-blue); }
+
+/* ============================================================================
+   v5, 2026-12-17: the public site, dark first (the founder: "more Palantir
+   like ... less like it was vibe coded ... We want them to feel the POWER").
+   Near-black ground, white type, grey for everything secondary, one blue for
+   the button, the key word and the promise. No floating cards, no window
+   chrome, no rounded boxes: structure is drawn with hairlines on a strict
+   grid, and labels are small mono capitals with an index. A page opts in with
+   <body class="site night">; the app and the team's tools keep the light sheet.
+   .day turns one block back to the light sheet, for long reading (the terms).
+   ============================================================================ */
+.site {
+  --night: #08090b; --night-2: #0e1013; --charcoal: #121418;
+  --night-ink: #f4f5f7; --night-ink-2: #b6bcc8; --night-ink-3: #8b919d; --night-ink-4: #5b616d;
+  --night-rule: #1d2026;
+  --radius: 2px;
+}
+.night { --blue-ink: var(--night-blue); }
+.day {
+  --paper: #f3f4f6; --paper-2: #e7e9ee; --paper-3: #ffffff;
+  --ink: #0a0e17; --ink-2: #3b4250; --ink-3: #596070; --ink-4: #9aa1ae;
+  --rule: #dde0e6; --rule-2: #c5cad4;
+  --blue: #0b5fff; --blue-ink: #0a4fd6; --blue-wash: rgb(11 95 255 / 0.07); --grid: rgb(10 14 23 / 0.05);
+  background: var(--paper); color: var(--ink-2);
+}
+.site .night { --rule-2: var(--night-ink-4); }
+.site.night { --rule-2: var(--night-ink-4); }
+
+/* the shell on the dark site: flat, squared, hairlines */
+.site .topbar { font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: 0.06em; text-transform: uppercase; }
+.site .topbar-t { font-weight: var(--regular); }
+.site .nav.night::before { background: var(--night); border-bottom: 1px solid var(--night-rule); }
+.site .nav-tab { font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: 0.08em; text-transform: uppercase; }
+.site .nav-sign { border-radius: var(--radius); font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: 0.08em; text-transform: uppercase; }
+.site .btn { border-radius: var(--radius); box-shadow: none; letter-spacing: 0; }
+.site .btn-lg { min-height: 58px; padding: 0 var(--s-6); }
+.site .site-foot.night { background: var(--night); border-top: 1px solid var(--night-rule); }
+.site .foot-motto { max-width: 22ch; }
+
+/* the promise on the dark site: no box. A blue rule, and type that carries it. */
+.site .pledge { max-width: 30ch; margin-top: var(--s-6); padding: 2px 0 2px var(--s-5); background: none; border: 0; border-left: 3px solid var(--night-blue); border-radius: 0;
+  font-size: var(--t-20); line-height: 1.35; color: var(--night-ink-2); }
+.site .pledge b { color: #fff; font-size: 1.25em; }
+.site .pledge-xl { max-width: 20ch; font-size: clamp(1.625rem, 1.1rem + 1.7vw, 2.5rem); color: #fff; }
+.site .pledge-xl b { font-size: 1em; color: var(--night-blue); }
+.site .day .pledge { border-left-color: var(--btn); color: var(--ink-2); }
+.site .day .pledge b { color: var(--ink); }

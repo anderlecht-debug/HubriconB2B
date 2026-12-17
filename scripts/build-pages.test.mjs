@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PAGES, build, figures, mainWords } from "./build-pages.mjs";
-import { HOME, HOW_STEPS, STACK, STEPS, VERSUS, countedRules, homeProof, months, promise, promiseParts } from "./pages-v2.mjs";
+import { COMMAND, CONSOLE, COST_EXAMPLE, HOME, HOW_STEPS, STACK, STEPS, VERSUS, costOf, countedRules, homeProof, months, promise, promiseParts } from "./pages-v2.mjs";
 import { HOLD_BACK, MEASURE_AFTER_DAYS } from "../lib/agent.js";
 import { MONTHLY_FEE_USD } from "../lib/checkout.js";
 
@@ -32,7 +32,7 @@ test("the offer's figures are the checkout's, and the promise is said from them"
 
 test("the home page, top to bottom: bar, header, hero, diagnosis, how, the offer, the close, footer", () => {
   const page = read("index.html"), m = main("index.html");
-  const order = ['class="topbar"', '<header class="nav night"', 'id="top"', 'id="diagnosis"', 'id="how"', 'id="offer"', 'id="close"', '<footer class="site-foot night"'];
+  const order = ['class="topbar"', '<header class="nav night"', 'id="top"', 'id="diagnosis"', 'id="cost"', 'id="how"', 'id="command"', 'id="offer"', 'id="close"', '<footer class="site-foot night"'];
   const at = order.map((k) => page.indexOf(k));
   assert.ok(at.every((i) => i > 0), `each band is there: ${order.filter((_, i) => at[i] < 0).join(", ")}`);
   assert.deepEqual([...at].sort((a, b) => a - b), at, "in this order");
@@ -47,21 +47,24 @@ test("the hero states the offer in one screen: outcome, mechanism, the button, t
   assert.equal((hero.match(/class="key"/g) || []).length, 1, "one key word");
   assert.ok(text(hero).includes(HOME.line), "the mechanism, in one line");
   assert.match(HOME.line, /AI engineer/);
-  const [btn, pledge, fig] = ['data-cta="hero"', 'class="pledge"', 'class="hero-fig"'].map((k) => hero.indexOf(k));
+  const [btn, pledge, fig] = ['data-cta="hero"', 'class="pledge"', 'class="readout"'].map((k) => hero.indexOf(k));
   assert.ok(btn > 0 && pledge > btn && fig > pledge, "the button, the promise directly under it, then the picture");
   assert.equal((hero.match(/class="btn/g) || []).length, 1, "one button");
   assert.match(hero, /<p class="pledge"><b>\$1,000 starts it\.<\/b> After that, you only pay in a month we&#39;ve brought you \$1,000 in sales or savings\.<\/p>/);
-  // the promise is not small grey text: its own rule sets it at 20px or more, in ink
+  // the promise is not small grey text, and not a box: 20px or more, its lead in white, on a blue rule
   const css = read("assets/hubricon.css");
-  assert.match(css, /\.pledge \{[^}]*font-size: var\(--t-20\)[^}]*color: var\(--ink\)/);
-  // the picture is the product at work, drawn: the engineer asks, the owner answers, the tool shows. No one is named.
-  assert.match(hero, /What do you still do by hand every week\?/);
-  assert.match(hero, /<span class="label label-box">Illustration<\/span>/);
+  assert.match(css, /\.site \.pledge \{[^}]*background: none; border: 0; border-left: 3px solid var\(--night-blue\)[^}]*font-size: var\(--t-20\)/);
+  assert.match(css, /\.site \.pledge b \{ color: #fff; font-size: 1\.25em; \}/);
+  // the picture is the product at work, drawn: the owner gives the order in their own words, the engineer says what
+  // it is doing, the tool shows. A flat readout: no window chrome, no chat bubbles, no boxes. No one is named.
+  assert.ok(text(hero).includes(CONSOLE.order) && CONSOLE.log.every((l) => text(hero).includes(l)) && text(hero).includes(CONSOLE.built));
+  assert.match(hero, /<p class="cs-k"><span>Hubris<\/span><span>Illustration<\/span><\/p>/);
+  assert.doesNotMatch(hero, /hf-dot|hf-bar|hf-chat|hf-win|label-box/, "no window dots, no bubbles, no boxed label");
   assert.doesNotMatch(text(hero.slice(fig)), /\$\d|\d+%|Supply|Foods|Inc\b|LLC\b/, "no customer and no result in the picture");
 });
 
 test("the diagnosis opens on the reader's own words, then sets template software against Hubricon", () => {
-  const d = main("index.html").split('id="diagnosis"')[1].split('id="how"')[0];
+  const d = main("index.html").split('id="diagnosis"')[1].split('id="cost"')[0];
   for (const s of HOME.said) assert.ok(text(d).includes(s), s);
   assert.ok(d.indexOf('class="said"') < d.indexOf("<h2"), "their words come first");
   assert.equal((d.match(/class="vs-row"/g) || []).length, VERSUS().length);
@@ -69,7 +72,7 @@ test("the diagnosis opens on the reader's own words, then sets template software
 });
 
 test("how it works: three steps with numbers, and FDE explained once in plain words", () => {
-  const h = main("index.html").split('id="how"')[1].split('id="offer"')[0];
+  const h = main("index.html").split('id="how"')[1].split('id="command"')[0];
   assert.equal((h.match(/class="step-n"/g) || []).length, 3);
   for (const [t] of STEPS) assert.ok(text(h).includes(t), t);
   assert.equal((text(main("index.html")).match(/forward-deployed engineer/g) || []).length, 1, "said once");
@@ -107,7 +110,9 @@ test("the close is one statement of the offer, and the button", () => {
 
 test("the home page is short, and says nothing it had to give up", () => {
   const words = mainWords(read("index.html"));
-  assert.ok(words <= 700, `${words} words`);
+  // longer since 2026-12-17: the founder asked for the page to make a visitor see the problem and feel in command,
+  // which added the cost on their own figures and the command band
+  assert.ok(words <= 850, `${words} words`);
   const t = text(read("index.html"));
   assert.doesNotMatch(t, /Keep them|Already on|what they leave out\.|Trusted by|founder|Your demo is with/i);
   assert.doesNotMatch(read("index.html"), /dm-mark|<mark\b|home-face|home-who|home-keep/);
@@ -115,7 +120,7 @@ test("the home page is short, and says nothing it had to give up", () => {
 
 test("/how-it-works says how the amount is counted, in plain English, from the code's own numbers", () => {
   const m = main("how-it-works.html"), t = text(m);
-  assert.match(m, /<section class="band band-white" id="counted"/);
+  assert.match(m, /<section class="band" id="counted"/);
   assert.match(t, /How the \$1,000 is counted\./);
   for (const [k] of countedRules(offer)) assert.ok(t.includes(k), k);
   assert.ok(t.includes(`over the ${MEASURE_AFTER_DAYS} days after`));
@@ -136,4 +141,27 @@ test("/offer: the stack, the price month by month from data/offer.json, what it 
   assert.match(t, /Is the first payment refunded\? No\. The first \$1,000 pays for the first month and is kept\./, "the term a buyer would otherwise miss is said plainly");
   assert.match(t, /Is the engineer a person\? No\. It is AI/);
   assert.ok(t.includes(promise(offer)));
+});
+
+test("the cost is the visitor's own arithmetic: an example, said to be one, and nothing sent", () => {
+  const c = main("index.html").split('id="cost"')[1].split('id="how"')[0], t = text(c);
+  const sum = COST_EXAMPLE.software * 12 + COST_EXAMPLE.hours * 52 * COST_EXAMPLE.rate;
+  assert.deepEqual(costOf(COST_EXAMPLE), { year: sum, month: Math.round(sum / 12) });
+  assert.ok(t.includes(`$${sum.toLocaleString("en-US")}`), "the example's sum is the code's");
+  assert.match(t, /Example figures\. Change them to yours\. Nothing is sent\./);
+  assert.equal((c.match(/<input /g) || []).length, 3);
+  assert.match(c, /data-cta="cost"/);
+  // the script does the same sum, and posts nothing but the fact that it was used
+  const js = read("assets/home.js");
+  assert.match(js, /num\("software"\) \* 12 \+ num\("hours"\) \* 52 \* num\("rate"\)/);
+  assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon/);
+  // it says what their setup costs, never what Hubricon will save
+  assert.doesNotMatch(t, /you(?:'ll| will) save|we(?:'ll| will) save|guarantee/i);
+});
+
+test("who is in command: three things that are true of how it is built", () => {
+  const c = main("index.html").split('id="command"')[1].split('id="offer"')[0];
+  assert.equal((c.match(/class="cell-n"/g) || []).length, COMMAND().length);
+  for (const [t] of COMMAND()) assert.ok(text(c).includes(t), t);
+  assert.match(text(c), /You give the order\. It gets built\./);
 });

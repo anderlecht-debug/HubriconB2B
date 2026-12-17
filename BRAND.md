@@ -9,6 +9,35 @@ and where this file and the spec disagree, the spec wins.*
 
 ---
 
+## Amended by the founder, 2026-12-17: dark first, and one hand (v6)
+
+Hagen, of the site two days after the overhaul: "I want to change the color scheme to something that is more Palantir
+like, I want that feel. I want to make the UI feel less like it was vibe coded and more like a senior SWE that has
+mastered UI/UX design ... they need to notice the problem and notice that we have a solution ... and we hand them the
+power to fix that. We want them to feel the POWER." And, of the hero's picture: "the mac buttons are a tell tale
+giveaway, as well as the boxes." This section is newer than v5 below; where they disagree, it wins. The honesty rules
+still override it. No other company's page, mark or wording is copied: what is taken is the restraint.
+
+- **Dark first.** A public page opts in with `<body class="site night">`: a near-black ground (`#08090b`), white for
+  what must be read, grey for everything secondary, and the one blue for the button, the key word, the promise and a
+  section's index. The blue announcement bar stays. The app and the team's tools keep the light sheet. `.day` turns one
+  block back to light.
+- **No boxes.** No floating card, no shadow, no rounded box, no window chrome (never the three dots of a desktop
+  window), no chat bubbles, no pill chips. Structure is drawn with hairlines on one measure. Corners are 2px.
+- **Cells, not cards.** Anything that counts or compares (the steps, who is in command, the months, the comparison) is
+  a set of cells that share their borders, like a table.
+- **A section opens on its label:** a two-digit index in blue, its name in mono capitals, a hairline to the edge. Then
+  a headline set large and tight, left aligned. Nothing is centred.
+- **The promise is type on a blue rule,** never a box: its lead in white at 1.25 times the line.
+- **The hero's picture is a readout:** the owner gives the order in their own words, three lines say what the engineer
+  is doing, and the tool it built shows. It plays once as the page opens and is whole without scripts. It says
+  "Illustration" in its head.
+- **The page makes a visitor see the problem in their own figures** ("Put a number on it"): the software they pay for
+  a month, the hours a week their team works by hand, what an hour costs. It opens on an example, said to be one; the
+  sum is done in their browser and nothing is sent. It says what their setup costs, never what Hubricon will save.
+- **Who is in command** is said as the owner's own powers, each true of how it is built: you say it, you see it first,
+  you keep control.
+
 ## Amended by the founder, 2026-12-15: the overhaul (v5)
 
 Hagen's "Hubricon.com: full public-site overhaul", with his notes on what works on two reference sites. This section is

@@ -167,3 +167,12 @@
   .bk-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bk-cal-btns .bk-btn2 { flex: 1 1 100%; }
 }
+
+/* v5 (2026-12-17): flat on the dark site. No floating card, no rounded box: the form and the summary sit on the page's
+   own hairlines, like every other piece of the site. */
+.site .bk-card { margin-top: var(--s-7); padding: var(--s-6) 0 0; background: none; border: 0; border-top: 1px solid var(--ink-4); border-radius: 0; box-shadow: none; }
+.site .bk-side-full { padding: 0 0 0 var(--s-5); background: none; border: 0; border-left: 1px solid var(--rule); border-radius: 0; }
+.site .bk-bar, .site .bk-bar > span { border-radius: 0; }
+.site .bk-steps3 li::before, .site .bk-check li::before { border-radius: var(--radius); }
+.site .bk-video, .site .bk-line { border-radius: var(--radius); }
+.site .bk-field input, .site .bk-field select, .site .bk-field textarea { background: var(--paper-2); }
