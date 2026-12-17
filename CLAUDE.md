@@ -163,8 +163,9 @@ set, each held by `scripts/site-rules.test.mjs`, `scripts/build-pages.test.mjs` 
   demo), a split hero (the outcome with its key word in blue, the mechanism in one line, the one button, the promise
   under it; on the right an illustration of the engineer asking and the tool it builds, labelled "Illustration"), the
   diagnosis (the reader's own words, then template software against Hubricon), how it works (three steps, FDE explained
-  once), the offer on the dark band (the stack, the promise, why a template company can't offer it, the button), proof
-  only when it exists, the close, the footer.
+  once), the offer on the dark band (the stack, the promise, why a template company can't offer it, the button), check it
+  yourself (proof of method a visitor can run: hindsight on their own invoices, a Record checked at `/verify`; added
+  2026-12-17), proof only when it exists, the close, the footer.
 - **What was deleted** (`docs/build/SITE_INVENTORY.md`): the case study, `/honesty`, the manifesto, the course library,
   `/lateness`, `/money`, `/call`, the reading example, the lab, and everything built only for them. Every deleted URL
   redirects with a 301. `/verify` stays as "Check your Record" because the app sends clients there to check the Record a
