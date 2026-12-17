@@ -177,7 +177,9 @@ set, each held by `scripts/site-rules.test.mjs`, `scripts/build-pages.test.mjs` 
 
 - **Dark first since 2026-12-17 (BRAND.md, v6).** Hagen: "more Palantir like ... less like it was vibe coded ... We want
   them to feel the POWER", and "the mac buttons are a tell tale giveaway, as well as the boxes". The public pages are
-  near-black with hairlines: no cards, no shadows, no rounded boxes, no window dots, no chat bubbles. The home page
+  deep navy, a dark main colour and never black ("the black looks terrible ... use a dark main color is what I
+  meant"), with hairlines: no cards, no shadows, no rounded boxes, no window dots, no chat bubbles. On the booking
+  funnel the form is the one light sheet, so it is what pops. The home page
   gains two bands: the cost on the visitor's own figures (an example, said to be one; nothing sent) and who is in
   command. The first brief's shading holds on the dark ground (v6.1, "Remember the old things I said"): the stack
   steps darker to lighter (blue bar, black header, a hero easing to graphite), the bands alternate, and the offer is the

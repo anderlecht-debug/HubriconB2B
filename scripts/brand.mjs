@@ -36,7 +36,7 @@ export const FAVICON_HREF = "/favicon.svg";
 export function ogHtml({ head, key, line }) {
   const h = head.replace(key, `<b>${key}</b>`);
   return `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&display=swap">
-<style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;font-family:Inter,sans-serif;background:linear-gradient(160deg,${NIGHT} 0%,#111827 100%);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:64px 72px;border-top:14px solid ${BLUE}}
+<style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;font-family:Inter,sans-serif;background:linear-gradient(160deg,${NIGHT} 0%,#16233f 100%);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:64px 72px;border-top:14px solid ${BLUE}}
 h1{font-size:84px;line-height:1.02;font-weight:800;letter-spacing:-0.04em;max-width:15ch}h1 b{color:${NIGHT_BLUE};font-weight:800}p{font-size:30px;line-height:1.35;color:#c5cad4;max-width:30ch}.l svg{height:56px;width:auto;display:block}.f{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}</style>
 <div class="l">${lockupSvg({ mark: NIGHT_BLUE, word: WHITE })}</div><div class="f"><h1>${h}</h1></div><p>${line}</p>`;
 }

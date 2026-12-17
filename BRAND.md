@@ -18,7 +18,10 @@ power to fix that. We want them to feel the POWER." And, of the hero's picture: 
 giveaway, as well as the boxes." This section is newer than v5 below; where they disagree, it wins. The honesty rules
 still override it. No other company's page, mark or wording is copied: what is taken is the restraint.
 
-- **Dark first.** A public page opts in with `<body class="site night">`: a near-black ground (`#08090b`), white for
+- **Dark first, on a dark main colour, not black (v6.2).** Hagen, of the first dark build: "the black looks terrible
+  ... get rid of the black and use a dark main color is what I meant." So the ground is deep navy on the hue of
+  Hubricon's blue (`--night #0a1226`, rising through `#0e1830`, `#121e3a` and `#16233f`), with greys that lean the same
+  way. A public page opts in with `<body class="site night">`: the navy ground, white for
   what must be read, grey for everything secondary, and the one blue for the button, the key word, the promise and a
   section's index. The blue announcement bar stays. The app and the team's tools keep the light sheet. `.day` turns one
   block back to light.

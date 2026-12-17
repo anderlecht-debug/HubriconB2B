@@ -176,3 +176,27 @@
 .site .bk-steps3 li::before, .site .bk-check li::before { border-radius: var(--radius); }
 .site .bk-video, .site .bk-line { border-radius: var(--radius); }
 .site .bk-field input, .site .bk-field select, .site .bk-field textarea { background: var(--paper-2); }
+
+/* v6.2 (2026-12-17): the funnel on the dark main colour. The one thing a visitor is here to do, the form, is the light
+   sheet on the navy: the highest contrast on the page, under a blue rule. Around it the page stays flat. */
+.site .bk-hero h1 { max-width: 15ch; font-size: clamp(2.375rem, 1.2rem + 3.9vw, 4.25rem); letter-spacing: -0.045em; line-height: 1; }
+.site .bk-lede { margin-top: var(--s-5); font-size: var(--t-20); }
+.site .bk-facts { margin-top: var(--s-5); padding: 2px 0 2px var(--s-5); border-left: 3px solid var(--night-blue); font-size: var(--t-18); color: var(--night-ink); }
+.bk-gets { list-style: none; margin-top: var(--s-6); max-width: 58ch; border-top: 1px solid var(--rule-2); }
+.bk-gets li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--s-2); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-18); line-height: 1.45; color: var(--ink); }
+.bk-gets b { padding-top: 5px; font: var(--regular) var(--t-12) / 1 var(--font-mono); letter-spacing: 0.14em; color: var(--blue); }
+.site .bk-card.day { margin-top: var(--s-7); padding: var(--s-6); background: var(--paper-3); border: 0; border-top: 4px solid var(--btn); border-radius: var(--radius); box-shadow: var(--sheet-shadow); }
+.site .bk-card.day .bk-field input, .site .bk-card.day .bk-field select, .site .bk-card.day .bk-field textarea { background: var(--paper-3); }
+@media (max-width: 640px) { .site .bk-card.day { padding: var(--s-5) var(--s-4); margin-inline: calc(-1 * var(--s-2)); } }
+
+/* v6.2: the form above the fold. From 1000px the first step is two columns, what the call gives on the left and the
+   form on the right, the way the funnels that convert set it; the summary of what was entered sits under them. */
+@media (min-width: 1100px) {
+  .site .bk-grid { grid-template-columns: minmax(0, 1fr); }
+  .site #bk-apply { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: var(--s-6) var(--s-8); align-items: start; }
+  .site #bk-apply[hidden] { display: none; }
+  .site #bk-apply .bk-notice { grid-column: 1 / -1; }
+  .site #bk-apply .bk-card.day { margin-top: 0; min-width: 0; }
+  .site .bk-side-full { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-4) var(--s-8); padding: var(--s-5) 0 0; border-left: 0; border-top: 1px solid var(--rule); }
+  .site .bk-steps3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
+}

@@ -2955,19 +2955,19 @@ a.topbar:hover .arrow { transform: translateX(3px); }
 .pledge-xl b { font-size: 1em; color: var(--night-blue); }
 
 /* ============================================================================
-   v5, 2026-12-17: the public site, dark first (the founder: "more Palantir
-   like ... less like it was vibe coded ... We want them to feel the POWER").
-   Near-black ground, white type, grey for everything secondary, one blue for
-   the button, the key word and the promise. No floating cards, no window
-   chrome, no rounded boxes: structure is drawn with hairlines on a strict
-   grid, and labels are small mono capitals with an index. A page opts in with
-   <body class="site night">; the app and the team's tools keep the light sheet.
-   .day turns one block back to the light sheet, for long reading (the terms).
+   v5, 2026-12-17: the public site, dark first (BRAND.md v6). A dark ground,
+   white type, grey for the rest, one blue. No cards, no window chrome, no
+   rounded boxes: hairlines and indexed mono labels. A page opts in with
+   <body class="site night">; the app keeps the light sheet. .day turns one
+   block back to light.
    ============================================================================ */
 .site {
-  --night: #08090b; --night-2: #0e1013; --charcoal: #121418; --graphite: #1a1d24;
-  --night-ink: #f4f5f7; --night-ink-2: #b6bcc8; --night-ink-3: #8b919d; --night-ink-4: #5b616d;
-  --night-rule: #1d2026;
+  /* a dark main colour, not black (the founder, 2026-12-17: "get rid of the black and use a dark main color"):
+     deep navy on the hue of Hubricon's blue, in four steps, with greys that lean the same way */
+  --night: #0a1226; --night-2: #0e1830; --charcoal: #121e3a; --graphite: #16233f;
+  --night-ink: #f4f6fb; --night-ink-2: #bcc5d8; --night-ink-3: #909bb4; --night-ink-4: #5e6a86;
+  --night-rule: #22304d;
+  --sheet-shadow: 0 40px 80px -40px rgb(10 18 38 / 0.7);   /* under the one light sheet on a navy page */
   --radius: 2px;
 }
 .night { --blue-ink: var(--night-blue); }
