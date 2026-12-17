@@ -63,6 +63,9 @@ export const HOME = {
   howHead: "An engineer that works inside your business. Ours is AI.",
   howKey: "inside your business",
   fde: "A forward-deployed engineer (FDE) is an engineer who works inside one customer's business and builds around it. Ours is AI, so every client gets one. Hubris is the engine that does the building.",
+  // who is in command
+  commandHead: "You give the order. It gets built.",
+  commandKey: "It gets built.",
   // the offer
   offerHead: "The offer: an engineer for your business.",
   offerKey: "your business",
@@ -96,29 +99,70 @@ export const STACK = () => [
   ["Cancel online", "Two clicks. Nothing more is charged after."],
 ];
 
-/** The hero's picture: the engineer asks, the owner answers in their own words, and the tool it builds shows. An
- *  illustration, labelled so: no customer is named and no result is shown. */
+/** The hero's picture: the owner gives the order in their own words, the engineer says what it is doing, and the tool
+ *  it built shows. A flat readout on the page's own grid: no window chrome, no chat bubbles, no boxes. An illustration,
+ *  labelled so: no customer is named and no result is shown. */
+export const CONSOLE = {
+  order: "Every Monday, show me who stopped ordering fryer oil.",
+  log: ["Reading your invoices", "Finding who bought it and stopped", "Building the list"],
+  built: "Fryer oil: who stopped ordering",
+  when: "On your screen every Monday.",
+};
 export function heroFigure() {
   const row = (w1, w2) => `<li><span class="sk" style="width:${w1}%"></span><span class="sk sk-2" style="width:${w2}%"></span></li>`;
   return `
-<figure class="hero-fig" aria-label="An illustration: the engineer asks how you work, and builds the tool you describe">
-  <div class="hf-win">
-    <p class="hf-bar"><span class="hf-dot"></span><span class="hf-dot"></span><span class="hf-dot"></span><span class="mono">Your engineer</span></p>
-    <div class="hf-chat">
-      <p class="hf-q"><span class="hf-who">Hubricon</span>What do you still do by hand every week?</p>
-      <p class="hf-a"><span class="hf-who">You</span>Every Monday I go through invoices to see who stopped ordering fryer oil.</p>
-      <p class="hf-q"><span class="hf-who">Hubricon</span>Built. It is on your screen every Monday, worked out from your invoices.</p>
-    </div>
-    <div class="hf-tool">
-      <p class="hf-tool-k"><span class="mono">Built for you</span><span class="hf-new">New</span></p>
-      <p class="hf-tool-t">Fryer oil: who stopped ordering</p>
-      <ul class="hf-rows" aria-hidden="true">${row(46, 22)}${row(58, 18)}${row(38, 26)}</ul>
-      <p class="hf-tool-f"><span>Account</span><span>Last order</span></p>
-    </div>
+<figure class="readout" aria-label="An illustration: you say what you need in your own words, and the engineer builds it">
+  <p class="cs-k"><span>Hubris</span><span>Illustration</span></p>
+  <p class="cs-order"><span class="cs-who">You</span><span class="cs-say">${esc(CONSOLE.order)}</span></p>
+  <ol class="cs-log">${CONSOLE.log.map((l, i) => `
+    <li style="--i:${i}"><span class="cs-n">${String(i + 1).padStart(2, "0")}</span><span class="cs-t">${esc(l)}</span><span class="cs-ok">Done</span></li>`).join("")}
+  </ol>
+  <div class="cs-built">
+    <p class="cs-built-k"><span>Built for you</span><span>${esc(CONSOLE.when)}</span></p>
+    <p class="cs-built-t">${esc(CONSOLE.built)}</p>
+    <ul class="cs-rows" aria-hidden="true">${row(46, 18)}${row(58, 14)}${row(38, 22)}</ul>
+    <p class="cs-cols"><span>Account</span><span>Last order</span></p>
   </div>
-  <figcaption><span class="label label-box">Illustration</span></figcaption>
 </figure>`;
 }
+
+/** What their current setup costs a year, on their own figures: the software they pay for, and the hours it still
+ *  leaves them doing by hand. The page opens on an example, said to be one, and every figure is theirs to change.
+ *  Nothing is sent: the sum is done in their browser (assets/home.js). */
+export const COST_EXAMPLE = { software: 600, hours: 10, rate: 30 };
+export const costOf = ({ software, hours, rate }) => ({ year: Math.round(software * 12 + hours * 52 * rate), month: Math.round((software * 12 + hours * 52 * rate) / 12) });
+export function homeCost() {
+  const e = COST_EXAMPLE, c = costOf(e);
+  const field = (id, label, unit, v, step) => `
+        <label class="calc-f" for="calc-${id}"><span>${esc(label)}</span><span class="calc-in">${unit === "$" ? '<i aria-hidden="true">$</i>' : ""}<input id="calc-${id}" name="${id}" type="number" inputmode="decimal" min="0" step="${step}" value="${v}">${unit === "h" ? '<i aria-hidden="true">hrs</i>' : ""}</span></label>`;
+  return `
+<section class="band" id="cost" aria-labelledby="cost-h">
+  <div class="wrap">
+    <p class="sec-k"><b>02</b> What it costs you</p>
+    <div class="calc" data-calc>
+      <div class="calc-ask">
+        <h2 id="cost-h">Put a ${`<em class="key">number</em>`} on it.</h2>
+        <form class="calc-form" novalidate>${field("software", "Software you pay for, a month", "$", e.software, 50)}${field("hours", "Hours a week your team works by hand", "h", e.hours, 1)}${field("rate", "What an hour of that work costs you", "$", e.rate, 1)}
+        </form>
+        <p class="calc-note" data-calc-note>Example figures. Change them to yours. Nothing is sent.</p>
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <p class="calc-k">Your current setup, a year</p>
+        <p class="calc-big"><span data-calc-year>${usd(c.year)}</span></p>
+        <p class="calc-sub">About <b data-calc-month>${usd(c.month)}</b> every month nothing changes. Paid for software built for someone else, and for the work it leaves you doing by hand.</p>
+        <div class="cta">${cta("cost")}</div>
+      </div>
+    </div>
+  </div>
+</section>`;
+}
+
+/** Who is in command: three things that are true of how it is built, said as the owner's own powers. */
+export const COMMAND = () => [
+  ["You say it.", "In your own words. No builder to learn."],
+  ["You see it first.", "Nothing goes out in your name until it has shown on your screen."],
+  ["You keep control.", "Keep what it built, or take it out. Cancel online in two clicks."],
+];
 
 /** Proof, kept off the page until it exists: data/proof.json's `live` and at least one item a client consented to,
  *  with its date. Until then the block is empty and nothing on the page speaks of it. */
@@ -152,8 +196,9 @@ export function homeBlocks() {
   </div>${heroFigure()}
 </div>`,
       "home-diagnosis": `
-<section class="band band-white" id="diagnosis" aria-labelledby="diagnosis-h">
+<section class="band" id="diagnosis" aria-labelledby="diagnosis-h">
   <div class="wrap">
+    <p class="sec-k"><b>01</b> The problem</p>
     <div class="diag-head">
       <ul class="said" aria-label="What you have said about your software">${HOME.said.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
       <h2 id="diagnosis-h">${keyed(HOME.diagHead, HOME.diagKey)}</h2>
@@ -166,21 +211,34 @@ export function homeBlocks() {
   </div>
 </section>`,
       "home-how": `
-<section class="band band-light" id="how" aria-labelledby="how-h">
+<section class="band" id="how" aria-labelledby="how-h">
   <div class="wrap">
+    <p class="sec-k"><b>03</b> How it works</p>
     <h2 id="how-h">${keyed(HOME.howHead, HOME.howKey)}</h2>
-    <ol class="steps">${STEPS.map(([t, w], i) => `
-      <li><span class="step-n" aria-hidden="true">${i + 1}</span><h3>${esc(t)}</h3><p>${esc(w)}</p></li>`).join("")}
+    <ol class="cells cells-3">${STEPS.map(([t, w], i) => `
+      <li><span class="step-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t)}</h3><p>${esc(w)}</p></li>`).join("")}
     </ol>
     <p class="fde-note">${esc(HOME.fde)} <a href="/how-it-works">How it works ${ARROW}</a></p>
+  </div>
+</section>`,
+      "home-cost": homeCost(),
+      "home-command": `
+<section class="band" id="command" aria-labelledby="command-h">
+  <div class="wrap">
+    <p class="sec-k"><b>04</b> Who is in command</p>
+    <h2 id="command-h">${keyed(HOME.commandHead, HOME.commandKey)}</h2>
+    <ol class="cells cells-3">${COMMAND().map(([t, w], i) => `
+      <li><span class="cell-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t)}</h3><p>${esc(w)}</p></li>`).join("")}
+    </ol>
   </div>
 </section>`,
       "home-offer": `
 <section class="band night offer-band" id="offer" aria-labelledby="offer-h">
   <div class="wrap">
+    <p class="sec-k"><b>05</b> The offer</p>
     <h2 id="offer-h">${keyed(HOME.offerHead, HOME.offerKey)}</h2>
     <div class="offer-grid">
-      <ul class="stack">${STACK().map(([t, w]) => `
+      <ul class="gets">${STACK().map(([t, w]) => `
         <li><b>${esc(t)}</b><span>${esc(w)}</span></li>`).join("")}
       </ul>
       <div class="offer-side">
@@ -198,7 +256,7 @@ export function homeBlocks() {
 </section>`,
       "home-proof": homeProof(),
       "home-close": `
-<section class="band band-light close-band" id="close" aria-labelledby="close-h">
+<section class="band close-band" id="close" aria-labelledby="close-h">
   <div class="wrap">
     <h2 id="close-h">${keyed(HOME.closeHead, HOME.closeKey)}</h2>
     <p class="lede">${esc(promise(offer))} Cancel online.</p>
@@ -280,7 +338,7 @@ export function offerBlocks() {
 </div>`,
     "offer-gets": `
     <h2 id="included-h">What you get.</h2>
-    <ul class="stack stack-light">${STACK().map(([t, w]) => `
+    <ul class="gets">${STACK().map(([t, w]) => `
       <li><b>${esc(t)}</b><span>${esc(w)}</span></li>`).join("")}
     </ul>`,
     "offer-months": `
@@ -347,8 +405,8 @@ export function howBlocks() {
 </div>`,
     "how-steps": `
     <h2 id="steps-h">From the demo to your first tools.</h2>
-    <ol class="steps steps-4">${HOW_STEPS.map(([t, w], i) => `
-      <li><span class="step-n" aria-hidden="true">${i + 1}</span><h3>${esc(t)}</h3><p>${esc(w)}</p></li>`).join("")}
+    <ol class="cells cells-4">${HOW_STEPS.map(([t, w], i) => `
+      <li><span class="step-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t)}</h3><p>${esc(w)}</p></li>`).join("")}
     </ol>`,
     "how-never": neverBlock("never-h"),
     "how-counted": `

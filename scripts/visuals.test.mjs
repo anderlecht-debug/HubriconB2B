@@ -186,6 +186,8 @@ test("nothing in /assets/hubricon.css adds a colour outside its tokens", () => {
   const BRAND = ["#f3f4f6", "#e7e9ee", "#ffffff", "#0a0e17", "#3b4250", "#596070", "#9aa1ae", "#dde0e6", "#c5cad4", "#0b5fff",
     "#0a4fd6", // --blue-ink and --btn-hover: the accent as small text on grey, and the button under the pointer (v4, 2026-12-15)
     "#161c28", // --charcoal: where near-black eases to inside a dark band
+    // the public site's own blacks and greys (v5, 2026-12-17: dark first, set under .site)
+    "#08090b", "#0e1013", "#121418", "#f4f5f7", "#b6bcc8", "#8b919d", "#5b616d", "#1d2026",
     "#070a11", "#0d121c", "#f3f5f9", "#a8b0bf", "#7c8596", "#4f5768", "#1d2431", "#5b94ff", "#2c3443"];
   const rgb = (lit) => {
     let m = lit.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);

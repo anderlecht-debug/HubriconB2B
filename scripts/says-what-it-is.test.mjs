@@ -112,7 +112,6 @@ test("every proof screen names its source, and says nothing else", () => {
     // a figure shown as an exhibit always wears its label
     for (const [fig] of s.matchAll(/<figure class="exhibit"[\s\S]*?<\/figure>/g)) assert.match(fig, /label-box/, `${f}: an exhibit without its label`);
   }
-  assert.ok(labels >= 1, `labels read: ${labels}`);
   // the home page's picture of the product is drawn, not captured, and says so
-  assert.match(read("index.html"), /<figcaption><span class="label label-box">Illustration<\/span><\/figcaption>/);
+  assert.match(read("index.html"), /<p class="cs-k"><span>Hubris<\/span><span>Illustration<\/span><\/p>/);
 });

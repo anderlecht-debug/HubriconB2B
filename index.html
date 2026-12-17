@@ -45,7 +45,7 @@
 }
 </script><!-- /build:home-jsonld -->
 </head>
-<body>
+<body class="site night">
 
 <!-- build:nav -->
 <a class="topbar" href="/book" data-cta="bar"><span class="topbar-t">You don&#39;t pay for month two unless we&#39;ve brought you $1,000 in sales or savings.</span> <span class="topbar-go"><span class="topbar-label">Book a demo</span> <span class="arrow" aria-hidden="true">→</span></span></a>
@@ -96,30 +96,29 @@
     <div class="cta"><a class="btn btn-lg" href="/book" data-cta="hero">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
     <p class="pledge"><b>$1,000 starts it.</b> After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.</p>
   </div>
-<figure class="hero-fig" aria-label="An illustration: the engineer asks how you work, and builds the tool you describe">
-  <div class="hf-win">
-    <p class="hf-bar"><span class="hf-dot"></span><span class="hf-dot"></span><span class="hf-dot"></span><span class="mono">Your engineer</span></p>
-    <div class="hf-chat">
-      <p class="hf-q"><span class="hf-who">Hubricon</span>What do you still do by hand every week?</p>
-      <p class="hf-a"><span class="hf-who">You</span>Every Monday I go through invoices to see who stopped ordering fryer oil.</p>
-      <p class="hf-q"><span class="hf-who">Hubricon</span>Built. It is on your screen every Monday, worked out from your invoices.</p>
-    </div>
-    <div class="hf-tool">
-      <p class="hf-tool-k"><span class="mono">Built for you</span><span class="hf-new">New</span></p>
-      <p class="hf-tool-t">Fryer oil: who stopped ordering</p>
-      <ul class="hf-rows" aria-hidden="true"><li><span class="sk" style="width:46%"></span><span class="sk sk-2" style="width:22%"></span></li><li><span class="sk" style="width:58%"></span><span class="sk sk-2" style="width:18%"></span></li><li><span class="sk" style="width:38%"></span><span class="sk sk-2" style="width:26%"></span></li></ul>
-      <p class="hf-tool-f"><span>Account</span><span>Last order</span></p>
-    </div>
+<figure class="readout" aria-label="An illustration: you say what you need in your own words, and the engineer builds it">
+  <p class="cs-k"><span>Hubris</span><span>Illustration</span></p>
+  <p class="cs-order"><span class="cs-who">You</span><span class="cs-say">Every Monday, show me who stopped ordering fryer oil.</span></p>
+  <ol class="cs-log">
+    <li style="--i:0"><span class="cs-n">01</span><span class="cs-t">Reading your invoices</span><span class="cs-ok">Done</span></li>
+    <li style="--i:1"><span class="cs-n">02</span><span class="cs-t">Finding who bought it and stopped</span><span class="cs-ok">Done</span></li>
+    <li style="--i:2"><span class="cs-n">03</span><span class="cs-t">Building the list</span><span class="cs-ok">Done</span></li>
+  </ol>
+  <div class="cs-built">
+    <p class="cs-built-k"><span>Built for you</span><span>On your screen every Monday.</span></p>
+    <p class="cs-built-t">Fryer oil: who stopped ordering</p>
+    <ul class="cs-rows" aria-hidden="true"><li><span class="sk" style="width:46%"></span><span class="sk sk-2" style="width:18%"></span></li><li><span class="sk" style="width:58%"></span><span class="sk sk-2" style="width:14%"></span></li><li><span class="sk" style="width:38%"></span><span class="sk sk-2" style="width:22%"></span></li></ul>
+    <p class="cs-cols"><span>Account</span><span>Last order</span></p>
   </div>
-  <figcaption><span class="label label-box">Illustration</span></figcaption>
 </figure>
 </div><!-- /build:home-hero -->
 </section>
 
 <!-- 2 · The diagnosis: what the reader has said about their software, then template software against Hubricon -->
 <!-- build:home-diagnosis -->
-<section class="band band-white" id="diagnosis" aria-labelledby="diagnosis-h">
+<section class="band" id="diagnosis" aria-labelledby="diagnosis-h">
   <div class="wrap">
+    <p class="sec-k"><b>01</b> The problem</p>
     <div class="diag-head">
       <ul class="said" aria-label="What you have said about your software"><li>It almost does what we need.</li><li>We&#39;d have to change how we work.</li><li>I&#39;ll just keep the spreadsheet.</li></ul>
       <h2 id="diagnosis-h">You bought the software. You still do the work <em class="key">by hand</em>.</h2>
@@ -136,27 +135,68 @@
   </div>
 </section><!-- /build:home-diagnosis -->
 
+<!-- 2b · The cost, on the visitor's own figures: software paid for, and the work it leaves by hand -->
+<!-- build:home-cost -->
+<section class="band" id="cost" aria-labelledby="cost-h">
+  <div class="wrap">
+    <p class="sec-k"><b>02</b> What it costs you</p>
+    <div class="calc" data-calc>
+      <div class="calc-ask">
+        <h2 id="cost-h">Put a <em class="key">number</em> on it.</h2>
+        <form class="calc-form" novalidate>
+        <label class="calc-f" for="calc-software"><span>Software you pay for, a month</span><span class="calc-in"><i aria-hidden="true">$</i><input id="calc-software" name="software" type="number" inputmode="decimal" min="0" step="50" value="600"></span></label>
+        <label class="calc-f" for="calc-hours"><span>Hours a week your team works by hand</span><span class="calc-in"><input id="calc-hours" name="hours" type="number" inputmode="decimal" min="0" step="1" value="10"><i aria-hidden="true">hrs</i></span></label>
+        <label class="calc-f" for="calc-rate"><span>What an hour of that work costs you</span><span class="calc-in"><i aria-hidden="true">$</i><input id="calc-rate" name="rate" type="number" inputmode="decimal" min="0" step="1" value="30"></span></label>
+        </form>
+        <p class="calc-note" data-calc-note>Example figures. Change them to yours. Nothing is sent.</p>
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <p class="calc-k">Your current setup, a year</p>
+        <p class="calc-big"><span data-calc-year>$22,800</span></p>
+        <p class="calc-sub">About <b data-calc-month>$1,900</b> every month nothing changes. Paid for software built for someone else, and for the work it leaves you doing by hand.</p>
+        <div class="cta"><a class="btn btn-lg" href="/book" data-cta="cost">Book a demo <span class="arrow" aria-hidden="true">→</span></a></div>
+      </div>
+    </div>
+  </div>
+</section><!-- /build:home-cost -->
+
 <!-- 3 · How it works: three steps, and what a forward-deployed engineer is, once -->
 <!-- build:home-how -->
-<section class="band band-light" id="how" aria-labelledby="how-h">
+<section class="band" id="how" aria-labelledby="how-h">
   <div class="wrap">
+    <p class="sec-k"><b>03</b> How it works</p>
     <h2 id="how-h">An engineer that works <em class="key">inside your business</em>. Ours is AI.</h2>
-    <ol class="steps">
-      <li><span class="step-n" aria-hidden="true">1</span><h3>It moves in.</h3><p>It reads your invoices: your accounts, your items, your prices, who buys what and when.</p></li>
-      <li><span class="step-n" aria-hidden="true">2</span><h3>It finds the work that should run itself.</h3><p>Where your software makes you work its way, or leaves you doing it by hand.</p></li>
-      <li><span class="step-n" aria-hidden="true">3</span><h3>It builds it.</h3><p>Around you, on your own numbers. Ask for more any time, in your own words.</p></li>
+    <ol class="cells cells-3">
+      <li><span class="step-n" aria-hidden="true">01</span><h3>It moves in.</h3><p>It reads your invoices: your accounts, your items, your prices, who buys what and when.</p></li>
+      <li><span class="step-n" aria-hidden="true">02</span><h3>It finds the work that should run itself.</h3><p>Where your software makes you work its way, or leaves you doing it by hand.</p></li>
+      <li><span class="step-n" aria-hidden="true">03</span><h3>It builds it.</h3><p>Around you, on your own numbers. Ask for more any time, in your own words.</p></li>
     </ol>
     <p class="fde-note">A forward-deployed engineer (FDE) is an engineer who works inside one customer&#39;s business and builds around it. Ours is AI, so every client gets one. Hubris is the engine that does the building. <a href="/how-it-works">How it works <span class="arrow" aria-hidden="true">→</span></a></p>
   </div>
 </section><!-- /build:home-how -->
 
+<!-- 3b · Who is in command: what the owner says, sees and keeps -->
+<!-- build:home-command -->
+<section class="band" id="command" aria-labelledby="command-h">
+  <div class="wrap">
+    <p class="sec-k"><b>04</b> Who is in command</p>
+    <h2 id="command-h">You give the order. <em class="key">It gets built.</em></h2>
+    <ol class="cells cells-3">
+      <li><span class="cell-n" aria-hidden="true">01</span><h3>You say it.</h3><p>In your own words. No builder to learn.</p></li>
+      <li><span class="cell-n" aria-hidden="true">02</span><h3>You see it first.</h3><p>Nothing goes out in your name until it has shown on your screen.</p></li>
+      <li><span class="cell-n" aria-hidden="true">03</span><h3>You keep control.</h3><p>Keep what it built, or take it out. Cancel online in two clicks.</p></li>
+    </ol>
+  </div>
+</section><!-- /build:home-command -->
+
 <!-- 4 · The offer, on the dark band: what they get, the promise set large, why a template company can't offer it -->
 <!-- build:home-offer -->
 <section class="band night offer-band" id="offer" aria-labelledby="offer-h">
   <div class="wrap">
+    <p class="sec-k"><b>05</b> The offer</p>
     <h2 id="offer-h">The offer: an engineer for <em class="key">your business</em>.</h2>
     <div class="offer-grid">
-      <ul class="stack">
+      <ul class="gets">
         <li><b>Your own AI engineer</b><span>Deployed in your business from day one. It learns how you run from your own invoices.</span></li>
         <li><b>Your first tools, the first morning</b><span>The lists you asked for at the demo, worked out on your numbers with today&#39;s names.</span></li>
         <li><b>New builds whenever you ask</b><span>Say what you need in your own words. It&#39;s in the price.</span></li>
@@ -183,7 +223,7 @@
 
 <!-- 6 · The close: the offer in one statement, and the button -->
 <!-- build:home-close -->
-<section class="band band-light close-band" id="close" aria-labelledby="close-h">
+<section class="band close-band" id="close" aria-labelledby="close-h">
   <div class="wrap">
     <h2 id="close-h">Say what your software leaves out. <em class="key">We build it.</em></h2>
     <p class="lede">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings. Cancel online.</p>
@@ -211,6 +251,7 @@
 <!-- /build:foot -->
 
 <script type="module" src="/assets/site.js"></script>
+<script type="module" src="/assets/home.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
