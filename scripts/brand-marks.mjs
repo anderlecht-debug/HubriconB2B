@@ -1,5 +1,5 @@
 // The logo's drawings and colours, alone, so a page builder can read them without the file writer (scripts/brand.mjs).
-export const BLUE = "#0b5fff", NIGHT_BLUE = "#5b94ff", INK = "#0a0e17", NIGHT = "#070a11", WHITE = "#ffffff";
+export const BLUE = "#0b5fff", NIGHT_BLUE = "#5b94ff", INK = "#0a0e17", NIGHT = "#0a1226", WHITE = "#ffffff";
 
 /** The mark, on a 64 by 64 field. */
 export const MARK_D = "M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z";

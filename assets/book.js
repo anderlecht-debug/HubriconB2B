@@ -299,3 +299,11 @@ if (page === "confirmed") (async () => {
     });
   }
 })();
+
+// A visitor who said what they still do by hand on the home page (assets/home.js) finds it waiting in the question
+// that asks for it. It was kept in their own browser, and is theirs to change before they send anything.
+try {
+  const said = sessionStorage.getItem("hubricon_pain");
+  const field = document.querySelector('textarea[name="pain"]');
+  if (said && field && !field.value) { field.value = said.slice(0, 1000); field.dispatchEvent(new Event("input", { bubbles: true })); }
+} catch (e) { /* no storage: they type it */ }

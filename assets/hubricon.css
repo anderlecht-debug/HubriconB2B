@@ -2955,19 +2955,19 @@ a.topbar:hover .arrow { transform: translateX(3px); }
 .pledge-xl b { font-size: 1em; color: var(--night-blue); }
 
 /* ============================================================================
-   v5, 2026-12-17: the public site, dark first (the founder: "more Palantir
-   like ... less like it was vibe coded ... We want them to feel the POWER").
-   Near-black ground, white type, grey for everything secondary, one blue for
-   the button, the key word and the promise. No floating cards, no window
-   chrome, no rounded boxes: structure is drawn with hairlines on a strict
-   grid, and labels are small mono capitals with an index. A page opts in with
-   <body class="site night">; the app and the team's tools keep the light sheet.
-   .day turns one block back to the light sheet, for long reading (the terms).
+   v5, 2026-12-17: the public site, dark first (BRAND.md v6). A dark ground,
+   white type, grey for the rest, one blue. No cards, no window chrome, no
+   rounded boxes: hairlines and indexed mono labels. A page opts in with
+   <body class="site night">; the app keeps the light sheet. .day turns one
+   block back to light.
    ============================================================================ */
 .site {
-  --night: #08090b; --night-2: #0e1013; --charcoal: #121418;
-  --night-ink: #f4f5f7; --night-ink-2: #b6bcc8; --night-ink-3: #8b919d; --night-ink-4: #5b616d;
-  --night-rule: #1d2026;
+  /* a dark main colour, not black (the founder, 2026-12-17: "get rid of the black and use a dark main color"):
+     deep navy on the hue of Hubricon's blue, in four steps, with greys that lean the same way */
+  --night: #0a1226; --night-2: #0e1830; --charcoal: #121e3a; --graphite: #16233f;
+  --night-ink: #f4f6fb; --night-ink-2: #bcc5d8; --night-ink-3: #909bb4; --night-ink-4: #5e6a86;
+  --night-rule: #22304d;
+  --sheet-shadow: 0 40px 80px -40px rgb(10 18 38 / 0.7);   /* under the one light sheet on a navy page */
   --radius: 2px;
 }
 .night { --blue-ink: var(--night-blue); }
@@ -3000,3 +3000,19 @@ a.topbar:hover .arrow { transform: translateX(3px); }
 .site .pledge-xl b { font-size: 1em; color: var(--night-blue); }
 .site .day .pledge { border-left-color: var(--btn); color: var(--ink-2); }
 .site .day .pledge b { color: var(--ink); }
+
+/* v6.1, 2026-12-17: the first brief's shading, kept on the dark site ("the black goes to grey so it pops"). The stack
+   steps darker to lighter: blue bar, black header, a hero easing charcoal to graphite. Bands alternate black and a
+   raised charcoal; the offer is the one light band, the loudest thing on the page. */
+.site .nav.night::before { background: var(--night); }
+.site .hero, .site .text-hero { background: radial-gradient(70% 90% at 18% 0%, rgb(255 255 255 / 0.055) 0%, transparent 60%), linear-gradient(180deg, var(--charcoal) 0%, var(--graphite) 100%); }
+.site main > section.band:nth-of-type(odd):not(.day):not(.close-band) { background: linear-gradient(180deg, var(--charcoal) 0%, var(--night-2) 100%); }
+.site .close-band { background: linear-gradient(180deg, var(--graphite) 0%, var(--night) 100%); }
+.site .day.band { background: linear-gradient(180deg, var(--paper-3) 0%, var(--paper) 100%); border-top: 0; }
+.site .day .sec-k::after { background: var(--rule-2); }
+/* the promise: every word of it in white, and larger */
+.site .pledge { color: var(--night-ink); font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.4375rem); }
+.site .day .pledge, .site .day .pledge-xl { color: var(--ink); }
+.site .day .pledge-xl b { color: var(--btn); }
+.site .day .pledge { border-left-color: var(--btn); }
+.site .pledge-xl { font-size: clamp(1.625rem, 1.1rem + 1.7vw, 2.5rem); }

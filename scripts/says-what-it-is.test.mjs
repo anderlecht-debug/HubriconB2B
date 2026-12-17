@@ -113,5 +113,5 @@ test("every proof screen names its source, and says nothing else", () => {
     for (const [fig] of s.matchAll(/<figure class="exhibit"[\s\S]*?<\/figure>/g)) assert.match(fig, /label-box/, `${f}: an exhibit without its label`);
   }
   // the home page's picture of the product is drawn, not captured, and says so
-  assert.match(read("index.html"), /<p class="cs-k"><span>Hubris<\/span><span>Illustration<\/span><\/p>/);
+  assert.match(read("index.html"), /<p class="cs-k"><span>Hubris<\/span><span data-try-k>Illustration<\/span><\/p>/);
 });

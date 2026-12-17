@@ -14,7 +14,7 @@
 // Henderson Supply's when there is none.
 import { personalise } from "/lib/meet.js";
 import { TRADES, demoFile } from "/lib/trades.js";
-import { BEATS, answersOf, figuresFor, move, payLink, prospectOf, sayFor } from "/lib/demo.js";
+import { BEATS, answersOf, figuresFor, move, payLink, prospectOf, sayFor, withApplied } from "/lib/demo.js";
 import { demoStage, hindsightStage, leftSay, presenterStrip } from "/lib/demo_page.js";
 import { ownerPage } from "/lib/owner_page.js";
 import { breathe, calmNow } from "/lib/motion.js";
@@ -226,7 +226,11 @@ async function start() {
   const booked = MEET ? await forestApi(`?demo=${encodeURIComponent(MEET)}`) : null;
   const trade = (booked?.status === 200 ? booked.data.demo.trade : null) ?? talk.trade ?? null;
   sample = await fetch(demoFile(trade)).then((r) => r.json());
-  if (booked?.status === 200) meet = booked.data.demo;
+  if (booked?.status === 200) {
+    meet = booked.data.demo;
+    // a call booked on the site: their application's own words open the discovery, unless something was typed already
+    if (meet.applied) { talk.answers = withApplied(talk.answers, meet.applied); share({ redraw: false }); }
+  }
   else if (MEET) {
     meetSay = booked?.status === 401 || booked?.status === 403
       ? "Sign in to the Forest in this browser to show their own file's figures and save the answers. Until then: the sample's figures, and the name you type."

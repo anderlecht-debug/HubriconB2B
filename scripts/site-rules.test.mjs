@@ -157,7 +157,7 @@ test("7 · the palette is near-black, a cool grey ramp, white and blue; nothing 
   // the public site is dark first (v6, 2026-12-17): its own blacks and greys, set under .site, pass the same line
   const site = css.slice(css.indexOf("\n.site {"), css.indexOf("}", css.indexOf("\n.site {")));
   const own = (name) => { const m = site.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`)); assert.ok(m, `.site sets --${name}`); return m[1]; };
-  for (const ground of [own("night"), own("night-2"), own("charcoal")]) {
+  for (const ground of [own("night"), own("night-2"), own("charcoal"), own("graphite")]) {
     for (const fg of ["night-ink", "night-ink-2", "night-ink-3"]) assert.ok(contrast(own(fg), ground) >= AA, `.site --${fg} on ${ground} is ${contrast(own(fg), ground).toFixed(2)}:1`);
     assert.ok(contrast(token("night-blue"), ground) >= AA, `the accent as text on ${ground}`);
     assert.ok(contrast(token("btn"), ground) >= 3, `the button against ${ground}`);
