@@ -37,6 +37,13 @@ which breaks the law even if the summer ends at $40,000. Being a student changes
 minimum wage per workweek, 29 CFR 776.4 and 779.419] The usual fix for employees is a weekly draw against commission,
 which needs cash up front. That is why callers are contractors, and why the contractor setup has to be real.
 
+**The model Hagen knows.** Hagen sells commission-only for a large home-security company (2026-12-17): "I'm not
+guaranteed money, but they set me up with all the resources to make it." That is the shape here too: Hubricon gives
+callers every resource (the leads, the dashboard, the scripts, the course, the demo deck) and pays per result, and
+leaves the when and how much to them. Resources are fine; control over hours is what turns a contractor into an
+employee. [inference] Door-to-door sellers can also fall under the outside-sales exemption, which phone callers
+cannot, so that company's setup is not proof this one is lawful. [sourced: DOL Fact Sheet 17F]
+
 What this changes from the request: the words "employees" and "manage my employees" become "callers" and "see every
 caller's results". No required shifts, no "300 dials a day" quota, no timed blocks imposed on a caller, no mandatory
 training hours. The 300-a-day blocks in the caller dashboard stay as Hagen's own settings and a caller's optional ones.
