@@ -50,10 +50,10 @@ const heldBack = () => { const k = Math.round(1 / HOLD_BACK.share); return `one 
 
 /* ------------------------------------------------------------------------- home ---- */
 export const HOME = {
-  // the hero: the outcome, its key word in blue; then the mechanism in one line
-  head: "Your business isn't a template. Stop paying for one.",
-  key: "template",
-  line: "Hubricon puts an AI engineer inside your business. It learns how you run, then builds the tools your software never had.",
+  // the hero: the outcome, its second sentence dimmed (og.png); then the mechanism in one line
+  head: "Software that learns your business. Then builds around it.",
+  key: "Then builds around it.",
+  line: "Hubricon deploys an AI engineer into your business. It models how you run from your own records, then builds what your software leaves out.",
   // the diagnosis: the reader's own words first
   diagHead: "You bought the software. You still do the work by hand.",
   diagKey: "by hand",
@@ -86,17 +86,17 @@ export const VERSUS = (offer = json("data/offer.json")) => [
 ];
 /** What the engineer does, in three steps. */
 export const STEPS = [
-  ["It moves in.", "It reads your invoices: your accounts, your items, your prices, who buys what and when."],
+  ["It deploys into your operation.", "It reads your invoices: your accounts, your items, your prices, who buys what and when."],
   ["It finds the work that should run itself.", "Where your software makes you work its way, or leaves you doing it by hand."],
   ["It builds it.", "Around you, on your own numbers. Ask for more any time, in your own words."],
 ];
 /** The stack: what the first fee buys, each line something that is built. */
 export const STACK = () => [
-  ["Your own AI engineer", "Deployed in your business from day one. It learns how you run from your own invoices."],
-  ["Your first tools, the first morning", "The lists you asked for at the demo, worked out on your numbers with today's names."],
-  ["New builds whenever you ask", "Say what you need in your own words. It's in the price."],
-  ["Nothing sent without you", `Every note in your name shows on your screen first. You have ${stopWindow()} to stop it, or it waits for your yes.`],
-  ["A Record of every dollar", `Each move is written down before it goes out, then checked on your own numbers over the ${MEASURE_AFTER_DAYS} days after.`],
+  ["Your own AI engineer", "Deployed into your operation from day one. It learns how you run from your own records."],
+  ["Your first tools, the first morning", "The lists you asked for at the demo, built on your own numbers."],
+  ["New builds on request", "Ask in plain English. It's included."],
+  ["Nothing sent without you", `Anything in your name appears on your screen first. You have ${stopWindow()} to stop it, or it waits for your approval.`],
+  ["Every result measured", `Every action is logged before it goes out, then measured on your own numbers over the ${MEASURE_AFTER_DAYS} days after.`],
   ["Cancel online", "Two clicks. Nothing more is charged after."],
 ];
 
@@ -340,7 +340,7 @@ ${JSON.stringify({
 export const OFFER = {
   head: "One offer. An engineer for your business.",
   key: "your business",
-  line: "An AI engineer that learns how you run and builds the tools your software never had. You pay to start. After that, you pay only when it pays.",
+  line: "An AI engineer deployed into your business, building what your software leaves out. Priced on results.",
   monthsHead: "What you pay, month by month.",
   neverHead: "What it never does.",
   close: "See what we would build for you.",

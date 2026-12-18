@@ -7,6 +7,63 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v8, 2026-12-17 (late evening): paper, ink and fewer moving parts
+
+Hagen, of v7's navy: "this darkness, the dark blue and stuff is not working well. It doesn't look good. It's hard to
+read. It looks like it was made by AI. Like literally animations, B-roll, everything. Make it look superb." v7's
+structure stays; its colour and motion change.
+
+- **Paper first.** Every public page (`.x-home`, `.x-page`) is white with near-black ink (`#0a0a0a`) and neutral greys.
+  The navy is retired everywhere: a dark section is a neutral near-black (`#0a0a0a`, `#151515`), never a blue-black.
+- **Black is for weight, not for ground.** The announcement bar, the offer band on the home page, every closing band,
+  the demo block and the footer are black. Nothing else is.
+- **The button is ink.** Black with white type on paper, white with black type on black. No glow, no shadow.
+- **The blue is a mark, not a colour scheme.** It stays for the bracketed indices, one key phrase and links, at
+  `#1d5ee8` on paper and `#7aa5ff` on black.
+- **Real-looking film where the reader meets the world; drawn reels where they meet the product.** The hero (a
+  warehouse aisle), the image band (a machine shop) and the top of each problem's page (a loading dock, a
+  delivery checked in, a stock scan, an owner at a laptop) are film generated for the site, graded down to near-neutral, under
+  1.5 MB each, and every one says "Footage generated for this site. Not a customer of ours." The product reels stay
+  drawn by code, on paper like the product itself, and say "Illustration". Over film the type is white on a black
+  scrim and the header is clear until the page moves.
+- **Motion is earned.** The reels, the featured tabs, the statement that fills as it is read and the row of questions
+  move. Nothing pulses, bobs, runs along a line or follows the pointer.
+
+## v7, 2026-12-17 (evening): the enterprise layer
+
+Hagen, of the wireframe built on his reference site: "make the site just like [theirs], while still being a booking
+funnel at the end of the day. Set the UI exactly like theirs. I don't want the Claude like Mac look. I don't want
+boxiness. I don't want AI look. I don't want it to look like it was vibe coded. I want it to look like an enterprise
+company with senior software engineers." The reference's structure and restraint are taken; its words, footage and
+marks are not, and it is never named on the site. v6's navy ground, the blue bar and the one light band for the offer
+stay. `assets/enterprise.css` and `assets/enterprise.js` hold it; the home page and the problem pages use it.
+
+- **Type at a medium weight.** Headlines are Inter 500, large and tight (-0.035em to -0.045em), not 800. Labels are
+  mono capitals. A section opens on a bracketed index (`[01]`) in blue, its name, and a hairline to the edge.
+- **Footage, not pictures in boxes.** The hero is full bleed over a moving reel, the words at the bottom left, with a
+  pause button and a line that says the footage is an illustration. Every reel is drawn by code on invented records
+  (`scripts/broll/reels.html`), filmed by `node scripts/broll/record.mjs` into `assets/broll/` (an MP4 and a poster
+  each, under 1.5 MB), says "Illustration" in its corner, and plays only while on screen and never against a request
+  for less motion.
+- **The home page:** the hero (one statement, the button and a link to the engine; the promise rides the bar above
+  it); four featured tabs that turn on their own, each a reel and a link; a statement that fills in as it is read; an
+  index of the problems we fix (`/0.1` to `/0.4`, each its own page, with its poster); a full-bleed image band; how it
+  works as chapters held beside their footage; alongside what they run (kinds of system, never a company); a moving
+  row of questions owners ask it, said to be examples; the cost on their own figures; the questions owners ask, from
+  the sales manual's objection bank; the offer on the one light band; two closing blocks, the first the demo in blue.
+  The footer ends on the name, set to the width of the page.
+- **The engine's page** (`/hubris`): the name set across the page over the owner's screen; what it is; the screen
+  with three marked parts that explain themselves; four chapters, each with Video and Details; the one rule (parts
+  built for everyone); your data; the two blocks.
+- **A problem's page** (`/accounts`, `/margin`, `/stock`, `/lists`) is white (`.x-light`, the same tokens turned to
+  paper): a large title and one sentence, a sticky
+  sub-nav, their week in three lines, what the engineer builds (each line a thing the code does, with `↳`), what it
+  needs, what counts toward a month, the other problems, and the same two blocks.
+- **How it works and The offer** are white reading pages (`.x-doc`): the title large on the left, the lede and the
+  button on the right, a sticky sub-nav, terms as hairline rows with `↳`, the questions beside a sticky heading, and a
+  night close.
+- **The funnel** keeps its one light sheet; its fields are a single underline under a mono label.
+
 ## v6, 2026-12-17: dark first, and one hand
 
 Hagen, of the site two days after the overhaul: "I want to change the color scheme to something that is more Palantir

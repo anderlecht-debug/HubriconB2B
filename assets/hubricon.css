@@ -38,14 +38,14 @@
   /* no red and no green anywhere (docs/history/SPEC.md 9.2, 2026-12-02): a landed call's ✓ is blue, a
      missed call's ✗ is ink, and a problem is shown by texture and words */
 
-  --night: #070a11;
-  --night-2: #0d121c;
-  --night-ink: #f3f5f9;
-  --night-ink-2: #a8b0bf;
-  --night-ink-3: #7c8596;
-  --night-ink-4: #4f5768;
-  --night-rule: #1d2431;
-  --night-blue: #5b94ff;
+  --night: #0a0a0a;
+  --night-2: #151515;
+  --night-ink: #f5f5f5;
+  --night-ink-2: #b3b3b3;
+  --night-ink-3: #8f8f8f;
+  --night-ink-4: #5c5c5c;
+  --night-rule: #262626;
+  --night-blue: #7aa5ff;
 
   /* type: three faces since v2 (2026-11-28). Inter for everything a reader reads, loaded
      with its optical-size axis so text from about 20px up takes Inter Display (2026-09-30).
@@ -120,7 +120,7 @@
   --ink-3: var(--night-ink-3);
   --ink-4: var(--night-ink-4);
   --rule: var(--night-rule);
-  --rule-2: #2c3443;
+  --rule-2: #303030;
   --paper-3: var(--night-2);
   --grid: rgb(243 245 249 / 0.045);
   --blue: var(--night-blue);
@@ -2885,7 +2885,7 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 :root {
   --btn: #0b5fff;                    /* the button's blue: the same on light and on night, white on it is 5.1:1 */
   --btn-hover: #0a4fd6;
-  --charcoal: #161c28;               /* where near-black eases to, inside a dark band */
+  --charcoal: #171717;               /* where near-black eases to, inside a dark band */
   --bar-h: 40px;
 }
 h1, h2 { font-weight: var(--head-weight); line-height: 1.02; }
@@ -2938,7 +2938,7 @@ a.topbar:hover .arrow { transform: translateX(3px); }
 .site-foot.night { background: linear-gradient(180deg, var(--night) 0%, var(--charcoal) 160%); border-top: 0; color: var(--night-ink-3); }
 .foot-mark { font-size: 1.5rem; }
 .foot-motto { color: #fff; font-weight: var(--head-weight); letter-spacing: -0.03em; max-width: 18ch; }
-.foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.foot-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .foot-k { font-family: var(--font-mono); font-weight: var(--regular); color: var(--night-ink-3); }
 .foot-col a { color: var(--night-ink-2); min-height: 28px; display: inline-flex; align-items: center; }
 .foot-col a:hover { color: #fff; }
@@ -2962,12 +2962,11 @@ a.topbar:hover .arrow { transform: translateX(3px); }
    block back to light.
    ============================================================================ */
 .site {
-  /* a dark main colour, not black (the founder, 2026-12-17: "get rid of the black and use a dark main color"):
-     deep navy on the hue of Hubricon's blue, in four steps, with greys that lean the same way */
-  --night: #0a1226; --night-2: #0e1830; --charcoal: #121e3a; --graphite: #16233f;
-  --night-ink: #f4f6fb; --night-ink-2: #bcc5d8; --night-ink-3: #909bb4; --night-ink-4: #5e6a86;
-  --night-rule: #22304d;
-  --sheet-shadow: 0 40px 80px -40px rgb(10 18 38 / 0.7);   /* under the one light sheet on a navy page */
+  /* v8 (2026-12-17): the navy is retired; dark is a neutral near-black (BRAND.md) */
+  --night: #0a0a0a; --night-2: #151515; --charcoal: #171717; --graphite: #1c1c1c;
+  --night-ink: #f5f5f5; --night-ink-2: #b3b3b3; --night-ink-3: #8f8f8f; --night-ink-4: #5c5c5c;
+  --night-rule: #262626;
+  --sheet-shadow: 0 40px 80px -40px rgb(10 10 10 / 0.5);   /* under the one light sheet on a navy page */
   --radius: 2px;
 }
 .night { --blue-ink: var(--night-blue); }

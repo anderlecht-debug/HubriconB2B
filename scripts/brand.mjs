@@ -16,7 +16,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-import { BLUE, NIGHT_BLUE, INK, NIGHT, WHITE, MARK_D, ALTERNATES, WORD, WORD_COM } from "./brand-marks.mjs";
+import { BLUE, NIGHT_BLUE, INK, WHITE, MARK_D, ALTERNATES, WORD, WORD_COM } from "./brand-marks.mjs";
 export * from "./brand-marks.mjs";
 
 const svg = (w, h, body, extra = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"${extra}>${body}</svg>\n`;
@@ -36,9 +36,9 @@ export const FAVICON_HREF = "/favicon.svg";
 export function ogHtml({ head, key, line }) {
   const h = head.replace(key, `<b>${key}</b>`);
   return `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&display=swap">
-<style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;font-family:Inter,sans-serif;background:linear-gradient(160deg,${NIGHT} 0%,#16233f 100%);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:64px 72px;border-top:14px solid ${BLUE}}
-h1{font-size:84px;line-height:1.02;font-weight:800;letter-spacing:-0.04em;max-width:15ch}h1 b{color:${NIGHT_BLUE};font-weight:800}p{font-size:30px;line-height:1.35;color:#c5cad4;max-width:30ch}.l svg{height:56px;width:auto;display:block}.f{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}</style>
-<div class="l">${lockupSvg({ mark: NIGHT_BLUE, word: WHITE })}</div><div class="f"><h1>${h}</h1></div><p>${line}</p>`;
+<style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;font-family:Inter,sans-serif;background:#0a0a0a;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:64px 72px}
+h1{font-size:84px;line-height:1.02;font-weight:600;letter-spacing:-0.045em;max-width:15ch}h1 b{color:#8f8f8f;font-weight:600}p{font-size:30px;line-height:1.35;color:#b3b3b3;max-width:30ch}.l svg{height:56px;width:auto;display:block}.f{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}</style>
+<div class="l">${lockupSvg({ mark: WHITE, word: WHITE })}</div><div class="f"><h1>${h}</h1></div><p>${line}</p>`;
 }
 
 /** An .ico that holds PNGs (every browser since IE 11 reads them). */

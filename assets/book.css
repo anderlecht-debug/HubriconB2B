@@ -181,7 +181,7 @@
    sheet on the navy: the highest contrast on the page, under a blue rule. Around it the page stays flat. */
 .site .bk-hero h1 { max-width: 15ch; font-size: clamp(2.375rem, 1.2rem + 3.9vw, 4.25rem); letter-spacing: -0.045em; line-height: 1; }
 .site .bk-lede { margin-top: var(--s-5); font-size: var(--t-20); }
-.site .bk-facts { margin-top: var(--s-5); padding: 2px 0 2px var(--s-5); border-left: 3px solid var(--night-blue); font-size: var(--t-18); color: var(--night-ink); }
+.site .bk-facts { margin-top: var(--s-5); padding: 2px 0 2px var(--s-5); border-left: 1px solid var(--ink); font-size: var(--t-18); color: var(--ink-2); }
 .bk-gets { list-style: none; margin-top: var(--s-6); max-width: 58ch; border-top: 1px solid var(--rule-2); }
 .bk-gets li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--s-2); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-18); line-height: 1.45; color: var(--ink); }
 .bk-gets b { padding-top: 5px; font: var(--regular) var(--t-12) / 1 var(--font-mono); letter-spacing: 0.14em; color: var(--blue); }
@@ -200,3 +200,16 @@
   .site .bk-side-full { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-4) var(--s-8); padding: var(--s-5) 0 0; border-left: 0; border-top: 1px solid var(--rule); }
   .site .bk-steps3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
 }
+
+/* v7, 2026-12-17: the funnel in the enterprise language of the home page (BRAND.md v7). Type at a medium weight,
+   labels in mono capitals, fields drawn as one underline, not a box; every field fits its column. */
+.site .bk-hero h1, .site .bk-q, .site .bk-fit { font-weight: 500; }
+.site .bk-hero h1 { letter-spacing: -0.04em; }
+.site .bk-field { min-width: 0; }
+.site .bk-field input, .site .bk-field select, .site .bk-field textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+.site .bk-field > label, .site .bk-field > span:first-child { font-family: var(--font-mono); font-size: var(--t-12); font-weight: var(--regular); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.site .bk-card .bk-field input, .site .bk-card .bk-field select { padding: 0 0 0 2px; border: 0; border-bottom: 1px solid var(--rule-2); border-radius: 0; background: transparent; font-size: var(--t-18); }
+.site .bk-card .bk-field input:hover, .site .bk-card .bk-field select:hover { border-bottom-color: var(--ink-3); }
+.site .bk-card .bk-field input:focus, .site .bk-card .bk-field select:focus { box-shadow: none; border-bottom: 2px solid var(--btn); }
+.site .bk-card .bk-field textarea { border-radius: 0; background: transparent; }
+.site .bk-card .bk-field [aria-invalid="true"] { box-shadow: none; border-bottom: 2px solid var(--ink); }

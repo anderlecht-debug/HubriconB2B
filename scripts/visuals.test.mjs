@@ -188,7 +188,9 @@ test("nothing in /assets/hubricon.css adds a colour outside its tokens", () => {
     "#161c28", // --charcoal: where near-black eases to inside a dark band
     // the public site's own navies and greys (v6.2, 2026-12-17: a dark main colour, not black, set under .site)
     "#0a1226", "#0e1830", "#121e3a", "#16233f", "#f4f6fb", "#bcc5d8", "#909bb4", "#5e6a86", "#22304d",
-    "#070a11", "#0d121c", "#f3f5f9", "#a8b0bf", "#7c8596", "#4f5768", "#1d2431", "#5b94ff", "#2c3443"];
+    "#070a11", "#0d121c", "#f3f5f9", "#a8b0bf", "#7c8596", "#4f5768", "#1d2431", "#5b94ff", "#2c3443",
+    // v8 (2026-12-17, evening): the navy is retired; a dark section is a neutral near-black with neutral greys
+    "#0a0a0a", "#151515", "#171717", "#1c1c1c", "#262626", "#303030", "#5c5c5c", "#8f8f8f", "#b3b3b3", "#f5f5f5", "#7aa5ff"];
   const rgb = (lit) => {
     let m = lit.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
     if (m) { const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1]; return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(","); }
