@@ -491,3 +491,27 @@
 .x-scroll, .x-scroll * { animation: none !important; }
 .x-peek { display: none !important; }
 .motion .x-flow-line::after { display: none; }
+
+/* ---- v8 footage: real-looking film for the hero, the image band and each problem's page ----------------------- */
+.x-hero.x-dark { background: #0a0a0a; }
+.x-hero.x-dark .x-hero-shade { background: linear-gradient(90deg, rgb(10 10 10 / 0.82) 0%, rgb(10 10 10 / 0.6) 42%, rgb(10 10 10 / 0.12) 80%, rgb(10 10 10 / 0) 100%),
+  linear-gradient(0deg, rgb(10 10 10 / 0.85) 0%, rgb(10 10 10 / 0) 40%); }
+.x-hero.x-dark .x-hero-reel { object-position: 50% 50%; }
+@media (max-width: 700px) { .x-hero.x-dark .x-hero-shade { background: linear-gradient(0deg, rgb(10 10 10 / 0.9) 0%, rgb(10 10 10 / 0.7) 55%, rgb(10 10 10 / 0.3) 100%); } }
+.x-hero.x-dark .x-link { color: #f5f5f5; }
+.x-hero.x-dark .x-pause { color: #f5f5f5; border-color: rgb(245 245 245 / 0.4); }
+/* the header over the film: clear, with white type, until the page moves */
+.x-home .nav.night:not(.scrolled):not(.open) .nav-mark, .x-home .nav.night:not(.scrolled):not(.open) .nav-mark svg,
+.x-home .nav.night:not(.scrolled):not(.open) .nav-tab, .x-home .nav.night:not(.scrolled):not(.open) .nav-sign { color: #f5f5f5; }
+.x-home .nav.night:not(.scrolled):not(.open) .nav-sign { border-color: rgb(245 245 245 / 0.4); }
+.x-home .nav.night:not(.scrolled):not(.open) .btn { background: #ffffff; color: #0a0a0a; }
+.x-home .nav.night:not(.scrolled):not(.open) .nav-menu { color: #f5f5f5; }
+.x-imgband.x-dark::after { background: linear-gradient(0deg, rgb(10 10 10 / 0.78) 0%, rgb(10 10 10 / 0.25) 45%, rgb(10 10 10 / 0) 70%); }
+.x-imgband.x-dark .x-imgband-h { color: #f5f5f5; }
+.x-imgband.x-dark .x-mono { color: #d4d4d4; }
+.x-film { position: relative; background: #0a0a0a; }
+.x-film-reel { width: 100%; height: clamp(320px, 52vw, 720px); aspect-ratio: auto; object-fit: cover; border: 0; }
+.x-film-note { position: absolute; left: 0; right: 0; bottom: var(--s-4); margin: 0 auto; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: rgb(245 245 245 / 0.75); }
+.x-index-img { object-fit: cover; }
+.x-imgband-note { position: static; margin-top: var(--s-5); padding: 0; }

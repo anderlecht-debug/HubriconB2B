@@ -20,8 +20,12 @@ structure stays; its colour and motion change.
 - **The button is ink.** Black with white type on paper, white with black type on black. No glow, no shadow.
 - **The blue is a mark, not a colour scheme.** It stays for the bracketed indices, one key phrase and links, at
   `#1d5ee8` on paper and `#7aa5ff` on black.
-- **The reels are drawn on paper** like the product itself (white ground, grey hairlines, ink type), and are to be
-  replaced by real footage for the hero and the image band.
+- **Real-looking film where the reader meets the world; drawn reels where they meet the product.** The hero (a
+  warehouse aisle), the image band (a machine shop) and the top of each problem's page (a loading dock, supplier
+  invoices, a stock scan, an owner at a laptop) are film generated for the site, graded down to near-neutral, under
+  1.5 MB each, and every one says "Footage generated for this site. Not a customer of ours." The product reels stay
+  drawn by code, on paper like the product itself, and say "Illustration". Over film the type is white on a black
+  scrim and the header is clear until the page moves.
 - **Motion is earned.** The reels, the featured tabs, the statement that fills as it is read and the row of questions
   move. Nothing pulses, bobs, runs along a line or follows the pointer.
 

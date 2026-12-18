@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { PAGES, mainWords } from "./build-pages.mjs";
-import { ALONGSIDE, ASKED, CHAPTERS, FDE, FEATURED, HERO, PARTS, PROBLEMS, PROBLEM_PAGES, QUESTIONS, STATEMENT } from "./pages-home.mjs";
+import { ALONGSIDE, ASKED, FILM_NOTE, CHAPTERS, FDE, FEATURED, HERO, PARTS, PROBLEMS, PROBLEM_PAGES, QUESTIONS, STATEMENT } from "./pages-home.mjs";
 import { COST_EXAMPLE, STACK, costOf, promise } from "./pages-v2.mjs";
 import { HOLD_BACK, MEASURE_AFTER_DAYS } from "../lib/agent.js";
 
@@ -40,9 +40,10 @@ test("the hero: one statement over footage, the mechanism, the one button, a way
   // the promise rides the bar above every page, so the hero can stay one statement
   assert.match(read("index.html"), /<a class="topbar" href="\/book" data-cta="bar"><span class="topbar-t">You don&#39;t pay for month two unless we&#39;ve brought you \$1,000 in sales or savings\.<\/span>/);
   // the footage: muted, inline, never autoplayed by the markup; its poster stands in; it says what it is
-  assert.match(h, /<video class="x-reel x-hero-reel" data-reel muted loop playsinline preload="none" poster="\/assets\/broll\/hero\.jpg"/);
+  assert.match(h, /<video class="x-reel x-hero-reel" data-reel muted loop playsinline preload="none" poster="\/assets\/broll\/aisle\.jpg"/);
   assert.doesNotMatch(main("index.html"), /\bautoplay\b/);
-  assert.ok(t.includes("Footage: Hubris reading invented records. An illustration."));
+  // the footage is generated, and says so: it shows no customer (RULES.md, nothing untrue on a customer surface)
+  assert.ok(t.includes(FILM_NOTE));
   assert.match(h, /<button class="x-pause" type="button" data-pause aria-pressed="false">/);
 });
 
@@ -61,6 +62,8 @@ test("the index of problems leads to a page for each, and each page is built", (
     assert.ok(s.includes(`href="/${p.slug}"`), p.slug);
     assert.ok(PAGES.some((x) => x.file === `${p.slug}.html`), `${p.slug}.html is in the build`);
     assert.ok(exists(`assets/broll/${p.reel}.mp4`), `${p.reel} footage exists`);
+    assert.ok(exists(`assets/broll/${p.film}.mp4`), `${p.film} film exists`);
+    assert.ok(text(main(`${p.slug}.html`)).includes(FILM_NOTE), `${p.slug}: its film says it was generated`);
   }
 });
 

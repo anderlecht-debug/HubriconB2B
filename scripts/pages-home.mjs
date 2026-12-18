@@ -34,13 +34,17 @@ const label = (n, name) => `<p class="x-k"><span class="x-n">[${n}]</span><span>
 export const reel = (name, alt, cls = "") =>
   `<video class="x-reel${cls ? ` ${cls}` : ""}" data-reel muted loop playsinline preload="none" poster="/assets/broll/${name}.jpg" aria-label="${esc(alt)}"><source src="/assets/broll/${name}.mp4" type="video/mp4"></video>`;
 
+/** What every piece of real-world footage says under it: it was generated for the site, and shows no customer
+ *  (RULES.md: nothing untrue on a customer surface). */
+export const FILM_NOTE = "Footage generated for this site. Not a customer of ours.";
+
 /* ------------------------------------------------------------------------------------------------------- home ---- */
 export const HERO = {
   kicker: "Forward-deployed engineering for manufacturers, wholesalers and makers",
   head: "Your business isn't a template.",
   head2: "So we don't hand you one.",
   line: "Hubricon puts an AI engineer inside your business. It learns how you run from your own records, works alongside the software you already have, and builds what that software leaves out.",
-  footage: "Footage: Hubris reading invented records. An illustration.",
+  footage: "Footage generated for this site. Not a customer of ours.",
 };
 /** The statement that fills in as it is read: the problem, in the owner's week, then the answer. */
 export const STATEMENT = [
@@ -50,10 +54,10 @@ export const STATEMENT = [
 ];
 /** The problems we fix, each its own page. The lines are the work their systems leave them doing, not our features. */
 export const PROBLEMS = [
-  { slug: "accounts", n: "01", name: "Customers who stopped buying", line: "A regular goes quiet, and nobody notices until the month is over.", reel: "build" },
-  { slug: "margin", n: "02", name: "Margin that leaks", line: "Supplier costs rise on the bills. Your prices stay where they were.", reel: "margin" },
-  { slug: "stock", n: "03", name: "What to order", line: "You order by feel, and find out what ran short when a customer calls.", reel: "stock" },
-  { slug: "lists", n: "04", name: "Lists in your own words", line: "The report you keep in a spreadsheet, or in your head, every week.", reel: "intake" },
+  { slug: "accounts", n: "01", name: "Customers who stopped buying", line: "A regular goes quiet, and nobody notices until the month is over.", reel: "build", film: "dock" },
+  { slug: "margin", n: "02", name: "Margin that leaks", line: "Supplier costs rise on the bills. Your prices stay where they were.", reel: "margin", film: "invoices" },
+  { slug: "stock", n: "03", name: "What to order", line: "You order by feel, and find out what ran short when a customer calls.", reel: "stock", film: "scan" },
+  { slug: "lists", n: "04", name: "Lists in your own words", line: "The report you keep in a spreadsheet, or in your head, every week.", reel: "intake", film: "owner" },
 ];
 /** How it works, as chapters, each beside its footage. */
 export const CHAPTERS = () => [
@@ -89,8 +93,8 @@ export const CLOSE = { a: "See what it would build around you.", aLine: "Thirty 
 
 function hero(offer) {
   return `
-<section class="x-hero" id="top" aria-labelledby="headline">
-  ${reel("hero", "An illustration: invoice lines resolving into a connected model of a business", "x-hero-reel")}
+<section class="x-hero x-dark" id="top" aria-labelledby="headline">
+  ${reel("aisle", "Footage: a distribution warehouse aisle", "x-hero-reel")}
   <div class="x-hero-shade" aria-hidden="true"></div>
   <div class="wrap x-hero-in">
     <p class="x-kicker">${esc(HERO.kicker)}</p>
@@ -142,11 +146,12 @@ function featured() {
 }
 function imageBand() {
   return `
-<section class="x-imgband" aria-label="One model of your business">
-  ${reel("model", "An illustration: the objects every business shares, and how they connect", "x-imgband-reel")}
+<section class="x-imgband x-dark" aria-label="One model of your business">
+  ${reel("machining", "Footage: a machine shop finishing a part", "x-imgband-reel")}
   <div class="wrap x-imgband-t">
     <p class="x-mono">The model</p>
     <p class="x-imgband-h">One model of your business. Every account, item, price, order, invoice, payment and supplier bill, connected.</p>
+    <p class="x-film-note x-imgband-note">${esc(FILM_NOTE)}</p>
   </div>
 </section>`;
 }
@@ -176,7 +181,7 @@ function problems() {
     ${label("02", "What it fixes")}
     <h2 id="problems-h" class="x-h2">Start with what costs you most.</h2>
     <ol class="x-index" data-peek>${PROBLEMS.map((p) => `
-      <li><a href="/${p.slug}" data-reel-name="${p.reel}"><span class="x-index-n">/0.${Number(p.n)}</span><span class="x-index-t">${esc(p.name)}</span><span class="x-index-l">${esc(p.line)}</span><img class="x-index-img" src="/assets/broll/${p.reel}.jpg" alt="" loading="lazy" width="160" height="100"><span class="x-index-a" aria-hidden="true">→</span></a></li>`).join("")}
+      <li><a href="/${p.slug}" data-reel-name="${p.reel}"><span class="x-index-n">/0.${Number(p.n)}</span><span class="x-index-t">${esc(p.name)}</span><span class="x-index-l">${esc(p.line)}</span><img class="x-index-img" src="/assets/broll/${p.film}.jpg" alt="" loading="lazy" width="160" height="100"><span class="x-index-a" aria-hidden="true">→</span></a></li>`).join("")}
     </ol>
     <div class="x-peek" aria-hidden="true">${reel("build", "", "x-peek-reel")}</div>
   </div>
@@ -369,6 +374,7 @@ function problemMain(slug, offer) {
     </div>
   </div>
 </section>
+<section class="x-film" aria-label="Footage">${reel(meta.film, `Footage: ${meta.name.toLowerCase()}`, "x-film-reel")}<p class="wrap x-film-note">${esc(FILM_NOTE)}</p></section>
 <nav class="x-sub" aria-label="On this page"><div class="wrap"><a href="#week">The problem</a><a href="#builds">What it builds</a><a href="#needs">What it needs</a><a href="#counts">What counts</a></div></nav>
 <section class="x-band" id="week" aria-labelledby="week-h">
   <div class="wrap">
