@@ -33,12 +33,12 @@ export const SIGN_IN = "/app";
 /** The tabs: only pages that sell or support the one offer. */
 export const TABS = [["What it fixes", "/#problems"], ["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"]];
 /** The problems we fix, each its own page: the menu's and the footer's first column. */
-export const FIXES = [["Customers who stopped buying", "/accounts"], ["Margin that leaks", "/margin"], ["What to order", "/stock"], ["Lists in your own words", "/lists"]];
+export const FIXES = [["Account retention", "/accounts"], ["Margin protection", "/margin"], ["Inventory planning", "/stock"], ["Custom reporting", "/lists"]];
 /** The footer's links, each a page that exists (scripts/site-rules.test.mjs follows every one). */
 export const FOOT = [
   ["What it fixes", FIXES],
   ["Hubricon", [["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"], [CALL.label, CALL.href]]],
-  ["The $1,000", [["How the $1,000 is counted", "/how-it-works#counted"], ["Check your Record", "/verify"], ["Your data", "/your-data"]]],
+  ["The $1,000", [["How the $1,000 is counted", "/how-it-works#counted"], ["Verify results", "/verify"], ["Your data", "/your-data"]]],
   ["Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Sign in", SIGN_IN]]],
 ];
 /** The footer's line: the offer in seven words. */

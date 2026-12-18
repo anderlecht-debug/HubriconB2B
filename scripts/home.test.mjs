@@ -33,8 +33,8 @@ test("the home page, top to bottom", () => {
 
 test("the hero: one statement over footage, the mechanism, the one button, a way to the engine, and a way to stop the motion", () => {
   const h = band("top", "featured"), t = text(h);
-  assert.match(h, /<h1 id="headline"><span>Your business isn&#39;t a template\.<\/span> <span class="x-dim">So we don&#39;t hand you one\.<\/span><\/h1>/);
-  assert.ok(t.includes(HERO.line) && /AI engineer/.test(HERO.line) && /alongside the software you already have/.test(HERO.line));
+  assert.match(h, /<h1 id="headline"><span>Software that learns your business\.<\/span> <span class="x-dim">Then builds around it\.<\/span><\/h1>/);
+  assert.ok(t.includes(HERO.line) && /AI engineer/.test(HERO.line) && /alongside the systems you already run/.test(HERO.line));
   assert.equal((h.match(/class="btn/g) || []).length, 1, "one button");
   assert.ok(h.indexOf('data-cta="hero"') < h.indexOf('href="/hubris"'), "the button first, then the engine");
   // the promise rides the bar above every page, so the hero can stay one statement

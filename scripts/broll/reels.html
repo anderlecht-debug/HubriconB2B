@@ -202,7 +202,7 @@ function intake(t) {
 const MODEL_T = 12;
 const OBJ = [
   ["ACCOUNT", 300, 300], ["BUYER", 300, 620], ["ORDER", 640, 300], ["INVOICE", 980, 300], ["PAYMENT", 1300, 300],
-  ["ITEM", 640, 620], ["DATED PRICE", 980, 620], ["SUPPLIER BILL", 1300, 620], ["DELIVERY", 640, 860], ["MOVE", 1300, 860],
+  ["ITEM", 640, 620], ["DATED PRICE", 980, 620], ["SUPPLIER BILL", 1300, 620], ["DELIVERY", 640, 860], ["ACTION", 1300, 860],
 ];
 const REL = [[0, 2, "places"], [2, 3, "becomes"], [3, 4, "paid by"], [0, 1, "has"], [2, 5, "holds"], [5, 6, "priced at"], [7, 5, "costs"], [5, 8, "ships as"], [3, 6, "charged at"], [9, 0, "written for"]];
 function model(t) {
@@ -278,18 +278,18 @@ function build(t) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// record: a move is written down and sealed before it goes out, then graded on the owner's own numbers
+// record: an action is logged before it goes out, then measured on the owner's own numbers
 const RECORD_T = 13;
 function record(t) {
   ground(); grid(100, 0.4);
   const T = t % RECORD_T;
-  corner("04  ·  EVERY MOVE ON THE RECORD", "ILLUSTRATION");
+  corner("04  ·  EVERY ACTION MEASURED", "ILLUSTRATION");
   const fade = 1 - ramp(T, RECORD_T - 1.0, RECORD_T - 0.2);
   const x0 = 120, x1 = W - 120;
   const k0 = ramp(T, 0.3, 1.0) * fade;
-  text("MOVE 0193", x0, 170, { size: 13, color: C.ink3, track: 1.5, alpha: k0 });
+  text("ACTION 0193", x0, 170, { size: 13, color: C.ink3, track: 1.5, alpha: k0 });
   text("A note to account A-0142, who stopped buying fryer oil", x0, 214, { font: SANS, size: 30, color: C.ink, weight: 500, alpha: k0 });
-  const fields = [["Written down", "Nov 2, before it went out"], ["What we expect", "A range, from this account's own history"], ["Sealed", "7f3a 91c2 0be4 5d18"], ["Graded on", "Your invoices, the 30 days after"]];
+  const fields = [["Logged", "Nov 2, before it went out"], ["Expected", "A range, from this account's own history"], ["Entry", "7f3a 91c2 0be4 5d18"], ["Measured on", "Your invoices, the 30 days after"]];
   fields.forEach(([a, b], i) => {
     const k = ramp(T, 1.2 + i * 0.5, 1.7 + i * 0.5) * fade, y = 300 + i * 64;
     text(a.toUpperCase(), x0, y, { size: 12, color: C.ink3, track: 1.4, alpha: k });
@@ -369,7 +369,7 @@ function stock(t) {
 
 // ---------------------------------------------------------------------------------------------------------------
 // screen: the owner's screen, the way Hubris shows a morning's work. Three regions the product page annotates:
-// A the moves waiting for the owner, B one move opened with where its numbers came from, C the Record beside it.
+// A the actions waiting for the owner, B one action opened with where its numbers came from, C the results beside it.
 const SCREEN_T = 14;
 const MOVES = [
   ["Note", "A-0142 stopped buying fryer oil", "Waiting for your yes"],
@@ -385,11 +385,11 @@ function screen(t) {
   // the frame of the app: a top bar and three columns, all hairlines
   line(0, 72, W, 72, C.rule2);
   text("HUBRIS", 40, 44, { size: 14, color: C.ink, weight: 500, track: 2 });
-  ["Today", "Lists", "Record", "Rules"].forEach((s, i) => text(s, 200 + i * 110, 44, { font: SANS, size: 15, color: i === 0 ? C.ink : C.ink3 }));
+  ["Today", "Lists", "Results", "Rules"].forEach((s, i) => text(s, 200 + i * 110, 44, { font: SANS, size: 15, color: i === 0 ? C.ink : C.ink3 }));
   text("ILLUSTRATION", W - 40, 44, { size: 12, color: C.ink3, align: "right", track: 1.6 });
   const c1 = 560, c2 = 1210;
   line(c1, 72, c1, H, C.rule); line(c2, 72, c2, H, C.rule);
-  // A: the moves
+  // A: the actions
   text("TODAY  ·  6 WAITING", 40, 120, { size: 12, color: C.ink3, track: 1.4 });
   const sel = Math.floor(T / (SCREEN_T / 3)) % 3;
   const pick = [0, 1, 2][sel];
@@ -401,7 +401,7 @@ function screen(t) {
     text(b, c1 - 30, y + 22, { size: 12, color: C.ink2, align: "right", alpha: kk });
     line(0, y + 80, c1, y + 80, C.rule, 1, kk);
   });
-  // B: one move opened
+  // B: one action opened
   const m = MOVES[sel], lt = (T % (SCREEN_T / 3)) / (SCREEN_T / 3);
   const ok = ramp(lt, 0.02, 0.15);
   text(m[0].toUpperCase(), c1 + 40, 120, { size: 12, color: C.blue, track: 1.4, alpha: ok });
@@ -423,12 +423,12 @@ function screen(t) {
   text("Approve", c1 + 115, 629, { font: SANS, size: 16, color: "#ffffff", align: "center", weight: 500, alpha: bk });
   g.save(); g.globalAlpha = bk; g.strokeStyle = C.rule2; g.strokeRect(c1 + 204, 600, 120, 46); g.restore();
   text("Stop", c1 + 264, 629, { font: SANS, size: 16, color: C.ink, align: "center", alpha: bk });
-  // C: the Record
-  text("THE RECORD", c2 + 40, 120, { size: 12, color: C.ink3, track: 1.4 });
+  // C: the results
+  text("RESULTS", c2 + 40, 120, { size: 12, color: C.ink3, track: 1.4 });
   for (let i = 0; i < 8; i++) {
     const y = 160 + i * 70, k = ramp(T, 1 + i * 0.12, 1.4 + i * 0.12);
-    text(`MOVE 0${186 + i}`, c2 + 40, y + 20, { size: 12, color: C.ink3, alpha: k });
-    text(["Sealed", "Day 12 of 30", "Graded", "Day 4 of 30", "Sealed", "Graded", "Day 27 of 30", "Sealed"][i], W - 40, y + 20, { size: 12, color: i === 2 || i === 5 ? C.blue : C.ink2, align: "right", alpha: k });
+    text(`ACTION 0${186 + i}`, c2 + 40, y + 20, { size: 12, color: C.ink3, alpha: k });
+    text(["Logged", "Day 12 of 30", "Measured", "Day 4 of 30", "Logged", "Measured", "Day 27 of 30", "Logged"][i], W - 40, y + 20, { size: 12, color: i === 2 || i === 5 ? C.blue : C.ink2, align: "right", alpha: k });
     const p = [0, 0.4, 1, 0.13, 0, 1, 0.9, 0][i];
     line(c2 + 40, y + 40, W - 40, y + 40, C.rule2, 2, k);
     line(c2 + 40, y + 40, c2 + 40 + (W - 80 - c2) * p, y + 40, C.blue, 2, k);
