@@ -1,15 +1,17 @@
 // The owner app in the browser (docs/history/SPEC.md section 10, task 7a): sign in with the magic link, or with the
 // business's Google or Microsoft account once Hagen switches them on (lib/sign_in.js, 2026-12-18), keep the session on this device, ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
-// tree it is the setup screen (task 7b): each panel's answer is sent as it is given. Three rooms since 2026-12-12:
-// Today, Yours and Settings. There is no Ask box, and nothing here needs an AI: the lists in Yours are proposed and kept
-// with a tap (2026-12-13); an owner who uses an AI connects it in Settings to ask for more.
+// tree it is the setup screen (task 7b): each panel's answer is sent as it is given. Three tabs (2026-12-12), along the
+// top bar since 2026-12-18: Today, Yours and the Record, with Settings and signing out behind the person's initial.
+// There is no Ask box, and nothing here needs an AI: the lists in Yours are proposed and kept with a tap (2026-12-13);
+// an owner who uses an AI connects it in Settings to ask for more.
 import { alertsPanel, mcpMade, ownerPage, planPanel } from "/lib/owner_page.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
 import { beat, breathe, calmNow } from "/lib/motion.js";
 import { EVENT_MS, actedLine, eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
 import { authorizeUrl, fromAddress, offered } from "/lib/sign_in.js";
+import { hubrisState } from "/lib/hubris_state.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
 const SUPABASE_KEY = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
@@ -107,12 +109,12 @@ const seenSave = (v) => { try { localStorage.setItem(seenKey(v), JSON.stringify(
 
 // ── Home ──
 let view = null;
-// #home, #yours, #wiring, or #account=<name>: an account's page is the tree zoomed in on its branch (task 7d)
+// #home, #yours, #record, #wiring, or #account=<name>: an account's page is the tree zoomed in on its branch (task 7d)
 const accountNow = () => (location.hash.startsWith("#account=") ? decodeURIComponent(location.hash.slice(9)) : null);
 const roomNow = () => (accountNow() ? "account" : (location.hash.slice(1) || "home").replace(/[^a-z]/g, ""));
 function sizes() {
   const phone = innerWidth <= 760;
-  const width = Math.round(Math.min(1120, innerWidth - (phone ? 24 : 72 + 64)));
+  const width = Math.round(Math.min(1120, innerWidth - (phone ? 24 : 64)));
   return { phone, width, height: Math.round(width * (phone ? 1.9 : 0.69)) };
 }
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
@@ -186,10 +188,16 @@ async function open() {
 
 // ── a file, chosen or dropped anywhere on the tree ──
 const KIND = { invoices: "invoices", bills: "supplier bills", statement: "bank statement" };
+// while a file is read the ring draws round and the state beside it says so (lib/hubris_state.js)
+function reading(name) {
+  $(".ow-pulse")?.classList.add("is-reading");
+  const st = $("[data-state-said]");
+  if (st) st.textContent = `Reading ${name}.`;
+}
 async function send(file) {
   const line = $("[data-live]");
   if (line) line.textContent = `Reading ${file.name}.`;
-  $(".ow-pulse")?.classList.add("is-reading");
+  reading(file.name);
   return read(file.name, await file.text());
 }
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
@@ -198,7 +206,7 @@ async function read(name, text, { sittingOnly = false } = {}) {
   const line = $("[data-live]");
   const count = $("[data-count]");
   if (line) line.textContent = `Reading ${name}.`;
-  $(".ow-pulse")?.classList.add("is-reading");
+  reading(name);
   // under the steps, the lines of the file as Hubris takes them in
   const lines = Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1);
   if (count) count.textContent = `READING ${lines.toLocaleString("en-US")} LINES`;
@@ -207,6 +215,8 @@ async function read(name, text, { sittingOnly = false } = {}) {
   if (status === 401) { showSignin(); return true; }
   if (status !== 200) {
     $(".ow-pulse")?.classList.remove("is-reading");
+    const st = $("[data-state-said]");
+    if (st) st.textContent = hubrisState(view).words;
     if (line) line.textContent = view.line;
     if (count) count.textContent = "";
     if (said) said.textContent = data.say ?? "That didn't go through. Try it again.";
@@ -291,7 +301,31 @@ addEventListener("hashchange", async () => {
   draw({ glide: true });
   scrollTo(0, 0);
 });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && accountNow()) location.hash = "home"; });
+addEventListener("keydown", (e) => {
+  // Escape closes the company menu first, then leaves an account's page
+  const menu = $("[data-menu][open]");
+  if (e.key === "Escape" && menu) { menu.open = false; menu.querySelector("summary")?.focus(); return; }
+  if (e.key === "Escape" && accountNow()) location.hash = "home";
+});
+// the company menu closes on a click anywhere else, and on choosing anything in it
+document.addEventListener("click", (e) => {
+  const menu = $("[data-menu][open]");
+  if (menu && (!menu.contains(e.target) || e.target.closest("a"))) menu.open = false;
+});
+// signing out: this device forgets the session and any sitting, Supabase is told the session is over, and the sign-in
+// screen says so
+document.addEventListener("click", async (e) => {
+  if (!e.target.closest?.("[data-sign-out]")) return;
+  const s = load();
+  forget();
+  sitForget();
+  view = null;
+  if (s?.access_token) {
+    fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${s.access_token}` } }).catch(() => {});
+  }
+  history.replaceState(null, "", location.pathname);
+  showSignin("You're signed out on this device.");
+});
 document.addEventListener("click", (e) => {
   // a branch on the tree, or its name, opens its account's page: the camera glides into the branch first
   const branch = e.target.closest?.(".tp-branch[data-account], .tp-name[data-account]");

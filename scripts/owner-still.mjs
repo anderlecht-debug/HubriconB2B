@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The owner app's three rooms (docs/history/SPEC.md section 10, three tabs since 2026-12-12): Today, Yours and
-// Settings, each at 1440x900 and on a 390px phone, the first screen and the whole room, with Settings' panel for the
+// The owner app's rooms (docs/history/SPEC.md section 10, three tabs since 2026-12-12, along the top bar since
+// 2026-12-18): Today, Yours and the Record, and Settings from the company menu, each at 1440x900 and on a 390px phone, the first screen and the whole room, with Settings' panel for the
 // owner's own AI once its key is made; Today in each state of section 9.5 (task 7a); setup on the call at its start,
 // midway and finished (section 10.1, task 7b); and one account's page (10.4, task 7d). Drawn from Henderson Supply's
 // made-up files by lib/owner_page.js exactly as the browser draws it, and photographed over the DevTools protocol, so a
@@ -153,6 +153,7 @@ const ROOM_SHOTS = (name, state, room, extra = {}) => [
 export const SHOTS = [
   ...ROOM_SHOTS("today", "today", "home"),
   ...ROOM_SHOTS("yours", "today", "yours"),
+  ...ROOM_SHOTS("record", "today", "record"),
   { name: "yours-empty-phone", state: "fresh", room: "yours", width: 390, height: 844, phone: true, whole: true },
   ...ROOM_SHOTS("settings", "today", "wiring", { plan: true }),
   // ready on day one: the first morning's Today, the item an account stopped buying first, and Yours with three lists ready
@@ -186,11 +187,10 @@ const PLAN_STILL = planView({ client: { status: "live", stripe_subscription_id: 
 
 function page(view, s) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
-  const rail = view.state === "setup" ? 0 : 72;   // setup has no rail yet
-  const w = s.phone ? s.width - 24 : Math.min(1120, s.width - rail - 64);
+  const w = s.phone ? s.width - 24 : Math.min(1120, s.width - 64);   // no rail since 2026-12-18: the tabs are in the top bar
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner app · ${s.name}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${css}"><style>body{margin:0}${s.phone ? `.mcp-dialog[open]{width:${s.width - 24}px!important;left:12px!important;right:auto!important}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
+<link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${css.replace("hubricon.css", "owner.css")}"><style>body{margin:0}${s.phone ? `.mcp-dialog[open]{width:${s.width - 24}px!important;left:12px!important;right:auto!important}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
 ${connected(ownerPage(view, { room: s.room ?? "home", width: w, height: Math.round(w * (s.phone ? 1.9 : 0.69)), phone: s.phone, plan: s.plan ? PLAN_STILL : undefined, alerts: s.plan ? "off" : null }), s.connect)}
 </body></html>`;
 }
@@ -243,12 +243,12 @@ async function stills(views, exe, shots, { dir, out }) {
  */
 async function motion(views, exe) {
   const view = views.live;
-  const W = 1440, H = 1100, w = Math.min(1120, W - 72 - 64);
+  const W = 1440, H = 1100, w = Math.min(1120, W - 64);
   const TYPES = { ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
   const css = "/assets/hubricon.css";
   const htmlOf = (v, module) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner app · motion</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${css}"><style>body{margin:0;width:${W}px}</style>
+<link rel="stylesheet" href="${css}"><link rel="stylesheet" href="/assets/owner.css"><style>body{margin:0;width:${W}px}</style>
 <script>
 // ?clock=hand: the glide's frames come when the capture turns the clock, not when the screen refreshes
 window.__paint = window.requestAnimationFrame.bind(window);

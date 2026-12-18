@@ -141,7 +141,8 @@ states and checks the seals of the Record `mcp_record` returns.
 
 Decided by Hagen, 2026-12-13: "Works without AI; the owner's AI amplifies." Fewer than one US firm in five used AI as of
 May 2026 [sourced: Census, as Hagen cited it], wholesale lower. So the owner's lists and the morning's finds work with no
-AI at all; connecting their own AI stays the creative-freedom layer. Three tabs stay: Today, Yours, Settings. The design
+AI at all; connecting their own AI stays the creative-freedom layer. Three tabs stay (since 2026-12-18 Today, Yours and
+the Record, with Settings in the company menu: "What the signed-in screen shows" below). The design
 agent's four proposals, built (branch `fde/ready-day-one`):
 
 | Piece | What it does | Where |
@@ -213,14 +214,30 @@ Decided by Hagen, 2026-12-18 ("Sign-in now, connections next"): each company get
 | Google and Microsoft beside the emailed link on /app. Each button shows only once Supabase's `/auth/v1/settings` reports it on; the session comes back in the address's fragment as the emailed link's does, and the provider's own token is never kept. Supabase links the sign-in to the user already made for that email address, so an owner's seat opens with any of the three; an address with no seat gets a 403 and the session is forgotten. A refusal in the address is matched, never shown: the owner reads one of three lines of ours | Built; Hagen switches each provider on (HAGEN.md) | `lib/sign_in.js`, `assets/owner-app.js`, `app.html` |
 | The company workspace made from the email domain; people and roles (owner, manager, sales, office, warehouse); Today cut by role; the Record naming who said yes | Next; one migration | |
 | Read-only connections, accounting first, never the bank; the site's promise and the terms change the day the first ships | After | |
-| The shape: the H mark in five states (quiet, reading, waiting on you, acting, measured) in the top bar and on pushes | Planned | `lib/owner_page.js` |
+| The shape: the H mark in five states (quiet, reading, waiting on you, acting, measured) in the top bar and on pushes | Four states built in the top bar (below); measured and the pushes next | `lib/hubris_state.js`, `lib/owner_page.js` topBar |
+
+## What the signed-in screen shows (2026-12-18)
+
+Hagen, 2026-12-18: "skip auth and move onto building what they see on the other side." Built from the Today drawing in
+the plan ("Hubris: what the system looks like"), on the same three-tab limit (2026-12-12: "3 max").
+
+| Piece | What it does | Where |
+|---|---|---|
+| The top bar | No rail. On the left Hubris's mark in its ring, the count of moves waiting for a yes on the ring, the company's own Hubris by name ("Henderson Supply · Hubris") and its state in words; the three tabs in the middle (along the bottom on a phone); the person's name and initial on the right | `lib/owner_page.js` topBar, `assets/owner.css` |
+| Hubris's state | Reading (a file is read: the ring draws round), waiting (moves wait for a yes, the account Today shows first named; or a file must be sent again), acting (moves go ahead inside the house rules unless stopped), quiet. Said in words beside the mark, so nothing is told by colour, and still for anyone who asked for less motion. Measured (a move graded) waits for the moment a grade lands to be kept | `lib/hubris_state.js` |
+| Three tabs: Today, Yours, Record | The Record leaves the foot of Today for its own tab: its line, its two doors (download, check it yourself), then every call listed open, each opening its certificate. It earns the tab because it is what the business can trust | `lib/owner.js` ROOMS, `lib/owner_page.js` recordRoom |
+| The company menu | Behind the person's initial: Settings (their AI, files, rules and plan), then Sign out, which forgets the session and any sitting on this device and tells Supabase. People and connections join it as they are built; nothing in it leads nowhere | `lib/owner.js` MENU, `lib/owner_page.js` companyMenu, `assets/owner-app.js` |
+
+Next on this screen: the chosen move's evidence opened beside the list on a wide screen (the rule that fired, the note,
+who can say yes, the invoice lines it rests on), then the site's product screen redrawn from it.
 
 ## For Hagen to decide
 
 - Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,
   Activity, Scorecard, Bookings and Settings, and "Connect your LLM" is "Ask from ChatGPT or Claude" (SPEC section 0.8).
   Replaced 2026-12-12 ("clutter-free ... 3 max"): three rooms, Today, Yours and Settings, and no Ask bar in the app; the
-  owner's own AI is the only place to ask (SPEC section 10, "three tabs").
+  owner's own AI is the only place to ask (SPEC section 10, "three tabs"). Since 2026-12-18 the three tabs are Today,
+  Yours and the Record, with Settings behind the person's initial ("What the signed-in screen shows").
 - Whether the owner's AI may put proposals in the owner's "Needs your yes" line. The red team advises against: a yes
   there sends a note in the owner's name, so a misled AI or a leaked key would be one tap from a buyer. Its cheapest
   test: ask owners on the next ten Meets whether they use ChatGPT or Claude for the business; if fewer than two say
