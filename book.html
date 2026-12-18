@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/book.css">
 <link rel="stylesheet" href="/assets/enterprise.css">
 </head>
-<body class="site night x-page bk-page" data-bk="apply">
+<body class="site night x-page bk-page bk-drawer-page" data-bk="apply">
 
 <!-- build:nav-funnel -->
 <div class="topbar"><span class="topbar-t">You don&#39;t pay for month two unless we&#39;ve brought you $1,000 in sales or savings.</span></div>
@@ -54,166 +54,65 @@
 </header>
 <!-- /build:nav-funnel -->
 
-<main class="bk">
-  <div class="wrap">
-    <!-- which of the three steps this is: apply, pick a time, confirmed -->
-    <div class="bk-progress">
-      <p class="bk-step-k mono" id="bk-step-k"><b id="bk-step-n">Step 1 of 3</b> <span id="bk-step-t">Apply</span></p>
-      <div class="bk-bar" id="bk-bar" role="progressbar" aria-labelledby="bk-step-k" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><span></span></div>
+<main class="bk bk-drawer">
+  <!-- the site behind the panel, dimmed: the home page's own footage and headline. Nothing here is read or pressed. -->
+  <div class="bk-behind" aria-hidden="true">
+    <img class="bk-behind-img" src="/assets/broll/aisle.jpg" alt="" width="1280" height="720">
+    <div class="bk-behind-t"><span class="bk-behind-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg><b>Hubricon</b></span><p>Software that learns your business. <span>Then builds around it.</span></p></div>
+  </div>
+
+  <!-- the panel: apply, then pick a time, on one page with no reload (assets/book.js) -->
+  <div class="bk-panel">
+    <div class="bk-panel-top"><a class="bk-close" href="/" data-close aria-label="Close and go back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></a></div>
+    <div class="bk-panel-head">
+      <p class="bk-crumb">Book a demo <span aria-hidden="true">/</span> <span id="bk-crumb-t">Application</span></p>
+      <a class="bk-aside-link" href="/how-it-works">How it works <span aria-hidden="true">↗</span></a>
     </div>
 
-    <!-- two cells, and only two: the step on the left, the summary on the right. The summary is the grid's own
-         second cell, so nothing shares its column while it is pinned. -->
-    <div class="bk-grid" id="bk-grid">
-      <div class="bk-main">
+    <!-- Step 1: apply. Who to follow up with is saved as soon as it is given; the server decides who qualifies. -->
+    <section id="bk-apply" aria-labelledby="bk-h1">
+      <h1 id="bk-h1">Interested in solving your problems with Hubricon?</h1>
+      <p class="bk-facts"><b>20 minutes with our team. Nothing charged.</b> <span data-fill="promise">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.</span></p>
+      <p class="bk-notice" id="bk-notice" role="status" hidden></p>
+      <form class="bk-form" id="bk-form" novalidate>
+          <label class="bk-row"><span class="bk-label">First name: <i class="bk-req" aria-hidden="true">*</i></span><input type="text" name="first" maxlength="60" autocomplete="given-name" required></label>
+          <label class="bk-row"><span class="bk-label">Work email: <i class="bk-req" aria-hidden="true">*</i></span><input type="email" name="email" maxlength="200" autocomplete="email" inputmode="email" required></label>
+          <label class="bk-row"><span class="bk-label">Mobile number: <i class="bk-opt-t">for reminders, optional</i></span><input type="tel" name="phone" maxlength="20" autocomplete="tel" inputmode="tel"></label>
+          <label class="bk-row"><span class="bk-label">Business name: <i class="bk-req" aria-hidden="true">*</i></span><input type="text" name="business" maxlength="120" autocomplete="organization" required></label>
+          <label class="bk-row"><span class="bk-label">Website: <i class="bk-opt-t">optional</i></span><input type="text" name="website" maxlength="200" autocomplete="url" inputmode="url"></label>
+          <input class="bk-hp" type="text" name="fax" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="bk-row"><span class="bk-label">What your business does: <i class="bk-req" aria-hidden="true">*</i></span><span class="bk-select"><select name="industry" required><option value="" selected disabled>Select one</option><option value="wholesale">Wholesale or distribution</option><option value="manufacturing">Manufacturing</option><option value="food">Food and beverage</option><option value="construction">Construction and trades</option><option value="retail">Retail or online store</option><option value="services">Professional services</option><option value="health">Healthcare</option><option value="logistics">Transport and logistics</option><option value="other">Something else</option></select></span></label>
+          <label class="bk-row"><span class="bk-label">Yearly revenue: <i class="bk-req" aria-hidden="true">*</i></span><span class="bk-select"><select name="revenue" required><option value="" selected disabled>A rough figure is fine</option><option value="under_250k">Under $250,000</option><option value="250k_1m">$250,000 to $1 million</option><option value="1m_5m">$1 million to $5 million</option><option value="5m_20m">$5 million to $20 million</option><option value="over_20m">More than $20 million</option></select></span></label>
+          <label class="bk-row"><span class="bk-label">People in the business: <i class="bk-req" aria-hidden="true">*</i></span><span class="bk-select"><select name="team" required><option value="" selected disabled>Select one</option><option value="solo">Just me</option><option value="2_10">2 to 10</option><option value="11_50">11 to 50</option><option value="51_200">51 to 200</option><option value="over_200">More than 200</option></select></span></label>
+          <label class="bk-row"><span class="bk-label">If this is a fit, when would you want to start? <i class="bk-req" aria-hidden="true">*</i></span><span class="bk-select"><select name="start" required><option value="" selected disabled>Select one</option><option value="now">Right away</option><option value="month">Within a month</option><option value="quarter">In one to three months</option><option value="looking">Just looking for now</option></select></span></label>
+          <label class="bk-row bk-row-box"><span class="bk-label">What are you doing by hand, or paying for software that doesn&#39;t fit, that you want gone? <i class="bk-req" aria-hidden="true">*</i></span><textarea name="pain" rows="4" maxlength="1000" required></textarea></label>
+          <label class="bk-row bk-row-box"><span class="bk-label">What software do you pay for today, and roughly how much a month? <i class="bk-opt-t">optional</i></span><textarea name="software" rows="3" maxlength="500"></textarea></label>
+          <!-- the reminders box: never ticked for them. A text is only ever sent to someone who ticked it. -->
+          <div class="bk-consent-box">
+            <label class="bk-consent"><input type="checkbox" name="consent" id="bk-consent"><span><span data-consent="email">Email me reminders about my call.</span><span data-consent="sms" hidden>Send me reminders about my call by email and text message. Message and data rates may apply. Reply STOP to a text to end them.</span></span></label>
+            <p class="bk-consent-note">Your choice. Your confirmation comes by email either way. <a href="/privacy">How we handle your details</a></p>
+          </div>
+          <p class="bk-error" id="bk-error" role="alert" aria-live="assertive"></p>
+          <button class="btn bk-submit" type="submit" id="bk-next"><span id="bk-next-t">Submit</span></button>
+          <noscript><p class="bk-hint">This page takes your application with JavaScript. Turn it on to apply, or write to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p></noscript>
+      </form>
+    </section>
 
-        <!-- Step 1: apply. One question a screen; who to follow up with comes first and is saved at once. -->
-        <section id="bk-apply" aria-labelledby="bk-h1">
-          <header class="bk-hero">
-            <h1 id="bk-h1">In 20 minutes, see the first thing we&#39;d build for <em class="key">your business</em>.</h1>
-            <p class="bk-lede">And what it is worth to you in time or money. Tell us what you still do by hand, and we map the first tool our AI engineer would build around it.</p>
-            <p class="bk-facts"><b>20 minutes. Nothing charged.</b> <span data-fill="promise">Your first $1,000 starts it. After that, you only pay in a month we&#39;ve brought you $1,000 in sales or savings.</span></p>
-                      <ol class="bk-gets" aria-label="On the call, you get">
-              <li><b aria-hidden="true">01</b><span>The first tool we would build for your business, mapped from your own answer.</span></li>
-              <li><b aria-hidden="true">02</b><span>What it is worth to you, in hours and in dollars, on your own figures.</span></li>
-              <li><b aria-hidden="true">03</b><span>A straight answer on whether Hubricon fits your business.</span></li>
-            </ol>
-          </header>
-
-          <p class="bk-notice" id="bk-notice" role="status" hidden></p>
-
-          <form class="bk-card day" id="bk-form" novalidate>
-            <div class="bk-card-head">
-              <h2 class="bk-fit">See if your business qualifies.</h2>
-              <p class="bk-q-n mono" id="bk-q-n">Question 1 of 7</p>
-            </div>
-
-            <fieldset class="bk-screen" data-screen="contact">
-              <legend class="bk-q">First, who should we talk to?</legend>
-              <div class="bk-fields">
-                <label class="bk-field"><span>First name</span><input type="text" name="first" maxlength="60" autocomplete="given-name" required></label>
-                <label class="bk-field"><span>Work email</span><input type="email" name="email" maxlength="200" autocomplete="email" inputmode="email" required></label>
-                <label class="bk-field"><span>Mobile number <i>for reminders, optional</i></span><input type="tel" name="phone" maxlength="20" autocomplete="tel" inputmode="tel"></label>
-                <label class="bk-field"><span>Business name</span><input type="text" name="business" maxlength="120" autocomplete="organization" required></label>
-                <label class="bk-field bk-field-wide"><span>Website <i>optional</i></span><input type="text" name="website" maxlength="200" autocomplete="url" inputmode="url"></label>
-                <input class="bk-hp" type="text" name="fax" tabindex="-1" autocomplete="off" aria-hidden="true">
-              </div>
-            </fieldset>
-
-            <fieldset class="bk-screen" data-screen="industry" hidden>
-              <legend class="bk-q">What does your business do?</legend>
-              <div class="bk-opts">
-                <label class="bk-opt"><input type="radio" name="industry" value="wholesale"><span>Wholesale or distribution</span></label>
-                <label class="bk-opt"><input type="radio" name="industry" value="manufacturing"><span>Manufacturing</span></label>
-                <label class="bk-opt"><input type="radio" name="industry" value="food"><span>Food and beverage</span></label>
-                <label class="bk-opt"><input type="radio" name="industry" value="construction"><span>Construction and trades</span></label>
-                <label class="bk-opt"><input type="radio" name="industry" value="retail"><span>Retail or online store</span></label>
-                <label class="bk-opt"><input type="radio" name="industry" value="services"><span>Professional services</span></label>
-                <label class="bk-opt"><input type="radio" name="industry" value="health"><span>Healthcare</span></label>
-                <label class="bk-opt"><input type="radio" name="industry" value="logistics"><span>Transport and logistics</span></label>
-                <label class="bk-opt"><input type="radio" name="industry" value="other"><span>Something else</span></label>
-              </div>
-            </fieldset>
-
-            <fieldset class="bk-screen" data-screen="revenue" hidden>
-              <legend class="bk-q">About how much does your business bring in a year?</legend>
-              <p class="bk-hint">Your yearly revenue. A rough figure is fine.</p>
-              <div class="bk-opts bk-opts-1">
-                <label class="bk-opt"><input type="radio" name="revenue" value="under_250k"><span>Under $250,000</span></label>
-                <label class="bk-opt"><input type="radio" name="revenue" value="250k_1m"><span>$250,000 to $1 million</span></label>
-                <label class="bk-opt"><input type="radio" name="revenue" value="1m_5m"><span>$1 million to $5 million</span></label>
-                <label class="bk-opt"><input type="radio" name="revenue" value="5m_20m"><span>$5 million to $20 million</span></label>
-                <label class="bk-opt"><input type="radio" name="revenue" value="over_20m"><span>More than $20 million</span></label>
-              </div>
-            </fieldset>
-
-            <fieldset class="bk-screen" data-screen="team" hidden>
-              <legend class="bk-q">How many people work in the business?</legend>
-              <div class="bk-opts bk-opts-1">
-                <label class="bk-opt"><input type="radio" name="team" value="solo"><span>Just me</span></label>
-                <label class="bk-opt"><input type="radio" name="team" value="2_10"><span>2 to 10</span></label>
-                <label class="bk-opt"><input type="radio" name="team" value="11_50"><span>11 to 50</span></label>
-                <label class="bk-opt"><input type="radio" name="team" value="51_200"><span>51 to 200</span></label>
-                <label class="bk-opt"><input type="radio" name="team" value="over_200"><span>More than 200</span></label>
-              </div>
-            </fieldset>
-
-            <fieldset class="bk-screen" data-screen="pain" hidden>
-              <legend class="bk-q">What are you doing by hand, or paying for software that doesn&#39;t fit, that you want gone?</legend>
-              <p class="bk-hint" id="bk-pain-hint">The call is built around this answer. A sentence or two is enough.</p>
-              <label class="bk-field"><span class="sr-only">Your answer</span><textarea name="pain" rows="5" maxlength="1000" aria-describedby="bk-pain-hint" required></textarea></label>
-            </fieldset>
-
-            <fieldset class="bk-screen" data-screen="software" hidden>
-              <legend class="bk-q">What software do you pay for today, and roughly how much a month?</legend>
-              <p class="bk-hint" id="bk-software-hint">A rough guess is fine. Leave it empty if you are not sure.</p>
-              <label class="bk-field"><span class="sr-only">Your answer</span><textarea name="software" rows="4" maxlength="500" aria-describedby="bk-software-hint"></textarea></label>
-            </fieldset>
-
-            <fieldset class="bk-screen" data-screen="start" hidden>
-              <legend class="bk-q">If this is a fit, when would you want to start?</legend>
-              <div class="bk-opts">
-                <label class="bk-opt"><input type="radio" name="start" value="now"><span>Right away</span></label>
-                <label class="bk-opt"><input type="radio" name="start" value="month"><span>Within a month</span></label>
-                <label class="bk-opt"><input type="radio" name="start" value="quarter"><span>In one to three months</span></label>
-                <label class="bk-opt"><input type="radio" name="start" value="looking"><span>Just looking for now</span></label>
-              </div>
-              <!-- the reminders box: never ticked for them. A text is only ever sent to someone who ticked it. -->
-              <div class="bk-consent-box">
-                <label class="bk-consent"><input type="checkbox" name="consent" id="bk-consent"><span><span data-consent="email">Email me reminders about my call.</span><span data-consent="sms" hidden>Send me reminders about my call by email and text message. Message and data rates may apply. Reply STOP to a text to end them.</span></span></label>
-                <p class="bk-consent-note">Your choice. Your confirmation comes by email either way. <a href="/privacy">How we handle your details</a></p>
-              </div>
-            </fieldset>
-
-            <p class="bk-error" id="bk-error" role="alert" aria-live="assertive"></p>
-            <div class="bk-actions">
-              <button class="bk-back" type="button" id="bk-back" hidden>Back</button>
-              <button class="btn btn-lg" type="submit" id="bk-next"><span id="bk-next-t">Continue</span> <span class="arrow" aria-hidden="true">→</span></button>
-            </div>
-            <noscript><p class="bk-hint">This page takes your application with JavaScript. Turn it on to apply, or write to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p></noscript>
-          </form>
-        </section>
-
-        <!-- Step 2: pick a time, on this page. Filled only by a qualified application's answer from the server. -->
-        <section id="bk-book" aria-labelledby="bk-book-h" hidden>
-          <header class="bk-hero">
-            <h1 id="bk-book-h" tabindex="-1">Your business qualifies. <em class="key">Pick a time.</em></h1>
-            <p class="bk-lede" id="bk-map">We&#39;ll map what Hubricon builds first for <b id="bk-map-biz">your business</b><span id="bk-map-pain"></span></p>
-          </header>
-          <!-- a 60-second video of what happens on the call: drawn only when data/booking.json names one -->
-          <div class="bk-video" id="bk-video" hidden></div>
-          <form class="bk-card day" id="bk-times" novalidate>
-            <div class="bk-card-head">
-              <h2 class="bk-fit">A 20-minute video call with our team.</h2>
-              <p class="bk-q-n mono" id="bk-zone">Your time zone</p>
-            </div>
-            <div id="bk-days"></div>
-            <button class="bk-back bk-more-days" type="button" id="bk-more-days" hidden>Show more days</button>
-            <p class="bk-error" id="bk-book-error" role="alert" aria-live="assertive"></p>
-            <div class="bk-actions">
-              <button class="btn btn-lg" type="submit" id="bk-book-go"><span id="bk-book-t">Book my call</span> <span class="arrow" aria-hidden="true">→</span></button>
-            </div>
-            <p class="bk-fine">20 minutes. Nothing charged.</p>
-          </form>
-        </section>
-      </div>
-
-      <!-- what they entered and what comes next: beside the step on a wide screen, one line above it on a phone -->
-      <aside class="bk-side" id="bk-side" aria-label="Your application">
-        <p class="bk-line" id="bk-line">Seven short questions, then pick a time.</p>
-        <div class="bk-side-full">
-          <p class="bk-side-k mono">Your application</p>
-          <dl class="bk-sum" id="bk-sum"></dl>
-          <p class="bk-sum-empty" id="bk-sum-empty">Your answers show here as you go.</p>
-          <p class="bk-side-k mono">What comes next</p>
-          <ol class="bk-steps3" id="bk-steps3">
-            <li class="is-on"><b>Apply</b><span>Seven short questions.</span></li>
-            <li><b>Pick a time</b><span>A 20-minute video call with our team.</span></li>
-            <li><b>Confirmed</b><span>Your time, and what to have ready.</span></li>
-          </ol>
-        </div>
-      </aside>
-    </div>
+    <!-- Step 2: pick a time, on this page. Filled only by a qualified application's answer from the server. -->
+    <section id="bk-book" aria-labelledby="bk-book-h" hidden>
+      <h1 id="bk-book-h" tabindex="-1">Your business qualifies. <em class="key">Pick a time.</em></h1>
+      <p class="bk-lede" id="bk-map">We&#39;ll map what Hubricon builds first for <b id="bk-map-biz">your business</b><span id="bk-map-pain"></span></p>
+      <!-- a 60-second video of what happens on the call: drawn only when data/booking.json names one -->
+      <div class="bk-video" id="bk-video" hidden></div>
+      <form class="bk-form" id="bk-times" novalidate>
+        <p class="bk-label" id="bk-zone">Your time zone</p>
+        <div id="bk-days"></div>
+        <button class="bk-more" type="button" id="bk-more-days" hidden>Show more days</button>
+        <p class="bk-error" id="bk-book-error" role="alert" aria-live="assertive"></p>
+        <button class="btn bk-submit" type="submit" id="bk-book-go"><span id="bk-book-t">Book my call</span></button>
+        <p class="bk-fine">20 minutes, by video, with our team. Nothing charged.</p>
+      </form>
+    </section>
   </div>
 </main>
 

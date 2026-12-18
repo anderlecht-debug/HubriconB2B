@@ -97,7 +97,7 @@ W-2 employees managers down the road. Then have them build teams of contractors.
 - **Where.** Free postings first (Hagen spends nothing without his yes): Indeed's free job post, LinkedIn, Facebook
   sales groups, r/salesjobs, and college sales clubs in Texas. Every posting says "commission only, independent
   contractor" in its first line, with the real number: "$400 for each customer you bring."
-- **The application page,** `/join`, built like the booking funnel (one question a screen): name, where they are,
+- **The application page,** `/join`, one question a screen: name, where they are,
   sales experience, hours they expect to call, and a **60-second voice recording of them reading the opener**. The
   recording is the screen: tone and certainty are the job.
 - **The tryout.** Hagen, or later a lead caller, listens to the recordings, and the best get a 15-minute role-play over

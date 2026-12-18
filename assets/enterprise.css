@@ -72,7 +72,7 @@
 .site .sheet-n { margin-right: var(--s-4); font-family: var(--font-mono); font-size: var(--t-14); letter-spacing: 0.04em; color: var(--x-blue); vertical-align: 0.35em; }
 .site .nav-sheet { background: var(--x-ground); }
 .site .sheet-in { width: min(var(--wide), 100% - 2 * var(--gutter)); grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; padding-top: var(--s-8); }
-.site .sheet-big { font-weight: 500; font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem); letter-spacing: -0.035em; padding: 8px 0; border-bottom: 1px solid var(--x-hair); }
+.site .sheet-big { font-weight: 500; font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem); letter-spacing: -0.035em; padding: 8px 0; border-bottom: 1px solid var(--x-hair); color: var(--x-ink); }
 .site .sheet-big:hover { color: var(--x-blue); }
 .site .sheet-group:last-child { grid-column: 2; }
 @media (max-width: 760px) { .site .sheet-in { grid-template-columns: 1fr; } .site .sheet-group:last-child { grid-column: auto; } }
