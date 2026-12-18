@@ -204,6 +204,17 @@ A large file is slow: 800,000 lines took 16 to 29 seconds [measured, one Mac], b
 `lib/attack.js` walks every line once per account. A distributor's file (Henderson's 7,195 lines,
 40 accounts) takes about 30 ms.
 
+## Signing in through the company (2026-12-18)
+
+Decided by Hagen, 2026-12-18 ("Sign-in now, connections next"): each company gets its own Hubris, reached with the work account it already has. The plan, with the shape and the screens, is the Claude Doc "Hubris: what the system looks like".
+
+| Piece | State | Where |
+|---|---|---|
+| Google and Microsoft beside the emailed link on /app. Each button shows only once Supabase's `/auth/v1/settings` reports it on; the session comes back in the address's fragment as the emailed link's does, and the provider's own token is never kept. Supabase links the sign-in to the user already made for that email address, so an owner's seat opens with any of the three; an address with no seat gets a 403 and the session is forgotten. A refusal in the address is matched, never shown: the owner reads one of three lines of ours | Built; Hagen switches each provider on (HAGEN.md) | `lib/sign_in.js`, `assets/owner-app.js`, `app.html` |
+| The company workspace made from the email domain; people and roles (owner, manager, sales, office, warehouse); Today cut by role; the Record naming who said yes | Next; one migration | |
+| Read-only connections, accounting first, never the bank; the site's promise and the terms change the day the first ships | After | |
+| The shape: the H mark in five states (quiet, reading, waiting on you, acting, measured) in the top bar and on pushes | Planned | `lib/owner_page.js` |
+
 ## For Hagen to decide
 
 - Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,
