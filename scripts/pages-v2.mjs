@@ -50,10 +50,10 @@ const heldBack = () => { const k = Math.round(1 / HOLD_BACK.share); return `one 
 
 /* ------------------------------------------------------------------------- home ---- */
 export const HOME = {
-  // the hero: the outcome, its key word in blue; then the mechanism in one line
-  head: "Your business isn't a template. Stop paying for one.",
-  key: "template",
-  line: "Hubricon puts an AI engineer inside your business. It learns how you run, then builds the tools your software never had.",
+  // the hero: the outcome, its second sentence dimmed (og.png); then the mechanism in one line
+  head: "Software that learns your business. Then builds around it.",
+  key: "Then builds around it.",
+  line: "Hubricon deploys an AI engineer into your business. It models how you run from your own records, then builds what your software leaves out.",
   // the diagnosis: the reader's own words first
   diagHead: "You bought the software. You still do the work by hand.",
   diagKey: "by hand",
@@ -340,7 +340,7 @@ ${JSON.stringify({
 export const OFFER = {
   head: "One offer. An engineer for your business.",
   key: "your business",
-  line: "An AI engineer that learns how you run and builds the tools your software never had. You pay to start. After that, you pay only when it pays.",
+  line: "An AI engineer deployed into your business, building what your software leaves out. Priced on results.",
   monthsHead: "What you pay, month by month.",
   neverHead: "What it never does.",
   close: "See what we would build for you.",
