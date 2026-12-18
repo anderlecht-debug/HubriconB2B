@@ -42,111 +42,98 @@ function video(url) {
 }
 
 // ── /book ────────────────────────────────────────────────────────────────────────────────────────────────────────
+// One panel, one form (2026-12-18): every question on the page at once, as a contact form is. Who to follow up with is
+// saved as soon as it is given, so a visitor who stops halfway can still be called; the rest is sent with Submit.
 if (page === "apply") {
-  const form = $("#bk-form"), screens = [...form.querySelectorAll(".bk-screen")];
-  const names = { contact: ["first", "email", "phone", "business", "website"], industry: ["industry"], revenue: ["revenue"], team: ["team"], pain: ["pain"], software: ["software"], start: ["start"] };
-  const LAST = screens.length - 1;
-  const state = { id: null, i: 0, answers: {}, sms: false, stage: "apply", started: false, ...(kept(APPLY_KEY) ?? {}) };
+  const form = $("#bk-form");
+  const CONTACT = ["first", "email", "phone", "business", "website"];
+  const ALL = [...CONTACT, "industry", "revenue", "team", "start", "pain", "software"];
+  const MAY_BE_EMPTY = new Set(["phone", "website", "software"]);
+  const state = { id: null, answers: {}, sms: false, stage: "apply", started: false, ...(kept(APPLY_KEY) ?? {}) };
   // a booking being moved (its own link, /book?move=<token>): the token, and the time it holds now
-  let moving = null, current = null;
+  let moving = null, current = null, saving = null;
   const field = (name) => form.elements.namedItem(name);
-  const labelOf = (name) => form.querySelector(`input[name="${name}"]:checked`)?.closest("label")?.textContent.trim() ?? "";
-  const save = () => keep(APPLY_KEY, { id: state.id, i: state.i, answers: state.answers, sms: state.sms, stage: state.stage, started: state.started });
+  const val = (n) => String(field(n).value ?? "").trim();
+  const save = () => keep(APPLY_KEY, { id: state.id, answers: state.answers, sms: state.sms, stage: state.stage, started: state.started });
+  const crumb = (t) => { $("#bk-crumb-t").textContent = t; };
+  // what was given: an empty choice or an empty box is left out, so the server only reads what is there
+  const read = (names) => Object.fromEntries(names.map((n) => [n, val(n)]).filter(([n, v]) => v !== "" || MAY_BE_EMPTY.has(n)));
 
-  function progress(pct, n, t) {
-    $("#bk-bar").style.setProperty("--bk-at", `${pct}%`);
-    $("#bk-bar").setAttribute("aria-valuenow", String(Math.round(pct)));
-    $("#bk-step-n").textContent = n; $("#bk-step-t").textContent = t;
-  }
-  /** The summary: what they entered, beside the step on a wide screen and as one line above it on a phone. */
-  function summary(next) {
-    const a = state.answers, rows = [];
-    const row = (k, v) => { if (v) rows.push([k, v]); };
-    if (moving) { row("Business", a.business); row("Booked for", current ? `${dayShort(current)}, ${clock(current)}` : ""); row("New time", state.pickedSaid); }
-    else {
-      row("Name", a.first); row("Business", a.business); row("What you do", labelOf("industry")); row("Yearly revenue", labelOf("revenue"));
-      row("Team", labelOf("team")); row("Start", labelOf("start")); row("Time", state.pickedSaid);
-    }
-    const dl = $("#bk-sum");
-    dl.replaceChildren(...rows.map(([k, v]) => { const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d; }));
-    $("#bk-sum-empty").hidden = rows.length > 0;
-    $("#bk-line").textContent = a.business ? `${a.business} · ${next}` : "Seven short questions, then pick a time.";
-    [...$("#bk-steps3").children].forEach((li, n) => li.classList.toggle("is-on", n === (state.stage === "book" ? 1 : 0)));
-  }
-
-  function show(i, { focus = true } = {}) {
-    state.i = i;
-    screens.forEach((s, n) => { s.hidden = n !== i; });
-    $("#bk-q-n").textContent = `Question ${i + 1} of ${screens.length}`;
-    $("#bk-back").hidden = i === 0;
-    $("#bk-next-t").textContent = i === LAST ? "See if I qualify" : "Continue";
-    $("#bk-error").textContent = "";
-    progress(4 + (i / screens.length) * 29, "Step 1 of 3", "Apply");
-    summary("Next: pick a time");
-    if (focus) (screens[i].querySelector("input:checked") ?? screens[i].querySelector("input:not(.bk-hp), textarea"))?.focus();
-    save();
-  }
-
-  /** What this screen still needs, in plain words, and the control to go to. */
-  function check(i) {
-    const key = screens[i].dataset.screen, v = (n) => String(field(n).value ?? "").trim();
-    const no = (say, el) => ({ say, el });
-    if (key === "contact") {
-      if (!v("first")) return no("What's your first name?", field("first"));
-      if (!v("email") || !field("email").checkValidity()) return no("That email doesn't look right.", field("email"));
-      const digits = v("phone").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
-      if (digits && digits.length !== 10) return no("That number needs 10 digits. Leave it empty to skip it.", field("phone"));
-      if (!v("business")) return no("What's your business called?", field("business"));
-      if (v("website") && !/^[^\s]+\.[^\s]{2,}$/.test(v("website"))) return no("That website doesn't look right. Leave it empty if you have none.", field("website"));
-    } else if (key === "pain") {
-      if (v("pain").length < 10) return no("Tell us in a sentence what you want gone.", field("pain"));
-    } else if (key !== "software" && !form.querySelector(`input[name="${key}"]:checked`)) {
-      return no("Pick one to continue.", form.querySelector(`input[name="${key}"]`));
+  /** The first thing on the form still missing or wrong, in plain words, and the control to go to. */
+  function check(names = ALL) {
+    const no = (say, n) => ({ say, el: field(n) });
+    for (const n of names) {
+      const v = val(n);
+      if (n === "first" && !v) return no("What's your first name?", n);
+      if (n === "email" && (!v || !field("email").checkValidity())) return no("That email doesn't look right.", n);
+      if (n === "phone") { const d = v.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""); if (d && d.length !== 10) return no("That number needs 10 digits. Leave it empty to skip it.", n); }
+      if (n === "business" && !v) return no("What's your business called?", n);
+      if (n === "website" && v && !/^[^\s]+\.[^\s]{2,}$/.test(v)) return no("That website doesn't look right. Leave it empty if you have none.", n);
+      if (n === "industry" && !v) return no("Pick what your business does.", n);
+      if (n === "revenue" && !v) return no("Pick your yearly revenue.", n);
+      if (n === "team" && !v) return no("Pick how many people work in the business.", n);
+      if (n === "start" && !v) return no("Pick when you would want to start.", n);
+      if (n === "pain" && v.length < 10) return no("Tell us in a sentence what you want gone.", n);
     }
     return null;
   }
+  /** What is wrong, said under the field it is about (and read out once); with no field, above the button. */
   function wrong(say, el) {
-    $("#bk-error").textContent = say;
     for (const x of form.querySelectorAll("[aria-invalid]")) { x.removeAttribute("aria-invalid"); x.removeAttribute("aria-describedby"); }
-    if (el && el.type !== "radio") { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", "bk-error"); }
-    el?.focus();
+    for (const x of form.querySelectorAll(".bk-row-err")) x.remove();
+    const row = say && el instanceof Element ? el.closest(".bk-row, .bk-consent-box") : null;
+    $("#bk-error").textContent = say;
+    $("#bk-error").classList.toggle("sr-only", Boolean(row));
+    if (row) { const note = document.createElement("span"); note.className = "bk-row-err"; note.id = "bk-row-err"; note.textContent = say; row.append(note); }
+    if (el instanceof Element && say) { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", row ? "bk-row-err" : "bk-error"); el.focus({ preventScroll: true }); el.scrollIntoView?.({ block: "center" }); }
   }
-  // a screen's answers: a picked option's id, or what was typed
-  const read = (i) => Object.fromEntries(names[screens[i].dataset.screen].map((n) => [n, String(field(n).value ?? "").trim()]));
-  const busy = (on, words) => { $("#bk-next").disabled = on; if (words) $("#bk-next-t").textContent = words; };
+  const busy = (on, words) => { $("#bk-next").disabled = on; $("#bk-next-t").textContent = words; };
+  function consentWords() {
+    for (const el of form.querySelectorAll("[data-consent]")) el.hidden = el.dataset.consent !== (state.sms ? "sms" : "email");
+  }
 
-  form.addEventListener("input", () => { if ($("#bk-error").textContent) wrong("", null); });
-  $("#bk-back").addEventListener("click", () => show(Math.max(0, state.i - 1)));
+  /** Who to follow up with: saved once, as soon as a name, an email and a business are there. */
+  function saveContact() {
+    if (state.id || saving || check(CONTACT)) return saving;
+    saving = post({ apply: { ...read(CONTACT), tz: ZONE, src: sourceCode() || undefined, fax: field("fax").value || undefined } }).then((r) => {
+      if (r.status === 200 && r.data.application?.id) {
+        state.id = r.data.application.id; state.sms = r.data.sms === true;
+        if (!state.started) { state.started = true; track("application_started", { src: sourceCode() || "direct" }); }
+        consentWords(); save();
+      }
+      saving = null;
+      return r;
+    });
+    return saving;
+  }
+
+  form.addEventListener("input", () => {
+    if ($("#bk-error").textContent) wrong("", null);
+    Object.assign(state.answers, read(ALL)); save();
+  });
+  form.addEventListener("change", (e) => { if (CONTACT.includes(e.target.name)) saveContact(); });
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const i = state.i, bad = check(i);
+    const bad = check();
     if (bad) return wrong(bad.say, bad.el);
-    const now = read(i);
-    Object.assign(state.answers, now);
-    if (i === 0) {
-      // who to follow up with: saved before anything else is asked
-      busy(true);
-      const r = await post({ apply: { ...(state.id ? { id: state.id } : {}), ...now, tz: ZONE, src: sourceCode() || undefined, fax: field("fax").value || undefined } });
-      busy(false);
-      if (r.status === 404) { state.id = null; return wrong("We lost your place. Press Continue again.", null); }
-      if (r.status !== 200) return wrong(r.data.say ?? FAILED, r.data.field ? field(r.data.field) : null);
-      state.id = r.data.application.id; state.sms = r.data.sms === true;
-      if (!state.started) { state.started = true; track("application_started", { src: sourceCode() || "direct" }); }
-      consentWords();
-      return show(1);
-    }
-    if (i < LAST) {
-      // each answer is saved as it is given; the last screen sends them all again, so a save that fails loses nothing
-      post({ apply: { id: state.id, ...now } });
-      return show(i + 1);
-    }
     busy(true, "Checking");
+    const smsShown = !form.querySelector('[data-consent="sms"]').hidden;
+    if (saving) await saving;
+    if (!state.id) {
+      const r = await saveContact();
+      if (!state.id) { busy(false, "Submit"); return wrong(r?.data?.say ?? FAILED, r?.data?.field ? field(r.data.field) : null); }
+    }
+    // the reminders box says what it will send: if texts turned out to be on, they read the new words before they tick it
+    if (state.sms !== smsShown && field("consent").checked) {
+      consentWords(); field("consent").checked = false; busy(false, "Submit");
+      return wrong("The reminders now include text messages. Tick the box again if you want them.", field("consent"));
+    }
+    Object.assign(state.answers, read(ALL));
     const r = await post({ apply: { id: state.id, ...state.answers, tz: ZONE, consent: field("consent").checked, done: true } });
-    busy(false, "See if I qualify");
+    busy(false, "Submit");
     if (r.status !== 200) {
-      if (r.data.restart) { state.id = null; save(); show(0); return wrong("We lost your place. Check your details and continue.", null); }
-      const at = r.data.field ? screens.findIndex((s) => names[s.dataset.screen].includes(r.data.field)) : -1;
-      if (at >= 0 && at !== i) show(at);
+      if (r.data.restart) { state.id = null; save(); return wrong("We lost your place. Press Submit again.", null); }
       return wrong(r.data.say ?? FAILED, r.data.field && field(r.data.field) instanceof Element ? field(r.data.field) : null);
     }
     track("application_submitted", { revenue: state.answers.revenue, team: state.answers.team, industry: state.answers.industry });
@@ -159,9 +146,6 @@ if (page === "apply") {
     track("application_qualified", { revenue: state.answers.revenue });
     openBook(r.data);
   });
-  function consentWords() {
-    for (const el of form.querySelectorAll("[data-consent]")) el.hidden = el.dataset.consent !== (state.sms ? "sms" : "email");
-  }
 
   // ── step 2: the times, on the same page ──
   let times = [], days = { shown: 3, max: 5 }, more = false, picked = null;
@@ -189,7 +173,6 @@ if (page === "apply") {
   function said() {
     state.pickedSaid = picked ? `${dayShort(picked)}, ${clock(picked)}` : "";
     $("#bk-book-t").textContent = picked ? `${moving ? "Move my call to" : "Book"} ${dayShort(picked)}, ${clock(picked)}` : moving ? "Move my call" : "Book my call";
-    summary(moving ? "Pick a new time" : "Next: your confirmation");
   }
   function openBook(d, { focus = true } = {}) {
     state.stage = "book"; save();
@@ -199,7 +182,7 @@ if (page === "apply") {
     $("#bk-map-pain").textContent = d.pain ? `: “${d.pain}”` : ".";
     $("#bk-zone").textContent = `Your time zone: ${zoneName}`;
     video(d.video);
-    progress(50, "Step 2 of 3", "Pick a time");
+    crumb(moving ? "Move your call" : "Pick a time");
     drawDays();
     if (focus) { scrollTo({ top: 0 }); $("#bk-book-h").focus({ preventScroll: true }); }
   }
@@ -224,32 +207,30 @@ if (page === "apply") {
     if (r.data.times) { times = r.data.times; picked = null; drawDays(); }
   });
 
-  // ── how the page opens: a booking being moved, an application picked up where it was left, or the first screen ──
-  for (const [n, val] of Object.entries(state.answers)) {
-    const el = field(n);
-    if (el instanceof RadioNodeList) { const r = form.querySelector(`input[name="${n}"][value="${CSS.escape(val)}"]`); if (r) r.checked = true; } else if (el) el.value = val;
-  }
+  // ── how the page opens: a booking being moved, an application picked up where it was left, or the empty form ──
+  for (const [n, v] of Object.entries(state.answers)) { const el = field(n); if (el && !(el instanceof RadioNodeList)) el.value = v; }
   consentWords();
   const moveToken = new URLSearchParams(location.search).get("move");
   track("book_view", { src: sourceCode() || "direct", mode: moveToken ? "move" : "apply" });
   if (moveToken) {
-    show(0, { focus: false });
     post({ times: { token: moveToken } }).then((r) => {
       if (r.status !== 200) { $("#bk-notice").textContent = r.data.say ?? "That link no longer works. You can book a new call below."; $("#bk-notice").hidden = false; return; }
       moving = moveToken; current = r.data.current.at; state.answers = { business: r.data.business };
-      $("#bk-side").setAttribute("aria-label", "Your booking"); $("#bk-side .bk-side-k").textContent = "Your booking";
       openBook(r.data);
       $("#bk-book-h").innerHTML = 'Pick a <em class="key">new time</em> for your call.';
-      $("#bk-map").textContent = `Your call is set for ${dayLong(r.data.current.at)} at ${clock(r.data.current.at)}. Pick a new time below, and that one opens again.`;
+      $("#bk-map").textContent = `Your call is set for ${dayLong(current)} at ${clock(current)}. Pick a new time below, and that one opens again.`;
     });
   } else if (state.stage === "book" && state.id) {
-    show(Math.min(state.i, LAST), { focus: false });
     post({ times: { application: state.id } }).then((r) => {
       if (r.status === 200) return openBook(r.data, { focus: false });
       state.stage = "apply"; save();
       if (r.data.go && r.data.go !== "/book") location.assign(r.data.go);
     });
-  } else show(Math.min(state.i, LAST), { focus: false });
+  }
+  // the close button goes back to the page they came from on this site, or home
+  $("[data-close]")?.addEventListener("click", (e) => {
+    try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch { /* home */ }
+  });
 }
 
 // ── /book/confirmed ──────────────────────────────────────────────────────────────────────────────────────────────

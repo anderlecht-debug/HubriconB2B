@@ -2,49 +2,18 @@
    The booking funnel: /book (apply, then pick a time), /book/confirmed and
    /book/not-a-fit (the overhaul of 2026-12-15). Layout only: every colour,
    size, weight and timing is a token of /assets/hubricon.css, which the pages
-   read first. A light grey page, white cards, near-black text. Blue is on three
-   things only: the one button of a step, the progress bar, the key word of the
-   headline. A picked answer or time is drawn in ink.
+   read first.
 
    One rule this file is held to (lib/book.test.mjs): nothing here is positioned
-   over anything else. The page before this one pinned a card (position: sticky)
+   over anything else. A page before this one pinned a card (position: sticky)
    that had a list after it in the same column; once the card stuck, the list
    kept scrolling and was drawn on top of it. Here the only pinned thing is the
-   summary, which is a cell of the grid on its own with nothing after it, and no
-   rule in this file uses position: absolute, fixed or relative.
+   dimmed page behind the booking panel (v8), a whole grid cell with nothing
+   after it, and no rule in this file uses position: absolute, fixed or relative.
    ============================================================================ */
 .bk-page [hidden] { display: none !important; }
 .bk { padding-block: var(--s-6) var(--s-9); }
-.bk-narrow { max-width: 760px; }
 
-/* which step this is, and how far along */
-.bk-progress { display: grid; gap: var(--s-2); margin-bottom: var(--s-6); }
-.bk-step-k { color: var(--ink-3); }
-.bk-step-k b { font-weight: 500; color: var(--ink); margin-right: var(--s-2); }
-.bk-bar { height: 6px; border-radius: 999px; background: var(--rule-2); overflow: hidden; }
-.bk-bar > span { display: block; width: var(--bk-at, 4%); height: 100%; border-radius: inherit; background: var(--btn); transition: width 0.4s var(--ease-out); }
-.bk-bar.is-full > span { width: 100%; }
-
-/* the two cells: the step, and the summary beside it */
-.bk-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-items: start; }
-.bk-main { min-width: 0; }
-.bk-side { order: -1; min-width: 0; }
-.bk-side-full { display: none; }
-.bk-line { padding: var(--s-2) var(--s-4); background: var(--paper-2); border-radius: var(--radius); font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (min-width: 1000px) {
-  .bk-grid { grid-template-columns: minmax(0, 1fr) 300px; column-gap: var(--s-7); }
-  .bk-side { order: 0; }
-  .bk-side-full { display: grid; gap: var(--s-4); padding: var(--s-5); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow-card); }
-  .bk-line { display: none; }
-}
-
-/* pinned beside the step: the whole cell, alone in its column, and only on a screen tall enough to show all of it */
-@media (min-width: 1000px) and (min-height: 800px) {
-  .bk-side { position: sticky; top: calc(var(--nav-h) + var(--s-5)); }
-}
-
-/* the headline of a step */
-.bk-hero .bk-step-k { margin-bottom: var(--s-3); }
 .bk-hero h1:focus { outline: none; }     /* focused by the script so a screen reader starts at the new step */
 .bk-hero h1 { max-width: 19ch; font-size: clamp(2rem, 1.25rem + 2.6vw, 3.25rem); letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
 .bk-lede { margin-top: var(--s-4); max-width: 58ch; font-size: var(--t-18); line-height: 1.5; color: var(--ink-2); }
@@ -56,31 +25,13 @@
 
 /* a white card: the application, the calendar, the checklist */
 .bk-card { margin-top: var(--s-6); padding: var(--s-6); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow-card); }
-.bk-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-5); padding-bottom: var(--s-4); border-bottom: 1px solid var(--rule); }
-.bk-fit { font: var(--head-weight) var(--t-20) / 1.25 var(--font); letter-spacing: -0.02em; color: var(--ink); }
-.bk-q-n { color: var(--ink-3); }
 
-/* one question a screen */
-.bk-screen { min-width: 0; border: 0; }
-.bk-q { display: block; max-width: 30ch; padding: 0; font: var(--head-weight) var(--t-24) / 1.2 var(--font); letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
-.bk-screen > .bk-q + * { margin-top: var(--s-4); }
+.bk-fit { font: var(--head-weight) var(--t-20) / 1.25 var(--font); letter-spacing: -0.02em; color: var(--ink); }
+
 .bk-hint { max-width: 58ch; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
 .bk-hint + * { margin-top: var(--s-4); }
-.bk-field-wide { grid-column: 1 / -1; }
-.bk-field textarea { width: 100%; min-height: 132px; padding: var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); font: inherit; font-size: var(--t-16); line-height: 1.5; color: var(--ink); resize: vertical; }
-.bk-field textarea:hover { border-color: var(--ink-3); }
-.bk-field input:focus-visible, .bk-field textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-color: var(--ink); }
-.bk-field [aria-invalid="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 
-/* the answers to pick from: whole rows to tap, the picked one in ink */
-.bk-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
-.bk-opts-1 { grid-template-columns: minmax(0, 1fr); max-width: 420px; }
-.bk-opt { display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: var(--s-3) var(--s-4); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); font-size: var(--t-16); line-height: 1.3; color: var(--ink); cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
-.bk-opt input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); cursor: pointer; }
-.bk-opt input:focus-visible { outline: none; }
-.bk-opt:hover { border-color: var(--ink-3); }
-.bk-opt:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--paper); font-weight: var(--strong); }
-.bk-opt:has(input:focus-visible), .bk-slot:has(input:focus-visible), .bk-consent:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
+.bk-slot:has(input:focus-visible), .bk-consent:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 /* the reminders box */
 .bk-consent-box { margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--rule); }
@@ -96,25 +47,9 @@
 .bk-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-5); }
 .bk-actions .btn { margin-left: auto; }
 .bk-actions-start .btn { margin-left: 0; }
-.bk-back, .bk-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-2); margin-left: calc(-1 * var(--s-2)); border: 0; background: none; font: inherit; font-size: var(--t-16); color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.bk-back:hover, .bk-link:hover { color: var(--ink); }
+.bk-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-2); margin-left: calc(-1 * var(--s-2)); border: 0; background: none; font: inherit; font-size: var(--t-16); color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bk-link:hover { color: var(--ink); }
 .bk-fine { margin-top: var(--s-3); font-size: var(--t-14); color: var(--ink-3); text-align: right; }
-
-/* the summary: what they entered, what comes next. No button. */
-.bk-side-k { color: var(--ink-3); }
-.bk-sum { display: grid; gap: var(--s-3); }
-.bk-sum:empty { display: none; }
-.bk-sum dt { font-size: var(--t-12); line-height: 1.4; color: var(--ink-3); }
-.bk-sum dd { font-size: var(--t-16); font-weight: var(--strong); line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
-.bk-sum-empty { font-size: var(--t-14); line-height: 1.5; color: var(--ink-3); }
-.bk-side-full > .bk-side-k:not(:first-child) { padding-top: var(--s-4); border-top: 1px solid var(--rule); }
-.bk-steps3 { list-style: none; display: grid; gap: var(--s-3); counter-reset: bk-step; }
-.bk-steps3 li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--s-3); counter-increment: bk-step; }
-.bk-steps3 li::before { content: counter(bk-step); grid-row: 1 / span 2; display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--rule-2); border-radius: 50%; font-size: var(--t-14); font-weight: var(--strong); color: var(--ink-3); }
-.bk-steps3 b { grid-column: 2; font-size: var(--t-16); line-height: 1.75; color: var(--ink-3); }
-.bk-steps3 span { grid-column: 2; font-size: var(--t-14); line-height: 1.4; color: var(--ink-3); }
-.bk-steps3 li.is-on::before { border-color: var(--ink); background: var(--ink); color: var(--paper-3); }
-.bk-steps3 li.is-on b { color: var(--ink); }
 
 /* step 2: the days, each with its open times; the picked time in ink */
 .bk-video { margin-top: var(--s-6); aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: var(--night); }
@@ -155,14 +90,14 @@
 
 @media (max-width: 640px) {
   .bk { padding-top: var(--s-5); }
-  .bk-progress { margin-bottom: var(--s-4); }
+  
   .bk-card { margin-top: var(--s-5); padding: var(--s-5) var(--s-4); }
-  .bk-q { font-size: var(--t-20); }
+  
   .bk-lede { font-size: var(--t-16); }
-  .bk-opts { grid-template-columns: minmax(0, 1fr); }
+  
   .bk-actions { flex-direction: column-reverse; align-items: stretch; gap: var(--s-2); }
   .bk-actions .btn { width: 100%; margin-left: 0; white-space: normal; text-align: center; line-height: 1.25; }
-  .bk-back { justify-content: center; margin-left: 0; }
+  
   .bk-fine { text-align: center; }
   .bk-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bk-cal-btns .bk-btn2 { flex: 1 1 100%; }
@@ -171,45 +106,132 @@
 /* v5 (2026-12-17): flat on the dark site. No floating card, no rounded box: the form and the summary sit on the page's
    own hairlines, like every other piece of the site. */
 .site .bk-card { margin-top: var(--s-7); padding: var(--s-6) 0 0; background: none; border: 0; border-top: 1px solid var(--ink-4); border-radius: 0; box-shadow: none; }
-.site .bk-side-full { padding: 0 0 0 var(--s-5); background: none; border: 0; border-left: 1px solid var(--rule); border-radius: 0; }
-.site .bk-bar, .site .bk-bar > span { border-radius: 0; }
-.site .bk-steps3 li::before, .site .bk-check li::before { border-radius: var(--radius); }
-.site .bk-video, .site .bk-line { border-radius: var(--radius); }
-.site .bk-field input, .site .bk-field select, .site .bk-field textarea { background: var(--paper-2); }
+
+.site .bk-check li::before { border-radius: var(--radius); }
+.site .bk-video { border-radius: var(--radius); }
 
 /* v6.2 (2026-12-17): the funnel on the dark main colour. The one thing a visitor is here to do, the form, is the light
    sheet on the navy: the highest contrast on the page, under a blue rule. Around it the page stays flat. */
 .site .bk-hero h1 { max-width: 15ch; font-size: clamp(2.375rem, 1.2rem + 3.9vw, 4.25rem); letter-spacing: -0.045em; line-height: 1; }
 .site .bk-lede { margin-top: var(--s-5); font-size: var(--t-20); }
 .site .bk-facts { margin-top: var(--s-5); padding: 2px 0 2px var(--s-5); border-left: 1px solid var(--ink); font-size: var(--t-18); color: var(--ink-2); }
-.bk-gets { list-style: none; margin-top: var(--s-6); max-width: 58ch; border-top: 1px solid var(--rule-2); }
-.bk-gets li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--s-2); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-18); line-height: 1.45; color: var(--ink); }
-.bk-gets b { padding-top: 5px; font: var(--regular) var(--t-12) / 1 var(--font-mono); letter-spacing: 0.14em; color: var(--blue); }
-.site .bk-card.day { margin-top: var(--s-7); padding: var(--s-6); background: var(--paper-3); border: 0; border-top: 4px solid var(--btn); border-radius: var(--radius); box-shadow: var(--sheet-shadow); }
-.site .bk-card.day .bk-field input, .site .bk-card.day .bk-field select, .site .bk-card.day .bk-field textarea { background: var(--paper-3); }
-@media (max-width: 640px) { .site .bk-card.day { padding: var(--s-5) var(--s-4); margin-inline: calc(-1 * var(--s-2)); } }
 
-/* v6.2: the form above the fold. From 1000px the first step is two columns, what the call gives on the left and the
-   form on the right, the way the funnels that convert set it; the summary of what was entered sits under them. */
-@media (min-width: 1100px) {
-  .site .bk-grid { grid-template-columns: minmax(0, 1fr); }
-  .site #bk-apply { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: var(--s-6) var(--s-8); align-items: start; }
-  .site #bk-apply[hidden] { display: none; }
-  .site #bk-apply .bk-notice { grid-column: 1 / -1; }
-  .site #bk-apply .bk-card.day { margin-top: 0; min-width: 0; }
-  .site .bk-side-full { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-4) var(--s-8); padding: var(--s-5) 0 0; border-left: 0; border-top: 1px solid var(--rule); }
-  .site .bk-steps3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
-}
+.site .bk-card.day { margin-top: var(--s-7); padding: var(--s-6); background: var(--paper-3); border: 0; border-top: 4px solid var(--btn); border-radius: var(--radius); box-shadow: var(--sheet-shadow); }
+
+@media (max-width: 640px) { .site .bk-card.day { padding: var(--s-5) var(--s-4); margin-inline: calc(-1 * var(--s-2)); } }
 
 /* v7, 2026-12-17: the funnel in the enterprise language of the home page (BRAND.md v7). Type at a medium weight,
    labels in mono capitals, fields drawn as one underline, not a box; every field fits its column. */
-.site .bk-hero h1, .site .bk-q, .site .bk-fit { font-weight: 500; }
+.site .bk-hero h1, .site .bk-fit { font-weight: 500; }
 .site .bk-hero h1 { letter-spacing: -0.04em; }
-.site .bk-field { min-width: 0; }
-.site .bk-field input, .site .bk-field select, .site .bk-field textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
-.site .bk-field > label, .site .bk-field > span:first-child { font-family: var(--font-mono); font-size: var(--t-12); font-weight: var(--regular); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
-.site .bk-card .bk-field input, .site .bk-card .bk-field select { padding: 0 0 0 2px; border: 0; border-bottom: 1px solid var(--rule-2); border-radius: 0; background: transparent; font-size: var(--t-18); }
-.site .bk-card .bk-field input:hover, .site .bk-card .bk-field select:hover { border-bottom-color: var(--ink-3); }
-.site .bk-card .bk-field input:focus, .site .bk-card .bk-field select:focus { box-shadow: none; border-bottom: 2px solid var(--btn); }
-.site .bk-card .bk-field textarea { border-radius: 0; background: transparent; }
-.site .bk-card .bk-field [aria-invalid="true"] { box-shadow: none; border-bottom: 2px solid var(--ink); }
+
+/* v8 (2026-12-18): the booking panel. The founder: "make the demo screen the same as [the reference]". The site sits
+   dimmed on the left; on the right a white panel holds one form: a crumb, a large question, every field drawn as one
+   underline with its label in mono capitals, the two long answers in a box, and one outlined Submit. The times that
+   follow are drawn in the same panel. On a phone the panel is the whole screen. */
+.bk-drawer-page > .topbar, .bk-drawer-page > .nav, .bk-drawer-page > .site-foot { display: none; }
+.site.bk-drawer-page { background: var(--night); }
+.site main.bk-drawer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; padding: 0; background: var(--night); }
+
+/* the page behind: the home page's footage and headline, dimmed; image and words share one grid cell */
+.bk-behind { position: sticky; top: 0; align-self: start; display: grid; height: 100vh; height: 100dvh; overflow: hidden; background: var(--night); }
+.bk-behind > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+.bk-behind-img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.3) saturate(0.4); animation: bk-dim 0.6s ease both; }
+.bk-behind-t { display: flex; flex-direction: column; justify-content: space-between; padding: 36px 56px 72px; color: var(--night-ink); opacity: 0.26; }
+.bk-behind-mark { display: inline-flex; align-items: center; gap: 10px; font: 600 22px / 1 var(--font); letter-spacing: -0.02em; color: var(--night-ink); }
+.bk-behind-mark b { font-weight: 600; color: inherit; }
+.bk-behind-mark svg { width: 24px; height: 24px; }
+.bk-behind-t p { max-width: 13ch; font: 500 clamp(40px, 4.4vw, 76px) / 1.02 var(--font); letter-spacing: -0.045em; }
+.bk-behind-t p span { color: var(--night-ink-3); }
+@keyframes bk-dim { from { opacity: 0.4; } to { opacity: 1; } }
+
+/* the panel */
+.bk-panel { min-width: 0; padding: 0 clamp(20px, 2.8vw, 40px) 80px; background: var(--x-ground); color: var(--x-ink); animation: bk-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes bk-in { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+.bk-panel-top { display: flex; align-items: center; height: 56px; margin-left: -12px; }
+.bk-close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--x-ink); }
+.bk-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.bk-close:hover { color: var(--x-ink3); }
+.bk-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: clamp(56px, 10vh, 112px); }
+.bk-crumb, .bk-aside-link, .bk-label, .bk-more { font: 400 var(--t-12) / 1.5 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase; }
+.bk-crumb { color: var(--x-ink3); }
+.bk-crumb > span[aria-hidden] { margin: 0 0.3em; }
+.bk-aside-link { padding-top: 6px; border-top: 1px solid var(--x-ink); color: var(--x-ink); text-decoration: none; white-space: nowrap; }
+.bk-aside-link:hover { color: var(--x-ink3); }
+
+.site .bk-drawer h1 { max-width: 17ch; margin: 0; font: 400 clamp(32px, 3.2vw, 46px) / 1.08 var(--font); letter-spacing: -0.02em; color: var(--x-ink); }
+.site .bk-drawer h1 em { font-style: normal; color: var(--x-ink3); }
+.site .bk-drawer h1:focus { outline: none; }
+.site .bk-drawer .bk-facts { max-width: 54ch; margin-top: 20px; padding: 0; border: 0; font-size: var(--t-14); line-height: 1.6; color: var(--x-ink2); }
+.site .bk-drawer .bk-facts b { font-weight: 500; color: var(--x-ink); }
+.site .bk-drawer .bk-lede { max-width: 54ch; margin-top: 20px; font-size: var(--t-16); line-height: 1.6; color: var(--x-ink2); }
+.site .bk-drawer .bk-notice { margin-top: 24px; padding: 12px 16px; border-left: 2px solid var(--x-ink); background: var(--x-ground2); font-size: var(--t-14); color: var(--x-ink); }
+
+/* the form: one underline a field, its label above it in mono capitals */
+.bk-drawer .bk-form { margin-top: clamp(48px, 8vh, 88px); }
+.bk-row { display: block; margin-bottom: 40px; }
+.bk-label { display: block; color: var(--x-ink2); }
+.bk-req { margin-left: 0.3em; font-style: normal; color: var(--x-blue); }
+.bk-opt-t { margin-left: 0.3em; font-style: normal; color: var(--x-ink3); }
+.bk-row input, .bk-row select, .bk-row textarea { display: block; box-sizing: border-box; width: 100%; max-width: 100%; margin: 0; padding: 10px 0 8px; border: 0; border-bottom: 1px solid var(--x-ink2); border-radius: 0; background: transparent; font: 400 var(--t-18) / 1.4 var(--font); color: var(--x-ink); box-shadow: none; appearance: none; -webkit-appearance: none; }
+.bk-row input:hover, .bk-row select:hover, .bk-row textarea:hover { border-color: var(--x-ink); }
+.bk-row input:focus, .bk-row select:focus, .bk-row textarea:focus { outline: none; border-color: var(--x-blue); box-shadow: 0 1px 0 var(--x-blue); }
+.bk-row [aria-invalid="true"] { border-color: var(--x-ink); box-shadow: 0 1px 0 var(--x-ink); }
+.bk-row-box textarea { min-height: 112px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--x-ink2); line-height: 1.5; resize: vertical; }
+.bk-row-box textarea:focus { box-shadow: 0 0 0 1px var(--x-blue); }
+.bk-select { display: grid; }
+.bk-select > select { grid-area: 1 / 1; padding-right: 32px; cursor: pointer; }
+.bk-select > select:invalid { color: var(--x-ink3); }
+.bk-select::after { content: ""; grid-area: 1 / 1; align-self: center; justify-self: end; width: 8px; height: 8px; margin-right: 6px; border-right: 1.5px solid var(--x-ink2); border-bottom: 1.5px solid var(--x-ink2); transform: translateY(-2px) rotate(45deg); pointer-events: none; }
+
+.site .bk-drawer .bk-consent-box { margin-top: 0; padding: 0; border: 0; }
+.site .bk-drawer .bk-consent { gap: 12px; min-height: 0; padding: 0; border: 0; border-radius: 0; font-size: var(--t-14); line-height: 1.5; color: var(--x-ink2); }
+.site .bk-drawer .bk-consent input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--x-ink); }
+.site .bk-drawer .bk-consent-note { margin: 6px 0 0 30px; font-size: var(--t-12); color: var(--x-ink3); }
+.site .bk-drawer .bk-consent-note a { color: var(--x-ink2); font-weight: 400; }
+.site .bk-drawer .bk-error:not(:empty) { margin-top: 28px; padding: 12px 16px; border-left: 2px solid var(--x-ink); border-radius: 0; background: var(--x-ground2); font-size: var(--t-14); font-weight: 500; color: var(--x-ink); }
+
+/* the one button of each step: outlined, filled in ink under the pointer */
+.site.bk-drawer-page .bk-drawer .bk-submit { display: inline-flex; align-items: center; justify-content: center; min-width: 250px; height: 60px; margin-top: 36px; padding: 0 32px; border: 1px solid var(--x-ink); border-radius: 0; background: var(--x-ground); box-shadow: none; font: 400 var(--t-18) / 1 var(--font); letter-spacing: 0; color: var(--x-ink); transition: background-color 0.2s ease, color 0.2s ease; }
+.site.bk-drawer-page .bk-drawer .bk-submit:hover { background: var(--x-ink); color: var(--x-ground); }
+.site.bk-drawer-page .bk-drawer .bk-submit:disabled { opacity: 0.5; cursor: progress; }
+
+/* step 2 in the panel: the days, square times, the picked one in ink */
+.bk-drawer #bk-zone { margin-bottom: 28px; }
+.site .bk-drawer .bk-day legend { font: 500 var(--t-16) / 1.3 var(--font); letter-spacing: -0.01em; color: var(--x-ink); }
+.site .bk-drawer .bk-slot { min-height: 48px; border: 1px solid var(--x-hair); border-radius: 0; background: var(--x-ground); font: 400 var(--t-14) / 1 var(--font); color: var(--x-ink); }
+.site .bk-drawer .bk-slot:hover { border-color: var(--x-ink); }
+.site .bk-drawer .bk-slot:has(input:checked) { border-color: var(--x-ink); background: var(--x-ink); color: var(--x-ground); }
+.bk-more { margin-top: 24px; padding: 0; border: 0; background: none; color: var(--x-ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.site .bk-drawer .bk-fine { margin-top: 16px; font-size: var(--t-12); color: var(--x-ink3); }
+.site .bk-drawer .bk-video { margin-top: 28px; }
+
+/* a field's own error, under the field it is about */
+.bk-row-err { display: block; margin-top: 10px; font-size: var(--t-14); font-weight: 500; line-height: 1.45; color: var(--x-ink); }
+
+/* /book/confirmed and /book/not-a-fit in the same panel: no cards, no shadows; a hairline over each part */
+.site .bk-drawer .bk-hero h1 { max-width: 17ch; font-size: clamp(32px, 3.2vw, 46px); line-height: 1.08; letter-spacing: -0.02em; }
+.site .bk-drawer .bk-when { margin-top: 24px; font: 500 var(--t-24) / 1.25 var(--font); letter-spacing: -0.02em; color: var(--x-ink); }
+.site .bk-drawer .bk-when small { color: var(--x-ink3); }
+.site .bk-drawer .bk-card, .site .bk-drawer .bk-card.day { margin-top: 56px; padding: 28px 0 0; border: 0; border-top: 1px solid var(--x-hair); border-radius: 0; background: none; box-shadow: none; }
+.site .bk-drawer .bk-fit { font: 400 var(--t-12) / 1.5 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--x-ink2); }
+.site .bk-drawer .bk-cal-btns { margin-top: 20px; }
+.site .bk-drawer .bk-btn2 { min-height: 52px; border: 1px solid var(--x-ink); border-radius: 0; background: var(--x-ground); font: 400 var(--t-16) / 1 var(--font); color: var(--x-ink); }
+.site .bk-drawer .bk-btn2:hover { background: var(--x-ink); color: var(--x-ground); }
+.site .bk-drawer .bk-link { font-size: var(--t-14); color: var(--x-ink2); }
+.site .bk-drawer .bk-check li { color: var(--x-ink2); }
+.site .bk-drawer .bk-check li::before { border-radius: 0; background: none; border: 1px solid var(--x-ink); font: 400 var(--t-12) / 1 var(--font-mono); color: var(--x-ink); }
+.site .bk-drawer .bk-doubts { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--x-hair); }
+.site .bk-drawer .bk-doubt { border-top-color: var(--x-hair); }
+.site .bk-drawer .bk-doubt h3 { font-weight: 500; }
+.site .bk-drawer .bk-actions-start .btn { min-height: 60px; border: 1px solid var(--x-ink); border-radius: 0; background: var(--x-ground); color: var(--x-ink); font-weight: 400; }
+.site .bk-drawer .bk-actions-start .btn:hover { background: var(--x-ink); color: var(--x-ground); }
+
+@media (max-width: 1100px) { .site main.bk-drawer { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+@media (max-width: 800px) {
+  .site main.bk-drawer { grid-template-columns: minmax(0, 1fr); }
+  .bk-behind { display: none; }
+  .bk-panel { padding: 0 20px 56px; animation: none; }
+  .bk-panel-head { margin-bottom: 48px; }
+  .site.bk-drawer-page .bk-drawer .bk-submit { width: 100%; }
+}

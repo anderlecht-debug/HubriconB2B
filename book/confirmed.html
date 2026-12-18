@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/book.css">
 <link rel="stylesheet" href="/assets/enterprise.css">
 </head>
-<body class="site night x-page bk-page" data-bk="confirmed">
+<body class="site night x-page bk-page bk-drawer-page" data-bk="confirmed">
 
 <!-- build:nav-funnel -->
 <div class="topbar"><span class="topbar-t">You don&#39;t pay for month two unless we&#39;ve brought you $1,000 in sales or savings.</span></div>
@@ -54,15 +54,22 @@
 </header>
 <!-- /build:nav-funnel -->
 
-<main class="bk">
-  <div class="wrap bk-narrow">
+<main class="bk bk-drawer">
+  <!-- the site behind the panel, dimmed: the home page's own footage and headline. Nothing here is read or pressed. -->
+  <div class="bk-behind" aria-hidden="true">
+    <img class="bk-behind-img" src="/assets/broll/aisle.jpg" alt="" width="1280" height="720">
+    <div class="bk-behind-t"><span class="bk-behind-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg><b>Hubricon</b></span><p>Software that learns your business. <span>Then builds around it.</span></p></div>
+  </div>
+
+  <div class="bk-panel">
+    <div class="bk-panel-top"><a class="bk-close" href="/" aria-label="Close and go to the home page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></a></div>
+    <div class="bk-panel-head">
+      <p class="bk-crumb">Book a demo <span aria-hidden="true">/</span> <span>Confirmed</span></p>
+      <a class="bk-aside-link" href="/how-it-works">How it works <span aria-hidden="true">↗</span></a>
+    </div>
 
     <!-- Step 3: confirmed. The time and the links are filled from the booking itself (assets/book.js). -->
     <div id="bk-done" hidden>
-      <div class="bk-progress">
-        <p class="bk-step-k mono" id="bk-step-k"><b>Step 3 of 3</b> <span>Confirmed</span></p>
-        <div class="bk-bar is-full" role="progressbar" aria-labelledby="bk-step-k" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span></span></div>
-      </div>
 
       <header class="bk-hero">
         <h1 id="bk-done-h">You&#39;re <em class="key">booked</em>.</h1>
