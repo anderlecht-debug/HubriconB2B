@@ -246,14 +246,12 @@ what it needs. That's called a forward-deployed engineer, an FDE. ..."*
 ![Screen 5: prices and payments](../review/demo-05-defense.png)
 
 One problem per screen, in the order research ranks them, each with the thing Hubris built for it on the sample (or
-their own file). Over each headline, the problem: their own words when they said it in discovery, otherwise what
-research found, with its source under the headline.
+their own file). Over each headline, the problem: their own words when they said it in discovery, otherwise a plain
+line about their own business. Nothing on the demo is about one state: the team sells nationwide (Hagen, 2026-12-18).
 
-- **5. Your prices and payments.** "Costs are up. Texas businesses expect their costs to rise 4.6% over the next
-  twelve months, and their own prices only 3.5%." (Dallas Fed, September 2026). The account still on last year's
+- **5. Your prices and payments.** "Your costs went up this year. Did every customer's price go up with them?" The account still on last year's
   prices, its note open, and the late payer folded under it.
-- **6. Your win-back notes.** "Orders are slowing. New orders at Texas factories turned down in November." (Dallas
-  Fed, November 2026). The account gone quiet, its rhythm drawn, and the note as the email it opens.
+- **6. Your win-back notes.** "When orders slow, a regular customer who quietly stops buying hurts more." The account gone quiet, its rhythm drawn, and the note as the email it opens.
 - **7. Built your way.** What they do by hand, quoted. "Creative freedom: tell us what you do by hand, and Hubris
   builds it from your invoices." The window is labelled "If you use an AI app": say plainly they never have to.
 - **8. Your results.** "Burned by software before? Don't take our word for it." One entry worked through to day 30:
