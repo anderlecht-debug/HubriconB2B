@@ -30,6 +30,11 @@ test("the header: the bar on top, the logo left, the tabs centred, Sign in and t
   assert.match(sheet, /data-cta="sheet"/);
 });
 
+test("the menu's problem names take the page's ink on the white sheet", () => {
+  // hubricon.css draws .sheet-big white for the old night sheet; enterprise.css turns the sheet white, so it must set the ink too
+  assert.match(read("assets/enterprise.css"), /\.site \.sheet-big \{[^}]*\bcolor: var\(--x-ink\)/);
+});
+
 test("the booking pages' header offers nothing to click away to but how it works", () => {
   const n = nav({ funnel: true });
   assert.match(n, /<div class="topbar">/);
