@@ -139,7 +139,7 @@ function page(html, s) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Forest · ${s.name}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${css}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail{right:auto;width:${s.width}px}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
+<link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${css.replace("hubricon.css", "owner.css")}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail{right:auto;width:${s.width}px}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
 ${html}
 </body></html>`;
 }

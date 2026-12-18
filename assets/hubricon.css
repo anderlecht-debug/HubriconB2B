@@ -2199,9 +2199,9 @@ a.ow-action { text-decoration: none; }
 .ow-move-exp { margin: 0; color: var(--ink-2); }
 .ow-move-note { display: grid; gap: var(--s-1); margin: var(--s-2) 0; }
 .ow-move-saw { margin: 0; color: var(--ink); }
-.ow-why > summary, .ow-more-w > summary, .ow-going > summary, .ow-record-all > summary, .st-fold > summary { cursor: pointer; list-style: none; }
+.ow-why > summary, .ow-more-w > summary, .ow-going > summary, .st-fold > summary { cursor: pointer; list-style: none; }
 .ow-why > summary::-webkit-details-marker, .ow-more-w > summary::-webkit-details-marker, .ow-going > summary::-webkit-details-marker,
-.ow-record-all > summary::-webkit-details-marker, .st-fold > summary::-webkit-details-marker { display: none; }
+.st-fold > summary::-webkit-details-marker { display: none; }
 .ow-why > summary { justify-self: start; display: inline-flex; min-height: 32px; align-items: center; font-size: var(--t-14); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .ow-why[open] > summary { color: var(--ink-3); }
 .ow-why-b { display: grid; gap: var(--s-2); padding-top: var(--s-2); }
@@ -2218,8 +2218,6 @@ a.ow-action { text-decoration: none; }
 .ow-month-l .ow-money { color: var(--blue); font-weight: inherit; }
 /* The Record at the foot of Today: one line, the calls folded under it, and its two doors */
 .ow-record { display: grid; gap: var(--s-3); max-width: 46rem; margin: var(--s-6) 0 var(--s-5); padding-top: var(--s-5); border-top: var(--line-hair) solid var(--rule-2); }
-.ow-record-all > summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-1) var(--s-3); min-height: 40px; align-items: center; color: var(--ink-2); }
-.ow-record-all[open] > summary { margin-bottom: var(--s-2); }
 @media (min-width: 1000px) { .ow-month, .ow-record { max-width: none; } }
 
 /* Today's cards on the lifted sheet (lib/owner_page.js stockCard, ownCard): what's running low, and the owner's own lists */
@@ -2396,8 +2394,6 @@ a.ow-yes { text-decoration: none; }
 @keyframes tp-ev-glint { from, to { filter: none; } 55% { filter: drop-shadow(0 0 1.5px var(--blue)) drop-shadow(0 0 4px var(--blue)); } }
 @keyframes ow-act { from { transform: scale(1); border-color: var(--blue); } to { transform: scale(2.8); border-color: transparent; } }
 /* what Hubris just sent, beside the pulse: one short line, said once */
-.ow-pulse-k { margin-right: var(--s-2); font-size: var(--t-14); color: var(--ink-2); white-space: nowrap; }
-.ow-acted:not(:empty) ~ .ow-pulse-k { display: none; }
 .ow-acted { margin: 0 var(--s-3) 0 auto; font: 11px / 1.2 var(--font-mono); letter-spacing: var(--track-label); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50vw; }
 /* The Hubricon band (SPEC section 9.3): one fixed border of fine interlocking waves about 8px wide, in
    ink, like a certificate's edge. Only around the big number, the exported Record and invoices. */
@@ -2622,7 +2618,7 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .fo-log-all li { grid-template-columns: 8rem minmax(0, 1fr); }
 .fo-viewing {
   position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  min-height: 40px; padding: 0 var(--s-5); margin-left: 72px; font: var(--strong) var(--t-14) / 1 var(--font);
+  min-height: 40px; padding: 0 var(--s-5); font: var(--strong) var(--t-14) / 1 var(--font);
   color: var(--paper); background: var(--ink);
 }
 .fo-viewing a { color: var(--paper); }
