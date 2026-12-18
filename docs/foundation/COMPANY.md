@@ -62,6 +62,14 @@ Hubricon works alongside the systems a customer already uses: their ERP, account
 out, and does not ask anyone to rip anything out. We never say their software is bad. We say what it leaves them
 doing by hand.
 
+## Signed in through the company
+
+Each customer gets its own Hubris, and its people reach it by signing in with the work account the business already has (the founder, 2026-12-18: "We can give hubris shape like jarvis through authentication for their company"). Sign-in tells Hubris which company it serves, who is asking and whose yes a move needs; it asks the work account for a name and an email address only. In this order:
+
+- **Now:** Google and Microsoft beside the emailed link (`lib/sign_in.js`). Built 2026-12-18; Hagen switches each on.
+- **Next:** people and roles: owner, manager, sales, office, warehouse, each seeing and approving their own part.
+- **After:** read-only connections to the systems a customer runs, accounting first, each turned on by the owner and cut any day. Never the bank, and never a write. Until the first ships, every page keeps saying Hubricon reads only the files a customer sends.
+
 ## Problems, not features
 
 Every page, email, demo and conversation starts from a problem the buyer already feels, in their own words, then

@@ -1,5 +1,5 @@
-// The owner app in the browser (docs/history/SPEC.md section 10, task 7a): sign in with the magic link,
-// keep the session on this device, ask /api/owner for Home and draw it with
+// The owner app in the browser (docs/history/SPEC.md section 10, task 7a): sign in with the magic link, or with the
+// business's Google or Microsoft account once Hagen switches them on (lib/sign_in.js, 2026-12-18), keep the session on this device, ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given. Three rooms since 2026-12-12:
 // Today, Yours and Settings. There is no Ask box, and nothing here needs an AI: the lists in Yours are proposed and kept
@@ -9,6 +9,7 @@ import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
 import { beat, breathe, calmNow } from "/lib/motion.js";
 import { EVENT_MS, actedLine, eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
+import { authorizeUrl, fromAddress, offered } from "/lib/sign_in.js";
 
 const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
 const SUPABASE_KEY = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
@@ -31,12 +32,11 @@ const sitLoad = () => { try { const t = localStorage.getItem(SIT); return /^[A-Z
 const sitForget = () => { const had = sitLoad(); try { localStorage.removeItem(SIT); } catch { /* private mode */ } if (had) dropCarry(); };
 const SIGN_IN_FIRST = "That one needs your sign-in. Enter your email and I'll send the link. Your tree stays as it is.";
 
-if (location.hash.includes("access_token=")) {
-  const h = new URLSearchParams(location.hash.slice(1));
-  save({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_at: Number(h.get("expires_at") || 0) });
-  sitForget();
-  history.replaceState(null, "", location.pathname);
-}
+// back from the emailed link or a provider: the session is kept, a refusal is said on the sign-in screen, and the
+// address is cleaned either way (the provider's own token in it is never read)
+const arrived = fromAddress(location.hash, location.search);
+if (arrived?.session) { save(arrived.session); sitForget(); }
+if (arrived) history.replaceState(null, "", location.pathname);
 
 async function session() {
   const s = load();
@@ -56,14 +56,33 @@ async function session() {
 }
 
 // ── signing in ──
-let signinSay = "";   // what the server said when a sitting ended
+let signinSay = arrived?.say ?? "";   // what the server said when a sitting ended, or why a sign-in came back refused
 function showSignin(said = signinSay) {
   $("#app").innerHTML = "";
   $("#signin").hidden = false;
   $("#signin-said").textContent = said;
   // in a sitting the tree is one press away: signing in is only for what a sitting can't do
   $("#signin-back").hidden = !sitLoad();
+  showProviders();
 }
+// Google and Microsoft show only once Supabase says they are switched on; until then, and if it can't be asked, the
+// emailed link is the way in, as before
+let providersAsked = false;
+async function showProviders() {
+  if (providersAsked) return;
+  providersAsked = true;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } });
+    if (!res.ok) return;
+    const on = offered(await res.json());
+    for (const p of on) $(`[data-provider="${p.id}"]`).hidden = false;
+    $("#signin-with").hidden = !on.length;
+  } catch { /* the emailed link still works */ }
+}
+$("#signin-with").addEventListener("click", (e) => {
+  const button = e.target.closest?.("[data-provider]");
+  if (button) location.assign(authorizeUrl(SUPABASE_URL, button.dataset.provider, `${location.origin}/app`));
+});
 $("#signin-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = $("#email").value.trim();
@@ -157,6 +176,8 @@ async function open() {
   const account = accountNow();
   const { status, data } = await api("GET", null, account ? `?account=${encodeURIComponent(account)}` : "");
   if (status === 401) return showSignin();
+  // signed in with an account no business is linked to (a personal address, say): forget it, so the next try is clean
+  if (status === 403 && !sitLoad()) forget();
   if (status !== 200) return showSignin(data.say ?? "Your tree didn't open. Try again in a minute.");
   view = data.view;
   draw();

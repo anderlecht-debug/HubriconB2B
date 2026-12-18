@@ -59,8 +59,9 @@ test("each page is on the shared shell: the one title, the shell's markers, a he
     for (const [, body] of page.matchAll(/<!--([\s\S]*?)-->/g)) assert.match(body.trim(), /^\/?build:[a-z-]+$/, `${name} has a comment a visitor can read: ${body.trim().slice(0, 60)}`);
     assert.doesNotMatch(page, /FOR LAWYER REVIEW|DRAFT|[Aa]ttorney|[Ll]egal advice/, `${name}: review notes are never served`);
   }
-  for (const name of ["terms.html", "privacy.html"]) {
-    assert.match(PAGE[name], /<p class="text-updated">Last updated December 15, 2026<\/p>/, `${name}: its date`);
+  // each policy carries the day it last changed: the privacy policy on 2026-12-18, when signing in with a work account was added
+  for (const [name, day] of [["terms.html", "December 15, 2026"], ["privacy.html", "December 18, 2026"]]) {
+    assert.ok(PAGE[name].includes(`<p class="text-updated">Last updated ${day}</p>`), `${name}: its date`);
   }
 });
 
@@ -299,7 +300,8 @@ test("/your-data says what the privacy policy and the terms say, in fewer words,
 const PROVIDERS = {
   Supabase: ["lib/owner_route.js", /supabase/i],
   Vercel: ["vercel.json", /./],
-  Google: ["scripts/site-blocks.mjs", /fonts\.googleapis\.com/, "lib/meet.js", /meet\.google\.com|calendar\.google\.com/],
+  Google: ["scripts/site-blocks.mjs", /fonts\.googleapis\.com/, "lib/meet.js", /meet\.google\.com|calendar\.google\.com/, "lib/sign_in.js", /id: "google"/],
+  Microsoft: ["lib/sign_in.js", /id: "azure"/],
   Resend: ["lib/tool_email.js", /api\.resend\.com/],
   "Your browser's push service": ["lib/push.js", /./],
   Stripe: ["lib/checkout.js", /stripe/i],

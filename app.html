@@ -21,6 +21,9 @@
   .ow-signin p { margin: 0; color: var(--ink-2); }
   .ow-signin form { display: flex; flex-wrap: wrap; gap: var(--s-3); }
   .ow-signin input { flex: 1 1 14rem; min-height: 48px; padding: 0 var(--s-4); font: var(--t-16) var(--font); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); }
+  .ow-with { display: grid; gap: var(--s-3); }
+  .ow-with .btn-ghost { width: 100%; font: inherit; cursor: pointer; }
+  .ow-or { margin: var(--s-2) 0 0; text-align: center; font-size: var(--t-14); color: var(--ink-3); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   [hidden] { display: none !important; }
 </style>
@@ -28,6 +31,11 @@
 <body>
 <section class="ow-signin" id="signin" hidden>
   <h1>Your tree</h1>
+  <div class="ow-with" id="signin-with" hidden>
+    <button class="btn-ghost" type="button" data-provider="google" hidden>Continue with Google</button>
+    <button class="btn-ghost" type="button" data-provider="azure" hidden>Continue with Microsoft</button>
+    <p class="ow-or">or</p>
+  </div>
   <p>Enter the email your business was set up with. I'll send you a link that signs you in.</p>
   <form id="signin-form">
     <label class="sr-only" for="email">Email</label>
