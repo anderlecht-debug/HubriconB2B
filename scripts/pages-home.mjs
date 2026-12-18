@@ -55,7 +55,7 @@ export const STATEMENT = [
 /** The problems we fix, each its own page. The lines are the work their systems leave them doing, not our features. */
 export const PROBLEMS = [
   { slug: "accounts", n: "01", name: "Customers who stopped buying", line: "A regular goes quiet, and nobody notices until the month is over.", reel: "build", film: "dock" },
-  { slug: "margin", n: "02", name: "Margin that leaks", line: "Supplier costs rise on the bills. Your prices stay where they were.", reel: "margin", film: "invoices" },
+  { slug: "margin", n: "02", name: "Margin that leaks", line: "Supplier costs rise on the bills. Your prices stay where they were.", reel: "margin", film: "receiving" },
   { slug: "stock", n: "03", name: "What to order", line: "You order by feel, and find out what ran short when a customer calls.", reel: "stock", film: "scan" },
   { slug: "lists", n: "04", name: "Lists in your own words", line: "The report you keep in a spreadsheet, or in your head, every week.", reel: "intake", film: "owner" },
 ];
