@@ -38,6 +38,10 @@
   /* no red and no green anywhere (docs/history/SPEC.md 9.2, 2026-12-02): a landed call's ✓ is blue, a
      missed call's ✗ is ink, and a problem is shown by texture and words */
 
+  --slate: #1d2431;                  /* the signed-in product's top bar (the workspace look, 2026-12-19) */
+  --slate-2: #2c3443;
+  --slate-ink: #f3f5f9;
+  --slate-ink-2: #a8b0bf;            /* 7.1:1 on slate */
   --night: #0a0a0a;
   --night-2: #151515;
   --night-ink: #f5f5f5;

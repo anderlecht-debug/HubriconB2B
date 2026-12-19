@@ -228,6 +228,11 @@ the plan ("Hubris: what the system looks like"), on the same three-tab limit (20
 | Three tabs: Today, Yours, Record | The Record leaves the foot of Today for its own tab: its line, its two doors (download, check it yourself), then every call listed open, each opening its certificate. It earns the tab because it is what the business can trust | `lib/owner.js` ROOMS, `lib/owner_page.js` recordRoom |
 | The company menu | Behind the person's initial: Settings (their AI, files, rules and plan), then Sign out, which forgets the session and any sitting on this device and tells Supabase. People and connections join it as they are built; nothing in it leads nowhere | `lib/owner.js` MENU, `lib/owner_page.js` companyMenu, `assets/owner-app.js` |
 
+Since 2026-12-19 the signed-in screens are drawn as a workspace (Hagen: "build that software side, make it look like
+Palantir's"; BRAND.md v9): the bar is dark slate with the tabs in it, the ground light grey, each part a white panel on
+a hairline, and Today's customers a table (`lib/owner_page.js` customersTable) in place of the drawn tree, which stays
+on a customer's own page. The same three tabs, the same parts, the same words.
+
 Next on this screen: the chosen move's evidence opened beside the list on a wide screen (the rule that fired, the note,
 who can say yes, the invoice lines it rests on), then the site's product screen redrawn from it.
 

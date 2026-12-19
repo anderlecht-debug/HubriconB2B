@@ -7,6 +7,30 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v9, 2026-12-19: the signed-in product is a workspace
+
+Hagen, 2026-12-19, of the software a customer signs in to: "build that software side, make it look like Palantir's."
+The reference is an operations workspace, and only its restraint is taken: no mark, word or screen of theirs is
+copied, and it is never named on a customer surface. This section is about the owner app (`/app`, `assets/owner.css`,
+`lib/owner_page.js`); the public site keeps v8.
+
+- **A slate bar, and the tabs in it.** The top bar is dark slate (`--slate`, `--slate-2`), 48px tall: Hubris's mark in
+  a small square, the company's name and Hubris's state in words, then Today, Yours and Record as tabs that sit in the
+  bar, the one you are in a step lighter with a blue line under it. The person's name and initial stay on the right.
+- **Light grey ground, white panels.** A panel is white on a one-pixel hairline with 3px corners. No shadow, no grey
+  fill, no rounded box. A panel's label is small capitals in the text face, never mono.
+- **Working type.** The greeting is 20px at 600, a panel's heading 16px. Nothing on a working screen is set as a
+  headline. Figures are tabular.
+- **A list of things is a table.** Today's customers are a table (customer, state, last order, usual gap, the last
+  twelve months, calls), largest first, each name opening the customer's page. The state is a word in a small tag, so
+  nothing is told by colour; slipping takes the blue wash and stopped ordering takes ink. No red, no green.
+- **The engraving leaves the working screen.** The drawn tree is not on Today any more. A customer's own page keeps
+  its branch through time.
+- **Buttons are small and square:** 32px, blue for the one action, white on a hairline for the rest.
+
+Next on it: the Record as a table (it draws a seal for every call, which made an 18 MB page on a company with 83
+calls), setup, and a customer's page.
+
 ## v8, 2026-12-17 (late evening): paper, ink and fewer moving parts
 
 Hagen, of v7's navy: "this darkness, the dark blue and stuff is not working well. It doesn't look good. It's hard to
