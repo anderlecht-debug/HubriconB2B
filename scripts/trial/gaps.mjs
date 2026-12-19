@@ -84,6 +84,9 @@ const neverHad = (code, kind) => ({ world, until }) => {
   return { yes: new Set(live.filter((a) => a.kind === kind).map((a) => a.name)), maybe: new Set(live.filter((a) => a.kind === "plant").map((a) => a.name)) };
 };
 
+/** How the world judges a list, for the ontology's bench (scripts/trial/ontology_bench.mjs) to judge by the same truth. */
+export const TRUTHS = { notBuying, itemGone, behind, slowPayers, supplierRises, neverHad, LEAVING, NEWS_DAYS };
+
 // ── a report: the list is arithmetic on the owner's own file, so it is checked line for line against the world's books ──
 const sameSet = (got, want, total) => ({ total, shown: Math.min(MAX_SHOWN, total), shown_judged: Math.min(MAX_SHOWN, got.length), shown_right: got.slice(0, MAX_SHOWN).filter((x) => want.has(x)).length,
   full_judged: got.length, full_right: got.filter((x) => want.has(x)).length, truly: want.size, covered: total > MAX_ROWS ? Math.min(total, want.size) : got.filter((x) => want.has(x)).length });

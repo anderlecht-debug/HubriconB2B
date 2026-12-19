@@ -31,10 +31,11 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 | Part | What it is |
 |---|---|
 | `THINGS` | Fourteen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Four are filled by what the owner enters in Hubris: agreed price, quote, job and material, the ones makers need and no file the product reads carries yet |
-| `LINKS` | Twenty-two links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code |
-| `ACTIONS` | Eleven actions [count], each on one kind of thing (or any): keep a watch, add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost, log a job, finish a job, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
+| `LINKS` | Twenty-three links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
+| `ACTIONS` | Twelve actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost, log a job, finish a job, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
 | `ontologyOf(inputs, asOf)` | One business's map: `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)` and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
 | `checkAction` and `applyAction` | An action checked against the map (who may take it, its guardrail on the thing, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`), with a log line of who did what to which thing on what day. Pure: the caller keeps it |
+| Edits | `setup.edits`: what the owner sets on a thing that comes from a file, laid over the file's value, the way Palantir keeps an object's edits beside its backing data. Only what the files cannot know may be set (`EDITABLE`: a customer's kind and terms, an item's units and supplier, a supplier's lead days), at most 2,000 [count] [sourced: lib/ontology.js MAX_EDITS]; the last edit of each wins |
 | The crosswalk | `setup.aliases`: other spellings of a customer, supplier or item ("Anns Diner LLC" for "Ann's Diner"), so a name on a form, a bank line or a second system reaches the one thing the files use |
 
 What the owner enters is read from `setup.entered`, one list a kind, beside the house rules and the gaps, at most 500 of each [count] [sourced: lib/ontology.js MAX_ENTERED];
@@ -55,6 +56,18 @@ form (one of the ontology's actions) and connection (where the set comes from). 
 does not have, in words a builder can act on; `runTool` works it out on one business with the filter rail's choices
 and the chosen thing; `toolScreen` draws it as the guide's Workshop screens are laid out, figures and charts across
 the top, the table with the details panel beside it, the filters down the right, in the workspace colours.
+
+What a calculation can say, so a builder never needs code (each was needed by one of the 17 gaps below): [measured] [count]
+
+- a day counted back from the files' last day, in any condition: "90 days ago", "today"; [measured] [count]
+- a total over linked things that pass a condition: `sum`, `count`, `avg`, `max`, `min`, `first` over a path, with
+  `where` (a customer's orders of the last 90 days; the lines of one item); [measured] [count]
+- a condition that names the starting thing's own value, `{ outer: property }` (the prices others paid on the last day
+  this customer paid);
+- `days_since` a date, and `rank` (each customer numbered by spend, 1 the most). [measured] [count]
+
+A tool holds at most 16 blocks in 8,192 characters [count] [sourced: lib/tool.js MAX_BLOCKS, MAX_BYTES]; the margin
+recipe below needs 14 blocks [count]. [measured]
 
 The chart colours run in a fixed order: the workspace's blue, rose, lime, orange, violet, teal. The dataviz
 validator passes every adjacent pair for colour blindness; lime has low contrast on white [measured: scripts/validate_palette.js of the dataviz skill], so every chart carries a legend
@@ -93,10 +106,73 @@ holds. The caller keeps what each watch last held (`seen`, a list of keys per to
 the owner's own day, so the module reads no clock. A check may offer one action on each new thing (`then`, an action
 of the set's kind, refused otherwise). It is offered as a button and never done on its own.
 
+## The recipe book (`lib/tool_recipes.js`)
+
+Thirteen recipes [count], each a tool on the map measured against an owner's gap: gone quiet, gone quiet on one item,
+late invoices, prices behind (all, or only the ones not agreed), suppliers that went up, running low (all, or only
+materials), never bought one item, biggest customers with the period before, quotes and what they became, margin
+fallen since materials rose, slow payers, top customers ordering less, and customers opened lately. Each has the
+problem it serves, sentences an owner says, and a few inputs (an item, a kind of customer, a number of days).
+Hubris's builder starts from the one that fits what the owner said and fills its inputs; what comes out is still a
+tool spec checked by `checkTool`.
+
+## Measured (`scripts/trial/ontology_bench.mjs`)
+
+Round three of the proving ground (`docs/build/PROVING.md`) put 17 gaps two invented owners said to the parts as they [measured] [count]
+were. The bench puts the same 17 to the ontology, each built from a recipe, each week for six months on seeds 101, [measured] [count]
+202 and 303, judged by the same truth. The owner's side is given as an owner would give it: the prices agreed on [measured] [count]
+purpose (agreed prices), what each product is made of (materials) and what kind of business each customer is
+(edits). Where round three judged more loosely than the owner said, the truth here is what was said: prices left
+behind by mistake, not every price behind; fabricators only, for the zinc primer.
+
+"True" is the share of the rows shown that are true in the world; "holds" is the share of what is true the list has.
+
+| The owner's gap | Round three, the old parts | The ontology | True | Holds | Basis |
+|---|---|---|---|---|---|
+| Contract prices live in my head | No part | Prices left behind by mistake | 100% | 55% | [measured] |
+| Who hasn't ordered lately | Built | Gone quiet | 94% | 77% | [measured] |
+| Late invoices | Built by hand | Late invoices | 100% | 100% | [measured] |
+| Tell me when a shop stops buying one item of mine | Built | Gone quiet on one item | 87% | 83% | [measured] |
+| Which suppliers went up | Built | Suppliers that went up | 99% | 100% | [measured] |
+| What is about to run out | Waits on a stock count | Running low, waits on a stock count | | | [measured] |
+| Machine shops not buying inserts | Built short: no machine shops | Never bought, machine shops only | 97% | 100% | [measured] |
+| Twenty biggest, up or down | Built short: ten rows, no comparison | Biggest, twenty, with the 90 days before | 100% | 100% | [measured] |
+| Which quotes became orders | No part | Quotes, not judged: the world gives none | | | [measured] |
+| Who has stopped buying | Built | Gone quiet | 73% | 66% | [measured] |
+| Which customer is on which year's sheet | Built: 100% true, 49% held | Prices behind, no sheet day to give | 100% | 54% | [measured] |
+| Fabricators gone quiet on zinc primer | Built short: every account | Gone quiet on one item, fabricators only | 89% | 67% | [measured] |
+| Making less since resin went up | No part | Margin down since materials went up | 85% | 93% | [measured] |
+| Who is paying late | Built | Slow payers | 99% | 97% | [measured] |
+| A top account orders half its usual | Built short: 20% true, every account | Top 15 [count] ordering less | 53% | 12% | [measured] |
+| Warn me before a material runs short | No part | Running low, materials, waits on a stock count | | | [measured] |
+| Which accounts did we open this year | Built by hand | Opened lately | 100% | 100% | [measured] |
+
+What it says, in counts [measured: on the invented companies] [count]:
+
+1. **Every gap builds.** Round three: 13 of 17 had a part and 4 had none. The ontology: 17 of 17, from 13 recipes. [measured] [count]
+2. **None is built short of what was said.** Round three built 4 lists that left out part of the sentence (machine [measured] [count]
+   shops, twenty rows and up or down, fabricators, top accounts). Now 0. [measured] [count]
+3. **Two of the four with no part are right and judged**: the prices left behind by mistake are true in every row
+   shown, and the margin list is right in 85 rows of 100. Quotes and materials running short build and wait on what [measured] [count]
+   the world does not send (quotes, a stock count).
+4. **Where a list was already right, it stays right.** Nine of the 14 judged lists are 90% true or more; round three [measured] [count]
+   had eight of its 13. [measured] [count]
+5. **Who is leaving is still the weak list.** "Top accounts ordering half" went from 20% true to 53%, and holds 12%. [measured] [count]
+   Judging each customer by their own rhythm (gaps missed, not days late) raised the news on "who hasn't ordered
+   lately" from 14% to 24% of rows and "who has stopped" from 73% true to 88%, and held less; on one item it was worse. [measured] [count]
+   It is measured, and not the default. [measured]
+
+So the list a gap becomes is near its ceiling: most are right nine rows in ten or better. What is far from it is how [inference]
+many gaps reach the owner without one of us at a keyboard (4 of 17 built from the owner's words in round three) and [measured] [count]
+whether the owner sees them at all (no tool is on the owner's screens yet). That is where the next work is.
+
+Run it after a change to a recipe, to `lib/tool.js` or to `lib/ontology.js`: `node scripts/trial/ontology_bench.mjs`
+(about 45 seconds for both companies on three seeds [measured: one cloud container]).
+
 ## Next action
 
 | Step | What |
 |---|---|
-| The owner's words | A word list for each business from its own files and what it says, the word rules of `lib/own_propose.js` moved onto the map, and the hand-off Hubris's AI builder uses (the gap thread builds the builder; it writes a tool spec and runs it through the validator, so the AI never writes code) |
+| The owner's words | Hubris's AI builder (the gap thread) picks a recipe from the book and fills its inputs from what the owner said, then the bench measures how many of the 17 sentences it gets right; the target is all 17, which the recipes build by hand [measured] [count] |
 | What the owner sees | Kept tools in Built and on Today (a tool's screen opened from there; the two tabs since PR 280), every thing's own page, and a map of the business at the top of Built; the details panel's buttons and the forms wired to `checkAction` and `applyAction` through the owner's signed-in route |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
