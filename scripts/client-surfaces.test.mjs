@@ -18,22 +18,11 @@ test("the sign-in email: no retired word, no serif, one purpose", () => {
   assert.match(html, /\{\{ \.ConfirmationURL \}\}/);
 });
 
-test("the page after the yes tells one story the rest of the machine keeps", () => {
-  const page = words(read("welcome.html"));
-  for (const w of RETIRED) assert.doesNotMatch(page, w);
-  for (const untrue of [
-    /No report exports/i,                       // it asks for exports
-    /set you up with a secure upload link/i,    // they already have one
-    /welcome email includes/i,                  // the template is on the upload page
-    /lets our models read/i,                    // no code reads the seat
-    /within 24 hours|Weeks 1–2/i,               // no clock the code does not keep
-    /next month is on us/i,                     // terms §9 credits a month, on a condition
-  ]) assert.doesNotMatch(page, untrue);
-  assert.match(page, /when your core files are in, or 24 hours after your last upload/);
-  assert.match(page, /we download them through the seat ourselves, by hand/);
-  assert.match(page, /Received, Read or Needs a fix/);
-  assert.match(page, /comes back to your bank\./, "kept, with no deadline");
-  assert.match(page, /applied when their first invoice is raised after that day and never before/);
+test("the old page after the yes is gone: /welcome leads to the app", () => {
+  // welcome.html was the Amazon and Shopify era's (store seats, a free Proving Month, $6,000); taken out 2026-12-19
+  assert.throws(() => read("welcome.html"));
+  const v = JSON.parse(read("vercel.json"));
+  assert.ok((v.redirects ?? []).some((r) => r.source === "/welcome" && r.destination === "/app"), "an old link lands somewhere true");
 });
 
 test("every client email is set in the one look, whichever sender writes it", async () => {
