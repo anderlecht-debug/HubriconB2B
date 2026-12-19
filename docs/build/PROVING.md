@@ -174,7 +174,7 @@ under Ready for you, and only the owner's own Keep puts it on Today.
 
 ## Built since the first run
 
-**Your gaps, in the signed-in app** (`lib/owner_gaps.js`, the Yours tab). The owner types what their software leaves
+**Your gaps, in the signed-in app** (`lib/owner_gaps.js`, the Built tab). The owner types what their software leaves
 them doing by hand and presses Tell Hubris. The gap is kept in their words beside the three answers of the call, and
 each one shows one of three states. Heard: kept as said, nothing built. Ready: a list was made from the words and
 waits for the owner to look at it. Built: the owner kept that list and it is on Today. The page counts how many of
