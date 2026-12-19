@@ -80,7 +80,7 @@ test("how it works: four chapters, each beside its footage, and FDE said once in
   assert.equal((text(main("index.html")).match(/forward-deployed engineer/g) || []).length, 1, "said once");
   // what the code does: it writes to no one in the owner's name, and records what it built (lib/agent.js OWN_MOVES)
   assert.ok(t.includes("It writes to no one in your name"));
-  assert.ok(t.includes("Everything it built for you is written down, in your words, with the day you kept it."));
+  assert.ok(t.includes("Everything it built for you is in Built, in your words, with the day you kept it, and checked on your own numbers."));
   assert.doesNotMatch(t, /held-back control|logged before it goes out|to stop it/i);
 });
 

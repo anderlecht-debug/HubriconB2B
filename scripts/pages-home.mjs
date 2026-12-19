@@ -61,7 +61,7 @@ export const CHAPTERS = () => [
   ["app-gaps", "Listen.", "You tell us what your business is missing, in your own words. The demo with our team starts that list, and you add to it any time."],
   ["app-tiein", "Tie in.", "It connects to what you already run on: exports, spreadsheets, the records you keep. It models the business as one connected picture and finds the gaps you didn't name."],
   ["app-build", "Build.", "It builds what your business needs, on your own data, and becomes the foundation under how you run. It writes to no one in your name: you decide what to do with what it shows you."],
-  ["app-record", "Record.", "Everything it built for you is written down, in your words, with the day you kept it. A month is charged only when what it built shows results on your own numbers."],
+  ["app-record", "Measure.", "Everything it built for you is in Built, in your words, with the day you kept it, and checked on your own numbers. A month is charged only when what it built shows results on your own numbers."],
 ];
 export const FDE = "A forward-deployed engineer (FDE) works inside one customer's operation and builds around it. Ours is AI, so every business can have one. Hubris is the engine it runs on.";
 /** What it sits beside. Kinds of system, never a company's name. */
@@ -336,7 +336,7 @@ export const ENGINE = () => [
   ["app-tiein", "Ties in", "It ties into what your business already runs on.", ["Exports and spreadsheets, in the columns you have", "Whatever records a gap needs, asked for by name", "A statement copied from a photo", "Checked again on every file you send"]],
   ["app-finds", "Models", "It builds one model of your business from them.", ["Account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, action", "How the business actually runs: who buys what, from whom, at what price, and when", "Where the work is still done by hand"]],
   ["app-build", "Builds", "It builds what your business is missing.", ["What you said was missing, built on your own data", "What it found that you didn't name, shown to you first", "Answers that trace back to the records they came from", "Nothing sent in your name: you decide what to do with it"]],
-  ["app-record", "Records", "It writes down what it built for you.", ["Each thing built, with the day you kept it", "In your words, from the call or the app", "What each one shows on your latest files", "Counted toward a month on your own numbers"]],
+  ["app-record", "Measures", "It shows what each thing it built has brought in.", ["Each thing built, with the day you kept it", "In your words, from the call or the app", "What each one shows on your latest files", "Counted toward a month on your own numbers"]],
 ];
 export const PARTS = ["Account", "Buyer", "Item", "Dated price", "Order", "Invoice", "Payment", "Delivery", "Supplier bill", "Action"];
 function hubrisMain(offer) {

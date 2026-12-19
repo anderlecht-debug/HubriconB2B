@@ -239,7 +239,7 @@ export const COUNTS = {
 };
 export function countedRules(offer = json("data/offer.json")) {
   return [
-    ["Written down when it is shown.", "The day a list first shows you an account or an item, that row goes on your Record, sealed, with the day."],
+    ["Written down when it is shown.", "The day a list first shows you an account or an item, that row is written down and sealed, with the day."],
     ["Checked on your own numbers.", "What follows is read on your own invoices and bills. What happened is what counts."],
     ["Only what it caused.", "A price counts only above what your other accounts' prices rose. A cost counts only back down to where it was before the rise."],
     ["Every month it keeps paying off.", "A result counts in each month it still shows on your numbers, not only the month it began."],

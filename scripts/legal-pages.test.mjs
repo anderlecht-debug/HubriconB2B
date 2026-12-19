@@ -58,9 +58,9 @@ test("each page is on the shared shell: the one title, the shell's markers, a he
     for (const [, body] of page.matchAll(/<!--([\s\S]*?)-->/g)) assert.match(body.trim(), /^\/?build:[a-z-]+$/, `${name} has a comment a visitor can read: ${body.trim().slice(0, 60)}`);
     assert.doesNotMatch(page, /FOR LAWYER REVIEW|DRAFT|[Aa]ttorney|[Ll]egal advice/, `${name}: review notes are never served`);
   }
-  // each policy carries the day it last changed: the privacy policy on 2026-12-18, when signing in with a work account was
-  // added; the terms on 2026-12-19, when Hubris stopped making moves of its own and a result came to count in every month
-  for (const [name, day] of [["terms.html", "December 19, 2026"], ["privacy.html", "December 18, 2026"]]) {
+  // each policy carries the day it last changed: both on 2026-12-19, when Hubris stopped making moves of its own, a
+  // result came to count in every month it keeps paying off, and nothing came to be sent to an owner's customers
+  for (const [name, day] of [["terms.html", "December 19, 2026"], ["privacy.html", "December 19, 2026"]]) {
     assert.ok(PAGE[name].includes(`<p class="text-updated">Last updated ${day}</p>`), `${name}: its date`);
   }
 });
@@ -155,51 +155,56 @@ test("what counts toward a month: the kinds /how-it-works names, each counted as
   assert.ok(t.includes("One line on your invoices or bills counts toward one thing built only, the oldest."));
   assert.ok(t.includes("A result that cannot be measured on your files adds nothing. Keeping a list is not charged for: only what it measurably brings counts. A month is read once your files reach a week past its last day."));
   // no move, note, reminder or held-back account is counted any more
-  assert.doesNotMatch(t.slice(t.indexOf("What counts toward a month"), t.indexOf("How your Record counts a dollar")), /moves?|note from us|held back|reminder/i);
+  assert.doesNotMatch(t.slice(t.indexOf("What counts toward a month"), t.indexOf("How a dollar is checked")), /moves?|note from us|held back|reminder/i);
 });
 
-test("how a dollar counts: the terms and the attribution block agree, and both hold what the code enforces", () => {
+test("how a dollar is checked: the terms and the attribution block agree, and both hold what the code enforces", () => {
   const t = visible(terms), block = words(read("scripts/blocks/attribution.html"));
-  assert.match(terms, /<h2 id="how-a-dollar-counts">How your Record counts a dollar<\/h2>/);
-  assert.ok(block.includes("How your Record counts a dollar"));
-  // the one list of labels the engine writes (engine/src/hubricon_engine/grades.py KINDS), named in both
+  assert.match(terms, /<h2 id="how-a-dollar-counts">How a dollar is checked<\/h2>/);
+  assert.ok(block.includes("How a dollar is checked"));
+  // the labels the month's count reads (lib/own_proof.js: a cost under Direct, a price under Price realised), and the one
+  // for what cannot be separated, from the engine's one list (engine/src/hubricon_engine/grades.py KINDS). The others
+  // there (forecast check, isolated, attributable) graded the moves Hubris made on its own until 2026-12-19, and no
+  // term names them now
   const py = read("engine/src/hubricon_engine/grades.py");
   const kinds = [...py.match(/^KINDS: dict\[str, str\] = \{([\s\S]*?)^\}/m)[1].matchAll(/"[a-z_]+": "([a-z ]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(kinds, ["direct", "price realised", "forecast check", "isolated", "attributable", "unmeasurable"]);
+  const TERMS = ["direct", "price realised", "unmeasurable"];
+  assert.ok(TERMS.every((k) => kinds.includes(k)), kinds.join(", "));
   for (const kind of kinds) {
     const title = `${kind.charAt(0).toUpperCase()}${kind.slice(1)}.`;
-    assert.ok(block.includes(title), `the attribution block names "${title}"`);
-    assert.ok(t.includes(title), `the terms name "${title}"`);
+    for (const [name, side] of [["the attribution block", block], ["the terms", t]]) {
+      assert.equal(side.includes(title), TERMS.includes(kind), `${name} and "${title}"`);
+    }
   }
-  // every rule the block states is a rule of the terms. The two that work month by month belonged to a monthly
-  // true-up the terms never applied to this plan: here a month is decided by the moves made in it.
-  const MONTHLY = ["It has to last.", "Every month stands on its own."];
-  const rules = [...read("scripts/blocks/attribution.html").matchAll(/<b>([^<]+)<\/b>/g)].map(([, r]) => r).filter((r) => r !== "Four rules apply to every dollar.");
-  assert.ok(MONTHLY.every((r) => rules.includes(r)) && rules.length >= 13, "the block is the one this test knows");
-  for (const rule of rules.filter((r) => !MONTHLY.includes(r))) assert.ok(t.includes(rule), `the terms no longer state "${rule}"`);
-  for (const rule of MONTHLY) assert.ok(!t.includes(rule), `"${rule}" is not a rule of this plan`);
+  // every rule the block states is a rule of the terms
+  const rules = [...read("scripts/blocks/attribution.html").matchAll(/<b>([^<]+)<\/b>/g)].map(([, r]) => r).filter((r) => r !== "These rules apply to every dollar.");
+  assert.ok(rules.length >= 7, "the block is the one this test knows");
+  for (const rule of rules) assert.ok(t.includes(rule), `the terms no longer state "${rule}"`);
+  // nothing is promised for what is built, so no rule caps a result at a promise, and no label grades a move
+  for (const side of [t, block]) assert.doesNotMatch(side, /Never above the promise|Misses stay|Isolated\.|Attributable\.|Forecast check\./);
   // sentences the two share, word for word
   for (const same of [
     "They are agreed before any number is on it, so neither of us can bend them once one is.",
+    "Each row a list shows you is written down the day it first shows it, with no range, because nothing is promised for it.",
     `in the ${PRICE_DAYS / 7} weeks after the change against the ${PRICE_DAYS / 7} weeks before. Orders that went away count against it. The season is not taken out`,
-    "Your own later numbers, set beside the sealed range",
     "Counted in full.",
-    "Where we cannot separate our move from everything else, nothing is counted, and the Record says so.",
-    "A smaller result is noise: the move closes and counts nothing.",
-    "The same movement on the same account or product in the same period is credited to one move only, the oldest.",
-    "If you question one, we open that record together. If it does not settle the question, the dollar comes off your Record.",
+    "Where we cannot separate what was built from everything else, nothing is counted, and the proof says so.",
+    "A smaller result is noise: it counts nothing.",
+    "If you question one, we open it together. If that does not settle the question, the dollar comes off the count.",
   ]) {
     assert.ok(block.includes(same), `the attribution block: "${same}"`);
     assert.ok(t.includes(same), `the terms: "${same}"`);
   }
-  // the floor and the cap, as lib/calls.js grade() keeps them
+  // the floor, as lib/calls.js grade() keeps it
   assert.equal(GRADING.floorCents, 2500);
-  for (const side of [t, block]) assert.ok(side.includes(`Nothing under ${usd(GRADING.floorCents / 100)}.`) && side.includes("Never above the promise."));
+  for (const side of [t, block]) assert.ok(side.includes(`Nothing under ${usd(GRADING.floorCents / 100)}.`));
   // what engine/tests/test_grades.py reads in both files
   for (const file of ["terms.html", "scripts/blocks/attribution.html"]) {
     const text = read(file).split(/\s+/).join(" ");
     assert.ok(text.includes("6 weeks after") && text.includes("6 weeks before") && text.includes("season"), file);
   }
+  // the word Record is gone from the terms (Hagen, 2026-12-19: "record owner record just ai slop")
+  assert.doesNotMatch(t, /\bRecord\b/);
 });
 
 test("what Hubricon does and never does, as the offer page says the terms say it", () => {
@@ -214,7 +219,7 @@ test("what Hubricon does and never does, as the offer page says the terms say it
   assert.ok(t.includes("Hubris is our software. It is an AI engineer"));
   assert.ok(t.includes("We promise the method") && t.includes("We do not promise a result."));
   // what an owner's own AI app can do through the connector (lib/owner_mcp.js)
-  assert.ok(t.includes("Nothing it sends reaches a customer or a supplier, charges anything, writes a move on your Record or changes your books."));
+  assert.ok(t.includes("Nothing it sends reaches a customer or a supplier, charges anything, writes on the proof or changes your books."));
   // leaving
   assert.ok(t.includes("Pause or cancel at any time, online, under Your plan in your app, in two clicks, with no call."));
   assert.ok(t.includes("Your bank statements and invoicing exports are deleted 30 days after you cancel, or at once if you ask."));
@@ -225,9 +230,9 @@ test("data and consent: one client's data never advises another without the one 
   assert.match(terms, /<h3 id="confidentiality">/);
   assert.ok(t.includes("We never use one client's data to advise another."));
   assert.ok(t.includes("Nothing at checkout asks for it, ticks it for you or bundles it into the payment. Without it, your data informs no other client."));
-  assert.ok(t.includes("what your account adds is outcomes only: what a kind of move did, as a share or a rate, such as how often an account that went quiet came back."));
+  assert.ok(t.includes("what your account adds is outcomes only: what a kind of list brought, as a share or a rate, such as how often an account that went quiet came back."));
   assert.ok(t.includes("The consent lasts only while we work for you. It ends the day our work for you ends, or sooner if you untick it on your private page."));
-  assert.ok(p.includes("what a kind of move did, as a share or a rate, such as how often an account that went quiet came back"));
+  assert.ok(p.includes("what a kind of list brought, as a share or a rate, such as how often an account that went quiet came back"));
   assert.ok(yd.includes("Never used to advise another client."));
   for (const [name, w] of [["privacy", p], ["your-data", yd]]) assert.match(w, /[Nn]ever used? .*to train AI models|never use your data to train AI models/, `${name}: never trains AI models`);
 });
