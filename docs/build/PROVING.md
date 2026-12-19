@@ -163,7 +163,9 @@ under Ready for you, and only the owner's own Keep puts it on Today.
    show no rows and no word about the file they need [measured: seed 101].
 8. **From the call's answers, three lists are proposed and then no more.** Once the owner keeps the three, the [measured] [count]
    product proposes nothing further from the call, whatever else was said on it. A list made ready from a gap said
-   in the app is outside that limit.
+   in the app is outside that limit. Fixed 2026-12-19 (gaps thread): a list the owner keeps makes room for the next
+   one, so three are always ready while the call and the files hold more (`lib/own_propose.js` proposeLists). Item 7
+   is fixed the same day: an empty list names the file it needs (`lib/own.js`).
 
 ### What held
 
