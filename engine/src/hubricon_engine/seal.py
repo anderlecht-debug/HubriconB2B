@@ -1,4 +1,4 @@
-"""The Seal: every promise on the Profit Record fingerprinted before the move
+"""The Seal: every promise on the proof fingerprinted before the move
 goes live, and every measurement chained after it.
 
 "We write the expected dollars down before a move goes live" was true and could
@@ -29,7 +29,7 @@ float nor a clock format ever reaches a hash. The leaves are chained twice:
     leaf   = sha256(canonical(document))
     head_n = sha256(head_{n-1} || leaf_n)     raw 32-byte digests; head_0 = 64 zeros
 
-once per client (their own Record) and once across every client, whose head is
+once per client (their own proof) and once across every client, whose head is
 public (`public_proof_seal()`), because a hash reveals nothing.
 
 Two witnesses make a rewrite evident rather than merely inconvenient. The
@@ -41,7 +41,7 @@ entry beneath it.
 What it cannot do. It cannot stop the database owner rewriting history; it can
 only make a rewrite disagree with the witnesses, which is why they exist. The
 short seal is 48 bits: a receipt a person can read, not a proof — the full leaf
-is in the Record export. No external timestamp anchor exists yet (OpenTimestamps
+is in the proof's export. No external timestamp anchor exists yet (OpenTimestamps
 over the global head, or a Wayback capture of it); until one does, "when" rests
 on the client's inbox and whatever captures of the head exist. A move issued
 before the table existed, or while a write failed, is sealed later by
@@ -427,7 +427,7 @@ def _fetch(db, client_id: str | None = None, columns: str = "*") -> list[dict]:
 
 
 def called_entries(db, client_id: str) -> list[dict]:
-    """The client's sealed calls: every `called` entry on their Record, in
+    """The client's sealed calls: every `called` entry on their proof, in
     chain order, read as everything here reads it (paged, by seq). Raises when
     the table is missing or cannot be read, so a caller never mistakes "could
     not look" for "nothing sealed" (golive.py charges a card on this)."""
@@ -709,7 +709,7 @@ def _entry(r: dict) -> dict:
 
 def bundle(client_id: str, rows: list[dict], directives: list[dict], global_rows: list[dict],
            generated_at=None) -> dict:
-    """The Record's seals as one self-contained file: each entry's canonical
+    """The proof's seals as one self-contained file: each entry's canonical
     document, leaf and heads; the evidence each promise was computed from, so
     its digest can be redone; and every global leaf from the client's first
     entry to the current global head, so the entries can be placed in the
@@ -765,7 +765,7 @@ def write_export(zf, db, client_id: str, verifier_path=None) -> list[str]:
     if not entries:
         # The manifest is the client's to read; the precise reason is in the file.
         line = ("  proof-seal.json — nothing sealed yet ("
-                + ("the Seal is not switched on for this Record yet" if b.get("status") in (TABLE_MISSING, UNAVAILABLE)
+                + ("the Seal is not switched on for this proof yet" if b.get("status") in (TABLE_MISSING, UNAVAILABLE)
                    else "no move has been issued since the Seal began") + ")")
     else:
         called = sum(1 for e in entries if e["entry"] == "called")
@@ -876,7 +876,7 @@ def verify_bundle(b: dict, witnesses=()) -> dict:
             bad(seq, "entry", f"unknown entry {entry!r}")
         prev = e.get("head")
     if entries and b.get("head") != prev:
-        bad(None, "head", "the Record's head is not its last entry's head")
+        bad(None, "head", "the proof's head is not its last entry's head")
 
     evidence = b.get("evidence") if isinstance(b.get("evidence"), dict) else {}
     for i, e in enumerate(entries, start=1):
@@ -941,7 +941,7 @@ def verify_bundle(b: dict, witnesses=()) -> dict:
             found = len(w) >= 8 and any((e.get("leaf") or "").startswith(w) for e in entries
                                         if (e.get("document") or {}).get("entry") == "called")
         if not found:
-            bad(None, "witness", f"nothing in this Record carries {w}")
+            bad(None, "witness", f"nothing in this proof carries {w}")
 
     seqs = [p["seq"] for p in problems if p["seq"] is not None]
     status = "ok" if not problems else "broken"
@@ -994,7 +994,7 @@ def _live_problems(entries: list[dict], live: dict[str, dict], client_id: str) -
 
 
 def verify(db, client_id: str | None = None, live: bool = True, witnesses=()) -> dict:
-    """`hubricon seal verify`: one client's Record (with the live rows compared
+    """`hubricon seal verify`: one client's proof (with the live rows compared
     unless live=False), or with client_id=None the global chain across every
     client. Returns a named status and the first broken sequence number."""
     ready = table_status(db)
@@ -1063,7 +1063,7 @@ def verify_global(rows: list[dict], witnesses=()) -> dict:
 
 
 def status(db) -> dict:
-    """`hubricon seal status`: the global head and what each client's Record holds."""
+    """`hubricon seal status`: the global head and what each client's proof holds."""
     ready = table_status(db)
     if ready["status"] != "ready":
         return {**ready, "entries": 0}
@@ -1136,7 +1136,7 @@ def run_cli(db, args, resolve_client, log=print) -> int:
         else:
             client = resolve_client(db, args.client)
             out = verify(db, client["id"], live=not getattr(args, "no_live", False), witnesses=witnesses)
-            label = f"{client.get('company_name') or client.get('contact_email')}'s Record"
+            label = f"{client.get('company_name') or client.get('contact_email')}'s proof"
         if out["status"] in (TABLE_MISSING, UNAVAILABLE):
             log(f"Nothing to verify: {out['reason']}.")
             return 2

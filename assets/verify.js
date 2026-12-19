@@ -180,7 +180,7 @@ export function verifyBundle(b, witnesses = []) {
     }
     prev = e.head;
   });
-  if (entries.length && b.head !== prev) bad(null, "head", "the Record's head is not its last entry's head");
+  if (entries.length && b.head !== prev) bad(null, "head", "the proof's head is not its last entry's head");
 
   const evidence = isObject(b.evidence) ? b.evidence : {};
   entries.forEach((e, idx) => {
@@ -252,7 +252,7 @@ export function verifyBundle(b, witnesses = []) {
     const found = w.length === 64
       ? heads.has(w) || globalHeads.has(w) || (isObject(g) && w === g.head)
       : w.length >= 8 && entries.some((e) => (e.leaf || "").startsWith(w) && e.document?.entry === "called");
-    if (!found) bad(null, "witness", `nothing in this Record carries ${w}`);
+    if (!found) bad(null, "witness", `nothing in this proof carries ${w}`);
   }
 
   const seqs = problems.filter((p) => p.seq !== null && p.seq !== undefined).map((p) => p.seq);
@@ -266,8 +266,8 @@ export function verifyBundle(b, witnesses = []) {
 export const cleanHash = (raw) => String(raw ?? "").replace(/[\s"'`‘’“”]/g, "").toLowerCase();
 
 /**
- * Every place a hash from elsewhere sits in this Record: a head printed on a
- * page of the Record (the client's chain, or the global one), a seal printed in
+ * Every place a hash from elsewhere sits in this proof: a head printed on a
+ * page of the proof (the client's chain, or the global one), a seal printed in
  * an email (the first twelve hex of a promise's leaf), or a whole leaf. It says
  * where the file carries the hash and nothing more; whether that means anything
  * depends on the file having verified first, which is the caller's to say.

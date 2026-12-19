@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Checks a Hubricon Record export offline, with nothing but Node.
+ * Checks a Hubricon proof export offline, with nothing but Node.
  *
  *   node verify-proof.mjs <export.zip | proof-seal.json> [--seal 3f9a1c0b2e7d]... [--head <64 hex>]... [--list] [--json]
  *
- * Every move on the Record is sealed twice: a "called" entry written
+ * Every move on the proof is sealed twice: a "called" entry written
  * before the email that announced it was sent (what was promised, the
  * expected dollars, a SHA-256 of the evidence), and a "measured" entry when
  * it was banked or closed (what it earned, and how we know). This script
@@ -20,7 +20,7 @@
  *     leads to the global head Hubricon publishes
  *
  * --seal takes the short seal printed in a pre-move email (the first twelve
- * hex of the promise's leaf): your inbox dated it, so a Record rewritten
+ * hex of the promise's leaf): your inbox dated it, so a proof rewritten
  * afterwards cannot contain it. --head takes a global head captured earlier
  * (the public head at some date); a rewritten chain does not pass through it.
  * A chain can be rewritten consistently by whoever holds the database; a
@@ -214,7 +214,7 @@ export function verifyBundle(b, witnesses = []) {
     }
     prev = e.head;
   });
-  if (entries.length && b.head !== prev) bad(null, "head", "the Record's head is not its last entry's head");
+  if (entries.length && b.head !== prev) bad(null, "head", "the proof's head is not its last entry's head");
 
   const evidence = isObject(b.evidence) ? b.evidence : {};
   entries.forEach((e, idx) => {
@@ -286,7 +286,7 @@ export function verifyBundle(b, witnesses = []) {
     const found = w.length === 64
       ? heads.has(w) || globalHeads.has(w) || (isObject(g) && w === g.head)
       : w.length >= 8 && entries.some((e) => (e.leaf || "").startsWith(w) && e.document?.entry === "called");
-    if (!found) bad(null, "witness", `nothing in this Record carries ${w}`);
+    if (!found) bad(null, "witness", `nothing in this proof carries ${w}`);
   }
 
   const seqs = problems.filter((p) => p.seq !== null && p.seq !== undefined).map((p) => p.seq);
@@ -300,8 +300,8 @@ export function verifyBundle(b, witnesses = []) {
 export const cleanHash = (raw) => String(raw ?? "").replace(/[\s"'`‘’“”]/g, "").toLowerCase();
 
 /**
- * Every place a hash from elsewhere sits in this Record: a head printed on a
- * page of the Record (the client's chain, or the global one), a seal printed in
+ * Every place a hash from elsewhere sits in this proof: a head printed on a
+ * page of the proof (the client's chain, or the global one), a seal printed in
  * an email (the first twelve hex of a promise's leaf), or a whole leaf. It says
  * where the file carries the hash and nothing more; whether that means anything
  * depends on the file having verified first, which is the caller's to say.
@@ -424,10 +424,10 @@ function main(argv) {
     return r.status === "ok" || r.status === "empty" ? 0 : r.status === "unreadable" ? 2 : 1;
   }
   if (r.status === "unreadable") {
-    console.error(`${files[0]} is not a Hubricon Record seal file (${FORMAT}).`);
+    console.error(`${files[0]} is not a Hubricon proof seal file (${FORMAT}).`);
     return 2;
   }
-  console.log(`Hubricon Record — client ${b.client_id}`);
+  console.log(`Hubricon proof — client ${b.client_id}`);
   if (r.status === "empty") {
     console.log(`Nothing sealed yet${b.reason ? `: ${b.reason}` : "."}`);
     return 0;

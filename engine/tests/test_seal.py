@@ -584,7 +584,7 @@ def test_an_export_before_the_migration_says_so():
     blob, lines = _export(NoTable(directives=[]))
     b = json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("proof-seal.json"))
     assert b["status"] == seal.TABLE_MISSING and b["entries"] == [] and seal.MIGRATION in b["reason"]
-    assert "nothing sealed yet (the Seal is not switched on for this Record yet)" in lines[0]   # the client's words
+    assert "nothing sealed yet (the Seal is not switched on for this proof yet)" in lines[0]   # the client's words
     assert seal.verify_bundle(b)["status"] == "empty"
 
 
