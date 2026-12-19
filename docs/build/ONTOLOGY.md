@@ -22,11 +22,13 @@ one customer.
 | `ontologyOf(inputs, asOf)` | One business's map: `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)` and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
 | `checkAction` and `applyAction` | An action checked against the map (its kind, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`). Pure: the caller keeps it |
 
-What the owner enters is read from `setup.entered`, one list a kind, at most 500 of each, beside the house rules and
-the gaps; a table of its own needs a migration, which is Hagen's yes. On Henderson's made-up files the whole map of
-7,195 invoice lines is worked out in about 120 ms [measured, one cloud container] (`lib/ontology.test.mjs`).
+What the owner enters is read from `setup.entered`, one list a kind, beside the house rules and the gaps, at most 500 of each [count] [sourced: lib/ontology.js MAX_ENTERED];
+a table of its own needs a migration, which is Hagen's yes.
 
-## What comes next
+The whole map of Henderson's 7,195 made-up invoice lines takes about 120 ms [count] [measured: one cloud container].
+`lib/ontology.test.mjs` holds it under two seconds.
+
+## Next action
 
 | Step | What |
 |---|---|
