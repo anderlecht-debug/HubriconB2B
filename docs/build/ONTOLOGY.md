@@ -12,6 +12,20 @@ in docs/build/FDE.md]. Ours is the same idea for a manufacturer, wholesaler or m
 (`docs/foundation/COMPANY.md`): one map for every business, so a tool is a choice of parts on it and never code for
 one customer.
 
+## The four parts, as Hubricon builds them
+
+Hagen, 2026-12-19, pointed us at a public four-part field guide to building on Palantir Foundry (Emmanuel Oyekanlu,
+github.com/manuelbomi, MIT licence; an independent author, not Palantir's own material): data pipelines, the
+ontology, Workshop apps, and the FDE playbook. "The data pipelines need to be copied. The ontology needs to be copied.
+The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, taken as reference and built our own way:
+
+| The guide's part | What it does there | What it is in Hubris |
+|---|---|---|
+| Data pipelines | Clean each source on its own, join to a master list of customers, union into one governed dataset | The importers (`lib/importer.js`, `lib/stock.js`, and the gap thread's `lib/entered_import.js`) clean each file; `lib/model.js` makes one set of tables; the crosswalk joins every spelling of a customer, supplier or item into one |
+| Ontology | Find the noun, not the table; a key at the right grain; a title a person would say out loud; actions added once real use shows them | `THINGS`, `LINKS` and `ACTIONS` in `lib/ontology.js`: fourteen nouns of a business that makes or moves goods, each keyed at its grain and titled the way the owner says it |
+| Workshop apps | An operational screen assembled from widgets (a table, a shared filter, a summary chart, a risk chart, a details panel with action buttons) on one set of objects, no custom code | A tool: a short spec of blocks on the ontology (`lib/tool.js`, next), one shared set driving the table and charts so they never disagree, a details panel whose buttons are the ontology's actions |
+| The FDE playbook | Integrate, model, operationalize, govern the actions (who, guardrails, an audit trail), extend with AI; a discovery checklist for the first week | Hubris works in that order for each owner: read their files, map them, build the screen they act from, take actions only through checked ones with a log, and only then let the AI builder compose tools on the same map. The first-week questions join the demo's discovery questions |
+
 ## What is built (`lib/ontology.js`)
 
 | Part | What it is |
@@ -20,7 +34,8 @@ one customer.
 | `LINKS` | Twenty-two links, each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code |
 | `ACTIONS` | Eleven actions, each on one kind of thing (or any): keep a watch, add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost, log a job, finish a job, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
 | `ontologyOf(inputs, asOf)` | One business's map: `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)` and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
-| `checkAction` and `applyAction` | An action checked against the map (its kind, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`). Pure: the caller keeps it |
+| `checkAction` and `applyAction` | An action checked against the map (who may take it, its guardrail on the thing, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`), with a log line of who did what to which thing on what day. Pure: the caller keeps it |
+| The crosswalk | `setup.aliases`: other spellings of a customer, supplier or item ("Anns Diner LLC" for "Ann's Diner"), so a name on a form, a bank line or a second system reaches the one thing the files use |
 
 What the owner enters is read from `setup.entered`, one list a kind, beside the house rules and the gaps, at most 500 of each [count] [sourced: lib/ontology.js MAX_ENTERED];
 a table of its own needs a migration, which is Hagen's yes.
