@@ -33,7 +33,9 @@ Hubris composes each owner's system from a fixed set of parts on one data model,
 client. Objects: account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, move. Parts the
 owner can keep: a list, a follow-up on a list, a note, a house rule. Hubris is the Delta (one owner, many
 capabilities); the build branch is the Dev (one capability, every owner). A request no part can serve is counted for
-Hagen and built once for everyone (proposed: when three owners have asked).
+Hagen and built once for everyone (proposed: when three owners have asked). The count is `npm run part-asks`: the
+gaps owners said in the signed-in app, each with what was built from it, and what their own assistants asked for
+through the connector.
 
 ## What the owner sees
 
@@ -49,6 +51,8 @@ Hagen and built once for everyone (proposed: when three owners have asked).
   nine building blocks, and four of them keep something inside Hubricon; see "The connector's building blocks" below.)
 - **On the Meet,** the owner sees their ordering page and a pasted order typed up (built). In the first week Hubris
   offers to keep what the owner told Hagen they track by hand.
+- **They say a gap any day,** in their own words, in the Yours tab, and see each one heard, ready or built ("Your
+  gaps" below; built 2026-12-19).
 
 ## Corrections the red team made (and the words that replace them)
 
@@ -147,7 +151,7 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 
 | Piece | What it does | Where |
 |---|---|---|
-| Yours is ready before the owner lifts a finger | Three proposed lists, each one of lib/own.js's kinds, checked by readOwn and worked out by ownResult on the owner's own file, with today's names. First what the owner told Hagen on the demo (where their software makes them work its way, what they still do by hand, what they'd have built), read by plain word rules (an item of theirs named, stock, payments, prices, spending, reorders); then their own top items ("Who usually buys fryer oil and hasn't in over 14 days?", twice the gap most of its buyers keep); then accounts spending less. Proposals until the owner taps **Keep** (`POST /api/owner { own: { do: "keep", key } }`, signed in only, built as Take it out is): the request names a key and nothing else, and the server works the proposals out again from the owner's files, so no words or conditions come from the request (the red team's fix). Today shows "YOURS · 3 READY" until one is kept | `lib/own_propose.js`, `lib/owner_yours.js`, `lib/owner_page.js` yoursRoom and readyCard, `lib/owner_route.js` |
+| Yours is ready before the owner lifts a finger | Three proposed lists, each one of lib/own.js's kinds, checked by readOwn and worked out by ownResult on the owner's own file, with today's names. First what the owner told Hagen on the demo (where their software makes them work its way, what they still do by hand, what they'd have built), read by plain word rules (an item of theirs named, stock, payments, a supplier's rises, prices, spending, reorders); then their own top items ("Who usually buys fryer oil and hasn't in over 14 days?", twice the gap most of its buyers keep); then accounts spending less. Proposals until the owner taps **Keep** (`POST /api/owner { own: { do: "keep", key } }`, signed in only, built as Take it out is): the request names a key and nothing else, and the server works the proposals out again from the owner's files, so no words or conditions come from the request (the red team's fix). Today shows "YOURS · 3 READY" until one is kept | `lib/own_propose.js`, `lib/owner_yours.js`, `lib/owner_page.js` yoursRoom and readyCard, `lib/owner_route.js` |
 | The demo's answers reach the client | Hagen saves the discovery answers on the Meet (`demo_done`, for a booked Meet). The pay link carries only the business (`hubricon_business`). When that Checkout Session sets the client up, the newest `demo_done` from the last 30 days for the same business (by `paySlug`) is written for the client as a `demo_carried` funnel event, once; the owner app reads it. No setup row is written before a file (it would put the client in the agent's hourly pass with nothing to read, reported broken every hour), and no migration (funnel_events takes any kind) | `lib/discovery_carry.js`, `lib/provision.js`, `lib/agent_store.js` discovery |
 | The first morning leads with what the owner can't see from their chair | An account still ordering but no longer buying an item it bought again and again (`item_stopped`) is first on Today, under STOPPED BUYING AN ITEM with its reason open, and the line names it; then late accounts, then quiet ones (before: by when each move was made). One push the first morning after Today opens (7:00 to 11:59 where the owner is) names it, or the late account, or the quiet one, or the lists ready in Yours; by email when no device takes pushes, once the owner has signed in | `lib/owner_calls.js` RANK and byRank, `lib/owner_page.js` waitingMoves, `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
@@ -171,7 +175,7 @@ Built (branch `fde/hindsight`):
 | `as_of` on `readings`: "YYYY-MM-DD" or "N days ago" from the invoices' last day; every reading worked out from the files as they stood that day | `lib/mcp/readings.js`; `lib/model.js` `cutAt` (no line, bill, statement line or purchase order after the day; a paid or received date after it reads as not yet; a stock count after it left out), `asOfFrom`; `tablesOf` applies the cut whenever asked for a day before the last |
 | `readings` `which: ["hindsight"]`: the summary first, then at most 10 named accounts (usual gap, days quiet that day, what happened after, the lines it rests on) and how many more, the steady accounts that stopped, the item line, the limit said in plain words | `lib/hindsight.js` (`hindsight`, `summaryOf`, `kindsSaid`, `afterSaid`, `itemsSaid`); 1,115 characters on Henderson, about 280 tokens [inference: characters / 4] |
 | Who counts: a regular has the rules' own minimum before the day (3 orders that are not credits); named is a regular the rules call slipping or lapsed that day; steady is every other regular; stopped is no order after the day, to the file's last day. A Hubricon note that went out after the day and before the comeback is shown beside it, so a comeback after a note is never said to have come with none; a draft waiting for a yes is not a note | `lib/hindsight.js` |
-| The demo: "Show hindsight on the sample file" in the presenter puts it on the shared window, in the deck of the slide it was opened from; the next arrow key takes it off. The 13 slides are unchanged | `lib/demo_page.js` `hindsightStage`, `assets/demo-app.js`, `scripts/demo-view.mjs` (`demoHindsight`, once per trade's sample) |
+| The demo: "Show hindsight on the sample file" in the presenter puts it on the shared window, in the workspace of the screen it was opened from, on a tab of its own; the next arrow key takes it off. The 10 screens are unchanged, and it is the one place the demo shows a sample | `lib/demo_page.js` `hindsightStage`, `assets/demo-app.js`, `scripts/demo-view.mjs` (`demoHindsight`, once per trade's sample) |
 
 The labels. The connector says "Hindsight on your own file"; the demo says "Hindsight on the sample file · An invented
 example", because a booked prospect's own file reaches the demo as totals and finds, never rows, so the demo's
@@ -228,8 +232,72 @@ the plan ("Hubris: what the system looks like"), on the same three-tab limit (20
 | Three tabs: Today, Yours, Record | The Record leaves the foot of Today for its own tab: its line, its two doors (download, check it yourself), then every call listed open, each opening its certificate. It earns the tab because it is what the business can trust | `lib/owner.js` ROOMS, `lib/owner_page.js` recordRoom |
 | The company menu | Behind the person's initial: Settings (their AI, files, rules and plan), then Sign out, which forgets the session and any sitting on this device and tells Supabase. People and connections join it as they are built; nothing in it leads nowhere | `lib/owner.js` MENU, `lib/owner_page.js` companyMenu, `assets/owner-app.js` |
 
-Next on this screen: the chosen move's evidence opened beside the list on a wide screen (the rule that fired, the note,
-who can say yes, the invoice lines it rests on), then the site's product screen redrawn from it.
+Since 2026-12-19 the signed-in screens are drawn as a workspace (Hagen: "build that software side, make it look like
+Palantir's"; BRAND.md v10): the bar is dark slate with the tabs in it, the ground light grey, each part a white panel on
+a hairline, and Today's customers a table (`lib/owner_page.js` customersTable) in place of the drawn tree, which stays
+on a customer's own page. The same three tabs, the same parts, the same words.
+
+Since Hagen's card of 2026-12-19 ("Only what owners name or keep") Hubris makes no move of its own: no win-back note,
+reorder reminder or price change is sealed, queued or sent (`lib/agent.js` `OWN_MOVES`). What it finds in the files is
+offered in Yours as a list to keep (`lib/own_propose.js` `FOUND`: prices behind cost, suppliers that went up, slow
+payers, accounts gone quiet), after what the owner said and before their own items. So the screen changed with it:
+
+| Piece | Now |
+|---|---|
+| Today's sentence | A list the owner keeps with names on it today, else a list built from what they said, else the lists ready from their invoices, else "Nothing needs you right now." (`lib/owner.js` `todayLine`). No account is named late on its own, and no month line is counted from moves until the count from built work lands (`docs/build/PROVING.md`); nothing past the first payment is charged before then. |
+| Hubris's state | The same, said short: "2 of your lists have names today.", "Lists are ready in Yours." |
+| The Record | What was built for the owner: each kept list, the day it was kept, and whose words it came from (the call, a day in the app, or found in their files and kept). Calls made before the change keep their sealed Record beneath it. |
+| The first morning | Names the lists ready in Yours. |
+| Customers | "Came back" for an account that stopped and came back; the Calls column only where a call was made. |
+
+The old moves' code stays until it is taken out with the ordering page and the store code (Hagen: "After 275 and 276
+merge"). `setup.own_moves: true`, which no screen sets, runs it for the tests of that machinery and for the Meet demo's
+sample screens until the demo no longer reads them.
+
+## Your gaps: the owner says one any day (2026-12-19)
+
+Hagen, 2026-12-19, on what the product is: the owner tells us their gaps and Hubricon builds into their business, with
+nothing ready-made. Round three of the proving ground (`docs/build/PROVING.md`) found the product read three answers
+typed on the call and nothing after it. So the Yours tab now opens with the owner's gaps.
+
+| Piece | What it does | Where |
+|---|---|---|
+| The gaps | Beside the lists in Yours, a panel headed "Your gaps" with a count, "N of M built". First the call's three answers, marked "On the call", then each gap the owner has said in the app with its day. Each has one state in words: **Heard** (kept as said, nothing built from it), **Ready** (a list was made from the words and waits under Ready for you) or **Built** (the owner kept that list and it is on Today). Only the owner's Keep makes a gap built: a list the owner has not looked at is never called built, because the word rules often make another list than the one meant (PROVING.md) | `lib/owner_gaps.js` gapsView, `lib/owner_page.js` gapsRail, `assets/owner.css` |
+| Tell Hubris | A box under the gaps: the owner types a sentence (12 to 300 characters, at most 24 gaps [count]) and presses Tell Hubris. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped. The same word rules that read the call's answers read them; where they and the owner's files make a list, it is ready to keep, outside the limit of three proposals. The answer says which: a list is ready, or the gap is kept and cannot be built from the owner's files today. No screen says anyone is working on it | `lib/owner_route.js`, `lib/own_propose.js` proposeForGaps, `assets/owner-app.js` |
+| Keep | A list made from a gap is kept as every list is (`own: { do: "keep", key }`), with a key `g:<the gap's id>`. The server works the list out again from the stored words and the owner's files, so nothing in the request carries words or conditions | `lib/owner_route.js` |
+| Take it out | `POST { gap: { do: "drop", id } }` removes a gap said in the app. The call's answers cannot be taken out here | `lib/owner_route.js`, `lib/owner_gaps.js` dropGap |
+| Where it is kept | In the client's setup, as `setup.gaps`, beside the house rules: `hubris_inputs.kind` takes no new kind without a migration. Setup is read and written whole in one request, as the house rules are, so two saves in the same instant could lose one. A row of its own is the fix and needs a migration, which is Hagen's yes | `lib/owner_route.js` |
+| What Hagen reads | Each gap said goes in the log (`gap_said`, with the words and the list made from it or none; `gap_dropped`). `npm run part-asks` prints them newest first with each business's name | `scripts/part-asks.mjs` |
+
+Nothing here uses an AI, sends, seals or charges. What it does not do yet: compose a list from words the rules do not
+know. On the proving ground's ten later gaps it makes the list meant for three, another list for two, and none for
+five [measured: seed 101, on invented companies]. Two of the three come from rules written for that round's own
+sentences (below), so the count shows a part reached and not yet an ear for how owners talk.
+
+**Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
+(`lib/own.js`). Each is a part a list is made of, reached through `try_list` and `keep_list` like the others:
+
+- `reading: "supplier_rises"`: each item a supplier put up lately and kept there, from the owner's supplier bills, with
+  the cost before and after and an estimate of what it adds in a year. The line is the one `lib/defense.js` already
+  draws for a price that crept.
+- `measure: "item_fit_pct"` with an `item`: accounts with none of that item on any invoice, whose own
+  repeat buying is mostly what the item's buyers buy and other accounts mostly do not. No trade is stored for an
+  account; the item's buyers stand in for it.
+
+Each has a word rule, so an owner's sentence on the call or in Your gaps can make it (`lib/own_propose.js`). A
+supplier or vendor named as the one that went up makes the first. An item of the owner's named with words that ask
+who is not buying it, never bought it or should be buying it makes the second; words that say an account once bought
+it ("any more", "stopped", "lately") still make the watch on who stopped. How each part did against what is true on
+the invented companies is in `docs/build/PROVING.md`.
+
+**The rule that counts a kept list toward a month (2026-12-19),** `lib/own_proof.js`. Hagen set that a month counts
+anything built, in every month a result keeps paying off. The rule reads two results off the owner's files for the
+days of a month: a supplier's cost under what it was when a kept list first showed the rise, and a price an account
+pays above its old one since a kept list of prices first showed it, of which half is counted. It is told the rows a
+list showed and the first day it showed each (`rowsShown`, `firstShown`), and never what the owner did. It is wired
+to no charge: `lib/owner_month.js` still counts only graded calls, and the product does not yet keep the day a row
+was first shown, which the rule needs. A list that watches for an account leaving is credited nothing by it. What
+it read on the invented companies is in `docs/build/PROVING.md`, "The rule that counts a month".
 
 ## For Hagen to decide
 

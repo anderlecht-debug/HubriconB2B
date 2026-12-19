@@ -40,6 +40,5 @@ yes. Pushing `main` deploys production.
 - The one button is "Book a demo →" to `/book`.
 - Banned words: revolutionary, seamless, best-in-class, cutting-edge, game-changing, next-generation, innovative,
   world-class, powerful, robust, leverage, unlock, empower, streamline.
-- No red and no green anywhere.
 
 `scripts/site-rules.test.mjs`, `scripts/build-pages.test.mjs` and `scripts/site-blocks.test.mjs` hold these.

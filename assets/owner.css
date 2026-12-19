@@ -94,3 +94,133 @@
 /* the Record in its own tab (2026-12-18): under the room's lead, no rule over it, and its calls open */
 .ow-record-room .ow-record { margin-top: var(--s-2); padding-top: 0; border-top: 0; }
 .ow-record-k { margin-top: var(--s-4); }
+/* what was built for the owner (lib/owner_page.js builtSection): one row a list, its name, whose words, what it shows */
+.rc-built-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.rc-built-i { padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+.rc-built-i p { margin: 0; }
+.rc-built-i b { font-weight: 600; color: var(--ink); }
+.rc-built-i .vd-meta { display: inline; font-weight: 400; color: var(--ink-3); }
+.rc-built-i .ow-note + .ow-note { margin-top: 2px; }
+
+/* The workspace look (2026-12-19; Hagen: "build that software side, make it look like Palantir's"). The signed-in
+   product reads as an operations workspace: a dark slate bar with the tabs in it, a light grey ground, white panels on
+   a hairline with square corners, small capital labels, tables for anything that is a list of things. No shadow, no
+   rounded box, no engraving on a working screen: the customers are a table on Today, and the tree keeps its place on a
+   customer's own page. The colours are the workspace's own, the same --ws-* tokens the demo's workspace uses
+   (hubricon.css; Hagen, 2026-12-19: "use all the same colors from the palantir site"): its slate bar with the company
+   in the blue block, its greys and its blue, and one colour for each state a thing is in, said in words beside it. */
+.ow-app { --radius: 3px;
+  --paper: var(--ws-page); --paper-2: var(--ws-panel); --ink: var(--ws-ink); --ink-2: var(--ws-ink-2); --ink-3: var(--ws-ink-3); --ink-4: var(--ws-ink-4);
+  --rule: var(--ws-rule); --rule-2: var(--ws-rule-2); --blue: var(--ws-blue); --blue-ink: var(--ws-blue-ink); --btn: var(--ws-blue);
+  --blue-wash: var(--ws-blue-wash); --mark: var(--ws-blue-mark);
+  background: var(--paper); color: var(--ink); min-height: 100vh; }
+.ow-app .ow-top { height: 48px; padding: 0 var(--s-4) 0 0; background: var(--ws-bar); border-bottom: 0; color: var(--ws-bar-ink); grid-template-columns: auto minmax(0, 1fr) auto; gap: 0; align-items: stretch; }
+.ow-app .ow-hub { padding: 0 var(--s-4); background: var(--ws-block); }
+.ow-app .ow-business { color: var(--paper-3); font: var(--strong) var(--t-14) / 1.2 var(--font); }
+.ow-app .ow-hub-n, .ow-app .ow-state { color: var(--on-blue); }
+.ow-app .ow-me-n { color: var(--ws-bar-ink-2); }
+.ow-app .ow-state { font-size: var(--t-12); }
+.ow-app .ow-acted { color: var(--paper-3); font-size: var(--t-12); }
+.ow-app .ow-pulse.ow-ring { width: 28px; height: 28px; border-radius: 3px; border-color: transparent; background: var(--ws-navy); color: var(--paper-3); }
+.ow-app .ow-ring svg { width: 14px; height: 14px; }
+.ow-app .ow-count { top: -6px; right: -8px; min-width: 17px; height: 17px; border-radius: 3px; border: 0; background: var(--ws-gold); color: var(--ws-ink); font-size: 10px; }
+.ow-app .ow-tabs { justify-self: start; }
+.ow-app .ow-tab { padding: 0 var(--s-4); font: var(--t-14) / 1 var(--font); color: var(--ws-bar-ink-2); border-right: 1px solid var(--ws-bar-rule); }
+.ow-app .ow-tab:hover { color: var(--ws-bar-ink); background: var(--ws-ink-2); }
+.ow-app .ow-tab.is-here { color: var(--paper-3); font-weight: var(--strong); background: var(--ws-ink-2); }
+.ow-app .ow-tab.is-here::after { left: 0; right: 0; bottom: 0; height: 2px; background: var(--ws-blue); }
+.ow-app .ow-tab:focus-visible, .ow-app .ow-me:focus-visible { outline-color: var(--ws-bar-ink); }
+.ow-app .ow-menu { align-self: center; }
+.ow-app .ow-initial { width: 26px; height: 26px; border-radius: 3px; border-color: var(--ws-bar-rule); background: var(--ws-ink-2); color: var(--ws-bar-ink); font-size: var(--t-12); }
+.ow-app .ow-initial.is-here, .ow-app .ow-menu[open] .ow-initial { border-color: var(--ws-bar-ink-2); }
+.ow-app .ow-menu-b { color: var(--ink); border-radius: 3px; }
+
+.ow-app .ow-main { max-width: 1280px; margin: 0 auto; padding: var(--s-5) var(--s-5) var(--s-8); }
+.ow-app .ow-home, .ow-app .ow-yours { max-width: none; }
+.ow-app .ow-head { display: grid; gap: var(--s-2); margin: 0 0 var(--s-5); padding: 0 0 var(--s-4); border-bottom: 1px solid var(--rule); }
+.ow-app .ow-greeting { font: var(--strong) var(--t-20) / 1.25 var(--font); letter-spacing: -0.01em; }
+.ow-app .ow-line { font-size: var(--t-14); max-width: none; }
+.ow-app .ow-action, .ow-app .ow-yes { justify-self: start; min-height: 32px; padding: 0 var(--s-3); border-radius: 3px; font: var(--strong) var(--t-14) / 1 var(--font); background: var(--blue); color: var(--paper-3); }
+.ow-app .ow-action:hover, .ow-app .ow-yes:hover { background: var(--blue-ink); }
+.ow-app .ow-save, .ow-app .ow-file { min-height: 32px; padding: 0 var(--s-3); border-radius: 3px; font-size: var(--t-14); background: var(--paper-3); }
+.ow-app .ow-tag, .ws-label { margin: 0; font: var(--strong) 11px / 1.2 var(--font); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); }
+
+/* a panel: white on a hairline, its label in a head row */
+.ws-card, .ow-app .ow-month, .ow-app .ow-ready, .ow-app .ow-waiting, .ow-app .ow-record, .ow-app .yr-list {
+  max-width: none; margin: 0 0 var(--s-4); padding: var(--s-4); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; box-shadow: none;
+}
+.ow-app .ow-ready.is-on { max-width: none; }
+.ow-app .ow-paste-h { margin: 0; font: var(--strong) var(--t-16) / 1.3 var(--font); letter-spacing: 0; }
+.ow-app .ow-note { font-size: var(--t-14); }
+.ow-app .ow-month { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: var(--s-4); }
+.ow-app .ow-month-l { font: var(--strong) var(--t-16) / 1.3 var(--font); letter-spacing: 0; }
+.ow-app .ow-month-l .ow-money { font: var(--strong) var(--t-24) / 1 var(--font); font-variant-numeric: tabular-nums; margin-right: var(--s-1); }
+.ow-app .ow-waiting { display: grid; gap: var(--s-3); }
+.ow-app .ow-move { padding-top: var(--s-3); font-size: var(--t-14); }
+.ow-app .ow-move-what { font-weight: var(--strong); }
+.ow-app .ow-stock-l, .ow-app .ow-stock li { font-size: var(--t-14); }
+
+.ws-card { padding: 0; }
+.ws-card-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+.ws-scroll { max-height: 30rem; overflow: auto; }
+.ws-table { width: 100%; border-collapse: collapse; font-size: var(--t-14); font-variant-numeric: tabular-nums; }
+.ws-table th, .ws-table td { padding: 7px var(--s-4); text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+.ws-table thead th { position: sticky; top: 0; z-index: 1; background: var(--paper); font: var(--strong) var(--t-12) / 1.2 var(--font); color: var(--ink-3); }
+.ws-table tbody th { font-weight: var(--regular); }
+.ws-table tbody tr:last-child > * { border-bottom: 0; }
+.ws-table tbody tr:hover { background: var(--blue-wash); }
+.ws-table a { color: var(--ink); text-decoration: none; }
+.ws-table a:hover { color: var(--blue-ink); text-decoration: underline; }
+.ws-table .ws-num { text-align: right; }
+.ws-state { display: inline-block; padding: 2px 6px; border-radius: 2px; font-size: var(--t-12); line-height: 1.3; background: var(--paper); color: var(--ink-2); border: 1px solid var(--rule); }
+/* a state takes one colour of the workspace's (BRAND.md v10 names each), and is always said in words in the chip */
+.ws-table tr[data-state="slipping"] .ws-state { background: var(--ws-gold); border-color: var(--ws-gold); color: var(--ws-ink); }
+.ws-table tr[data-state="lost"] .ws-state { background: var(--ws-red); border-color: var(--ws-red); color: var(--paper-3); }
+.ws-table tr[data-state="won back"] .ws-state, .ws-table tr[data-state="won_back"] .ws-state { background: var(--ws-green); border-color: var(--ws-green); color: var(--paper-3); }
+.ws-table tr[data-state="lost"] a { color: var(--ink-3); }
+/* the customers are the table above; the drawing of them stays on a customer's own page */
+.ow-app .ow-home .ow-cam, .ow-app .ow-home .ow-tree > svg { display: none; }
+.ow-app .ow-home .ow-tree { margin: 0; min-height: 0; border: 0; background: none; }
+
+/* Yours: the owner's gaps down the side, each in their own words with what became of it, and their lists beside them */
+.ow-app .yr-cols { display: grid; gap: var(--s-4); align-items: start; }
+.ow-app .yr-main { display: grid; gap: var(--s-4); min-width: 0; }
+.ow-app .yr-gaps { margin: 0; }
+.yr-gap-l { list-style: none; margin: 0; padding: 0; }
+.yr-gap { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); column-gap: var(--s-3); row-gap: 2px; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); font-size: var(--t-14); line-height: 1.4; }
+.yr-gap .ws-state { grid-row: 1 / span 3; align-self: start; justify-self: start; }
+.yr-gap.is-built .ws-state { background: var(--ws-green); border-color: var(--ws-green); color: var(--paper-3); }
+.yr-gap.is-ready .ws-state { background: var(--blue-wash); border-color: var(--blue); color: var(--blue-ink); }
+.yr-gap-w, .yr-gap-s, .yr-gap-x { grid-column: 2; }
+.yr-gap-w { color: var(--ink); }
+.yr-gap-s { color: var(--ink-3); font-size: var(--t-12); }
+.yr-gap-x { justify-self: start; padding: 0; border: 0; background: none; color: var(--ink-3); font: var(--t-12) / 1.4 var(--font); text-decoration: underline; cursor: pointer; }
+.yr-gap-x:hover { color: var(--blue-ink); }
+.ow-app .yr-gap-0 { margin: 0; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+.yr-say { display: grid; gap: var(--s-2); padding: var(--s-4); }
+.yr-say-l { font: var(--strong) var(--t-14) / 1.3 var(--font); color: var(--ink); }
+.yr-say-t { width: 100%; box-sizing: border-box; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: var(--t-14) / 1.4 var(--font); resize: vertical; }
+.yr-say-t:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.yr-say .ow-note, .yr-say .ow-said { margin: 0; }
+.yr-say .ow-said:empty { display: none; }
+@media (min-width: 1000px) { .ow-app .yr-cols { grid-template-columns: minmax(18rem, 23rem) minmax(0, 1fr); } }
+
+/* the Record: every call a row */
+.ow-app .ow-record-room .ow-greeting, .ow-app .ow-yours > .ow-greeting { margin-bottom: var(--s-1); }
+.ow-app .vd-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.ow-app .vd-row { padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-14); }
+.ow-app .vd-row .ow-ros { display: none; }
+.ow-app .vd-line { font: var(--strong) var(--t-16) / 1.4 var(--font); letter-spacing: 0; }
+@media (max-width: 760px) {
+  .ow-app .ow-top { height: 44px; grid-template-columns: minmax(0, 1fr) auto; }
+  .ow-app .ow-main { padding: var(--s-4) var(--s-3) calc(64px + var(--s-6)); }
+  .ow-app .ow-month { grid-template-columns: minmax(0, 1fr); }
+  .ws-table th:nth-child(3), .ws-table td:nth-child(3), .ws-table th:nth-child(4), .ws-table td:nth-child(4), .ws-table th:nth-child(6), .ws-table td:nth-child(6) { display: none; }
+  .ws-table th, .ws-table td { padding: 7px var(--s-3); white-space: normal; }
+}
+@media (min-width: 1100px) {
+  .ow-app .ow-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-4); align-items: start; }
+  .ow-app .ow-home > * { grid-column: 1 / -1; }
+  .ow-app .ow-home > .ow-ready { grid-column: auto; align-self: stretch; }
+  .ow-app .ow-home > .ow-ready:nth-last-of-type(1):nth-of-type(odd) { grid-column: 1 / -1; }
+}
