@@ -109,11 +109,20 @@ function hero(offer) {
 
 /** The featured tabs under the hero: the engine and the three steps of the offer, each with its footage. They turn on
  *  their own every few seconds, and stop the moment a visitor picks one. */
+/** The slideshow under the hero: how the engineer builds value for an owner, one slide a step, in order. A slide
+ *  either runs its footage (generated, never a customer's) under its words, or is drawn: its words, three short
+ *  columns and its name set very large. The reference sets its own slideshow in the same place, under its hero. */
 export const FEATURED = [
-  { tab: "Hubris", k: "The platform", title: "The engine behind every deployment.", line: "What needs your attention, the records behind every number, and a log of every action taken.", href: "/hubris", go: "Meet Hubris", reel: "screen" },
-  { tab: "You name the gaps", k: "/0.1", title: "It starts with what you say is missing.", line: "In your own words, at the demo with our team. Add to it any time.", href: "/how-it-works", go: "How it works", reel: "intake" },
-  { tab: "It ties in", k: "/0.2", title: "Into what you already run on.", line: "One model of your business, from the records you keep. Then it finds the gaps you didn't name.", href: "/how-it-works", go: "How it works", reel: "model" },
-  { tab: "It builds", k: "/0.3", title: "What your business needs, built into it.", line: "On your own data, around how you run. Nothing in your name goes out without showing you first.", href: "/how-it-works", go: "How it works", reel: "build" },
+  { tab: "You name it", k: "Your words", title: "It starts with what you say is missing.", href: "/how-it-works", reel: "owner" },
+  { tab: "It ties in", k: "What you run on", title: "It ties into the records you already keep.", href: "/how-it-works", reel: "receiving" },
+  { tab: "Hubris", k: "Hubris", title: "One model of your whole business.", href: "/hubris",
+    mark: { word: "Hubris", list: ["Accounts", "Orders", "Suppliers"], lead: "The engine under every deployment.",
+      onK: "Built on:", on: ["Your own records", "One model", "A log of every action"], endK: "Hubris", end: "Finds the gaps you didn't name." } },
+  { tab: "It finds more", k: "What you didn't name", title: "Then it finds the gaps you didn't name.", href: "/how-it-works", reel: "scan" },
+  { tab: "It builds", k: "Built for you", title: "It builds what your business is missing.", href: "/how-it-works", reel: "machining" },
+  { tab: "On results", k: "The offer", title: "After it starts, you pay only for months that show results.", href: "/offer",
+    mark: { word: "Results", list: ["Sales", "Savings", "Cash sooner"], lead: "Your first payment starts it.",
+      onK: "Counted:", on: ["A sale it brought in", "A cost it cut", "Cash paid to you sooner"], endK: "A short month", end: "Is never charged." } },
 ];
 /** What owners say is missing: invented examples of the kind of gap an owner names, said to be. */
 export const ASKED = [
@@ -121,24 +130,42 @@ export const ASKED = [
   "I can't see which jobs actually made money.", "Our schedule lives on a whiteboard.", "Nobody knows what's in the back until someone counts.",
   "Every Monday I rebuild the same report.", "Quotes take a day because the numbers are in three places.",
 ];
+const STAR = '<svg class="x-star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0v100M0 50h100M15 15l70 70M85 15l-70 70" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
+function slide(f, i) {
+  const head = `<p class="x-slide-k">${esc(f.k)}</p><h2 class="x-slide-h">${esc(f.title)} <span class="x-ne" aria-hidden="true">↗</span></h2>`;
+  const inner = f.mark ? `
+        <div class="x-slide-head">${head}</div>
+        <ul class="x-slide-list">${f.mark.list.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
+        <div class="x-slide-cols">
+          <p>${esc(f.mark.lead)}</p>
+          <p><span>${esc(f.mark.onK)}</span><span>${f.mark.on.map((w) => `<i>→ ${esc(w)}</i>`).join("")}</span></p>
+          <p><span>${esc(f.mark.endK)} →</span><span>${esc(f.mark.end)}</span></p>
+        </div>
+        <p class="x-slide-word" aria-hidden="true">${esc(f.mark.word)}${STAR}</p>` : `
+        ${reel(f.reel, `An illustration: ${f.tab.toLowerCase()}`)}
+        <div class="x-slide-box">${head}</div>`;
+  return `
+    <div class="x-slide${f.mark ? " x-slide-mark" : ""}${i ? "" : " is-on"}" role="tabpanel" id="fp-${i}" aria-labelledby="ft-${i}">
+      <a class="x-slide-a" href="${f.href}">${inner}
+      </a>
+    </div>`;
+}
 function featured() {
   return `
-<section class="x-feat" id="featured" aria-label="Featured" data-tabs>
-  <div class="wrap">
-    <div class="x-tabs" role="tablist">${FEATURED.map((f, i) => `
-      <button class="x-tab${i ? "" : " is-on"}" type="button" role="tab" id="ft-${i}" aria-controls="fp-${i}" aria-selected="${i ? "false" : "true"}"><span class="x-tab-bar" aria-hidden="true"><i></i></span>${esc(f.tab)}</button>`).join("")}
+<section class="x-feat x-slides" id="featured" aria-label="How it builds value" data-slides>
+  <div class="x-slides-top">
+    <div class="x-tabs" role="tablist" aria-label="How it builds value">${FEATURED.map((f, i) => `
+      <button class="x-tab${i ? "" : " is-on"}" type="button" role="tab" id="ft-${i}" aria-controls="fp-${i}" aria-selected="${i ? "false" : "true"}">${esc(f.tab)}</button>`).join("")}
     </div>
-    ${FEATURED.map((f, i) => `
-    <div class="x-fp${i ? "" : " is-on"}" role="tabpanel" id="fp-${i}" aria-labelledby="ft-${i}"${i ? " hidden" : ""}>
-      ${reel(f.reel, `An illustration: ${f.tab.toLowerCase()}`)}
-      <div class="x-fp-t">
-        <p class="x-mono">${esc(f.k)}</p>
-        <h2 class="x-fp-h">${esc(f.title)}</h2>
-        <p class="x-small">${esc(f.line)}</p>
-        <a class="x-link" href="${f.href}">${esc(f.go)} ${ARROW}</a>
-      </div>
-    </div>`).join("")}
+    <a class="x-see" href="/how-it-works">See all</a>
   </div>
+  <div class="x-stage">
+    <div class="x-track" data-track>${FEATURED.map(slide).join("")}
+    </div>
+    <button class="x-slide-go x-slide-prev" type="button" data-go="-1" aria-label="Previous slide">←</button>
+    <button class="x-slide-go x-slide-next" type="button" data-go="1" aria-label="Next slide">→</button>
+  </div>
+  <p class="x-slides-note">${esc(FILM_NOTE)}</p>
 </section>`;
 }
 function imageBand() {

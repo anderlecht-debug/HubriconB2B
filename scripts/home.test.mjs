@@ -106,15 +106,19 @@ test("the cost is the visitor's own arithmetic: an example, said to be one, and 
   assert.doesNotMatch(t, /you(?:'ll| will) save|we(?:'ll| will) save|guarantee/i);
 });
 
-test("the featured tabs: four, the engine and each step, each with its footage and a link", () => {
+test("the slideshow under the hero: each step of the value it builds, a tab each, its footage or its drawing, and a link", () => {
   const f = band("featured", "statement"), t = text(f);
   assert.equal((f.match(/role="tab"/g) || []).length, FEATURED.length);
   assert.equal((f.match(/role="tabpanel"/g) || []).length, FEATURED.length);
   for (const x of FEATURED) {
     assert.ok(t.includes(x.title), x.title);
     assert.ok(f.includes(`href="${x.href}"`), x.href);
-    assert.ok(exists(`assets/broll/${x.reel}.mp4`), `${x.reel} footage exists`);
+    if (x.reel) assert.ok(exists(`assets/broll/${x.reel}.mp4`), `${x.reel} footage exists`);
+    else assert.ok(x.mark && t.includes(x.mark.lead) && t.includes(x.mark.end), `${x.tab}: a drawn slide says its columns`);
   }
+  // the footage reels that still show the earlier offer's screens are not used here
+  for (const x of FEATURED) assert.doesNotMatch(String(x.reel), /^(screen|margin|stock|record|build)$/, x.tab);
+  assert.ok(t.includes(FILM_NOTE), "the footage says what it is");
   assert.doesNotMatch(f, /class="btn/, "no second button style");
 });
 
