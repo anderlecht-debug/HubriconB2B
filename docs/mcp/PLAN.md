@@ -230,7 +230,7 @@ Six tools, three prompts, three documents. Every tool is read-only.
 
 | Tool | What the AI gets back |
 |---|---|
-| `my_record` | Every call past draft: the move, expected dollars, sealed range, where it stands (open with its grade's due day, graded inside, above or below its range, closed, not made), its seal; the next grade due; graded dollars a month and once |
+| `my_proof` | Every call past draft: the move, expected dollars, sealed range, where it stands (open with its grade's due day, graded inside, above or below its range, closed, not made), its seal; the next grade due; graded dollars a month and once |
 | `get_call` | One call in full: the move, the dollars and range, how and when it is graded (in the Record's words, from `grades.py`), what it rests on in the client's own files, its grade, its seal |
 | `check_seal` | The seal check: it builds the same file a Record export holds (`seal.bundle`) and runs the same verifier /verify and `node verify-record.mjs` run, then checks the call's words and dollars on the Record today against what was sealed. One call or the whole Record; optionally a seal or head the client kept from earlier |
 
@@ -279,7 +279,7 @@ seal works and how to check it without Hubricon, and the rules behind the readin
 | `lib/mcp/protocol.js` | The protocol: JSON-RPC 2.0, version negotiation (2024-11-05 to 2025-11-25), every method, batches, the HTTP edges. Knows nothing about Hubricon |
 | `lib/mcp/server.js` | What the AI is told, the tools, prompts and documents |
 | `lib/mcp/routes.js` | Sign-in, the plan's state, the switch, the rate limit (120 a minute a key) |
-| `lib/mcp/maths.js`, `lib/mcp/record.js` | The answers |
+| `lib/mcp/maths.js`, `lib/mcp/proof.js` | The answers |
 | `lib/mcp/hubris.js` | The distributor tools: slipping accounts, an account's rhythm, stale prices, the day's orders, from what Hubris holds |
 | `lib/mcp/keys.js` | Key format, hashing, the connect steps for every app |
 | `lib/mcp/schema.js` | The argument check: every problem named at once, with its path |
@@ -333,7 +333,7 @@ pasted.
 
 - **Not yet seen on Vercel.** The tests run from the repo; the deployed function has not run.
   Before the merge, on the pull request's preview: issue a test key and call `initialize`,
-  `my_record` and `check_seal` (this also confirms `grades.golden.json` is traced into the
+  `my_proof` and `check_seal` (this also confirms `grades.golden.json` is traced into the
   function).
 - **How big a file an AI app will pass whole** is untested in Claude and ChatGPT
   themselves: an app writes the file out as its own output, which has a limit. Each answer
