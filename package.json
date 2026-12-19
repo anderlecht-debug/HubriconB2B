@@ -18,6 +18,7 @@
     "hunt": "node scripts/hunt/hunt.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@supabase/supabase-js": "^2.45.0",
     "stripe": "^18.0.0"
   }
