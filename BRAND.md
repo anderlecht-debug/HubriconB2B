@@ -211,11 +211,12 @@ layouts, colours, people and capitals are not copied.
 
 `/start` stays only as a booked call's own link (`/start?meet=<token>`). No site button leads there.
 
-### /start: read free, pay, upload (amended 2026-11-28; the referee, 2026-11-29)
+### /start: read free, pay, set up (2026-12-19)
 
-On /start the one button reads **Start my Record →** and opens Stripe's card page (`POST /api/checkout`). Under it,
-word for word, the price line from `data/offer.json`: *$1,000 a month. $1,000 today, then only a month that's brought
-you $1,000 in sales or savings.* There is no calendar and no booked call inside the flow: the call already happened.
-No figure appears that the visitor's own file did not produce, and each says which file it came from. The page's own
-`<style>` holds layout only; every face, size and colour is `/assets/hubricon.css`'s. `scripts/start-page.test.mjs`
-checks it. The page's full design record is in `docs/history/BRAND.md`.
+/start is where an owner who booked a call drops their invoice export before it, and pays once they say yes. Its one
+solid button reads **Pay $1,000 and start** and opens Stripe's card page (`POST /api/checkout`); beside it, the price
+line from `data/offer.json` and the card plan's terms. Back from Stripe, one button, **Set up Hubris →**, leads into
+the owner app. There is no calendar and no booked call inside the flow: the call already happened. It reads the
+invoice export only, and no figure appears that the visitor's own file did not produce. The page's own `<style>`
+holds layout only; every face, size and colour is `/assets/hubricon.css`'s. `scripts/start-page.test.mjs` checks it.
+The page's earlier design record is in `docs/history/BRAND.md`.
