@@ -68,5 +68,5 @@ so a bill of materials can reach it.
 | Step | What |
 |---|---|
 | The owner's words | A word list for each business from its own files and what it says, the word rules of `lib/own_propose.js` moved onto the map, and the hand-off Hubris's AI builder uses (the gap thread builds the builder; it writes a tool spec and runs it through the validator, so the AI never writes code) |
-| What the owner sees | Kept tools in Yours and on Today (a tool's screen opened from there), every thing's own page, and a map of the business at the top of Yours; the details panel's buttons and the forms wired to `checkAction` and `applyAction` through the owner's signed-in route |
+| What the owner sees | Kept tools in Built and on Today (a tool's screen opened from there; the two tabs since PR 280), every thing's own page, and a map of the business at the top of Built; the details panel's buttons and the forms wired to `checkAction` and `applyAction` through the owner's signed-in route |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
