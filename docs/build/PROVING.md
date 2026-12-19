@@ -34,7 +34,7 @@ here is a customer's result. Every company, owner and sentence is invented.
   is sent or charged, and stopping it forgets everything done there. Films of the product are shot from it.
 
 Run round three with `node scripts/trial/gaps.mjs` (about 2 minutes) and round four with [measured]
-`node scripts/trial/worth.mjs` (about 4 minutes). `scripts/trial/gaps.test.mjs` and `worth.test.mjs` hold what this [measured]
+`node scripts/trial/worth.mjs` (about 6 minutes). `scripts/trial/gaps.test.mjs` and `worth.test.mjs` hold what this [measured]
 file says they found, so a change to the product that makes a line here untrue fails `npm test`.
 
 ## Round three, 2026-12-19: the owner says a gap, the product builds it
@@ -286,6 +286,8 @@ that month is decided, its day 75, as the charge reads a month. [sourced: `lib/c
 | Of that, from costs that came down and prices moved alone | 6 | 6 | 0 | [measured] [count] |
 | The same, as the files read it | 3 | 3 | 0 | [measured] [count] |
 | Of those, truly under $1,000 | 0 | 0 | 0 | [measured] [count] |
+| The rule built since, told only what the lists showed: it counts $1,000 or more | 4 | 4 | 0 | [measured] [count] |
+| Of those, everything built truly brought under $1,000 | 0 | 0 | 0 | [measured] [count] |
 
 ### What it found
 
@@ -306,14 +308,14 @@ that month is decided, its day 75, as the charge reads a month. [sourced: `lib/c
    anyway taken off before it can count.
 5. **A list can keep an owner busy for nothing.** "Ordering half as much" had the maker ring 35 accounts. 3 were [measured] [count]
    truly leaving and nothing was made. Round three had already found 4 of its rows in 5 were accounts that were fine. [measured] [count]
-6. **A price moved is real, and it falls in the month that is already paid.** The wholesaler's moves made $279 in [measured: mean of three seeds]
-   six months and the maker's $3,219. The owner moves a price the first time the list shows it, which is month one, [measured: mean of three seeds] [count]
-   the month paid at signing, so nothing of it is read in a month the offer charges for. Few accounts are behind in
+6. **A price moved is real, and counted once it falls in the month that is already paid.** The wholesaler's moves [measured: mean of three seeds]
+   made $279 in six months and the maker's $3,219. The owner moves a price the first time the list shows it, which [measured: mean of three seeds] [count]
+   is month one, the month paid at signing, so counted once nothing of it is read in a month the offer charges for.
+   Counted for as long as it is paid, it is read in every later month the account buys. Few accounts are behind in
    this world [inference: `world.mjs` forget, forgetOwnList], so the size says little. The timing is the finding.
 7. **A price reading can read more than the move made.** It is never more than the extra the account paid on what
-   it bought. But the units an account gave up over the price show only against its own six weeks before. At the
-   maker, on one seed, the files read $4,463 over the six months for the one account moved, and the move made $2,618. [measured: seed 202] [count]
-   Over all the runs it read less than was made, about $430 a month against $550. [measured: typical world, later months]
+   it bought. But the units an account gave up over the price do not show in its orders. "The rule that counts a
+   month", below, measures how far that goes and what was done about it.
 8. **Counted as it keeps coming, about half the later months truly reach $1,000:** 16 of 30, and 21 of 30 where [measured] [count]
    buyers are twice as responsive. Most of that is accounts won back, which keep ordering. The part that is a price [measured] [count]
    on a document, a cost that came down or a price moved, truly reaches $1,000 in 6 of the 30, and the files read [measured] [count]
@@ -325,9 +327,73 @@ What this says about the count: a month can only be proven by a result that is n
 not have happened by itself. Today that is two kinds of thing, a supplier's cost that came down and a price moved,
 and on these companies both are small. What was truly made would reach the offer's line in about half the later
 months if all of it could be counted for as long as it lasts, and most of that is accounts won back, which no reading of the
-files tells from accounts that would have ordered anyway. Two things stand between the offer and a month that is
-paid: whether a result counts once or for as long as it lasts, which is a term and Hagen's to set, and a measure
-for a win-back, which is not built. [inference]
+files tells from accounts that would have ordered anyway. [inference]
+
+### The rule that counts a month
+
+Whether a result counts once or for as long as it lasts was a term, and Hagen's to set. He set it the same day, on
+a card in the project thread: "Every month it keeps paying off" (Hagen, on a card in the project, 2026). The rule
+was then built and run on the same months: `lib/own_proof.js`, with its own tests. It is wired to no charge, and
+nothing in the product calls it yet.
+
+It reads the two results that are a price on a document, in every month they still show.
+
+- **A cost that came down.** A supplier's cost of an item, under what it was when a kept list first showed it had
+  gone up, on what was bought in the month. It is never read below what the item cost before the rise the list
+  showed.
+- **A price moved.** What an account paid above its old price since a kept list of prices first showed it, on what
+  it bought in the month. Only the part of the rise that is more than the owner's other accounts' prices for the
+  item rose over the same days is read, and no more than the account was behind them. Half of that is counted. [sourced: `lib/own_proof.js` PRICE_COUNTS]
+
+The rule is told what the product itself can know: which rows a list showed, and the first day it showed each. It
+is not told what the owner did. It reads each month's own thirty days on the files as they stood the day that month [measured] [count]
+is decided. An account's orders after a list showed it, an item bought for the first time and cash that came sooner
+are not read, for the reasons in the findings above. It was run on the three seeds of this round and then on three [measured] [count]
+more it had never been tried on.
+
+| Later months, of thirty in each cell | Typical | Buyers twice as responsive | Nothing works | Basis |
+|---|---|---|---|---|
+| Seeds 101, 202, 303: the rule counts $1,000 or more | 4 | 4 | 0 | [measured] [count] |
+| Of those, everything built truly brought under $1,000 | 0 | 0 | 0 | [measured] [count] |
+| Everything built truly brought $1,000 or more | 16 | 21 | 0 | [measured] [count] |
+| Seeds 404, 505, 606: the rule counts $1,000 or more | 4 | 4 | 0 | [measured] [count] |
+| Of those, everything built truly brought under $1,000 | 0 | 0 | 0 | [measured] [count] |
+| Everything built truly brought $1,000 or more | 16 | 23 | 0 | [measured] [count] |
+
+1. **It charged no month where nothing works.** In that world it read $0 in every one of the 60 later months, on [measured] [count]
+   both sets of seeds, told every row the lists of costs and prices showed there.
+2. **It counted no month that had not truly reached $1,000,** on either set of seeds. [measured]
+3. **It proves about a quarter of the months that truly reach it:** 4 of 16 in the typical world on each set of [measured] [count]
+   seeds. Most of the rest need accounts won back, which it does not read: on the first seeds 6 of the 16 reach [measured] [count]
+   $1,000 on costs and prices alone, and it counts 4 of those 6. [measured] [count]
+4. **Its months come from one kind of result at one company at a time.** On the first seeds all 4 are at the [measured] [count]
+   wholesaler, on two seeds of three, from suppliers' costs that stayed down: in months four to six, once several [measured] [count]
+   of the items asked about had come down. On the second seeds all 4 are at the maker, on one seed, from [measured] [count]
+   prices moved. A company where neither happened is charged nothing after signing.
+5. **The units an account gives up over a price cannot be read off its orders.** The terms take them off a price
+   call against the six weeks before (`lib/agent.js` measure). The first version of the rule did the same, item by [measured] [count]
+   item. At the maker it then read one true move as $0 in all six months, off the days the orders happened to fall [measured: seed 606, an earlier version of the rule] [count]
+   on, while that move brought $222 to $1,049 in each of the first four. With nothing taken off, the rule read a move [measured: seed 606]
+   at more than it added to sales: at the maker $489 a later month against $371 truly on the first seeds, and $1,354 [measured: typical world]
+   against $891 on the second. Counted that way it reached $1,000 in 11 of the 60 later months of the typical world, [measured] [count]
+   and in 2 of those 11 everything built had truly brought under $1,000. The reason is in the world, which gives [measured] [count]
+   back half a rise in units [inference: `world.mjs` priceElasticity, an assumed rate]. In a control world where a
+   moved price loses no units, the same whole reading was under the truth: at the maker over six months it read
+   $9,475 against $11,284 truly brought. [measured: seeds 101, 202 and 303, `world.mjs` units_stay]
+6. **So a moved price is counted at half.** That is an assumption and not a measurement [inference]: how many units
+   a rise loses is not something one account's orders can show. At half the rule counted none of those 2 months, and [measured] [count]
+   it reads low: at the maker $244 a later month against $371 truly on the first seeds, $677 against $891 on the [measured: typical world]
+   second. Where a rise loses no units it reads under half of what a move brought: $4,737 of $11,284 at the maker. [measured: seeds 101, 202 and 303, `world.mjs` units_stay]
+7. **An account won back pays the moved price, and the rule reads it.** On one seed at the maker an account that
+   was leaving had its price moved, which alone brought nothing, and was then rung and came back. Its orders since
+   are at the moved price, and the rule reads that. In 3 of the 4 months it counted there, the costs and prices alone [measured: seed 404] [count]
+   would have brought under $1,000 with nothing else done; everything built brought $11,272 to $29,125 in each. [measured: seed 404]
+8. **It reads a cost that fell by itself as the list's,** up to the rise the list showed. Nothing in this world makes
+   a cost fall with nobody asking, so the test cannot say how often that would happen. [inference]
+
+What the rule still needs before it can decide a charge: the product does not keep the day a list first showed a
+row. A kept list's rows are worked out fresh from each file, so today that day can only be worked out again from
+the files' own dates, which is not the day the owner saw it. [inference]
 
 ## What the test says to build next, in order
 
@@ -341,14 +407,12 @@ for a win-back, which is not built. [inference]
 3. **Lists that say what they need when they are empty,** and that put what is new first. Round four gives the
    second its reason: the lists showed the owner the oldest trouble first, and about half the rows rung were accounts [measured: on the invented companies]
    long gone or never leaving. Of the 14 rows of prices behind cost, 6 were accounts already on today's prices. [measured: mean of three seeds] [count]
-4. **The rule that counts a month from what was built.** Hagen, 2026-12-19, on a card: a month counts anything it [sourced: Hagen's pick on a card in the project, 2026-12-19]
-   built. Round four says what such a rule can read without charging for nothing: a supplier's cost that came down
-   and a price moved. A first buy needs what would have happened anyway taken off first. A win-back cannot be read
-   off the orders that follow. The rule is the next thing built here, and it ships only if it charges no month in
-   the world where nothing works.
-5. **A reading that needs no word from the owner.** The readings in round four are given the day the owner acted
-   and the products they moved. The product knows only the day a list showed a row. "Earlier rounds" shows why that
-   matters: the agent's own price grade credits a price that rose by itself.
+4. **Keep the day a list first showed a row, then put the rule into the month's line.** The rule is built and
+   proven here, and wired to nothing. It needs the first day each row was shown, kept the day it is shown. Wiring
+   it into `lib/owner_month.js` and the engine's month proof changes what an owner is charged for, so it merges on
+   Hagen's yes.
+5. **A measure for an account won back.** Of the 16 later months that truly reach $1,000, 10 need accounts won [measured: typical world, seeds 101, 202 and 303] [count]
+   back to reach it, and the rule reads none of that. It is under "Open, for Hagen".
 
 ## Earlier rounds, 2026-12-19: a month proven by sales or savings
 
@@ -396,7 +460,7 @@ in each of the two rows that now read 3. [measured] [count]
 | The owner tells us their gaps in their own words | **Holds for saying it, not yet for reading it.** A gap can be said any day in the signed-in app and is kept as said. The word rules that read it built the thing meant for 5 of 17 sentences, two of those by rules written for this round's own sentences | [measured] [count] |
 | We build each gap into their business, with nothing ready-made | **4 of 17 by the product from the owner's words: 2 on the call and 2 said later in the app. 1 more is the right list waiting on a stock count. 8 more by hand, 4 with no part.** Nothing was written for one company | [measured] [count] |
 | Alongside the software they run | **By files the owner exports.** On the accounting system's own sales report two lists go empty without saying why | [measured: seed 101] [count] |
-| $1,000 starts it, and each month after is proven | **Not yet.** A month is proven by sales or savings from anything built. The count reads only the agent's own graded calls, which proved 0 to 3 months of 30. A list built from a gap is credited nothing. With the owner acting on every built list, 5 of 30 later months truly made $1,000 counted once, and 16 of 30 counted for as long as a result lasts. The two readings that never charged for nothing, a cost that came down and a price moved, prove 2 of the 30 counted once and 3 counted as they last | [measured] [count] |
+| $1,000 starts it, and each month after is proven | **For a quarter of the months that truly earn it, and not yet in the product.** Hagen set the count: $1,000 in sales or savings from anything built, in every month a result keeps paying off. The rule that counts that way is built and wired to no charge. On the test companies it counted 4 of 30 later months, none where nothing works and none that had not truly reached $1,000. 16 of 30 truly reached it, most of them through accounts won back, which no reading of the files tells from accounts that would have ordered anyway. The product itself still counts only the agent's own graded calls, which proved 0 to 3 months of 30 | [measured] [count] |
 | Each customer makes the platform better for the next | **Counted, and nothing built from the count yet.** A gap said in the app goes in the log with what was made from it, and `npm run part-asks` lists them for Hagen. Two parts were built once for everyone from the test's own gaps; four gaps still have none | [measured] [count] |
 
 ## What an owner could not get from an AI tool alone
@@ -408,22 +472,25 @@ that needs the product to build the new gap it now hears, which is the first thi
 
 ## Open, for Hagen
 
-1. **Whether a result counts once, or for as long as it lasts.** Hagen chose on 2026-12-19 what proves a month,
-   $1,000 in sales or savings on the owner's own numbers from anything built, and that the engineer builds only [sourced: Hagen's picks on cards in the project, 2026-12-19]
-   what owners name or keep. The terms count a call once, in the month it was made. Counted that way, with the owner
-   acting on everything built, 5 of 30 later months truly made $1,000; counted for as long as a result lasts, 16 of [measured] [count]
-   30. Which one the offer means is a term. Nothing in `docs/foundation/OFFER.md` or on a page was changed here.
-2. **A measure for an account won back.** Most of what was truly made is accounts won back, and no reading of the
+1. **A measure for an account won back.** Most of what was truly made is accounts won back, and no reading of the
    files tells their orders from orders that would have come anyway. Rounds one and two scored seven ways to grade
    one. Only the shipped rule, cautious twice, charged no month where nothing works, and it paid 1 to 3 months of 30. [measured] [count]
    Comparing with accounts held back from any note charged 17 of 30 months there, and 3 of 30 taken at its cautious [measured] [count]
    end: a handful of held-back accounts swings by more than a note brings. Holding rows of an owner's own list back [inference]
    from them would also hide part of what they asked to see, which is his to allow.
-3. **A key and a budget for a builder that uses an AI model.** The place to say a gap exists now, and the word
+2. **A moved price counted at half.** The rule counts half of what an account paid extra, because a rise loses
+   units that its orders cannot show. Half is Claude's assumption, his to change: it is one number
+   (`lib/own_proof.js` PRICE_COUNTS). Counted whole, 2 of 60 later months were counted that had not truly reached [measured: typical world] [count]
+   $1,000, in a world that gives back half a rise in units. In the control world that gives back nothing, none of [measured]
+   the 11 months counted whole was. How many units a rise truly loses is not known for any customer. [measured: `world.mjs` units_stay, both sets of seeds] [count]
+3. **Putting the rule into the charge.** It is wired to nothing. Merging it into the month's line and the engine's
+   month proof changes what an owner is charged for. He answered on 2026-12-19 that a result counts in every month [sourced: Hagen's pick on a card in the project, 2026-12-19]
+   it keeps paying off; the terms are worded in the pull request that rewrites the site.
+4. **A key and a budget for a builder that uses an AI model.** The place to say a gap exists now, and the word
    rules behind it are what misread the owner.
-4. **Whether the three proposed lists stay three.**
+5. **Whether the three proposed lists stay three.**
 
 ## Next action
 
-- Build the rule that counts a month from what was built, on the two readings that held, and run it through round
-  four: it ships only if it charges no month in the world where nothing works.
+- Keep the first day each row of a kept list was shown, so the rule that counts a month can be put into the month's
+  line for Hagen to merge.

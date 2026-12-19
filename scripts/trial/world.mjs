@@ -54,6 +54,9 @@ export const PHYSICS = {
   typical: BASE,
   responsive: { ...BASE, noteDrift: 0.5, noteGone: 0.16, noteItem: 0.4, noteCross: 0.24, chase: 0.8, pushbackCreep: 0.6 },
   deaf: { ...BASE, noteLatePull: 0, noteDrift: 0, noteGone: 0, noteItem: 0, noteCross: 0, priceHolds: 0, priceQuits: 0, priceElasticity: 0, wrongPriceNoteQuits: 0, chase: 0, rebate: 0, pushbackCreep: 0, pushbackRise: 0 },
+  // a control for how a moved price is read (worth.mjs): the typical world, but an account moved to today's price
+  // keeps buying every unit it bought, and none leaves over it
+  units_stay: { ...BASE, priceElasticity: 0, priceQuits: 0 },
 };
 
 function h32(s) {
