@@ -92,7 +92,7 @@ const twiceItsGap = (code, { inputs, asOf }) => Math.min(730, Math.max(7, Math.r
 
 /**
  * The owners' gaps. Each: when it is said (an answer of the call, or the month the owner brings it up), the owner's
- * words, the problem it is one of (docs/foundation/PROBLEMS.md names four), `fits` (whether a list is the thing meant),
+ * words, the kind of problem it is (four kinds, chosen to be unlike each other), `fits` (whether a list is the thing meant),
  * `spec` (the list composed by hand from the parts, or null with `none`: why no part serves it), `short` (what the
  * hand-built list leaves out of what was said) and `truth` or `exact` (how the world judges it; neither where the world
  * keeps no answer).

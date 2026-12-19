@@ -7,6 +7,8 @@ works." (Hagen, by voice, 2026)
 The offer under test, as Hagen set it on 2026-12-19: Hubricon embeds in the owner's own business, hears the owner's
 gaps in the owner's words, and builds each one into their business from the platform's parts, alongside the software
 they run. Nothing is ready-made. $1,000 starts it, and each month after has to be proven. [sourced: docs/foundation/OFFER.md]
+What proves a month, as he chose it the same day: $1,000 in sales or savings on the owner's own numbers, counted [sourced: Hagen's pick on a card in the project, 2026-12-19]
+from anything that was built for them, with no fixed list of features.
 
 This file says what the test is, what each round found, and which parts of the offer the product keeps today. Nothing
 here is a customer's result. Every company, owner and sentence is invented.
@@ -33,8 +35,8 @@ file says it found, so a change to the product that makes a line here untrue fai
 ## Round three, 2026-12-19: the owner says a gap, the product builds it
 
 Two invented owners state 17 gaps between them: 7 in their three answers on the call, and 10 in the months after, [measured] [count]
-two in each of months two to six. The gaps cover the four problems `docs/foundation/PROBLEMS.md` names: account [measured] [count]
-retention, margin protection, inventory planning and custom reporting. Each gap is put to the product three ways,
+two in each of months two to six. They are of four kinds, chosen to be unlike each other and not a menu: keeping [measured] [count]
+accounts, protecting margin, planning stock, and reports. Each gap is put to the product three ways,
 on seeds 101, 202 and 303, six months of weekly files each [measured: on the invented companies] [count].
 
 1. **Heard.** The owner's sentence goes to the product's own reader of an owner's words: as an answer on the call,
@@ -176,8 +178,9 @@ from their files today. No screen says anyone is working on it.
 2. **Parts for the gaps that had none,** cheapest first: a supplier's rise and an item never bought as readings a list
    can be, then a list price, a bill of materials for a maker, and quotes. Each is built once, for every customer.
 3. **Lists that say what they need when they are empty,** and that put what is new first.
-4. **A record of what was built for the owner in each month.** The gaps and their states are the start of it. How
-   that is valued toward a month is Hagen's to set.
+4. **A result for each thing built, on the owner's own numbers.** A built list has to show what it brought in sales
+   or savings before it can count toward a month. The next round of this test measures that on the invented
+   companies before any counting code changes.
 
 ## Earlier rounds, 2026-12-19: a month proven by sales or savings
 
@@ -186,7 +189,8 @@ we've brought you $1,000 in sales or savings." (the offer, 2026) [sourced: docs/
 its own moves for six months on the same two companies, three seeds and seven scenarios, 42 trials, and each month [measured] [count]
 was read off the calls as the charge reads it (`trial.mjs`, `node scripts/trial/run.mjs`, about 12 minutes). [measured]
 Hagen, 2026-12-19: "You defaulted back to the previous offer" (Hagen, in the project thread, 2026). They stay here
-because the terms file still reads this way, and because of what they fixed.
+because the measure, sales or savings on the owner's own numbers, is still the one that proves a month, and because
+of what they fixed. What they graded, the agent's own notes and finds, is no longer the list of what counts.
 
 | Scenario, after the fixes | Months charged, of thirty | Credited, a company | Truly brought, a company | Basis |
 |---|---|---|---|---|
@@ -218,7 +222,7 @@ of the gap between what happened and what the product can prove, never a forecas
 | The owner tells us their gaps in their own words | **Holds for saying it, not yet for reading it.** A gap can be said any day in the signed-in app and is kept as said. The word rules that read it built the thing meant for 3 of 17 sentences | [measured] [count] |
 | We build each gap into their business, with nothing ready-made | **2 of 17 by the product on the call, and 1 of the 10 said later in the app. 8 more by hand, 6 with no part.** Nothing was written for one company | [measured] [count] |
 | Alongside the software they run | **By files the owner exports.** On the accounting system's own sales report two lists go empty without saying why | [measured: seed 101] [count] |
-| $1,000 starts it, and each month after is proven | **Not yet, read either way.** By sales or savings, 0 to 2 months of 30 were charged. By what was built in the month, months two to six hold one list that is the thing meant, across both companies, and it waits on a stock count | [measured] [count] |
+| $1,000 starts it, and each month after is proven | **Not yet.** A month is proven by sales or savings from anything built. The count reads only the agent's own graded calls, which proved 0 to 2 months of 30. A list built from a gap is credited nothing, and months two to six hold one list that is the thing meant, waiting on a stock count | [measured] [count] |
 | Each customer makes the platform better for the next | **Counted, and nothing built from the count yet.** A gap said in the app goes in the log with what was made from it, and `npm run part-asks` lists them for Hagen. The six gaps with no part are what would be built once for everyone | [measured] [count] |
 
 ## What an owner could not get from an AI tool alone
@@ -230,10 +234,11 @@ that needs the product to build the new gap it now hears, which is the first thi
 
 ## Open, for Hagen
 
-1. **How a month is proven.** The terms file still says sales or savings. His words of 2026-12-19 point at what was
-   built and shipped: "A big issue I see when you'r saying nothing was proven was when use just building value and
-   shipping features for their businesses is used in the valuations." (Hagen, in the project thread, 2026) The terms
-   are his to change; nothing in `docs/foundation/OFFER.md` or on a page was changed here.
+1. **How what was built is counted toward a month.** Hagen chose on 2026-12-19 what proves a month: $1,000 in [sourced: Hagen's pick on a card in the project, 2026-12-19]
+   sales or savings on the owner's own numbers, from anything built. The terms pages are being changed in another
+   pull request; nothing in `docs/foundation/OFFER.md` or on a page was changed here. What is open is the measure:
+   the month's count reads only the agent's own graded calls (`lib/owner_month.js`), so a list built from a gap and
+   kept by the owner is credited nothing today, whatever the owner does with it.
 2. **A key and a budget for a builder that uses an AI model.** The place to say a gap exists now, and the word
    rules behind it are what misread the owner.
 3. **Whether the three proposed lists stay three.**
