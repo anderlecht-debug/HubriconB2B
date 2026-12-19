@@ -63,7 +63,10 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
   truly made beside what their files read (about 6 minutes): run it after a change to what a list shows or to how a
   built thing is counted. `node scripts/trial/ontology_bench.mjs` builds the same gaps from the ontology's recipe
   book and judges each against the world (about 45 seconds): run it after a change to `lib/ontology.js`, `lib/tool.js`
-  or `lib/tool_recipes.js`. `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
+  or `lib/tool_recipes.js`. `node scripts/trial/pipeline_bench.mjs` writes the world's sales and bills the way real
+  exports and people write them and sets what the importers and the ontology read beside the truth (about 4 minutes):
+  run it after a change to an importer, `lib/resolve.js` or how the ontology reads its inputs.
+  `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
 - A test that reads the clock or a rate card pins the day it means. A test that passes today and fails next month is
   a bug in the test.
 

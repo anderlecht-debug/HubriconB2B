@@ -21,7 +21,7 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 
 | The guide's part | What it does there | What it is in Hubris |
 |---|---|---|
-| Data pipelines | Clean each source on its own, join to a master list of customers, union into one governed dataset | The importers (`lib/importer.js`, `lib/stock.js`, and the gap thread's `lib/entered_import.js`) clean each file; `lib/model.js` makes one set of tables; the crosswalk joins every spelling of a customer, supplier or item into one |
+| Data pipelines | Clean each source on its own, join to a master list of customers, union into one governed dataset | The importers (`lib/importer.js`, `lib/bill_import.js`, `lib/stock.js`, and the gap thread's `lib/entered_import.js`) clean each file; `lib/resolve.js` joins what is one thing (a bill line to its item by its words, a name with a slip offered to the owner); `lib/model.js` makes one set of tables; the owner's joins (`setup.aliases`) are applied before it. Measured below, "The pipeline, measured" |
 | Ontology | Find the noun, not the table; a key at the right grain; a title a person would say out loud; actions added once real use shows them | `THINGS`, `LINKS` and `ACTIONS` in `lib/ontology.js`: fourteen nouns of a business that makes or moves goods, each keyed at its grain and titled the way the owner says it |
 | Workshop apps | An operational screen assembled from widgets (a table, a shared filter, a summary chart, a risk chart, a details panel with action buttons) on one set of objects, no custom code | A tool: a short spec of blocks on the ontology (`lib/tool.js`, `lib/tool_page.js`), one shared set driving the table and charts so they never disagree, a details panel whose buttons are the ontology's actions |
 | The FDE playbook | Integrate, model, operationalize, govern the actions (who, guardrails, an audit trail), extend with AI; a discovery checklist for the first week | Hubris works in that order for each owner: read their files, map them, build the screen they act from, take actions only through checked ones with a log, and only then let the AI builder compose tools on the same map. The first-week questions join the demo's discovery questions |
@@ -168,6 +168,59 @@ whether the owner sees them at all (no tool is on the owner's screens yet). That
 
 Run it after a change to a recipe, to `lib/tool.js` or to `lib/ontology.js`: `node scripts/trial/ontology_bench.mjs`
 (about 45 seconds for both companies on three seeds [measured: one cloud container]).
+
+## The pipeline, measured (`scripts/trial/pipeline_bench.mjs`)
+
+The ontology is only as good as what reaches it. The pipeline's bench writes the invented world's sales and bills the
+way real systems and people write them (`scripts/trial/mess.mjs`) and reads them with the product's own importers and
+ontology, then sets what came out beside the truth. Three exports: our own full file, QuickBooks' "Sales by Customer
+Detail" report (the customer as a heading, the code inside the product's name, no due or paid dates) and Xero's
+sales export. Every mess on at once: about a third of customers typed more than one way (case, "Inc." or "LLC", "&"
+for "and", a slip of a letter), the last 21 days of invoices exported a second time and pasted under the first, a [sourced: scripts/trial/mess.mjs] [count]
+supplier named one way on some bills and another on others, and a third of bill lines with no code, the product [sourced: scripts/trial/mess.mjs] [count]
+in the supplier's own words. Day 180, seeds 101, 202 and 303, both companies. [measured] [count]
+
+| Reading | Before | After | Basis |
+|---|---|---|---|
+| Xero's export read with no question | 0 of 6 | 6 of 6 | [measured] [count] |
+| Real lines read exactly (day, amount, product), QuickBooks | lines read, codes not found | 100% | [measured] |
+| Lines pasted in twice that were kept twice | 2,496 of 2,496 | 7 of 2,496 (all QuickBooks, one-line invoices) | [measured] [count] |
+| Money read beside money made | 3.3% to 3.6% over | 0.0% | [measured] |
+| Customers that came out as one thing each, QuickBooks | 79% (598 things for 494) | 100% (494 for 494) | [measured] [count] |
+| Suppliers that came out as one | 33% to 50% | 100% | [measured] |
+| Bill lines with no code that reach their item | 66% to 68% of all bill lines reach | 99.9%; the rest are rebate lines, each offered to the owner | [measured] |
+
+The 17 gaps' lists on QuickBooks' messy report, beside the same on clean files (true in the world): [measured] [count]
+
+| List | Clean | Messy, before | Messy, after | Basis |
+|---|---|---|---|---|
+| Suppliers that went up | 99% | 44% | 100% | [measured] |
+| Never bought inserts | 97% | 34% | 97% | [measured] |
+| Biggest | 100% | 73% | 100% | [measured] |
+| Gone quiet | 94% | 76% | 94% | [measured] |
+| Who has stopped | 73% | 57% | 73% | [measured] |
+| Opened lately | 100% | 74% true, 122% held | 100% | [measured] |
+| Prices left behind | 100% | 92% | 100% | [measured] |
+| Cutting fluid, zinc primer, resin margin | 87%, 89%, 85% | nothing (no codes) | 87%, 89%, 85% | [measured] baseline: the clean files |
+| Late invoices, slow payers | 100%, 99% | nothing | nothing | [measured] |
+
+Every list on the messy report now reads as it does on clean files, but two: QuickBooks' sales report has no due or
+paid dates, so late invoices and slow payers need its open invoices report as a second file. That is the next
+importer, not a join. What changed:
+
+1. `lib/importer.js`: Xero's and NetSuite's column names; one business whatever its case, punctuation, "&" or legal
+   suffix (`businessKey`); an invoice exported twice read once (its run of lines repeats one seen before, line for
+   line; two of one item on one invoice stay), and a note says how many lines; a code read out of QuickBooks'
+   product name where its Memo/Description column holds the rest.
+2. `lib/bill_import.js`: bills, one supplier however typed. `lib/photo_import.js`: the photo copy. Both moved out of
+   the importer so /start's first screen stays inside its budget of bytes.
+3. `lib/resolve.js`: a bill line with no code joined to the one item whose words plainly match (that supplier's own
+   items first, 75% of words the same and 15 points clear of the next); a closer call, and a name one letter from a [sourced: lib/resolve.js]
+   commoner one, offered to the owner, never joined. A yes goes into `setup.aliases`, which `ontologyOf` applies
+   before it builds the tables; `ont.joined` says what was joined and why, `ont.proposals` what waits for a yes.
+
+Run it after a change to an importer, to `lib/resolve.js` or to how the ontology reads its inputs:
+`node scripts/trial/pipeline_bench.mjs` (about 4 minutes [measured: one cloud container]).
 
 ## Next action
 

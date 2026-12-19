@@ -23,10 +23,12 @@ import path from "node:path";
 import { World, dateOf, dayOf } from "./world.mjs";
 import { COMPANIES } from "./companies.mjs";
 import { GAPS, MONTHS, MONTH_DAYS, EVERY, TRUTHS } from "./gaps.mjs";
-import { importBills, importInvoices } from "../../lib/importer.js";
+import { importInvoices } from "../../lib/importer.js";
+import { importBills } from "../../lib/bill_import.js";
 import { regularItems } from "../../lib/own_propose.js";
 import { nameSaid } from "../../lib/notes.js";
-import { ontologyOf } from "../../lib/ontology.js";
+import { fold, ontologyOf } from "../../lib/ontology.js";
+import { messyFiles } from "./mess.mjs";
 import { runTool } from "../../lib/tool.js";
 import { recipe } from "../../lib/tool_recipes.js";
 
@@ -124,16 +126,19 @@ const over = (weeks) => {
 };
 
 /** One company on one seed: six months of weekly files, every gap's tool judged each week. */
-export function runBench({ company, seed = 101, months = MONTHS } = {}) {
+export function runBench({ company, seed = 101, months = MONTHS, mess = null, resolve = null } = {}) {
   const world = new World(company, { seed }), days = Array.from({ length: Math.floor((months * MONTH_DAYS) / EVERY) + 1 }, (_, i) => i * EVERY);
   const gaps = GAPS[company.key], built = [];
   let gapOf = null;
   for (const d of days) {
     world.advanceTo(d - 1);
-    const f = world.files(d, "full");
+    // mess: the files as real systems write them (scripts/trial/mess.mjs); resolve: what the pipeline makes of their names
+    const m = mess ? messyFiles(world, d, mess) : null, f = m ?? world.files(d, "full");
     const rows = importInvoices(f.invoices).rows, bills = importBills(f.bills).rows;
+    const canonOf = (kind, name) => (m && name != null ? m.canon[kind].get(fold(name)) ?? name : name);
     const asOf = rows.reduce((m, r) => (r.when > m ? r.when : m), "");
     const setup = { entered: { agreed_price: agreedPrices(world, d - 1), material: materials(world) }, edits: kinds(world, d - 1) };
+    if (resolve) Object.assign(setup, resolve({ rows, bills, setup }));
     const ont = ontologyOf({ rows, bills, setup });
     const c = { world, asOf, asOfDay: dayOf(asOf), until: d - 1 };
     if (d === 0) {
@@ -146,7 +151,11 @@ export function runBench({ company, seed = 101, months = MONTHS } = {}) {
         built.push({ g, t, tool: checked.tool, weeks: [] });
       }
     }
-    for (const b of built) if (b.t.judge) b.weeks.push(judgeWeek(b.t, listOf(b.t, b.tool, ont), c));
+    for (const b of built) if (b.t.judge) {
+      // a row is named in the world by the true name of whatever spelling it shows
+      const t = m ? { ...b.t, name: (x) => b.t.name({ ...x, account: canonOf("customer", x.account), supplier: canonOf("supplier", x.supplier) }) } : b.t;
+      b.weeks.push(judgeWeek(t, listOf(t, b.tool, ont), c));
+    }
   }
   return { company: company.key, seed, gaps: built.map((b) => ({ id: b.g.id, when: b.g.when, said: b.g.said, recipe: b.t.recipe, tool: b.tool.name, ...(b.t.judge ? over(b.weeks) : { judged: false, why: b.t.why }) })) };
 }
