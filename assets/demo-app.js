@@ -92,15 +92,13 @@ function draw({ quiet = false } = {}) {
   } else if (room) {
     $("#app").innerHTML = `<div class="is-viewing is-demo"><p class="fo-demo-tag" aria-label="Sample data">SAMPLE DATA${v.sample.city ? ` · ${v.sample.city.replace(/[<>&"]/g, "")}` : ""}</p>${ownerPage(v, { room, ...sizes() })}</div>`;
   } else if (quiet && BEATS[talk.pos].shows === "listen" && $(".dm-board")) {
-    // the presenter is typing: only what changed on the board changes, so the rest stays still
+    // the presenter is typing: only what changed in the workspace changes (a row, a count, its name), so the rest stays still
     const next = document.createElement("div");
     next.innerHTML = demoStage(talk.pos, c);
     for (const el of next.querySelectorAll("[data-said]")) {
       const here = $(`[data-said="${el.dataset.said}"]`);
       if (here && (here.innerHTML !== el.innerHTML || here.className !== el.className)) { here.innerHTML = el.innerHTML; here.className = el.className; }
     }
-    const tag = next.querySelector(".dm-board > .ow-tag");
-    if (tag) $(".dm-board > .ow-tag").textContent = tag.textContent;
   } else {
     const arrived = talk.pos !== shownPos;
     $("#app").innerHTML = demoStage(talk.pos, c);
