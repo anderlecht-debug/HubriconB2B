@@ -14,8 +14,8 @@ the owner says that's what they meant. It then shows on the owner's Today on the
 from their own files each time.
 
 A watch only shows, and sends nothing. The owner decides what to do with what it shows. Since 2026-12-19 what a kept
-list of supplier costs or of prices shows is sealed on the owner's Record by the agent's next run, and what it then
-brings on their files counts toward the month (`docs/build/FDE.md`, "What a kept list brought, on the Record"). Every
+list shows is sealed by the agent's next run, and when what it brings is less spent with a supplier or more taken
+in on what a customer already buys (`lib/results.js`), that counts toward the month (`docs/build/FDE.md`, "What a kept list brought, on the Record"). Every
 other list is sealed nowhere and counts for nothing.
 
 ## The pieces
