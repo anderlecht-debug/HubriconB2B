@@ -3,10 +3,8 @@
 from datetime import date
 
 import numpy as np
-import pytest
 
-from hubricon_engine import directives, measurement
-from hubricon_engine.models import cross_price
+from hubricon_engine import measurement
 from hubricon_engine.models.pricing_engine import price_move
 
 
@@ -38,84 +36,6 @@ def _family(seed, eps_own=-2.0, eps_cross=0.8, n_children=4, n_periods=10, price
             "ppc_search_terms": [], "inventory_levels": []}
 
 
-def test_a_planted_cross_elasticity_is_recovered():
-    own, cross = [], []
-    for seed in range(20):
-        out = cross_price.run(_family(seed))
-        assert out["status"] == "ok", out
-        f = out["families"][0]
-        own.append(f["eps_own"])
-        cross.append(f["eps_cross"])
-    assert abs(float(np.median(cross)) - 0.8) < 0.2
-    assert abs(float(np.median(own)) + 2.0) < 0.2
-    f = cross_price.run(_family(0))["families"][0]
-    assert f["ci95_cross"][0] < f["eps_cross"] < f["ci95_cross"][1]
-    assert f["dof"] == 4 * 10 - 4 - 2 and f["details"]["se_estimator"] == "HC3"
-    assert f["shrinkage"] == "none_pool_too_small"
-
-
-def test_no_mapping_is_a_status_and_a_handle_is_a_family():
-    data = _family(1)
-    for r in data["asin_traffic"]:
-        r["parent_asin"] = None
-    assert cross_price.run(data)["status"] == "no_variant_mapping"
-    # Shopify: no ASIN on the sales rows, the handle in the cost sheet's asin column
-    shop = _family(1)
-    shop["asin_traffic"] = []
-    for r in shop["sku_economics"]:
-        r["asin"] = None
-    shop["cogs_inputs"] = [{"sku": f"S{c}", "asin": "blue-widget", "unit_cost_usd": 5.0} for c in range(4)]
-    fams = cross_price.families(shop)
-    assert fams == {"blue-widget": ["S0", "S1", "S2", "S3"]}
-    assert cross_price.run(shop)["status"] == "ok"
-
-
-def test_families_are_shrunk_toward_the_catalogue_when_three_or_more_fit():
-    def _book(spread):
-        data = _family(3)
-        for k, parent in enumerate(("P2", "P3")):
-            more = _family(10 + k, eps_cross=0.8 + spread * (k - 0.5), parent=parent, prefix=f"T{k}")
-            data["sku_economics"] += more["sku_economics"]
-            data["asin_traffic"] += more["asin_traffic"]
-        return cross_price.run(data)
-
-    # families planted far apart keep most of their own estimate
-    wide = _book(1.6)
-    assert wide["n_fitted"] == 3
-    for f in wide["families"]:
-        assert f["shrinkage"] == "empirical_bayes" and 0 < f["shrinkage_weight"] <= 1
-        assert f["pooled_eps_cross"] is not None and f["tau2"] > 0
-    assert all(f["shrinkage_weight"] > 0.8 for f in wide["families"])
-    # families no more dispersed than their own noise are pulled most of the
-    # way to the pool. Not all the way: with three families the spread τ is
-    # barely identified, and since 2026-09-24 it is integrated over rather
-    # than plugged in at an estimate of zero — the old exact-zero weight
-    # published the pool mean's error as each family's own
-    close = _book(0.0)
-    assert close["n_fitted"] == 3
-    # (about half their own weight with a flat prior on τ², which errs wide
-    # where three families cannot pin the spread; far apart they keep over 0.9)
-    assert all(f["shrinkage"] == "empirical_bayes" and f["shrinkage_weight"] < 0.65 for f in close["families"])
-    assert max(f["shrinkage_weight"] for f in close["families"]) < min(f["shrinkage_weight"] for f in wide["families"])
-    assert max(f["tau2"] for f in close["families"]) < min(f["tau2"] for f in wide["families"])
-    out = wide
-    # every fitted family is published with its flag, and every one reaches
-    # by_sku with its three siblings — identified or not (an unidentified
-    # family carries its own wide interval, not a zero)
-    assert all("identified" in f and f["t_cross"] is not None for f in out["families"])
-    assert out["n_identified"] == sum(f["identified"] for f in out["families"])
-    for f in out["families"]:
-        for child in f["children"]:
-            assert out["by_sku"][child]["family"] == f["family"] and len(out["by_sku"][child]["siblings"]) == 3
-
-
-def test_thin_families_refuse():
-    short = _family(2, n_periods=4)
-    assert cross_price.run(short)["families"][0]["status"] == "insufficient_data"
-    flat = _family(2, price_cv=0.0)
-    assert cross_price.run(flat)["families"][0]["status"] == "insufficient_price_variation"
-
-
 MARGIN = {"sku": "BLUE", "period_start": "2026-07-01", "period_end": "2026-07-28", "units": 300,
           "revenue": 6000.0, "amazon_fees": 1350.0, "cogs": 1500.0, "net_margin": 3000.0}
 FIT = {"level": "sku", "item_id": "BLUE", "status": "ok", "elasticity": -3.0, "std_err": 0.2,
@@ -126,19 +46,6 @@ def _cross(weight=1.0, q0=900.0, contribution=12.0, eps=1.5):
     return {"eps": eps, "std_err": 0.2, "dof": 30, "family": "P1",
             "siblings": [{"sku": "RED", "q0": q0, "contribution": contribution, "weight": weight,
                           "baseline_units": q0, "baseline_profit": q0 * contribution}]}
-
-
-def test_a_cut_that_steals_from_a_large_sibling_is_refused_as_cannibalisation():
-    alone = price_move(MARGIN, FIT)
-    assert alone and alone["p_new"] < alone["p0"]          # ε = −3: a cut, on its own
-    together = price_move(MARGIN, FIT, cross=_cross())
-    assert together["status"] == "cannibalisation"
-    assert together["sibling"] == "RED" and together["own_delta_p50"] > 0
-    assert together["total_delta_p50"] < together["own_delta_p50"]
-    d = directives._cannibalisation_directive(together, FIT, MARGIN, "BLUE")
-    assert d["kind"] == "cannibalisation_watch" and d["mandate"] == "explicit" and d["expected_impact_usd"] is None
-    assert "No step on BLUE" in d["action_text"] and "from RED" in d["action_text"]
-    assert "price the family together" in d["action_text"]
 
 
 def test_a_move_the_family_welcomes_carries_the_sibling_gain_in_its_range():
@@ -180,17 +87,3 @@ def test_the_measurement_charges_the_sibling_and_caps_at_the_familys_change():
     assert "family's own profit" in v["measurement_notes"] or v["measured_impact_usd"] <= move["expected_delta"] + 0.01
 
 
-def test_the_drafter_builds_the_family_from_the_siblings_margin_rows():
-    margins = [MARGIN,
-               {"sku": "RED", "period_start": "2026-07-01", "period_end": "2026-07-28", "units": 900,
-                "revenue": 22500.0, "amazon_fees": 3375.0, "cogs": 4500.0, "net_margin": 14000.0}]
-    cross = {"status": "ok", "by_sku": {
-        "BLUE": {"family": "P1", "eps_cross": 1.5, "se_cross": 0.2, "dof": 30,
-                 "siblings": [{"sku": "RED", "weight": 1.0}]}}}
-    drafts = directives.draft_directives([], [], [FIT], margins, cross_price=cross)
-    kinds = {x["kind"] for x in drafts}
-    assert "cannibalisation_watch" in kinds and "price_step" not in {x["kind"] for x in drafts if x["evidence"].get("sku") == "BLUE"}
-    # a sibling without landed cost drops out and the SKU is priced alone
-    margins[1]["cogs"] = None
-    drafts = directives.draft_directives([], [], [FIT], margins, cross_price=cross)
-    assert any(x["kind"] == "price_step" and x["evidence"]["sku"] == "BLUE" for x in drafts)

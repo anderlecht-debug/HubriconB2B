@@ -586,21 +586,6 @@ def test_hubricon_golive_without_the_stripe_key_charges_nothing(monkeypatch):
     assert "Nothing was charged." in str(stop.value.code)
 
 
-def test_hubricon_cancel_removes_the_card_refunds_nothing_and_no_month_is_charged_after(monkeypatch, capsys):
-    fake = _stripe(monkeypatch)
-    db = _month2_proven()
-    _run(monkeypatch, cli.cmd_cancel, db, emailed=None)
-    assert [(v, p) for v, p, *_ in fake.writes()] == [("POST", "payment_methods/pm_1/detach")]
-    assert fake.cards == [] and db.rows("clients")[0]["status"] == "churned"
-    assert len(_events(db, golive.CANCELLED_EVENT)) == 1
-    out = capsys.readouterr().out
-    assert "nothing more is charged once it is cancelled" in out and "1 saved card(s) removed" in out
-    assert "Nothing is refunded." in out
-    # month 2 had proven $1,000, but after the cancel it is never charged
-    res = golive.go_live(db, db.rows("clients")[0], now=NOW)
-    assert res["status"] == "not_waiting" and fake.charges() == []
-
-
 def test_hubricon_clients_says_who_is_on_the_card_plan(monkeypatch, capsys):
     db = _db(clients=[_client(created_at="1"), _client(id="c2", status="active", created_at="2",
                                                         contact_email="live@x.com")])

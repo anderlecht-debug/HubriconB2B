@@ -97,53 +97,12 @@ def _calls(old, *ids):
              "welcome_sent_at": None} for i in ids]
 
 
-def test_the_downsell_email_goes_once_at_day_14_to_an_amazon_seller_only(monkeypatch):
-    sent = []
-    monkeypatch.setattr(operator.Pass, "_reonboard", lambda self, c, kind, **k: sent.append((c["id"], kind)))
-    monkeypatch.setattr(operator.Pass, "_agreed_letters", lambda self: None)
-    old = (date.today() - timedelta(days=15)).isoformat() + "T00:00:00Z"
-    db = FakeDB(
-        clients=[{"id": "a", "contact_email": "a@x.com", "status": "pending", "platform": "amazon", "created_at": old},
-                 {"id": "s", "contact_email": "s@y.com", "status": "pending", "platform": "shopify", "created_at": old},
-                 {"id": "r", "contact_email": "r@z.com", "status": "pending", "platform": "amazon", "plan": "recovery",
-                  "created_at": old}],
-        bookings=_calls(old, "a", "s", "r"),
-        uploads=[],
-        client_touches=[{"client_id": "a", "kind": "welcome", "sent_at": old},
-                        {"client_id": "a", "kind": "nudge", "sent_at": old},
-                        {"client_id": "a", "kind": "files", "sent_at": old},
-                        {"client_id": "s", "kind": "welcome", "sent_at": old},
-                        {"client_id": "s", "kind": "nudge", "sent_at": old},
-                        {"client_id": "r", "kind": "welcome", "sent_at": old},
-                        {"client_id": "r", "kind": "nudge", "sent_at": old}],
-    )
-    operator.Pass(db, send=False, dry=False).nudges()
-    assert ("a", "downsell") in sent
-    assert ("s", "files") in sent and ("s", "downsell") not in sent        # Shopify has no smaller door
-    assert ("r", "files") in sent and ("r", "downsell") not in sent        # already on it
-
-
 def test_the_downsell_email_names_the_share_and_asks_for_the_word():
     spec = onboarding.email_spec("downsell", "Dana", "https://x/intake?t=tok", "https://x/portal")
     text = " ".join(b.get("p", "") for b in spec["blocks"])
     assert f"{billing.RECOVERY_SHARE * 100:.0f}% of what actually lands" in text
     assert "Reply RECOVERY" in text and "nothing up front" in text
     assert "smaller door" in spec["subject"].lower()
-
-
-def test_a_founder_who_chose_recovery_on_the_site_gets_none_of_the_export_nudges(monkeypatch):
-    sent = []
-    monkeypatch.setattr(operator.Pass, "_reonboard", lambda self, c, kind, **k: sent.append((c["id"], kind)))
-    monkeypatch.setattr(operator.Pass, "_agreed_letters", lambda self: None)
-    old = (date.today() - timedelta(days=15)).isoformat() + "T00:00:00Z"
-    db = FakeDB(
-        clients=[{"id": "g", "contact_email": "g@x.com", "status": "pending", "platform": "amazon", "created_at": old}],
-        bookings=_calls(old, "g"),
-        uploads=[],
-        client_touches=[{"client_id": "g", "kind": "recovery_welcome", "sent_at": old}],
-    )
-    operator.Pass(db, send=False, dry=False).nudges()
-    assert sent == []
 
 
 def test_the_recovery_welcome_names_the_share_and_asks_for_a_confirming_reply():
@@ -230,36 +189,6 @@ def test_a_month_letter_never_carries_a_figure_that_disagrees_with_its_month(mon
     figures = set(re.findall(r"\$\d[\d,]*\d|\$\d", sent[-1][1]))
     assert figures <= {"$7,700", "$6,000", "$1,700"}, figures       # the month, the fee, the margin; nothing since day one
     assert "$10,700" not in sent[-1][1]                             # the since-day-one figure is not in it
-
-
-def test_the_issue_email_leads_with_the_record_not_the_periods_net_profit():
-    """The briefings row keeps the net-profit headline for the portal; the
-    inbox gets the Record's one figure (value.proven_since_day_one), named
-    for its basis, and what is found."""
-    headline = "Profit Brief No. 007 — net profit down $300"
-    months = {"usd": 13870.0, "basis": "months", "label": value.PROVEN_LABEL}
-    subject = cli._issue_subject(7, headline, months, 2400)
-    assert subject == "Profit Brief No. 007 — $13,870 proven, $2,400 found on your Record"
-    assert "net profit" not in subject
-    early = {"usd": 5415.0, "basis": "measured", "label": "Measured so far · your first month closes November 1"}
-    assert cli._issue_subject(7, headline, early, 2400) == \
-        "Profit Brief No. 007 — $5,415 measured so far, $2,400 found on your Record"
-    # Found alone is enough to lead with the Record; an empty Record falls back as before.
-    zero = {"usd": 0.0, "basis": "measured", "label": value.MEASURED_LABEL}
-    assert cli._issue_subject(7, headline, zero, 2400) == \
-        "Profit Brief No. 007 — $0 measured so far, $2,400 found on your Record"
-    assert cli._issue_subject(7, headline, zero, 0) == "Profit Brief No. 007 — net profit down $300"
-    assert cli._issue_subject(7, "Profit Brief No. 007", zero, 0) == "Profit Brief No. 007 is in Hubricon"
-
-    blocks = cli._issue_email_blocks(7, months, 2400, has_video=True)
-    assert blocks[0] == {"p": "Your Profit Brief is ready — $13,870 proven on your Record since day one, "
-                              "$2,400 found and filed."}
-    body = " ".join(b.get("p", "") for b in blocks)
-    assert "net profit" not in body and "short video" in body
-    assert "Before it goes live" in body                     # the veto section is named as the portal names it
-    assert cli._issue_email_blocks(7, early, 0, has_video=False)[0]["p"] == \
-        ("Your Profit Brief is ready — $5,415 measured on your Record so far (your first month closes "
-         "November 1), $0 found and filed.")
 
 
 # -- the legal clocks in the digest ----------------------------------------------------
@@ -371,20 +300,6 @@ def test_a_slow_first_issue_no_longer_adds_a_free_month(monkeypatch):
     assert billing.due_to_start({**slow, "free_months": 2, "retainer_started_at": "2026-08-01"}, date(2026, 9, 15))[0] is False
 
 
-def test_the_teardown_clock_starts_when_the_first_readable_file_was_uploaded():
-    """A late Teardown costs a month, so the clock cannot start when the
-    hourly pass happens to notice the files; it starts when they arrived."""
-    db = FakeDB(uploads=[
-        {"id": "u1", "client_id": "c1", "status": "failed", "uploaded_at": "2026-09-01T08:00:00+00:00"},
-        {"id": "u2", "client_id": "c1", "status": "parsed", "uploaded_at": "2026-09-01T09:15:00+00:00"},
-        {"id": "u3", "client_id": "c1", "status": "parsed", "uploaded_at": "2026-09-01T11:00:00+00:00"},
-        {"id": "u4", "client_id": "c1", "status": "parsed", "uploaded_at": None},
-    ])
-    p = operator.Pass(db, send=False, dry=False)
-    assert p._first_file_at({"id": "c1"}) == datetime(2026, 9, 1, 9, 15, tzinfo=timezone.utc)
-    assert p._first_file_at({"id": "c2"}) is None          # seat-pulled exports: the pass starts it
-
-
 def test_without_the_migration_the_whole_billing_pass_waits_and_says_why(monkeypatch):
     """A refund made and not recorded could be made again once Stripe's key
     expired, so a missing column pauses everything, loudly."""
@@ -405,28 +320,6 @@ def test_without_the_migration_the_whole_billing_pass_waits_and_says_why(monkeyp
     p.billing()
     assert any("Billing paused: apply supabase/migrations/20260925000001_guarantee_stack.sql" in w for w in p.warnings)
     assert db.rows("invoices")[0]["gate_decision"] is None
-
-
-def test_the_promise_check_names_the_missing_migration_and_the_guarantees_it_blocks(monkeypatch):
-    monkeypatch.setenv("STRIPE_PRICE_ID", "price_x")
-    db = FakeDB(clients=[], data_requests=[], invoices=[])
-    rows = {r[0]: r for r in cli.promise_rows(db)}
-    assert "A late Teardown makes the first paid month free" not in rows   # retired with the Teardown, 2026-09-30
-    assert "The billing pass can run" not in rows
-    for name in ("A month is billed only if it clears the fee", "Trued up the day you leave",
-                 "A month a dispute takes under the fee is refunded, not credited"):
-        assert name in rows and rows[name][2] is True
-    real = db.table
-
-    def table(name):
-        q = real(name)
-        if name == "invoices":
-            q.select = lambda *cols, **k: (_ for _ in ()).throw(RuntimeError("42703")) if "refunded_usd" in cols[0] else q
-        return q
-
-    monkeypatch.setattr(db, "table", table)
-    rows = {r[0]: r for r in cli.promise_rows(db)}
-    assert rows["The billing pass can run"][2] is False and "20260925000001" in rows["The billing pass can run"][3]
 
 
 # -- the guarantee, month by month (docs/history/HUBRICON_SPEC.md, "The mechanics") ----------------

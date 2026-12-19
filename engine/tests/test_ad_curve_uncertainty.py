@@ -7,7 +7,6 @@ of the scorecard exists to close.
 """
 
 import numpy as np
-import pytest
 
 from hubricon_engine.models import ad_efficiency
 
@@ -94,43 +93,3 @@ def test_the_interval_is_reproducible():
     assert a["seed"] == ad_efficiency.CURVE_SEED
 
 
-def test_the_trim_directive_is_sized_to_the_cautious_end_of_the_interval():
-    """A higher break-even means a smaller trim and a smaller promise. That is the
-    direction to be wrong in on a number the client is billed against."""
-    from hubricon_engine.directives import draft_directives
-
-    row = _run(90.0)
-    # put current spend above the whole interval so a trim is drafted at all
-    row = {**row, "current_spend": row["details"]["uncertainty"]["breakeven_p95"] * 2.0,
-           "period_end": "2026-08-31", "bleed_terms": []}
-    margins = [{"sku": "A", "period_start": "2026-08-01", "period_end": "2026-08-31",
-                "units": 100, "revenue": 2000.0, "amazon_fees": 300.0, "cogs": 900.0,
-                "ad_spend_allocated": 200.0, "net_margin": 600.0}]
-    drafts = draft_directives([], [row], [], margins)
-    trim = next(d for d in drafts if d["kind"] == "campaign_trim")
-    ev = trim["evidence"]
-    # since 2026-09-24 the cautious end is taken across every curve form the
-    # backtest could not separate from the chosen one (and never below the
-    # spend the campaign has run): here the other form breaks even higher
-    fits = row["details"]["form_fits"]
-    cautious = max([ev["breakeven_p95"]] + [f["breakeven_p95"] or f["breakeven"] for f in fits[1:]])
-    assert ev["breakeven_used"] == pytest.approx(max(cautious, row["details"]["spend_p10"]))
-    assert ev["breakeven_used"] >= ev["breakeven_p95"] >= ev["breakeven_spend"] - 1e-9
-    if ev["target_bound_by"] == "breakeven":
-        assert "we trim to the cautious end" in trim["action_text"]
-    elif ev["target_bound_by"] == "form_disagreement":
-        assert "Two curve shapes fit these days equally well" in trim["action_text"]
-        assert len(ev["form_fits"]) == 2 and "pooled over the forms" in ev["net_basis"]
-
-
-def test_no_trim_is_drafted_when_the_interval_reaches_current_spend():
-    """If the fitted break-even could plausibly be where the campaign already
-    spends, there is no honest trim to instruct."""
-    from hubricon_engine.directives import draft_directives
-
-    row = _run(90.0)
-    u = row["details"]["uncertainty"]
-    row = {**row, "current_spend": u["breakeven_p95"] * 0.98,
-           "period_end": "2026-08-31", "bleed_terms": []}
-    drafts = draft_directives([], [row], [], [])
-    assert not [d for d in drafts if d["kind"] == "campaign_trim"]

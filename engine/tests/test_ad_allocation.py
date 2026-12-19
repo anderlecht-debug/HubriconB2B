@@ -12,7 +12,7 @@ from datetime import date
 import numpy as np
 import pytest
 
-from hubricon_engine import directives, measurement
+from hubricon_engine import measurement
 from hubricon_engine.models import ad_allocation, ad_efficiency
 from hubricon_engine.models.ad_allocation import allocate_dp, gain_draws, run
 
@@ -209,46 +209,7 @@ def _alloc(p5=-40.0, p50=300.0, p95=700.0, sales=400.0):
     }
 
 
-def test_the_directive_names_the_moves_and_is_standing_until_the_guard_bites():
-    d = directives._budget_reallocation_directive(_alloc())
-    assert d["kind"] == "budget_reallocation" and d["module"] == "advertising"
-    assert d["mandate"] == "standing"
-    assert "$20/day" in d["action_text"] and "$200/day total" in d["action_text"]
-    assert "“Over” $160→$140" in d["action_text"] and "“Fine” $40→$60" in d["action_text"]
-    assert "3.10 of sales per marginal dollar" in d["action_text"]
-    assert "above the 2.86 break-even" in d["action_text"] and "under-spent" in d["action_text"]
-    assert "+$300 over 30 days" in d["action_text"] and "90% range −$40 to +$700" in d["action_text"]
-    assert d["expected_impact_usd"] == 300.0 and d["evidence"]["delta_p50"] == 300.0
-    # the campaign set's net is 30·(0.35·800 − 200) = 2,400; budget 15% = 360.
-    # A bad case of −$900 exceeds it: explicit, with the reason on the record.
-    bad = directives._budget_reallocation_directive(_alloc(p5=-900.0))
-    assert bad["mandate"] == "explicit" and "worst realistic case" in bad["mandate_reason"]
-    assert directives._budget_reallocation_directive({"status": "no_reallocation"}) is None
-
-
-def test_trimmed_campaigns_are_held_out_of_the_reallocation():
-    # A and B sit under break-even (marginal ROAS 6.0 and 3.1 against 2.86); C
-    # is far past it and gets a trim
-    rows = _rows([("A", 40.0, 1000, 60, 1.0), ("B", 160.0, 2000, 200, 1.0), ("C", 300.0, 500, 30, 1.0)])
-    trims = directives.trim_candidates(rows, 0.35)
-    assert "C" in trims and trims["C"]["excess"] > 0
-    out = run(rows, 0.35, exclude=set(trims))
-    held = {c["campaign_name"]: c["reason"] for c in out["campaigns"] if c["status"] == "held"}
-    assert held == {"C": "trimmed_this_run"}
-    drafts = directives.draft_directives([], rows, [], [], ad_allocation=out)
-    kinds = {(d["kind"], d["evidence"].get("campaign_name")) for d in drafts}
-    assert ("campaign_trim", "C") in kinds
-    assert any(k == "budget_reallocation" for k, _ in kinds)
-    moved = {c["campaign_name"] for d in drafts if d["kind"] == "budget_reallocation"
-             for c in d["evidence"]["campaigns"] if c["status"] == "ok"}
-    assert "C" not in moved
-
-
 # ── the measurement ──────────────────────────────────────────────────────────
-
-def _directive(alloc):
-    d = directives._budget_reallocation_directive(alloc)
-    return {**d, "id": "d1", "status": "approved", "issued_at": "2026-08-01T00:00:00+00:00"}
 
 
 def _after(spends, sales, days=20, start=date(2026, 8, 2)):
@@ -258,38 +219,6 @@ def _after(spends, sales, days=20, start=date(2026, 8, 2)):
         for name in spends:
             rows.append({"campaign_name": name, "report_date": day, "spend": spends[name], "sales": sales[name]})
     return rows
-
-
-def test_an_executed_reallocation_banks_the_conservative_quantile_capped_at_the_promise():
-    d = _directive(_alloc())
-    since, today = date(2026, 8, 1), date(2026, 9, 1)
-    # the move was made, and each campaign's sales followed its curve
-    v = measurement.measure_budget_reallocation(
-        d, _after({"Fine": 60.0, "Over": 140.0}, {"Fine": 500.0, "Over": 875.0}), since, today)
-    assert v["verdict"] == "measured" and v["attribution"] == "attributable"
-    assert v["measured_impact_usd"] is not None
-    assert v["measured_impact_usd"] <= 300.0 * 20 / 30 + 0.01
-    assert v["evidence_after"]["executed_share"] >= 0.99
-    assert v["evidence_after"]["measured_distribution"]["quantile_banked"] == 0.25
-    # a much larger observed gain is capped at the prorated promise, and says so
-    big = measurement.measure_budget_reallocation(
-        d, _after({"Fine": 60.0, "Over": 140.0}, {"Fine": 900.0, "Over": 900.0}), since, today)
-    assert big["measured_impact_usd"] == pytest.approx(300.0 * 20 / 30, abs=0.01)
-    assert "promised for 20 days" in big["measurement_notes"]
-
-
-def test_an_unexecuted_reallocation_is_stalled_then_closed():
-    d = _directive(_alloc())
-    since = date(2026, 8, 1)
-    v = measurement.measure_budget_reallocation(
-        d, _after({"Fine": 40.0, "Over": 160.0}, {"Fine": 400.0, "Over": 400.0}), since, date(2026, 9, 1))
-    assert v["verdict"] == "not_yet" and "has not been made" in v["measurement_notes"]
-    cold = measurement.measure_budget_reallocation(
-        d, _after({"Fine": 40.0, "Over": 160.0}, {"Fine": 400.0, "Over": 400.0}), since, date(2026, 12, 1))
-    assert cold["verdict"] == "closed"
-    short = measurement.measure_budget_reallocation(
-        d, _after({"Fine": 60.0, "Over": 140.0}, {"Fine": 500.0, "Over": 875.0}, days=5), since, date(2026, 9, 1))
-    assert short["verdict"] == "not_yet" and "5 day(s)" in short["measurement_notes"]
 
 
 def test_spend_step_reads_report_date():
@@ -302,27 +231,3 @@ def test_spend_step_reads_report_date():
     assert v["verdict"] == "measured" and v["measured_impact_usd"] > 0
 
 
-def test_the_kind_is_dispatched_and_replay_can_audit_it():
-    from hubricon_engine import replay
-    d = _directive(_alloc())
-    verdicts = measurement.measure(
-        [d], {"ppc_spend": _after({"Fine": 60.0, "Over": 140.0}, {"Fine": 500.0, "Over": 875.0})},
-        [], [], [], today=date(2026, 9, 1))
-    assert verdicts[0]["kind"] == "budget_reallocation" and verdicts[0]["verdict"] == "measured"
-    audit = replay.completeness(d)
-    assert audit["complete"] and audit["distribution_complete"] and audit["promise_matches_distribution"]
-
-
-def test_measurement_pairs_draws_on_the_common_count_when_campaigns_reject_differently():
-    """Rejection inside the fit's bounds leaves each campaign a different
-    number of accepted draws. The model-risk harness of 2026-09-24 hit a
-    shape mismatch here; the draws are now truncated to the common count."""
-    alloc = _alloc()
-    # a wide covariance on one campaign: many of its draws fall outside the bounds
-    alloc["campaigns"][1]["curve_cov"] = [[4e5, 0, 0], [0, 900.0, 0], [0, 0, 0.09]]
-    d = _directive(alloc)
-    v = measurement.measure_budget_reallocation(
-        d, _after({"Fine": 60.0, "Over": 140.0}, {"Fine": 500.0, "Over": 875.0}), date(2026, 8, 1), date(2026, 9, 1))
-    assert v["verdict"] in ("measured", "closed")
-    if v["verdict"] == "measured":
-        assert v["evidence_after"]["measured_distribution"]["draws"] >= 50

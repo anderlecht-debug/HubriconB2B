@@ -30,8 +30,8 @@ branch, so it runs nightly once it reaches `main`, and on demand (Actions, Hunt,
   billing switches.
 - It never skips, deletes, loosens or quarantines a test or a hunt to get green. A hunt failure is a counterexample:
   the fix is to the assumption.
-- A fix to elasticity, pricing, forecast, inventory, the ad models or measurement re-runs `engine/bench` on seeds
-  101/202/303 and 404/505/606, or is written up on the issue for Hagen instead.
+- A fix to measurement or the price and ad models it reads runs the engine suite (`npm run test:engine`), or is
+  written up on the issue for Hagen instead.
 - Where the right behaviour is Hagen's call (a term of the offer, what counts as proven), it comments on the issue
   with the counterexample and the choices, and opens no pull request.
 

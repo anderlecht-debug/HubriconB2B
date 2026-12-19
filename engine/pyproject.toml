@@ -1,7 +1,7 @@
 [project]
 name = "hubricon-engine"
 version = "0.1.0"
-description = "Hubricon analytics engine: CSV ingest, models, client reports"
+description = "Hubricon engine: month charging, billing, the seal, exports and the call list"
 requires-python = ">=3.12"
 dependencies = [
     "supabase>=2.6",

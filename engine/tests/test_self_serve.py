@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from hubricon_engine import billing, briefing, cli, issue, monthly, onboarding, operator, referral, selfserve, value
+from hubricon_engine import billing, cli, issue, monthly, onboarding, operator, referral, selfserve, value
 from fakedb import FakeDB
 
 
@@ -144,14 +144,6 @@ def test_a_failed_card_gets_no_returned_bank_payment_letter(monkeypatch):
     assert db.rows("invoices")[0]["status"] == "open" and db.rows("clients")[0]["status"] == "past_due"
 
 
-def test_no_month_row_is_written_for_the_card_plan():
-    class Untouched:
-        def table(self, name):
-            pytest.fail(f"the card plan closes no month, so nothing reads {name}")
-
-    assert cli._close_months(Untouched(), _client(), "run-1", "shopify") == []
-
-
 # -- leaving: one true letter with the export, and nothing in Stripe ----------------------------
 
 def test_a_card_client_who_leaves_gets_one_true_letter_and_no_stripe_call(monkeypatch):
@@ -266,20 +258,6 @@ def test_there_is_no_proving_month_and_no_agreed_letter():
     assert onboarding.proving_month(_client(plan="retainer", free_months=0)) is None
 
 
-def test_the_nudges_pass_writes_nothing_to_a_card_client_with_no_files(monkeypatch):
-    sent = _mail(monkeypatch)
-    # Paid two weeks ago, nothing uploaded, a welcome on file: the retainer road
-    # would send the files reminder and then the $6,000 downsell.
-    paid = (NOW - timedelta(days=20)).isoformat()
-    db = _db(clients=[_client(retainer_started_at=paid, retainer_source=None)],
-             client_touches=[{"client_id": "c1", "kind": "welcome", "sent_at": paid}])
-    p = operator.Pass(db, send=True, dry=False)
-    monkeypatch.setattr(p, "_reonboard", lambda *a, **k: pytest.fail("no reminder goes to the card plan"))
-    monkeypatch.setattr(onboarding, "deliver_agreed", lambda *a, **k: pytest.fail("no agreed letter either"))
-    p.nudges()
-    assert sent == [] and len(db.rows("client_touches")) == 1
-
-
 def test_the_referral_ask_is_never_appended_for_the_card_plan():
     class Untouched:
         def table(self, name):
@@ -370,43 +348,3 @@ def test_nobody_at_hubricon_is_chased_to_make_a_move_the_owner_made():
     assert len(issue.overdue_executions(managed, _client(plan="retainer"), "shopify")) == 1
 
 
-def test_the_first_read_and_its_email_say_the_moves_are_the_owners():
-    stock = "Nothing needs your decision this period — the watch continues either way."
-    memo = f"Profit Brief No. 001\n\nDear Olive,\n\n{stock}\n\n— Hubricon"
-    card = operator.Pass._first_read_letter(memo, [], "agreed", card=True)
-    assert selfserve.FIRST_READ_NEXT in card and stock not in card
-    _no_managed_words(card)
-    assert "standing yes" in operator.Pass._first_read_letter(memo, [], "agreed")
-
-    spec = onboarding.email_spec("teardown_ready", "Olive", "https://x/intake", "https://x/portal", "shopify",
-                                 stage="agreed", call_at=None, missing=[], card_plan=True)
-    assert spec["blocks"][-1] == {"p": selfserve.READ_READY_CLOSE}
-    text = _text(spec["blocks"])
-    _no_managed_words(text)
-    assert not re.search(r"\bcall\b", text, re.I)
-
-
-def test_the_profit_brief_and_its_video_name_no_mandate_for_the_card_plan():
-    issued = [_move(1, status="issued", mandate="explicit")]
-    made = [_move(2, status="approved", mandate="explicit", responded_at=NOW.isoformat())]
-    memo = briefing.build_memo("Store", "Olive", None, issued, [], [], 0.0, 0, issue_number=2,
-                               channel="shopify", card=True)
-    assert selfserve.MOVES_SENTENCE in memo and briefing.MANDATE_SENTENCE not in memo
-    _no_managed_words(memo)
-    beats = briefing.build_beats("Store", "Olive", None, issued + made, [], [], 0.0, 0, card=True)
-    spoken = " ".join(b["speech"] + " " + " ".join(" ".join(p) for p in b["points"]) for b in beats)
-    assert "GOING LIVE" not in spoken and "standing" not in spoken
-    # A managed client's brief keeps its going-live line.
-    managed = briefing.build_beats("Store", "Olive", None, issued + made, [], [], 0.0, 0)
-    assert any(p[0] == "GOING LIVE" for b in managed for p in b["points"])
-
-
-def test_the_weekly_note_says_a_card_clients_yes_is_a_move_they_made():
-    since = NOW - timedelta(days=7)
-    rows = [_move(1, status="approved", mandate="explicit", created_at=NOW.isoformat()),
-            _move(2, status="issued", mandate="explicit", created_at=NOW.isoformat()),
-            _move(3, status="draft", created_at=NOW.isoformat())]
-    lines = " ".join(briefing.note_found_lines(rows, since, card=True))
-    assert "you made it" in lines and "yours to make" in lines and "before you make it" in lines
-    assert "going live" not in lines and "goes live" not in lines
-    assert "approved; going live" in " ".join(briefing.note_found_lines(rows, since))

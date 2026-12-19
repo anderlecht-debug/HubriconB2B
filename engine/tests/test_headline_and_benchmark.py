@@ -5,10 +5,8 @@ from datetime import date
 import numpy as np
 import pytest
 
-from fakedb import FakeDB
 
 from hubricon_engine import narrate, value
-from hubricon_engine.models import benchmark
 
 CLIENT = {"id": "c1", "company_name": "Acme", "monthly_fee_usd": 6000.0, "free_months": 0,
           "retainer_started_at": "2026-06-01T00:00:00+00:00"}
@@ -53,32 +51,3 @@ def _ratios(seed):
             "realisation_ratio": float(rng.uniform(0.3, 1.3))}
 
 
-def test_the_book_places_a_client_and_refuses_below_ten_clients():
-    book = {f"c{i}": _ratios(i) for i in range(12)}
-    mine = {"tacos": 0.08, "net_margin_pct": 0.22, "stockout_share": 0.45, "fee_bleed_share": 0.01}
-    out = benchmark.compare(book, mine)
-    assert out["status"] == "ok" and out["n_clients"] == 12
-    t = out["ratios"]["tacos"]
-    assert t["percentile"] == pytest.approx(np.mean([v["tacos"] <= 0.08 for v in book.values()]), abs=1e-4)
-    assert t["percentile_p5"] <= t["percentile"] <= t["percentile_p95"]
-    assert "better than" in t["reading"]                                 # a low TACoS is good
-    assert "worse than" in out["ratios"]["stockout_share"]["reading"]    # a high stockout share is not
-    assert out["ratios"]["realisation_ratio"]["status"] == "insufficient_data"
-    short = benchmark.compare({f"c{i}": _ratios(i) for i in range(9)}, mine)
-    assert short["status"] == "insufficient_clients" and "1 more" in short["basis"]
-
-
-def test_ratios_come_from_a_clients_own_results_and_the_book_reads_only_consenting_clients():
-    margins = [{"sku": "A", "period_start": "2026-08-01", "period_end": "2026-08-28", "units": 100, "revenue": 4000.0,
-                "amazon_fees": 600.0, "cogs": 1000.0, "ad_spend_allocated": 400.0, "net_margin": 2000.0}]
-    inv = [{"sku": "A", "stockout_probability": 0.4}, {"sku": "B", "stockout_probability": 0.1}]
-    inv_econ = {"summary": {"bleed": {"total_month": 120.0}}}
-    r = benchmark.ratios_for(margins, inv, inv_econ, [])
-    assert r["tacos"] == pytest.approx(0.1) and r["net_margin_pct"] == pytest.approx(0.5)
-    assert r["stockout_share"] == 0.5 and r["fee_bleed_share"] == pytest.approx(120.0 / (4000.0 * 30 / 28))
-    db = FakeDB(consents=[{"client_id": "c1", "kind": "calibration"}], clients=[{"id": "c1", "status": "active"}],
-                model_runs=[{"id": "r1", "client_id": "c1", "status": "succeeded", "started_at": "2026-08-01"}],
-                margin_results=[{**margins[0], "run_id": "r1"}], inventory_sim_results=[{**i, "run_id": "r1"} for i in inv],
-                model_outputs=[{"run_id": "r1", "model": "invecon", "payload": inv_econ}], directives=[])
-    out = benchmark.run(db, "c1", date(2026, 9, 1))
-    assert out["status"] == "insufficient_clients" and out["client_ratios"]["tacos"] == 0.1

@@ -366,8 +366,8 @@ def deliver(db, client: dict, move: dict, *, dry: bool = False, charge: bool = T
                        directive_id=d["id"], leaf=short)
         delivered_at = now.isoformat()
         db.table("directives").update({"notified_at": delivered_at}).eq("id", d["id"]).execute()
-        from . import outbound
-        outbound.log_event(db, DELIVERED_EVENT, note=str(d["id"]), client_id=row["id"],
+        from . import events
+        events.log_event(db, DELIVERED_EVENT, note=str(d["id"]), client_id=row["id"],
                            payload={"leaf": short, "delivered_at": delivered_at, "kind": move["kind"],
                                     "grade": move["grade"]["kind"]})
 

@@ -1,17 +1,18 @@
 # Operations: how the machine runs
 
 What runs today, where, and what to set by hand. The full history of the machine (the Amazon and Shopify lead
-harvest, the cold email engine, the courses, the call page, the September billing design) is in
+harvest, the cold email engine, the courses, the call page, the September billing design, the store models and the
+weekly sweep, which left on 2026-12-19) is in
 `docs/history/OPERATIONS.md`. That file explains why older code works as it does; it is not the current direction.
 
 ## What runs, and where
 
 | Job | Where | Does |
 |---|---|---|
-| `operator` | GitHub Actions, hourly (`.github/workflows/operator.yml`) | The engine's hourly pass: billing gates, the month close's charges, exports, alerts, the founder's daily digest. Cold email stays paused unless `HUBRICON_COLD=on` |
+| `operator` | GitHub Actions, hourly (`.github/workflows/operator.yml`) | The engine's hourly pass: each month charged once its results show, payments that came back, every verified result written down, exports and data requests on their clocks, the founder's daily digest |
 | `hubris` | the same workflow, hourly, only while the repository variable `HUBRIS_AGENT` is `on` | Hubris's catch-up for every client, one at a time |
 | `booking` | the same workflow, hourly | Reminders and follow-ups for booked demos (`scripts/book-reminders.mjs`) |
-| `sweep` | GitHub Actions, Mondays (`.github/workflows/sweep.yml`) | Ingest, models and measurement for active clients |
+| `leads` | GitHub Actions, nightly (`.github/workflows/leads.yml`) | The reps' call list: qualified wholesalers and makers from public listings, written to `public.call_leads`. It contacts no one |
 | The site and its API | Vercel (`vercel.json`, `api/`) | Pages, the booking funnel, checkout, the owner app's server, the MCP connector at `/mcp` |
 | The database | Supabase (`supabase/migrations/`), row-level security | Everything the jobs and the site share |
 
@@ -32,8 +33,8 @@ calendar (only for a business at or above `min_annual_revenue_usd` in `data/book
   `FOUNDER_EMAIL`. The sender is `Hubricon <hagen.simmons@hubricon.com>` (`BOOKING_EMAIL_FROM` overrides it).
 - **TEST_MODE** is off since 2026-12-16 (the founder): in Vercel, which runs the site, and as the repository
   variable `TEST_MODE`, which all three hourly jobs are handed (the engine, the agent's catch-up, the reminders). Set
-  either back to anything but `off` and that side returns to test mode: every email to `FOUNDER_EMAIL`, a test Stripe
-  key only, cold email in dry run. The fortnightly issue and the Monday sweep are not handed it and stay in test mode.
+  either back to anything but `off` and that side returns to test mode: every email to `FOUNDER_EMAIL` and a test
+  Stripe key only.
 - **A no-show** is never guessed. Mark one with `POST /api/book {"task":"no_show","meet":"<id>"}` and the
   `x-booking-secret` header (`BOOKING_CRON_SECRET`), or set `meets.no_show_at`; the next pass sends the follow-up.
 - **Texts are off** (`data/booking.json` `sms.enabled`). Turning them on needs a provider (`SMS_PROVIDER_URL`,
@@ -52,7 +53,7 @@ Still to set, by hand, before a visitor's booking is complete without anyone ste
 ## The agent: Hubris on each new file or order (since 2026-12-03)
 
 `lib/agent.js` runs one client at a time: it reads the client's files, finds (attack, defense, the
-tools on the statement), ranks, seals each new call on the Record before anything is done about it,
+tools on the statement), ranks, seals each new call on the proof before anything is done about it,
 lets the house rules decide "coming up" or "needs your yes", calls a planned move once its 24-hour
 stop window has passed (queueing its message, never sending it), and grades what is due. Every step
 goes to `hubris_log`; feed lines, push notices, the tree's states, queued messages and anything broken
@@ -66,13 +67,13 @@ go to `hubris_outbox` for the owner app and the Forest.
 - **Off until:** the migration `20261203000001_hubris_agent.sql` is applied and the secret is set
   (docs/build/HAGEN.md).
 
-## The Record: every move sealed before it goes live
+## The proof: every move sealed before it goes live
 
-Each move Hubris makes is written to the client's Record before anything is done about it, with its expected dollars,
+Each move Hubris makes is written to the client's proof before anything is done about it, with its expected dollars,
 then graded on the client's own numbers over the 30 days after it goes out. Each entry is canonical JSON hashed into a
 chain per client and across all clients (`engine/src/hubricon_engine/seal.py`), so anyone can recompute it from the
-client's export (`scripts/verify-record.mjs`, and `/verify`, "Check your Record"). The Record is what a month's charge
-rests on (`docs/foundation/OFFER.md`). The chain is dated by Hubricon's own clock: no outside timestamp anchors it yet.
+client's export (the verifier in `scripts/`, and `/verify`). The proof is what a month's charge rests on
+(`docs/foundation/OFFER.md`). The chain is dated by Hubricon's own clock: no outside timestamp anchors it yet.
 
 ## Charging
 

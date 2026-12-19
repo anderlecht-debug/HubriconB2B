@@ -28,7 +28,7 @@ import re
 import secrets
 from datetime import datetime, timedelta, timezone
 
-from . import billing, onboarding, outbound, selfserve
+from . import billing, events, onboarding, selfserve
 from . import value as valuemod
 
 SITE = os.environ.get("INTAKE_BASE_URL", "https://www.hubricon.com")
@@ -189,7 +189,7 @@ def mark_asked(db, client: dict) -> None:
                                         on_conflict="client_id,kind").execute()
         except Exception:
             pass
-    outbound.log_event(db, "consent_asked", client_id=client["id"])
+    events.log_event(db, "consent_asked", client_id=client["id"])
 
 
 # -- attribution -----------------------------------------------------------------------
@@ -222,7 +222,7 @@ def attribute(db, client: dict, booking: dict) -> dict | None:
     else:
         row["partner_id"] = partner[0]["id"]
     db.table("prospects").upsert(row, on_conflict="email").execute()
-    outbound.log_event(db, "referral_booked", booking_id=booking["id"], client_id=client["id"],
+    events.log_event(db, "referral_booked", booking_id=booking["id"], client_id=client["id"],
                        payload={"code": code, "source": source,
                                 "referrer": (referrer or partner)[0].get("company_name")
                                 or (referrer or partner)[0].get("name")})
@@ -247,7 +247,7 @@ def credit_referrer(db, referred: dict, stripe=None) -> dict | None:
     pid, rid = referred.get("referred_by_partner_id"), referred.get("referred_by_client_id")
     if pid:
         db.table("clients").update({"referral_credit_applied_at": _now()}).eq("id", referred["id"]).execute()
-        outbound.log_event(db, "partner_referral_paid", client_id=referred["id"],
+        events.log_event(db, "partner_referral_paid", client_id=referred["id"],
                            payload={"partner_id": pid})
         return {"partner_id": pid, "how": "partner terms apply; pay by hand"}
     if not rid:
@@ -270,7 +270,7 @@ def credit_referrer(db, referred: dict, stripe=None) -> dict | None:
             .eq("id", rid).execute()
         how = "added as a further free month"
     db.table("clients").update({"referral_credit_applied_at": _now()}).eq("id", referred["id"]).execute()
-    outbound.log_event(db, "referral_credit", client_id=rid,
+    events.log_event(db, "referral_credit", client_id=rid,
                        payload={"referred_client_id": referred["id"], "how": how, "amount_usd": fee})
     return {"referrer": referrer, "how": how, "fee": fee, "referred_company": company,
             "blocks": credit_email_blocks(company, how)}

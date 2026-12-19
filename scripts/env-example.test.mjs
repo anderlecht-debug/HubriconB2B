@@ -22,16 +22,6 @@ const NOT_SETTINGS = new Set(["GITHUB_ACTIONS", "TMPDIR", "HOME", "PATH", "NODE_
   // set by GitHub Actions for the hunt (scripts/hunt/issue.mjs)
   "GITHUB_REPOSITORY"]);
 
-// The Amazon harvest's knobs. Its steps are off (Amazon refuses automated reads,
-// 2026-10-01), so they keep their defaults in code and are not put to the founder.
-const AMAZON_OFF = new Set(["HARVEST_AMAZON_CLIENT", "HARVEST_CATEGORIES_PER_RUN", "HARVEST_DEPTH",
-  "HARVEST_ENRICH_LIMIT", "HARVEST_LISTINGS_LIMIT", "HARVEST_LISTINGS_MAX_ASINS", "HARVEST_LISTINGS_PER_SELLER",
-  "HARVEST_MAX_ASIN_MONTHLY_REVENUE", "HARVEST_MAX_PRODUCTS", "HARVEST_MAX_RATINGS_12MO",
-  "HARVEST_MAX_RATINGS_LIFETIME", "HARVEST_MIN_MONTHLY_REVENUE", "HARVEST_MIN_RATINGS_12MO",
-  "HARVEST_OWNER_LOOKUPS_DAILY", "HARVEST_PROFILES_LIMIT", "HARVEST_PUSH_LIMIT", "HARVEST_REQUALIFY_LIMIT",
-  "HARVEST_REVENUE_PER_RATING", "HARVEST_RUN_ALL_LISTINGS", "HARVEST_SUBCATS", "HARVEST_WAYBACK_INTERVAL",
-  "HARVEST_WAYBACK_LIMIT", "HARVEST_WAYBACK_WORKERS"]);
-
 function walk(dir, exts, out = []) {
   for (const name of readdirSync(dir)) {
     if (name === "node_modules" || name.startsWith(".") || name === "__pycache__" || name === "archive") continue;
@@ -67,7 +57,7 @@ const SETUP = ["STRIPE_SECRET_KEY", "VERCEL_TOKEN", "SUPABASE_ACCESS_TOKEN", "GI
 const RETIRED = ["CALENDLY_URL", "CALENDLY_TOKEN"];
 
 test("every variable the main code reads is named in .env.example", () => {
-  const missing = [...readNames()].filter((n) => !NOT_SETTINGS.has(n) && !AMAZON_OFF.has(n) && !named.has(n)).sort();
+  const missing = [...readNames()].filter((n) => !NOT_SETTINGS.has(n) && !named.has(n)).sort();
   assert.deepEqual(missing, [], `read by code but not in .env.example: ${missing.join(", ")}`);
 });
 

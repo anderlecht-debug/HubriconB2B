@@ -461,31 +461,6 @@ def test_measurement_seals_a_second_entry_that_answers_the_first(monkeypatch, ca
     assert v["first_broken_seq"] == 3 and v["problems"][0]["check"] == "live_measurement"
 
 
-def test_a_number_recorded_by_hand_is_sealed_as_one_and_a_correction_supersedes(monkeypatch):
-    from hubricon_engine import cli
-    db = _sealed_db(1)
-    db.rows("directives")[0]["status"] = "approved"
-    monkeypatch.setattr(cli.dbmod, "connect", lambda: db)
-    monkeypatch.setattr(cli.dbmod, "resolve_client", lambda _db, _ident: CLIENT)
-    # Two measurements a second apart, as two real runs of `hubricon measure` are. Back to back
-    # on Windows they can read the same clock tick (it advances every ~15 ms), and a measured
-    # entry is keyed by its measured_at, so the correction would look like the same entry.
-    ticks = iter(range(10_000))
-    monkeypatch.setattr(cli, "_now", lambda: (T + timedelta(seconds=next(ticks))).isoformat())
-    args = SimpleNamespace(client="acme", auto=False, directive="d1", impact=150.0, notes=None, force=False,
-                           remeasure=False, dry_run=False, kind="direct")
-    cli.cmd_measure(args)
-    cli.cmd_measure(SimpleNamespace(**{**vars(args), "impact": 120.0, "remeasure": True, "kind": "price realised"}))
-    rows = sorted(db.rows(seal.TABLE), key=lambda r: r["seq"])
-    assert [r["entry"] for r in rows] == ["called", "measured", "measured"]
-    first, second = rows[1]["document"], rows[2]["document"]
-    assert first["sealed"] == second["sealed"] == seal.BY_HAND
-    assert (first["grade"], second["grade"]) == ("direct", "price realised"), "each grade sealed as the kind it is"
-    assert (first["measured_usd"], second["measured_usd"]) == ("150.00", "120.00")
-    assert second["supersedes"] == rows[1]["leaf"] and second["called_leaf"] == rows[0]["leaf"]
-    assert seal.verify(db, CLIENT["id"])["status"] == "ok"
-
-
 def test_measuring_without_the_table_still_banks(monkeypatch, capsys):
     db = NoTable(directives=[_issued(1, status="approved")])
     cli = _measure_setup(monkeypatch, db, [_verdict("d1", "measured", 90.0, "isolated")])
@@ -674,9 +649,9 @@ def test_the_command_verifies_reports_and_exits_by_the_result():
 def test_hubricon_promises_names_the_seal_and_the_migration_it_waits_for():
     from hubricon_engine import cli
     rows = {r[0]: r for r in cli.promise_rows(FakeDB(clients=[], data_requests=[], invoices=[]))}
-    assert rows["Every move sealed before its email"][2] is True
+    assert rows["Every row a list shows is written down and sealed the day it shows it"][2] is True
     rows = {r[0]: r for r in cli.promise_rows(NoTable(clients=[], data_requests=[], invoices=[]))}
-    ok, detail = rows["Every move sealed before its email"][2:]
+    ok, detail = rows["Every row a list shows is written down and sealed the day it shows it"][2:]
     assert ok is False and seal.MIGRATION in detail and "unsealed" in detail
 
 
