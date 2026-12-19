@@ -30,9 +30,11 @@ with senior engineers that has done this many times: name the outcome, then stop
   problem is a feature in disguise.
 - Plain verbs for the mechanism: connect, model, build, measure. "Deployed", "logged", "measured", "held back as a
   control".
-- No coined words on a selling page. Ours read as made up by a machine: sealed, graded, a move, your Record, a seal,
-  a fingerprint. The terms, the verify page and the owner app keep "move" and "Record" as defined words; the home
-  page, Hubris and the problem pages say "action" and "results".
+- No coined words on a selling page. Ours read as made up by a machine: sealed, graded, a move, a seal, a
+  fingerprint. The home page, Hubris and the problem pages say "action" and "results"; what the owner can check is
+  "the proof".
+- Never the word "records", anywhere: not on a page, in the app, in an email or in the connector (Hagen, 2026-12-19,
+  on a call). Say "files", "your numbers" or "the proof".
 
 ## Retired phrases
 

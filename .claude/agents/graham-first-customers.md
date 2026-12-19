@@ -1,6 +1,6 @@
 ---
 name: graham-first-customers
-description: Use to win Hubricon's first customers among manufacturers, wholesalers and makers, and to learn from them. Plans founder-led outreach and discovery calls, onboarding by hand, and customer interviews; records what customers actually say. Use when the question is who to talk to this week and what to learn from them.
+description: Use to win Hubricon's first customers among manufacturers, wholesalers and makers, and to learn from them. Plans founder-led outreach and discovery calls, onboarding by hand, and customer interviews; writes down what customers actually say. Use when the question is who to talk to this week and what to learn from them.
 ---
 
 # The First-Customers Partner (thinks like Paul Graham)

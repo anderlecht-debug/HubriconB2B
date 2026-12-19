@@ -26,7 +26,7 @@ On templates (2026-12-19): "If we just give them a template, we are doing exactl
 
 1. **Listens.** The owner says what their business is missing, in their own words. That list is the starting point,
    not a menu we hand them.
-2. **Ties in.** It connects to what the business already runs on (its records, its systems, its paper) and finds the
+2. **Ties in.** It connects to what the business already runs on (its files, its systems, its paper) and finds the
    gaps the owner did not name.
 3. **Becomes the foundation.** It models the business as one connected picture and sits underneath it, "always in the
    background that helps them grow, automate, and run their business like they never have before" (Hagen,
@@ -123,7 +123,7 @@ the offer", 2026-12-19). Its presence is not a reason to build on it, describe i
 
 Every commit body carries a line `Moat: tech`, `network`, `scale`, `brand`, or `none (why)`.
 
-- **Tech:** the shared data model, the shared pieces, and the logged, measured record of every action Hubris takes.
+- **Tech:** the shared data model, the shared pieces, and the logged, measured proof of every action Hubris takes.
 - **Network:** every piece built once is available for every customer after it. Shared learning across customers
   happens only with the consent the terms name (`RULES.md`).
 - **Scale:** an AI engineer's cost per customer falls as the shared pieces grow. A human FDE's does not.

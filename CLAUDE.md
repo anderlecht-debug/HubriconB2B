@@ -48,7 +48,7 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
 ## Tests
 
 - While you work: `npm run t` (scripts/fast/t.mjs). It runs only the test files, Node and engine, whose recorded reads
-  hold a file you changed: about 2 to 10 s for a one-file change. The record is kept in `.cache/fast/` (out of git);
+  hold a file you changed: about 2 to 10 s for a one-file change. The map is kept in `.cache/fast/` (out of git);
   the first run, or `npm run t -- --all`, runs everything and writes it. `--dry` says what would run.
 - Node: `npm test`, which is `node --test` from the repo root with the network guard (scripts/fast/no-network.mjs):
   about 40 s on four cores. Give it no folders: `node --test lib/ scripts/` fails on Node 22. A new clone runs `npm ci`

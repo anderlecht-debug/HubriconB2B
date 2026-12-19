@@ -28,22 +28,22 @@ We keep working for the customer whether or not a month is charged.
 The guarantee is the price, not the product: we sell an engineer that builds what the business is missing, and a month
 is charged only when what it built shows results on the owner's own numbers. Hagen decided three things on 2026-12-19:
 
-- **What counts:** "$1,000 from anything it built". Any sale or saving that something the engineer built brought in,
-  as far as the owner's own files can show it. Today that is two results (`lib/own_proof.js`): a supplier's cost that
-  came down after a kept list showed the rise, and a price an account pays above its old one after a list showed it
-  behind the owner's other accounts, counted at half. The terms list the rest (orders after a call, a first buy, cash
-  sooner, a tool cancelled) as not counted yet, because each happens often enough with nothing done that the files
-  cannot separate it; any addition is dated in the terms before it counts.
+- **What counts:** "$1,000 from anything it built", counted by result and in full, never framed as a raised price
+  (Hagen, 2026-12-19). Everything built names the result it brings (`lib/results.js`). Two count today: less spent
+  with a supplier, and more taken in on what a customer already buys, each as far as the owner's own files show it
+  beyond what would have come anyway. The others (a customer buying again, cash in sooner, stock that doesn't run out,
+  time back for you and your team) are shown on Built and counted once the files can prove them; any addition is
+  dated in the terms before it counts.
 - **What it builds:** "Only what owners name or keep". It builds what the owner names in their own words, and offers
   what it finds in their files as a list to keep. It makes no move of its own: no note, reminder or price change is
   sent in their name (`lib/agent.js` `OWN_MOVES`). The owner acts on what was built.
 - **When it counts:** "Every month it keeps paying off". A result counts in each month it still shows on the owner's
-  numbers, not only the month it began: a price moved in each month it is still paid, a cost that came down in each
+  numbers, not only the month it began: more taken in, in each month a customer still pays it; less spent, in each
   month it is still lower. A list the owner takes out still counts what it showed while it keeps paying off.
 
 `terms.html` ("What counts toward a month's $1,000") says this. How each kind of result is read from the files is the
 proving thread's count rule (`docs/build/PROVING.md`); until it lands, nothing past the first payment is charged.
-"How your Record counts a dollar" in the terms, the labels the engine writes, waits on that rule.
+"How a dollar is checked" in the terms waits on that rule.
 
 ## Who earns what when it sells
 

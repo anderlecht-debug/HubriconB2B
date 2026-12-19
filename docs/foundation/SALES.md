@@ -172,7 +172,7 @@ the prospect's consent to record), and let go of a caller who breaks the honesty
   closer), commission, the day it is payable. A chargeback writes a negative row. Payouts go **weekly**, of every row
   whose charge has cleared, and only after Hagen's live switch is on.
 - **Each caller sees their own ledger,** row by row, with the customer charge it rests on, the same way a customer can
-  check their Record.
+  check their proof.
 - **The 1099 line:** for payments made in 2026 on, a Form 1099-NEC is due for a contractor paid $2,000 or more in the
   year (up from $600). [sourced]
 
