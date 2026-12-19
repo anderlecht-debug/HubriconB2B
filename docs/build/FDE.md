@@ -295,14 +295,22 @@ the invented companies is in `docs/build/PROVING.md`.
 **The rule that counts a kept list toward a month (2026-12-19),** `lib/own_proof.js`. Hagen set that a month counts
 anything built, in every month a result keeps paying off. The rule reads two results off the owner's files for the
 days of a month: a supplier's cost under what it was when a kept list first showed the rise, and a price an account
-pays above its old one since a kept list of prices first showed it, counted whole (Hagen, 2026-12-19). It is told the rows a
+pays above its old one since a kept list first showed it, counted whole (Hagen, 2026-12-19). It is told the rows a
 list showed and the first day it showed each (`rowsShown`, `firstShown`), and never what the owner did. A list that
 watches for an account leaving is credited nothing by it. What it read on the invented companies is in
 `docs/build/PROVING.md`, "The rule that counts a month".
 
+**What each thing built brings (2026-12-19),** `lib/results.js`. Hagen: a month is counted from the value of whatever
+Hubris built, nailed to what already works. So every thing built names its result on the owner's numbers: less spent
+with a supplier, more taken in on what a customer already buys, a customer buying again, cash in sooner, stock that
+doesn't run out, or time back. A result counts toward the month's $1,000 only where the owner's files show it beyond
+what would have come anyway; today that is the first two (round four, `docs/build/PROVING.md`). The rest are shown on
+Built with why they don't count yet, and each is added to the count once it has a proof, for every owner at once. A
+new kind of thing built (the ontology's tools) names its result there too.
+
 **What a kept list brought, on the Record (2026-12-19),** `lib/agent.js` steps 6d and 7, `lib/own_proof.js`. The
 terms say every counted dollar is on the owner's Record with its working, so the rule is wired through the Record and
-through nothing else. On each run the agent seals a call of kind `built` for each kept list of costs or prices and
+through nothing else. On each run the agent seals a call of kind `built` for each kept list whose result counts and
 each month: the rows the list has shown and the first day of each are in the call's sealed evidence, it names no
 dollar range, and nothing is sent. A row that first shows in the middle of a month is sealed that day, in a call of
 its own. So the first day a row was shown is the day it was sealed, and it cannot be moved afterwards without the

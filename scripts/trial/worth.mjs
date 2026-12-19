@@ -333,8 +333,8 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
     // showed, and it reads the files as they stood the day the month is decided
     const built = builtProof({ shown, inputs: filesUpTo({ rows: files.inv, bills: files.bills }, dateOf(decidedDay(m.k) - 1)), from: dateOf(from), to: dateOf(to) });
     m.built = built.cents;
-    m.built_cost = sum(built.parts.filter((p) => p.kind === "cost"), (p) => p.cents);
-    // the same with a moved price counted whole: the rule counts PRICE_COUNTS of what an account paid extra
+    m.built_cost = sum(built.parts.filter((p) => p.kind === "spent_less"), (p) => p.cents);
+    // what an account paid extra, before any share of it (the rule now counts all of it)
     m.built_whole = sum(built.parts, (p) => p.paid_cents ?? p.cents);
     // the same as the product ran it: the calls the agent sealed for this month, at what each was credited once read
     const mine = sealed.filter((c) => c.evidence.window.from === dateOf(from));

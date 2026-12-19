@@ -352,7 +352,7 @@ It reads the two results that are a price on a document, in every month they sti
   showed.
 - **A price moved.** What an account paid above its old price since a kept list of prices first showed it, on what
   it bought in the month. Only the part of the rise that is more than the owner's other accounts' prices for the
-  item rose over the same days is read, and no more than the account was behind them. Half of that was counted in this run; since Hagen's choice of 2026-12-19 all of it is (below). [sourced: `lib/own_proof.js` PRICE_COUNTS]
+  item rose over the same days is read, and no more than the account was behind them. Half of that was counted in this run; since Hagen's choice of 2026-12-19 all of it is (below). [sourced: `lib/own_proof.js`]
 
 The rule is told what the product itself can know: which rows a list showed, and the first day it showed each. It
 is not told what the owner did. It reads each month's own thirty days on the files as they stood the day that month [measured] [count]
@@ -446,9 +446,9 @@ was given the lists the owner kept and nothing the owner did.
 7. **An account won back is still not counted.** That is 10 of the 16 months that truly reach $1,000 on the first [measured: typical world, seeds 101, 202 and 303] [count]
    seeds.
 
-**Run again with a raised price counted whole (2026-12-19).** Hagen chose that a price an account pays above its old
-one counts in full toward the $1,000 (`lib/own_proof.js` PRICE_COUNTS is 1). Round four was run again with the [sourced: `lib/own_proof.js` PRICE_COUNTS] [count]
-product's own agent on both sets of seeds, the tables above being the run at half: [sourced: docs/history/DECISIONS.md, "a raised price counts in full"]
+**Run again with what a customer pays above its old price counted whole (2026-12-19).** Hagen chose that it counts in
+full toward the $1,000 (`lib/own_proof.js`). Round four was run again with the [sourced: `lib/own_proof.js`] [count]
+product's own agent on both sets of seeds, the tables above being the run at half: [sourced: docs/history/DECISIONS.md, "counted whole"]
 
 | Later months, of thirty in each cell, counted whole | Typical | Buyers twice as responsive | Nothing works | Basis |
 |---|---|---|---|---|
