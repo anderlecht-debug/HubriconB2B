@@ -53,13 +53,13 @@ export const STATEMENT = [
 /** The offer in three steps, in the order the engineer works. */
 export const OFFER_STEPS = [
   { n: "01", name: "You name the gaps", line: "What your business is missing, in your own words. That list is where it starts.", reel: "app-gaps", film: "app-gaps" },
-  { n: "02", name: "It ties in", line: "It reads the exports and records you already keep, models the business, and finds the gaps you didn't name.", reel: "app-tiein", film: "app-tiein" },
+  { n: "02", name: "It ties in", line: "It reads the files and exports you already keep, models the business, and finds the gaps you didn't name.", reel: "app-tiein", film: "app-tiein" },
   { n: "03", name: "It builds", line: "What your business needs, built into it, on your own data. You keep what works.", reel: "app-build", film: "app-build" },
 ];
 /** How it works, as chapters, each beside its footage. */
 export const CHAPTERS = () => [
   ["app-gaps", "Listen.", "You tell us what your business is missing, in your own words. The demo with our team starts that list, and you add to it any time."],
-  ["app-tiein", "Tie in.", "It reads the exports and records you already keep: spreadsheets, invoices, supplier bills. It models the business as one connected picture and finds the gaps you didn't name."],
+  ["app-tiein", "Tie in.", "It reads the files and exports you already keep: spreadsheets, invoices, supplier bills. It models the business as one connected picture and finds the gaps you didn't name."],
   ["app-build", "Build.", "It builds what your business needs, on your own data, and becomes the foundation under how you run. It writes to no one in your name: you decide what to do with what it shows you."],
   ["app-record", "Measure.", "Everything it built for you is in Built, in your words, with the day you kept it, and checked on your own numbers. A month is charged only when what it built shows results on your own numbers."],
 ];
@@ -69,7 +69,7 @@ export const ALONGSIDE = {
   head: "Works with the systems you already run.",
   line: "Hubris reads the exports your ERP, accounting and other systems already produce, and builds on top of them. Everything you run today keeps running.",
   in: ["Your ERP", "Your accounting", "Your CRM", "Your spreadsheets", "A photo of a statement"],
-  out: ["What you said was missing", "What it found", "Answers from your records"],
+  out: ["What you said was missing", "What it found", "Answers from your own files"],
 };
 /** The questions owners ask, answered as the terms and the code say (the sales manual's objection bank). */
 export const QUESTIONS = (offer = json("data/offer.json")) => [
@@ -115,10 +115,10 @@ function hero(offer) {
  *  columns and its name set very large. The reference sets its own slideshow in the same place, under its hero. */
 export const FEATURED = [
   { tab: "You name it", k: "Your words", title: "It starts with what you say is missing.", href: "/how-it-works", reel: "app-gaps" },
-  { tab: "It ties in", k: "What you run on", title: "It ties into the records you already keep.", href: "/how-it-works", reel: "app-tiein" },
+  { tab: "It ties in", k: "What you run on", title: "It ties into the files you already keep.", href: "/how-it-works", reel: "app-tiein" },
   { tab: "Hubris", k: "Hubris", title: "One model of your whole business.", href: "/hubris",
     mark: { word: "Hubris", list: ["Accounts", "Orders", "Suppliers"], lead: "The engine under every deployment.",
-      onK: "Built on:", on: ["Your own records", "One model", "A log of every action"], endK: "Hubris", end: "Finds the gaps you didn't name." } },
+      onK: "Built on:", on: ["Your own files", "One model", "A log of every action"], endK: "Hubris", end: "Finds the gaps you didn't name." } },
   { tab: "It finds more", k: "What you didn't name", title: "Then it finds the gaps you didn't name.", href: "/how-it-works", reel: "app-finds" },
   { tab: "It builds", k: "Built for you", title: "It builds what your business is missing.", href: "/how-it-works", reel: "app-build" },
   { tab: "On results", k: "The offer", title: "After it starts, you pay only for months that show results.", href: "/offer",
@@ -333,9 +333,9 @@ export const SCREEN_PARTS = [
   ["C", "Your stock", "What's selling most, and once you send a count, what's low and the order to write.", 50, 30],
 ];
 export const ENGINE = () => [
-  ["app-tiein", "Ties in", "It ties into what your business already runs on.", ["Exports and spreadsheets, in the columns you have", "The records a gap needs, from the ones it reads today", "A statement copied from a photo", "Checked again on every file you send"]],
+  ["app-tiein", "Ties in", "It ties into what your business already runs on.", ["Exports and spreadsheets, in the columns you have", "The files a gap needs, from the kinds it reads today", "A statement copied from a photo", "Checked again on every file you send"]],
   ["app-finds", "Models", "It builds one model of your business from them.", ["Account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, action", "How the business actually runs: who buys what, from whom, at what price, and when", "Where the work is still done by hand"]],
-  ["app-build", "Builds", "It builds what your business is missing.", ["What you said was missing, built on your own data", "What it found that you didn't name, shown to you first", "Answers that trace back to the records they came from", "Nothing sent in your name: you decide what to do with it"]],
+  ["app-build", "Builds", "It builds what your business is missing.", ["What you said was missing, built on your own data", "What it found that you didn't name, shown to you first", "Answers that trace back to the lines they came from", "Nothing sent in your name: you decide what to do with it"]],
   ["app-record", "Measures", "It shows what each thing it built has brought in.", ["Each thing built, with the day you kept it", "In your words, from the call or the app", "What each one shows on your latest files", "Counted toward a month on your own numbers"]],
 ];
 export const PARTS = ["Account", "Buyer", "Item", "Dated price", "Order", "Invoice", "Payment", "Delivery", "Supplier bill", "Action"];

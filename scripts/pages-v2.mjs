@@ -62,7 +62,7 @@ export const HOME = {
   // who is in command
   commandHead: "You give the order. It gets built.",
   commandKey: "It gets built.",
-  commandLine: "Hubris builds on your own records. Say what is missing, in your own words.",
+  commandLine: "Hubris builds on your own files. Say what is missing, in your own words.",
   // the offer
   offerHead: "The offer: an engineer for your business.",
   offerKey: "your business",
@@ -74,7 +74,7 @@ export const HOME = {
 };
 /** Template software against Hubricon, row by row. */
 export const VERSUS = (offer = json("data/offer.json")) => [
-  ["The same screens for every customer.", "Built around your business, on your own records."],
+  ["The same screens for every customer.", "Built around your business, on your own files."],
   ["You change how you work to fit it.", "It changes to fit how you work."],
   ["Need more? A higher plan, and a builder you run yourself.", `Need more? Say it in your own words. It's in the ${usd(offer.monthly_fee_usd)}.`],
   ["What it leaves out stays your job, by hand.", "What it leaves out is what we build."],
@@ -88,7 +88,7 @@ export const STEPS = [
 ];
 /** The stack: what the first fee buys, each line something that is built. */
 export const STACK = () => [
-  ["Your own AI engineer", "Deployed into your operation from day one. It learns how you run from your own records."],
+  ["Your own AI engineer", "Deployed into your operation from day one. It learns how you run from your own files."],
   ["What you named, built first", "The gaps you named at the demo, built on your own data."],
   ["More as it finds it", "Tied into what you run on, it finds the gaps you didn't name. Ask for more in your own words. It's included."],
   ["Nothing sent in your name", "It writes to no one and changes nothing on its own. What it builds shows you where to act."],
@@ -168,7 +168,7 @@ export function offerFaq(offer = json("data/offer.json")) {
     ["short", "What if a month falls short?", `You are not charged for it. A month is decided once what was built in it is read, and by day ${offer.month_decided_day} after it began at the latest. We keep working either way.`],
     ["refund", "Is the first payment refunded?", `No. The first ${fee} pays for the first month and is kept. Every month after it is paid only when it has brought you ${proven}.`],
     ["cancel", "How do I cancel?", "Online, under Your plan in your app, in two clicks. Nothing more is charged after."],
-    ["switch", "Do I have to switch everything at once?", "No. It starts from what you say is missing and the records you already keep. Everything you run today keeps running. You drop a tool when what we built does its job."],
+    ["switch", "Do I have to switch everything at once?", "No. It starts from what you say is missing and the files you already keep. Everything you run today keeps running. You drop a tool when what we built does its job."],
     ["ai", "Is the engineer a person?", "No. It is AI: software we call Hubris. Our team runs your demo and answers when you write. The building is done by Hubris."],
   ];
 }
@@ -224,7 +224,7 @@ export const HOW = {
 /** From the demo to what you keep: each step says only what is built. */
 export const HOW_STEPS = [
   ["The demo, with our team.", "Twenty minutes. You say how you run and what your business is missing, in your own words. That list is where it starts."],
-  ["It ties in.", "To the records and systems you already run on, starting with an export they already make. It models the business and finds the gaps you didn't name."],
+  ["It ties in.", "To the files and systems you already run on, starting with an export they already make. It models the business and finds the gaps you didn't name."],
   ["It builds what's missing.", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
   ["You ask for more, in your own words.", "Connect the AI app you already use, or tell our team. Hubris builds it into your business. Keep it, or take it out."],
 ];
@@ -248,7 +248,7 @@ export function countedRules(offer = json("data/offer.json")) {
 }
 export function howFaq(offer = json("data/offer.json")) {
   return [
-    ["file", "What do you need from me?", `What your business is missing, in your own words. Then the records that needs, starting with an export your systems already make. No sign-in to your bank or your accounting. <a href="/your-data">What we can see, and what we can't</a>.`],
+    ["file", "What do you need from me?", `What your business is missing, in your own words. Then the files that needs, starting with an export your systems already make. No sign-in to your bank or your accounting. <a href="/your-data">What we can see, and what we can't</a>.`],
     ["ai", "Do I need an AI app of my own?", "No. Most of what you name is built without one. If you use an AI app, you connect it and ask for more in your own words."],
     ["build", "What can I ask it to build?", "Whatever your business is missing. You name it, and it finds more once it's tied into what you run on. Each thing is built on your own data."],
     ["person", "Is the engineer a person?", "No. It is AI: software we call Hubris. Our team runs your demo and answers when you write."],
