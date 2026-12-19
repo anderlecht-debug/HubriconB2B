@@ -32,8 +32,16 @@
  * month's own thirty days: an account won back keeps ordering and a price moved keeps being paid, and this counts it
  * in each month it comes. Nothing in the product counts that way; it is the most there is to count.
  *
- *   node scripts/trial/worth.mjs                 both companies, seeds 101, 202, 303, three worlds (about 4 minutes)
+ * Hagen, 2026-12-19, on a card: a result counts in every month it keeps paying off. So the rule that would count a
+ * month that way (lib/own_proof.js) is run here too. It is told what the product itself can know, which rows a list
+ * of costs or prices showed and the first day it showed each, and never what the owner did; it reads each month's own
+ * thirty days on the files as they stood the day that month is decided. `built` is what it read, beside `keeps_sure`,
+ * what costs that came down and prices moved truly brought in those days. It is wired to no charge. A last run, in a
+ * world where a moved price loses no units (world.mjs units_stay), is the control for how the rule reads a price.
+ *
+ *   node scripts/trial/worth.mjs                 both companies, seeds 101, 202, 303, three worlds and a control (about 6 minutes)
  *   node scripts/trial/worth.mjs --seeds 1,2     other seeds
+ *   node scripts/trial/worth.mjs --out a.json    write the runs there, and leave .cache/trial/worth.json as it is
  *
  * Prints the tables docs/build/PROVING.md quotes and writes .cache/trial/worth.json (out of git). Every company, owner
  * and rate is invented: the dollars show which readings hold and which do not, never a forecast.
@@ -51,6 +59,7 @@ import { sayGap } from "../../lib/owner_gaps.js";
 import { MONTH_DECIDED_DAY } from "../../lib/checkout.js";
 import { MEASURE_AFTER_DAYS, PRICE_DAYS } from "../../lib/agent.js";
 import { PROVEN_CENTS } from "../../lib/owner_month.js";
+import { builtProof, filesUpTo, firstShown, rowsShown } from "../../lib/own_proof.js";
 
 const here = fileURLToPath(import.meta.url);
 /** How often the owner acts on a row they are shown, as in rounds one and two (scripts/trial/trial.mjs). */
@@ -198,13 +207,17 @@ export function readKeeps(acts, { inv, bills }, from, to) {
 /**
  * One company on one seed in one world: the lists of round three, worked by the owner for six months.
  *   -> { company, seed, physics, lists: [{ id, name, by, does, from_month, rows_shown, left, acts, on_leaving, truly, made, read }],
- *        months: [{ k, acts, truly, made, read, read_new, read_cost, read_price, keeps, keeps_sure, read_keeps }], sales_a_year }
+ *        months: [{ k, acts, truly, made, read, read_new, read_cost, read_price, keeps, keeps_sure, keeps_sure_beside, read_keeps, built, built_cost, built_whole }],
+ *        shown, sales_a_year }
  * A list's `truly`, `made` and `read` run from each act to the end of the run; a month's, to the day that month is
  * decided. `made` leaves out what the acts on accounts that were only late brought (orders moved sooner). `left` is
  * the rows of a price list the owner looked at and left: a price kept on purpose, or an account already on today's.
  * `read_new` is first buys and costs that came down (`read_cost` the costs alone), `read_price` prices moved; `keeps` is said at the top,
- * `keeps_sure` is the part of it from costs that came down and prices moved (SURE), and `read_keeps` what the files
- * read of that part (readKeeps).
+ * `keeps_sure` is what costs that came down and prices moved (SURE) brought with nothing else done, `keeps_sure_beside`
+ * what they added with everything else built left in place, and `read_keeps` what the files
+ * read of that part (readKeeps), told the acts. `built` is what the rule of lib/own_proof.js read of it, told only
+ * the rows the lists showed (`shown` of them over the run), `built_cost` the part of that from costs, and `built_whole`
+ * the same with a moved price counted whole and not at the rule's share.
  * Cents throughout. `by` is "words" where the product's own word rules make the list from the owner's sentence, and
  * "hand" where it was composed by hand (round three).
  */
@@ -212,7 +225,7 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
   const world = new World(company, { seed, physics: PHYSICS[physics] });
   const end = decidedDay(months), last = months * MONTH_DAYS;
   const lists = [], done = [], acted = new Set();
-  let files = null;
+  let files = null, shown = [];
 
   for (let d = 0; d <= last; d += EVERY) {
     world.advanceTo(d - 1);
@@ -233,6 +246,8 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
     for (const l of lists) {
       const r = ownResult(l.own, inputs, asOf, { max: MAX_SHOWN });
       l.needs = r.needs ?? l.needs;
+      // what the product itself can know: which rows a list of costs or prices showed, and the first day it showed each
+      shown = firstShown(shown, rowsShown(l.own, r.rows, inputs), dateOf(d));
       for (const row of r.rows) {
         const key = `${l.id}|${row.who}`;
         if (acted.has(key)) continue;
@@ -283,11 +298,23 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
   const none = replay(() => false);
   for (const m of out) {
     const from = (m.k - 1) * MONTH_DAYS, to = m.k * MONTH_DAYS, sure = (x) => x.month <= m.k && SURE.includes(x.type);
-    m.keeps = whole(replay((x) => x.month <= m.k && x.real), from, to) - whole(none, from, to);
+    const soFar = whole(replay((x) => x.month <= m.k && x.real), from, to);
+    m.keeps = soFar - whole(none, from, to);
     m.keeps_sure = done.some(sure) ? whole(replay(sure), from, to) - whole(none, from, to) : 0;
+    // the same part with everything else built left in place: an account won back by a ring pays the price that was moved
+    m.keeps_sure_beside = done.some(sure) ? soFar - whole(replay((x) => x.month <= m.k && x.real && !SURE.includes(x.type)), from, to) : 0;
     m.read_keeps = readKeeps(done.filter(sure), files, from, to);
+    // the rule that would count the month (lib/own_proof.js): it is not told what the owner did, only what the lists
+    // showed, and it reads the files as they stood the day the month is decided
+    const built = builtProof({ shown, inputs: filesUpTo({ rows: files.inv, bills: files.bills }, dateOf(decidedDay(m.k) - 1)), from: dateOf(from), to: dateOf(to) });
+    m.built = built.cents;
+    m.built_cost = sum(built.parts.filter((p) => p.kind === "cost"), (p) => p.cents);
+    // the same with a moved price counted whole: the rule counts PRICE_COUNTS of what an account paid extra
+    m.built_whole = sum(built.parts, (p) => p.paid_cents ?? p.cents);
   }
-  return { company: company.key, seed, physics, diligence, lists, months: out, sales_a_year: world.sales(-365, 0) };
+  const result = { company: company.key, seed, physics, diligence, lists, months: out, shown: shown.length, sales_a_year: world.sales(-365, 0) };
+  // for a closer look at one run (not written to the json): the acts, the rows stamped, the files, and the world run again
+  return Object.defineProperty(result, "live", { value: { done, shown, files, replay, whole, end } });
 }
 
 const usd = (c) => `${c < 0 ? "-" : ""}$${Math.round(Math.abs(c) / 100).toLocaleString("en-US")}`;
@@ -319,11 +346,22 @@ if (main) {
       console.log(`  ${physics}: months two to six, ${ms.length} in all. Truly made $1,000 or more: ${count((m) => over(m.made))} (counting orders only moved sooner: ${count((m) => over(m.truly))}). Read at $1,000 or more: ${count((m) => over(m.read))}, of them truly made under $1,000: ${count((m) => over(m.read) && !over(m.made))}. Reading only first buys and costs that came down, at $1,000 or more: ${count((m) => over(m.read_new))}, of them truly made under $1,000: ${count((m) => over(m.read_new) && !over(m.made))}. A month, on average: truly made ${usd(mean(ms.map((m) => m.made)))}, orders moved ${usd(mean(ms.map((m) => m.truly - m.made)))}, read ${usd(mean(ms.map((m) => m.read)))}, first buys and costs down ${usd(mean(ms.map((m) => m.read_new)))}, prices moved ${usd(mean(ms.map((m) => m.read_price)))}.`);
       const sure = (m) => m.read_new + m.read_price, m1 = of(physics).map((r) => r.months[0]);
       console.log(`    counting what everything built so far brought inside the month: $1,000 or more in ${count((m) => over(m.keeps))} of ${ms.length}; a month, on average ${usd(mean(ms.map((m) => m.keeps)))}; by month ${[2, 3, 4, 5, 6].map((k) => usd(mean(of(physics).map((r) => r.months[k - 1].keeps)))).join(", ")}. Of that, from costs that came down and prices moved only: $1,000 or more in ${count((m) => over(m.keeps_sure))}, a month on average ${usd(mean(ms.map((m) => m.keeps_sure)))}; as the files read it: $1,000 or more in ${count((m) => over(m.read_keeps))}, of them truly under $1,000: ${count((m) => over(m.read_keeps) && !over(m.keeps_sure))}, a month on average ${usd(mean(ms.map((m) => m.read_keeps)))}.`);
+      console.log(`    the rule that counts a month from what was built (lib/own_proof.js), told only what the lists showed: $1,000 or more in ${count((m) => over(m.built))} of ${ms.length}; of them, everything built truly brought under $1,000: ${count((m) => over(m.built) && !over(m.keeps))}; of them, costs that came down and prices moved truly brought under $1,000 with nothing else done: ${count((m) => over(m.built) && !over(m.keeps_sure))}, and beside everything else built: ${count((m) => over(m.built) && !over(m.keeps_sure_beside))} (a month, on average, those truly brought ${usd(mean(ms.map((m) => m.keeps_sure_beside)))} beside everything else); a month, on average ${usd(mean(ms.map((m) => m.built)))}, of it costs ${usd(mean(ms.map((m) => m.built_cost)))}; the most it read in a month ${usd(Math.max(0, ...ms.map((m) => m.built)))}. With a moved price counted whole and not at half: $1,000 or more in ${count((m) => over(m.built_whole))}; of them, everything built truly brought under $1,000: ${count((m) => over(m.built_whole) && !over(m.keeps))}; a month, on average ${usd(mean(ms.map((m) => m.built_whole)))}.`);
       console.log(`    with prices moved read too: at $1,000 or more ${count((m) => over(sure(m)))}, of them truly made under $1,000: ${count((m) => over(sure(m)) && !over(m.made))}; costs that came down and prices moved, without first buys: ${count((m) => over(m.read_cost + m.read_price))}, of them truly made under $1,000: ${count((m) => over(m.read_cost + m.read_price) && !over(m.made))}. Month one, which is paid at signing, a company: truly made ${usd(mean(m1.map((m) => m.made)))}, first buys and costs down ${usd(mean(m1.map((m) => m.read_new)))}, prices moved ${usd(mean(m1.map((m) => m.read_price)))}.`);
     }
   }
+  // the control: where a moved price loses no units, what the rule reads of one, counted whole, beside what it brought
+  console.log("\n== A control: the typical world, but a moved price loses no units ==");
+  for (const company of Object.values(COMPANIES)) {
+    const rs = [];
+    for (const seed of seeds) { const t = performance.now(); rs.push(await runWorth({ company, seed, physics: "units_stay" })); console.error(`${company.key} units_stay seed ${seed}: ${Math.round((performance.now() - t) / 1000)} s`); }
+    const six = (f) => rs.map((r) => usd(sum(r.months, f))).join(" / ");
+    console.log(`  ${company.business}, six months, by seed: the rule read ${six((m) => m.built)}; with a moved price counted whole ${six((m) => m.built_whole)}; costs that came down and prices moved truly brought ${six((m) => m.keeps_sure_beside)}. Of that read, costs: ${six((m) => m.built_cost)}.`);
+    runs.push(...rs);
+  }
   const dir = path.resolve(path.dirname(here), "../../.cache/trial");
   mkdirSync(dir, { recursive: true });
-  writeFileSync(path.join(dir, "worth.json"), JSON.stringify({ seeds, runs }, null, 1));
-  console.log(`\nWrote ${path.join(dir, "worth.json")}`);
+  const oi = args.indexOf("--out"), out = oi >= 0 ? path.resolve(args[oi + 1]) : path.join(dir, "worth.json");
+  writeFileSync(out, JSON.stringify({ seeds, runs }, null, 1));
+  console.log(`\nWrote ${out}`);
 }

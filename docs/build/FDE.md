@@ -290,6 +290,15 @@ who is not buying it, never bought it or should be buying it makes the second; w
 it ("any more", "stopped", "lately") still make the watch on who stopped. How each part did against what is true on
 the invented companies is in `docs/build/PROVING.md`.
 
+**The rule that counts a kept list toward a month (2026-12-19),** `lib/own_proof.js`. Hagen set that a month counts
+anything built, in every month a result keeps paying off. The rule reads two results off the owner's files for the
+days of a month: a supplier's cost under what it was when a kept list first showed the rise, and a price an account
+pays above its old one since a kept list of prices first showed it, of which half is counted. It is told the rows a
+list showed and the first day it showed each (`rowsShown`, `firstShown`), and never what the owner did. It is wired
+to no charge: `lib/owner_month.js` still counts only graded calls, and the product does not yet keep the day a row
+was first shown, which the rule needs. A list that watches for an account leaving is credited nothing by it. What
+it read on the invented companies is in `docs/build/PROVING.md`, "The rule that counts a month".
+
 ## For Hagen to decide
 
 - Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,

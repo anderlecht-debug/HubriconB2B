@@ -84,7 +84,21 @@ test("in the world where nothing works, acting on the lists brings nothing, and 
   assert.ok(list("contract_prices").acts > 0 && list("contract_prices").left.current > 0);
   assert.equal(list("contract_prices").read, 0);
   assert.deepEqual(r.months.map((m) => [m.read_price, m.keeps, m.keeps_sure, m.read_keeps]), [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+  // the rule that would count a month (lib/own_proof.js) was told every row those two lists showed, and reads nothing
+  assert.ok(r.shown >= 10, `${r.shown}`);
+  assert.deepEqual(r.months.map((m) => m.built), [0, 0, 0]);
   // each list says who built it: the product from the owner's words, or by hand (round three)
   assert.deepEqual(r.lists.map((l) => [l.id, l.by, l.from_month]), [["contract_prices", "words", 1], ["quiet", "words", 1], ["late_invoices", "hand", 1], ["cutting_fluid", "words", 1], ["supplier_rises", "words", 2], ["shelves", "words", 3]]);
   assert.deepEqual([list("shelves").needs, list("shelves").acts], ["a stock count", 0]);
+});
+
+test("where suppliers and buyers answer, the rule that counts a month reads one that truly reached $1,000, told only what the lists showed", async () => {
+  const r = await runWorth({ company: COMPANIES.ashgrove, seed: 101, physics: "typical", months: 4 });
+  // costs that came down and prices moved, inside each month's own thirty days: what they truly brought, and what the rule read
+  for (const m of r.months) assert.ok(m.built > 0 && m.built <= m.keeps_sure, `month ${m.k}: read ${m.built}, truly ${m.keeps_sure}`);
+  const four = r.months[3];
+  assert.ok(four.built >= PROVEN_CENTS && four.keeps_sure >= PROVEN_CENTS, `${four.built} ${four.keeps_sure}`);
+  assert.ok(four.built_cost > 0 && four.built_cost <= four.built);
+  // month two is the first the offer charges for, and it is not proven here: the rule does not round a month up
+  assert.ok(r.months[1].built < PROVEN_CENTS && r.months[1].keeps_sure < PROVEN_CENTS);
 });
