@@ -186,7 +186,7 @@ def test_the_veto_email_carries_the_record_line_and_a_footer_failure_never_block
     # d2 is made and unmeasured ($200 expected): found, not yet banked. The footer is
     # value.record_footer, so it names the same since-day-one figure as every other
     # client email: no record_months row yet, so the measured-so-far basis.
-    assert "Your Profit Record: $0 measured so far" in sent[-1]
+    assert "Your proof: $0 measured so far" in sent[-1]
     assert "$200 found and filed, not yet banked · $0 billed to date." in sent[-1]
 
     def boom(*_a, **_k):
@@ -195,7 +195,7 @@ def test_the_veto_email_carries_the_record_line_and_a_footer_failure_never_block
     monkeypatch.setattr("hubricon_engine.value.record_footer", boom)
     db = FakeDB([_d(3)])
     res = issue.issue_drafts(db, CLIENT, "amazon", "https://x/portal", send=True)
-    assert res["notified"] is True and "Your Profit Record:" not in sent[-1]
+    assert res["notified"] is True and "Your proof:" not in sent[-1]
 
 
 def _directives_args(db, monkeypatch, issue_flag: bool):

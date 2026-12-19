@@ -50,15 +50,15 @@ def test_send_email_reports_http_failures_and_is_a_noop_without_a_key(monkeypatc
 
 
 def test_the_watch_and_the_veto_notice_close_on_the_record_line_when_given():
-    """Every client email ends on the Profit Record. The line is optional so
+    """Every client email ends on the proof. The line is optional so
     a footer failure can never hold a notice hostage."""
-    line = "Your Profit Record: $5,415 proven since day one · $2,400 found and filed, not yet banked · $0 billed to date."
+    line = "Your proof: $5,415 proven since day one · $2,400 found and filed, not yet banked · $0 billed to date."
     text, html = notify.alert_email_body("Acme", [{"severity": "warning", "message": "SKU-1 stockout in 9 days."}],
                                          "Dana", "https://x/portal", record_line=line)
     assert text.rstrip().endswith(line) or line in text.split("SKU-1")[1]
     assert line in html
     plain, _ = notify.alert_email_body("Acme", [{"severity": "warning", "message": "SKU-1 stockout in 9 days."}], "Dana")
-    assert "Your Profit Record:" not in plain
+    assert "Your proof:" not in plain
 
     from datetime import datetime
     d = [{"action_text": "Raise SKU-1 by 3%.", "expected_impact_usd": 400, "mandate": "standing"}]
@@ -67,7 +67,7 @@ def test_the_watch_and_the_veto_notice_close_on_the_record_line_when_given():
     assert line in text and line in html
     assert text.index("nothing would move") < text.index(line)      # the record is the last word
     plain, _ = notify.directive_email_body({"contact_name": "Dana"}, d, datetime(2026, 9, 14, 9), "https://x/portal")
-    assert "Your Profit Record:" not in plain
+    assert "Your proof:" not in plain
 
 
 def test_the_veto_notice_says_an_unanswered_explicit_move_lapses():

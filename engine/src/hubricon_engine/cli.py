@@ -224,11 +224,11 @@ EXPORT_OPTIONAL_TABLES = ("weekly_notes",)
 
 # Beside record-seal.json and verify-record.mjs in every export: how to run the
 # check, in words a client's accountant can follow, and what it does not prove.
-VERIFY_INSTRUCTIONS = """How to check your Profit Record yourself
+VERIFY_INSTRUCTIONS = """How to check your proof yourself
 
-Every move on your Profit Record is sealed. Before the email that announced a
+Every move on your proof is sealed. Before the email that announced a
 move was sent, its promise (what we would do, the dollars we expected, and a
-fingerprint of the evidence behind it) was hashed and chained onto your Record.
+fingerprint of the evidence behind it) was hashed and chained onto your proof.
 When the move was measured, the result was chained after the promise it
 answers. record-seal.json holds every one of those entries, and
 verify-record.mjs recomputes all of them. It needs Node.js (version 18 or
@@ -253,12 +253,12 @@ expected dollars. Give it any of them:
 
        node verify-record.mjs record-seal.json --seal 3f9a1c0b2e7d
 
-Your inbox dated that seal, so a Record rewritten after that email cannot
+Your inbox dated that seal, so a proof rewritten after that email cannot
 contain it.
 
 What this does not prove: whoever holds the database could rewrite the whole
 chain consistently, and the file alone cannot show that. The seals in your
-inbox, and any earlier export you kept, can: a rewritten Record no longer
+inbox, and any earlier export you kept, can: a rewritten proof no longer
 contains them.
 
 Exit codes: 0 intact (or nothing sealed yet), 1 broken, 2 the file could not
@@ -297,7 +297,7 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
     (operator.Pass.data_requests, terms §11: within one working day).
 
     Raw uploads included: the promise says "raw files, tables, results and your
-    whole Profit Record", not a summary. MANIFEST.txt says what is in the zip,
+    whole proof", not a summary. MANIFEST.txt says what is in the zip,
     and what could not be read, line by line."""
     import io
     import zipfile
@@ -328,7 +328,7 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
             z.writestr(f"tables/{table}.csv", _rows_to_csv(rows))
             manifest.append(f"  tables/{table}.csv — {len(rows)} row(s)")
 
-        # The Profit Record, as its own file, because it is the thing most often asked for.
+        # The proof, as its own file, because it is the thing most often asked for.
         directives = db.table("directives").select("*").eq("client_id", client_id).execute().data
         record = valuemod.compute(client, directives, _fetch_claims(db, client_id), _fetch_invoices(db, client_id))
         z.writestr("profit-record.json", json.dumps(record, indent=2, default=str))
@@ -337,7 +337,7 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
         except Exception:
             months = []
         if months:
-            figure = (f"${sum(monthly.standing(r) for r in months):,.0f} proven on your Profit Record since "
+            figure = (f"${sum(monthly.standing(r) for r in months):,.0f} proven on your proof since "
                       f"day one")
         else:
             figure = f"${float(record['value_total']):,.0f} measured so far"
@@ -346,11 +346,11 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
 
         # The Seal: every entry's canonical document, leaf and heads, the
         # verifier beside them, and how to run it, so anyone can check the
-        # Record offline.
+        # proof offline.
         manifest += seal.write_export(z, db, client_id,
                                       Path(__file__).resolve().parents[3] / "scripts" / "verify-record.mjs")
         z.writestr("HOW-TO-VERIFY.txt", VERIFY_INSTRUCTIONS)
-        manifest.append("  HOW-TO-VERIFY.txt — how to check your Profit Record yourself, and what that proves")
+        manifest.append("  HOW-TO-VERIFY.txt — how to check your proof yourself, and what that proves")
 
         if files:
             uploads = db.table("uploads").select("*").eq("client_id", client_id).execute().data
@@ -388,7 +388,7 @@ def cmd_export(args):
 
     The client's own "Request your export" is fulfilled by the operator
     (stored privately, a seven-day link emailed); this is the same zip by hand.
-    "Your data and your Profit Record export free, any time": terms §11,
+    "Your data and your proof export free, any time": terms §11,
     privacy §6, the Hubricon footer."""
     import io
     import zipfile
@@ -471,7 +471,7 @@ DATA_REQUEST_DAYS = {
 }
 
 
-# Billing letters carry no Profit Record footer. Each is about one month's own
+# Billing letters carry no proof footer. Each is about one month's own
 # number (or, at the exit, each billed month's), and a since-day-one figure
 # under it is a second number in the same letter: it moves with every other
 # month and every dispute, so it can differ from the figure the letter is
@@ -498,7 +498,7 @@ def _send_client_email(db, client: dict, kind: str, ref_id: str, subject: str,
     per client for all time; recurring mail is logged in client_emails against
     the thing it is about.
 
-    Every non-billing letter closes on the Profit Record footer, made from the
+    Every non-billing letter closes on the proof footer, made from the
     one figure (value.proven_since_day_one): pass `proven` when the letter
     states it too, or `footer` when the line was drafted with the letter and
     approved with it. `rendered` is a letter already set, text and html, sent
@@ -524,7 +524,7 @@ def _send_client_email(db, client: dict, kind: str, ref_id: str, subject: str,
             if footer:
                 blocks = list(blocks) + [{"p": footer}]
         except Exception as err:
-            print(f"  Profit Record footer skipped ({err})")
+            print(f"  proof footer skipped ({err})")
     if rendered is not None:
         text, html = rendered
     else:
@@ -545,7 +545,7 @@ def _send_client_email(db, client: dict, kind: str, ref_id: str, subject: str,
 
 def cmd_call(args):
     """The referee's delivery path (referee.py): one move, from a JSON file,
-    written on the client's Record, sealed, emailed to them and marked
+    written on the client's proof, sealed, emailed to them and marked
     delivered. For a card client on the plan it then asks for the month
     charges, which charge a month only once its calls have proven $1,000:
     delivering a call charges nothing, and "not proven yet" is a delivery done,
@@ -783,11 +783,11 @@ def main():
                        description=GOLIVE_HELP)
     p.add_argument("client")
     p.add_argument("--dry", action="store_true",
-                   help="check every rule against the Record, and charge nothing")
+                   help="check every rule against the proof, and charge nothing")
     p.set_defaults(fn=cmd_golive)
 
     p = sub.add_parser("call", help="the referee's delivery path: seal one move from a JSON file on the client's "
-                                    "Record, email it, mark it delivered, then any month charge a card client owes")
+                                    "proof, email it, mark it delivered, then any month charge a card client owes")
     p.add_argument("client")
     p.add_argument("--file", required=True, metavar="MOVE.json",
                    help="the move: kind, move, expected_usd, low_usd, high_usd, per, grade {kind, on, by}, "

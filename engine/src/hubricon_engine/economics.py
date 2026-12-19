@@ -881,7 +881,7 @@ def render(v: dict, curve: list[dict], notes: list[str] = ()) -> str:
     if v["elapsed"] < 1:
         title += f", month to date (day {v['day']} of {v['days']})"
     out = [title,
-           "  [m] measured: read from the engine's own records.  "
+           "  [m] measured: read from the engine's own logs.  "
            "[a] assumed: a measured quantity at a price or rate from cost_config.",
            f"  {v['placeholders']} of {v['inputs']} prices and rates are placeholders, not facts: "
            "`hubricon economics --config` lists them."]

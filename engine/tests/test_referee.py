@@ -1,6 +1,6 @@
 """`hubricon call <client> --file move.json` (referee.py): the red team's R1 and
 R4. A buyer who paid on /start with a bank statement or typed prices receives a
-sealed call: written on the Record, sealed before anything is sent, emailed
+sealed call: written on the proof, sealed before anything is sent, emailed
 and marked delivered. Delivering it charges nothing: the first month is paid at
 signing, and a month after it is charged only once its calls prove $1,000 on the
 client's own files (golive.py, 12 Dec 2026).
@@ -85,7 +85,7 @@ def test_the_example_move_checks_out_and_comes_back_tidy():
     assert (m["low_usd"], m["expected_usd"], m["high_usd"], m["per"]) == (900.0, 1050.0, 1200.0, "month")
     assert m["grade"]["kind"] == "price_realised" and m["grade"]["by"] == (TODAY + timedelta(days=45)).isoformat()
     assert m["rests_on"] == [{"file": "price_list", "says": "Tune-up, $89, 120 a month", "lines": [2]}]
-    # the grade's kind may be written as the Record says it
+    # the grade's kind may be written as the proof says it
     assert referee.check(_move(grade={**_move()["grade"], "kind": "Forecast check"}), TODAY)["grade"]["kind"] == \
         "forecast_check"
 
@@ -141,7 +141,7 @@ def test_a_bank_or_prices_buyer_gets_a_sealed_call_delivered_and_is_charged_noth
     res = referee.deliver(db, _in_month_two(), move, now=NOW)
     assert res["status"] == "delivered" and res["delivered"] is True and res["charged"] is False
 
-    # 1. on the Record: issued, explicit, the owner-operator's channel, the range as the sealed band
+    # 1. on the proof: issued, explicit, the owner-operator's channel, the range as the sealed band
     [d] = db.rows("directives")
     assert (d["channel"], d["kind"], d["module"], d["status"], d["mandate"]) == \
         ("any", "referee_price", "pricing", "issued", "explicit")

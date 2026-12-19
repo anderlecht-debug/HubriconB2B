@@ -113,7 +113,7 @@ def _paid_note(client_id="c1", charged=True):
 
 def _move(directive_id="d1", when=None, proven=None, measured=None, attribution="direct", client_id="c1",
           status="issued"):
-    """A directive on the Record, issued `when`. With `proven`, it has been graded: `proven` dollars credited,
+    """A directive on the proof, issued `when`. With `proven`, it has been graded: `proven` dollars credited,
     measured at `measured` (default: a day after it went out), with `attribution` as the grade."""
     when = when or NOW - timedelta(days=1)
     row = {"id": directive_id, "client_id": client_id, "status": status, "issued_at": _iso(when),

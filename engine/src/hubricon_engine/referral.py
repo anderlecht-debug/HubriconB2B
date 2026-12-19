@@ -151,7 +151,7 @@ def ask_blocks(say_url: str, referral_url: str) -> list[dict]:
     return [
         {"p": "One more thing, and it is the whole price of your free month. We said we would ask "
               "for a short testimonial and for permission to publish your results with the numbers "
-              "anonymised. Your Profit Record now says we have earned the asking. Either answer is fine, "
+              "anonymised. Your proof now says we have earned the asking. Either answer is fine, "
               "and it takes a minute:"},
         {"button": "Say yes, or no, here", "url": say_url},
         {"p": "On that page is also a link that is yours. If another founder should see their own "

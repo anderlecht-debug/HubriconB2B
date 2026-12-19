@@ -3,13 +3,13 @@
 The red team (29 Nov 2026, R1 and R4): a buyer who paid on /start with a bank
 statement or typed prices could not be served. No model runs for them
 (selfserve.BY_HAND), the inner loop's seal is a hash in a local run folder,
-not a Record entry, and nothing wrote the call, sealed it on the Record or
+not a Record entry, and nothing wrote the call, sealed it on the proof or
 marked when it reached them, so a month's charge could only ever fall on the
 day a person happened to run it. This is the one path that does, in this order:
 
   1. read the move file and check it; every problem is named at once and
      nothing is written (check);
-  2. write the call on the client's Record: a directives row, issued, its
+  2. write the call on the client's proof: a directives row, issued, its
      mandate explicit (the owner makes every move: selfserve.py), the range
      as its sealed band, and how and when it will be graded;
   3. seal it (seal.seal_called) before anything is sent: a call that is not on
@@ -256,13 +256,13 @@ def call_email(client: dict, move: dict, short: str | None, first: bool,
         {"p": f"Expected: {expected}, in a range of {_range(move)}."},
         {"p": f"How it is graded: {grades.label(g['kind'])}, on {g['on']}. "
               + (f"It compares {grades.WINDOW}. " if g["kind"] == "price_realised" else "")
-              + f"The grade is due by {nopad(by):%B %-d, %Y}, and it stays on your Record whether the call lands or "
+              + f"The grade is due by {nopad(by):%B %-d, %Y}, and it stays on your proof whether the call lands or "
                 f"misses."},
         {"p": "What it rests on, from your own files:"},
         {"ol": rows},
         {"p": (f"Its seal is {short}. " if short else "")
-              + f"The call is on your Record at {portal_url.replace('https://', '').replace('www.', '')}: "
-                f"anyone holding your Record can check it against the seal."},
+              + f"The call is on your proof at {portal_url.replace('https://', '').replace('www.', '')}: "
+                f"anyone holding your proof can check it against the seal."},
     ]
     if first:
         blocks.append({"p": selfserve.first_call_line()})
@@ -326,7 +326,7 @@ def deliver(db, client: dict, move: dict, *, dry: bool = False, charge: bool = T
         return {"status": "dry", "delivered": False, "charged": False, "subject": subject, "blocks": blocks,
                 "directive_id": d.get("id"),
                 "detail": (f"{name}: the call checks out" + (" (already written; a run resumes it)" if found else "")
-                           + f". It would be sealed on the Record, emailed to {row['contact_email']} and marked "
+                           + f". It would be sealed on the proof, emailed to {row['contact_email']} and marked "
                              f"delivered. Delivering it charges nothing: after the first month, a month is charged "
                              f"only once its calls prove ${golive.PROVEN_TO_CHARGE_USD:,.0f}. Nothing was written.")}
     if not email_configured():
@@ -339,7 +339,7 @@ def deliver(db, client: dict, move: dict, *, dry: bool = False, charge: bool = T
         except Exception as err:
             hint = (f" Apply supabase/migrations/{grades.MIGRATION}: directives.channel does not admit "
                     f"'{CHANNEL_ANY}' yet." if "channel" in str(err) else "")
-            return _no("not_written", f"The call could not be written on {name}'s Record ({err}).{hint} Nothing "
+            return _no("not_written", f"The call could not be written on {name}'s proof ({err}).{hint} Nothing "
                                       f"was sealed or sent.")
     if d.get("status") == "draft":
         issued = {"status": "issued", "issued_at": now.isoformat()}
@@ -350,7 +350,7 @@ def deliver(db, client: dict, move: dict, *, dry: bool = False, charge: bool = T
     if sealed["status"] not in (seal.SEALED, seal.ALREADY):
         if not d.get("notified_at"):
             db.table("directives").update({"status": "draft"}).eq("id", d["id"]).execute()
-        return _no("not_sealed", f"The call could not be sealed on {name}'s Record ({sealed['status']}: "
+        return _no("not_sealed", f"The call could not be sealed on {name}'s proof ({sealed['status']}: "
                                  f"{sealed.get('reason')}). It is back to a draft nobody sees; nothing was sent or "
                                  f"charged. Fix that and run this again.", directive_id=d["id"])
     short = (sealed.get("short") or {}).get(d["id"])
@@ -362,7 +362,7 @@ def deliver(db, client: dict, move: dict, *, dry: bool = False, charge: bool = T
         sent = cli._send_client_email(db, row, EMAIL_KIND, d["id"], subject, blocks, True, footer="")
         if not (sent or _emailed(db, row["id"], d["id"])):
             return _no("not_sent", f"The email to {row['contact_email']} did not go out. The call is sealed on the "
-                                   f"Record ({short}) and not delivered, so nothing was charged. Run this again.",
+                                   f"proof ({short}) and not delivered, so nothing was charged. Run this again.",
                        directive_id=d["id"], leaf=short)
         delivered_at = now.isoformat()
         db.table("directives").update({"notified_at": delivered_at}).eq("id", d["id"]).execute()

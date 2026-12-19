@@ -161,7 +161,7 @@ class Pass:
             self.say(f"{c.get('company_name') or c['contact_email']}: told a month's charge was declined.")
 
     def _golive_said(self, res: dict) -> None:
-        """A month charge's result into the digest: a Stripe or Record failure,
+        """A month charge's result into the digest: a Stripe or proof failure,
         or a decline, is a warning for Hagen, everything else a note."""
         if res["status"] in ("stripe_error", "record_unreadable", "declined", "no_card", "no_price"):
             self.warnings.append(res["detail"])
@@ -252,7 +252,7 @@ class Pass:
                 self.warnings.append(f"{c['company_name'] or c['contact_email']}: the returned-payment letter "
                                      f"failed: {err}")
 
-        # terms §5: the day Managed Profit ends, the Record is checked once more.
+        # terms §5: the day Managed Profit ends, the proof is checked once more.
         leaving = (self.db.table("clients").select("*").eq("status", "churned")
                    .is_("exit_trued_up_at", "null").execute().data)
         for c in leaving:
@@ -372,7 +372,7 @@ class Pass:
                 self.db.table("invoices").update(patch).eq("id", inv["id"]).execute()
                 first_clear = not any(i.get("gate_decision") == "covered" for i in invoices if i is not inv)
                 cli._send_client_email(self.db, c, "month_cleared", str(inv.get("stripe_invoice_id")),
-                                       f"{when}: ${v['total']:,.0f} on your Record against the ${v['fee']:,.0f} fee",
+                                       f"{when}: ${v['total']:,.0f} on your proof against the ${v['fee']:,.0f} fee",
                                        billing.cleared_month_email_blocks(v, PORTAL_URL), self.send)
                 if first_clear:
                     # The brand that sent them earns its month at their first standing invoice,
@@ -409,7 +409,7 @@ class Pass:
             }).eq("id", inv["id"]).execute()
             if month is not None:
                 cli._send_client_email(self.db, c, "month_unbilled", str(inv.get("stripe_invoice_id")),
-                                       f"{when}: ${v['total']:,.0f} on your Record, under the ${v['fee']:,.0f} fee. "
+                                       f"{when}: ${v['total']:,.0f} on your proof, under the ${v['fee']:,.0f} fee. "
                                        f"No invoice",
                                        billing.unbilled_email_blocks(v, how, PORTAL_URL), self.send)
             self.human.append(f"{company}: {when} measured ${v['total']:,.0f} against the ${v['fee']:,.0f} fee, so "
@@ -729,7 +729,7 @@ class Pass:
             if not rows:
                 continue
             if self.dry:
-                self.say(f"[dry] would record {len(rows)} result(s) for {company}")
+                self.say(f"[dry] would write {len(rows)} result(s) for {company}")
                 continue
             n = proof.record(self.db, rows)
             if n:
@@ -828,7 +828,7 @@ class Pass:
                 self.warnings.append(f"{company}: the export could not be stored ({str(err)[:80]}), so the request "
                                      f"waits for `hubricon export` by hand.")
                 return False
-            sent = cli._send_client_email(self.db, c, "export_ready", str(r["id"]), "Your Profit Record export",
+            sent = cli._send_client_email(self.db, c, "export_ready", str(r["id"]), "Your proof export",
                                           self._export_letter(c, pub), True)
             if not sent and not self._export_emailed(c, r):
                 self.warnings.append(f"{company}: the export is stored but its email did not go; the next pass "
@@ -847,12 +847,12 @@ class Pass:
         company = c.get("company_name") or "your brand"
         return [
             {"p": f"Here is everything we hold on {company}, as you asked: the exports you sent, every table we "
-                  f"computed from them, your whole Profit Record, and the seal file with the verifier that lets "
+                  f"computed from them, your whole proof, and the seal file with the verifier that lets "
                   f"anyone check it."},
             {"button": "Download your export", "url": pub["url"]},
             {"p": f"The link works for seven days, until {nopad(pub['expires_at']):%B %-d}, and anyone holding it can "
                   f"download the file, so forward it with care. MANIFEST.txt in the zip lists every file, and "
-                  f"HOW-TO-VERIFY.txt says how to check your Record yourself."},
+                  f"HOW-TO-VERIFY.txt says how to check your proof yourself."},
             {"p": "When the link runs out, ask again any day, in Hubricon or by replying here, and a fresh one is "
                   "made. It is always free."},
         ]

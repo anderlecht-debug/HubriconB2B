@@ -143,7 +143,7 @@ def test_the_export_holds_what_invoices_are_judged_against_and_how_to_check_it()
     assert "ledger.json" not in names                                      # a retired word, as a file name too
     assert z.read("raw/up-00000-a.csv") == b"sku,units\nA,1\n"
     manifest = z.read("MANIFEST.txt").decode()
-    assert "$7,000 proven on your Profit Record since day one" in manifest  # the one number, after the dispute
+    assert "$7,000 proven on your proof since day one" in manifest  # the one number, after the dispute
     assert "record_seals: empty" in manifest and "raw/ — 1 uploaded file(s)" in manifest
     how = z.read("HOW-TO-VERIFY.txt").decode()
     assert "node verify-record.mjs record-seal.json" in how and "--seal" in how
@@ -226,7 +226,7 @@ def test_a_client_who_leaves_in_the_proving_month_gets_the_letter_once(monkeypat
     assert mail["kind"] == "exit_true_up" and mail["subject"] == "You've left Managed Profit: nothing more is invoiced"
     text = _text(mail["blocks"])
     assert "Nothing was ever charged, so there is nothing to true up and nothing is owed." in text
-    assert "Download your full Profit Record" in text and ("exports", f"c1/exit-{_utc_today().isoformat()}.zip") in db.storage.objects
+    assert "Download your full proof" in text and ("exports", f"c1/exit-{_utc_today().isoformat()}.zip") in db.storage.objects
     assert db.rows("clients")[0]["exit_trued_up_at"] and db.rows("data_requests")[0]["closed_at"]
     for _ in range(2):
         operator.Pass(db, send=True, dry=False).billing()

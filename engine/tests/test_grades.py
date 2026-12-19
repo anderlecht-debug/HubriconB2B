@@ -1,4 +1,4 @@
-"""One set of grade names (red team R9, 29 Nov 2026): the engine and the Record
+"""One set of grade names (red team R9, 29 Nov 2026): the engine and the proof
 write a grade only as a key from grades.py and print its one word, and a grade
 typed by hand is stamped with the kind it is, never `direct` by default."""
 
@@ -28,7 +28,7 @@ def test_isolated_and_price_realised_say_what_they_rest_on_and_how_a_hand_grade_
     assert "effective rate (fees over card sales)" in grades.HAND["isolated"]
     assert "a slow month is never counted as a saving" in grades.HAND["isolated"]
     # a price change: the price paid and the jobs done, the 6 weeks after against the 6 before,
-    # with the season not taken out (R8), said in the description and in the Record's note
+    # with the season not taken out (R8), said in the description and in the proof's note
     assert grades.WINDOW_WEEKS == 6
     assert grades.WINDOW == ("the 6 weeks after the change against the 6 weeks before, with the season not taken "
                              "out: a busier or slower time of year moves the grade too")

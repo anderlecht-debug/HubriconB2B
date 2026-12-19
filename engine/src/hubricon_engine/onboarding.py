@@ -553,7 +553,7 @@ def _agreed_blocks(c: dict, p: str, link: str, welcome: str, portal: str) -> lis
     blocks = [
         {"p": f"This confirms your yes. Managed Profit started on {fmt_day(start)}."},
         {"p": f"{months} After that, each month runs from the same date, is measured about a week after it ends, "
-              f"and is invoiced only if your Profit Record shows it cleared the ${fee:,.0f} fee."},
+              f"and is invoiced only if your proof shows it cleared the ${fee:,.0f} fee."},
         {"p": "What happens next, and when:"},
         {"ol": steps},
     ]
@@ -561,7 +561,7 @@ def _agreed_blocks(c: dict, p: str, link: str, welcome: str, portal: str) -> lis
         blocks.append({"button": "Open your private upload page", "url": link})
     blocks.append({"p": f"If you would rather we read your account than send files: {seat_hint(p)}"})
     blocks.append({"button": "Open your welcome page", "url": welcome})
-    blocks.append({"p": "Hubricon is where your Profit Record lives. Sign in with this email address; the link "
+    blocks.append({"p": "Hubricon is where your proof lives. Sign in with this email address; the link "
                         "arrives in seconds and works once."})
     blocks.append({"button": "Open Hubricon", "url": portal})
     return blocks
@@ -635,7 +635,7 @@ def email_spec(kind: str, first_name: str | None, link: str, portal_url: str | N
                 {"p": f"Your first full read, Profit Brief No. 001, is written on our next pass after {FIRST_READ_WHEN}, "
                       "and you get an email when it is in Hubricon."},
                 {"p": "Managed Profit is $6,000 a month, flat, and month one is free. If we don't find you more than we cost, "
-      "walk away owing nothing — and after that, any invoice your Profit Record hasn't covered is void."},
+      "walk away owing nothing — and after that, any invoice your proof hasn't covered is void."},
             ],
         }
     if kind == "nudge":
@@ -661,7 +661,7 @@ def email_spec(kind: str, first_name: str | None, link: str, portal_url: str | N
                 # Before a yes there is no Record to start, only the baseline it would start from.
                 {"p": ("The baseline is recorded today, before anything is touched: if you go ahead, every move "
                        "is measured against it." if ctx.get("stage") in ("booked", "called") else
-                       "Your Profit Record starts today at $0: the baseline is recorded before anything is "
+                       "Your proof starts today at $0: the baseline is recorded before anything is "
                        "touched, so every later move is measured against it.")},
                 *([{"p": missing}] if missing else []),
                 {"p": _read_ready_close(ctx.get("stage"), ctx.get("call_at"), bool(ctx.get("card_plan")))},
@@ -686,7 +686,7 @@ def email_spec(kind: str, first_name: str | None, link: str, portal_url: str | N
                       f"nothing else, nothing up front, and nothing at all in a month where nothing lands."},
                 {"button": "Open your secure upload page", "url": link},
                 {"p": "Reply RECOVERY and I will set you up on that plan. Managed Profit stays open to you "
-                      "whenever the numbers make the case for it, and your Profit Record will say when they do."},
+                      "whenever the numbers make the case for it, and your proof will say when they do."},
             ],
         }
     if kind == "recovery_welcome":
@@ -708,7 +708,7 @@ def email_spec(kind: str, first_name: str | None, link: str, portal_url: str | N
                 {"p": "Reply to this email to confirm and I will put your account on that plan. Nothing is "
                       "invoiced before you do."},
                 {"p": "Managed Profit stays open to you whenever the numbers make the case for it, and your "
-                      "Profit Record will say when they do."},
+                      "proof will say when they do."},
             ],
         }
     raise ValueError(f"unknown email kind {kind!r}")

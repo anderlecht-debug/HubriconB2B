@@ -44,7 +44,7 @@ AT_RISK_MULTIPLE = 3.0
 # 'denied' are neither banked nor identified: the window closed. The portal's
 # in-flight display uses this set.
 LIVE_CLAIM_STATES = ("open", "expiring", "not_yet_eligible", "filed")
-# Claim states that count as "found" on the Profit Record — the printed rule is
+# Claim states that count as "found" on the proof — the printed rule is
 # "what we proved, plus what we found and filed", so only a claim actually
 # filed with Amazon (not yet paid) is found money. A claim merely detected in
 # a report is a lead, not a receipt.
@@ -235,7 +235,7 @@ def compute(client: dict, directives: list[dict], claims: list[dict],
 # A switch of basis is a different label, never a fall; a dispute can lower
 # the months figure, and the dollars that came off are carried beside it.
 
-PROVEN_LABEL = "Proven on your Profit Record since day one"
+PROVEN_LABEL = "Proven on your proof since day one"
 MEASURED_LABEL = "Measured so far"
 
 
@@ -345,7 +345,7 @@ def proven_words(proven: dict) -> tuple[str, str | None]:
 
 
 def record_line(ledger: dict, proven: dict | None = None) -> str:
-    """The Profit Record in one line, for the foot of a client email: the same
+    """The proof in one line, for the foot of a client email: the same
     numbers the strip in Hubricon shows, in the same words.
 
     The figure is `proven` (proven_since_day_one), never re-derived here. A
@@ -356,7 +356,7 @@ def record_line(ledger: dict, proven: dict | None = None) -> str:
     billed = billed_to_date(ledger)
     tail = f"${found:,.0f} found and filed, not yet banked · ${billed:,.0f} billed to date"
     if proven is None:
-        return f"Your Profit Record: {tail}."
+        return f"Your proof: {tail}."
     usd = float(proven.get("usd") or 0)
     words, aside = proven_words(proven)
     band = ""
@@ -368,7 +368,7 @@ def record_line(ledger: dict, proven: dict | None = None) -> str:
             band = f" (range ${float(ledger['value_p5']):,.0f}–${float(ledger['value_p95']):,.0f})"
     head = f"${usd:,.0f} {words}{band}" + (f", {aside}" if aside else "")
     short = "proven" if proven.get("basis") == "months" else "measured"
-    return (f"Your Profit Record: {head} · {tail}"
+    return (f"Your proof: {head} · {tail}"
             + (f" · {usd / billed:.1f}× {short} ÷ billed." if billed > 0 else "."))
 
 

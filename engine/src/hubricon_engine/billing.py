@@ -90,7 +90,7 @@ def due_to_start(client: dict, today: date | None = None) -> tuple[bool, str, di
         # Stripe Checkout started the card subscription the day they paid.
         return False, "on the card plan: Stripe bills the card itself", None
     if not client.get("retainer_started_at"):
-        return False, "no retainer start date on file — record the yes with `hubricon retainer`", None
+        return False, "no retainer start date on file", None
     if client.get("stripe_subscription_id"):
         return False, "already billing", None
     months = monthly.billing_months(client, today)
@@ -273,7 +273,7 @@ def started_email_blocks(first_month: dict, fee: float, portal_url: str) -> list
     ends = nopad(first_month["end"]).strftime("%B %-d")
     return [
         {"p": "Your Proving Month is over. From today, every month is judged on its own number."},
-        {"p": f"When a month ends, your Profit Record measures what every move earned in it, on that month's "
+        {"p": f"When a month ends, your proof measures what every move earned in it, on that month's "
               f"exports. If that clears ${fee:,.0f}, the month's invoice goes out by email: ACH, net seven days, "
               f"no card on file, nothing charged automatically. If it does not, the month is free. No invoice, "
               f"no credit, nothing carried into the next one."},
@@ -370,9 +370,9 @@ def _custom_fields(pairs: list[tuple[str, str]]) -> dict:
 
 
 def invoice_footer() -> str:
-    return (f"Paid on proof: a month is invoiced only when your Profit Record measured more than the fee, and "
+    return (f"Paid on proof: a month is invoiced only when your proof measured more than the fee, and "
             f"nothing is credited or carried between months. If a dollar behind this invoice looks wrong, write "
-            f"to {_reply_address()}: a dollar the Record cannot defend comes off, the month is judged again, and "
+            f"to {_reply_address()}: a dollar the proof cannot defend comes off, the month is judged again, and "
             f"if it no longer clears, this invoice is voided or refunded. Terms §3 and §4: {TERMS_URL}")
 
 
@@ -382,26 +382,26 @@ def invoice_dress(v: dict, portal_url: str) -> dict:
     The invoice is the page that reaches a bookkeeper, a CFO or an investor, often
     without the letter beside it, so it carries the spec's order on its own face:
     the number first, then the bill. The memo says what the month measured and
-    why it is invoiced; four header fields give the month billed, the Record's
+    why it is invoiced; four header fields give the month billed, the proof's
     figure, what the client is up after paying, and where every move behind the
     number lives; the footer says what happens to a dollar they doubt. Stripe's
     own line shows the subscription's next period (it bills a period ahead, and
     this invoice is in arrears), so the month billed is named here, in words."""
     month = month_label(v["month"])
     up = v["total"] - v["fee"]
-    memo = (f"Your Profit Record measured ${v['total']:,.0f} for {month}, on that month's own exports. That clears "
+    memo = (f"Your proof measured ${v['total']:,.0f} for {month}, on that month's own exports. That clears "
             f"the ${v['fee']:,.0f} fee by ${up:,.0f}, so the month is invoiced, in arrears. A month that does not "
             f"clear is never invoiced.")
     return {"description": memo, "footer": invoice_footer(), **_custom_fields([
         ("Month billed", month),
-        ("Profit Record, that month", f"${v['total']:,.0f} measured"),
+        ("proof, that month", f"${v['total']:,.0f} measured"),
         ("Up on the month, after this invoice", f"${up:,.0f}"),
         ("Every move behind the number", portal_url.split("://", 1)[-1]),
     ])}
 
 
 def release_invoice(inv: dict, stripe=None, verdict: dict | None = None, portal_url: str | None = None) -> dict:
-    """A held draft the Record covers: dress it with the month's number, finalize
+    """A held draft the proof covers: dress it with the month's number, finalize
     it without Stripe's own auto-send, then send it once. Returns the sent invoice.
 
     The dress never holds a bill back: if Stripe refuses it, the invoice goes out
@@ -431,8 +431,8 @@ def refund_invoice(inv: dict, cash_usd: float, why: str, credit_usd: float = 0.0
     sid = inv["stripe_invoice_id"]
     cash, credit = int(round(cash_usd * 100)), int(round(credit_usd * 100))
     data = {"invoice": sid, "amount": cash + credit,
-            "memo": ("This month was not covered by your Profit Record, so it is refunded." if why == "gate" else
-                     "Refunded when Managed Profit ended: you had paid more than your Profit Record shows."),
+            "memo": ("This month was not covered by your proof, so it is refunded." if why == "gate" else
+                     "Refunded when Managed Profit ended: you had paid more than your proof shows."),
             "metadata[hubricon_reason]": why}
     if cash:
         data["refund_amount"] = cash
@@ -465,18 +465,18 @@ def waive_invoice(inv: dict, client: dict, stripe=None) -> tuple[str, float]:
 
 def cleared_month_email_blocks(v: dict, portal_url: str) -> list[dict]:
     return [
-        {"p": f"Your Profit Record measured ${v['total']:,.0f} for {month_label(v['month'])}, from that month's "
+        {"p": f"Your proof measured ${v['total']:,.0f} for {month_label(v['month'])}, from that month's "
               f"own exports. That clears the ${v['fee']:,.0f} fee by ${v['total'] - v['fee']:,.0f}, so the "
               f"month's invoice is on its way: ACH, net seven days."},
         {"button": "See every move behind that number", "url": portal_url},
-        {"p": "Each move on your Record says how we know what it earned. If any of it looks wrong, reply and "
+        {"p": "Each move on your proof says how we know what it earned. If any of it looks wrong, reply and "
               "tell me: a dollar the record cannot defend comes off, and the month is judged again."},
     ]
 
 
 def unbilled_email_blocks(v: dict, how: str, portal_url: str) -> list[dict]:
     blocks = [
-        {"p": f"Your Profit Record measured ${v['total']:,.0f} for {month_label(v['month'])}. That is under the "
+        {"p": f"Your proof measured ${v['total']:,.0f} for {month_label(v['month'])}. That is under the "
               f"${v['fee']:,.0f} fee, so the month is free."},
         {"p": "No invoice, no credit, nothing carried into next month. You did not have to ask for this, and "
               "there is nothing to do."},
@@ -526,7 +526,7 @@ def payment_returned_email_blocks(inv: dict, portal_url: str) -> list[dict]:
         *([{"button": "Pay the invoice", "url": url}] if url else []),
         {"p": "The invoice is still open, and its page takes any US bank account. If it is still open fourteen days "
               "after its due date, execution and monitoring pause until it is settled (terms §4). Nothing on your "
-              "Record is lost, and nothing is added to the bill."},
+              "proof is lost, and nothing is added to the bill."},
         {"button": "Open your scoreboard", "url": portal_url},
         {"p": "If the payment should have gone through, reply and tell me. I can see what Stripe reports and will "
               "say plainly what it shows."},
@@ -575,7 +575,7 @@ def exit_refund_owed(rows: list[dict], invoices: list[dict], client: dict, today
 # that they have left and nothing more is invoiced; the true-up, if anything was
 # ever billed; their export; and what to keep watching. Before 2026-10-01 a
 # client who left during the Proving Month heard nothing, and the letter's
-# "Download your full Profit Record" button opened the portal, which has no
+# "Download your full proof" button opened the portal, which has no
 # download.
 
 EXIT_REFUND_DAYS = 7          # terms §5: "We issue that refund within seven days of your email."
@@ -629,7 +629,7 @@ def _skus(ev: dict, n: int = 3) -> str:
 
 def watch_line(d: dict, usd: float, when: str) -> str:
     """One leak still held shut, worded as the condition that brings it back,
-    from the move's own stored evidence. The dollars are what the Record
+    from the move's own stored evidence. The dollars are what the proof
     measured that month for holding it: a fact, never a forecast."""
     kind = d.get("kind") or ""
     ev = d.get("evidence") or {}
@@ -675,7 +675,7 @@ def watch_line(d: dict, usd: float, when: str) -> str:
 
 def watch_lines(rows: list[dict], directives: list[dict], limit: int = WATCH_MAX_LINES) -> tuple[str | None, list[str]]:
     """What to keep watching after leaving: one line per leak still held shut in
-    the latest month the Record closed (a leak that stopped holding measures
+    the latest month the proof closed (a leak that stopped holding measures
     nothing that month, so it is not here), largest first. Read from rows
     already stored, record_months and the moves themselves; measured dollars
     only. Returns the month's label and the lines."""
@@ -700,7 +700,7 @@ def watch_lines(rows: list[dict], directives: list[dict], limit: int = WATCH_MAX
     ordered = sorted(held.items(), key=lambda kv: -kv[1])
     lines = [watch_line(by_id[k], usd, when) for k, usd in ordered[:limit]]
     if len(ordered) > limit:
-        lines.append(f"And {len(ordered) - limit} more, each on your Profit Record export.")
+        lines.append(f"And {len(ordered) - limit} more, each on your proof export.")
     return when, lines
 
 
@@ -711,17 +711,17 @@ def _export_blocks(export: dict | None) -> list[dict]:
     if export and export.get("url"):
         blocks += [
             {"p": "Everything we hold on you is in one file: the exports you sent, every table we computed from "
-                  "them, your whole Profit Record, and the seal file with the verifier that lets anyone check it."},
-            {"button": "Download your full Profit Record", "url": export["url"]},
+                  "them, your whole proof, and the seal file with the verifier that lets anyone check it."},
+            {"button": "Download your full proof", "url": export["url"]},
             {"p": f"The link works for seven days, until {nopad(export['expires_at']):%B %-d}, and anyone holding it can "
                   f"download the file, so forward it with care. After that, reply any day and a fresh one is made, "
                   f"free."},
         ]
     elif export and export.get("pending"):
-        blocks.append({"p": "Your full Profit Record export, with everything we hold on you, is on its way: it "
+        blocks.append({"p": "Your full proof export, with everything we hold on you, is on its way: it "
                             "reaches this inbox within one working day."})
     else:
-        blocks.append({"p": "Your full Profit Record export stays free, any day: reply to this email and it reaches "
+        blocks.append({"p": "Your full proof export stays free, any day: reply to this email and it reaches "
                             "you within one working day."})
     return blocks
 
@@ -732,7 +732,7 @@ def _watch_blocks(watch: tuple[str | None, list[str]]) -> list[dict]:
     when, lines = watch
     if lines:
         blocks += [
-            {"p": f"What to keep watching. These leaks were still held shut in {when}, the last month your Record "
+            {"p": f"What to keep watching. These leaks were still held shut in {when}, the last month your proof "
                   f"closed. Each line says what would bring one back, and what holding it measured that month:"},
             {"ol": lines},
         ]
@@ -798,7 +798,7 @@ def exit_letter(f: dict, left_on: date, export: dict | None, watch: tuple[str | 
             verdict = ("It did not clear, so its invoice is void." if how == "voided" else
                        "It did not clear, so it is refunded in full." if how == "refunded" else
                        "It cleared, so it stands." if v["clears"] else "It did not clear.")
-            lines.append(f"{month_label(v['month'])}: ${v['total']:,.0f} on your Record against the "
+            lines.append(f"{month_label(v['month'])}: ${v['total']:,.0f} on your proof against the "
                          f"${v['fee']:,.0f} fee. {verdict}")
         blocks.append({"p": "As the terms promise, every month we invoiced was checked once more against its own "
                             "number, after any dispute:"})
@@ -951,6 +951,6 @@ def recovery_email_blocks(due: dict, invoice_url: str | None, portal_url: str) -
               f"invoice at all. ACH, net seven days, no card on file."},
         *([{"button": "Open the invoice", "url": invoice_url}] if invoice_url else []),
         {"button": "See each claim in Hubricon", "url": portal_url},
-        {"p": "Every claim says which report it came from and what Amazon's own record shows. If any of it "
+        {"p": "Every claim says which report it came from and what Amazon's own report shows. If any of it "
               "looks wrong, reply and tell me."},
     ]

@@ -132,7 +132,7 @@ def test_every_client_email_closes_on_the_record_line_except_the_billing_letters
     client = dict(db.rows("clients")[0])
     # The footer's figure is the closed months (value.proven_since_day_one), not the
     # $5,415 the moves measured on their own windows: the portal shows the months.
-    line = ("Your Profit Record: $4,100 proven since day one · $2,400 found and filed, not yet banked · "
+    line = ("Your proof: $4,100 proven since day one · $2,400 found and filed, not yet banked · "
             "$6,000 billed to date · 0.7× proven ÷ billed.")
 
     assert cli._send_client_email(db, client, "issue_ready", "b1", "Profit Brief No. 002", [{"p": "It is ready."}], True)
@@ -143,7 +143,7 @@ def test_every_client_email_closes_on_the_record_line_except_the_billing_letters
     # Before a month has closed the same footer says what it is: measured so far.
     db.store["record_months"] = []
     assert cli._send_client_email(db, client, "issue_ready", "b1b", "Profit Brief No. 002", [{"p": "Ready."}], True)
-    assert ("Your Profit Record: $5,415 measured so far, your first month closed September 1 · $2,400 found "
+    assert ("Your proof: $5,415 measured so far, your first month closed September 1 · $2,400 found "
             "and filed, not yet banked · $6,000 billed to date · 0.9× measured ÷ billed.") in sent[-1][1]
     db.store["record_months"] = months
 
@@ -151,7 +151,7 @@ def test_every_client_email_closes_on_the_record_line_except_the_billing_letters
     for kind in ("billing_started", "month_cleared", "month_unbilled", "exit_true_up", "recovery_invoice",
                  "referral_credit", "month_refunded_later"):
         assert cli._send_client_email(db, client, kind, f"ref-{kind}", "verdict", [{"p": "The arithmetic."}], True)
-        assert "Your Profit Record:" not in sent[-1][1], kind
+        assert "Your proof:" not in sent[-1][1], kind
     assert cli.RECORD_FOOTER_EXEMPT == {"billing_started", "month_cleared", "month_unbilled", "exit_true_up",
                                         "recovery_invoice", "referral_credit"}
     # The stale kinds the old list named no longer exist anywhere in the machine.
@@ -163,7 +163,7 @@ def test_every_client_email_closes_on_the_record_line_except_the_billing_letters
     # A footer failure never blocks the letter.
     monkeypatch.setattr(cli, "_fetch_claims", lambda db, cid: (_ for _ in ()).throw(RuntimeError("claims table missing")))
     assert cli._send_client_email(db, client, "issue_ready", "b2", "Profit Brief No. 003", [{"p": "Still ready."}], True)
-    assert "Still ready." in sent[-1][1] and "Your Profit Record:" not in sent[-1][1]
+    assert "Still ready." in sent[-1][1] and "Your proof:" not in sent[-1][1]
 
 
 def test_a_month_letter_never_carries_a_figure_that_disagrees_with_its_month(monkeypatch):
@@ -184,7 +184,7 @@ def test_a_month_letter_never_carries_a_figure_that_disagrees_with_its_month(mon
     client = dict(db.rows("clients")[0])
     v = billing.month_verdict(rows, month, client)
     assert v["total"] == 7700.0 and v["clears"]
-    assert cli._send_client_email(db, client, "month_cleared", "in_9", f"${v['total']:,.0f} on your Record",
+    assert cli._send_client_email(db, client, "month_cleared", "in_9", f"${v['total']:,.0f} on your proof",
                                   billing.cleared_month_email_blocks(v, "https://x/portal"), True)
     figures = set(re.findall(r"\$\d[\d,]*\d|\$\d", sent[-1][1]))
     assert figures <= {"$7,700", "$6,000", "$1,700"}, figures       # the month, the fee, the margin; nothing since day one
@@ -371,7 +371,7 @@ def test_each_held_invoice_is_judged_against_its_own_month(monkeypatch):
     assert calls == ["invoices/in_1", "invoices/in_1/finalize", "invoices/in_1/send",
                      "invoices/in_2/finalize", "invoices/in_2/void"]
     assert [k for k, _ in letters] == ["month_cleared", "month_unbilled"]
-    assert "$3,000 on your Record, under the $6,000 fee. No invoice" in letters[1][1]
+    assert "$3,000 on your proof, under the $6,000 fee. No invoice" in letters[1][1]
     # A month above the fee does not lend its surplus to the next one.
     assert by["i2"]["gate_value"] == 3000.0
 
