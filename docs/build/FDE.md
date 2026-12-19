@@ -33,7 +33,9 @@ Hubris composes each owner's system from a fixed set of parts on one data model,
 client. Objects: account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, move. Parts the
 owner can keep: a list, a follow-up on a list, a note, a house rule. Hubris is the Delta (one owner, many
 capabilities); the build branch is the Dev (one capability, every owner). A request no part can serve is counted for
-Hagen and built once for everyone (proposed: when three owners have asked).
+Hagen and built once for everyone (proposed: when three owners have asked). The count is `npm run part-asks`: the
+gaps owners said in the signed-in app, each with what was built from it, and what their own assistants asked for
+through the connector.
 
 ## What the owner sees
 
@@ -49,6 +51,8 @@ Hagen and built once for everyone (proposed: when three owners have asked).
   nine building blocks, and four of them keep something inside Hubricon; see "The connector's building blocks" below.)
 - **On the Meet,** the owner sees their ordering page and a pasted order typed up (built). In the first week Hubris
   offers to keep what the owner told Hagen they track by hand.
+- **They say a gap any day,** in their own words, in the Yours tab, and see each one heard, ready or built ("Your
+  gaps" below; built 2026-12-19).
 
 ## Corrections the red team made (and the words that replace them)
 
@@ -235,6 +239,25 @@ on a customer's own page. The same three tabs, the same parts, the same words.
 
 Next on this screen: the chosen move's evidence opened beside the list on a wide screen (the rule that fired, the note,
 who can say yes, the invoice lines it rests on), then the site's product screen redrawn from it.
+
+## Your gaps: the owner says one any day (2026-12-19)
+
+Hagen, 2026-12-19, on what the product is: the owner tells us their gaps and Hubricon builds into their business, with
+nothing ready-made. Round three of the proving ground (`docs/build/PROVING.md`) found the product read three answers
+typed on the call and nothing after it. So the Yours tab now opens with the owner's gaps.
+
+| Piece | What it does | Where |
+|---|---|---|
+| The gaps | Beside the lists in Yours, a panel headed "Your gaps" with a count, "N of M built". First the call's three answers, marked "On the call", then each gap the owner has said in the app with its day. Each has one state in words: **Heard** (kept as said, nothing built from it), **Ready** (a list was made from the words and waits under Ready for you) or **Built** (the owner kept that list and it is on Today). Only the owner's Keep makes a gap built: a list the owner has not looked at is never called built, because the word rules often make another list than the one meant (PROVING.md) | `lib/owner_gaps.js` gapsView, `lib/owner_page.js` gapsRail, `assets/owner.css` |
+| Tell Hubris | A box under the gaps: the owner types a sentence (12 to 300 characters, at most 24 gaps [count]) and presses Tell Hubris. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped. The same word rules that read the call's answers read them; where they and the owner's files make a list, it is ready to keep, outside the limit of three proposals. The answer says which: a list is ready, or the gap is kept and cannot be built from the owner's files today. No screen says anyone is working on it | `lib/owner_route.js`, `lib/own_propose.js` proposeForGaps, `assets/owner-app.js` |
+| Keep | A list made from a gap is kept as every list is (`own: { do: "keep", key }`), with a key `g:<the gap's id>`. The server works the list out again from the stored words and the owner's files, so nothing in the request carries words or conditions | `lib/owner_route.js` |
+| Take it out | `POST { gap: { do: "drop", id } }` removes a gap said in the app. The call's answers cannot be taken out here | `lib/owner_route.js`, `lib/owner_gaps.js` dropGap |
+| Where it is kept | In the client's setup, as `setup.gaps`, beside the house rules: `hubris_inputs.kind` takes no new kind without a migration. Setup is read and written whole in one request, as the house rules are, so two saves in the same instant could lose one. A row of its own is the fix and needs a migration, which is Hagen's yes | `lib/owner_route.js` |
+| What Hagen reads | Each gap said goes in the log (`gap_said`, with the words and the list made from it or none; `gap_dropped`). `npm run part-asks` prints them newest first with each business's name | `scripts/part-asks.mjs` |
+
+Nothing here uses an AI, sends, seals or charges. What it does not do yet: compose a list from words the rules do not
+know. On the proving ground's ten later gaps it made the list meant for one, another list for three, and none for six
+[measured: seed 101, on invented companies].
 
 ## For Hagen to decide
 

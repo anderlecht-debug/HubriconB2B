@@ -5,12 +5,13 @@
  * ready-made. So the test is no longer what a note brought in. It is: an invented owner states gaps, on the call and
  * in the months after, and for each one the product as it stands is asked three things.
  *
- *   heard   the owner's sentence is put to the product's own reader of an owner's words (lib/own_propose.js, the three
- *           answers of the call). Does it build the thing the owner meant, another thing, or nothing?
+ *   heard   the owner's sentence is put to the product's own reader of an owner's words (lib/own_propose.js): as an
+ *           answer of the call, and as a gap said in the signed-in app (lib/owner_gaps.js), which is where a gap said
+ *           after the call goes. Does it build the thing the owner meant, another thing, or nothing?
  *   built   can the gap be built from the parts at all (lib/own.js readOwn: a measure with a line, a shared reading, or
  *           a query on the data model)? The spec here is composed by hand, as the owner's own assistant would through
  *           the connector (lib/mcp/lists.js keep_list) or as we would at a keyboard: nothing of Hubricon's composes
- *           parts from words past the call's word rules.
+ *           parts from words past the word rules.
  *   right   on each weekly file for six months, what the list shows is set beside what is true in the world, which the
  *           list cannot see (scripts/trial/world.mjs keeps who is really leaving, which price was really left behind,
  *           who really pays slowly). Nobody acts on anything here: the lists are judged, not what acting on them does.
@@ -30,7 +31,8 @@ import { COMPANIES } from "./companies.mjs";
 import { importBills, importInvoices } from "../../lib/importer.js";
 import { memoryStore } from "../../lib/agent_store.js";
 import { MAX_SHOWN, ownResult, ownSaid, readOwn } from "../../lib/own.js";
-import { keepProposal, proposeLists, regularItems } from "../../lib/own_propose.js";
+import { keepProposal, proposeForGaps, proposeLists, regularItems } from "../../lib/own_propose.js";
+import { sayGap } from "../../lib/owner_gaps.js";
 import { MAX_ROWS, runQuery } from "../../lib/model.js";
 
 export const MONTHS = 6, MONTH_DAYS = 30, EVERY = 7;
@@ -255,8 +257,11 @@ export async function runGaps({ company, seed = 101, format = "full", months = M
         // the same sentence alone, as if it were the whole of one answer: what the word rules make of it
         const alone = proposeLists({ inputs, asOf, discovery: { gaps: g.said }, kept: [] }).filter((p) => p.from === "discovery");
         const heard = alone.some((p) => g.fits(p.own)) ? "the thing meant" : alone.length ? "another thing" : "nothing";
+        // and said in the signed-in app (lib/owner_gaps.js), where a gap can be said any day: the list made ready from it
+        const made = proposeForGaps({ inputs, asOf, gaps: [sayGap([], g.said, at).gap] })[0] ?? null;
+        const inApp = made ? { name: made.name, meant: Boolean(g.fits(made.own)), needs: made.needs ?? null } : null;
         const raw = g.spec ? g.spec(g, c) : null, hand = raw ? readOwn(raw, { rows: inputs.rows }) : null;
-        const row = { id: g.id, when: g.when, problem: g.problem, said: g.said, heard, heard_as: alone.map((p) => p.name), on_call: mine ? mine.name : null, by_another_answer: lucky ? lucky.name : null,
+        const row = { id: g.id, when: g.when, problem: g.problem, said: g.said, heard, heard_as: alone.map((p) => p.name), in_app: inApp, on_call: mine ? mine.name : null, by_another_answer: lucky ? lucky.name : null,
           hand: hand?.own ? ownSaid(hand.own) : null, refused: hand?.say ?? null, none: g.none ?? null, short: g.short ?? null, weeks: {} };
         out.gaps.push(row);
         if (mine ?? lucky) lists.push({ gap: g, row, by: "product", own: (mine ?? lucky).own });
@@ -295,7 +300,11 @@ export function ledger(run) {
   return Array.from({ length: MONTHS }, (_, i) => {
     const k = i + 1, said = run.gaps.filter((g) => (typeof g.when === "string" ? 1 : g.when) === k);
     const usable = (g) => g.hand && !Object.values(g.result).some((r) => r.needs);
-    return { month: k, said: said.length, by_product: said.filter((g) => g.on_call).length, by_another_answer: said.filter((g) => g.by_another_answer).length, by_hand: said.filter((g) => !g.on_call && usable(g)).length,
+    // a gap said after the call is said in the app: a list ready from it that is the thing meant, another thing, or none
+    const later = said.filter((g) => typeof g.when === "number");
+    return { month: k, said: said.length, by_product: said.filter((g) => g.on_call).length, by_another_answer: said.filter((g) => g.by_another_answer).length,
+      in_app_meant: later.filter((g) => g.in_app?.meant).length, in_app_other: later.filter((g) => g.in_app && !g.in_app.meant).length, in_app_heard: later.filter((g) => !g.in_app).length,
+      by_hand: said.filter((g) => !g.on_call && usable(g)).length,
       waits_on_a_file: said.filter((g) => g.hand && !usable(g)).length, no_part: said.filter((g) => !g.hand).length };
   });
 }
@@ -328,7 +337,8 @@ if (main) {
       const needs = who && all[0].result[who]?.needs;
       console.log(`\n[${typeof g.when === "string" ? `call, ${g.when}` : `month ${g.when}`}] ${g.problem}: "${g.said}"`);
       console.log(`  word rules, given this sentence alone: built ${g.heard}${g.heard_as.length ? ` (${g.heard_as.join(", ")})` : ""}`);
-      console.log(`  on the call: ${g.on_call ? `the product built it (${g.on_call})` : g.by_another_answer ? `not from this answer; the list it made from another answer serves it (${g.by_another_answer})` : typeof g.when === "string" ? "the product did not build it" : "said after the call: nothing in the product hears it"}`);
+      console.log(`  ${typeof g.when === "string" ? `on the call: ${g.on_call ? `the product built it (${g.on_call})` : g.by_another_answer ? `not from this answer; the list it made from another answer serves it (${g.by_another_answer})` : "the product did not build it"}`
+        : `said in the app: ${g.in_app ? `a list is ready, ${g.in_app.meant ? "the thing meant" : "another thing"} (${g.in_app.name})${g.in_app.needs ? `, and it needs ${g.in_app.needs}` : ""}` : "heard, kept as said, nothing built"}`}`);
       console.log(`  from the parts, by hand: ${g.hand ?? (g.refused ? `refused: ${g.refused}` : `no part. ${g.none}`)}${g.short ? ` Short of what was said: ${g.short}` : ""}`);
       if (needs) console.log(`  it shows nothing: it needs ${needs}`);
       else if (who && by(who, (r) => r.shown_right) != null) {
@@ -344,7 +354,7 @@ if (main) {
       console.log(`    ${w.key}: ${mean(all.map((x) => x.rows))?.toFixed(1)} rows a week; shown rows true ${pct(mean(all.map((x) => x.shown_right)))}; shown rows that are news ${pct(mean(all.map((x) => x.shown_news)))}; of ${sum(all, (x) => x.sooner.began)} that began to leave, ${sum(all, (x) => x.sooner.listed_in_4_weeks)} listed and ${sum(all, (x) => x.sooner.shown_in_4_weeks)} shown within 4 weeks`);
     }
     console.log("\n  Month by month (gaps the owner brought; built by the product; buildable by hand; waiting on a file; no part):");
-    for (const m of ledger(first)) console.log(`    month ${m.month}: ${m.said} said; ${m.by_product} by the product${m.by_another_answer ? ` (and ${m.by_another_answer} served by a list made from another answer)` : ""}; ${m.by_hand} by hand; ${m.waits_on_a_file} waiting on a file; ${m.no_part} no part`);
+    for (const m of ledger(first)) console.log(`    month ${m.month}: ${m.said} said; ${m.by_product} by the product on the call${m.by_another_answer ? ` (and ${m.by_another_answer} served by a list made from another answer)` : ""}; in the app: ${m.in_app_meant} the thing meant, ${m.in_app_other} another thing, ${m.in_app_heard} heard only; ${m.by_hand} by hand; ${m.waits_on_a_file} waiting on a file; ${m.no_part} no part`);
     const d = dark.find((r) => r.company === key);
     console.log("\n  On the sales report an accounting system gives (no due date, no paid date), the lists that show nothing:");
     for (const g of d.gaps) for (const [by, r] of Object.entries(g.result)) if (r.needs || r.rows === 0) console.log(`    ${g.id} (${by}): ${r.needs ? `needs ${r.needs}` : "no rows, and no word why"}`);

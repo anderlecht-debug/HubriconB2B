@@ -35,16 +35,23 @@ test("on the call the product builds two of the wholesaler's four gaps and none 
   assert.deepEqual(a.call.proposed_after_keeping, []);
 });
 
-test("after the call nothing in the product hears a gap: months two to six build nothing by themselves", async () => {
+test("a gap said after the call is said in the app: of the ten, a list is made ready for four and one of those is the thing meant", async () => {
   for (const key of ["ashgrove", "corvale"]) {
     const months = ledger(await run(key));
     assert.equal(months.length, 6);
-    for (const m of months.slice(1)) { assert.equal(m.said, 1); assert.equal(m.by_product, 0); }
+    // the call's own builds are counted in month one only
+    for (const m of months.slice(1)) { assert.equal(m.said, 1); assert.equal(m.by_product, 0); assert.equal(m.in_app_meant + m.in_app_other + m.in_app_heard, 1); }
   }
   const later = (await all()).filter((g) => typeof g.when === "number");
   assert.equal(later.length, 10);
   assert.equal(later.filter((g) => g.hand).length, 5);
   assert.equal(later.filter((g) => !g.hand).length, 5);
+  const ready = later.filter((g) => g.in_app);
+  // the one that is the thing meant shows nothing until the owner counts the shelves; the other three are another list
+  assert.deepEqual(ready.filter((g) => g.in_app.meant).map((g) => [g.id, g.in_app.name, g.in_app.needs]), [["shelves", "Running low", "a stock count"]]);
+  assert.deepEqual(ready.filter((g) => !g.in_app.meant).map((g) => [g.id, g.in_app.name]), [["inserts", "Carbide inserts watch"], ["resin_margin", "Prices behind cost"], ["new_accounts", "Late on their usual"]]);
+  // the other six are kept as said, with nothing built: no rule reads them
+  assert.deepEqual(later.filter((g) => !g.in_app).map((g) => g.id), ["supplier_rises", "biggest", "quotes", "late_payers", "half_orders", "zinc_dust"]);
 });
 
 test("a report built from the parts matches the world's books line for line", async () => {
