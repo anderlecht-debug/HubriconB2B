@@ -7,6 +7,40 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v10, 2026-12-19: the signed-in product is a workspace
+
+Hagen, 2026-12-19, of the software a customer signs in to: "build that software side, make it look like Palantir's."
+Then, of the demo's workspace the same day: "use all the same colors from the palantir site, it doesnt matter if we
+stick to blue and black for that part of the software", and on a card he lifted the no-red-no-green rule everywhere.
+The reference is an operations workspace. Its structure, restraint and palette are taken; no mark, word or screen of
+theirs is copied, and it is never named on a customer surface. This section is about the owner app (`/app`,
+`assets/owner.css`, `lib/owner_page.js`); the public site keeps v8.
+
+- **One palette with the demo.** The signed-in product and the demo's workspace use the same `--ws-*` tokens in
+  `/assets/hubricon.css`, so a customer who saw the demo signs in to the same colours. Inside `.ow-app` the ink,
+  paper, rule and blue tokens take the workspace's values; `assets/owner.css` holds no colour of its own.
+- **A slate bar, and the tabs in it.** The top bar is slate (`--ws-bar`), 48px tall. On the left the company's block
+  in the workspace blue (`--ws-block`): Hubris's mark in a small square, the company's name and Hubris's state in
+  words. Then Today, Yours and Record as tabs that sit in the bar, the one you are in a step lighter with a blue line
+  under it. The person's name and initial stay on the right.
+- **Light grey ground, white panels.** A panel is white on a one-pixel hairline with 3px corners. No shadow, no grey
+  fill, no rounded box. A panel's label is small capitals in the text face, never mono.
+- **Working type.** The greeting is 20px at 600, a panel's heading 16px. Nothing on a working screen is set as a
+  headline. Figures are tabular.
+- **A list of things is a table.** Today's customers are a table (customer, state, last order, usual gap, the last
+  twelve months, calls), largest first, each name opening the customer's page.
+- **A state is a word in a small tag, with one colour of the workspace's.** Slipping is gold, stopped ordering red,
+  won back green.
+  In Yours, a gap that is built is green, one with a list ready is the blue, one only heard is grey. The word is
+  always there, so nothing is told by colour alone. Gold carries ink text and the others white; each pairing passes
+  WCAG AA.
+- **The engraving leaves the working screen.** The drawn tree is not on Today any more. A customer's own page keeps
+  its branch through time.
+- **Buttons are small and square:** 32px, blue for the one action, white on a hairline for the rest.
+
+Next on it: the Record as a table (it draws a seal for every call, which made an 18 MB page on a company with 83
+calls), setup, and a customer's page.
+
 ## v9, 2026-12-18: the demo is their workspace
 
 Hagen, shown an enterprise workspace in his reference's documentation: "that is exactly what we need to be having for

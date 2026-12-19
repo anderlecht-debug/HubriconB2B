@@ -53,6 +53,14 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
   `cd engine && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest -q -n auto --dist worksteal` (about 50 s).
 - Agent tools: `python3 -m pytest -q tools`.
 - Both suites, every test: `npm run check`.
+- The proving ground (`docs/build/PROVING.md`), on invented companies that answer back. `node scripts/trial/gaps.mjs`
+  puts an invented owner's gaps to the product and sets each list it builds beside what is true in the world (about
+  2 minutes): run it after a change to what reads an owner's words, the parts a list is made of, or the data model.
+  `node scripts/trial/run.mjs` runs the agent's moves for six months and sets what it credited beside what they
+  truly brought (about 12 minutes): run it after a change to what the agent finds, sends or grades.
+  `node scripts/trial/worth.mjs` has the invented owner act on every built list for six months and sets what that
+  truly made beside what their files read (about 6 minutes): run it after a change to what a list shows or to how a
+  built thing is counted. `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
 - A test that reads the clock or a rate card pins the day it means. A test that passes today and fails next month is
   a bug in the test.
 
