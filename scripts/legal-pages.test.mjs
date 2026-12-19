@@ -18,6 +18,7 @@ import { PRICE_DAYS } from "../lib/agent.js";
 import { GRADING } from "../lib/calls.js";
 import { MONTHLY_FEE_USD, MONTH_DAYS, MONTH_DECIDED_DAY } from "../lib/checkout.js";
 import { COUNTS, promise } from "./pages-v2.mjs";
+import { RESULTS, counts } from "../lib/results.js";
 import { build, figures } from "./build-pages.mjs";
 import { ABSENCE, CLAIM } from "./lib/says-what-it-is.mjs";
 
@@ -146,7 +147,14 @@ test("what counts toward a month: the kinds /how-it-works names, each counted as
   assert.ok(!/\bhalf\b/i.test(t), "the terms say a result counts at half");
   assert.ok(![COUNTS.lead, ...COUNTS.sales, ...COUNTS.savings].some((k) => /\bhalf\b|raised price/i.test(k)), "/how-it-works counts at half, or as a raised price");
   // what the count does not read is said, in the terms and on /how-it-works
-  assert.ok(t.includes("Every other result: a customer buying again, cash in sooner, stock that doesn't run out, time back."));
+  assert.ok(t.includes("Every other result: a customer buying again, cash in sooner, stock that doesn't run out, time back for you and your team."));
+  // the results the count reads are lib/results.js's two that count, said on /how-it-works in its own words; every
+  // other result it names is said in the terms as not counted yet
+  assert.deepEqual(Object.keys(RESULTS).filter(counts), ["spent_less", "more_per_sale"]);
+  for (const [id, r] of Object.entries(RESULTS)) {
+    if (r.counts) assert.ok(COUNTS.lead.toLowerCase().includes(r.said), `/how-it-works doesn't say "${r.said}" counts`);
+    else assert.ok(t.includes(r.said), `the terms don't say ${id} ("${r.said}") is not counted yet`);
+  }
   assert.match(COUNTS.later, /shown on Built and counted once your files can prove them/);
   // what is built is what the owner names or keeps, and Hubris acts on none of it (Hagen, 2026-12-19, on a card:
   // "Only what owners name or keep"; lib/agent.js OWN_MOVES)
