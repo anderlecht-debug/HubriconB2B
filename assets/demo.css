@@ -2,17 +2,22 @@
    /assets/hubricon.css, whose tokens it uses. No colour is written here: colours belong in /assets/hubricon.css. */
 /* The demo at hubricon.com/demo: the shared window puts one screen on the Meet at a time; /demo#presenter is the
    presenter's own window. The shared window is the owner's own workspace, in the look of an enterprise workspace (the
-   founder, 2026-12-18, BRAND.md v9): a dark bar with the workspace in the one blue and a tab for each thing opened, a grey
+   founder, 2026-12-18, BRAND.md v9): a slate bar with the workspace in its blue and a tab for each thing opened, a grey
    page, white cards on hairlines, square corners, small capital labels, a square icon to each row and a tag for its
-   state. Ink, greys and the one blue: no second colour, no shadow, no marker, nothing drawn by hand. Blue is what is
-   theirs to act on, and money. Each arrival plays once, under the .v-play the script sets as a screen arrives. */
+   state. The colours are the workspace's own (the --ws-* tokens): its slate, blues and greys, and one colour to each kind
+   of thing, its red and green included, as the founder asked ("use all the same colors"). No shadow, no marker, nothing drawn by
+   hand. Money stays in the blue. Each arrival plays once, under the .v-play the script sets as a screen arrives. */
 .dm-body { margin: 0; background: var(--paper); color: var(--ink); }
 .dm-stage { position: relative; min-height: 100vh; }
 .dm-small { margin: 0; font-size: var(--t-14); line-height: 1.45; color: var(--ink-2); }
 .dm-stage > .fo-demo-tag { position: fixed; z-index: 6; top: auto; bottom: var(--s-3); right: var(--s-4); background: var(--paper-3); }
 
 /* ── the workspace ── */
-.wk { --bar: 48px; display: flex; flex-direction: column; min-height: 100vh; font: var(--regular) 15px / 1.45 var(--font); letter-spacing: -0.003em; color: var(--ink-2); background: var(--paper); }
+.wk { --bar: 48px;
+  --paper: var(--ws-page); --paper-2: var(--ws-panel); --ink: var(--ws-ink); --ink-2: var(--ws-ink-2); --ink-3: var(--ws-ink-3); --ink-4: var(--ws-ink-4);
+  --rule: var(--ws-rule); --rule-2: var(--ws-rule-2); --blue: var(--ws-blue); --blue-ink: var(--ws-blue-ink); --btn: var(--ws-blue);
+  --blue-wash: var(--ws-blue-wash); --mark: var(--ws-blue-mark);
+  display: flex; flex-direction: column; min-height: 100vh; font: var(--regular) 15px / 1.45 var(--font); letter-spacing: -0.003em; color: var(--ink-2); background: var(--paper); }
 .wk :where(p, ul, ol, dl, dd, h1, h2, blockquote, table) { margin: 0; padding: 0; }
 .wk :where(ul, ol) { list-style: none; }
 .wk :where(b) { color: inherit; }
@@ -21,20 +26,20 @@
 .wk-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* the bar: the workspace in the blue, a tab for each thing opened so far, and the screen's number between Back and Next */
-.wk-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: stretch; height: var(--bar); font-size: var(--t-14); color: var(--night-ink-2); background: var(--charcoal); }
-.wk-bar-ws { display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: 0 var(--s-4); color: var(--paper-3); background: var(--btn); }
+.wk-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: stretch; height: var(--bar); font-size: var(--t-14); color: var(--ws-bar-ink); background: var(--ws-bar); }
+.wk-bar-ws { display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: 0 var(--s-4); color: var(--paper-3); background: var(--ws-block); }
 .wk-bar-ws svg { width: 18px; height: 18px; }
 .wk-bar-ws b { overflow: hidden; font-weight: var(--strong); white-space: nowrap; text-overflow: ellipsis; }
 .wk-bar-ws span { color: var(--on-blue); }
 .wk-tabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .wk-tabs::-webkit-scrollbar { display: none; }
-.wk-tab { display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-4); white-space: nowrap; border-right: 1px solid var(--night-rule); }
-.wk-tab.is-here { color: var(--night-ink); background: var(--night-rule); box-shadow: inset 0 -2px 0 var(--night-blue); }
-.wk-tab .wk-ic { width: 16px; height: 16px; color: inherit; background: none; }
-.wk-bar-n { display: flex; align-items: center; gap: 2px; padding: 0 var(--s-1); font: 12px / 1 var(--font-mono); letter-spacing: 0.04em; color: var(--night-ink-3); white-space: nowrap; }
-.wk-bar-n b { font-weight: 500; color: var(--night-ink); }
-.wk-step { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--night-ink-2); background: none; border: 0; border-radius: var(--radius); cursor: pointer; }
-.wk-step:hover:not(:disabled) { color: var(--night-ink); background: var(--night-rule); }
+.wk-tab { display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-4); white-space: nowrap; border-right: 1px solid var(--ws-bar-rule); }
+.wk-tab.is-here { color: var(--paper-3); background: var(--ws-ink-2); box-shadow: inset 0 -2px 0 var(--ws-blue); }
+.wk-tab .wk-ic { width: 16px; height: 16px; }
+.wk-bar-n { display: flex; align-items: center; gap: 2px; padding: 0 var(--s-1); font: 12px / 1 var(--font-mono); letter-spacing: 0.04em; color: var(--ws-bar-ink-2); white-space: nowrap; }
+.wk-bar-n b { font-weight: 500; color: var(--ws-bar-ink); }
+.wk-step { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--ws-bar-ink-2); background: none; border: 0; border-radius: var(--radius); cursor: pointer; }
+.wk-step:hover:not(:disabled) { color: var(--ws-bar-ink); background: var(--ws-ink-2); }
 .wk-step:disabled { opacity: 0.35; cursor: default; }
 .wk-step svg { width: 16px; height: 16px; }
 .wk-main { flex: 1; }
@@ -44,6 +49,23 @@
 .wk-ic svg { width: 16px; height: 16px; }
 .wk-ic.is-ink { color: var(--paper-3); background: var(--ink); }
 .wk-ic.is-blue { color: var(--paper-3); background: var(--btn); }
+/* one colour to each kind of thing, as the workspace gives each its own: in a tab, the colour is the icon's */
+.wk-ic.is-navy { --hue: var(--ws-navy); }
+.wk-ic.is-indigo { --hue: var(--ws-indigo); }
+.wk-ic.is-cerulean { --hue: var(--ws-cerulean); }
+.wk-ic.is-teal { --hue: var(--ws-teal); }
+.wk-ic.is-gold { --hue: var(--ws-gold); }
+.wk-ic.is-orange { --hue: var(--ws-orange); }
+.wk-ic.is-violet { --hue: var(--ws-violet); }
+.wk-ic.is-rose { --hue: var(--ws-rose); }
+.wk-ic.is-red { --hue: var(--ws-red); }
+.wk-ic.is-green { --hue: var(--ws-green); }
+.wk-ic.is-lime { --hue: var(--ws-lime); }
+.wk-ic:is(.is-navy, .is-indigo, .is-cerulean, .is-teal, .is-gold, .is-orange, .is-violet, .is-rose, .is-red, .is-green, .is-lime) { color: var(--paper-3); background: var(--hue); }
+/* in a tab, the colour is the icon's own, on the slate; the deep blues lifted so they read there */
+.wk-tab .wk-ic.wk-ic { color: var(--hue, inherit); background: none; }
+.wk-tab .wk-ic.wk-ic:is(.is-navy, .is-indigo) { color: var(--ws-blue); }
+.wk-tab .wk-ic.wk-ic.is-green { color: var(--ws-lime); }
 .wk-ic.is-ghost { color: var(--ink-3); background: none; border: 1px dashed var(--rule-2); }
 .wk-tag { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; font: 500 12px / 1 var(--font); letter-spacing: 0; white-space: nowrap; color: var(--ink-2); background: var(--paper-2); border-radius: var(--radius); }
 .wk-tag.is-blue { color: var(--blue-ink); background: var(--mark); }

@@ -35,6 +35,14 @@
   --blue-ink: #0a4fd6;               /* the accent as small text on grey: 6.2:1 on paper */
   --mark: rgb(11 95 255 / 0.14);     /* the marker: a wash of the one accent */
   --blue-wash: rgb(11 95 255 / 0.07);
+  /* the demo's workspace (BRAND.md v9) */
+  --ws-bar: #373f4a; --ws-bar-rule: #1f252f; --ws-bar-ink: #f6f7f9; --ws-bar-ink-2: #abb3bf;
+  --ws-block: #2867cc; --ws-page: #f4f6f8; --ws-panel: #e5e8eb; --ws-ink: #1c2127; --ws-ink-2: #404854;
+  --ws-ink-3: #5f6b7c; --ws-ink-4: #738091; --ws-rule: #d3d8de; --ws-rule-2: #c5cbd3; --ws-blue: #2d72d2;
+  --ws-blue-ink: #215db0; --ws-blue-wash: rgb(45 114 210 / 0.1); --ws-blue-mark: rgb(45 114 210 / 0.16);
+  --ws-navy: #214daa; --ws-indigo: #2a4c94; --ws-cerulean: #1670b7; --ws-teal: #00a396; --ws-gold: #f7ca5a;
+  --ws-orange: #c87619; --ws-violet: #85408b; --ws-rose: #db2c6f; --ws-red: #c93313; --ws-green: #247547;
+  --ws-lime: #a2bd4b;
   /* no red and no green anywhere (docs/history/SPEC.md 9.2, 2026-12-02): a landed call's ✓ is blue, a
      missed call's ✗ is ink, and a problem is shown by texture and words */
 
