@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Checks a Hubricon Record export offline, with nothing but Node.
+ * Checks a Hubricon proof export offline, with nothing but Node.
  *
  *   node verify-record.mjs <export.zip | record-seal.json> [--seal 3f9a1c0b2e7d]... [--head <64 hex>]... [--list] [--json]
  *
@@ -214,7 +214,7 @@ export function verifyBundle(b, witnesses = []) {
     }
     prev = e.head;
   });
-  if (entries.length && b.head !== prev) bad(null, "head", "the Record's head is not its last entry's head");
+  if (entries.length && b.head !== prev) bad(null, "head", "the proof's head is not its last entry's head");
 
   const evidence = isObject(b.evidence) ? b.evidence : {};
   entries.forEach((e, idx) => {
@@ -286,7 +286,7 @@ export function verifyBundle(b, witnesses = []) {
     const found = w.length === 64
       ? heads.has(w) || globalHeads.has(w) || (isObject(g) && w === g.head)
       : w.length >= 8 && entries.some((e) => (e.leaf || "").startsWith(w) && e.document?.entry === "called");
-    if (!found) bad(null, "witness", `nothing in this Record carries ${w}`);
+    if (!found) bad(null, "witness", `nothing in this proof carries ${w}`);
   }
 
   const seqs = problems.filter((p) => p.seq !== null && p.seq !== undefined).map((p) => p.seq);
@@ -423,10 +423,10 @@ function main(argv) {
     return r.status === "ok" || r.status === "empty" ? 0 : r.status === "unreadable" ? 2 : 1;
   }
   if (r.status === "unreadable") {
-    console.error(`${files[0]} is not a Hubricon Record seal file (${FORMAT}).`);
+    console.error(`${files[0]} is not a Hubricon proof seal file (${FORMAT}).`);
     return 2;
   }
-  console.log(`Hubricon Record — client ${b.client_id}`);
+  console.log(`Hubricon proof, client ${b.client_id}`);
   if (r.status === "empty") {
     console.log(`Nothing sealed yet${b.reason ? `: ${b.reason}` : "."}`);
     return 0;
