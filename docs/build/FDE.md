@@ -299,6 +299,27 @@ to no charge: `lib/owner_month.js` still counts only graded calls, and the produ
 was first shown, which the rule needs. A list that watches for an account leaving is credited nothing by it. What
 it read on the invented companies is in `docs/build/PROVING.md`, "The rule that counts a month".
 
+## Hubris builds on Hagen's key, inside $50 a business a month (2026-12-19)
+
+Hagen, 2026-12-19, on a voice call: Hubris's builder runs on his own hosted API key (open-sourced later, at a few
+hundred clients), with "the limit to $50" a business a month, cost he can see, and built work that looks like the rest
+of the software. Off until `HUBRIS_BUILDER=on` and `ANTHROPIC_API_KEY` are both set in Vercel (`docs/build/HAGEN.md`).
+
+| Piece | What it does | Where |
+|---|---|---|
+| When it runs | Only for a gap said in Yours that the word rules make no list from. The word rules go first and cost nothing | `lib/owner_route.js` (gap say), `lib/ai_build.js` buildForGap |
+| What it builds | One list from the connector's own parts (`lib/mcp/server.js` LIST_SCHEMA): a measure, a query or a reading. It writes no code, page or style: readOwn checks the list, ownResult works it out, and the app's own panels draw it, so a built list looks like every other. A list readOwn refuses gets one more try with readOwn's words, then the gap stays Heard | `lib/ai_build.js` buildGap, `lib/own_propose.js` proposeForGaps (`g.spec`) |
+| What the model is sent | The fixed parts (the same bytes every time, cached by the API), then the owner's sentence, the files' last day, which files are in and up to 40 item names. No account name and no amount | `lib/ai_build.js` buildPrompt |
+| Where a build is kept | On the gap, `setup.gaps[].spec`, beside its words: checked again on every view and on Keep, never built twice. The request never carries it | `lib/owner_route.js` |
+| The count | Every reply's tokens, as the API reports them, written to `usage_events` against the business (component `builder`), the same rows the engine's meter writes | `lib/ai_budget.js` recordUsage |
+| The limit | $50 a business per calendar month in Chicago, counting every Anthropic event of that business (the builder's and the engine's). A build starts only if its worst case (every turn at the token cap, input counted at a token for each 3 characters) still fits, so the month is never passed. A spend that cannot be read builds nothing. At the limit the owner reads "I can't build more for you this month; say it again after the 1st." | `data/ai.json`, `lib/ai_budget.js` |
+| What Hagen sees | The Forest, Money: "AI THIS MONTH", each client's spend of $50, builds made, and "near the limit" from $40. Each build is also in the log (`gap_said`, `detail.ai`: state, cost, the month so far) | `lib/forest_rooms.js` moneyView, `lib/forest_page.js` moneyRoom |
+| The cost | Model `claude-opus-5-5` at low effort, 4,000 tokens out at most, two tries at most. One build at its worst is about $0.25; a usual one, with the fixed part cached, a few cents [inference: from the prompt's size and the list prices in `data/ai.json`; no build has run on a real key]. A business can hold 24 gaps, so the builder alone cannot near $50 | `data/ai.json` |
+
+Two builds started in the same instant for one business could each see room the other then uses: the overrun is at
+most one build's worst case. The engine's own Anthropic calls (narrate, triage) count toward the month but are not
+stopped by it.
+
 ## For Hagen to decide
 
 - Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,
