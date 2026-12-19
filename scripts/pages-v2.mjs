@@ -10,8 +10,8 @@
 // business already keeps; the owner names what is missing and it is built on their own files (lib/own_propose.js,
 // lib/mcp/, lib/owner_mcp.js); it writes to no one in their name and changes nothing on its own (lib/agent.js
 // OWN_MOVES: Hagen, 2026-12-19, "Only what owners name or keep"). What counts toward a month is a sale or saving that
-// something it built brought in, as far as the owner's files can show it (lib/own_proof.js reads a cost that came down
-// and a price moved), in every month it keeps paying off (Hagen's two cards, 2026-12-19). The engineer is AI and the copy says so: nothing here implies a person moves into anyone's
+// something it built brought in, as far as the owner's files can show it (lib/results.js: less spent with a supplier and more
+// taken in on what a customer already buys), in every month it keeps paying off (Hagen's two cards, 2026-12-19). The engineer is AI and the copy says so: nothing here implies a person moves into anyone's
 // office. No number is typed into a page: scripts/build-pages.mjs bakes these blocks between <!-- build:NAME -->
 // markers, and the figures are data/offer.json's and the code's.
 import { readFileSync } from "node:fs";
@@ -228,20 +228,21 @@ export const HOW_STEPS = [
   ["It builds what's missing.", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
   ["You ask for more, in your own words.", "Connect the AI app you already use, or tell our team. Hubris builds it into your business. Keep it, or take it out."],
 ];
-/** What counts toward a month's amount, as the terms say it (terms.html, "What counts toward a month"): what the
- *  month's count reads (lib/own_proof.js), a supplier's cost that came down and a price moved, in full. Hagen,
- *  2026-12-19: any sale or saving something it built brought in counts; the others are said as not counted yet until
- *  the owner's files can separate them from what would have come anyway. */
+/** What counts toward a month's amount, as the terms say it (terms.html, "What counts toward a month"). Everything
+ *  built names the result it brings (lib/results.js); only two of them count today, less spent with a supplier and
+ *  more taken in on what a customer already buys. Hagen, 2026-12-19: counted by result, in full, and never framed as a
+ *  raised price. The others are shown on Built and counted once the owner's files can prove them. */
 export const COUNTS = {
-  sales: ["A higher price a customer paid, where a list showed the account behind your others."],
-  savings: ["A supplier's cost that comes back down, after a list showed you the rise."],
-  later: "Other results, such as an account that orders again, don't count yet: your files don't separate them from what would have come anyway.",
+  lead: "Everything Hubris builds names what it brings on your numbers. It counts toward a month once your own files show it beyond what would have come anyway. Today that's less spent with a supplier, and more taken in on what a customer already buys.",
+  sales: ["More taken in on what a customer already buys, beyond what your other customers paid more over the same days."],
+  savings: ["Less spent with a supplier, back down to where a cost was before it rose."],
+  later: "Other results, such as a customer buying again, are shown on Built and counted once your files can prove them.",
 };
 export function countedRules(offer = json("data/offer.json")) {
   return [
     ["Written down when it is shown.", "The day a list first shows you an account or an item, that row is written down and sealed, with the day."],
     ["Checked on your own numbers.", "What follows is read on your own invoices and bills. What happened is what counts."],
-    ["Only what it caused.", "A price counts only above what your other accounts' prices rose. A cost counts only back down to where it was before the rise."],
+    ["Only what it caused.", "More taken in counts only beyond what your other customers paid more over the same days. Less spent counts only back down to where a cost was before it rose."],
     ["Every month it keeps paying off.", "A result counts in each month it still shows on your numbers, not only the month it began."],
     ["Counted once.", "One line on your invoices or bills counts toward one thing built, the oldest."],
   ];
@@ -276,10 +277,10 @@ export function howBlocks() {
     "how-counted": `
     <p class="eyebrow mono">Behind the promise</p>
     <h2 id="counted-h">${esc(HOW.countedHead.replace("$1,000", usd(offer.proven_to_charge_usd)))}</h2>
-    <p class="lede">${esc(promise(offer))} Here is exactly what "brought you" means: a sale or saving that something your engineer built brought in, as far as your own numbers can show it today.</p>
+    <p class="lede">${esc(promise(offer))} ${esc(COUNTS.lead)}</p>
     <div class="counts">
-      <div class="counts-col"><h3>A sale counts when it is</h3>${list(COUNTS.sales)}</div>
-      <div class="counts-col"><h3>A saving counts when it is</h3>${list(COUNTS.savings)}</div>
+      <div class="counts-col"><h3>More taken in</h3>${list(COUNTS.sales)}</div>
+      <div class="counts-col"><h3>Less spent</h3>${list(COUNTS.savings)}</div>
       <p class="counts-later">${esc(COUNTS.later)}</p>
     </div>
     <ol class="rules">${countedRules(offer).map(([t, w]) => `
