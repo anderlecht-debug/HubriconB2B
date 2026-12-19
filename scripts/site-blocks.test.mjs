@@ -80,5 +80,5 @@ test("the logo is one path in one colour, and the files are the same drawing", (
   assert.equal(file.readUInt16LE(4), 3, "16, 32 and 48");
   assert.equal(ico([{ size: 16, data: Buffer.from([1, 2, 3]) }]).length, 6 + 16 + 3);
   // the mark replaced the old one everywhere a page draws it
-  for (const f of ["lib/owner_page.js", "lib/consent_page.js", "lib/order_page.js", "scripts/visuals.mjs"]) assert.doesNotMatch(read(f), /M13 12h5a2 2 0 0 1 2 2v15\.5h24|mark-dot/, f);
+  for (const f of ["lib/owner_page.js", "lib/consent_page.js", "scripts/visuals.mjs"]) assert.doesNotMatch(read(f), /M13 12h5a2 2 0 0 1 2 2v15\.5h24|mark-dot/, f);
 });

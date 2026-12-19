@@ -37,7 +37,7 @@ Each got the tab title and the new mark. Their wording still belongs to the prod
 |---|---|---|
 | `/app` | The client's app (sign in) | KEEP |
 | `/welcome`, `/intake` | After signing: welcome, and sending files | KEEP. They name the founder and the data sources a client can send; next pass |
-| `/order` | A client's own ordering link for their buyers | KEEP. Its tab keeps "Order": it is the client's page, not ours |
+| `/order` | A client's own ordering link for their buyers | DELETED 2026-12-19, with the code behind it (`lib/order_*.js`, `api/order.js`) |
 | `/pay`, `/say/:token`, `/r/:token`, `/t/:token`, `/mcp` | Checkout, consent, a statement reading, a cold teardown, the connector | KEEP. Tokened, each held by its own tests |
 | `/demo` | The deck shared on a call (`/demo?meet=<id>`) | KEEP. It is why the booking funnel lives at `/book`, not `/demo` |
 | `/forest` | The team's console | KEEP. Internal: its tab titles tell its windows apart |
