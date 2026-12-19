@@ -72,6 +72,18 @@ links and actions, what it means or the file it needs), and one kind's own page 
 names it marked), its actions and its links. The screen says "Your business, mapped": things, links and actions, in
 plain words.
 
+## One thing's page, search and where it comes from
+
+- **One thing's page** (`objectScreen`): a customer, an order, a supplier, a job, each on its own page, as the object
+  view in the guide. Its properties, its action buttons (a guardrail that refuses greys the button and says why), and
+  a table for every linked kind, newest first.
+- **Search** (`lib/ontology_search.js`): one box across everything on the map. Words that name a kind narrow to it; an
+  item found also brings the suppliers it is bought from and the customers who pay for it, each saying why it came up.
+- **Where it comes from** (`ont.source`): every thing reads back the lines of the owner's own file it rests on (line
+  number, date, who, what, quantity, price, amount), and a thing the owner entered says so with its day. On a thing's
+  page this is the "Where this comes from" card, newest line first, so any number on the page can be checked against
+  the owner's own file. A column that reads the same on every line is left out.
+
 ## Next action
 
 | Step | What |
