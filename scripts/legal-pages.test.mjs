@@ -14,10 +14,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { HOLD_BACK, MEASURE_AFTER_DAYS, PRICE_DAYS, STOP_WINDOW_HOURS } from "../lib/agent.js";
+import { PRICE_DAYS } from "../lib/agent.js";
 import { GRADING } from "../lib/calls.js";
 import { MONTHLY_FEE_USD, MONTH_DAYS, MONTH_DECIDED_DAY } from "../lib/checkout.js";
-import { DEFAULT_RULES } from "../lib/house_rules.js";
 import { COUNTS, promise } from "./pages-v2.mjs";
 import { build, figures } from "./build-pages.mjs";
 import { ABSENCE, CLAIM } from "./lib/says-what-it-is.mjs";
@@ -59,8 +58,9 @@ test("each page is on the shared shell: the one title, the shell's markers, a he
     for (const [, body] of page.matchAll(/<!--([\s\S]*?)-->/g)) assert.match(body.trim(), /^\/?build:[a-z-]+$/, `${name} has a comment a visitor can read: ${body.trim().slice(0, 60)}`);
     assert.doesNotMatch(page, /FOR LAWYER REVIEW|DRAFT|[Aa]ttorney|[Ll]egal advice/, `${name}: review notes are never served`);
   }
-  // each policy carries the day it last changed: the privacy policy on 2026-12-18, when signing in with a work account was added
-  for (const [name, day] of [["terms.html", "December 15, 2026"], ["privacy.html", "December 18, 2026"]]) {
+  // each policy carries the day it last changed: the privacy policy on 2026-12-18, when signing in with a work account was
+  // added; the terms on 2026-12-19, when Hubris stopped making moves of its own and a result came to count in every month
+  for (const [name, day] of [["terms.html", "December 19, 2026"], ["privacy.html", "December 18, 2026"]]) {
     assert.ok(PAGE[name].includes(`<p class="text-updated">Last updated ${day}</p>`), `${name}: its date`);
   }
 });
@@ -79,11 +79,11 @@ test("the money terms on the terms agree with data/offer.json and the code, and 
   for (const clause of [
     `Your card is charged ${fee} the day you sign. It pays for your first month and starts the plan. It is kept: it is not refunded, except where the law requires it.`,
     `Each month runs ${offer.month_days} days. The first starts the day you sign.`,
-    `the day the moves made in a month have brought you ${proven} in sales or savings on your own numbers, your saved card is charged ${fee} for that month, once.`,
-    `A month not proven once its moves are checked, and by day ${offer.month_decided_day} after it began at the latest, is not charged, ever.`,
+    `the day what Hubris built for you has brought you ${proven} in sales or savings in that month, on your own numbers, your saved card is charged ${fee} for that month, once.`,
+    `A month not proven by day ${offer.month_decided_day} after it began is not charged, ever.`,
     "You cancel online, at any time. Cancelling stops every charge after it and refunds nothing.",
     `A charged month is ${fee}, flat.`,
-    "The fee is never a percentage of your revenue, of what a move brings in or saves, or of your customers' orders.",
+    "The fee is never a percentage of your revenue, of what anything built brings in or saves, or of your customers' orders.",
     "If a charge fails, it is tried again over the following days, and you are emailed. If it still fails, the plan ends and nothing more is charged.",
     "When you cancel, nothing more is ever charged, a month in progress or one not yet decided included, and your saved card is removed.",
   ]) {
@@ -115,7 +115,7 @@ test("the promise appears word for word, as every other page says it", () => {
 
 test("the anchors other pages link to exist, and every link between these pages lands", () => {
   const ids = Object.fromEntries(FILES.map((f) => [f.replace(".html", ""), idsOf(PAGE[f])]));
-  for (const id of ["card-plan", "card-counts", "how-a-dollar-counts", "card-held-back", "card-cancel", "card-data", "confidentiality"]) {
+  for (const id of ["card-plan", "card-counts", "how-a-dollar-counts", "card-cancel", "card-data", "confidentiality"]) {
     assert.ok(ids.terms.has(id), `terms.html#${id}`);
   }
   for (const id of ["llm", "book", "processors"]) assert.ok(ids.privacy.has(id), `privacy.html#${id}`);
@@ -132,44 +132,30 @@ test("what counts toward a month: the kinds /how-it-works names, each counted as
   const t = visible(terms);
   assert.match(terms, /<h2 id="card-counts">What counts toward a month's <span data-fill="proven">[^<]+<\/span><\/h2>/);
   assert.ok(t.includes("Every dollar that counts is one or the other. None of it is profit after your costs: a sale counts as the sale."));
-  // every kind the marketing page lists (scripts/pages-v2.mjs COUNTS) is a kind the terms count
+  // every kind the marketing page lists (scripts/pages-v2.mjs COUNTS) is a kind the terms count, and only the two the
+  // month's count reads (lib/own_proof.js: a supplier's cost that came down, a price moved, at half)
   const SAID = {
-    "Orders won back, above what would have come anyway.": "An account won back, or an item bought again.",
-    "An item a customer starts buying again.": "An account won back, or an item bought again.",
-    "A product sold to an account that did not buy it before.": "A product sold to an account that did not buy it before.",
-    "A higher price a customer actually paid.": "A higher price a customer actually paid.",
-    "A supplier's price rise caught.": "A supplier's price rise caught, or a rebate claimed.",
-    "A rebate claimed.": "A supplier's price rise caught, or a rebate claimed.",
-    "A tool you cancelled.": "A tool you cancelled.",
-    "A delivery that costs less to make.": "A delivery that costs less.",
-    "Cash a slow payer kept waiting, paid sooner. Its cost is counted at 5% a year.": "A slow payer paying sooner.",
+    "A higher price a customer paid, where a list showed the account behind your others. Half of it counts.": "A higher price a customer actually paid.",
+    "A supplier's cost that comes back down, after a list showed you the rise.": "A lower cost on your supplier bills.",
   };
   for (const kind of [...COUNTS.sales, ...COUNTS.savings]) {
     assert.ok(SAID[kind], `/how-it-works counts "${kind}", and this test does not know the terms' words for it`);
     assert.ok(t.includes(SAID[kind]), `the terms no longer count "${SAID[kind]}"`);
   }
-  assert.ok(t.includes("5% a year, for one month"), "the cost of waiting, at the rate /how-it-works says");
-  // the windows and the held-back draw, from the constants the code counts by (lib/agent.js)
-  const weeks = PRICE_DAYS / 7, k = Math.round(1 / HOLD_BACK.share);
-  const WORDS = ["no", "one", "two", "three", "four", "five", "six"];
-  assert.ok(t.includes(`What the account orders in the ${MEASURE_AFTER_DAYS} days after the move, less what an account in its state orders in ${MEASURE_AFTER_DAYS} days with no note from us.`));
-  assert.ok(t.includes(`It is checked over the ${MEASURE_AFTER_DAYS} days after it goes out (a price, over the ${weeks} weeks after it).`));
-  assert.ok(t.includes(`over the ${weeks} weeks after it goes out, the new price less the price paid before, times the units bought, less the units that went away against the ${weeks} weeks before, at the old price.`));
-  assert.ok(t.includes(`about one in ${WORDS[k]} of the accounts Hubris would write to is held back: no note of any kind goes to it for ${HOLD_BACK.days} days, so you only pay for what beats them.`));
-  assert.ok(t.includes(`Once at least ${WORDS[HOLD_BACK.minHeld]} accounts of a kind have been held back and measured, a win of that kind counts only above what they ordered with no note, taken at the cautious end.`));
-  assert.deepEqual(HOLD_BACK.kinds, ["slipping", "lapsed", "item_stopped", "slow_payer"]);
-  assert.ok(t.includes("This applies to an account that is late, one that has gone quiet, one that stopped buying an item it bought again and again, and one that is slow to pay."));
-  assert.ok(t.includes("The draw and every account held back are written on your Record"));
-  assert.ok(t.includes("say so and we turn holding back off as one of your house rules."));
-  // counted together, at the cautious end, once
-  assert.ok(t.includes("The notes of one kind sent in a month (reminders, win-backs, notes about an item, offers) are counted together, never one by one"));
-  assert.ok(t.includes("The total is never less than nothing, and it is counted only once all of them are measured."));
-  assert.ok(t.includes("Each rate and share above is taken at the top of its 90% range, so one read from only a few cases is taken high, and less is credited, never more."));
+  assert.ok(t.includes("Half of that is counted"), "a moved price at half, as lib/own_proof.js PRICE_COUNTS");
+  // what the count does not read is said, in the terms and on /how-it-works
+  assert.ok(t.includes("Every other result: an account that orders again after you call it, a product an account buys for the first time, cash paid to you sooner, a tool you cancel."));
+  assert.match(COUNTS.later, /don't count yet/);
+  // what is built is what the owner names or keeps, and Hubris acts on none of it (Hagen, 2026-12-19, on a card:
+  // "Only what owners name or keep"; lib/agent.js OWN_MOVES)
+  assert.ok(t.includes("What Hubris builds is what you name, in your own words, and what it finds in your files and you choose to keep. It writes to no one in your name and changes nothing on its own"));
+  // a result counts in every month it keeps paying off (Hagen, 2026-12-19, on a card in the proving thread)
+  assert.ok(t.includes("A result counts in each month it still shows on your own numbers, not only the month it began"));
   assert.ok(t.includes("With no history to read it from, nothing is credited."));
-  assert.ok(t.includes("One line on your invoices counts toward one move only, the oldest, whatever kinds of move both are."));
-  assert.ok(t.includes("A note to an account that is only late on its usual order is written down with no dollar range, because most late orders come anyway. It counts at most that account's usual 30 days."));
-  assert.ok(t.includes("A move that lost money or could not be measured adds nothing. Writing a move down charges nothing."));
-  assert.ok(t.includes(`a month is decided once its moves are checked, and by day ${offer.month_decided_day} after it began at the latest`));
+  assert.ok(t.includes("One line on your invoices or bills counts toward one thing built only, the oldest."));
+  assert.ok(t.includes("A result that cannot be measured on your files adds nothing. Keeping a list is not charged for: only what it measurably brings counts. A month is read once your files reach a week past its last day."));
+  // no move, note, reminder or held-back account is counted any more
+  assert.doesNotMatch(t.slice(t.indexOf("What counts toward a month"), t.indexOf("How your Record counts a dollar")), /moves?|note from us|held back|reminder/i);
 });
 
 test("how a dollar counts: the terms and the attribution block agree, and both hold what the code enforces", () => {
@@ -219,13 +205,11 @@ test("how a dollar counts: the terms and the attribution block agree, and both h
 test("what Hubricon does and never does, as the offer page says the terms say it", () => {
   const t = visible(terms);
   assert.ok(t.includes("Hubricon has no sign-in to your bank, your invoicing software or any other account of yours, and changes nothing in them."));
-  assert.equal(STOP_WINDOW_HOURS, 24);
-  assert.ok(t.includes(`a planned move shows in your app for ${STOP_WINDOW_HOURS} hours before it goes out, with a "Stop this" button. A move outside them waits for your yes. Silence never widens your rules.`));
-  assert.equal(DEFAULT_RULES.max_messages_per_buyer_per_week, 1);
-  assert.ok(t.includes("at most one message to any one customer a week unless you set fewer, and never to your top accounts without a heads-up to you first"));
-  assert.ok(t.includes("Every such email carries your business's postal address and an unsubscribe link, and a customer who unsubscribes gets no more of them."));
-  assert.ok(t.includes("Hubricon's software sends no text messages."));
-  assert.ok(t.includes("We never contact your customers for ourselves, sell their details or use them for another client."));
+  // it writes to no one in the owner's name (lib/agent.js OWN_MOVES)
+  assert.ok(t.includes("Hubris sends no message, changes no price and contacts no customer or supplier on its own."));
+  assert.ok(t.includes("Hubricon's software sends nothing to your customers or your suppliers."));
+  assert.ok(t.includes("We never contact your customers, for you or for ourselves, sell their details or use them for another client."));
+  assert.doesNotMatch(t, /house rules?|Stop this|planned move|unsubscribe link/i);
   // the engineer is AI, and the terms say so
   assert.ok(t.includes("Hubris is our software. It is an AI engineer"));
   assert.ok(t.includes("We promise the method") && t.includes("We do not promise a result."));

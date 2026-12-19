@@ -3,7 +3,7 @@
 //
 //   head-shell   the tab title, the icons and the fonts: the same on every page
 //   nav          the announcement bar (blue), then the header (near-black): logo, tabs, Sign in, Book a demo
-//   foot         the footer (near-black easing to charcoal): logo, tagline, the live links
+//   foot         the footer (white, across the page): the year, sign in, the tagline, the live links
 //
 // The overhaul of 2026-12-15 (the founder's "Hubricon.com: full public-site overhaul", CLAUDE.md): one offer, the AI
 // forward-deployed engineer; the tab says "Hubricon.com" and nothing else; no dash, no other company's name and no
@@ -31,18 +31,19 @@ export const CALL = { label: "Book a demo", href: "/book" };
 /** Where a client signs in: the owner app's magic link. */
 export const SIGN_IN = "/app";
 /** The tabs: only pages that sell or support the one offer. */
-export const TABS = [["What it fixes", "/#problems"], ["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"]];
-/** The problems we fix, each its own page: the menu's and the footer's first column. */
-export const FIXES = [["Account retention", "/accounts"], ["Margin protection", "/margin"], ["Inventory planning", "/stock"], ["Custom reporting", "/lists"]];
+export const TABS = [["How it starts", "/#steps"], ["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"]];
+/** The offer in three steps: the menu's and the footer's first column. There is no menu of problems we fix: the
+ *  engineer builds what each business says it is missing (docs/foundation/COMPANY.md). */
+export const FIXES = [["You name the gaps", "/#steps"], ["It ties in", "/hubris"], ["It builds", "/how-it-works"]];
 /** The footer's links, each a page that exists (scripts/site-rules.test.mjs follows every one). */
 export const FOOT = [
-  ["What it fixes", FIXES],
+  ["How it starts", FIXES],
   ["Hubricon", [["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"], [CALL.label, CALL.href]]],
   ["The $1,000", [["How the $1,000 is counted", "/how-it-works#counted"], ["Verify results", "/verify"], ["Your data", "/your-data"]]],
   ["Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Sign in", SIGN_IN]]],
 ];
 /** The footer's line: the offer in seven words. */
-export const TAGLINE = "Software built around your business, not the other way around.";
+export const TAGLINE = "An AI engineer inside your business, building what it needs.";
 
 /** The announcement bar's hook: the risk reversal, in the terms' own words (data/offer.json), and the way in. */
 export function barLine(offer = json("data/offer.json")) {
@@ -108,7 +109,7 @@ ${SWITCH}
   </div>
   <div class="nav-sheet" id="nav-sheet">
     <div class="sheet-in">
-      <div class="sheet-group"><p class="sheet-k">What it fixes</p>${FIXES.map(([t, h], i) => `<a class="sheet-big" href="${h}"><span class="sheet-n">/0${i + 1}</span>${esc(t)}</a>`).join("")}</div>
+      <div class="sheet-group"><p class="sheet-k">How it starts</p>${FIXES.map(([t, h], i) => `<a class="sheet-big" href="${h}"><span class="sheet-n">/0${i + 1}</span>${esc(t)}</a>`).join("")}</div>
       <div class="sheet-group"><p class="sheet-k">Hubricon</p>${TABS.slice(1).map(([t, h]) => `<a class="sheet-mid" href="${h}">${esc(t)}</a>`).join("")}</div>
       <div class="sheet-group"><a class="btn btn-lg" href="${CALL.href}" data-cta="sheet">${CALL.label} ${ARROW}</a><a class="sheet-mid" href="${SIGN_IN}">Sign in</a></div>
     </div>
@@ -117,20 +118,22 @@ ${SWITCH}
 `;
 }
 
-/** The footer: near-black easing to charcoal, the logo, the tagline, the live links, the year. */
+/** The footer: white, set across the page. On the left the year, what the screens are, a way to sign in and the line
+ *  that sells the offer, each on its own row between hairlines; the live links in four columns beside it. */
 export function foot() {
   const col = ([k, links]) => `<div class="foot-col"><p class="foot-k">${esc(k)}</p>${links.map(([t, h]) => `<a href="${h}">${esc(t)}</a>`).join("")}</div>`;
   return `
 <footer class="site-foot night">
   <div class="foot-wrap">
     <div class="foot-brand">
-      ${logo("foot-mark")}
-      <p class="foot-motto">${esc(TAGLINE)}</p>
+      <p class="foot-legal">© 2026 Hubricon.<br>The screens on this site are illustrations of the product.</p>
+      <a class="foot-row" href="${SIGN_IN}">Sign in <span aria-hidden="true">↗</span></a>
+      <p class="foot-row foot-motto">${esc(TAGLINE)}</p>
+      <a class="foot-pill" href="${CALL.href}">${esc(CALL.label)}</a>
     </div>
     <div class="foot-cols">
       ${FOOT.map(col).join("\n      ")}
     </div>
-    <p class="foot-legal">© 2026 Hubricon. The screens on this site are illustrations of the product.</p>
   </div>
 </footer>
 `;

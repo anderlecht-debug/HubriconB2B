@@ -41,10 +41,12 @@ stay. `assets/enterprise.css` and `assets/enterprise.js` hold it; the home page 
 - **Type at a medium weight.** Headlines are Inter 500, large and tight (-0.035em to -0.045em), not 800. Labels are
   mono capitals. A section opens on a bracketed index (`[01]`) in blue, its name, and a hairline to the edge.
 - **Footage, not pictures in boxes.** The hero is full bleed over a moving reel, the words at the bottom left, with a
-  pause button and a line that says the footage is an illustration. Every reel is drawn by code on invented records
-  (`scripts/broll/reels.html`), filmed by `node scripts/broll/record.mjs` into `assets/broll/` (an MP4 and a poster
-  each, under 1.5 MB), says "Illustration" in its corner, and plays only while on screen and never against a request
-  for less motion.
+  pause button and a line that says the footage is generated. Every film of the product is the signed-in product
+  itself, filmed live on the proving ground's invented company (`node scripts/broll/film-app.cjs` against
+  `scripts/trial/serve.mjs`) into `assets/broll/` (an MP4 and a poster each, under 1.5 MB), labelled "The signed-in
+  product, filmed on an invented company", and plays only while on screen and never against a request for less
+  motion. No drawing stands in for the product (2026-12-19, the founder: "make sure the demo videos on the site show
+  the actual software").
 - **The home page:** the hero (one statement, the button and a link to the engine; the promise rides the bar above
   it); four featured tabs that turn on their own, each a reel and a link; a statement that fills in as it is read; an
   index of the problems we fix (`/0.1` to `/0.4`, each its own page, with its poster); a full-bleed image band; how it
