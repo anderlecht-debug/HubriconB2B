@@ -132,26 +132,27 @@ test("what counts toward a month: the kinds /how-it-works names, each counted as
   const t = visible(terms);
   assert.match(terms, /<h2 id="card-counts">What counts toward a month's <span data-fill="proven">[^<]+<\/span><\/h2>/);
   assert.ok(t.includes("Every dollar that counts is one or the other. None of it is profit after your costs: a sale counts as the sale."));
-  // every kind the marketing page lists (scripts/pages-v2.mjs COUNTS) is a kind the terms count
+  // every kind the marketing page lists (scripts/pages-v2.mjs COUNTS) is a kind the terms count, and only the two the
+  // month's count reads (lib/own_proof.js: a supplier's cost that came down, a price moved, at half)
   const SAID = {
-    "A sale that something it built brought in, above what would have come anyway.": "Any sale or saving that comes of it counts",
-    "A higher price a customer actually paid because of it.": "A higher price a customer actually paid.",
-    "A cost that drops because of something it built.": "A lower cost on your supplier bills.",
-    "A tool you cancelled because what it built does the job.": "A tool you cancelled.",
-    "Cash paid to you sooner. Its cost is counted at 5% a year.": "Cash paid to you sooner.",
+    "A higher price a customer paid, where a list showed the account behind your others. Half of it counts.": "A higher price a customer actually paid.",
+    "A supplier's cost that comes back down, after a list showed you the rise.": "A lower cost on your supplier bills.",
   };
   for (const kind of [...COUNTS.sales, ...COUNTS.savings]) {
     assert.ok(SAID[kind], `/how-it-works counts "${kind}", and this test does not know the terms' words for it`);
     assert.ok(t.includes(SAID[kind]), `the terms no longer count "${SAID[kind]}"`);
   }
-  assert.ok(t.includes("5% a year, for one month"), "the cost of waiting, at the rate /how-it-works says");
+  assert.ok(t.includes("Half of that is counted"), "a moved price at half, as lib/own_proof.js PRICE_COUNTS");
+  // what the count does not read is said, in the terms and on /how-it-works
+  assert.ok(t.includes("Every other result: an account that orders again after you call it, a product an account buys for the first time, cash paid to you sooner, a tool you cancel."));
+  assert.match(COUNTS.later, /don't count yet/);
   // what is built is what the owner names or keeps, and Hubris acts on none of it (Hagen, 2026-12-19, on a card:
   // "Only what owners name or keep"; lib/agent.js OWN_MOVES)
   assert.ok(t.includes("What Hubris builds is what you name, in your own words, and what it finds in your files and you choose to keep. It writes to no one in your name and changes nothing on its own"));
   // a result counts in every month it keeps paying off (Hagen, 2026-12-19, on a card in the proving thread)
   assert.ok(t.includes("A result counts in each month it still shows on your own numbers, not only the month it began"));
   assert.ok(t.includes("With no history to read it from, nothing is credited."));
-  assert.ok(t.includes("One line on your invoices counts toward one thing built only, the oldest."));
+  assert.ok(t.includes("One line on your invoices or bills counts toward one thing built only, the oldest."));
   assert.ok(t.includes("A result that cannot be measured on your files adds nothing. Keeping a list charges nothing."));
   // no move, note, reminder or held-back account is counted any more
   assert.doesNotMatch(t.slice(t.indexOf("What counts toward a month"), t.indexOf("How your Record counts a dollar")), /moves?|note from us|held back|reminder/i);

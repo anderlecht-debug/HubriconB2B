@@ -122,8 +122,8 @@ export const FEATURED = [
   { tab: "It finds more", k: "What you didn't name", title: "Then it finds the gaps you didn't name.", href: "/how-it-works", reel: "app-finds" },
   { tab: "It builds", k: "Built for you", title: "It builds what your business is missing.", href: "/how-it-works", reel: "app-build" },
   { tab: "On results", k: "The offer", title: "After it starts, you pay only for months that show results.", href: "/offer",
-    mark: { word: "Results", list: ["Sales", "Savings", "Cash sooner"], lead: "Your first payment starts it.",
-      onK: "Counted:", on: ["A sale it brought in", "A cost it cut", "Cash paid to you sooner"], endK: "A short month", end: "Is never charged." } },
+    mark: { word: "Results", list: ["Prices", "Costs", "Your numbers"], lead: "Your first payment starts it.",
+      onK: "Counted:", on: ["A price a customer now pays", "A supplier's cost that came down", "Each month it keeps paying off"], endK: "A short month", end: "Is never charged." } },
 ];
 /** What owners say is missing: invented examples of the kind of gap an owner names, said to be. */
 export const ASKED = [

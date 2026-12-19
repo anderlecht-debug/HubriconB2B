@@ -9,8 +9,9 @@
 // What a line here may claim is what is built (docs/foundation/RULES.md): Hubris reads the exports and spreadsheets a
 // business already keeps; the owner names what is missing and it is built on their own files (lib/own_propose.js,
 // lib/mcp/, lib/owner_mcp.js); it writes to no one in their name and changes nothing on its own (lib/agent.js
-// OWN_MOVES: Hagen, 2026-12-19, "Only what owners name or keep"). What counts toward a month is any sale or saving that
-// something it built brought in, in every month it keeps paying off (Hagen's two cards, 2026-12-19). The engineer is AI and the copy says so: nothing here implies a person moves into anyone's
+// OWN_MOVES: Hagen, 2026-12-19, "Only what owners name or keep"). What counts toward a month is a sale or saving that
+// something it built brought in, as far as the owner's files can show it (lib/own_proof.js reads a cost that came down
+// and a price moved), in every month it keeps paying off (Hagen's two cards, 2026-12-19). The engineer is AI and the copy says so: nothing here implies a person moves into anyone's
 // office. No number is typed into a page: scripts/build-pages.mjs bakes these blocks between <!-- build:NAME -->
 // markers, and the figures are data/offer.json's and the code's.
 import { readFileSync } from "node:fs";
@@ -227,19 +228,22 @@ export const HOW_STEPS = [
   ["It builds what's missing.", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
   ["You ask for more, in your own words.", "Connect the AI app you already use, or tell our team. Hubris builds it into your business. Keep it, or take it out."],
 ];
-/** What counts toward a month's amount, as the terms say it (terms.html, "What counts toward a month"): any sale or
- *  saving that something the engineer built brought in, on the owner's own numbers (Hagen, 2026-12-19). */
+/** What counts toward a month's amount, as the terms say it (terms.html, "What counts toward a month"): what the
+ *  month's count reads (lib/own_proof.js), a supplier's cost that came down and a price moved, at half. Hagen,
+ *  2026-12-19: any sale or saving something it built brought in counts; the others are said as not counted yet until
+ *  the owner's files can separate them from what would have come anyway. */
 export const COUNTS = {
-  sales: ["A sale that something it built brought in, above what would have come anyway.", "A higher price a customer actually paid because of it."],
-  savings: ["A cost that drops because of something it built.", "A tool you cancelled because what it built does the job.", "Cash paid to you sooner. Its cost is counted at 5% a year."],
+  sales: ["A higher price a customer paid, where a list showed the account behind your others. Half of it counts."],
+  savings: ["A supplier's cost that comes back down, after a list showed you the rise."],
+  later: "Other results, such as an account that orders again, don't count yet: your files don't separate them from what would have come anyway.",
 };
 export function countedRules(offer = json("data/offer.json")) {
   return [
-    ["Written down when you keep it.", "Each thing built for you goes on your Record the day you keep it, with the words it was built from."],
-    ["Checked on your own numbers.", "What follows is read on your own invoices, bills and statements. What happened is what counts."],
-    ["Only what it caused.", "A result counts above what your own past invoices show would have come anyway, at the cautious end."],
+    ["Written down when it is shown.", "The day a list first shows you an account or an item, that row goes on your Record, sealed, with the day."],
+    ["Checked on your own numbers.", "What follows is read on your own invoices and bills. What happened is what counts."],
+    ["Only what it caused.", "A price counts only above what your other accounts' prices rose. A cost counts only back down to where it was before the rise."],
     ["Every month it keeps paying off.", "A result counts in each month it still shows on your numbers, not only the month it began."],
-    ["Counted once.", "One invoice line counts toward one thing built, the oldest."],
+    ["Counted once.", "One line on your invoices or bills counts toward one thing built, the oldest."],
   ];
 }
 export function howFaq(offer = json("data/offer.json")) {
@@ -272,10 +276,11 @@ export function howBlocks() {
     "how-counted": `
     <p class="eyebrow mono">Behind the promise</p>
     <h2 id="counted-h">${esc(HOW.countedHead.replace("$1,000", usd(offer.proven_to_charge_usd)))}</h2>
-    <p class="lede">${esc(promise(offer))} Here is exactly what "brought you" means: any sale or saving that something your engineer built brought in, on your own numbers.</p>
+    <p class="lede">${esc(promise(offer))} Here is exactly what "brought you" means: a sale or saving that something your engineer built brought in, as far as your own numbers can show it today.</p>
     <div class="counts">
       <div class="counts-col"><h3>A sale counts when it is</h3>${list(COUNTS.sales)}</div>
       <div class="counts-col"><h3>A saving counts when it is</h3>${list(COUNTS.savings)}</div>
+      <p class="counts-later">${esc(COUNTS.later)}</p>
     </div>
     <ol class="rules">${countedRules(offer).map(([t, w]) => `
       <li><b>${esc(t)}</b><span>${w}</span></li>`).join("")}
