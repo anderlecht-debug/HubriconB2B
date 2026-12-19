@@ -1,6 +1,6 @@
 /**
- * Candidate rules for grading come-back notes, scored on the proving ground (docs/build/PROVING.md, "How a come-back
- * note is graded"). Nothing here changes the product: the shipped rule (lib/agent.js settleCohorts) grades each trial
+ * Candidate rules for grading come-back notes, scored on the proving ground (docs/build/PROVING.md, "Earlier
+ * rounds"). Nothing here changes the product: the shipped rule (lib/agent.js settleCohorts) grades each trial
  * as it runs, and each candidate is worked out afterwards from what every measured call kept (what the account
  * ordered, its usual 30 days, what its state orders with no note, on average and at the cautious end, and its noise).
  *

@@ -2,226 +2,210 @@
 
 Hagen, 2026-12-19: "We'll create all their data, like just fake data for a random company, that we create, and plug it
 into our software, and then test out, see if we can actually offer what we do. And we will do that until it actually
-works." (Hagen, by voice, 2026) And of the offer: it has to give an owner more than they could get from an AI coding tool by themselves.
+works." (Hagen, by voice, 2026)
 
-This file says what the test is, what each round found, and which promises of the offer the product keeps today.
-Nothing here is a customer's result. Every company is invented.
+The offer under test, as Hagen set it on 2026-12-19: Hubricon embeds in the owner's own business, hears the owner's
+gaps in the owner's words, and builds each one into their business from the platform's parts, alongside the software
+they run. Nothing is ready-made. $1,000 starts it, and each month after has to be proven. [sourced: docs/foundation/OFFER.md]
+
+This file says what the test is, what each round found, and which parts of the offer the product keeps today. Nothing
+here is a customer's result. Every company, owner and sentence is invented.
 
 ## What it is
 
-`scripts/trial/` signs an invented company on day 0 and runs the real product on it for six months. [measured] [count]
+`scripts/trial/` signs an invented company and runs the real product on it for six months. [measured] [count]
 
-- **The companies** (`companies.mjs`) are the businesses on the lead list: Ashgrove Industrial Supply, a wholesaler of
-  fasteners, abrasives, tooling, hose and safety supplies, about $2.3 million a year across about 100 accounts; and [measured] [count]
-  Corvale Coatings, a maker that blends coatings from resin, solvent and pigment, about $3.3 million a year across [measured]
-  about 55 accounts [measured: on the invented companies, seed 1]. [measured] [count]
+- **The companies** (`companies.mjs`): Ashgrove Industrial Supply, a wholesaler of fasteners, abrasives, tooling, hose
+  and safety supplies that runs on QuickBooks; and Corvale Coatings, a maker that blends coatings from resin, solvent
+  and pigment. No place is named.
 - **The world** (`world.mjs`) runs each company day by day whether Hubris is there or not. Accounts drift to a
-  competitor, leave, pause for a shutdown and come back, drop one item, pay late. Suppliers raise costs, owe volume
-  credits and sometimes forget them. Prices get left behind, some on purpose. Nothing in it is shaped to the rules in
-  `lib/rules.js`; Henderson (`scripts/fixtures/henderson/`) plants one answer for each rule, so it cannot test this.
-- **The product is the real one** (`trial.mjs`). The owner's exports go through `lib/importer.js` and `lib/bank.js`,
-  the agent runs on each file and after it (`lib/agent.js`), the owner answers what waits for a yes, and a month is
-  read off the calls as the charge reads it (`engine/src/hubricon_engine/golive.py` month_proof): charged when the
-  calls made in it prove $1,000 by its day 75. [sourced: lib/checkout.js] [count]
-- **The truth is known.** The world is run again on the same draws without each month's moves, so what those moves
-  brought is known to the cent, and the dollars the product credited are set beside it.
+  competitor, leave, pause for a shutdown and come back, drop one item, pay late. Suppliers raise costs. Prices get
+  left behind, some on purpose. Nothing in it is shaped to what the product looks for.
+- **The product is the real one.** The owner's exports go through `lib/importer.js`, the data model is
+  `lib/model.js`, a list is checked by `lib/own.js` `readOwn` and worked out by `ownResult`, and what the owner said
+  on the call is read by `lib/own_propose.js`.
+- **The truth is known.** The world keeps what no file shows: who is really leaving, which price was really left
+  behind, who really pays slowly. What a list shows is set beside it.
 
-Run it: `node scripts/trial/run.mjs` (42 trials, about 12 minutes on four cores), or with a word to pick scenarios. [measured] [count]
-`node scripts/trial/still.mjs ashgrove` photographs the signed-in product on a company. `scripts/trial/trial.test.mjs`
-keeps the world honest in `npm test`.
+Run round three with `node scripts/trial/gaps.mjs` (about 2 minutes). `scripts/trial/gaps.test.mjs` holds what this [measured]
+file says it found, so a change to the product that makes a line here untrue fails `npm test`.
 
-## What the results rest on
+## Round three, 2026-12-19: the owner says a gap, the product builds it
 
-How buyers answer is assumed, not known [inference: `world.mjs` PHYSICS]. In the base case a note brings back one
-drifting account in four, one lost account in twelve and one dropped item in five; a supplier pays four claims in
-five. One scenario doubles the buyers' answers and one sets every answer to zero. So read the results in two kinds:
+Two invented owners state 17 gaps between them: 7 in their three answers on the call, and 10 in the months after, [measured] [count]
+two in each of months two to six. The gaps cover the four problems `docs/foundation/PROBLEMS.md` names: account [measured] [count]
+retention, margin protection, inventory planning and custom reporting. Each gap is put to the product three ways,
+on seeds 101, 202 and 303, six months of weekly files each [measured: on the invented companies] [count].
 
-- **What does not depend on the assumptions:** what the product can read, what reaches a buyer, what it charges in a
-  world where nothing it does changes anything, and how many calls it puts in front of an owner.
-- **What does:** the dollars a note truly brings. They are there to show the size of the gap between what happened and
-  what the product can prove, never as a forecast.
+1. **Heard.** The owner's sentence goes to the product's own reader of an owner's words. Did it build the thing
+   meant, another thing, or nothing?
+2. **Built.** Can the gap be built from the parts at all: a measure with a line, a shared reading, or a query on the
+   data model? These lists were composed by hand and passed through the product's own check. Nothing of Hubricon's
+   composes parts from words today; the owner's own assistant can, through the connector.
+3. **Right.** Each week for six months, are the rows the list shows true in the world? [measured] [count]
 
-## Round one, 2026-12-19: the product as it was
+### What was heard
 
-Seven scenarios, two companies, three seeds each: 42 six-month trials [measured: on the invented companies] [count].
+| | Of the sentences | Basis |
+|---|---|---|
+| The word rules built the thing the owner meant | 3 | [measured] [count] |
+| They built another thing | 6 | [measured] [count] |
+| They built nothing | 8 | [measured] [count] |
 
-| Scenario | Months charged, of 30 | Credited, a company | Truly brought, a company | [measured] [count] | Basis |
+The sentences are invented, so this says how the rules behave on these 17 and nothing about how owners talk. [inference] [count]
+What it shows is the kind of miss. "Show me which fabricators have gone quiet on zinc primer" (the invented maker, 2026)
+became every account late on any order, because the item is written "Zinc-rich primer" on the invoices. "Which ones
+aren't buying them from me?" (the invented wholesaler, 2026) became a watch on who stopped buying the item, the opposite list.
+
+### Gap by gap
+
+"True" is the share of the rows Today shows that are true in the world. "Holds" is the share of what is true that
+the list has anywhere in it. Each figure is the average over three seeds [measured: on the invented companies] [count].
+
+Ashgrove Industrial Supply, the wholesaler:
+
+| When | The owner's gap | Built by | True | Holds | Basis |
+|---|---|---|---|---|---|
+| Call | Contract prices live in my head | No part. The product built a neighbour, prices behind cost | 80% | 24% | [measured] |
+| Call | A spreadsheet of who hasn't ordered lately | The product, from the owner's words | 94% | 77% | [measured] |
+| Call | Late invoices chased by phone on Fridays | By hand only: the word rules built nothing | 100% | 100% | [measured] |
+| Call | Tell me when a shop stops buying one item of mine | The product, from the owner's words | 87% | 83% | [measured] |
+| Month two | Which suppliers went up on me, and on what | No part | | | [measured] |
+| Month three | What is about to run out | The part exists and shows nothing: it needs a stock count | | | [measured] |
+| Month four | Which machine shops aren't buying inserts from me | No part | | | [measured] |
+| Month five | My twenty biggest accounts this quarter, up or down | By hand, and short: ten rows, no comparison | 100% | 100% | [measured] |
+| Month six | Which quotes turned into orders | No part | | | [measured] |
+
+Corvale Coatings, the maker:
+
+| When | The owner's gap | Built by | True | Holds | Basis |
+|---|---|---|---|---|---|
+| Call | Who has stopped buying | Not from this answer. A list made from another answer serves it | 73% | 66% | [measured] |
+| Call | Which customer is on which year's price sheet | By hand only. The list the product built showed nothing in 78 of 78 weeks | 100% | 49% | [measured] [count] |
+| Call | Which fabricators have gone quiet on zinc primer | By hand only, and short: every account, not only fabricators | 82% | 66% | [measured] |
+| Month two | Which products am I making less on since resin went up | No part | | | [measured] |
+| Month three | Who is paying late | By hand | 99% | 97% | [measured] |
+| Month four | Tell me when a top account orders half its usual | By hand, and wrong: 4 rows in 5 are accounts that are fine | 20% | 25% | [measured] [count] |
+| Month five | Warn me before a material runs short | No part | | | [measured] |
+| Month six | Which accounts did we open this year | By hand | 100% | 100% | [measured] |
+
+### Month by month
+
+What each month would hold for the owner, on the product as it stands:
+
+| | The first month | The five after | Basis |
+|---|---|---|---|
+| Gaps the two owners brought | 7 | 10 | [measured] [count] |
+| Built by the product from the owner's words | 2 | 0 | [measured] [count] |
+| Served by a list the product made from another answer | 1 | 0 | [measured] [count] |
+| Buildable from the parts, by hand only | 4 | 4 | [measured] [count] |
+| The part exists and waits on a file the owner has not sent | 0 | 1 | [measured] [count] |
+| No part serves it | 1 | 5 | [measured] [count] |
+
+### What it found
+
+1. **After the call, nothing hears a gap.** The product reads three answers Hagen types on the demo. The signed-in [measured] [count]
+   app has no place for an owner to say a fourth thing, so months two to six build nothing by themselves. 10 of the [measured] [count]
+   17 gaps came after the call. If a month is proven by what was built in it, those five months are empty today. [inference] [count]
+2. **The product built 2 of 17 gaps from the owner's own words.** Both were on the wholesaler's call. On the maker's [measured] [count]
+   call it built none of the three from the answer it was said in. [measured] [count]
+3. **Eight more can be built from the parts, and only by hand.** The parts and their check are there. What composes [measured] [count]
+   them from an owner's words is missing: no code of Hubricon's does it, and fewer than one firm in five uses an AI
+   of its own [sourced: docs/build/FDE.md, "Ready on day one"].
+4. **Six gaps have no part.** A supplier's rise as a list, who does not buy an item, a price agreed with one [measured] [count]
+   customer, a maker's cost from its materials, a material running short, and quotes. The engine already finds the
+   first two (`lib/defense.js` price_creep, the cross-sell find); a list cannot show either.
+5. **A report built from the parts is exact.** Late invoices, the biggest accounts and the accounts opened this year
+   matched the world's books line for line in every week [measured: on the invented companies].
+6. **A list that watches for an account leaving is either right and old, or early and wrong.** The list the product
+   builds for "who hasn't ordered lately" shows ten rows, the longest gone first: 94% true for the wholesaler, and 14% [measured]
+   of them news from the last 90 days. Of 57 accounts that began to leave in the six months, 11 reached the rows [measured] [count]
+   Today shows within four weeks. The list for "orders half its usual" showed 39 of the 57 in four weeks, and 4 rows [measured] [count]
+   in 5 on it were accounts that were fine. No part does both. [measured] [count]
+7. **A list can be empty and not say why.** The maker's "Prices behind cost" showed nothing in 78 of 78 weeks: the [measured] [count]
+   rule needs a supplier bill for the item sold, and a maker's bills are for materials. On the sales report an
+   accounting system gives, which has no due date and no paid date, the late invoices list and the paying late list
+   show no rows and no word about the file they need [measured: seed 101].
+8. **Three lists are proposed and then no more.** Once the owner keeps the three, the product proposes nothing [measured] [count]
+   further, whatever else was said on the call.
+
+### What held
+
+- Both companies' exports were read with nothing asked, as in rounds one and two.
+- Every list composed by hand was accepted by the product's own check, and none had to be written as code for one
+  company. That is the one rule of `docs/build/FDE.md` holding: 11 of 17 gaps fit the fixed parts. [measured] [count]
+- The two lists the product did build from the owner's words were right in about 9 rows of 10. [measured] [count]
+
+## What the test says to build, in order
+
+1. **A place in the signed-in app where the owner says a gap, any day.** Kept in their words, shown as heard, built
+   or waiting on us. Without it there is nothing to build in a month after the first.
+2. **A builder that composes the parts from the owner's words.** The check that refuses a wrong list exists. A
+   builder that uses an AI model needs a key and a budget, which is Hagen's yes (`docs/build/HAGEN.md`).
+3. **Parts for the gaps that had none,** cheapest first: a supplier's rise and an item never bought as readings a list
+   can be, then a list price, a bill of materials for a maker, and quotes. Each is built once, for every customer.
+4. **Lists that say what they need when they are empty,** and that put what is new first.
+5. **A record of what was built for the owner in each month.** How that is valued toward a month is Hagen's to set.
+
+## Earlier rounds, 2026-12-19: a month proven by sales or savings
+
+Rounds one and two tested the terms as `docs/foundation/OFFER.md` words them: "After that, you only pay in a month
+we've brought you $1,000 in sales or savings." (the offer, 2026) [sourced: docs/foundation/OFFER.md] The product ran
+its own moves for six months on the same two companies, three seeds and seven scenarios, 42 trials, and each month [measured] [count]
+was read off the calls as the charge reads it (`trial.mjs`, `node scripts/trial/run.mjs`, about 12 minutes). [measured]
+Hagen, 2026-12-19: "You defaulted back to the previous offer" (Hagen, in the project thread, 2026). They stay here
+because the terms file still reads this way, and because of what they fixed.
+
+| Scenario, after the fixes | Months charged, of thirty | Credited, a company | Truly brought, a company | Basis |
 |---|---|---|---|---|
 | As built | 0 | $362 | $4,431 | [measured] [count] |
 | The owner sends each note from their phone | 2 | $1,533 | $105,395 | [measured] [count] |
 | Notes emailed to buyers | 1 | $1,214 | $110,381 | [measured] [count] |
-| Notes emailed, the suppliers' tiers written into setup | 10 | $10,196 | $125,381 | [measured] [count] |
-| The same, buyers twice as responsive | 10 | $10,392 | $236,518 | [measured] [count] |
-| The same, a busy owner (acts on one thing in four, sends files monthly) | 4 | $2,672 | $67,619 | [measured] [count] |
-| Nothing works: every answer in the world set to zero | **5** | $2,306 | $0 | [measured] [count] |
+| Notes emailed, the suppliers' tiers written into setup | 2 | $4,941 | $123,690 | [measured] [count] |
+| The same, buyers twice as responsive | 2 | $4,985 | $234,814 | [measured] [count] |
+| The same, a busy owner | 1 | $1,673 | $68,587 | [measured] [count] |
+| Nothing works: every answer in the world set to zero | 0 | $137 | $0 | [measured] [count] |
 
-What it found:
+How buyers answer in that world is assumed, not known [inference: `world.mjs` PHYSICS], so the dollars show the size
+of the gap between what happened and what the product can prove, never a forecast.
 
-1. **No note reaches a buyer.** When a move goes out the agent writes the note to the outbox and the feed says
-   "Sent to" the account. Nothing reads those entries: `lib/outreach.js` `sendBuyerEmail` has no caller, and only
-   pushes to the owner are delivered. As built, the product changed nothing at any account in 6 trials. [measured] [count]
-2. **It charged for nothing.** With every answer in the world set to zero, 5 months of 30 were charged, all on [measured] [count]
-   rebates. A supplier's own on-time credit for a new quarter was read as the answer to a claim for an old one, and a
-   quarter credited late stayed listed as unclaimed and was called again each month.
-3. **It cannot prove a win-back.** With notes delivered, the come-back notes (a late account, a lost account, an item
-   gone quiet) brought about $106,000 a company in the base case and were credited $809: 5 calls landed of 1,931. [measured] [count]
-   The grade takes each call's orders less what accounts in its state order with no note at the cautious end, caps
-   each win at the call's promise, leaves each account that did not return as a loss, and then takes the low end of
-   the total's range (`lib/agent.js` cohortResult, settleCohorts). That keeps a note that did nothing from being
-   paid. On these companies it also keeps a note that worked from being paid.
-4. **What the setup screen cannot hold, the product cannot find.** Rebates need each supplier's tier, small drops and
-   cost to serve need each account's drive time, and an emailed note needs each buyer's address. Setup has a field for
-   none of them (`lib/owner_route.js` saves tools, order entry and the house rules). Every charged month in the table
-   came from rebates, which exist only where the tiers were written in by hand.
-5. **About 40 calls a month, most of them repeats.** A lost account is called again every 30 days for good: 670 calls [measured] [count]
-   about quiet accounts covered 277 accounts in 6 trials. An item gone quiet is called again the same way: 1,261 [measured] [count]
-   calls. On day 12 Ashgrove's Record held 83 calls and its page was 18 MB, because it draws a seal for each. [measured] [count]
-6. **It tells the owner to cancel the software they run on.** "Take over what QuickBooks does, then cancel it." (the product's own call, round one, 2026) was
-   called 96 times in 6 trials and never landed. `COMPANY.md` says we work alongside what they run and never ask [measured] [count]
-   anyone to rip anything out.
-7. **A maker's left-behind prices are invisible.** The rule compares an account's price with what the product costs
-   on the supplier bills. A maker's bills are for materials, so Corvale had none found; Ashgrove had 16 on day one. [measured] [count]
-8. **Today said an account was "-10.5 days late."** An account can be slipping because its orders shrank, with no [measured]
-   order late.
+- **Fixed: it charged for nothing.** In the world where nothing works, round one charged 5 months of 30, all on [measured] [count]
+  rebates read against the wrong quarter (`lib/defense.js` rebateLedger). Round two charged none. [measured] [count]
+- **Fixed: the feed said "Sent to" for a note nothing delivers.** It now says the note is the owner's to send.
+- **Fixed: Today said an account was "-10.5 days late."** [measured]
+- **Not fixed: the grade cannot prove a win-back inside a month.** Seven grading rules were scored on 36 trials [measured] [count]
+  (`node scripts/trial/grades.mjs`); only the shipped rule charged no false month, and it paid 2 months of 30. [measured] [count]
+  A company of about a hundred accounts sends each kind of note to a handful a month, and what one account orders
+  in a month swings by more than a note brings [inference].
 
-What held:
+## The offer, part by part
 
-- Both companies' exports were read with nothing asked, the invoice register and the accounting system's own
-  "Sales by Customer Detail" report alike, in under half a second, and no day of 42 trials broke. [measured] [count]
-- The accounting report has no paid date, so from it alone no slow payer is found; the register has one.
-- It sees what an owner cannot see from a desk: 985 of 1,261 calls about an item gone quiet were for an item the [measured]
-  account had truly dropped, and of the 670 calls about quiet accounts, 391 were for an account that was truly [measured] [count]
-  drifting or gone, 86 for one that was only shut for a few weeks and 193 for one that was fine. [measured] [count]
-- Of the 20 accounts that left during a trial, 10 were called before they were gone. [measured] [count]
-
-## Round two, 2026-12-19: after the first fixes
-
-Fixed: a supplier's credit pays one quarter and no credit pays two, a quarter's claim is called once, and its grade
-reads only the credit that paid that quarter (`lib/defense.js` rebateLedger); and Today's line for an account that
-is ordering less. After the round, the feed stopped saying "Sent to": a note is now "Yours to send to" the
-account, and the account's page offers the note for a dropped item too.
-
-| Scenario | Months charged, of 30 | Charged with under $1,000 truly brought | Credited, a company | Truly brought, a company | [measured] [count] | Basis |
-|---|---|---|---|---|---|
-| As built | 0 | 0 | $362 | $4,431 | [measured] [count] |
-| The owner sends each note from their phone | 2 | 0 | $1,533 | $105,395 | [measured] [count] |
-| Notes emailed to buyers | 1 | 0 | $1,214 | $110,381 | [measured] [count] |
-| Notes emailed, tiers in setup | 2 | 0 | $4,941 | $123,690 | [measured] [count] |
-| The same, buyers twice as responsive | 2 | 0 | $4,985 | $234,814 | [measured] [count] |
-| The same, a busy owner | 1 | 0 | $1,673 | $68,587 | [measured] [count] |
-| Nothing works | **0** | 0 | $137 | $0 | [measured] [count] |
-
-[measured: on the invented companies] The false charges are gone: in the world where nothing works, no month is
-charged. The other side is now plain. Where the notes worked, the product was paid for 2 months of 30. [measured] [count]
-
-## How a come-back note could be graded, 2026-12-19
-
-Seven rules, scored without changing the product (`node scripts/trial/grades.mjs`): each trial is graded by the
-shipped rule as it runs, and every other rule is worked out afterwards from what each measured call kept. Six
-scenarios with notes delivered, two companies, three seeds: 36 six-month trials [measured: on the invented companies] [count].
-"Paid" is months charged of 30 where the notes work at the assumed rate (notes emailed, tiers in setup). "False" is [measured] [count]
-months charged of 30 in the world where nothing works. [measured] [count]
-
-| Rule | Paid, of 30 | Paid, buyers twice as responsive | False, of 30 | Basis | [measured] [count]
-|---|---|---|---|---|
-| As shipped: cautious on each call's baseline, and again on the month's total | 2 | 2 | 0 | [measured] [count] |
-| Cautious once, on the month's total | 4 | 3 | 1 | [measured] [count] |
-| Cautious once, on each call's baseline | 9 | 12 | 7 | [measured] [count] |
-| No caution: the plain average with no note | 18 | 23 | 17 | [measured] [count] |
-| Against the accounts held back, the plain difference | 22 | 25 | 17 | [measured] [count] |
-| Against the accounts held back, at the cautious end | 4 | 8 | 3 | [measured] [count] |
-| The same, as a running total over all months so far | 5 | 10 | 3 | [measured] [count] |
-
-What it says:
-
-- **Only the shipped rule charges no false month.** Every rule that pays more also charges in a world where nothing
-  the product does changes anything [measured: on the invented companies].
-- **The reason is size, not the rule.** A company of about a hundred accounts sends each kind of note to a handful
-  a month, and what one account orders in a month swings by more than a note brings. A month's notes cannot be told
-  from luck inside that month, whatever the arithmetic [inference].
-- **The held-back comparison is the honest one**, because the draw is random and it needs no guess at what would
-  have come anyway. At the cautious end, as a running total, it paid 5 to 10 months of 30 where the notes worked [measured] [count]
-  and 3 of 30 where nothing did [measured] [count]. Those 3 may be chance in 36 trials or a flaw this round did not find;
-  it is not settled.
-
-## What the product does in a month, counted, 2026-12-19
-
-Hagen, 2026-12-19: "A big issue I see when you'r saying nothing was proven was when use just building value and
-shipping features for their businesses is used in the valuations. That way we pay every single month" (Hagen, in the
-project thread, 2026). Read as: what Hubris builds and does for a business should count toward its month, beside the
-sales and savings its moves prove. How that work is given a dollar is his to choose, and no term changes until he
-does. This section counts the work first (`node scripts/trial/work.mjs`): the product as it is, the owner sending
-the notes, two companies, three seeds, six months each [measured: on the invented companies] [count].
-
-| In a month, on average | Ashgrove | Corvale | Basis |
-|---|---|---|---|
-| Files read | 13 | 13 | [measured] [count] |
-| Invoice lines read | 952 | 278 | [measured] [count] |
-| Accounts that ordered, each one watched every week | 86 | 50 | [measured] [count] |
-| Supplier bill lines checked against the last price | 121 | 61 | [measured] [count] |
-| Bank statement lines read | 223 | 93 | [measured] [count] |
-| Things found and worked out that are not a note (a price left behind, a supplier's rise, a slow payer) | 7 | 4 | [measured] [count] |
-| Notes written to buyers | 47 | 23 | [measured] [count] |
-| Accounts held back as the comparison | 10 | 7 | [measured] [count] |
-
-One worked example of that work as hours, at minutes that are assumed and would be the owner's own to confirm
-(`work.mjs` BY_HAND): half a minute a week to look at one account, twenty seconds a bill line, ten minutes for a
-thing found, five minutes a note, and ten minutes a week for each of the three lists.
-
-| | Ashgrove | Corvale | Basis |
-|---|---|---|---|
-| Hours a month the work stands in for | 11.0 hours | 6.9 hours | [inference: assumed minutes] |
-| Its lowest and highest month | 9.1 to 14.3 hours | 5.1 to 8.6 hours | [inference: assumed minutes] |
-| At $35 an hour | $385 | $242 | [inference: assumed minutes and wage] |
-
-A month's $1,000 is 20 hours at $50 an hour, about 29 hours at $35 and 40 hours at $25 [inference: arithmetic].
-
-What it says:
-
-- **Counted as time saved, today's work is about a quarter to two fifths of a month's $1,000** on companies this [inference]
-  size, at $35 an hour. It adds to what the moves prove; it does not carry every month by itself [inference].
-- **Most of today's work is reading and writing notes, which nobody did by hand before.** Hours come from taking
-  over a task someone in the office does every week: entering orders, matching payments, building the reorder,
-  chasing invoices. Those are the parts to build next if the work is to carry a month [inference].
-- **A price we set for each thing shipped would charge nearly every month.** It is not a figure on the customer's
-  own numbers, so the promise would no longer be the term as written: "After that, you only pay in a month we've
-  brought you $1,000 in sales or savings." (the offer, 2026) [sourced: docs/foundation/OFFER.md]
-
-## The offer, promise by promise
-
-| The promise | Today, on the test companies | Basis |
+| The offer | Today, on the test companies | Basis |
 |---|---|---|
-| "After that, you only pay in a month we've brought you $1,000 in sales or savings." (the offer, 2026) | **Holds, since round two.** No month was charged without it. Before the fix, 5 of 30 were. | [measured] |
-| The months get proven, so the customer sees the worth and Hubricon is paid. | **Not yet.** As built nothing reaches a buyer, so nothing can be brought. With notes delivered, 1 or 2 months of 30 were charged while the moves brought far more than $1,000 in most months. | [measured] [count] |
-| An engineer that learns the business from its own records. | **Holds for reading.** Both companies' files were read as they came, and it found the dropped items and the accounts going quiet. It asks for the same lost accounts every month. |
-| Works alongside the software they run. | **Partly.** It reads the accounting system's report as exported. It also proposes cancelling that system. Connections are files the owner sends; a live read-only connection is the "after" step in `COMPANY.md`. |
-| Builds what their software leaves out, from their own words. | **Partly.** The three lists were ready on day one, from their own invoices. The words an owner says on the demo reach the lists only through a saved demo; nothing new is built from them yet. |
-| Set up with a click, nothing to fight with. | **Partly.** Reading the files asked nothing. An owner then meets about 40 calls a month, and setup cannot take the tiers, drive times or buyer addresses three of the finds need. | [measured] [count] |
-| For any manufacturer, wholesaler or maker. | **Partly.** The wholesaler got every kind of find. The maker got none on prices. |
+| We embed in the owner's own business and learn it from its records | **Holds for reading.** Both companies' files were read as they came and one data model was built from them | [measured: three rounds] |
+| The owner tells us their gaps in their own words | **Only on the call.** Three answers are read, by word rules that built the thing meant for 3 of 17 sentences. After the call there is no place to say one | [measured] [count] |
+| We build each gap into their business, with nothing ready-made | **2 of 17 by the product, 8 more by hand, 1 waiting on a file, 6 with no part.** Nothing was written for one company | [measured] [count] |
+| Alongside the software they run | **By files the owner exports.** On the accounting system's own sales report two lists go empty without saying why | [measured: seed 101] [count] |
+| $1,000 starts it, and each month after is proven | **Not yet, read either way.** By sales or savings, 0 to 2 months of 30 were charged. By what was built in the month, months two to six hold nothing the product built | [measured] [count] |
+| Each customer makes the platform better for the next | **Not yet counted.** The six gaps with no part are what would be built once for everyone; the store that keeps an owner's ask is written and not switched on (`docs/build/HAGEN.md`) | [measured] [count] |
 
 ## What an owner could not get from an AI tool alone
 
-What the test shows the product has that a file pasted into an assistant does not: a control group drawn by a number
-anyone can redo (`lib/agent.js` holdBackDraw), a record of each call written before it goes out, and a charge that
-did not fire in a world where nothing worked [measured: round two]. What it does not yet have is the other half: a
-way to act (a note that reaches the buyer) and a grade that pays when the act worked. Until both exist the honest
-pitch is the reading and the proof, not the win-backs.
+A report on a pasted file is something an owner's own assistant can already make. What the platform adds in this
+test is that a list is checked before it is kept, fills again from each new file with the same arithmetic, and cites
+the lines it rests on [inference]. That is a reason to keep a list here. It is not yet a reason to pay each month:
+that needs the product to hear a new gap and build it, which is the first thing on the list above.
 
 ## Open, for Hagen
 
-In the order they block the offer:
-
-1. **How a note reaches a buyer.** Email from the business's own address needs its sending domain (`HAGEN.md`); the
-   owner sending it from their phone needs no setup and the feed must stop saying "Sent". One of them has to exist.
-2. **How a come-back note is graded.** This is a term of the offer and a model change (`CLAUDE.md`, the bench), so it
-   is not changed here. Seven rules are scored above; none both pays and stays clean.
-3. **How the work Hubris builds counts toward a month** (his words of 2026-12-19, above): the hours it saves on the
-   owner's own minutes and hourly cost, a price we set, or not at all. Until he picks, the terms stand.
-4. **Whether Hubris proposes cancelling the tools an owner lists.** The direction says no.
-5. **Whether a lost account is called again every month.**
-6. **Setup fields for supplier tiers and buyer addresses**, or the read-only accounting connection that brings them.
+1. **How a month is proven.** The terms file still says sales or savings. His words of 2026-12-19 point at what was
+   built and shipped: "A big issue I see when you'r saying nothing was proven was when use just building value and
+   shipping features for their businesses is used in the valuations." (Hagen, in the project thread, 2026) The terms
+   are his to change; nothing in `docs/foundation/OFFER.md` or on a page was changed here.
+2. **A key and a budget for a builder that uses an AI model,** once the place to say a gap exists.
+3. **Whether the three proposed lists stay three.**
 
 ## Next action
 
-- Hagen picks how a note reaches a buyer (the first line above); until then the product says a note is the owner's
-  to send, and never that it was sent.
+- Build the place in the signed-in app where an owner states a gap in their own words and sees it heard, built or
+  waiting, on this branch.
