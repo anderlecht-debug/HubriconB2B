@@ -299,6 +299,14 @@ to no charge: `lib/owner_month.js` still counts only graded calls, and the produ
 was first shown, which the rule needs. A list that watches for an account leaving is credited nothing by it. What
 it read on the invented companies is in `docs/build/PROVING.md`, "The rule that counts a month".
 
+## The ontology (2026-12-19)
+
+Hagen, 2026-12-19: a Palantir-style ontology under everything Hubris builds, "a very important layer". The data model
+above becomes the things of a map with the links between them and the actions on each, plus four kinds the owner
+fills by entering them (agreed price, quote, job, material). Built: `lib/ontology.js` (things, links, actions, a
+business's map, actions checked and applied). Next: building blocks and the tool spec, the owner's words, and what the
+owner sees. All of it is in `docs/build/ONTOLOGY.md`.
+
 ## For Hagen to decide
 
 - Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,
