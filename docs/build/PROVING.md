@@ -352,7 +352,7 @@ It reads the two results that are a price on a document, in every month they sti
   showed.
 - **A price moved.** What an account paid above its old price since a kept list of prices first showed it, on what
   it bought in the month. Only the part of the rise that is more than the owner's other accounts' prices for the
-  item rose over the same days is read, and no more than the account was behind them. Half of that is counted. [sourced: `lib/own_proof.js` PRICE_COUNTS]
+  item rose over the same days is read, and no more than the account was behind them. Half of that was counted in this run; since Hagen's choice of 2026-12-19 all of it is (below). [sourced: `lib/own_proof.js` PRICE_COUNTS]
 
 The rule is told what the product itself can know: which rows a list showed, and the first day it showed each. It
 is not told what the owner did. It reads each month's own thirty days on the files as they stood the day that month [measured] [count]
@@ -389,7 +389,7 @@ more it had never been tried on.
    back half a rise in units [inference: `world.mjs` priceElasticity, an assumed rate]. In a control world where a
    moved price loses no units, the same whole reading was under the truth: at the maker over six months it read
    $9,475 against $11,284 truly brought. [measured: seeds 101, 202 and 303, `world.mjs` units_stay]
-6. **So a moved price is counted at half.** That is an assumption and not a measurement [inference]: how many units
+6. **So a moved price was counted at half in this run, until Hagen chose whole (below).** Half was an assumption and not a measurement [inference]: how many units
    a rise loses is not something one account's orders can show. At half the rule counted none of those 2 months, and [measured] [count]
    it reads low: at the maker $244 a later month against $371 truly on the first seeds, $677 against $891 on the [measured: typical world]
    second. Where a rise loses no units it reads under half of what a move brought: $4,737 of $11,284 at the maker. [measured: seeds 101, 202 and 303, `world.mjs` units_stay]
@@ -445,6 +445,24 @@ was given the lists the owner kept and nothing the owner did.
    the terms in the pull request that rewrites the site say the same.
 7. **An account won back is still not counted.** That is 10 of the 16 months that truly reach $1,000 on the first [measured: typical world, seeds 101, 202 and 303] [count]
    seeds.
+
+**Run again with a raised price counted whole (2026-12-19).** Hagen chose that a price an account pays above its old
+one counts in full toward the $1,000 (`lib/own_proof.js` PRICE_COUNTS is 1). Round four was run again with the [sourced: `lib/own_proof.js` PRICE_COUNTS] [count]
+product's own agent on both sets of seeds, the tables above being the run at half: [sourced: docs/history/DECISIONS.md, "a raised price counts in full"]
+
+| Later months, of thirty in each cell, counted whole | Typical | Buyers twice as responsive | Nothing works | Basis |
+|---|---|---|---|---|
+| Seeds 101, 202, 303: the product counts $1,000 or more | 5 | 5 | 0 | [measured] [count] |
+| Of those, everything built truly brought under $1,000 | 1 | 1 | 0 | [measured] [count] |
+| Seeds 404, 505, 606: the product counts $1,000 or more | 6 | 7 | 0 | [measured] [count] |
+| Of those, everything built truly brought under $1,000 | 1 | 0 | 0 | [measured] [count] |
+
+It counts 11 of the 60 later months of the typical world where it counted 8 at half, and it still counts nothing in [measured] [count]
+all 60 where nothing works. Two of the 11 are months that had not truly reached $1,000: one at the maker on the [measured] [count]
+first seeds and one at the wholesaler on the second. Each is a moved price read at more than it added to sales, [inference]
+because the world gives back half a rise in units, by its own assumed rate (`world.mjs` priceElasticity), and one
+account's orders cannot show those units. In the control world where a moved price loses no units, the product read
+under what costs and prices truly brought on five seeds of six. [measured: `world.mjs` units_stay, both sets of seeds] [count]
 
 What this run does not show: it is the product's agent on a store held in memory, not the hosted database, and no
 card was charged. The engine's month proof (`golive.month_proof`) was not run on these months. It reads four things [sourced: `engine/src/hubricon_engine/golive.py` month_proof] [count]
@@ -533,12 +551,11 @@ that needs the product to build the new gap it now hears, which is the first thi
    Comparing with accounts held back from any note charged 17 of 30 months there, and 3 of 30 taken at its cautious [measured] [count]
    end: a handful of held-back accounts swings by more than a note brings. Holding rows of an owner's own list back [inference]
    from them would also hide part of what they asked to see, which is his to allow.
-2. **A moved price counted at half.** The rule counts half of what an account paid extra, because a rise loses
-   units that its orders cannot show. Half is Claude's assumption, his to change: it is one number
-   (`lib/own_proof.js` PRICE_COUNTS). Counted whole, 2 of 60 later months were counted that had not truly reached [measured: typical world] [count]
-   $1,000, in a world that gives back half a rise in units. In the control world that gives back nothing, none of [measured]
-   the 11 months counted whole was. How many units a rise truly loses is not known for any customer. [measured: `world.mjs` units_stay, both sets of seeds] [count]
-3. **The merge that puts the rule into the charge.** The rule is in the product on a branch. Merging it means a
+2. **A moved price counted whole.** Decided 2026-12-19: Hagen chose that a raised price counts in full. Counted whole, [sourced: Hagen, via the project thread, 2026-12-19]
+   the product counted 2 of 60 later months of the typical world that had not truly reached $1,000, in a world that [measured] [count]
+   gives back half a rise in units; at half it counted none. How many units a rise truly loses is not known for any
+   customer, so the first real owners' months are worth reading by hand. [inference]
+3. **The merge that puts the rule into the charge.** The rule is in the product in pull request 285. Merging it means a [sourced: GitHub] [count]
    month can be charged on what an owner's kept lists of costs and prices brought, where until then nothing past the
    first payment is charged. He answered on 2026-12-19 that a result counts in every month it keeps paying off; the [sourced: Hagen's pick on a card in the project, 2026-12-19]
    terms are worded in the pull request that rewrites the site, and the two should reach owners together. Three
@@ -550,4 +567,4 @@ that needs the product to build the new gap it now hears, which is the first thi
 
 ## Next action
 
-- Hagen merges the pull request that puts the rule into the product, after the two it is built on.
+- Hagen merges pull request 285, which puts the rule into the product (276 and 279, which it is built on, are merged), then the pull request that rewrites the site. [sourced: GitHub] [count]
