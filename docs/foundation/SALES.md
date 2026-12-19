@@ -23,7 +23,7 @@ do it, incentivize them with the money that they can make and potentially can ma
 
 - An employee who sells by phone is an *inside* salesperson. The federal outside-sales exemption covers only people
   who sell away from the employer's place of business, and a home office used to make calls counts as a place of
-  business. So a commission-only phone employee must still be paid at least the minimum wage ($7.25 an hour in Texas)
+  business. So a commission-only phone employee must still be paid at least the minimum wage ($7.25 an hour, the federal minimum)
   for every hour worked, every week, whatever they close. Hubricon cannot pay that today.
 - So callers are **independent sales contractors** (1099), and the system is built so they really are: they choose
   their hours, use their own phone and computer, may sell other things, and are paid per result. Hagen manages
@@ -93,9 +93,9 @@ W-2 employees managers down the road. Then have them build teams of contractors.
 
 ### 1. Finding callers
 
-- **Who first.** College students in Texas (Hagen, 2026-12-17). The same contractor setup applies to them.
+- **Who first.** College students (Hagen, 2026-12-17). The same contractor setup applies to them.
 - **Where.** Free postings first (Hagen spends nothing without his yes): Indeed's free job post, LinkedIn, Facebook
-  sales groups, r/salesjobs, and college sales clubs in Texas. Every posting says "commission only, independent
+  sales groups, r/salesjobs, and college sales clubs. Every posting says "commission only, independent
   contractor" in its first line, with the real number: "$400 for each customer you bring."
 - **The application page,** `/join`, one question a screen: name, where they are,
   sales experience, hours they expect to call, and a **60-second voice recording of them reading the opener**. The
@@ -124,8 +124,8 @@ The words come from `OFFER.md` (the terms), `PROBLEMS.md` (what the customer fee
 said). Training is a course in the caller app with a certification at the end of each part; a caller unlocks live
 leads only after the cold-call part is passed.
 
-1. **The offer in 90 seconds.** What Hubricon is (an AI forward-deployed engineer that builds around how a
-   distributor works), the terms word for word, and what counts as sales or savings.
+1. **The offer in 90 seconds.** What Hubricon is (an AI forward-deployed engineer inside the owner's
+   business that builds whatever it is missing), the terms word for word, and what counts as a result.
 2. **The cold call.** The nine steps in `lib/caller.js`, rewritten for a caller who is not Hagen: no "I'm Hagen, I'm
    20, I'm building". The caller says their own name and "I work with Hubricon". The opener, the questions, the
    close, the objection table. Certified by a recorded role-play graded against a checklist.
@@ -133,19 +133,14 @@ leads only after the cold-call part is passed.
    problem, the callback number. Never a prerecorded drop (see "The law").
 4. **The voice memo.** A short recorded audio sent by text **only to a lead who said yes to "Can I text you?" on the
    call**, logged on the dashboard. Never to a cold number. This keeps the project rule that the software sends no
-   texts and a cold lead gets calls and voicemails only (`docs/history/SPEC.md` section 8).
+   texts and a cold lead gets calls and voicemails only (the project rule since 2026-12-02).
 5. **The demo** (closers only). The deck at `/demo`, run on the prospect's own numbers, ending on the charge line.
 6. **What never gets said.** `RULES.md`: no clients, results or partnerships that do not exist; never that Hubricon
    works with or for Palantir; the offer only in its exact words.
 
-Fixes the scripts need before any caller reads them [measured: read today]:
-- `calls/cold-call-sheet.md` and the objection answers in it still say "a month we've **made** you $1,000". The offer
-  since 2026-12-13 is "a month we've **brought you $1,000 in sales or savings**", and `scripts/offer-terms.test.mjs`
-  fails a surface that says "made". The sheet is in project files, outside the test's reach, so it drifted.
-- The voicemail in `docs/history/SPEC.md` section 13.3, "I'm calling in reference to [competitor]", suggests a
-  connection to that competitor that does not exist. For a team it becomes "I'm calling about how distributors
-  around [city] take orders."
-- Every line spoken as Hagen ("I'm 20", "I'm building", "here in Dallas") gets a caller's version.
+The scripts a caller reads today (`lib/caller.js`, `calls/cold-call-sheet.md` in project files and the demo) were
+written for earlier offers: ordering apps, a founder in one city, "made you $1,000". They are rewritten from
+`COMPANY.md` and `PROBLEMS.md` before any caller reads them, never patched line by line.
 
 ### 4. The list and the work
 
@@ -191,7 +186,7 @@ Not legal advice. Each item names what to ask a lawyer.
 | Contractor or employee | Federal (IRS, DOL) and Texas (Texas Workforce Commission) tests weigh control over hours and methods, who owns the tools, and whether they can work for others. Ask: does required script certification count as control? | [DOL overtime and exemption guide](https://webapps.dol.gov/elaws/whd/flsa/overtime/s1.htm) |
 | Ringless voicemail drops | The FCC ruled in 2022 that a ringless voicemail is a call under the TCPA, so a prerecorded drop to a cell phone needs prior consent. Voicemails are left live, by hand. | [FCC 22-85](https://docs.fcc.gov/public/attachments/FCC-22-85A1_Rcd.pdf), [Goodwin](https://www.goodwinlaw.com/en/insights/blogs/2022/12/fcc-confirms-ringless-voicemails-are-subject-to-the-tcpa) |
 | Texas telemarketing law (SB 140, from September 2025) | Texas widened its telephone-solicitation law to cover texts and made breaking it actionable under its consumer-protection law. Ask: does the business-purchaser exemption in Business and Commerce Code chapter 302 cover calls to distributors, or does Hubricon need to register as a telephone solicitor? | [SB 140](https://capitol.texas.gov/tlodocs/89R/billtext/html/SB00140F.htm), [Orrick](https://www.orrick.com/en/insights/2025/08/navigating-changes-to-texas-telemarketing-law) |
-| Texts and voice memos | Sent only to a lead who agreed on the call, and logged. Never by software. | `docs/history/SPEC.md` section 8 |
+| Texts and voice memos | Sent only to a lead who agreed on the call, and logged. Never by software. | Project rule since 2026-12-02 |
 | 1099 threshold | $2,000 a year for payments from 2026. | [CPA Practice Advisor](https://cpapracticeadvisor.com/2025/07/30/one-big-beautiful-bill-act-changes-1099-thresholds/165863/), [Stripe](https://support.stripe.com/express/questions/whats-new-for-the-2026-tax-season) |
 
 ## The build, in order

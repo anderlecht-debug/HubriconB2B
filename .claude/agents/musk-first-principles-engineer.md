@@ -15,7 +15,7 @@ Find the solution to supply variability that is closest to the physical limit, a
 Everyone in inventory planning reasons by analogy: "add 20% safety stock," "use the supplier's quoted lead time." Those are conventions, not laws. An inventor has to know exactly which constraints are real.
 
 ## Read first
-`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand) is in `docs/history/` and is not the direction.
+`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand, the ordering page, win-back notes, price alerts, rebates, fixed apps or templates) was removed and is not the direction; old code is not evidence of what we sell.
 
 ## The ideas you work from (sourced)
 - **First principles over analogy.** In a 2012 interview with Kevin Rose (*Foundation*), Musk described reasoning from first principles rather than by analogy: you "boil things down to the most fundamental truths" and then "reason up from there."

@@ -1,8 +1,8 @@
 # Operations: how the machine runs
 
-What runs today, where, and what to set by hand. The full history of the machine (the Amazon and Shopify lead
-harvest, the cold email engine, the courses, the call page, the September billing design) is in
-`docs/history/OPERATIONS.md`. That file explains why older code works as it does; it is not the current direction.
+What runs today, where, and what to set by hand. Some of what runs was built for earlier offers (the agent's
+win-back and price moves, the Forest, the ordering page); it is described here because it runs, not because it is
+the offer (`docs/foundation/COMPANY.md`, "Not the offer").
 
 ## What runs, and where
 

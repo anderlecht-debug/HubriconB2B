@@ -20,7 +20,7 @@ const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
 const json = (p) => JSON.parse(read(p));
 const html = (dir = "") => readdirSync(new URL(dir || ".", root)).filter((f) => f.endsWith(".html")).map((f) => (dir ? `${dir}/${f}` : f));
-const PAGES = [...html(), ...html("book"), ...html("research")];
+const PAGES = [...html(), ...html("book")];
 const SERVED = [
   ...readdirSync(new URL("assets", root)).filter((f) => /\.m?js$/.test(f)).map((f) => `assets/${f}`),
   ...readdirSync(new URL("data", root)).filter((f) => f.endsWith(".json")).map((f) => `data/${f}`),

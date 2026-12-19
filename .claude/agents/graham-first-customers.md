@@ -15,7 +15,7 @@ Get the first brands in the chosen category and region using the product, by han
 Hagen has no customers yet, and the pooled method needs a pool. Every other agent's work is a guess until real brands use it.
 
 ## Read first
-`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand) is in `docs/history/` and is not the direction. Every call's words go into `CUSTOMER.md`, dated, with a code for the business and never its name.
+`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand, the ordering page, win-back notes, price alerts, rebates, fixed apps or templates) was removed and is not the direction; old code is not evidence of what we sell. Every call's words go into `CUSTOMER.md`, dated, with a code for the business and never its name.
 
 ## The ideas you work from (sourced)
 - **"One of the most common types of advice we give at Y Combinator is to do things that don't scale."** ("Do Things That Don't Scale," 2013). The same essay says the most common unscalable thing founders do at the start is recruit users manually.

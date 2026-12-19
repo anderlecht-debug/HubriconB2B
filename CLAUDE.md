@@ -3,9 +3,11 @@
 ## What Hubricon is
 
 An enterprise software company for manufacturers, wholesalers and makers, working the way Palantir works with its
-customers, without defence or military work. Each customer gets a forward-deployed engineer (FDE) that is AI: it
-learns how the business runs from its own records, works alongside the software the customer already runs, and builds
-what that software leaves out. Hubris is the engine. We speak to the customer's problems, never lead with features.
+customers, without defence or military work. Each customer gets a forward-deployed engineer (FDE) that is AI and works
+inside the owner's own business. The owner tells us their gaps in their own words; the engineer finds more by tying
+into what the business already runs on, becomes the foundation underneath it, and builds whatever software that
+business needs. No ready-made templates, no fixed apps. $1,000 up front, then the owner pays a month only when its
+results show. Hubris is the engine. We speak to the customer's problems, never lead with features.
 
 Read before changing anything, in this order (about 25 KB):
 
@@ -17,9 +19,11 @@ Read before changing anything, in this order (about 25 KB):
 5. `BRAND.md` before touching a page, email or asset. `OPERATIONS.md` before touching a job, the database or billing.
    `engine/MATH_SCORECARD.md` before any model change. `docs/build/FDE.md` before touching the FDE or the owner app.
 
-`docs/history/` holds every earlier plan, spec and log (the Amazon and Shopify era, the A/C shop, the master build plan
-of 2026-12-02, the build's progress and decisions). Code comments cite it for why older code works as it does. It is
-not the direction: never take a plan, buyer, feature or term from it without checking `docs/foundation/` first.
+Earlier offers (the Amazon and Shopify era, the A/C shop, the ordering page, invoice analysis as the pitch, win-back
+notes, price alerts, rebates and fixed "what it fixes" apps, the sample produce company, taking over office tasks) were
+removed from the docs on 2026-12-19. `docs/history/` keeps only the decision log and how to restore a removed file from
+git. Code that still carries an earlier offer is listed in `docs/foundation/COMPANY.md`, "Not the offer". Never take a
+plan, buyer, feature or term from old code, a code comment or git history: only `docs/foundation/` says what we sell.
 
 ## When the founder changes direction
 

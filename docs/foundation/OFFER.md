@@ -23,12 +23,19 @@ savings. Cancel online."
 
 We keep working for the customer whether or not a month is charged.
 
-## What counts as sales or savings
+## What counts as a result
 
-A sale: orders won back above what would have come anyway, an item bought again, a cross-sell, a higher price actually
-paid. A saving: a supplier's rise caught, a rebate claimed, a tool cancelled, a cost that drops, and the cost of cash a
-slow payer kept waiting, at 5% a year. How each is graded, the held-back accounts and the cohorts: `terms.html`, "What
-counts toward a month's $1,000", and `lib/agent.js` (`HOLD_BACK`, `settleCohorts`) and `lib/attack.js`.
+The guarantee is the price, not the product: we sell an engineer that builds what the business is missing, and a month
+is charged only when what it built shows results on the owner's own numbers.
+
+How a result is counted today is written in `terms.html` ("What counts toward a month's $1,000") and in code
+(`lib/agent.js` `HOLD_BACK`, `settleCohorts`; `lib/attack.js`). That definition was written for the old offer and names
+its features (orders won back, rebates, supplier rises caught). It is waiting on Hagen's decision of 2026-12-19 on what
+counts as a result now. Until he decides, do not quote that list as what we sell, and do not change the terms page.
+
+## Who earns what when it sells
+
+A rep earns $400 once the customer's $1,000 clears, once per customer (`SALES.md`).
 
 ## Where it is enforced
 

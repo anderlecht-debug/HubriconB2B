@@ -15,7 +15,7 @@ fix. It never merges, never touches `main` or production, and never weakens a ch
 2. **The issues** (`scripts/hunt/issue.mjs`). One GitHub issue per failing hunt, titled `Hunt: <name>` and labelled
    `hunt`, with the command to run it again and the lines that failed. A repeat failure adds a comment; a hunt
    that passes again closes its issue.
-3. **The fixes.** A Claude run every night at 2:43 AM in Texas (a scheduled task on Hagen's account) runs the
+3. **The fixes.** A Claude run every night at 2:43 AM, Hagen's time (a scheduled task on Hagen's account) runs the
    hunt and files the issues, then takes each open `hunt` issue: runs it again, finds the assumption that broke,
    fixes the code or the test that read the real clock, runs `npm run t` and the hunt again, and opens a draft
    pull request into `build/hubris-distributors` that names the issue. At most three fixes a night.
