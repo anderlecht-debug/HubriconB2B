@@ -58,6 +58,11 @@ stop window has passed (queueing its message, never sending it), and grades what
 goes to `hubris_log`; feed lines, push notices, the tree's states, queued messages and anything broken
 go to `hubris_outbox` for the owner app and the Forest.
 
+Since 2026-12-19 the agent makes no move of its own (`OWN_MOVES` in `lib/agent.js`). What a run seals now is what the
+lists the owner keeps showed: a call of kind `built` for each kept list of costs or prices and each month, with the
+rows and the first day of each, sent to nobody. It is read off the owner's files once the month is over and the
+invoices reach a week past it (`lib/own_proof.js`), and graded and sealed like any call.
+
 - **At once:** `POST /api/hubris` with `HUBRIS_AGENT_SECRET`, called from the server when a file or an
   order arrives.
 - **Catch-up:** the `hubris` job in `operator.yml`, hourly, only while the repository variable
@@ -72,7 +77,8 @@ Each move Hubris makes is written to the client's Record before anything is done
 then graded on the client's own numbers over the 30 days after it goes out. Each entry is canonical JSON hashed into a
 chain per client and across all clients (`engine/src/hubricon_engine/seal.py`), so anyone can recompute it from the
 client's export (`scripts/verify-record.mjs`, and `/verify`, "Check your Record"). The Record is what a month's charge
-rests on (`docs/foundation/OFFER.md`). The chain is dated by Hubricon's own clock: no outside timestamp anchors it yet.
+rests on (`docs/foundation/OFFER.md`). What a kept list brought is on it the same way: sealed the day the list first shows
+a row, and sealed again when its month is read, so the charge counts it with no rule of its own. The chain is dated by Hubricon's own clock: no outside timestamp anchors it yet.
 
 ## Charging
 

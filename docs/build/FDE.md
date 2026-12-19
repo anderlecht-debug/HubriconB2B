@@ -157,7 +157,8 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
 | No AI needed anywhere in this path | Yours' "Try next" (paste into your AI) is gone; connecting an AI is one line on Yours leading to Settings, and Settings says "If you use one". /offer's What you get ("Your lists, ready the first morning"; "Ask your AI, if you use one"), /how-it-works (its steps, and "Do I need an AI app?", which said "yes" and named the Ask box that went on 2026-12-12, now "No"), the demo's fifth piece and the card-saved page say the same | `scripts/pages-v2.mjs`, `lib/demo.js`, `lib/paid.js`, `lib/demo_script.js`, `lib/demo_page.js` |
 
-What a proposal is not: a call. Keeping one sends nothing, seals nothing and charges nothing, like every list (OWN.md).
+What a proposal is not: a call. Keeping one sends nothing, like every list (OWN.md). Since 2026-12-19 what a kept list
+of costs or prices shows is sealed and counted ("What a kept list brought, on the Record", below).
 Where no demo answers were carried (a card saved on /start, a Meet nobody saved answers for, a pay link whose business
 was typed differently from the booked Meet's), the lists come from the owner's top items.
 
@@ -244,9 +245,9 @@ payers, accounts gone quiet), after what the owner said and before their own ite
 
 | Piece | Now |
 |---|---|
-| Today's sentence | A list the owner keeps with names on it today, else a list built from what they said, else the lists ready from their invoices, else "Nothing needs you right now." (`lib/owner.js` `todayLine`). No account is named late on its own, and no month line is counted from moves until the count from built work lands (`docs/build/PROVING.md`); nothing past the first payment is charged before then. |
+| Today's sentence | A list the owner keeps with names on it today, else a list built from what they said, else the lists ready from their invoices, else "Nothing needs you right now." (`lib/owner.js` `todayLine`). No account is named late on its own. The month's line counts what the lists the owner keeps brought ("What a kept list brought, on the Record", below): it is drawn once a card is on file, or once a kept list of costs or prices is being read. |
 | Hubris's state | The same, said short: "2 of your lists have names today.", "Lists are ready in Yours." |
-| The Record | What was built for the owner: each kept list, the day it was kept, and whose words it came from (the call, a day in the app, or found in their files and kept). Calls made before the change keep their sealed Record beneath it. |
+| The Record | What was built for the owner: each kept list, the day it was kept, and whose words it came from (the call, a day in the app, or found in their files and kept). Beneath it, everything sealed: what each kept list of costs or prices showed and what each of its months counted, and the calls made before the change. |
 | The first morning | Names the lists ready in Yours. |
 | Customers | "Came back" for an account that stopped and came back; the Calls column only where a call was made. |
 
@@ -269,7 +270,8 @@ typed on the call and nothing after it. So the Yours tab now opens with the owne
 | Where it is kept | In the client's setup, as `setup.gaps`, beside the house rules: `hubris_inputs.kind` takes no new kind without a migration. Setup is read and written whole in one request, as the house rules are, so two saves in the same instant could lose one. A row of its own is the fix and needs a migration, which is Hagen's yes | `lib/owner_route.js` |
 | What Hagen reads | Each gap said goes in the log (`gap_said`, with the words and the list made from it or none; `gap_dropped`). `npm run part-asks` prints them newest first with each business's name | `scripts/part-asks.mjs` |
 
-Nothing here uses an AI, sends, seals or charges. What it does not do yet: compose a list from words the rules do not
+Nothing here uses an AI or sends, and saying a gap seals nothing. A list kept from a gap is sealed and counted as any
+kept list is ("What a kept list brought, on the Record", below). What it does not do yet: compose a list from words the rules do not
 know. On the proving ground's ten later gaps it makes the list meant for three, another list for two, and none for
 five [measured: seed 101, on invented companies]. Two of the three come from rules written for that round's own
 sentences (below), so the count shows a part reached and not yet an ear for how owners talk.
@@ -294,10 +296,25 @@ the invented companies is in `docs/build/PROVING.md`.
 anything built, in every month a result keeps paying off. The rule reads two results off the owner's files for the
 days of a month: a supplier's cost under what it was when a kept list first showed the rise, and a price an account
 pays above its old one since a kept list of prices first showed it, of which half is counted. It is told the rows a
-list showed and the first day it showed each (`rowsShown`, `firstShown`), and never what the owner did. It is wired
-to no charge: `lib/owner_month.js` still counts only graded calls, and the product does not yet keep the day a row
-was first shown, which the rule needs. A list that watches for an account leaving is credited nothing by it. What
-it read on the invented companies is in `docs/build/PROVING.md`, "The rule that counts a month".
+list showed and the first day it showed each (`rowsShown`, `firstShown`), and never what the owner did. A list that
+watches for an account leaving is credited nothing by it. What it read on the invented companies is in
+`docs/build/PROVING.md`, "The rule that counts a month".
+
+**What a kept list brought, on the Record (2026-12-19),** `lib/agent.js` steps 6d and 7, `lib/own_proof.js`. The
+terms say every counted dollar is on the owner's Record with its working, so the rule is wired through the Record and
+through nothing else. On each run the agent seals a call of kind `built` for each kept list of costs or prices and
+each month: the rows the list has shown and the first day of each are in the call's sealed evidence, it names no
+dollar range, and nothing is sent. A row that first shows in the middle of a month is sealed that day, in a call of
+its own. So the first day a row was shown is the day it was sealed, and it cannot be moved afterwards without the
+Record showing it. Once the month is over and the invoices reach a week past its last day, the call is read by the
+rule, graded landed or missed (a list's month under $25 counts nothing, as for any call), and sealed again as a
+measurement. A line of an invoice or a bill counts for one call only. A graded call is what the month's line
+(`lib/owner_month.js`) and the charge (`engine` `golive.month_proof`) already count, so neither has a rule of its own
+for what was built, no charge code changed, and no table or kind of file was added. While a month's calls are still
+out, the line shows what their rows have brought so far on the files as they stand, and says it is read again when
+the month is over. A list the owner stops keeping shows nothing new; what it showed while kept is still read each
+month. These calls are kept out of the moves on Today and have their own words on the Record tab: never "called",
+"sent" or held to a range.
 
 ## For Hagen to decide
 

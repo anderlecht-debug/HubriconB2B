@@ -36,17 +36,23 @@
  * month that way (lib/own_proof.js) is run here too. It is told what the product itself can know, which rows a list
  * of costs or prices showed and the first day it showed each, and never what the owner did; it reads each month's own
  * thirty days on the files as they stood the day that month is decided. `built` is what it read, beside `keeps_sure`,
- * what costs that came down and prices moved truly brought in those days. It is wired to no charge. A last run, in a
- * world where a moved price loses no units (world.mjs units_stay), is the control for how the rule reads a price.
+ * what costs that came down and prices moved truly brought in those days. A last run, in a world where a moved price
+ * loses no units (world.mjs units_stay), is the control for how the rule reads a price.
  *
- *   node scripts/trial/worth.mjs                 both companies, seeds 101, 202, 303, three worlds and a control (about 6 minutes)
+ * And the product runs the rule here as it runs it for an owner: its own agent (lib/agent.js runAgent) is run on each
+ * week's files with the lists kept so far. It seals what the lists of costs and prices show as calls on a Record, sends
+ * nothing, and reads each list's month once the files reach a week past it. `wired` is what those calls were credited
+ * for a month, which is what the month's line and the charge count (lib/owner_month.js, engine golive.month_proof).
+ *
+ *   node scripts/trial/worth.mjs                 both companies, seeds 101, 202, 303, three worlds and a control (about 12 minutes)
  *   node scripts/trial/worth.mjs --seeds 1,2     other seeds
  *   node scripts/trial/worth.mjs --out a.json    write the runs there, and leave .cache/trial/worth.json as it is
+ *   node scripts/trial/worth.mjs --from a.json,b.json   print the tables from runs already written, to run seeds side by side
  *
  * Prints the tables docs/build/PROVING.md quotes and writes .cache/trial/worth.json (out of git). Every company, owner
  * and rate is invented: the dollars show which readings hold and which do not, never a forecast.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { World, PHYSICS, dateOf, dayOf } from "./world.mjs";
@@ -59,7 +65,9 @@ import { sayGap } from "../../lib/owner_gaps.js";
 import { MONTH_DECIDED_DAY } from "../../lib/checkout.js";
 import { MEASURE_AFTER_DAYS, PRICE_DAYS } from "../../lib/agent.js";
 import { PROVEN_CENTS } from "../../lib/owner_month.js";
-import { builtProof, filesUpTo, firstShown, rowsShown } from "../../lib/own_proof.js";
+import { BUILT, builtProof, filesUpTo, firstShown, rowsShown } from "../../lib/own_proof.js";
+import { runAgent } from "../../lib/agent.js";
+import { memoryStore } from "../../lib/agent_store.js";
 
 const here = fileURLToPath(import.meta.url);
 /** How often the owner acts on a row they are shown, as in rounds one and two (scripts/trial/trial.mjs). */
@@ -226,6 +234,15 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
   const end = decidedDay(months), last = months * MONTH_DAYS;
   const lists = [], done = [], acted = new Set();
   let files = null, shown = [];
+  // the product's own agent on the same files, week by week (lib/agent.js steps 6d and 7): it seals what the kept lists
+  // show and reads each list's month once it is over. The first $1,000 is charged on day 0, so month k is the trial's
+  const ID = "trial", store = memoryStore({ clients: { [ID]: { setup: { business: company.business }, contact: { business: company.business, started_at: `${dateOf(0)}T00:00:00.000Z` } } } });
+  const wire = async (inv, bills, at) => {
+    await store.putInput(ID, "invoices", { name: "MADE-UP-invoices.csv", rows: inv, at });
+    await store.putInput(ID, "bills", { name: "MADE-UP-bills.csv", rows: bills, at });
+    await store.putInput(ID, "own", { name: "Your own", rows: lists.map((l) => l.own), at });
+    await runAgent({ store, clientId: ID, trigger: "file", now: new Date(at) });
+  };
 
   for (let d = 0; d <= last; d += EVERY) {
     world.advanceTo(d - 1);
@@ -242,6 +259,7 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
       const fromWords = typeof g.when === "number" ? proposeForGaps({ inputs, asOf, gaps: [sayGap([], g.said, at).gap] }) : proposeLists({ inputs, asOf, discovery: { gaps: g.said }, kept: [] }).filter((p) => p.from === "discovery");
       lists.push({ id: g.id, name: own.name, own, by: fromWords.some((p) => g.fits(p.own)) || (!g.spec && fromWords.length) ? "words" : "hand", does: ACTS[g.id].does, from_month: monthOfDay(from), rows_shown: 0, left: { purpose: 0, current: 0 }, needs: null });
     }
+    await wire(inv, bills, at);
     if (d >= last) break;   // the last file is read, and nothing new is acted on after the sixth month
     for (const l of lists) {
       const r = ownResult(l.own, inputs, asOf, { max: MAX_SHOWN });
@@ -262,6 +280,13 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
       }
     }
   }
+  // the weeks after the sixth month: nothing is acted on, and the agent reads the months that are over
+  for (let d = Math.ceil((last + 1) / EVERY) * EVERY; d <= end; d += EVERY) {
+    world.advanceTo(d - 1);
+    const g = world.files(d, "full");
+    await wire(importInvoices(g.invoices).rows, importBills(g.bills).rows, new Date(Date.parse(`${dateOf(d)}T15:00:00Z`)).toISOString());
+  }
+  const sealed = (await store.calls(ID)).filter((c) => c.kind === BUILT);
   world.advanceTo(end);
   const f = world.files(end + 1, "full");
   files = { inv: importInvoices(f.invoices).rows, bills: importBills(f.bills).rows };
@@ -311,8 +336,13 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
     m.built_cost = sum(built.parts.filter((p) => p.kind === "cost"), (p) => p.cents);
     // the same with a moved price counted whole: the rule counts PRICE_COUNTS of what an account paid extra
     m.built_whole = sum(built.parts, (p) => p.paid_cents ?? p.cents);
+    // the same as the product ran it: the calls the agent sealed for this month, at what each was credited once read
+    const mine = sealed.filter((c) => c.evidence.window.from === dateOf(from));
+    m.wired = sum(mine.filter((c) => c.state === "landed"), (c) => c.credited_cents ?? 0);
+    m.wired_calls = mine.length;
+    m.wired_unread = mine.filter((c) => c.state !== "landed" && c.state !== "missed").length;
   }
-  const result = { company: company.key, seed, physics, diligence, lists, months: out, shown: shown.length, sales_a_year: world.sales(-365, 0) };
+  const result = { company: company.key, seed, physics, diligence, lists, months: out, shown: shown.length, sealed: sealed.length, sent: store.outbox.filter((e) => e.type === "send" || e.type === "push").length, sales_a_year: world.sales(-365, 0) };
   // for a closer look at one run (not written to the json): the acts, the rows stamped, the files, and the world run again
   return Object.defineProperty(result, "live", { value: { done, shown, files, replay, whole, end } });
 }
@@ -321,9 +351,11 @@ const usd = (c) => `${c < 0 ? "-" : ""}$${Math.round(Math.abs(c) / 100).toLocale
 const main = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === here;
 if (main) {
   const args = process.argv.slice(2), si = args.indexOf("--seeds");
-  const seeds = si >= 0 ? args[si + 1].split(",").map(Number) : [101, 202, 303];
-  const runs = [];
-  for (const company of Object.values(COMPANIES)) for (const physics of WORLDS) for (const seed of seeds) {
+  // --from a.json,b.json prints the same summary from runs already written (--out), so seeds can be run side by side
+  const fi = args.indexOf("--from"), saved = fi >= 0 ? args[fi + 1].split(",").map((f) => JSON.parse(readFileSync(path.resolve(f), "utf8"))) : null;
+  const seeds = saved ? [...new Set(saved.flatMap((x) => x.seeds))] : si >= 0 ? args[si + 1].split(",").map(Number) : [101, 202, 303];
+  const runs = saved ? saved.flatMap((x) => x.runs) : [];
+  for (const company of saved ? [] : Object.values(COMPANIES)) for (const physics of WORLDS) for (const seed of seeds) {
     const t = performance.now();
     runs.push(await runWorth({ company, seed, physics }));
     console.error(`${company.key} ${physics} seed ${seed}: ${Math.round((performance.now() - t) / 1000)} s`);
@@ -346,6 +378,7 @@ if (main) {
       console.log(`  ${physics}: months two to six, ${ms.length} in all. Truly made $1,000 or more: ${count((m) => over(m.made))} (counting orders only moved sooner: ${count((m) => over(m.truly))}). Read at $1,000 or more: ${count((m) => over(m.read))}, of them truly made under $1,000: ${count((m) => over(m.read) && !over(m.made))}. Reading only first buys and costs that came down, at $1,000 or more: ${count((m) => over(m.read_new))}, of them truly made under $1,000: ${count((m) => over(m.read_new) && !over(m.made))}. A month, on average: truly made ${usd(mean(ms.map((m) => m.made)))}, orders moved ${usd(mean(ms.map((m) => m.truly - m.made)))}, read ${usd(mean(ms.map((m) => m.read)))}, first buys and costs down ${usd(mean(ms.map((m) => m.read_new)))}, prices moved ${usd(mean(ms.map((m) => m.read_price)))}.`);
       const sure = (m) => m.read_new + m.read_price, m1 = of(physics).map((r) => r.months[0]);
       console.log(`    counting what everything built so far brought inside the month: $1,000 or more in ${count((m) => over(m.keeps))} of ${ms.length}; a month, on average ${usd(mean(ms.map((m) => m.keeps)))}; by month ${[2, 3, 4, 5, 6].map((k) => usd(mean(of(physics).map((r) => r.months[k - 1].keeps)))).join(", ")}. Of that, from costs that came down and prices moved only: $1,000 or more in ${count((m) => over(m.keeps_sure))}, a month on average ${usd(mean(ms.map((m) => m.keeps_sure)))}; as the files read it: $1,000 or more in ${count((m) => over(m.read_keeps))}, of them truly under $1,000: ${count((m) => over(m.read_keeps) && !over(m.keeps_sure))}, a month on average ${usd(mean(ms.map((m) => m.read_keeps)))}.`);
+      console.log(`    the same rule as the product runs it (lib/agent.js: the agent seals what the kept lists show on the Record, and reads each list's month a week after it ends; a list's month under $25 counts nothing): $1,000 or more in ${count((m) => over(m.wired))} of ${ms.length}; of them, everything built truly brought under $1,000: ${count((m) => over(m.wired) && !over(m.keeps))}, and costs and prices beside everything else built: ${count((m) => over(m.wired) && !over(m.keeps_sure_beside))}; a month, on average ${usd(mean(ms.map((m) => m.wired)))}; the most in a month ${usd(Math.max(0, ...ms.map((m) => m.wired)))}; months with a call still unread at the end: ${count((m) => m.wired_unread > 0)}; calls sealed in six months, a company: ${Math.round(mean(of(physics).map((r) => r.sealed)))}; notes sent: ${sum(of(physics).map((r) => r.sent))}.`);
       console.log(`    the rule that counts a month from what was built (lib/own_proof.js), told only what the lists showed: $1,000 or more in ${count((m) => over(m.built))} of ${ms.length}; of them, everything built truly brought under $1,000: ${count((m) => over(m.built) && !over(m.keeps))}; of them, costs that came down and prices moved truly brought under $1,000 with nothing else done: ${count((m) => over(m.built) && !over(m.keeps_sure))}, and beside everything else built: ${count((m) => over(m.built) && !over(m.keeps_sure_beside))} (a month, on average, those truly brought ${usd(mean(ms.map((m) => m.keeps_sure_beside)))} beside everything else); a month, on average ${usd(mean(ms.map((m) => m.built)))}, of it costs ${usd(mean(ms.map((m) => m.built_cost)))}; the most it read in a month ${usd(Math.max(0, ...ms.map((m) => m.built)))}. With a moved price counted whole and not at half: $1,000 or more in ${count((m) => over(m.built_whole))}; of them, everything built truly brought under $1,000: ${count((m) => over(m.built_whole) && !over(m.keeps))}; a month, on average ${usd(mean(ms.map((m) => m.built_whole)))}.`);
       console.log(`    with prices moved read too: at $1,000 or more ${count((m) => over(sure(m)))}, of them truly made under $1,000: ${count((m) => over(sure(m)) && !over(m.made))}; costs that came down and prices moved, without first buys: ${count((m) => over(m.read_cost + m.read_price))}, of them truly made under $1,000: ${count((m) => over(m.read_cost + m.read_price) && !over(m.made))}. Month one, which is paid at signing, a company: truly made ${usd(mean(m1.map((m) => m.made)))}, first buys and costs down ${usd(mean(m1.map((m) => m.read_new)))}, prices moved ${usd(mean(m1.map((m) => m.read_price)))}.`);
     }
@@ -353,11 +386,11 @@ if (main) {
   // the control: where a moved price loses no units, what the rule reads of one, counted whole, beside what it brought
   console.log("\n== A control: the typical world, but a moved price loses no units ==");
   for (const company of Object.values(COMPANIES)) {
-    const rs = [];
-    for (const seed of seeds) { const t = performance.now(); rs.push(await runWorth({ company, seed, physics: "units_stay" })); console.error(`${company.key} units_stay seed ${seed}: ${Math.round((performance.now() - t) / 1000)} s`); }
+    const rs = saved ? runs.filter((r) => r.company === company.key && r.physics === "units_stay") : [];
+    for (const seed of saved ? [] : seeds) { const t = performance.now(); rs.push(await runWorth({ company, seed, physics: "units_stay" })); console.error(`${company.key} units_stay seed ${seed}: ${Math.round((performance.now() - t) / 1000)} s`); }
     const six = (f) => rs.map((r) => usd(sum(r.months, f))).join(" / ");
-    console.log(`  ${company.business}, six months, by seed: the rule read ${six((m) => m.built)}; with a moved price counted whole ${six((m) => m.built_whole)}; costs that came down and prices moved truly brought ${six((m) => m.keeps_sure_beside)}. Of that read, costs: ${six((m) => m.built_cost)}.`);
-    runs.push(...rs);
+    console.log(`  ${company.business}, six months, by seed: the rule read ${six((m) => m.built)}; with a moved price counted whole ${six((m) => m.built_whole)}; costs that came down and prices moved truly brought ${six((m) => m.keeps_sure_beside)}. Of that read, costs: ${six((m) => m.built_cost)}. As the product runs it: ${six((m) => m.wired)}.`);
+    if (!saved) runs.push(...rs);
   }
   const dir = path.resolve(path.dirname(here), "../../.cache/trial");
   mkdirSync(dir, { recursive: true });
