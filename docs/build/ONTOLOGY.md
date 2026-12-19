@@ -123,14 +123,17 @@ were. The bench puts the same 17 to the ontology, each built from a recipe, each
 202 and 303, judged by the same truth. The owner's side is given as an owner would give it: the prices agreed on [measured] [count]
 purpose (agreed prices), what each product is made of (materials) and what kind of business each customer is
 (edits). Where round three judged more loosely than the owner said, the truth here is what was said: prices left
-behind by mistake, not every price behind; fabricators only, for the zinc primer.
+behind by mistake, not every price behind; fabricators only, for the zinc primer; top accounts only, for "one of my
+top accounts" (the 15 that bought the most in the year before the last 8 weeks). An account the world has just [sourced: scripts/trial/ontology_bench.mjs] [count]
+taken back (a drift that ended, a return from a shutdown) that has not ordered since is the same in every file as
+one still away: it is neither right nor wrong to list, as round three already counted an account shut for a few weeks.
 
 "True" is the share of the rows shown that are true in the world; "holds" is the share of what is true the list has.
 
 | The owner's gap | Round three, the old parts | The ontology | True | Holds | Basis |
 |---|---|---|---|---|---|
 | Contract prices live in my head | No part | Prices left behind by mistake | 100% | 55% | [measured] |
-| Who hasn't ordered lately | Built | Gone quiet | 94% | 77% | [measured] |
+| Who hasn't ordered lately | Built | Gone quiet | 99% | 75% | [measured] |
 | Late invoices | Built by hand | Late invoices | 100% | 100% | [measured] |
 | Tell me when a shop stops buying one item of mine | Built | Gone quiet on one item | 87% | 83% | [measured] |
 | Which suppliers went up | Built | Suppliers that went up | 99% | 100% | [measured] |
@@ -138,12 +141,12 @@ behind by mistake, not every price behind; fabricators only, for the zinc primer
 | Machine shops not buying inserts | Built short: no machine shops | Never bought, machine shops only | 97% | 100% | [measured] |
 | Twenty biggest, up or down | Built short: ten rows, no comparison | Biggest, twenty, with the 90 days before | 100% | 100% | [measured] |
 | Which quotes became orders | No part | Quotes, not judged: the world gives none | | | [measured] |
-| Who has stopped buying | Built | Gone quiet | 73% | 66% | [measured] |
+| Who has stopped buying | Built | Gone quiet | 86% | 63% | [measured] |
 | Which customer is on which year's sheet | Built: 100% true, 49% held | Prices behind, no sheet day to give | 100% | 54% | [measured] |
 | Fabricators gone quiet on zinc primer | Built short: every account | Gone quiet on one item, fabricators only | 89% | 67% | [measured] |
 | Making less since resin went up | No part | Margin down since materials went up | 85% | 93% | [measured] |
 | Who is paying late | Built | Slow payers | 99% | 97% | [measured] |
-| A top account orders half its usual | Built short: 20% true, every account | Top 15 [count] ordering less | 53% | 12% | [measured] |
+| A top account orders half its usual | Built short: 20% true, every account | Top 15 [count] of the last year ordering less | 60% | 65% | [measured] |
 | Warn me before a material runs short | No part | Running low, materials, waits on a stock count | | | [measured] |
 | Which accounts did we open this year | Built by hand | Opened lately | 100% | 100% | [measured] |
 
@@ -157,10 +160,18 @@ What it says, in counts [measured: on the invented companies] [count]:
    the world does not send (quotes, a stock count).
 4. **Where a list was already right, it stays right.** Nine of the 14 judged lists are 90% true or more; round three [measured] [count]
    had eight of its 13. [measured] [count]
-5. **Who is leaving is still the weak list.** "Top accounts ordering half" went from 20% true to 53%, and holds 12%. [measured] [count]
-   Judging each customer by their own rhythm (gaps missed, not days late) raised the news on "who hasn't ordered
-   lately" from 14% to 24% of rows and "who has stopped" from 73% true to 88%, and held less; on one item it was worse. [measured] [count]
-   It is measured, and not the default. [measured]
+5. **Who is leaving is the list to keep working on.** Two changes, each measured on the truth above
+   (baseline: the same lists before the change, on that truth):
+   - "Gone quiet" now also asks how often a silence this long comes on the customer's own rhythm
+     (`gap_this_long_pct` in `lib/model.js`: its gaps on a log scale, the spread drawn toward every customer's, as if [sourced: lib/model.js]
+     four more gaps had the common spread), and lists it only under 5%. "Who has stopped" went from 77% true to [measured] [count]
+     86%, holding 66% to 63%; "who hasn't ordered lately" 98% to 99%, holding 77% to 75%. A threshold of 2 read [measured] [count]
+     89% and 61%; one of 10, 82% and 64%. [measured] [count]
+   - "Top accounts ordering less" ranks by the last year, not by everything ever bought (an account gone two years
+     is not a top account), and looks at 12 weeks, not 8, so one late order of a monthly buyer is not half. It went [sourced: lib/tool_recipes.js] [count]
+     from 43% true to 60%, holding 65% both times. Half is the owner's word and stays the line. [measured] [count]
+   What holds it back: a customer drifting away still orders, a little later and a little smaller, so it reads as
+   late only after weeks. The next step is to read the smaller orders as well as the later ones. [inference]
 
 So the list a gap becomes is near its ceiling: most are right nine rows in ten or better. What is far from it is how [inference]
 many gaps reach the owner without one of us at a keyboard (4 of 17 built from the owner's words in round three) and [measured] [count]
@@ -198,8 +209,8 @@ The 17 gaps' lists on QuickBooks' messy report, beside the same on clean files (
 | Suppliers that went up | 99% | 44% | 100% | [measured] |
 | Never bought inserts | 97% | 34% | 97% | [measured] |
 | Biggest | 100% | 73% | 100% | [measured] |
-| Gone quiet | 94% | 76% | 94% | [measured] |
-| Who has stopped | 73% | 57% | 73% | [measured] |
+| Gone quiet | 99% | 76% (the list before its rhythm check) | 99% | [measured] |
+| Who has stopped | 86% | 57% (the list before its rhythm check) | 86% | [measured] |
 | Opened lately | 100% | 74% true, 122% held | 100% | [measured] |
 | Prices left behind | 100% | 92% | 100% | [measured] |
 | Cutting fluid, zinc primer, resin margin | 87%, 89%, 85% | nothing (no codes) | 87%, 89%, 85% | [measured] baseline: the clean files |

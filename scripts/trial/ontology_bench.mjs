@@ -64,6 +64,34 @@ const marginFell = ({ world, until }) => {
 /** Only the accounts of one trade, of a truth. */
 const ofTrade = (truth, kind) => (c) => { const t = truth(c), k = new Set(c.world.accounts.filter((a) => a.kind === kind).map((a) => a.name)); const only = (s) => new Set([...s].filter((x) => k.has(x))); return { yes: only(t.yes), maybe: only(t.maybe), ...(t.news ? { news: only(t.news) } : {}) }; };
 
+/**
+ * An account the world has just taken back to loyal (a drift that ended, a return) that has placed no order since is
+ * the same, in every file, as one still away: no file can know it came back until it orders. Neither right nor wrong
+ * to list, the way an account shut for a few weeks is (scripts/trial/gaps.mjs notBuying).
+ */
+const backUnseen = (truth) => (c) => {
+  const t = truth(c), last = new Map();
+  for (const v of c.world.invoices) if (v.day <= c.until) last.set(v.who, v.day);
+  const back = c.world.accounts.filter((a) => {
+    if (a.state !== "loyal") return false;
+    const runs = c.world.truth.get(a.name) ?? [], [day] = runs.at(-1) ?? [];
+    return runs.length > 1 && day <= c.until && (last.get(a.name) ?? -Infinity) < day;
+  }).map((a) => a.name);
+  return { ...t, maybe: new Set([...t.maybe, ...back]) };
+};
+const leaving = backUnseen(notBuying);
+
+/**
+ * Only the owner's top accounts, of a truth: the n that bought the most in the year before the last 8 weeks (the
+ * weeks a drop is looked for in), from the world's own invoices. "One of my top accounts" is what was said.
+ */
+const ofTop = (truth, n) => (c) => {
+  const t = truth(c), by = new Map();
+  for (const v of c.world.invoices) if (v.day <= c.until - 56 && v.day > c.until - 56 - 364) by.set(v.who, (by.get(v.who) ?? 0) + v.cents);
+  const k = new Set([...by].sort((a, b) => b[1] - a[1]).slice(0, n).map(([w]) => w)), only = (x) => new Set([...x].filter((w) => k.has(w)));
+  return { yes: only(t.yes), maybe: only(t.maybe), ...(t.news ? { news: only(t.news) } : {}) };
+};
+
 // ── exact: a report checked line for line against the world's books ──
 const lateInvoices = (c) => new Set(c.world.invoices.filter((v) => v.day <= c.until && v.paidDay > c.until && v.due < c.asOfDay).map((v) => v.no));
 const opened = (c) => { const first = new Map(); for (const v of c.world.invoices) if (v.day <= c.until && !first.has(v.who)) first.set(v.who, v.day); return new Set([...first].filter(([, d]) => d >= c.asOfDay - 365).map(([w]) => w)); };
@@ -81,7 +109,7 @@ const biggest = (c) => {
 /** gap id -> { recipe, inputs(gapOf), name(row): how the world names a row, judge: { truth } | { exact, shown? } | null (why) } */
 const TOOLS = {
   contract_prices: { recipe: "prices_behind", inputs: () => ({ mistakes_only: true }), name: (x) => x.account, judge: { truth: forgotten } },
-  quiet: { recipe: "gone_quiet", inputs: () => ({ days: 7 }), name: (x) => x.account, judge: { truth: notBuying } },
+  quiet: { recipe: "gone_quiet", inputs: () => ({ days: 7 }), name: (x) => x.account, judge: { truth: leaving } },
   late_invoices: { recipe: "late_invoices", inputs: () => ({}), name: (x) => String(x.order), judge: { exact: lateInvoices } },
   cutting_fluid: { recipe: "item_lapsed", inputs: (gap) => ({ item: "CTF-5", days: gap("CTF-5") }), name: (x) => x.account, judge: { truth: itemGone("CTF-5") } },
   supplier_rises: { recipe: "supplier_rises", inputs: () => ({}), name: (x) => `${nameSaid(x.supplier ?? "")} · ${x.item}`, judge: { truth: supplierRises } },
@@ -89,12 +117,12 @@ const TOOLS = {
   inserts: { recipe: "never_bought", inputs: () => ({ item: "INS-CNMG", kind: "machine shop" }), name: (x) => x.account, judge: { truth: neverHad("INS-CNMG", "machine shop") } },
   biggest: { recipe: "biggest", inputs: () => ({ days: 90, top: 20 }), name: (x) => `${x.account}|${x.change_pct >= 0 ? "up" : "down"}`, judge: { exact: biggest, shown: 20 } },
   quotes: { recipe: "quotes", inputs: () => ({}), judge: null, why: "the invented world gives no quotes" },
-  stopped: { recipe: "gone_quiet", inputs: () => ({ days: 7 }), name: (x) => x.account, judge: { truth: notBuying } },
+  stopped: { recipe: "gone_quiet", inputs: () => ({ days: 7 }), name: (x) => x.account, judge: { truth: leaving } },
   price_sheets: { recipe: "prices_behind", inputs: () => ({ mistakes_only: false }), name: (x) => x.account, judge: { truth: behind } },
   zinc: { recipe: "item_lapsed", inputs: (gap) => ({ item: "ZRP-5G", days: gap("ZRP-5G"), kind: "steel fabricator" }), name: (x) => x.account, judge: { truth: ofTrade(itemGone("ZRP-5G"), "steel fabricator") } },
   resin_margin: { recipe: "margin_fell", inputs: () => ({ days: 180 }), name: (x) => x.item, judge: { truth: marginFell } },
   late_payers: { recipe: "slow_payers", inputs: () => ({ days: 45 }), name: (x) => x.account, judge: { truth: slowPayers } },
-  half_orders: { recipe: "ordering_less", inputs: () => ({ top: 15, weeks: 8, pct: -50 }), name: (x) => x.account, judge: { truth: notBuying } },
+  half_orders: { recipe: "ordering_less", inputs: () => ({ top: 15, weeks: 12, pct: -50 }), name: (x) => x.account, judge: { truth: ofTop(leaving, 15) } },
   zinc_dust: { recipe: "running_low", inputs: () => ({ materials: true }), judge: null, why: "the invented world sends no stock count of materials" },
   new_accounts: { recipe: "opened", inputs: () => ({ days: 365 }), name: (x) => x.account, judge: { exact: opened } },
 };
