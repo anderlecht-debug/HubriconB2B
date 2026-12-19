@@ -43,7 +43,7 @@ test("/how-it-works says how the amount is counted, in plain English, from the c
   assert.match(t, /How the \$1,000 is counted\./);
   for (const [k] of countedRules(offer)) assert.ok(t.includes(k), k);
   assert.ok(t.includes(`over the ${MEASURE_AFTER_DAYS} days after`));
-  assert.ok(t.includes(`About one account in ${Math.round(1 / HOLD_BACK.share) === 4 ? "four" : Math.round(1 / HOLD_BACK.share)} gets no note from us for ${HOLD_BACK.days} days`));
+  assert.ok(t.includes("is held back as a control. What happens there on its own is taken off what we count."));
   assert.ok(t.includes(`by day ${offer.month_decided_day} after it began at the latest`));
   assert.equal((m.match(/class="step-n"/g) || []).length, HOW_STEPS.length);
   assert.match(t, /It is AI: software we call Hubris/);

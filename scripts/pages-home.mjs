@@ -1,29 +1,26 @@
-// The home page and the problem pages, in the enterprise language of 2026-12-17 (BRAND.md v7): a full-bleed hero on
-// moving footage, one statement that fills in as it is read, an index of the problems we fix, the chapters of how it
-// works beside their footage, the questions owners ask, the offer on the one light band, and two closing blocks.
+// The home page and the engine's page, in the enterprise language of 2026-12-17 (BRAND.md v7): a full-bleed hero on
+// moving footage, one statement that fills in as it is read, the three steps of the offer, the chapters of how it works
+// beside their footage, the questions owners ask, the offer on the one light band, and two closing blocks.
 //
-// The founder, 2026-12-17: "make the site just like [the reference's] while still being a booking funnel at the end of
-// the day ... I don't want boxiness. I don't want AI look ... I want it to look like an enterprise company with senior
-// software engineers." What is taken from the reference is its structure and restraint; the words, the footage and the
-// assets are our own (docs/foundation/RULES.md: no other company is named on the site).
+// The offer they sell (docs/foundation/COMPANY.md, 2026-12-19): an AI engineer inside the owner's own business. The
+// owner names their gaps in their own words; it ties into what the business runs on, finds more, and builds what that
+// business is missing. No fixed menu of problems: the four problem pages of 2026-12-17 (accounts, margin, stock,
+// lists) were removed on 2026-12-19 and their URLs redirect home (vercel.json).
 //
-// What a line here may claim is what is built (docs/foundation/COMPANY.md, "Built today"): Hubris reads invoice exports
-// and spreadsheets the business already makes, and a statement copied from a photo (lib/importer.js,
-// lib/photo_statement.js); it keeps lists (lib/own.js), finds accounts that went quiet or stopped an item
-// (lib/rules.js), checks supplier bills and prices (lib/attack.js), drafts notes that show first (lib/agent.js
-// STOP_WINDOW_HOURS), and writes every move down before it goes out and grades it after (MEASURE_AFTER_DAYS,
+// What a line here may claim is what is built (docs/foundation/COMPANY.md): Hubris reads invoice exports and
+// spreadsheets the business already makes, and a statement copied from a photo (lib/importer.js,
+// lib/photo_statement.js); it keeps what the owner asks for (lib/own.js), drafts that show first (lib/agent.js
+// STOP_WINDOW_HOURS), and writes every action down before it goes out and measures it after (MEASURE_AFTER_DAYS,
 // HOLD_BACK). Video, stacks of paper and voice are not built and are not said. Every number on a page comes from
 // data/offer.json or the code.
 import { readFileSync } from "node:fs";
 import { ARROW, CALL, esc } from "./site-blocks.mjs";
-import { HOLD_BACK, MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../lib/agent.js";
+import { MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../lib/agent.js";
 import { COST_EXAMPLE, costOf, homeProof, promise, promiseParts, STACK } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const json = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
 const usd = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
-const WORDS = ["no", "one", "two", "three", "four", "five", "six"];
-const heldBack = () => { const k = Math.round(1 / HOLD_BACK.share); return `one account in ${WORDS[k] ?? k}`; };
 const stopWindow = () => (STOP_WINDOW_HOURS === 24 ? "a day" : `${STOP_WINDOW_HOURS} hours`);
 const btn = (where, cls = "btn btn-lg") => `<a class="${cls}" href="${CALL.href}" data-cta="${where}">${esc(CALL.label)} ${ARROW}</a>`;
 const pledge = (offer, cls = "") => { const [a, b] = promiseParts(offer); return `<p class="pledge${cls ? ` ${cls}` : ""}"><b>${esc(a)}</b> ${esc(b)}</p>`; };
@@ -41,55 +38,55 @@ export const FILM_NOTE = "Footage generated for this site. Not a customer of our
 /* ------------------------------------------------------------------------------------------------------- home ---- */
 export const HERO = {
   kicker: "Forward-deployed AI for manufacturers, wholesalers and makers",
-  head: "Software that learns your business.",
-  head2: "Then builds around it.",
-  line: "Hubricon deploys an AI engineer into your operation. It models your business from the records you already keep, works alongside the systems you already run, and builds what they leave out.",
+  head: "An engineer inside your business.",
+  head2: "Building what it's missing.",
+  line: "Tell us what your business is missing, in your own words. Hubricon's AI engineer ties into what you already run on, finds the gaps you didn't name, and builds what your business needs.",
   footage: "Footage generated for this site. Not a customer of ours.",
 };
 /** The statement that fills in as it is read: the problem, in the owner's week, then the answer. */
 export const STATEMENT = [
-  "Every invoice, order and supplier bill records how your business runs.", "Most of it is never read.",
-  "The account that went quiet.", "The cost that rose.", "The price that never followed.",
-  "Hubricon reads all of it, and puts it to work.",
+  "Your business runs on software built for someone else.", "And on the work it leaves you doing by hand.",
+  "The report rebuilt every Monday.", "The step that lives in one person's head.", "The check nobody has time for.",
+  "Hubricon builds what's missing, inside your business.",
 ];
-/** The problems we fix, each its own page. The lines are the work their systems leave them doing, not our features. */
-export const PROBLEMS = [
-  { slug: "accounts", n: "01", name: "Account retention", line: "Catch the regular that goes quiet, before the month closes.", reel: "build", film: "dock" },
-  { slug: "margin", n: "02", name: "Margin protection", line: "Catch supplier increases as the bills arrive, and the prices that never followed.", reel: "margin", film: "receiving" },
-  { slug: "stock", n: "03", name: "Inventory planning", line: "Order from real demand and measured lead times, not habit.", reel: "stock", film: "scan" },
-  { slug: "lists", n: "04", name: "Custom reporting", line: "The weekly report you rebuild by hand, asked for once in plain English.", reel: "intake", film: "owner" },
+/** The offer in three steps, in the order the engineer works. */
+export const OFFER_STEPS = [
+  { n: "01", name: "You name the gaps", line: "What your business is missing, in your own words. That list is where it starts.", reel: "intake", film: "owner" },
+  { n: "02", name: "It ties in", line: "It connects to what you already run on, models the business, and finds the gaps you didn't name.", reel: "model", film: "dock" },
+  { n: "03", name: "It builds", line: "What your business needs, built into it, on your own data. You keep what works.", reel: "build", film: "receiving" },
 ];
 /** How it works, as chapters, each beside its footage. */
 export const CHAPTERS = () => [
-  ["intake", "Connect.", "Invoice exports, price lists, supplier bills, a photo of a statement. Hubris reads your records in the shape they already are."],
-  ["model", "Model.", "One connected model of the business: every account, item, dated price, order, invoice, payment and supplier bill. Then it learns how you operate, and where the work is still done by hand."],
-  ["build", "Build.", `The lists, answers, checks and outreach your software leaves out, running on your own data. Anything in your name appears on your screen first, with ${stopWindow()} to stop it.`],
-  ["record", "Measure.", `Every action is logged before it goes out, then measured on your own numbers over the ${MEASURE_AFTER_DAYS} days after. About ${heldBack()} is held back as a control, so only real gains count.`],
+  ["intake", "Listen.", "You tell us what your business is missing, in your own words. The demo with our team starts that list, and you add to it any time."],
+  ["model", "Tie in.", "It connects to what you already run on: exports, spreadsheets, the records you keep. It models the business as one connected picture and finds the gaps you didn't name."],
+  ["build", "Build.", `It builds what your business needs, on your own data, and becomes the foundation under how you run. Anything in your name appears on your screen first, with ${stopWindow()} to stop it.`],
+  ["record", "Measure.", `Every action is logged before it goes out, then measured on your own numbers over the ${MEASURE_AFTER_DAYS} days after. A held-back control means only real gains count.`],
 ];
 export const FDE = "A forward-deployed engineer (FDE) works inside one customer's operation and builds around it. Ours is AI, so every business can have one. Hubris is the engine it runs on.";
 /** What it sits beside. Kinds of system, never a company's name. */
 export const ALONGSIDE = {
   head: "Works with the systems you already run.",
-  line: "Hubris reads the exports your ERP, accounting and ordering systems already produce. Nothing to replace. Nothing to migrate.",
-  in: ["Your ERP", "Your accounting", "Your CRM", "Your ordering site", "Your spreadsheets", "A photo of a statement"],
-  out: ["Lists", "Answers", "Checks", "Outreach in your name"],
+  line: "Hubris reads the exports your ERP, accounting and other systems already produce, and builds on top of them. Everything you run today keeps running.",
+  in: ["Your ERP", "Your accounting", "Your CRM", "Your spreadsheets", "A photo of a statement"],
+  out: ["What you said was missing", "What it found", "Answers from your records"],
 };
 /** The questions owners ask, answered as the terms and the code say (the sales manual's objection bank). */
 export const QUESTIONS = (offer = json("data/offer.json")) => [
   ["Is my data safe?", "It's encrypted, and it's only ever read inside your own account. It's never sold, never used to train AI models, and never used to advise another business. You can export all of it, free, any day, and have it deleted when you ask."],
   ["AI makes things up. Why trust this?", "Every answer traces back to the invoice and bill lines it came from, so you can check it. Nothing goes out in your name without appearing on your screen first."],
   ["Who decides what counts toward a month?", "Your own numbers. Every action is logged with its expected result before it goes out, then measured against your invoices, bills and statements. An entry can't be changed afterwards without it showing, and you can verify every one yourself."],
-  ["Those orders would have come anyway.", `Some would. So about ${heldBack()} we'd contact gets nothing from us, and only results above theirs count, at the low end.`],
+  ["What will it build for us?", "What you tell us is missing, and what it finds once it's tied into what you run. It's decided with you, from your own business."],
+  ["What if it would have happened anyway?", "Then it doesn't count. Results are measured against a held-back control, at the low end, and only the difference counts."],
   ["We already have software.", "Good. Hubricon runs alongside it, with nothing to replace. What it still leaves you doing by hand is what we build."],
   ["Do you take a cut?", `No. A charged month is a flat ${usd(offer.monthly_fee_usd)}, never a percentage of your revenue or of what an action brought in.`],
   ["Is there a contract?", "Month to month. You cancel online any time, and that stops every charge after it. The first payment is kept."],
-  ["Will it replace my people?", "No. It does the watching nobody has time for. Your people make the calls."],
+  ["Will it replace my people?", "No. It builds what your people are missing. They make the calls."],
 ];
 export const OFFER7 = {
   head: "Priced on results.",
   fine: (offer) => `The first ${usd(offer.monthly_fee_usd)} is kept. A month that falls short is never charged. We keep working either way.`,
 };
-export const CLOSE = { a: "See what it would build for your business.", aLine: "Thirty minutes with our team, on your own numbers.", b: "How it works.", bLine: "Connect, model, build, measure, and how a month is counted." };
+export const CLOSE = { a: "See what it would build for your business.", aLine: "Thirty minutes with our team, on your own numbers.", b: "How it works.", bLine: "Listen, tie in, build, measure, and how a month is counted." };
 
 function hero(offer) {
   return `
@@ -110,19 +107,19 @@ function hero(offer) {
 </section>`;
 }
 
-/** The featured tabs under the hero: the engine and the three problems that cost most, each with its footage. They
- *  turn on their own every few seconds, and stop the moment a visitor picks one. */
+/** The featured tabs under the hero: the engine and the three steps of the offer, each with its footage. They turn on
+ *  their own every few seconds, and stop the moment a visitor picks one. */
 export const FEATURED = [
   { tab: "Hubris", k: "The platform", title: "The engine behind every deployment.", line: "What needs your attention, the records behind every number, and a log of every action taken.", href: "/hubris", go: "Meet Hubris", reel: "screen" },
-  { tab: "Account retention", k: "/0.1", title: "Keep the account before it's gone.", line: "Detected against each account's own buying rhythm, with outreach in your name ready for approval.", href: "/accounts", go: "Explore", reel: "build" },
-  { tab: "Margin protection", k: "/0.2", title: "Catch the increase on the bill it came on.", line: "And every price of yours that never followed.", href: "/margin", go: "Explore", reel: "margin" },
-  { tab: "Inventory planning", k: "/0.3", title: "Order from demand, not habit.", line: "Real sell-through, run-out dates and each supplier's measured lead time.", href: "/stock", go: "Explore", reel: "stock" },
+  { tab: "You name the gaps", k: "/0.1", title: "It starts with what you say is missing.", line: "In your own words, at the demo with our team. Add to it any time.", href: "/how-it-works", go: "How it works", reel: "intake" },
+  { tab: "It ties in", k: "/0.2", title: "Into what you already run on.", line: "One model of your business, from the records you keep. Then it finds the gaps you didn't name.", href: "/how-it-works", go: "How it works", reel: "model" },
+  { tab: "It builds", k: "/0.3", title: "What your business needs, built into it.", line: "On your own data, around how you run. Nothing in your name goes out without showing you first.", href: "/how-it-works", go: "How it works", reel: "build" },
 ];
-/** Things an owner can ask it, each a list or an answer the code can give today. Examples, said to be. */
+/** What owners say is missing: invented examples of the kind of gap an owner names, said to be. */
 export const ASKED = [
-  "Who stopped ordering in the last 30 days?", "Which of my prices haven't moved since my costs did?", "Who pays late, and by how many days?",
-  "Which accounts stopped buying an item they used to buy?", "What did supplier bills go up by this quarter?", "Which rebates haven't we claimed?",
-  "What should I order this week?", "Who are the biggest buyers of item 30-118?",
+  "Month end takes three days of spreadsheets.", "Only one person knows how we price a custom job.", "We type the same thing into two systems.",
+  "I can't see which jobs actually made money.", "Our schedule lives on a whiteboard.", "Nobody knows what's in the back until someone counts.",
+  "Every Monday I rebuild the same report.", "Quotes take a day because the numbers are in three places.",
 ];
 function featured() {
   return `
@@ -159,7 +156,7 @@ function marquee() {
   const row = ASKED.map((q) => `<li>${esc(q)}</li>`).join("");
   return `
 <section class="x-band x-marq-band" id="asked" aria-labelledby="asked-h">
-  <div class="wrap">${label("05", "Ask")}<h2 id="asked-h" class="x-h2">Ask in plain English.</h2><p class="x-small">Examples of what owners ask it. Each answer is worked out from their own invoices.</p></div>
+  <div class="wrap">${label("05", "Your words")}<h2 id="asked-h" class="x-h2">Say what's missing, your way.</h2><p class="x-small">Invented examples of the gaps an owner names. Yours start the list.</p></div>
   <div class="x-marq" aria-hidden="true"><ul>${row}</ul><ul>${row}</ul></div>
   <ul class="x-sr">${row}</ul>
 </section>`;
@@ -174,14 +171,14 @@ function statement() {
   </div>
 </section>`;
 }
-function problems() {
+function steps() {
   return `
-<section class="x-band" id="problems" aria-labelledby="problems-h">
+<section class="x-band" id="steps" aria-labelledby="steps-h">
   <div class="wrap">
-    ${label("02", "What it fixes")}
-    <h2 id="problems-h" class="x-h2">Start where it costs you most.</h2>
-    <ol class="x-index" data-peek>${PROBLEMS.map((p) => `
-      <li><a href="/${p.slug}" data-reel-name="${p.reel}"><span class="x-index-n">/0.${Number(p.n)}</span><span class="x-index-t">${esc(p.name)}</span><span class="x-index-l">${esc(p.line)}</span><img class="x-index-img" src="/assets/broll/${p.film}.jpg" alt="" loading="lazy" width="160" height="100"><span class="x-index-a" aria-hidden="true">→</span></a></li>`).join("")}
+    ${label("02", "How it starts")}
+    <h2 id="steps-h" class="x-h2">Your gaps, in your words.</h2>
+    <ol class="x-index" data-peek>${OFFER_STEPS.map((p) => `
+      <li><a href="/how-it-works" data-reel-name="${p.reel}"><span class="x-index-n">/0.${Number(p.n)}</span><span class="x-index-t">${esc(p.name)}</span><span class="x-index-l">${esc(p.line)}</span><img class="x-index-img" src="/assets/broll/${p.film}.jpg" alt="" loading="lazy" width="160" height="100"><span class="x-index-a" aria-hidden="true">→</span></a></li>`).join("")}
     </ol>
     <div class="x-peek" aria-hidden="true">${reel("build", "", "x-peek-reel")}</div>
   </div>
@@ -293,149 +290,25 @@ function close(offer) {
 export function homeBlocks7() {
   const offer = json("data/offer.json");
   return {
-    "home-main": [hero(offer), featured(), statement(), problems(), imageBand(), chapters(), alongside(), marquee(), cost(), questions(offer), offerBand(offer), homeProof(), close(offer)].join("\n"),
+    "home-main": [hero(offer), featured(), statement(), steps(), imageBand(), chapters(), alongside(), marquee(), cost(), questions(offer), offerBand(offer), homeProof(), close(offer)].join("\n"),
     "home-description": `${HERO.line} ${promise(offer)}`,
   };
 }
 
-/* -------------------------------------------------------------------------------------------- problem pages ---- */
-/** Each problem's own page: the title and one sentence, the problem in their week, what Hubris builds for it (each a
- *  thing the code does), the files it needs, what counts toward a month, and the way in. */
-export const PROBLEM_PAGES = (offer = json("data/offer.json")) => ({
-  accounts: {
-    title: "Account retention.",
-    lede: "A regular account goes quiet, or stops buying one item it always bought. By the time it shows in the sales total, they're buying it somewhere else.",
-    week: ["You find out from the sales total, weeks later.", "Your system shows what was ordered, never what wasn't.", "Everyone means to call. Nobody has the list."],
-    builds: [
-      "Accounts that went quiet, measured against each one's own rhythm, not a fixed number of days.",
-      "Accounts that stopped buying an item they used to buy, while they still buy everything else.",
-      "What each one usually buys, how often, and when they last did.",
-      "Items an account's peers buy that it doesn't buy yet.",
-      `Outreach in your name for each, written for that account. It appears on your screen first, with ${stopWindow()} to stop it.`,
-    ],
-    needs: "Your invoice export: the date, the account, the item and the amount on every line. Two years is best; one is enough to start.",
-    counts: `Orders won back above what would have come anyway count as sales. About ${heldBack()} like them is held back as a control, so only results above theirs count.`,
-  },
-  margin: {
-    title: "Margin protection.",
-    lede: "Suppliers raise prices a little at a time, on bills nobody compares. Your prices stay where they were set. Earned rebates go unclaimed.",
-    week: ["Costs went up, and the price list didn't.", "Every bill gets paid. Nobody checks it against the last one.", "The rebate paperwork is a job for later."],
-    builds: [
-      "Every supplier price rise, item by item, caught from the bills as they come in.",
-      "Your prices that haven't moved since your costs did, account by account.",
-      "Rebates you've qualified for and haven't claimed.",
-      "Which accounts cost you the most to serve, against what they buy.",
-      "Who pays late, and what the wait costs you.",
-    ],
-    needs: "Your invoice export and your supplier bills. For rebates, the rebate terms; for late payers, the dates invoices were paid.",
-    counts: "A supplier's rise caught, a rebate claimed, a tool you stopped paying for and a higher price actually paid all count. A slow payer's wait counts at the cost of the cash, 5% a year.",
-  },
-  stock: {
-    title: "Inventory planning.",
-    lede: "You order by feel or habit, and find out what ran short when a customer calls for it. Meanwhile, cash sits in stock that doesn't move.",
-    week: ["The reorder points were typed in once, years ago.", "The supplier quotes three weeks. It takes five.", "Someone walks the shelves before every order."],
-    builds: [
-      "Each item's real pace a week, and whether it's selling faster, slower or has stopped.",
-      "What's on hand, the day each item runs out at that pace, and which are running low.",
-      "Each supplier's lead time measured from your own purchase orders, beside the one it quotes.",
-      "A draft order for each supplier, for you to send yourself.",
-    ],
-    needs: "Your invoice export, one stock count and your supplier bills. For lead times, purchase orders with the day ordered and the day received.",
-    counts: `Stock work is part of the engineer you already pay for. It isn't counted toward a month's ${usd(offer.proven_to_charge_usd)}, because a shortage that didn't happen can't be measured.`,
-  },
-  lists: {
-    title: "Custom reporting.",
-    lede: "Every business has the report it rebuilds by hand each week, in a spreadsheet, on a printout or in someone's head. Ask for it once, in plain English.",
-    week: ["Monday morning starts with an export and a spreadsheet.", "The one person who knows how it's done is out.", "The software has a report builder nobody has time to learn."],
-    builds: [
-      "Say the list you want in plain words, and on which days.",
-      "It's worked out on your own invoices, and checked again on every file you send.",
-      "Answers to questions about your numbers, pointing back to the lines they came from.",
-      "Kept on your screen, ready when you are.",
-    ],
-    needs: "Your invoice export. Anything else a list needs, it asks for by name.",
-    counts: "A list is part of the engineer you already pay for. What counts toward a month is a sale or a saving it leads to, on your own numbers.",
-  },
-});
-
-function problemMain(slug, offer) {
-  const p = PROBLEM_PAGES(offer)[slug], meta = PROBLEMS.find((x) => x.slug === slug);
-  const others = PROBLEMS.filter((x) => x.slug !== slug);
-  return `
-<section class="x-band x-ptop" id="top" aria-labelledby="headline">
-  <div class="wrap">
-    <p class="x-crumb"><a href="/#problems">What it fixes</a><span aria-hidden="true">/</span><span>${meta.n}</span></p>
-    <div class="x-ptop-in">
-      <h1 id="headline">${esc(p.title)}</h1>
-      <div>
-        <p class="x-lede">${esc(p.lede)}</p>
-        <div class="x-cta">${btn("problem-top")}</div>
-      </div>
-    </div>
-  </div>
-</section>
-<section class="x-film" aria-label="Footage">${reel(meta.film, `Footage: ${meta.name.toLowerCase()}`, "x-film-reel")}<p class="wrap x-film-note">${esc(FILM_NOTE)}</p></section>
-<nav class="x-sub" aria-label="On this page"><div class="wrap"><a href="#week">The problem</a><a href="#builds">Capabilities</a><a href="#needs">Requirements</a><a href="#counts">Pricing</a></div></nav>
-<section class="x-band" id="week" aria-labelledby="week-h">
-  <div class="wrap">
-    ${label("01", "The problem")}
-    <h2 id="week-h" class="x-h2">Where it breaks today.</h2>
-    <ul class="x-said">${p.week.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
-  </div>
-</section>
-<section class="x-band x-raised" id="builds" aria-labelledby="builds-h">
-  <div class="wrap x-two x-two-top">
-    <div>
-      ${label("02", "Capabilities")}
-      <h2 id="builds-h" class="x-h2">What it builds.</h2>
-      <ul class="x-arrows">${p.builds.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
-    </div>
-    <figure class="x-fig">${reel(meta.reel, `An illustration: ${meta.name.toLowerCase()}`)}<figcaption>An illustration on invented records.</figcaption></figure>
-  </div>
-</section>
-<section class="x-band" id="needs" aria-labelledby="needs-h">
-  <div class="wrap x-two x-two-top">
-    <div>${label("03", "Requirements")}<h2 id="needs-h" class="x-h2">What it needs.</h2></div>
-    <p class="x-lede">${esc(p.needs)} <a href="/your-data">How your data is kept</a></p>
-  </div>
-</section>
-<section class="x-band x-raised" id="counts" aria-labelledby="counts-h">
-  <div class="wrap x-two x-two-top">
-    <div>${label("04", "Pricing")}<h2 id="counts-h" class="x-h2">What counts toward a month.</h2></div>
-    <div><p class="x-lede">${esc(p.counts)}</p>${pledge(offer)}</div>
-  </div>
-</section>
-<section class="x-band" id="more" aria-labelledby="more-h">
-  <div class="wrap">
-    ${label("05", "Also fixed")}
-    <h2 id="more-h" class="x-h2 x-sr">Other problems it fixes</h2>
-    <ol class="x-index">${others.map((o) => `
-      <li><a href="/${o.slug}"><span class="x-index-n">/0.${Number(o.n)}</span><span class="x-index-t">${esc(o.name)}</span><span class="x-index-l">${esc(o.line)}</span><span class="x-index-a" aria-hidden="true">→</span></a></li>`).join("")}
-    </ol>
-  </div>
-</section>
-${close(offer)}`;
-}
-
-export function problemBlocks() {
-  const offer = json("data/offer.json");
-  return Object.fromEntries(PROBLEMS.map((p) => [`problem-${p.slug}`, problemMain(p.slug, offer)]));
-}
-
 /* ------------------------------------------------------------------------------------------------ /hubris ---- */
 /** The engine's own page, in the reference's product-page form: the name set across the page over the product, a
- *  screen with its parts marked, the engine in chapters with the footage or the details, the parts every customer's
- *  system is built from, and what the owner can order built today. */
+ *  screen with its parts marked, the engine in chapters with the footage or the details, and the one model every
+ *  business shares underneath. */
 export const SCREEN_PARTS = [
-  ["A", "What needs you", "Every list, draft, price and check that needs a decision, in one column. Nothing in your name goes out without appearing here first.", 18, 30],
-  ["B", "The evidence", "Open any item to see the reasoning, the invoice and bill lines behind it, and the draft itself.", 54, 22],
+  ["A", "What needs you", "Everything it built or found that needs a decision, in one column. Nothing in your name goes out without appearing here first.", 18, 30],
+  ["B", "The evidence", "Open any item to see the reasoning, the records behind it, and the draft itself.", 54, 22],
   ["C", "Results", "Every action logged before it goes out, then measured on your own numbers.", 86, 30],
 ];
 export const ENGINE = () => [
-  ["intake", "Connects", "It connects to the records your systems already produce.", ["Invoice exports and spreadsheets, in the columns you have", "Supplier bills, purchase orders and payment dates, when a job needs them", "A statement copied from a photo", "Checked again on every file you send"]],
-  ["model", "Models", "It builds one model of your business from them.", ["Account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, action", "Each account's own rhythm: what it buys, how often, at what price", "The same model for every customer, so what is built for one is built for all"]],
-  ["build", "Builds", "It builds what your software leaves out.", ["Lists delivered on the days you choose", "Answers that trace back to the lines they came from", `Outreach in your name that appears first, with ${stopWindow()} to stop it`, "Checks on bills, prices, rebates and late payers"]],
-  ["record", "Measures", "It measures every action on your own numbers.", ["Logged before it goes out.", `Measured on your invoices over the ${MEASURE_AFTER_DAYS} days after.`, `About ${heldBack()} held back as a control.`, "Every entry verifiable by anyone, without us."]],
+  ["intake", "Ties in", "It ties into what your business already runs on.", ["Exports and spreadsheets, in the columns you have", "Whatever records a gap needs, asked for by name", "A statement copied from a photo", "Checked again on every file you send"]],
+  ["model", "Models", "It builds one model of your business from them.", ["Account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, action", "How the business actually runs: who buys what, from whom, at what price, and when", "Where the work is still done by hand"]],
+  ["build", "Builds", "It builds what your business is missing.", ["What you said was missing, built on your own data", "What it found that you didn't name, shown to you first", "Answers that trace back to the records they came from", `Drafts in your name that appear first, with ${stopWindow()} to stop it`]],
+  ["record", "Measures", "It measures every action on your own numbers.", ["Logged before it goes out.", `Measured on your invoices over the ${MEASURE_AFTER_DAYS} days after.`, "Set against a held-back control, so only the difference counts.", "Every entry verifiable by anyone, without us."]],
 ];
 export const PARTS = ["Account", "Buyer", "Item", "Dated price", "Order", "Invoice", "Payment", "Delivery", "Supplier bill", "Action"];
 function hubrisMain(offer) {
@@ -481,8 +354,8 @@ function hubrisMain(offer) {
 </section>
 <section class="x-band x-raised" id="parts" aria-labelledby="parts-h">
   <div class="wrap x-two x-two-top">
-    <div>${label("04", "The one rule")}<h2 id="parts-h" class="x-h2">Built for you from parts built for everyone.</h2></div>
-    <div><p class="x-lede">Hubris builds every customer's system from one shared model and a fixed set of parts. A request no part can serve is built once, for every customer. So each one makes it better for the next.</p>
+    <div>${label("04", "Underneath")}<h2 id="parts-h" class="x-h2">One platform underneath. Built to fit on top.</h2></div>
+    <div><p class="x-lede">What you get is built around how your business runs. Underneath, every business shares one model, so what is built for one is ready for the next, and each customer makes Hubris better for the one after.</p>
     <ul class="x-parts">${PARTS.map((p, i) => `<li><span class="x-index-n">${String(i + 1).padStart(2, "0")}</span>${esc(p)}</li>`).join("")}</ul></div>
   </div>
 </section>

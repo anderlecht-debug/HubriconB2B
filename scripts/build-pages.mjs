@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { siteBlocks } from "./site-blocks.mjs";
 import { homeBlocks, offerBlocks, howBlocks, startBlocks } from "./pages-v2.mjs";
-import { homeBlocks7, hubrisBlocks, problemBlocks } from "./pages-home.mjs";
+import { homeBlocks7, hubrisBlocks } from "./pages-home.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -21,7 +21,7 @@ const read = (p) => readFileSync(new URL(p, root), "utf8");
 export function figures() {
   const home = homeBlocks();
   return {
-    blocks: { ...home.blocks, ...homeBlocks7(), ...hubrisBlocks(), ...problemBlocks(), ...offerBlocks(), ...howBlocks(), ...startBlocks(), ...siteBlocks() },
+    blocks: { ...home.blocks, ...homeBlocks7(), ...hubrisBlocks(), ...offerBlocks(), ...howBlocks(), ...startBlocks(), ...siteBlocks() },
     fill: { ...home.fill },
   };
 }
@@ -73,11 +73,6 @@ export const PAGES = [
   { file: "how-it-works.html" },
   // the engine's own page
   { file: "hubris.html" },
-  // the problems we fix, one page each (scripts/pages-home.mjs)
-  { file: "accounts.html" },
-  { file: "margin.html" },
-  { file: "stock.html" },
-  { file: "lists.html" },
   { file: "offer.html" },
   { file: "your-data.html" },
   { file: "verify.html" },

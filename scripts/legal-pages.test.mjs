@@ -134,15 +134,11 @@ test("what counts toward a month: the kinds /how-it-works names, each counted as
   assert.ok(t.includes("Every dollar that counts is one or the other. None of it is profit after your costs: a sale counts as the sale."));
   // every kind the marketing page lists (scripts/pages-v2.mjs COUNTS) is a kind the terms count
   const SAID = {
-    "Orders won back, above what would have come anyway.": "An account won back, or an item bought again.",
-    "An item a customer starts buying again.": "An account won back, or an item bought again.",
-    "A product sold to an account that did not buy it before.": "A product sold to an account that did not buy it before.",
-    "A higher price a customer actually paid.": "A higher price a customer actually paid.",
-    "A supplier's price rise caught.": "A supplier's price rise caught, or a rebate claimed.",
-    "A rebate claimed.": "A supplier's price rise caught, or a rebate claimed.",
-    "A tool you cancelled.": "A tool you cancelled.",
-    "A delivery that costs less to make.": "A delivery that costs less.",
-    "Cash a slow payer kept waiting, paid sooner. Its cost is counted at 5% a year.": "A slow payer paying sooner.",
+    "A sale that something it built brought in, above what would have come anyway.": "Any sale or saving that something Hubris built or did for you brought in counts",
+    "A higher price a customer actually paid because of it.": "A higher price a customer actually paid.",
+    "A cost that drops because of something it built.": "A lower cost on your supplier bills.",
+    "A tool you cancelled because what it built does the job.": "A tool you cancelled.",
+    "Cash paid to you sooner. Its cost is counted at 5% a year.": "Cash paid to you sooner.",
   };
   for (const kind of [...COUNTS.sales, ...COUNTS.savings]) {
     assert.ok(SAID[kind], `/how-it-works counts "${kind}", and this test does not know the terms' words for it`);
@@ -162,7 +158,7 @@ test("what counts toward a month: the kinds /how-it-works names, each counted as
   assert.ok(t.includes("The draw and every account held back are written on your Record"));
   assert.ok(t.includes("say so and we turn holding back off as one of your house rules."));
   // counted together, at the cautious end, once
-  assert.ok(t.includes("The notes of one kind sent in a month (reminders, win-backs, notes about an item, offers) are counted together, never one by one"));
+  assert.ok(t.includes("The notes of one kind sent in a month (reminders, notes to an account that went quiet, notes about an item, offers) are counted together, never one by one"));
   assert.ok(t.includes("The total is never less than nothing, and it is counted only once all of them are measured."));
   assert.ok(t.includes("Each rate and share above is taken at the top of its 90% range, so one read from only a few cases is taken high, and less is credited, never more."));
   assert.ok(t.includes("With no history to read it from, nothing is credited."));

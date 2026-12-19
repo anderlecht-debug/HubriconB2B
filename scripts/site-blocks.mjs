@@ -31,18 +31,19 @@ export const CALL = { label: "Book a demo", href: "/book" };
 /** Where a client signs in: the owner app's magic link. */
 export const SIGN_IN = "/app";
 /** The tabs: only pages that sell or support the one offer. */
-export const TABS = [["What it fixes", "/#problems"], ["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"]];
-/** The problems we fix, each its own page: the menu's and the footer's first column. */
-export const FIXES = [["Account retention", "/accounts"], ["Margin protection", "/margin"], ["Inventory planning", "/stock"], ["Custom reporting", "/lists"]];
+export const TABS = [["How it starts", "/#steps"], ["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"]];
+/** The offer in three steps: the menu's and the footer's first column. There is no menu of problems we fix: the
+ *  engineer builds what each business says it is missing (docs/foundation/COMPANY.md). */
+export const FIXES = [["You name the gaps", "/#steps"], ["It ties in", "/hubris"], ["It builds", "/how-it-works"]];
 /** The footer's links, each a page that exists (scripts/site-rules.test.mjs follows every one). */
 export const FOOT = [
-  ["What it fixes", FIXES],
+  ["How it starts", FIXES],
   ["Hubricon", [["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"], [CALL.label, CALL.href]]],
   ["The $1,000", [["How the $1,000 is counted", "/how-it-works#counted"], ["Verify results", "/verify"], ["Your data", "/your-data"]]],
   ["Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Sign in", SIGN_IN]]],
 ];
 /** The footer's line: the offer in seven words. */
-export const TAGLINE = "Software built around your business, not the other way around.";
+export const TAGLINE = "An AI engineer inside your business, building what it needs.";
 
 /** The announcement bar's hook: the risk reversal, in the terms' own words (data/offer.json), and the way in. */
 export function barLine(offer = json("data/offer.json")) {
@@ -108,7 +109,7 @@ ${SWITCH}
   </div>
   <div class="nav-sheet" id="nav-sheet">
     <div class="sheet-in">
-      <div class="sheet-group"><p class="sheet-k">What it fixes</p>${FIXES.map(([t, h], i) => `<a class="sheet-big" href="${h}"><span class="sheet-n">/0${i + 1}</span>${esc(t)}</a>`).join("")}</div>
+      <div class="sheet-group"><p class="sheet-k">How it starts</p>${FIXES.map(([t, h], i) => `<a class="sheet-big" href="${h}"><span class="sheet-n">/0${i + 1}</span>${esc(t)}</a>`).join("")}</div>
       <div class="sheet-group"><p class="sheet-k">Hubricon</p>${TABS.slice(1).map(([t, h]) => `<a class="sheet-mid" href="${h}">${esc(t)}</a>`).join("")}</div>
       <div class="sheet-group"><a class="btn btn-lg" href="${CALL.href}" data-cta="sheet">${CALL.label} ${ARROW}</a><a class="sheet-mid" href="${SIGN_IN}">Sign in</a></div>
     </div>
