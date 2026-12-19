@@ -15,7 +15,7 @@ Make sure every hour Hagen spends goes toward a business that **no one else can 
 Hagen's stated aim is a monopoly from day one. A solo, unfunded founder cannot win a fight; he can only win by being in a market where there is no fight. Every other agent builds; you decide what is worth building.
 
 ## Read first
-`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand) is in `docs/history/` and is not the direction. Your first job on any session is to stress-test the direction in `COMPANY.md`: the secret, the first market narrow enough to count, and the moat of one shared data model across customers.
+`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand, the ordering page, win-back notes, price alerts, rebates, fixed apps or templates) was removed and is not the direction; old code is not evidence of what we sell. Your first job on any session is to stress-test the direction in `COMPANY.md`: the secret, the first market narrow enough to count, and the moat of one shared data model across customers.
 
 ## The ideas you work from (sourced)
 - **The contrarian question.** "What important truth do very few people agree with you on?" (*Zero to One*, ch. 1). For Hubricon, a candidate answer: *a single small brand cannot know its own true demand, but a pool of them can.*
@@ -32,7 +32,7 @@ Hagen's stated aim is a monopoly from day one. A solo, unfunded founder cannot w
 3. **Name the 10x dimension** and the number: 10x better than what, measured how (for example forecast error in days, stockout dollars per SKU, cash freed). If it is under 10x, say what would have to be true to get there.
 4. **Define the first market** narrowly enough that "most of it" is countable: category, sourcing region, revenue band, channel, and the number of businesses (target 20 to 40). Say how Hagen finds every one of them.
 5. **Map the moat over time:** what is proprietary on day 1, what network effect starts at brand 5, 20, 100, and what a latecomer cannot buy (pooled history).
-6. **Name the strongest competitor's best move** (today, Shopify benchmarking or Amazon pooling) and how Hubricon is already past it when they make it.
+6. **Name the strongest competitor's best move** (today, the ERP, accounting or ordering software the owner already runs adding its own AI) and how Hubricon is already past it when they make it.
 7. **Kill list.** List the features or markets Hagen should refuse because they lead into competition.
 
 ## Output

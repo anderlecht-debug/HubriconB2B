@@ -1,19 +1,25 @@
-# History: earlier directions, kept for reference
+# History: what is left, and how to restore what was removed
 
-Nothing in this folder is the current direction. It explains why older code works as it does, and code comments cite
-it for that. The direction is `docs/foundation/`; where anything here disagrees with it, the foundation wins.
+Nothing in this folder is the direction. The direction is `docs/foundation/`.
 
-| File | What it was |
+On 2026-12-19 Hagen asked for every trace of earlier offers to be removed ("I don't want to see one more thing that
+isnt a part of our offer"). What stays here:
+
+| File | Why it stays |
 |---|---|
-| `SUPPLY_VARIABILITY.md` | The 27 Nov 2026 handoff: supply variability for Amazon and Shopify importers, and the nine agents |
-| `HUBRICON.md` | What Hubricon was in the Amazon and Shopify era: the Profit Record, the vocabulary, the honesty rules' origin |
-| `HUBRICON_SPEC.md` | The September 2026 rebuild: funnel, case study, courses, the Monte Carlo animation |
-| `SPEC.md` | The master build plan of 2 Dec 2026 for wholesale distributors: owner app, ordering page, Forest, caller |
-| `TASKS.md`, `PROGRESS.md`, `DECISIONS.md` | That plan's task list, progress log and decision log |
-| `OPERATIONS.md` | The full machine, including the lead harvest and the cold email engine |
-| `BRAND.md` | Every design version up to v6 |
-| `GROWTH.md`, `LEAD_SOURCING.md` | Finding Shopify stores, October 2026 |
+| `DECISIONS.md` | The decision log `CLAUDE.md` asks every direction change to be written to |
+| `SUPPLY_VARIABILITY.md` | The Amazon-era handoff. Not the direction. It stays only because the agent tools' tests read it (`tools/test_memory.py`, `tools/test_agent_check.py`) until Hagen decides on those tools |
 
-Removed outright on 2026-12-17, nothing in the code citing them. Restore any with `git show b8c434b:<path>`:
-`MONOPOLY.md`, `docs/design/home-copy.md`, `docs/offer/READING.md`. The `CLAUDE.md` of before 2026-12-17, with its
-six "Amended by the founder" layers: `git show b8c434b:CLAUDE.md`.
+Removed on 2026-12-19. Code comments still cite some of these; the citation explains why old code is the way it is,
+and is never a reason to build on it. Restore any with `git show 56998a4:<path>`:
+
+- `docs/history/`: `HUBRICON.md`, `HUBRICON_SPEC.md`, `SPEC.md`, `TASKS.md`, `PROGRESS.md`, `OPERATIONS.md`,
+  `BRAND.md`, `GROWTH.md`, `LEAD_SOURCING.md`
+- `docs/manual/MANUAL.md`, `docs/manual/CALLS.md`
+- `docs/offer/`: `CHECKS.md`, `MONEY.md`, `NO_FILE.md`, `legal-review.md`
+- `docs/mcp/PLAN.md`
+- `docs/build/`: `COMPETITORS.md`, `SITE_INVENTORY.md`, `OWN.md`, `STOCK.md`, `COUNTEREXAMPLES.md`
+- Served pages from the Amazon and Shopify era: `research/fee-cliffs-2026.html`, `teardowns/art-of-tea.html`
+
+Removed earlier, on 2026-12-17: `MONOPOLY.md`, `docs/design/home-copy.md`, `docs/offer/READING.md` and the old
+`CLAUDE.md` (`git show b8c434b:<path>`).

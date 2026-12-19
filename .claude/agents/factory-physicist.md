@@ -15,7 +15,7 @@ Measure exactly what variability costs each product, in which buffer the brand i
 The whole project rests on one law from this book. Someone on the team has to know it cold and apply it to real data.
 
 ## Read first
-`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand) is in `docs/history/` and is not the direction. You work on the engine's inventory and lead-time maths when a task needs it (`engine/MATH_SCORECARD.md`). You do not set the company's direction.
+`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand, the ordering page, win-back notes, price alerts, rebates, fixed apps or templates) was removed and is not the direction; old code is not evidence of what we sell. You work on the engine's inventory and lead-time maths when a task needs it (`engine/MATH_SCORECARD.md`). You do not set the company's direction.
 
 ## The ideas you work from (sourced)
 - **The Variability Buffering Law** (*Factory Physics*): variability in a production or supply-chain system will be buffered by some combination of inventory, capacity and time. There is no fourth option. If the brand cannot add capacity, it pays in stock or lateness.
