@@ -341,4 +341,18 @@
 .om-obj-acts { margin: var(--s-3) 0 var(--s-4); padding: 0; border: 0; }
 .om-from { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-12); color: var(--ink-3); }
 .om-panels > div > .ws-card { margin-bottom: var(--s-4); }
+/* search across everything (lib/ontology_search.js) */
+.os-box { display: flex; gap: var(--s-2); max-width: 720px; margin: 0 0 var(--s-3); }
+.os-box input { flex: 1; min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; font: var(--t-16) / 1 var(--font); background: var(--paper-3); }
+.os-box input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
+.os-box .ws-btn { min-height: 36px; }
+.os-sum { margin: 0 0 var(--s-4); }
+.os-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--s-4); align-items: start; }
+.os-groups > .ws-card { margin: 0; }
+.os-list { list-style: none; margin: 0; padding: 0; }
+.os-list li + li { border-top: 1px solid var(--rule); }
+.os-list a { display: grid; gap: 2px; padding: 8px var(--s-4); color: var(--ink); text-decoration: none; font-size: var(--t-14); }
+.os-list a:hover { background: var(--blue-wash); }
+.os-why { font-size: var(--t-12); color: var(--ink-3); }
+.ws-count a, a.ws-count { color: var(--blue-ink); text-decoration: none; }
 @media (max-width: 900px) { .om, .om-panels { grid-template-columns: minmax(0, 1fr); } .om-side { border-right: 0; border-bottom: 1px solid var(--rule); } }
