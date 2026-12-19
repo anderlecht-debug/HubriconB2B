@@ -184,15 +184,3 @@
   .ow-app .ow-home > .ow-ready { grid-column: auto; align-self: stretch; }
   .ow-app .ow-home > .ow-ready:nth-last-of-type(1):nth-of-type(odd) { grid-column: 1 / -1; }
 }
-
-/* Notes for you to send (lib/owner_page.js toSend): the words wrap, the two doors sit at the row's end */
-.ws-send { grid-column: 1 / -1; }
-.ws-under { margin: 0; padding: var(--s-3) var(--s-4); color: var(--ink-2); font-size: var(--t-14); border-bottom: 1px solid var(--rule); }
-.ws-table td.ws-note { white-space: normal; color: var(--ink-2); max-width: 64ch; }
-.ws-table td.ws-do { text-align: right; }
-.ws-table a.ws-btn { display: inline-block; padding: 4px 10px; border: 1px solid var(--ink); border-radius: 3px; background: var(--ink); color: var(--paper); font: var(--strong) var(--t-12) / 1.4 var(--font); text-decoration: none; }
-.ws-table a.ws-btn:hover { color: var(--paper); text-decoration: none; }
-.ws-btn + .ws-btn { margin-left: var(--s-2); }
-.ws-table a.ws-btn-2, .ws-table a.ws-btn-2:hover { background: var(--paper); color: var(--ink); }
-.ws-more > summary { padding: var(--s-3) var(--s-4); cursor: pointer; font-size: var(--t-14); color: var(--ink-2); border-top: 1px solid var(--rule); }
-@media (max-width: 720px) { .ws-table td.ws-do { text-align: left; } .ws-btn { margin: 2px 4px 2px 0; } }

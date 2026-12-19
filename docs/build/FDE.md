@@ -233,11 +233,6 @@ Palantir's"; BRAND.md v9): the bar is dark slate with the tabs in it, the ground
 a hairline, and Today's customers a table (`lib/owner_page.js` customersTable) in place of the drawn tree, which stays
 on a customer's own page. The same three tabs, the same parts, the same words.
 
-Today also holds "Notes for you to send" (2026-12-19, `lib/owner.js` toSendView, `lib/owner_page.js` toSend): a move
-that went out with words for a buyer is listed with those words and the share button's two doors, a text and an email
-from the owner's own phone. Hubris delivers no note to a buyer, so nothing on the screen says a note was sent until
-the owner sent it; then the row says the day.
-
 Next on this screen: the chosen move's evidence opened beside the list on a wide screen (the rule that fired, the note,
 who can say yes, the invoice lines it rests on), then the site's product screen redrawn from it.
 
