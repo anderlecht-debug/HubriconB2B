@@ -9,19 +9,17 @@
 //
 // What a line here may claim is what is built (docs/foundation/COMPANY.md): Hubris reads invoice exports and
 // spreadsheets the business already makes, and a statement copied from a photo (lib/importer.js,
-// lib/photo_statement.js); it keeps what the owner asks for (lib/own.js), drafts that show first (lib/agent.js
-// STOP_WINDOW_HOURS), and writes every action down before it goes out and measures it after (MEASURE_AFTER_DAYS,
-// HOLD_BACK). Video, stacks of paper and voice are not built and are not said. Every number on a page comes from
+// lib/photo_statement.js); it builds what the owner asks for as lists they keep (lib/own.js), offers what it finds the
+// same way, and makes no move of its own (lib/agent.js OWN_MOVES: Hagen, 2026-12-19, "Only what owners name or keep").
+// Video, stacks of paper and voice are not built and are not said. Every number on a page comes from
 // data/offer.json or the code.
 import { readFileSync } from "node:fs";
 import { ARROW, CALL, esc } from "./site-blocks.mjs";
-import { MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../lib/agent.js";
 import { COST_EXAMPLE, costOf, homeProof, promise, promiseParts, STACK } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const json = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
 const usd = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
-const stopWindow = () => (STOP_WINDOW_HOURS === 24 ? "a day" : `${STOP_WINDOW_HOURS} hours`);
 const btn = (where, cls = "btn btn-lg") => `<a class="${cls}" href="${CALL.href}" data-cta="${where}">${esc(CALL.label)} ${ARROW}</a>`;
 const pledge = (offer, cls = "") => { const [a, b] = promiseParts(offer); return `<p class="pledge${cls ? ` ${cls}` : ""}"><b>${esc(a)}</b> ${esc(b)}</p>`; };
 /** A section's label: an index in brackets and its name in mono capitals, then a hairline to the edge. */
@@ -62,8 +60,8 @@ export const OFFER_STEPS = [
 export const CHAPTERS = () => [
   ["app-gaps", "Listen.", "You tell us what your business is missing, in your own words. The demo with our team starts that list, and you add to it any time."],
   ["app-tiein", "Tie in.", "It connects to what you already run on: exports, spreadsheets, the records you keep. It models the business as one connected picture and finds the gaps you didn't name."],
-  ["app-build", "Build.", `It builds what your business needs, on your own data, and becomes the foundation under how you run. Anything in your name appears on your screen first, with ${stopWindow()} to stop it.`],
-  ["app-record", "Measure.", `Every action is logged before it goes out, then measured on your own numbers over the ${MEASURE_AFTER_DAYS} days after. A held-back control means only real gains count.`],
+  ["app-build", "Build.", "It builds what your business needs, on your own data, and becomes the foundation under how you run. It writes to no one in your name: you decide what to do with what it shows you."],
+  ["app-record", "Record.", "Everything it built for you is written down, in your words, with the day you kept it. A month is charged only when what it built shows results on your own numbers."],
 ];
 export const FDE = "A forward-deployed engineer (FDE) works inside one customer's operation and builds around it. Ours is AI, so every business can have one. Hubris is the engine it runs on.";
 /** What it sits beside. Kinds of system, never a company's name. */
@@ -76,10 +74,10 @@ export const ALONGSIDE = {
 /** The questions owners ask, answered as the terms and the code say (the sales manual's objection bank). */
 export const QUESTIONS = (offer = json("data/offer.json")) => [
   ["Is my data safe?", "It's encrypted, and it's only ever read inside your own account. It's never sold, never used to train AI models, and never used to advise another business. You can export all of it, free, any day, and have it deleted when you ask."],
-  ["AI makes things up. Why trust this?", "Every answer traces back to the invoice and bill lines it came from, so you can check it. Nothing goes out in your name without appearing on your screen first."],
-  ["Who decides what counts toward a month?", "Your own numbers. Every action is logged with its expected result before it goes out, then measured against your invoices, bills and statements. An entry can't be changed afterwards without it showing, and you can verify every one yourself."],
+  ["AI makes things up. Why trust this?", "Every answer traces back to the invoice and bill lines it came from, so you can check it. It writes to no one in your name: you decide what to do with what it shows you."],
+  ["Who decides what counts toward a month?", "Your own numbers. What it built is counted on your invoices, bills and statements, in every month it keeps paying off."],
   ["What will it build for us?", "What you tell us is missing, and what it finds once it's tied into what you run. It's decided with you, from your own business."],
-  ["What if it would have happened anyway?", "Then it doesn't count. Results are measured against a held-back control, at the low end, and only the difference counts."],
+  ["What if it would have happened anyway?", "Then it doesn't count. Only a change your own numbers trace back to what was built counts toward a month."],
   ["We already have software.", "Good. Hubricon runs alongside it, with nothing to replace. What it still leaves you doing by hand is what we build."],
   ["Do you take a cut?", `No. A charged month is a flat ${usd(offer.monthly_fee_usd)}, never a percentage of your revenue or of what an action brought in.`],
   ["Is there a contract?", "Month to month. You cancel online any time, and that stops every charge after it. The first payment is kept."],
@@ -330,15 +328,15 @@ export function homeBlocks7() {
  *  screen with its parts marked, the engine in chapters with the footage or the details, and the one model every
  *  business shares underneath. */
 export const SCREEN_PARTS = [
-  ["A", "What needs you", "The top of Today says what needs you, if anything. Nothing in your name goes out without appearing here first.", 4, 9],
-  ["B", "Results", "What this month has proven so far, on your own numbers, against what a month must reach before it is charged.", 4, 29],
-  ["C", "What you asked for", "Every list you kept, worked out fresh on your own files, on the days you set.", 4, 43],
+  ["A", "What needs you", "The top of Today says what needs you, if anything: a list of yours with names on it, or one ready to keep.", 6, 12],
+  ["B", "What you asked for", "Every list you kept, in your own words, worked out fresh on your own files, on the days you set.", 6, 30],
+  ["C", "Your stock", "What's selling most, and once you send a count, what's low and the order to write.", 50, 30],
 ];
 export const ENGINE = () => [
   ["app-tiein", "Ties in", "It ties into what your business already runs on.", ["Exports and spreadsheets, in the columns you have", "Whatever records a gap needs, asked for by name", "A statement copied from a photo", "Checked again on every file you send"]],
   ["app-finds", "Models", "It builds one model of your business from them.", ["Account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, action", "How the business actually runs: who buys what, from whom, at what price, and when", "Where the work is still done by hand"]],
-  ["app-build", "Builds", "It builds what your business is missing.", ["What you said was missing, built on your own data", "What it found that you didn't name, shown to you first", "Answers that trace back to the records they came from", `Drafts in your name that appear first, with ${stopWindow()} to stop it`]],
-  ["app-record", "Measures", "It measures every action on your own numbers.", ["Logged before it goes out.", `Measured on your invoices over the ${MEASURE_AFTER_DAYS} days after.`, "Set against a held-back control, so only the difference counts.", "Every entry verifiable by anyone, without us."]],
+  ["app-build", "Builds", "It builds what your business is missing.", ["What you said was missing, built on your own data", "What it found that you didn't name, shown to you first", "Answers that trace back to the records they came from", "Nothing sent in your name: you decide what to do with it"]],
+  ["app-record", "Records", "It writes down what it built for you.", ["Each thing built, with the day you kept it", "In your words, from the call or the app", "What each one shows on your latest files", "Counted toward a month on your own numbers"]],
 ];
 export const PARTS = ["Account", "Buyer", "Item", "Dated price", "Order", "Invoice", "Payment", "Delivery", "Supplier bill", "Action"];
 function hubrisMain(offer) {

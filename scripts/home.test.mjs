@@ -9,7 +9,6 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { PAGES, mainWords } from "./build-pages.mjs";
 import { ALONGSIDE, APP_NOTE, ASKED, FILM_NOTE, CHAPTERS, FDE, FEATURED, HERO, OFFER_STEPS, PARTS, QUESTIONS, STATEMENT } from "./pages-home.mjs";
 import { COST_EXAMPLE, STACK, costOf, promise } from "./pages-v2.mjs";
-import { MEASURE_AFTER_DAYS } from "../lib/agent.js";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -79,9 +78,10 @@ test("how it works: four chapters, each beside its footage, and FDE said once in
   for (const [r, title] of ch) { assert.ok(t.includes(title), title); assert.match(s, new RegExp(`data-stage="${r}"`)); }
   assert.ok(t.includes(FDE));
   assert.equal((text(main("index.html")).match(/forward-deployed engineer/g) || []).length, 1, "said once");
-  // the record chapter says what the code does
-  assert.ok(t.includes(`over the ${MEASURE_AFTER_DAYS} days after`));
-  assert.ok(t.includes("A held-back control means only real gains count."));
+  // what the code does: it writes to no one in the owner's name, and records what it built (lib/agent.js OWN_MOVES)
+  assert.ok(t.includes("It writes to no one in your name"));
+  assert.ok(t.includes("Everything it built for you is written down, in your words, with the day you kept it."));
+  assert.doesNotMatch(t, /held-back control|logged before it goes out|to stop it/i);
 });
 
 test("intake says only what is built: files the systems make, and a photo of a statement; never video, voice or paper stacks", () => {

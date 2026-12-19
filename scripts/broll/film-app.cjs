@@ -110,12 +110,12 @@ const REELS = {
     await move({ sel: '.wr-plate', i: 2, sec: 0.5 }); await hold(1.2);
     await move({ sec: 0.6 }); await hold(0.6);
   },
+  // what was built for the owner, each from their own words, with the day they kept it
   'app-record': async ({ hold, move }) => {
     await hold(0.8);
-    await move({ sel: 'section', i: 1, sec: 0.01 }); 
-    await move({ sec: 0.01 }); await hold(0.4);
-    await move({ sel: '.ow-row', i: 0, sec: 0.7 }); await hold(1.6);
-    await move({ sel: '.ow-row', i: 0, sec: 0.01 }); await hold(1.2);
+    await move({ sel: '.rc-built-i', i: 0, sec: 0.7 }); await hold(1.6);
+    await move({ sel: '.rc-built-i', i: 1, sec: 0.6 }); await hold(1.4);
+    await move({ sel: '.rc-built-i', i: -1, sec: 0.6 }); await hold(1.4);
     await move({ sec: 0.6 }); await hold(0.5);
   },
 };
