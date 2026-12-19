@@ -464,7 +464,7 @@ async function download() {
     const res = await fetch("/api/owner?record=download", { headers: { authorization: `Bearer ${s.access_token}` } });
     if (!res.ok) throw new Error("not packed");
     const url = URL.createObjectURL(await res.blob());
-    const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "hubricon-record.zip";
+    const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "hubricon-proof.zip";
     const link = Object.assign(document.createElement("a"), { href: url, download: name });
     document.body.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
