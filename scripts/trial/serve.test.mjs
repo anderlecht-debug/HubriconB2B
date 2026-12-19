@@ -1,0 +1,62 @@
+// The signed-in product, live, on a proving-ground company (scripts/trial/serve.mjs): the real page asking the real
+// route, from the trial's own store. It is what the site's films of the product are shot from, so these hold the
+// click-through a film makes: signed in as the invented owner, a gap said, its list made ready, kept, and built.
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import http from "node:http";
+import { appOf, listen } from "./serve.mjs";
+
+const app = await appOf({ key: "ashgrove", day: 12 });
+const { server, url } = await listen(app, 0);
+after(() => server.close());
+const at = (p) => url.slice(0, -1) + p;
+const owner = (body) => fetch(at("/api/owner"), { method: body ? "POST" : "GET", headers: { authorization: `Bearer ${app.token}`, ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+/** A request with its path sent exactly as written: fetch would tidy "/lib/../x" before it left. */
+const raw = (p) => new Promise((done, failed) => http.get({ host: "127.0.0.1", port: new URL(url).port, path: p }, (res) => { res.resume(); res.on("end", () => done(res.statusCode)); }).on("error", failed));
+
+test("the address signs the browser in as the invented owner and hands it the real page", async () => {
+  const door = await (await fetch(url)).text();
+  assert.match(door, new RegExp(`access_token: "${app.token}"`));
+  assert.match(door, /location\.replace\("\/app"/);
+  const page = await fetch(at("/app"));
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /<script type="module" src="\/assets\/owner-app\.js"><\/script>/);
+  for (const [p, type] of [["/assets/owner-app.js", "text/javascript"], ["/lib/owner_page.js", "text/javascript"], ["/assets/hubricon.css", "text/css"], ["/favicon.svg", "image/svg+xml"]]) {
+    const r = await fetch(at(p));
+    assert.equal(r.status, 200, p);
+    assert.ok(r.headers.get("content-type").startsWith(type), p);
+  }
+});
+
+test("it serves the page, /assets and /lib, and nothing else of the repo", async () => {
+  for (const p of ["/package.json", "/CLAUDE.md", "/scripts/trial/serve.mjs", "/lib/../package.json", "/lib/%2e%2e/package.json", "/lib/%2e%2e%2fpackage.json", "/assets/..%2f.env", "/lib/", "/sw.js", "/api/billing"]) assert.equal(await raw(p), 404, p);
+  assert.equal((await fetch(at("/lib/owner_page.js"), { method: "POST" })).status, 404);
+});
+
+test("the route is the real one: no session is a 401, and the owner's sees their own business on the trial's day", async () => {
+  assert.equal((await fetch(at("/api/owner"))).status, 401);
+  assert.equal((await fetch(at("/api/owner"), { headers: { authorization: "Bearer somebody-else" } })).status, 401);
+  const r = await owner();
+  assert.equal(r.status, 200);
+  const { view } = await r.json();
+  assert.equal(view.business, "Ashgrove Industrial Supply");
+  // after the call: its three answers, each built, and the three lists the product made from them kept
+  assert.deepEqual(view.yours.gaps.list.map((g) => [g.when, g.state, g.name]), [["On the call", "built", "Prices behind cost"], ["On the call", "built", "Late on their usual"], ["On the call", "built", "Cutting fluid watch"]]);
+  assert.deepEqual(view.yours.lists.map((l) => l.name), ["Prices behind cost", "Late on their usual", "Cutting fluid watch"]);
+});
+
+test("the click-through a film makes: a gap said is heard and its list made ready, Keep builds it, and it is on Yours", async () => {
+  const said = await owner({ gap: { do: "say", words: "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?" } });
+  assert.equal(said.status, 200);
+  const a = await said.json();
+  assert.match(a.said, /A list is ready from it: Suppliers that went up\./);
+  const gap = a.view.yours.gaps.list.at(-1);
+  assert.deepEqual([gap.mine, gap.state, gap.name], [true, "ready", "Suppliers that went up"]);
+  const kept = await owner({ own: { do: "keep", key: `g:${gap.id}` } });
+  assert.equal(kept.status, 200);
+  const b = await kept.json();
+  assert.equal(b.view.yours.gaps.list.at(-1).state, "built");
+  assert.equal(b.view.yours.lists.at(-1).name, "Suppliers that went up");
+  // the plan has no Stripe behind it here, and says so rather than breaking
+  assert.equal((await (await fetch(at("/api/owner?plan=1"), { headers: { authorization: `Bearer ${app.token}` } })).json()).plan, null);
+});

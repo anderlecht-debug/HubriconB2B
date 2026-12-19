@@ -28,6 +28,10 @@ here is a customer's result. Every company, owner and sentence is invented.
   on the call or in the signed-in app (`lib/owner_gaps.js`), is read by `lib/own_propose.js`.
 - **The truth is known.** The world keeps what no file shows: who is really leaving, which price was really left
   behind, who really pays slowly. What a list shows is set beside it.
+- **It can be looked at live** (`serve.mjs`). `node scripts/trial/serve.mjs ashgrove` prints one address on this
+  machine. Opening it signs the browser in as the invented owner, on the real page and the real route, from the
+  trial's own store: tabs switch, a gap typed in Your gaps is kept and its list made ready, Keep builds it. Nothing
+  is sent or charged, and stopping it forgets everything done there. Films of the product are shot from it.
 
 Run round three with `node scripts/trial/gaps.mjs` (about 2 minutes). `scripts/trial/gaps.test.mjs` holds what this [measured]
 file says it found, so a change to the product that makes a line here untrue fails `npm test`.
