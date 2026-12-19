@@ -44,13 +44,16 @@ const BASE = {
   forget: 0.02, forgetOwnList: 0.1, onPurpose: 0.3, creditComes: 0.55,
   // what a note, a price or a claim does
   noteLatePull: 0.5, noteDrift: 0.25, noteGone: 0.08, noteItem: 0.2, noteCross: 0.12,
-  priceQuits: 0.03, priceElasticity: 0.5, wrongPriceNoteQuits: 0.3,
+  // a price moved to today's list: priceHolds is the share of accounts that take the new price. One that does needs
+  // the units it buys, so it pays the new price on them, buys fewer of them by priceElasticity times the rise, and now
+  // and then starts to leave over it (priceQuits). One that does not keeps its old price, and nothing changes
+  priceHolds: 1, priceQuits: 0.03, priceElasticity: 0.5, wrongPriceNoteQuits: 0.3,
   chase: 0.5, rebate: 0.8, pushbackCreep: 0.35, pushbackRise: 0.1,
 };
 export const PHYSICS = {
   typical: BASE,
   responsive: { ...BASE, noteDrift: 0.5, noteGone: 0.16, noteItem: 0.4, noteCross: 0.24, chase: 0.8, pushbackCreep: 0.6 },
-  deaf: { ...BASE, noteLatePull: 0, noteDrift: 0, noteGone: 0, noteItem: 0, noteCross: 0, priceQuits: 0, priceElasticity: 0, wrongPriceNoteQuits: 0, chase: 0, rebate: 0, pushbackCreep: 0, pushbackRise: 0 },
+  deaf: { ...BASE, noteLatePull: 0, noteDrift: 0, noteGone: 0, noteItem: 0, noteCross: 0, priceHolds: 0, priceQuits: 0, priceElasticity: 0, wrongPriceNoteQuits: 0, chase: 0, rebate: 0, pushbackCreep: 0, pushbackRise: 0 },
 };
 
 function h32(s) {
@@ -146,7 +149,7 @@ export class World {
 
   apply(x, d) {
     const p = this.p, a = this.accounts.find((y) => y.name === x.who), u = (...k) => this.u("answer", x.type, x.who, x.id ?? d, ...k);
-    this.heard.push({ ...x, state: a ? a.state : null, dropped: Boolean(a?.basket.find((y) => y.code === x.item)?.dropped) });
+    this.heard.push({ ...x, state: a ? a.state : null, dropped: Boolean(a?.basket.find((y) => y.code === x.item)?.dropped), behind: Boolean(a && (x.codes ?? []).some((k) => a.stuck[this.group(k)] != null)) });
     switch (x.type) {
       case "note_late": {   // a reminder or a win-back note reaches a buyer
         if (!a) return;
@@ -172,11 +175,13 @@ export class World {
       }
       case "price_applied": {   // the owner changes the account's prices in their own system
         if (!a) return;
+        if (u("holds") >= p.priceHolds) return;   // it refuses the new price, and the owner leaves it where it was
         for (const g of new Set((x.codes ?? []).map((k) => this.group(k)))) {
           if (a.stuck[g] == null) continue;
           const rose = (x.codes ?? []).filter((k) => this.group(k) === g).map((k) => this.list(k, d) / this.list(k, a.stuck[g]) - 1)[0] ?? 0;
           delete a.stuck[g];
-          for (const b of a.basket) if (this.group(b.code) === g) b.mult *= 1 - p.priceElasticity * rose;
+          // the units it needs stay its own: the dollars it spends rise with the price, less the units it gives up
+          for (const b of a.basket) if (this.group(b.code) === g) b.mult *= (1 + rose) * (1 - p.priceElasticity * rose);
         }
         if (a.state === "loyal" && u() < p.priceQuits) this.setState(a, "drifting", d);
         return;

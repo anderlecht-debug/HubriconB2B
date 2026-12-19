@@ -59,7 +59,7 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
   `node scripts/trial/run.mjs` runs the agent's moves for six months and sets what it credited beside what they
   truly brought (about 12 minutes): run it after a change to what the agent finds, sends or grades.
   `node scripts/trial/worth.mjs` has the invented owner act on every built list for six months and sets what that
-  truly made beside what their files read (about 3 minutes): run it after a change to what a list shows or to how a
+  truly made beside what their files read (about 4 minutes): run it after a change to what a list shows or to how a
   built thing is counted. `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
 - A test that reads the clock or a rate card pins the day it means. A test that passes today and fails next month is
   a bug in the test.

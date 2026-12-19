@@ -20,11 +20,19 @@
  * The question is which built things such a reading can be trusted on. In the world where nothing an owner says to a
  * buyer or a supplier changes anything ("deaf"), every dollar read off a ring or an ask is read falsely.
  *
- * A list of prices left behind is shown and not acted on here. In this world an account spends a set number of dollars
- * an order, so a price moved up sells fewer units for the same dollars: the gain is in what the company no longer buys
- * in, which the world does not count as saved. The world cannot judge a price moved until it is taught to (UNJUDGED).
+ * A list of prices left behind is worked too. The owner looks at each row: a price left where it is on purpose stays,
+ * an account whose prices are already today's is left alone, and the rest are moved to today's prices in the owner's
+ * own system. The world answers in units (world.mjs priceHolds, priceElasticity, priceQuits): the account pays the new
+ * price on what it needs, buys a little less, and now and then starts to leave over it. Where nothing works it refuses
+ * the new price and keeps the old one. The first run of this round left these lists out, because the world then gave
+ * every account a set number of dollars an order, whatever the price.
  *
- *   node scripts/trial/worth.mjs                 both companies, seeds 101, 202, 303, three worlds (about 3 minutes)
+ * A month is counted two ways. `made` is what that month's own acts brought, by the day the month is decided: a result
+ * counts once, in the month of the act, as the terms count a call. `keeps` is what every act so far brought inside the
+ * month's own thirty days: an account won back keeps ordering and a price moved keeps being paid, and this counts it
+ * in each month it comes. Nothing in the product counts that way; it is the most there is to count.
+ *
+ *   node scripts/trial/worth.mjs                 both companies, seeds 101, 202, 303, three worlds (about 4 minutes)
  *   node scripts/trial/worth.mjs --seeds 1,2     other seeds
  *
  * Prints the tables docs/build/PROVING.md quotes and writes .cache/trial/worth.json (out of git). Every company, owner
@@ -41,6 +49,7 @@ import { MAX_SHOWN, ownResult, readOwn } from "../../lib/own.js";
 import { proposeForGaps, proposeLists } from "../../lib/own_propose.js";
 import { sayGap } from "../../lib/owner_gaps.js";
 import { MONTH_DECIDED_DAY } from "../../lib/checkout.js";
+import { MEASURE_AFTER_DAYS, PRICE_DAYS } from "../../lib/agent.js";
 import { PROVEN_CENTS } from "../../lib/owner_month.js";
 
 const here = fileURLToPath(import.meta.url);
@@ -52,14 +61,24 @@ export const WORLDS = ["typical", "responsive", "deaf"];
 const ring = (row) => ({ type: "note_late", who: row.who });
 const aboutItem = (code) => (row) => ({ type: "note_item", who: row.who, item: code });
 const chase = (row) => ({ type: "chase", who: row.who });
-/** Why a list of prices left behind is not acted on in this round: said wherever its row of the table is printed. */
-export const UNJUDGED = "the world cannot judge a price moved: an account here spends set dollars an order, so a higher price shows as fewer units, not more sales";
+/**
+ * A row of a list of prices left behind. The owner knows their own accounts: a price left on purpose stays (`skip`
+ * "purpose"), an account already on today's prices is left alone ("current"), and the rest of that account's prices
+ * that are behind are moved to today's in the owner's own system.
+ */
+const reprice = (row, world) => {
+  const a = world.accounts.find((y) => y.name === row.who), behind = a ? Object.keys(a.stuck) : [];
+  if (!behind.length) return { skip: "current" };
+  const groups = behind.filter((g) => !a.onPurpose[g]);
+  if (!groups.length) return { skip: "purpose" };
+  return { type: "price_applied", who: row.who, codes: a.basket.filter((b) => groups.includes(world.group(b.code))).map((b) => b.code) };
+};
 /**
  * Each gap's list, by the gap's id (scripts/trial/gaps.mjs GAPS): what the owner does with a row, in words, and the act.
  * A report has no act: the world keeps no answer to a report being read, so the test cannot say what one brings.
  */
 export const ACTS = {
-  contract_prices: { does: "would move the account to today's prices", act: null, unjudged: UNJUDGED },
+  contract_prices: { does: "moves the account to today's prices, unless the price was left on purpose", act: reprice },
   quiet: { does: "rings the account", act: ring },
   late_invoices: { does: "chases the invoice", act: chase },
   cutting_fluid: { does: "rings the account about the item", act: aboutItem("CTF-5") },
@@ -71,7 +90,7 @@ export const ACTS = {
   inserts: { does: "offers the item to the account", act: (row) => ({ type: "note_cross", who: row.who, item: "INS-CNMG" }) },
   biggest: { does: "reads it", act: null },
   stopped: { does: "rings the account", act: ring },
-  price_sheets: { does: "would move the account to this year's sheet", act: null, unjudged: UNJUDGED },
+  price_sheets: { does: "moves the account to this year's sheet, unless it was left on last year's on purpose", act: reprice },
   zinc: { does: "rings the account about the item", act: aboutItem("ZRP-5G") },
   late_payers: { does: "chases the account", act: chase },
   half_orders: { does: "rings the account", act: ring },
@@ -83,6 +102,9 @@ export const ACTS = {
  * the account's orders, and most accounts that are late order again anyway.
  */
 export const NEW_ONLY = ["note_cross", "pushback"];
+/** A price moved is read the way the terms read one (lib/agent.js measure, stale_price): never off what the account
+ *  ordered, only off the price it paid on the products moved, less the units it gave up. */
+export const PRICE = "price_applied";
 
 const sum = (xs, f = (x) => x) => xs.reduce((s, x) => s + (f(x) ?? 0), 0);
 const monthOfDay = (d) => Math.floor(d / MONTH_DAYS) + 1;
@@ -110,6 +132,23 @@ export function readAct(x, { inv, bills }, to = decidedDay(x.month)) {
       if (was == null) return [];
       return bills.filter((b) => b.code === x.item && !b.credit && after(b) && b.unitCents < was).map((b) => ({ line: `b${b.line}`, cents: (was - b.unitCents) * b.qty }));
     }
+    // on the products moved, over the six weeks after: the price paid above the last price paid before, times what was
+    // bought, less the units that went away against the six weeks before at the old price; counted at thirty days' worth
+    case "price_applied": {
+      let gain = 0, lost = 0;
+      for (const k of x.codes ?? []) {
+        const mine = inv.filter((r) => r.who === x.who && r.code === k && r.qty && r.unitCents != null);
+        const was = mine.filter((r) => dayOf(r.when) <= x.day).reduce((m, r) => (!m || r.when >= m.when ? r : m), null);
+        if (!was) continue;
+        const qty = (rows) => sum(rows, (r) => r.qty);
+        const before = mine.filter((r) => { const d = dayOf(r.when); return d > x.day - PRICE_DAYS && d <= x.day; });
+        const since = mine.filter((r) => after(r) && dayOf(r.when) <= x.day + PRICE_DAYS);
+        gain += sum(since, (r) => (r.unitCents - was.unitCents) * r.qty);
+        lost += Math.max(0, qty(before) - qty(since)) * was.unitCents;
+      }
+      const cents = Math.round(((gain - lost) * MEASURE_AFTER_DAYS) / PRICE_DAYS);
+      return cents > 0 ? [{ line: `p${x.who}`, cents }] : [];
+    }
     default: return [];   // a chased invoice is paid sooner: cash a few days early, which this reading leaves out
   }
 }
@@ -121,11 +160,51 @@ export function readTogether(acts, files, to = undefined) {
 }
 
 /**
+ * The two results that are a price on a document, and so can be read in any later month without guessing what would
+ * have happened anyway: a supplier's cost that came down, and a price moved. An account's orders after a ring are not
+ * one, in the month of the ring or in any month after.
+ */
+export const SURE = ["pushback", PRICE];
+/**
+ * What the files show, inside the days `from` to `to`, of those two kinds of result from acts made before: on the
+ * bills of those days, the cost under what it was before the ask, times what was bought; on the invoices of those
+ * days, the price paid above the last price before the move, times what was bought, less the units given up against
+ * the six weeks before the move at the old price. Cents.
+ */
+export function readKeeps(acts, { inv, bills }, from, to) {
+  const inside = (r, x) => { const d = dayOf(r.when); return d >= from && d < to && d > x.day; };
+  const lastBefore = (rows, day) => rows.filter((r) => dayOf(r.when) <= day).reduce((m, r) => (!m || r.when >= m.when ? r : m), null);
+  const by = new Map();
+  for (const x of acts) {
+    if (x.type === "pushback") {
+      const of = bills.filter((b) => b.code === x.item && !b.credit), was = lastBefore(of, x.day)?.unitCents;
+      if (was != null) for (const b of of) if (inside(b, x) && b.unitCents < was) by.set(`b${b.line}`, Math.max(by.get(`b${b.line}`) ?? 0, (was - b.unitCents) * b.qty));
+    } else if (x.type === PRICE) {
+      let gain = 0, lost = 0;
+      const days = to - Math.max(from, x.day + 1);
+      for (const k of x.codes ?? []) {
+        const mine = inv.filter((r) => r.who === x.who && r.code === k && r.qty && r.unitCents != null), was = lastBefore(mine, x.day);
+        if (!was || days <= 0) continue;
+        const before = mine.filter((r) => { const d = dayOf(r.when); return d > x.day - PRICE_DAYS && d <= x.day; }), now = mine.filter((r) => inside(r, x));
+        gain += sum(now, (r) => (r.unitCents - was.unitCents) * r.qty);
+        lost += Math.max(0, (sum(before, (r) => r.qty) * days) / PRICE_DAYS - sum(now, (r) => r.qty)) * was.unitCents;
+      }
+      if (gain - lost > 0) by.set(`p${x.who}`, Math.max(by.get(`p${x.who}`) ?? 0, Math.round(gain - lost)));
+    }
+  }
+  return sum([...by.values()]);
+}
+
+/**
  * One company on one seed in one world: the lists of round three, worked by the owner for six months.
- *   -> { company, seed, physics, lists: [{ id, name, by, does, unjudged, from_month, rows_shown, acts, on_leaving, truly, made, read }],
- *        months: [{ k, acts, truly, made, read, read_new }], sales_a_year }
+ *   -> { company, seed, physics, lists: [{ id, name, by, does, from_month, rows_shown, left, acts, on_leaving, truly, made, read }],
+ *        months: [{ k, acts, truly, made, read, read_new, read_cost, read_price, keeps, keeps_sure, read_keeps }], sales_a_year }
  * A list's `truly`, `made` and `read` run from each act to the end of the run; a month's, to the day that month is
- * decided. `made` leaves out what the acts on accounts that were only late brought (orders moved sooner).
+ * decided. `made` leaves out what the acts on accounts that were only late brought (orders moved sooner). `left` is
+ * the rows of a price list the owner looked at and left: a price kept on purpose, or an account already on today's.
+ * `read_new` is first buys and costs that came down (`read_cost` the costs alone), `read_price` prices moved; `keeps` is said at the top,
+ * `keeps_sure` is the part of it from costs that came down and prices moved (SURE), and `read_keeps` what the files
+ * read of that part (readKeeps).
  * Cents throughout. `by` is "words" where the product's own word rules make the list from the owner's sentence, and
  * "hand" where it was composed by hand (round three).
  */
@@ -148,7 +227,7 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
       const own = raw ? readOwn(raw, { rows: inv }).own : null;
       if (!own) continue;
       const fromWords = typeof g.when === "number" ? proposeForGaps({ inputs, asOf, gaps: [sayGap([], g.said, at).gap] }) : proposeLists({ inputs, asOf, discovery: { gaps: g.said }, kept: [] }).filter((p) => p.from === "discovery");
-      lists.push({ id: g.id, name: own.name, own, by: fromWords.some((p) => g.fits(p.own)) || (!g.spec && fromWords.length) ? "words" : "hand", does: ACTS[g.id].does, unjudged: ACTS[g.id].unjudged ?? null, from_month: monthOfDay(from), rows_shown: 0, needs: null });
+      lists.push({ id: g.id, name: own.name, own, by: fromWords.some((p) => g.fits(p.own)) || (!g.spec && fromWords.length) ? "words" : "hand", does: ACTS[g.id].does, from_month: monthOfDay(from), rows_shown: 0, left: { purpose: 0, current: 0 }, needs: null });
     }
     if (d >= last) break;   // the last file is read, and nothing new is acted on after the sixth month
     for (const l of lists) {
@@ -161,6 +240,7 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
         l.rows_shown++;
         const x = ACTS[l.id].act && world.u("owner", "acts", key) < diligence ? ACTS[l.id].act(row, world) : null;
         if (!x) continue;
+        if (x.skip) { l.left[x.skip]++; continue; }
         const m = { ...x, day: d + 1 + Math.floor(world.u("owner", "when", key) * 3), id: key, list: l.id, month: monthOfDay(d) };
         done.push(m);
         world.intervene(m);
@@ -174,7 +254,7 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
   // which acts met something real: the account was truly leaving, or had truly dropped the item, the day the act landed
   // (a first offer, an ask of a supplier and a chase move no order, so each is real)
   const landed = new Map(world.heard.map((h) => [h.id, h]));
-  for (const x of done) { const h = landed.get(x.id); x.real = x.type === "note_late" ? ["drifting", "gone"].includes(h?.state) : x.type === "note_item" ? Boolean(h?.dropped) : true; }
+  for (const x of done) { const h = landed.get(x.id); x.real = x.type === "note_late" ? ["drifting", "gone"].includes(h?.state) : x.type === "note_item" ? Boolean(h?.dropped) : x.type === PRICE ? Boolean(h?.behind) : true; }
   // the same world, on the same draws, with only some of the acts
   const replay = (keep) => { const w = new World(company, { seed, physics: PHYSICS[physics] }); for (const x of done.filter(keep)) w.intervene(x); return w.advanceTo(end); };
   const whole = (w, from = 0, to = end) => w.sales(from, to) + w.saved(from, to);
@@ -196,8 +276,16 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
   for (let k = 1; k <= months; k++) {
     const withK = replay((x) => x.month <= k), from = (k - 1) * MONTH_DAYS, to = decidedDay(k), mine = done.filter((x) => x.month === k);
     const real = mine.every((x) => x.real) ? withK : replay((x) => x.month < k || (x.month === k && x.real));
-    out.push({ k, acts: mine.length, truly: whole(withK, from, to) - whole(before, from, to), made: whole(real, from, to) - whole(before, from, to), read: readTogether(mine, files), read_new: readTogether(mine.filter((x) => NEW_ONLY.includes(x.type)), files) });
+    out.push({ k, acts: mine.length, truly: whole(withK, from, to) - whole(before, from, to), made: whole(real, from, to) - whole(before, from, to), read: readTogether(mine, files), read_new: readTogether(mine.filter((x) => NEW_ONLY.includes(x.type)), files), read_cost: readTogether(mine.filter((x) => x.type === "pushback"), files), read_price: readTogether(mine.filter((x) => x.type === PRICE), files) });
     before = withK;
+  }
+  // and what everything done so far brought inside each month's own thirty days (orders only moved sooner left out)
+  const none = replay(() => false);
+  for (const m of out) {
+    const from = (m.k - 1) * MONTH_DAYS, to = m.k * MONTH_DAYS, sure = (x) => x.month <= m.k && SURE.includes(x.type);
+    m.keeps = whole(replay((x) => x.month <= m.k && x.real), from, to) - whole(none, from, to);
+    m.keeps_sure = done.some(sure) ? whole(replay(sure), from, to) - whole(none, from, to) : 0;
+    m.read_keeps = readKeeps(done.filter(sure), files, from, to);
   }
   return { company: company.key, seed, physics, diligence, lists, months: out, sales_a_year: world.sales(-365, 0) };
 }
@@ -222,13 +310,16 @@ if (main) {
       const at = (physics, f) => mean(of(physics).map((r) => f(r.lists.find((x) => x.id === l.id) ?? {}) ?? 0));
       const line = (physics) => `${Math.round(at(physics, (x) => x.acts))} acted on (${Math.round(at(physics, (x) => x.on_leaving))} real); truly made ${usd(at(physics, (x) => x.made))}; orders moved ${usd(at(physics, (x) => x.truly - x.made))}; read ${usd(at(physics, (x) => x.read))}`;
       console.log(`  ${l.name} [${l.id}; built ${l.by === "words" ? "from the owner's words" : "by hand"}; from month ${l.from_month}; the owner ${l.does}]${l.needs ? `: shows nothing, it needs ${l.needs}` : ""}`);
-      if (l.unjudged) console.log(`    ${Math.round(at("typical", (x) => x.rows_shown))} rows shown; not acted on: ${l.unjudged}`);
-      else if (!l.needs) console.log(`    typical: ${Math.round(at("typical", (x) => x.rows_shown))} rows shown; ${line("typical")}\n    responsive: ${line("responsive")}\n    deaf: ${line("deaf")}`);
+      if (ACTS[l.id].act === reprice) console.log(`    of the rows shown, the owner left ${at("typical", (x) => x.left?.purpose).toFixed(1)} where they were on purpose and found ${at("typical", (x) => x.left?.current).toFixed(1)} already on today's prices`);
+      if (!l.needs) console.log(`    typical: ${Math.round(at("typical", (x) => x.rows_shown))} rows shown; ${line("typical")}\n    responsive: ${line("responsive")}\n    deaf: ${line("deaf")}`);
     }
     for (const physics of WORLDS) {
       const ms = of(physics).flatMap((r) => r.months.filter((m) => m.k > 1));
       const count = (f) => ms.filter(f).length, over = (c) => c >= PROVEN_CENTS;
-      console.log(`  ${physics}: months two to six, ${ms.length} in all. Truly made $1,000 or more: ${count((m) => over(m.made))} (counting orders only moved sooner: ${count((m) => over(m.truly))}). Read at $1,000 or more: ${count((m) => over(m.read))}, of them truly made under $1,000: ${count((m) => over(m.read) && !over(m.made))}. Reading only first buys and costs that came down, at $1,000 or more: ${count((m) => over(m.read_new))}, of them truly made under $1,000: ${count((m) => over(m.read_new) && !over(m.made))}. A month, on average: truly made ${usd(mean(ms.map((m) => m.made)))}, orders moved ${usd(mean(ms.map((m) => m.truly - m.made)))}, read ${usd(mean(ms.map((m) => m.read)))}, first buys and costs down ${usd(mean(ms.map((m) => m.read_new)))}.`);
+      console.log(`  ${physics}: months two to six, ${ms.length} in all. Truly made $1,000 or more: ${count((m) => over(m.made))} (counting orders only moved sooner: ${count((m) => over(m.truly))}). Read at $1,000 or more: ${count((m) => over(m.read))}, of them truly made under $1,000: ${count((m) => over(m.read) && !over(m.made))}. Reading only first buys and costs that came down, at $1,000 or more: ${count((m) => over(m.read_new))}, of them truly made under $1,000: ${count((m) => over(m.read_new) && !over(m.made))}. A month, on average: truly made ${usd(mean(ms.map((m) => m.made)))}, orders moved ${usd(mean(ms.map((m) => m.truly - m.made)))}, read ${usd(mean(ms.map((m) => m.read)))}, first buys and costs down ${usd(mean(ms.map((m) => m.read_new)))}, prices moved ${usd(mean(ms.map((m) => m.read_price)))}.`);
+      const sure = (m) => m.read_new + m.read_price, m1 = of(physics).map((r) => r.months[0]);
+      console.log(`    counting what everything built so far brought inside the month: $1,000 or more in ${count((m) => over(m.keeps))} of ${ms.length}; a month, on average ${usd(mean(ms.map((m) => m.keeps)))}; by month ${[2, 3, 4, 5, 6].map((k) => usd(mean(of(physics).map((r) => r.months[k - 1].keeps)))).join(", ")}. Of that, from costs that came down and prices moved only: $1,000 or more in ${count((m) => over(m.keeps_sure))}, a month on average ${usd(mean(ms.map((m) => m.keeps_sure)))}; as the files read it: $1,000 or more in ${count((m) => over(m.read_keeps))}, of them truly under $1,000: ${count((m) => over(m.read_keeps) && !over(m.keeps_sure))}, a month on average ${usd(mean(ms.map((m) => m.read_keeps)))}.`);
+      console.log(`    with prices moved read too: at $1,000 or more ${count((m) => over(sure(m)))}, of them truly made under $1,000: ${count((m) => over(sure(m)) && !over(m.made))}; costs that came down and prices moved, without first buys: ${count((m) => over(m.read_cost + m.read_price))}, of them truly made under $1,000: ${count((m) => over(m.read_cost + m.read_price) && !over(m.made))}. Month one, which is paid at signing, a company: truly made ${usd(mean(m1.map((m) => m.made)))}, first buys and costs down ${usd(mean(m1.map((m) => m.read_new)))}, prices moved ${usd(mean(m1.map((m) => m.read_price)))}.`);
     }
   }
   const dir = path.resolve(path.dirname(here), "../../.cache/trial");

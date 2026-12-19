@@ -1,11 +1,11 @@
 // Round four of the proving ground (scripts/trial/worth.mjs; docs/build/PROVING.md): the invented owner acts on the
 // lists built for their gaps, and what that truly brought is set beside what their own files show afterwards. These
 // hold the round's footing: the world where nothing works brings nothing, and a reading of "what followed" still reads
-// thousands there. When a reading is made honest, or the world learns to judge a price, one of them fails: change
-// PROVING.md with it.
+// thousands there, while a cost that came down and a price moved read nothing there. When a reading is made honest, or
+// the world answers another way, one of them fails: change PROVING.md with it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ACTS, NEW_ONLY, UNJUDGED, readAct, readTogether, runWorth } from "./worth.mjs";
+import { ACTS, NEW_ONLY, PRICE, SURE, readAct, readKeeps, readTogether, runWorth } from "./worth.mjs";
 import { GAPS } from "./gaps.mjs";
 import { COMPANIES } from "./companies.mjs";
 import { dateOf } from "./world.mjs";
@@ -14,10 +14,9 @@ import { PROVEN_CENTS } from "../../lib/owner_month.js";
 const inv = (line, who, day, code, qty, unitCents) => ({ line, who, when: dateOf(day), code, qty, unitCents, cents: qty * unitCents });
 const bill = (line, day, code, qty, unitCents, credit = false) => ({ line, supplier: "S", when: dateOf(day), code, qty, unitCents, cents: qty * unitCents, credit });
 
-test("every gap with a list says what the owner does with a row, and a report or a price list is not acted on", () => {
+test("every gap with a list says what the owner does with a row; a report is read, and a list waiting on a file is not acted on", () => {
   for (const g of Object.values(GAPS).flat()) if (g.spec || g.nearest) assert.ok(ACTS[g.id]?.does, g.id);
-  assert.deepEqual(Object.entries(ACTS).filter(([, a]) => !a.act).map(([id]) => id), ["contract_prices", "shelves", "biggest", "price_sheets", "new_accounts"]);
-  assert.deepEqual(Object.entries(ACTS).filter(([, a]) => a.unjudged).map(([id]) => id), ["contract_prices", "price_sheets"]);
+  assert.deepEqual(Object.entries(ACTS).filter(([, a]) => !a.act).map(([id]) => id), ["shelves", "biggest", "new_accounts"]);
 });
 
 test("what the files show after an act: orders after a ring, a first buy, a cost that came back down, each up to the day the month is decided", () => {
@@ -41,6 +40,33 @@ test("what the files show after an act: orders after a ring, a first buy, a cost
   assert.deepEqual(NEW_ONLY, ["note_cross", "pushback"]);
 });
 
+test("a price moved is read off the price paid, less the units given up, and never off what the account ordered", () => {
+  const two = (who, after) => [inv(`${who}1`, who, -20, "X", 10, 1000), inv(`${who}2`, who, 0, "X", 10, 1000), ...after];
+  const files = { bills: [bill(1, 3, "X", 10, 800), bill(2, 17, "X", 10, 760), bill(3, 24, "X", 5, 820), bill(4, 31, "X", 1, 700, true), bill(5, 90, "X", 10, 700)], inv: [
+    // B pays the new price on the units it always bought; C gives one up; D was never moved; E buys far more, at its old price
+    ...two("B", [inv("B3", "B", 20, "X", 10, 1100), inv("B4", "B", 40, "X", 10, 1100)]),
+    ...two("C", [inv("C3", "C", 20, "X", 10, 1100), inv("C4", "C", 40, "X", 9, 1100)]),
+    ...two("D", [inv("D3", "D", 20, "X", 10, 1000), inv("D4", "D", 40, "X", 10, 1000)]),
+    ...two("E", [inv("E3", "E", 20, "X", 90, 1000), inv("E4", "E", 20, "Y", 5, 9000)]),
+  ] };
+  const moved = (who) => ({ type: PRICE, who, codes: ["X"], day: 10, month: 1 });
+  // 6 weeks at $1 more a unit on 20 units is $20, counted at thirty days' worth
+  assert.deepEqual(readAct(moved("B"), files), [{ line: "pB", cents: 1429 }]);
+  // one unit given up, at the old price, comes off: $19 less $10
+  assert.deepEqual(readAct(moved("C"), files), [{ line: "pC", cents: 643 }]);
+  assert.deepEqual(readAct(moved("D"), files), [], "the old price still paid reads nothing");
+  assert.deepEqual(readAct(moved("E"), files), [], "more ordered at the old price, and another product, read nothing");
+  // in any later days: the same two kinds only, each off a price on a document
+  assert.deepEqual(SURE, ["pushback", PRICE]);
+  const ask = { type: "pushback", who: "S", item: "X", day: 10, month: 1 };
+  assert.equal(readKeeps([ask], files, 0, 30), 400);
+  assert.equal(readKeeps([ask], files, 60, 120), 1000, "a cost still down three months on is read in that month");
+  assert.equal(readKeeps([moved("B"), moved("D"), { type: "note_late", who: "E", day: 10, month: 1 }], files, 10, 52), 2000);
+  assert.equal(readKeeps([moved("B")], files, 0, 10), 0, "nothing before the move");
+  // thirty days in which it bought less than its usual six weeks would give read nothing: the reading errs low
+  assert.equal(readKeeps([moved("B")], files, 30, 60), 0);
+});
+
 test("in the world where nothing works, acting on the lists brings nothing, and the orders that follow a ring still read as thousands", async () => {
   const r = await runWorth({ company: COMPANIES.ashgrove, seed: 101, physics: "deaf", months: 3 });
   const list = (id) => r.lists.find((l) => l.id === id);
@@ -54,9 +80,10 @@ test("in the world where nothing works, acting on the lists brings nothing, and 
   assert.ok(list("supplier_rises").acts > 0);
   assert.equal(list("supplier_rises").read, 0);
   assert.deepEqual(r.months.map((m) => m.read_new), [0, 0, 0]);
-  // the list of prices left behind is shown and not acted on, and says why
-  assert.deepEqual([list("contract_prices").acts, list("contract_prices").unjudged], [0, UNJUDGED]);
-  assert.ok(list("contract_prices").rows_shown > 0);
+  // the owner moves the prices the list shows that are truly behind; here each account refuses, and nothing is read
+  assert.ok(list("contract_prices").acts > 0 && list("contract_prices").left.current > 0);
+  assert.equal(list("contract_prices").read, 0);
+  assert.deepEqual(r.months.map((m) => [m.read_price, m.keeps, m.keeps_sure, m.read_keeps]), [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
   // each list says who built it: the product from the owner's words, or by hand (round three)
   assert.deepEqual(r.lists.map((l) => [l.id, l.by, l.from_month]), [["contract_prices", "words", 1], ["quiet", "words", 1], ["late_invoices", "hand", 1], ["cutting_fluid", "words", 1], ["supplier_rises", "words", 2], ["shelves", "words", 3]]);
   assert.deepEqual([list("shelves").needs, list("shelves").acts], ["a stock count", 0]);
