@@ -99,7 +99,10 @@ What held:
 Fixed: a supplier's credit pays one quarter and no credit pays two, a quarter's claim is called once, and its grade
 reads only the credit that paid that quarter (`lib/defense.js` rebateLedger); and Today's line for an account that
 is ordering less. After the round, the feed stopped saying "Sent to": a note is now "Yours to send to" the
-account, and the account's page offers the note for a dropped item too.
+account, and the account's page offers the note for a dropped item too. Today then gained "Notes for you to send":
+each move that went out, its words, and a button that sends it as a text or an email from the owner's own phone; a
+row says "You sent it" only after the owner did (`lib/owner.js` toSendView). A call's thirty days still start when
+the move goes out, not when the owner sends the note; moving that is a change to measurement, so it waits for Hagen.
 
 | Scenario | Months charged, of 30 | Charged with under $1,000 truly brought | Credited, a company | Truly brought, a company | [measured] [count] | Basis |
 |---|---|---|---|---|---|
