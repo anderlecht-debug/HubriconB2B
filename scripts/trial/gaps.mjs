@@ -33,6 +33,7 @@ import { memoryStore } from "../../lib/agent_store.js";
 import { MAX_SHOWN, ownResult, ownSaid, readOwn } from "../../lib/own.js";
 import { keepProposal, proposeForGaps, proposeLists, regularItems } from "../../lib/own_propose.js";
 import { sayGap } from "../../lib/owner_gaps.js";
+import { nameSaid } from "../../lib/notes.js";
 import { MAX_ROWS, runQuery } from "../../lib/model.js";
 
 export const MONTHS = 6, MONTH_DAYS = 30, EVERY = 7;
@@ -61,6 +62,27 @@ const itemGone = (code) => ({ world, until }) => {
 /** Accounts truly paying a price the list has since moved past, on purpose or forgotten. */
 const behind = ({ world }) => ({ yes: new Set(world.accounts.filter((a) => Object.keys(a.stuck).length).map((a) => a.name)), maybe: new Set() });
 const slowPayers = ({ world }) => ({ yes: new Set(world.accounts.filter((a) => a.payLag >= 50).map((a) => a.name)), maybe: new Set() });
+/**
+ * Items a supplier truly raised in the last 90 days, by the row's own name (supplier · item): a rise on the supplier's
+ * whole line, or one item creeping. One the owner has not been billed for since cannot be on any file yet, and one
+ * from a few weeks further back may first have reached a bill inside the 90 days: neither is right or wrong to list.
+ */
+const RISE_DAYS = 90, RISE_EDGE = 150;
+const supplierRises = ({ world, until }) => {
+  const yes = new Set(), maybe = new Set();
+  for (const it of world.items.values()) {
+    const rises = [...world.events.filter((e) => e.group === it.supplier), ...world.creeps.filter((e) => e.code === it.code)].filter((e) => e.day <= until && e.day > until - RISE_EDGE);
+    if (!rises.length) continue;
+    const who = `${nameSaid(it.supplier)} · ${it.name}`, billedSince = (e) => world.bills.some((b) => b.code === it.code && b.day >= e.day && b.day <= until);
+    if (rises.some((e) => e.day > until - RISE_DAYS && billedSince(e))) yes.add(who); else maybe.add(who);
+  }
+  return { yes, maybe };
+};
+/** Accounts of a trade that takes an item and have never had it from this company. A plant buys across the whole list: neither. */
+const neverHad = (code, kind) => ({ world, until }) => {
+  const live = world.accounts.filter((a) => a.joined <= until && a.state !== "gone" && !a.basket.some((b) => b.code === code));
+  return { yes: new Set(live.filter((a) => a.kind === kind).map((a) => a.name)), maybe: new Set(live.filter((a) => a.kind === "plant").map((a) => a.name)) };
+};
 
 // ── a report: the list is arithmetic on the owner's own file, so it is checked line for line against the world's books ──
 const sameSet = (got, want, total) => ({ total, shown: Math.min(MAX_SHOWN, total), shown_judged: Math.min(MAX_SHOWN, got.length), shown_right: got.slice(0, MAX_SHOWN).filter((x) => want.has(x)).length,
@@ -99,52 +121,53 @@ const twiceItsGap = (code, { inputs, asOf }) => Math.min(730, Math.max(7, Math.r
  */
 export const GAPS = {
   ashgrove: [
-    { id: "contract_prices", when: "bend", problem: "margin protection",
+    { id: "contract_prices", when: "bend", problem: "prices and margin",
       said: "QuickBooks gives every customer the same price list, so the contract prices live in my head.",
       fits: () => false, spec: null, nearest: "stale_prices", truth: behind,
       none: "Nothing holds a price agreed with one customer, and the model has no list price to set a customer's price against. The nearest list is the one the word rules build, prices behind cost; it cannot tell a price left on purpose from one forgotten." },
-    { id: "quiet", when: "gaps", problem: "account retention",
+    { id: "quiet", when: "gaps", problem: "accounts",
       said: "I keep a spreadsheet of who hasn't ordered lately",
       fits: KEEPS_AN_EYE, truth: notBuying,
       spec: (g) => ({ name: "Hasn't ordered lately", asked: g.said, measure: "days_past_usual", op: "over", value: 7, every: "day" }) },
-    { id: "late_invoices", when: "gaps", problem: "custom reporting",
+    { id: "late_invoices", when: "gaps", problem: "reports",
       said: "I chase late invoices by phone on Fridays",
       fits: (o) => o.query?.table === "orders" && o.query.where.some((w) => w.field === "days_past_due"), exact: lateInvoices,
       spec: (g) => ({ name: "Late invoices", asked: g.said, every: "friday",
         query: { table: "orders", where: [{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: 0 }], fields: ["order", "account", "date", "total_usd", "due", "days_past_due"], sort: [{ by: "days_past_due", dir: "desc" }] } }) },
-    { id: "cutting_fluid", when: "wish", problem: "account retention",
+    { id: "cutting_fluid", when: "wish", problem: "accounts",
       said: "Tell me when a shop stops buying cutting fluid before they're gone for good.",
       fits: (o) => o.measure === "days_since_item" && o.item?.code === "CTF-5", truth: itemGone("CTF-5"),
       spec: (g, c) => ({ name: "Cutting fluid watch", asked: g.said, measure: "days_since_item", op: "over", value: twiceItsGap("CTF-5", c), item: "CTF-5", every: "day" }) },
-    { id: "supplier_rises", when: 2, problem: "margin protection",
+    { id: "supplier_rises", when: 2, problem: "prices and margin",
       said: "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?",
-      fits: () => false, spec: null,
-      none: "The supplier bills are in the model, but a list cannot set a cost beside the one before it. The engine already finds a supplier's rise (lib/defense.js, price_creep); it is not one of the readings a list can be." },
-    { id: "shelves", when: 3, problem: "inventory planning",
+      fits: (o) => o.reading === "supplier_rises", truth: supplierRises,
+      spec: (g) => ({ name: "Suppliers that went up", asked: g.said, reading: "supplier_rises", every: "monday" }) },
+    { id: "shelves", when: 3, problem: "stock",
       said: "Every Monday I walk the shelves to see what to buy. Tell me what's about to run out.",
       fits: (o) => o.reading === "running_low" || o.measure === "days_of_stock",
       spec: (g) => ({ name: "About to run out", asked: g.said, reading: "running_low", every: "monday" }) },
-    { id: "inserts", when: 4, problem: "custom reporting",
+    { id: "inserts", when: 4, problem: "reports",
       said: "Every machine shop I sell to uses carbide inserts. Which ones aren't buying them from me?",
-      fits: () => false, spec: null,
-      none: "A list can say who bought an item, never who did not, and the model does not know which accounts are machine shops. The engine already finds an item an account's kind buys and it does not (cross_sell); it is not one of the readings a list can be." },
-    { id: "biggest", when: 5, problem: "custom reporting",
+      fits: (o) => o.measure === "item_fit_pct" && o.item?.code === "INS-CNMG", truth: neverHad("INS-CNMG", "machine shop"),
+      short: "The model does not know which accounts are machine shops. It lists accounts that have never bought inserts and whose own buying is at least a third what the buyers of inserts buy.",
+      spec: (g) => ({ name: "Not buying carbide inserts", asked: g.said, measure: "item_fit_pct", op: "over", value: 33, item: "INS-CNMG", every: "monday" }) },
+    { id: "biggest", when: 5, problem: "reports",
       said: "Who are my twenty biggest accounts this quarter, and is each one up or down?",
       fits: (o) => o.query?.table === "orders" && o.query.group_by.includes("account"), exact: biggest,
       short: "Today shows ten rows, not twenty, and one list cannot set this quarter beside the last.",
       spec: (g) => ({ name: "Biggest accounts this quarter", asked: g.said, every: "monday",
         query: { table: "orders", where: [{ field: "date", op: ">=", value: "90 days ago" }], group_by: ["account"], measures: [{ op: "sum", field: "total_usd" }], sort: [{ by: "sum_total_usd", dir: "desc" }] } }) },
-    { id: "quotes", when: 6, problem: "custom reporting",
+    { id: "quotes", when: 6, problem: "reports",
       said: "I send quotes out of Word and never find out which ones turned into orders.",
       fits: () => false, spec: null,
       none: "No file the product reads carries a quote, and the model has no quote in it." },
   ],
   corvale: [
-    { id: "stopped", when: "bend", problem: "account retention",
+    { id: "stopped", when: "bend", problem: "accounts",
       said: "Our batch software tracks what we make, not who has stopped buying it.",
       fits: KEEPS_AN_EYE, truth: notBuying,
       spec: (g) => ({ name: "Stopped buying", asked: g.said, measure: "days_past_usual", op: "over", value: 7, every: "day" }) },
-    { id: "price_sheets", when: "gaps", problem: "margin protection",
+    { id: "price_sheets", when: "gaps", problem: "prices and margin",
       said: "Sales keeps the price sheets in a shared folder and nobody knows which customer is on which year's sheet.",
       fits: (o) => o.query?.table === "prices", truth: behind,
       short: "It is built on the day this year's sheet went out, which the owner has to tell us; when the next sheet goes out the list has to be told again.",
@@ -154,29 +177,29 @@ export const GAPS = {
         return { name: "On an old price sheet", asked: g.said, every: "monday",
           query: { table: "prices", where: [{ field: "current", op: "=", value: true }, { field: "from", op: "<", value: sheet }, { field: "to", op: ">=", value: sheet }], group_by: ["account"], measures: [{ op: "count" }], sort: [{ by: "count", dir: "desc" }] } };
       } },
-    { id: "zinc", when: "wish", problem: "account retention",
+    { id: "zinc", when: "wish", problem: "accounts",
       said: "Show me which fabricators have gone quiet on zinc primer.",
       fits: (o) => o.measure === "days_since_item" && o.item?.code === "ZRP-5G", truth: itemGone("ZRP-5G"),
       short: "It lists every account that buys it, not only fabricators: the model does not know what kind of business an account is.",
       spec: (g, c) => ({ name: "Zinc primer watch", asked: g.said, measure: "days_since_item", op: "over", value: twiceItsGap("ZRP-5G", c), item: "ZRP-5G", every: "day" }) },
-    { id: "resin_margin", when: 2, problem: "margin protection",
+    { id: "resin_margin", when: 2, problem: "prices and margin",
       said: "Resin went up twice this year and our prices didn't move. Which products am I making less on now?",
       fits: () => false, spec: null,
       none: "A maker's cost of a product is its materials, and the model has no bill of materials: an item's cost is read only from a supplier bill for that same item." },
-    { id: "late_payers", when: 3, problem: "custom reporting",
+    { id: "late_payers", when: 3, problem: "reports",
       said: "Two of my big accounts stretch me to sixty days and I only notice when cash gets tight. Who's paying late?",
       fits: (o) => o.measure === "days_to_pay" || (o.query?.table === "orders" && o.query.where.some((w) => w.field === "days_past_due")), truth: slowPayers,
       spec: (g) => ({ name: "Paying late", asked: g.said, measure: "days_to_pay", op: "over", value: 45, every: "monday" }) },
-    { id: "half_orders", when: 4, problem: "account retention",
+    { id: "half_orders", when: 4, problem: "accounts",
       said: "Tell me when one of my top accounts orders half what they normally do.",
       fits: (o) => o.measure === "spend_change_pct" || o.query?.where?.some((w) => w.field === "spend_change_pct"), truth: notBuying,
       short: "It watches every account, not only the top ones.",
       spec: (g) => ({ name: "Ordering half as much", asked: g.said, measure: "spend_change_pct", op: "under", value: -50, every: "monday" }) },
-    { id: "zinc_dust", when: 5, problem: "inventory planning",
+    { id: "zinc_dust", when: 5, problem: "stock",
       said: "We ran out of zinc dust in March and lost a week of production. Warn me before a material runs short.",
       fits: () => false, spec: null,
       none: "Stock runs down by what the invoices sell, and a material is never on an invoice. With no bill of materials the product cannot say how fast a material is used." },
-    { id: "new_accounts", when: 6, problem: "custom reporting",
+    { id: "new_accounts", when: 6, problem: "reports",
       said: "Which accounts did we open this year, and have they reordered?",
       fits: (o) => o.query?.table === "accounts" && o.query.where.some((w) => w.field === "first_order"), exact: opened,
       spec: (g) => ({ name: "Opened this year", asked: g.said, every: "monday",

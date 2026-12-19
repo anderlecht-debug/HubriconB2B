@@ -259,6 +259,19 @@ Nothing here uses an AI, sends, seals or charges. What it does not do yet: compo
 know. On the proving ground's ten later gaps it made the list meant for one, another list for three, and none for six
 [measured: seed 101, on invented companies].
 
+**Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
+(`lib/own.js`). Each is a part a list is made of, reached through `try_list` and `keep_list` like the others:
+
+- `reading: "supplier_rises"`: each item a supplier put up lately and kept there, from the owner's supplier bills, with
+  the cost before and after and an estimate of what it adds in a year. The line is the one `lib/defense.js` already
+  draws for a price that crept.
+- `measure: "item_fit_pct"` with an `item`: accounts with none of that item on any invoice, whose own
+  repeat buying is mostly what the item's buyers buy and other accounts mostly do not. No trade is stored for an
+  account; the item's buyers stand in for it.
+
+The word rules do not reach either yet, so an owner's sentence does not make one. How each did against what is true
+on the invented companies is in `docs/build/PROVING.md`.
+
 ## For Hagen to decide
 
 - Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,

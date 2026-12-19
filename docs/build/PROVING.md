@@ -73,9 +73,9 @@ Ashgrove Industrial Supply, the wholesaler:
 | Call | A spreadsheet of who hasn't ordered lately | The product, from the owner's words | 94% | 77% | [measured] |
 | Call | Late invoices chased by phone on Fridays | By hand only: the word rules built nothing | 100% | 100% | [measured] |
 | Call | Tell me when a shop stops buying one item of mine | The product, from the owner's words | 87% | 83% | [measured] |
-| Month two | Which suppliers went up on me, and on what | No part | | | [measured] |
+| Month two | Which suppliers went up on me, and on what | By hand, from a part built for it since the first run | 100% | 100% | [measured] |
 | Month three | What is about to run out | The part exists and shows nothing: it needs a stock count | | | [measured] |
-| Month four | Which machine shops aren't buying inserts from me | No part | | | [measured] |
+| Month four | Which machine shops aren't buying inserts from me | By hand, from a part built for it since the first run | 91% | 78% | [measured] |
 | Month five | My twenty biggest accounts this quarter, up or down | By hand, and short: ten rows, no comparison | 100% | 100% | [measured] |
 | Month six | Which quotes turned into orders | No part | | | [measured] |
 
@@ -101,9 +101,9 @@ What each month would hold for the owner, on the product as it stands:
 | Gaps the two owners brought | 7 | 10 | [measured] [count] |
 | Built by the product from the owner's words | 2 | 0 | [measured] [count] |
 | Served by a list the product made from another answer | 1 | 0 | [measured] [count] |
-| Buildable from the parts, by hand only | 4 | 4 | [measured] [count] |
+| Buildable from the parts, by hand only | 4 | 6 | [measured] [count] |
 | The part exists and waits on a file the owner has not sent | 0 | 1 | [measured] [count] |
-| No part serves it | 1 | 5 | [measured] [count] |
+| No part serves it | 1 | 3 | [measured] [count] |
 
 The ten gaps of the five later months, said in the signed-in app (Your gaps, built on this branch after the first run):
 
@@ -128,12 +128,11 @@ Ready for you, and only the owner's own Keep puts it on Today.
    month is proven by what was built in it, those five months hold one right list today, and it waits on a file. [inference] [count]
 2. **The product built 2 of 17 gaps from the owner's own words.** Both were on the wholesaler's call. On the maker's [measured] [count]
    call it built none of the three from the answer it was said in. [measured] [count]
-3. **Eight more can be built from the parts, and only by hand.** The parts and their check are there. What composes [measured] [count]
+3. **Ten more can be built from the parts, and only by hand.** The parts and their check are there. What composes [measured] [count]
    them from an owner's words is missing: no code of Hubricon's does it, and fewer than one firm in five uses an AI
-   of its own [sourced: docs/build/FDE.md, "Ready on day one"].
-4. **Six gaps have no part.** A supplier's rise as a list, who does not buy an item, a price agreed with one [measured] [count]
-   customer, a maker's cost from its materials, a material running short, and quotes. The engine already finds the
-   first two (`lib/defense.js` price_creep, the cross-sell find); a list cannot show either.
+   of its own [sourced: docs/build/FDE.md, "Ready on day one"]. Two of the ten had no part on the first run.
+4. **Four gaps have no part.** A price agreed with one customer, a maker's cost from its materials, a material [measured] [count]
+   running short, and quotes. Each needs something the data model does not hold yet.
 5. **A report built from the parts is exact.** Late invoices, the biggest accounts and the accounts opened this year
    matched the world's books line for line in every week [measured: on the invented companies].
 6. **A list that watches for an account leaving is either right and old, or early and wrong.** The list the product
@@ -153,7 +152,7 @@ Ready for you, and only the owner's own Keep puts it on Today.
 
 - Both companies' exports were read with nothing asked, as in rounds one and two.
 - Every list composed by hand was accepted by the product's own check, and none had to be written as code for one
-  company. That is the one rule of `docs/build/FDE.md` holding: 11 of 17 gaps fit the fixed parts. [measured] [count]
+  company. That is the one rule of `docs/build/FDE.md` holding: 13 of 17 gaps fit the shared parts. [measured] [count]
 - The two lists the product did build from the owner's words were right in about 9 rows of 10. [measured] [count]
 
 ## Built since the first run
@@ -169,14 +168,28 @@ the owner's gaps are built. Nothing in it uses an AI, sends, seals or charges.
 `docs/build/FDE.md` asks for. The owner is told only what is true: that the gap is kept, and that it cannot be built
 from their files today. No screen says anyone is working on it.
 
+**Two parts for gaps that had none,** each built once and there for every business (`lib/own.js`):
+
+- **A supplier's rises.** Every item a supplier put up lately and kept there, with the cost before and after and
+  what it adds in a year at what the owner buys now. The line is a move of 3% or more in the last 90 days. [measured: the rule in `lib/defense.js`]
+  On the test wholesaler every row it showed was a true rise, and it held every true rise that had reached a bill. [measured: on the invented companies]
+- **Who should be buying an item and never has.** The owner names an item. The list shows accounts with none of it on
+  any invoice whose own buying is mostly what that item's buyers buy. No trade is stored for an account: the item's
+  buyers say what their kind of business buys. On the test wholesaler 91% of the rows shown were machine shops that [measured: on the invented companies]
+  had never bought inserts, and the list held 78% of them. [measured: on the invented companies]
+  On three seeds it was not tuned on, 85% to 98% of the rows shown were true, and it held 84% to 90%. [measured: seeds 404, 505, 606]
+
+Neither is reached from an owner's words yet: the word rules do not know them, so each was composed by hand.
+
 ## What the test says to build next, in order
 
 1. **A builder that composes the parts from the owner's words.** The check that refuses a wrong list exists, and the
    place the words arrive now exists. The word rules are the weak part: on these sentences they made the wrong list
    more often than the right one. A builder that uses an AI model needs a key and a budget, which is Hagen's yes
    (`docs/build/HAGEN.md`).
-2. **Parts for the gaps that had none,** cheapest first: a supplier's rise and an item never bought as readings a list
-   can be, then a list price, a bill of materials for a maker, and quotes. Each is built once, for every customer.
+2. **Parts for the four gaps that still have none:** a price agreed with one customer, a bill of materials for a
+   maker, a material running short, and quotes. Each needs a new kind of record in the data model, and a new kind
+   of file to read is a database change, which is Hagen's yes.
 3. **Lists that say what they need when they are empty,** and that put what is new first.
 4. **A result for each thing built, on the owner's own numbers.** A built list has to show what it brought in sales
    or savings before it can count toward a month. The next round of this test measures that on the invented
@@ -220,10 +233,10 @@ of the gap between what happened and what the product can prove, never a forecas
 |---|---|---|
 | We embed in the owner's own business and learn it from its records | **Holds for reading.** Both companies' files were read as they came and one data model was built from them | [measured: three rounds] |
 | The owner tells us their gaps in their own words | **Holds for saying it, not yet for reading it.** A gap can be said any day in the signed-in app and is kept as said. The word rules that read it built the thing meant for 3 of 17 sentences | [measured] [count] |
-| We build each gap into their business, with nothing ready-made | **2 of 17 by the product on the call, and 1 of the 10 said later in the app. 8 more by hand, 6 with no part.** Nothing was written for one company | [measured] [count] |
+| We build each gap into their business, with nothing ready-made | **2 of 17 by the product on the call, and 1 of the 10 said later in the app. 10 more by hand, 4 with no part.** Nothing was written for one company | [measured] [count] |
 | Alongside the software they run | **By files the owner exports.** On the accounting system's own sales report two lists go empty without saying why | [measured: seed 101] [count] |
 | $1,000 starts it, and each month after is proven | **Not yet.** A month is proven by sales or savings from anything built. The count reads only the agent's own graded calls, which proved 0 to 2 months of 30. A list built from a gap is credited nothing, and months two to six hold one list that is the thing meant, waiting on a stock count | [measured] [count] |
-| Each customer makes the platform better for the next | **Counted, and nothing built from the count yet.** A gap said in the app goes in the log with what was made from it, and `npm run part-asks` lists them for Hagen. The six gaps with no part are what would be built once for everyone | [measured] [count] |
+| Each customer makes the platform better for the next | **Counted, and nothing built from the count yet.** A gap said in the app goes in the log with what was made from it, and `npm run part-asks` lists them for Hagen. Two parts were built once for everyone from the test's own gaps; four gaps still have none | [measured] [count] |
 
 ## What an owner could not get from an AI tool alone
 
@@ -245,5 +258,5 @@ that needs the product to build the new gap it now hears, which is the first thi
 
 ## Next action
 
-- Make a supplier's rise and an item an account never bought into readings a list can be, from what the engine
-  already finds, so two of the six gaps with no part can be built.
+- Measure, on the invented companies, what each list built for a gap brought in sales or savings on the owner's own
+  numbers, so a built thing can be counted toward a month.

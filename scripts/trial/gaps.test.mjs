@@ -44,8 +44,10 @@ test("a gap said after the call is said in the app: of the ten, a list is made r
   }
   const later = (await all()).filter((g) => typeof g.when === "number");
   assert.equal(later.length, 10);
-  assert.equal(later.filter((g) => g.hand).length, 5);
-  assert.equal(later.filter((g) => !g.hand).length, 5);
+  // seven of the ten can be built from the parts by hand, since a supplier's rises and who should be buying an item
+  // became parts (lib/own.js supplier_rises, item_fit_pct); three have no part
+  assert.equal(later.filter((g) => g.hand).length, 7);
+  assert.deepEqual(later.filter((g) => !g.hand).map((g) => g.id), ["quotes", "resin_margin", "zinc_dust"]);
   const ready = later.filter((g) => g.in_app);
   // the one that is the thing meant shows nothing until the owner counts the shelves; the other three are another list
   assert.deepEqual(ready.filter((g) => g.in_app.meant).map((g) => [g.id, g.in_app.name, g.in_app.needs]), [["shelves", "Running low", "a stock count"]]);
@@ -68,4 +70,18 @@ test("the list the product builds from a maker's price sheets shows nothing", as
   const kept = (await run("corvale")).call.kept_lists.find((k) => k.name === "Prices behind cost");
   assert.equal(kept.rows_a_week, 0);
   assert.equal(kept.empty_weeks, kept.weeks);
+});
+
+test("the two parts built for gaps that had none show what is true in the world", async () => {
+  const a = await run("ashgrove");
+  const rises = a.gaps.find((g) => g.id === "supplier_rises").result.hand;
+  assert.equal(rises.empty_files, 0);
+  assert.equal(rises.shown_right, 1);
+  assert.equal(rises.covered, 1);
+  // no trade is stored for an account: the list reads it off what the item's own buyers buy
+  const inserts = a.gaps.find((g) => g.id === "inserts").result.hand;
+  assert.ok(inserts.shown_right >= 0.8, `of the rows shown, ${inserts.shown_right} are machine shops that never bought inserts`);
+  assert.ok(inserts.covered >= 0.5, `it holds ${inserts.covered} of them`);
+  // of the 17 gaps, 4 still have no part
+  assert.deepEqual((await all()).filter((g) => !g.hand).map((g) => g.id), ["contract_prices", "quotes", "resin_margin", "zinc_dust"]);
 });
