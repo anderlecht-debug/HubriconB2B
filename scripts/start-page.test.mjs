@@ -464,7 +464,7 @@ test("the checkout contract, built to exactly", () => {
   assert.doesNotMatch(js, /#sitting|paid-app"\)\.href/);
   // the business made a moment before this page asked (Stripe's own message), its note not yet written: asked once more
   assert.match(afterPay, /const askingAgain = own && !given && !again && answer\.waiting === true && Date\.now\(\) - savedAt < 5 \* 60 \* 1000;\s*if \(askingAgain\) setTimeout\(\(\) => checkPayment\(id, "paid", \{ again: true \}\), 1500\);/);
-  assert.match(tree, /<p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout\. The sign-in link comes to your inbox\.<\/p>/);
+  assert.match(tree, /<p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout\. A sign-in code comes to your inbox\.<\/p>/);
   // the upload link is given to the card page that made the business; without one, no button here leads to an upload page
   assert.match(afterPay, /\$\("paid-open"\)\.hidden = !answer\.upload_url;\s*\$\("paid-upload"\)\.hidden = true;/);
   assert.doesNotMatch(afterPay, /\$\("paid-open"\)\.hidden = false;/);

@@ -224,3 +224,56 @@
   .ow-app .ow-home > .ow-ready { grid-column: auto; align-self: stretch; }
   .ow-app .ow-home > .ow-ready:nth-last-of-type(1):nth-of-type(odd) { grid-column: 1 / -1; }
 }
+/* The sign-in screen (app.html #signin, 2026-12-19; docs/build/SIGN_IN.md): the workspace's own look (BRAND.md v10), so
+   the first screen an owner sees is the product they are signing in to. The slate bar with the company block in the
+   workspace blue, the light grey ground, one white panel on a hairline with 3px corners, a small-capitals label, a
+   20px heading, square buttons. Tokens only: no colour of its own. */
+.si { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: 48px 1fr; }
+.si-bar { display: flex; align-items: stretch; background: var(--ws-bar); color: var(--ws-bar-ink); }
+.si-block { display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-4); background: var(--ws-block); color: var(--paper-3); font: var(--strong) var(--t-14) / 1 var(--font); }
+.si-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 3px; background: var(--ws-navy); }
+.si-mark svg { width: 14px; height: 14px; }
+.si-main { display: grid; align-content: center; justify-items: center; gap: var(--s-4); padding: var(--s-6) var(--s-3); }
+.si-panel { box-sizing: border-box; width: min(400px, 100%); display: grid; gap: var(--s-3); padding: var(--s-6) var(--s-5) var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
+.si-step { display: none; gap: var(--s-3); }
+.si[data-step="start"] [data-show="start"], .si[data-step="code"] [data-show="code"], .si[data-step="make"] [data-show="make"] { display: grid; }
+.si-label { margin: 0; font: var(--strong) 11px / 1.2 var(--font); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+.si-h { margin: 0; font: var(--strong) var(--t-20) / 1.25 var(--font); letter-spacing: -0.01em; color: var(--ink); }
+.si-p { margin: 0 0 var(--s-1); font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); }
+.si-small { margin: 0; font-size: var(--t-12); line-height: 1.5; color: var(--ink-3); }
+.si-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 40px; padding: 0 var(--s-4);
+  font: var(--strong) var(--t-14) / 1 var(--font); color: var(--paper-3); background: var(--blue); border: var(--line-hair) solid var(--blue);
+  border-radius: var(--radius); cursor: pointer;
+}
+.si-btn:hover { background: var(--blue-ink); border-color: var(--blue-ink); }
+.si-btn-2 { color: var(--ink); background: var(--paper-3); border-color: var(--rule-2); }
+.si-btn-2:hover { background: var(--paper); border-color: var(--ink-3); }
+.si-btn:disabled { opacity: 0.6; cursor: progress; }
+.si-btn:focus-visible, .si-field:focus-visible, .si-link:focus-visible, .si-back a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.si-rule { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s-3); margin: var(--s-3) 0 var(--s-1); font-size: var(--t-12); color: var(--ink-3); }
+.si-rule::before, .si-rule::after { content: ""; border-top: var(--line-hair) solid var(--rule); }
+.si-form { display: grid; gap: var(--s-2); }
+.si-field-l { font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-2); }
+.si-field {
+  box-sizing: border-box; width: 100%; min-height: 40px; padding: 0 var(--s-3); font: var(--t-16) var(--font); color: var(--ink);
+  background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius);
+}
+.si-field:focus { border-color: var(--blue); }
+.si-code { font: 500 var(--t-20) / 1 var(--font-mono); letter-spacing: 0.3em; text-align: center; }
+.si-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2); margin: 0; }
+.si-link { padding: var(--s-1) 0; font: var(--t-12) var(--font); color: var(--blue-ink); background: none; border: 0; cursor: pointer; }
+.si-link:hover { text-decoration: underline; }
+.si-said { margin: 0; font-size: var(--t-14); line-height: 1.5; color: var(--ink); }
+.si-said:empty, .si-back:has(a[hidden]) { display: none; }
+.si-back { margin: 0; font-size: var(--t-14); }
+.si-back a { color: var(--blue-ink); }
+.si-foot { display: flex; align-items: center; gap: var(--s-2); margin: 0; font-size: var(--t-12); color: var(--ink-3); }
+.si-lock { width: 9px; height: 7px; margin-top: 4px; border-radius: 1.5px; background: currentColor; position: relative; }
+.si-lock::before { content: ""; position: absolute; left: 1.5px; top: -5px; width: 6px; height: 6px; box-sizing: border-box; border: 1.5px solid currentColor; border-bottom: 0; border-radius: 3px 3px 0 0; }
+/* Settings' sign-in row: the passkeys as a small table (BRAND.md v10: a list of things is a table) */
+.st-keys { width: 100%; border-collapse: collapse; font-size: var(--t-14); }
+.st-keys th { padding: var(--s-2) var(--s-3) var(--s-2) 0; text-align: left; font: var(--strong) 11px / 1.2 var(--font); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); border-bottom: var(--line-hair) solid var(--rule); }
+.st-keys td { padding: var(--s-2) var(--s-3) var(--s-2) 0; color: var(--ink); border-bottom: var(--line-hair) solid var(--rule); }
+.st-keys .st-num { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.st-keys td:last-child { text-align: right; padding-right: 0; }

@@ -93,8 +93,9 @@ test("a pasted hash means something only after the export checks out", () => {
 
 test("the published head, read with the public key the app uses", () => {
   assert.match(js, /const PUBLISHABLE = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";/);
-  // assets/site.js carried the key until the overhaul of 2026-12-15 took the public pages' own reads out; the app still signs in with it
-  assert.equal(js.match(/sb_publishable_[A-Za-z0-9_-]+/)[0], read("assets/owner-app.js").match(/sb_publishable_[A-Za-z0-9_-]+/)[0], "the same public key the app uses");
+  // assets/site.js carried the key until the overhaul of 2026-12-15 took the public pages' own reads out; the owner app
+  // signed in with it until Hubricon's own sign-in of 2026-12-19, and Hagen's Forest still does
+  assert.equal(js.match(/sb_publishable_[A-Za-z0-9_-]+/)[0], read("assets/forest-session.js").match(/sb_publishable_[A-Za-z0-9_-]+/)[0], "the same public key the Forest uses");
   assert.match(js, /Hubricon's chain is at its starting point: a head of 64 zeros, where every chain begins\./, "an empty chain is shown as what it is: its starting point");
   assert.match(js, /could not be read just now/, "and an unreachable one is said to be unreachable");
 });
