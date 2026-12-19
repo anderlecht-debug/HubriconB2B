@@ -7,6 +7,30 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v9, 2026-12-18: the demo is their workspace
+
+Hagen, shown an enterprise workspace in his reference's documentation: "that is exactly what we need to be having for
+ours. It looks sleek. It looks like it wasn't made by AI." And of a first mockup that put a ready-made app and a
+stand-in company on it: "if we just give them a template ... then we are doing exactly what the offer fights against."
+The reference's structure and restraint are taken; its words and marks are not, and it is never named on a customer
+surface. This is the demo at `/demo` only (`assets/demo.css`, classes `wk-*`); v8 stands everywhere else.
+
+- **A workspace, not a deck.** A near-black bar along the top: the workspace block in the one blue, named for their
+  business; a tab for each thing opened so far; the screen's number between Back and Next. Under it a light grey page,
+  white cards on hairlines, square corners, small-capital labels, tables with a header row.
+- **Tokens only.** Every colour is a token of `/assets/hubricon.css`. `assets/demo.css` holds no colour of its own.
+  One blue, plus ink and greys: icon chips are ink, blue or an outline, never a colour per app.
+- **Three states, said in words.** "Heard" (blue wash) for what they told us, "You keep it" (ink) for what they run
+  on, and an outline for what waits on their records ("Fills from your file", "Runs on your file"). Nothing on it is
+  drawn as running, live or connected.
+- **No sample company.** The shared window holds their name, their words and the terms. A place for their records is
+  drawn empty and says what fills it. An account appears only from the file they sent. The hindsight aside is the one
+  sample screen and wears SAMPLE DATA.
+- **Money stays blue,** from `data/offer.json` or their own answers. No figure is added up.
+- **A tablet runs it.** Back and Next in the bar are 44 px targets; the line of keyboard keys is left out where there
+  is no keyboard. Under 760 px a table becomes one card a row, each cell under its column's name.
+- **Motion:** each screen's parts rise in once (0.35 s), and never against a request for less motion.
+
 ## v8, 2026-12-17 (late evening): paper, ink and fewer moving parts
 
 Hagen, of v7's navy: "this darkness, the dark blue and stuff is not working well. It doesn't look good. It's hard to

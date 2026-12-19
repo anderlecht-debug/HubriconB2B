@@ -102,9 +102,9 @@ function page(html, { width, strip = false }) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
   const demoCss = pathToFileURL(path.join(root, "assets", "demo.css")).href;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demo</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${css.replace("hubricon.css", "owner.css")}"><link rel="stylesheet" href="${demoCss}"><style>body{margin:0;width:${width}px}.ow-pulse i{animation:none!important}</style></head>
-<body class="dm-body${strip ? " dm-body-strip" : ""}"><div id="app">${html}</div></body></html>`;
+<body class="site dm-body${strip ? " dm-body-strip" : ""}"><div id="app">${html}</div></body></html>`;
 }
 
 function browser() {
@@ -124,7 +124,7 @@ export function demoShots(trade = "food") {
   const ctx = (pos) => ({ view, answers: pos <= 1 ? { tool: SAID.tool, toolMonthly: SAID.toolMonthly, how: SAID.how, bend: SAID.bend } : SAID, figures, who: WHO,
     left: "4 min left", width, height, phone: false, askWho: true });
   const shots = BEATS.map((b, pos) => ({ name: `${tag}-${String(pos + 1).padStart(2, "0")}-${b.shows}`, html: demoStage(pos, ctx(pos)), ...STAGE }));
-  for (const shows of ["listen", "attack"]) {
+  for (const shows of ["listen", "checks"]) {
     const pos = BEATS.findIndex((b) => b.shows === shows);
     shots.push({ name: `${tag}-presenter-${shows}`, html: presenterStrip(pos, ctx(pos)), width: 380, height: 1500, strip: true });
   }

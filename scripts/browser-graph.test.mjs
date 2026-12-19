@@ -55,7 +55,7 @@ test("the Forest's page reaches the caller and a client's tree, and nothing that
 test("the demo's page reaches the offer, the sample app and the Forest's session, and nothing that runs on the server", () => {
   const { modules, problems } = graphOf("demo.html");
   assert.deepEqual(problems, []);
-  for (const m of ["assets/demo-app.js", "assets/forest-session.js", "lib/demo.js", "lib/demo_script.js", "lib/demo_page.js", "lib/owner_page.js", "lib/meet.js", "lib/motion.js"]) assert.ok(modules.includes(m), `${m} is loaded`);
+  for (const m of ["assets/demo-app.js", "assets/forest-session.js", "lib/demo.js", "lib/demo_script.js", "lib/demo_page.js", "lib/own_intents.js", "lib/owner_page.js", "lib/meet.js", "lib/motion.js"]) assert.ok(modules.includes(m), `${m} is loaded`);
   for (const m of ["lib/owner.js", "lib/owner_mcp.js", "lib/agent.js", "lib/checkout.js", "lib/order_link.js", "lib/order_route.js", "lib/forest_route.js", "lib/token.js"]) {
     assert.ok(!modules.includes(m), `${m} stays on the server`);
   }
