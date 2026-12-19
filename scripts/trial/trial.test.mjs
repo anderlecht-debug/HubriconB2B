@@ -53,12 +53,14 @@ test("the product reads each company's exports with nothing asked; the accountin
   }
 });
 
-test("a trial's first two weeks run on the real agent with no day broken, and as the product is built no note reaches a buyer", async () => {
+test("a trial's first two weeks run on the real agent with no day broken, and no note is written to a buyer, let alone sent", async () => {
   const r = await runTrial({ company: COMPANIES.ashgrove, seed: 1, months: 0, days: 14 });
   assert.deepEqual(r.broken, []);
   assert.deepEqual(r.asked, []);
   assert.ok(r.dayOne.finds > 0 && r.dayOne.accounts > 50);
   const sends = r.live.store.outbox.filter((e) => e.type === "send").length;
-  assert.ok(sends > 0, "the agent wrote notes to the outbox");
-  assert.ok(!r.live.done.some((x) => x.type.startsWith("note_")), "and nothing delivers them (lib/outreach.js sendBuyerEmail has no caller)");
+  // Hagen, 2026-12-19: "Only what owners name or keep". The agent makes no move of its own (lib/agent.js OWN_MOVES)
+  assert.equal(sends, 0, "the agent writes no note of its own");
+  assert.equal(r.live.store.callsById.size, 0, "and seals no move of its own");
+  assert.ok(!r.live.done.some((x) => x.type.startsWith("note_")), "and nothing delivers one (lib/outreach.js sendBuyerEmail has no caller)");
 });

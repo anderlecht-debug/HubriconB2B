@@ -81,7 +81,9 @@ test("in the world where nothing works, acting on the lists brings nothing, and 
   assert.equal(list("supplier_rises").read, 0);
   assert.deepEqual(r.months.map((m) => m.read_new), [0, 0, 0]);
   // the owner moves the prices the list shows that are truly behind; here each account refuses, and nothing is read
-  assert.ok(list("contract_prices").acts > 0 && list("contract_prices").left.current > 0);
+  // and it shows no account already on today's prices (lib/defense.js: one that bought after the others moved, still at its old price)
+  assert.ok(list("contract_prices").acts > 0);
+  assert.equal(list("contract_prices").left.current, 0);
   assert.equal(list("contract_prices").read, 0);
   assert.deepEqual(r.months.map((m) => [m.read_price, m.keeps, m.keeps_sure, m.read_keeps]), [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
   // the rule that would count a month (lib/own_proof.js) was told every row those two lists showed, and reads nothing

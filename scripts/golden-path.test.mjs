@@ -187,7 +187,11 @@ step(4, "owner setup completes, roots appear on the tree, and the first-run find
   // setup on the call: the owner signs in and sends the sales file, the bank panel and the house rules
   world.db.sessions["tok-owner"] = { id: world.db.store.client_users.find((u) => u.client_id === clientId).user_id };
   // Hubris's store for the client; its contact is the clients row, as the Supabase store reads it
-  world.store = memoryStore({ clients: { [clientId]: { contact: { email: row.contact_email, business: row.company_name, name: row.contact_name } } } });
+  // The chain as it ran before Hagen's card of 2026-12-19 ("Only what owners name or keep"): Hubris's own moves, sealed,
+  // sent, graded and charged for. It runs here on the old machinery (lib/agent.js OWN_MOVES, `setup.own_moves`) until
+  // that code, the ordering page and this chain's billing are taken out ("After 275 and 276 merge"); the product as it
+  // is now runs in scripts/owner-path.test.mjs
+  world.store = memoryStore({ clients: { [clientId]: { contact: { email: row.contact_email, business: row.company_name, name: row.contact_name }, setup: { own_moves: true } } } });
   world.now = SETUP;
   let r = await (await owner("POST", { file: { name: "invoices.csv", text: files[`${PREFIX}invoice-lines.csv`] } })).json();
   assert.equal(r.view.state, "setup");
