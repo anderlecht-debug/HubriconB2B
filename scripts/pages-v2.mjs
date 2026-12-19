@@ -8,16 +8,14 @@
 //
 // What a line here may claim is what is built (docs/foundation/RULES.md): Hubris reads the exports and spreadsheets a
 // business already keeps; the owner names what is missing and it is built on their own files (lib/own_propose.js,
-// lib/mcp/, lib/owner_mcp.js); every note in their name shows on their Today first (lib/agent.js STOP_WINDOW_HOURS);
-// every action is written down before it goes out and checked on their own numbers after (MEASURE_AFTER_DAYS), against
-// a held-back control (HOLD_BACK). What counts toward a month is any sale or saving that something it built brought in
-// (Hagen, 2026-12-19). The engineer is AI and the copy says so: nothing here implies a person moves into anyone's
+// lib/mcp/, lib/owner_mcp.js); it writes to no one in their name and changes nothing on its own (lib/agent.js
+// OWN_MOVES: Hagen, 2026-12-19, "Only what owners name or keep"). What counts toward a month is any sale or saving that
+// something it built brought in, in every month it keeps paying off (Hagen's two cards, 2026-12-19). The engineer is AI and the copy says so: nothing here implies a person moves into anyone's
 // office. No number is typed into a page: scripts/build-pages.mjs bakes these blocks between <!-- build:NAME -->
 // markers, and the figures are data/offer.json's and the code's.
 import { readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
 import { ARROW, CALL, esc } from "./site-blocks.mjs";
-import { MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../lib/agent.js";
 import { importInvoices } from "../lib/importer.js";
 import { foundModel } from "../lib/found.js";
 import { PREFIX as HENDERSON } from "./fixtures/henderson/make.mjs";
@@ -44,7 +42,6 @@ const pledge = (offer, cls = "") => {
 };
 /** A headline with its one key word in the accent. */
 const keyed = (line, key) => esc(line).replace(esc(key), `<em class="key">${esc(key)}</em>`);
-const stopWindow = () => (STOP_WINDOW_HOURS === 24 ? "a day" : `${STOP_WINDOW_HOURS} hours`);
 
 /* ------------------------------------------------------------------------- home ---- */
 export const HOME = {
@@ -93,8 +90,8 @@ export const STACK = () => [
   ["Your own AI engineer", "Deployed into your operation from day one. It learns how you run from your own records."],
   ["What you named, built first", "The gaps you named at the demo, built on your own data."],
   ["More as it finds it", "Tied into what you run on, it finds the gaps you didn't name. Ask for more in your own words. It's included."],
-  ["Nothing sent without you", `Anything in your name appears on your screen first. You have ${stopWindow()} to stop it, or it waits for your approval.`],
-  ["Every result measured", `Every action is logged before it goes out, then measured on your own numbers over the ${MEASURE_AFTER_DAYS} days after.`],
+  ["Nothing sent in your name", "It writes to no one and changes nothing on its own. What it builds shows you where to act."],
+  ["Every result on your numbers", "What it built is counted on your own invoices, bills and statements, in every month it keeps paying off."],
   ["Cancel online", "Two clicks. Nothing more is charged after."],
 ];
 
@@ -150,7 +147,7 @@ export const OFFER = {
 /** What it never does, each as the terms say it. */
 export const NEVER = () => [
   ["Change your books.", "It has no sign-in to your bank or your accounting. It reads the files you send."],
-  ["Send in your name without showing you.", `Every note waits on your screen. Outside the rules you set, it waits for your yes. Inside them, you have ${stopWindow()} to stop it.`],
+  ["Write to anyone in your name.", "It sends no message to a customer or a supplier, and changes no price. What to do with what it shows you is yours."],
   ["Charge for a month that fell short.", "A month that has not brought you the amount is not charged, then or later."],
 ];
 /** The price, month by month: what happens today, each month after, and the two ways a month can end. */
@@ -238,11 +235,11 @@ export const COUNTS = {
 };
 export function countedRules(offer = json("data/offer.json")) {
   return [
-    ["Written down first.", "Every action is written into your Record, with what we expect from it, before it goes out."],
-    ["Checked on your own numbers.", `We read your invoices again over the ${MEASURE_AFTER_DAYS} days after. What happened is what counts, not what we expected.`],
-    ["Only what we caused.", "Part of what each action could reach is held back as a control. What happens there on its own is taken off what we count."],
-    ["Counted once, at the low end.", "One invoice line counts toward one move. When the figure is a range, we count the low end."],
-    ["Yours to check.", `Your Record shows every move and its numbers. You can <a href="/verify">check it yourself</a>, without us.`],
+    ["Written down when you keep it.", "Each thing built for you goes on your Record the day you keep it, with the words it was built from."],
+    ["Checked on your own numbers.", "What follows is read on your own invoices, bills and statements. What happened is what counts."],
+    ["Only what it caused.", "A result counts above what your own past invoices show would have come anyway, at the cautious end."],
+    ["Every month it keeps paying off.", "A result counts in each month it still shows on your numbers, not only the month it began."],
+    ["Counted once.", "One invoice line counts toward one thing built, the oldest."],
   ];
 }
 export function howFaq(offer = json("data/offer.json")) {
@@ -251,7 +248,7 @@ export function howFaq(offer = json("data/offer.json")) {
     ["ai", "Do I need an AI app of my own?", "No. What you named is built without one. If you use an AI app, you connect it and ask for more in your own words."],
     ["build", "What can I ask it to build?", "Whatever your business is missing. You name it, and it finds more once it's tied into what you run on. Each thing is built on your own data."],
     ["person", "Is the engineer a person?", "No. It is AI: software we call Hubris. Our team runs your demo and answers when you write."],
-    ["wrong", "What if it gets something wrong?", `Nothing goes out in your name without showing on your screen first. And a month that has not brought you ${usd(offer.proven_to_charge_usd)} is not charged.`],
+    ["wrong", "What if it gets something wrong?", `It writes to no one in your name, so nothing it gets wrong reaches a customer. And a month that has not brought you ${usd(offer.proven_to_charge_usd)} is not charged.`],
   ];
 }
 export function howBlocks() {
@@ -283,7 +280,7 @@ export function howBlocks() {
     <ol class="rules">${countedRules(offer).map(([t, w]) => `
       <li><b>${esc(t)}</b><span>${w}</span></li>`).join("")}
     </ol>
-    <p class="offer-fine">A month is decided once its moves are checked, and by day ${offer.month_decided_day} after it began at the latest. Reached ${usd(offer.proven_to_charge_usd)}: you pay ${usd(offer.monthly_fee_usd)} for it, once. Short: you pay nothing for it. <a href="/terms#card-counts">The same rules, in the terms</a>.</p>`,
+    <p class="offer-fine">A month is decided by day ${offer.month_decided_day} after it began at the latest. Reached ${usd(offer.proven_to_charge_usd)}: you pay ${usd(offer.monthly_fee_usd)} for it, once. Short: you pay nothing for it. <a href="/terms#card-counts">The same rules, in the terms</a>.</p>`,
     "how-faq": folds(howFaq(offer), "file"),
     "how-close": closeBlock("how", offer, HOW.close, OFFER.closeKey),
   };

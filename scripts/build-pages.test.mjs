@@ -6,7 +6,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PAGES, build, figures, mainWords } from "./build-pages.mjs";
 import { HOME, HOW_STEPS, STACK, VERSUS, countedRules, homeProof, months, promise, promiseParts } from "./pages-v2.mjs";
-import { HOLD_BACK, MEASURE_AFTER_DAYS } from "../lib/agent.js";
 import { MONTHLY_FEE_USD } from "../lib/checkout.js";
 
 const root = new URL("../", import.meta.url);
@@ -42,8 +41,9 @@ test("/how-it-works says how the amount is counted, in plain English, from the c
   assert.match(m, /<section class="band" id="counted"/);
   assert.match(t, /How the \$1,000 is counted\./);
   for (const [k] of countedRules(offer)) assert.ok(t.includes(k), k);
-  assert.ok(t.includes(`over the ${MEASURE_AFTER_DAYS} days after`));
-  assert.ok(t.includes("is held back as a control. What happens there on its own is taken off what we count."));
+  // a result counts in every month it keeps paying off, and nothing is said of moves or a held-back control
+  assert.ok(t.includes("A result counts in each month it still shows on your numbers, not only the month it began."));
+  assert.doesNotMatch(t, /held back as a control|before it goes out|its moves are checked/);
   assert.ok(t.includes(`by day ${offer.month_decided_day} after it began at the latest`));
   assert.equal((m.match(/class="step-n"/g) || []).length, HOW_STEPS.length);
   assert.match(t, /It is AI: software we call Hubris/);
