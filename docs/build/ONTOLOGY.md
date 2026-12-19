@@ -63,6 +63,15 @@ with its numbers and every bar and slice says its number on hover.
 An item is now anything sold or bought: a material that only appears on supplier bills is an item with its last cost,
 so a bill of materials can reach it.
 
+## The map, drawn (`lib/ontology_page.js`)
+
+Laid out as the object-type screens in the guide: a side list of what the map holds with its counts and where each
+kind stands, a drawing of how the kinds connect (grouped as selling, items, buying, making; a link in use is a solid
+line, one with nothing in it yet is dotted, and each says its pairs on hover), a card for each kind (its count, its
+links and actions, what it means or the file it needs), and one kind's own page with its properties (the one that
+names it marked), its actions and its links. The screen says "Your business, mapped": things, links and actions, in
+plain words.
+
 ## Next action
 
 | Step | What |
