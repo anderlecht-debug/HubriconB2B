@@ -19,10 +19,12 @@ test("every list composed by hand is one the product's own check accepts", async
   }
 });
 
-test("the word rules build the thing meant for 3 of the 17 sentences, another thing for 6, nothing for 8", async () => {
+test("the word rules build the thing meant for 5 of the 17 sentences, another thing for 5, nothing for 7", async () => {
   const heard = { "the thing meant": 0, "another thing": 0, nothing: 0 };
   for (const g of await all()) heard[g.heard]++;
-  assert.deepEqual(heard, { "the thing meant": 3, "another thing": 6, nothing: 8 });
+  // 3, 6 and 8 until the rules were taught the two parts built for this round (lib/own_propose.js "supplier", itemFitList):
+  // both rules were written with the invented owner's sentence in view, so this counts a part reached, not an ear proven
+  assert.deepEqual(heard, { "the thing meant": 5, "another thing": 5, nothing: 7 });
 });
 
 test("on the call the product builds two of the wholesaler's four gaps and none of the maker's three from its own answer", async () => {
@@ -35,13 +37,19 @@ test("on the call the product builds two of the wholesaler's four gaps and none 
   assert.deepEqual(a.call.proposed_after_keeping, []);
 });
 
-test("a gap said after the call is said in the app: of the ten, a list is made ready for four and one of those is the thing meant", async () => {
+test("a gap said after the call is said in the app: of the ten, a list is made ready for five and three of those are the thing meant", async () => {
   for (const key of ["ashgrove", "corvale"]) {
     const months = ledger(await run(key));
     assert.equal(months.length, 6);
     // the call's own builds are counted in month one only
     for (const m of months.slice(1)) { assert.equal(m.said, 1); assert.equal(m.by_product, 0); assert.equal(m.in_app_meant + m.in_app_other + m.in_app_heard, 1); }
+    // each gap is counted once: by the product on the call, made ready in the app as the thing meant, by hand only, or no part
+    for (const m of months) assert.equal(m.by_product + m.in_app_meant + m.by_hand + m.no_part, m.said, `${key}, month ${m.month}`);
   }
+  // across both companies: 2 on the call and 2 in the app that show rows, 1 in the app that waits on a stock count, 8 by
+  // hand only, 4 with no part
+  const total = (f) => ["ashgrove", "corvale"].reduce((n, key) => n + ledger(runs[key]).reduce((k, m) => k + f(m), 0), 0);
+  assert.deepEqual([total((m) => m.by_product), total((m) => m.in_app_shows), total((m) => m.in_app_meant - m.in_app_shows), total((m) => m.by_hand), total((m) => m.no_part)], [2, 2, 1, 8, 4]);
   const later = (await all()).filter((g) => typeof g.when === "number");
   assert.equal(later.length, 10);
   // seven of the ten can be built from the parts by hand, since a supplier's rises and who should be buying an item
@@ -49,11 +57,14 @@ test("a gap said after the call is said in the app: of the ten, a list is made r
   assert.equal(later.filter((g) => g.hand).length, 7);
   assert.deepEqual(later.filter((g) => !g.hand).map((g) => g.id), ["quotes", "resin_margin", "zinc_dust"]);
   const ready = later.filter((g) => g.in_app);
-  // the one that is the thing meant shows nothing until the owner counts the shelves; the other three are another list
-  assert.deepEqual(ready.filter((g) => g.in_app.meant).map((g) => [g.id, g.in_app.name, g.in_app.needs]), [["shelves", "Running low", "a stock count"]]);
-  assert.deepEqual(ready.filter((g) => !g.in_app.meant).map((g) => [g.id, g.in_app.name]), [["inserts", "Carbide inserts watch"], ["resin_margin", "Prices behind cost"], ["new_accounts", "Late on their usual"]]);
-  // the other six are kept as said, with nothing built: no rule reads them
-  assert.deepEqual(later.filter((g) => !g.in_app).map((g) => g.id), ["supplier_rises", "biggest", "quotes", "late_payers", "half_orders", "zinc_dust"]);
+  // three are the thing meant: the two parts built for this round, reached by the rules written for them, and the
+  // shelves, which show nothing until the owner counts them. The other two are another list
+  assert.deepEqual(ready.filter((g) => g.in_app.meant).map((g) => [g.id, g.in_app.name, g.in_app.needs]),
+    [["supplier_rises", "Suppliers that went up", null], ["shelves", "Running low", "a stock count"], ["inserts", "Not buying carbide inserts", null]]);
+  assert.deepEqual(ready.filter((g) => !g.in_app.meant).map((g) => [g.id, g.in_app.name]), [["resin_margin", "Prices behind cost"], ["new_accounts", "Late on their usual"]]);
+  // the other five are kept as said, with nothing built: no rule reads them, though the parts could build three of them
+  assert.deepEqual(later.filter((g) => !g.in_app).map((g) => g.id), ["biggest", "quotes", "late_payers", "half_orders", "zinc_dust"]);
+  assert.deepEqual(later.filter((g) => !g.in_app && g.hand).map((g) => g.id), ["biggest", "late_payers", "half_orders"]);
 });
 
 test("a report built from the parts matches the world's books line for line", async () => {

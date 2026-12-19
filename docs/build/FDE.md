@@ -151,7 +151,7 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 
 | Piece | What it does | Where |
 |---|---|---|
-| Yours is ready before the owner lifts a finger | Three proposed lists, each one of lib/own.js's kinds, checked by readOwn and worked out by ownResult on the owner's own file, with today's names. First what the owner told Hagen on the demo (where their software makes them work its way, what they still do by hand, what they'd have built), read by plain word rules (an item of theirs named, stock, payments, prices, spending, reorders); then their own top items ("Who usually buys fryer oil and hasn't in over 14 days?", twice the gap most of its buyers keep); then accounts spending less. Proposals until the owner taps **Keep** (`POST /api/owner { own: { do: "keep", key } }`, signed in only, built as Take it out is): the request names a key and nothing else, and the server works the proposals out again from the owner's files, so no words or conditions come from the request (the red team's fix). Today shows "YOURS · 3 READY" until one is kept | `lib/own_propose.js`, `lib/owner_yours.js`, `lib/owner_page.js` yoursRoom and readyCard, `lib/owner_route.js` |
+| Yours is ready before the owner lifts a finger | Three proposed lists, each one of lib/own.js's kinds, checked by readOwn and worked out by ownResult on the owner's own file, with today's names. First what the owner told Hagen on the demo (where their software makes them work its way, what they still do by hand, what they'd have built), read by plain word rules (an item of theirs named, stock, payments, a supplier's rises, prices, spending, reorders); then their own top items ("Who usually buys fryer oil and hasn't in over 14 days?", twice the gap most of its buyers keep); then accounts spending less. Proposals until the owner taps **Keep** (`POST /api/owner { own: { do: "keep", key } }`, signed in only, built as Take it out is): the request names a key and nothing else, and the server works the proposals out again from the owner's files, so no words or conditions come from the request (the red team's fix). Today shows "YOURS · 3 READY" until one is kept | `lib/own_propose.js`, `lib/owner_yours.js`, `lib/owner_page.js` yoursRoom and readyCard, `lib/owner_route.js` |
 | The demo's answers reach the client | Hagen saves the discovery answers on the Meet (`demo_done`, for a booked Meet). The pay link carries only the business (`hubricon_business`). When that Checkout Session sets the client up, the newest `demo_done` from the last 30 days for the same business (by `paySlug`) is written for the client as a `demo_carried` funnel event, once; the owner app reads it. No setup row is written before a file (it would put the client in the agent's hourly pass with nothing to read, reported broken every hour), and no migration (funnel_events takes any kind) | `lib/discovery_carry.js`, `lib/provision.js`, `lib/agent_store.js` discovery |
 | The first morning leads with what the owner can't see from their chair | An account still ordering but no longer buying an item it bought again and again (`item_stopped`) is first on Today, under STOPPED BUYING AN ITEM with its reason open, and the line names it; then late accounts, then quiet ones (before: by when each move was made). One push the first morning after Today opens (7:00 to 11:59 where the owner is) names it, or the late account, or the quiet one, or the lists ready in Yours; by email when no device takes pushes, once the owner has signed in | `lib/owner_calls.js` RANK and byRank, `lib/owner_page.js` waitingMoves, `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
@@ -256,8 +256,9 @@ typed on the call and nothing after it. So the Yours tab now opens with the owne
 | What Hagen reads | Each gap said goes in the log (`gap_said`, with the words and the list made from it or none; `gap_dropped`). `npm run part-asks` prints them newest first with each business's name | `scripts/part-asks.mjs` |
 
 Nothing here uses an AI, sends, seals or charges. What it does not do yet: compose a list from words the rules do not
-know. On the proving ground's ten later gaps it made the list meant for one, another list for three, and none for six
-[measured: seed 101, on invented companies].
+know. On the proving ground's ten later gaps it makes the list meant for three, another list for two, and none for
+five [measured: seed 101, on invented companies]. Two of the three come from rules written for that round's own
+sentences (below), so the count shows a part reached and not yet an ear for how owners talk.
 
 **Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
 (`lib/own.js`). Each is a part a list is made of, reached through `try_list` and `keep_list` like the others:
@@ -269,8 +270,11 @@ know. On the proving ground's ten later gaps it made the list meant for one, ano
   repeat buying is mostly what the item's buyers buy and other accounts mostly do not. No trade is stored for an
   account; the item's buyers stand in for it.
 
-The word rules do not reach either yet, so an owner's sentence does not make one. How each did against what is true
-on the invented companies is in `docs/build/PROVING.md`.
+Each has a word rule, so an owner's sentence on the call or in Your gaps can make it (`lib/own_propose.js`). A
+supplier or vendor named as the one that went up makes the first. An item of the owner's named with words that ask
+who is not buying it, never bought it or should be buying it makes the second; words that say an account once bought
+it ("any more", "stopped", "lately") still make the watch on who stopped. How each part did against what is true on
+the invented companies is in `docs/build/PROVING.md`.
 
 ## For Hagen to decide
 

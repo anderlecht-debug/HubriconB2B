@@ -318,16 +318,22 @@ export async function runGaps({ company, seed = 101, format = "full", months = M
   return out;
 }
 
-/** What each month holds: the gaps the owner brought that month, and how many of them were built, and by whom. */
+/**
+ * What each month holds: the gaps the owner brought that month, and how many of them were built, and by whom. Each gap
+ * is counted once among: built by the product on the call, made ready in the app as the thing meant (showing rows, or
+ * waiting on a file), buildable by hand only, and no part. `in_app_other` and `in_app_heard` say what the app did with
+ * the ones it did not get right, and `by_another_answer` is a note on a gap counted by hand.
+ */
 export function ledger(run) {
   return Array.from({ length: MONTHS }, (_, i) => {
     const k = i + 1, said = run.gaps.filter((g) => (typeof g.when === "string" ? 1 : g.when) === k);
     const usable = (g) => g.hand && !Object.values(g.result).some((r) => r.needs);
     // a gap said after the call is said in the app: a list ready from it that is the thing meant, another thing, or none
     const later = said.filter((g) => typeof g.when === "number");
+    const meant = (g) => later.includes(g) && Boolean(g.in_app?.meant);
     return { month: k, said: said.length, by_product: said.filter((g) => g.on_call).length, by_another_answer: said.filter((g) => g.by_another_answer).length,
-      in_app_meant: later.filter((g) => g.in_app?.meant).length, in_app_other: later.filter((g) => g.in_app && !g.in_app.meant).length, in_app_heard: later.filter((g) => !g.in_app).length,
-      by_hand: said.filter((g) => !g.on_call && usable(g)).length,
+      in_app_meant: later.filter(meant).length, in_app_shows: later.filter((g) => meant(g) && !g.in_app.needs).length, in_app_other: later.filter((g) => g.in_app && !g.in_app.meant).length, in_app_heard: later.filter((g) => !g.in_app).length,
+      by_hand: said.filter((g) => !g.on_call && !meant(g) && usable(g)).length,
       waits_on_a_file: said.filter((g) => g.hand && !usable(g)).length, no_part: said.filter((g) => !g.hand).length };
   });
 }
@@ -376,8 +382,8 @@ if (main) {
       const all = rs.map((r) => r.watches.find((x) => x.key === w.key));
       console.log(`    ${w.key}: ${mean(all.map((x) => x.rows))?.toFixed(1)} rows a week; shown rows true ${pct(mean(all.map((x) => x.shown_right)))}; shown rows that are news ${pct(mean(all.map((x) => x.shown_news)))}; of ${sum(all, (x) => x.sooner.began)} that began to leave, ${sum(all, (x) => x.sooner.listed_in_4_weeks)} listed and ${sum(all, (x) => x.sooner.shown_in_4_weeks)} shown within 4 weeks`);
     }
-    console.log("\n  Month by month (gaps the owner brought; built by the product; buildable by hand; waiting on a file; no part):");
-    for (const m of ledger(first)) console.log(`    month ${m.month}: ${m.said} said; ${m.by_product} by the product on the call${m.by_another_answer ? ` (and ${m.by_another_answer} served by a list made from another answer)` : ""}; in the app: ${m.in_app_meant} the thing meant, ${m.in_app_other} another thing, ${m.in_app_heard} heard only; ${m.by_hand} by hand; ${m.waits_on_a_file} waiting on a file; ${m.no_part} no part`);
+    console.log("\n  Month by month (gaps the owner brought; built by the product; buildable by hand only; waiting on a file; no part):");
+    for (const m of ledger(first)) console.log(`    month ${m.month}: ${m.said} said; ${m.by_product} by the product on the call${m.by_another_answer ? ` (and ${m.by_another_answer} served by a list made from another answer)` : ""}; in the app: ${m.in_app_meant} the thing meant, ${m.in_app_other} another thing, ${m.in_app_heard} heard only; ${m.by_hand} by hand only; ${m.waits_on_a_file} waiting on a file; ${m.no_part} no part`);
     const d = dark.find((r) => r.company === key);
     console.log("\n  On the sales report an accounting system gives (no due date, no paid date), the lists that show nothing:");
     for (const g of d.gaps) for (const [by, r] of Object.entries(g.result)) if (r.needs || r.rows === 0) console.log(`    ${g.id} (${by}): ${r.needs ? `needs ${r.needs}` : "no rows, and no word why"}`);
