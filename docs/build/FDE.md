@@ -295,7 +295,7 @@ the invented companies is in `docs/build/PROVING.md`.
 **The rule that counts a kept list toward a month (2026-12-19),** `lib/own_proof.js`. Hagen set that a month counts
 anything built, in every month a result keeps paying off. The rule reads two results off the owner's files for the
 days of a month: a supplier's cost under what it was when a kept list first showed the rise, and a price an account
-pays above its old one since a kept list of prices first showed it, of which half is counted. It is told the rows a
+pays above its old one since a kept list of prices first showed it, counted whole (Hagen, 2026-12-19). It is told the rows a
 list showed and the first day it showed each (`rowsShown`, `firstShown`), and never what the owner did. A list that
 watches for an account leaving is credited nothing by it. What it read on the invented companies is in
 `docs/build/PROVING.md`, "The rule that counts a month".
