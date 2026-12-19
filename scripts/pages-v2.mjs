@@ -156,7 +156,7 @@ export function months(offer = json("data/offer.json")) {
   const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
   return [
     ["Today", `You pay ${fee}. It starts everything, and it is kept.`],
-    [`Every ${offer.month_days} days after`, "Your engineer builds and makes its moves. Each one is checked on your own numbers."],
+    [`Every ${offer.month_days} days after`, "Your engineer builds what you named and what it finds. What it built is checked on your own numbers."],
     [`A month reaches ${proven}`, `You pay ${fee} for that month, once.`],
     [`A month falls short`, "You pay nothing for it. Not then, not later."],
   ];
@@ -165,7 +165,7 @@ export function offerFaq(offer = json("data/offer.json")) {
   const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
   return [
     ["cost", "What does it cost?", `${fee} when you sign. That starts it, and it is kept. After that, a month is charged ${fee} only once what was built and done in it has brought you ${proven} in sales or savings on your own numbers. <a href="/terms">The terms</a>.`],
-    ["short", "What if a month falls short?", `You are not charged for it. A month is decided once its moves are checked, and by day ${offer.month_decided_day} after it began at the latest. We keep working either way.`],
+    ["short", "What if a month falls short?", `You are not charged for it. A month is decided once what was built in it is read, and by day ${offer.month_decided_day} after it began at the latest. We keep working either way.`],
     ["refund", "Is the first payment refunded?", `No. The first ${fee} pays for the first month and is kept. Every month after it is paid only when it has brought you ${proven}.`],
     ["cancel", "How do I cancel?", "Online, under Your plan in your app, in two clicks. Nothing more is charged after."],
     ["switch", "Do I have to switch everything at once?", "No. It starts from what you say is missing and the records you already keep. Everything you run today keeps running. You drop a tool when what we built does its job."],
@@ -229,11 +229,11 @@ export const HOW_STEPS = [
   ["You ask for more, in your own words.", "Connect the AI app you already use, or tell our team. Hubris builds it into your business. Keep it, or take it out."],
 ];
 /** What counts toward a month's amount, as the terms say it (terms.html, "What counts toward a month"): what the
- *  month's count reads (lib/own_proof.js), a supplier's cost that came down and a price moved, at half. Hagen,
+ *  month's count reads (lib/own_proof.js), a supplier's cost that came down and a price moved, in full. Hagen,
  *  2026-12-19: any sale or saving something it built brought in counts; the others are said as not counted yet until
  *  the owner's files can separate them from what would have come anyway. */
 export const COUNTS = {
-  sales: ["A higher price a customer paid, where a list showed the account behind your others. Half of it counts."],
+  sales: ["A higher price a customer paid, where a list showed the account behind your others."],
   savings: ["A supplier's cost that comes back down, after a list showed you the rise."],
   later: "Other results, such as an account that orders again, don't count yet: your files don't separate them from what would have come anyway.",
 };
@@ -249,7 +249,7 @@ export function countedRules(offer = json("data/offer.json")) {
 export function howFaq(offer = json("data/offer.json")) {
   return [
     ["file", "What do you need from me?", `What your business is missing, in your own words. Then the records that needs, starting with an export your systems already make. No sign-in to your bank or your accounting. <a href="/your-data">What we can see, and what we can't</a>.`],
-    ["ai", "Do I need an AI app of my own?", "No. What you named is built without one. If you use an AI app, you connect it and ask for more in your own words."],
+    ["ai", "Do I need an AI app of my own?", "No. Most of what you name is built without one. If you use an AI app, you connect it and ask for more in your own words."],
     ["build", "What can I ask it to build?", "Whatever your business is missing. You name it, and it finds more once it's tied into what you run on. Each thing is built on your own data."],
     ["person", "Is the engineer a person?", "No. It is AI: software we call Hubris. Our team runs your demo and answers when you write."],
     ["wrong", "What if it gets something wrong?", `It writes to no one in your name, so nothing it gets wrong reaches a customer. And a month that has not brought you ${usd(offer.proven_to_charge_usd)} is not charged.`],

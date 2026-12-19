@@ -53,13 +53,13 @@ export const STATEMENT = [
 /** The offer in three steps, in the order the engineer works. */
 export const OFFER_STEPS = [
   { n: "01", name: "You name the gaps", line: "What your business is missing, in your own words. That list is where it starts.", reel: "app-gaps", film: "app-gaps" },
-  { n: "02", name: "It ties in", line: "It connects to what you already run on, models the business, and finds the gaps you didn't name.", reel: "app-tiein", film: "app-tiein" },
+  { n: "02", name: "It ties in", line: "It reads the exports and records you already keep, models the business, and finds the gaps you didn't name.", reel: "app-tiein", film: "app-tiein" },
   { n: "03", name: "It builds", line: "What your business needs, built into it, on your own data. You keep what works.", reel: "app-build", film: "app-build" },
 ];
 /** How it works, as chapters, each beside its footage. */
 export const CHAPTERS = () => [
   ["app-gaps", "Listen.", "You tell us what your business is missing, in your own words. The demo with our team starts that list, and you add to it any time."],
-  ["app-tiein", "Tie in.", "It connects to what you already run on: exports, spreadsheets, the records you keep. It models the business as one connected picture and finds the gaps you didn't name."],
+  ["app-tiein", "Tie in.", "It reads the exports and records you already keep: spreadsheets, invoices, supplier bills. It models the business as one connected picture and finds the gaps you didn't name."],
   ["app-build", "Build.", "It builds what your business needs, on your own data, and becomes the foundation under how you run. It writes to no one in your name: you decide what to do with what it shows you."],
   ["app-record", "Measure.", "Everything it built for you is in Built, in your words, with the day you kept it, and checked on your own numbers. A month is charged only when what it built shows results on your own numbers."],
 ];
@@ -127,9 +127,9 @@ export const FEATURED = [
 ];
 /** What owners say is missing: invented examples of the kind of gap an owner names, said to be. */
 export const ASKED = [
-  "Month end takes three days of spreadsheets.", "Only one person knows how we price a custom job.", "We type the same thing into two systems.",
-  "I can't see which jobs actually made money.", "Our schedule lives on a whiteboard.", "Nobody knows what's in the back until someone counts.",
-  "Every Monday I rebuild the same report.", "Quotes take a day because the numbers are in three places.",
+  "I keep a spreadsheet of who hasn't ordered lately.", "I chase late invoices by phone on Fridays.", "Suppliers raise prices and I find out at month end.",
+  "Two big accounts stretch me to sixty days.", "Some customers are still on last year's prices.", "I don't know who should be buying our new line.",
+  "Every Monday I rebuild the same report.", "Nobody knows what's in the back until someone counts.",
 ];
 const STAR = '<svg class="x-star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0v100M0 50h100M15 15l70 70M85 15l-70 70" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
 function slide(f, i) {
@@ -329,11 +329,11 @@ export function homeBlocks7() {
  *  business shares underneath. */
 export const SCREEN_PARTS = [
   ["A", "What needs you", "The top of Today says what needs you, if anything: a list of yours with names on it, or one ready to keep.", 6, 12],
-  ["B", "What you asked for", "Every list you kept, in your own words, worked out fresh on your own files, on the days you set.", 6, 30],
+  ["B", "What you asked for", "Every list you kept, in your own words, worked out again on every file you send.", 6, 30],
   ["C", "Your stock", "What's selling most, and once you send a count, what's low and the order to write.", 50, 30],
 ];
 export const ENGINE = () => [
-  ["app-tiein", "Ties in", "It ties into what your business already runs on.", ["Exports and spreadsheets, in the columns you have", "Whatever records a gap needs, asked for by name", "A statement copied from a photo", "Checked again on every file you send"]],
+  ["app-tiein", "Ties in", "It ties into what your business already runs on.", ["Exports and spreadsheets, in the columns you have", "The records a gap needs, from the ones it reads today", "A statement copied from a photo", "Checked again on every file you send"]],
   ["app-finds", "Models", "It builds one model of your business from them.", ["Account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, action", "How the business actually runs: who buys what, from whom, at what price, and when", "Where the work is still done by hand"]],
   ["app-build", "Builds", "It builds what your business is missing.", ["What you said was missing, built on your own data", "What it found that you didn't name, shown to you first", "Answers that trace back to the records they came from", "Nothing sent in your name: you decide what to do with it"]],
   ["app-record", "Measures", "It shows what each thing it built has brought in.", ["Each thing built, with the day you kept it", "In your words, from the call or the app", "What each one shows on your latest files", "Counted toward a month on your own numbers"]],

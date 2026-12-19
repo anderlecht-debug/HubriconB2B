@@ -16,6 +16,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { PRICE_DAYS } from "../lib/agent.js";
 import { GRADING } from "../lib/calls.js";
+import { PRICE_COUNTS } from "../lib/own_proof.js";
 import { MONTHLY_FEE_USD, MONTH_DAYS, MONTH_DECIDED_DAY } from "../lib/checkout.js";
 import { COUNTS, promise } from "./pages-v2.mjs";
 import { build, figures } from "./build-pages.mjs";
@@ -133,16 +134,20 @@ test("what counts toward a month: the kinds /how-it-works names, each counted as
   assert.match(terms, /<h2 id="card-counts">What counts toward a month's <span data-fill="proven">[^<]+<\/span><\/h2>/);
   assert.ok(t.includes("Every dollar that counts is one or the other. None of it is profit after your costs: a sale counts as the sale."));
   // every kind the marketing page lists (scripts/pages-v2.mjs COUNTS) is a kind the terms count, and only the two the
-  // month's count reads (lib/own_proof.js: a supplier's cost that came down, a price moved, at half)
+  // month's count reads (lib/own_proof.js: a supplier's cost that came down, a price moved)
   const SAID = {
-    "A higher price a customer paid, where a list showed the account behind your others. Half of it counts.": "A higher price a customer actually paid.",
+    "A higher price a customer paid, where a list showed the account behind your others.": "A higher price a customer actually paid.",
     "A supplier's cost that comes back down, after a list showed you the rise.": "A lower cost on your supplier bills.",
   };
   for (const kind of [...COUNTS.sales, ...COUNTS.savings]) {
     assert.ok(SAID[kind], `/how-it-works counts "${kind}", and this test does not know the terms' words for it`);
     assert.ok(t.includes(SAID[kind]), `the terms no longer count "${SAID[kind]}"`);
   }
-  assert.ok(t.includes("Half of that is counted"), "a moved price at half, as lib/own_proof.js PRICE_COUNTS");
+  // a moved price counts as lib/own_proof.js PRICE_COUNTS counts it: in full (Hagen, 2026-12-19), and the site says
+  // "half" nowhere while it does
+  assert.equal(PRICE_COUNTS, 1, "the terms and /how-it-works count a moved price in full, as lib/own_proof.js must");
+  assert.ok(!/\bhalf\b/i.test(t), "the terms say a moved price counts at half");
+  assert.ok(!COUNTS.sales.some((k) => /\bhalf\b/i.test(k)), "/how-it-works says a moved price counts at half");
   // what the count does not read is said, in the terms and on /how-it-works
   assert.ok(t.includes("Every other result: an account that orders again after you call it, a product an account buys for the first time, cash paid to you sooner, a tool you cancel."));
   assert.match(COUNTS.later, /don't count yet/);
