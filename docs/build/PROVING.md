@@ -98,7 +98,8 @@ What held:
 
 Fixed: a supplier's credit pays one quarter and no credit pays two, a quarter's claim is called once, and its grade
 reads only the credit that paid that quarter (`lib/defense.js` rebateLedger); and Today's line for an account that
-is ordering less.
+is ordering less. After the round, the feed stopped saying "Sent to": a note is now "Yours to send to" the
+account, and the account's page offers the note for a dropped item too.
 
 | Scenario | Months charged, of 30 | Charged with under $1,000 truly brought | Credited, a company | Truly brought, a company | [measured] [count] | Basis |
 |---|---|---|---|---|---|
