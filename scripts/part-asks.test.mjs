@@ -1,19 +1,25 @@
 // npm run part-asks: what owners asked for that no block does yet, read for Hagen with each business's name, newest
-// first; before the migration is applied it says so. A fake database; every business and word is invented.
+// first: the gaps said in the signed-in app (the log's gap_said lines) and the asks sent through the connector; before
+// the connector's migration is applied it says so. A fake database; every business and word is invented.
 //   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { asks, asksText } from "./part-asks.mjs";
+import { asks, asksText, gapsSaid, gapsText } from "./part-asks.mjs";
 
-function fakeDb({ rows = [], missing = false } = {}) {
+function fakeDb({ rows = [], log = [], missing = false } = {}) {
   const seen = [];
   const query = (table) => {
     const q = { table, filters: [] };
     const chain = {
-      select: () => chain, order: () => chain, limit: () => chain, in: () => chain,
+      select: () => chain, order: () => chain, limit: () => chain,
+      in: (col, v) => { q.among = [col, v]; return chain; },
       gte: (col, v) => { q.filters.push([col, v]); return chain; },
       then: (ok) => {
         seen.push(q);
+        if (table === "hubris_log") {
+          const since = q.filters.find(([c]) => c === "at")?.[1];
+          return ok({ data: log.filter((r) => q.among[1].includes(r[q.among[0]]) && (!since || r.at >= since)), error: null });
+        }
         if (table === "mcp_part_asks") {
           if (missing) return ok({ data: null, error: { message: 'relation "public.mcp_part_asks" does not exist' } });
           const since = q.filters.find(([c]) => c === "created_at")?.[1];
@@ -46,4 +52,28 @@ test("the asks come back newest first with each business's name, and read as the
 test("before the migration is applied, it says which file to apply", async () => {
   const r = await asks(fakeDb({ missing: true }));
   assert.match(r.error, /^The asks are not switched on: apply supabase\/migrations\/20261212000002_connector_parts\.sql first\.$/);
+});
+
+const LOG = [
+  { client_id: "c-2", at: "2026-12-18T15:00:00Z", what: "gap_dropped", detail: { gap: { id: "g2", words: "Which customers have stopped buying my cutting fluid" } } },
+  { client_id: "c-1", at: "2026-12-17T10:00:00Z", what: "gap_said", detail: { gap: { id: "g3", words: "I retype every quote from the price book by hand" }, built: null } },
+  { client_id: "c-1", at: "2026-12-16T10:00:00Z", what: "done", detail: { moves: 2 } },
+  { client_id: "c-2", at: "2026-12-15T10:00:00Z", what: "gap_said", detail: { gap: { id: "g2", words: "Which customers have stopped buying my cutting fluid" }, built: "Cutting fluid watch" } },
+  { client_id: "c-2", at: "2026-11-02T10:00:00Z", what: "gap_said", detail: { gap: { id: "g1", words: "My supplier raised prices and nobody told me" }, built: null } },
+];
+
+test("the gaps said in the app come back newest first, each with what was built from it and whether the owner took it out", async () => {
+  const r = await gapsSaid(fakeDb({ log: LOG }));
+  assert.deepEqual(r.gaps.map((g) => [g.client, g.words, g.built, g.dropped]), [
+    ["Made-Up Supply (test)", "I retype every quote from the price book by hand", null, false],
+    ["Other Wholesale (test)", "Which customers have stopped buying my cutting fluid", "Cutting fluid watch", true],
+    ["Other Wholesale (test)", "My supplier raised prices and nobody told me", null, false],
+  ]);
+  const text = gapsText(r.gaps);
+  assert.match(text, /^3 gaps said in the app by 2 businesses, newest first\. Nothing was built from 2 of them:/);
+  assert.match(text, /2026-12-17 {2}Made-Up Supply \(test\)\n {2}"I retype every quote from the price book by hand"\n {2}nothing built/);
+  assert.match(text, /a list was made ready from it: Cutting fluid watch \(the owner took the gap out since\)/);
+  const recent = await gapsSaid(fakeDb({ log: LOG }), { days: 7, now: new Date("2026-12-19T12:00:00Z") });
+  assert.deepEqual(recent.gaps.map((g) => g.words), ["I retype every quote from the price book by hand", "Which customers have stopped buying my cutting fluid"]);
+  assert.equal(gapsText([]), "No gaps said in the app in this window.");
 });

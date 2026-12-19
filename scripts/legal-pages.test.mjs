@@ -59,8 +59,8 @@ test("each page is on the shared shell: the one title, the shell's markers, a he
     for (const [, body] of page.matchAll(/<!--([\s\S]*?)-->/g)) assert.match(body.trim(), /^\/?build:[a-z-]+$/, `${name} has a comment a visitor can read: ${body.trim().slice(0, 60)}`);
     assert.doesNotMatch(page, /FOR LAWYER REVIEW|DRAFT|[Aa]ttorney|[Ll]egal advice/, `${name}: review notes are never served`);
   }
-  // each policy carries the day it last changed: the privacy policy on 2026-12-18, when signing in with a work account was added
-  for (const [name, day] of [["terms.html", "December 15, 2026"], ["privacy.html", "December 18, 2026"]]) {
+  // each policy carries the day it last changed: the privacy policy on 2026-12-19, when the AI that builds a list from a gap was added
+  for (const [name, day] of [["terms.html", "December 15, 2026"], ["privacy.html", "December 19, 2026"]]) {
     assert.ok(PAGE[name].includes(`<p class="text-updated">Last updated ${day}</p>`), `${name}: its date`);
   }
 });
@@ -305,7 +305,7 @@ const PROVIDERS = {
   Resend: ["lib/tool_email.js", /api\.resend\.com/],
   "Your browser's push service": ["lib/push.js", /./],
   Stripe: ["lib/checkout.js", /stripe/i],
-  Anthropic: ["engine/src/hubricon_engine/narrate.py", /anthropic/i],
+  Anthropic: ["engine/src/hubricon_engine/narrate.py", /anthropic/i, "lib/ai_build.js", /anthropic|claude-/i, "api/owner.js", /@anthropic-ai\/sdk/],
   GitHub: [".github/workflows/operator.yml", /cron/],
   Loom: ["engine/src/hubricon_engine/briefing.py", /loom\.com/],
   ElevenLabs: ["engine/src/hubricon_engine/tts.py", /elevenlabs/i],

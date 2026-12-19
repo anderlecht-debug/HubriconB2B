@@ -500,6 +500,37 @@ document.addEventListener("click", async (e) => {
   }
 });
 
+// ── Your gaps (lib/owner_gaps.js; docs/build/PROVING.md, round three): the owner says what their software leaves them
+// doing by hand, in their own words, and takes one out. The server keeps the words as said and builds what it can ──
+document.addEventListener("submit", async (e) => {
+  const form = e.target.closest?.("[data-gap-form]");
+  if (!form) return;
+  e.preventDefault();
+  const box = form.querySelector("[data-gap-words]"), button = form.querySelector("button[type=submit]");
+  const words = box.value.trim();
+  if (!words) { box.focus(); return; }
+  button.disabled = true;
+  const { status, data } = await api("POST", { gap: { do: "say", words } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; draw(); }
+  else button.disabled = false;
+  // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
+  const said = $("[data-gap-said]");
+  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+});
+document.addEventListener("click", async (e) => {
+  const out = e.target.closest?.("[data-gap-drop]");
+  if (!out) return;
+  if (!confirm("Take this one out of your gaps? A list you kept from it stays.")) return;
+  out.disabled = true;
+  const { status, data } = await api("POST", { gap: { do: "drop", id: out.dataset.gapDrop } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; draw(); }
+  else out.disabled = false;
+  const said = $("[data-gap-said]");
+  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+});
+
 let resizing;
 addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(draw, 150); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });

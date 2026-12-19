@@ -442,8 +442,8 @@ test("the checkout contract, built to exactly", () => {
   assert.deepEqual([...tree.matchAll(/<li><b>(\d\d) [^<]+<\/b> (Optional\. )?/g)].map(([, n, o]) => [n, Boolean(o)]), [["01", false], ["02", true], ["03", true]]);
   assert.match(tree, /<p class="cta-note">Only step 1 is needed to start\.<\/p>/);
   // beside them, the five things Hubris builds, as the demo names them
-  assert.deepEqual(paid.BUILDS, BUILT.map((r) => [r.title, r.line]), "what Hubris builds, the demo's five in its words");
-  assert.match(paid.buildsHtml(), /^<p class="label">What Hubris builds from your invoices<\/p><ol class="scope" style="margin-top: var\(--s-3\)"><li><b>01 Your ordering page\.<\/b> Your customers reorder/);
+  assert.deepEqual(paid.BUILDS, BUILT.map((r) => [r.title, r.line]), "what Hubris does, the demo's four in its words");
+  assert.match(paid.buildsHtml(), /^<p class="label">What Hubris builds from your invoices<\/p><ol class="scope" style="margin-top: var\(--s-3\)"><li><b>01 Your prices and payments\.<\/b> Every price behind your costs/);
   assert.match(tree, /<\/div><aside class="pt-builds" id="paid-builds" hidden><\/aside><\/div>/, "an empty place beside the steps, filled once paid");
   assert.match(afterPay, /if \(paid\) \{ \$\("paid-builds"\)\.innerHTML = paid\.buildsHtml\(\); \$\("paid-builds"\)\.hidden = false; \}/);
   assert.deepEqual([...tree.matchAll(/<li><b>([^<]+)<\/b>/g)].map(([, k]) => k), ["01 Your sales.", "02 Your bank.", "03 Your rules."], "setup's three panels, in the app's order");

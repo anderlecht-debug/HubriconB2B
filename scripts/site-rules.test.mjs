@@ -134,13 +134,18 @@ test("7 · the palette is near-black, a cool grey ramp, white and blue; nothing 
   const css = read("assets/hubricon.css");
   const token = (name) => { const m = css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`)); assert.ok(m, `--${name} is a colour`); return m[1]; };
   // no warm ground, no marker yellow, no serif, in any stylesheet or page
+  // the demo's workspace takes the reference workspace's whole palette, gold, red and green among it (the founder,
+  // 2026-12-18: "use all the same colors", and red and green "everywhere"), as --ws-* tokens; every other colour holds
+  const ws = new Set([...css.matchAll(/--ws-[\w-]+:\s*(#[0-9a-f]{6})/gi)].map((m) => m[1].toLowerCase()));
+  assert.ok(ws.size > 20, `the workspace's palette: ${ws.size}`);
   for (const f of [...readdirSync(new URL("assets", root)).filter((x) => x.endsWith(".css")).map((x) => `assets/${x}`), ...SERVED]) {
-    const s = read(f);
+    const s = read(f).replace(/--ws-gold|is-gold/g, "");
     assert.doesNotMatch(s, /#f8f7f3|#f0eee8|#e6e3db|#d3cfc4|#f6d55c|248 247 243/i, `${f}: the warm paper or the marker yellow`);
     assert.doesNotMatch(s, /\b(?:beige|cream|ivory|khaki|wheat|yellow|gold|lemonchiffon|cornsilk)\b/i, `${f}: a warm colour by name`);
     assert.doesNotMatch(s, /Newsreader|Source Serif|Georgia/i, `${f}: the serif`);
     // every hex a stylesheet writes is neutral or blue: red and green no higher than blue, and never far apart
     if (f.endsWith(".css")) for (const [hex] of s.matchAll(/#[0-9a-f]{6}\b/gi)) {
+      if (ws.has(hex.toLowerCase())) continue;
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
       assert.ok(b >= r - 2 && b >= g - 2 && Math.abs(r - g) <= 100, `${f}: ${hex} is not a grey or a blue`);
     }

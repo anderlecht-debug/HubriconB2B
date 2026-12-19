@@ -49,10 +49,10 @@ const DAY = 86400000;
  * Henderson Supply's by default, or another trade's (scripts/fixtures/trades.mjs). The demo's screens
  * (scripts/demo-view.mjs) are its live Home and its setup at the start.
  */
-export async function sampleOf(P = FOOD) {
+export async function sampleOf(P = FOOD, { ownMoves = false } = {}) {
   const { files, golden } = build(P);
   const T0 = new Date(`${golden.fixed_day}T15:00:00Z`);
-  const setup = JSON.parse(files[`${P.prefix}setup.json`]);
+  const setup = { ...JSON.parse(files[`${P.prefix}setup.json`]), ...(ownMoves ? { own_moves: true } : {}) };
   const at = T0.toISOString();
   const store = memoryStore({ clients: { h: {
     setup,

@@ -7,6 +7,70 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v10, 2026-12-19: the signed-in product is a workspace
+
+Hagen, 2026-12-19, of the software a customer signs in to: "build that software side, make it look like Palantir's."
+Then, of the demo's workspace the same day: "use all the same colors from the palantir site, it doesnt matter if we
+stick to blue and black for that part of the software", and on a card he lifted the no-red-no-green rule everywhere.
+The reference is an operations workspace. Its structure, restraint and palette are taken; no mark, word or screen of
+theirs is copied, and it is never named on a customer surface. This section is about the owner app (`/app`,
+`assets/owner.css`, `lib/owner_page.js`); the public site keeps v8.
+
+- **One palette with the demo.** The signed-in product and the demo's workspace use the same `--ws-*` tokens in
+  `/assets/hubricon.css`, so a customer who saw the demo signs in to the same colours. Inside `.ow-app` the ink,
+  paper, rule and blue tokens take the workspace's values; `assets/owner.css` holds no colour of its own.
+- **A slate bar, and the tabs in it.** The top bar is slate (`--ws-bar`), 48px tall. On the left the company's block
+  in the workspace blue (`--ws-block`): Hubris's mark in a small square, the company's name and Hubris's state in
+  words. Then Today, Yours and Record as tabs that sit in the bar, the one you are in a step lighter with a blue line
+  under it. The person's name and initial stay on the right.
+- **Light grey ground, white panels.** A panel is white on a one-pixel hairline with 3px corners. No shadow, no grey
+  fill, no rounded box. A panel's label is small capitals in the text face, never mono.
+- **Working type.** The greeting is 20px at 600, a panel's heading 16px. Nothing on a working screen is set as a
+  headline. Figures are tabular.
+- **A list of things is a table.** Today's customers are a table (customer, state, last order, usual gap, the last
+  twelve months, calls), largest first, each name opening the customer's page.
+- **A state is a word in a small tag, with one colour of the workspace's.** Slipping is gold, stopped ordering red,
+  won back green.
+  In Yours, a gap that is built is green, one with a list ready is the blue, one only heard is grey. The word is
+  always there, so nothing is told by colour alone. Gold carries ink text and the others white; each pairing passes
+  WCAG AA.
+- **The engraving leaves the working screen.** The drawn tree is not on Today any more. A customer's own page keeps
+  its branch through time.
+- **Buttons are small and square:** 32px, blue for the one action, white on a hairline for the rest.
+
+Next on it: the Record as a table (it draws a seal for every call, which made an 18 MB page on a company with 83
+calls), setup, and a customer's page.
+
+## v9, 2026-12-18: the demo is their workspace
+
+Hagen, shown an enterprise workspace in his reference's documentation: "that is exactly what we need to be having for
+ours. It looks sleek. It looks like it wasn't made by AI." Of a first mockup that put a ready-made app and a stand-in
+company on it: "if we just give them a template ... then we are doing exactly what the offer fights against." Then:
+"use all the same colors from the [reference] site, it doesnt matter if we stick to blue and black for that part of the
+software", and on the card, red and green "everywhere": the no-red-no-green rule is lifted for the whole site and the
+software. The reference's structure, restraint and palette are taken; its words and marks are not, and it is never named
+on a customer surface. This is the demo at `/demo` only (`assets/demo.css`, classes `wk-*`); v8 stands everywhere else.
+
+- **A workspace, not a deck.** A slate bar along the top (`--ws-bar`): the workspace block in its blue (`--ws-block`),
+  named for their business; a tab for each thing opened so far; the screen's number between Back and Next. Under it a
+  light grey page (`--ws-page`), white cards on hairlines, square corners, small-capital labels, tables with a header row.
+- **The workspace's own palette,** read off the reference: the slate, its blues and its greys, and one colour to each kind
+  of thing, set as `--ws-*` tokens in `/assets/hubricon.css` (the demo's sheet holds no colour of its own, and inside `.wk`
+  the ink, paper, rule and blue tokens take the workspace's values). Each kind keeps its colour wherever it shows, as a
+  filled square, or as the icon's colour in a tab: what they run on navy, customers teal, invoices cerulean, items lime,
+  supplier bills indigo, their words violet, their list rose, prices behind costs red, customers going quiet gold, late
+  invoices orange, the checks green, the documentation cerulean.
+- **Three states, said in words.** "Heard" (a wash of the blue) for what they told us, "You keep it" (ink) for what they
+  run on, and an outline for what waits on their records ("Fills from your file", "Runs on your file"). A place still
+  to fill is a dashed outline. Nothing on it is drawn as running, live or connected.
+- **No sample company.** The shared window holds their name, their words and the terms. A place for their records is
+  drawn empty and says what fills it. An account appears only from the file they sent. The hindsight aside is the one
+  sample screen and wears SAMPLE DATA.
+- **Money stays in the blue,** from `data/offer.json` or their own answers. No figure is added up.
+- **A tablet runs it.** Back and Next in the bar are 44 px targets; the line of keyboard keys is left out where there
+  is no keyboard. Under 760 px a table becomes one card a row, each cell under its column's name.
+- **Motion:** each screen's parts rise in once (0.35 s), and never against a request for less motion.
+
 ## v8, 2026-12-17 (late evening): paper, ink and fewer moving parts
 
 Hagen, of v7's navy: "this darkness, the dark blue and stuff is not working well. It doesn't look good. It's hard to
@@ -127,7 +191,7 @@ layouts, colours, people and capitals are not copied.
 - **The palette:** near-black (`--night #070a11`, `--ink #0a0e17`, `--charcoal #161c28`), a cool grey ramp
   (`--paper #f3f4f6`, `--paper-2 #e7e9ee`, `--rule #dde0e6`, `--rule-2 #c5cad4`, the ink greys), white (`--paper-3`) and
   blue. Nothing else. The warm paper, the marker yellow, the yellow numbered circles and the cream-to-black footer are
-  gone; the marker (`--mark`) is a wash of the blue. No red and no green, as before. Every pairing passes WCAG AA
+  gone; the marker (`--mark`) is a wash of the blue. No red and no green, as before (lifted on 2026-12-18: see v9). Every pairing passes WCAG AA
   (`scripts/site-rules.test.mjs` computes them).
 - **Type:** Inter for everything, 800 for h1 and h2 at about -0.04em (`--head-weight`), Geist Mono for small labels.
   The display serif is retired: it did not carry weight.

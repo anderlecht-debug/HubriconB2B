@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+/**
+ * The signed-in product, live, on a proving-ground company: for looking at it and for filming it.
+ *
+ *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--gaps]
+ *
+ * Prints one address. Opening it signs that browser in as the invented owner and lands on /app: the real page (app.html,
+ * assets/owner-app.js) asking the real route (lib/owner_route.js handleOwner), whose store is the trial's own
+ * (scripts/trial/trial.mjs) on that day, held in this process's memory. Tabs switch, Tell Hubris keeps a gap and makes
+ * its list ready, Keep puts it on Today, Take it out removes it, the Record opens. Nothing is sent or charged, and
+ * nothing outlives the process: stop it and start it again, and the company is as it was.
+ *
+ * The owner starts as they are after the call: its three answers carried, and the lists the product built from them
+ * kept. With --gaps they have also said each gap round three has them bring in a later month (scripts/trial/gaps.mjs),
+ * as the stills show them (scripts/trial/still.mjs). The clock starts on the trial's day and runs on from there.
+ *
+ * It listens on 127.0.0.1 only and serves app.html, /assets, /lib and three files beside them, nothing else of the
+ * repo. Not here: sign-in by email, the plan (no Stripe), alerts, a key for the owner's own AI, the service worker.
+ * Every company, owner and sentence is invented, and the screens say so.
+ *
+ *   appOf({ key, day, gaps })   -> { fetch(request) -> Response, token, business }   the same, with no socket (tests)
+ */
+import http from "node:http";
+import { readFileSync, statSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { COMPANIES } from "./companies.mjs";
+import { runTrial } from "./trial.mjs";
+import { SIGNUP } from "./world.mjs";
+import { GAPS } from "./gaps.mjs";
+import { handleOwner } from "../../lib/owner_route.js";
+import { sayGap } from "../../lib/owner_gaps.js";
+import { keepProposal, proposeLists } from "../../lib/own_propose.js";
+
+const here = fileURLToPath(import.meta.url), root = path.resolve(path.dirname(here), "../..");
+const DAY = 86400000, ID = "trial";
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
+/** What is served beside /assets and /lib: the page itself and what its head names. */
+const ROOT_FILES = { "/app": "app.html", "/app.webmanifest": "app.webmanifest", "/favicon.svg": "favicon.svg", "/apple-touch-icon.png": "apple-touch-icon.png" };
+const FOLDERS = ["assets", "lib"];
+
+const notHere = () => new Response("Not here.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+function file(rel) {
+  const full = path.resolve(root, rel);
+  try { if (!statSync(full).isFile()) return notHere(); } catch { return notHere(); }
+  return new Response(readFileSync(full), { status: 200, headers: { "content-type": TYPES[path.extname(full)] ?? "application/octet-stream", "cache-control": "no-store" } });
+}
+
+export async function appOf({ key = "ashgrove", day = 12, gaps = false } = {}) {
+  const company = COMPANIES[key];
+  if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
+  const trial = await runTrial({ company, delivery: "as_built", rebates: true, months: 0, days: day });
+  const { store, startedAt, setup } = trial.live;
+  // the trial's day, an hour after its last run, and on from there at the wall clock's pace
+  const base = Date.parse(`${SIGNUP}T15:00:00Z`) + day * DAY + 3600000, began = Date.now(), at = new Date(base).toISOString();
+  const now = () => new Date(base + (Date.now() - began));
+
+  // the owner after the call: the three answers carried, and each list the product built from them kept
+  const inputs = await store.inputs(ID), asOf = inputs.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
+  const discovery = { bend: company.heard.bend, gaps: company.heard.gaps, wish: company.heard.wish };
+  const proposals = proposeLists({ inputs, asOf, discovery, kept: [] });
+  let kept = [], said = [];
+  for (const p of proposals.filter((x) => x.from === "discovery")) kept = keepProposal(kept, p.key, proposals, at).list ?? kept;
+  if (gaps) for (const g of GAPS[key].filter((x) => typeof x.when === "number")) said = sayGap(said, g.said, new Date(base - (7 - g.when) * DAY).toISOString()).list ?? said;
+  await store.putInput(ID, "setup", { rows: { ...inputs.setup, discovery, gaps: said }, at });
+  await store.putInput(ID, "own", { name: "Your own", rows: kept, at });
+
+  // one sign-in, made here and good for this run only: the route asks who a session is and which business is theirs
+  const token = randomUUID().replace(/-/g, "");
+  const client = { company_name: setup.business, contact_name: setup.owner, retainer_started_at: startedAt };
+  const table = (name) => {
+    const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: name === "clients" ? client : null, error: null }),
+      then: (done, failed) => Promise.resolve({ data: name === "client_users" ? [{ client_id: ID }] : [], error: null }).then(done, failed) };
+    return q;
+  };
+  const db = { auth: { getUser: async (t) => (t === token ? { data: { user: { id: "the-invented-owner", email: null } }, error: null } : { data: { user: null }, error: new Error("no such session") }) }, from: table };
+  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" };
+
+  const door = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hubricon.com</title></head><body><script>
+localStorage.setItem("hubricon_session", JSON.stringify({ access_token: ${JSON.stringify(token)}, expires_at: 4102444800 }));
+localStorage.removeItem("hubricon_sitting");
+location.replace("/app" + location.hash);
+</script></body></html>`;
+
+  async function fetchApp(request) {
+    const url = new URL(request.url);
+    let p;
+    try { p = decodeURIComponent(url.pathname); } catch { return notHere(); }
+    if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeStripe: null, hagen: null, now });
+    if (request.method !== "GET") return notHere();
+    if (p === "/") return new Response(door, { status: 200, headers: { "content-type": TYPES[".html"], "cache-control": "no-store" } });
+    if (ROOT_FILES[p]) return file(ROOT_FILES[p]);
+    // only what lies inside /assets and /lib: a path that climbs out of them is not here
+    const folder = FOLDERS.find((f) => p.startsWith(`/${f}/`));
+    if (!folder || p.includes("\0")) return notHere();
+    const full = path.resolve(root, `.${p}`);
+    return full.startsWith(path.join(root, folder) + path.sep) ? file(path.relative(root, full)) : notHere();
+  }
+  return { fetch: fetchApp, token, business: setup.business, owner: setup.owner, day };
+}
+
+/** The app behind a socket on this machine only. Port 0 takes any free one. -> { server, url } */
+export async function listen(app, port = 4173) {
+  const server = http.createServer(async (req, res) => {
+    try {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      const body = req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.concat(chunks);
+      const headers = new Headers();
+      for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
+      const r = await app.fetch(new Request(`http://127.0.0.1${req.url.startsWith("/") ? req.url : "/"}`, { method: req.method, headers, body }));
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      res.end(Buffer.from(await r.arrayBuffer()));
+    } catch (err) {
+      res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
+      res.end(`The trial's server broke: ${String(err?.message ?? err)}`);
+    }
+  });
+  await new Promise((done, failed) => { server.once("error", failed); server.listen(port, "127.0.0.1", done); });
+  return { server, url: `http://127.0.0.1:${server.address().port}/` };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === here) {
+  const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
+  const key = args.find((a, i) => !a.startsWith("--") && !String(args[i - 1]).startsWith("--")) ?? "ashgrove";
+  const app = await appOf({ key, day: Number(opt("--day", 12)), gaps: args.includes("--gaps") });
+  const { url } = await listen(app, Number(opt("--port", 4173)));
+  console.error(`${app.business}, an invented company, on day ${app.day} after signing, signed in as ${app.owner}. Rooms: ${url}#yours, ${url}#record, ${url}#wiring. Ctrl-C stops it and forgets everything done here.`);
+  console.log(url);
+}
