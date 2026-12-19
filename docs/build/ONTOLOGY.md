@@ -84,6 +84,15 @@ plain words.
   page this is the "Where this comes from" card, newest line first, so any number on the page can be checked against
   the owner's own file. A column that reads the same on every line is left out.
 
+## Alerts (`lib/ontology_alerts.js`)
+
+The part that watches. A kept tool with a check block is a watch on its set: on the check's days, when the count
+passes its rule, it shows on Today in a "Watching" card. It says what is new in the set since the owner last looked
+and how many left it, so the same open invoice is not news every morning; the first look only says what the set
+holds. The caller keeps what each watch last held (`seen`, a list of keys per tool, at most `MAX_WATCHED` of `lib/tool.js` per tool) and passes
+the owner's own day, so the module reads no clock. A check may offer one action on each new thing (`then`, an action
+of the set's kind, refused otherwise). It is offered as a button and never done on its own.
+
 ## Next action
 
 | Step | What |

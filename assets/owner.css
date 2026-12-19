@@ -344,6 +344,17 @@
 .om-lineage .ws-table th, .om-lineage .ws-table td { padding: 6px var(--s-2); }
 .om-lineage .ws-table th:first-child, .om-lineage .ws-table td:first-child { padding-left: var(--s-4); color: var(--ink-3); }
 .om-lineage .ws-table .om-what { white-space: normal; min-width: 10em; }
+/* alerts: what a watch found (lib/ontology_alerts.js) */
+.oa-list, .oa-new { list-style: none; margin: 0; padding: 0; }
+.oa-item { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+.oa-item:last-child { border-bottom: 0; }
+.oa-item > header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
+.oa-t { font-weight: var(--strong); color: var(--ink); text-decoration: none; }
+.oa-t:hover { text-decoration: underline; }
+.oa-says, .oa-gone { margin: 2px 0 0; font-size: var(--t-12); color: var(--ink-3); }
+.oa-new { margin-top: var(--s-2); }
+.oa-new > li { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: 4px 0; }
+.oa-more { color: var(--ink-3); font-size: var(--t-12); }
 /* search across everything (lib/ontology_search.js) */
 .os-box { display: flex; gap: var(--s-2); max-width: 720px; margin: 0 0 var(--s-3); }
 .os-box input { flex: 1; min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; font: var(--t-16) / 1 var(--font); background: var(--paper-3); }
