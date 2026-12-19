@@ -153,7 +153,7 @@ test("what counts toward a month: the kinds /how-it-works names, each counted as
   assert.ok(t.includes("A result counts in each month it still shows on your own numbers, not only the month it began"));
   assert.ok(t.includes("With no history to read it from, nothing is credited."));
   assert.ok(t.includes("One line on your invoices or bills counts toward one thing built only, the oldest."));
-  assert.ok(t.includes("A result that cannot be measured on your files adds nothing. Keeping a list charges nothing."));
+  assert.ok(t.includes("A result that cannot be measured on your files adds nothing. Keeping a list is not charged for: only what it measurably brings counts. A month is read once your files reach a week past its last day."));
   // no move, note, reminder or held-back account is counted any more
   assert.doesNotMatch(t.slice(t.indexOf("What counts toward a month"), t.indexOf("How your Record counts a dollar")), /moves?|note from us|held back|reminder/i);
 });
