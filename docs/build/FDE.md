@@ -175,7 +175,7 @@ Built (branch `fde/hindsight`):
 | `as_of` on `readings`: "YYYY-MM-DD" or "N days ago" from the invoices' last day; every reading worked out from the files as they stood that day | `lib/mcp/readings.js`; `lib/model.js` `cutAt` (no line, bill, statement line or purchase order after the day; a paid or received date after it reads as not yet; a stock count after it left out), `asOfFrom`; `tablesOf` applies the cut whenever asked for a day before the last |
 | `readings` `which: ["hindsight"]`: the summary first, then at most 10 named accounts (usual gap, days quiet that day, what happened after, the lines it rests on) and how many more, the steady accounts that stopped, the item line, the limit said in plain words | `lib/hindsight.js` (`hindsight`, `summaryOf`, `kindsSaid`, `afterSaid`, `itemsSaid`); 1,115 characters on Henderson, about 280 tokens [inference: characters / 4] |
 | Who counts: a regular has the rules' own minimum before the day (3 orders that are not credits); named is a regular the rules call slipping or lapsed that day; steady is every other regular; stopped is no order after the day, to the file's last day. A Hubricon note that went out after the day and before the comeback is shown beside it, so a comeback after a note is never said to have come with none; a draft waiting for a yes is not a note | `lib/hindsight.js` |
-| The demo: "Show hindsight on the sample file" in the presenter puts it on the shared window, in the deck of the slide it was opened from; the next arrow key takes it off. The 13 slides are unchanged | `lib/demo_page.js` `hindsightStage`, `assets/demo-app.js`, `scripts/demo-view.mjs` (`demoHindsight`, once per trade's sample) |
+| The demo: "Show hindsight on the sample file" in the presenter puts it on the shared window, in the workspace of the screen it was opened from, on a tab of its own; the next arrow key takes it off. The 10 screens are unchanged, and it is the one place the demo shows a sample | `lib/demo_page.js` `hindsightStage`, `assets/demo-app.js`, `scripts/demo-view.mjs` (`demoHindsight`, once per trade's sample) |
 
 The labels. The connector says "Hindsight on your own file"; the demo says "Hindsight on the sample file · An invented
 example", because a booked prospect's own file reaches the demo as totals and finds, never rows, so the demo's
@@ -233,7 +233,7 @@ the plan ("Hubris: what the system looks like"), on the same three-tab limit (20
 | The company menu | Behind the person's initial: Settings (their AI, files, rules and plan), then Sign out, which forgets the session and any sitting on this device and tells Supabase. People and connections join it as they are built; nothing in it leads nowhere | `lib/owner.js` MENU, `lib/owner_page.js` companyMenu, `assets/owner-app.js` |
 
 Since 2026-12-19 the signed-in screens are drawn as a workspace (Hagen: "build that software side, make it look like
-Palantir's"; BRAND.md v9): the bar is dark slate with the tabs in it, the ground light grey, each part a white panel on
+Palantir's"; BRAND.md v10): the bar is dark slate with the tabs in it, the ground light grey, each part a white panel on
 a hairline, and Today's customers a table (`lib/owner_page.js` customersTable) in place of the drawn tree, which stays
 on a customer's own page. The same three tabs, the same parts, the same words.
 
