@@ -6,8 +6,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { execSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import * as V from "./visuals.mjs";
 import { build, PAGES } from "./build-pages.mjs";
@@ -190,7 +188,11 @@ test("nothing in /assets/hubricon.css adds a colour outside its tokens", () => {
     "#0a1226", "#0e1830", "#121e3a", "#16233f", "#f4f6fb", "#bcc5d8", "#909bb4", "#5e6a86", "#22304d",
     "#070a11", "#0d121c", "#f3f5f9", "#a8b0bf", "#7c8596", "#4f5768", "#1d2431", "#5b94ff", "#2c3443",
     // v8 (2026-12-17, evening): the navy is retired; a dark section is a neutral near-black with neutral greys
-    "#0a0a0a", "#151515", "#171717", "#1c1c1c", "#262626", "#303030", "#5c5c5c", "#8f8f8f", "#b3b3b3", "#f5f5f5", "#7aa5ff"];
+    "#0a0a0a", "#151515", "#171717", "#1c1c1c", "#262626", "#303030", "#5c5c5c", "#8f8f8f", "#b3b3b3", "#f5f5f5", "#7aa5ff",
+    // v9 (2026-12-18): the demo's workspace, in the enterprise workspace's own palette (slate, blues, greys, and a colour to each
+    // kind of thing, red and green included: the founder lifted the no-red-no-green rule that day)
+    "#373f4a", "#1f252f", "#404854", "#f6f7f9", "#abb3bf", "#2867cc", "#f4f6f8", "#e5e8eb", "#1c2127", "#5f6b7c", "#738091",
+    "#d3d8de", "#c5cbd3", "#2d72d2", "#215db0", "#214daa", "#2a4c94", "#1670b7", "#00a396", "#f7ca5a", "#c87619", "#85408b", "#db2c6f", "#c93313", "#247547", "#a2bd4b"];
   const rgb = (lit) => {
     let m = lit.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
     if (m) { const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1]; return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(","); }
@@ -211,56 +213,9 @@ test("nothing in /assets/hubricon.css adds a colour outside its tokens", () => {
   assert.equal(named, null, `colours by name: ${named}`);
 });
 
-// no red and no green anywhere (docs/history/SPEC.md 9.2, 2026-12-02): blue stays the only colour the eye
-// goes to, and it always means money. A colour counts as red or green by its hue, so a new shade of
-// either fails too; the greys, the paper and the blues pass.
-const NOT_SERVED = /^(node_modules|scripts|supabase|engine|reports|teardowns|research|archive|brand|tools|agents|docs|runs|lab|\.githooks|\.github|\.claude|\.vscode)\//;
-const hueOf = ([r, g, b]) => {
-  [r, g, b] = [r, g, b].map((x) => x / 255);
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
-  if (!d) return { h: 0, s: 0, l };
-  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return { h: h * 60, s: d / (1 - Math.abs(2 * l - 1)), l };
-};
-const rgbOf = (lit) => {
-  let m = lit.match(/^#([0-9a-f]{3,8})$/i);
-  if (m) { let h = m[1]; if (h.length <= 4) h = [...h].map((c) => c + c).join(""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); }
-  m = lit.match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i);
-  return m ? [+m[1], +m[2], +m[3]] : null;
-};
-/** "red", "green" or null: a colour with any real saturation whose hue sits in either band. */
-export const redOrGreen = (lit) => {
-  const hsl = lit.match(/^hsla?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/i);
-  const c = hsl ? null : rgbOf(lit);
-  if (!hsl && !c) return null;
-  const { h, s, l } = hsl ? { h: +hsl[1] % 360, s: hsl[2] / 100, l: hsl[3] / 100 } : hueOf(c);
-  if (s < 0.2 || l < 0.08 || l > 0.96) return null;
-  return h <= 20 || h >= 340 ? "red" : h >= 75 && h <= 165 ? "green" : null;
-};
-
-test("no red and no green anywhere: not in the stylesheet, and not in any file the site serves", () => {
-  assert.equal(redOrGreen("#c62828"), "red");
-  assert.equal(redOrGreen("#1a7f37"), "green");
-  assert.equal(redOrGreen("rgb(46 160 67)"), "green");
-  assert.equal(redOrGreen("hsl(0 70% 45%)"), "red");
-  assert.equal(redOrGreen("hsl(40 96% 33%)"), null, "an amber is neither");
-  for (const ok of ["#0b5fff", "#5b94ff", "#0a0e17", "#9aa1ae", "#f3f4f6", "#d3cfc4", "rgb(11 95 255 / 0.07)"]) assert.equal(redOrGreen(ok), null, ok);
-  const files = execSync("git ls-files", { cwd: fileURLToPath(root), encoding: "utf8" }).split("\n")
-    .filter((f) => /\.(html|css|js|mjs|svg)$/.test(f) && !NOT_SERVED.test(f) && !/\.test\.mjs$/.test(f));
-  assert.ok(files.includes("index.html") && files.includes("assets/hubricon.css") && files.length > 100, `files read: ${files.length}`);
-  const found = [];
-  for (const f of files) {
-    const s = read(f);
-    // a colour value: a hex code (not part of a word, a path or an entity) or an rgb() call
-    for (const m of s.matchAll(/(?<![\w&/-])#[0-9a-f]{3}(?:[0-9a-f]{3})?(?:[0-9a-f]{2})?\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi)) {
-      const k = redOrGreen(m[0]);
-      if (k) found.push(`${f}: ${m[0]} is ${k}`);
-    }
-    // and by name, where a colour is set
-    for (const m of s.matchAll(/(?:color|background(?:-color)?|fill|stroke|border(?:-[a-z]+)?)\s*[:=]\s*["']?[^;"'{}]*\b(red|green|lime|crimson|maroon|darkred|darkgreen|forestgreen|seagreen|olive|tomato|firebrick)\b/gi)) found.push(`${f}: ${m[0]}`);
-  }
-  assert.deepEqual(found, []);
-});
+// "No red and no green anywhere" (docs/history/SPEC.md 9.2, 2026-12-02) was lifted by the founder on 2026-12-18, for the
+// whole site and the software, so the demo can take the enterprise workspace's whole palette (docs/history/DECISIONS.md).
+// Every colour in the stylesheet is still one of its tokens (the test above).
 
 test("a landed mark is blue, a missed mark is ink, and the card-saved tick is ink", () => {
   const s = css.replace(/\/\*[\s\S]*?\*\//g, "");

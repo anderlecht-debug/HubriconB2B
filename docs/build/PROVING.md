@@ -1,0 +1,496 @@
+# The proving ground
+
+Hagen, 2026-12-19: "We'll create all their data, like just fake data for a random company, that we create, and plug it
+into our software, and then test out, see if we can actually offer what we do. And we will do that until it actually
+works." (Hagen, by voice, 2026)
+
+The offer under test, as Hagen set it on 2026-12-19: Hubricon embeds in the owner's own business, hears the owner's
+gaps in the owner's words, and builds each one into their business from the platform's parts, alongside the software
+they run. Nothing is ready-made. $1,000 starts it, and each month after has to be proven. [sourced: docs/foundation/OFFER.md]
+What proves a month, as he chose it the same day: $1,000 in sales or savings on the owner's own numbers, counted [sourced: Hagen's pick on a card in the project, 2026-12-19]
+from anything that was built for them, with no fixed list of features.
+
+This file says what the test is, what each round found, and which parts of the offer the product keeps today. Nothing
+here is a customer's result. Every company, owner and sentence is invented.
+
+## What it is
+
+`scripts/trial/` signs an invented company and runs the real product on it for six months. [measured] [count]
+
+- **The companies** (`companies.mjs`): Ashgrove Industrial Supply, a wholesaler of fasteners, abrasives, tooling, hose
+  and safety supplies that runs on QuickBooks; and Corvale Coatings, a maker that blends coatings from resin, solvent
+  and pigment. No place is named.
+- **The world** (`world.mjs`) runs each company day by day whether Hubris is there or not. Accounts drift to a
+  competitor, leave, pause for a shutdown and come back, drop one item, pay late. Suppliers raise costs. Prices get
+  left behind, some on purpose. Nothing in it is shaped to what the product looks for.
+- **The product is the real one.** The owner's exports go through `lib/importer.js`, the data model is
+  `lib/model.js`, a list is checked by `lib/own.js` `readOwn` and worked out by `ownResult`, and what the owner said,
+  on the call or in the signed-in app (`lib/owner_gaps.js`), is read by `lib/own_propose.js`.
+- **The truth is known.** The world keeps what no file shows: who is really leaving, which price was really left
+  behind, who really pays slowly. What a list shows is set beside it.
+- **It can be looked at live** (`serve.mjs`). `node scripts/trial/serve.mjs ashgrove` prints one address on this
+  machine. Opening it signs the browser in as the invented owner, on the real page and the real route, from the
+  trial's own store: tabs switch, a gap typed in Your gaps is kept and its list made ready, Keep builds it. Nothing
+  is sent or charged, and stopping it forgets everything done there. Films of the product are shot from it.
+
+Run round three with `node scripts/trial/gaps.mjs` (about 2 minutes) and round four with [measured]
+`node scripts/trial/worth.mjs` (about 6 minutes). `scripts/trial/gaps.test.mjs` and `worth.test.mjs` hold what this [measured]
+file says they found, so a change to the product that makes a line here untrue fails `npm test`.
+
+## Round three, 2026-12-19: the owner says a gap, the product builds it
+
+Two invented owners state 17 gaps between them: 7 in their three answers on the call, and 10 in the months after, [measured] [count]
+two in each of months two to six. They are of four kinds, chosen to be unlike each other and not a menu: keeping [measured] [count]
+accounts, protecting margin, planning stock, and reports. Each gap is put to the product three ways,
+on seeds 101, 202 and 303, six months of weekly files each [measured: on the invented companies] [count].
+
+1. **Heard.** The owner's sentence goes to the product's own reader of an owner's words: as an answer on the call,
+   and, for a gap said after the call, as a gap said in the signed-in app. Did it build the thing meant, another
+   thing, or nothing?
+2. **Built.** Can the gap be built from the parts at all: a measure with a line, a shared reading, or a query on the
+   data model? These lists were composed by hand and passed through the product's own check. Nothing of Hubricon's
+   composes parts from words today; the owner's own assistant can, through the connector.
+3. **Right.** Each week for six months, are the rows the list shows true in the world? [measured] [count]
+
+### What was heard
+
+| | Of the sentences | Basis |
+|---|---|---|
+| The word rules built the thing the owner meant | 5 | [measured] [count] |
+| They built another thing | 5 | [measured] [count] |
+| They built nothing | 7 | [measured] [count] |
+
+On the first run it was 3, 6 and 8. Two rules were written since, one for each of the two parts built for this [measured] [count]
+round, and each was written with the invented owner's sentence in view. So the 5 counts a part reached. It is not [inference] [count]
+evidence that the rules will hear the next owner.
+
+The sentences are invented, so this says how the rules behave on these 17 and nothing about how owners talk. [inference] [count]
+What it shows is the kind of miss. "Show me which fabricators have gone quiet on zinc primer" (the invented maker, 2026)
+became every account late on any order, because the item is written "Zinc-rich primer" on the invoices. On the first
+run, "Which ones aren't buying them from me?" (the invented wholesaler, 2026) became a watch on who stopped buying the item, the opposite list.
+
+### Gap by gap
+
+"True" is the share of the rows Today shows that are true in the world. "Holds" is the share of what is true that
+the list has anywhere in it. Each figure is the average over three seeds [measured: on the invented companies] [count].
+
+Ashgrove Industrial Supply, the wholesaler:
+
+| When | The owner's gap | Built by | True | Holds | Basis |
+|---|---|---|---|---|---|
+| Call | Contract prices live in my head | No part. The product built a neighbour, prices behind cost | 80% | 24% | [measured] |
+| Call | A spreadsheet of who hasn't ordered lately | The product, from the owner's words | 94% | 77% | [measured] |
+| Call | Late invoices chased by phone on Fridays | By hand only: the word rules built nothing | 100% | 100% | [measured] |
+| Call | Tell me when a shop stops buying one item of mine | The product, from the owner's words | 87% | 83% | [measured] |
+| Month two | Which suppliers went up on me, and on what | The app, from the owner's words: a part and a rule built since the first run | 100% | 100% | [measured] |
+| Month three | What is about to run out | The part exists and shows nothing: it needs a stock count | | | [measured] |
+| Month four | Which machine shops aren't buying inserts from me | The app, from the owner's words: a part and a rule built since the first run | 91% | 78% | [measured] |
+| Month five | My twenty biggest accounts this quarter, up or down | By hand, and short: ten rows, no comparison | 100% | 100% | [measured] |
+| Month six | Which quotes turned into orders | No part | | | [measured] |
+
+Corvale Coatings, the maker:
+
+| When | The owner's gap | Built by | True | Holds | Basis |
+|---|---|---|---|---|---|
+| Call | Who has stopped buying | Not from this answer. A list made from another answer serves it | 73% | 66% | [measured] |
+| Call | Which customer is on which year's price sheet | By hand only. The list the product built showed nothing in 78 of 78 weeks | 100% | 49% | [measured] [count] |
+| Call | Which fabricators have gone quiet on zinc primer | By hand only, and short: every account, not only fabricators | 82% | 66% | [measured] |
+| Month two | Which products am I making less on since resin went up | No part | | | [measured] |
+| Month three | Who is paying late | By hand | 99% | 97% | [measured] |
+| Month four | Tell me when a top account orders half its usual | By hand, and wrong: 4 rows in 5 are accounts that are fine | 20% | 25% | [measured] [count] |
+| Month five | Warn me before a material runs short | No part | | | [measured] |
+| Month six | Which accounts did we open this year | By hand | 100% | 100% | [measured] |
+
+### Month by month
+
+What each month would hold for the owner, on the product as it stands:
+
+| | The first month | The five after | Basis |
+|---|---|---|---|
+| Gaps the two owners brought | 7 | 10 | [measured] [count] |
+| Built by the product from the owner's words, and showing rows | 2 | 2 | [measured] [count] |
+| The product made the right list, and it waits on a file the owner has not sent | 0 | 1 | [measured] [count] |
+| Buildable from the parts, by hand only | 4 | 4 | [measured] [count] |
+| No part serves it | 1 | 3 | [measured] [count] |
+
+Each gap is counted once. In the first month the product builds on the call; in the five after it makes a list
+ready in the app, and the owner's own Keep puts it on Today. One of the four by hand in the first month is served,
+by luck, by a list the product made from another answer. On the first run nothing heard a gap after the call, and
+the five later months held 0 built by the product, 4 by hand only, 1 whose part waited on a file and 5 with no part. [measured] [count]
+
+The ten gaps of the five later months, said in the signed-in app (Your gaps, built on this branch after the first run):
+
+| Said in the app, the product by itself | Of the ten | Basis |
+|---|---|---|
+| Made a list ready that is the thing the owner meant | 3 | [measured: seed 101] [count] |
+| Made a list ready that is another thing | 2 | [measured: seed 101] [count] |
+| Kept the gap as said, with nothing built | 5 | [measured: seed 101] [count] |
+
+When Your gaps was first built these read 1, 3 and 6. The three that are the thing meant: the suppliers that went [measured: seed 101] [count]
+up and who is not buying inserts, each on a part and a rule built for this round, and "Running low", which shows
+nothing until the owner sends a stock count and says so. The two that are another thing: the maker's margin since [measured: seed 101] [count]
+resin went up became prices behind cost, and the accounts opened this year became accounts late on their usual
+order. Of the five kept as said, the parts could build three by hand: the biggest accounts, who is paying late, and [measured: seed 101] [count]
+an account ordering half its usual. No rule reads those sentences. A list is never kept for the owner: it waits
+under Ready for you, and only the owner's own Keep puts it on Today.
+
+### What it found
+
+1. **A gap said after the call is now heard, and built for three in ten.** On the first run the product read three [measured] [count]
+   answers Hagen types on the demo and nothing after them, so months two to six built nothing by themselves. The
+   signed-in app now has Your gaps, where the owner says one any day and it is kept in their words. Put to it, the [measured] [count]
+   10 gaps of the later months give 3 lists that are the thing meant, 2 that are another thing, and 5 with nothing [measured] [count]
+   built. Two of the three right lists show rows; the third waits on a stock count. All three are the wholesaler's: [measured] [count]
+   of the maker's five later gaps the app made the right list for none. [measured] [count]
+2. **The product builds 4 of 17 gaps from the owner's own words, and makes the right list for a fifth that waits on [measured] [count]
+   a file.** Two on the wholesaler's call and two said later in its app. On the maker's call it built none of the [measured] [count]
+   three from the answer it was said in, and none of the maker's five later gaps. On the first run it was 2 of 17. [measured] [count]
+3. **Eight more can be built from the parts, and only by hand.** The parts and their check are there. What composes [measured] [count]
+   them from an owner's words is a table of word rules, and each new part has needed a rule written for it by hand.
+   Fewer than one firm in five uses an AI of its own [sourced: docs/build/FDE.md, "Ready on day one"].
+4. **Four gaps have no part.** A price agreed with one customer, a maker's cost from its materials, a material [measured] [count]
+   running short, and quotes. Each needs something the data model does not hold yet.
+5. **A report built from the parts is exact.** Late invoices, the biggest accounts and the accounts opened this year
+   matched the world's books line for line in every week [measured: on the invented companies].
+6. **A list that watches for an account leaving is either right and old, or early and wrong.** The list the product
+   builds for "who hasn't ordered lately" shows ten rows, the longest gone first: 94% true for the wholesaler, and 14% [measured]
+   of them news from the last 90 days. Of 57 accounts that began to leave in the six months, 11 reached the rows [measured] [count]
+   Today shows within four weeks. The list for "orders half its usual" showed 39 of the 57 in four weeks, and 4 rows [measured] [count]
+   in 5 on it were accounts that were fine. No part does both. [measured] [count]
+7. **A list can be empty and not say why.** The maker's "Prices behind cost" showed nothing in 78 of 78 weeks: the [measured] [count]
+   rule needs a supplier bill for the item sold, and a maker's bills are for materials. On the sales report an
+   accounting system gives, which has no due date and no paid date, the late invoices list and the paying late list
+   show no rows and no word about the file they need [measured: seed 101].
+8. **From the call's answers, three lists are proposed and then no more.** Once the owner keeps the three, the [measured] [count]
+   product proposes nothing further from the call, whatever else was said on it. A list made ready from a gap said
+   in the app is outside that limit.
+
+### What held
+
+- Both companies' exports were read with nothing asked, as in rounds one and two.
+- Every list composed by hand was accepted by the product's own check, and none had to be written as code for one
+  company. That is the one rule of `docs/build/FDE.md` holding: 13 of 17 gaps fit the shared parts. [measured] [count]
+- The two lists the product did build from the owner's words were right in about 9 rows of 10. [measured] [count]
+
+## Built since the first run
+
+**Your gaps, in the signed-in app** (`lib/owner_gaps.js`, the Yours tab). The owner types what their software leaves
+them doing by hand and presses Tell Hubris. The gap is kept in their words beside the three answers of the call, and
+each one shows one of three states. Heard: kept as said, nothing built. Ready: a list was made from the words and
+waits for the owner to look at it. Built: the owner kept that list and it is on Today. The page counts how many of
+the owner's gaps are built. Nothing in it uses an AI, sends, seals or charges.
+
+**Hagen's list of what was said.** Every gap goes in the log with the list made from it, or none, and
+`npm run part-asks` prints them newest first with each business's name. That is the count the one rule of
+`docs/build/FDE.md` asks for. The owner is told only what is true: that the gap is kept, and that it cannot be built
+from their files today. No screen says anyone is working on it.
+
+**Two parts for gaps that had none,** each built once and there for every business (`lib/own.js`):
+
+- **A supplier's rises.** Every item a supplier put up lately and kept there, with the cost before and after and
+  what it adds in a year at what the owner buys now. The line is a move of 3% or more in the last 90 days. [measured: the rule in `lib/defense.js`]
+  On the test wholesaler every row it showed was a true rise, and it held every true rise that had reached a bill. [measured: on the invented companies]
+- **Who should be buying an item and never has.** The owner names an item. The list shows accounts with none of it on
+  any invoice whose own buying is mostly what that item's buyers buy. No trade is stored for an account: the item's
+  buyers say what their kind of business buys. On the test wholesaler 91% of the rows shown were machine shops that [measured: on the invented companies]
+  had never bought inserts, and the list held 78% of them. [measured: on the invented companies]
+  On three seeds it was not tuned on, 85% to 98% of the rows shown were true, and it held 84% to 90%. [measured: seeds 404, 505, 606]
+
+**A word rule for each of the two** (`lib/own_propose.js`). A sentence that names a supplier or vendor as the one
+that went up makes the supplier's rises. A sentence that names an item of the owner's and asks who is not buying it,
+never bought it or should be buying it makes the second; words that say an account once bought it ("any more",
+"stopped", "lately") still make the watch on who stopped. Both rules were written with the invented owner's
+sentence in view, so they show a gap reaching a part. They do not show the rules hearing an owner who words it
+another way: other wordings are held only by a unit test of sentences written here (`lib/own_propose.test.mjs`).
+
+## Round four, 2026-12-19: the owner acts on what was built
+
+Round three judged each list by whether its rows were true, and nobody acted on anything. Hagen chose the same day
+what proves a month: sales or savings from anything built. So round four has the invented owner work every list for
+six months (`scripts/trial/worth.mjs`). Each week they look at the rows Today shows and, for a row they have not [measured] [count]
+acted on, do the one thing that list is for: ring the account, offer the item, ask the supplier, chase the invoice,
+move the price. They act on four rows in five [inference: the same diligence as rounds one and two]. The world
+answers at its own rates, which are assumed and not measured on any customer [inference: `world.mjs` PHYSICS]. It
+ran on both companies, on the same three seeds as round three, in three worlds: typical, buyers twice as responsive, [measured: on the invented companies] [count]
+and one where nothing said to a buyer or a supplier changes anything.
+
+A price moved was left out of this round's first run, because the world then gave every account a set number of
+dollars an order whatever the price. The world now answers a price in units [inference: `world.mjs` priceHolds,
+priceElasticity, priceQuits]: an account moved to today's price pays it on the units it needs, buys a little less,
+and now and then starts to leave over it. Where nothing works it refuses the new price and keeps the old one. The
+owner leaves a price that was kept low on purpose where it is. Rounds one and two were run again on the changed
+world, and the table under "Earlier rounds" is from that run.
+
+Three things are set side by side for every list and every month.
+
+- **Truly made.** The same world is run again without those acts, on the same draws, so what they brought is known
+  to the cent. It counts an account that was truly leaving and came back, an item truly dropped and taken again, an
+  item taken up for the first time, a cost that came down, a price moved, and cash that came sooner. An account that
+  was only late and, once rung, ordered a few days sooner is an order moved and not an order made. It is kept apart.
+- **Read.** What the owner's own files show after the act. This is a candidate for how a built thing could be
+  counted toward a month. It is not in the product: `lib/owner_month.js` credits a kept list nothing.
+- **Counted once, or as it keeps coming.** The terms count a call once, in the month it was made. An account won
+  back keeps ordering and a price moved keeps being paid in the months after. So each month is also counted with
+  everything built so far: what all the acts to date brought inside that month's own thirty days. Nothing in the [measured] [count]
+  product counts that way today.
+
+### List by list
+
+Six months, one company, the mean of three seeds, in the typical world. "Met something real" is how many of the
+rows acted on were an account truly leaving, an item truly dropped or a price truly behind. The last column is what
+the files read in the world where nothing works, where every dollar read is read falsely. [measured: on the invented companies] [count]
+
+Ashgrove Industrial Supply, the wholesaler, about $2.2 million in sales a year [measured: on the invented company]:
+
+| List | Built | Acted on | Met something real | Truly made | Orders only moved | Read: what followed | Read where nothing works | Basis |
+|---|---|---|---|---|---|---|---|---|
+| Hasn't ordered lately: the owner rings | From the owner's words | 19 | 10 | $4,126 | $862 | $202,373 | $196,197 | [measured] [count] |
+| Cutting fluid watch: the owner rings about the item | From the owner's words | 7 | 2 | $428 | $0 | $5,696 | $5,268 | [measured] [count] |
+| Suppliers that went up: the owner asks the supplier | From the owner's words | 13 | 13 | $5,016 | $0 | $3,770 | $0 | [measured] [count] |
+| Not buying carbide inserts: the owner offers the item | From the owner's words | 8 | 8 | $559 | $0 | $1,458 | $899 | [measured] [count] |
+| Prices behind cost: the owner moves the price | From the owner's words | 4 | 4 | $279 | $0 | $51 | $0 | [measured] [count] |
+| Late invoices: the owner chases | By hand | 18 | 18 | $233 | $0 | not read | not read | [measured] [count] |
+
+Corvale Coatings, the maker, about $3.1 million in sales a year [measured: on the invented company]:
+
+| List | Built | Acted on | Met something real | Truly made | Orders only moved | Read: what followed | Read where nothing works | Basis |
+|---|---|---|---|---|---|---|---|---|
+| Stopped buying: the owner rings | By hand | 19 | 7 | $10,385 | $6,479 | $418,604 | $406,269 | [measured] [count] |
+| Zinc primer watch: the owner rings about the item | By hand | 16 | 5 | $2,403 | $0 | $42,523 | $39,641 | [measured] [count] |
+| Ordering half as much: the owner rings | By hand | 35 | 3 | $0 | $19,588 | $580,094 | $550,182 | [measured] [count] |
+| On an old price sheet: the owner moves the price | By hand | 3 | 3 | $3,219 | $0 | $347 | $0 | [measured] [count] |
+| Paying late: the owner chases | By hand | 8 | 8 | $456 | $0 | not read | not read | [measured] [count] |
+
+A price moved is read the way the terms read one: the price paid above the old price on what was bought in the six [sourced: `lib/agent.js` measure, stale_price] [count]
+weeks after, less the units given up, at thirty days' worth. Of the 14 rows the wholesaler's list of prices showed, [measured: mean of three seeds] [count]
+6 were accounts already on today's prices and about 2 were prices kept on purpose. At the maker 5 were shown and 1 [measured: mean of three seeds] [count]
+was kept on purpose.
+
+Not in the dollars: the list of what is about to run out, which shows nothing until a stock count is sent; and the
+two reports, because the world keeps no answer to a report being read.
+
+### Month by month
+
+Months two to six are the ones the offer charges for: 15 a company, 30 in all. A month's acts are read on the day [measured] [count]
+that month is decided, its day 75, as the charge reads a month. [sourced: `lib/checkout.js` MONTH_DECIDED_DAY] [count]
+
+| Of the later months | Typical | Buyers twice as responsive | Nothing works | Basis |
+|---|---|---|---|---|
+| Counted once, in the month of the act: truly made $1,000 or more | 5 | 8 | 0 | [measured] [count] |
+| Read at $1,000 or more, on everything that followed an act | 23 | 23 | 22 | [measured] [count] |
+| Of those, truly made under $1,000 | 18 | 15 | 22 | [measured] [count] |
+| Read at $1,000 or more, on first buys, costs that came down and prices moved | 4 | 4 | 1 | [measured] [count] |
+| Of those, truly made under $1,000 | 0 | 0 | 1 | [measured] [count] |
+| Read at $1,000 or more, on costs that came down and prices moved, without first buys | 2 | 2 | 0 | [measured] [count] |
+| Counted as it keeps coming: truly made $1,000 or more | 16 | 21 | 0 | [measured] [count] |
+| Of that, from costs that came down and prices moved alone | 6 | 6 | 0 | [measured] [count] |
+| The same, as the files read it | 3 | 3 | 0 | [measured] [count] |
+| Of those, truly under $1,000 | 0 | 0 | 0 | [measured] [count] |
+| The rule built since, told only what the lists showed: it counts $1,000 or more | 4 | 4 | 0 | [measured] [count] |
+| Of those, everything built truly brought under $1,000 | 0 | 0 | 0 | [measured] [count] |
+
+### What it found
+
+1. **Acting on what was built truly makes money, in lumps.** Six months of it made about $10,600 at the wholesaler [measured: mean of three seeds]
+   and $16,500 at the maker, in the typical world. Most of that is one account. A ring wins back an account that [measured: mean of three seeds]
+   was leaving only now and then, and one account back was worth $12,377 to $31,156 over the run. On two seeds in [measured: on the invented companies] [count]
+   three, at each company, ringing every row for six months won back nobody. So few of the later months truly made
+   $1,000 when a result is counted once, 5 of the 30, and most made nothing. [measured] [count]
+2. **Reading what followed an act cannot be used to count.** After a ring the files show the account's orders, and
+   most accounts on these lists that were not leaving ordered anyway. Read that way, 23 of the 30 months reach [measured] [count]
+   $1,000, and so do 22 of 30 in the world where nothing works. It would charge for nothing in most months. [measured] [count]
+3. **A cost that came back down reads right.** Where nothing works it read $0. Where the supplier gave way it read [measured: on the invented companies]
+   $3,770 of the $5,016 truly saved: a supplier that takes back a rise on one item takes it back on its others, and [measured: mean of three seeds]
+   the reading sees only the item asked about.
+4. **A first buy reads wrong as often as right.** On one seed the buys it read were made by the offer, $1,676 read [measured: seed 202]
+   and $1,676 made. On another it read $2,697 with nothing made, and read the same $2,697 where nothing works: the [measured: seed 303]
+   list picks the accounts most likely to start buying an item by themselves. It needs what would have happened
+   anyway taken off before it can count.
+5. **A list can keep an owner busy for nothing.** "Ordering half as much" had the maker ring 35 accounts. 3 were [measured] [count]
+   truly leaving and nothing was made. Round three had already found 4 of its rows in 5 were accounts that were fine. [measured] [count]
+6. **A price moved is real, and counted once it falls in the month that is already paid.** The wholesaler's moves [measured: mean of three seeds]
+   made $279 in six months and the maker's $3,219. The owner moves a price the first time the list shows it, which [measured: mean of three seeds] [count]
+   is month one, the month paid at signing, so counted once nothing of it is read in a month the offer charges for.
+   Counted for as long as it is paid, it is read in every later month the account buys. Few accounts are behind in
+   this world [inference: `world.mjs` forget, forgetOwnList], so the size says little. The timing is the finding.
+7. **A price reading can read more than the move made.** It is never more than the extra the account paid on what
+   it bought. But the units an account gave up over the price do not show in its orders. "The rule that counts a
+   month", below, measures how far that goes and what was done about it.
+8. **Counted as it keeps coming, about half the later months truly reach $1,000:** 16 of 30, and 21 of 30 where [measured] [count]
+   buyers are twice as responsive. Most of that is accounts won back, which keep ordering. The part that is a price [measured] [count]
+   on a document, a cost that came down or a price moved, truly reaches $1,000 in 6 of the 30, and the files read [measured] [count]
+   it there in 3, none of them falsely. [measured] [count]
+9. **Chasing an invoice made little here:** $233 and $456 in six months, counted as cash a few days sooner at 5% a [inference: the world's own rate for cash]
+   year.
+
+What this says about the count: a month can only be proven by a result that is new in the owner's files and could
+not have happened by itself. Today that is two kinds of thing, a supplier's cost that came down and a price moved,
+and on these companies both are small. What was truly made would reach the offer's line in about half the later
+months if all of it could be counted for as long as it lasts, and most of that is accounts won back, which no reading of the
+files tells from accounts that would have ordered anyway. [inference]
+
+### The rule that counts a month
+
+Whether a result counts once or for as long as it lasts was a term, and Hagen's to set. He set it the same day, on
+a card in the project thread: "Every month it keeps paying off" (Hagen, on a card in the project, 2026). The rule
+was then built and run on the same months: `lib/own_proof.js`, with its own tests. It is wired to no charge, and
+nothing in the product calls it yet.
+
+It reads the two results that are a price on a document, in every month they still show.
+
+- **A cost that came down.** A supplier's cost of an item, under what it was when a kept list first showed it had
+  gone up, on what was bought in the month. It is never read below what the item cost before the rise the list
+  showed.
+- **A price moved.** What an account paid above its old price since a kept list of prices first showed it, on what
+  it bought in the month. Only the part of the rise that is more than the owner's other accounts' prices for the
+  item rose over the same days is read, and no more than the account was behind them. Half of that is counted. [sourced: `lib/own_proof.js` PRICE_COUNTS]
+
+The rule is told what the product itself can know: which rows a list showed, and the first day it showed each. It
+is not told what the owner did. It reads each month's own thirty days on the files as they stood the day that month [measured] [count]
+is decided. An account's orders after a list showed it, an item bought for the first time and cash that came sooner
+are not read, for the reasons in the findings above. It was run on the three seeds of this round and then on three [measured] [count]
+more it had never been tried on.
+
+| Later months, of thirty in each cell | Typical | Buyers twice as responsive | Nothing works | Basis |
+|---|---|---|---|---|
+| Seeds 101, 202, 303: the rule counts $1,000 or more | 4 | 4 | 0 | [measured] [count] |
+| Of those, everything built truly brought under $1,000 | 0 | 0 | 0 | [measured] [count] |
+| Everything built truly brought $1,000 or more | 16 | 21 | 0 | [measured] [count] |
+| Seeds 404, 505, 606: the rule counts $1,000 or more | 4 | 4 | 0 | [measured] [count] |
+| Of those, everything built truly brought under $1,000 | 0 | 0 | 0 | [measured] [count] |
+| Everything built truly brought $1,000 or more | 16 | 23 | 0 | [measured] [count] |
+
+1. **It charged no month where nothing works.** In that world it read $0 in every one of the 60 later months, on [measured] [count]
+   both sets of seeds, told every row the lists of costs and prices showed there.
+2. **It counted no month that had not truly reached $1,000,** on either set of seeds. [measured]
+3. **It proves about a quarter of the months that truly reach it:** 4 of 16 in the typical world on each set of [measured] [count]
+   seeds. Most of the rest need accounts won back, which it does not read: on the first seeds 6 of the 16 reach [measured] [count]
+   $1,000 on costs and prices alone, and it counts 4 of those 6. [measured] [count]
+4. **Its months come from one kind of result at one company at a time.** On the first seeds all 4 are at the [measured] [count]
+   wholesaler, on two seeds of three, from suppliers' costs that stayed down: in months four to six, once several [measured] [count]
+   of the items asked about had come down. On the second seeds all 4 are at the maker, on one seed, from [measured] [count]
+   prices moved. A company where neither happened is charged nothing after signing.
+5. **The units an account gives up over a price cannot be read off its orders.** The terms take them off a price
+   call against the six weeks before (`lib/agent.js` measure). The first version of the rule did the same, item by [measured] [count]
+   item. At the maker it then read one true move as $0 in all six months, off the days the orders happened to fall [measured: seed 606, an earlier version of the rule] [count]
+   on, while that move brought $222 to $1,049 in each of the first four. With nothing taken off, the rule read a move [measured: seed 606]
+   at more than it added to sales: at the maker $489 a later month against $371 truly on the first seeds, and $1,354 [measured: typical world]
+   against $891 on the second. Counted that way it reached $1,000 in 11 of the 60 later months of the typical world, [measured] [count]
+   and in 2 of those 11 everything built had truly brought under $1,000. The reason is in the world, which gives [measured] [count]
+   back half a rise in units [inference: `world.mjs` priceElasticity, an assumed rate]. In a control world where a
+   moved price loses no units, the same whole reading was under the truth: at the maker over six months it read
+   $9,475 against $11,284 truly brought. [measured: seeds 101, 202 and 303, `world.mjs` units_stay]
+6. **So a moved price is counted at half.** That is an assumption and not a measurement [inference]: how many units
+   a rise loses is not something one account's orders can show. At half the rule counted none of those 2 months, and [measured] [count]
+   it reads low: at the maker $244 a later month against $371 truly on the first seeds, $677 against $891 on the [measured: typical world]
+   second. Where a rise loses no units it reads under half of what a move brought: $4,737 of $11,284 at the maker. [measured: seeds 101, 202 and 303, `world.mjs` units_stay]
+7. **An account won back pays the moved price, and the rule reads it.** On one seed at the maker an account that
+   was leaving had its price moved, which alone brought nothing, and was then rung and came back. Its orders since
+   are at the moved price, and the rule reads that. In 3 of the 4 months it counted there, the costs and prices alone [measured: seed 404] [count]
+   would have brought under $1,000 with nothing else done; everything built brought $11,272 to $29,125 in each. [measured: seed 404]
+8. **It reads a cost that fell by itself as the list's,** up to the rise the list showed. Nothing in this world makes
+   a cost fall with nobody asking, so the test cannot say how often that would happen. [inference]
+
+What the rule still needs before it can decide a charge: the product does not keep the day a list first showed a
+row. A kept list's rows are worked out fresh from each file, so today that day can only be worked out again from
+the files' own dates, which is not the day the owner saw it. [inference]
+
+## What the test says to build next, in order
+
+1. **A builder that composes the parts from the owner's words.** The check that refuses a wrong list exists, and the
+   place the words arrive now exists. The word rules are the weak part: each right list in the app today came from
+   a rule written by hand for that kind of sentence, and three gaps the parts could build were heard and not built. [measured: seed 101] [count]
+   A builder that uses an AI model needs a key and a budget, which is Hagen's yes (`docs/build/HAGEN.md`).
+2. **Parts for the four gaps that still have none:** a price agreed with one customer, a bill of materials for a
+   maker, a material running short, and quotes. Each needs a new kind of record in the data model, and a new kind
+   of file to read is a database change, which is Hagen's yes.
+3. **Lists that say what they need when they are empty,** and that put what is new first. Round four gives the
+   second its reason: the lists showed the owner the oldest trouble first, and about half the rows rung were accounts [measured: on the invented companies]
+   long gone or never leaving. Of the 14 rows of prices behind cost, 6 were accounts already on today's prices. [measured: mean of three seeds] [count]
+4. **Keep the day a list first showed a row, then put the rule into the month's line.** The rule is built and
+   proven here, and wired to nothing. It needs the first day each row was shown, kept the day it is shown. Wiring
+   it into `lib/owner_month.js` and the engine's month proof changes what an owner is charged for, so it merges on
+   Hagen's yes.
+5. **A measure for an account won back.** Of the 16 later months that truly reach $1,000, 10 need accounts won [measured: typical world, seeds 101, 202 and 303] [count]
+   back to reach it, and the rule reads none of that. It is under "Open, for Hagen".
+
+## Earlier rounds, 2026-12-19: a month proven by sales or savings
+
+Rounds one and two tested the terms as `docs/foundation/OFFER.md` words them: "After that, you only pay in a month
+we've brought you $1,000 in sales or savings." (the offer, 2026) [sourced: docs/foundation/OFFER.md] The product ran
+its own moves for six months on the same two companies, three seeds and seven scenarios, 42 trials, and each month [measured] [count]
+was read off the calls as the charge reads it (`trial.mjs`, `node scripts/trial/run.mjs`, about 12 minutes). [measured]
+Hagen, 2026-12-19: "You defaulted back to the previous offer" (Hagen, in the project thread, 2026). They stay here
+because the measure, sales or savings on the owner's own numbers, is still the one that proves a month, and because
+of what they fixed. What they graded, the agent's own notes and finds, is no longer the list of what counts.
+
+| Scenario, after the fixes | Months charged, of thirty | Credited, a company | Truly brought, a company | Basis |
+|---|---|---|---|---|
+| As built | 0 | $386 | $5,061 | [measured] [count] |
+| The owner sends each note from their phone | 2 | $1,558 | $106,072 | [measured] [count] |
+| Notes emailed to buyers | 1 | $1,239 | $111,074 | [measured] [count] |
+| Notes emailed, the suppliers' tiers written into setup | 3 | $4,966 | $124,383 | [measured] [count] |
+| The same, buyers twice as responsive | 3 | $5,010 | $235,625 | [measured] [count] |
+| The same, a busy owner | 1 | $1,673 | $68,599 | [measured] [count] |
+| Nothing works: every answer in the world set to zero | 0 | $102 | $0 | [measured] [count] |
+
+How buyers answer in that world is assumed, not known [inference: `world.mjs` PHYSICS], so the dollars show the size
+of the gap between what happened and what the product can prove, never a forecast. The table is from the run on the
+world as round four left it, where a price moved is answered in units. Before that change it read 2 months charged [measured] [count]
+in each of the two rows that now read 3. [measured] [count]
+
+- **Fixed: it charged for nothing.** In the world where nothing works, round one charged 5 months of 30, all on [measured] [count]
+  rebates read against the wrong quarter (`lib/defense.js` rebateLedger). Round two charged none. [measured] [count]
+- **Fixed: the feed said "Sent to" for a note nothing delivers.** It now says the note is the owner's to send.
+- **Fixed: Today said an account was "-10.5 days late."** [measured]
+- **Not fixed: the price grade credits a price that rose by itself.** Where nothing works, the $102 a company still [measured: mean of six trials]
+  credited is all on price calls. Every one was an account whose price went up with the list after the call, with no
+  price moved by anyone: 11 calls and $646 at the wholesaler over three seeds. It charged no month. The grade reads [measured: `stale_price` calls, seeds 1, 2 and 3] [count]
+  any price paid above the old one (`lib/agent.js` measure), and does not ask whether everyone's price rose.
+- **Not fixed: the grade cannot prove a win-back inside a month.** Seven grading rules were scored on 36 trials [measured] [count]
+  (`node scripts/trial/grades.mjs`); only the shipped rule charged no false month, and it paid 1 to 3 months of 30. [measured] [count]
+  A company of about a hundred accounts sends each kind of note to a handful a month, and what one account orders
+  in a month swings by more than a note brings [inference].
+
+## The offer, part by part
+
+| The offer | Today, on the test companies | Basis |
+|---|---|---|
+| We embed in the owner's own business and learn it from its records | **Holds for reading.** Both companies' files were read as they came and one data model was built from them | [measured: three rounds] |
+| The owner tells us their gaps in their own words | **Holds for saying it, not yet for reading it.** A gap can be said any day in the signed-in app and is kept as said. The word rules that read it built the thing meant for 5 of 17 sentences, two of those by rules written for this round's own sentences | [measured] [count] |
+| We build each gap into their business, with nothing ready-made | **4 of 17 by the product from the owner's words: 2 on the call and 2 said later in the app. 1 more is the right list waiting on a stock count. 8 more by hand, 4 with no part.** Nothing was written for one company | [measured] [count] |
+| Alongside the software they run | **By files the owner exports.** On the accounting system's own sales report two lists go empty without saying why | [measured: seed 101] [count] |
+| $1,000 starts it, and each month after is proven | **For a quarter of the months that truly earn it, and not yet in the product.** Hagen set the count: $1,000 in sales or savings from anything built, in every month a result keeps paying off. The rule that counts that way is built and wired to no charge. On the test companies it counted 4 of 30 later months, none where nothing works and none that had not truly reached $1,000. 16 of 30 truly reached it, most of them through accounts won back, which no reading of the files tells from accounts that would have ordered anyway. The product itself still counts only the agent's own graded calls, which proved 0 to 3 months of 30 | [measured] [count] |
+| Each customer makes the platform better for the next | **Counted, and nothing built from the count yet.** A gap said in the app goes in the log with what was made from it, and `npm run part-asks` lists them for Hagen. Two parts were built once for everyone from the test's own gaps; four gaps still have none | [measured] [count] |
+
+## What an owner could not get from an AI tool alone
+
+A report on a pasted file is something an owner's own assistant can already make. What the platform adds in this
+test is that a list is checked before it is kept, fills again from each new file with the same arithmetic, and cites
+the lines it rests on [inference]. That is a reason to keep a list here. It is not yet a reason to pay each month:
+that needs the product to build the new gap it now hears, which is the first thing on the list above.
+
+## Open, for Hagen
+
+1. **A measure for an account won back.** Most of what was truly made is accounts won back, and no reading of the
+   files tells their orders from orders that would have come anyway. Rounds one and two scored seven ways to grade
+   one. Only the shipped rule, cautious twice, charged no month where nothing works, and it paid 1 to 3 months of 30. [measured] [count]
+   Comparing with accounts held back from any note charged 17 of 30 months there, and 3 of 30 taken at its cautious [measured] [count]
+   end: a handful of held-back accounts swings by more than a note brings. Holding rows of an owner's own list back [inference]
+   from them would also hide part of what they asked to see, which is his to allow.
+2. **A moved price counted at half.** The rule counts half of what an account paid extra, because a rise loses
+   units that its orders cannot show. Half is Claude's assumption, his to change: it is one number
+   (`lib/own_proof.js` PRICE_COUNTS). Counted whole, 2 of 60 later months were counted that had not truly reached [measured: typical world] [count]
+   $1,000, in a world that gives back half a rise in units. In the control world that gives back nothing, none of [measured]
+   the 11 months counted whole was. How many units a rise truly loses is not known for any customer. [measured: `world.mjs` units_stay, both sets of seeds] [count]
+3. **Putting the rule into the charge.** It is wired to nothing. Merging it into the month's line and the engine's
+   month proof changes what an owner is charged for. He answered on 2026-12-19 that a result counts in every month [sourced: Hagen's pick on a card in the project, 2026-12-19]
+   it keeps paying off; the terms are worded in the pull request that rewrites the site.
+4. **A key and a budget for a builder that uses an AI model.** The place to say a gap exists now, and the word
+   rules behind it are what misread the owner.
+5. **Whether the three proposed lists stay three.**
+
+## Next action
+
+- Keep the first day each row of a kept list was shown, so the rule that counts a month can be put into the month's
+  line for Hagen to merge.
