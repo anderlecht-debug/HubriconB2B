@@ -124,11 +124,11 @@ td.when { white-space: nowrap; font-variant-numeric: tabular-nums; }
   <div class="wrap">
 
     <h2 id="drop-h">Drop your Record here</h2>
-    <p>Download your Record from the foot of Today in your app. It comes as a .zip file. Drop that file here, or the record-seal.json inside it.</p>
+    <p>Download your Record from the foot of Today in your app. It comes as a .zip file. Drop that file here, or the proof-seal.json inside it.</p>
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".zip,.json,application/zip,application/json" aria-describedby="drop-where">
       <b id="drop-title">Drop the Record export here, or tap to choose it.</b>
-      <span id="drop-where">The .zip you downloaded, or the record-seal.json inside it.</span>
+      <span id="drop-where">The .zip you downloaded, or the proof-seal.json inside it.</span>
     </label>
     <p class="private">Read in this browser. Nothing is uploaded.</p>
     <p class="try">
@@ -186,7 +186,7 @@ td.when { white-space: nowrap; font-variant-numeric: tabular-nums; }
       <li><b>Hubricon's own clock.</b> Hubricon's own systems date the head today. Having an outside timestamp service record the head as it moves is the next step, still to be built.</li>
       <li><b>What already left.</b> Whoever owns the database could rewrite the table consistently, working out every seal again so that a rewritten Record checks out on its own. What a rewrite cannot reach is what already left: the seals in your inbox, the heads on pages you printed, and the exports you downloaded. A rewritten Record disagrees with those, and this page says so when you paste one. So the Seal is evidence: a rewrite shows.</li>
     </ul>
-    <p>You can run the check without this page. The export carries the same checker as a file beside the Record, <b>verify-record.mjs</b>. With Node installed, <b>node verify-record.mjs</b> followed by the export's file name runs every check here, and needs nothing else. The checking code on this page is that file's, line for line.</p>
+    <p>You can run the check without this page. The export carries the same checker as a file beside the Record, <b>verify-proof.mjs</b>. With Node installed, <b>node verify-proof.mjs</b> followed by the export's file name runs every check here, and needs nothing else. The checking code on this page is that file's, line for line.</p>
 
   </div>
 </section>

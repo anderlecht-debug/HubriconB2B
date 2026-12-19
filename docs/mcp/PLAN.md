@@ -232,7 +232,7 @@ Six tools, three prompts, three documents. Every tool is read-only.
 |---|---|
 | `my_record` | Every call past draft: the move, expected dollars, sealed range, where it stands (open with its grade's due day, graded inside, above or below its range, closed, not made), its seal; the next grade due; graded dollars a month and once |
 | `get_call` | One call in full: the move, the dollars and range, how and when it is graded (in the Record's words, from `grades.py`), what it rests on in the client's own files, its grade, its seal |
-| `check_seal` | The seal check: it builds the same file a Record export holds (`seal.bundle`) and runs the same verifier /verify and `node verify-record.mjs` run, then checks the call's words and dollars on the Record today against what was sealed. One call or the whole Record; optionally a seal or head the client kept from earlier |
+| `check_seal` | The seal check: it builds the same file a Record export holds (`seal.bundle`) and runs the same verifier /verify and `node verify-proof.mjs` run, then checks the call's words and dollars on the Record today against what was sealed. One call or the whole Record; optionally a seal or head the client kept from earlier |
 
 ### Maths: runs on what the AI hands it, stores nothing
 

@@ -22,7 +22,7 @@ Each move gets two entries, a double entry:
 
 An entry's document is canonical JSON — RFC 8785: sorted keys, no whitespace,
 UTF-8, numbers as ECMAScript prints them — so it hashes to the same leaf here and
-in the dependency-free verifier (scripts/verify-record.mjs). Money is written as
+in the dependency-free verifier (scripts/verify-proof.mjs). Money is written as
 fixed two-decimal strings and timestamps as UTC to the microsecond, so neither a
 float nor a clock format ever reaches a hash. The leaves are chained twice:
 
@@ -752,33 +752,33 @@ def export_bundle(db, client_id: str) -> dict:
 
 
 def write_export(zf, db, client_id: str, verifier_path=None) -> list[str]:
-    """record-seal.json (and the verifier beside it) into an open export zip.
+    """proof-seal.json (and the verifier beside it) into an open export zip.
     Returns the manifest lines. Never raises: the export is a promise of its
     own, and a seal problem must not cost the client their data."""
     try:
         b = export_bundle(db, client_id)
         text = json.dumps(b, indent=1, ensure_ascii=False, allow_nan=False) + "\n"
     except Exception as err:
-        return [f"  record-seal.json: unavailable ({_why(err)})"]
-    zf.writestr("record-seal.json", text)
+        return [f"  proof-seal.json: unavailable ({_why(err)})"]
+    zf.writestr("proof-seal.json", text)
     entries = b["entries"]
     if not entries:
         # The manifest is the client's to read; the precise reason is in the file.
-        line = ("  record-seal.json — nothing sealed yet ("
+        line = ("  proof-seal.json — nothing sealed yet ("
                 + ("the Seal is not switched on for this Record yet" if b.get("status") in (TABLE_MISSING, UNAVAILABLE)
                    else "no move has been issued since the Seal began") + ")")
     else:
         called = sum(1 for e in entries if e["entry"] == "called")
-        line = (f"  record-seal.json — {len(entries)} sealed entries ({called} called, {len(entries) - called} "
+        line = (f"  proof-seal.json — {len(entries)} sealed entries ({called} called, {len(entries) - called} "
                 f"measured), head {b['head'][:16]}…")
     lines = [line]
     if verifier_path is not None:
         try:
             with open(verifier_path, "rb") as fh:
-                zf.writestr("verify-record.mjs", fh.read())
-            lines.append("  verify-record.mjs — checks record-seal.json offline: node verify-record.mjs record-seal.json")
+                zf.writestr("verify-proof.mjs", fh.read())
+            lines.append("  verify-proof.mjs — checks proof-seal.json offline: node verify-proof.mjs proof-seal.json")
         except OSError as err:
-            lines.append(f"  verify-record.mjs: not included ({err.strerror})")
+            lines.append(f"  verify-proof.mjs: not included ({err.strerror})")
     return lines
 
 
@@ -789,7 +789,7 @@ def _hk(v):
 
 def verify_bundle(b: dict, witnesses=()) -> dict:
     """Every check a third party can run with nothing but the export file —
-    the same checks, in the same order, as scripts/verify-record.mjs.
+    the same checks, in the same order, as scripts/verify-proof.mjs.
 
     Per entry: numbered in order; the document hashes to its leaf; the entry
     follows the one before it; the head is sha256(prev_head || leaf) in both

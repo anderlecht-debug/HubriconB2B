@@ -40,8 +40,8 @@ from hubricon_engine import issue, notify, seal
 _REAL_RUN, _REAL_POPEN = subprocess.run, subprocess.Popen
 
 REPO = Path(__file__).resolve().parents[2]
-VERIFIER = REPO / "scripts" / "verify-record.mjs"
-GOLDEN = REPO / "scripts" / "record-seal.golden.json"
+VERIFIER = REPO / "scripts" / "verify-proof.mjs"
+GOLDEN = REPO / "scripts" / "proof-seal.golden.json"
 NODE = shutil.which("node")
 needs_node = pytest.mark.skipif(NODE is None, reason="node is not on PATH")
 
@@ -564,9 +564,9 @@ def test_the_export_carries_what_an_offline_verifier_needs(monkeypatch):
 
     blob, lines = _export(db)
     z = zipfile.ZipFile(io.BytesIO(blob))
-    assert {"record-seal.json", "verify-record.mjs"} <= set(z.namelist())
+    assert {"proof-seal.json", "verify-proof.mjs"} <= set(z.namelist())
     assert "3 sealed entries (2 called, 1 measured)" in lines[0]
-    b = json.loads(z.read("record-seal.json"))
+    b = json.loads(z.read("proof-seal.json"))
     assert b["format"] == seal.FORMAT and b["client_id"] == CLIENT["id"] and b["algorithm"]
     for e in b["entries"]:
         assert {"seq", "global_seq", "entry", "entry_key", "document", "leaf", "prev_head", "head",
@@ -577,12 +577,12 @@ def test_the_export_carries_what_an_offline_verifier_needs(monkeypatch):
     assert b["global"]["entries"] == 4 and len(b["global"]["leaves"]) == 4          # up to the other client's entry
     assert b["global"]["head"] == max(db.rows(seal.TABLE), key=lambda r: r["global_seq"])["global_head"]
     assert seal.verify_bundle(b)["status"] == "ok"
-    assert z.read("verify-record.mjs") == VERIFIER.read_bytes()
+    assert z.read("verify-proof.mjs") == VERIFIER.read_bytes()
 
 
 def test_an_export_before_the_migration_says_so():
     blob, lines = _export(NoTable(directives=[]))
-    b = json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("record-seal.json"))
+    b = json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("proof-seal.json"))
     assert b["status"] == seal.TABLE_MISSING and b["entries"] == [] and seal.MIGRATION in b["reason"]
     assert "nothing sealed yet (the Seal is not switched on for this Record yet)" in lines[0]   # the client's words
     assert seal.verify_bundle(b)["status"] == "empty"
@@ -600,12 +600,12 @@ def test_node_and_python_agree_on_the_engines_own_export(monkeypatch, tmp_path):
     run = subprocess.run([NODE, str(VERIFIER), str(path), "--seal", short, "--json"], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout + run.stderr
     theirs = json.loads(run.stdout)
-    mine = seal.verify_bundle(json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("record-seal.json")), [short])
+    mine = seal.verify_bundle(json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("proof-seal.json")), [short])
     assert theirs == json.loads(json.dumps(mine))
 
-    b = json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("record-seal.json"))
+    b = json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("proof-seal.json"))
     b["entries"][1]["document"]["expected_usd"] = "999.00"
-    tampered = tmp_path / "record-seal.json"
+    tampered = tmp_path / "proof-seal.json"
     tampered.write_text(json.dumps(b))
     run = subprocess.run([NODE, str(VERIFIER), str(tampered)], capture_output=True, text=True)
     assert run.returncode == 1 and "BROKEN at entry 2" in run.stdout

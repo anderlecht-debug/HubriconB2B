@@ -1,8 +1,8 @@
-// Pins scripts/verify-record.mjs to values the Python engine produced
-// (scripts/record-seal.golden.json, written by engine/scripts/seal_golden.py;
+// Pins scripts/verify-proof.mjs to values the Python engine produced
+// (scripts/proof-seal.golden.json, written by engine/scripts/seal_golden.py;
 // engine/tests/test_seal.py pins seal.py to the same file). If a byte
 // canonicalises one way in Python and another here, one side fails.
-//   node --test scripts/verify-record.test.mjs
+//   node --test scripts/verify-proof.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -14,11 +14,11 @@ import { deflateRawSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import {
   FORMAT, GENESIS, SealError, canonicalize, sha256, leafOf, link, verifyBundle, readZipEntry, loadBundle, locate, cleanHash,
-} from "./verify-record.mjs";
+} from "./verify-proof.mjs";
 import * as page from "../assets/verify.js";
 
-const golden = JSON.parse(readFileSync(new URL("./record-seal.golden.json", import.meta.url)));
-const SCRIPT = fileURLToPath(new URL("./verify-record.mjs", import.meta.url));
+const golden = JSON.parse(readFileSync(new URL("./proof-seal.golden.json", import.meta.url)));
+const SCRIPT = fileURLToPath(new URL("./verify-proof.mjs", import.meta.url));
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const coreOf = (src) => src.slice(src.indexOf("// ---- core: begin"), src.indexOf("// ---- core: end ----"));
 
@@ -141,24 +141,27 @@ test("a consistent rewrite verifies on its own and is caught by any witness it c
 test("the export zip is read directly, stored or deflated", () => {
   const data = Buffer.from(JSON.stringify(golden.export), "utf8");
   for (const method of [0, 8]) {
-    const buf = zip([{ name: "MANIFEST.txt", data: Buffer.from("x"), method }, { name: "record-seal.json", data, method }]);
-    assert.deepEqual(JSON.parse(readZipEntry(buf, "record-seal.json").toString("utf8")), golden.export);
+    const buf = zip([{ name: "MANIFEST.txt", data: Buffer.from("x"), method }, { name: "proof-seal.json", data, method }]);
+    assert.deepEqual(JSON.parse(readZipEntry(buf, "proof-seal.json").toString("utf8")), golden.export);
     assert.equal(readZipEntry(buf, "absent.json"), null);
   }
-  assert.throws(() => readZipEntry(Buffer.from("not a zip at all, just text"), "record-seal.json"));
+  assert.throws(() => readZipEntry(Buffer.from("not a zip at all, just text"), "proof-seal.json"));
 });
 
 test("the command: exit 0 when intact, 1 at the first broken entry, 2 when unreadable", () => {
   const dir = mkdtempSync(join(tmpdir(), "record-seal-"));
   const ok = join(dir, "export.zip");
-  writeFileSync(ok, zip([{ name: "record-seal.json", data: Buffer.from(JSON.stringify(golden.export)), method: 8 }]));
+  writeFileSync(ok, zip([{ name: "proof-seal.json", data: Buffer.from(JSON.stringify(golden.export)), method: 8 }]));
   assert.deepEqual(loadBundle(ok), golden.export);
+  const older = join(dir, "older.zip");
+  writeFileSync(older, zip([{ name: "record-seal.json", data: Buffer.from(JSON.stringify(golden.export)), method: 8 }]));
+  assert.deepEqual(loadBundle(older), golden.export, "an export downloaded before 2026-12-19 still loads");
   let run = spawnSync(process.execPath, [SCRIPT, ok, "--list"], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /OK — every entry matches its seal/);
   assert.match(run.stdout, /6 entries: 3 called, 3 measured/);
 
-  const broken = join(dir, "record-seal.json");
+  const broken = join(dir, "proof-seal.json");
   writeFileSync(broken, JSON.stringify(mutate(golden.export, golden.tampered[0])));
   run = spawnSync(process.execPath, [SCRIPT, broken], { encoding: "utf8" });
   assert.equal(run.status, 1);
@@ -184,11 +187,11 @@ test("SHA-256 is computed in the core, and it is the same SHA-256 as Node's, at 
 });
 
 test("hubricon.com/verify runs the same core, byte for byte, and it needs no Node", () => {
-  const script = readFileSync(new URL("./verify-record.mjs", import.meta.url), "utf8");
+  const script = readFileSync(new URL("./verify-proof.mjs", import.meta.url), "utf8");
   const browser = readFileSync(new URL("../assets/verify.js", import.meta.url), "utf8");
   const core = coreOf(script);
-  assert.ok(core.length > 1000, "the core is marked in scripts/verify-record.mjs");
-  assert.equal(coreOf(browser), core, "assets/verify.js carries scripts/verify-record.mjs's core unchanged: copy it across");
+  assert.ok(core.length > 1000, "the core is marked in scripts/verify-proof.mjs");
+  assert.equal(coreOf(browser), core, "assets/verify.js carries scripts/verify-proof.mjs's core unchanged: copy it across");
   assert.doesNotMatch(core, /\bBuffer\b|\bprocess\.|node:|require\(/, "nothing in the core is Node's");
   assert.doesNotMatch(browser, /^import\s/m, "the page imports nothing");
 });
@@ -198,11 +201,13 @@ test("the browser's copy checks the golden export as the command does, and reads
   for (const t of golden.tampered) assert.deepEqual(page.verifyBundle(mutate(golden.export, t)), verifyBundle(mutate(golden.export, t)), t.name);
   const data = Buffer.from(JSON.stringify(golden.export), "utf8");
   for (const method of [0, 8]) {
-    const buf = zip([{ name: "MANIFEST.txt", data: Buffer.from("x"), method }, { name: "record-seal.json", data, method }]);
+    const buf = zip([{ name: "MANIFEST.txt", data: Buffer.from("x"), method }, { name: "proof-seal.json", data, method }]);
     assert.deepEqual(await page.readRecord(new Uint8Array(buf)), golden.export, `zip method ${method}, through DecompressionStream`);
   }
-  assert.deepEqual(await page.readRecord(new Uint8Array(data)), golden.export, "a bare record-seal.json");
-  await assert.rejects(page.readRecord(new Uint8Array(zip([{ name: "other.json", data, method: 8 }]))), /no record-seal\.json/);
+  assert.deepEqual(await page.readRecord(new Uint8Array(data)), golden.export, "a bare proof-seal.json");
+  await assert.rejects(page.readRecord(new Uint8Array(zip([{ name: "other.json", data, method: 8 }]))), /no proof-seal\.json/);
+  // an export downloaded before 2026-12-19 holds the file under its old name, and still checks
+  assert.deepEqual(await page.readRecord(new Uint8Array(zip([{ name: "record-seal.json", data, method: 8 }]))), golden.export, "an older export");
 });
 
 test("the browser's own Web Crypto agrees with the core on every leaf and link, and would say if it did not", async () => {

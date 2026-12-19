@@ -52,4 +52,4 @@ Each got the tab title and the new mark. Their wording still belongs to the prod
 `api/learn.js`, `lib/learn.js`; `lab/`; `lateness-template.csv`; `hagen.jpg`; and the tests of each.
 
 Kept because the product still imports them: `lib/fees.js`, `lib/call.js`, `lib/money.js`, `lib/reading*.js`,
-`assets/verify.js`, `assets/verify-record.mjs`, `ratecard.json`, `cogs-template.csv`.
+`assets/verify.js`, `assets/verify-proof.mjs`, `ratecard.json`, `cogs-template.csv`.

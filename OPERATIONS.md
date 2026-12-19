@@ -71,7 +71,7 @@ go to `hubris_outbox` for the owner app and the Forest.
 Each move Hubris makes is written to the client's Record before anything is done about it, with its expected dollars,
 then graded on the client's own numbers over the 30 days after it goes out. Each entry is canonical JSON hashed into a
 chain per client and across all clients (`engine/src/hubricon_engine/seal.py`), so anyone can recompute it from the
-client's export (`scripts/verify-record.mjs`, and `/verify`, "Check your Record"). The Record is what a month's charge
+client's export (`scripts/verify-proof.mjs`, and `/verify`, "Check your Record"). The Record is what a month's charge
 rests on (`docs/foundation/OFFER.md`). The chain is dated by Hubricon's own clock: no outside timestamp anchors it yet.
 
 ## Charging

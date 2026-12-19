@@ -2,7 +2,7 @@
 /**
  * Checks a Hubricon Record export offline, with nothing but Node.
  *
- *   node verify-record.mjs <export.zip | record-seal.json> [--seal 3f9a1c0b2e7d]... [--head <64 hex>]... [--list] [--json]
+ *   node verify-proof.mjs <export.zip | proof-seal.json> [--seal 3f9a1c0b2e7d]... [--head <64 hex>]... [--list] [--json]
  *
  * Every move on the Record is sealed twice: a "called" entry written
  * before the email that announced it was sent (what was promised, the
@@ -34,7 +34,7 @@
  *
  * The core, between the two "core" lines, is plain JavaScript with no Node in
  * it, and hubricon.com/verify (assets/verify.js) runs the same bytes in a
- * browser; scripts/verify-record.test.mjs fails if the two copies differ.
+ * browser; scripts/verify-proof.test.mjs fails if the two copies differ.
  * SHA-256 is computed here, in the core, so both run one implementation; the
  * page then re-derives every leaf and link with the browser's own Web Crypto,
  * and the tests hold this one to Node's and Python's.
@@ -350,7 +350,7 @@ export function zipEntry(bytes, name) {
   if (eocd < 0) throw new Error("not a zip file");
   const count = u16(eocd + 10);
   let p = u32(eocd + 16);
-  if (p === 0xffffffff) throw new Error("a zip64 archive: unzip it and pass record-seal.json");
+  if (p === 0xffffffff) throw new Error("a zip64 archive: unzip it and pass proof-seal.json");
   const names = new TextDecoder();
   for (let n = 0; n < count; n++) {
     if (p + 46 > bytes.length || u32(p) !== 0x02014b50) throw new Error("the zip's central directory is damaged");
@@ -361,7 +361,7 @@ export function zipEntry(bytes, name) {
     const commentLen = u16(p + 32);
     const local = u32(p + 42);
     if (names.decode(bytes.subarray(p + 46, p + 46 + nameLen)) === name) {
-      if (size === 0xffffffff || local === 0xffffffff) throw new Error("a zip64 entry: unzip it and pass record-seal.json");
+      if (size === 0xffffffff || local === 0xffffffff) throw new Error("a zip64 entry: unzip it and pass proof-seal.json");
       const start = local + 30 + u16(local + 26) + u16(local + 28);
       if (method !== 0 && method !== 8) throw new Error(`${name} is compressed with method ${method}, which this script does not read`);
       return { method, data: bytes.subarray(start, start + size) };
@@ -382,8 +382,9 @@ export function readZipEntry(buf, name) {
 export function loadBundle(path) {
   const raw = readFileSync(path);
   if (raw.length >= 4 && raw.readUInt32LE(0) === 0x04034b50) {
-    const inner = readZipEntry(raw, "record-seal.json");
-    if (!inner) throw new Error("this export has no record-seal.json (it predates the Seal)");
+    // an export from before 2026-12-19 holds the same file under its old name
+    const inner = readZipEntry(raw, "proof-seal.json") ?? readZipEntry(raw, "record" + "-seal.json");
+    if (!inner) throw new Error("this export has no proof-seal.json (it predates the Seal)");
     return JSON.parse(inner.toString("utf8"));
   }
   return JSON.parse(raw.toString("utf8"));
@@ -403,11 +404,11 @@ function main(argv) {
     if (a === "--seal" || a === "--head") witnesses.push(argv[++i] ?? "");
     else if (a === "--list") list = true;
     else if (a === "--json") asJson = true;
-    else if (a === "-h" || a === "--help") { console.log("node verify-record.mjs <export.zip | record-seal.json> [--seal HEX]... [--head HEX]... [--list] [--json]"); return 0; }
+    else if (a === "-h" || a === "--help") { console.log("node verify-proof.mjs <export.zip | proof-seal.json> [--seal HEX]... [--head HEX]... [--list] [--json]"); return 0; }
     else files.push(a);
   }
   if (files.length !== 1) {
-    console.error("usage: node verify-record.mjs <export.zip | record-seal.json> [--seal HEX]... [--head HEX]... [--list] [--json]");
+    console.error("usage: node verify-proof.mjs <export.zip | proof-seal.json> [--seal HEX]... [--head HEX]... [--list] [--json]");
     return 2;
   }
   let b;

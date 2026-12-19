@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { verifyBundle, GENESIS } from "./verify-record.mjs";
+import { verifyBundle, GENESIS } from "./verify-proof.mjs";
 import * as page from "../assets/verify.js";
 import { exampleSealAnswer, sampleRecord } from "../lib/mcp/record.js";
 
@@ -57,9 +57,9 @@ test("it says plainly what the Seal proves and what it rests on", () => {
   assert.match(t, /the seals in your inbox, the heads on pages you printed, and the exports you downloaded/);
   assert.match(t, /So the Seal is evidence: a rewrite shows\./);
   assert.match(t, /is the next step, still to be built\./, "the anchor is future, and labelled so");
-  assert.match(t, /The export carries the same checker as a file beside the Record, verify-record\.mjs/);
-  // seal.write_export puts the checker in the zip beside record-seal.json.
-  assert.match(readFileSync(new URL("../engine/src/hubricon_engine/seal.py", import.meta.url), "utf8"), /zf\.writestr\("verify-record\.mjs"/);
+  assert.match(t, /The export carries the same checker as a file beside the Record, verify-proof\.mjs/);
+  // seal.write_export puts the checker in the zip beside proof-seal.json.
+  assert.match(readFileSync(new URL("../engine/src/hubricon_engine/seal.py", import.meta.url), "utf8"), /zf\.writestr\("verify-proof\.mjs"/);
 });
 
 test("the example is labelled an invented example wherever it shows, and it checks out until one figure is changed", () => {

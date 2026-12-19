@@ -1,7 +1,7 @@
 // hubricon.com/verify: a Record export, checked in the reader's own browser.
 //
-// The core below is scripts/verify-record.mjs's core, line for line (the checker every
-// export carries as verify-record.mjs; scripts/verify-record.test.mjs fails if the two
+// The core below is scripts/verify-proof.mjs's core, line for line (the checker every
+// export carries as verify-proof.mjs; scripts/verify-proof.test.mjs fails if the two
 // copies differ). Around it, this file only reads the dropped file, re-derives every hash
 // with the browser's own Web Crypto as a second opinion, and draws the answer.
 //
@@ -316,7 +316,7 @@ export function zipEntry(bytes, name) {
   if (eocd < 0) throw new Error("not a zip file");
   const count = u16(eocd + 10);
   let p = u32(eocd + 16);
-  if (p === 0xffffffff) throw new Error("a zip64 archive: unzip it and pass record-seal.json");
+  if (p === 0xffffffff) throw new Error("a zip64 archive: unzip it and pass proof-seal.json");
   const names = new TextDecoder();
   for (let n = 0; n < count; n++) {
     if (p + 46 > bytes.length || u32(p) !== 0x02014b50) throw new Error("the zip's central directory is damaged");
@@ -327,7 +327,7 @@ export function zipEntry(bytes, name) {
     const commentLen = u16(p + 32);
     const local = u32(p + 42);
     if (names.decode(bytes.subarray(p + 46, p + 46 + nameLen)) === name) {
-      if (size === 0xffffffff || local === 0xffffffff) throw new Error("a zip64 entry: unzip it and pass record-seal.json");
+      if (size === 0xffffffff || local === 0xffffffff) throw new Error("a zip64 entry: unzip it and pass proof-seal.json");
       const start = local + 30 + u16(local + 26) + u16(local + 28);
       if (method !== 0 && method !== 8) throw new Error(`${name} is compressed with method ${method}, which this script does not read`);
       return { method, data: bytes.subarray(start, start + size) };
@@ -342,17 +342,18 @@ export function zipEntry(bytes, name) {
 
 /** deflate-raw, by the browser's own DecompressionStream. */
 async function inflateRaw(data) {
-  if (typeof DecompressionStream !== "function") throw new Error("this browser cannot open a zip here: unzip the export and drop record-seal.json instead");
+  if (typeof DecompressionStream !== "function") throw new Error("this browser cannot open a zip here: unzip the export and drop proof-seal.json instead");
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/** An export .zip or a record-seal.json, as bytes → the Record. */
+/** An export .zip or a proof-seal.json, as bytes → the Record. */
 export async function readRecord(bytes) {
   const text = new TextDecoder();
   if (bytes.length >= 4 && new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true) === 0x04034b50) {
-    const hit = zipEntry(bytes, "record-seal.json");
-    if (!hit) throw new Error("this export has no record-seal.json (it predates the Seal)");
+    // an export from before 2026-12-19 holds the same file under its old name
+    const hit = zipEntry(bytes, "proof-seal.json") ?? zipEntry(bytes, "record" + "-seal.json");
+    if (!hit) throw new Error("this export has no proof-seal.json (it predates the Seal)");
     return JSON.parse(text.decode(hit.method === 0 ? hit.data : await inflateRaw(hit.data)));
   }
   return JSON.parse(text.decode(bytes));
@@ -493,7 +494,7 @@ function boot() {
     const v = $("verdict"), note = $("verdict-note");
     if (r.status === "unreadable") {
       v.textContent = "Not a Record file.";
-      note.textContent = `This file is not a Hubricon Record seal file (${FORMAT}). Drop the export .zip, or the record-seal.json inside it.`;
+      note.textContent = `This file is not a Hubricon Record seal file (${FORMAT}). Drop the export .zip, or the proof-seal.json inside it.`;
     } else if (r.status === "empty") {
       v.textContent = "Nothing sealed yet.";
       note.textContent = `This Record has no sealed entries${record.reason ? `: ${record.reason}` : "."}`;
@@ -540,7 +541,7 @@ function boot() {
       if (state.record !== record) return;          // another file arrived meanwhile
       if (second == null) agree.textContent = "This browser has no Web Crypto, so the hashes were not computed a second way.";
       else if (second.agree) agree.textContent = `Your browser's own SHA-256 (Web Crypto) computed all ${second.hashes.toLocaleString("en-US")} leaves and links a second time and agrees with this check on every one.`;
-      else agree.textContent = `Your browser's own SHA-256 disagrees with this page's at entry ${second.seq ?? "in the chain across clients"}. Do not rely on this page's answer; run verify-record.mjs from the export instead.`;
+      else agree.textContent = `Your browser's own SHA-256 disagrees with this page's at entry ${second.seq ?? "in the chain across clients"}. Do not rely on this page's answer; run verify-proof.mjs from the export instead.`;
     }
     comparePublished();
     const pasted = $("hash").value;
