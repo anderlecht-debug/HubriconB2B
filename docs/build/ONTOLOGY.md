@@ -189,6 +189,7 @@ in the supplier's own words. Day 180, seeds 101, 202 and 303, both companies. [m
 | Customers that came out as one thing each, QuickBooks | 79% (598 things for 494) | 100% (494 for 494) | [measured] [count] |
 | Suppliers that came out as one | 33% to 50% | 100% | [measured] |
 | Bill lines with no code that reach their item | 66% to 68% of all bill lines reach | 99.9%; the rest are rebate lines, each offered to the owner | [measured] |
+| Sales lines with their invoice's due and paid dates right, QuickBooks and Xero | 0% and 5% to 6% | 100%, with the receivables export beside the sales report | [measured] |
 
 The 17 gaps' lists on QuickBooks' messy report, beside the same on clean files (true in the world): [measured] [count]
 
@@ -202,11 +203,9 @@ The 17 gaps' lists on QuickBooks' messy report, beside the same on clean files (
 | Opened lately | 100% | 74% true, 122% held | 100% | [measured] |
 | Prices left behind | 100% | 92% | 100% | [measured] |
 | Cutting fluid, zinc primer, resin margin | 87%, 89%, 85% | nothing (no codes) | 87%, 89%, 85% | [measured] baseline: the clean files |
-| Late invoices, slow payers | 100%, 99% | nothing | nothing | [measured] |
+| Late invoices, slow payers | 100%, 99% | nothing (no due or paid dates) | 100%, 99% | [measured] |
 
-Every list on the messy report now reads as it does on clean files, but two: QuickBooks' sales report has no due or
-paid dates, so late invoices and slow payers need its open invoices report as a second file. That is the next
-importer, not a join. What changed:
+Every list on the messy report now reads as it does on clean files. What changed:
 
 1. `lib/importer.js`: Xero's and NetSuite's column names; one business whatever its case, punctuation, "&" or legal
    suffix (`businessKey`); an invoice exported twice read once (its run of lines repeats one seen before, line for
@@ -218,6 +217,13 @@ importer, not a join. What changed:
    items first, 75% of words the same and 15 points clear of the next); a closer call, and a name one letter from a [sourced: lib/resolve.js]
    commoner one, offered to the owner, never joined. A yes goes into `setup.aliases`, which `ontologyOf` applies
    before it builds the tables; `ont.joined` says what was joined and why, `ont.proposals` what waits for a yes.
+4. `lib/receivables_import.js`: QuickBooks' sales report carries no due date and no paid date, and Xero's no paid
+   date. The receivables export beside it (an invoice with the payments under it, or an invoice list with its due and
+   paid-in-full dates) is read by its columns' names; an invoice is paid on the day its payments reach its amount,
+   open while a balance is. `assemble` (`lib/agent_store.js`) puts the dates onto every sales line of the invoice by
+   number (an "INV-" in front makes no difference). The bench writes these exports in the layouts named; their exact columns in each [inference]
+   product are read by name, not checked against a real export yet. Saving it needs one migration
+   (`supabase/migrations/20261219000001_receivables_input.sql`, in `docs/build/HAGEN.md`).
 
 Run it after a change to an importer, to `lib/resolve.js` or to how the ontology reads its inputs:
 `node scripts/trial/pipeline_bench.mjs` (about 4 minutes [measured: one cloud container]).

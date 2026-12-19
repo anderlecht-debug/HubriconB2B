@@ -29,6 +29,7 @@ import { importInvoices } from "../../lib/importer.js";
 import { importBills } from "../../lib/bill_import.js";
 import { fold, ontologyOf } from "../../lib/ontology.js";
 import { resolveInputs } from "../../lib/resolve.js";
+import { applyReceivables, importReceivables } from "../../lib/receivables_import.js";
 
 /** The owner taps yes on every join the pipeline offers (each offer goes into setup.aliases). */
 export const confirmAll = ({ rows, bills }) => {
@@ -46,7 +47,10 @@ export function readBench({ company, seed = 101, format = "full", mess = {}, res
   const world = new World(company, { seed });
   world.advanceTo(AT - 1);
   const m = messyFiles(world, AT, { format, ...mess });
-  const inv = importInvoices(m.invoices), bil = importBills(m.bills);
+  const sold = importInvoices(m.invoices), bil = importBills(m.bills);
+  // the receivables export beside the sales report: each invoice's due and paid dates, by its number
+  const rec = m.receivables ? importReceivables(m.receivables) : null, applied = rec ? applyReceivables(sold.rows, rec.rows) : null;
+  const inv = applied ? { ...sold, rows: applied.rows } : sold;
   const out = { company: company.key, seed, format, asked: inv.ask ?? null };
   // the real lines and the lines pasted in twice, by what they are
   const seen = new Set(), dup = new Set();
@@ -57,6 +61,10 @@ export function readBench({ company, seed = 101, format = "full", mess = {}, res
   const product = (r, t) => r.code === t.code || fold(r.what).includes(fold(t.code)) || fold(r.what) === fold(world.items.get(t.code).name);
   const exact = real.filter(([l, t]) => { const r = byLine.get(l); return r && r.when === dateOf(t.day) && r.cents === t.cents && product(r, t); }).length;
   const trueCents = real.reduce((s, [, t]) => s + t.cents, 0), readCents = inv.rows.reduce((s, r) => s + (r.cents ?? 0), 0);
+  // each real line's invoice: its due date and paid date as the world has them (null where the files give none)
+  const invNo = new Map(world.invoices.map((v) => [v.no, v]));
+  const datesRight = real.filter(([l, t]) => { const r = byLine.get(l), v = invNo.get(t.no); return r && v && r.due === dateOf(v.due) && (r.paid ?? null) === (v.paidDay <= AT - 1 ? dateOf(v.paidDay) : null); }).length;
+  out.dates_right = datesRight;
   Object.assign(out, { lines: real.length, read: inv.rows.length, exact, twice: dup.size, twice_kept: inv.rows.filter((r) => dup.has(r.line)).length,
     money_off_pct: trueCents ? Math.round(((readCents - trueCents) / trueCents) * 10000) / 100 : null });
 
@@ -90,7 +98,7 @@ async function main() {
     const rs = seeds.map((seed) => readBench({ company, seed, format, resolve }));
     res.read.push(...rs.map((r) => ({ ...r, mode })));
     const s = (f) => rs.reduce((x, r) => x + f(r), 0);
-    console.log(`  ${company.key.padEnd(9)} ${(format + mode).padEnd(9)} asked ${rs.filter((r) => r.asked).length}/${rs.length}  exact ${pct(s((r) => r.exact), s((r) => r.lines))}  twice kept ${s((r) => r.twice_kept)}/${s((r) => r.twice)}  money off ${(s((r) => r.money_off_pct ?? 0) / rs.length).toFixed(1)}%  customers as one ${pct(s((r) => r.customers.as_one), s((r) => r.customers.businesses))} (${s((r) => r.customers.things)} things for ${s((r) => r.customers.businesses)})  suppliers as one ${pct(s((r) => r.suppliers.as_one), s((r) => r.suppliers.businesses))}  bill lines to their item ${pct(s((r) => r.bill_items.reach_their_item), s((r) => r.bill_items.lines))}`);
+    console.log(`  ${company.key.padEnd(9)} ${(format + mode).padEnd(9)} asked ${rs.filter((r) => r.asked).length}/${rs.length}  exact ${pct(s((r) => r.exact), s((r) => r.lines))}  twice kept ${s((r) => r.twice_kept)}/${s((r) => r.twice)}  money off ${(s((r) => r.money_off_pct ?? 0) / rs.length).toFixed(1)}%  customers as one ${pct(s((r) => r.customers.as_one), s((r) => r.customers.businesses))} (${s((r) => r.customers.things)} things for ${s((r) => r.customers.businesses)})  suppliers as one ${pct(s((r) => r.suppliers.as_one), s((r) => r.suppliers.businesses))}  bill lines to their item ${pct(s((r) => r.bill_items.reach_their_item), s((r) => r.bill_items.lines))}  due and paid dates right ${pct(s((r) => r.dates_right), s((r) => r.lines))}`);
     }
   }
   console.log("\nThe 17 gaps' lists: clean files, QuickBooks' report with every mess, and the same with the owner's yes to each join offered (true / holds):");

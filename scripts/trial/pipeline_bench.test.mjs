@@ -9,11 +9,12 @@ import { COMPANIES } from "./companies.mjs";
 const company = Object.values(COMPANIES)[0];
 const runs = FORMATS.map((format) => readBench({ company, seed: 101, format }));
 
-test("every format is read with no question, every real line exactly, and the money read is the money made", () => {
+test("every format is read with no question, every real line exactly with its due and paid dates, and the money read is the money made", () => {
   for (const r of runs) {
     assert.equal(r.asked, null, r.format);
     assert.equal(r.exact, r.lines, r.format);
     assert.ok(Math.abs(r.money_off_pct) < 0.1, `${r.format}: ${r.money_off_pct}%`);
+    assert.equal(r.dates_right, r.lines, `${r.format}: due and paid dates, with the receivables export where the sales file has none`);
   }
 });
 

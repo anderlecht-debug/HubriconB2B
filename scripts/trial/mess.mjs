@@ -12,7 +12,7 @@
  *             export (ContactName, InventoryItemCode, UnitAmount)
  *
  *   messyFiles(world, day, { format, names, codes, twice })
- *     -> { invoices, bills, truth: { invoices: Map(file line -> { no, who, day, code, cents } | null), bills: Map },
+ *     -> { invoices, bills, receivables (QuickBooks and Xero: the invoices' due dates and payments, else null), truth: { invoices: Map(file line -> { no, who, day, code, cents } | null), bills: Map },
  *          canon: { customer: Map(fold(spelling) -> true name), supplier: Map } }
  *
  * Every company and name is invented.
@@ -95,5 +95,29 @@ export function messyFiles(world, day, { format = "full", names = true, codes = 
     brows.push([b.no, dateOf(b.day), sup, bare ? "" : b.code, bare ? theirWay(b.what) : b.what, b.qty, usd(b.unit), usd(b.cents)]);
     truth.bills.set(brows.length, { no: b.no, supplier: b.supplier, day: b.day, code: b.code, cents: b.cents });
   }
-  return { invoices, bills: brows.map((r) => r.map(cell).join(",")).join("\n") + "\n", truth, canon };
+  // what the customers owe: the sales report says nothing of due dates or payments, so the systems that write one
+  // give a second export of the invoices with their due dates and the payments that cleared them
+  const own = world.invoices.filter((v) => v.day <= until);
+  let rec = null;
+  if (format === "qbo") {
+    // Invoices and Received Payments: a heading per customer, each invoice, the payment under it
+    rec = [[world.c.business], ["Invoices and Received Payments"], [`${mdy(-HISTORY_DAYS)} - ${mdy(until)}`], [], ["", "Date", "Transaction Type", "Num", "Due Date", "Amount", "Open Balance"]];
+    const by = new Map();
+    for (const v of own) { const w = whoOn(v); by.set(w, [...(by.get(w) ?? []), v]); }
+    for (const [who, list] of [...by].sort()) {
+      rec.push([who]);
+      for (const v of list) {
+        const paid = v.paidDay <= until;
+        rec.push(["", mdy(v.day), "Invoice", v.no, mdy(v.due), usd(v.cents), usd(paid ? 0 : v.cents)]);
+        if (paid) rec.push(["", mdy(v.paidDay), "Payment", "", "", usd(-v.cents), ""]);
+      }
+      rec.push([`Total for ${who}`]);
+    }
+  } else if (format === "xero") {
+    // the invoice list: each invoice, what is still due on it and the day it was paid in full
+    rec = [["InvoiceNumber", "ContactName", "InvoiceDate", "DueDate", "Total", "AmountDue", "FullyPaidOnDate"]];
+    for (const v of own) { const paid = v.paidDay <= until; rec.push([`INV-${v.no}`, whoOn(v), mdy(v.day), mdy(v.due), usd(v.cents), usd(paid ? 0 : v.cents), paid ? mdy(v.paidDay) : ""]); }
+  }
+  const receivables = rec ? rec.map((r) => r.map(cell).join(",")).join("\n") + "\n" : null;
+  return { invoices, bills: brows.map((r) => r.map(cell).join(",")).join("\n") + "\n", receivables, truth, canon };
 }

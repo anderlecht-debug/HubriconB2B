@@ -25,6 +25,7 @@ import { COMPANIES } from "./companies.mjs";
 import { GAPS, MONTHS, MONTH_DAYS, EVERY, TRUTHS } from "./gaps.mjs";
 import { importInvoices } from "../../lib/importer.js";
 import { importBills } from "../../lib/bill_import.js";
+import { applyReceivables, importReceivables } from "../../lib/receivables_import.js";
 import { regularItems } from "../../lib/own_propose.js";
 import { nameSaid } from "../../lib/notes.js";
 import { fold, ontologyOf } from "../../lib/ontology.js";
@@ -134,7 +135,8 @@ export function runBench({ company, seed = 101, months = MONTHS, mess = null, re
     world.advanceTo(d - 1);
     // mess: the files as real systems write them (scripts/trial/mess.mjs); resolve: what the pipeline makes of their names
     const m = mess ? messyFiles(world, d, mess) : null, f = m ?? world.files(d, "full");
-    const rows = importInvoices(f.invoices).rows, bills = importBills(f.bills).rows;
+    // the receivables export beside a sales report that has no due or paid dates (QuickBooks, Xero)
+    const sold = importInvoices(f.invoices).rows, rows = m?.receivables ? applyReceivables(sold, importReceivables(m.receivables).rows).rows : sold, bills = importBills(f.bills).rows;
     const canonOf = (kind, name) => (m && name != null ? m.canon[kind].get(fold(name)) ?? name : name);
     const asOf = rows.reduce((m, r) => (r.when > m ? r.when : m), "");
     const setup = { entered: { agreed_price: agreedPrices(world, d - 1), material: materials(world) }, edits: kinds(world, d - 1) };
