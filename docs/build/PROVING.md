@@ -147,6 +147,49 @@ What it says:
   and 3 of 30 where nothing did [measured] [count]. Those 3 may be chance in 36 trials or a flaw this round did not find;
   it is not settled.
 
+## What the product does in a month, counted, 2026-12-19
+
+Hagen, 2026-12-19: "A big issue I see when you'r saying nothing was proven was when use just building value and
+shipping features for their businesses is used in the valuations. That way we pay every single month" (Hagen, in the
+project thread, 2026). Read as: what Hubris builds and does for a business should count toward its month, beside the
+sales and savings its moves prove. How that work is given a dollar is his to choose, and no term changes until he
+does. This section counts the work first (`node scripts/trial/work.mjs`): the product as it is, the owner sending
+the notes, two companies, three seeds, six months each [measured: on the invented companies] [count].
+
+| In a month, on average | Ashgrove | Corvale | Basis |
+|---|---|---|---|
+| Files read | 13 | 13 | [measured] [count] |
+| Invoice lines read | 952 | 278 | [measured] [count] |
+| Accounts that ordered, each one watched every week | 86 | 50 | [measured] [count] |
+| Supplier bill lines checked against the last price | 121 | 61 | [measured] [count] |
+| Bank statement lines read | 223 | 93 | [measured] [count] |
+| Things found and worked out that are not a note (a price left behind, a supplier's rise, a slow payer) | 7 | 4 | [measured] [count] |
+| Notes written to buyers | 47 | 23 | [measured] [count] |
+| Accounts held back as the comparison | 10 | 7 | [measured] [count] |
+
+One worked example of that work as hours, at minutes that are assumed and would be the owner's own to confirm
+(`work.mjs` BY_HAND): half a minute a week to look at one account, twenty seconds a bill line, ten minutes for a
+thing found, five minutes a note, and ten minutes a week for each of the three lists.
+
+| | Ashgrove | Corvale | Basis |
+|---|---|---|---|
+| Hours a month the work stands in for | 11.0 hours | 6.9 hours | [inference: assumed minutes] |
+| Its lowest and highest month | 9.1 to 14.3 hours | 5.1 to 8.6 hours | [inference: assumed minutes] |
+| At $35 an hour | $385 | $242 | [inference: assumed minutes and wage] |
+
+A month's $1,000 is 20 hours at $50 an hour, about 29 hours at $35 and 40 hours at $25 [inference: arithmetic].
+
+What it says:
+
+- **Counted as time saved, today's work is about a quarter to two fifths of a month's $1,000** on companies this [inference]
+  size, at $35 an hour. It adds to what the moves prove; it does not carry every month by itself [inference].
+- **Most of today's work is reading and writing notes, which nobody did by hand before.** Hours come from taking
+  over a task someone in the office does every week: entering orders, matching payments, building the reorder,
+  chasing invoices. Those are the parts to build next if the work is to carry a month [inference].
+- **A price we set for each thing shipped would charge nearly every month.** It is not a figure on the customer's
+  own numbers, so the promise would no longer be the term as written: "After that, you only pay in a month we've
+  brought you $1,000 in sales or savings." (the offer, 2026) [sourced: docs/foundation/OFFER.md]
+
 ## The offer, promise by promise
 
 | The promise | Today, on the test companies | Basis |
@@ -175,9 +218,11 @@ In the order they block the offer:
    owner sending it from their phone needs no setup and the feed must stop saying "Sent". One of them has to exist.
 2. **How a come-back note is graded.** This is a term of the offer and a model change (`CLAUDE.md`, the bench), so it
    is not changed here. Seven rules are scored above; none both pays and stays clean.
-3. **Whether Hubris proposes cancelling the tools an owner lists.** The direction says no.
-4. **Whether a lost account is called again every month.**
-5. **Setup fields for supplier tiers and buyer addresses**, or the read-only accounting connection that brings them.
+3. **How the work Hubris builds counts toward a month** (his words of 2026-12-19, above): the hours it saves on the
+   owner's own minutes and hourly cost, a price we set, or not at all. Until he picks, the terms stand.
+4. **Whether Hubris proposes cancelling the tools an owner lists.** The direction says no.
+5. **Whether a lost account is called again every month.**
+6. **Setup fields for supplier tiers and buyer addresses**, or the read-only accounting connection that brings them.
 
 ## Next action
 
