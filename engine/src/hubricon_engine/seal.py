@@ -30,7 +30,7 @@ float nor a clock format ever reaches a hash. The leaves are chained twice:
     head_n = sha256(head_{n-1} || leaf_n)     raw 32-byte digests; head_0 = 64 zeros
 
 once per client (their own Record) and once across every client, whose head is
-public (`public_record_seal()`), because a hash reveals nothing.
+public (`public_proof_seal()`), because a hash reveals nothing.
 
 Two witnesses make a rewrite evident rather than merely inconvenient. The
 pre-move email prints each promise's short seal — the first twelve hex of its
@@ -65,7 +65,7 @@ from . import grades
 from .replay import _promise_band
 
 TABLE = "record_seals"
-RPC = "public_record_seal"
+RPC = "public_proof_seal"
 MIGRATION = "20260925000002_record_seal.sql"
 VERSION = 1
 FORMAT = "hubricon-record-seal/1"

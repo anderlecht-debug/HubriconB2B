@@ -23,7 +23,7 @@ test("nothing of the reader's leaves the browser: one request, for the public he
   assert.doesNotMatch(js, /XMLHttpRequest|sendBeacon|new WebSocket|navigator\.share|FormData/);
   const fetches = [...js.matchAll(/fetch\(([^,)]*)/g)].map(([, a]) => a.trim());
   assert.deepEqual(fetches, ["RPC_URL"], "the only request is the published head");
-  assert.match(js, /const RPC_URL = "https:\/\/cgqvdnhgbfxikzdqqaws\.supabase\.co\/rest\/v1\/rpc\/public_record_seal";/);
+  assert.match(js, /const RPC_URL = "https:\/\/cgqvdnhgbfxikzdqqaws\.supabase\.co\/rest\/v1\/rpc\/public_proof_seal";/);
   assert.match(js, /fetch\(RPC_URL, \{\s*method: "POST", body: "\{\}",/, "and it carries an empty body");
   assert.match(text(html), /Read in this browser\. Nothing is uploaded\./);
   assert.match(html, /<script type="module" src="\/assets\/verify\.js"><\/script>/);

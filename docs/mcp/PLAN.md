@@ -268,10 +268,10 @@ seal works and how to check it without Hubricon, and the rules behind the readin
         |  maths tools run here, on lib/bank.js and lib/start.js; nothing is stored
         |  Record tools call two database functions with the key's hash, never a client id
         v
- Supabase: mcp_auth, mcp_record, mcp_global (migration 20261130000001_mcp_connector.sql)
+ Supabase: mcp_auth, mcp_proof, mcp_global (migrations 20261130000001_mcp_connector.sql, 20261219000001_proof_functions.sql)
         |  key hash -> one client -> only that client's rows
         v
- directives, record_seals, public_record_seal()
+ directives, record_seals, public_proof_seal()
 ```
 
 | File | What it holds |
@@ -320,7 +320,7 @@ pasted.
   works; dollars compare the way the engine's `money()` rounds; `mcp_log`'s grants are
   revoked from anon and signed-in users.
 - Against a real Postgres (PGlite), once, 2026-11-30: all 63 migrations load; the golden
-  Record put in through SQL comes out of `mcp_record` and `mcp_global` and the seal check
+  Record put in through SQL comes out of `mcp_proof` and `mcp_global` and the seal check
   says it holds; drafts and the other client's rows never come out; a replaced, revoked or
   expired key opens nothing; an MCP key is not an upload or consent link; anon and signed-in
   roles are refused every function and the log. Not in `npm test`: it needs a dependency

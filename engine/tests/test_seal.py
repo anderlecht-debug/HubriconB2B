@@ -663,7 +663,7 @@ def test_the_command_verifies_reports_and_exits_by_the_result():
     out.clear()
     assert seal.run_cli(db, SimpleNamespace(action="status"), resolve, out.append) == 0
     assert "2 entries on the global chain" in out[0] and any("Acme" in line and "2 called" in line for line in out)
-    assert any("not callable" in line for line in out)       # the fake has no public_record_seal()
+    assert any("not callable" in line for line in out)       # the fake has no public_proof_seal()
 
     out.clear()
     assert seal.run_cli(NoTable(), SimpleNamespace(action="status"), resolve, out.append) == 2

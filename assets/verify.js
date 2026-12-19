@@ -6,7 +6,7 @@
 // with the browser's own Web Crypto as a second opinion, and draws the answer.
 //
 // Nothing leaves the page: the file is read where it was dropped, and the one request
-// is for Hubricon's published head (public_record_seal(), body "{}"), which carries
+// is for Hubricon's published head (public_proof_seal(), body "{}"), which carries
 // nothing of the reader's. There is no analytics script on /verify.
 
 // ---- core: begin (assets/verify.js carries these lines byte for byte) ----
@@ -459,7 +459,7 @@ export function describePublished(pub, state) {
 }
 
 const PUBLISHABLE = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
-const RPC_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co/rest/v1/rpc/public_record_seal";
+const RPC_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co/rest/v1/rpc/public_proof_seal";
 
 function boot() {
   const $ = (id) => document.getElementById(id);
