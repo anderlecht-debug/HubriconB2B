@@ -237,8 +237,22 @@ Palantir's"; BRAND.md v9): the bar is dark slate with the tabs in it, the ground
 a hairline, and Today's customers a table (`lib/owner_page.js` customersTable) in place of the drawn tree, which stays
 on a customer's own page. The same three tabs, the same parts, the same words.
 
-Next on this screen: the chosen move's evidence opened beside the list on a wide screen (the rule that fired, the note,
-who can say yes, the invoice lines it rests on), then the site's product screen redrawn from it.
+Since Hagen's card of 2026-12-19 ("Only what owners name or keep") Hubris makes no move of its own: no win-back note,
+reorder reminder or price change is sealed, queued or sent (`lib/agent.js` `OWN_MOVES`). What it finds in the files is
+offered in Yours as a list to keep (`lib/own_propose.js` `FOUND`: prices behind cost, suppliers that went up, slow
+payers, accounts gone quiet), after what the owner said and before their own items. So the screen changed with it:
+
+| Piece | Now |
+|---|---|
+| Today's sentence | A list the owner keeps with names on it today, else a list built from what they said, else the lists ready from their invoices, else "Nothing needs you right now." (`lib/owner.js` `todayLine`). No account is named late on its own, and no month line is counted from moves until the count from built work lands (`docs/build/PROVING.md`); nothing past the first payment is charged before then. |
+| Hubris's state | The same, said short: "2 of your lists have names today.", "Lists are ready in Yours." |
+| The Record | What was built for the owner: each kept list, the day it was kept, and whose words it came from (the call, a day in the app, or found in their files and kept). Calls made before the change keep their sealed Record beneath it. |
+| The first morning | Names the lists ready in Yours. |
+| Customers | "Came back" for an account that stopped and came back; the Calls column only where a call was made. |
+
+The old moves' code stays until it is taken out with the ordering page and the store code (Hagen: "After 275 and 276
+merge"). `setup.own_moves: true`, which no screen sets, runs it for the tests of that machinery and for the Meet demo's
+sample screens until the demo no longer reads them.
 
 ## Your gaps: the owner says one any day (2026-12-19)
 

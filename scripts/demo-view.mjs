@@ -85,7 +85,10 @@ export function ownAsks(inputs) {
 // replace the right ones (lib/meet.js personalise), and what it is, so the presenter says "an invented distributor"
 // or what a maker's sample is (the profile's `is`; a distributor unless it says).
 export async function demoView(P = FOOD) {
-  const { files, live, setupStart, store } = await sampleOf(P);
+  // The Meet's demo still walks through the old moves (a note to the account slipping, prices brought up to date, the
+  // Record of what each earned), so its screens are made on the old machinery (lib/agent.js OWN_MOVES) until its beats
+  // are rewritten for "Only what owners name or keep" (Hagen, 2026-12-19). The signed-in app no longer makes those moves
+  const { files, live, setupStart, store } = await sampleOf(P, { ownMoves: true });
   const inputs = await store.inputs("h");
   const own = ownAsks(inputs);
   // the hindsight screen (lib/demo_page.js hindsightStage): the sample's file cut back 90 days, the rules then, what came after
