@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { PAGES, mainWords } from "./build-pages.mjs";
-import { ALONGSIDE, ASKED, FILM_NOTE, CHAPTERS, FDE, FEATURED, HERO, OFFER_STEPS, PARTS, QUESTIONS, STATEMENT } from "./pages-home.mjs";
+import { ALONGSIDE, APP_NOTE, ASKED, FILM_NOTE, CHAPTERS, FDE, FEATURED, HERO, OFFER_STEPS, PARTS, QUESTIONS, STATEMENT } from "./pages-home.mjs";
 import { COST_EXAMPLE, STACK, costOf, promise } from "./pages-v2.mjs";
 import { MEASURE_AFTER_DAYS } from "../lib/agent.js";
 
@@ -116,9 +116,9 @@ test("the slideshow under the hero: each step of the value it builds, a tab each
     if (x.reel) assert.ok(exists(`assets/broll/${x.reel}.mp4`), `${x.reel} footage exists`);
     else assert.ok(x.mark && t.includes(x.mark.lead) && t.includes(x.mark.end), `${x.tab}: a drawn slide says its columns`);
   }
-  // the footage reels that still show the earlier offer's screens are not used here
-  for (const x of FEATURED) assert.doesNotMatch(String(x.reel), /^(screen|margin|stock|record|build)$/, x.tab);
-  assert.ok(t.includes(FILM_NOTE), "the footage says what it is");
+  // each footage slide is a film of the signed-in product itself, and says so
+  for (const x of FEATURED.filter((f) => f.reel)) assert.match(x.reel, /^app-/, x.tab);
+  assert.ok(t.includes(APP_NOTE), "the films say what they are");
   assert.doesNotMatch(f, /class="btn/, "no second button style");
 });
 
@@ -178,7 +178,7 @@ test("the home page says what it needs to and no more", () => {
 });
 
 test("the footage is ours, small, and labelled; it plays only on screen and never against a request for less motion", () => {
-  const used = new Set([...PAGES.map((p) => read(p.file)).join(" ").matchAll(/\/assets\/broll\/([a-z]+)\.mp4/g)].map(([, n]) => n));
+  const used = new Set([...PAGES.map((p) => read(p.file)).join(" ").matchAll(/\/assets\/broll\/([a-z-]+)\.mp4/g)].map(([, n]) => n));
   assert.ok(used.size >= 6);
   for (const n of used) {
     assert.ok(exists(`assets/broll/${n}.jpg`), `${n} has a poster`);
@@ -188,8 +188,9 @@ test("the footage is ours, small, and labelled; it plays only on screen and neve
   assert.match(js, /prefers-reduced-motion: reduce/);
   assert.match(js, /let paused = calm;/);
   assert.match(js, /IntersectionObserver/);
-  // the reels are drawn by code on invented records (scripts/broll/reels.html) and say so in their corners
-  const reels = read("scripts/broll/reels.html");
-  assert.match(reels, /"ILLUSTRATION"/);
-  assert.doesNotMatch(reels, /Supply\b|Foods\b|\bInc\b|\bLLC\b/);
+  // every film of the product is filmed from the signed-in app itself (scripts/broll/film-app.cjs), and the product is
+  // the only screen the site shows: no drawn stand-in for it is left
+  for (const n of used) if (!["aisle", "machining"].includes(n)) assert.match(n, /^app-/, `${n}: a film of the product, not a drawing of it`);
+  assert.match(read("scripts/broll/film-app.cjs"), /scripts\/trial\/serve\.mjs/);
+  assert.ok(!exists("scripts/broll/reels.html"), "the drawn reels are gone");
 });

@@ -112,8 +112,8 @@ test("every proof screen names its source, and says nothing else", () => {
     // a figure shown as an exhibit always wears its label
     for (const [fig] of s.matchAll(/<figure class="exhibit"[\s\S]*?<\/figure>/g)) assert.match(fig, /label-box/, `${f}: an exhibit without its label`);
   }
-  // the site's footage is either drawn by code on invented records or generated (BRAND.md v8), never captured at a
-  // customer, and every page that plays it says which
-  for (const f of PAGES.filter((f) => /data-reel/.test(read(f)))) assert.match(words(read(f)), /illustration|generated for this site/i, `${f}: footage without its label`);
+  // the site's footage is either generated (BRAND.md v8) or the signed-in product filmed on an invented company, never
+  // captured at a customer, and every page that plays it says which
+  for (const f of PAGES.filter((f) => /data-reel/.test(read(f)))) assert.match(words(read(f)), /filmed on an invented company|generated for this site/i, `${f}: footage without its label`);
   assert.match(read("index.html"), /Footage generated for this site\. Not a customer of ours\./);
 });

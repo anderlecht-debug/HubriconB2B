@@ -346,6 +346,7 @@
 /* the annotated screen: lettered beacons on the footage, the same letters in the list beside it */
 .x-anno { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(var(--s-6), 4vw, 72px); margin-top: var(--s-8); align-items: start; }
 .x-anno-fig { position: relative; }
+.x-anno-fig img.x-reel { height: auto; }
 .x-beacon { position: absolute; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--x-blue); background: var(--x-ground);
   font: 500 var(--t-12) / 1 var(--font-mono); color: var(--x-ink); cursor: pointer; }
 .x-beacon.is-on { background: var(--btn); border-color: var(--btn); color: #fff; }

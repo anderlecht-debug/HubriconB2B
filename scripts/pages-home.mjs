@@ -34,6 +34,9 @@ export const reel = (name, alt, cls = "") =>
 /** What every piece of real-world footage says under it: it was generated for the site, and shows no customer
  *  (RULES.md: nothing untrue on a customer surface). */
 export const FILM_NOTE = "Footage generated for this site. Not a customer of ours.";
+/** What every film of the product says under it: it is the signed-in product itself, filmed on a company we invented
+ *  (scripts/broll/film-app.cjs, on the proving ground's test company), never a customer's screen. */
+export const APP_NOTE = "The signed-in product, filmed on an invented company. Not a customer of ours.";
 
 /* ------------------------------------------------------------------------------------------------------- home ---- */
 export const HERO = {
@@ -51,16 +54,16 @@ export const STATEMENT = [
 ];
 /** The offer in three steps, in the order the engineer works. */
 export const OFFER_STEPS = [
-  { n: "01", name: "You name the gaps", line: "What your business is missing, in your own words. That list is where it starts.", reel: "intake", film: "owner" },
-  { n: "02", name: "It ties in", line: "It connects to what you already run on, models the business, and finds the gaps you didn't name.", reel: "model", film: "dock" },
-  { n: "03", name: "It builds", line: "What your business needs, built into it, on your own data. You keep what works.", reel: "build", film: "receiving" },
+  { n: "01", name: "You name the gaps", line: "What your business is missing, in your own words. That list is where it starts.", reel: "app-gaps", film: "app-gaps" },
+  { n: "02", name: "It ties in", line: "It connects to what you already run on, models the business, and finds the gaps you didn't name.", reel: "app-tiein", film: "app-tiein" },
+  { n: "03", name: "It builds", line: "What your business needs, built into it, on your own data. You keep what works.", reel: "app-build", film: "app-build" },
 ];
 /** How it works, as chapters, each beside its footage. */
 export const CHAPTERS = () => [
-  ["intake", "Listen.", "You tell us what your business is missing, in your own words. The demo with our team starts that list, and you add to it any time."],
-  ["model", "Tie in.", "It connects to what you already run on: exports, spreadsheets, the records you keep. It models the business as one connected picture and finds the gaps you didn't name."],
-  ["build", "Build.", `It builds what your business needs, on your own data, and becomes the foundation under how you run. Anything in your name appears on your screen first, with ${stopWindow()} to stop it.`],
-  ["record", "Measure.", `Every action is logged before it goes out, then measured on your own numbers over the ${MEASURE_AFTER_DAYS} days after. A held-back control means only real gains count.`],
+  ["app-gaps", "Listen.", "You tell us what your business is missing, in your own words. The demo with our team starts that list, and you add to it any time."],
+  ["app-tiein", "Tie in.", "It connects to what you already run on: exports, spreadsheets, the records you keep. It models the business as one connected picture and finds the gaps you didn't name."],
+  ["app-build", "Build.", `It builds what your business needs, on your own data, and becomes the foundation under how you run. Anything in your name appears on your screen first, with ${stopWindow()} to stop it.`],
+  ["app-record", "Measure.", `Every action is logged before it goes out, then measured on your own numbers over the ${MEASURE_AFTER_DAYS} days after. A held-back control means only real gains count.`],
 ];
 export const FDE = "A forward-deployed engineer (FDE) works inside one customer's operation and builds around it. Ours is AI, so every business can have one. Hubris is the engine it runs on.";
 /** What it sits beside. Kinds of system, never a company's name. */
@@ -113,13 +116,13 @@ function hero(offer) {
  *  either runs its footage (generated, never a customer's) under its words, or is drawn: its words, three short
  *  columns and its name set very large. The reference sets its own slideshow in the same place, under its hero. */
 export const FEATURED = [
-  { tab: "You name it", k: "Your words", title: "It starts with what you say is missing.", href: "/how-it-works", reel: "owner" },
-  { tab: "It ties in", k: "What you run on", title: "It ties into the records you already keep.", href: "/how-it-works", reel: "receiving" },
+  { tab: "You name it", k: "Your words", title: "It starts with what you say is missing.", href: "/how-it-works", reel: "app-gaps" },
+  { tab: "It ties in", k: "What you run on", title: "It ties into the records you already keep.", href: "/how-it-works", reel: "app-tiein" },
   { tab: "Hubris", k: "Hubris", title: "One model of your whole business.", href: "/hubris",
     mark: { word: "Hubris", list: ["Accounts", "Orders", "Suppliers"], lead: "The engine under every deployment.",
       onK: "Built on:", on: ["Your own records", "One model", "A log of every action"], endK: "Hubris", end: "Finds the gaps you didn't name." } },
-  { tab: "It finds more", k: "What you didn't name", title: "Then it finds the gaps you didn't name.", href: "/how-it-works", reel: "scan" },
-  { tab: "It builds", k: "Built for you", title: "It builds what your business is missing.", href: "/how-it-works", reel: "machining" },
+  { tab: "It finds more", k: "What you didn't name", title: "Then it finds the gaps you didn't name.", href: "/how-it-works", reel: "app-finds" },
+  { tab: "It builds", k: "Built for you", title: "It builds what your business is missing.", href: "/how-it-works", reel: "app-build" },
   { tab: "On results", k: "The offer", title: "After it starts, you pay only for months that show results.", href: "/offer",
     mark: { word: "Results", list: ["Sales", "Savings", "Cash sooner"], lead: "Your first payment starts it.",
       onK: "Counted:", on: ["A sale it brought in", "A cost it cut", "Cash paid to you sooner"], endK: "A short month", end: "Is never charged." } },
@@ -142,7 +145,7 @@ function slide(f, i) {
           <p><span>${esc(f.mark.endK)} →</span><span>${esc(f.mark.end)}</span></p>
         </div>
         <p class="x-slide-word" aria-hidden="true">${esc(f.mark.word)}${STAR}</p>` : `
-        ${reel(f.reel, `An illustration: ${f.tab.toLowerCase()}`)}
+        ${reel(f.reel, `The signed-in product: ${f.tab.toLowerCase()}`)}
         <div class="x-slide-box">${head}</div>`;
   return `
     <div class="x-slide${f.mark ? " x-slide-mark" : ""}${i ? "" : " is-on"}" role="tabpanel" id="fp-${i}" aria-labelledby="ft-${i}">
@@ -165,7 +168,7 @@ function featured() {
     <button class="x-slide-go x-slide-prev" type="button" data-go="-1" aria-label="Previous slide">←</button>
     <button class="x-slide-go x-slide-next" type="button" data-go="1" aria-label="Next slide">→</button>
   </div>
-  <p class="x-slides-note">${esc(FILM_NOTE)}</p>
+  <p class="x-slides-note">${esc(APP_NOTE)}</p>
 </section>`;
 }
 function imageBand() {
@@ -207,7 +210,7 @@ function steps() {
     <ol class="x-index" data-peek>${OFFER_STEPS.map((p) => `
       <li><a href="/how-it-works" data-reel-name="${p.reel}"><span class="x-index-n">/0.${Number(p.n)}</span><span class="x-index-t">${esc(p.name)}</span><span class="x-index-l">${esc(p.line)}</span><img class="x-index-img" src="/assets/broll/${p.film}.jpg" alt="" loading="lazy" width="160" height="100"><span class="x-index-a" aria-hidden="true">→</span></a></li>`).join("")}
     </ol>
-    <div class="x-peek" aria-hidden="true">${reel("build", "", "x-peek-reel")}</div>
+    <div class="x-peek" aria-hidden="true">${reel("app-build", "", "x-peek-reel")}</div>
   </div>
 </section>`;
 }
@@ -222,7 +225,7 @@ function chapters() {
     </div>
     <div class="x-ch">
       <ol class="x-ch-list">${CHAPTERS().map(([r, t, w], i) => `
-        <li class="x-ch-item" data-chapter="${r}"><span class="x-ch-n">[0.${i + 1}]</span><h3>${esc(t)}</h3><p>${esc(w)}</p>${reel(r, `An illustration: ${t.replace(/\.$/, "").toLowerCase()}`, "x-ch-inline")}</li>`).join("")}
+        <li class="x-ch-item" data-chapter="${r}"><span class="x-ch-n">[0.${i + 1}]</span><h3>${esc(t)}</h3><p>${esc(w)}</p>${reel(r, `The signed-in product: ${t.replace(/\.$/, "").toLowerCase()}`, "x-ch-inline")}</li>`).join("")}
       </ol>
       <div class="x-ch-stage" aria-hidden="true">${CHAPTERS().map(([r], i) => reel(r, "", `x-ch-reel${i === 0 ? " is-on" : ""}" data-stage="${r}`)).join("")}</div>
     </div>
@@ -327,15 +330,15 @@ export function homeBlocks7() {
  *  screen with its parts marked, the engine in chapters with the footage or the details, and the one model every
  *  business shares underneath. */
 export const SCREEN_PARTS = [
-  ["A", "What needs you", "Everything it built or found that needs a decision, in one column. Nothing in your name goes out without appearing here first.", 18, 30],
-  ["B", "The evidence", "Open any item to see the reasoning, the records behind it, and the draft itself.", 54, 22],
-  ["C", "Results", "Every action logged before it goes out, then measured on your own numbers.", 86, 30],
+  ["A", "What needs you", "The top of Today says what needs you, if anything. Nothing in your name goes out without appearing here first.", 4, 9],
+  ["B", "Results", "What this month has proven so far, on your own numbers, against what a month must reach before it is charged.", 4, 29],
+  ["C", "What you asked for", "Every list you kept, worked out fresh on your own files, on the days you set.", 4, 43],
 ];
 export const ENGINE = () => [
-  ["intake", "Ties in", "It ties into what your business already runs on.", ["Exports and spreadsheets, in the columns you have", "Whatever records a gap needs, asked for by name", "A statement copied from a photo", "Checked again on every file you send"]],
-  ["model", "Models", "It builds one model of your business from them.", ["Account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, action", "How the business actually runs: who buys what, from whom, at what price, and when", "Where the work is still done by hand"]],
-  ["build", "Builds", "It builds what your business is missing.", ["What you said was missing, built on your own data", "What it found that you didn't name, shown to you first", "Answers that trace back to the records they came from", `Drafts in your name that appear first, with ${stopWindow()} to stop it`]],
-  ["record", "Measures", "It measures every action on your own numbers.", ["Logged before it goes out.", `Measured on your invoices over the ${MEASURE_AFTER_DAYS} days after.`, "Set against a held-back control, so only the difference counts.", "Every entry verifiable by anyone, without us."]],
+  ["app-tiein", "Ties in", "It ties into what your business already runs on.", ["Exports and spreadsheets, in the columns you have", "Whatever records a gap needs, asked for by name", "A statement copied from a photo", "Checked again on every file you send"]],
+  ["app-finds", "Models", "It builds one model of your business from them.", ["Account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, action", "How the business actually runs: who buys what, from whom, at what price, and when", "Where the work is still done by hand"]],
+  ["app-build", "Builds", "It builds what your business is missing.", ["What you said was missing, built on your own data", "What it found that you didn't name, shown to you first", "Answers that trace back to the records they came from", `Drafts in your name that appear first, with ${stopWindow()} to stop it`]],
+  ["app-record", "Measures", "It measures every action on your own numbers.", ["Logged before it goes out.", `Measured on your invoices over the ${MEASURE_AFTER_DAYS} days after.`, "Set against a held-back control, so only the difference counts.", "Every entry verifiable by anyone, without us."]],
 ];
 export const PARTS = ["Account", "Buyer", "Item", "Dated price", "Order", "Invoice", "Payment", "Delivery", "Supplier bill", "Action"];
 function hubrisMain(offer) {
@@ -345,7 +348,7 @@ function hubrisMain(offer) {
     <div class="x-word-meta"><p class="x-mono">The engine</p><p class="x-mono">Read time 3 min</p><p class="x-mono">Scroll to explore</p></div>
     <h1 id="headline" class="x-word-h" data-stagger>Hubris</h1>
   </div>
-  <div class="wrap x-word-screen">${reel("screen", "An illustration: the owner's screen in Hubris", "x-word-reel")}</div>
+  <div class="wrap x-word-screen">${reel("app-today", "The signed-in product: the owner's Today in Hubris", "x-word-reel")}</div>
 </section>
 <section class="x-band" id="about" aria-labelledby="about-h">
   <div class="wrap x-two x-two-top">
@@ -358,12 +361,12 @@ function hubrisMain(offer) {
     ${label("02", "The screen")}
     <h2 id="screen-h" class="x-h2">One screen. Everything it found, and why.</h2>
     <div class="x-anno" data-anno>
-      <div class="x-anno-fig">${reel("screen", "An illustration: the owner's screen, with three parts marked")}${SCREEN_PARTS.map(([k, , , x, y], i) => `<button class="x-beacon${i ? "" : " is-on"}" type="button" style="left:${x}%;top:${y}%" data-beacon="${k}" aria-label="Part ${k}">${k}</button>`).join("")}</div>
+      <div class="x-anno-fig"><img class="x-reel" src="/assets/broll/app-today-still.jpg" alt="The signed-in product: the owner's Today, with three parts marked" width="1600" height="1000" loading="lazy">${SCREEN_PARTS.map(([k, , , x, y], i) => `<button class="x-beacon${i ? "" : " is-on"}" type="button" style="left:${x}%;top:${y}%" data-beacon="${k}" aria-label="Part ${k}">${k}</button>`).join("")}</div>
       <ol class="x-anno-list">${SCREEN_PARTS.map(([k, t, w], i) => `
         <li class="${i ? "" : "is-on"}" data-part="${k}"><button type="button" data-beacon="${k}"><span class="x-anno-k">${k}</span><b>${esc(t)}</b></button><p>${esc(w)}</p></li>`).join("")}
       </ol>
     </div>
-    <p class="x-small">An illustration on invented records.</p>
+    <p class="x-small">${esc(APP_NOTE)}</p>
   </div>
 </section>
 <section class="x-band" id="engine" aria-labelledby="engine-h">
@@ -374,7 +377,7 @@ function hubrisMain(offer) {
       <li class="x-chap-i" data-vd>
         <div class="x-chap-head"><span class="x-ch-n">[0.${i + 1}]</span><h3>${esc(k)}</h3><p>${esc(t)}</p>
           <div class="x-vd" role="group" aria-label="Show"><button type="button" class="is-on" data-show="video" aria-pressed="true">Video</button><button type="button" data-show="details" aria-pressed="false">Details</button></div></div>
-        <div class="x-chap-body"><div data-pane="video">${reel(r, `An illustration: Hubris ${k.toLowerCase()}`)}</div><ul class="x-arrows" data-pane="details" hidden>${d.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="x-chap-body"><div data-pane="video">${reel(r, `The signed-in product: Hubris ${k.toLowerCase()}`)}</div><ul class="x-arrows" data-pane="details" hidden>${d.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
       </li>`).join("")}
     </ol>
   </div>
