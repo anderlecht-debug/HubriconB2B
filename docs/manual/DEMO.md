@@ -254,12 +254,13 @@ name a competitor's product, you may say its name back; never name one first.
 Nothing on the demo is about one state: the team sells nationwide (Hagen, 2026-12-18).
 
 - **4. Checks.** "Where money slips, and what Hubris checks for." The three problems research ranks first, each a row:
-  what it reads, what it catches, and what Hubris does about it (prices behind your costs; customers going quiet; late
-  invoices). Under each name, what they said about it in discovery ("You said: ..."). Each is tagged "Runs on your
-  file". Under the table, what happens when a check catches one: Hubris writes the note, it shows on their screen
-  first, and they make the rules. **What it finds** is empty without their file ("Nothing to show yet. This fills from
+  what it reads, what it catches, and what they get: each one on a list (prices behind your costs; customers going
+  quiet; late invoices). Under each name, what they said about it in discovery ("You said: ..."). Each is tagged "Runs on your
+  file". Under the table, what happens when a check catches one: it goes on a list with what Hubris saw, they
+  keep the list with a tap, and they decide what to do. Hubris makes no move of its own (Hagen, 2026-12-19: "Only what
+  owners name or keep"): it writes no note, chases no invoice and changes no price. **What it finds** is empty without their file ("Nothing to show yet. This fills from
   your own invoices, never from a sample."). When they sent a file before the call, it shows what Hubris found in it,
-  and the note it wrote to their own account, as the email that account will open, waiting for their yes.
+  as a list with **Keep this list** and **Take it out** drawn under it: "Keeping it sends nothing."
 - **5. Built your way.** A tab opens, named for their list. Down the left, the three things they said (what they do by
   hand, where their system makes them work its way, what they'd have built), each with the list it becomes. On the
   page, the first of those lists: what they said, what it becomes, what it reads, when it shows, and "It sends:
@@ -277,7 +278,7 @@ The last tab opens, **How it works**, and stays to the end: a page list down the
 your rules, The price, When you pay, Getting started) with the page beside it. "How a forward-deployed engineer
 works": the biggest companies get an engineer sent in, and now they can have one. A software company, one program for
 thousands of customers, against their engineer: one customer, them. Three steps: reads your invoices; finds what's
-slipping; does something about it, and shows it to you first. "Ours is AI, so a business your size can have one. It's
+slipping; puts it on a list for you to keep, and what to do about it is their call. "Ours is AI, so a business your size can have one. It's
 called Hubris." Say: *"So who does all that? The biggest companies get an engineer sent in to work inside the business
 and build what it needs. That's called a forward-deployed engineer, an FDE. ..."*
 
@@ -287,11 +288,10 @@ and build what it needs. That's called a forward-deployed engineer, an FDE. ..."
 
 "How Hubris works inside your rules": "78% of owners don't trust AI to work on its own. Neither do we." (Bluevine
 small business survey, April 2026). Their own worry from discovery, quoted. Then four rules it never breaks, each true
-today: they make the rules (every note shows on their screen first; outside their rules it waits for their yes, inside
-them it waits a day so they can stop it); it shows its work; their information stays theirs (never sold, never used to
+today: they decide (what it finds comes to them as a list to keep or take out; it doesn't write to their customers on
+its own); it shows its work (every row says what it saw in their invoices); their information stays theirs (never sold, never used to
 train AI, never used to help anybody else, taken with them or deleted any day, as `your-data.html` says); they always
-have a person. Never say that nothing goes out without their yes: a note inside their rules goes out after the day's
-wait (`lib/agent.js` STOP_WINDOW_HOURS).
+have a person.
 
 ### 8. The price
 
@@ -302,8 +302,8 @@ own figure set against it when they gave one. Say: *"All of it is $1,000 a month
 ### 9. When you pay
 
 The terms are the incentive (Hagen, 2026-12-18), and nothing else is promised. "The terms are why it's an easy yes":
-the promise, then a table of four rows: today's $1,000; every month after, we keep working no matter what, each note
-counted on their own invoices 30 days after it goes out; a month that brought them $1,000, paid; a month that didn't,
+the promise, then a table of four rows: today's $1,000; every month after, we keep working no matter what, on their
+lists and whatever they ask for, counted on their own invoices, bills and bank statement; a month that brought them $1,000, paid; a month that didn't,
 never paid for. Under it: "No contract: cancel online any time, and take everything with you." Say: *"And here's why
 this is an easy yes. Your first $1,000 starts it. ..."* The line also says how a month is counted, for the owner
 burned by software before.
@@ -313,7 +313,7 @@ burned by software before.
 "Welcome, Trinity Produce Co." and "You keep everything you run on today. Nothing to switch off.", what they said a
 good account is worth, the button on the link you sent, and the terms in three lines. Beside it, what happens after
 they press: their invoices, on this call; their first morning, with the quiet customers, the prices behind their costs
-and the late invoices, each note written and waiting. Say: *"Let's set it up now, on this call. ..."* Then press
+and the late invoices, each on a list, ready to keep. Say: *"Let's set it up now, on this call. ..."* Then press
 **Copy the pay link** in your presenter, paste it in the Meet chat, and walk them through section 5.
 
 **The pay link.** Your presenter keeps a box, "PAY LINK · FOR THE MEET CHAT", on every screen, set off with a blue rule
