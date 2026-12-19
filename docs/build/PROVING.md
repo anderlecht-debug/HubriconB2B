@@ -117,6 +117,36 @@ the move goes out, not when the owner sends the note; moving that is a change to
 [measured: on the invented companies] The false charges are gone: in the world where nothing works, no month is
 charged. The other side is now plain. Where the notes worked, the product was paid for 2 months of 30. [measured] [count]
 
+## How a come-back note could be graded, 2026-12-19
+
+Seven rules, scored without changing the product (`node scripts/trial/grades.mjs`): each trial is graded by the
+shipped rule as it runs, and every other rule is worked out afterwards from what each measured call kept. Six
+scenarios with notes delivered, two companies, three seeds: 36 six-month trials [measured: on the invented companies] [count].
+"Paid" is months charged of 30 where the notes work at the assumed rate (notes emailed, tiers in setup). "False" is [measured] [count]
+months charged of 30 in the world where nothing works. [measured] [count]
+
+| Rule | Paid, of 30 | Paid, buyers twice as responsive | False, of 30 | Basis | [measured] [count]
+|---|---|---|---|---|
+| As shipped: cautious on each call's baseline, and again on the month's total | 2 | 2 | 0 | [measured] [count] |
+| Cautious once, on the month's total | 4 | 3 | 1 | [measured] [count] |
+| Cautious once, on each call's baseline | 9 | 12 | 7 | [measured] [count] |
+| No caution: the plain average with no note | 18 | 23 | 17 | [measured] [count] |
+| Against the accounts held back, the plain difference | 22 | 25 | 17 | [measured] [count] |
+| Against the accounts held back, at the cautious end | 4 | 8 | 3 | [measured] [count] |
+| The same, as a running total over all months so far | 5 | 10 | 3 | [measured] [count] |
+
+What it says:
+
+- **Only the shipped rule charges no false month.** Every rule that pays more also charges in a world where nothing
+  the product does changes anything [measured: on the invented companies].
+- **The reason is size, not the rule.** A company of about a hundred accounts sends each kind of note to a handful
+  a month, and what one account orders in a month swings by more than a note brings. A month's notes cannot be told
+  from luck inside that month, whatever the arithmetic [inference].
+- **The held-back comparison is the honest one**, because the draw is random and it needs no guess at what would
+  have come anyway. At the cautious end, as a running total, it paid 5 to 10 months of 30 where the notes worked [measured] [count]
+  and 3 of 30 where nothing did [measured] [count]. Those 3 may be chance in 36 trials or a flaw this round did not find;
+  it is not settled.
+
 ## The offer, promise by promise
 
 | The promise | Today, on the test companies | Basis |
@@ -144,7 +174,7 @@ In the order they block the offer:
 1. **How a note reaches a buyer.** Email from the business's own address needs its sending domain (`HAGEN.md`); the
    owner sending it from their phone needs no setup and the feed must stop saying "Sent". One of them has to exist.
 2. **How a come-back note is graded.** This is a term of the offer and a model change (`CLAUDE.md`, the bench), so it
-   is not changed here. The proving ground can score any proposed rule against the truth before it ships.
+   is not changed here. Seven rules are scored above; none both pays and stays clean.
 3. **Whether Hubris proposes cancelling the tools an owner lists.** The direction says no.
 4. **Whether a lost account is called again every month.**
 5. **Setup fields for supplier tiers and buyer addresses**, or the read-only accounting connection that brings them.

@@ -30,11 +30,12 @@ export const SCENARIOS = {
 const here = fileURLToPath(import.meta.url);
 const usd = (c) => `${c < 0 ? "-" : ""}$${Math.round(Math.abs(c) / 100).toLocaleString("en-US")}`;
 
-if (process.argv[2] === "--one") {
+const main = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === here;
+if (main && process.argv[2] === "--one") {
   const o = JSON.parse(process.argv[3]);
   const r = await runTrial({ ...o, company: COMPANIES[o.company] });
   process.stdout.write(JSON.stringify({ scenario: o.scenario, ...r }));
-} else if (process.argv[1] && path.resolve(process.argv[1]) === here) {
+} else if (main) {
   const args = process.argv.slice(2), si = args.indexOf("--seeds");
   const seeds = si >= 0 ? args[si + 1].split(",").map(Number) : [1, 2, 3];
   const word = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--seeds");
