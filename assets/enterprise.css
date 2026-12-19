@@ -516,57 +516,84 @@
 .x-index-img { object-fit: cover; }
 .x-imgband-note { position: static; margin-top: var(--s-5); padding: 0; }
 
-/* ---- v9 (2026-12-19, the founder asked for the reference's look here): the offer, the two closing cards and the footer in
-   the reference's current workspace look. Full width inside a thin page margin, flat panels in light grey and in
-   near-black side by side, the headline top left and the arrow top right, small mono labels, a white footer with
-   its columns set across the page. Colours are the reference's neutrals with our one blue. ----------------------- */
-.x-home, .x-page { --p-ink: #1f2124; --p-ink2: #5f6368; --p-ink3: #80868b; --p-panel: #f2f2f2; --p-panel2: #e8e8e8; --p-dark: #1f2124;
-  --p-dark2: #2b2e32; --p-hair: #dadce0; --p-edge: clamp(16px, 1.4vw, 32px); }
+/* ---- v9 (2026-12-19, the founder asked for the reference's look here, then "fix it like they would"): the offer, the
+   two closing cards and the footer, measured against the reference's live page at 1470px wide. A white page, a light
+   grey band run edge to edge, a 30px page edge, flat panels with no borders, regular weight type set tight, small
+   uppercase labels, thin outlined buttons, hairlines between rows. Colours are the reference's neutrals with our one
+   blue. ----------------------------------------------------------------------------------------------------------- */
+.x-home, .x-page { --p-ink: #1e1f2b; --p-ink2: #666; --p-ink3: #8a8a8a; --p-band: #efefef; --p-card: #fff; --p-light: #dbdbdb;
+  --p-dark: #202426; --p-hair: #d0d0d0; --p-pill: #aaa; --p-edge: clamp(16px, 2.05vw, 30px); }
 
-/* the offer: a grey panel across the page, the stack on it, and the price on a dark panel beside it */
-.x-home .x-offer.day { --x-ground: var(--p-panel); --x-ground2: var(--p-panel2); --x-hair: var(--p-hair);
-  --x-ink: var(--p-ink); --x-ink2: var(--p-ink2); --x-ink3: var(--p-ink3); --x-ink4: #9aa0a6; --x-blue: #2c63e8;
-  --paper: var(--p-panel); --ink: var(--p-ink); --ink-2: var(--p-ink2); --ink-3: var(--p-ink3); --ink-4: #9aa0a6;
+/* the offer: the grey band, the list on it as an index (the title, what it means, its number at the right), the price
+   on a white card beside it, centred, with a thin outlined button */
+.x-home .x-offer.day { --x-ground: var(--p-band); --x-ground2: var(--p-band); --x-hair: var(--p-hair);
+  --x-ink: var(--p-ink); --x-ink2: var(--p-ink2); --x-ink3: var(--p-ink3); --x-ink4: var(--p-ink3); --x-blue: #2c63e8;
+  --paper: var(--p-band); --ink: var(--p-ink); --ink-2: var(--p-ink2); --ink-3: var(--p-ink3); --ink-4: var(--p-ink3);
   --rule: var(--p-hair); --rule-2: var(--p-hair); --blue: #2c63e8; --blue-ink: #2c63e8; --btn: var(--p-ink); --btn-hover: #000;
-  margin: 0 var(--p-edge); padding-block: clamp(48px, 6vw, 112px); background: var(--p-panel); color: var(--p-ink2); border: 0; }
-.x-home .x-offer.day .wrap { width: calc(100% - 2 * clamp(20px, 3vw, 64px)); max-width: none; }
-.x-home .x-offer .x-h2 { max-width: 18ch; font-weight: 400; font-size: clamp(2.5rem, 1.4rem + 3.4vw, 5rem); letter-spacing: -0.035em; line-height: 1; }
-.x-home .x-offer-grid { gap: var(--s-6) clamp(24px, 4vw, 80px); margin-top: clamp(40px, 5vw, 88px); }
-@media (min-width: 901px) { .x-home .x-stack li { grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.3fr); } }
-.x-home .x-stack b { font-weight: 500; }
-.x-home .x-offer-side { padding: clamp(28px, 3vw, 48px); background: var(--p-dark); color: #bdc1c6; }
-.x-home .x-offer-side .x-mono { color: #9aa0a6; }
-.x-home .x-offer-side .pledge, .x-home .x-offer-side .pledge-xl { border-left: 0; padding-left: 0; color: #f1f3f4; font-weight: 400; }
-.x-home .x-offer-side .pledge-xl b { color: #8ab4f8; font-weight: 500; }
-.x-home .x-offer.day .x-offer-side .btn { background: #fff; color: var(--p-ink); border-color: #fff; }
-.x-home .x-offer.day .x-offer-side .btn:hover { background: #e8eaed; }
-.x-home .x-offer-side .x-small, .x-home .x-offer-side .x-small a { color: #9aa0a6; }
+  margin: 0; padding: clamp(56px, 6vw, 96px) 0 clamp(30px, 3vw, 48px); background: var(--p-band); color: var(--p-ink2); border: 0; }
+.x-home .x-offer.day .wrap { width: calc(100% - 2 * var(--p-edge)); max-width: none; }
+.x-home .x-offer .x-h2 { max-width: 20ch; font-weight: 400; font-size: clamp(2.5rem, 1.6rem + 2.6vw, 4.5rem); letter-spacing: -0.03em; line-height: 1.04; color: var(--p-ink); }
+.x-home .x-offer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--p-edge); margin-top: clamp(40px, 4.5vw, 72px); align-items: stretch; }
+.x-home .x-stack { border-bottom: 1px solid var(--p-hair); }
+.x-home .x-stack li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t n" "w w"; gap: 6px var(--s-4); padding: 18px 0 20px; border-top-color: var(--p-hair); }
+.x-home .x-stack b { grid-area: t; font-weight: 400; font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; color: var(--p-ink); }
+.x-home .x-stack span:last-child { grid-area: w; grid-column: auto; max-width: 52ch; font-size: 16px; line-height: 1.45; color: var(--p-ink2); }
+.x-home .x-stack-n { grid-area: n; font-family: inherit; font-size: 16px; color: var(--p-ink2); }
+.x-home .x-stack-n::before { content: "/"; }
+.x-home .x-offer-side { position: static; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  padding: clamp(40px, 5vw, 80px) clamp(24px, 4vw, 72px); background: var(--p-card); color: var(--p-ink); text-align: center; }
+.x-home .x-offer-side .x-mono { font-family: inherit; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); }
+.x-home .x-offer-side .pledge, .x-home .x-offer-side .pledge-xl { max-width: 22ch; margin: 20px auto 0; border-left: 0; padding-left: 0;
+  font-weight: 400; font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.875rem); line-height: 1.05; letter-spacing: -0.025em; color: var(--p-ink); }
+.x-home .x-offer-side .pledge-xl b { font-weight: 400; color: #2c63e8; }
+.x-home .x-offer-side .x-cta { margin-top: 32px; }
+.x-home .x-offer.day .x-offer-side .btn { min-height: 40px; padding: 6px 18px; border: 1px solid var(--p-ink); border-radius: 4px; background: transparent;
+  color: var(--p-ink); box-shadow: none; font-weight: 400; font-size: 12px; letter-spacing: 0; text-transform: uppercase; }
+.x-home .x-offer.day .x-offer-side .btn:hover { background: var(--p-ink); color: #fff; }
+.x-home .x-offer-side .x-small { max-width: 44ch; margin: 24px auto 0; font-size: 14px; line-height: 1.5; color: var(--p-ink2); }
+.x-home .x-offer-side .x-small a { color: var(--p-ink); }
+@media (max-width: 900px) { .x-home .x-offer-grid { grid-template-columns: 1fr; } }
 
-/* the close: two flat cards with a gap, grey for the demo and near-black for how it works */
-.x-home .x-close, .x-page .x-close { gap: var(--p-edge); padding: var(--p-edge); border-top: 0; background: #fff; }
-.x-home .x-block, .x-page .x-block { min-height: clamp(200px, 17vw, 300px); padding: clamp(20px, 2vw, 32px); gap: var(--s-3); background: var(--p-dark); }
+/* the close: two flat cards with a gap between and the page edge around, the title top left, the arrow top right, one
+   line at the foot; light grey for the demo, near-black for how it works */
+.x-home .x-close, .x-page .x-close { grid-template-columns: 1fr 1fr; gap: 12px; padding: clamp(48px, 5vw, 72px) var(--p-edge) clamp(40px, 4vw, 58px); border-top: 0; background: #fff; }
+.x-home .x-block, .x-page .x-block { min-height: 188px; padding: 12px 16px 16px; gap: 0; background: var(--p-dark); }
 .x-home .x-block + .x-block, .x-page .x-block + .x-block { border-left: 0; border-top: 0; }
-.x-home .x-block:hover, .x-page .x-block:hover { background: var(--p-dark2); }
-.x-home .x-block-go, .x-page .x-block-go { background: var(--p-panel2); }
-.x-home .x-block-go:hover, .x-page .x-block-go:hover { background: #dfe1e5; }
-.x-home .x-block .x-mono, .x-page .x-block .x-mono { order: 3; color: #9aa0a6; }
-.x-home .x-block-t, .x-page .x-block-t { order: 1; margin-top: 0; max-width: 18ch; padding-right: 3rem; font-weight: 400;
-  font-size: clamp(1.9rem, 1.1rem + 2.2vw, 3.4rem); letter-spacing: -0.035em; line-height: 1.05; color: #f1f3f4; }
-.x-home .x-block-l, .x-page .x-block-l { order: 2; margin-top: auto; color: #bdc1c6; }
+.x-home .x-block:hover, .x-page .x-block:hover { background: #000; }
+.x-home .x-block-go, .x-page .x-block-go { background: var(--p-light); }
+.x-home .x-block-go:hover, .x-page .x-block-go:hover { background: #cfcfcf; }
+.x-home .x-block-t, .x-page .x-block-t { margin-top: 0; max-width: none; padding-right: 64px; font-weight: 400;
+  font-size: clamp(2rem, 1.2rem + 2vw, 3rem); line-height: 1.33; letter-spacing: -0.042em; color: #fff; }
+.x-home .x-block-l, .x-page .x-block-l { margin-top: auto; padding-top: 48px; max-width: 60ch; font-size: 14px; line-height: 1.5; color: #b8bbbe; }
 .x-home .x-block-go .x-block-t, .x-page .x-block-go .x-block-t, .x-home .x-block-go .x-block-a, .x-page .x-block-go .x-block-a { color: var(--p-ink); }
-.x-home .x-block-go .x-block-l, .x-page .x-block-go .x-block-l { color: var(--p-ink2); }
-.x-home .x-block-go .x-mono, .x-page .x-block-go .x-mono { color: var(--p-ink3); }
-.x-home .x-block-a, .x-page .x-block-a { top: clamp(20px, 2vw, 32px); right: clamp(20px, 2vw, 32px); color: #f1f3f4; }
+.x-home .x-block-go .x-block-l, .x-page .x-block-go .x-block-l { color: #4d4d4d; }
+.x-home .x-block-a, .x-page .x-block-a { top: 22px; right: 16px; font-size: 2rem; font-weight: 300; color: #fff; }
 @media (max-width: 760px) { .x-home .x-close, .x-page .x-close { grid-template-columns: 1fr; } }
 
-/* the footer: white, across the page, the name and its line on the left, the columns set wide on the right */
+/* the footer: white, the page edge either side; on the left the year and a few rows between hairlines and one pill,
+   then four columns of links from a third of the way across, each under a small uppercase label */
 .x-home .site-foot.night, .x-page .site-foot.night { --x-ground: #fff; --x-ground2: #fff; --x-hair: var(--p-hair);
   --ink: var(--p-ink); --ink-2: var(--p-ink2); --ink-3: var(--p-ink3); --rule: var(--p-hair);
-  padding: clamp(56px, 6vw, 104px) 0 clamp(40px, 4vw, 64px); background: #fff; color: var(--p-ink2); border-top: 1px solid var(--p-hair); }
+  padding: clamp(56px, 6.1vw, 90px) 0 clamp(64px, 6.8vw, 100px); background: #fff; color: var(--p-ink); border-top: 0; }
 .x-home .site-foot::after, .x-page .site-foot::after { display: none; }
-.x-home .foot-wrap, .x-page .foot-wrap { width: calc(100% - 2 * var(--p-edge)); max-width: none; }
-.x-home .foot-mark, .x-page .foot-mark, .x-home .site-foot .foot-mark svg, .x-page .site-foot .foot-mark svg { color: var(--p-ink); }
-.x-home .foot-motto, .x-page .foot-motto { max-width: 24ch; font-weight: 400; color: var(--p-ink); }
-.x-home .foot-k, .x-page .foot-k { font-family: var(--font-mono); font-weight: 400; font-size: 11px; letter-spacing: 0.08em; color: var(--p-ink3); }
-.x-home .foot-col a, .x-page .foot-col a { color: var(--p-ink); }
-.x-home .foot-legal, .x-page .foot-legal { border-top-color: var(--p-hair); color: var(--p-ink3); }
+.x-home .foot-wrap, .x-page .foot-wrap { width: calc(100% - 2 * var(--p-edge)); max-width: none; grid-template-columns: minmax(0, 15fr) minmax(0, 28fr); column-gap: 30px; }
+.x-home .foot-brand, .x-page .foot-brand { display: flex; flex-direction: column; align-items: stretch; max-width: 264px; }
+.x-home .site-foot .foot-legal, .x-page .site-foot .foot-legal { grid-column: auto; margin: 0; padding: 0 0 16px; border-top: 0; border-bottom: 1px solid var(--p-pill);
+  font-size: 16px; line-height: 1.85; color: var(--p-ink); }
+.x-home .foot-row, .x-page .foot-row { margin: 0; padding: 16px 0; border-bottom: 1px solid var(--p-pill); font-size: 16px; line-height: 1.4; color: var(--p-ink); text-decoration: none; }
+.x-home a.foot-row:hover, .x-page a.foot-row:hover { text-decoration: underline; text-underline-offset: 3px; }
+.x-home .foot-motto, .x-page .foot-motto { max-width: none; font-weight: 400; color: var(--p-ink2); }
+.x-home .foot-pill, .x-page .foot-pill { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-width: 164px; min-height: 38px;
+  margin-top: 24px; padding: 0 20px; border: 1px solid var(--p-pill); border-radius: 60px; font-size: 16px; text-transform: uppercase; color: var(--p-ink); text-decoration: none; }
+.x-home .foot-pill:hover, .x-page .foot-pill:hover { border-color: var(--p-ink); }
+.x-home .foot-cols, .x-page .foot-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 30px; }
+.x-home .foot-col, .x-page .foot-col { gap: 0; }
+.x-home .foot-k, .x-page .foot-k { margin-bottom: 8px; font-family: inherit; font-weight: 400; font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); }
+.x-home .foot-col a, .x-page .foot-col a { min-height: 0; padding: 3px 0; font-size: 16px; line-height: 1.43; color: var(--p-ink); }
+.x-home .foot-col a:hover, .x-page .foot-col a:hover { color: var(--p-ink); }
+@media (max-width: 900px) {
+  .x-home .foot-wrap, .x-page .foot-wrap { grid-template-columns: minmax(0, 1fr); row-gap: 48px; }
+  .x-home .foot-brand, .x-page .foot-brand { order: 2; max-width: none; }
+  .x-home .foot-cols, .x-page .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .x-home .foot-col a, .x-page .foot-col a { padding: 6px 0; }
+}

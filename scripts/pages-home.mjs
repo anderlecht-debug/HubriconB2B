@@ -86,7 +86,7 @@ export const OFFER7 = {
   head: "Priced on results.",
   fine: (offer) => `The first ${usd(offer.monthly_fee_usd)} is kept. A month that falls short is never charged. We keep working either way.`,
 };
-export const CLOSE = { a: "See what it would build for your business.", aLine: "Thirty minutes with our team, on your own numbers.", b: "How it works.", bLine: "Listen, tie in, build, measure, and how a month is counted." };
+export const CLOSE = { a: CALL.label, aLine: "Thirty minutes with our team, on your own numbers.", b: "How it works", bLine: "Listen, tie in, build, measure, and how a month is counted." };
 
 function hero(offer) {
   return `
@@ -282,8 +282,8 @@ function offerBand(offer) {
 function close(offer) {
   return `
 <section class="x-close" id="close" aria-label="Next step">
-  <a class="x-block x-block-go" href="${CALL.href}" data-cta="close"><span class="x-mono">${esc(CALL.label)}</span><span class="x-block-t">${esc(CLOSE.a)}</span><span class="x-block-l">${esc(CLOSE.aLine)} ${esc(promise(offer))}</span><span class="x-block-a" aria-hidden="true">→</span></a>
-  <a class="x-block" href="/how-it-works"><span class="x-mono">How it works</span><span class="x-block-t">${esc(CLOSE.b)}</span><span class="x-block-l">${esc(CLOSE.bLine)}</span><span class="x-block-a" aria-hidden="true">→</span></a>
+  <a class="x-block x-block-go" href="${CALL.href}" data-cta="close"><span class="x-block-t">${esc(CLOSE.a)}</span><span class="x-block-l">${esc(CLOSE.aLine)} ${esc(promise(offer))}</span><span class="x-block-a" aria-hidden="true">→</span></a>
+  <a class="x-block" href="/how-it-works"><span class="x-block-t">${esc(CLOSE.b)}</span><span class="x-block-l">${esc(CLOSE.bLine)}</span><span class="x-block-a" aria-hidden="true">→</span></a>
 </section>`;
 }
 

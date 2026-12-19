@@ -3,7 +3,7 @@
 //
 //   head-shell   the tab title, the icons and the fonts: the same on every page
 //   nav          the announcement bar (blue), then the header (near-black): logo, tabs, Sign in, Book a demo
-//   foot         the footer (near-black easing to charcoal): logo, tagline, the live links
+//   foot         the footer (white, across the page): the year, sign in, the tagline, the live links
 //
 // The overhaul of 2026-12-15 (the founder's "Hubricon.com: full public-site overhaul", CLAUDE.md): one offer, the AI
 // forward-deployed engineer; the tab says "Hubricon.com" and nothing else; no dash, no other company's name and no
@@ -118,20 +118,22 @@ ${SWITCH}
 `;
 }
 
-/** The footer: near-black easing to charcoal, the logo, the tagline, the live links, the year. */
+/** The footer: white, set across the page. On the left the year, what the screens are, a way to sign in and the line
+ *  that sells the offer, each on its own row between hairlines; the live links in four columns beside it. */
 export function foot() {
   const col = ([k, links]) => `<div class="foot-col"><p class="foot-k">${esc(k)}</p>${links.map(([t, h]) => `<a href="${h}">${esc(t)}</a>`).join("")}</div>`;
   return `
 <footer class="site-foot night">
   <div class="foot-wrap">
     <div class="foot-brand">
-      ${logo("foot-mark")}
-      <p class="foot-motto">${esc(TAGLINE)}</p>
+      <p class="foot-legal">© 2026 Hubricon.<br>The screens on this site are illustrations of the product.</p>
+      <a class="foot-row" href="${SIGN_IN}">Sign in <span aria-hidden="true">↗</span></a>
+      <p class="foot-row foot-motto">${esc(TAGLINE)}</p>
+      <a class="foot-pill" href="${CALL.href}">${esc(CALL.label)}</a>
     </div>
     <div class="foot-cols">
       ${FOOT.map(col).join("\n      ")}
     </div>
-    <p class="foot-legal">© 2026 Hubricon. The screens on this site are illustrations of the product.</p>
   </div>
 </footer>
 `;
