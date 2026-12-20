@@ -102,11 +102,11 @@ def test_a_released_invoice_carries_its_proof_on_its_own_face():
     assert [p for p, _ in calls] == ["invoices/in_d", "invoices/in_d/finalize", "invoices/in_d/send"]
     assert "undressed" not in sent
     dress = calls[0][1]
-    assert dress["description"] == ("Your Profit Record measured $18,420 for Sep 1 – Sep 30, 2026, on that month's "
+    assert dress["description"] == ("Your proof measured $18,420 for Sep 1 – Sep 30, 2026, on that month's "
                                     "own exports. That clears the $6,000 fee by $12,420, so the month is invoiced, "
                                     "in arrears. A month that does not clear is never invoiced.")
     fields = {dress[f"custom_fields[{i}][name]"]: dress[f"custom_fields[{i}][value]"] for i in range(4)}
-    assert fields == {"Month billed": "Sep 1 – Sep 30, 2026", "Profit Record, that month": "$18,420 measured",
+    assert fields == {"Month billed": "Sep 1 – Sep 30, 2026", "proof, that month": "$18,420 measured",
                       "Up on the month, after this invoice": "$12,420",
                       "Every move behind the number": "www.hubricon.com/portal"}
     assert "custom_fields[4][name]" not in dress
@@ -431,7 +431,7 @@ def test_the_exit_letter_reads_what_the_true_up_wrote_and_says_the_refund_was_is
     assert "We issued it on December 21, within the seven days the terms promise from your email." in text
     assert "few business days to reach your account" in text
     assert "lands in your bank" not in text and "in your bank within" not in text
-    assert {"button": "Download your full Profit Record", "url": "https://s/x.zip"} in blocks
+    assert {"button": "Download your full proof", "url": "https://s/x.zip"} in blocks
     assert "until December 27" in text
     # A refund issued after the clock ran out says so, and apologises.
     _, late = billing.exit_letter(f, date(2026, 12, 20), None, (None, []), issued_on=date(2026, 12, 29),

@@ -192,29 +192,6 @@ class TheArithmetic(unittest.TestCase):
 class TheEngine(unittest.TestCase):
     """The engine rows of NUMBERS.md, recounted from the engine's own source."""
 
-    def models(self) -> list[str]:
-        # Python 3.9 cannot parse cli.py, so the tuple is read as text.
-        block = re.search(r"^ALL_MODELS = \((.*?)\)", read(ENGINE / "cli.py"), re.S | re.M)
-        self.assertIsNotNone(block, "cli.py no longer defines ALL_MODELS as a tuple")
-        return re.findall(r'"([a-z_]+)"', block.group(1))
-
-    def test_a_run_executes_23_models(self):
-        names = self.models()
-        self.assertEqual(len(names), 23)
-        self.assertEqual(len(set(names)), 23)
-        self.assertEqual(statuses("23 models"), {"measured"})
-
-    def test_a_shopify_run_skips_only_fee_recovery(self):
-        gates = re.findall(r'if "([a-z_]+)" in wanted and not channels\.(\w+)\(channel\)', read(ENGINE / "cli.py"))
-        self.assertEqual(gates, [("recovery", "has_recovery")])
-        self.assertIn("recovery", self.models())
-        self.assertIn("def has_recovery", read(ENGINE / "channels.py"))
-        self.assertEqual(statuses("22 models"), {"measured"})
-
-    def test_the_lead_time_spread_is_assumed_at_a_fifth(self):
-        self.assertRegex(read(ENGINE / "models" / "inventory_sim.py"), r"(?m)^LEAD_TIME_CV = 0\.2\b")
-        self.assertIn("assumption", statuses("20%"))
-
     def test_the_scorecard_gives_the_two_timings_and_nothing_else(self):
         scorecard = read(ROOT / "engine" / "MATH_SCORECARD.md")
         self.assertIn("What it costs to run", scorecard)

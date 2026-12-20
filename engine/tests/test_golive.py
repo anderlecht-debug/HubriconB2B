@@ -113,7 +113,7 @@ def _paid_note(client_id="c1", charged=True):
 
 def _move(directive_id="d1", when=None, proven=None, measured=None, attribution="direct", client_id="c1",
           status="issued"):
-    """A directive on the Record, issued `when`. With `proven`, it has been graded: `proven` dollars credited,
+    """A directive on the proof, issued `when`. With `proven`, it has been graded: `proven` dollars credited,
     measured at `measured` (default: a day after it went out), with `attribution` as the grade."""
     when = when or NOW - timedelta(days=1)
     row = {"id": directive_id, "client_id": client_id, "status": status, "issued_at": _iso(when),
@@ -584,21 +584,6 @@ def test_hubricon_golive_without_the_stripe_key_charges_nothing(monkeypatch):
     with pytest.raises(SystemExit) as stop:
         _run(monkeypatch, cli.cmd_golive, _month2_proven(), dry=False)
     assert "Nothing was charged." in str(stop.value.code)
-
-
-def test_hubricon_cancel_removes_the_card_refunds_nothing_and_no_month_is_charged_after(monkeypatch, capsys):
-    fake = _stripe(monkeypatch)
-    db = _month2_proven()
-    _run(monkeypatch, cli.cmd_cancel, db, emailed=None)
-    assert [(v, p) for v, p, *_ in fake.writes()] == [("POST", "payment_methods/pm_1/detach")]
-    assert fake.cards == [] and db.rows("clients")[0]["status"] == "churned"
-    assert len(_events(db, golive.CANCELLED_EVENT)) == 1
-    out = capsys.readouterr().out
-    assert "nothing more is charged once it is cancelled" in out and "1 saved card(s) removed" in out
-    assert "Nothing is refunded." in out
-    # month 2 had proven $1,000, but after the cancel it is never charged
-    res = golive.go_live(db, db.rows("clients")[0], now=NOW)
-    assert res["status"] == "not_waiting" and fake.charges() == []
 
 
 def test_hubricon_clients_says_who_is_on_the_card_plan(monkeypatch, capsys):

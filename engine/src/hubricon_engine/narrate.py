@@ -37,7 +37,7 @@ NUMBER_WORDS = {
     "double", "triple", "twice",
 }
 
-SYSTEM = """You write the client letters for Hubricon, a Managed Profit service for product brands that sell on Amazon, on Shopify, or both: the money decisions made for them inside their account, every move written on a Profit Record. You draft the client's Profit Brief. Name the client's platform only as the FACTS name it; never assume Amazon.
+SYSTEM = """You write the client letters for Hubricon, a Managed Profit service for product brands that sell on Amazon, on Shopify, or both: the money decisions made for them inside their account, every move written on a proof. You draft the client's Profit Brief. Name the client's platform only as the FACTS name it; never assume Amazon.
 
 The one rule you never break: you do not write numbers. No digits, no currency or percent signs, no number words (two, hundred, half, percent...). Every figure appears only as a placeholder in double braces, {{key}}, using a key from the FACTS list exactly as given. If a fact you want is not in FACTS, describe it without a number or leave it out. Never invent a key.
 
@@ -62,8 +62,8 @@ def build_facts(company: str, first_name: str, deltas: dict | None, directives: 
     """key -> {"value": formatted string, "label": what it is}. Only formatted
     strings leave this function; the model never sees a raw float.
 
-    The Record has one figure (value.proven_since_day_one, passed as `proven`)
-    and it is the only Profit Record total in the table: `proven` with its
+    The proof has one figure (value.proven_since_day_one, passed as `proven`)
+    and it is the only proof total in the table: `proven` with its
     words in `proven_basis`. A caller with only the old pair of numbers gets
     them read as what they are, measured so far."""
     from .value import MEASURED_LABEL, proven_words
@@ -76,11 +76,11 @@ def build_facts(company: str, first_name: str, deltas: dict | None, directives: 
         "first_name": {"value": first_name or "there", "label": "client first name"},
         "issue_number": {"value": f"{issue_number:03d}", "label": "this issue's number"},
         "proven": {"value": _money(proven.get("usd")),
-                   "label": "the Profit Record's one figure to date (always followed by proven_basis)"},
+                   "label": "the proof's one figure to date (always followed by proven_basis)"},
         "proven_basis": {"value": words + (f"; {aside}" if aside else ""),
-                         "label": "what the Profit Record figure is, verbatim, written right after {{proven}}"},
+                         "label": "what the proof figure is, verbatim, written right after {{proven}}"},
         "ledger_count": {"value": str(int(proven.get("moves") or 0)),
-                         "label": "number of moves measured on the Profit Record to date"},
+                         "label": "number of moves measured on the proof to date"},
     }
     # Split the figure by how each dollar was proved, so a letter can say
     # "confirmed by Amazon's own record" only where that is literally true.
@@ -121,7 +121,7 @@ def build_facts(company: str, first_name: str, deltas: dict | None, directives: 
         if d.get("expected_impact_usd") is not None:
             facts[f"decision_{i}_expected"] = {"value": _money(d["expected_impact_usd"]) + " per period", "label": f"expected impact of decision {i}"}
         else:
-            facts[f"decision_{i}_expected"] = {"value": "no dollar estimate in advance; the Profit Record measures it after the fact",
+            facts[f"decision_{i}_expected"] = {"value": "no dollar estimate in advance; the proof measures it after the fact",
                                                "label": f"expected impact of decision {i} (use this phrase verbatim, do not explain further)"}
     critical = [a for a in alerts if a.get("severity") == "critical"]
     if critical:
@@ -139,13 +139,13 @@ def build_facts(company: str, first_name: str, deltas: dict | None, directives: 
         if (proven.get("basis") == "measured" and float(basis.get("banded_share_of_measured") or 0) >= 0.5
                 and value.get("value_p5") is not None):
             facts["value_range"] = {"value": f"{_money(value['value_p5'])} to {_money(value['value_p95'])}",
-                                    "label": "the range around the Profit Record figure, from the measured moves' own distributions"}
+                                    "label": "the range around the proof figure, from the measured moves' own distributions"}
         from .value import billed_to_date
         billed = billed_to_date(value)
         facts["fees_billed"] = {"value": _money(billed), "label": "billed to date (invoiced)"}
         if billed > 0:
             facts["roi_multiple"] = {"value": f"{float(proven.get('usd') or 0) / billed:.1f}×",
-                                     "label": "the Profit Record figure divided by what was billed"}
+                                     "label": "the proof figure divided by what was billed"}
         facts["identified_unbanked"] = {"value": _money(value["identified_unbanked"]), "label": "found and filed, not yet measured or paid"}
     if recovery and recovery.get("status") == "ok":
         s = recovery["summary"]
@@ -232,9 +232,9 @@ LETTER_STRUCTURE = """A Profit Brief of five to seven short paragraphs:
 1. 'Profit Brief No. {{issue_number}}' on its own line, then 'Dear {{first_name}},'.
 2. The headline: net profit and its direction versus the prior period, on what revenue and margin.
 3. The one thing to understand this month — the critical alert if there is one, otherwise the largest opportunity (recovery claims, anomalies, inventory bleed, or the Health Score's top driver), with its dollars.
-4. One short paragraph per move waiting for the client's yes: the instruction verbatim, then its expected impact placeholder. After the last one, a single sentence on how the Profit Record measures them.
+4. One short paragraph per move waiting for the client's yes: the instruction verbatim, then its expected impact placeholder. After the last one, a single sentence on how the proof measures them.
 5. The Health Score and grade, naming the drivers costing the most.
-6. The record, in one sentence: '{{proven}} {{proven_basis}}' across the measured moves, against what was billed, and what is found and filed but not yet banked. That is the only Profit Record total; never name another.
+6. The record, in one sentence: '{{proven}} {{proven_basis}}' across the measured moves, against what was billed, and what is found and filed but not yet banked. That is the only proof total; never name another.
 7. Sign-off."""
 
 

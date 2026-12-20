@@ -10,7 +10,7 @@ so the metro's own area codes before a toll-free line, then a line marked cell, 
 a main one), the owner it names when the name is a person's (leads/names.py) and stands beside an owner's
 title, after "owned by" or "Meet", or as a founder since 1990, and the size it states.
 
-`get(url)` returns the page's text or None, as harvest.fetch.Fetcher.get does; `resolves(host)`
+`get(url)` returns the page's text or None, as leads.fetch.Fetcher.get does; `resolves(host)`
 says whether a domain exists, so guesses that do not resolve cost no request.
 """
 

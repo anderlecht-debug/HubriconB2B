@@ -102,9 +102,9 @@ def alert_email_body(company: str, alerts: list[dict], first_name: str | None = 
 
 
 # Printed once, after the moves, when at least one carries a seal (seal.py).
-SEAL_NOTE = ("The seal beside each move is its fingerprint on your Profit Record, taken before this "
+SEAL_NOTE = ("The seal beside each move is its fingerprint on your proof, taken before this "
              "email was sent. If a promise were changed afterwards it would no longer match its seal, "
-             "and anyone can check that at hubricon.com/verify with your Record export.")
+             "and anyone can check that at hubricon.com/verify with your proof export.")
 
 
 def directive_email_body(client: dict, directives: list[dict], closes_at, portal_url: str,
@@ -172,7 +172,7 @@ def directive_email_body(client: dict, directives: list[dict], closes_at, portal
                         "and that move does not go ahead. A reply to this email reaches Hagen, who "
                         "records it by hand. If this email had not reached you, nothing would move."})
     blocks.append({"button": "Open Hubricon", "url": portal_url})
-    blocks.append({"p": "Every one of these lands on your Profit Record afterwards with what it "
+    blocks.append({"p": "Every one of these lands on your proof afterwards with what it "
                         "actually earned — including the ones that come in under."})
     if any(seals.get(d.get("id")) for d in directives):
         blocks.append({"p": SEAL_NOTE})

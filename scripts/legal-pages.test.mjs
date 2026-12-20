@@ -307,9 +307,6 @@ const PROVIDERS = {
   Stripe: ["lib/checkout.js", /stripe/i],
   Anthropic: ["engine/src/hubricon_engine/narrate.py", /anthropic/i, "lib/ai_build.js", /anthropic|claude-/i, "api/owner.js", /@anthropic-ai\/sdk/],
   GitHub: [".github/workflows/operator.yml", /cron/],
-  Loom: ["engine/src/hubricon_engine/briefing.py", /loom\.com/],
-  ElevenLabs: ["engine/src/hubricon_engine/tts.py", /elevenlabs/i],
-  Instantly: ["engine/src/hubricon_engine/instantly.py", /instantly/i],
 };
 /** Companies a page could name by habit. None may appear outside the policy's table. */
 const COMPANIES = /\b(?:Supabase|Vercel|Google|Gmail|Resend|Stripe|Anthropic|Claude|GitHub|Loom|ElevenLabs|Instantly|Calendly|ChatGPT|OpenAI|Gemini|QuickBooks|Xero|NetSuite|Sage|Cin7|HubSpot|Choco|Palantir|Shopify|Amazon|Apple|Mozilla|Microsoft|Twilio|Zoom|Meta)\b/;

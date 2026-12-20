@@ -65,7 +65,7 @@ UNIT_ELASTIC = -1.0             # assumed when no fit exists: the most demand-de
 # might not have. Lowering it books less; raising it toward 0.5 books the median.
 MEASURE_QUANTILE = 0.25
 MEASURE_DRAWS = 8000
-MEASURE_SEED = 20260911         # the Record must reproduce, so the draws are fixed
+MEASURE_SEED = 20260911         # the proof must reproduce, so the draws are fixed
 
 # Executed, but nothing a later export could honestly value. We prove the work
 # happened and bank nothing — directives.py already refuses to promise dollars
@@ -91,7 +91,7 @@ def _verdict(d: dict, verdict: str, notes: str, *, usd=None, attribution="none",
     """Guard 1 lives here, so no family can skip it.
 
     The site says every dollar is "capped at what we promised", and it says it
-    about the Profit Record as a whole. Each measurement used to apply its own
+    about the proof as a whole. Each measurement used to apply its own
     min() and `measure_ad_bleed` never did, which made the page stricter than
     the code on the most common move we make. Capping centrally means a new
     measurement family is born compliant instead of being audited into it.
@@ -304,7 +304,7 @@ def measure_ad_bleed(d: dict, search_terms: list[dict], since: date, today: date
     if dead:
         note += f" Excludes {', '.join(sorted(map(str, dead)))}, which went dark for other reasons."
     # Guard 1 caps the banked figure in _verdict; say so in the note rather than
-    # letting the client read a number here that the Record does not carry.
+    # letting the client read a number here that the proof does not carry.
     promised = d.get("expected_impact_usd")
     if promised is not None and saved > float(promised):
         note += (f" Banked at the ${float(promised):,.2f} we promised — the extra "
@@ -370,7 +370,7 @@ def measure_fee_anomaly(d: dict, econ: list[dict], since: date, today: date) -> 
     if current >= flagged:
         return _verdict(d, "measured",
                         f"{metric} on {sku} is still {current:,.4f} in {period}, at or above the flagged "
-                        f"{flagged:,.4f}. Nothing recovered yet, and the record says so.",
+                        f"{flagged:,.4f}. Nothing recovered yet, and the proof says so.",
                         usd=0.0, attribution="isolated", window=(str(period), str(period)))
 
     # Amazon moving a whole rate card is not our correction.
@@ -570,7 +570,7 @@ def _counterfactual_distribution(ev: dict, p0: float, p1: float, units_after: fl
     Taking an extreme of a wide interval is not conservatism, it is a wrong
     answer. So the whole posterior is integrated and the banked figure is its
     MEASURE_QUANTILE — the same risk quantile the step was sized against — so the
-    Profit Record is still never billed on the optimistic end, and a move that
+    proof is still never billed on the optimistic end, and a move that
     worked is not recorded as a loss. Returns None when the directive carries no
     posterior to integrate, which sends the caller back to the endpoint rule."""
     se = ev.get("std_err")
@@ -707,7 +707,7 @@ def volume_realisation(directives: list[dict], margins: list[dict], since_of) ->
         # own term, so a family whose SKUs all rose together (each one's loss
         # partly refilled by its siblings' rises) read as "the volume did not
         # respond": on the Simons–Thorp–Griffin bench's dirty world κ came out
-        # 0.54 ± 0.19, was applied to every counterfactual, and the Record
+        # 0.54 ± 0.19, was applied to every counterfactual, and the proof
         # banked $721 of $3,472 of true gains.
         ce = ev.get("cross_effect") or {}
         if ce.get("eps_cross") is not None and ce.get("siblings"):
@@ -1520,7 +1520,7 @@ def measure_branded_pause(d: dict, search_terms: list[dict], margins: list[dict]
             + (f", less ${forgone:,.2f} of margin on branded sales that did not arrive." if forgone else
                ", with no measurable fall in branded sales."))
     if net < 0:
-        note += " The pause cost more than it saved, and that stands on the record."
+        note += " The pause cost more than it saved, and that stands on the proof."
     return _verdict(d, "measured", note, usd=round(capped, 2), attribution="attributable",
                     evidence_after={"spend_after": round(spend_after, 2), "forgone": round(forgone, 2)},
                     window=window)
@@ -1655,7 +1655,7 @@ def measure(directives: list[dict], data: dict, margins: list[dict], ads_rows: l
         since = _acted_on(d)
         if kind in UNBANKABLE_KINDS:
             verdicts.append(_closed(
-                d, "Executed. No later export can honestly value this one, so the work is on the record "
+                d, "Executed. No later export can honestly value this one, so the work is on the proof "
                    "and no dollars are claimed."))
             continue
         if since is None:

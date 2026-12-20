@@ -1,6 +1,6 @@
 """lib/mcp/grades.golden.json is the engine's grade list, word for word.
 
-The MCP connector tells a client's own AI how a call is graded in the Record's words. If
+The MCP connector tells a client's own AI how a call is graded in the proof's words. If
 grades.py changes, regenerate: cd engine && uv run python scripts/grades_golden.py
 """
 import importlib.util

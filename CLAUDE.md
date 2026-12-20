@@ -41,8 +41,8 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
 - **No number is typed into a page.** The offer's figures come from `data/offer.json` through
   `node scripts/build-pages.mjs` (`scripts/pages-v2.mjs`, `data-fill`); the test fails a stale page.
 - **One design system.** Every page reads `/assets/hubricon.css`. No page keeps a private palette.
-- **Model changes re-run the bench.** Any change to elasticity, pricing, forecast, inventory, the ad models or
-  measurement re-runs `engine/bench` on seeds 101/202/303 and 404/505/606.
+- **Model changes re-run the engine suite.** Any change to measurement or the price and ad models it reads runs
+  `npm run test:engine`, whose model-risk tests pin them. (The bench left with the store models on 2026-12-19.)
 - **Pushing `main` deploys production** (Vercel builds from GitHub). Only Hagen merges to `main`.
 
 ## Tests

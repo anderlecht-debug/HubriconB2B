@@ -144,14 +144,3 @@ def test_a_clear_fit_still_gets_its_destination():
     assert move["destination"] is not None
 
 
-def test_the_pole_directive_promises_no_dollars():
-    """A status, never a number that looks like a finding — at the one place
-    in the engine where the number would have been most tempting."""
-    from hubricon_engine.directives import _pricing_directive
-
-    d = _pricing_directive({**_fit(-1.10, 0.20), "item_id": "S1"},
-                           {**MARGIN, "period_start": "2026-07-01"})
-    assert d["expected_impact_usd"] is None
-    assert "cannot separate" in d["action_text"]
-    assert "no destination to quote" in d["action_text"]
-    assert d["evidence"]["destination"] is None

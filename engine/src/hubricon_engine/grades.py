@@ -1,4 +1,4 @@
-"""The one list of grades a measured dollar can carry, in the words the Record prints.
+"""The one list of grades a measured dollar can carry, in the words the proof prints.
 
 The red team (29 Nov 2026, R9): the pages named three kinds of grade (direct,
 price realised, forecast check), the attribution block four (direct, isolated,
@@ -8,8 +8,8 @@ engine writes a grade only as a key from it (directives.attribution, and the
 measured entry's `grade` on the Seal, which prints its word), and a grade typed
 by hand names its kind (`hubricon measure --kind`, required).
 
-  key             the Record says     what it rests on
-  direct          direct              the platform's or the bank's own record shows the money
+  key             the proof says     what it rests on
+  direct          direct              the platform's or the bank's own statement shows the money
                                       moved: a charge stopped or fell on the next statement, a
                                       reimbursement paid
   price_realised  price realised      the price paid and the jobs done, on the owner's own invoices
@@ -26,13 +26,13 @@ by hand names its kind (`hubricon measure --kind`, required).
   attributable    attributable        a stated counterfactual, at the least favourable end of the
                                       model's own range
   none            unmeasurable        the move cannot be separated from everything else: nothing
-                                      is counted, and the Record says so
+                                      is counted, and the proof says so
 
 The first three are the referee's (REFEREE.md: what he charges is graded
 "price realised", what he pays "direct", any other move says what kind it is),
 and a card-fee rate is his too, graded "isolated" (red team R10). A store's
 model writes the last three and isolated (measurement.py). HAND says what the
-number typed by hand is for each kind; the note on the Record repeats it. directives.attribution
+number typed by hand is for each kind; the note on the proof repeats it. directives.attribution
 admits price_realised and forecast_check from migration MIGRATION; until it is
 applied the database refuses a grade of either kind and nothing is recorded.
 """
@@ -59,7 +59,7 @@ WINDOW = (f"the {WINDOW_WEEKS} weeks after the change against the {WINDOW_WEEKS}
           f"not taken out: a busier or slower time of year moves the grade too")
 
 MEANS: dict[str, str] = {
-    "direct": "the platform's or the bank's own record shows the money moved",
+    "direct": "the platform's or the bank's own statement shows the money moved",
     "price_realised": f"the price paid and the jobs done on his invoices, {WINDOW}",
     "forecast_check": "your own later numbers, inside or outside the sealed range",
     "isolated": "the exact line the move named, against its own level before the change: a card-fee rate "
@@ -69,7 +69,7 @@ MEANS: dict[str, str] = {
 }
 
 # What the number typed with `hubricon measure --impact N --kind K` is, per
-# kind: the founder works it out this way, and the note on the Record says so.
+# kind: the founder works it out this way, and the note on the proof says so.
 HAND: dict[str, str] = {
     "direct": "the dollars the next statement or the platform shows stopped or paid, counted in full",
     "price_realised": f"the new price paid less the old, times the jobs done at it, from the invoices in the "
@@ -94,12 +94,12 @@ MIGRATION = "20261129000002_referee_calls.sql"
 
 
 def label(kind: str | None) -> str:
-    """The word the Record prints for a stored key."""
+    """The word the proof prints for a stored key."""
     return KINDS.get(kind or "", kind or "unrecorded")
 
 
 def parse(word) -> str | None:
-    """A key from a key or the Record's word ("price realised", "price-realised",
+    """A key from a key or the proof's word ("price realised", "price-realised",
     "unmeasurable"), or None when it is neither."""
     w = " ".join(str(word or "").strip().lower().replace("-", " ").replace("_", " ").split())
     for key, said in KINDS.items():
