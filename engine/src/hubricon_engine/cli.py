@@ -2,11 +2,10 @@
 
     hubricon clients
     hubricon golive       [<client>] [--dry]           charge each month whose results cleared the bar
-    hubricon call         <client> <move.json> [--dry] seal one move the engineer made
     hubricon stripe-smoke                              every Stripe call billing makes, in TEST mode
     hubricon promises                                  which promises the machine can keep right now
     hubricon export       <client>                     everything we hold on a client, as one zip
-    hubricon seal         [status|verify|sync]         the seal over every sealed move
+    hubricon seal         [status|verify|sync]         the seal over every sealed call
     hubricon request      ...                          a deletion, access or correction request and its clock
     hubricon operator     [--send] [--dry-run]            the hourly pass: months, billing, clocks, promises
     hubricon leads        [refill|status]              the reps' call list
@@ -322,36 +321,6 @@ def _send_client_email(db, client: dict, kind: str, ref_id: str, subject: str,
     return ok
 
 
-def cmd_call(args):
-    """The referee's delivery path (referee.py): one move, from a JSON file,
-    written on the client's proof, sealed, emailed to them and marked
-    delivered. For a card client on the plan it then asks for the month
-    charges, which charge a month only once its calls have proven $1,000:
-    delivering a call charges nothing, and "not proven yet" is a delivery done,
-    not a failure. `--dry` checks the file
-    and prints the email, writing nothing. Run again with the same file to
-    resume."""
-    from . import referee
-    db = dbmod.connect()
-    found = dbmod.resolve_client(db, args.client)
-    client = (db.table("clients").select("*").eq("id", found["id"]).execute().data or [found])[0]
-    try:
-        move = referee.read_move(args.file)
-    except referee.MoveError as err:
-        sys.exit("The move file cannot be sealed. Nothing was written:\n" + "\n".join(f"  - {p}" for p in err.problems))
-    res = referee.deliver(db, client, move, dry=args.dry)
-    if res["status"] == "dry":
-        from .notify import letter
-        text, _ = letter(client.get("contact_name"), res["blocks"])
-        print(f"Subject: {res['subject']}\n\n{text}\n")
-    print(res["detail"])
-    if res["status"] not in ("delivered", "already_delivered", "dry"):
-        sys.exit(1)
-    gl = (res.get("golive") or {}).get("status")
-    if gl and gl not in ("charged", "free", "open", "already_live", "not_waiting"):
-        sys.exit(1)
-
-
 GOLIVE_HELP = (
     "Card plan: the first $1,000 was paid at signing and is kept. Charge $1,000 for every month after it whose "
     "calls have proven $1,000 on the client's own files, once, on the card saved at checkout; mark free a month not "
@@ -564,15 +533,6 @@ def main():
     p.add_argument("--dry", action="store_true",
                    help="check every rule against the proof, and charge nothing")
     p.set_defaults(fn=cmd_golive)
-
-    p = sub.add_parser("call", help="the referee's delivery path: seal one move from a JSON file on the client's "
-                                    "proof, email it, mark it delivered, then any month charge a card client owes")
-    p.add_argument("client")
-    p.add_argument("--file", required=True, metavar="MOVE.json",
-                   help="the move: kind, move, expected_usd, low_usd, high_usd, per, grade {kind, on, by}, "
-                        "rests_on [{file, lines, says}] (engine referee.py)")
-    p.add_argument("--dry", action="store_true", help="check the file and print the email; write nothing")
-    p.set_defaults(fn=cmd_call)
 
 
     p = sub.add_parser("stripe-smoke", help="run every Stripe call the billing path makes against a TEST-mode "

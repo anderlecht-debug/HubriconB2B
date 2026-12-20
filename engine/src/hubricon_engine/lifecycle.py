@@ -21,11 +21,13 @@ from datetime import datetime, timezone
 STAGES = ("booked", "called", "agreed", "declined", "churned")
 
 # What the machine may send, unasked, at each stage. Anything not listed waits.
-#   moves       a sealed call: the move, its expected dollars, how it is graded (referee.py)
+# Nothing, at any stage: the hand-made moves it once emailed were taken out on
+# 2026-12-20 (docs/history/DECISIONS.md). What Hubris builds shows in the
+# owner's app; nothing goes to a customer.
 ALLOWED: dict[str, frozenset[str]] = {
     "booked": frozenset(),
     "called": frozenset(),
-    "agreed": frozenset({"moves"}),
+    "agreed": frozenset(),
     "declined": frozenset(),
     "churned": frozenset(),
 }

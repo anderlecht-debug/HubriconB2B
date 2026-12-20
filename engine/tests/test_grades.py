@@ -63,7 +63,7 @@ def test_the_database_admits_exactly_the_one_list():
 
 
 def test_every_grade_the_engine_writes_is_on_the_list():
-    for name in ("cli.py", "referee.py", "golive.py"):
+    for name in ("cli.py", "golive.py"):
         text = (SRC / name).read_text()
         for word in re.findall(r"""attribution["']?\s*[:=]\s*["']([a-z_]+)["']""", text):
             assert word in grades.KINDS, f"{name} writes attribution {word!r}"
@@ -79,8 +79,9 @@ def _db(evidence=None):
                   record_seals=[])
 
 
-def test_the_price_window_is_said_where_a_customer_reads_it():
-    # the grade compares the 6 weeks after a raise with the 6 weeks before, and says the season is not taken out
+def test_no_customer_page_holds_the_price_window_of_the_moves():
+    # a hand grade of a price compared the 6 weeks after a raise with the 6 before; the moves it graded ended on
+    # 2026-12-20, and a price on a kept list is read as lib/own_proof.js reads it, which the terms now say
     for page in ("terms.html", "scripts/blocks/attribution.html"):
         text = " ".join((ROOT / page).read_text().split())
-        assert "6 weeks after" in text and "6 weeks before" in text and "season" in text, page
+        assert "6 weeks" not in text and "Price realised" not in text, page

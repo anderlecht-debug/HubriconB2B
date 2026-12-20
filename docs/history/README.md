@@ -50,5 +50,11 @@ Removed on 2026-12-20, after Hagen's card "Rewrite the demo, then remove moves".
   tests of all of it (`agent_measure`, `grading.counterexamples`, `held_back`, `owner_calls`, `today_first`,
   `stop-window-words`)
 
+Removed on 2026-12-20, in the last pass after the moves. Restore any with `git show c76dbe0d:<path>`:
+
+- The engine's hand-made moves: `engine/src/hubricon_engine/referee.py` and `hubricon call`, `engine/scripts/move_golden.py`,
+  the connector's move check (`lib/mcp/move.js` and its golden file), `scripts/mcp-proposals.mjs`, the self-serve
+  page's first-call line, and their tests; the "Price realised" grade and its 6-week window in the terms
+
 Removed earlier, on 2026-12-17: `MONOPOLY.md`, `docs/design/home-copy.md`, `docs/offer/READING.md` and the old
 `CLAUDE.md` (`git show b8c434b:<path>`).

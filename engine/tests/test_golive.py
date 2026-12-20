@@ -775,7 +775,6 @@ def test_no_letter_promises_money_back():
         value = getattr(selfserve, name)
         if isinstance(value, str):
             assert "refunded in full" not in value and "money back" not in value.lower(), name
-    assert "refund" not in selfserve.first_call_line().lower()
 
 
 def test_a_declined_month_is_told_once_tried_daily_and_ends_the_plan_after_the_retry_days(monkeypatch):

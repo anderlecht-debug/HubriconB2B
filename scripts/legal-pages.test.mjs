@@ -6,8 +6,8 @@
 //   - the money terms on the terms agree with data/offer.json and the code's constants, and no fee is typed by hand;
 //   - the anchors other pages link to exist, and every link between these four pages lands on something;
 //   - the promise appears word for word;
-//   - the counting rules in the terms agree with scripts/blocks/attribution.html (the file engine/tests/test_grades.py
-//     reads) and with the constants the code counts by;
+//   - the counting rules in the terms agree with scripts/blocks/attribution.html and with the constants the code
+//     counts by;
 //   - the privacy policy's table names exactly the providers the code uses, and no company is named anywhere else;
 //   - no page carries a dash, the founder's name, a banned word, a dead-offer word or a sentence that announces an absence.
 //   node --test scripts/legal-pages.test.mjs
@@ -58,10 +58,10 @@ test("each page is on the shared shell: the one title, the shell's markers, a he
     for (const [, body] of page.matchAll(/<!--([\s\S]*?)-->/g)) assert.match(body.trim(), /^\/?build:[a-z-]+$/, `${name} has a comment a visitor can read: ${body.trim().slice(0, 60)}`);
     assert.doesNotMatch(page, /FOR LAWYER REVIEW|DRAFT|[Aa]ttorney|[Ll]egal advice/, `${name}: review notes are never served`);
   }
-  // each policy carries the day it last changed: the terms on 2026-12-19, when Hubris stopped making moves of its own,
-  // a result came to count in every month it keeps paying off, and nothing came to be sent to an owner's customers;
-  // the privacy policy on 2026-12-20, when it stopped naming AI jobs and emails to customers that no longer exist
-  for (const [name, day] of [["terms.html", "December 19, 2026"], ["privacy.html", "December 20, 2026"]]) {
+  // each policy carries the day it last changed: both on 2026-12-20, the terms when their price rule came to say how a
+  // price is read (lib/own_proof.js), the privacy policy when it stopped naming AI jobs and emails to customers that no
+  // longer exist
+  for (const [name, day] of [["terms.html", "December 20, 2026"], ["privacy.html", "December 20, 2026"]]) {
     assert.ok(PAGE[name].includes(`<p class="text-updated">Last updated ${day}</p>`), `${name}: its date`);
   }
 });
@@ -172,13 +172,13 @@ test("how a dollar is checked: the terms and the attribution block agree, and bo
   const t = visible(terms), block = words(read("scripts/blocks/attribution.html"));
   assert.match(terms, /<h2 id="how-a-dollar-counts">How a dollar is checked<\/h2>/);
   assert.ok(block.includes("How a dollar is checked"));
-  // the labels the month's count reads (lib/own_proof.js: a cost under Direct, a price under Price realised), and the one
-  // for what cannot be separated, from the engine's one list (engine/src/hubricon_engine/grades.py KINDS). The others
-  // there (forecast check, isolated, attributable) graded the moves Hubris made on its own until 2026-12-19, and no
-  // term names them now
+  // the label the month's count reads (lib/own_proof.js builtCall: a cost and a price, both Direct), and the one for what
+  // cannot be separated, from the engine's one list (engine/src/hubricon_engine/grades.py KINDS). The others there
+  // (price realised, forecast check, isolated, attributable) graded moves made for a client, which ended on 2026-12-20,
+  // and no term names them now
   const py = read("engine/src/hubricon_engine/grades.py");
   const kinds = [...py.match(/^KINDS: dict\[str, str\] = \{([\s\S]*?)^\}/m)[1].matchAll(/"[a-z_]+": "([a-z ]+)"/g)].map((m) => m[1]);
-  const TERMS = ["direct", "price realised", "unmeasurable"];
+  const TERMS = ["direct", "unmeasurable"];
   assert.ok(TERMS.every((k) => kinds.includes(k)), kinds.join(", "));
   for (const kind of kinds) {
     const title = `${kind.charAt(0).toUpperCase()}${kind.slice(1)}.`;
@@ -188,7 +188,7 @@ test("how a dollar is checked: the terms and the attribution block agree, and bo
   }
   // every rule the block states is a rule of the terms
   const rules = [...read("scripts/blocks/attribution.html").matchAll(/<b>([^<]+)<\/b>/g)].map(([, r]) => r).filter((r) => r !== "These rules apply to every dollar.");
-  assert.ok(rules.length >= 7, "the block is the one this test knows");
+  assert.ok(rules.length >= 6, "the block is the one this test knows"); // Before, After, Direct, Unmeasurable, $25, disputes
   for (const rule of rules) assert.ok(t.includes(rule), `the terms no longer state "${rule}"`);
   // nothing is promised for what is built, so no rule caps a result at a promise, and no label grades a move
   for (const side of [t, block]) assert.doesNotMatch(side, /Never above the promise|Misses stay|Isolated\.|Attributable\.|Forecast check\./);
@@ -196,7 +196,7 @@ test("how a dollar is checked: the terms and the attribution block agree, and bo
   for (const same of [
     "They are agreed before any number is on it, so neither of us can bend them once one is.",
     "Each row a list shows you is written down the day it first shows it, with no range, because nothing is promised for it.",
-    "in the 6 weeks after the change against the 6 weeks before. Orders that went away count against it. The season is not taken out",
+    "For a price: what the account paid on your later invoices, against what it paid when the list showed it, past what your other accounts' prices moved over the same days.",
     "Counted in full.",
     "Where we cannot separate what was built from everything else, nothing is counted, and the proof says so.",
     "A smaller result is noise: it counts nothing.",
@@ -208,11 +208,8 @@ test("how a dollar is checked: the terms and the attribution block agree, and bo
   // the floor, as lib/calls.js grade() keeps it
   assert.equal(GRADING.floorCents, 2500);
   for (const side of [t, block]) assert.ok(side.includes(`Nothing under ${usd(GRADING.floorCents / 100)}.`));
-  // what engine/tests/test_grades.py reads in both files
-  for (const file of ["terms.html", "scripts/blocks/attribution.html"]) {
-    const text = read(file).split(/\s+/).join(" ");
-    assert.ok(text.includes("6 weeks after") && text.includes("6 weeks before") && text.includes("season"), file);
-  }
+  // a price is read as lib/own_proof.js reads it: no six-week window, and orders that went away are not taken off
+  for (const side of [t, block]) assert.doesNotMatch(side, /6 weeks|Price realised|Orders that went away count against it/);
   // the word Record is gone from the terms (Hagen, 2026-12-19: "record owner record just ai slop")
   assert.doesNotMatch(t, /\bRecord\b/);
 });

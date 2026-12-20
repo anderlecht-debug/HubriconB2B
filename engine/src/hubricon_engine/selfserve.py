@@ -126,17 +126,6 @@ def month_free_blocks(k: int, start, end, proven_usd: float, fee: float = MONTHL
     ]
 
 
-# -- the call (referee.py) ----------------------------------------------------------
-
-def first_call_line(fee: float = MONTHLY_FEE_USD) -> str:
-    """Printed in a card client's first sealed call: what it does and does not
-    start. A call charges nothing: the first month was paid at signing, and a
-    month after it is charged only once its calls prove the fee."""
-    return (f"This is your first sealed call. Your card is not charged for it. It is graded on your own files over "
-            f"the 30 days after it. After your first month, you only pay in a month whose calls prove "
-            f"${fee:,.0f}. Cancel online any time with the link in your welcome email.")
-
-
 EXIT_CLOSE = {"p": "If anything here looks wrong, reply and it reaches me."}
 
 

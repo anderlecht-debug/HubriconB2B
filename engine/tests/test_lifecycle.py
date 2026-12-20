@@ -29,15 +29,10 @@ def test_no_and_leaving_beat_everything_else():
     assert lifecycle.stage({"status": "churned", "retainer_started_at": "2026-10-03"}, None, NOW) == "churned"
 
 
-def test_nothing_that_belongs_to_a_client_reaches_someone_who_has_not_said_yes():
-    for s in ("booked", "called"):
-        for kind in ("moves",):
-            assert not lifecycle.may_send(s, kind), (s, kind)
-
-
-def test_only_a_client_who_said_yes_is_sent_a_call():
-    assert lifecycle.ALLOWED["agreed"] == {"moves"}
-    assert lifecycle.ALLOWED["booked"] == lifecycle.ALLOWED["called"] == frozenset()
+def test_the_machine_sends_nothing_unasked_at_any_stage():
+    for s in lifecycle.STAGES:
+        assert lifecycle.ALLOWED[s] == frozenset(), s
+        assert not lifecycle.may_send(s, "moves"), s
 
 
 def test_a_no_or_an_exit_silences_every_automated_email():

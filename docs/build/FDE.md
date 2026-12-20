@@ -119,7 +119,7 @@ What was removed from the connector, with its code and tests (git keeps them): t
 `get_lines`, `size_a_raise`), `get_call` and `check_seal` (folded into `my_proof`), `slipping_accounts`,
 `account_rhythm`, `stale_prices` and `stock` (folded into `readings`), `todays_orders` and every read of the ordering
 page's orders, `make_my_own`, `my_own` and `drop_my_own` (now `try_list`, `keep_list` and `drop_list`), `propose_move`
-(`scripts/mcp-proposals.mjs` still reads the proposals stored before), the seven prompts, the `hubricon://rules`
+(`scripts/mcp-proposals.mjs`, which read the proposals stored before, went on 2026-12-20), the seven prompts, the `hubricon://rules`
 document, and the trades instructions. `lib/checks.js` and `lib/deal.js` went with them: nothing else used them.
 tools/list went from about 41 KB to under 19 KB.
 

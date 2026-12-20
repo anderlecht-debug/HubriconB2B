@@ -28,9 +28,10 @@ by hand names its kind (`hubricon measure --kind`, required).
   none            unmeasurable        the move cannot be separated from everything else: nothing
                                       is counted, and the proof says so
 
-The first three are the referee's (REFEREE.md: what he charges is graded
-"price realised", what he pays "direct", any other move says what kind it is),
-and a card-fee rate is his too, graded "isolated" (red team R10). The last
+The first three graded the hand-made moves an operator once sealed (what he
+charged was graded "price realised", what he paid "direct"), and a card-fee
+rate was graded "isolated" (red team R10). Those moves were taken out on
+2026-12-20; the kinds stay so the seals made before still read. The last
 three are recorded by hand or by the owner app's reading of a list. HAND says what the
 number typed by hand is for each kind; the note on the proof repeats it. directives.attribution
 admits price_realised and forecast_check from migration MIGRATION; until it is
@@ -84,7 +85,8 @@ HAND: dict[str, str] = {
     "none": "nothing: the move could not be separated from everything else",
 }
 
-# The referee's three (an owner-operator's call is graded by one of them).
+# The three the hand-made moves were graded by (taken out 2026-12-20; kept so
+# the seals made before still read).
 REFEREE = ("direct", "price_realised", "forecast_check")
 # A call names how it will be graded: any kind but unmeasurable, which is a
 # verdict found afterwards, never a plan.

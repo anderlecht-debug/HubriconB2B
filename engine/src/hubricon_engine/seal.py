@@ -92,7 +92,7 @@ TARGET_FIELDS = ("sku", "asin", "campaign_name", "scope", "item_id", "metric", "
                  "skus", "claim_keys", "brand_terms", "account")
 
 # The attribution column's words, in the client's vocabulary: the one list
-# (grades.py), so a referee's "price realised" is sealed as that, never as a
+# (grades.py), so a call graded "price realised" is sealed as that, never as a
 # raw key or as "direct".
 GRADES = grades.KINDS
 
