@@ -416,11 +416,3 @@ def test_a_platform_whose_files_come_later_gets_its_own_read_without_the_001_ema
     assert sent == [] and any("published as Profit Brief No. 002" in h for h in p.human)
 
 
-def test_the_upload_page_counts_the_files_the_operator_waits_for():
-    js = (ROOT / "lib" / "intake.js").read_text()
-    core = {k: re.findall(r'"(\w+)"', v) for k, v in re.findall(r"(\w+): \[([^\]]*)\]",
-                                                              js.split("export const CORE = {")[1].split("};")[0])}
-    assert core == {k: list(v) for k, v in onboarding.CORE_FILES.items()}
-    uploads = [_up(k, 1) for k in core["amazon"]]
-    both = operator.Pass._first_read_ready(uploads, ("amazon", "shopify"), datetime.now(timezone.utc))
-    assert both["ready"] is False and both["missing"] == core["shopify"]   # four in all, as the page says

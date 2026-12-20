@@ -2,10 +2,6 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/t/:token",
-      "destination": "/api/teardown?t=:token"
-    },
-    {
       "source": "/say/:token",
       "destination": "/api/consent?t=:token"
     },
@@ -161,6 +157,16 @@
     {
       "source": "/guarantee",
       "destination": "/how-it-works#counted",
+      "statusCode": 301
+    },
+    {
+      "source": "/t/:token",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/intake",
+      "destination": "/app",
       "statusCode": 301
     }
   ]

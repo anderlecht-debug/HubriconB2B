@@ -389,35 +389,6 @@ def test_the_methods_and_scorecard_exist_and_state_their_limits():
     assert "most dangerous assumption that remains" in scorecard
 
 
-def test_the_published_formulas_match_the_code():
-    """`method.html` (moved there from index.html §05) is a claim about what runs on
-    a client's catalog. If the code's formula and the page's formula diverge, the
-    page is a false statement — so the page is asserted against the constants the
-    code actually uses."""
-    from pathlib import Path
-
-    from hubricon_engine.models import anomaly
-    from hubricon_engine.models.pricing_engine import STEP_CAP
-
-    # Archived on 2026-09-30 with the Teardown funnel it carried; its formulas are the seed
-    # for /learn and /honesty, so they are still held to the code until they move there.
-    page = " ".join((Path(__file__).resolve().parents[2] / "archive" / "method.html").read_text().split())
-
-    # the optimum, with the fixed fee in it
-    assert "P*</b> = [(c + F) / (1 − f)] · ε / (1 + ε)" in page
-    # the contribution per unit, with the fixed fee subtracted
-    assert "(P · (1 − f) − c − F)" in page
-    # the interval's critical value is no longer claimed to be 1.96
-    assert "± 1.96 · SE" not in page
-    assert "t<sub>0.975, dof</sub>" in page
-    # the false-discovery gate and its q
-    assert f"finding ⟺ q ≤ {anomaly.FDR_Q:.2f}" in page
-    # the hard cap the page quotes is the one the code enforces
-    assert f"{STEP_CAP:.0%}" in page
-
-
-# ── reversibility: every recommendation undoable within one cycle ──────────
-
 def test_every_price_step_is_undoable_within_one_cycle():
     """A price step is reversible because it stays inside the same authority that
     made it: ±5% per SKU per cycle. Whatever the engine moves this cycle, the next

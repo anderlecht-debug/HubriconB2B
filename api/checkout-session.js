@@ -26,7 +26,7 @@ import { handleCheckoutSession } from "../lib/checkout_routes.js";
  *     503 / 502 { error, message }  status cannot be checked right now
  *
  * `upload_url` is the upload page with the client's token in `?t=`, the
- * parameter intake.html and /api/intake already read. A completed session is set
+ * parameter. A completed session is set
  * up here if the webhook has not done it yet (the same idempotent step), so
  * the link never waits on Stripe's delivery. The logic and its tests live in
  * lib/checkout_routes.js.

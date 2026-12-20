@@ -40,17 +40,6 @@ def test_isolated_and_price_realised_say_what_they_rest_on_and_how_a_hand_grade_
     assert "the season is not taken out" in grades.HAND["price_realised"]
 
 
-def test_the_price_window_is_the_one_the_invoices_upload_can_fill():
-    # The upload asks for the last 12 months of invoices, so the same weeks a year
-    # before the 6 weeks after a raise are at or past its oldest line: the grade
-    # compares the 6 weeks before instead, and says the season is not taken out.
-    intake = (ROOT / "lib" / "intake.js").read_text()
-    assert "Export your invoices for the last 12 months" in intake
-    for page in ("terms.html", "scripts/blocks/attribution.html"):
-        text = " ".join((ROOT / page).read_text().split())
-        assert "6 weeks after" in text and "6 weeks before" in text and "season" in text, page
-
-
 def test_a_grade_no_call_can_take_is_not_on_the_list():
     # The invented shop whose calls this once read (data/referee-example.json) left the site with the old home
     # page on 2026-12-15; what it held about the list itself stays.
@@ -161,3 +150,10 @@ def test_the_database_refusing_a_referee_grade_names_the_migration(monkeypatch):
     with pytest.raises(SystemExit) as stop:
         _measure(monkeypatch, db, kind="price_realised")
     assert grades.MIGRATION in str(stop.value.code) and "Nothing was recorded." in str(stop.value.code)
+
+
+def test_the_price_window_is_said_where_a_customer_reads_it():
+    # the grade compares the 6 weeks after a raise with the 6 weeks before, and says the season is not taken out
+    for page in ("terms.html", "scripts/blocks/attribution.html"):
+        text = " ".join((ROOT / page).read_text().split())
+        assert "6 weeks after" in text and "6 weeks before" in text and "season" in text, page

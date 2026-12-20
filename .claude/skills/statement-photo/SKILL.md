@@ -61,7 +61,7 @@ Each `check:` line (two identical lines) is looked at again on the photo before 
 
 - Hagen opens the client's upload link (the `/intake?t=` link from their welcome email) and sends
   `<YYYY-MM>.upload.csv` as their bank statement. The server reads it again on arrival
-  (`lib/intake.js` `verifyBankStatement`).
+  (`lib/photo_statement.js` `verifyBankStatement`).
 - The call that rests on it follows `docs/agents/INNER_LOOP.md`. Its `rests_on` names the
   statement month and the photo's page, so the owner can find the line on his own paper.
 

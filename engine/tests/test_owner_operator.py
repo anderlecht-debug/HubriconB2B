@@ -80,7 +80,6 @@ def test_an_owner_operator_is_platform_any_on_every_side():
     js = (ROOT / "lib" / "checkout.js").read_text()
     assert 'export const BY_HAND_PLATFORM = "any";' in js
     assert "bank: BY_HAND_PLATFORM, prices: BY_HAND_PLATFORM" in js, "a bank statement or prices files the client as any"
-    assert 'export const BY_HAND = { platform: "any"' in (ROOT / "lib" / "intake.js").read_text()
     migration = (ROOT / "supabase" / "migrations" / "20261129000001_owner_operator.sql").read_text()
     assert "check (platform in ('amazon', 'shopify', 'both', 'any'))" in migration
 
