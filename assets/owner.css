@@ -91,16 +91,10 @@
 @keyframes ow-ring-breathe { from { transform: scale(1); border-color: color-mix(in srgb, var(--blue) 45%, transparent); } 55%, to { transform: scale(1.35); border-color: transparent; } }
 @keyframes ow-ring-read { to { transform: rotate(1turn); } }
 @keyframes ow-ring-act { from { transform: scale(1); border-color: var(--blue); } to { transform: scale(1.6); border-color: transparent; } }
-/* the Record in its own tab (2026-12-18): under the room's lead, no rule over it, and its calls open */
-.ow-record-room .ow-record { margin-top: var(--s-2); padding-top: 0; border-top: 0; }
+/* what the sealed calls brought in, at the foot of Built (2026-12-19): its calls open */
 .ow-record-k { margin-top: var(--s-4); }
-/* what was built for the owner (lib/owner_page.js builtSection): one row a list, its name, whose words, what it shows */
-.rc-built-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--rule); }
-.rc-built-i { padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
-.rc-built-i p { margin: 0; }
-.rc-built-i b { font-weight: 600; color: var(--ink); }
-.rc-built-i .vd-meta { display: inline; font-weight: 400; color: var(--ink-3); }
-.rc-built-i .ow-note + .ow-note { margin-top: 2px; }
+/* the day a list was kept, beside its name in Built */
+.yr-name .vd-meta { display: inline; font-weight: 400; color: var(--ink-3); }
 
 /* The workspace look (2026-12-19; Hagen: "build that software side, make it look like Palantir's"). The signed-in
    product reads as an operations workspace: a dark slate bar with the tabs in it, a light grey ground, white panels on
@@ -206,7 +200,7 @@
 @media (min-width: 1000px) { .ow-app .yr-cols { grid-template-columns: minmax(18rem, 23rem) minmax(0, 1fr); } }
 
 /* the Record: every call a row */
-.ow-app .ow-record-room .ow-greeting, .ow-app .ow-yours > .ow-greeting { margin-bottom: var(--s-1); }
+.ow-app .ow-yours > .ow-greeting { margin-bottom: var(--s-1); }
 .ow-app .vd-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
 .ow-app .vd-row { padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-14); }
 .ow-app .vd-row .ow-ros { display: none; }

@@ -106,8 +106,8 @@ if (managedProfit) {
 // The card offer on /start (plan self_serve, lib/checkout.js): its own product,
 // because Stripe's card page prints the product's name and description, and the
 // retainer's promise a month must clear a fee is untrue for a card charged monthly.
-// The same product under its name before 2026-12-13 ("Hubricon Record", which claimed more than the Record
-// counts: the founder, CLAUDE.md) is renamed in place, never made twice.
+// The same product under its earlier name ("Hubricon Profit Record", renamed "Hubricon" in the live account on
+// 2026-12-19) is renamed in place, never made twice.
 let cardProduct = products.find((p) => p.name === CARD_PRODUCT.name) || products.find((p) => p.name === CARD_PRODUCT_WAS);
 if (!cardProduct) {
   cardProduct = await stripe.products.create({ name: CARD_PRODUCT.name, description: CARD_PRODUCT.description });
