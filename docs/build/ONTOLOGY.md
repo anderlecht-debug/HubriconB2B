@@ -97,6 +97,30 @@ plain words.
   page this is the "Where this comes from" card, newest line first, so any number on the page can be checked against
   the owner's own file. A column that reads the same on every line is left out.
 
+## In the owner app (`lib/owner_business.js`)
+
+The map is the owner's own, in their app, under Built: a card "Your business, mapped" opens it (`#business`), and the
+top bar keeps Built marked. Every screen is drawn on the server from the owner's own files (`GET /api/owner?business=`)
+and the app only shows it, so nothing about the map lives in the browser.
+
+- **The map** (`#business`): the drawing and cards above, with a search box across everything on it. With no file yet
+  it says the map fills from the first file, and shows nothing invented.
+- **One kind** (`#business?thing=customer`): the object explorer's list first, every customer (or item, supplier,
+  order) in a table, biggest first by the first dollar column, at most fifty rows, each opening its own page;
+  then the kind's properties, actions and links.
+- **One thing** (`#business?thing=customer&key=...`): its page as above, with its actions as small forms. The
+  actions offered are the ones Hubris keeps itself: an edit of what a file cannot say, an agreed price, a quote, a job,
+  a material, a quote won or lost, a job done. A form is checked against the map (`checkAction`: a day is a day, an
+  item named is one of the owner's, a guardrail refuses with its reason), worked out (`applyAction`), kept in the
+  setup (`setup.entered`, `setup.edits`) and logged as `action_taken` with who and the day. The page comes back with
+  the new quote or job among what is linked. Drafts, watches and notes are not offered here until the parts that keep
+  them are wired, so no button does nothing.
+- **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
+  customer or supplier typed two ways, a supplier's line and one of the owner's items) wait on the map with a yes and
+  a no. A yes writes the join to `setup.aliases`, so the two are one thing on every screen and every list after; a no
+  goes to `setup.apart` (the last five hundred kept) and is not asked again. Both are logged (`join_kept`,
+  `join_refused`).
+
 ## Alerts (`lib/ontology_alerts.js`)
 
 The part that watches. A kept tool with a check block is a watch on its set: on the check's days, when the count
@@ -244,5 +268,5 @@ Run it after a change to an importer, to `lib/resolve.js` or to how the ontology
 | Step | What |
 |---|---|
 | The owner's words | Hubris's AI builder (the gap thread) picks a recipe from the book and fills its inputs from what the owner said, then the bench measures how many of the 17 sentences it gets right; the target is all 17, which the recipes build by hand [measured] [count] |
-| What the owner sees | Kept tools in Built and on Today (a tool's screen opened from there; the two tabs since PR 280), every thing's own page, and a map of the business at the top of Built; the details panel's buttons and the forms wired to `checkAction` and `applyAction` through the owner's signed-in route |
+| What the owner sees | Drafts, watches and notes from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off; a thing's notes shown on its page |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
