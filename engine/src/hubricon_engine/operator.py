@@ -12,10 +12,6 @@ promised to a client as "within the hour".
   5. Digest     — what only a human can do, and what went wrong, emailed to
                   the founder daily.
 
-The Amazon and Shopify era's steps (cold outbound, bookings, nudges, the
-first read and its Profit Brief) left on 2026-12-19, and the old plans'
-billing (the retainer's month gate, its exit refunds, recovery invoicing) and
-public results on 2026-12-20 (docs/history/DECISIONS.md).
 Everything is idempotent, so a pass that finds nothing does nothing.
 """
 

@@ -2,9 +2,7 @@
 
 is_internal keeps the founder's own addresses and test workspaces out of every
 count and every send. render_html and render_text dress a letter's blocks in
-Hubricon's email look (notify.py sends them). The Amazon and Shopify era's
-provisioning, call prep, export lists and downsell letters that lived here left
-on 2026-12-20, with the offers they served (docs/history/DECISIONS.md).
+Hubricon's email look (notify.py sends them).
 """
 
 import re

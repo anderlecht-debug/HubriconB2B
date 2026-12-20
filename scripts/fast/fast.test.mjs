@@ -72,7 +72,7 @@ test("every test file in the tree is one the loop knows how to find", () => {
   const node = tracked.filter((f) => /\.test\.m?js$/.test(f) && !f.startsWith("engine/"));
   assert.deepEqual(t.node, node);
   const engine = tracked.filter((f) => /^engine\/tests\/.*test_[^/]+\.py$/.test(f));
-  assert.ok(engine.length > 40, "the engine's tests are in the tree");
+  assert.ok(engine.length > 15, "the engine's tests are in the tree");  // 22 since the store models left on 2026-12-20
   assert.deepEqual(t.engine, engine);
   assert.deepEqual(testFiles(["scripts/fast/fast.test.mjs", "engine/tests/cold/test_z.py", "node_modules/x/a.test.js"]),
     { node: ["scripts/fast/fast.test.mjs"], engine: ["engine/tests/cold/test_z.py"] });

@@ -3,9 +3,7 @@ result is proven (golive.py decides; this file only talks to Stripe).
 
 Checkout saves the buyer's card and makes no subscription. charge_month charges a
 proven month on it at once, off session, once and never twice (an idempotency key
-per client and month). A cancel detaches every saved card. The retainer gate, the
-exit true-up and the Amazon recovery invoicing that lived here left on 2026-12-20,
-with the offers they served (docs/history/DECISIONS.md).
+per client and month). A cancel detaches every saved card.
 """
 
 from . import test_mode
