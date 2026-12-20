@@ -223,7 +223,7 @@ test("what Hubricon does and never does, as the offer page says the terms say it
   // it writes to no one in the owner's name (lib/agent.js OWN_MOVES)
   assert.ok(t.includes("Hubris sends no message, changes no price and contacts no customer or supplier on its own."));
   assert.ok(t.includes("Hubricon's software sends nothing to your customers or your suppliers."));
-  assert.ok(t.includes("We never contact your customers, for you or for ourselves, sell their details or use them for another client."));
+  assert.ok(t.includes("We never contact your customers, for you or for ourselves, never sell their details and never show them to another client."));
   assert.doesNotMatch(t, /house rules?|Stop this|planned move|unsubscribe link/i);
   // the engineer is AI, and the terms say so
   assert.ok(t.includes("Hubris is our software. It is an AI engineer"));
@@ -235,19 +235,18 @@ test("what Hubricon does and never does, as the offer page says the terms say it
   assert.ok(t.includes("Your bank statements and invoicing exports are deleted 30 days after you cancel, or at once if you ask."));
 });
 
-test("data and consent: one client's data never advises another without the one consent the terms name", () => {
+test("data: never sold, used to improve Hubris for every client, and one client never sees another's (Hagen, 2026-12-20)", () => {
   const t = visible(terms), p = visible(privacy), yd = visible(yourData);
   assert.match(terms, /<h3 id="confidentiality">/);
-  assert.ok(t.includes("we never use one client's data to advise another."));
-  // the one thing shared by design (Hagen, 2026-12-20): how a file is laid out, never a value in it
-  assert.ok(t.includes("How a file is laid out is shared by design, for every client.") && t.includes("It never carries a value from your files"));
-  assert.ok(yd.includes("One thing is shared by design: how a file is laid out.") && p.includes("Never a value in them"));
-  assert.ok(t.includes("Nothing at checkout asks for it, ticks it for you or bundles it into the payment. Without it, your data informs no other client."));
-  assert.ok(t.includes("what your account adds is outcomes only: what a kind of list brought, as a share or a rate, such as how often an account that went quiet came back."));
-  assert.ok(t.includes("The consent lasts only while we work for you. It ends the day our work for you ends, or sooner if you untick it on your private page."));
-  assert.ok(p.includes("what a kind of list brought, as a share or a rate, such as how often an account that went quiet came back"));
-  assert.ok(yd.includes("Never used to advise another client."));
-  for (const [name, w] of [["privacy", p], ["your-data", yd]]) assert.match(w, /[Nn]ever used? .*to train AI models|never use your data to train AI models/, `${name}: never trains AI models`);
+  assert.ok(t.includes("We never sell your data, or your customers' details, to anyone."));
+  assert.ok(t.includes("We do use your data to improve Hubris, and what it learns improves it for every client."));
+  assert.ok(t.includes("One client never sees another client's data."));
+  assert.ok(p.includes("We never sell data.") && p.includes("One client never sees another client's data."));
+  assert.ok(yd.includes("Never sold.") && yd.includes("Never shown to another client.") && yd.includes("We do use your data to improve Hubris."));
+  // the old promises are gone everywhere a customer reads them, so no page says less or more than the terms
+  for (const [name, w] of [["terms", t], ["privacy", p], ["your-data", yd]]) {
+    assert.doesNotMatch(w, /train AI models|to advise another|separate, explicit consent, given on a private page|informs no other client/, name);
+  }
 });
 
 test("the privacy policy says what the booking application takes, why, and how to have it deleted", () => {

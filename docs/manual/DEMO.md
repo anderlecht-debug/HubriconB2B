@@ -289,8 +289,8 @@ and build what it needs. That's called a forward-deployed engineer, an FDE. ..."
 "How Hubris works inside your rules": "78% of owners don't trust AI to work on its own. Neither do we." (Bluevine
 small business survey, April 2026). Their own worry from discovery, quoted. Then four rules it never breaks, each true
 today: they decide (what it finds comes to them as a list to keep or take out; it doesn't write to their customers on
-its own); it shows its work (every row says what it saw in their invoices); their information stays theirs (never sold, never used to
-train AI, never used to help anybody else, taken with them or deleted any day, as `your-data.html` says); they always
+its own); it shows its work (every row says what it saw in their invoices); their information stays theirs (never sold, never seen by
+another business, used to make Hubris better for everyone, taken with them or deleted any day, as `your-data.html` says); they always
 have a person.
 
 ### 8. The price
