@@ -36,7 +36,7 @@ is charged only when what it built shows results on the owner's own numbers. Hag
   dated in the terms before it counts.
 - **What it builds:** "Only what owners name or keep". It builds what the owner names in their own words, and offers
   what it finds in their files as a list to keep. It makes no move of its own: no note, reminder or price change is
-  sent in their name (`lib/agent.js` `OWN_MOVES`). The owner acts on what was built.
+  sent in their name, and the code that sent them is gone. The owner acts on what was built.
 - **When it counts:** "Every month it keeps paying off". A result counts in each month it still shows on the owner's
   numbers, not only the month it began: more taken in, in each month a customer still pays it; less spent, in each
   month it is still lower. A list the owner takes out still counts what it showed while it keeps paying off.

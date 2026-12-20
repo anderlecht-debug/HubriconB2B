@@ -1,5 +1,5 @@
 // The proving ground (docs/build/PROVING.md): the world it runs is the same every time, answers only what reaches it,
-// and gives exports the product reads with nothing asked. The long runs are scripts/trial/run.mjs, not a test.
+// and gives exports the product reads with nothing asked. The long runs are scripts/trial/worth.mjs and gaps.mjs, not a test.
 //   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -60,8 +60,7 @@ test("a trial's first two weeks run on the real agent with no day broken, and no
   assert.deepEqual(r.asked, []);
   assert.ok(r.dayOne.finds > 0 && r.dayOne.accounts > 50);
   const sends = r.live.store.outbox.filter((e) => e.type === "send").length;
-  // Hagen, 2026-12-19: "Only what owners name or keep". The agent makes no move of its own (lib/agent.js OWN_MOVES)
+  // Hagen, 2026-12-19: "Only what owners name or keep". The agent makes no move of its own
   assert.equal(sends, 0, "the agent writes no note of its own");
   assert.equal(r.live.store.callsById.size, 0, "and seals no move of its own");
-  assert.ok(!r.live.done.some((x) => x.type.startsWith("note_")), "and nothing delivers one (lib/outreach.js sendBuyerEmail has no caller)");
 });

@@ -64,7 +64,9 @@ import { MAX_SHOWN, ownResult, readOwn } from "../../lib/own.js";
 import { proposeForGaps, proposeLists } from "../../lib/own_propose.js";
 import { sayGap } from "../../lib/owner_gaps.js";
 import { MONTH_DECIDED_DAY } from "../../lib/checkout.js";
-import { MEASURE_AFTER_DAYS, PRICE_DAYS } from "../../lib/agent.js";
+// the invented world's own count of what a price change truly brought: its six weeks after against the six before, scaled
+// to the thirty days a month holds (this file's truth, never the product's rule, which is lib/own_proof.js)
+const PRICE_DAYS = 42, MEASURE_AFTER_DAYS = 30;
 import { PROVEN_CENTS } from "../../lib/owner_month.js";
 import { BUILT, builtProof, filesUpTo, firstShown, rowsShown } from "../../lib/own_proof.js";
 import { runAgent } from "../../lib/agent.js";
@@ -235,7 +237,7 @@ export async function runWorth({ company, seed = 101, physics = "typical", dilig
   const end = decidedDay(months), last = months * MONTH_DAYS;
   const lists = [], done = [], acted = new Set();
   let files = null, shown = [];
-  // the product's own agent on the same files, week by week (lib/agent.js steps 6d and 7): it seals what the kept lists
+  // the product's own agent on the same files, week by week (lib/agent.js steps 3 and 4): it seals what the kept lists
   // show and reads each list's month once it is over. The first $1,000 is charged on day 0, so month k is the trial's
   const ID = "trial", store = memoryStore({ clients: { [ID]: { setup: { business: company.business }, contact: { business: company.business, started_at: `${dateOf(0)}T00:00:00.000Z` } } } });
   const wire = async (inv, bills, at) => {

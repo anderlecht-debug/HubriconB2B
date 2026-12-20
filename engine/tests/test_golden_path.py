@@ -5,8 +5,9 @@ Step 1: the list engine's first lead of an invented night on Testville, written 
 from public.call_leads, to scripts/fixtures/golden-path/list-engine-lead.json. The Node test calls it.
 This test fails when the engine would now write a different lead.
 
-Step 6: the client and Hubris's graded calls the Node story leaves (hubris-calls.json), read the way the
-hourly pass reads them. The story's calls are made the day the client pays, so they fall in the first month,
+Step 6: the client and what its kept lists brought, sealed as graded calls, that the Node story leaves
+(hubris-calls.json), read the way the hourly pass reads them. The story's calls are sealed the day the client
+pays, so they fall in the first month,
 which the $1,000 at signing pays for: they prove $1,000 and nothing more is charged. The same calls made in
 month 2 charge the saved card exactly once for it, in test mode, on a fake Stripe, and not a cent sooner than
 the call that took that month's proven total to $1,000.

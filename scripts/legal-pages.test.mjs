@@ -14,7 +14,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { PRICE_DAYS } from "../lib/agent.js";
 import { GRADING } from "../lib/calls.js";
 import { MONTHLY_FEE_USD, MONTH_DAYS, MONTH_DECIDED_DAY } from "../lib/checkout.js";
 import { COUNTS, promise } from "./pages-v2.mjs";
@@ -196,7 +195,7 @@ test("how a dollar is checked: the terms and the attribution block agree, and bo
   for (const same of [
     "They are agreed before any number is on it, so neither of us can bend them once one is.",
     "Each row a list shows you is written down the day it first shows it, with no range, because nothing is promised for it.",
-    `in the ${PRICE_DAYS / 7} weeks after the change against the ${PRICE_DAYS / 7} weeks before. Orders that went away count against it. The season is not taken out`,
+    "in the 6 weeks after the change against the 6 weeks before. Orders that went away count against it. The season is not taken out",
     "Counted in full.",
     "Where we cannot separate what was built from everything else, nothing is counted, and the proof says so.",
     "A smaller result is noise: it counts nothing.",

@@ -57,14 +57,12 @@ Still to set, by hand, before a visitor's booking is complete without anyone ste
 ## The agent: Hubris on each new file or order (since 2026-12-03)
 
 `lib/agent.js` runs one client at a time: it reads the client's files, finds (attack, defense, the
-tools on the statement), ranks, seals each new call on the proof before anything is done about it,
-lets the house rules decide "coming up" or "needs your yes", calls a planned move once its 24-hour
-stop window has passed (queueing its message, never sending it), and grades what is due. Every step
-goes to `hubris_log`; feed lines, push notices, the tree's states, queued messages and anything broken
-go to `hubris_outbox` for the owner app and the Forest.
+tools on the statement) for the lists ready to keep, reads what the lists the owner keeps showed, seals it on the
+proof, and grades what is due. It sends nothing to anyone. Every step goes to `hubris_log`; push notices, the
+tree's states and anything broken go to `hubris_outbox` for the owner app and the Forest.
 
-Since 2026-12-19 the agent makes no move of its own (`OWN_MOVES` in `lib/agent.js`). What a run seals now is what the
-lists the owner keeps showed: a call of kind `built` for each kept list of costs or prices and each month, with the
+Hubris makes no move of its own (Hagen, 2026-12-19: "Only what owners name or keep"; the code for its moves, the house
+rules and the stop window was taken out on 2026-12-20). What a run seals is what the lists the owner keeps showed: a call of kind `built` for each kept list of costs or prices and each month, with the
 rows and the first day of each, sent to nobody. It is read off the owner's files once the month is over and the
 invoices reach a week past it (`lib/own_proof.js`), and graded and sealed like any call.
 

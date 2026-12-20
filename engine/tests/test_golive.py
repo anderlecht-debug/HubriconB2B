@@ -194,12 +194,13 @@ def test_the_constants_are_the_numbers_checkout_and_the_buyer_are_told():
     js = (root / "lib" / "checkout.js").read_text()
     assert golive.PROVEN_TO_CHARGE_USD == 1000 == golive.FEE_USD, "a month is charged the fee once it proves the fee"
     assert golive.MONTH_DAYS == 30 and "export const MONTH_DAYS = 30;" in js, "the same 30-day months"
-    agent = (root / "lib" / "agent.js").read_text()
-    # a call is graded over the 30 days after it, so a month's calls are decided by day 75 at the latest
-    assert "export const MEASURE_AFTER_DAYS = 30;" in agent and "export const GRADED_OVER_DAYS = 30;" in js
-    assert golive.MONTH_DECIDED_DAY == 75 == golive.MONTH_DAYS + 1 + 30 + 14
+    own_proof = (root / "lib" / "own_proof.js").read_text()
+    # a month's kept lists are read a week after it ends, well inside day 75
+    assert "export const READ_AFTER_DAYS = 7;" in own_proof
+    assert golive.MONTH_DECIDED_DAY == 75 and golive.MONTH_DAYS + 7 < golive.MONTH_DECIDED_DAY
     assert "export const MONTH_DECIDED_DAY = 75;" in js
-    assert golive.CALL_DONE == ("landed", "missed", "stopped") and 'DONE = ["landed", "missed", "stopped"]' in agent
+    month = (root / "lib" / "owner_month.js").read_text()
+    assert golive.CALL_DONE == ("landed", "missed", "stopped") and 'DONE = ["landed", "missed", "stopped"]' in month
     assert golive.WAITING == "pending" and golive.WAITING_LABEL.startswith("on the card plan")
     assert 'mode: "payment"' in js and 'setup_future_usage: "off_session"' in js, \
         "Checkout charges the first month, saves the card and makes no subscription"
@@ -267,8 +268,8 @@ def test_calls_still_out_hold_a_month_open_and_unmeasurable_ones_do_not():
 
 
 def test_an_account_held_back_neither_holds_a_month_open_nor_counts():
-    # lib/agent.js HOLD_BACK: an account held back by the draw is sealed, sent nothing and measured to compare; it is
-    # not a move, so a month waits for none of them and none of their dollars count, measured or not
+    # an account held back by the draw of Hubris's own moves (ended 2026-12-20): a row left in that state holds no month
+    # open and none of its dollars count, measured or not
     paid = NOW - timedelta(days=70)
     w2 = golive.month_window(paid, 2)
     made = w2["start"] + timedelta(days=2)

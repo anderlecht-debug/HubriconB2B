@@ -40,7 +40,7 @@ import { readOwn } from "../lib/own.js";
 import { answersOf } from "../lib/demo.js";
 import { elmStreet } from "./fixtures/elm_street.mjs";
 import { planView } from "../lib/owner_wiring.js";
-import { actedLine, eventsBetween, seenOf, stepsOf } from "../lib/tree_events.js";
+import { eventsBetween, seenOf, stepsOf } from "../lib/tree_events.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DAY = 86400000;
@@ -50,10 +50,10 @@ const DAY = 86400000;
  * Henderson Supply's by default, or another trade's (scripts/fixtures/trades.mjs). The demo's screens
  * (scripts/demo-view.mjs) are its live Home and its setup at the start.
  */
-export async function sampleOf(P = FOOD, { ownMoves = false } = {}) {
+export async function sampleOf(P = FOOD) {
   const { files, golden } = build(P);
   const T0 = new Date(`${golden.fixed_day}T15:00:00Z`);
-  const setup = { ...JSON.parse(files[`${P.prefix}setup.json`]), ...(ownMoves ? { own_moves: true } : {}) };
+  const setup = JSON.parse(files[`${P.prefix}setup.json`]);
   const at = T0.toISOString();
   const store = memoryStore({ clients: { h: {
     setup,
@@ -99,19 +99,17 @@ export async function hendersonViews() {
   const begun = { business: setup.business, steps: {} };
   const setupMid = ownerView({ inputs: { ...inputs, setup: begun, statement: null, bills: null }, owner, now: T0 });
   const setupDone = ownerView({ inputs: { ...inputs, setup: { ...begun, tools: setup.tools?.length ? setup.tools : [{ name: "QuickBooks", monthly_usd: 90 }],
-    order_entry: { minutes_per_order: 5, hourly_usd: 20 }, house_rules: {}, steps: { bank_at: T0.toISOString(), rules_at: T0.toISOString() } } }, owner, now: T0 });
-  // a day after the first file: the moves inside the house rules have gone out; the rest wait for a yes (the motion's
-  // events play on it: --motion)
+    order_entry: { minutes_per_order: 5, hourly_usd: 20 }, steps: { bank_at: T0.toISOString() } } }, owner, now: T0 });
+  // a day after the first file, the agent run again (the motion's events play on it: --motion)
   const day2 = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });
   await handleArrival({ store: day2, clientId: "h", kind: "file", now: T0 });
   await runAgent({ store: day2, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });
   const calls = await view(new Date(T0.getTime() + 26 * 3600000), (x) => x, day2);
   // an account's page: the slipping account, the tree zoomed in on its branch (task 7d)
   const account = await view(T0, (x) => ({ ...x, account: golden.slipping.account }));
-  // Today, Yours and Settings on December 15: the made-up calls of September to November sealed and graded, then the
-  // first file's calls sealed on November 30 and sent the next day, not graded yet, and four still waiting for a yes
+  // Today, Yours and Settings on December 15: the made-up lists of September to November sealed and read
   const vs = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });
-  const hist = historyOf(JSON.parse(files[`${PREFIX}calls.json`]), { clientId: "h", file: `${PREFIX}invoice-lines.csv`, rows: store.inputsOf.h.invoices.rows });
+  const hist = historyOf(JSON.parse(files[`${PREFIX}calls.json`]), { clientId: "h", file: `${PREFIX}invoice-lines.csv` });
   await playHistory(vs, "h", hist, { until: T0.toISOString() });
   await handleArrival({ store: vs, clientId: "h", kind: "file", now: T0 });
   await runAgent({ store: vs, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });
@@ -275,7 +273,7 @@ window.ready = true;`);
   // the events (task 16b): Home the day after the first file, against what the owner saw the day before. The day
   // before's snapshot is edited so every kind of event is in it: an account that was on rhythm now slipping, one
   // slipping now lost, one lost now won back, the tool taken over not yet seen, and the largest account's newest
-  // order not yet seen. The calls Hubris sent overnight are real: nothing was edited for them.
+  // order not yet seen.
   const after = views.calls;
   const golden = JSON.parse(readFileSync(path.join(root, "scripts", "fixtures", "henderson", "golden.json"), "utf8"));
   const seen = seenOf(views.live);
@@ -288,10 +286,8 @@ window.ready = true;`);
   seen.roots = seen.roots.filter((k) => k !== `tool:${golden.taken_over.name}`);
   const events = eventsBetween(seen, after);
   const steps = stepsOf(events);
-  const acted = events.filter((e) => e.kind === "acted");
   const eventsHtml = htmlOf(after, `${mount("events-tree.json")}
 window.steps = ${JSON.stringify(steps)};
-window.acted = ${JSON.stringify(actedLine(acted))};
 window.stage = (i) => { window.still = document.querySelector("[data-tree] svg").outerHTML; window.over = false; window.done = cam.play([steps[i]]).then(() => { window.over = true; }); };
 await document.fonts.ready;
 window.ready = true;`);
@@ -401,12 +397,7 @@ window.ready = true;`);
       if (near) { await run("cam.whole()"); await run("new Promise((ok) => setTimeout(ok, 900))"); }
       ends.push(`${name}: ${end.marks} marks left, ${end.whole ? "the still frame exactly" : "NOT the still frame"}`);
     }
-    // Hubris acting: the line beside the pulse and its one brighter ring
-    await run(`(() => { document.querySelector("[data-acted]").textContent = window.acted; document.querySelector(".ow-pulse").classList.add("is-acting"); })()`);
-    await run("new Promise((ok) => setTimeout(ok, 40))");
-    const top = { x: W - 620, y: 0, width: 620, height: 56, scale: 2 };
-    for (const [k, s2] of [0.05, 0.35, 0.7].entries()) { await evAt(s2 * 1000); await shot(`acted-${k + 1}`, top); }
-    console.log(`events played, in order: ${steps2.map((st) => st.map((x) => x.kind).join("+")).join(", ")}; the line: "${await run("window.acted")}"`);
+    console.log(`events played, in order: ${steps2.map((st) => st.map((x) => x.kind).join("+")).join(", ")}`);
     for (const l of ends) console.log(l);
 
     // 5. the same events with less motion asked for: nothing plays, and the tree is its still frame at once

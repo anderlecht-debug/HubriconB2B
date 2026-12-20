@@ -37,5 +37,18 @@ with `git show c75d3f3f:<path>`:
 - `docs/history/SUPPLY_VARIABILITY.md`, the Amazon-era handoff, with the numbers `docs/agents/NUMBERS.md` took from it
   and the two golden cases built on it (`agents/golden/physicist-worked-example`, `red-team-section-1-3`)
 
+Removed on 2026-12-20, after Hagen's card "Rewrite the demo, then remove moves". Restore any with
+`git show 70ea47eb:<path>`:
+
+- Hubris's own moves: the steps of `lib/agent.js` that sealed, queued and sent a note, reminder or price change, the
+  draw that held accounts back, the stop window and the grading clocks (`STOP_WINDOW_HOURS`, `MEASURE_AFTER_DAYS`,
+  `PRICE_DAYS`); `lib/outreach.js` (the notes to buyers), `lib/house_rules.js`, `lib/owner_calls.js` (Coming up, the
+  owner's yes and Stop this), the share button, the rules panel and the "acted" pulse in the owner app
+- The crediting of a win against the quiet spells that came back on their own (`lib/attack.js` quietComeBackRate,
+  creditWins, cautiousRate, firstBuyRate and the series helpers)
+- `scripts/trial/run.mjs` and `scripts/trial/grades.mjs`, which ran and graded the moves on the proving ground, and the
+  tests of all of it (`agent_measure`, `grading.counterexamples`, `held_back`, `owner_calls`, `today_first`,
+  `stop-window-words`)
+
 Removed earlier, on 2026-12-17: `MONOPOLY.md`, `docs/design/home-copy.md`, `docs/offer/READING.md` and the old
 `CLAUDE.md` (`git show b8c434b:<path>`).

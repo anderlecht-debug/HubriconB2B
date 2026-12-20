@@ -30,8 +30,8 @@ says so.
 ## The one rule
 
 Hubris composes each owner's system from a fixed set of parts on one data model, and never writes code for one
-client. Objects: account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, move. Parts the
-owner can keep: a list, a follow-up on a list, a note, a house rule. Hubris is the Delta (one owner, many
+client. Objects: account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill. Parts the
+owner can keep: a list, a follow-up on a list, a note. Hubris is the Delta (one owner, many
 capabilities); the build branch is the Dev (one capability, every owner). A request no part can serve is counted for
 Hagen and built once for everyone (proposed: when three owners have asked). The count is `npm run part-asks`: the
 gaps owners said in the signed-in app, each with what was built from it, and what their own assistants asked for
@@ -58,15 +58,15 @@ through the connector.
 
 | Proposed | Why it can't ship | Use instead |
 |---|---|---|
-| `Nothing goes out until you tap Send.` | A list has no Send; elsewhere a "Coming up" move goes out after its stop window with no tap | `This list sends nothing.` |
-| `It refreshes each morning from your invoice file.` | No file arrives each morning; files come when the owner sends them | `Checked again on every file you send and every order on your ordering page.` |
+| `Nothing goes out until you tap Send.` | A list has no Send, and nothing in the app has one | `This list sends nothing.` |
+| `It refreshes each morning from your invoice file.` | No file arrives each morning; files come when the owner sends them | `Checked again on every file you send.` |
 | `I've written it down for Hagen.` | The Forest shows "asked a question" without the words or whether it was answered | `I can't answer that from your files yet.` until the Forest lists unanswered asks with their words |
 | `typed by nobody`, `he typed none of it` | Someone typed every invoice | `Built from the invoices you already have.` |
 | A line asking for a delivery log (hormozi-offer-architect's draft, 2026) | No delivery-log reader exists | Name only the files Hubris reads |
 | The owner's AI "writes nothing" | `propose_move` stores a proposal for Hagen | "stores only a proposal for Hagen" |
 | Fresho's price given as one figure | Fresho's pricing page lists two plans, OrderPilot from $200 and Operations from $499 a month [sourced: fresho.com/us/pricing, read by the red team 2026-12-07] | Cite the page and give both |
 | Palantir's 14 days read as time to a working system with engineers on site | The S-1 measures time "to start working with their data" (Palantir S-1, 2020) [sourced: Palantir S-1, 2020]; "on site" is Qureshi's | Quote the S-1 exactly |
-| `Ten times better` on setup effort | Unmeasured [inference]: a file pasted into ChatGPT also takes minutes | Time the first client from yes to first move |
+| `Ten times better` on setup effort | Unmeasured [inference]: a file pasted into ChatGPT also takes minutes | Time the first client from yes to the first list kept |
 
 A list the owner keeps is not a call, so it proves nothing toward the first month's fee by itself. The red team's
 finding: the terms (`terms.html`, "What counts toward the first" fee) promise that hours saved on order entry
@@ -153,7 +153,7 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 |---|---|---|
 | Built is ready before the owner lifts a finger | Three proposed lists, each one of lib/own.js's kinds, checked by readOwn and worked out by ownResult on the owner's own file, with today's names. First what the owner told Hagen on the demo (where their software makes them work its way, what they still do by hand, what they'd have built), read by plain word rules (an item of theirs named, stock, payments, a supplier's rises, prices, spending, reorders); then their own top items ("Who usually buys fryer oil and hasn't in over 14 days?", twice the gap most of its buyers keep); then accounts spending less. Proposals until the owner taps **Keep** (`POST /api/owner { own: { do: "keep", key } }`, signed in only, built as Take it out is): the request names a key and nothing else, and the server works the proposals out again from the owner's files, so no words or conditions come from the request (the red team's fix). Today shows "READY FOR YOU · 3" until one is kept | `lib/own_propose.js`, `lib/owner_yours.js`, `lib/owner_page.js` builtRoom and readyCard, `lib/owner_route.js` |
 | The demo's answers reach the client | Hagen saves the discovery answers on the Meet (`demo_done`, for a booked Meet). The pay link carries only the business (`hubricon_business`). When that Checkout Session sets the client up, the newest `demo_done` from the last 30 days for the same business (by `paySlug`) is written for the client as a `demo_carried` funnel event, once; the owner app reads it. No setup row is written before a file (it would put the client in the agent's hourly pass with nothing to read, reported broken every hour), and no migration (funnel_events takes any kind) | `lib/discovery_carry.js`, `lib/provision.js`, `lib/agent_store.js` discovery |
-| The first morning leads with what the owner can't see from their chair | An account still ordering but no longer buying an item it bought again and again (`item_stopped`) is first on Today, under STOPPED BUYING AN ITEM with its reason open, and the line names it; then late accounts, then quiet ones (before: by when each move was made). One push the first morning after Today opens (7:00 to 11:59 where the owner is) names it, or the late account, or the quiet one, or the lists ready in Built; by email when no device takes pushes, once the owner has signed in | `lib/owner_calls.js` RANK and byRank, `lib/owner_page.js` waitingMoves, `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
+| The first morning names the lists ready | One push the first morning after Today opens (7:00 to 11:59 where the owner is) names the lists ready in Built; by email when no device takes pushes, once the owner has signed in. Until 2026-12-20 it led with an account that had stopped buying an item, from Hubris's own moves, which are gone | `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
 | No AI needed anywhere in this path | The "Try next" (paste into your AI) is gone; connecting an AI is one line in Built leading to Settings, and Settings says "If you use one". /offer's What you get ("Your lists, ready the first morning"; "Ask your AI, if you use one"), /how-it-works (its steps, and "Do I need an AI app?", which said "yes" and named the Ask box that went on 2026-12-12, now "No"), the demo's fifth piece and the card-saved page say the same | `scripts/pages-v2.mjs`, `lib/demo.js`, `lib/paid.js`, `lib/demo_script.js`, `lib/demo_page.js` |
 
@@ -228,10 +228,10 @@ the plan ("Hubris: what the system looks like"), now two tabs (Hagen, 2026-12-19
 
 | Piece | What it does | Where |
 |---|---|---|
-| The top bar | No rail. On the left Hubris's mark in its ring, the count of moves waiting for a yes on the ring, the company's own Hubris by name ("Henderson Supply · Hubris") and its state in words; the two tabs in the middle (along the bottom on a phone); the person's name and initial on the right | `lib/owner_page.js` topBar, `assets/owner.css` |
-| Hubris's state | Reading (a file is read: the ring draws round), waiting (moves wait for a yes, the account Today shows first named; or a file must be sent again), acting (moves go ahead inside the house rules unless stopped), quiet. Said in words beside the mark, so nothing is told by colour, and still for anyone who asked for less motion. Measured (a move graded) waits for the moment a grade lands to be kept | `lib/hubris_state.js` |
+| The top bar | No rail. On the left Hubris's mark in its ring, the company's own Hubris by name ("Henderson Supply · Hubris") and its state in words; the two tabs in the middle (along the bottom on a phone); the person's name and initial on the right | `lib/owner_page.js` topBar, `assets/owner.css` |
+| Hubris's state | Reading (a file is read: the ring draws round), waiting (a file must be sent again, or lists are due or ready), quiet. Said in words beside the mark, so nothing is told by colour, and still for anyone who asked for less motion | `lib/hubris_state.js` |
 | Two tabs: Today, Built | Hagen, 2026-12-19, "Yes." on a call to "Today, for what's happening, and Built, for what Hubris has made for the business". Built takes the place of Yours and the Record: the owner's gaps, each list they keep with the day it was kept and whose words it came from, the lists ready for them, the one line on their own AI, and, once a call is sealed, what it brought in (its line, the proof to download, check it yourself, every call open on its certificate). An old #yours or #record link opens Built | `lib/owner.js` ROOMS, `lib/owner_page.js` builtRoom |
-| The company menu | Behind the person's initial: Settings (their AI, files, rules and plan), then Sign out, which forgets the session and any sitting on this device and tells Supabase. People and connections join it as they are built; nothing in it leads nowhere | `lib/owner.js` MENU, `lib/owner_page.js` companyMenu, `assets/owner-app.js` |
+| The company menu | Behind the person's initial: Settings (their AI, files and plan), then Sign out, which forgets the session and any sitting on this device and tells Supabase. People and connections join it as they are built; nothing in it leads nowhere | `lib/owner.js` MENU, `lib/owner_page.js` companyMenu, `assets/owner-app.js` |
 
 Since 2026-12-19 the signed-in screens are drawn as a workspace (Hagen: "build that software side, make it look like
 Palantir's"; BRAND.md v10): the bar is dark slate with the tabs in it, the ground light grey, each part a white panel on
@@ -239,7 +239,8 @@ a hairline, and Today's customers a table (`lib/owner_page.js` customersTable) i
 on a customer's own page. The same tabs, the same parts, the same words.
 
 Since Hagen's card of 2026-12-19 ("Only what owners name or keep") Hubris makes no move of its own: no win-back note,
-reorder reminder or price change is sealed, queued or sent (`lib/agent.js` `OWN_MOVES`). What it finds in the files is
+reorder reminder or price change is sealed, queued or sent, and on 2026-12-20 the code that made them was taken out
+(the house rules, the stop window, Coming up, the share button and the notes to buyers with it). What it finds in the files is
 offered in Built as a list to keep (`lib/own_propose.js` `FOUND`: prices behind cost, suppliers that went up, slow
 payers, accounts gone quiet), after what the owner said and before their own items. So the screen changed with it:
 
@@ -252,8 +253,8 @@ payers, accounts gone quiet), after what the owner said and before their own ite
 | Customers | "Came back" for an account that stopped and came back; the Calls column only where a call was made. |
 
 The ordering page, the buyers' bookings, standing orders and their emails were taken out of the code on 2026-12-19
-(Hagen: "After 275 and 276 merge"). The old moves' code stays until it is taken out with the store code. `setup.own_moves: true`, which no screen sets, runs it for the tests of that machinery and for the Meet demo's
-sample screens until the demo no longer reads them.
+(Hagen: "After 275 and 276 merge"), and Hubris's own moves on 2026-12-20 (Hagen, on a card: "Rewrite the demo, then
+remove moves"). The Meet demo's sample screens are drawn from kept lists.
 
 ## Your gaps: the owner says one any day (2026-12-19)
 
@@ -267,7 +268,7 @@ typed on the call and nothing after it. So the Built tab opens with the owner's 
 | Tell Hubris | A box under the gaps: the owner types a sentence (12 to 300 characters, at most 24 gaps [count]) and presses Tell Hubris. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped. The same word rules that read the call's answers read them; where they and the owner's files make a list, it is ready to keep, outside the limit of three proposals. The answer says which: a list is ready, or the gap is kept and cannot be built from the owner's files today. No screen says anyone is working on it | `lib/owner_route.js`, `lib/own_propose.js` proposeForGaps, `assets/owner-app.js` |
 | Keep | A list made from a gap is kept as every list is (`own: { do: "keep", key }`), with a key `g:<the gap's id>`. The server works the list out again from the stored words and the owner's files, so nothing in the request carries words or conditions | `lib/owner_route.js` |
 | Take it out | `POST { gap: { do: "drop", id } }` removes a gap said in the app. The call's answers cannot be taken out here | `lib/owner_route.js`, `lib/owner_gaps.js` dropGap |
-| Where it is kept | In the client's setup, as `setup.gaps`, beside the house rules: `hubris_inputs.kind` takes no new kind without a migration. Setup is read and written whole in one request, as the house rules are, so two saves in the same instant could lose one. A row of its own is the fix and needs a migration, which is Hagen's yes | `lib/owner_route.js` |
+| Where it is kept | In the client's setup, as `setup.gaps`: `hubris_inputs.kind` takes no new kind without a migration. Setup is read and written whole in one request, so two saves in the same instant could lose one. A row of its own is the fix and needs a migration, which is Hagen's yes | `lib/owner_route.js` |
 | What Hagen reads | Each gap said goes in the log (`gap_said`, with the words and the list made from it or none; `gap_dropped`). `npm run part-asks` prints them newest first with each business's name | `scripts/part-asks.mjs` |
 
 Nothing here uses an AI or sends, and saying a gap seals nothing. A list kept from a gap is sealed and counted as any
@@ -308,7 +309,7 @@ what would have come anyway; today that is the first two (round four, `docs/buil
 Built with why they don't count yet, and each is added to the count once it has a proof, for every owner at once. A
 new kind of thing built (the ontology's tools) names its result there too.
 
-**What a kept list brought, on the Record (2026-12-19),** `lib/agent.js` steps 6d and 7, `lib/own_proof.js`. The
+**What a kept list brought, on the Record (2026-12-19),** `lib/agent.js` steps 3 and 4, `lib/own_proof.js`. The
 terms say every counted dollar is on the owner's Record with its working, so the rule is wired through the Record and
 through nothing else. On each run the agent seals a call of kind `built` for each kept list whose result counts and
 each month: the rows the list has shown and the first day of each are in the call's sealed evidence, it names no
@@ -321,8 +322,7 @@ measurement. A line of an invoice or a bill counts for one call only. A graded c
 for what was built, no charge code changed, and no table or kind of file was added. While a month's calls are still
 out, the line shows what their rows have brought so far on the files as they stand, and says it is read again when
 the month is over. A list the owner stops keeping shows nothing new; what it showed while kept is still read each
-month. These calls are kept out of the moves on Today and have their own words on the Record tab: never "called",
-"sent" or held to a range.
+month. These calls have their own words in Built: never "called", "sent" or held to a range.
 
 ## The ontology (2026-12-19)
 

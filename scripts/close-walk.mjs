@@ -208,8 +208,8 @@ async function walk({ stills = true } = {}) {
     check(true, "the record is deleted from the browser once the server has answered");
     await still("close-walk-2-setup");
 
-    // ── 5. the bank panel and the rules left for later, "Turn on your ordering page →" ──
-    for (const key of ["bank", "rules"]) {
+    // ── 5. the bank panel left for later, then open the app ──
+    for (const key of ["bank"]) {
       await until(`Boolean(document.querySelector('[data-skip="${key}"]'))`, `the ${key} panel's "later"`);
       await run(`document.querySelector('[data-skip="${key}"]').click()`);
       await until(`!document.querySelector('[data-skip="${key}"]')`, `the ${key} panel to be left`);

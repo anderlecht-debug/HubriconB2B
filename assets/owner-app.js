@@ -7,8 +7,8 @@
 // an owner who uses an AI connects it in Settings to ask for more.
 import { alertsPanel, mcpMade, ownerPage, planPanel } from "/lib/owner_page.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
-import { beat, breathe, calmNow } from "/lib/motion.js";
-import { EVENT_MS, actedLine, eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
+import { beat, breathe } from "/lib/motion.js";
+import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
 import { authorizeUrl, fromAddress, offered } from "/lib/sign_in.js";
 import { hubrisState } from "/lib/hubris_state.js";
@@ -139,10 +139,6 @@ function draw({ glide = false } = {}) {
   if (roomNow() === "home" && view.state !== "setup" && view.tree) {
     const events = eventsBetween(seenLoad(view), view);
     seenSave(view);
-    const acted = events.filter((e) => e.kind === "acted");
-    const said = $("[data-acted]");
-    if (acted.length && said) said.textContent = actedLine(acted);
-    if (acted.length && !calmNow()) beat($(".ow-pulse"), "is-acting", EVENT_MS.acted);
     camera?.play(stepsOf(events));
   }
   // one beat of movement into the room the owner chose; nothing is hidden before it plays. Coming back to the
@@ -250,7 +246,7 @@ async function carryIn() {
   carrying = false;
 }
 
-// ── setup's answers: the bank panel, the house rules, a panel left for later, and "Open Today" ──
+// ── setup's answers: the bank panel, a panel left for later, and "Open Today" ──
 async function answer(body) {
   const said = $("[data-said]");
   if (accountNow()) body = { ...body, account: accountNow() };
@@ -265,9 +261,6 @@ document.addEventListener("submit", (e) => {
   if (f.matches("[data-bank]")) {
     e.preventDefault();
     answer({ bank: { tools: f.tools.value, minutes_per_order: f.minutes_per_order.value, hourly_usd: f.hourly_usd.value } });
-  } else if (f.matches("[data-rules]")) {
-    e.preventDefault();
-    answer({ rules: Object.fromEntries([...f.querySelectorAll("input[name]")].map((i) => [i.name, i.value])) });
   }
 });
 document.addEventListener("click", (e) => {
@@ -337,11 +330,6 @@ document.addEventListener("click", (e) => {
   }
   const leaf = e.target.closest?.(".tp-order, .tp-expected, .tp-acorn");
   if (leaf) { const out = $("[data-leaf]"); if (out) out.textContent = leaf.querySelector("title")?.textContent ?? ""; return; }
-  const shared = e.target.closest?.("[data-shared]");
-  if (shared) { api("POST", { shared: shared.dataset.shared }).catch(() => {}); return; }
-  // a move's Yes, Not now or Stop this, answered where it stands
-  const a = e.target.closest?.("[data-answer]");
-  if (a) { a.disabled = true; answer({ answer: { call: a.dataset.call, do: a.dataset.answer } }); return; }
   // what it brought in, at the foot of Built (task 7e): a row opens its certificate
   const head = e.target.closest?.("[data-vd-open]");
   if (head) { openCert(head.dataset.vdOpen, { toggle: true }); return; }
@@ -433,16 +421,6 @@ document.addEventListener("submit", (e) => {
   if (!e.target.matches("[data-plan-exit]")) return;
   e.preventDefault();
   planDo({ do: "cancel", why: e.target.why.value });
-});
-// YOUR RULES: each number is saved the moment it changes
-document.addEventListener("change", async (e) => {
-  const form = e.target.closest?.("[data-wiring-rules]");
-  if (!form) return;
-  const said = $("[data-rules-said]");
-  const { status, data } = await api("POST", { rules: Object.fromEntries([...form.querySelectorAll("input[name]")].map((i) => [i.name, i.value])) });
-  if (status === 401) return showSignin();
-  if (said) said.textContent = status === 200 ? "Saved. Hubris follows it from its next run." : (data.say ?? "That didn't save. Try it again.");
-  if (status === 200) view = data.view;
 });
 function openCert(id, { toggle = false } = {}) {
   const head = document.querySelector(`[data-vd-open="${CSS.escape(id)}"]`);

@@ -59,8 +59,6 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
 - The proving ground (`docs/build/PROVING.md`), on invented companies that answer back. `node scripts/trial/gaps.mjs`
   puts an invented owner's gaps to the product and sets each list it builds beside what is true in the world (about
   2 minutes): run it after a change to what reads an owner's words, the parts a list is made of, or the data model.
-  `node scripts/trial/run.mjs` runs the agent's moves for six months and sets what it credited beside what they
-  truly brought (about 12 minutes): run it after a change to what the agent finds, sends or grades.
   `node scripts/trial/worth.mjs` has the invented owner act on every built list for six months and sets what that
   truly made beside what their files read and what the product's own agent counted (about 12 minutes): run it after a
   change to what a list shows or to how a built thing is counted. `node scripts/trial/ontology_bench.mjs` builds the

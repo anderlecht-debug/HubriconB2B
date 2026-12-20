@@ -10,7 +10,7 @@
  *
  * It plants one known answer for each module (the slipping, the lost, the won back, prices left
  * behind, a supplier's rise, a slow payer, small drops, a missed rebate, an ordering app, a payment
- * reminder service already taken over, order entry by hand, six sealed calls and three bookings) and writes those answers, worked out from
+ * reminder service already taken over, order entry by hand, six sealed lists and three bookings) and writes those answers, worked out from
  * the files it wrote, to golden.json. No expected figure is typed into a test.
  *
  * The same story can be told in another trade (Hagen, 2026-12-07: Hubris "trained for them and built for them"):
@@ -116,13 +116,15 @@ export const FOOD = {
   planted: PLANTED,
   healthy: HEALTHY_NAMES.map((name, i) => ({ name, kind: KINDS[i % KINDS.length] })),
   tool: { name: "Fresho", monthly_usd: 499, does: "buyer ordering", statement: "FRESHO PTY LTD SUBSCRIPTION" },
+  // what the owner's kept lists showed, sealed one list a month and read off the files after it (lib/own_proof.js BUILT);
+  // `account` is the customer whose row on a list of prices brought what it made, the acorn on that customer's branch
   calls: [
-    { sealed: "2026-09-08", account: "Marigold Café", move: "A win-back note to Marigold Café", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
-    { sealed: "2026-10-02", account: "Marigold Café", move: "A second note to Marigold Café, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
-    { sealed: "2026-10-14", account: "Elm Fork Barbecue", move: "Offer Elm Fork Barbecue the fryer oil its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
-    { sealed: "2026-10-27", account: "Blue Door Catering", move: "A win-back note to Blue Door Catering", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
-    { sealed: "2026-11-04", account: "Acme Foods", move: "A reorder reminder to Acme Foods", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
-    { sealed: "2026-11-09", account: "Knox Street Café", move: "Reprice Knox Street Café to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
+    { sealed: "2026-09-08", account: "Marigold Café", list: "Prices behind cost", reads: "more_per_sale", outcome: "missed", made_usd: 0 },
+    { sealed: "2026-10-02", account: "Marigold Café", list: "Prices behind cost", reads: "more_per_sale", outcome: "landed", made_usd: 2160 },
+    { sealed: "2026-10-14", list: "Suppliers that went up", reads: "spent_less", outcome: "landed", made_usd: 420 },
+    { sealed: "2026-10-27", account: "Blue Door Catering", list: "Under the price list", reads: "more_per_sale", outcome: "missed", made_usd: 0 },
+    { sealed: "2026-11-04", account: "Acme Foods", list: "Prices behind cost", reads: "more_per_sale", outcome: "landed", made_usd: 1900 },
+    { sealed: "2026-11-09", list: "Suppliers that went up", reads: "spent_less", outcome: "landed", made_usd: 96 },
   ],
   bookings: [
     { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Diner" },
@@ -346,9 +348,6 @@ export function build(P = FOOD) {
       buyers: { [BUYER]: { v: 1, since: "2026-11-02T15:00:00.000Z" }, [WON]: { v: 1, since: "2026-11-03T15:00:00.000Z" } } },
     delivery: { cost_per_drive_minute_usd: 1.1, round_trip: true },
     rebates: [{ supplier: P.rebateSupplier, quarter_threshold_usd: tier / 100, rate: rebateRate, since: "2026-04-01" }],
-    // the invented samples run with the held-back twin turned off by its house rule (lib/agent.js HOLD_BACK), so
-    // every move a sample's screens and the demo show is one that goes out; a real client starts with it on
-    house_rules: { max_raise_without_asking_pct: 5, top_accounts_heads_up: 5, win_back_discount_cap_pct: 10, max_messages_per_buyer_per_week: 1, hold_back: false },
     accounts: accounts.map((a) => ({ name: a.name, no: a.no, kind: a.kind, terms_days: 30, drive_minutes: a.drive, email: a.email, phone: a.phone })),
   };
   const calls = P.calls;

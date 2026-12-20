@@ -1,5 +1,5 @@
 {
-  "note": "Written by scripts/golden-path.test.mjs: an invented client and Hubris's calls for it. Not a client's.",
+  "note": "Written by scripts/golden-path.test.mjs: an invented client and what its kept lists brought, sealed as calls. Not a client's.",
   "client": {
     "id": "00000000-0000-4000-8000-000000000001",
     "company_name": "Blackland Paper Goods Wholesale",
@@ -16,157 +16,185 @@
     "stripe_subscription_id": null
   },
   "paid_at": "2026-11-30T20:15:00.000Z",
-  "graded_at": "2027-01-16T08:20:00.000Z",
+  "graded_at": "2027-01-08T20:15:00.000Z",
   "hubris_calls": [
     {
-      "id": "h-0da1b4dd1811bd28",
+      "id": "h-326cc11fce46badf",
       "client_id": "00000000-0000-4000-8000-000000000001",
-      "state": "landed",
-      "issued_at": "2026-11-30T20:20:00.000Z",
-      "call": {
-        "credited_cents": 49900,
-        "measured": {
-          "says": "Fresho stopped charging after Nov 5: $499 a month, 1 month so far.",
-          "at": "2027-01-16T08:20:00.000Z"
-        },
-        "kind": "tool"
-      }
-    },
-    {
-      "id": "h-127957dc1f8b3b6f",
-      "client_id": "00000000-0000-4000-8000-000000000001",
-      "state": "missed",
-      "issued_at": "2026-11-30T20:20:00.000Z",
-      "call": {
-        "credited_cents": 0,
-        "measured": {
-          "says": "Blue Door Catering ordered $213 in the 30 days since the call. Not enough history yet to tell a win from what would have come anyway, so it counts nothing. This month's one of your win-back notes made $0 above what would have come anyway, counted together, never one by one: $0 of it counted for this one.",
-          "at": "2027-01-16T08:20:00.000Z",
-          "basis": {
-            "basis": "history",
-            "share": 0,
-            "cautious_share": null,
-            "spells": 0,
-            "back": 0,
-            "usual_cents": 320336,
-            "cohort": {
-              "calls": 1,
-              "sum_cents": 0,
-              "noise_cents": 0,
-              "total_cents": 0
-            }
-          }
-        },
-        "kind": "lapsed"
-      }
-    },
-    {
-      "id": "h-2db7b573a2536f72",
-      "client_id": "00000000-0000-4000-8000-000000000001",
-      "state": "missed",
-      "issued_at": "2026-11-30T20:20:00.000Z",
-      "call": {
-        "credited_cents": 0,
-        "measured": {
-          "says": "Northside Grill has paid nothing since the call.",
-          "at": "2027-01-16T08:20:00.000Z"
-        },
-        "kind": "slow_payer"
-      }
-    },
-    {
-      "id": "h-6c013f956aaf7dfc",
-      "client_id": "00000000-0000-4000-8000-000000000001",
-      "state": "coming_up",
-      "issued_at": "2027-01-16T08:20:00.000Z",
+      "state": "out",
+      "issued_at": "2027-01-08T20:15:00.000Z",
       "call": {
         "credited_cents": null,
         "measured": null,
-        "kind": "slipping"
+        "kind": "built"
       }
     },
     {
-      "id": "h-88368337d4521fd6",
+      "id": "h-9a1fb669218cc09b",
       "client_id": "00000000-0000-4000-8000-000000000001",
-      "state": "landed",
-      "issued_at": "2026-11-30T20:20:00.000Z",
-      "call": {
-        "credited_cents": 18905,
-        "measured": {
-          "says": "Trinity Taqueria paid $264 more at the new prices in the 6 weeks since the call: $189 for 30 days.",
-          "at": "2027-01-16T08:20:00.000Z"
-        },
-        "kind": "stale_price"
-      }
-    },
-    {
-      "id": "h-a11a678f9874280a",
-      "client_id": "00000000-0000-4000-8000-000000000001",
-      "state": "due",
-      "issued_at": "2026-11-30T20:20:00.000Z",
+      "state": "out",
+      "issued_at": "2027-01-08T20:15:00.000Z",
       "call": {
         "credited_cents": null,
         "measured": null,
-        "kind": "price_creep"
+        "kind": "built"
       }
     },
     {
-      "id": "h-a38ede65750c2757",
+      "id": "h-b1dfd92682ddfb04",
       "client_id": "00000000-0000-4000-8000-000000000001",
       "state": "landed",
-      "issued_at": "2026-11-30T20:20:00.000Z",
+      "issued_at": "2026-11-30T21:20:00.000Z",
       "call": {
-        "credited_cents": 20251,
+        "credited_cents": 70205,
         "measured": {
-          "says": "Pecan Street Kitchen paid $283 more at the new prices in the 6 weeks since the call: $202 for 30 days.",
-          "at": "2027-01-16T08:20:00.000Z"
-        },
-        "kind": "stale_price"
-      }
-    },
-    {
-      "id": "h-a56d3c507b0e15c8",
-      "client_id": "00000000-0000-4000-8000-000000000001",
-      "state": "missed",
-      "issued_at": "2026-11-30T20:20:00.000Z",
-      "call": {
-        "credited_cents": 0,
-        "measured": {
-          "says": "Acme Foods ordered $4,878 in the 30 days since the call. Accounts in its state in your own files (2 times) ordered 0% of their usual 30 days with no note; at the cautious end, 58% of its usual $6,985 is $4,016 it might have ordered anyway. This month's one of your reminders to late accounts made $861 above what would have come anyway, counted together, never one by one: $0 of it counted for this one.",
-          "at": "2027-01-16T08:20:00.000Z",
+          "says": "3 of the 3 rows this list had shown brought $702 from Nov 30 to Dec 29, on your files as they stood on Jan 14.",
+          "at": "2027-01-08T20:15:00.000Z",
           "basis": {
-            "basis": "history",
-            "share": 0,
-            "cautious_share": 0.575,
-            "spells": 2,
-            "back": 0,
-            "usual_cents": 698533,
-            "expected_cents": 401666,
-            "excess_cents": 86199,
-            "noise_cents": 345314,
-            "cohort": {
-              "calls": 1,
-              "sum_cents": 86199,
-              "noise_cents": 568042,
-              "total_cents": 0
-            }
+            "basis": "kept_list",
+            "list": "Prices behind cost",
+            "window": {
+              "from": "2026-11-30",
+              "to": "2026-12-30"
+            },
+            "files_to": "2027-01-14",
+            "parts": [
+              {
+                "list": "Prices behind cost",
+                "kind": "more_per_sale",
+                "who": "Cedar Creek Café",
+                "cents": 26710,
+                "paid_cents": 26710,
+                "says": "Cedar Creek Café paid $267 more at the prices moved since this list showed it, on what it bought from Dec 1 to Dec 29.",
+                "lines": [
+                  7257,
+                  7391,
+                  7526,
+                  7657,
+                  7258,
+                  7392,
+                  7527,
+                  7658,
+                  7259,
+                  7393,
+                  7528,
+                  7659,
+                  7260,
+                  7394,
+                  7529,
+                  7660,
+                  7261,
+                  7395,
+                  7530,
+                  7661,
+                  7262,
+                  7396,
+                  7531,
+                  7662
+                ]
+              },
+              {
+                "list": "Prices behind cost",
+                "kind": "more_per_sale",
+                "who": "Pecan Street Kitchen",
+                "cents": 22020,
+                "paid_cents": 22020,
+                "says": "Pecan Street Kitchen paid $220 more at the prices moved since this list showed it, on what it bought from Dec 1 to Dec 29.",
+                "lines": [
+                  7247,
+                  7381,
+                  7516,
+                  7647,
+                  7248,
+                  7382,
+                  7517,
+                  7648,
+                  7249,
+                  7383,
+                  7518,
+                  7649,
+                  7250,
+                  7384,
+                  7519,
+                  7650,
+                  7251,
+                  7385,
+                  7520,
+                  7651
+                ]
+              },
+              {
+                "list": "Prices behind cost",
+                "kind": "more_per_sale",
+                "who": "Trinity Taqueria",
+                "cents": 21475,
+                "paid_cents": 21475,
+                "says": "Trinity Taqueria paid $215 more at the prices moved since this list showed it, on what it bought from Dec 1 to Dec 29.",
+                "lines": [
+                  7252,
+                  7386,
+                  7521,
+                  7652,
+                  7253,
+                  7387,
+                  7522,
+                  7653,
+                  7254,
+                  7388,
+                  7523,
+                  7654,
+                  7255,
+                  7389,
+                  7524,
+                  7655,
+                  7256,
+                  7390,
+                  7525,
+                  7656
+                ]
+              }
+            ]
           }
         },
-        "kind": "slipping"
+        "kind": "built"
       }
     },
     {
-      "id": "h-ab2e78e8e9e94e06",
+      "id": "h-d3a876f5b15a9796",
       "client_id": "00000000-0000-4000-8000-000000000001",
       "state": "landed",
-      "issued_at": "2026-11-30T20:20:00.000Z",
+      "issued_at": "2026-11-30T21:20:00.000Z",
       "call": {
-        "credited_cents": 22907,
+        "credited_cents": 124307,
         "measured": {
-          "says": "Cedar Creek Café paid $320 more at the new prices in the 6 weeks since the call: $229 for 30 days.",
-          "at": "2027-01-16T08:20:00.000Z"
+          "says": "1 of the 1 row this list had shown brought $1,243 from Nov 30 to Dec 29, on your files as they stood on Jan 14.",
+          "at": "2027-01-08T20:15:00.000Z",
+          "basis": {
+            "basis": "kept_list",
+            "list": "Suppliers that went up",
+            "window": {
+              "from": "2026-11-30",
+              "to": "2026-12-30"
+            },
+            "files_to": "2027-01-14",
+            "parts": [
+              {
+                "list": "Suppliers that went up",
+                "kind": "spent_less",
+                "who": "Lone Star Oils · Fryer oil, 35 lb jug",
+                "cents": 124307,
+                "says": "Lone Star Oils · Fryer oil, 35 lb jug cost you $1,243 less than at the cost it had gone up to, on what you bought from Nov 30 to Dec 29.",
+                "lines": [
+                  1389,
+                  1407,
+                  1425,
+                  1443
+                ]
+              }
+            ]
+          }
         },
-        "kind": "stale_price"
+        "kind": "built"
       }
     }
   ]

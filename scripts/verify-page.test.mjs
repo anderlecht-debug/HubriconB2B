@@ -116,12 +116,17 @@ test("the example is of the offer as it is, and the owner's connector still read
   const said = JSON.stringify(sample);
   assert.doesNotMatch(said, /[\u2012-\u2015]/, "a dash in the example");
   assert.doesNotMatch(said, /Amazon|Shopify|\bSKU|\bASIN|reimburse|Seller Central|campaign/i);
+  // what a kept list showed, sealed the day it showed it and read off the files after its month: nothing Hubris sent
   for (const e of sample.entries.filter((x) => x.entry === "called")) {
     assert.equal(e.document.channel, "hubris");
-    assert.match(e.document.target.account, /^Account \d+$/, "an account is a number here, never an invented business's name");
+    assert.equal(e.document.kind, "built");
+    assert.equal(e.document.mandate, "kept_list");
+    assert.equal(e.document.expected_usd, null, "nothing is promised for a list");
+    assert.match(e.document.action_text, /^Count what your list "[^"]+" brought from /);
   }
+  for (const ev of Object.values(sample.evidence)) for (const r of ev.before.rows) assert.match(r.who, /^(Account|Supplier) \d+/, "a number here, never an invented business's name");
+  assert.doesNotMatch(said, /Write to|Remind|win.?back|house_rules/i, "no message of Hubris's own");
   assert.deepEqual(sample.entries.map((e) => e.entry), ["called", "called", "called", "measured", "measured", "measured"]);
-  assert.equal(sample.entries[2].document.expected_usd, null, "a reminder to a late account carries no dollar range");
   // lib/mcp/proof.js reads this same example for my_proof's example, so the two never differ
   assert.deepEqual(sampleRecord(), sample);
   assert.equal(exampleSealAnswer().data.status, "holds");

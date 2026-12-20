@@ -409,7 +409,7 @@ more it had never been tried on.
 
 The rule needs the first day a list showed each row, kept the day it was shown. The terms say every counted dollar
 is on the owner's Record with its working. So the rule was put into the product through the Record and through
-nothing else (`lib/agent.js` steps 6d and 7; the section on kept lists and the Record in `docs/build/FDE.md`). On
+nothing else (`lib/agent.js` steps 3 and 4; the section on kept lists and the Record in `docs/build/FDE.md`). On
 each new file the agent seals what each kept list of costs or prices shows, the rows and the first day of each, as
 an entry with no dollar range that is sent to nobody. A row's first day is the day it was sealed. When a month is
 over and the invoices reach a week past it, the agent reads that month by the rule and seals the reading. A sealed, [sourced: `lib/own_proof.js` READ_AFTER_DAYS]
@@ -494,7 +494,7 @@ together reach $1,000 (`engine/tests/test_golive.py`). [sourced: `data/offer.jso
 Rounds one and two tested the terms as `docs/foundation/OFFER.md` words them: "After that, you only pay in a month
 we've brought you $1,000 in sales or savings." (the offer, 2026) [sourced: docs/foundation/OFFER.md] The product ran
 its own moves for six months on the same two companies, three seeds and seven scenarios, 42 trials, and each month [measured] [count]
-was read off the calls as the charge reads it (`trial.mjs`, `node scripts/trial/run.mjs`, about 12 minutes). [measured]
+was read off the calls as the charge reads it (`run.mjs`, taken out with the moves on 2026-12-20). [measured]
 Hagen, 2026-12-19: "You defaulted back to the previous offer" (Hagen, in the project thread, 2026). They stay here
 because the measure, sales or savings on the owner's own numbers, is still the one that proves a month, and because
 of what they fixed. What they graded, the agent's own notes and finds, is no longer the list of what counts.
@@ -523,7 +523,7 @@ in each of the two rows that now read 3. [measured] [count]
   price moved by anyone: 11 calls and $646 at the wholesaler over three seeds. It charged no month. The grade reads [measured: `stale_price` calls, seeds 1, 2 and 3] [count]
   any price paid above the old one (`lib/agent.js` measure), and does not ask whether everyone's price rose.
 - **Not fixed: the grade cannot prove a win-back inside a month.** Seven grading rules were scored on 36 trials [measured] [count]
-  (`node scripts/trial/grades.mjs`); only the shipped rule charged no false month, and it paid 1 to 3 months of 30. [measured] [count]
+  (`grades.mjs`, taken out with the moves on 2026-12-20); only the shipped rule charged no false month, and it paid 1 to 3 months of 30. [measured] [count]
   A company of about a hundred accounts sends each kind of note to a handful a month, and what one account orders
   in a month swings by more than a note brings [inference].
 

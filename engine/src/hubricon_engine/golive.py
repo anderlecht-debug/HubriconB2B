@@ -12,9 +12,9 @@ what is owed after that, these ways and no other:
   month 1     paid at signing (billing.first_month is Stripe's record of it),
               and kept: there is no refund.
   month k     each month runs MONTH_DAYS from the charge at signing
-              (month_window). The calls made in it, each graded on the
-              client's own files over the 30 days after it goes out
-              (lib/agent.js MEASURE_AFTER_DAYS), decide it (month_proof). The
+              (month_window). The calls sealed in it, one for each list the
+              owner keeps, each read on the client's own files once the
+              month is over (lib/own_proof.js), decide it (month_proof). The
               day their landed dollars reach PROVEN_TO_CHARGE_USD, the saved
               card is charged FEE_USD for that month, off session, once
               (settle_month, billing.charge_month: an idempotency key per
@@ -23,7 +23,7 @@ what is owed after that, these ways and no other:
               of its calls is graded, or by MONTH_DECIDED_DAY after it began at
               the latest, is free, for good. The operator's hourly pass asks
               each pass (go_live); `hubricon golive <client>` asks the same.
-              Delivering a call charges nothing.
+              Keeping a list charges nothing.
   setup mode  a card saved without paying (2 to 6 Dec 2026) has month 1
               charged the same way, once proven (first_billed_month).
   cancel      the client cancels (api/billing.js, `hubricon cancel`): marked
@@ -50,14 +50,14 @@ from . import lifecycle, selfserve
 PROVEN_TO_CHARGE_USD = 1000.0
 # A month's days, counted from the charge at signing: the calls made in a month decide it.
 MONTH_DAYS = 30
-# The day after a month began by which it is decided at the latest: the month's last call goes out
-# after its day's stop window (lib/agent.js STOP_WINDOW_HOURS), is graded over the 30 days after it
-# (MEASURE_AFTER_DAYS), and its files get 14 days to arrive. 30 + 1 + 30 + 14.
+# The day after a month began by which it is decided at the latest (data/offer.json month_decided_day). What the
+# owner's kept lists brought in it is read a week after it ends (lib/own_proof.js READ_AFTER_DAYS), so the rest is
+# time for the files that show it to arrive.
 MONTH_DECIDED_DAY = 75
-# A call in one of these states is graded or will never be (lib/agent.js DONE).
+# A call in one of these states is read or will never be (lib/owner_month.js DONE).
 CALL_DONE = ("landed", "missed", "stopped")
-# An account held back by the draw (lib/agent.js HOLD_BACK, terms.html "The accounts held back"): sealed, sent
-# nothing, measured to compare, credited nothing. It is not a move, so it neither holds a month open nor counts.
+# An account held back by the draw of Hubris's own moves, which ended on 2026-12-20: sealed, sent nothing, credited
+# nothing. A row left in this state neither holds a month open nor counts.
 CALL_HELD = "held_back"
 # An engine move (directive) in one of these states went out and is graded later; a draft, declined, closed or
 # lapsed one never is (supabase/migrations directives_status_check).
