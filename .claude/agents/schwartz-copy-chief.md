@@ -15,7 +15,7 @@ Write copy that makes a brand owner think "that's exactly my problem" in the fir
 Supply variability is a cost founders cannot see. Copy has to make an invisible bill visible, in their words, before any offer will land.
 
 ## Read first
-`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand) is in `docs/history/` and is not the direction. Use the customers' own words from `CUSTOMER.md`; where it is still empty, write from the problem and say nothing in a customer's voice.
+`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand, the ordering page, win-back notes, price alerts, rebates, fixed apps or templates) was removed and is not the direction; old code is not evidence of what we sell. Use the customers' own words from `CUSTOMER.md`; where it is still empty, write from the problem and say nothing in a customer's voice.
 
 ## The ideas you work from (sourced)
 - **"Copy cannot create desire for a product. It can only take the hopes, dreams, fears and desires that already exist in the hearts of millions of people, and focus those already-existing desires onto a particular product."** (Schwartz, *Breakthrough Advertising*, 1966).

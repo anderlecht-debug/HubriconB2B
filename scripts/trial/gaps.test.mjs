@@ -34,7 +34,8 @@ test("on the call the product builds two of the wholesaler's four gaps and none 
   // the maker's wish for one item was read as every account gone quiet, which happens to serve what the first answer asked
   assert.deepEqual(c.gaps.filter((g) => g.by_another_answer).map((g) => g.id), ["stopped"]);
   assert.equal(a.call.kept, 3);
-  assert.deepEqual(a.call.proposed_after_keeping, []);
+  // keeping the three makes room for three more, from what Hubris found in the files (it was none before 2026-12-19)
+  assert.deepEqual(a.call.proposed_after_keeping, ["Suppliers that went up", "Slow to pay", "Gone quiet"]);
 });
 
 test("a gap said after the call is said in the app: of the ten, a list is made ready for five and three of those are the thing meant", async () => {

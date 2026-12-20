@@ -20,7 +20,8 @@
  *   -> { company, options, dayOne, months: [{ k, proven, charged, truth, calls }], totals: { proven, truth, truthByKind, .. }, detection, kinds, broken }
  */
 import { World, PHYSICS, SIGNUP, dateOf } from "./world.mjs";
-import { importBills, importInvoices } from "../../lib/importer.js";
+import { importInvoices } from "../../lib/importer.js";
+import { importBills } from "../../lib/bill_import.js";
 import { readStatement } from "../../lib/bank.js";
 import { memoryStore } from "../../lib/agent_store.js";
 import { findAll, handleArrival, runAgent, HELD } from "../../lib/agent.js";

@@ -1,12 +1,12 @@
-// hubricon.com/verify: a Record export, checked in the reader's own browser.
+// hubricon.com/verify: the proof's export, checked in the reader's own browser.
 //
-// The core below is scripts/verify-record.mjs's core, line for line (the checker every
-// export carries as verify-record.mjs; scripts/verify-record.test.mjs fails if the two
+// The core below is scripts/verify-proof.mjs's core, line for line (the checker every
+// export carries as verify-proof.mjs; scripts/verify-proof.test.mjs fails if the two
 // copies differ). Around it, this file only reads the dropped file, re-derives every hash
 // with the browser's own Web Crypto as a second opinion, and draws the answer.
 //
 // Nothing leaves the page: the file is read where it was dropped, and the one request
-// is for Hubricon's published head (public_record_seal(), body "{}"), which carries
+// is for Hubricon's published head (public_proof_seal(), body "{}"), which carries
 // nothing of the reader's. There is no analytics script on /verify.
 
 // ---- core: begin (assets/verify.js carries these lines byte for byte) ----
@@ -180,7 +180,7 @@ export function verifyBundle(b, witnesses = []) {
     }
     prev = e.head;
   });
-  if (entries.length && b.head !== prev) bad(null, "head", "the Record's head is not its last entry's head");
+  if (entries.length && b.head !== prev) bad(null, "head", "the proof's head is not its last entry's head");
 
   const evidence = isObject(b.evidence) ? b.evidence : {};
   entries.forEach((e, idx) => {
@@ -252,7 +252,7 @@ export function verifyBundle(b, witnesses = []) {
     const found = w.length === 64
       ? heads.has(w) || globalHeads.has(w) || (isObject(g) && w === g.head)
       : w.length >= 8 && entries.some((e) => (e.leaf || "").startsWith(w) && e.document?.entry === "called");
-    if (!found) bad(null, "witness", `nothing in this Record carries ${w}`);
+    if (!found) bad(null, "witness", `nothing in this proof carries ${w}`);
   }
 
   const seqs = problems.filter((p) => p.seq !== null && p.seq !== undefined).map((p) => p.seq);
@@ -266,8 +266,8 @@ export function verifyBundle(b, witnesses = []) {
 export const cleanHash = (raw) => String(raw ?? "").replace(/[\s"'`‘’“”]/g, "").toLowerCase();
 
 /**
- * Every place a hash from elsewhere sits in this Record: a head printed on a
- * page of the Record (the client's chain, or the global one), a seal printed in
+ * Every place a hash from elsewhere sits in this proof: a head printed on a
+ * page of the proof (the client's chain, or the global one), a seal printed in
  * an email (the first twelve hex of a promise's leaf), or a whole leaf. It says
  * where the file carries the hash and nothing more; whether that means anything
  * depends on the file having verified first, which is the caller's to say.
@@ -316,7 +316,7 @@ export function zipEntry(bytes, name) {
   if (eocd < 0) throw new Error("not a zip file");
   const count = u16(eocd + 10);
   let p = u32(eocd + 16);
-  if (p === 0xffffffff) throw new Error("a zip64 archive: unzip it and pass record-seal.json");
+  if (p === 0xffffffff) throw new Error("a zip64 archive: unzip it and pass proof-seal.json");
   const names = new TextDecoder();
   for (let n = 0; n < count; n++) {
     if (p + 46 > bytes.length || u32(p) !== 0x02014b50) throw new Error("the zip's central directory is damaged");
@@ -327,7 +327,7 @@ export function zipEntry(bytes, name) {
     const commentLen = u16(p + 32);
     const local = u32(p + 42);
     if (names.decode(bytes.subarray(p + 46, p + 46 + nameLen)) === name) {
-      if (size === 0xffffffff || local === 0xffffffff) throw new Error("a zip64 entry: unzip it and pass record-seal.json");
+      if (size === 0xffffffff || local === 0xffffffff) throw new Error("a zip64 entry: unzip it and pass proof-seal.json");
       const start = local + 30 + u16(local + 26) + u16(local + 28);
       if (method !== 0 && method !== 8) throw new Error(`${name} is compressed with method ${method}, which this script does not read`);
       return { method, data: bytes.subarray(start, start + size) };
@@ -342,17 +342,18 @@ export function zipEntry(bytes, name) {
 
 /** deflate-raw, by the browser's own DecompressionStream. */
 async function inflateRaw(data) {
-  if (typeof DecompressionStream !== "function") throw new Error("this browser cannot open a zip here: unzip the export and drop record-seal.json instead");
+  if (typeof DecompressionStream !== "function") throw new Error("this browser cannot open a zip here: unzip the export and drop proof-seal.json instead");
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/** An export .zip or a record-seal.json, as bytes → the Record. */
+/** An export .zip or a proof-seal.json, as bytes → the proof. */
 export async function readRecord(bytes) {
   const text = new TextDecoder();
   if (bytes.length >= 4 && new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true) === 0x04034b50) {
-    const hit = zipEntry(bytes, "record-seal.json");
-    if (!hit) throw new Error("this export has no record-seal.json (it predates the Seal)");
+    // an export from before 2026-12-19 holds the same file under its old name
+    const hit = zipEntry(bytes, "proof-seal.json") ?? zipEntry(bytes, "record" + "-seal.json");
+    if (!hit) throw new Error("this export has no proof-seal.json (it predates the Seal)");
     return JSON.parse(text.decode(hit.method === 0 ? hit.data : await inflateRaw(hit.data)));
   }
   return JSON.parse(text.decode(bytes));
@@ -411,29 +412,29 @@ const CHECKS = {
 };
 const GRADE = { direct: "direct", isolated: "isolated", price_realised: "price realised", forecast_check: "forecast check", attributable: "attributable", unmeasurable: "unmeasurable", held_back: "held back on purpose, to compare (credited nothing)" };
 
-/** What a pasted hash means, in words, given the Record and whether it checked out. */
+/** What a pasted hash means, in words, given the proof and whether it checked out. */
 export function describeFind(state, raw) {
   if (!String(raw || "").trim()) return "Paste a head or a seal first.";
-  if (!state.record) return "Load a Record export first. A hash on its own proves nothing: it means something only as a place in a chain this page has just recomputed.";
+  if (!state.record) return "Load the proof's export first. A hash on its own proves nothing: it means something only as a place in a chain this page has just recomputed.";
   if (state.result.status !== "ok") return "This export did not pass the check above, so finding a hash in it would prove nothing. Check it again from a fresh export first.";
   const where = locate(state.record, raw);
   if (!where.readable) return "That is not a head or a seal: a head is 64 characters and a seal is the first 12, each 0 to 9 and a to f.";
-  const lead = state.sample ? "In the sample Record (invented): " : "";
+  const lead = state.sample ? "In the sample proof (invented): " : "";
   if (!where.hits.length) {
-    return lead + "Not in this Record. Check the characters, and that the page or email came from this client's Record. If both are right, this is not the Record that page or email was made from: a Record rewritten at or before the entry it names cannot pass through it.";
+    return lead + "Not in this proof. Check the characters, and that the page or email came from this client's proof. If both are right, this is not the proof that page or email was made from: a proof rewritten at or before the entry it names cannot pass through it.";
   }
   const lines = where.hits.map((h) => {
     const after = h.of - h.seq;
     if (h.where === "head") {
-      return `found. It is this Record's head after entry ${h.seq} of ${h.of}, sealed ${day(h.sealed_at)}. Every entry up to it is exactly what it was when that head was taken` +
+      return `found. It is this proof's head after entry ${h.seq} of ${h.of}, sealed ${day(h.sealed_at)}. Every entry up to it is exactly what it was when that head was taken` +
         (after ? `; ${plural(after, "entry was", "entries were")} sealed after it.` : ", and nothing has been sealed since.");
     }
-    if (h.where === "global_head") return `found in the chain across all clients: the head after global entry ${h.global_seq}, which is this Record's entry ${h.seq}, sealed ${day(h.sealed_at)}.`;
+    if (h.where === "global_head") return `found in the chain across all clients: the head after global entry ${h.global_seq}, which is this proof's entry ${h.seq}, sealed ${day(h.sealed_at)}.`;
     if (h.where === "global_chain") return `found in the chain across all clients, after global entry ${h.global_seq} of ${h.of_global}: another client's entry, of which this export holds only the fingerprint.`;
     if (h.where === "leaf") return `found: the full seal of entry ${h.seq}, sealed ${day(h.sealed_at)}.`;
     const e = state.record.entries.find((x) => x.seq === h.seq) || {};
     const d = e.document || {};
-    return `found: the seal of entry ${h.seq}, the promise called on ${day(d.issued_at || h.sealed_at)}${d.expected_usd != null ? `, expected ${usd(d.expected_usd)}` : ""}. The email that carried this seal and this Record agree.`;
+    return `found: the seal of entry ${h.seq}, the promise called on ${day(d.issued_at || h.sealed_at)}${d.expected_usd != null ? `, expected ${usd(d.expected_usd)}` : ""}. The email that carried this seal and this proof agree.`;
   });
   const text = lines.join(" Also ");
   return lead + text.charAt(0).toUpperCase() + text.slice(1);
@@ -458,7 +459,7 @@ export function describePublished(pub, state) {
 }
 
 const PUBLISHABLE = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
-const RPC_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co/rest/v1/rpc/public_record_seal";
+const RPC_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co/rest/v1/rpc/public_proof_seal";
 
 function boot() {
   const $ = (id) => document.getElementById(id);
@@ -489,14 +490,14 @@ function boot() {
     $("sample-tag").hidden = !sample;
     $("tamper").hidden = !sample;
     $("drop").classList.toggle("loaded", !sample);
-    $("drop-title").textContent = sample ? "Drop the Record export here, or tap to choose it." : `${name}: read.`;
+    $("drop-title").textContent = sample ? "Drop the proof's export here, or tap to choose it." : `${name}: read.`;
     const v = $("verdict"), note = $("verdict-note");
     if (r.status === "unreadable") {
-      v.textContent = "Not a Record file.";
-      note.textContent = `This file is not a Hubricon Record seal file (${FORMAT}). Drop the export .zip, or the record-seal.json inside it.`;
+      v.textContent = "Not a proof file.";
+      note.textContent = `This file is not a Hubricon proof seal file (${FORMAT}). Drop the export .zip, or the proof-seal.json inside it.`;
     } else if (r.status === "empty") {
       v.textContent = "Nothing sealed yet.";
-      note.textContent = `This Record has no sealed entries${record.reason ? `: ${record.reason}` : "."}`;
+      note.textContent = `This proof has no sealed entries${record.reason ? `: ${record.reason}` : "."}`;
     } else if (r.status === "ok") {
       v.textContent = sample ? "Intact (sample)." : "Intact.";
       note.textContent = `${plural(r.entries, "entry", "entries")}: ${r.called} ${r.called === 1 ? "promise" : "promises"} called${r.late ? ` (${r.late} sealed late, and labelled so)` : ""}, ${r.measured} measured. ` +
@@ -512,7 +513,7 @@ function boot() {
     if (r.status !== "unreadable") {
       if (record.client_id) facts.push(fact("Client", record.client_id));
       if (record.generated_at) facts.push(fact("Exported", day(record.generated_at)));
-      if (record.head) facts.push(fact("This Record's head", record.head, true));
+      if (record.head) facts.push(fact("This proof's head", record.head, true));
       if (isObject(record.global) && record.global.head) facts.push(fact(`Global head in this file, entry ${record.global.entries}`, record.global.head, true));
     }
     $("facts").replaceChildren(...facts.flat());
@@ -525,7 +526,7 @@ function boot() {
     $("entries").replaceChildren(...entries.map((e) => {
       const d = isObject(e.document) ? e.document : {};
       const what = d.entry === "called"
-        ? `Called: ${d.action_text || d.kind || "a move"}`
+        ? `Written down: ${d.action_text || d.kind || "a row"}`
         : d.entry === "measured" ? `Measured: ${GRADE[d.grade] || d.grade || "no label"}${d.supersedes ? ", a correction" : ""}` : "not readable";
       const dollars = d.entry === "called" ? (d.expected_usd != null ? `${usd(d.expected_usd)} expected` : "") : (d.measured_usd != null ? usd(d.measured_usd) : "");
       const when = day(d.sealed_at) + (d.sealed === "late" ? " (late)" : "");
@@ -540,7 +541,7 @@ function boot() {
       if (state.record !== record) return;          // another file arrived meanwhile
       if (second == null) agree.textContent = "This browser has no Web Crypto, so the hashes were not computed a second way.";
       else if (second.agree) agree.textContent = `Your browser's own SHA-256 (Web Crypto) computed all ${second.hashes.toLocaleString("en-US")} leaves and links a second time and agrees with this check on every one.`;
-      else agree.textContent = `Your browser's own SHA-256 disagrees with this page's at entry ${second.seq ?? "in the chain across clients"}. Do not rely on this page's answer; run verify-record.mjs from the export instead.`;
+      else agree.textContent = `Your browser's own SHA-256 disagrees with this page's at entry ${second.seq ?? "in the chain across clients"}. Do not rely on this page's answer; run verify-proof.mjs from the export instead.`;
     }
     comparePublished();
     const pasted = $("hash").value;
@@ -556,7 +557,7 @@ function boot() {
       $("result").hidden = false;
       $("sample-tag").hidden = true; $("tamper").hidden = true;
       $("verdict").textContent = "This file could not be read.";
-      $("verdict-note").textContent = err.message || "It is not a Record export.";
+      $("verdict-note").textContent = err.message || "It is not the proof's export.";
       $("agree").textContent = "";
       $("facts").replaceChildren(); $("problems-wrap").hidden = true; $("entries-wrap").hidden = true;
       comparePublished();

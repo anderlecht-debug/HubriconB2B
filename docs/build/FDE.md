@@ -43,15 +43,15 @@ through the connector.
   items from their invoice lines: who buys fryer oil, who stopped, who is buying less, each with its rule and lines.
   When a word fits two items it asks which. (Built: the first pull request.)
 - **An answer they want to keep becomes part of their system** with one tap, "Keep this on Home", and is checked
-  again on every file they send and every order on their ordering page. It sends nothing. "Take it out" removes it
+  again on every file they send. It sends nothing. "Take it out" removes it
   and keeps its history.
 - **The owner's own AI** (ChatGPT, Claude) reads through the connector and can hand over a list as a link the owner
   opens and keeps. Only the owner's tap in the signed-in app keeps anything. The AI never seals, sends, charges or
   keeps; the one thing it stores is a proposal for Hagen (`propose_move`). (Changed 2026-12-12: the connector is now
   nine building blocks, and four of them keep something inside Hubricon; see "The connector's building blocks" below.)
-- **On the Meet,** the owner sees their ordering page and a pasted order typed up (built). In the first week Hubris
+- **On the Meet,** the owner sees their own workspace built from a sample of their trade. In the first week Hubris
   offers to keep what the owner told Hagen they track by hand.
-- **They say a gap any day,** in their own words, in the Yours tab, and see each one heard, ready or built ("Your
+- **They say a gap any day,** in their own words, in the Built tab, and see each one heard, ready or built ("Your
   gaps" below; built 2026-12-19).
 
 ## Corrections the red team made (and the words that replace them)
@@ -81,7 +81,7 @@ In this order:
 |---|---|
 | Ask knows the owner's items (who buys, who stopped, who buys less; asks which when two items share a word; never the late list for a named item) | Built (this pull request) |
 | Hours saved on the ordering page counted toward the first month's fee, as the terms and the plan's section on infrastructure savings promise | Built (the second pull request). Superseded 2026-12-12: ordering is out (Hagen), and hours saved count toward no month (terms; SPEC 7.2; `golive.py`) |
-| Kept lists: "Keep this on Home", YOUR LISTS on Home, the owner's AI's read-only preview and keep link | After hours saved, with the fixes below. Built 2026-12-13 without an AI: three lists proposed in Yours and kept with a tap ("Ready on day one" below) |
+| Kept lists: "Keep this on Home", YOUR LISTS on Home, the owner's AI's read-only preview and keep link | After hours saved, with the fixes below. Built 2026-12-13 without an AI: three lists proposed in Built and kept with a tap ("Ready on day one" below) |
 | A follow-up on a list: a note drafted when an account enters it, waiting for a yes, sealed and graded where its kind has a worth | After kept lists |
 | The Forest lists what owners asked that Hubris couldn't answer, with their words and a count | With kept lists |
 
@@ -106,7 +106,7 @@ rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
 | `describe` | Reads | The owner's tables in a line each (rows, days covered, fields by type), which files are missing, the lists kept; with `table`, one table's fields in full, each with its unit and meaning |
 | `query` | Reads | A JSON query (never SQL) on one table: where, group_by (a date by week or month too), count, sum, avg, median, min, max, sort, fields; 10 rows unless `limit` asks for up to 200; each row cites its file lines; checked by `lib/mcp/schema.js` and `lib/model.js` checkQuery |
 | `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; each worth labelled Estimate; `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
-| `my_record` | Reads | Calls and grades, Hubris's calls on the accounts, and the seal check folded in |
+| `my_proof` | Reads | Calls and grades, Hubris's calls on the accounts, and the seal check folded in |
 | `try_list` | Reads | A list (a measure, a query or a reading, with a line and a day) worked out once, kept nowhere |
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Takes a list off Today |
@@ -116,7 +116,7 @@ rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
 What was removed from the connector, with its code and tests (git keeps them): the statement and trades tools
 (`money_moves`, `every_check`, `check_a_deal`, `can_i_afford_this`, `money_on_the_table`, `what_my_changes_did`,
 `this_week`, `my_reading`, `my_files`, `check_my_files`, `read_bank_statement`, `read_invoices`, `compare_months`,
-`get_lines`, `size_a_raise`), `get_call` and `check_seal` (folded into `my_record`), `slipping_accounts`,
+`get_lines`, `size_a_raise`), `get_call` and `check_seal` (folded into `my_proof`), `slipping_accounts`,
 `account_rhythm`, `stale_prices` and `stock` (folded into `readings`), `todays_orders` and every read of the ordering
 page's orders, `make_my_own`, `my_own` and `drop_my_own` (now `try_list`, `keep_list` and `drop_list`), `propose_move`
 (`scripts/mcp-proposals.mjs` still reads the proposals stored before), the seven prompts, the `hubricon://rules`
@@ -138,26 +138,27 @@ lines for an owner.
 
 Not built yet: the draft and ask stores need `supabase/migrations/20261212000002_connector_parts.sql` applied (written,
 not applied; HAGEN.md), and the owner app's screen where the owner sees a draft and taps to send it. The distributor's
-own sealed record (`hubris_records`) is not handed to the connector, so `my_record` lists Hubris's calls with their
-states and checks the seals of the Record `mcp_record` returns.
+own sealed record (`hubris_records`) is not handed to the connector, so `my_proof` lists Hubris's calls with their
+states and checks the seals of the proof `mcp_proof` returns.
 
 ## Ready on day one, with or without the owner's AI (2026-12-13)
 
 Decided by Hagen, 2026-12-13: "Works without AI; the owner's AI amplifies." Fewer than one US firm in five used AI as of
 May 2026 [sourced: Census, as Hagen cited it], wholesale lower. So the owner's lists and the morning's finds work with no
-AI at all; connecting their own AI stays the creative-freedom layer. Three tabs stay (since 2026-12-18 Today, Yours and
-the Record, with Settings in the company menu: "What the signed-in screen shows" below). The design
+AI at all; connecting their own AI stays the creative-freedom layer. Two tabs since 2026-12-19 (Today and
+Built, with Settings in the company menu: "What the signed-in screen shows" below). The design
 agent's four proposals, built (branch `fde/ready-day-one`):
 
 | Piece | What it does | Where |
 |---|---|---|
-| Yours is ready before the owner lifts a finger | Three proposed lists, each one of lib/own.js's kinds, checked by readOwn and worked out by ownResult on the owner's own file, with today's names. First what the owner told Hagen on the demo (where their software makes them work its way, what they still do by hand, what they'd have built), read by plain word rules (an item of theirs named, stock, payments, a supplier's rises, prices, spending, reorders); then their own top items ("Who usually buys fryer oil and hasn't in over 14 days?", twice the gap most of its buyers keep); then accounts spending less. Proposals until the owner taps **Keep** (`POST /api/owner { own: { do: "keep", key } }`, signed in only, built as Take it out is): the request names a key and nothing else, and the server works the proposals out again from the owner's files, so no words or conditions come from the request (the red team's fix). Today shows "YOURS · 3 READY" until one is kept | `lib/own_propose.js`, `lib/owner_yours.js`, `lib/owner_page.js` yoursRoom and readyCard, `lib/owner_route.js` |
+| Built is ready before the owner lifts a finger | Three proposed lists, each one of lib/own.js's kinds, checked by readOwn and worked out by ownResult on the owner's own file, with today's names. First what the owner told Hagen on the demo (where their software makes them work its way, what they still do by hand, what they'd have built), read by plain word rules (an item of theirs named, stock, payments, a supplier's rises, prices, spending, reorders); then their own top items ("Who usually buys fryer oil and hasn't in over 14 days?", twice the gap most of its buyers keep); then accounts spending less. Proposals until the owner taps **Keep** (`POST /api/owner { own: { do: "keep", key } }`, signed in only, built as Take it out is): the request names a key and nothing else, and the server works the proposals out again from the owner's files, so no words or conditions come from the request (the red team's fix). Today shows "READY FOR YOU · 3" until one is kept | `lib/own_propose.js`, `lib/owner_yours.js`, `lib/owner_page.js` builtRoom and readyCard, `lib/owner_route.js` |
 | The demo's answers reach the client | Hagen saves the discovery answers on the Meet (`demo_done`, for a booked Meet). The pay link carries only the business (`hubricon_business`). When that Checkout Session sets the client up, the newest `demo_done` from the last 30 days for the same business (by `paySlug`) is written for the client as a `demo_carried` funnel event, once; the owner app reads it. No setup row is written before a file (it would put the client in the agent's hourly pass with nothing to read, reported broken every hour), and no migration (funnel_events takes any kind) | `lib/discovery_carry.js`, `lib/provision.js`, `lib/agent_store.js` discovery |
-| The first morning leads with what the owner can't see from their chair | An account still ordering but no longer buying an item it bought again and again (`item_stopped`) is first on Today, under STOPPED BUYING AN ITEM with its reason open, and the line names it; then late accounts, then quiet ones (before: by when each move was made). One push the first morning after Today opens (7:00 to 11:59 where the owner is) names it, or the late account, or the quiet one, or the lists ready in Yours; by email when no device takes pushes, once the owner has signed in | `lib/owner_calls.js` RANK and byRank, `lib/owner_page.js` waitingMoves, `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
+| The first morning leads with what the owner can't see from their chair | An account still ordering but no longer buying an item it bought again and again (`item_stopped`) is first on Today, under STOPPED BUYING AN ITEM with its reason open, and the line names it; then late accounts, then quiet ones (before: by when each move was made). One push the first morning after Today opens (7:00 to 11:59 where the owner is) names it, or the late account, or the quiet one, or the lists ready in Built; by email when no device takes pushes, once the owner has signed in | `lib/owner_calls.js` RANK and byRank, `lib/owner_page.js` waitingMoves, `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
-| No AI needed anywhere in this path | Yours' "Try next" (paste into your AI) is gone; connecting an AI is one line on Yours leading to Settings, and Settings says "If you use one". /offer's What you get ("Your lists, ready the first morning"; "Ask your AI, if you use one"), /how-it-works (its steps, and "Do I need an AI app?", which said "yes" and named the Ask box that went on 2026-12-12, now "No"), the demo's fifth piece and the card-saved page say the same | `scripts/pages-v2.mjs`, `lib/demo.js`, `lib/paid.js`, `lib/demo_script.js`, `lib/demo_page.js` |
+| No AI needed anywhere in this path | The "Try next" (paste into your AI) is gone; connecting an AI is one line in Built leading to Settings, and Settings says "If you use one". /offer's What you get ("Your lists, ready the first morning"; "Ask your AI, if you use one"), /how-it-works (its steps, and "Do I need an AI app?", which said "yes" and named the Ask box that went on 2026-12-12, now "No"), the demo's fifth piece and the card-saved page say the same | `scripts/pages-v2.mjs`, `lib/demo.js`, `lib/paid.js`, `lib/demo_script.js`, `lib/demo_page.js` |
 
-What a proposal is not: a call. Keeping one sends nothing, seals nothing and charges nothing, like every list (OWN.md).
+What a proposal is not: a call. Keeping one sends nothing, like every list (OWN.md). Since 2026-12-19 what a kept list
+of costs or prices shows is sealed and counted ("What a kept list brought, on the Record", below).
 Where no demo answers were carried (a card saved on /start, a Meet nobody saved answers for, a pay link whose business
 was typed differently from the booked Meet's), the lists come from the owner's top items.
 
@@ -223,53 +224,54 @@ Decided by Hagen, 2026-12-18 ("Sign-in now, connections next"): each company get
 ## What the signed-in screen shows (2026-12-18)
 
 Hagen, 2026-12-18: "skip auth and move onto building what they see on the other side." Built from the Today drawing in
-the plan ("Hubris: what the system looks like"), on the same three-tab limit (2026-12-12: "3 max").
+the plan ("Hubris: what the system looks like"), now two tabs (Hagen, 2026-12-19).
 
 | Piece | What it does | Where |
 |---|---|---|
-| The top bar | No rail. On the left Hubris's mark in its ring, the count of moves waiting for a yes on the ring, the company's own Hubris by name ("Henderson Supply · Hubris") and its state in words; the three tabs in the middle (along the bottom on a phone); the person's name and initial on the right | `lib/owner_page.js` topBar, `assets/owner.css` |
+| The top bar | No rail. On the left Hubris's mark in its ring, the count of moves waiting for a yes on the ring, the company's own Hubris by name ("Henderson Supply · Hubris") and its state in words; the two tabs in the middle (along the bottom on a phone); the person's name and initial on the right | `lib/owner_page.js` topBar, `assets/owner.css` |
 | Hubris's state | Reading (a file is read: the ring draws round), waiting (moves wait for a yes, the account Today shows first named; or a file must be sent again), acting (moves go ahead inside the house rules unless stopped), quiet. Said in words beside the mark, so nothing is told by colour, and still for anyone who asked for less motion. Measured (a move graded) waits for the moment a grade lands to be kept | `lib/hubris_state.js` |
-| Three tabs: Today, Yours, Record | The Record leaves the foot of Today for its own tab: its line, its two doors (download, check it yourself), then every call listed open, each opening its certificate. It earns the tab because it is what the business can trust | `lib/owner.js` ROOMS, `lib/owner_page.js` recordRoom |
+| Two tabs: Today, Built | Hagen, 2026-12-19, "Yes." on a call to "Today, for what's happening, and Built, for what Hubris has made for the business". Built takes the place of Yours and the Record: the owner's gaps, each list they keep with the day it was kept and whose words it came from, the lists ready for them, the one line on their own AI, and, once a call is sealed, what it brought in (its line, the proof to download, check it yourself, every call open on its certificate). An old #yours or #record link opens Built | `lib/owner.js` ROOMS, `lib/owner_page.js` builtRoom |
 | The company menu | Behind the person's initial: Settings (their AI, files, rules and plan), then Sign out, which forgets the session and any sitting on this device and tells Supabase. People and connections join it as they are built; nothing in it leads nowhere | `lib/owner.js` MENU, `lib/owner_page.js` companyMenu, `assets/owner-app.js` |
 
 Since 2026-12-19 the signed-in screens are drawn as a workspace (Hagen: "build that software side, make it look like
 Palantir's"; BRAND.md v10): the bar is dark slate with the tabs in it, the ground light grey, each part a white panel on
 a hairline, and Today's customers a table (`lib/owner_page.js` customersTable) in place of the drawn tree, which stays
-on a customer's own page. The same three tabs, the same parts, the same words.
+on a customer's own page. The same tabs, the same parts, the same words.
 
 Since Hagen's card of 2026-12-19 ("Only what owners name or keep") Hubris makes no move of its own: no win-back note,
 reorder reminder or price change is sealed, queued or sent (`lib/agent.js` `OWN_MOVES`). What it finds in the files is
-offered in Yours as a list to keep (`lib/own_propose.js` `FOUND`: prices behind cost, suppliers that went up, slow
+offered in Built as a list to keep (`lib/own_propose.js` `FOUND`: prices behind cost, suppliers that went up, slow
 payers, accounts gone quiet), after what the owner said and before their own items. So the screen changed with it:
 
 | Piece | Now |
 |---|---|
-| Today's sentence | A list the owner keeps with names on it today, else a list built from what they said, else the lists ready from their invoices, else "Nothing needs you right now." (`lib/owner.js` `todayLine`). No account is named late on its own, and no month line is counted from moves until the count from built work lands (`docs/build/PROVING.md`); nothing past the first payment is charged before then. |
-| Hubris's state | The same, said short: "2 of your lists have names today.", "Lists are ready in Yours." |
-| The Record | What was built for the owner: each kept list, the day it was kept, and whose words it came from (the call, a day in the app, or found in their files and kept). Calls made before the change keep their sealed Record beneath it. |
-| The first morning | Names the lists ready in Yours. |
+| Today's sentence | A list the owner keeps with names on it today, else a list built from what they said, else the lists ready from their invoices, else "Nothing needs you right now." (`lib/owner.js` `todayLine`). No account is named late on its own. The month's line counts what the lists the owner keeps brought ("What a kept list brought, on the Record", below): it is drawn once a card is on file, or once a kept list of costs or prices is being read. |
+| Hubris's state | The same, said short: "2 of your lists have names today.", "Lists are ready in Built." |
+| Built (was Yours and the Record) | What was built for the owner: each kept list, the day it was kept, whose words it came from (the call, a day in the app, or found in their files and kept), and what it brings. At its foot, what it brought in: what each kept list of costs or prices showed and what each of its months counted, and the calls made before the change. |
+| The first morning | Names the lists ready in Built. |
 | Customers | "Came back" for an account that stopped and came back; the Calls column only where a call was made. |
 
-The old moves' code stays until it is taken out with the ordering page and the store code (Hagen: "After 275 and 276
-merge"). `setup.own_moves: true`, which no screen sets, runs it for the tests of that machinery and for the Meet demo's
+The ordering page, the buyers' bookings, standing orders and their emails were taken out of the code on 2026-12-19
+(Hagen: "After 275 and 276 merge"). The old moves' code stays until it is taken out with the store code. `setup.own_moves: true`, which no screen sets, runs it for the tests of that machinery and for the Meet demo's
 sample screens until the demo no longer reads them.
 
 ## Your gaps: the owner says one any day (2026-12-19)
 
 Hagen, 2026-12-19, on what the product is: the owner tells us their gaps and Hubricon builds into their business, with
 nothing ready-made. Round three of the proving ground (`docs/build/PROVING.md`) found the product read three answers
-typed on the call and nothing after it. So the Yours tab now opens with the owner's gaps.
+typed on the call and nothing after it. So the Built tab opens with the owner's gaps.
 
 | Piece | What it does | Where |
 |---|---|---|
-| The gaps | Beside the lists in Yours, a panel headed "Your gaps" with a count, "N of M built". First the call's three answers, marked "On the call", then each gap the owner has said in the app with its day. Each has one state in words: **Heard** (kept as said, nothing built from it), **Ready** (a list was made from the words and waits under Ready for you) or **Built** (the owner kept that list and it is on Today). Only the owner's Keep makes a gap built: a list the owner has not looked at is never called built, because the word rules often make another list than the one meant (PROVING.md) | `lib/owner_gaps.js` gapsView, `lib/owner_page.js` gapsRail, `assets/owner.css` |
+| The gaps | Beside the lists in Built, a panel headed "Your gaps" with a count, "N of M built". First the call's three answers, marked "On the call", then each gap the owner has said in the app with its day. Each has one state in words: **Heard** (kept as said, nothing built from it), **Ready** (a list was made from the words and waits under Ready for you) or **Built** (the owner kept that list and it is on Today). Only the owner's Keep makes a gap built: a list the owner has not looked at is never called built, because the word rules often make another list than the one meant (PROVING.md) | `lib/owner_gaps.js` gapsView, `lib/owner_page.js` gapsRail, `assets/owner.css` |
 | Tell Hubris | A box under the gaps: the owner types a sentence (12 to 300 characters, at most 24 gaps [count]) and presses Tell Hubris. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped. The same word rules that read the call's answers read them; where they and the owner's files make a list, it is ready to keep, outside the limit of three proposals. The answer says which: a list is ready, or the gap is kept and cannot be built from the owner's files today. No screen says anyone is working on it | `lib/owner_route.js`, `lib/own_propose.js` proposeForGaps, `assets/owner-app.js` |
 | Keep | A list made from a gap is kept as every list is (`own: { do: "keep", key }`), with a key `g:<the gap's id>`. The server works the list out again from the stored words and the owner's files, so nothing in the request carries words or conditions | `lib/owner_route.js` |
 | Take it out | `POST { gap: { do: "drop", id } }` removes a gap said in the app. The call's answers cannot be taken out here | `lib/owner_route.js`, `lib/owner_gaps.js` dropGap |
 | Where it is kept | In the client's setup, as `setup.gaps`, beside the house rules: `hubris_inputs.kind` takes no new kind without a migration. Setup is read and written whole in one request, as the house rules are, so two saves in the same instant could lose one. A row of its own is the fix and needs a migration, which is Hagen's yes | `lib/owner_route.js` |
 | What Hagen reads | Each gap said goes in the log (`gap_said`, with the words and the list made from it or none; `gap_dropped`). `npm run part-asks` prints them newest first with each business's name | `scripts/part-asks.mjs` |
 
-Nothing here uses an AI, sends, seals or charges. What it does not do yet: compose a list from words the rules do not
+Nothing here uses an AI or sends, and saying a gap seals nothing. A list kept from a gap is sealed and counted as any
+kept list is ("What a kept list brought, on the Record", below). What it does not do yet: compose a list from words the rules do not
 know. On the proving ground's ten later gaps it makes the list meant for three, another list for two, and none for
 five [measured: seed 101, on invented companies]. Two of the three come from rules written for that round's own
 sentences (below), so the count shows a part reached and not yet an ear for how owners talk.
@@ -293,11 +295,42 @@ the invented companies is in `docs/build/PROVING.md`.
 **The rule that counts a kept list toward a month (2026-12-19),** `lib/own_proof.js`. Hagen set that a month counts
 anything built, in every month a result keeps paying off. The rule reads two results off the owner's files for the
 days of a month: a supplier's cost under what it was when a kept list first showed the rise, and a price an account
-pays above its old one since a kept list of prices first showed it, of which half is counted. It is told the rows a
-list showed and the first day it showed each (`rowsShown`, `firstShown`), and never what the owner did. It is wired
-to no charge: `lib/owner_month.js` still counts only graded calls, and the product does not yet keep the day a row
-was first shown, which the rule needs. A list that watches for an account leaving is credited nothing by it. What
-it read on the invented companies is in `docs/build/PROVING.md`, "The rule that counts a month".
+pays above its old one since a kept list first showed it, counted whole (Hagen, 2026-12-19). It is told the rows a
+list showed and the first day it showed each (`rowsShown`, `firstShown`), and never what the owner did. A list that
+watches for an account leaving is credited nothing by it. What it read on the invented companies is in
+`docs/build/PROVING.md`, "The rule that counts a month".
+
+**What each thing built brings (2026-12-19),** `lib/results.js`. Hagen: a month is counted from the value of whatever
+Hubris built, nailed to what already works. So every thing built names its result on the owner's numbers: less spent
+with a supplier, more taken in on what a customer already buys, a customer buying again, cash in sooner, stock that
+doesn't run out, or time back. A result counts toward the month's $1,000 only where the owner's files show it beyond
+what would have come anyway; today that is the first two (round four, `docs/build/PROVING.md`). The rest are shown on
+Built with why they don't count yet, and each is added to the count once it has a proof, for every owner at once. A
+new kind of thing built (the ontology's tools) names its result there too.
+
+**What a kept list brought, on the Record (2026-12-19),** `lib/agent.js` steps 6d and 7, `lib/own_proof.js`. The
+terms say every counted dollar is on the owner's Record with its working, so the rule is wired through the Record and
+through nothing else. On each run the agent seals a call of kind `built` for each kept list whose result counts and
+each month: the rows the list has shown and the first day of each are in the call's sealed evidence, it names no
+dollar range, and nothing is sent. A row that first shows in the middle of a month is sealed that day, in a call of
+its own. So the first day a row was shown is the day it was sealed, and it cannot be moved afterwards without the
+Record showing it. Once the month is over and the invoices reach a week past its last day, the call is read by the
+rule, graded landed or missed (a list's month under $25 counts nothing, as for any call), and sealed again as a
+measurement. A line of an invoice or a bill counts for one call only. A graded call is what the month's line
+(`lib/owner_month.js`) and the charge (`engine` `golive.month_proof`) already count, so neither has a rule of its own
+for what was built, no charge code changed, and no table or kind of file was added. While a month's calls are still
+out, the line shows what their rows have brought so far on the files as they stand, and says it is read again when
+the month is over. A list the owner stops keeping shows nothing new; what it showed while kept is still read each
+month. These calls are kept out of the moves on Today and have their own words on the Record tab: never "called",
+"sent" or held to a range.
+
+## The ontology (2026-12-19)
+
+Hagen, 2026-12-19: a Palantir-style ontology under everything Hubris builds, "a very important layer". The data model
+above becomes the things of a map with the links between them and the actions on each, plus four kinds the owner
+fills by entering them (agreed price, quote, job, material). Built: `lib/ontology.js` (things, links, actions, a
+business's map, actions checked and applied). Next: building blocks and the tool spec, the owner's words, and what the
+owner sees. All of it is in `docs/build/ONTOLOGY.md`.
 
 ## Hubris builds on Hagen's key, inside $50 a business a month (2026-12-19)
 
@@ -325,8 +358,9 @@ stopped by it.
 - Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,
   Activity, Scorecard, Bookings and Settings, and "Connect your LLM" is "Ask from ChatGPT or Claude" (SPEC section 0.8).
   Replaced 2026-12-12 ("clutter-free ... 3 max"): three rooms, Today, Yours and Settings, and no Ask bar in the app; the
-  owner's own AI is the only place to ask (SPEC section 10, "three tabs"). Since 2026-12-18 the three tabs are Today,
-  Yours and the Record, with Settings behind the person's initial ("What the signed-in screen shows").
+  owner's own AI is the only place to ask (SPEC section 10, "three tabs"). From 2026-12-18 the three tabs were Today,
+  Yours and the Record; since 2026-12-19 two, Today and Built, with Settings behind the person's initial ("What the
+  signed-in screen shows").
 - Whether the owner's AI may put proposals in the owner's "Needs your yes" line. The red team advises against: a yes
   there sends a note in the owner's name, so a misled AI or a leaked key would be one tap from a buyer. Its cheapest
   test: ask owners on the next ten Meets whether they use ChatGPT or Claude for the business; if fewer than two say

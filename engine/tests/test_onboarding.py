@@ -176,9 +176,9 @@ def test_the_first_read_email_ends_where_the_client_stands():
     agreed = render_text(email_spec("teardown_ready", "Sam", "l", "p", stage="agreed"))
     called = render_text(email_spec("teardown_ready", "Sam", "l", "p", stage="called"))
     assert "on your call, Friday, October 2 at 15:00 UTC" in booked
-    # before a yes there is a baseline, not a Profit Record
-    assert "Your Profit Record starts today" not in booked and "if you go ahead" in booked
-    assert "Your Profit Record starts today at $0" in agreed
+    # before a yes there is a baseline, not a proof
+    assert "Your proof starts today" not in booked and "if you go ahead" in booked
+    assert "Your proof starts today at $0" in agreed
     assert "own notice" in agreed and "before anything in your account changes" in agreed
     assert "own notice" not in called and "calendly" not in called.lower()
     # what the read could not see, in plain words
@@ -190,12 +190,12 @@ def test_the_first_read_email_ends_where_the_client_stands():
 
 
 def test_the_teardown_email_opens_the_record_at_zero_before_anything_is_touched():
-    """Day 0 is the baseline. The client hears that the Record starts at $0
+    """Day 0 is the baseline. The client hears that the proof starts at $0
     and that every later move is measured against today, so a number on it
     later is never mistaken for one that was already there."""
     spec = email_spec("teardown_ready", "Sam", "l", "https://x/portal")
     paras = [b["p"] for b in spec["blocks"] if "p" in b]
-    baseline = ("Your Profit Record starts today at $0: the baseline is recorded before anything is "
+    baseline = ("Your proof starts today at $0: the baseline is recorded before anything is "
                 "touched, so every later move is measured against it.")
     assert baseline in paras
     signin = next(p for p in paras if p.startswith("Sign in with this email address"))

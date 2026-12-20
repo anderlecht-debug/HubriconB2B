@@ -6,18 +6,17 @@
 //   the outcome     time and money back
 //   the terms       data/offer.json: the first fee starts it; after that, only a month that brought the amount is paid
 //
-// What a line here may claim is what is built (the honesty rules, docs/history/HUBRICON.md): Hubris reads the invoice export a
-// business's books already make; its first lists are ready the first morning (lib/own_propose.js); an owner asks for
-// more in their own words through the AI app they already use (lib/mcp/, lib/owner_mcp.js), built from shared parts on
-// their own files; every note in their name shows on their Today first (lib/agent.js STOP_WINDOW_HOURS); every move is
-// written down before it goes out and checked on their own numbers after (MEASURE_AFTER_DAYS); about one account in
-// four is held back to see what comes back anyway (HOLD_BACK). The engineer is AI and the copy says so: nothing here
-// implies a person moves into anyone's office. No number is typed into a page: scripts/build-pages.mjs bakes these
-// blocks between <!-- build:NAME --> markers, and the figures are data/offer.json's and the code's.
+// What a line here may claim is what is built (docs/foundation/RULES.md): Hubris reads the exports and spreadsheets a
+// business already keeps; the owner names what is missing and it is built on their own files (lib/own_propose.js,
+// lib/mcp/, lib/owner_mcp.js); it writes to no one in their name and changes nothing on its own (lib/agent.js
+// OWN_MOVES: Hagen, 2026-12-19, "Only what owners name or keep"). What counts toward a month is a sale or saving that
+// something it built brought in, as far as the owner's files can show it (lib/results.js: less spent with a supplier and more
+// taken in on what a customer already buys), in every month it keeps paying off (Hagen's two cards, 2026-12-19). The engineer is AI and the copy says so: nothing here implies a person moves into anyone's
+// office. No number is typed into a page: scripts/build-pages.mjs bakes these blocks between <!-- build:NAME -->
+// markers, and the figures are data/offer.json's and the code's.
 import { readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
 import { ARROW, CALL, esc } from "./site-blocks.mjs";
-import { HOLD_BACK, MEASURE_AFTER_DAYS, STOP_WINDOW_HOURS } from "../lib/agent.js";
 import { importInvoices } from "../lib/importer.js";
 import { foundModel } from "../lib/found.js";
 import { PREFIX as HENDERSON } from "./fixtures/henderson/make.mjs";
@@ -27,7 +26,6 @@ const read = (p) => readFileSync(new URL(p, root), "utf8");
 const json = (p) => JSON.parse(read(p));
 export const n = (v) => Math.round(v).toLocaleString("en-US");
 const usd = (v) => `$${n(v)}`;
-const WORDS = ["no", "one", "two", "three", "four", "five", "six"];
 
 /** The promise, as data/offer.json's figures say it: the line every page, the demo, the emails and the terms carry. */
 export const promise = (offer = json("data/offer.json")) =>
@@ -45,15 +43,13 @@ const pledge = (offer, cls = "") => {
 };
 /** A headline with its one key word in the accent. */
 const keyed = (line, key) => esc(line).replace(esc(key), `<em class="key">${esc(key)}</em>`);
-const stopWindow = () => (STOP_WINDOW_HOURS === 24 ? "a day" : `${STOP_WINDOW_HOURS} hours`);
-const heldBack = () => { const k = Math.round(1 / HOLD_BACK.share); return `one account in ${WORDS[k] ?? k}`; };
 
 /* ------------------------------------------------------------------------- home ---- */
 export const HOME = {
   // the hero: the outcome, its second sentence dimmed (og.png); then the mechanism in one line
-  head: "Software that learns your business. Then builds around it.",
-  key: "Then builds around it.",
-  line: "Hubricon deploys an AI engineer into your business. It models how you run from your own records, then builds what your software leaves out.",
+  head: "An engineer inside your business. Building what it's missing.",
+  key: "Building what it's missing.",
+  line: "Hubricon puts an AI engineer inside your business. You name the gaps, it ties into what you run on, and it builds what your business needs.",
   // the diagnosis: the reader's own words first
   diagHead: "You bought the software. You still do the work by hand.",
   diagKey: "by hand",
@@ -66,7 +62,7 @@ export const HOME = {
   // who is in command
   commandHead: "You give the order. It gets built.",
   commandKey: "It gets built.",
-  commandLine: "Hubris builds on your own invoices. A list, an answer, a note in your name: each one is a sentence away.",
+  commandLine: "Hubris builds on your own files. Say what is missing, in your own words.",
   // the offer
   offerHead: "The offer: an engineer for your business.",
   offerKey: "your business",
@@ -78,7 +74,7 @@ export const HOME = {
 };
 /** Template software against Hubricon, row by row. */
 export const VERSUS = (offer = json("data/offer.json")) => [
-  ["The same screens for every customer.", "Built from your own invoices: your accounts, your items, your prices."],
+  ["The same screens for every customer.", "Built around your business, on your own files."],
   ["You change how you work to fit it.", "It changes to fit how you work."],
   ["Need more? A higher plan, and a builder you run yourself.", `Need more? Say it in your own words. It's in the ${usd(offer.monthly_fee_usd)}.`],
   ["What it leaves out stays your job, by hand.", "What it leaves out is what we build."],
@@ -86,154 +82,25 @@ export const VERSUS = (offer = json("data/offer.json")) => [
 ];
 /** What the engineer does, in three steps. */
 export const STEPS = [
-  ["It deploys into your operation.", "It reads your invoices: your accounts, your items, your prices, who buys what and when."],
-  ["It finds the work that should run itself.", "Where your software makes you work its way, or leaves you doing it by hand."],
-  ["It builds it.", "Around you, on your own numbers. Ask for more any time, in your own words."],
+  ["You name the gaps.", "What your business is missing, in your own words."],
+  ["It ties in.", "To what you already run on. It models the business and finds the gaps you didn't name."],
+  ["It builds.", "What your business needs, built into it, on your own data."],
 ];
 /** The stack: what the first fee buys, each line something that is built. */
 export const STACK = () => [
-  ["Your own AI engineer", "Deployed into your operation from day one. It learns how you run from your own records."],
-  ["Your first tools, the first morning", "The lists you asked for at the demo, built on your own numbers."],
-  ["New builds on request", "Ask in plain English. It's included."],
-  ["Nothing sent without you", `Anything in your name appears on your screen first. You have ${stopWindow()} to stop it, or it waits for your approval.`],
-  ["Every result measured", `Every action is logged before it goes out, then measured on your own numbers over the ${MEASURE_AFTER_DAYS} days after.`],
+  ["Your own AI engineer", "Deployed into your operation from day one. It learns how you run from your own files."],
+  ["What you named, built first", "The gaps you named at the demo, built on your own data."],
+  ["More as it finds it", "Tied into what you run on, it finds the gaps you didn't name. Ask for more in your own words. It's included."],
+  ["Nothing sent in your name", "It writes to no one and changes nothing on its own. What it builds shows you where to act."],
+  ["Every result on your numbers", "What it built is counted on your own invoices, bills and statements, in every month it keeps paying off."],
   ["Cancel online", "Two clicks. Nothing more is charged after."],
 ];
-
-/** The hero's picture: the owner gives the order in their own words, the engineer says what it is doing, and the tool
- *  it built shows. A flat readout on the page's own grid: no window chrome, no chat bubbles, no boxes. An illustration,
- *  labelled so: no customer is named and no result is shown. */
-export const CONSOLE = {
-  order: "Every Monday, show me who stopped ordering fryer oil.",
-  log: ["Reading your invoices", "Finding who bought it and stopped", "Building the list"],
-  built: "Fryer oil: who stopped ordering",
-  when: "On your screen every Monday.",
-};
-/** Trying it: the visitor says what they still do by hand. Nothing is built on the page and the page says so: their
- *  sentence is kept in their own browser, shown back as where their call starts, and carried into the application on
- *  /book (assets/home.js, assets/book.js), which carries it to the deck shared on the call (lib/demo.js withApplied). */
-export const TRY = {
-  ask: "What do you still do by hand?",
-  eg: "Every Monday I check who stopped ordering.",
-  log: [["Kept for your call", "Done"], ["Read from your invoices", "On the call"], ["Built around it, and what it is worth", "On the call"]],
-  k: "Where your call starts",
-  what: "On the call we map this on your own invoices, and what it is worth to you.",
-  go: "Book the call for this",
-};
-export function heroFigure() {
-  const row = (w1, w2) => `<li><span class="sk" style="width:${w1}%"></span><span class="sk sk-2" style="width:${w2}%"></span></li>`;
-  return `
-<figure class="readout" data-try aria-label="An illustration: you say what you need in your own words, and the engineer builds it">
-  <p class="cs-k"><span>Hubris</span><span data-try-k>Illustration</span></p>
-  <p class="cs-order"><span class="cs-who">You</span><span class="cs-say" data-try-say>${esc(CONSOLE.order)}</span></p>
-  <ol class="cs-log" data-try-log>${CONSOLE.log.map((l, i) => `
-    <li style="--i:${i}"><span class="cs-n">${String(i + 1).padStart(2, "0")}</span><span class="cs-t">${esc(l)}</span><span class="cs-ok">Done</span></li>`).join("")}
-  </ol>
-  <div class="cs-built" data-try-built>
-    <p class="cs-built-k"><span data-try-built-k>Built for you</span><span data-try-when>${esc(CONSOLE.when)}</span></p>
-    <p class="cs-built-t" data-try-title>${esc(CONSOLE.built)}</p>
-    <ul class="cs-rows" data-try-rows aria-hidden="true">${row(46, 18)}${row(58, 14)}${row(38, 22)}</ul>
-    <p class="cs-cols" data-try-rows><span>Account</span><span>Last order</span></p>
-    <div class="cs-next" data-try-next hidden>
-      <p>${esc(TRY.what)}</p>
-      <a class="btn" href="${CALL.href}" data-cta="hero-try">${esc(TRY.go)} ${ARROW}</a>
-    </div>
-  </div>
-  <form class="cs-ask" data-try-form novalidate hidden>
-    <label class="cs-who" for="try-say">Now you</label>
-    <input id="try-say" name="say" type="text" maxlength="160" autocomplete="off" enterkeyhint="go" placeholder="${esc(TRY.ask)}" aria-describedby="try-note">
-    <button class="cs-go" type="submit" aria-label="Show me">${ARROW}</button>
-    <p class="cs-eg" id="try-note">Stays in your browser. For example: <button type="button" data-try-eg>${esc(TRY.eg)}</button></p>
-  </form>
-  <script type="application/json" data-try-words>${JSON.stringify({ log: TRY.log, k: TRY.k })}</script>
-</figure>`;
-}
 
 /** What their current setup costs a year, on their own figures: the software they pay for, and the hours it still
  *  leaves them doing by hand. The page opens on an example, said to be one, and every figure is theirs to change.
  *  Nothing is sent: the sum is done in their browser (assets/home.js). */
 export const COST_EXAMPLE = { software: 600, hours: 10, rate: 30 };
 export const costOf = ({ software, hours, rate }) => ({ year: Math.round(software * 12 + hours * 52 * rate), month: Math.round((software * 12 + hours * 52 * rate) / 12) });
-export function homeCost() {
-  const e = COST_EXAMPLE, c = costOf(e);
-  const field = (id, label, unit, v, step) => `
-        <label class="calc-f" for="calc-${id}"><span>${esc(label)}</span><span class="calc-in">${unit === "$" ? '<i aria-hidden="true">$</i>' : ""}<input id="calc-${id}" name="${id}" type="number" inputmode="decimal" min="0" step="${step}" value="${v}">${unit === "h" ? '<i aria-hidden="true">hrs</i>' : ""}</span></label>`;
-  return `
-<section class="band" id="cost" aria-labelledby="cost-h">
-  <div class="wrap">
-    <p class="sec-k"><b>02</b> What it costs you</p>
-    <div class="calc" data-calc>
-      <div class="calc-ask">
-        <h2 id="cost-h">Put a ${`<em class="key">number</em>`} on it.</h2>
-        <form class="calc-form" novalidate>${field("software", "Software you pay for, a month", "$", e.software, 50)}${field("hours", "Hours a week your team works by hand", "h", e.hours, 1)}${field("rate", "What an hour of that work costs you", "$", e.rate, 1)}
-        </form>
-        <p class="calc-note" data-calc-note>Example figures. Change them to yours. Nothing is sent.</p>
-      </div>
-      <div class="calc-out" aria-live="polite">
-        <p class="calc-k">Your current setup, a year</p>
-        <p class="calc-big"><span data-calc-year>${usd(c.year)}</span></p>
-        <p class="calc-sub">About <b data-calc-month>${usd(c.month)}</b> every month nothing changes. Paid for software built for someone else, and for the work it leaves you doing by hand.</p>
-        <div class="cta">${cta("cost")}</div>
-      </div>
-    </div>
-  </div>
-</section>`;
-}
-
-/** What an owner can have built today, each a thing the connector does (lib/mcp/server.js: keep_list, query, draft). */
-export const BUILDS = [
-  ["Your own lists", "Who went quiet, who is late, who stopped buying an item. Kept on your screen, on the days you choose."],
-  ["Answers from your own numbers", "Ask a question of your invoices in plain words. It is worked out fresh from your files."],
-  ["Notes in your name", "Written for the accounts you pick, and waiting for your yes. Nothing sends without it."],
-];
-/** The build log beside them: three orders in an owner's own words and what comes back. An illustration, labelled so:
- *  it names no customer and shows no result. kind is ask (the owner), done (built), run (working) or next. */
-export const BUILD_LOG = [
-  ["ask", "Show me who has not ordered in thirty days."],
-  ["done", "List saved. On your screen every Monday."],
-  ["ask", "Which accounts stopped buying an item they used to buy?"],
-  ["done", "Answered from your invoices."],
-  ["ask", "Draft a note to each account that went quiet."],
-  ["run", "Reading your invoices"],
-  ["run", "Finding the accounts that went quiet"],
-  ["run", "Writing each note in your name"],
-  ["next", "Next: the notes wait for your yes"],
-];
-const LOG_MARK = { ask: "\u203a", done: "\u2713", run: "\u25cf", next: "\u00b7" };
-/** The terminal band: the command, the headline in mono capitals with its cursor, what you can build beside the log,
- *  then the owner's three powers. */
-export function homeCommand() {
-  const [lead, key] = [HOME.commandHead.replace(` ${HOME.commandKey}`, ""), HOME.commandKey];
-  return `
-<section class="band tband" id="command" aria-labelledby="command-h">
-  <div class="wrap">
-    <p class="tb-cmd"><b>$</b> hubris --about</p>
-    <h2 id="command-h" class="tb-h">${esc(lead)} <em class="key">${esc(key)}</em><i class="tb-cur" aria-hidden="true"></i></h2>
-    <div class="tb-lede">
-      <p>${esc(HOME.commandLine)}</p>
-      <div class="tb-go">
-        <a class="btn btn-lg tb-btn" href="${CALL.href}" data-cta="command">${esc(CALL.label)}</a>
-        <p class="tb-or">Or read <a href="/how-it-works">how it works</a></p>
-      </div>
-    </div>
-    <div class="tb-panes">
-      <div class="tb-pane">
-        <p class="tb-tab"><b>1</b><span>what-you-can-build</span></p>
-        <ol class="tb-list">${BUILDS.map(([t, w], i) => `
-          <li><span class="tb-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div><h3>${esc(t)}</h3><p>${esc(w)}</p></div></li>`).join("")}
-        </ol>
-      </div>
-      <div class="tb-pane">
-        <p class="tb-tab"><b>2</b><span>build.log</span><span class="tb-what">Illustration</span></p>
-        <ol class="tb-log">${BUILD_LOG.map(([kind, t], i) => `
-          <li class="is-${kind}" style="--i:${i}"><span class="tl-n" aria-hidden="true">${String(i + 1).padStart(3, "0")}</span><span class="tl-m" aria-hidden="true">${LOG_MARK[kind]}</span><span class="tl-t">${esc(t)}</span></li>`).join("")}
-        </ol>
-      </div>
-    </div>
-  </div>
-</section>`;
-}
-
 /** Proof, kept off the page until it exists: data/proof.json's `live` and at least one item a client consented to,
  *  with its date. Until then the block is empty and nothing on the page speaks of it. */
 export function homeProof(proof = json("data/proof.json")) {
@@ -256,74 +123,6 @@ export function homeBlocks() {
   const description = `${HOME.line} ${promise(offer)}`;
   return {
     blocks: {
-      "home-hero": `
-<div class="wrap hero-grid">
-  <div class="hero-copy">
-    <h1 id="headline">${keyed(HOME.head, HOME.key)}</h1>
-    <p class="lede">${esc(HOME.line)}</p>
-    <div class="cta">${cta("hero")}</div>
-    ${pledge(offer)}
-  </div>${heroFigure()}
-</div>`,
-      "home-diagnosis": `
-<section class="band" id="diagnosis" aria-labelledby="diagnosis-h">
-  <div class="wrap">
-    <p class="sec-k"><b>01</b> The problem</p>
-    <div class="diag-head">
-      <ul class="said" aria-label="What you have said about your software">${HOME.said.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
-      <h2 id="diagnosis-h">${keyed(HOME.diagHead, HOME.diagKey)}</h2>
-      <p class="lede">${esc(HOME.diag)}</p>
-    </div>
-    <div class="vs" role="table" aria-label="Template software against Hubricon">
-      <div class="vs-head" role="row"><span role="columnheader">Template software</span><span role="columnheader">Hubricon</span></div>${VERSUS(offer).map(([t, u]) => `
-      <div class="vs-row" role="row"><span role="cell">${esc(t)}</span><span role="cell">${esc(u)}</span></div>`).join("")}
-    </div>
-  </div>
-</section>`,
-      "home-how": `
-<section class="band" id="how" aria-labelledby="how-h">
-  <div class="wrap">
-    <p class="sec-k"><b>03</b> How it works</p>
-    <h2 id="how-h">${keyed(HOME.howHead, HOME.howKey)}</h2>
-    <ol class="cells cells-3">${STEPS.map(([t, w], i) => `
-      <li><span class="step-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t)}</h3><p>${esc(w)}</p></li>`).join("")}
-    </ol>
-    <p class="fde-note">${esc(HOME.fde)} <a href="/how-it-works">How it works ${ARROW}</a></p>
-  </div>
-</section>`,
-      "home-cost": homeCost(),
-      "home-command": homeCommand(),
-      "home-offer": `
-<section class="band day offer-band" id="offer" aria-labelledby="offer-h">
-  <div class="wrap">
-    <p class="sec-k"><b>04</b> The offer</p>
-    <h2 id="offer-h">${keyed(HOME.offerHead, HOME.offerKey)}</h2>
-    <div class="offer-grid">
-      <ul class="gets">${STACK().map(([t, w]) => `
-        <li><b>${esc(t)}</b><span>${esc(w)}</span></li>`).join("")}
-      </ul>
-      <div class="offer-side">
-        <p class="offer-k mono">What it costs</p>
-        ${pledge(offer, "pledge-xl")}
-        <div class="cta">${cta("offer-band")}</div>
-        <p class="offer-fine">The first ${fee} is kept. A month that falls short is never charged. <a href="/how-it-works#counted">How the ${usd(offer.proven_to_charge_usd)} is counted</a></p>
-      </div>
-    </div>
-    <div class="why">
-      <h3>${esc(HOME.whyHead)}</h3>
-      <p>${esc(HOME.why)}</p>
-    </div>
-  </div>
-</section>`,
-      "home-proof": homeProof(),
-      "home-close": `
-<section class="band close-band" id="close" aria-labelledby="close-h">
-  <div class="wrap">
-    <h2 id="close-h">${keyed(HOME.closeHead, HOME.closeKey)}</h2>
-    <p class="lede">${esc(promise(offer))} Cancel online.</p>
-    <div class="cta">${cta("close")}</div>
-  </div>
-</section>`,
       "home-jsonld": `<script type="application/ld+json">
 ${JSON.stringify({
         "@context": "https://schema.org", "@type": "Organization", name: "Hubricon", url: "https://www.hubricon.com/",
@@ -340,7 +139,7 @@ ${JSON.stringify({
 export const OFFER = {
   head: "One offer. An engineer for your business.",
   key: "your business",
-  line: "An AI engineer deployed into your business, building what your software leaves out. Priced on results.",
+  line: "An AI engineer inside your business, building what it's missing. Priced on results.",
   monthsHead: "What you pay, month by month.",
   neverHead: "What it never does.",
   close: "See what we would build for you.",
@@ -349,7 +148,7 @@ export const OFFER = {
 /** What it never does, each as the terms say it. */
 export const NEVER = () => [
   ["Change your books.", "It has no sign-in to your bank or your accounting. It reads the files you send."],
-  ["Send in your name without showing you.", `Every note waits on your screen. Outside the rules you set, it waits for your yes. Inside them, you have ${stopWindow()} to stop it.`],
+  ["Write to anyone in your name.", "It sends no message to a customer or a supplier, and changes no price. What to do with what it shows you is yours."],
   ["Charge for a month that fell short.", "A month that has not brought you the amount is not charged, then or later."],
 ];
 /** The price, month by month: what happens today, each month after, and the two ways a month can end. */
@@ -357,7 +156,7 @@ export function months(offer = json("data/offer.json")) {
   const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
   return [
     ["Today", `You pay ${fee}. It starts everything, and it is kept.`],
-    [`Every ${offer.month_days} days after`, "Your engineer builds and makes its moves. Each one is checked on your own numbers."],
+    [`Every ${offer.month_days} days after`, "Your engineer builds what you named and what it finds. What it built is checked on your own numbers."],
     [`A month reaches ${proven}`, `You pay ${fee} for that month, once.`],
     [`A month falls short`, "You pay nothing for it. Not then, not later."],
   ];
@@ -365,11 +164,11 @@ export function months(offer = json("data/offer.json")) {
 export function offerFaq(offer = json("data/offer.json")) {
   const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
   return [
-    ["cost", "What does it cost?", `${fee} when you sign. That starts it, and it is kept. After that, a month is charged ${fee} only once the moves made in it have brought you ${proven} in sales or savings on your own numbers. <a href="/terms">The terms</a>.`],
-    ["short", "What if a month falls short?", `You are not charged for it. A month is decided once its moves are checked, and by day ${offer.month_decided_day} after it began at the latest. We keep working either way.`],
+    ["cost", "What does it cost?", `${fee} when you sign. That starts it, and it is kept. After that, a month is charged ${fee} only once what was built and done in it has brought you ${proven} in sales or savings on your own numbers. <a href="/terms">The terms</a>.`],
+    ["short", "What if a month falls short?", `You are not charged for it. A month is decided once what was built in it is read, and by day ${offer.month_decided_day} after it began at the latest. We keep working either way.`],
     ["refund", "Is the first payment refunded?", `No. The first ${fee} pays for the first month and is kept. Every month after it is paid only when it has brought you ${proven}.`],
     ["cancel", "How do I cancel?", "Online, under Your plan in your app, in two clicks. Nothing more is charged after."],
-    ["switch", "Do I have to switch everything at once?", "No. It starts from one file: the invoice export your books already make. Nothing else has to change on day one. You drop a tool when what we built does its job."],
+    ["switch", "Do I have to switch everything at once?", "No. It starts from what you say is missing and the files you already keep. Everything you run today keeps running. You drop a tool when what we built does its job."],
     ["ai", "Is the engineer a person?", "No. It is AI: software we call Hubris. Our team runs your demo and answers when you write. The building is done by Hubris."],
   ];
 }
@@ -418,38 +217,43 @@ export function offerBlocks() {
 export const HOW = {
   head: "How your engineer gets to work.",
   key: "your engineer",
-  line: "It starts from one file you already have, and it is working by the first morning.",
+  line: "It starts from what you say is missing, and ties into what you already run on.",
   countedHead: "How the $1,000 is counted.",
   close: "See what we would build for you.",
 };
 /** From the demo to what you keep: each step says only what is built. */
 export const HOW_STEPS = [
-  ["The demo, with our team.", "Twenty minutes. You say how you run and what your software leaves out. We show the first thing we would build for you."],
-  ["You send one file.", "The invoice export your books already make. Your engineer reads it: every account, every item, every price."],
-  ["Your first tools, the first morning.", "The lists you asked for, worked out on your own numbers with today's names. Keep the ones you want with a tap."],
-  ["You ask for more, in your own words.", "Connect the AI app you already use and say what you need. Hubris builds it on your invoices. Keep it, or take it out."],
+  ["The demo, with our team.", "Twenty minutes. You say how you run and what your business is missing, in your own words. That list is where it starts."],
+  ["It ties in.", "To the files and systems you already run on, starting with an export they already make. It models the business and finds the gaps you didn't name."],
+  ["It builds what's missing.", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
+  ["You ask for more, in your own words.", "Connect the AI app you already use, or tell our team. Hubris builds it into your business. Keep it, or take it out."],
 ];
-/** What counts toward a month's amount, as the terms say it (terms.html, "What counts toward a month"). */
+/** What counts toward a month's amount, as the terms say it (terms.html, "What counts toward a month"). Everything
+ *  built names the result it brings (lib/results.js); only two of them count today, less spent with a supplier and
+ *  more taken in on what a customer already buys. Hagen, 2026-12-19: counted by result, in full, and never framed as a
+ *  raised price. The others are shown on Built and counted once the owner's files can prove them. */
 export const COUNTS = {
-  sales: ["Orders won back, above what would have come anyway.", "An item a customer starts buying again.", "A product sold to an account that did not buy it before.", "A higher price a customer actually paid."],
-  savings: ["A supplier's price rise caught.", "A rebate claimed.", "A tool you cancelled.", "A delivery that costs less to make.", "Cash a slow payer kept waiting, paid sooner. Its cost is counted at 5% a year."],
+  lead: "Everything Hubris builds names what it brings on your numbers. It counts toward a month once your own files show it beyond what would have come anyway. Today that's less spent with a supplier, and more taken in on what a customer already buys.",
+  sales: ["More taken in on what a customer already buys, beyond what your other customers paid more over the same days."],
+  savings: ["Less spent with a supplier, back down to where a cost was before it rose."],
+  later: "Other results, such as a customer buying again, are shown on Built and counted once your files can prove them.",
 };
 export function countedRules(offer = json("data/offer.json")) {
   return [
-    ["Written down first.", "Every move is written into your Record, with what we expect from it, before it goes out."],
-    ["Checked on your own numbers.", `We read your invoices again over the ${MEASURE_AFTER_DAYS} days after. What happened is what counts, not what we expected.`],
-    ["Only what we caused.", `About ${heldBack()} gets no note from us for ${HOLD_BACK.days} days. What those accounts do on their own is taken off what we count.`],
-    ["Counted once, at the low end.", "One invoice line counts toward one move. When the figure is a range, we count the low end."],
-    ["Yours to check.", `Your Record shows every move and its numbers. You can <a href="/verify">check it yourself</a>, without us.`],
+    ["Written down when it is shown.", "The day a list first shows you an account or an item, that row is written down and sealed, with the day."],
+    ["Checked on your own numbers.", "What follows is read on your own invoices and bills. What happened is what counts."],
+    ["Only what it caused.", "More taken in counts only beyond what your other customers paid more over the same days. Less spent counts only back down to where a cost was before it rose."],
+    ["Every month it keeps paying off.", "A result counts in each month it still shows on your numbers, not only the month it began."],
+    ["Counted once.", "One line on your invoices or bills counts toward one thing built, the oldest."],
   ];
 }
 export function howFaq(offer = json("data/offer.json")) {
   return [
-    ["file", "What do you need from me?", `One file to start: the invoice export your books already make. No sign-in to your bank or your accounting. <a href="/your-data">What we can see, and what we can't</a>.`],
-    ["ai", "Do I need an AI app of my own?", "No. Your first lists are ready the first morning without one, and you keep them with a tap. If you use an AI app, you connect it and ask for more in your own words."],
-    ["build", "What can I ask it to build?", "What your software leaves out. For example: a list every Monday of anyone who buys fryer oil and hasn't in two weeks. It is worked out fresh from your files each time."],
+    ["file", "What do you need from me?", `What your business is missing, in your own words. Then the files that needs, starting with an export your systems already make. No sign-in to your bank or your accounting. <a href="/your-data">What we can see, and what we can't</a>.`],
+    ["ai", "Do I need an AI app of my own?", "No. Most of what you name is built without one. If you use an AI app, you connect it and ask for more in your own words."],
+    ["build", "What can I ask it to build?", "Whatever your business is missing. You name it, and it finds more once it's tied into what you run on. Each thing is built on your own data."],
     ["person", "Is the engineer a person?", "No. It is AI: software we call Hubris. Our team runs your demo and answers when you write."],
-    ["wrong", "What if it gets something wrong?", `Nothing goes out in your name without showing on your screen first. And a month that has not brought you ${usd(offer.proven_to_charge_usd)} is not charged.`],
+    ["wrong", "What if it gets something wrong?", `It writes to no one in your name, so nothing it gets wrong reaches a customer. And a month that has not brought you ${usd(offer.proven_to_charge_usd)} is not charged.`],
   ];
 }
 export function howBlocks() {
@@ -465,7 +269,7 @@ export function howBlocks() {
   ${pledge(offer)}
 </div>`,
     "how-steps": `
-    <h2 id="steps-h">From the demo to your first tools.</h2>
+    <h2 id="steps-h">From the demo to what you're missing, built.</h2>
     <ol class="cells cells-4">${HOW_STEPS.map(([t, w], i) => `
       <li><span class="step-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t)}</h3><p>${esc(w)}</p></li>`).join("")}
     </ol>`,
@@ -473,15 +277,16 @@ export function howBlocks() {
     "how-counted": `
     <p class="eyebrow mono">Behind the promise</p>
     <h2 id="counted-h">${esc(HOW.countedHead.replace("$1,000", usd(offer.proven_to_charge_usd)))}</h2>
-    <p class="lede">${esc(promise(offer))} Here is exactly what "brought you" means.</p>
+    <p class="lede">${esc(promise(offer))} ${esc(COUNTS.lead)}</p>
     <div class="counts">
-      <div class="counts-col"><h3>A sale counts when it is</h3>${list(COUNTS.sales)}</div>
-      <div class="counts-col"><h3>A saving counts when it is</h3>${list(COUNTS.savings)}</div>
+      <div class="counts-col"><h3>More taken in</h3>${list(COUNTS.sales)}</div>
+      <div class="counts-col"><h3>Less spent</h3>${list(COUNTS.savings)}</div>
+      <p class="counts-later">${esc(COUNTS.later)}</p>
     </div>
     <ol class="rules">${countedRules(offer).map(([t, w]) => `
       <li><b>${esc(t)}</b><span>${w}</span></li>`).join("")}
     </ol>
-    <p class="offer-fine">A month is decided once its moves are checked, and by day ${offer.month_decided_day} after it began at the latest. Reached ${usd(offer.proven_to_charge_usd)}: you pay ${usd(offer.monthly_fee_usd)} for it, once. Short: you pay nothing for it. <a href="/terms#card-counts">The same rules, in the terms</a>.</p>`,
+    <p class="offer-fine">A month is decided by day ${offer.month_decided_day} after it began at the latest. Reached ${usd(offer.proven_to_charge_usd)}: you pay ${usd(offer.monthly_fee_usd)} for it, once. Short: you pay nothing for it. <a href="/terms#card-counts">The same rules, in the terms</a>.</p>`,
     "how-faq": folds(howFaq(offer), "file"),
     "how-close": closeBlock("how", offer, HOW.close, OFFER.closeKey),
   };

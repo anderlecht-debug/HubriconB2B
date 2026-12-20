@@ -60,13 +60,10 @@ measured result on a client (CONTEXT.md, "What is true today").
 
 | Number | Unit | What it is | Status | Source or script | Date |
 |---|---|---|---|---|---|
-| 23 | models | Models one engine run executes on an Amazon client | measured | engine/src/hubricon_engine/cli.py, the `ALL_MODELS` list. Recounted by tools/test_memory.py | 2026-11-28 |
-| 22 | models | The same on a Shopify client: fee recovery is skipped | measured | engine/src/hubricon_engine/cli.py and channels.py (`has_recovery`). Recounted by tools/test_memory.py | 2026-11-28 |
 | 29 | seconds | A full run on the bench's synthetic catalogue. "About 29" in the source. Not a client's data | sourced | engine/MATH_SCORECARD.md, "What it costs to run" | 2026-09-24 |
 | 160 | SKUs | Size of that synthetic catalogue | sourced | engine/MATH_SCORECARD.md, "What it costs to run" | 2026-09-24 |
 | 75.5 | seconds | A full run on a larger synthetic catalogue. Not a client's data | sourced | engine/MATH_SCORECARD.md, "What it costs to run" | 2026-09-23 |
 | 400 | SKUs | Size of that synthetic catalogue | sourced | engine/MATH_SCORECARD.md, "What it costs to run" | 2026-09-23 |
-| 20% | of the lead time | The spread the engine assumes for every supplier, instead of measuring it | assumption | engine/src/hubricon_engine/models/inventory_sim.py, `LEAD_TIME_CV = 0.2`. Pinned by tools/test_memory.py | 2026-11-28 |
 
 ## The problem in Hagen's words (section 1.1)
 

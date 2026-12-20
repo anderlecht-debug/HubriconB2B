@@ -9,7 +9,7 @@ let paused = calm;
 // load and play a reel only while it is on the screen (and not hidden behind another one)
 const shown = new Set();
 const sync = (v) => {
-  const want = !paused && shown.has(v) && getComputedStyle(v).opacity !== "0" && v.offsetParent !== null;
+  const want = !paused && shown.has(v) && !v.closest(".x-slide:not(.is-on)") && getComputedStyle(v).opacity !== "0" && v.offsetParent !== null;
   if (want) { if (v.preload === "none") { v.preload = "auto"; v.load(); } v.play().catch(() => {}); }
   else v.pause();
 };
@@ -81,33 +81,57 @@ if (list && peek && matchMedia("(hover: hover) and (min-width: 901px)").matches 
   list.addEventListener("pointerleave", () => { peek.classList.remove("is-on"); v.pause(); });
 }
 
-// the featured tabs: they turn on their own until a visitor picks one, then stay where the visitor put them
-const tabs = document.querySelector("[data-tabs]");
-if (tabs) {
-  const btns = [...tabs.querySelectorAll('[role="tab"]')], panes = [...tabs.querySelectorAll('[role="tabpanel"]')];
-  const row = tabs.querySelector(".x-tabs");
-  const MS = 8000;
-  let at = 0, timer = 0, auto = !calm;
-  const show = (i) => {
+// the slideshow under the hero: the slides sit side by side in a row that scrolls (a finger swipes it), the tabs and
+// the arrows move it, the tab of the slide in view fills while it waits, and it moves on by itself until a visitor
+// takes over. Only the slide in view plays its footage.
+const deck = document.querySelector("[data-slides]");
+if (deck) {
+  const track = deck.querySelector("[data-track]");
+  const btns = [...deck.querySelectorAll('[role="tab"]')], slides = [...deck.querySelectorAll('[role="tabpanel"]')];
+  const row = deck.querySelector(".x-tabs"), prev = deck.querySelector('[data-go="-1"]'), next = deck.querySelector('[data-go="1"]');
+  const MS = 7000;
+  let at = 0, timer = 0, auto = !calm, onScreen = false, held = false;
+  const left = (i) => slides[i].offsetLeft - slides[0].offsetLeft;
+  const mark = (i) => {
+    if (i === at && slides[i].classList.contains("is-on")) return;
     at = i;
     btns.forEach((b, j) => { b.classList.toggle("is-on", j === i); b.setAttribute("aria-selected", String(j === i)); });
-    panes.forEach((p, j) => { p.hidden = j !== i; p.classList.toggle("is-on", j === i); const v = p.querySelector("video"); if (v) { if (j === i) shown.add(v); else shown.delete(v); sync(v); } });
-    // restart the bar's fill
-    const bar = btns[i].querySelector(".x-tab-bar i"); if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; }
-    clearTimeout(timer);
-    if (auto) timer = setTimeout(() => show((at + 1) % btns.length), MS);
+    slides.forEach((s, j) => { s.classList.toggle("is-on", j === i); s.querySelector("a").tabIndex = j === i ? 0 : -1; const v = s.querySelector("video"); if (v) { if (j === i) shown.add(v); sync(v); } });
+    const tab = btns[i]; row.scrollTo({ left: tab.offsetLeft - row.offsetLeft - 8, behavior: calm ? "auto" : "smooth" });
+    prev.disabled = i === 0; next.disabled = i === slides.length - 1;
+    tick();
   };
+  const tick = () => {
+    clearTimeout(timer);
+    row.classList.remove("is-auto"); void row.offsetWidth;
+    if (auto && onScreen && !held) { row.classList.add("is-auto"); timer = setTimeout(() => go((at + 1) % slides.length), MS); }
+  };
+  const go = (i) => { track.scrollTo({ left: left(i), behavior: calm ? "auto" : "smooth" }); mark(i); };
+  const stop = () => { auto = false; tick(); };
   row.style.setProperty("--x-tab-ms", `${MS}ms`);
-  if (auto) row.classList.add("is-auto");
-  btns.forEach((b, i) => b.addEventListener("click", () => { auto = false; row.classList.remove("is-auto"); show(i); }));
+  btns.forEach((b, i) => b.addEventListener("click", () => { stop(); go(i); }));
+  [prev, next].forEach((b) => b.addEventListener("click", () => { stop(); go(Math.max(0, Math.min(slides.length - 1, at + Number(b.dataset.go)))); }));
+  slides.forEach((s, i) => s.querySelector("a").addEventListener("click", (e) => { if (i !== at) { e.preventDefault(); stop(); go(i); } }));
   row.addEventListener("keydown", (e) => {
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!d) return;
-    auto = false; row.classList.remove("is-auto");
-    const i = (at + d + btns.length) % btns.length; show(i); btns[i].focus();
+    stop(); const i = (at + d + btns.length) % btns.length; go(i); btns[i].focus();
   });
-  // only turn while the tabs are on screen
-  if ("IntersectionObserver" in window && auto) new IntersectionObserver(([e]) => { if (!auto) return; clearTimeout(timer); if (e.isIntersecting) show(at); }).observe(tabs);
+  // a swipe or a trackpad: the slide nearest the start becomes the one in view
+  let settle = 0;
+  track.addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(() => {
+    let best = 0; slides.forEach((s, i) => { if (Math.abs(left(i) - track.scrollLeft) < Math.abs(left(best) - track.scrollLeft)) best = i; });
+    if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) best = slides.length - 1;
+    mark(best);
+  }, 90); }, { passive: true });
+  track.addEventListener("pointerdown", stop, { passive: true });
+  deck.addEventListener("pointerenter", () => { held = true; tick(); });
+  deck.addEventListener("pointerleave", () => { held = false; tick(); });
+  deck.addEventListener("focusin", () => { held = true; tick(); });
+  deck.addEventListener("focusout", () => { held = false; tick(); });
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; tick(); }, { threshold: 0.35 }).observe(track);
+  slides.forEach((s, j) => { s.querySelector("a").tabIndex = j === 0 ? 0 : -1; });
+  prev.disabled = true;
 }
 
 // the annotated screen: a beacon and its line in the list light together

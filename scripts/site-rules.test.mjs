@@ -29,7 +29,7 @@ const htmlIn = (dir) => (exists(dir || ".") ? readdirSync(new URL(dir || ".", ro
 /** Every page the site serves. */
 const SERVED = [...htmlIn(""), ...htmlIn("book")];
 /** A client's own pages and the team's tools: served, never linked from the public site (but Sign in), never indexed. */
-const PRIVATE = ["app.html", "forest.html", "intake.html", "welcome.html", "order.html", "demo.html", "start.html"];
+const PRIVATE = ["app.html", "forest.html", "demo.html", "start.html"];
 /** The public site: what a visitor can reach from the home page. */
 const PUBLIC = SERVED.filter((f) => !PRIVATE.includes(f));
 /** What else a visitor's browser is sent for those pages, or what their words are built from. */
@@ -81,7 +81,7 @@ test("1 · every page's tab reads exactly Hubricon.com, and its share tags carry
   assert.equal(TITLE, "Hubricon.com");
   // two pages keep a tab of their own: the team's console, whose windows are told apart by their titles, and a
   // client's ordering page, which is that client's page for their buyers, not ours
-  for (const f of SERVED.filter((x) => !["forest.html", "order.html"].includes(x))) {
+  for (const f of SERVED.filter((x) => !["forest.html"].includes(x))) {
     const s = read(f);
     const titles = [...s.matchAll(/<title>([^<]*)<\/title>/g)].map(([, t]) => t);
     assert.deepEqual(titles, [TITLE], `${f}: one title, and it is the name`);
@@ -207,7 +207,9 @@ test("8 · every link on a public page leads somewhere, and its anchor exists", 
 export const DELETED = ["/case-study", "/honesty", "/manifesto", "/money", "/lateness", "/reading-example", "/call", "/results", "/method", "/apply", "/teardown", "/sample-teardown",
   "/learn", "/learn/archive", "/learn/account-rhythm", "/learn/account-rhythm-card", "/learn/stale-price", "/learn/small-drop", "/learn/slow-payer", "/learn/forgotten-rebate", "/learn/cost-to-serve",
   "/learn/late-supplier", "/learn/fee-staircase", "/learn/price-curve", "/learn/capital-and-cash", "/learn/shopify-margin", "/learn/operators-math", "/learn/files/hubricon-account-rhythm.xlsx",
-  "/lab/visuals", "/lab/logo", "/lateness-template.csv", "/start", "/demo/confirmed"];
+  "/lab/visuals", "/lab/logo", "/lateness-template.csv", "/start", "/demo/confirmed",
+  // the four problem pages, removed with the fixed menu on 2026-12-19 (docs/foundation/COMPANY.md, "Not the offer")
+  "/accounts", "/margin", "/stock", "/lists", "/research/fee-cliffs-2026", "/teardowns/art-of-tea"];
 
 test("8 · every deleted URL redirects with a 301 to a page that exists; the sitemap and robots match the site", () => {
   for (const url of DELETED) {
@@ -222,7 +224,7 @@ test("8 · every deleted URL redirects with a 301 to a page that exists; the sit
   assert.deepEqual(start.missing, [{ type: "query", key: "meet" }]);
   assert.equal(read("sitemap.xml"), sitemap(), "run: node scripts/build-pages.mjs");
   const urls = [...read("sitemap.xml").matchAll(/<loc>https:\/\/www\.hubricon\.com\/([^<]*)<\/loc>/g)].map(([, u]) => u);
-  assert.deepEqual(urls, ["", "how-it-works", "hubris", "accounts", "margin", "stock", "lists", "offer", "your-data", "verify", "terms", "privacy"]);
+  assert.deepEqual(urls, ["", "how-it-works", "hubris", "offer", "your-data", "verify", "terms", "privacy"]);
   for (const p of PAGES) assert.ok(exists(p.file), `${p.file} is built`);
   for (const f of [...PRIVATE, "book.html", "book/confirmed.html", "book/not-a-fit.html"].filter(exists)) assert.match(read(f), /<meta name="robots" content="noindex/, `${f} is not for search`);
   assert.match(read("robots.txt"), /Sitemap: https:\/\/www\.hubricon\.com\/sitemap\.xml/);

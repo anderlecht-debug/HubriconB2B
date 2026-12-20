@@ -183,7 +183,7 @@ and **Next** arrows you can tap. Under it, a light page of white cards. Money st
 
 **No sample company is on the shared window** (Hagen, 2026-12-18: "if we just give them a template ... then we are doing
 exactly what the offer fights against"). The workspace starts empty and fills with what they run on and the gaps they
-name, in their own words. An account is named only from the file they sent; until then the places for their records
+name, in their own words. An account is named only from the file they sent; until then the places for their files
 say "Fills from your file". Nothing is said to be running or built on the call: a check "Runs on your file", and their
 list is "Ready your first morning". The one place a sample shows is hindsight (section 3), and it says so.
 
@@ -192,7 +192,7 @@ list is "Ready your first morning". The one place a sample shows is hindsight (s
 | 1 | Their workspace, empty: "Nothing is built yet. It gets built around you." | 1 |
 | 2 | What they have today: the workspace fills with their answers as you type them | 5 |
 | 3 | Keep what you have: their system kept, and what it leaves them doing by hand | 2 |
-| 4 and 5 | Where the money slips: what Hubris checks on their records, then the list their own words become | 5 |
+| 4 and 5 | Where the money slips: what Hubris checks on their files, then the list their own words become | 5 |
 | 6 | What an FDE is: an engineer inside the business, ours AI | 1 |
 | 7 | Why you can trust it | 2 |
 | 8 | The price | 1 |
@@ -208,7 +208,7 @@ then go back to the screen. Below is the default script; section 4 says how to c
 ![Screen 1: the workspace, empty](../review/demo-01-open.png)
 
 Their business name, large, over a bar that reads "Ask in your own words" and the line "Nothing is built yet. It gets
-built around you, from your records and your words." Under it, what the call covers: what you run on today, where
+built around you, from your files and your words." Under it, what the call covers: what you run on today, where
 money slips through, why you can trust it and check it, the price and your yes or no. Then three columns, all empty:
 **What it ties into** (what they run on, and their customers, invoices, items and supplier bills, each "Fills from
 your file"), **Your gaps, in your words** ("0 heard"), and **What Hubris checks** (prices behind your costs,

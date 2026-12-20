@@ -42,9 +42,9 @@ def is_self_serve(client: dict | None) -> bool:
 # sweep, the issue job and the operator's first read, each saying so in its log
 # rather than failing. Their files are read by the intake when they land
 # (lib/intake.js settleByHand); their moves are prepared by hand through the
-# inner loop (docs/agents/INNER_LOOP.md), then written on the Record, sealed,
+# inner loop (docs/agents/INNER_LOOP.md), then written on the proof, sealed,
 # emailed and marked delivered by `hubricon call` (referee.py). Go-live and
-# the 14-day backstop (golive.py) read the plan and the Record, never the
+# the 14-day backstop (golive.py) read the plan and the proof, never the
 # platform, so they work for them unchanged.
 BY_HAND = "any"
 BY_HAND_NOTE = ("a bank statement or typed prices and no store, so no Amazon or Shopify model runs; "
@@ -140,7 +140,7 @@ def month_charged_blocks(k: int, start, end, proven_usd: float, amount_usd: floa
         {"p": f"The moves Hubris made in month {k}, {_span(start, end)}, have proven ${proven_usd:,.2f} in sales or savings on your "
               f"own numbers, so your card was charged ${amount_usd:,.0f} for that month."},
         {"p": f"You only pay in a month Hubris has brought you ${fee:,.0f} in sales or savings. Every move and its grade is on your "
-              f"Record, in your app."},
+              f"proof, in your app."},
         {"p": "Reply to this email and it reaches me."},
     ]
 
@@ -155,7 +155,7 @@ def month_free_blocks(k: int, start, end, proven_usd: float, fee: float = MONTHL
     return [
         {"p": f"The moves Hubris made in month {k}, {_span(start, end)}, proved ${proven_usd:,.2f} in sales or savings on your own "
               f"numbers, short of ${fee:,.0f}, so month {k} is not charged. You did not have to ask."},
-        {"p": "What they brought in or saved stays on your Record, in your app."},
+        {"p": "What they brought in or saved stays on your proof, in your app."},
         {"p": "Reply to this email and it reaches me."},
     ]
 
@@ -209,7 +209,7 @@ def moves_how(lapse_days: int) -> str:
             f"lapses after {lapse_days} days: silence is never a yes. A reply to this email reaches Hagen.")
 
 
-MOVES_AFTER = ("Each move you make lands on your Record afterwards with what it actually earned, including "
+MOVES_AFTER = ("Each move you make lands on your proof afterwards with what it actually earned, including "
                "the ones that come in under.")
 
 # The Profit Brief's line about the moves it lists (briefing.MANDATE_SENTENCE's

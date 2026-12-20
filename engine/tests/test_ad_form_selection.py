@@ -3,8 +3,7 @@ straight line."""
 
 import numpy as np
 
-from hubricon_engine import directives
-from hubricon_engine.models import ad_allocation, ad_efficiency
+from hubricon_engine.models import ad_efficiency
 from hubricon_engine.models.ad_efficiency import backtest_forms
 
 
@@ -43,19 +42,6 @@ def test_a_short_series_defaults_to_hill_and_says_so():
     short = ad_efficiency.run(_campaign("hill", n=6), avg_margin=0.35)[0]
     assert short["details"]["form_selection"]["status"] == "insufficient_origins"
     assert short["status"] == "ok" and short["curve_model"] == "hill"
-
-
-def test_a_linear_campaign_is_not_trimmed_but_can_still_take_or_give_budget():
-    rows = [ad_efficiency.run(_campaign("linear", name="L"), avg_margin=0.35)[0],
-            ad_efficiency.run(_campaign("hill", name="H"), avg_margin=0.35)[0]]
-    rows[0]["current_spend"], rows[1]["current_spend"] = 40.0, 160.0
-    assert "L" not in directives.trim_candidates(rows, 0.35)
-    out = ad_allocation.run(rows, 0.35)
-    assert out["status"] in ("ok", "no_reallocation")
-    by = {c["campaign_name"]: c for c in out["campaigns"]}
-    assert by["L"]["status"] == "ok" and by["L"]["curve_model"] == "linear"
-    # the straight line's marginal return is its ROAS everywhere
-    assert abs(by["L"]["marginal_roas_now"] - by["L"]["marginal_roas_at_rec"]) < 1e-9
 
 
 def test_the_backtest_is_honest_about_ties_and_scale():

@@ -1,9 +1,9 @@
 // The owner app in the browser (docs/history/SPEC.md section 10, task 7a): sign in with the magic link, or with the
 // business's Google or Microsoft account once Hagen switches them on (lib/sign_in.js, 2026-12-18), keep the session on this device, ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
-// tree it is the setup screen (task 7b): each panel's answer is sent as it is given. Three tabs (2026-12-12), along the
-// top bar since 2026-12-18: Today, Yours and the Record, with Settings and signing out behind the person's initial.
-// There is no Ask box, and nothing here needs an AI: the lists in Yours are proposed and kept with a tap (2026-12-13);
+// tree it is the setup screen (task 7b): each panel's answer is sent as it is given. Two tabs (2026-12-19) along the top
+// bar: Today and Built, with Settings and signing out behind the person's initial.
+// There is no Ask box, and nothing here needs an AI: the lists in Built are proposed and kept with a tap (2026-12-13);
 // an owner who uses an AI connects it in Settings to ask for more.
 import { alertsPanel, mcpMade, ownerPage, planPanel } from "/lib/owner_page.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
@@ -109,9 +109,10 @@ const seenSave = (v) => { try { localStorage.setItem(seenKey(v), JSON.stringify(
 
 // ── Home ──
 let view = null;
-// #home, #yours, #record, #wiring, or #account=<name>: an account's page is the tree zoomed in on its branch (task 7d)
+// #home, #built, #wiring, or #account=<name> (an old #yours or #record opens Built): an account's page is the tree zoomed in on its branch (task 7d)
 const accountNow = () => (location.hash.startsWith("#account=") ? decodeURIComponent(location.hash.slice(9)) : null);
-const roomNow = () => (accountNow() ? "account" : (location.hash.slice(1) || "home").replace(/[^a-z]/g, ""));
+const WAS = { yours: "built", record: "built" };
+const roomNow = () => { const r = accountNow() ? "account" : (location.hash.slice(1) || "home").replace(/[^a-z]/g, ""); return WAS[r] ?? r; };
 function sizes() {
   const phone = innerWidth <= 760;
   const width = Math.round(Math.min(1120, innerWidth - (phone ? 24 : 64)));
@@ -341,7 +342,7 @@ document.addEventListener("click", (e) => {
   // a move's Yes, Not now or Stop this, answered where it stands
   const a = e.target.closest?.("[data-answer]");
   if (a) { a.disabled = true; answer({ answer: { call: a.dataset.call, do: a.dataset.answer } }); return; }
-  // the Record at the foot of Today (task 7e): a row opens its certificate
+  // what it brought in, at the foot of Built (task 7e): a row opens its certificate
   const head = e.target.closest?.("[data-vd-open]");
   if (head) { openCert(head.dataset.vdOpen, { toggle: true }); return; }
   if (e.target.closest?.("[data-download]")) { download(); return; }
@@ -453,27 +454,27 @@ function openCert(id, { toggle = false } = {}) {
   document.querySelectorAll("[data-vd-row].is-lit").forEach((el) => el.classList.remove("is-lit"));
   if (open) document.querySelector(`[data-vd-row="${CSS.escape(id)}"]`)?.classList.add("is-lit");
 }
-// "Download my Record": the owner's own Record, the checker and how to run it, as one .zip
+// "Download the proof": every sealed call, the checker and how to run it, as one .zip
 async function download() {
   const said = $("[data-download-said]");
   const s = await session();
   if (!s) return showSignin(sitLoad() ? SIGN_IN_FIRST : undefined);
-  if (said) said.textContent = "Packing your Record…";
+  if (said) said.textContent = "Packing the proof…";
   try {
     const res = await fetch("/api/owner?record=download", { headers: { authorization: `Bearer ${s.access_token}` } });
     if (!res.ok) throw new Error("not packed");
     const url = URL.createObjectURL(await res.blob());
-    const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "hubricon-record.zip";
+    const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "hubricon-proof.zip";
     const link = Object.assign(document.createElement("a"), { href: url, download: name });
     document.body.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     if (said) said.textContent = `Saved as ${name}. This file is yours. It carries its own checker.`;
   } catch {
-    if (said) said.textContent = "Your Record didn't download. Try again in a minute.";
+    if (said) said.textContent = "The proof didn't download. Try again in a minute.";
   }
 }
 
-// ── Yours (docs/build/OWN.md; ready on day one, docs/build/FDE.md): a list ready for the owner kept, and a list taken out ──
+// ── Built (docs/build/OWN.md; ready on day one, docs/build/FDE.md): a list ready for the owner kept, and a list taken out ──
 document.addEventListener("click", async (e) => {
   // Keep: the request names the proposal by its key alone; the server works the list out again from the owner's own files
   const keep = e.target.closest?.("[data-own-keep]");

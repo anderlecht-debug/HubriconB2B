@@ -1,4 +1,4 @@
-// The home page's one piece of arithmetic (scripts/pages-v2.mjs homeCost): what a visitor's current setup costs a year,
+// The home page's one piece of arithmetic (scripts/pages-home.mjs cost): what a visitor's current setup costs a year,
 // from three figures of their own. Done here, in their browser; nothing is sent but the fact that someone used it.
 import { track } from "./site.js";
 

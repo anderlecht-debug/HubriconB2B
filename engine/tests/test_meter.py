@@ -3,11 +3,10 @@ account whose work it was, and never able to break the work it counts."""
 
 import io
 import types
-import urllib.error
 
 import pytest
 
-from hubricon_engine import meter, narrate, notify, triage, tts
+from hubricon_engine import meter
 from econdb import EconDB
 
 GITHUB_ENV = ("GITHUB_ACTIONS", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_JOB", "GITHUB_WORKFLOW")
@@ -101,85 +100,6 @@ def test_a_fallback_reply_is_counted_once_per_attempt_at_the_model_that_ran_it()
     assert _events(db)[-1]["detail"]["requested"] == "claude-fable-5-1"
 
 
-def test_the_narrator_and_the_triage_record_what_the_api_reported_and_return_what_they_always_did(monkeypatch):
-    db = EconDB()
-    meter.bind(db)
-    _fake_anthropic(monkeypatch, "Dear {{first_name}},", "claude-fable-5-1",
-                    _usage(input_tokens=5000, output_tokens=700))
-    with meter.account(client_id="c1", component="issue", timed=False):
-        assert narrate._call_claude("system", "prompt", "claude-fable-5-1") == "Dear {{first_name}},"
-    assert [(r["unit"], r["quantity"], r["client_id"], r["component"]) for r in _events(db, service="anthropic")] == \
-        [("input_tokens", 5000, "c1", "narrate"), ("output_tokens", 700, "c1", "narrate")]
-
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
-    _fake_anthropic(monkeypatch, '{"category": "question", "reply": "Short.\\n\\nHagen", "reason": "asked"}',
-                    "claude-opus-5", _usage(input_tokens=2100, output_tokens=90))
-    with meter.account(prospect_id="p1", component="triage", timed=False):
-        verdict = triage.classify_claude("Re:", "How long does it take?", "Lee")
-    assert verdict == {"category": "question", "reply": "Short.\n\nHagen", "reason": "asked"}
-    mine = _events(db, item="claude-opus-5")
-    assert [(r["unit"], r["quantity"], r["prospect_id"], r["client_id"], r["component"]) for r in mine] == \
-        [("input_tokens", 2100, "p1", None, "triage"), ("output_tokens", 90, "p1", None, "triage")]
-
-
-def test_speech_is_counted_by_the_character_and_mail_by_the_email_and_only_when_paid_for(monkeypatch, tmp_path):
-    db = EconDB()
-    meter.bind(db)
-    monkeypatch.setenv("ELEVENLABS_API_KEY", "xi")
-    monkeypatch.setattr(tts.urllib.request, "urlopen", lambda req, timeout=None: _Response(b"ID3 audio"))
-    with meter.account(client_id="c1", component="issue", timed=False):
-        tts._elevenlabs("Your record, in one line.", tmp_path / "a.mp3")
-    assert (tmp_path / "a.mp3").read_bytes() == b"ID3 audio"
-
-    def refused(req, timeout=None):
-        raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, io.BytesIO(b"bad key"))
-
-    monkeypatch.setattr(tts.urllib.request, "urlopen", refused)
-    with pytest.raises(tts.TTSUnavailable):
-        tts._elevenlabs("A refused request costs nothing.", tmp_path / "b.mp3")
-    chars = _events(db, service="elevenlabs")
-    assert [(r["unit"], r["quantity"], r["client_id"], r["item"]) for r in chars] == \
-        [("characters", len("Your record, in one line."), "c1", tts.ELEVEN_MODEL)]
-
-    monkeypatch.setenv("RESEND_API_KEY", "re_test")
-    monkeypatch.setattr(notify.urllib.request, "urlopen", lambda req, timeout=None: _Response(b'{"id":"x"}'))
-    with meter.account(client_id="c2", component="onboarding", timed=False):
-        assert notify.send_email("dana@acmeco.co", "Welcome", "text") is True
-    monkeypatch.setattr(notify.urllib.request, "urlopen", refused)
-    assert notify.send_email("dana@acmeco.co", "Bounced", "text") is False
-    mail = _events(db, service="resend")
-    assert [(r["unit"], r["quantity"], r["client_id"], r["component"], r["item"]) for r in mail] == \
-        [("emails", 1, "c2", "onboarding", None)]
-    assert "dana@acmeco.co" not in str(db.rows("usage_events"))     # a count, never a recipient
-
-
-def test_a_failed_write_never_reaches_the_caller_and_the_meter_goes_quiet_after_three(monkeypatch, capsys, tmp_path):
-    db = EconDB(missing={"usage_events"})                            # the migration is not applied
-    meter.bind(db)
-    tried = []
-    real_table = db.table
-    monkeypatch.setattr(db, "table", lambda name: tried.append(name) or real_table(name))
-    monkeypatch.setenv("RESEND_API_KEY", "re_test")
-    monkeypatch.setattr(notify.urllib.request, "urlopen", lambda req, timeout=None: _Response(b"{}"))
-    for _ in range(5):
-        assert notify.send_email("dana@acmeco.co", "Profit Brief", "text") is True
-    assert tried.count("usage_events") == 3
-    err = capsys.readouterr().err
-    assert err.count("usage not recorded") == 1 and meter.MIGRATION in err
-    meter.anthropic(types.SimpleNamespace(model="m", usage=_usage(input_tokens=5)), "narrate")
-    assert tried.count("usage_events") == 3                          # quiet: no fourth round trip
-
-    # The same missing table under the narrator and the voice: the letter and the audio still arrive.
-    meter.bind(EconDB(missing={"usage_events"}))
-    _fake_anthropic(monkeypatch, "Dear {{first_name}},", "claude-fable-5-1", _usage(input_tokens=5, output_tokens=5))
-    with meter.account(client_id="c1", component="issue"):
-        assert narrate._call_claude("system", "prompt", "claude-fable-5-1") == "Dear {{first_name}},"
-    monkeypatch.setenv("ELEVENLABS_API_KEY", "xi")
-    monkeypatch.setattr(tts.urllib.request, "urlopen", lambda req, timeout=None: _Response(b"ID3"))
-    tts._elevenlabs("Still spoken.", tmp_path / "c.mp3")
-    assert (tmp_path / "c.mp3").read_bytes() == b"ID3"
-
-
 class _Exploding:
     def __getattr__(self, name):
         raise RuntimeError(f"no {name}")
@@ -251,35 +171,26 @@ def test_metered_work_keeps_its_own_result_and_its_own_errors_and_is_timed_once(
     assert len(_events(db, unit="seconds")) == 2                         # untimed: no account to time
 
 
-def test_the_work_that_serves_an_account_is_metered_to_it():
-    """The wiring, pinned: each function whose second argument is the client
-    it works for carries the meter, so its usage and seconds are that client's."""
-    from hubricon_engine import cli, operator
-    for fn in (cli._publish_issue, cli._sweep_client, cli._send_client_email,
-               operator.Pass._touch, operator.Pass._publish_first_issue):
-        assert hasattr(fn, "__wrapped__"), fn.__name__
-
-
 def test_a_scheduled_command_is_one_job_event_carrying_its_github_run(monkeypatch):
     db = EconDB()
     meter.bind(db)
     env = {"GITHUB_ACTIONS": "true", "GITHUB_RUN_ID": "991", "GITHUB_RUN_ATTEMPT": "1",
-           "GITHUB_JOB": "issue", "GITHUB_WORKFLOW": "Fortnightly issue"}
+           "GITHUB_JOB": "operator", "GITHUB_WORKFLOW": "Hourly operator"}
     for k, v in env.items():
         monkeypatch.setenv(k, v)
-    with meter.job("issue"):
+    with meter.job("operator"):
         meter.email()
     jobs = _events(db, component="job")
-    assert len(jobs) == 1 and jobs[0]["item"] == "issue" and jobs[0]["runner"] == "github_actions"
+    assert len(jobs) == 1 and jobs[0]["item"] == "operator" and jobs[0]["runner"] == "github_actions"
     assert jobs[0]["client_id"] is None and jobs[0]["unit"] == "seconds"
     assert jobs[0]["detail"] == {"outcome": "ok", "github_run_id": "991", "github_run_attempt": "1",
-                                 "github_job": "issue", "github_workflow": "Fortnightly issue"}
-    assert _events(db, unit="emails")[0]["job"] == "issue"
+                                 "github_job": "operator", "github_workflow": "Hourly operator"}
+    assert _events(db, unit="emails")[0]["job"] == "operator"
     # A command that exits non-zero is counted, and still exits.
     with pytest.raises(SystemExit):
-        with meter.job("watch"):
-            raise SystemExit("a Buy Box reading is missing")
-    assert _events(db)[-1]["item"] == "watch" and _events(db)[-1]["detail"]["outcome"] == "exit"
+        with meter.job("leads"):
+            raise SystemExit("the night's refill stopped")
+    assert _events(db)[-1]["item"] == "leads" and _events(db)[-1]["detail"]["outcome"] == "exit"
     # A command nobody schedules is no job event, though what it does is named for it.
     with meter.job("script"):
         meter.email()

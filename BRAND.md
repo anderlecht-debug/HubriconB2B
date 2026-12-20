@@ -105,10 +105,12 @@ stay. `assets/enterprise.css` and `assets/enterprise.js` hold it; the home page 
 - **Type at a medium weight.** Headlines are Inter 500, large and tight (-0.035em to -0.045em), not 800. Labels are
   mono capitals. A section opens on a bracketed index (`[01]`) in blue, its name, and a hairline to the edge.
 - **Footage, not pictures in boxes.** The hero is full bleed over a moving reel, the words at the bottom left, with a
-  pause button and a line that says the footage is an illustration. Every reel is drawn by code on invented records
-  (`scripts/broll/reels.html`), filmed by `node scripts/broll/record.mjs` into `assets/broll/` (an MP4 and a poster
-  each, under 1.5 MB), says "Illustration" in its corner, and plays only while on screen and never against a request
-  for less motion.
+  pause button and a line that says the footage is generated. Every film of the product is the signed-in product
+  itself, filmed live on the proving ground's invented company (`node scripts/broll/film-app.cjs` against
+  `scripts/trial/serve.mjs`) into `assets/broll/` (an MP4 and a poster each, under 1.5 MB), labelled "The signed-in
+  product, filmed on an invented company", and plays only while on screen and never against a request for less
+  motion. No drawing stands in for the product (2026-12-19, the founder: "make sure the demo videos on the site show
+  the actual software").
 - **The home page:** the hero (one statement, the button and a link to the engine; the promise rides the bar above
   it); four featured tabs that turn on their own, each a reel and a link; a statement that fills in as it is read; an
   index of the problems we fix (`/0.1` to `/0.4`, each its own page, with its poster); a full-bleed image band; how it
@@ -211,11 +213,12 @@ layouts, colours, people and capitals are not copied.
 
 `/start` stays only as a booked call's own link (`/start?meet=<token>`). No site button leads there.
 
-### /start: read free, pay, upload (amended 2026-11-28; the referee, 2026-11-29)
+### /start: read free, pay, set up (2026-12-19)
 
-On /start the one button reads **Start my Record →** and opens Stripe's card page (`POST /api/checkout`). Under it,
-word for word, the price line from `data/offer.json`: *$1,000 a month. $1,000 today, then only a month that's brought
-you $1,000 in sales or savings.* There is no calendar and no booked call inside the flow: the call already happened.
-No figure appears that the visitor's own file did not produce, and each says which file it came from. The page's own
-`<style>` holds layout only; every face, size and colour is `/assets/hubricon.css`'s. `scripts/start-page.test.mjs`
-checks it. The page's full design record is in `docs/history/BRAND.md`.
+/start is where an owner who booked a call drops their invoice export before it, and pays once they say yes. Its one
+solid button reads **Pay $1,000 and start** and opens Stripe's card page (`POST /api/checkout`); beside it, the price
+line from `data/offer.json` and the card plan's terms. Back from Stripe, one button, **Set up Hubris →**, leads into
+the owner app. There is no calendar and no booked call inside the flow: the call already happened. It reads the
+invoice export only, and no figure appears that the visitor's own file did not produce. The page's own `<style>`
+holds layout only; every face, size and colour is `/assets/hubricon.css`'s. `scripts/start-page.test.mjs` checks it.
+The page's earlier design record is in `docs/history/BRAND.md`.

@@ -9,7 +9,6 @@ nothing here reaches Supabase, Stripe or Resend."""
 
 from hubricon_engine.dates import nopad
 import io
-import json
 import zipfile
 from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -139,15 +138,15 @@ def test_the_export_holds_what_invoices_are_judged_against_and_how_to_check_it()
     for table in ("record_months", "results", "customer_orders", "recovery_invoices", "client_emails"):
         assert f"tables/{table}.csv" in names, table
     assert "c2" not in z.read("tables/record_months.csv").decode()        # one client's rows, never another's
-    assert {"profit-record.json", "record-seal.json", "verify-record.mjs", "HOW-TO-VERIFY.txt", "MANIFEST.txt",
+    assert {"profit-record.json", "proof-seal.json", "verify-proof.mjs", "HOW-TO-VERIFY.txt", "MANIFEST.txt",
             "raw/up-00000-a.csv"} <= names
     assert "ledger.json" not in names                                      # a retired word, as a file name too
     assert z.read("raw/up-00000-a.csv") == b"sku,units\nA,1\n"
     manifest = z.read("MANIFEST.txt").decode()
-    assert "$7,000 proven on your Profit Record since day one" in manifest  # the one number, after the dispute
+    assert "$7,000 proven on your proof since day one" in manifest  # the one number, after the dispute
     assert "record_seals: empty" in manifest and "raw/ — 1 uploaded file(s)" in manifest
     how = z.read("HOW-TO-VERIFY.txt").decode()
-    assert "node verify-record.mjs record-seal.json" in how and "--seal" in how
+    assert "node verify-proof.mjs proof-seal.json" in how and "--seal" in how
     assert "could rewrite the whole" in how                                # what it does not prove, said plainly
     assert set(cli.EXPORT_TABLES) >= {"record_months", "results", "customer_orders", "recovery_invoices",
                                       "client_emails", "record_seals"}
@@ -227,7 +226,7 @@ def test_a_client_who_leaves_in_the_proving_month_gets_the_letter_once(monkeypat
     assert mail["kind"] == "exit_true_up" and mail["subject"] == "You've left Managed Profit: nothing more is invoiced"
     text = _text(mail["blocks"])
     assert "Nothing was ever charged, so there is nothing to true up and nothing is owed." in text
-    assert "Download your full Profit Record" in text and ("exports", f"c1/exit-{_utc_today().isoformat()}.zip") in db.storage.objects
+    assert "Download your full proof" in text and ("exports", f"c1/exit-{_utc_today().isoformat()}.zip") in db.storage.objects
     assert db.rows("clients")[0]["exit_trued_up_at"] and db.rows("data_requests")[0]["closed_at"]
     for _ in range(2):
         operator.Pass(db, send=True, dry=False).billing()
@@ -298,8 +297,6 @@ def test_a_letter_that_could_not_go_with_the_money_goes_on_the_next_pass_and_say
     assert db.rows("data_requests")[0]["closed_at"] is None
     assert any("the exit letter waits for a pass that can send email" in n for n in p.notes)
     assert any("Alpha left" in n and "the exit letter has not gone yet" in n for n in p.notes)
-    promise = {r[0]: r for r in cli.promise_rows(db)}["A refund owed at the exit is issued within seven days of the email"]
-    assert promise[2] is True and "Alpha: trued up; the exit letter still to go" in promise[3]
     p = operator.Pass(db, send=True, dry=False)
     p.billing()
     p.data_requests()
@@ -321,15 +318,11 @@ def test_a_refund_owed_without_a_stripe_key_is_due_then_overdue_in_the_digest_an
     p.data_requests()
     assert sent == [] and any("STRIPE_SECRET_KEY missing. The exit letter waits for it." in w for w in p.warnings)
     assert any("Alpha left" in n and "$6,000.00 to refund due by" in n for n in p.notes)
-    promise = {r[0]: r for r in cli.promise_rows(db)}["A refund owed at the exit is issued within seven days of the email"]
-    assert promise[2] is True and "Alpha: $6,000.00 to refund due" in promise[3]
 
     late = _db(**rows, data_requests=[_req("exit-5", "exit", hours_ago=24 * 9, due_in_days=-2)])
     p = operator.Pass(late, send=True, dry=False)
     p.data_requests()
     assert any(w.startswith("OVERDUE by 2d: Alpha left") and "$6,000.00 to refund was due by" in w for w in p.warnings)
-    promise = {r[0]: r for r in cli.promise_rows(late)}["A refund owed at the exit is issued within seven days of the email"]
-    assert promise[2] is False and "(PAST)" in promise[3]
 
 
 def test_the_export_promise_is_judged_on_the_requests_actually_waiting(monkeypatch):
@@ -345,53 +338,6 @@ def test_the_export_promise_is_judged_on_the_requests_actually_waiting(monkeypat
 
 
 # -- hubricon cancel starts the clock -----------------------------------------------------------
-
-def _cancel(monkeypatch, db, **args):
-    monkeypatch.setattr(cli.dbmod, "connect", lambda: db)
-    # resolve_client reads a dozen columns, never the Stripe ids: cancel must read the rest itself.
-    monkeypatch.setattr(cli.dbmod, "resolve_client", lambda _db, ident: {
-        k: v for k, v in db.rows("clients")[0].items() if k in ("id", "company_name", "contact_email", "status")})
-    cli.cmd_cancel(SimpleNamespace(client="a@alpha.com", **args))
-
-
-def test_cancel_ends_the_subscription_and_starts_a_seven_day_exit_clock(monkeypatch, capsys):
-    calls = []
-    monkeypatch.setattr(billing, "_stripe", lambda path, data=None, idempotency_key=None, method=None:
-                        calls.append((path, method)) or {})
-    db = _db(clients=[_client(stripe_customer_id="cus_1", stripe_subscription_id="sub_1")])
-    _cancel(monkeypatch, db, emailed="2026-10-01")
-    assert ("subscriptions/sub_1", "DELETE") in calls                       # ended, though resolve_client hid it
-    assert db.rows("clients")[0]["status"] == "churned"
-    [clock] = db.rows("data_requests")
-    assert clock["kind"] == "exit" and clock["opened_at"].startswith("2026-10-01")
-    assert clock["due_at"].startswith("2026-10-08")
-    out = capsys.readouterr().out
-    assert "Exit clock started" in out and "the exit letter would go to a@alpha.com" in out
-    _cancel(monkeypatch, db)                                                # twice is one exit
-    assert len(db.rows("data_requests")) == 1 and "already running" in capsys.readouterr().out
-
-
-def test_cancel_without_the_migration_says_the_clock_did_not_start(monkeypatch, capsys):
-    db = _db()
-    real = db.table
-
-    def table(name):
-        q = real(name)
-        if name == "data_requests":
-            q.insert = lambda rows: (_ for _ in ()).throw(RuntimeError('violates check constraint "data_requests_kind_check"'))
-        return q
-
-    monkeypatch.setattr(db, "table", table)
-    _cancel(monkeypatch, db)
-    out = capsys.readouterr().out
-    assert "Exit clock NOT started" in out and "20261001000005_exit_and_export.sql" in out
-    assert "exit letter waits for the migration" in out
-
-
-def test_cancel_for_someone_who_never_said_yes_sends_no_exit_letter(monkeypatch, capsys):
-    db = _db(clients=[_client(status="pending", retainer_started_at=None)])
-    _cancel(monkeypatch, db)
-    assert db.rows("data_requests") == [] and "never said yes" in capsys.readouterr().out
 
 
 # -- what the export holds of the founder's drafts, and the clocks beside the exit ---------------
@@ -445,35 +391,11 @@ def test_the_export_works_without_the_notes_migration():
     assert "tables/briefings.csv — 1 row(s)" in manifest
 
 
-def test_cancel_takes_the_day_the_email_arrived(monkeypatch):
-    """`hubricon cancel <client> --emailed YYYY-MM-DD`: the refund clock runs
-    seven days from the client's email, not from when the founder got to it."""
-    import sys
-    seen, real = [], cli.cmd_cancel
-    monkeypatch.setattr(cli, "cmd_cancel", lambda args: seen.append(args))
-    monkeypatch.setattr(sys, "argv", ["hubricon", "cancel", "a@alpha.com", "--emailed", "2026-09-30"])
-    cli.main()
-    assert seen[0].client == "a@alpha.com" and seen[0].emailed == "2026-09-30"
-    monkeypatch.setattr(sys, "argv", ["hubricon", "cancel", "a@alpha.com"])
-    cli.main()
-    assert seen[1].emailed is None
-    monkeypatch.setattr(sys, "argv", ["hubricon", "cancel", "a@alpha.com", "--emailed", "last tuesday"])
-    with pytest.raises(SystemExit):
-        cli.main()
-
-    monkeypatch.setattr(cli, "cmd_cancel", real)
-    db = _db(clients=[_client()])
-    _cancel(monkeypatch, db, emailed=seen[0].emailed)
-    [clock] = db.rows("data_requests")
-    assert clock["opened_at"].startswith("2026-09-30") and clock["due_at"].startswith("2026-10-07")
-
-
-def test_a_late_exit_is_counted_on_its_own_row_not_as_a_late_privacy_request():
-    """The exit's refund clock (terms §5) has its own promise row; counted in the
-    privacy clocks too, one late refund read as a late privacy request."""
+def test_a_late_exit_is_not_read_as_a_late_privacy_request():
+    """An exit's clock is not a privacy request: counted in the privacy clocks,
+    one late exit would read as a late privacy request. The digest carries it."""
     late = _db(data_requests=[_req("exit-9", "exit", hours_ago=24 * 9, due_in_days=-2)])
     rows = {r[0]: r for r in cli.promise_rows(late)}
-    assert rows["A refund owed at the exit is issued within seven days of the email"][2] is False
     clocks = rows["Deletion in 30d · DSAR in 7d · breach in 72h"]
     assert clocks[2] is True and "no open request is past its deadline" in clocks[3]
     both = _db(data_requests=[_req("exit-9", "exit", hours_ago=24 * 9, due_in_days=-2),

@@ -127,6 +127,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === here) {
   const key = args.find((a, i) => !a.startsWith("--") && !String(args[i - 1]).startsWith("--")) ?? "ashgrove";
   const app = await appOf({ key, day: Number(opt("--day", 12)), gaps: args.includes("--gaps") });
   const { url } = await listen(app, Number(opt("--port", 4173)));
-  console.error(`${app.business}, an invented company, on day ${app.day} after signing, signed in as ${app.owner}. Rooms: ${url}#yours, ${url}#record, ${url}#wiring. Ctrl-C stops it and forgets everything done here.`);
+  console.error(`${app.business}, an invented company, on day ${app.day} after signing, signed in as ${app.owner}. Rooms: ${url}#home, ${url}#built, ${url}#wiring. Ctrl-C stops it and forgets everything done here.`);
   console.log(url);
 }

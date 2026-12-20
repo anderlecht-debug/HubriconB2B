@@ -40,8 +40,8 @@ from hubricon_engine import issue, notify, seal
 _REAL_RUN, _REAL_POPEN = subprocess.run, subprocess.Popen
 
 REPO = Path(__file__).resolve().parents[2]
-VERIFIER = REPO / "scripts" / "verify-record.mjs"
-GOLDEN = REPO / "scripts" / "record-seal.golden.json"
+VERIFIER = REPO / "scripts" / "verify-proof.mjs"
+GOLDEN = REPO / "scripts" / "proof-seal.golden.json"
 NODE = shutil.which("node")
 needs_node = pytest.mark.skipif(NODE is None, reason="node is not on PATH")
 
@@ -461,31 +461,6 @@ def test_measurement_seals_a_second_entry_that_answers_the_first(monkeypatch, ca
     assert v["first_broken_seq"] == 3 and v["problems"][0]["check"] == "live_measurement"
 
 
-def test_a_number_recorded_by_hand_is_sealed_as_one_and_a_correction_supersedes(monkeypatch):
-    from hubricon_engine import cli
-    db = _sealed_db(1)
-    db.rows("directives")[0]["status"] = "approved"
-    monkeypatch.setattr(cli.dbmod, "connect", lambda: db)
-    monkeypatch.setattr(cli.dbmod, "resolve_client", lambda _db, _ident: CLIENT)
-    # Two measurements a second apart, as two real runs of `hubricon measure` are. Back to back
-    # on Windows they can read the same clock tick (it advances every ~15 ms), and a measured
-    # entry is keyed by its measured_at, so the correction would look like the same entry.
-    ticks = iter(range(10_000))
-    monkeypatch.setattr(cli, "_now", lambda: (T + timedelta(seconds=next(ticks))).isoformat())
-    args = SimpleNamespace(client="acme", auto=False, directive="d1", impact=150.0, notes=None, force=False,
-                           remeasure=False, dry_run=False, kind="direct")
-    cli.cmd_measure(args)
-    cli.cmd_measure(SimpleNamespace(**{**vars(args), "impact": 120.0, "remeasure": True, "kind": "price realised"}))
-    rows = sorted(db.rows(seal.TABLE), key=lambda r: r["seq"])
-    assert [r["entry"] for r in rows] == ["called", "measured", "measured"]
-    first, second = rows[1]["document"], rows[2]["document"]
-    assert first["sealed"] == second["sealed"] == seal.BY_HAND
-    assert (first["grade"], second["grade"]) == ("direct", "price realised"), "each grade sealed as the kind it is"
-    assert (first["measured_usd"], second["measured_usd"]) == ("150.00", "120.00")
-    assert second["supersedes"] == rows[1]["leaf"] and second["called_leaf"] == rows[0]["leaf"]
-    assert seal.verify(db, CLIENT["id"])["status"] == "ok"
-
-
 def test_measuring_without_the_table_still_banks(monkeypatch, capsys):
     db = NoTable(directives=[_issued(1, status="approved")])
     cli = _measure_setup(monkeypatch, db, [_verdict("d1", "measured", 90.0, "isolated")])
@@ -564,9 +539,9 @@ def test_the_export_carries_what_an_offline_verifier_needs(monkeypatch):
 
     blob, lines = _export(db)
     z = zipfile.ZipFile(io.BytesIO(blob))
-    assert {"record-seal.json", "verify-record.mjs"} <= set(z.namelist())
+    assert {"proof-seal.json", "verify-proof.mjs"} <= set(z.namelist())
     assert "3 sealed entries (2 called, 1 measured)" in lines[0]
-    b = json.loads(z.read("record-seal.json"))
+    b = json.loads(z.read("proof-seal.json"))
     assert b["format"] == seal.FORMAT and b["client_id"] == CLIENT["id"] and b["algorithm"]
     for e in b["entries"]:
         assert {"seq", "global_seq", "entry", "entry_key", "document", "leaf", "prev_head", "head",
@@ -577,14 +552,14 @@ def test_the_export_carries_what_an_offline_verifier_needs(monkeypatch):
     assert b["global"]["entries"] == 4 and len(b["global"]["leaves"]) == 4          # up to the other client's entry
     assert b["global"]["head"] == max(db.rows(seal.TABLE), key=lambda r: r["global_seq"])["global_head"]
     assert seal.verify_bundle(b)["status"] == "ok"
-    assert z.read("verify-record.mjs") == VERIFIER.read_bytes()
+    assert z.read("verify-proof.mjs") == VERIFIER.read_bytes()
 
 
 def test_an_export_before_the_migration_says_so():
     blob, lines = _export(NoTable(directives=[]))
-    b = json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("record-seal.json"))
+    b = json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("proof-seal.json"))
     assert b["status"] == seal.TABLE_MISSING and b["entries"] == [] and seal.MIGRATION in b["reason"]
-    assert "nothing sealed yet (the Seal is not switched on for this Record yet)" in lines[0]   # the client's words
+    assert "nothing sealed yet (the Seal is not switched on for this proof yet)" in lines[0]   # the client's words
     assert seal.verify_bundle(b)["status"] == "empty"
 
 
@@ -600,12 +575,12 @@ def test_node_and_python_agree_on_the_engines_own_export(monkeypatch, tmp_path):
     run = subprocess.run([NODE, str(VERIFIER), str(path), "--seal", short, "--json"], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout + run.stderr
     theirs = json.loads(run.stdout)
-    mine = seal.verify_bundle(json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("record-seal.json")), [short])
+    mine = seal.verify_bundle(json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("proof-seal.json")), [short])
     assert theirs == json.loads(json.dumps(mine))
 
-    b = json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("record-seal.json"))
+    b = json.loads(zipfile.ZipFile(io.BytesIO(blob)).read("proof-seal.json"))
     b["entries"][1]["document"]["expected_usd"] = "999.00"
-    tampered = tmp_path / "record-seal.json"
+    tampered = tmp_path / "proof-seal.json"
     tampered.write_text(json.dumps(b))
     run = subprocess.run([NODE, str(VERIFIER), str(tampered)], capture_output=True, text=True)
     assert run.returncode == 1 and "BROKEN at entry 2" in run.stdout
@@ -663,7 +638,7 @@ def test_the_command_verifies_reports_and_exits_by_the_result():
     out.clear()
     assert seal.run_cli(db, SimpleNamespace(action="status"), resolve, out.append) == 0
     assert "2 entries on the global chain" in out[0] and any("Acme" in line and "2 called" in line for line in out)
-    assert any("not callable" in line for line in out)       # the fake has no public_record_seal()
+    assert any("not callable" in line for line in out)       # the fake has no public_proof_seal()
 
     out.clear()
     assert seal.run_cli(NoTable(), SimpleNamespace(action="status"), resolve, out.append) == 2
@@ -674,9 +649,9 @@ def test_the_command_verifies_reports_and_exits_by_the_result():
 def test_hubricon_promises_names_the_seal_and_the_migration_it_waits_for():
     from hubricon_engine import cli
     rows = {r[0]: r for r in cli.promise_rows(FakeDB(clients=[], data_requests=[], invoices=[]))}
-    assert rows["Every move sealed before its email"][2] is True
+    assert rows["Every row a list shows is written down and sealed the day it shows it"][2] is True
     rows = {r[0]: r for r in cli.promise_rows(NoTable(clients=[], data_requests=[], invoices=[]))}
-    ok, detail = rows["Every move sealed before its email"][2:]
+    ok, detail = rows["Every row a list shows is written down and sealed the day it shows it"][2:]
     assert ok is False and seal.MIGRATION in detail and "unsealed" in detail
 
 

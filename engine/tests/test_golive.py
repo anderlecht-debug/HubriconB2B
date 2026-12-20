@@ -113,7 +113,7 @@ def _paid_note(client_id="c1", charged=True):
 
 def _move(directive_id="d1", when=None, proven=None, measured=None, attribution="direct", client_id="c1",
           status="issued"):
-    """A directive on the Record, issued `when`. With `proven`, it has been graded: `proven` dollars credited,
+    """A directive on the proof, issued `when`. With `proven`, it has been graded: `proven` dollars credited,
     measured at `measured` (default: a day after it went out), with `attribution` as the grade."""
     when = when or NOW - timedelta(days=1)
     row = {"id": directive_id, "client_id": client_id, "status": status, "issued_at": _iso(when),
@@ -385,6 +385,46 @@ def test_after_the_month_its_calls_still_out_hold_it_open_until_day_seventy_five
     assert golive.settle_month(db, client, w2, now=NOW)["status"] == "charged" and len(fake.charges()) == 1
 
 
+def test_what_a_kept_list_brought_counts_as_any_graded_call_does(monkeypatch):
+    # lib/agent.js steps 6d and 7 (2026-12-19): what a list the owner keeps showed is sealed as a call of kind "built",
+    # one for a list and a month, with no dollar range and sent to nobody, and read a week after the month ends.
+    # Nothing here asks a call its kind: the month waits for one still out, and counts what it credited once it lands
+    fake = _stripe(monkeypatch)
+    signed = 80                                           # month 2 ran NOW-50 to NOW-20; decided by NOW+25
+    made = NOW - timedelta(days=45)
+
+    def built(call_id, state, cents=None, measured=None, reads="cost"):
+        row = _call(call_id, state, cents, measured, made)
+        row["call"].update(kind="built", module="built", band=None, expected_impact_usd=None, mandate="kept_list",
+                           evidence={"list": "Suppliers that went up", "reads": reads, "rows": [], "delta_p5": None})
+        return row
+
+    db = _db(clients=[_signed(signed)], hubris_calls=[built("b-costs", "out"), built("b-prices", "out", reads="price")])
+    client = db.rows("clients")[0]
+    w2 = golive.month_window(golive.started_at(client), 2)
+    res = golive.settle_month(db, client, w2, now=NOW)
+    assert res["status"] == "open" and res["pending"] == 2 and fake.charges() == []
+    # read a week after the month ended: the two lists' months together reach the line, and the month is charged
+    read = NOW - timedelta(days=13)
+    db.rows("hubris_calls")[0].update(built("b-costs", "landed", 70000, read))
+    db.rows("hubris_calls")[1].update(built("b-prices", "landed", 35000, read, reads="price"))
+    proof = golive.month_proof(db, client, w2)
+    assert proof["usd"] == 1050.0 and proof["pending"] == 0 and proof["directive_id"] in ("b-costs", "b-prices")
+    assert golive.settle_month(db, client, w2, now=NOW)["status"] == "charged" and len(fake.charges()) == 1
+
+
+def test_a_kept_list_month_that_counted_nothing_charges_nothing(monkeypatch):
+    # a list's month under the grading floor is graded missed at nothing credited (lib/agent.js step 6d)
+    fake = _stripe(monkeypatch)
+    made = NOW - timedelta(days=45)
+    row = _call("b-costs", "missed", 0, NOW - timedelta(days=13), made)
+    row["call"].update(kind="built", band=None, expected_impact_usd=None)
+    db = _db(clients=[_signed(80)], hubris_calls=[row])
+    client = db.rows("clients")[0]
+    res = golive.settle_month(db, client, golive.month_window(golive.started_at(client), 2), now=NOW)
+    assert res["status"] == "free" and fake.calls == []
+
+
 def test_on_day_seventy_five_a_call_never_graded_no_longer_holds_the_month(monkeypatch):
     fake = _stripe(monkeypatch)
     signed = 30 + 75 + 1                                  # month 2's last day was yesterday
@@ -584,21 +624,6 @@ def test_hubricon_golive_without_the_stripe_key_charges_nothing(monkeypatch):
     with pytest.raises(SystemExit) as stop:
         _run(monkeypatch, cli.cmd_golive, _month2_proven(), dry=False)
     assert "Nothing was charged." in str(stop.value.code)
-
-
-def test_hubricon_cancel_removes_the_card_refunds_nothing_and_no_month_is_charged_after(monkeypatch, capsys):
-    fake = _stripe(monkeypatch)
-    db = _month2_proven()
-    _run(monkeypatch, cli.cmd_cancel, db, emailed=None)
-    assert [(v, p) for v, p, *_ in fake.writes()] == [("POST", "payment_methods/pm_1/detach")]
-    assert fake.cards == [] and db.rows("clients")[0]["status"] == "churned"
-    assert len(_events(db, golive.CANCELLED_EVENT)) == 1
-    out = capsys.readouterr().out
-    assert "nothing more is charged once it is cancelled" in out and "1 saved card(s) removed" in out
-    assert "Nothing is refunded." in out
-    # month 2 had proven $1,000, but after the cancel it is never charged
-    res = golive.go_live(db, db.rows("clients")[0], now=NOW)
-    assert res["status"] == "not_waiting" and fake.charges() == []
 
 
 def test_hubricon_clients_says_who_is_on_the_card_plan(monkeypatch, capsys):

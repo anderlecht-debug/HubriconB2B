@@ -2,10 +2,6 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/t/:token",
-      "destination": "/api/teardown?t=:token"
-    },
-    {
       "source": "/say/:token",
       "destination": "/api/consent?t=:token"
     },
@@ -44,6 +40,11 @@
     },
     {
       "source": "/portal",
+      "destination": "/app",
+      "permanent": false
+    },
+    {
+      "source": "/welcome",
       "destination": "/app",
       "permanent": false
     },
@@ -156,6 +157,46 @@
     {
       "source": "/guarantee",
       "destination": "/how-it-works#counted",
+      "statusCode": 301
+    },
+    {
+      "source": "/t/:token",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/intake",
+      "destination": "/app",
+      "statusCode": 301
+    },
+    {
+      "source": "/accounts",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/margin",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/stock",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lists",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/research/fee-cliffs-2026",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/teardowns/art-of-tea",
+      "destination": "/",
       "statusCode": 301
     }
   ]

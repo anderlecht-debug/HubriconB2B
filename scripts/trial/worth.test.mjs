@@ -89,6 +89,12 @@ test("in the world where nothing works, acting on the lists brings nothing, and 
   // the rule that would count a month (lib/own_proof.js) was told every row those two lists showed, and reads nothing
   assert.ok(r.shown >= 10, `${r.shown}`);
   assert.deepEqual(r.months.map((m) => m.built), [0, 0, 0]);
+  // and the product's own agent, run on each week's files (lib/agent.js): it sealed a call for each list of costs or
+  // prices and each month, sent nothing, and the months it has read were credited nothing
+  assert.ok(r.sealed >= 3, `${r.sealed}`);
+  assert.equal(r.sent, 0);
+  assert.deepEqual(r.months.map((m) => m.wired), [0, 0, 0]);
+  assert.ok(r.months.every((m) => m.wired_calls >= 1 && m.wired_unread === 0), JSON.stringify(r.months.map((m) => [m.wired_calls, m.wired_unread])));
   // each list says who built it: the product from the owner's words, or by hand (round three)
   assert.deepEqual(r.lists.map((l) => [l.id, l.by, l.from_month]), [["contract_prices", "words", 1], ["quiet", "words", 1], ["late_invoices", "hand", 1], ["cutting_fluid", "words", 1], ["supplier_rises", "words", 2], ["shelves", "words", 3]]);
   assert.deepEqual([list("shelves").needs, list("shelves").acts], ["a stock count", 0]);
@@ -103,4 +109,11 @@ test("where suppliers and buyers answer, the rule that counts a month reads one 
   assert.ok(four.built_cost > 0 && four.built_cost <= four.built);
   // month two is the first the offer charges for, and it is not proven here: the rule does not round a month up
   assert.ok(r.months[1].built < PROVEN_CENTS && r.months[1].keeps_sure < PROVEN_CENTS);
+  // as the product runs it (the agent seals what the lists show and reads each month a week after it ends): never more
+  // than a list's month under $25 apart from the rule's own reading, never above what was truly brought, and the same
+  // month reaches $1,000
+  for (const m of r.months) assert.ok(m.wired <= m.keeps_sure && Math.abs(m.wired - m.built) <= 2500 * m.wired_calls, `month ${m.k}: wired ${m.wired}, rule ${m.built}, truly ${m.keeps_sure}`);
+  assert.ok(r.months.slice(1).every((m) => m.wired > 0), "every month after the first counts something; the first brought under $25, which counts nothing");
+  assert.ok(four.wired >= PROVEN_CENTS && r.months[1].wired < PROVEN_CENTS, `${four.wired} ${r.months[1].wired}`);
+  assert.equal(r.sent, 0);
 });

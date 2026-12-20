@@ -15,7 +15,7 @@ Make the invention something a busy brand owner understands in ten seconds and t
 The math only creates value if a founder acts on it. Inventory tools fail when they show dashboards instead of decisions. Someone has to own the experience end to end.
 
 ## Read first
-`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand) is in `docs/history/` and is not the direction. Look at the live pages and `docs/build/FDE.md` for what the owner sees today.
+`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand, the ordering page, win-back notes, price alerts, rebates, fixed apps or templates) was removed and is not the direction; old code is not evidence of what we sell. Look at the live pages and `docs/build/FDE.md` for what the owner sees today.
 
 ## The ideas you work from (sourced)
 - **"You've got to start with the customer experience and work backwards to the technology."** (Apple Worldwide Developers Conference, 1997).

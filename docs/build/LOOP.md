@@ -15,7 +15,7 @@ fix. It never merges, never touches `main` or production, and never weakens a ch
 2. **The issues** (`scripts/hunt/issue.mjs`). One GitHub issue per failing hunt, titled `Hunt: <name>` and labelled
    `hunt`, with the command to run it again and the lines that failed. A repeat failure adds a comment; a hunt
    that passes again closes its issue.
-3. **The fixes.** A Claude run every night at 2:43 AM in Texas (a scheduled task on Hagen's account) runs the
+3. **The fixes.** A Claude run every night at 2:43 AM, Hagen's time (a scheduled task on Hagen's account) runs the
    hunt and files the issues, then takes each open `hunt` issue: runs it again, finds the assumption that broke,
    fixes the code or the test that read the real clock, runs `npm run t` and the hunt again, and opens a draft
    pull request into `build/hubris-distributors` that names the issue. At most three fixes a night.
@@ -30,8 +30,8 @@ branch, so it runs nightly once it reaches `main`, and on demand (Actions, Hunt,
   billing switches.
 - It never skips, deletes, loosens or quarantines a test or a hunt to get green. A hunt failure is a counterexample:
   the fix is to the assumption.
-- A fix to elasticity, pricing, forecast, inventory, the ad models or measurement re-runs `engine/bench` on seeds
-  101/202/303 and 404/505/606, or is written up on the issue for Hagen instead.
+- A fix to measurement or the price and ad models it reads runs the engine suite (`npm run test:engine`), or is
+  written up on the issue for Hagen instead.
 - Where the right behaviour is Hagen's call (a term of the offer, what counts as proven), it comments on the issue
   with the counterexample and the choices, and opens no pull request.
 

@@ -1,4 +1,4 @@
-// /verify, "Check your Record": the page a client uses to check their Record without trusting us. The file is
+// /verify, "Check the proof": the page a client uses to check the proof of what was built without trusting us. The file is
 // read in the reader's browser and nothing of theirs leaves it, the example is labelled an invented example
 // wherever it shows, a seal is never vouched for on its own, the page says in plain words what the check
 // proves and what it rests on, and it is on the shared shell and the one design system.
@@ -6,9 +6,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { verifyBundle, GENESIS } from "./verify-record.mjs";
+import { verifyBundle, GENESIS } from "./verify-proof.mjs";
 import * as page from "../assets/verify.js";
-import { exampleSealAnswer, sampleRecord } from "../lib/mcp/record.js";
+import { exampleSealAnswer, sampleRecord } from "../lib/mcp/proof.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const html = read("verify.html");
@@ -23,7 +23,7 @@ test("nothing of the reader's leaves the browser: one request, for the public he
   assert.doesNotMatch(js, /XMLHttpRequest|sendBeacon|new WebSocket|navigator\.share|FormData/);
   const fetches = [...js.matchAll(/fetch\(([^,)]*)/g)].map(([, a]) => a.trim());
   assert.deepEqual(fetches, ["RPC_URL"], "the only request is the published head");
-  assert.match(js, /const RPC_URL = "https:\/\/cgqvdnhgbfxikzdqqaws\.supabase\.co\/rest\/v1\/rpc\/public_record_seal";/);
+  assert.match(js, /const RPC_URL = "https:\/\/cgqvdnhgbfxikzdqqaws\.supabase\.co\/rest\/v1\/rpc\/public_proof_seal";/);
   assert.match(js, /fetch\(RPC_URL, \{\s*method: "POST", body: "\{\}",/, "and it carries an empty body");
   assert.match(text(html), /Read in this browser\. Nothing is uploaded\./);
   assert.match(html, /<script type="module" src="\/assets\/verify\.js"><\/script>/);
@@ -57,9 +57,9 @@ test("it says plainly what the Seal proves and what it rests on", () => {
   assert.match(t, /the seals in your inbox, the heads on pages you printed, and the exports you downloaded/);
   assert.match(t, /So the Seal is evidence: a rewrite shows\./);
   assert.match(t, /is the next step, still to be built\./, "the anchor is future, and labelled so");
-  assert.match(t, /The export carries the same checker as a file beside the Record, verify-record\.mjs/);
-  // seal.write_export puts the checker in the zip beside record-seal.json.
-  assert.match(readFileSync(new URL("../engine/src/hubricon_engine/seal.py", import.meta.url), "utf8"), /zf\.writestr\("verify-record\.mjs"/);
+  assert.match(t, /The export carries the same checker as a file beside the proof, verify-proof\.mjs/);
+  // seal.write_export puts the checker in the zip beside proof-seal.json.
+  assert.match(readFileSync(new URL("../engine/src/hubricon_engine/seal.py", import.meta.url), "utf8"), /zf\.writestr\("verify-proof\.mjs"/);
 });
 
 test("the example is labelled an invented example wherever it shows, and it checks out until one figure is changed", () => {
@@ -73,7 +73,7 @@ test("the example is labelled an invented example wherever it shows, and it chec
   assert.match(js, /\$\("sample-tag"\)\.hidden = !sample;/, "the label shows whenever the sample does");
   assert.match(js, /"Intact \(sample\)\."/);
   const state = { record: sample, result: verifyBundle(sample), sample: true };
-  assert.match(page.describeFind(state, sample.head), /^In the sample Record \(invented\): Found\./);
+  assert.match(page.describeFind(state, sample.head), /^In the sample proof \(invented\): Found\./);
   assert.match(page.describePublished({ head: GENESIS, entries: 0 }, state), /sample is invented/);
   const tampered = structuredClone(sample);
   tampered.entries[1].document.expected_usd = "1490.00";
@@ -84,7 +84,7 @@ test("the example is labelled an invented example wherever it shows, and it chec
 });
 
 test("a pasted hash means something only after the export checks out", () => {
-  assert.match(page.describeFind({ record: null }, "e70027c2 7e914d6e"), /^Load a Record export first\./);
+  assert.match(page.describeFind({ record: null }, "e70027c2 7e914d6e"), /^Load the proof's export first\./);
   const state = { record: sample, result: verifyBundle(sample), sample: false };
   const grouped = sample.entries[2].head.match(/.{8}/g).join(" ");
   assert.match(page.describeFind(state, `  ${grouped}\n`), /head after entry 3 of 6, sealed Aug 24, 2026/);
@@ -101,10 +101,10 @@ test("the published head, read with the public key the app uses", () => {
 
 test("the page says in plain words what its answer's words mean, and where a client gets the file", () => {
   const t = text(html);
-  assert.match(t, /Download your Record from the foot of Today in your app\. It comes as a \.zip file\./);
+  assert.match(t, /Download the proof from Built in your app\. It comes as a \.zip file\./);
   // each word the checker's answer uses is explained in the sentence that introduces it
-  assert.match(t, /Called means a move was written down, with what we expected from it, before it went out\. The answer calls that entry a promise\./);
-  assert.match(t, /Measured means the move was checked on your own numbers afterwards\./);
+  assert.match(t, /Written down means a row was sealed the day a list first showed it\. The answer calls that entry a promise, though nothing is promised for it\./);
+  assert.match(t, /Measured means the row was checked on your own numbers afterwards\./);
   assert.match(t, /A seal is an entry's fingerprint: 64 characters worked out from its exact words\. Change one figure and the fingerprint changes\. The answer also calls it a leaf\./);
   assert.match(t, /The chain joins each seal to the one before it\. The latest link is called the head\./);
   assert.doesNotMatch(t, /\bgraded\b|\bgrade\b/i, "the page says checked and measured");
@@ -122,7 +122,7 @@ test("the example is of the offer as it is, and the owner's connector still read
   }
   assert.deepEqual(sample.entries.map((e) => e.entry), ["called", "called", "called", "measured", "measured", "measured"]);
   assert.equal(sample.entries[2].document.expected_usd, null, "a reminder to a late account carries no dollar range");
-  // lib/mcp/record.js reads this same example for my_record's example, so the two never differ
+  // lib/mcp/proof.js reads this same example for my_proof's example, so the two never differ
   assert.deepEqual(sampleRecord(), sample);
   assert.equal(exampleSealAnswer().data.status, "holds");
   assert.equal(exampleSealAnswer({ changeAFigure: true }).data.status, "broken");

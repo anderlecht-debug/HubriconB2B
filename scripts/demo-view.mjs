@@ -16,9 +16,6 @@ import { TRADES } from "../lib/trades.js";
 import { importInvoices } from "../lib/importer.js";
 import { firstRun } from "../lib/firstrun.js";
 import { keptOf } from "../lib/book.js";
-import { memoryStore } from "../lib/agent_store.js";
-import { handleOrder } from "../lib/order_route.js";
-import { orderToken } from "../lib/order_link.js";
 import { WEEKDAYS, ownResult, ownSaid, readOwn } from "../lib/own.js";
 import { productSales } from "../lib/stock.js";
 import { demoHindsight } from "../lib/hindsight.js";
@@ -27,25 +24,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /** Where a trade's sample is written: the path lib/trades.js tells the browser to fetch. */
 export const demoPath = (trade) => path.join(root, ...TRADES[trade].file.split("/").filter(Boolean));
 export const DEMO_FILE = demoPath("food");
-
-/**
- * The Foundation's phone (2026-12-07): the healthy buyer's ordering page at the sample business, as the real route
- * answers it, with the slipping account's Thursday delivery already booked (scripts/visitor-still.mjs orderRig is
- * Henderson's for the screenshots; this is the same page for any trade).
- */
-async function orderOf(P, files) {
-  const rows = importInvoices(files[`${P.prefix}invoice-lines.csv`]).rows;
-  const buyer = P.planted.find((a) => a.noCross).name, slipping = P.planted.find((a) => a.plant === "slipping").name;
-  const setup = { ...JSON.parse(files[`${P.prefix}setup.json`]), phone: P.phone, ordering: { since: "2026-11-02", days: [1, 4], cutoff: "14:00", buyers: { [buyer]: { v: 1 } } } };
-  const bookings = [{ id: "bk_acme", date: "2026-12-03", time: "07:00", type: "Delivery", account: slipping, note: "", by: "owner", state: "booked",
-    made_at: "2026-11-28T15:00:00Z", updated_at: "2026-11-28T15:00:00Z" }];
-  const store = memoryStore({ clients: { hs: { setup, invoices: { rows }, bookings } } });
-  const secret = "still-frames-only";
-  const t = orderToken(secret, { clientId: "hs", account: buyer, business: P.business, phone: P.phone });
-  const deps = { env: { ORDER_LINK_SECRET: secret }, makeStore: () => store, now: () => new Date("2026-11-30T12:00:00Z") };
-  const res = await handleOrder(new Request("http://x/api/order", { method: "POST", body: JSON.stringify({ t, do: "view" }) }), deps);
-  return (await res.json()).view;
-}
 
 /**
  * The fifth screen, Your own (docs/build/OWN.md, task 18b): what an owner of this sample might ask their assistant to
@@ -95,8 +73,7 @@ export async function demoView(P = FOOD) {
   const hindsight = demoHindsight(inputs);
   const file = `${P.prefix}invoice-lines.csv`;
   const found = keptOf(firstRun(importInvoices(files[file]).rows, { file }));
-  const order = await orderOf(P, files);
-  return JSON.stringify({ ...live, demo: { found, setup: { ...setupStart.setup, sample: null, tree: setupStart.tree }, order, own, hindsight,
+  return JSON.stringify({ ...live, demo: { found, setup: { ...setupStart.setup, sample: null, tree: setupStart.tree }, own, hindsight,
     made: { trade: P.trade, business: P.business, owner: P.owner, is: P.is ?? "distributor" } } }) + "\n";
 }
 

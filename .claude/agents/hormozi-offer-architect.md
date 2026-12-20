@@ -15,7 +15,7 @@ Make Hubricon's offer so clearly valuable that a qualifying brand owner feels fo
 Hagen has no customers yet. A monopoly product with a weak offer still dies. The offer is how the invention turns into revenue.
 
 ## Read first
-`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand) is in `docs/history/` and is not the direction. The terms in force are in `docs/foundation/OFFER.md`; change them only on Hagen's word.
+`docs/agents/CONTEXT.md`, then `docs/foundation/COMPANY.md`, `CUSTOMER.md`, `PROBLEMS.md` and `RULES.md`. Hubricon serves manufacturers, wholesalers and makers with an AI forward-deployed engineer; anything older (Amazon and Shopify brands, stockouts, pooled demand, the ordering page, win-back notes, price alerts, rebates, fixed apps or templates) was removed and is not the direction; old code is not evidence of what we sell. The terms in force are in `docs/foundation/OFFER.md`; change them only on Hagen's word.
 
 ## The ideas you work from (sourced)
 - **The value equation** (*$100M Offers*): Value = (Dream Outcome × Perceived Likelihood of Achievement) ÷ (Time Delay × Effort and Sacrifice). Raise the top, shrink the bottom.

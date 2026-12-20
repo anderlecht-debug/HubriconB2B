@@ -6,8 +6,6 @@ import numpy as np
 import pytest
 
 from hubricon_engine import replay
-from hubricon_engine.models import drift
-from hubricon_engine.models.pricing_engine import price_move
 
 
 def _fits(n=60, seed=1, shift=None):
@@ -21,34 +19,6 @@ def _fits(n=60, seed=1, shift=None):
         for i, delta in shift.items():
             rows[i]["elasticity"] = round(rows[i]["elasticity"] + delta, 4)
     return rows
-
-
-def test_a_planted_shift_is_flagged_at_the_fdr_and_a_null_catalogue_is_quiet():
-    old = _fits()
-    same = [{**r, "elasticity": round(r["elasticity"] + 0.15 * np.random.default_rng(i).standard_normal(), 4)}
-            for i, r in enumerate(old)]
-    null = drift.compare_runs(same, old, [], [])
-    assert null["status"] == "ok" and null["n_pairs"] == 60 and null["n_drifted"] <= 3
-    moved = _fits(shift={3: -1.4, 17: 1.2})
-    out = drift.compare_runs(moved, old, [], [])
-    flagged = {d["item_id"] for d in out["drifted"]}
-    assert {"S003", "S017"} <= flagged and len(flagged) <= 4
-    assert all(abs(p["z"]) > 3 for p in out["pairs"] if p["item_id"] in ("S003", "S017"))
-    assert drift.compare_runs(old, [], [], [])["status"] == "insufficient_data"
-
-
-def test_a_drifted_fit_walks_half_as_far():
-    margin = {"sku": "S003", "period_start": "2026-07-01", "period_end": "2026-07-28", "units": 300, "revenue": 6000.0,
-              "amazon_fees": 1350.0, "cogs": 1500.0, "net_margin": 3000.0}
-    fit = {"level": "sku", "item_id": "S003", "status": "ok", "elasticity": -2.2, "std_err": 0.35,
-           "details": {"ci95": [-3.1, -1.3], "dof": 6, "t_critical": 2.447, "residual_sd_log": 0.2}}
-    plain = price_move(margin, fit)
-    marked = drift.apply_to_elasticity([dict(fit, details=dict(fit["details"]))],
-                                       {"drifted": [{"kind": "elasticity", "level": "sku", "item_id": "S003"}]})[0]
-    halved = price_move(margin, marked)
-    assert plain["policy"]["drift_tolerance_scale"] == 1.0 and halved["policy"]["drift_tolerance_scale"] == 0.5
-    assert halved["policy"]["risk_budget"] == pytest.approx(plain["policy"]["risk_budget"] / 2, rel=1e-6)
-    assert abs(halved["step_fraction"]) <= abs(plain["step_fraction"]) + 1e-9
 
 
 def _directive(i, promised, measured, measured_at):

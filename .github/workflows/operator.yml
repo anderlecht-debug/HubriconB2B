@@ -1,9 +1,9 @@
 name: Hourly operator
 
-# The funnel runs itself: outbound through Instantly, replies triaged and
-# answered (the Calendly bookings step is off since 2026-11-28), stalled clients
-# nudged, first teardowns published, the card plan's go-live charged, and a
-# daily digest to the founder at 13:17 UTC (8:17 am Chicago). See docs/history/OPERATIONS.md.
+# The engine's hourly pass (engine/src/hubricon_engine/operator.py): each month charged once its results
+# show, payments that came back, every verified result written down, export and data requests on their
+# clocks, the promises the machine cannot keep right now, and a daily digest to the founder at 13:17 UTC
+# (8:17 am Chicago). See OPERATIONS.md.
 #
 # Every secret the operator reads, all from the Production environment's secrets
 # (Settings -> Environments -> Production). The "Check secrets" step names each
@@ -13,8 +13,6 @@ name: Hourly operator
 #   RESEND_API_KEY      every client and founder email, the go-live decline letter included
 #   ALERT_FROM          the sender of the founder's alerts
 #   FOUNDER_EMAIL       where the digest goes
-#   INSTANTLY_API_KEY   outbound
-#   POSTAL_ADDRESS      the campaign's mailing address (CAN-SPAM)
 #   ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID  questions answered in the run
 #   STRIPE_SECRET_KEY   every Stripe call: billing, refunds, the exit true-up and the card plan's go-live
 #   STRIPE_PRICE_ID     the retainer's price (the day-30 pass and the rolling gate)
@@ -32,7 +30,7 @@ name: Hourly operator
 # its own job, so a failure in one never stops the other.
 #
 # Read with a default and not passed here, so the default holds: EMAIL_FROM,
-# EMAIL_REPLY_TO, INTAKE_BASE_URL, EXECUTION_EMAIL. COLD_DRY_RUN is set below.
+# EMAIL_REPLY_TO, INTAKE_BASE_URL, EXECUTION_EMAIL.
 
 on:
   schedule:
@@ -75,8 +73,6 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
           FOUNDER_EMAIL: ${{ secrets.FOUNDER_EMAIL }}
-          INSTANTLY_API_KEY: ${{ secrets.INSTANTLY_API_KEY }}
-          POSTAL_ADDRESS: ${{ secrets.POSTAL_ADDRESS }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
@@ -94,8 +90,6 @@ jobs:
           [ -n "$RESEND_API_KEY" ]     || echo "::warning::RESEND_API_KEY is not set — no client or founder email will go out."
           [ -n "$ALERT_FROM" ]         || echo "::warning::ALERT_FROM is not set — the founder's alerts have no sender."
           [ -n "$FOUNDER_EMAIL" ]      || echo "::warning::FOUNDER_EMAIL is not set — the digest has nowhere to go."
-          [ -n "$INSTANTLY_API_KEY" ]  || echo "::warning::INSTANTLY_API_KEY is not set — outbound is OFF until it is."
-          [ -n "$POSTAL_ADDRESS" ]     || echo "::warning::POSTAL_ADDRESS is not set — the campaign cannot be created (CAN-SPAM)."
           [ -n "$ANTHROPIC_API_KEY" ]  || echo "::notice::ANTHROPIC_API_KEY is not set — questions wait for the cloud routine instead of being answered in-run."
           if [ -n "$ANTHROPIC_API_KEY" ] && [ -z "$ANTHROPIC_WORKSPACE_ID" ]; then
             echo "::warning::ANTHROPIC_WORKSPACE_ID is not set — an identity-linked key is refused without it, so questions still wait for the routine."
@@ -111,15 +105,10 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
           FOUNDER_EMAIL: ${{ secrets.FOUNDER_EMAIL }}
-          INSTANTLY_API_KEY: ${{ secrets.INSTANTLY_API_KEY }}
-          POSTAL_ADDRESS: ${{ secrets.POSTAL_ADDRESS }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
-          # Proven or Void is only a promise the machine can keep if the
-          # operator can reach Stripe. Without these two the day-30 pass and the
-          # rolling gate both stop at a digest warning: nobody is ever wrongly
-          # billed, but an invoice the Profit Record has not covered is not
-          # voided either, and index.html Layer 2 says it is.
+          # Without these the billing pass stops at a digest warning: nobody is
+          # ever wrongly billed, and nothing is charged.
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_PRICE_ID: ${{ secrets.STRIPE_PRICE_ID }}
           # The card plan's go-live (golive.py) makes the $1,000 monthly
@@ -127,18 +116,9 @@ jobs:
           # do it, on the first pass after the client's first $1,000 is proven.
           STRIPE_CHECKOUT_PRICE_ID: ${{ secrets.STRIPE_CHECKOUT_PRICE_ID }}
           # The one switch between building and live (engine test_mode.py, lib/test_mode.js): anything but "off" is
-          # test mode, where every client email goes to FOUNDER_EMAIL, Stripe takes a test key only and cold email
-          # stays in dry run. It is the repository variable TEST_MODE, which the founder set to off on 2026-12-16;
+          # test mode, where every client email goes to FOUNDER_EMAIL and Stripe takes a test key only. It is the repository variable TEST_MODE, which the founder set to off on 2026-12-16;
           # before that this job was never handed it, so the engine stayed in test mode whatever the variable said.
           TEST_MODE: ${{ vars.TEST_MODE }}
-          # The cold engine's safety flag defaults to on, and it is checked once
-          # per teardown: without this line every approved teardown is denied at
-          # dispatch with "COLD_DRY_RUN is on" while the campaign, the mailboxes
-          # and the caps all look healthy — the same silent shape as a missing
-          # key. So it is set explicitly rather than left to a default. The gate
-          # that matters is unchanged: only rows the founder marked `approved`
-          # are ever pushed, and compliance still runs on each one.
-          COLD_DRY_RUN: "false"
         run: |
           flags="--send"
           if [ "${{ inputs.dry_run }}" = "true" ]; then flags="--dry-run"; fi
@@ -172,10 +152,6 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
-          # the standing orders and the buyers' emails (task 15b): every buyer email carries a one-click
-          # unsubscribe link signed with it; without it no buyer email goes, and the catch-up logs why
-          ORDER_LINK_SECRET: ${{ secrets.ORDER_LINK_SECRET }}
-          BUYER_EMAIL_FROM: ${{ vars.BUYER_EMAIL_FROM }}
         run: node scripts/hubris-catchup.mjs
 
   # The booking funnel's reminders (scripts/book-reminders.mjs, lib/book_mail.js): the day-before email to a visitor

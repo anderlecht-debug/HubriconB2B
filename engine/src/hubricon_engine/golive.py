@@ -298,7 +298,7 @@ def settle_month(db, client: dict, window: dict, *, proof: dict | None = None, n
       open         not proven yet, with calls still to make or to grade: it waits
       dry          would charge or would mark free; nothing was changed
     or a refusal that charges nothing: no_card, declined, stripe_error, record_unreadable."""
-    from . import billing, outbound
+    from . import billing, events
     now = now or _now()
     name, k = _name(client), window["k"]
     if proof is None:
@@ -333,7 +333,7 @@ def settle_month(db, client: dict, window: dict, *, proof: dict | None = None, n
             paid = billing.charge_month(client, card, k, FEE_USD, stripe, day=now.date().isoformat())
         except Exception as err:
             if _declined(err):
-                outbound.log_event(db, DECLINED_EVENT, note=customer, client_id=client["id"],
+                events.log_event(db, DECLINED_EVENT, note=customer, client_id=client["id"],
                                    payload={**payload, "detail": str(err)[:300]})
                 until = retry_until(db, client["id"], now)
                 return _no("declined",
@@ -345,7 +345,7 @@ def settle_month(db, client: dict, window: dict, *, proof: dict | None = None, n
                        f"again; a rerun today is the same request, so it charges once at most. Nothing was "
                        f"charged here.", **facts)
         amount = round((paid.get("amount_received") or paid.get("amount") or 0) / 100, 2)
-        outbound.log_event(db, MONTH_CHARGED_EVENT, note=f"month {k}", client_id=client["id"], payload={
+        events.log_event(db, MONTH_CHARGED_EVENT, note=f"month {k}", client_id=client["id"], payload={
             **payload, "payment_intent": paid.get("id"), "amount_usd": amount, "existing": bool(paid.get("_existing"))})
         return {"status": "charged", "charged": not paid.get("_existing"), "payment_intent": paid.get("id"),
                 "amount_usd": amount, **facts, **charge_dates(crossed, now),
@@ -368,7 +368,7 @@ def settle_month(db, client: dict, window: dict, *, proof: dict | None = None, n
     reason = f"the calls of {span} proved ${proof['usd']:,.2f}{ungraded}, short of ${PROVEN_TO_CHARGE_USD:,.0f}"
     if dry:
         return _no("dry", f"{name}: {reason}; would mark it free. Nothing was changed.", **facts)
-    outbound.log_event(db, MONTH_FREE_EVENT, note=f"month {k}", client_id=client["id"],
+    events.log_event(db, MONTH_FREE_EVENT, note=f"month {k}", client_id=client["id"],
                        payload={**facts, "via": via, "at": now.isoformat()})
     return _no("free", f"{name}: {reason}, so it is free: nothing is charged for it, ever.", **facts)
 
@@ -483,7 +483,7 @@ def expire(db, client: dict, *, reason: str = "declined", dry: bool = False, now
 
     Returns {status, charged: False, detail}: declined_out, dry, not_due,
     not_waiting or not_card."""
-    from . import outbound
+    from . import events
     now = now or _now()
     name = _name(client)
     if not selfserve.is_self_serve(client):
@@ -498,7 +498,7 @@ def expire(db, client: dict, *, reason: str = "declined", dry: bool = False, now
     if dry:
         return _no("dry", f"{name}: {why}; would mark it expired with nothing charged. Nothing was changed.")
     db.table("clients").update({"status": "churned"}).eq("id", client["id"]).execute()
-    outbound.log_event(db, DECLINED_OUT_EVENT,
+    events.log_event(db, DECLINED_OUT_EVENT,
                        note=client.get("stripe_customer_id"), client_id=client["id"], payload={
                            "reason": reason, "retry_days": RETRY_DAYS,
                            "started_at": str(started_at(client) or ""), "expired_at": now.isoformat(),

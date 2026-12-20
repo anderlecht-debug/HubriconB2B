@@ -3,9 +3,11 @@
 ## What Hubricon is
 
 An enterprise software company for manufacturers, wholesalers and makers, working the way Palantir works with its
-customers, without defence or military work. Each customer gets a forward-deployed engineer (FDE) that is AI: it
-learns how the business runs from its own records, works alongside the software the customer already runs, and builds
-what that software leaves out. Hubris is the engine. We speak to the customer's problems, never lead with features.
+customers, without defence or military work. Each customer gets a forward-deployed engineer (FDE) that is AI and works
+inside the owner's own business. The owner tells us their gaps in their own words; the engineer finds more by tying
+into what the business already runs on, becomes the foundation underneath it, and builds whatever software that
+business needs. No ready-made templates, no fixed apps. $1,000 up front, then the owner pays a month only when its
+results show. Hubris is the engine. We speak to the customer's problems, never lead with features.
 
 Read before changing anything, in this order (about 25 KB):
 
@@ -15,11 +17,14 @@ Read before changing anything, in this order (about 25 KB):
 3. `docs/foundation/PROBLEMS.md` and `CUSTOMER.md`: how we speak, and to whom. `SALES.md`: who sells.
 4. `docs/foundation/OFFER.md`: the terms. Figures live in `data/offer.json`.
 5. `BRAND.md` before touching a page, email or asset. `OPERATIONS.md` before touching a job, the database or billing.
-   `engine/MATH_SCORECARD.md` before any model change. `docs/build/FDE.md` before touching the FDE or the owner app.
+   `engine/MATH_SCORECARD.md` before any model change. `docs/build/FDE.md` before touching the FDE or the owner app,
+   `docs/build/ONTOLOGY.md` before touching what Hubris builds on.
 
-`docs/history/` holds every earlier plan, spec and log (the Amazon and Shopify era, the A/C shop, the master build plan
-of 2026-12-02, the build's progress and decisions). Code comments cite it for why older code works as it does. It is
-not the direction: never take a plan, buyer, feature or term from it without checking `docs/foundation/` first.
+Earlier offers (the Amazon and Shopify era, the A/C shop, the ordering page, invoice analysis as the pitch, win-back
+notes, price alerts, rebates and fixed "what it fixes" apps, the sample produce company, taking over office tasks) were
+removed from the docs on 2026-12-19. `docs/history/` keeps only the decision log and how to restore a removed file from
+git. Code that still carries an earlier offer is listed in `docs/foundation/COMPANY.md`, "Not the offer". Never take a
+plan, buyer, feature or term from old code, a code comment or git history: only `docs/foundation/` says what we sell.
 
 ## When the founder changes direction
 
@@ -37,14 +42,14 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
 - **No number is typed into a page.** The offer's figures come from `data/offer.json` through
   `node scripts/build-pages.mjs` (`scripts/pages-v2.mjs`, `data-fill`); the test fails a stale page.
 - **One design system.** Every page reads `/assets/hubricon.css`. No page keeps a private palette.
-- **Model changes re-run the bench.** Any change to elasticity, pricing, forecast, inventory, the ad models or
-  measurement re-runs `engine/bench` on seeds 101/202/303 and 404/505/606.
+- **Model changes re-run the engine suite.** Any change to measurement or the price and ad models it reads runs
+  `npm run test:engine`, whose model-risk tests pin them. (The bench left with the store models on 2026-12-19.)
 - **Pushing `main` deploys production** (Vercel builds from GitHub). Only Hagen merges to `main`.
 
 ## Tests
 
 - While you work: `npm run t` (scripts/fast/t.mjs). It runs only the test files, Node and engine, whose recorded reads
-  hold a file you changed: about 2 to 10 s for a one-file change. The record is kept in `.cache/fast/` (out of git);
+  hold a file you changed: about 2 to 10 s for a one-file change. The map is kept in `.cache/fast/` (out of git);
   the first run, or `npm run t -- --all`, runs everything and writes it. `--dry` says what would run.
 - Node: `npm test`, which is `node --test` from the repo root with the network guard (scripts/fast/no-network.mjs):
   about 40 s on four cores. Give it no folders: `node --test lib/ scripts/` fails on Node 22. A new clone runs `npm ci`
@@ -59,8 +64,13 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
   `node scripts/trial/run.mjs` runs the agent's moves for six months and sets what it credited beside what they
   truly brought (about 12 minutes): run it after a change to what the agent finds, sends or grades.
   `node scripts/trial/worth.mjs` has the invented owner act on every built list for six months and sets what that
-  truly made beside what their files read (about 6 minutes): run it after a change to what a list shows or to how a
-  built thing is counted. `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
+  truly made beside what their files read and what the product's own agent counted (about 12 minutes): run it after a
+  change to what a list shows or to how a built thing is counted. `node scripts/trial/ontology_bench.mjs` builds the
+  same gaps from the ontology's recipe book and judges each against the world (about 45 seconds): run it after a change
+  to `lib/ontology.js`, `lib/tool.js` or `lib/tool_recipes.js`. `node scripts/trial/pipeline_bench.mjs` writes the
+  world's sales and bills the way real exports and people write them and sets what the importers and the ontology read
+  beside the truth (about 4 minutes): run it after a change to an importer, `lib/resolve.js` or how the ontology reads
+  its inputs. `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
 - A test that reads the clock or a rate card pins the day it means. A test that passes today and fails next month is
   a bug in the test.
 
