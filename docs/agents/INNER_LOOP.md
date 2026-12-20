@@ -1,6 +1,6 @@
 # INNER_LOOP.md: one question, through the fewest agents that can answer it
 
-This is the procedure for the inner loop (docs/history/SUPPLY_VARIABILITY.md, section 4.4). Whoever starts
+This is the procedure for the inner loop. Whoever starts
 the agents follows it: Claude Code in the VS Code panel today, a scheduled job later (O8).
 It turns one client question into one run folder that Hagen can check without reading a
 single agent conversation (section 6.3).
@@ -106,7 +106,7 @@ Keep the brief to the facts the agent cannot find for itself:
 - the file it writes, and the checker command that file must pass before it reports;
 - for the red team: the notes to attack, the scripts to re-run, and the sealed prediction;
 - for the designer: that every number comes from the notes, in the plain words of the
-  glossary (docs/history/SUPPLY_VARIABILITY.md, Appendix C).
+  owner's own words.
 
 Each agent runs as its own subagent and reads only the files, so none of them answers to
 please the one before it (section 3.4).

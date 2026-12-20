@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Load check for the agent team (docs/history/SUPPLY_VARIABILITY.md section 3.2).
+"""Load check for the agent team.
 
 Passes only if exactly the nine agent files exist in .claude/agents/, each has a
 well-formed header whose `name:` equals its file name and a non-empty

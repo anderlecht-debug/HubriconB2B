@@ -31,8 +31,6 @@ instead of repeating them, so it cannot go stale on its own.
   `agents/golden/`.
 - Earlier offers were removed from the docs on 2026-12-19 (`docs/foundation/COMPANY.md`, "Not the offer"). Old code
   and code comments still describe some of them. They are never evidence of what we sell.
-- Files outside the repo that older agent text names (a problem PDF, `sim/`, `landing/`, `education/`) are not here.
-  Do not reconstruct them.
 
 ## Hagen's standards
 

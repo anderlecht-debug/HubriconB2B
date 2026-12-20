@@ -1,26 +1,20 @@
 Made-up data. Not a client. Not a result.
 
-# When to order again
+# Knowing when a customer goes quiet
 
 ## The ten-second answer
 
-Order again when 2,416 units are left [inference].
+Your engineer can build you a list of the customers whose orders have slowed or stopped, from your own invoices, each morning, so you hear it before your rep does.
 
 ## The one-minute reason
 
-- You sell 40 units a day, and an order takes about 45 days to become sellable. Both are assumed here, not measured [inference].
-- The habit of adding 20% extra gives 2,160 units, which is 256 units short [inference].
-- The gap is there because the time from order to sellable swings by 9 days, and that swing is assumed too [inference].
-- We cannot put a dollar figure on running out until we have your unit costs. We give no dollar figure without them.
+- Every customer who orders has a rhythm in your invoices. When the next order is late against that rhythm, the list shows it.
+- You decide who gets a call. Nothing goes to a customer without your yes.
+- We cannot say what this is worth to you until it has run on your own files. We give no dollar figure before then.
 
-## The full maths
+## How it works
 
-- When to order again = what you sell while you wait, plus spare stock for bad luck.
-- What you sell while you wait is 40 units a day for 45 days [inference].
-- Spare stock covers daily sales that swing by about 15.4 units a day and a wait that swings by 9 days, both assumed [inference].
-- How sure we want to be of not running out is set at 95%, which is a choice, not a measurement [inference].
-- The lead time of 45 days is assumed. Two dates per order, the day you placed it and the day it could be sold, would replace it with a measured one [inference].
-
-## What to do next
-
-Write down those two dates for your next order.
+- Your engineer reads the invoice export you already save from the software you run. Nothing in that software is changed.
+- For each customer it learns how often they usually order, and flags the ones who are past that.
+- Each row shows the invoices it read, so you can check why a customer is on the list.
+- If the list misses what you meant, say so in your own words and the engineer changes it.

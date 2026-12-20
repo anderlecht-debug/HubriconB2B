@@ -8,7 +8,6 @@ isnt a part of our offer"). What stays here:
 | File | Why it stays |
 |---|---|
 | `DECISIONS.md` | The decision log `CLAUDE.md` asks every direction change to be written to |
-| `SUPPLY_VARIABILITY.md` | The Amazon-era handoff. Not the direction. It stays only because the agent tools' tests read it (`tools/test_memory.py`, `tools/test_agent_check.py`) until Hagen decides on those tools |
 
 Removed on 2026-12-19. Code comments still cite some of these; the citation explains why old code is the way it is,
 and is never a reason to build on it. Restore any with `git show 56998a4:<path>`:
@@ -35,6 +34,8 @@ with `git show c75d3f3f:<path>`:
 - The Shopify and Amazon checkout routes and welcome-email file lists, `scripts/fixtures/start/`, `ratecard.json`,
   `cogs-template.csv`, and the course and store charts in `assets/hubricon.css`
 - The consent page's free month, referral link and Amazon and Shopify fee alerts (the page stays, in the terms' words)
+- `docs/history/SUPPLY_VARIABILITY.md`, the Amazon-era handoff, with the numbers `docs/agents/NUMBERS.md` took from it
+  and the two golden cases built on it (`agents/golden/physicist-worked-example`, `red-team-section-1-3`)
 
 Removed earlier, on 2026-12-17: `MONOPOLY.md`, `docs/design/home-copy.md`, `docs/offer/READING.md` and the old
 `CLAUDE.md` (`git show b8c434b:<path>`).

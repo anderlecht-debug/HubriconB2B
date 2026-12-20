@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The checker for agent output and client text (docs/history/SUPPLY_VARIABILITY.md section 3.3).
+"""The checker for agent output and client text.
 
     python3 tools/agent_check.py <file> [--agent <name>] [--client]
 
