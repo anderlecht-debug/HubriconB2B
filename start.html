@@ -51,7 +51,7 @@ html.returning #arrive, html.returning #stack, html.returning #objections { disp
 html.returning #paid { display: block !important; }
 
 .sp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-5); }
-#arrive, #numbers, #paid { padding-top: var(--s-6); }
+#arrive, #paid { padding-top: var(--s-6); }
 #not-paid { padding-bottom: 0; }
 
 .sp-a { display: grid; gap: var(--s-7); align-items: center; }
@@ -131,9 +131,9 @@ html.returning #paid { display: block !important; }
       </div>
       <ol class="fd-next sp-meet-next">
         <li><b>Pay here.</b> The card form opens on the next screen.</li>
-        <li><b>Sign in and add your export.</b> Your accounts open as a tree.</li>
-        <li><b>Hubris drafts each move:</b> the note to a slipping account, the price to raise. You approve or skip each one.</li>
-        <li><b>Each move is graded on your own numbers</b> over the 30 days after it goes out.</li>
+        <li><b>Sign in and add your invoice export.</b> Hubris learns how you run from it.</li>
+        <li><b>Tell it what's missing,</b> in your own words. It builds each one around how you run, and shows you the gaps you didn't name.</li>
+        <li><b>What it built is checked on your own numbers.</b> That check decides each month after the first.</li>
       </ol>
       <p class="cta-note" id="meet-msg" role="status" hidden></p>
       <p class="cta-note" id="meet-off" role="status" hidden></p>
@@ -203,64 +203,8 @@ html.returning #paid { display: block !important; }
         <li><b>Amount</b><p>Or Line amount, Line total, Extended price or Sales.</p></li>
       </ol>
       <p class="cta-note" id="columns-more">One line per product sold. Quantity, unit price, invoice number, due date and paid date are read too, when your file has them.</p>
-      <p class="cta-note" id="drop-photo">No CSV? Email a photo of each page of your invoice report or bank statement to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>. Our team reads it.</p>
+      <p class="cta-note" id="drop-photo">No CSV? Email a photo of each page of your invoice report to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>. Our team reads it.</p>
     </div>
-
-    <details class="fold sp-sell" id="banks">
-      <summary>A bank statement reads here too.</summary>
-      <div class="fold-body">
-        <p>Drop your bank's CSV in the same box. Three clicks from the big banks:</p>
-        <details class="fold" id="steps-chase" open>
-          <summary>Chase</summary>
-          <ol class="steps">
-            <li><span class="step-n">1</span><b>Your account</b><p>Open the checking account you run the business from.</p></li>
-            <li><span class="step-n">2</span><b>Download account activity</b><p>The arrow above your transactions.</p></li>
-            <li><span class="step-n">3</span><b>Spreadsheet (Excel, CSV)</b><p>Pick the dates, then Download.</p></li>
-          </ol>
-        </details>
-        <details class="fold" id="steps-bofa">
-          <summary>Bank of America</summary>
-          <ol class="steps">
-            <li><span class="step-n">1</span><b>Your account</b><p>Open the checking account you run the business from.</p></li>
-            <li><span class="step-n">2</span><b>Download</b><p>Above your transactions.</p></li>
-            <li><span class="step-n">3</span><b>Microsoft Excel</b><p>Pick the dates, then Download transactions. It saves a .csv.</p></li>
-          </ol>
-        </details>
-        <details class="fold" id="steps-wells">
-          <summary>Wells Fargo</summary>
-          <ol class="steps">
-            <li><span class="step-n">1</span><b>Your account</b><p>Open the checking account you run the business from.</p></li>
-            <li><span class="step-n">2</span><b>Download Account Activity</b><p>On your account's page.</p></li>
-            <li><span class="step-n">3</span><b>Comma Delimited</b><p>Pick the dates, then Download.</p></li>
-          </ol>
-        </details>
-        <p class="cta-note" id="steps-other">Any other bank: look for Download or Export near your transactions, then choose CSV.</p>
-        <p class="cta-note" id="drop-invoices">The same box reads a CSV with a date, a description and an amount on each line, such as your bank's.</p>
-      </div>
-    </details>
-
-    <details class="fold sp-sell" id="sell-online">
-      <summary>A Shopify or Amazon export reads here too.</summary>
-      <div class="fold-body">
-        <p>Drop it in the same box. It is read in this browser and stays here until you pay.</p>
-        <details class="fold" id="steps-shopify" open>
-          <summary>From Shopify, three clicks</summary>
-          <ol class="steps">
-            <li><span class="step-n">1</span><b>Products</b><p>In Shopify admin. Clear any search or filter first.</p></li>
-            <li><span class="step-n">2</span><b>Export</b><p>Choose All products and Plain CSV file.</p></li>
-            <li><span class="step-n">3</span><b>Export products</b><p>If nothing downloads, Shopify has emailed the file. Check your inbox.</p></li>
-          </ol>
-        </details>
-        <details class="fold" id="steps-amazon">
-          <summary>From Amazon, three clicks</summary>
-          <ol class="steps">
-            <li><span class="step-n">1</span><b>Reports</b><p>In Seller Central.</p></li>
-            <li><span class="step-n">2</span><b>Fulfillment</b><p>Optional second file here: Manage Inventory Health.</p></li>
-            <li><span class="step-n">3</span><b>Fee Preview</b><p>Download it as .txt or .csv.</p></li>
-          </ol>
-        </details>
-      </div>
-    </details>
   </section>
 
   <!-- State F: a distributor's invoice export, read here (docs/history/SPEC.md section 14.2, lib/found.js). The page
@@ -300,9 +244,9 @@ html.returning #paid { display: block !important; }
           <p class="fig-k" id="found-side-k"></p>
           <ol class="fd-next">
             <li><b>Pay here.</b> The card form opens on the next screen.</li>
-            <li><b>Sign in and add this export.</b> Your accounts open as a tree.</li>
-            <li><b>Hubris drafts each move:</b> the note to a slipping account, the price to raise. You approve or skip each one.</li>
-            <li><b>Each move is graded on your own numbers</b> over the 30 days after it goes out.</li>
+            <li><b>Sign in and add this export.</b> Hubris learns how you run from it.</li>
+            <li><b>Tell it what's missing,</b> in your own words. It builds each one around how you run, and shows you the gaps you didn't name.</li>
+            <li><b>What it built is checked on your own numbers.</b> That check decides each month after the first.</li>
           </ol>
           <button class="btn" id="found-card" type="button">Pay $1,000 and start</button>
           <p class="cta-note"><span data-fill="charge_line">$1,000 today starts it. After that, $1,000 only for a month that&#39;s brought you $1,000 in sales or savings. Cancel online.</span></p>
@@ -315,21 +259,6 @@ html.returning #paid { display: block !important; }
           <p class="cta-note">Twenty minutes on a video call with our team, today if you like.</p>
         </div>
       </div>
-      <form class="fd-meet" id="found-meet" hidden novalidate>
-        <p class="fig-k">WANT ME TO WALK YOU THROUGH IT?</p>
-        <fieldset class="bk-times" id="found-times"><legend class="cta-note">Open times, Central time.</legend></fieldset>
-        <div class="bk-fields">
-          <label class="bk-field"><span>Your first name</span><input type="text" name="first" maxlength="60" autocomplete="given-name"></label>
-          <label class="bk-field"><span>Your business</span><input type="text" name="business" maxlength="120" autocomplete="organization"></label>
-          <label class="bk-field"><span>Email, for the invite</span><input type="email" name="email" maxlength="200" autocomplete="email"></label>
-          <label class="bk-field"><span>City</span><input type="text" name="city" maxlength="80" autocomplete="address-level2"></label>
-          <label class="bk-field"><span>How many active accounts do you have?</span><input type="number" name="accounts" min="1" max="100000" step="1" inputmode="numeric"></label>
-          <label class="bk-field"><span>Which tools do you pay for now?</span><input type="text" name="tools" maxlength="200"></label>
-          <input class="bk-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        </div>
-        <button class="btn" type="submit" id="found-book">Book it <span class="arrow" aria-hidden="true">→</span></button>
-        <p class="cta-note" id="found-said" role="status"></p>
-      </form>
       <p class="fd-sample-note">This is Henderson Supply, an invented distributor. <b>Your own export fills this same page.</b></p>
       <p class="fd-how">In QuickBooks: the Sales by Customer Detail report. Elsewhere: the invoice register, as CSV. <a href="/samples/MADE-UP-henderson-invoice-lines.csv" download>Download the sample</a> to see its layout.</p>
       <div class="fd-side-zone" id="found-side-zone"></div>
@@ -337,98 +266,6 @@ html.returning #paid { display: block !important; }
       </aside>
     </div>
     <div class="sp-more" id="found-zone"></div>
-  </section>
-
-  <!-- State B: their numbers, read here, beside the pay button. -->
-  <section id="numbers" data-band="numbers" class="section" hidden>
-    <div class="stack measure">
-      <h2 id="numbers-head">Here's what your bank file shows.</h2>
-      <p class="lede" id="numbers-line" data-line>Every figure below is from your file, read in this browser.</p>
-      <!-- A bank file leads with what goes out on repeat (lib/start.js repeatModel), the figure the card-saved screen opens on -->
-      <div class="pw-year" id="b-year" hidden>
-        <p class="pw-num"><span class="money" id="b-year-num"></span></p>
-        <p class="pw-unit">a year goes out on repeat</p>
-        <p class="yours-note" id="b-year-sub"></p>
-      </div>
-    </div>
-
-    <div class="sp-b">
-      <div class="sp-read">
-        <div class="yours" id="bank" hidden>
-          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · your bank file</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
-          <div class="yours-head"><h3>From your file</h3><span class="yours-note" id="bank-from"></span></div>
-          <table class="yours-facts"><tbody id="bank-facts"></tbody></table>
-          <p class="yours-note" id="bank-read"></p>
-        </div>
-
-        <div class="yours" id="invoices" hidden>
-          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · your invoices</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
-          <div class="yours-head"><h3>From your invoices</h3><span class="yours-note" id="invoices-from"></span></div>
-          <table class="yours-facts"><tbody id="invoices-facts"></tbody></table>
-          <p class="yours-note" id="invoices-read"></p>
-        </div>
-
-        <div class="yours" id="reading" hidden>
-          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · your store's file</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
-          <div class="yours-head"><h3>From your file</h3><span class="yours-note" id="reading-from"></span></div>
-
-          <div id="knob" class="sp-lead" hidden>
-            <label for="cost"><span id="knob-ask">What your goods cost you, as a share of the price. A rough number is fine.</span></label>
-            <div class="sp-field"><input id="cost" type="number" inputmode="decimal" min="1" max="95" step="1" autocomplete="off"><span>% of price</span></div>
-            <p class="yours-note" id="knob-alt"></p>
-          </div>
-
-          <div class="yours-grid" id="lead" hidden>
-            <div class="sp-lead">
-              <p class="board-k" id="lead-k">Kept a unit</p>
-              <p class="board-big" id="lead-v"></p>
-              <p class="yours-note" id="lead-why"></p>
-              <label for="pick">Product</label>
-              <select id="pick"></select>
-              <p class="yours-note" id="pick-why"></p>
-            </div>
-            <table class="yours-facts" id="receipt-wrap"><tbody id="receipt"></tbody></table>
-          </div>
-
-          <p class="yours-note">A reading of your file today, in this browser.</p>
-        </div>
-
-        <div class="yours" id="calls" hidden>
-          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">hubricon.com/start · the calls, before you act</span><span class="wbar-r"><span class="wbar-tag">Read here</span></span></div>
-          <div class="yours-head"><h3>The calls we'd make first</h3></div>
-          <ol class="yours-list" id="calls-list"></ol>
-          <p class="yours-note">Each call is sealed before you act. Every move is yours to make.</p>
-        </div>
-      </div>
-
-      <div class="sp-pay closecard" id="pay-block">
-        <span class="gtile gtile-line gtile-m" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24"><circle cx="12" cy="10" r="6.5"/><path d="M9.3 10.2l1.9 1.9 3.6-3.8"/><path d="M8.6 15.6 7.5 21l4.5-2 4.5 2-1.1-5.4"/></svg></span>
-        <p class="mono">Your Record</p>
-        <p class="cc-title">Every call sealed before you act.</p>
-        <div class="cta">
-          <button class="btn btn-lg" id="pay" type="button">Start my Record <span class="arrow" aria-hidden="true">→</span></button>
-          <p class="lede" data-line><b>$1,000 a month.</b> $1,000 today, then only a month that&#39;s brought you $1,000 in sales or savings.</p>
-        </div>
-        <p class="cta-note" id="pay-terms">Paying means you agree to the card plan's <a href="/terms#card-plan" target="_blank" rel="noopener">terms</a>.</p>
-        <p class="cta-note" id="pay-msg" role="status" hidden></p>
-        <p class="cta-note" id="pay-off" role="status" hidden><b>Card payment is not switched on yet. Nothing was charged.</b> To start today, email <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p>
-        <p class="cta-note">Card checkout is run by Stripe. Going to it keeps your reading in this browser, so your numbers are here when you come back. After a day this page no longer uses it, and deletes it the next time it opens. Your files upload only after checkout, and only when you send them.</p>
-      </div>
-    </div>
-
-    <dl class="numbers sp-tiles" id="tiles" hidden></dl>
-
-    <div class="sp-more" id="bank-folds"></div>
-
-    <details class="fold sp-more" id="maths" hidden>
-      <summary>Every product in your file</summary>
-      <div class="fold-body">
-        <p id="maths-note"></p>
-        <div class="table-scroll" tabindex="0"><table class="data" id="maths-table"></table></div>
-      </div>
-    </details>
-
-    <div class="sp-more" id="numbers-zone"></div>
   </section>
 
   <!-- State C: card saved. Also where a returning buyer waits for the server's answer. -->
@@ -440,24 +277,6 @@ html.returning #paid { display: block !important; }
         <p class="lede" id="paid-line-2" data-line hidden></p>
       </div>
 
-      <!-- The second the card is saved: his own file, read back as where we start (lib/start.js paidModel). -->
-      <div class="pw" id="paid-win" hidden>
-        <p class="pw-flag"><span class="pw-tick" aria-hidden="true">✓</span><span id="pw-flag">Paid · after today, only a month that&#39;s brought you $1,000 in sales or savings</span></p>
-        <div class="pw-year" id="pw-year" hidden>
-          <p class="pw-num"><span class="money" id="pw-year-num"></span></p>
-          <p class="pw-unit" id="pw-year-unit"></p>
-          <p class="yours-note" id="pw-year-sub"></p>
-        </div>
-        <div class="yours pw-call">
-          <div class="wbar" aria-hidden="true"><span class="wbar-dots"><i></i><i></i><i></i></span><span class="wbar-url">your first call</span><span class="wbar-r"><span class="wbar-tag">Draft</span></span></div>
-          <p class="pw-call-what" id="pw-call-what"></p>
-          <p class="pw-call-worth"><span class="money" id="pw-call-worth"></span></p>
-          <p class="pw-call-move" id="pw-call-move"></p>
-          <p class="yours-note"><span id="pw-call-grade"></span> A draft from your file. The founder writes and seals your first call.</p>
-        </div>
-        <ol class="pw-rail" id="pw-rail"></ol>
-      </div>
-
       <div class="sp-c" id="paid-files" hidden>
         <div class="sp-c" id="paid-tree" hidden>
           <div class="pt-grid"><div class="sp-c">
@@ -465,70 +284,31 @@ html.returning #paid { display: block !important; }
           <p class="cta-note" id="paid-carry" hidden></p>
           <p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout. The sign-in link comes to your inbox.</p>
           <ol class="scope">
-            <li><b>01 Your sales.</b> Your invoice export: every line, with the date, the customer and the amount.</li>
-            <li><b>02 Your bank.</b> Optional. A statement, the tools you pay for, and what taking an order costs you.</li>
-            <li><b>03 Your rules.</b> Optional. The limits Hubris asks you about before it goes past them.</li>
+            <li><b>Your invoice export.</b> Every line, with the date, the customer and the amount. It is all setup needs to start.</li>
           </ol>
-          <p class="cta-note">Only step 1 is needed to start.</p>
           </div><aside class="pt-builds" id="paid-builds" hidden></aside></div>
         </div>
 
-        <div class="sp-c" id="paid-upload" hidden>
-          <table class="yours-facts"><tbody id="paid-rows"></tbody></table>
-          <div><button class="btn btn-lg" id="paid-send" type="button" hidden>Send my files <span class="arrow" aria-hidden="true">→</span></button></div>
-          <div id="paid-zone"></div>
-          <p class="cta-note" id="paid-only" hidden>From a bank file or your invoices, only the dates, descriptions and amounts are sent.</p>
-          <p class="cta-note" id="paid-note">Send the .csv itself; unzip a .zip first. <span id="paid-orders-note">Names, addresses and phone numbers in the Orders file are never read.</span> <a id="paid-other" href="/intake">Any other file goes on your upload page.</a></p>
-        </div>
-
-        <ol class="scope" id="paid-amazon" hidden>
-          <li><b>Sales and traffic by product.</b> Reports, Business Reports, Detail Page Sales and Traffic by Child Item, one month per file.</li>
-          <li><b>SKU economics.</b> Reports, SKU Economics, one month per file.</li>
-        </ol>
-        <div><a class="btn btn-lg" id="paid-open" href="/intake" hidden>Open my upload page <span class="arrow" aria-hidden="true">→</span></a></div>
-
-        <div class="pw" id="paid-win-2" hidden>
-          <div class="pw-soon" id="pw-soon" hidden>
-            <h3 id="pw-soon-head"></h3>
-            <table class="data"><tbody id="pw-soon-rows"></tbody></table>
-            <p class="yours-note" id="pw-soon-note"></p>
-          </div>
-          <div id="pw-more-box" hidden>
-            <h3>Next on your list</h3>
-            <ul class="pw-more" id="pw-more"></ul>
-          </div>
-        </div>
-
-        <div id="paid-next">
-          <h3>What happens next</h3>
-          <ol class="scope">
-            <li>Your first sealed call comes by email: the move, its dollars, and when and how it will be graded.</li>
-            <li>You make the move, or say no.</li>
-            <li>Your Record grades it on your next numbers. Misses stay on.</li>
-          </ol>
-        </div>
-
-        <p class="cta-note"><span id="paid-where">Your Record opens at hubricon.com/app. Sign in with the email you paid with.</span> <button class="link-btn" id="forget" type="button">Not you? Clear this browser.</button></p>
+        <p class="cta-note"><span id="paid-where">Hubris stays at hubricon.com/app. Sign in there with the email you gave at checkout.</span> <button class="link-btn" id="forget" type="button">Not you? Clear this browser.</button></p>
       </div>
     </div>
   </section>
 
-  <!-- Below the fold, on A, B and D: what the $1,000 buys, and the objections. One line each. -->
+  <!-- Below the fold, on A, F and D: what the first month starts, and the objections. One line each. -->
   <section id="stack" data-band="stack" class="section">
     <div class="sp-split">
       <div class="sp-split-k">
-        <h2>What $1,000 a month buys</h2>
+        <h2>What you get</h2>
         <p class="sp-split-line"><span data-fill="charge_line">$1,000 today starts it. After that, $1,000 only for a month that&#39;s brought you $1,000 in sales or savings. Cancel online.</span></p>
         <div class="sp-split-go"><button class="btn" id="stack-go" type="button">Choose your file</button><p class="cta-note" id="stack-go-note">Read free, in this browser, before any card.</p></div>
       </div>
       <ol class="scope sp-buys">
         <li><b>Your numbers first,</b> read in this browser before any card.</li>
-        <li><b>Each move Hubris finds,</b> sized in dollars before you act.</li>
-        <li><b>The notes to slipping and quiet accounts,</b> drafted in your name for you to approve.</li>
-        <li><b>Your ordering page,</b> so buyers can order without calling you.</li>
-        <li><b>Each move graded</b> on your own invoices and statement. Misses stay on.</li>
-        <li><b>Every move checked by the founder</b> before it reaches you.</li>
-        <li><b>Your record is yours:</b> export it free, any day.</li>
+        <li><b>What you said was missing,</b> built on your own data, around how you run.</li>
+        <li><b>The gaps you didn't name,</b> found in your files and shown to you first.</li>
+        <li><b>Alongside what you already run.</b> Nothing to switch off.</li>
+        <li><b>Each thing built, checked on your own numbers,</b> every month it keeps paying off.</li>
+        <li><b>What it built is yours:</b> export it free, any day.</li>
       </ol>
     </div>
   </section>
@@ -540,8 +320,8 @@ html.returning #paid { display: block !important; }
         <p class="sp-split-line">Something else? Ask us at <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>, or <a href="/book">book twenty minutes</a> on a video call.</p>
       </div>
       <div class="sp-split-v">
-      <details class="fold"><summary>I already have an ordering app, my accounting system and my reps.</summary><div class="fold-body"><p>Hubris starts from the invoice export your accounting system already makes.</p></div></details>
-      <details class="fold"><summary>Will a price change cost me an account?</summary><div class="fold-body"><p>Sized as a range before you act, then graded on your invoices: price paid and orders, before and after.</p></div></details>
+      <details class="fold"><summary>I already have my accounting system, my tools and my reps.</summary><div class="fold-body"><p>Keep them. Hubris works alongside what you run, starting from the invoice export your accounting system already makes.</p></div></details>
+      <details class="fold"><summary>Is this a template?</summary><div class="fold-body"><p>No. It builds what you name and what your own invoices show, around how you run.</p></div></details>
       <details class="fold"><summary>Is my invoice file safe?</summary><div class="fold-body"><p>Read in this browser. We see what it found, never the file. Kept after sign-up: encrypted, deleted when you ask.</p></div></details>
       <details class="fold"><summary>$1,000 a month is a lot.</summary><div class="fold-body"><p>Your numbers come free first. After $1,000 starts it, only a month that&#39;s brought you $1,000 in sales or savings.</p></div></details>
       </div>
