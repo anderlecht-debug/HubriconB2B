@@ -1,0 +1,3689 @@
+{
+ "about": "Argo's release check: saved tools and what each showed on each invented company. Written by node scripts/argo.mjs --accept.",
+ "tools": {
+  "gone_quiet": {
+   "name": "Hasn't ordered lately",
+   "of": "customer",
+   "where": [
+    {
+     "property": "days_past_usual",
+     "op": ">",
+     "value": 7
+    },
+    {
+     "property": "gap_this_long_pct",
+     "op": "<",
+     "value": 5
+    }
+   ],
+   "filters": [
+    "kind"
+   ],
+   "blocks": [
+    {
+     "id": "figs",
+     "block": "figures",
+     "figures": [
+      {
+       "label": "Past their usual",
+       "measure": {
+        "op": "count"
+       },
+       "where": []
+      },
+      {
+       "label": "Their usual month",
+       "measure": {
+        "op": "sum",
+        "property": "usual_4_weeks_usd"
+       },
+       "where": []
+      }
+     ]
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "last_order",
+      "days_past_usual",
+      "usual_4_weeks_usd"
+     ],
+     "sort": [
+      {
+       "by": "days_past_usual",
+       "dir": "desc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd"
+     ],
+     "actions": [
+      "draft_note",
+      "add_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "every day",
+     "when": {
+      "op": ">",
+      "value": 0
+     },
+     "then": "draft_note"
+    }
+   ]
+  },
+  "item_lapsed@FRY35": {
+   "name": "Gone quiet on an item",
+   "of": "customer",
+   "where": [
+    {
+     "property": "times_bought",
+     "op": ">=",
+     "value": 2
+    },
+    {
+     "property": "days_since_item",
+     "op": ">",
+     "value": 30
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "times",
+     "block": "calculation",
+     "of": "customer",
+     "name": "times_bought",
+     "unit": "count",
+     "formula": {
+      "count": {
+       "path": [
+        "places",
+        "has_line"
+       ],
+       "where": [
+        {
+         "property": "code",
+         "op": "=",
+         "value": "FRY35"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "last",
+     "block": "calculation",
+     "of": "customer",
+     "name": "days_since_item",
+     "unit": "days",
+     "formula": {
+      "days_since": {
+       "max": {
+        "path": [
+         "places",
+         "has_line"
+        ],
+        "property": "date",
+        "where": [
+         {
+          "property": "code",
+          "op": "=",
+          "value": "FRY35"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "days_since_item",
+      "times_bought"
+     ],
+     "sort": [
+      {
+       "by": "days_since_item",
+       "dir": "asc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd",
+      "times_bought",
+      "days_since_item"
+     ],
+     "actions": [
+      "draft_note",
+      "add_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "every day",
+     "when": {
+      "op": ">",
+      "value": 0
+     },
+     "then": "draft_note"
+    }
+   ]
+  },
+  "item_lapsed@ALS48": {
+   "name": "Gone quiet on an item",
+   "of": "customer",
+   "where": [
+    {
+     "property": "times_bought",
+     "op": ">=",
+     "value": 2
+    },
+    {
+     "property": "days_since_item",
+     "op": ">",
+     "value": 30
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "times",
+     "block": "calculation",
+     "of": "customer",
+     "name": "times_bought",
+     "unit": "count",
+     "formula": {
+      "count": {
+       "path": [
+        "places",
+        "has_line"
+       ],
+       "where": [
+        {
+         "property": "code",
+         "op": "=",
+         "value": "ALS48"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "last",
+     "block": "calculation",
+     "of": "customer",
+     "name": "days_since_item",
+     "unit": "days",
+     "formula": {
+      "days_since": {
+       "max": {
+        "path": [
+         "places",
+         "has_line"
+        ],
+        "property": "date",
+        "where": [
+         {
+          "property": "code",
+          "op": "=",
+          "value": "ALS48"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "days_since_item",
+      "times_bought"
+     ],
+     "sort": [
+      {
+       "by": "days_since_item",
+       "dir": "asc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd",
+      "times_bought",
+      "days_since_item"
+     ],
+     "actions": [
+      "draft_note",
+      "add_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "every day",
+     "when": {
+      "op": ">",
+      "value": 0
+     },
+     "then": "draft_note"
+    }
+   ]
+  },
+  "item_lapsed@STF18": {
+   "name": "Gone quiet on an item",
+   "of": "customer",
+   "where": [
+    {
+     "property": "times_bought",
+     "op": ">=",
+     "value": 2
+    },
+    {
+     "property": "days_since_item",
+     "op": ">",
+     "value": 30
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "times",
+     "block": "calculation",
+     "of": "customer",
+     "name": "times_bought",
+     "unit": "count",
+     "formula": {
+      "count": {
+       "path": [
+        "places",
+        "has_line"
+       ],
+       "where": [
+        {
+         "property": "code",
+         "op": "=",
+         "value": "STF18"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "last",
+     "block": "calculation",
+     "of": "customer",
+     "name": "days_since_item",
+     "unit": "days",
+     "formula": {
+      "days_since": {
+       "max": {
+        "path": [
+         "places",
+         "has_line"
+        ],
+        "property": "date",
+        "where": [
+         {
+          "property": "code",
+          "op": "=",
+          "value": "STF18"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "days_since_item",
+      "times_bought"
+     ],
+     "sort": [
+      {
+       "by": "days_since_item",
+       "dir": "asc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd",
+      "times_bought",
+      "days_since_item"
+     ],
+     "actions": [
+      "draft_note",
+      "add_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "every day",
+     "when": {
+      "op": ">",
+      "value": 0
+     },
+     "then": "draft_note"
+    }
+   ]
+  },
+  "item_lapsed@BSH10": {
+   "name": "Gone quiet on an item",
+   "of": "customer",
+   "where": [
+    {
+     "property": "times_bought",
+     "op": ">=",
+     "value": 2
+    },
+    {
+     "property": "days_since_item",
+     "op": ">",
+     "value": 30
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "times",
+     "block": "calculation",
+     "of": "customer",
+     "name": "times_bought",
+     "unit": "count",
+     "formula": {
+      "count": {
+       "path": [
+        "places",
+        "has_line"
+       ],
+       "where": [
+        {
+         "property": "code",
+         "op": "=",
+         "value": "BSH10"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "last",
+     "block": "calculation",
+     "of": "customer",
+     "name": "days_since_item",
+     "unit": "days",
+     "formula": {
+      "days_since": {
+       "max": {
+        "path": [
+         "places",
+         "has_line"
+        ],
+        "property": "date",
+        "where": [
+         {
+          "property": "code",
+          "op": "=",
+          "value": "BSH10"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "days_since_item",
+      "times_bought"
+     ],
+     "sort": [
+      {
+       "by": "days_since_item",
+       "dir": "asc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd",
+      "times_bought",
+      "days_since_item"
+     ],
+     "actions": [
+      "draft_note",
+      "add_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "every day",
+     "when": {
+      "op": ">",
+      "value": 0
+     },
+     "then": "draft_note"
+    }
+   ]
+  },
+  "late_invoices": {
+   "name": "Late invoices",
+   "of": "order",
+   "where": [
+    {
+     "property": "open",
+     "op": "=",
+     "value": true
+    },
+    {
+     "property": "days_past_due",
+     "op": ">",
+     "value": 0
+    }
+   ],
+   "filters": [
+    "account"
+   ],
+   "blocks": [
+    {
+     "id": "figs",
+     "block": "figures",
+     "figures": [
+      {
+       "label": "Owed and late",
+       "measure": {
+        "op": "sum",
+        "property": "total_usd"
+       },
+       "where": []
+      },
+      {
+       "label": "Invoices",
+       "measure": {
+        "op": "count"
+       },
+       "where": []
+      }
+     ]
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "order",
+      "account",
+      "total_usd",
+      "due",
+      "days_past_due"
+     ],
+     "sort": [
+      {
+       "by": "days_past_due",
+       "dir": "desc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "order",
+      "account",
+      "date",
+      "total_usd",
+      "lines",
+      "units",
+      "due",
+      "paid",
+      "days_to_pay",
+      "open",
+      "days_past_due"
+     ],
+     "actions": [
+      "add_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Friday",
+     "when": {
+      "op": ">",
+      "value": 0
+     }
+    }
+   ]
+  },
+  "prices_behind": {
+   "name": "Prices left behind by mistake",
+   "of": "price",
+   "where": [
+    {
+     "property": "current",
+     "op": "=",
+     "value": true
+    },
+    {
+     "property": "behind_pct",
+     "op": "<",
+     "value": -1
+    },
+    {
+     "property": "agreed",
+     "op": "=",
+     "value": 0
+    }
+   ],
+   "filters": [
+    "account",
+    "item"
+   ],
+   "blocks": [
+    {
+     "id": "list",
+     "block": "calculation",
+     "of": "price",
+     "name": "list_usd",
+     "unit": "$",
+     "formula": {
+      "max": {
+       "path": [
+        "price_item",
+        "price_item"
+       ],
+       "property": "unit_price_usd",
+       "where": [
+        {
+         "property": "from",
+         "op": "<=",
+         "value": {
+          "outer": "to"
+         }
+        },
+        {
+         "property": "to",
+         "op": ">=",
+         "value": {
+          "outer": "to"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "behind",
+     "block": "calculation",
+     "of": "price",
+     "name": "behind_pct",
+     "unit": "%",
+     "formula": {
+      "op": "pct",
+      "a": {
+       "property": "unit_price_usd"
+      },
+      "b": {
+       "property": "list_usd"
+      }
+     }
+    },
+    {
+     "id": "agreed",
+     "block": "calculation",
+     "of": "price",
+     "name": "agreed",
+     "unit": "count",
+     "formula": {
+      "count": {
+       "path": [
+        "agreed_for"
+       ],
+       "where": []
+      }
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "item",
+      "unit_price_usd",
+      "list_usd",
+      "behind_pct",
+      "to"
+     ],
+     "sort": [
+      {
+       "by": "behind_pct",
+       "dir": "asc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "item",
+      "code",
+      "unit_price_usd",
+      "from",
+      "to",
+      "times",
+      "current",
+      "change_pct",
+      "list_usd",
+      "behind_pct",
+      "agreed"
+     ],
+     "actions": []
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Monday",
+     "when": {
+      "op": ">",
+      "value": 0
+     }
+    }
+   ]
+  },
+  "supplier_rises": {
+   "name": "Suppliers that went up",
+   "of": "item",
+   "where": [
+    {
+     "property": "rise_pct",
+     "op": ">",
+     "value": 1
+    }
+   ],
+   "filters": [
+    "supplier"
+   ],
+   "blocks": [
+    {
+     "id": "now",
+     "block": "calculation",
+     "of": "item",
+     "name": "cost_now",
+     "unit": "$",
+     "formula": {
+      "avg": {
+       "path": [
+        "bill_item"
+       ],
+       "property": "unit_cost_usd",
+       "where": [
+        {
+         "property": "date",
+         "op": ">=",
+         "value": "30 days ago"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "then",
+     "block": "calculation",
+     "of": "item",
+     "name": "cost_then",
+     "unit": "$",
+     "formula": {
+      "avg": {
+       "path": [
+        "bill_item"
+       ],
+       "property": "unit_cost_usd",
+       "where": [
+        {
+         "property": "date",
+         "op": ">=",
+         "value": "150 days ago"
+        },
+        {
+         "property": "date",
+         "op": "<",
+         "value": "90 days ago"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "rise",
+     "block": "calculation",
+     "of": "item",
+     "name": "rise_pct",
+     "unit": "%",
+     "formula": {
+      "op": "pct",
+      "a": {
+       "property": "cost_now"
+      },
+      "b": {
+       "property": "cost_then"
+      }
+     }
+    },
+    {
+     "id": "bar",
+     "block": "bar",
+     "x": "supplier",
+     "by": null,
+     "measure": {
+      "op": "count"
+     },
+     "bucket": null
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "supplier",
+      "item",
+      "cost_then",
+      "cost_now",
+      "rise_pct"
+     ],
+     "sort": [
+      {
+       "by": "rise_pct",
+       "dir": "desc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Monday",
+     "when": {
+      "op": ">",
+      "value": 0
+     }
+    }
+   ]
+  },
+  "running_low": {
+   "name": "About to run out",
+   "of": "stock",
+   "where": [
+    {
+     "property": "running_low",
+     "op": "=",
+     "value": true
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "item",
+      "on_hand",
+      "a_week",
+      "days_left"
+     ],
+     "sort": [
+      {
+       "by": "days_left",
+       "dir": "asc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "item",
+      "code",
+      "supplier",
+      "on_hand",
+      "counted_on",
+      "a_week",
+      "days_left",
+      "running_low",
+      "trend"
+     ],
+     "actions": [
+      "add_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Monday",
+     "when": {
+      "op": ">",
+      "value": 0
+     }
+    }
+   ]
+  },
+  "never_bought@FRY35": {
+   "name": "Not buying it from you",
+   "of": "customer",
+   "where": [
+    {
+     "property": "times_bought",
+     "op": "=",
+     "value": 0
+    },
+    {
+     "property": "days_since_order",
+     "op": "<=",
+     "value": 90
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "times",
+     "block": "calculation",
+     "of": "customer",
+     "name": "times_bought",
+     "unit": "count",
+     "formula": {
+      "count": {
+       "path": [
+        "places",
+        "has_line"
+       ],
+       "where": [
+        {
+         "property": "code",
+         "op": "=",
+         "value": "FRY35"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "kind",
+      "spend_usd",
+      "last_order"
+     ],
+     "sort": [
+      {
+       "by": "spend_usd",
+       "dir": "desc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd",
+      "times_bought"
+     ],
+     "actions": [
+      "draft_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Monday",
+     "when": {
+      "op": ">",
+      "value": 0
+     }
+    }
+   ]
+  },
+  "never_bought@ALS48": {
+   "name": "Not buying it from you",
+   "of": "customer",
+   "where": [
+    {
+     "property": "times_bought",
+     "op": "=",
+     "value": 0
+    },
+    {
+     "property": "days_since_order",
+     "op": "<=",
+     "value": 90
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "times",
+     "block": "calculation",
+     "of": "customer",
+     "name": "times_bought",
+     "unit": "count",
+     "formula": {
+      "count": {
+       "path": [
+        "places",
+        "has_line"
+       ],
+       "where": [
+        {
+         "property": "code",
+         "op": "=",
+         "value": "ALS48"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "kind",
+      "spend_usd",
+      "last_order"
+     ],
+     "sort": [
+      {
+       "by": "spend_usd",
+       "dir": "desc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd",
+      "times_bought"
+     ],
+     "actions": [
+      "draft_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Monday",
+     "when": {
+      "op": ">",
+      "value": 0
+     }
+    }
+   ]
+  },
+  "never_bought@STF18": {
+   "name": "Not buying it from you",
+   "of": "customer",
+   "where": [
+    {
+     "property": "times_bought",
+     "op": "=",
+     "value": 0
+    },
+    {
+     "property": "days_since_order",
+     "op": "<=",
+     "value": 90
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "times",
+     "block": "calculation",
+     "of": "customer",
+     "name": "times_bought",
+     "unit": "count",
+     "formula": {
+      "count": {
+       "path": [
+        "places",
+        "has_line"
+       ],
+       "where": [
+        {
+         "property": "code",
+         "op": "=",
+         "value": "STF18"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "kind",
+      "spend_usd",
+      "last_order"
+     ],
+     "sort": [
+      {
+       "by": "spend_usd",
+       "dir": "desc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd",
+      "times_bought"
+     ],
+     "actions": [
+      "draft_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Monday",
+     "when": {
+      "op": ">",
+      "value": 0
+     }
+    }
+   ]
+  },
+  "never_bought@BSH10": {
+   "name": "Not buying it from you",
+   "of": "customer",
+   "where": [
+    {
+     "property": "times_bought",
+     "op": "=",
+     "value": 0
+    },
+    {
+     "property": "days_since_order",
+     "op": "<=",
+     "value": 90
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "times",
+     "block": "calculation",
+     "of": "customer",
+     "name": "times_bought",
+     "unit": "count",
+     "formula": {
+      "count": {
+       "path": [
+        "places",
+        "has_line"
+       ],
+       "where": [
+        {
+         "property": "code",
+         "op": "=",
+         "value": "BSH10"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "kind",
+      "spend_usd",
+      "last_order"
+     ],
+     "sort": [
+      {
+       "by": "spend_usd",
+       "dir": "desc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd",
+      "times_bought"
+     ],
+     "actions": [
+      "draft_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Monday",
+     "when": {
+      "op": ">",
+      "value": 0
+     }
+    }
+   ]
+  },
+  "biggest": {
+   "name": "Biggest customers",
+   "of": "customer",
+   "where": [
+    {
+     "property": "period_usd",
+     "op": ">",
+     "value": 0
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "p",
+     "block": "calculation",
+     "of": "customer",
+     "name": "period_usd",
+     "unit": "$",
+     "formula": {
+      "sum": {
+       "path": [
+        "places"
+       ],
+       "property": "total_usd",
+       "where": [
+        {
+         "property": "date",
+         "op": ">=",
+         "value": "90 days ago"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "pb",
+     "block": "calculation",
+     "of": "customer",
+     "name": "before_usd",
+     "unit": "$",
+     "formula": {
+      "sum": {
+       "path": [
+        "places"
+       ],
+       "property": "total_usd",
+       "where": [
+        {
+         "property": "date",
+         "op": ">=",
+         "value": "180 days ago"
+        },
+        {
+         "property": "date",
+         "op": "<",
+         "value": "90 days ago"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "ch",
+     "block": "calculation",
+     "of": "customer",
+     "name": "change_pct",
+     "unit": "%",
+     "formula": {
+      "op": "or",
+      "a": {
+       "op": "pct",
+       "a": {
+        "property": "period_usd"
+       },
+       "b": {
+        "property": "before_usd"
+       }
+      },
+      "b": {
+       "number": 100
+      }
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "period_usd",
+      "before_usd",
+      "change_pct"
+     ],
+     "sort": [
+      {
+       "by": "period_usd",
+       "dir": "desc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd",
+      "period_usd",
+      "before_usd",
+      "change_pct"
+     ],
+     "actions": [
+      "add_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Monday",
+     "when": {
+      "op": ">",
+      "value": 0
+     }
+    }
+   ]
+  },
+  "quotes": {
+   "name": "Quotes and what they became",
+   "of": "quote",
+   "where": [],
+   "filters": [
+    "status",
+    "account"
+   ],
+   "blocks": [
+    {
+     "id": "figs",
+     "block": "figures",
+     "figures": [
+      {
+       "label": "Open",
+       "measure": {
+        "op": "count"
+       },
+       "where": [
+        {
+         "property": "status",
+         "op": "=",
+         "value": "open"
+        }
+       ]
+      },
+      {
+       "label": "Won",
+       "measure": {
+        "op": "sum",
+        "property": "total_usd"
+       },
+       "where": [
+        {
+         "property": "status",
+         "op": "=",
+         "value": "won"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "split",
+     "block": "pie",
+     "by": "status",
+     "measure": {
+      "op": "count"
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "quote",
+      "account",
+      "date",
+      "total_usd",
+      "status",
+      "order"
+     ],
+     "sort": [
+      {
+       "by": "date",
+       "dir": "desc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "quote",
+      "account",
+      "date",
+      "item",
+      "what",
+      "total_usd",
+      "status",
+      "decided",
+      "order"
+     ],
+     "actions": [
+      "mark_quote"
+     ]
+    },
+    {
+     "id": "add",
+     "block": "form",
+     "action": "mark_quote"
+    }
+   ]
+  },
+  "margin_fell": {
+   "name": "Making less on since materials went up",
+   "of": "item",
+   "where": [
+    {
+     "property": "materials",
+     "op": ">",
+     "value": 0
+    },
+    {
+     "property": "margin_change",
+     "op": "<",
+     "value": -1
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "mn",
+     "block": "calculation",
+     "of": "material",
+     "name": "cost_now",
+     "unit": "$",
+     "formula": {
+      "avg": {
+       "path": [
+        "material_item",
+        "bill_item"
+       ],
+       "property": "unit_cost_usd",
+       "where": [
+        {
+         "property": "date",
+         "op": ">=",
+         "value": "30 days ago"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "mt",
+     "block": "calculation",
+     "of": "material",
+     "name": "cost_then",
+     "unit": "$",
+     "formula": {
+      "avg": {
+       "path": [
+        "material_item",
+        "bill_item"
+       ],
+       "property": "unit_cost_usd",
+       "where": [
+        {
+         "property": "date",
+         "op": ">=",
+         "value": "210 days ago"
+        },
+        {
+         "property": "date",
+         "op": "<",
+         "value": "150 days ago"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "ln",
+     "block": "calculation",
+     "of": "material",
+     "name": "line_now",
+     "unit": "$",
+     "formula": {
+      "op": "*",
+      "a": {
+       "property": "qty_per"
+      },
+      "b": {
+       "property": "cost_now"
+      }
+     }
+    },
+    {
+     "id": "lt",
+     "block": "calculation",
+     "of": "material",
+     "name": "line_then",
+     "unit": "$",
+     "formula": {
+      "op": "*",
+      "a": {
+       "property": "qty_per"
+      },
+      "b": {
+       "property": "cost_then"
+      }
+     }
+    },
+    {
+     "id": "n",
+     "block": "calculation",
+     "of": "item",
+     "name": "materials",
+     "unit": "count",
+     "formula": {
+      "count": {
+       "path": [
+        "made_of"
+       ],
+       "where": []
+      }
+     }
+    },
+    {
+     "id": "cn",
+     "block": "calculation",
+     "of": "item",
+     "name": "made_now",
+     "unit": "$",
+     "formula": {
+      "sum": {
+       "path": [
+        "made_of"
+       ],
+       "property": "line_now",
+       "where": []
+      }
+     }
+    },
+    {
+     "id": "ct",
+     "block": "calculation",
+     "of": "item",
+     "name": "made_then",
+     "unit": "$",
+     "formula": {
+      "sum": {
+       "path": [
+        "made_of"
+       ],
+       "property": "line_then",
+       "where": []
+      }
+     }
+    },
+    {
+     "id": "pn",
+     "block": "calculation",
+     "of": "item",
+     "name": "price_now",
+     "unit": "$",
+     "formula": {
+      "avg": {
+       "path": [
+        "line_item"
+       ],
+       "property": "unit_price_usd",
+       "where": [
+        {
+         "property": "date",
+         "op": ">=",
+         "value": "30 days ago"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "pt",
+     "block": "calculation",
+     "of": "item",
+     "name": "price_then",
+     "unit": "$",
+     "formula": {
+      "avg": {
+       "path": [
+        "line_item"
+       ],
+       "property": "unit_price_usd",
+       "where": [
+        {
+         "property": "date",
+         "op": ">=",
+         "value": "210 days ago"
+        },
+        {
+         "property": "date",
+         "op": "<",
+         "value": "150 days ago"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "gn",
+     "block": "calculation",
+     "of": "item",
+     "name": "margin_now",
+     "unit": "%",
+     "formula": {
+      "op": "*",
+      "a": {
+       "op": "/",
+       "a": {
+        "op": "-",
+        "a": {
+         "property": "price_now"
+        },
+        "b": {
+         "property": "made_now"
+        }
+       },
+       "b": {
+        "property": "price_now"
+       }
+      },
+      "b": {
+       "number": 100
+      }
+     }
+    },
+    {
+     "id": "gt",
+     "block": "calculation",
+     "of": "item",
+     "name": "margin_then",
+     "unit": "%",
+     "formula": {
+      "op": "*",
+      "a": {
+       "op": "/",
+       "a": {
+        "op": "-",
+        "a": {
+         "property": "price_then"
+        },
+        "b": {
+         "property": "made_then"
+        }
+       },
+       "b": {
+        "property": "price_then"
+       }
+      },
+      "b": {
+       "number": 100
+      }
+     }
+    },
+    {
+     "id": "gc",
+     "block": "calculation",
+     "of": "item",
+     "name": "margin_change",
+     "unit": "%",
+     "formula": {
+      "op": "-",
+      "a": {
+       "property": "margin_now"
+      },
+      "b": {
+       "property": "margin_then"
+      }
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "item",
+      "price_now",
+      "made_now",
+      "margin_then",
+      "margin_now",
+      "margin_change"
+     ],
+     "sort": [
+      {
+       "by": "margin_change",
+       "dir": "asc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "item",
+      "code",
+      "units",
+      "sales_usd",
+      "accounts",
+      "lines",
+      "first_sold",
+      "last_sold",
+      "days_since_sold",
+      "last_price_usd",
+      "last_cost_usd",
+      "margin_pct",
+      "supplier",
+      "sold",
+      "materials",
+      "made_now",
+      "made_then",
+      "price_now",
+      "price_then",
+      "margin_now",
+      "margin_then",
+      "margin_change"
+     ],
+     "actions": [
+      "add_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Monday",
+     "when": {
+      "op": ">",
+      "value": 0
+     }
+    }
+   ]
+  },
+  "slow_payers": {
+   "name": "Paying late",
+   "of": "customer",
+   "where": [
+    {
+     "property": "days_to_pay",
+     "op": ">",
+     "value": 45
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "figs",
+     "block": "figures",
+     "figures": [
+      {
+       "label": "Open with them",
+       "measure": {
+        "op": "sum",
+        "property": "open_usd"
+       },
+       "where": []
+      }
+     ]
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "days_to_pay",
+      "terms_days",
+      "open_usd"
+     ],
+     "sort": [
+      {
+       "by": "days_to_pay",
+       "dir": "desc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd"
+     ],
+     "actions": [
+      "draft_note",
+      "edit"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Monday",
+     "when": {
+      "op": ">",
+      "value": 0
+     }
+    }
+   ]
+  },
+  "ordering_less": {
+   "name": "Top customers ordering less",
+   "of": "customer",
+   "where": [
+    {
+     "property": "rank",
+     "op": "<=",
+     "value": 15
+    },
+    {
+     "property": "change_pct",
+     "op": "<",
+     "value": -50
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "n",
+     "block": "calculation",
+     "of": "customer",
+     "name": "recent_usd",
+     "unit": "$",
+     "formula": {
+      "sum": {
+       "path": [
+        "places"
+       ],
+       "property": "total_usd",
+       "where": [
+        {
+         "property": "date",
+         "op": ">=",
+         "value": "84 days ago"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "u",
+     "block": "calculation",
+     "of": "customer",
+     "name": "usual_usd",
+     "unit": "$",
+     "formula": {
+      "op": "/",
+      "a": {
+       "sum": {
+        "path": [
+         "places"
+        ],
+        "property": "total_usd",
+        "where": [
+         {
+          "property": "date",
+          "op": ">=",
+          "value": "364 days ago"
+         },
+         {
+          "property": "date",
+          "op": "<",
+          "value": "84 days ago"
+         }
+        ]
+       }
+      },
+      "b": {
+       "number": 3.3333333333333335
+      }
+     }
+    },
+    {
+     "id": "r",
+     "block": "calculation",
+     "of": "customer",
+     "name": "rank",
+     "unit": "count",
+     "rank": {
+      "by": "usual_usd",
+      "dir": "desc"
+     }
+    },
+    {
+     "id": "c",
+     "block": "calculation",
+     "of": "customer",
+     "name": "change_pct",
+     "unit": "%",
+     "formula": {
+      "op": "pct",
+      "a": {
+       "op": "or",
+       "a": {
+        "property": "recent_usd"
+       },
+       "b": {
+        "number": 0
+       }
+      },
+      "b": {
+       "property": "usual_usd"
+      }
+     }
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "rank",
+      "recent_usd",
+      "usual_usd",
+      "change_pct"
+     ],
+     "sort": [
+      {
+       "by": "change_pct",
+       "dir": "asc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd",
+      "recent_usd",
+      "usual_usd",
+      "rank",
+      "change_pct"
+     ],
+     "actions": [
+      "draft_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Monday",
+     "when": {
+      "op": ">",
+      "value": 0
+     },
+     "then": "draft_note"
+    }
+   ]
+  },
+  "opened": {
+   "name": "Opened this year",
+   "of": "customer",
+   "where": [
+    {
+     "property": "first_order",
+     "op": ">=",
+     "value": "365 days ago"
+    }
+   ],
+   "filters": [],
+   "blocks": [
+    {
+     "id": "figs",
+     "block": "figures",
+     "figures": [
+      {
+       "label": "Opened",
+       "measure": {
+        "op": "count"
+       },
+       "where": []
+      },
+      {
+       "label": "Ordered once only",
+       "measure": {
+        "op": "count"
+       },
+       "where": [
+        {
+         "property": "orders",
+         "op": "=",
+         "value": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "account",
+      "first_order",
+      "orders",
+      "spend_usd"
+     ],
+     "sort": [
+      {
+       "by": "orders",
+       "dir": "asc"
+      }
+     ],
+     "limit": 20
+    },
+    {
+     "id": "one",
+     "block": "details",
+     "show": [
+      "account",
+      "number",
+      "kind",
+      "terms_days",
+      "orders",
+      "first_order",
+      "last_order",
+      "days_since_order",
+      "usual_gap_days",
+      "days_past_usual",
+      "gap_this_long_pct",
+      "spend_usd",
+      "avg_order_usd",
+      "last_order_usd",
+      "last_4_weeks_usd",
+      "usual_4_weeks_usd",
+      "spend_change_pct",
+      "items",
+      "days_to_pay",
+      "open_usd"
+     ],
+     "actions": [
+      "draft_note"
+     ]
+    },
+    {
+     "id": "watch",
+     "block": "check",
+     "days": "Monday",
+     "when": {
+      "op": ">",
+      "value": 0
+     }
+    }
+   ]
+  }
+ },
+ "shown": {
+  "food": {
+   "gone_quiet": {
+    "blocks": {
+     "figs": {
+      "says": "Past their usual 2, Their usual month 6347.87",
+      "digest": "92953476616273b4"
+     },
+     "rows": {
+      "says": "2 rows, first blue door catering",
+      "digest": "d510ba08ff18cb06"
+     },
+     "one": {
+      "says": "details",
+      "digest": "64c2415e2a8c64d5"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "f7360be17c0be144"
+     }
+    }
+   },
+   "item_lapsed@FRY35": {
+    "blocks": {
+     "times": {
+      "says": "worked out for 40 of 40",
+      "digest": "459b43b6f040ded8"
+     },
+     "last": {
+      "says": "worked out for 26 of 40",
+      "digest": "b2dc5f78dd716716"
+     },
+     "rows": {
+      "says": "1 rows, first blue door catering",
+      "digest": "6a39da92f8f2be1a"
+     },
+     "one": {
+      "says": "details",
+      "digest": "64c2415e2a8c64d5"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "e202b6b736a5e623"
+     }
+    }
+   },
+   "late_invoices": {
+    "blocks": {
+     "figs": {
+      "says": "Owed and late 3822.5, Invoices 4",
+      "digest": "425fbd8c3bd9080f"
+     },
+     "rows": {
+      "says": "4 rows, first 51479",
+      "digest": "a8771a7e8c17e84b"
+     },
+     "one": {
+      "says": "details",
+      "digest": "f2e209323fc0b551"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "1db8c6a45bf5f37f"
+     }
+    }
+   },
+   "prices_behind": {
+    "blocks": {
+     "list": {
+      "says": "worked out for 298 of 298",
+      "digest": "8aabd20aaf738c84"
+     },
+     "behind": {
+      "says": "worked out for 298 of 298",
+      "digest": "13ef75b32df981e5"
+     },
+     "agreed": {
+      "says": "worked out for 298 of 298",
+      "digest": "6d5876d338607927"
+     },
+     "rows": {
+      "says": "9 rows, first pecan street kitchen|fry35|2025-06-02",
+      "digest": "773ab4a2e30ceea3"
+     },
+     "one": {
+      "says": "details",
+      "digest": "c0ad0caf0303d1f8"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "002568c2f7e2a8b7"
+     }
+    }
+   },
+   "supplier_rises": {
+    "blocks": {
+     "now": {
+      "says": "worked out for 18 of 19",
+      "digest": "07d80bd06e558854"
+     },
+     "then": {
+      "says": "worked out for 19 of 19",
+      "digest": "a9835e9cb2181c1a"
+     },
+     "rise": {
+      "says": "worked out for 18 of 19",
+      "digest": "13ce79b0206d62c6"
+     },
+     "bar": {
+      "says": "1 bars",
+      "digest": "74d6450e84993cd9"
+     },
+     "rows": {
+      "says": "1 rows, first fry35",
+      "digest": "2dbcaca527e7047a"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "43e18367f6d32eaf"
+     }
+    }
+   },
+   "running_low": {
+    "blocks": {
+     "rows": {
+      "says": "0 rows",
+      "digest": "c3381d9914b8c477"
+     },
+     "one": {
+      "says": "details",
+      "digest": "93ccf5c9ad4d4fe1"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "7e2a9ce1dcce5d72"
+     }
+    }
+   },
+   "never_bought@FRY35": {
+    "blocks": {
+     "times": {
+      "says": "worked out for 40 of 40",
+      "digest": "459b43b6f040ded8"
+     },
+     "rows": {
+      "says": "14 rows, first trinity groves noodle house",
+      "digest": "c1441eedd66563c4"
+     },
+     "one": {
+      "says": "details",
+      "digest": "a7813eaf5a0e18d6"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "1a6693b53f9df78f"
+     }
+    }
+   },
+   "biggest": {
+    "blocks": {
+     "p": {
+      "says": "worked out for 39 of 40",
+      "digest": "425623573cd7945f"
+     },
+     "pb": {
+      "says": "worked out for 38 of 40",
+      "digest": "7160bbaf4ed8918f"
+     },
+     "ch": {
+      "says": "worked out for 40 of 40",
+      "digest": "31dffd76c6e5478a"
+     },
+     "rows": {
+      "says": "39 rows, first irving family restaurant",
+      "digest": "959d913535cbf4bf"
+     },
+     "one": {
+      "says": "details",
+      "digest": "573778b970867c76"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "d610278598560942"
+     }
+    }
+   },
+   "quotes": {
+    "blocks": {
+     "figs": {
+      "says": "Open 0, Won none",
+      "digest": "39f5b11ddd9a546f"
+     },
+     "split": {
+      "says": "0 slices of 0",
+      "digest": "e0f09c90843687cd"
+     },
+     "rows": {
+      "says": "0 rows",
+      "digest": "3c66bcc7a7f1bf96"
+     },
+     "one": {
+      "says": "details",
+      "digest": "beccebd16b328d3f"
+     },
+     "add": {
+      "says": "form",
+      "digest": "5a1454f936c03dc6"
+     }
+    }
+   },
+   "margin_fell": {
+    "blocks": {
+     "mn": {
+      "says": "worked out for 0 of 0",
+      "digest": "a6021bf8badbab47"
+     },
+     "mt": {
+      "says": "worked out for 0 of 0",
+      "digest": "9bf0161b0b4a4225"
+     },
+     "ln": {
+      "says": "worked out for 0 of 0",
+      "digest": "c3bf9a99cedde60f"
+     },
+     "lt": {
+      "says": "worked out for 0 of 0",
+      "digest": "6a3a9c5e30cbad4b"
+     },
+     "n": {
+      "says": "worked out for 19 of 19",
+      "digest": "5d5b2bb6667d623a"
+     },
+     "cn": {
+      "says": "worked out for 0 of 19",
+      "digest": "68e0fdbaf457ddf3"
+     },
+     "ct": {
+      "says": "worked out for 0 of 19",
+      "digest": "ee8c7b36060ce986"
+     },
+     "pn": {
+      "says": "worked out for 18 of 19",
+      "digest": "f97711d9339da547"
+     },
+     "pt": {
+      "says": "worked out for 18 of 19",
+      "digest": "2e2045145a72b70f"
+     },
+     "gn": {
+      "says": "worked out for 0 of 19",
+      "digest": "bb84068eaac439d0"
+     },
+     "gt": {
+      "says": "worked out for 0 of 19",
+      "digest": "eb22843953aec33a"
+     },
+     "gc": {
+      "says": "worked out for 0 of 19",
+      "digest": "3dafd03c36ab8183"
+     },
+     "rows": {
+      "says": "0 rows",
+      "digest": "c6009df8d014af4f"
+     },
+     "one": {
+      "says": "details",
+      "digest": "d92e592157d82155"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "7e2a9ce1dcce5d72"
+     }
+    }
+   },
+   "slow_payers": {
+    "blocks": {
+     "figs": {
+      "says": "Open with them 7703.75",
+      "digest": "ae00b0ee3295be30"
+     },
+     "rows": {
+      "says": "1 rows, first northside grill",
+      "digest": "3486f7ba49c15676"
+     },
+     "one": {
+      "says": "details",
+      "digest": "7ed31081a65eedb5"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "18fff9f65d44274d"
+     }
+    }
+   },
+   "ordering_less": {
+    "blocks": {
+     "n": {
+      "says": "worked out for 39 of 40",
+      "digest": "d2d4390bfb347c81"
+     },
+     "u": {
+      "says": "worked out for 38 of 40",
+      "digest": "f92f610aeb4361fb"
+     },
+     "r": {
+      "says": "worked out for 38 of 40",
+      "digest": "cd14334772d45eca"
+     },
+     "c": {
+      "says": "worked out for 38 of 40",
+      "digest": "4e5d6e9f16d580c5"
+     },
+     "rows": {
+      "says": "0 rows",
+      "digest": "dd409e5b6bb67f95"
+     },
+     "one": {
+      "says": "details",
+      "digest": "49a4a56d3aa022ab"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "72a074463af6d7f9"
+     }
+    }
+   },
+   "opened": {
+    "blocks": {
+     "figs": {
+      "says": "Opened 19, Ordered once only 0",
+      "digest": "f693fbfd16e0f3a3"
+     },
+     "rows": {
+      "says": "19 rows, first rockwall harbor kitchen",
+      "digest": "5de13b1146a07127"
+     },
+     "one": {
+      "says": "details",
+      "digest": "e8c7f00f1363d123"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "0aaa96f5f9a68e5a"
+     }
+    }
+   }
+  },
+  "metals": {
+   "gone_quiet": {
+    "blocks": {
+     "figs": {
+      "says": "Past their usual 2, Their usual month 6310.13",
+      "digest": "585fb3c83ac7ae19"
+     },
+     "rows": {
+      "says": "2 rows, first bluebird trailers",
+      "digest": "dc380b0083e7e335"
+     },
+     "one": {
+      "says": "details",
+      "digest": "b401dd5836d514ae"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "6e867041200e9c62"
+     }
+    }
+   },
+   "item_lapsed@ALS48": {
+    "blocks": {
+     "times": {
+      "says": "worked out for 40 of 40",
+      "digest": "459b43b6f040ded8"
+     },
+     "last": {
+      "says": "worked out for 23 of 40",
+      "digest": "431a2aed4095611d"
+     },
+     "rows": {
+      "says": "1 rows, first bluebird trailers",
+      "digest": "b69f4ad848f96c0d"
+     },
+     "one": {
+      "says": "details",
+      "digest": "b401dd5836d514ae"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "6e7a76e29a91bc34"
+     }
+    }
+   },
+   "late_invoices": {
+    "blocks": {
+     "figs": {
+      "says": "Owed and late 3029.05, Invoices 3",
+      "digest": "9e29bb0855550f6a"
+     },
+     "rows": {
+      "says": "3 rows, first 51513",
+      "digest": "66bec1d01793ee53"
+     },
+     "one": {
+      "says": "details",
+      "digest": "7061639d0f3a34e2"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "69b3b05eedb946b0"
+     }
+    }
+   },
+   "prices_behind": {
+    "blocks": {
+     "list": {
+      "says": "worked out for 286 of 286",
+      "digest": "65f385ad7e53475a"
+     },
+     "behind": {
+      "says": "worked out for 286 of 286",
+      "digest": "797e64844469fe8e"
+     },
+     "agreed": {
+      "says": "worked out for 286 of 286",
+      "digest": "7a78267756973a70"
+     },
+     "rows": {
+      "says": "7 rows, first westpoint fabricators|als48|2025-06-02",
+      "digest": "dac8a9ee7d9efa2c"
+     },
+     "one": {
+      "says": "details",
+      "digest": "79bc1dd8df35c581"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "6185c210fc111566"
+     }
+    }
+   },
+   "supplier_rises": {
+    "blocks": {
+     "now": {
+      "says": "worked out for 18 of 19",
+      "digest": "07d80bd06e558854"
+     },
+     "then": {
+      "says": "worked out for 19 of 19",
+      "digest": "a9835e9cb2181c1a"
+     },
+     "rise": {
+      "says": "worked out for 18 of 19",
+      "digest": "13ce79b0206d62c6"
+     },
+     "bar": {
+      "says": "1 bars",
+      "digest": "607e222b20fd99c6"
+     },
+     "rows": {
+      "says": "1 rows, first als48",
+      "digest": "a647db9daee086f8"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "1197e4d14423bc50"
+     }
+    }
+   },
+   "running_low": {
+    "blocks": {
+     "rows": {
+      "says": "0 rows",
+      "digest": "c3381d9914b8c477"
+     },
+     "one": {
+      "says": "details",
+      "digest": "93ccf5c9ad4d4fe1"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "7e2a9ce1dcce5d72"
+     }
+    }
+   },
+   "never_bought@ALS48": {
+    "blocks": {
+     "times": {
+      "says": "worked out for 40 of 40",
+      "digest": "459b43b6f040ded8"
+     },
+     "rows": {
+      "says": "17 rows, first pine island machine",
+      "digest": "685b168c468cc5eb"
+     },
+     "one": {
+      "says": "details",
+      "digest": "0915cf57cbd9affb"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "899f69580fb39082"
+     }
+    }
+   },
+   "biggest": {
+    "blocks": {
+     "p": {
+      "says": "worked out for 39 of 40",
+      "digest": "425623573cd7945f"
+     },
+     "pb": {
+      "says": "worked out for 38 of 40",
+      "digest": "7160bbaf4ed8918f"
+     },
+     "ch": {
+      "says": "worked out for 40 of 40",
+      "digest": "31dffd76c6e5478a"
+     },
+     "rows": {
+      "says": "39 rows, first panhandle structural",
+      "digest": "d059d756a9ded302"
+     },
+     "one": {
+      "says": "details",
+      "digest": "7d481a244ef0d960"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "d6f6b7f8ebbbc509"
+     }
+    }
+   },
+   "quotes": {
+    "blocks": {
+     "figs": {
+      "says": "Open 0, Won none",
+      "digest": "39f5b11ddd9a546f"
+     },
+     "split": {
+      "says": "0 slices of 0",
+      "digest": "e0f09c90843687cd"
+     },
+     "rows": {
+      "says": "0 rows",
+      "digest": "3c66bcc7a7f1bf96"
+     },
+     "one": {
+      "says": "details",
+      "digest": "beccebd16b328d3f"
+     },
+     "add": {
+      "says": "form",
+      "digest": "5a1454f936c03dc6"
+     }
+    }
+   },
+   "margin_fell": {
+    "blocks": {
+     "mn": {
+      "says": "worked out for 0 of 0",
+      "digest": "a6021bf8badbab47"
+     },
+     "mt": {
+      "says": "worked out for 0 of 0",
+      "digest": "9bf0161b0b4a4225"
+     },
+     "ln": {
+      "says": "worked out for 0 of 0",
+      "digest": "c3bf9a99cedde60f"
+     },
+     "lt": {
+      "says": "worked out for 0 of 0",
+      "digest": "6a3a9c5e30cbad4b"
+     },
+     "n": {
+      "says": "worked out for 19 of 19",
+      "digest": "5d5b2bb6667d623a"
+     },
+     "cn": {
+      "says": "worked out for 0 of 19",
+      "digest": "68e0fdbaf457ddf3"
+     },
+     "ct": {
+      "says": "worked out for 0 of 19",
+      "digest": "ee8c7b36060ce986"
+     },
+     "pn": {
+      "says": "worked out for 18 of 19",
+      "digest": "f97711d9339da547"
+     },
+     "pt": {
+      "says": "worked out for 18 of 19",
+      "digest": "2e2045145a72b70f"
+     },
+     "gn": {
+      "says": "worked out for 0 of 19",
+      "digest": "bb84068eaac439d0"
+     },
+     "gt": {
+      "says": "worked out for 0 of 19",
+      "digest": "eb22843953aec33a"
+     },
+     "gc": {
+      "says": "worked out for 0 of 19",
+      "digest": "3dafd03c36ab8183"
+     },
+     "rows": {
+      "says": "0 rows",
+      "digest": "c6009df8d014af4f"
+     },
+     "one": {
+      "says": "details",
+      "digest": "d92e592157d82155"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "7e2a9ce1dcce5d72"
+     }
+    }
+   },
+   "slow_payers": {
+    "blocks": {
+     "figs": {
+      "says": "Open with them 7088.85",
+      "digest": "b79270c6db14a6a1"
+     },
+     "rows": {
+      "says": "1 rows, first gulf freeport constructors",
+      "digest": "50f687da5732c339"
+     },
+     "one": {
+      "says": "details",
+      "digest": "ef560ce126093c64"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "2e74ad2211c23e1b"
+     }
+    }
+   },
+   "ordering_less": {
+    "blocks": {
+     "n": {
+      "says": "worked out for 39 of 40",
+      "digest": "d2d4390bfb347c81"
+     },
+     "u": {
+      "says": "worked out for 38 of 40",
+      "digest": "f92f610aeb4361fb"
+     },
+     "r": {
+      "says": "worked out for 38 of 40",
+      "digest": "cd14334772d45eca"
+     },
+     "c": {
+      "says": "worked out for 38 of 40",
+      "digest": "4e5d6e9f16d580c5"
+     },
+     "rows": {
+      "says": "0 rows",
+      "digest": "dd409e5b6bb67f95"
+     },
+     "one": {
+      "says": "details",
+      "digest": "49a4a56d3aa022ab"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "72a074463af6d7f9"
+     }
+    }
+   },
+   "opened": {
+    "blocks": {
+     "figs": {
+      "says": "Opened 19, Ordered once only 0",
+      "digest": "f693fbfd16e0f3a3"
+     },
+     "rows": {
+      "says": "19 rows, first riverside process plant",
+      "digest": "d16e2353b6c18bd9"
+     },
+     "one": {
+      "says": "details",
+      "digest": "66dffc03ab99598b"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "eb92d936f06e5a94"
+     }
+    }
+   }
+  },
+  "packaging": {
+   "gone_quiet": {
+    "blocks": {
+     "figs": {
+      "says": "Past their usual 2, Their usual month 6202.72",
+      "digest": "1fad9c6b53242433"
+     },
+     "rows": {
+      "says": "2 rows, first bayou city bakery",
+      "digest": "b8273e9a9eafeb68"
+     },
+     "one": {
+      "says": "details",
+      "digest": "6686bcf32deb3d7b"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "1f1c460c4c2a4e21"
+     }
+    }
+   },
+   "item_lapsed@STF18": {
+    "blocks": {
+     "times": {
+      "says": "worked out for 40 of 40",
+      "digest": "459b43b6f040ded8"
+     },
+     "last": {
+      "says": "worked out for 24 of 40",
+      "digest": "834cd67dc8c46747"
+     },
+     "rows": {
+      "says": "1 rows, first bayou city bakery",
+      "digest": "63cca44cef2e327e"
+     },
+     "one": {
+      "says": "details",
+      "digest": "6686bcf32deb3d7b"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "0f9dbd58f9631f83"
+     }
+    }
+   },
+   "late_invoices": {
+    "blocks": {
+     "figs": {
+      "says": "Owed and late 3993.8, Invoices 4",
+      "digest": "5d2d7810a7de053b"
+     },
+     "rows": {
+      "says": "4 rows, first 51475",
+      "digest": "680c1d64a544f182"
+     },
+     "one": {
+      "says": "details",
+      "digest": "13849b5b99ce4efc"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "87ac5e89683fb311"
+     }
+    }
+   },
+   "prices_behind": {
+    "blocks": {
+     "list": {
+      "says": "worked out for 302 of 302",
+      "digest": "7bcc31b3f924782e"
+     },
+     "behind": {
+      "says": "worked out for 302 of 302",
+      "digest": "c06b919adf322098"
+     },
+     "agreed": {
+      "says": "worked out for 302 of 302",
+      "digest": "343c89ce2832f8bf"
+     },
+     "rows": {
+      "says": "11 rows, first northwest cold storage|stf18|2025-06-02",
+      "digest": "31a738745a2191e2"
+     },
+     "one": {
+      "says": "details",
+      "digest": "109fe36f74677500"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "28687ef104083a11"
+     }
+    }
+   },
+   "supplier_rises": {
+    "blocks": {
+     "now": {
+      "says": "worked out for 18 of 19",
+      "digest": "07d80bd06e558854"
+     },
+     "then": {
+      "says": "worked out for 19 of 19",
+      "digest": "a9835e9cb2181c1a"
+     },
+     "rise": {
+      "says": "worked out for 18 of 19",
+      "digest": "13ce79b0206d62c6"
+     },
+     "bar": {
+      "says": "1 bars",
+      "digest": "bec6b4df852c3903"
+     },
+     "rows": {
+      "says": "1 rows, first stf18",
+      "digest": "d8118f496490a988"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "4ee442c77e0c9af7"
+     }
+    }
+   },
+   "running_low": {
+    "blocks": {
+     "rows": {
+      "says": "0 rows",
+      "digest": "c3381d9914b8c477"
+     },
+     "one": {
+      "says": "details",
+      "digest": "93ccf5c9ad4d4fe1"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "7e2a9ce1dcce5d72"
+     }
+    }
+   },
+   "never_bought@STF18": {
+    "blocks": {
+     "times": {
+      "says": "worked out for 40 of 40",
+      "digest": "459b43b6f040ded8"
+     },
+     "rows": {
+      "says": "16 rows, first bellaire print & copy",
+      "digest": "a20c849f8bf0eb47"
+     },
+     "one": {
+      "says": "details",
+      "digest": "bd649fab1b30d3ba"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "afabbb0ba2373006"
+     }
+    }
+   },
+   "biggest": {
+    "blocks": {
+     "p": {
+      "says": "worked out for 39 of 40",
+      "digest": "425623573cd7945f"
+     },
+     "pb": {
+      "says": "worked out for 38 of 40",
+      "digest": "7160bbaf4ed8918f"
+     },
+     "ch": {
+      "says": "worked out for 40 of 40",
+      "digest": "31dffd76c6e5478a"
+     },
+     "rows": {
+      "says": "39 rows, first ship right fulfillment",
+      "digest": "ac2956b7c50eb4a8"
+     },
+     "one": {
+      "says": "details",
+      "digest": "d1850545d1912f52"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "efe8204ec019e602"
+     }
+    }
+   },
+   "quotes": {
+    "blocks": {
+     "figs": {
+      "says": "Open 0, Won none",
+      "digest": "39f5b11ddd9a546f"
+     },
+     "split": {
+      "says": "0 slices of 0",
+      "digest": "e0f09c90843687cd"
+     },
+     "rows": {
+      "says": "0 rows",
+      "digest": "3c66bcc7a7f1bf96"
+     },
+     "one": {
+      "says": "details",
+      "digest": "beccebd16b328d3f"
+     },
+     "add": {
+      "says": "form",
+      "digest": "5a1454f936c03dc6"
+     }
+    }
+   },
+   "margin_fell": {
+    "blocks": {
+     "mn": {
+      "says": "worked out for 0 of 0",
+      "digest": "a6021bf8badbab47"
+     },
+     "mt": {
+      "says": "worked out for 0 of 0",
+      "digest": "9bf0161b0b4a4225"
+     },
+     "ln": {
+      "says": "worked out for 0 of 0",
+      "digest": "c3bf9a99cedde60f"
+     },
+     "lt": {
+      "says": "worked out for 0 of 0",
+      "digest": "6a3a9c5e30cbad4b"
+     },
+     "n": {
+      "says": "worked out for 19 of 19",
+      "digest": "5d5b2bb6667d623a"
+     },
+     "cn": {
+      "says": "worked out for 0 of 19",
+      "digest": "68e0fdbaf457ddf3"
+     },
+     "ct": {
+      "says": "worked out for 0 of 19",
+      "digest": "ee8c7b36060ce986"
+     },
+     "pn": {
+      "says": "worked out for 18 of 19",
+      "digest": "f97711d9339da547"
+     },
+     "pt": {
+      "says": "worked out for 18 of 19",
+      "digest": "2e2045145a72b70f"
+     },
+     "gn": {
+      "says": "worked out for 0 of 19",
+      "digest": "bb84068eaac439d0"
+     },
+     "gt": {
+      "says": "worked out for 0 of 19",
+      "digest": "eb22843953aec33a"
+     },
+     "gc": {
+      "says": "worked out for 0 of 19",
+      "digest": "3dafd03c36ab8183"
+     },
+     "rows": {
+      "says": "0 rows",
+      "digest": "c6009df8d014af4f"
+     },
+     "one": {
+      "says": "details",
+      "digest": "d92e592157d82155"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "7e2a9ce1dcce5d72"
+     }
+    }
+   },
+   "slow_payers": {
+    "blocks": {
+     "figs": {
+      "says": "Open with them 7987.6",
+      "digest": "ad3d433d8abf7799"
+     },
+     "rows": {
+      "says": "1 rows, first clear lake medical supply",
+      "digest": "82a5f44e603132df"
+     },
+     "one": {
+      "says": "details",
+      "digest": "54e17b2a5a490c01"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "c624fc5585ded17a"
+     }
+    }
+   },
+   "ordering_less": {
+    "blocks": {
+     "n": {
+      "says": "worked out for 39 of 40",
+      "digest": "d2d4390bfb347c81"
+     },
+     "u": {
+      "says": "worked out for 38 of 40",
+      "digest": "f92f610aeb4361fb"
+     },
+     "r": {
+      "says": "worked out for 38 of 40",
+      "digest": "cd14334772d45eca"
+     },
+     "c": {
+      "says": "worked out for 38 of 40",
+      "digest": "4e5d6e9f16d580c5"
+     },
+     "rows": {
+      "says": "0 rows",
+      "digest": "dd409e5b6bb67f95"
+     },
+     "one": {
+      "says": "details",
+      "digest": "49a4a56d3aa022ab"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "72a074463af6d7f9"
+     }
+    }
+   },
+   "opened": {
+    "blocks": {
+     "figs": {
+      "says": "Opened 19, Ordered once only 0",
+      "digest": "f693fbfd16e0f3a3"
+     },
+     "rows": {
+      "says": "19 rows, first westchase warehousing",
+      "digest": "cd30f897ce0435e1"
+     },
+     "one": {
+      "says": "details",
+      "digest": "14e568a2e3350134"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "ac7e78ed28a47d41"
+     }
+    }
+   }
+  },
+  "fabrication": {
+   "gone_quiet": {
+    "blocks": {
+     "figs": {
+      "says": "Past their usual 2, Their usual month 6046.08",
+      "digest": "cdfe3787235bc204"
+     },
+     "rows": {
+      "says": "2 rows, first willis trailer works",
+      "digest": "82cde95871dd7b59"
+     },
+     "one": {
+      "says": "details",
+      "digest": "42e5a280b1127548"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "3e15f8dd25cc119f"
+     }
+    }
+   },
+   "item_lapsed@BSH10": {
+    "blocks": {
+     "times": {
+      "says": "worked out for 40 of 40",
+      "digest": "459b43b6f040ded8"
+     },
+     "last": {
+      "says": "worked out for 21 of 40",
+      "digest": "777b40b9b1a2d6b2"
+     },
+     "rows": {
+      "says": "1 rows, first willis trailer works",
+      "digest": "aa195196b0875506"
+     },
+     "one": {
+      "says": "details",
+      "digest": "42e5a280b1127548"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "3815cb7d24839bf4"
+     }
+    }
+   },
+   "late_invoices": {
+    "blocks": {
+     "figs": {
+      "says": "Owed and late 4100.3, Invoices 4",
+      "digest": "93d140419ce1090d"
+     },
+     "rows": {
+      "says": "4 rows, first 51478",
+      "digest": "c7db2c71588a2780"
+     },
+     "one": {
+      "says": "details",
+      "digest": "b0d2a45bd23764d3"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "bd6c34ef677e5a36"
+     }
+    }
+   },
+   "prices_behind": {
+    "blocks": {
+     "list": {
+      "says": "worked out for 292 of 292",
+      "digest": "dcede42506da5062"
+     },
+     "behind": {
+      "says": "worked out for 292 of 292",
+      "digest": "6524cf83b1342a74"
+     },
+     "agreed": {
+      "says": "worked out for 292 of 292",
+      "digest": "2c12f95e3409f363"
+     },
+     "rows": {
+      "says": "15 rows, first spring creek compression|rol04|2025-06-02",
+      "digest": "cca1d64a384d4cda"
+     },
+     "one": {
+      "says": "details",
+      "digest": "80d50cefeb9ef0d3"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "8d3598df1646d27e"
+     }
+    }
+   },
+   "supplier_rises": {
+    "blocks": {
+     "now": {
+      "says": "worked out for 18 of 19",
+      "digest": "07d80bd06e558854"
+     },
+     "then": {
+      "says": "worked out for 19 of 19",
+      "digest": "a9835e9cb2181c1a"
+     },
+     "rise": {
+      "says": "worked out for 18 of 19",
+      "digest": "13ce79b0206d62c6"
+     },
+     "bar": {
+      "says": "1 bars",
+      "digest": "edf2bb167657ec09"
+     },
+     "rows": {
+      "says": "1 rows, first bsh10",
+      "digest": "86500c0e96656d84"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "c34efc7fa371b602"
+     }
+    }
+   },
+   "running_low": {
+    "blocks": {
+     "rows": {
+      "says": "0 rows",
+      "digest": "c3381d9914b8c477"
+     },
+     "one": {
+      "says": "details",
+      "digest": "93ccf5c9ad4d4fe1"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "7e2a9ce1dcce5d72"
+     }
+    }
+   },
+   "never_bought@BSH10": {
+    "blocks": {
+     "times": {
+      "says": "worked out for 40 of 40",
+      "digest": "459b43b6f040ded8"
+     },
+     "rows": {
+      "says": "19 rows, first woodlands energy partners",
+      "digest": "00fd634aabf10dd0"
+     },
+     "one": {
+      "says": "details",
+      "digest": "98839613cb11441f"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "948d0c80ae331968"
+     }
+    }
+   },
+   "biggest": {
+    "blocks": {
+     "p": {
+      "says": "worked out for 39 of 40",
+      "digest": "425623573cd7945f"
+     },
+     "pb": {
+      "says": "worked out for 38 of 40",
+      "digest": "7160bbaf4ed8918f"
+     },
+     "ch": {
+      "says": "worked out for 40 of 40",
+      "digest": "31dffd76c6e5478a"
+     },
+     "rows": {
+      "says": "39 rows, first bryan ag equipment",
+      "digest": "fb85ae2a070a432c"
+     },
+     "one": {
+      "says": "details",
+      "digest": "84c469eb7d44c701"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "001ac1b867251f8c"
+     }
+    }
+   },
+   "quotes": {
+    "blocks": {
+     "figs": {
+      "says": "Open 0, Won none",
+      "digest": "39f5b11ddd9a546f"
+     },
+     "split": {
+      "says": "0 slices of 0",
+      "digest": "e0f09c90843687cd"
+     },
+     "rows": {
+      "says": "0 rows",
+      "digest": "3c66bcc7a7f1bf96"
+     },
+     "one": {
+      "says": "details",
+      "digest": "beccebd16b328d3f"
+     },
+     "add": {
+      "says": "form",
+      "digest": "5a1454f936c03dc6"
+     }
+    }
+   },
+   "margin_fell": {
+    "blocks": {
+     "mn": {
+      "says": "worked out for 0 of 0",
+      "digest": "a6021bf8badbab47"
+     },
+     "mt": {
+      "says": "worked out for 0 of 0",
+      "digest": "9bf0161b0b4a4225"
+     },
+     "ln": {
+      "says": "worked out for 0 of 0",
+      "digest": "c3bf9a99cedde60f"
+     },
+     "lt": {
+      "says": "worked out for 0 of 0",
+      "digest": "6a3a9c5e30cbad4b"
+     },
+     "n": {
+      "says": "worked out for 19 of 19",
+      "digest": "5d5b2bb6667d623a"
+     },
+     "cn": {
+      "says": "worked out for 0 of 19",
+      "digest": "68e0fdbaf457ddf3"
+     },
+     "ct": {
+      "says": "worked out for 0 of 19",
+      "digest": "ee8c7b36060ce986"
+     },
+     "pn": {
+      "says": "worked out for 18 of 19",
+      "digest": "f97711d9339da547"
+     },
+     "pt": {
+      "says": "worked out for 18 of 19",
+      "digest": "2e2045145a72b70f"
+     },
+     "gn": {
+      "says": "worked out for 0 of 19",
+      "digest": "bb84068eaac439d0"
+     },
+     "gt": {
+      "says": "worked out for 0 of 19",
+      "digest": "eb22843953aec33a"
+     },
+     "gc": {
+      "says": "worked out for 0 of 19",
+      "digest": "3dafd03c36ab8183"
+     },
+     "rows": {
+      "says": "0 rows",
+      "digest": "c6009df8d014af4f"
+     },
+     "one": {
+      "says": "details",
+      "digest": "d92e592157d82155"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "7e2a9ce1dcce5d72"
+     }
+    }
+   },
+   "slow_payers": {
+    "blocks": {
+     "figs": {
+      "says": "Open with them 8156.5",
+      "digest": "215dcdbcfbbc7617"
+     },
+     "rows": {
+      "says": "1 rows, first woodlands energy partners",
+      "digest": "e4613694651d373e"
+     },
+     "one": {
+      "says": "details",
+      "digest": "17c1639d94e91a6e"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "f3dde33dbe587796"
+     }
+    }
+   },
+   "ordering_less": {
+    "blocks": {
+     "n": {
+      "says": "worked out for 39 of 40",
+      "digest": "d2d4390bfb347c81"
+     },
+     "u": {
+      "says": "worked out for 38 of 40",
+      "digest": "f92f610aeb4361fb"
+     },
+     "r": {
+      "says": "worked out for 38 of 40",
+      "digest": "cd14334772d45eca"
+     },
+     "c": {
+      "says": "worked out for 38 of 40",
+      "digest": "4e5d6e9f16d580c5"
+     },
+     "rows": {
+      "says": "0 rows",
+      "digest": "dd409e5b6bb67f95"
+     },
+     "one": {
+      "says": "details",
+      "digest": "49a4a56d3aa022ab"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "72a074463af6d7f9"
+     }
+    }
+   },
+   "opened": {
+    "blocks": {
+     "figs": {
+      "says": "Opened 19, Ordered once only 0",
+      "digest": "f693fbfd16e0f3a3"
+     },
+     "rows": {
+      "says": "19 rows, first todd mission trailers",
+      "digest": "42bf40080c9ad71e"
+     },
+     "one": {
+      "says": "details",
+      "digest": "ed15e3a10f567529"
+     },
+     "watch": {
+      "says": "check",
+      "digest": "36daa80012f69c31"
+     }
+    }
+   }
+  }
+ }
+}
