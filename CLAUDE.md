@@ -17,7 +17,8 @@ Read before changing anything, in this order (about 25 KB):
 3. `docs/foundation/PROBLEMS.md` and `CUSTOMER.md`: how we speak, and to whom. `SALES.md`: who sells.
 4. `docs/foundation/OFFER.md`: the terms. Figures live in `data/offer.json`.
 5. `BRAND.md` before touching a page, email or asset. `OPERATIONS.md` before touching a job, the database or billing.
-   `engine/MATH_SCORECARD.md` before any model change. `docs/build/FDE.md` before touching the FDE or the owner app.
+   `engine/MATH_SCORECARD.md` before any model change. `docs/build/FDE.md` before touching the FDE or the owner app,
+   `docs/build/ONTOLOGY.md` before touching what Hubris builds on.
 
 Earlier offers (the Amazon and Shopify era, the A/C shop, the ordering page, invoice analysis as the pitch, win-back
 notes, price alerts, rebates and fixed "what it fixes" apps, the sample produce company, taking over office tasks) were
@@ -64,8 +65,12 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
   truly brought (about 12 minutes): run it after a change to what the agent finds, sends or grades.
   `node scripts/trial/worth.mjs` has the invented owner act on every built list for six months and sets what that
   truly made beside what their files read and what the product's own agent counted (about 12 minutes): run it after a
-  change to what a list shows or to how a built thing is counted. `node scripts/trial/serve.mjs` runs the signed-in
-  product live on a test company.
+  change to what a list shows or to how a built thing is counted. `node scripts/trial/ontology_bench.mjs` builds the
+  same gaps from the ontology's recipe book and judges each against the world (about 45 seconds): run it after a change
+  to `lib/ontology.js`, `lib/tool.js` or `lib/tool_recipes.js`. `node scripts/trial/pipeline_bench.mjs` writes the
+  world's sales and bills the way real exports and people write them and sets what the importers and the ontology read
+  beside the truth (about 4 minutes): run it after a change to an importer, `lib/resolve.js` or how the ontology reads
+  its inputs. `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
 - A test that reads the clock or a rate card pins the day it means. A test that passes today and fails next month is
   a bug in the test.
 
