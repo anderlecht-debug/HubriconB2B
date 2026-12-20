@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { verifyBundle, GENESIS } from "./verify-record.mjs";
 import * as page from "../assets/verify.js";
-import { exampleSealAnswer, sampleRecord } from "../lib/mcp/record.js";
+import { exampleSealAnswer, sampleRecord } from "../lib/mcp/proof.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const html = read("verify.html");
@@ -122,7 +122,7 @@ test("the example is of the offer as it is, and the owner's connector still read
   }
   assert.deepEqual(sample.entries.map((e) => e.entry), ["called", "called", "called", "measured", "measured", "measured"]);
   assert.equal(sample.entries[2].document.expected_usd, null, "a reminder to a late account carries no dollar range");
-  // lib/mcp/record.js reads this same example for my_record's example, so the two never differ
+  // lib/mcp/proof.js reads this same example for my_proof's example, so the two never differ
   assert.deepEqual(sampleRecord(), sample);
   assert.equal(exampleSealAnswer().data.status, "holds");
   assert.equal(exampleSealAnswer({ changeAFigure: true }).data.status, "broken");

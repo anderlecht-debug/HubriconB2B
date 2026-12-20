@@ -106,7 +106,7 @@ rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
 | `describe` | Reads | The owner's tables in a line each (rows, days covered, fields by type), which files are missing, the lists kept; with `table`, one table's fields in full, each with its unit and meaning |
 | `query` | Reads | A JSON query (never SQL) on one table: where, group_by (a date by week or month too), count, sum, avg, median, min, max, sort, fields; 10 rows unless `limit` asks for up to 200; each row cites its file lines; checked by `lib/mcp/schema.js` and `lib/model.js` checkQuery |
 | `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; each worth labelled Estimate; `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
-| `my_record` | Reads | Calls and grades, Hubris's calls on the accounts, and the seal check folded in |
+| `my_proof` | Reads | Calls and grades, Hubris's calls on the accounts, and the seal check folded in |
 | `try_list` | Reads | A list (a measure, a query or a reading, with a line and a day) worked out once, kept nowhere |
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Takes a list off Today |
@@ -116,7 +116,7 @@ rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
 What was removed from the connector, with its code and tests (git keeps them): the statement and trades tools
 (`money_moves`, `every_check`, `check_a_deal`, `can_i_afford_this`, `money_on_the_table`, `what_my_changes_did`,
 `this_week`, `my_reading`, `my_files`, `check_my_files`, `read_bank_statement`, `read_invoices`, `compare_months`,
-`get_lines`, `size_a_raise`), `get_call` and `check_seal` (folded into `my_record`), `slipping_accounts`,
+`get_lines`, `size_a_raise`), `get_call` and `check_seal` (folded into `my_proof`), `slipping_accounts`,
 `account_rhythm`, `stale_prices` and `stock` (folded into `readings`), `todays_orders` and every read of the ordering
 page's orders, `make_my_own`, `my_own` and `drop_my_own` (now `try_list`, `keep_list` and `drop_list`), `propose_move`
 (`scripts/mcp-proposals.mjs` still reads the proposals stored before), the seven prompts, the `hubricon://rules`
@@ -138,7 +138,7 @@ lines for an owner.
 
 Not built yet: the draft and ask stores need `supabase/migrations/20261212000002_connector_parts.sql` applied (written,
 not applied; HAGEN.md), and the owner app's screen where the owner sees a draft and taps to send it. The distributor's
-own sealed record (`hubris_records`) is not handed to the connector, so `my_record` lists Hubris's calls with their
+own sealed record (`hubris_records`) is not handed to the connector, so `my_proof` lists Hubris's calls with their
 states and checks the seals of the Record `mcp_record` returns.
 
 ## Ready on day one, with or without the owner's AI (2026-12-13)
