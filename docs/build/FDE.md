@@ -342,8 +342,7 @@ of the software. Off until `HUBRIS_BUILDER=on` and `ANTHROPIC_API_KEY` are both 
 | The cost | Model `claude-opus-5-5` at low effort, 4,000 tokens out at most, two tries at most. One build at its worst is about $0.25; a usual one, with the fixed part cached, a few cents [inference: from the prompt's size and the list prices in `data/ai.json`; no build has run on a real key]. A business can hold 24 gaps, so the builder alone cannot near $50 | `data/ai.json` |
 
 Two builds started in the same instant for one business could each see room the other then uses: the overrun is at
-most one build's worst case. The engine's own Anthropic calls (narrate, triage) count toward the month but are not
-stopped by it.
+most one build's worst case. The engine makes no Anthropic call of its own.
 
 ## For Hagen to decide
 

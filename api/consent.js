@@ -1,20 +1,17 @@
-import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { KINDS, form, saved } from "../lib/consent_page.js";
 import { resolveTokenFor } from "../lib/token.js";
 
 /**
- * The page where a client answers the price of the free month.
+ * The private page where a client gives or withdraws the separate yeses the
+ * terms ask for (terms.html, "Confidentiality, and the one consent").
  *
- *   GET  /say/<token>   -> the form: three consents, two lines, their referral link
- *   POST /say/<token>   -> records the answers, shows the link again
+ *   GET  /say/<token>   -> the form: each permission as it stands
+ *   POST /say/<token>   -> records the answers
  *
- * terms.html §9 prices the free month in a testimonial and anonymised results.
- * The engine asks for them once, in the Profit Brief email that follows the first
- * measured or recovered dollars (engine/src/hubricon_engine/referral.py), and
- * this is the only place the answer is written. The token is minted by the
- * same private-link machinery as the upload page and validated the same way
- * (so, until tokens carry a purpose, an upload link also opens this page).
+ * This is the only place the answer is written. The token is a consent link
+ * (lib/token.js), made by the same private-link machinery as the upload page
+ * and validated the same way.
  *
  * No consent is inferred. An unticked box is "no", written as false, and a
  * client can come back and change any answer while the link lives, or at any
@@ -22,11 +19,9 @@ import { resolveTokenFor } from "../lib/token.js";
  * says both, because the link expires and the right to change one's mind does
  * not. The page's words and look live in lib/consent_page.js.
  *
- * `network` (terms.html §10, the third exception) lets aggregates from the
- * client's account warn other clients of a fee change on the platform's side
- * and count toward the book of what each kind of move delivers. The engine's
- * network pass (engine/src/hubricon_engine/fleet.py) reads nobody without it,
- * and an unticked box withdraws it on the next weekly pass.
+ * `network` is the terms' one exception: outcomes from the client's account,
+ * as a share or a rate, may help measure what each kind of list brings.
+ * Nothing reads an account without it, and an unticked box withdraws it.
  */
 
 const SITE = process.env.INTAKE_BASE_URL || "https://www.hubricon.com";
@@ -49,18 +44,6 @@ async function resolveToken(db, token) {
   return resolveTokenFor(db, token, "consent");
 }
 
-function newCode() {
-  return randomBytes(6).toString("base64url").replace(/-/g, "x").replace(/_/g, "y").slice(0, 8);
-}
-
-async function referralCode(db, clientId) {
-  const { data: c } = await db.from("clients").select("referral_code").eq("id", clientId).single();
-  if (c?.referral_code) return c.referral_code;
-  const code = newCode();
-  await db.from("clients").update({ referral_code: code }).eq("id", clientId);
-  return code;
-}
-
 export async function GET(request) {
   const notConfigured = missingEnv();
   if (notConfigured) return notConfigured;
@@ -69,8 +52,7 @@ export async function GET(request) {
   const identity = await resolveToken(db, token);
   if (!identity) return new Response("Not found", { status: 404 });
   const { data: existing } = await db.from("consents").select("*").eq("client_id", identity.client_id);
-  const code = await referralCode(db, identity.client_id);
-  return form({ identity, existing: existing ?? [], code, token, site: SITE });
+  return form({ identity, existing: existing ?? [], token });
 }
 
 export async function POST(request) {
@@ -115,9 +97,9 @@ export async function POST(request) {
   const networkNote = !networkError
     ? ""
     : yes("network")
-      ? `<p class="sub"><b>One answer is not saved yet:</b> your yes to warning other
-brands. Nothing of yours is used for it until it is. Everything else is saved.</p>`
-      : `<p class="sub"><b>One answer could not be saved:</b> warning other brands.
+      ? `<p class="sub"><b>One answer is not saved yet:</b> your yes to measuring what each kind
+of list brings. Nothing of yours is used for it until it is. Everything else is saved.</p>`
+      : `<p class="sub"><b>One answer could not be saved:</b> measuring what each kind of list brings.
 Everything else is saved. Please save again, or reply to any Hubricon email and it will be recorded by hand.</p>`;
 
   const events = [{ kind: "consent_answered", client_id: identity.client_id, payload: { granted: written.filter((r) => r.granted).map((r) => r.kind) } }];
@@ -125,11 +107,9 @@ Everything else is saved. Please save again, or reply to any Hubricon email and 
   if (yes("testimonial") && text) events.push({ kind: "testimonial_given", client_id: identity.client_id, payload: { chars: text.length } });
   await db.from("funnel_events").insert(events);
 
-  const code = await referralCode(db, identity.client_id);
-  await db.from("funnel_events").insert({ kind: "referral_link_issued", client_id: identity.client_id, payload: { code } });
   const { data: existing } = await db.from("consents").select("*").eq("client_id", identity.client_id);
   return saved({
-    identity, code, token: url.searchParams.get("t"), site: SITE, networkNote,
+    identity, token: url.searchParams.get("t"), site: SITE, networkNote,
     granted: (existing ?? []).filter((r) => r.granted).length,
   });
 }

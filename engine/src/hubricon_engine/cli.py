@@ -3,13 +3,12 @@
     hubricon clients
     hubricon golive       [<client>] [--dry]           charge each month whose results cleared the bar
     hubricon call         <client> <move.json> [--dry] seal one move the engineer made
-    hubricon dispute      <client> --month YYYY-MM ... take a dollar the proof cannot defend off a month
     hubricon stripe-smoke                              every Stripe call billing makes, in TEST mode
     hubricon promises                                  which promises the machine can keep right now
     hubricon export       <client>                     everything we hold on a client, as one zip
     hubricon seal         [status|verify|sync]         the seal over every sealed move
     hubricon request      ...                          a deletion, access or correction request and its clock
-    hubricon operator     [--send] [--dry-run]            the hourly pass: months, billing, proof, clocks, promises
+    hubricon operator     [--send] [--dry-run]            the hourly pass: months, billing, clocks, promises
     hubricon leads        [refill|status]              the reps' call list
 
 <client> is a client uuid, uuid prefix, or contact email.
@@ -25,32 +24,11 @@ from datetime import date, datetime, timedelta, timezone
 
 from . import db as dbmod
 from . import storage
-from . import measurement
 from . import meter
-from . import value as valuemod
 from .notify import email_configured, send_email
 
 # One definition of where the client's desk lives, shared with the operator.
 PORTAL_URL = os.environ.get("INTAKE_BASE_URL", "https://www.hubricon.com") + "/portal"
-
-# The six canonical tables that carry a `channel`: a run reads only its own
-# platform's rows out of them, so a brand selling on both never has its
-# Amazon units added to its Shopify ones.
-CHANNEL_TABLES = (
-    "asin_traffic",
-    "sku_economics",
-    "ppc_search_terms",
-    "ppc_spend",
-    "inventory_levels",
-    "settlement_transactions",
-    "customer_orders",
-)
-# Amazon's bleed exports. They describe a warehouse holding a seller's units;
-# a Shopify store has none, so a Shopify run loads nothing from them rather
-# than reading Amazon rows into a Shopify picture.
-AMAZON_ONLY_TABLES = ("fba_reimbursements", "fba_returns", "inventory_ledger", "inventory_health")
-# The cost sheet is the client's own and belongs to the SKU, not a channel.
-SHARED_TABLES = ("cogs_inputs",)
 
 
 def _now() -> str:
@@ -71,156 +49,13 @@ def cmd_clients(_args):
         print(f"{r['id'][:8]}  {r['status']:<9} {r['company_name'] or '—':<28} {r['contact_email'] or ''}{waiting}")
 
 
-def _load_data(db, client_id: str, channel: str = "amazon") -> dict:
-    """The canonical tables as one channel sees them. Every model reads this
-    dict, so filtering here is what keeps a two-platform client's Amazon and
-    Shopify numbers from being added together."""
-    data = {t: dbmod.fetch_all(db, t, client_id, filters={"channel": channel}) for t in CHANNEL_TABLES}
-    data.update({t: dbmod.fetch_all(db, t, client_id) for t in SHARED_TABLES})
-    data.update({t: (dbmod.fetch_all(db, t, client_id) if channel == "amazon" else [])
-                 for t in AMAZON_ONLY_TABLES})
-    return data
-
-
-def _load_experiments(db, run_id: str | None) -> list[dict]:
-    return ((_load_outputs(db, run_id).get("price_experiments") or {}).get("rows") or []) if run_id else []
-
-
-def _load_switchbacks(db, client_id: str) -> list[dict]:
-    """Every ON/OFF ad test the client has planned, with its analysis when one
-    has run. They live in model_outputs under `ad_switchback:<campaign>` on the
-    run current when they were planned, so they outlive any single run."""
-    rows = (db.table("model_outputs").select("model, payload").eq("client_id", client_id)
-            .like("model", "ad_switchback:%").execute().data)
-    return [r["payload"] for r in rows if r.get("payload")]
-
-
-def _load_outputs(db, run_id: str | None) -> dict:
-    if not run_id:
-        return {}
-    rows = db.table("model_outputs").select("model, payload").eq("run_id", run_id).execute().data
-    return {r["model"]: r["payload"] for r in rows}
-
-
-def _fetch_claims(db, client_id: str) -> list[dict]:
-    return (db.table("recovery_claims").select("*").eq("client_id", client_id)
-            .order("deadline").execute().data)
-
-
-def _fetch_invoices(db, client_id: str) -> list[dict]:
-    """What Stripe says we billed. Degrades to an empty list rather than
-    failing a whole run when the invoices migration has not been applied yet —
-    the ledger then reports its fee basis as 'assumed' and says so."""
-    try:
-        return (db.table("invoices").select("*").eq("client_id", client_id)
-                .order("period_start").execute().data)
-    except Exception as err:
-        print(f"  invoices unavailable ({err}); fees fall back to the assumed basis")
-        return []
-
-
-def _measure_for_run(db, client: dict, run_id: str, channel: str, apply: bool = True) -> list[dict]:
-    """Measure every approved directive against the client's own later exports.
-
-    Runs on the same data the models just read, so a sweep's measurements land
-    on the same run's value ledger. Returns the verdicts for the digest."""
-    directives = (db.table("directives").select("*").eq("client_id", client["id"])
-                  .eq("channel", channel).in_("status", list(measurement.MEASURABLE_STATUSES))
-                  .is_("measured_at", "null").execute().data)
-    if not directives:
-        return []
-    data = _load_data(db, client["id"], channel)
-    margins = db.table("margin_results").select("*").eq("run_id", run_id).execute().data
-    ads_rows = db.table("ad_efficiency_results").select("*").eq("run_id", run_id).execute().data
-    claims = _fetch_claims(db, client["id"])
-
-    verdicts = measurement.measure(directives, data, margins, ads_rows, claims,
-                                   inv_econ=_load_outputs(db, run_id).get("invecon"),
-                                   switchbacks=_load_switchbacks(db, client["id"]),
-                                   experiments=_load_experiments(db, run_id))
-    if not apply:
-        return verdicts
-    by_id = {d["id"]: d for d in directives}
-    settled = []
-    for v in verdicts:
-        patch = measurement.to_patch(v, run_id)
-        if patch is None:
-            continue
-        evidence = {**(by_id[v["directive_id"]].get("evidence") or {})}
-        if v.get("evidence_after"):
-            evidence["after"] = v["evidence_after"]
-        patch["evidence"] = evidence
-        db.table("directives").update(patch).eq("id", v["directive_id"]).execute()
-        settled.append({**by_id[v["directive_id"]], **patch})
-    if settled:
-        # The Seal's second entry (seal.py): what was measured, chained after
-        # what was called. Named status in the log; never fails the sweep.
-        from . import seal
-        res = seal.seal_measured(db, client["id"], settled)
-        print(f"  seal: {res['status']}"
-              + (f", {res['sealed']} measured entr{'y' if res['sealed'] == 1 else 'ies'}" if res["sealed"] else "")
-              + (f" — {res['reason']}" if res.get("reason") else ""))
-    return verdicts
-
-
-def cmd_dispute(args):
-    """docs/history/HUBRICON_SPEC.md, disputes: a dollar the client questions is settled by opening
-    its record together; if the record does not settle it, it comes off the month,
-    removed, not split. This takes it off: record_months.disputed_usd rises (the
-    trigger allows nothing else, and never downward), the note is kept, and the
-    operator's next pass judges the month again: a billed month the dispute takes
-    under the fee is voided if unpaid and refunded if paid."""
-    db = dbmod.connect()
-    client = dbmod.resolve_client(db, args.client)
-    name = client["company_name"] or client["contact_email"]
-    rows = (db.table("record_months").select("*").eq("client_id", client["id"])
-            .eq("month_index", args.month).eq("channel", args.channel).execute().data)
-    if not rows:
-        sys.exit(f"{name}: month {args.month} on {args.channel} has not been measured; nothing to dispute yet.")
-    row = rows[0]
-    room = float(row["attributed_usd"]) - float(row.get("disputed_usd") or 0)
-    take = round(min(float(args.usd), max(0.0, room)), 2)
-    if take <= 0:
-        sys.exit(f"{name}: month {args.month} has nothing left on it to take off.")
-    note = f"{date.today().isoformat()}: ${take:,.2f} removed — {args.note}"
-    db.table("record_months").update({
-        "disputed_usd": round(float(row.get("disputed_usd") or 0) + take, 2),
-        "dispute_notes": ((row.get("dispute_notes") or "") + ("\n" if row.get("dispute_notes") else "") + note),
-    }).eq("id", row["id"]).execute()
-    after = round(room - take, 2)
-    print(f"{name}: month {args.month} ({row['month_start']} → {row['month_end']}, {args.channel}) now stands at "
-          f"${after:,.2f}; ${take:,.2f} came off. The operator's next pass judges it again.")
-
-
 # Every table a client's export contains, each read by its client_id and
-# nothing else. Ordered so the zip reads like the service does: what you sent
-# us, what we computed, what we decided, what it earned, what we billed and
-# wrote to you, and the Seal over all of it. record_months is what every invoice
-# was judged against; results, the verified dollars; record_seals, the chain's
-# rows (proof-seal.json beside them is the same chain in the verifier's form).
+# nothing else: what you sent us, what was called and sealed, what we billed and
+# wrote to you, and the Seal over all of it (proof-seal.json beside the rows is
+# the same chain in the verifier's form).
 EXPORT_TABLES = (
-    "uploads", "sku_economics", "asin_traffic", "ppc_search_terms", "ppc_spend",
-    "inventory_levels", "settlement_transactions", "cogs_inputs",
-    "fba_reimbursements", "fba_returns", "inventory_ledger", "inventory_health", "customer_orders",
-    "margin_results", "elasticity_results", "inventory_sim_results", "ad_efficiency_results",
-    "cash_horizon_results", "recovery_claims", "model_runs", "model_outputs", "chart_packs",
-    "directives", "price_tests", "alerts", "briefings", "plans", "initiatives",
-    "record_months", "results",
-    "invoices", "recovery_invoices", "mandates", "consents", "client_emails",
-    "record_seals", "weekly_notes",
+    "uploads", "directives", "invoices", "consents", "client_emails", "record_seals",
 )
-
-# What a client's export may hold of a table that also keeps the founder's
-# drafts: a Profit Brief only once published (a row with no status predates the
-# approval gate and was published), a weekly note only once sent. Drafts and
-# discarded notes are the founder's working papers, not something we told them.
-EXPORT_ROW_FILTERS = {
-    "briefings": lambda r: (r.get("status") or "published") == "published",
-    "weekly_notes": lambda r: r.get("status") == "sent",
-}
-# Tables a migration may not have created yet (20261001000004): absent, the
-# export leaves them out without a line, rather than print a database error.
-EXPORT_OPTIONAL_TABLES = ("weekly_notes",)
 
 # Beside proof-seal.json and verify-proof.mjs in every export: how to run the
 # check, in words a client's accountant can follow, and what it does not prove.
@@ -303,7 +138,7 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
     import zipfile
     from pathlib import Path
 
-    from . import monthly, seal
+    from . import seal
 
     client = (db.table("clients").select("*").eq("id", client_id).execute().data or [None])[0]
     if client is None:
@@ -316,33 +151,13 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
             try:
                 rows = dbmod.fetch_all(db, table, client_id)
             except Exception as err:
-                if table not in EXPORT_OPTIONAL_TABLES:
-                    manifest.append(f"  {table}: unavailable ({str(err)[:80]})")
+                manifest.append(f"  {table}: unavailable ({str(err)[:80]})")
                 continue
-            keep = EXPORT_ROW_FILTERS.get(table)
-            if keep:
-                rows = [r for r in rows if keep(r)]
             if not rows:
                 manifest.append(f"  {table}: empty")
                 continue
             z.writestr(f"tables/{table}.csv", _rows_to_csv(rows))
             manifest.append(f"  tables/{table}.csv — {len(rows)} row(s)")
-
-        # The proof, as its own file, because it is the thing most often asked for.
-        directives = db.table("directives").select("*").eq("client_id", client_id).execute().data
-        record = valuemod.compute(client, directives, _fetch_claims(db, client_id), _fetch_invoices(db, client_id))
-        z.writestr("profit-record.json", json.dumps(record, indent=2, default=str))
-        try:
-            months = db.table("record_months").select("*").eq("client_id", client_id).execute().data or []
-        except Exception:
-            months = []
-        if months:
-            figure = (f"${sum(monthly.standing(r) for r in months):,.0f} proven on your proof since "
-                      f"day one")
-        else:
-            figure = f"${float(record['value_total']):,.0f} measured so far"
-        manifest.append(f"  profit-record.json — {figure}, against ${float(record['fees_paid']):,.0f} in fees "
-                        f"[{record['fees_basis']}]")
 
         # The Seal: every entry's canonical document, leaf and heads, the
         # verifier beside them, and how to run it, so anyone can check the
@@ -366,18 +181,6 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
                 z.writestr(f"raw/{u['id'][:8]}-{u.get('original_filename') or 'upload.csv'}", blob)
                 written += 1
             manifest.append(f"  raw/ — {written} uploaded file(s) exactly as you sent them")
-
-        briefings = [b for b in db.table("briefings").select("*").eq("client_id", client_id).execute().data
-                     if EXPORT_ROW_FILTERS["briefings"](b)]
-        for path_field, label in (("report_path", "reports"), ("video_path", "videos")):
-            for b in briefings:
-                target = b.get(path_field)
-                if not target:
-                    continue
-                try:
-                    z.writestr(f"{label}/{target.rsplit('/', 1)[-1]}", storage.download(db, target))
-                except Exception as err:
-                    manifest.append(f"  {label}/{target.rsplit('/', 1)[-1]}: unavailable ({str(err)[:60]})")
 
         z.writestr("MANIFEST.txt", "\n".join(manifest) + "\n")
     return buf.getvalue()
@@ -477,32 +280,18 @@ DATA_REQUEST_DAYS = {
 # month and every dispute, so it can differ from the figure the letter is
 # about, and the reader is left to reconcile them. No footer cannot disagree.
 # Any new billing kind is caught by its name as well as by this list.
-BILLING_LETTERS = frozenset({"billing_started", "month_cleared", "month_unbilled", "exit_true_up",
-                             "recovery_invoice", "referral_credit"})
-RECORD_FOOTER_EXEMPT = BILLING_LETTERS
-
-
-def _carries_record_footer(kind: str) -> bool:
-    return (kind not in RECORD_FOOTER_EXEMPT
-            and not kind.startswith(("month_", "billing_", "exit_", "guarantee_", "recovery_"))
-            and "invoice" not in kind and "refund" not in kind)
-
-
 @meter.metered("email", timed=False)
 def _send_client_email(db, client: dict, kind: str, ref_id: str, subject: str,
-                       blocks: list[dict], send: bool, proven: dict | None = None,
-                       footer: str | None = None, rendered: tuple | None = None) -> bool:
+                       blocks: list[dict], send: bool, footer: str | None = None,
+                       rendered: tuple | None = None) -> bool:
     """Send a recurring client email exactly once.
 
     client_touches keys on (client_id, kind) and so can only fire a kind once
     per client for all time; recurring mail is logged in client_emails against
     the thing it is about.
 
-    Every non-billing letter closes on the proof footer, made from the
-    one figure (value.proven_since_day_one): pass `proven` when the letter
-    states it too, or `footer` when the line was drafted with the letter and
-    approved with it. `rendered` is a letter already set, text and html, sent
-    exactly as it is (the approved Monday note carries its own footer)."""
+    `footer` is a closing line drafted and approved with the letter.
+    `rendered` is a letter already set, text and html, sent exactly as it is."""
     if not send or not email_configured() or not client.get("contact_email"):
         return False
     try:
@@ -513,18 +302,8 @@ def _send_client_email(db, client: dict, kind: str, ref_id: str, subject: str,
     except Exception:
         pass    # log table missing (migration not applied): better to send than to go silent
     from .notify import letter
-    if rendered is None and _carries_record_footer(kind):
-        # The footer never blocks a send.
-        try:
-            if footer is None:
-                directives = db.table("directives").select("*").eq("client_id", client["id"]).execute().data
-                ledger = valuemod.compute(client, directives, _fetch_claims(db, client["id"]),
-                                          _fetch_invoices(db, client["id"]))
-                footer = valuemod.record_footer(db, client, proven, ledger)
-            if footer:
-                blocks = list(blocks) + [{"p": footer}]
-        except Exception as err:
-            print(f"  proof footer skipped ({err})")
+    if rendered is None and footer:
+        blocks = list(blocks) + [{"p": footer}]
     if rendered is not None:
         text, html = rendered
     else:
@@ -795,14 +574,6 @@ def main():
     p.add_argument("--dry", action="store_true", help="check the file and print the email; write nothing")
     p.set_defaults(fn=cmd_call)
 
-    p = sub.add_parser("dispute", help="take a disputed dollar the proof cannot defend off a measured month; "
-                                       "the next operator pass judges the month again")
-    p.add_argument("client")
-    p.add_argument("--month", type=int, required=True, help="the retainer month's index (0 is the Proving Month)")
-    p.add_argument("--usd", type=float, required=True, help="dollars to take off; never more than the month has")
-    p.add_argument("--note", required=True, help="what was disputed and why the record did not settle it")
-    p.add_argument("--channel", default="amazon", choices=["amazon", "shopify"])
-    p.set_defaults(fn=cmd_dispute)
 
     p = sub.add_parser("stripe-smoke", help="run every Stripe call the billing path makes against a TEST-mode "
                                             "key (STRIPE_SECRET_KEY=sk_test_…), then clean up")
@@ -840,7 +611,7 @@ def main():
     p.set_defaults(fn=cmd_request)
 
 
-    p = sub.add_parser("operator", help="the hourly pass: months, billing, proof, clocks, promises, digest")
+    p = sub.add_parser("operator", help="the hourly pass: months, billing, clocks, promises, digest")
     p.add_argument("--send", action="store_true", help="actually send emails")
     p.add_argument("--dry-run", action="store_true", help="read everything, change nothing")
     p.add_argument("--digest", action="store_true", help="email the founder the digest (with --send)")

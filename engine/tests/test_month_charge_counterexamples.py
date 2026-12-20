@@ -56,7 +56,7 @@ def day(n, paid=PAID):
 
 def _client(paid=PAID, **kw):
     base = {"id": "c1", "company_name": "Henderson Supply", "status": "pending", "plan": "self_serve",
-            "platform": "shopify", "monthly_fee_usd": 1000, "retainer_started_at": _iso(paid),
+            "platform": "any", "monthly_fee_usd": 1000, "retainer_started_at": _iso(paid),
             "stripe_customer_id": "cus_1", "stripe_subscription_id": None}
     base.update(kw)
     return base

@@ -5,13 +5,7 @@ description = "Hubricon engine: month charging, billing, the seal, exports and t
 requires-python = ">=3.12"
 dependencies = [
     "supabase>=2.6",
-    "pandas>=2.2",
-    "numpy>=2.0",
-    "scipy>=1.13",
-    "matplotlib>=3.9",
-    "jinja2>=3.1",
     "python-dotenv>=1.0",
-    "anthropic>=1.3.0",
 ]
 
 [project.scripts]
@@ -21,7 +15,6 @@ hubricon = "hubricon_engine.cli:main"
 dev = [
     "pytest>=8.0",
     "pytest-xdist>=3.9.0",
-    "sympy>=1.14.0",
 ]
 
 [build-system]

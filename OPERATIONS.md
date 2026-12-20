@@ -4,14 +4,16 @@ What runs today, where, and what to set by hand. Some of what runs was built for
 win-back and price moves, the Forest); it is described here because it runs, not because it is the offer
 (`docs/foundation/COMPANY.md`, "Not the offer"). The full history of the machine (the Amazon and Shopify lead
 harvest, the cold email engine, the courses, the call page, the September billing design, the store models and the
-weekly sweep, which left on 2026-12-19) is in `docs/history/OPERATIONS.md`. That file explains why older code works
+weekly sweep, which left on 2026-12-19, and the QuickBooks connection, the engine's Amazon and Shopify models,
+the retainer's billing and the consent page's free month, which left on 2026-12-20) is in `docs/history/OPERATIONS.md`
+and `docs/history/README.md`. That file explains why older code works
 as it does; it is not the current direction.
 
 ## What runs, and where
 
 | Job | Where | Does |
 |---|---|---|
-| `operator` | GitHub Actions, hourly (`.github/workflows/operator.yml`) | The engine's hourly pass: each month charged once its results show, payments that came back, every verified result written down, exports and data requests on their clocks, the founder's daily digest |
+| `operator` | GitHub Actions, hourly (`.github/workflows/operator.yml`) | The engine's hourly pass: each month charged once its results show, a card whose charge failed named for a call, the closing letter and export for a client who left, data requests on their clocks, the founder's daily digest |
 | `hubris` | the same workflow, hourly, only while the repository variable `HUBRIS_AGENT` is `on` | Hubris's catch-up for every client, one at a time |
 | `booking` | the same workflow, hourly | Reminders and follow-ups for booked demos (`scripts/book-reminders.mjs`) |
 | `leads` | GitHub Actions, nightly (`.github/workflows/leads.yml`) | The reps' call list: qualified wholesalers and makers from public listings, written to `public.call_leads`. It contacts no one |
@@ -89,6 +91,8 @@ Hubricon's own clock: no outside timestamp anchors it yet.
 `engine/src/hubricon_engine/golive.py` charges the first $1,000 at signing and each proven month as its own payment
 on the saved card; no subscription is made. Stripe's keys live in Vercel and in GitHub's Production environment.
 `npm run stripe:setup` subscribes the webhook (`api/stripe-webhook.js`). `TEST_MODE` refuses a live key while it is on.
+When a client leaves, the hourly pass sends one closing letter with their export (`selfserve.exit_letter`) and
+stamps the client so it goes once (`operator.py`, billing). Nothing is refunded: a month was charged only once proven.
 
 ## Running it by hand
 

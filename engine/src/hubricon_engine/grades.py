@@ -30,8 +30,8 @@ by hand names its kind (`hubricon measure --kind`, required).
 
 The first three are the referee's (REFEREE.md: what he charges is graded
 "price realised", what he pays "direct", any other move says what kind it is),
-and a card-fee rate is his too, graded "isolated" (red team R10). A store's
-model writes the last three and isolated (measurement.py). HAND says what the
+and a card-fee rate is his too, graded "isolated" (red team R10). The last
+three are recorded by hand or by the owner app's reading of a list. HAND says what the
 number typed by hand is for each kind; the note on the proof repeats it. directives.attribution
 admits price_realised and forecast_check from migration MIGRATION; until it is
 applied the database refuses a grade of either kind and nothing is recorded.

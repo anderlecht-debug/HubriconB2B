@@ -1,68 +1,35 @@
-"""The card plan: $1,000 a month, the card saved on the page, set up with no call.
+"""The card plan, which is the offer: $1,000 at signing, then $1,000 only for a month proven.
 
 A client on this plan (clients.plan = 'self_serve', written by lib/provision.js
-when a Stripe Checkout Session completes) differs from a Managed Profit client
-in four ways, and every one of them is a sentence the old letters would get wrong:
+when a Stripe Checkout Session completes):
 
-  1. Checkout charges the first $1,000 when the client signs (since 6 Dec
-     2026) and makes no subscription; the row stays 'pending' (on the card
-     plan, no subscription). That first $1,000 pays for the first month and is
-     kept. After it, each month is charged $1,000 only once the calls made in
-     it, each graded on the client's own files over the 30 days after it, have
+  1. Checkout charges the first $1,000 when the client signs and makes no
+     subscription; the row stays 'pending'. That first $1,000 starts the work and
+     is kept. After it, each month is charged $1,000 only once the moves made in
+     it, each graded on the client's own numbers over the 30 days after it, have
      proven $1,000; a month not proven by day 75 after it began is free
      (golive.settle_month, the founder's terms of 12 Dec 2026). There is no
-     refund, no Proving Month and no invoice held at draft.
-  2. There was no call. The yes is the card saved at checkout
-     (retainer_started_at), so nothing here waits on a booking.
-  3. Hubricon holds no seat in their store. It reads the exports they upload
-     and changes nothing: every move is the owner's to make, so no move ever
-     "goes live unless you say no", and silence is never a yes.
-  4. They leave by cancelling online. Nothing more is charged and the exit owes no true-up.
+     refund and no invoice.
+  2. The yes is the card saved at checkout (the row's retainer_started_at
+     column, named before this plan), so nothing here waits on a call.
+  3. Hubricon changes nothing in the software the owner runs: every move is the
+     owner's to make, so silence is never a yes.
+  4. They leave by cancelling online. Nothing more is charged, and they get one
+     letter that says so, with their export (exit_letter).
 
 This module holds the plan's name, its guards and its words, so the modules
-that branch on it stay a line or two each. It imports nothing of the engine's.
-No model, forecast or pricing maths lives here or changes because of it.
+that branch on it stay a line or two each. It imports nothing of the engine's
+but the date format.
 """
+
+from .dates import nopad
 
 PLAN = "self_serve"
 MONTHLY_FEE_USD = 1000.0
-FREE_MONTHS = 0
 
 
 def is_self_serve(client: dict | None) -> bool:
     return ((client or {}).get("plan") or "") == PLAN
-
-
-# -- the owner-operator (the referee offer, 29 Nov 2026) ---------------------------
-# A card client who paid on /start with a bank statement or typed prices, and no
-# store: lib/checkout.js files the route "bank", "prices" or "tree" as platform 'any'
-# (migration 20261129000001). channels.py knows two stores and treats any other
-# platform as Amazon, so every place that would run a model for a client asks
-# `by_hand` first and stops: the run (cli._run_models raises ByHand), the
-# sweep, the issue job and the operator's first read, each saying so in its log
-# rather than failing. Their files are read by the intake when they land
-# (lib/intake.js settleByHand); their moves are prepared by hand through the
-# inner loop (docs/agents/INNER_LOOP.md), then written on the proof, sealed,
-# emailed and marked delivered by `hubricon call` (referee.py). Go-live and
-# the 14-day backstop (golive.py) read the plan and the proof, never the
-# platform, so they work for them unchanged.
-BY_HAND = "any"
-BY_HAND_NOTE = ("a bank statement or typed prices and no store, so no Amazon or Shopify model runs; "
-                "its moves are prepared by hand through the inner loop (docs/agents/INNER_LOOP.md) "
-                "and delivered with `hubricon call`")
-
-
-def by_hand(platform_or_client) -> bool:
-    """True for an owner-operator: platform 'any', given as the platform or the client row."""
-    p = platform_or_client.get("platform") if isinstance(platform_or_client, dict) else platform_or_client
-    return str(p or "").strip().lower() == BY_HAND
-
-
-def free_months(client: dict | None, default: int = 1) -> int:
-    """The free months on the client's row. A stored 0 is 0: `or 1` read it as
-    one free month, which is the Proving Month this plan does not have."""
-    v = (client or {}).get("free_months")
-    return default if v is None else int(v)
 
 
 # -- the exit ---------------------------------------------------------------------
@@ -86,9 +53,8 @@ def exit_opening(charged: bool | None = True) -> list[dict]:
     line = _CARD_LINE[charged]
     return [
         {"p": f"Your Hubricon plan has ended. {line}"},
-        {"p": "Nothing new is written for you from here: no Profit Brief, no weekly note and no move notice. "
-              "Hubricon worked from the exports you uploaded and changed nothing in your account, so there is "
-              "nothing to undo."},
+        {"p": "Nothing new is built or sent for you from here. Hubricon worked from what you shared and changed "
+              "nothing in the software you run, so there is nothing to undo."},
     ]
 
 
@@ -174,66 +140,33 @@ def first_call_line(fee: float = MONTHLY_FEE_USD) -> str:
 EXIT_CLOSE = {"p": "If anything here looks wrong, reply and it reaches me."}
 
 
-# -- the first read ---------------------------------------------------------------
-
-FIRST_READ_NEXT = ("Hubricon changes nothing in your account: every move is yours to make. Any moves this read "
-                   "found are listed in their own notice, each with its expected dollars, written down before you "
-                   "make it. Say yes to a move in Hubricon when you make it, and it is graded on your own later "
-                   "reports.")
-
-READ_READY_CLOSE = ("Read it, then tell me where you disagree; a reply reaches me. Any moves it found come in their "
-                    "own notice, each with its expected dollars, written down before you make it. Hubricon changes "
-                    "nothing in your account.")
-
-
-# -- the move notice --------------------------------------------------------------
-
-def moves_subject(chosen: list[dict], store: str | None = None) -> str:
-    """How many moves, whose they are to make, and what they are expected to
-    earn. Never "go live": nothing does unless the owner does it."""
-    n = len(chosen)
-    total = sum(float(d.get("expected_impact_usd") or 0) for d in chosen)
-    money = f" — ${total:,.0f} expected" if total > 0 else ""
-    return f"{n} {store + ' ' if store else ''}move{'s' if n != 1 else ''} for you to make{money}"
+def _export_blocks(export: dict | None) -> list[dict]:
+    """The export paragraph of the exit letter, by what could be made: a stored
+    file with its seven-day link, a request opened instead, or the standing offer."""
+    if export and export.get("url"):
+        return [
+            {"p": "Everything we hold on you is in one file: what you shared, everything built from it, your whole "
+                  "proof, and the seal file with the verifier that lets anyone check it."},
+            {"button": "Download your full proof", "url": export["url"]},
+            {"p": f"The link works for seven days, until {nopad(export['expires_at']):%B %-d}, and anyone holding it "
+                  f"can download the file, so forward it with care. After that, reply any day and a fresh one is "
+                  f"made, free."},
+        ]
+    if export and export.get("pending"):
+        return [{"p": "Your full proof export, with everything we hold on you, is on its way: it reaches this inbox "
+                      "within one working day."}]
+    return [{"p": "Your full proof export stays free, any day: reply to this email and it reaches you within one "
+                  "working day."}]
 
 
-def moves_intro(place: str | None = None) -> str:
-    where = f" in your {place}" if place else ""
-    return (f"Here are the moves this read found{where}, each with the dollars expected, written down before you "
-            f"make it. Hubricon changes nothing in your account: you make each move yourself, or leave it.")
-
-
-def moves_how(lapse_days: int) -> str:
-    return ("When you make one, say yes to it in Hubricon. That marks the day, and it is graded from then on your "
-            "own later reports. Decline one and it is recorded the moment you click. One you leave unanswered "
-            f"lapses after {lapse_days} days: silence is never a yes. A reply to this email reaches Hagen.")
-
-
-MOVES_AFTER = ("Each move you make lands on your proof afterwards with what it actually earned, including "
-               "the ones that come in under.")
-
-# The Profit Brief's line about the moves it lists (briefing.MANDATE_SENTENCE's
-# place): no standing mandate, no window, nothing that goes live on silence.
-MOVES_SENTENCE = ("Each move is written down with its expected dollars before you make it. Hubricon changes "
-                  "nothing in your account: a move happens only if you make it.")
-
-
-def no_standing(mandate: dict) -> dict:
-    """The mandate a card client has: none. Every module waits for the owner,
-    because Hubricon holds no seat in their store and cannot make a move for
-    them, so a move can never be 'inside a standing yes' (issue.issue_drafts)."""
-    return {module: {**terms, "standing": False} for module, terms in (mandate or {}).items()}
-
-
-def on_card_plan(db, client: dict | None) -> bool:
-    """Is this client on the card plan? Read from the row a caller holds, or,
-    when that row was selected without `plan`, from the database. A failed read
-    is not the card plan: the managed path is the one the code had before."""
-    client = client or {}
-    if "plan" in client:
-        return is_self_serve(client)
-    try:
-        rows = db.table("clients").select("plan").eq("id", client.get("id")).execute().data
-    except Exception:
-        return False
-    return bool(rows) and is_self_serve(rows[0])
+def exit_letter(export: dict | None, charged: bool | None = True,
+                declined_days: int | None = None) -> tuple[str, list[dict]]:
+    """The one letter when the plan ends: (subject, blocks). A month was charged
+    only once proven (golive.settle_month), so there is nothing to judge, void
+    or refund. `charged` is whether the card was ever charged (None when that
+    could not be read). `declined_days` is set when the bank declined a month's
+    charge every day for that many days (golive.py): then the letter is the short
+    one that says so, with the standing export offer."""
+    if declined_days:
+        return DECLINED_OUT_SUBJECT, declined_out_opening(declined_days) + _export_blocks(None) + [EXIT_CLOSE]
+    return EXIT_SUBJECT, exit_opening(charged) + _export_blocks(export) + [EXIT_CLOSE]

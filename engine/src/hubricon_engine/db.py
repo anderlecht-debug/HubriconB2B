@@ -19,10 +19,8 @@ def connect() -> Client:
 
 def resolve_client(db: Client, ident: str) -> dict:
     """Accepts a client uuid, uuid prefix, or contact email."""
-    # The whole row. A fixed column list left out stripe_*, retainer_started_at,
-    # plan and exit_*, so `hubricon cancel` never ended a Stripe subscription and
-    # printed "never billed", and `retainer --show`, `ledger` and `value` ran as if
-    # the client had never said yes (found 2026-10-01).
+    # The whole row: a fixed column list once left out stripe_*, plan and exit_*,
+    # and every command that read it ran as if the client had never said yes.
     q = db.table("clients").select("*")
     if "@" in ident:
         rows = q.eq("contact_email", ident.lower()).execute().data
@@ -68,8 +66,7 @@ def fetch_all(db: Client, table: str, client_id: str, page: int = 1000,
               filters: dict | None = None) -> list[dict]:
     """PostgREST caps responses, so page through the client's rows.
 
-    filters are extra equality clauses — `{"channel": "shopify"}` keeps a
-    two-platform client's Amazon rows out of a Shopify run."""
+    filters are extra equality clauses on the same table."""
     out: list[dict] = []
     start = 0
     while True:

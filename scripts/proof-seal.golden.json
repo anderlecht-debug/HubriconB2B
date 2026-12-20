@@ -107,14 +107,12 @@
     "entry": "called",
     "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
     "directive_id": "d0000001-0000-4000-8000-000000000001",
-    "channel": "amazon",
+    "channel": "any",
     "module": "pricing",
     "kind": "price_step",
-    "target": {
-     "sku": "SKU-1"
-    },
+    "target": {},
     "dedupe_key": "key0001",
-    "action_text": "Raise SKU-1 from $24.99 to $25.99 — a 4% step.",
+    "action_text": "Raise the tune-up from $89 to $95 — a 7% step.",
     "expected_usd": "412.37",
     "band_usd": {
      "p5": "120.00",
@@ -122,7 +120,7 @@
     },
     "mandate": "standing",
     "issued_at": "2026-09-28T11:01:00.250000Z",
-    "evidence_sha256": "cb7a9735e82bfb22f51304fe59afc2989b7e0c1eb1f1da48fe9433e7566ddf3c",
+    "evidence_sha256": "6b66d8fe06dd6ecfc55eb9b23ce491bd470121054648be422f0385448054c791",
     "sealed": "at_issue",
     "sealed_at": "2026-09-28T11:01:00.250000Z"
    },
@@ -131,23 +129,12 @@
     "entry": "called",
     "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
     "directive_id": "d0000002-0000-4000-8000-000000000002",
-    "channel": "amazon",
-    "module": "advertising",
-    "kind": "ad_bleed_terms",
-    "target": {
-     "terms": [
-      [
-       "SP — Kitchen",
-       "cheap tongs"
-      ],
-      [
-       "SP — Kitchen",
-       "tongs ünd grill"
-      ]
-     ]
-    },
+    "channel": "any",
+    "module": "costs",
+    "kind": "supplier_switch",
+    "target": {},
     "dedupe_key": "key0002",
-    "action_text": "Negative-match 2 search terms that spent with zero attributed sales — $1,204 of pure bleed.",
+    "action_text": "Buy the 2 parts the other supplier sells for less — $1,204 a month less spent.",
     "expected_usd": "1290.00",
     "band_usd": {
      "p5": "1100.00",
@@ -155,7 +142,7 @@
     },
     "mandate": "standing",
     "issued_at": "2026-09-28T11:02:00.250000Z",
-    "evidence_sha256": "558666d2175e43db4573bbde279ecbaa0df0edc42559ad582caca3c3c0870ec4",
+    "evidence_sha256": "c6100975f591a94d66fe8880bc2c515fbc641ec8fc299a590da24acee8830dab",
     "sealed": "at_issue",
     "sealed_at": "2026-09-28T11:03:00.250000Z"
    },
@@ -164,36 +151,30 @@
     "entry": "called",
     "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
     "directive_id": "d0000003-0000-4000-8000-000000000003",
-    "channel": "amazon",
-    "module": "recovery",
-    "kind": "recovery_filing",
-    "target": {
-     "claim_keys": [
-      "lost:FBA1",
-      "lost:FBA2",
-      "damaged:FBA9"
-     ]
-    },
+    "channel": "any",
+    "module": "invoices",
+    "kind": "unbilled_work",
+    "target": {},
     "dedupe_key": "key0003",
-    "action_text": "Authorize us to file 3 reimbursement claims with Amazon — $310 at face value.",
+    "action_text": "Bill 3 finished jobs that were never invoiced — $310 at face value.",
     "expected_usd": null,
     "band_usd": null,
     "mandate": "explicit",
     "issued_at": "2026-09-28T11:03:00.250000Z",
-    "evidence_sha256": "cdea650b93abad9aae5b641e8e30bcdd870ec4978d7d458ca7f117cc9254749d",
+    "evidence_sha256": "229671ac5269598fac015a25893d5f841118f69df5c9b86730436319d3942df7",
     "sealed": "at_issue",
     "sealed_at": "2026-09-28T11:04:00.250000Z"
    }
   ],
   "leaves": [
-   "127be677504074c34ff71cb14c4c1c29dd4d52f406d1541eb2d8e8413e67a295",
-   "0afcf6afc52d7d19b7c560e0d79d77f9d098b01f2909892c07a18a0fff8e92df",
-   "89007b1a8ad5ad5db317fee5e178569ff46fb62052ab07adf535ce533bbb5cf2"
+   "b8853a2d57654550f2f97d0d29992ecb0fba65f8e2ecb068752e36ddd1a61c9b",
+   "021043def3985b0842e6d09f8264fc43e2e8334cebcbb4669a9dbdffb56be79b",
+   "a4909f93dc98cffcb513e57c72536b05a0c84c80ccd14197b1146711cd99a5a3"
   ],
   "heads": [
-   "9e7fd7e4797f1ca1064b7013ffc584e7ff694edc014b6460962fd60b0591ad87",
-   "d7bde38b47b838f185907c18c01da4d8fc533c2183bf46f72cbaa7fa02a3ec11",
-   "c6a0fc94e14653afb054a71bffbdd6d14fabf40a18f8b9b5694cb2adadf51e75"
+   "4f543249e047ec6136c3d60628855c48eb9278a38e14ffc0873c7da74fc6115c",
+   "15108004bd800cb8674abd7f23a7988ebe7d42f634d45a9041a5833cc7d40949",
+   "0758cd054ef2753465d2b50907b1636e5765bfd4bcd221cc4ad92e6be0614fa3"
   ]
  },
  "export": {
@@ -218,14 +199,12 @@
      "entry": "called",
      "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
      "directive_id": "d0000001-0000-4000-8000-000000000001",
-     "channel": "amazon",
+     "channel": "any",
      "module": "pricing",
      "kind": "price_step",
-     "target": {
-      "sku": "SKU-1"
-     },
+     "target": {},
      "dedupe_key": "key0001",
-     "action_text": "Raise SKU-1 from $24.99 to $25.99 — a 4% step.",
+     "action_text": "Raise the tune-up from $89 to $95 — a 7% step.",
      "expected_usd": "412.37",
      "band_usd": {
       "p5": "120.00",
@@ -233,15 +212,15 @@
      },
      "mandate": "standing",
      "issued_at": "2026-09-28T11:01:00.250000Z",
-     "evidence_sha256": "cb7a9735e82bfb22f51304fe59afc2989b7e0c1eb1f1da48fe9433e7566ddf3c",
+     "evidence_sha256": "6b66d8fe06dd6ecfc55eb9b23ce491bd470121054648be422f0385448054c791",
      "sealed": "at_issue",
      "sealed_at": "2026-09-28T11:01:00.250000Z"
     },
-    "leaf": "127be677504074c34ff71cb14c4c1c29dd4d52f406d1541eb2d8e8413e67a295",
+    "leaf": "b8853a2d57654550f2f97d0d29992ecb0fba65f8e2ecb068752e36ddd1a61c9b",
     "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
-    "head": "9e7fd7e4797f1ca1064b7013ffc584e7ff694edc014b6460962fd60b0591ad87",
+    "head": "4f543249e047ec6136c3d60628855c48eb9278a38e14ffc0873c7da74fc6115c",
     "global_prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
-    "global_head": "9e7fd7e4797f1ca1064b7013ffc584e7ff694edc014b6460962fd60b0591ad87"
+    "global_head": "4f543249e047ec6136c3d60628855c48eb9278a38e14ffc0873c7da74fc6115c"
    },
    {
     "seq": 2,
@@ -253,23 +232,12 @@
      "entry": "called",
      "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
      "directive_id": "d0000002-0000-4000-8000-000000000002",
-     "channel": "amazon",
-     "module": "advertising",
-     "kind": "ad_bleed_terms",
-     "target": {
-      "terms": [
-       [
-        "SP — Kitchen",
-        "cheap tongs"
-       ],
-       [
-        "SP — Kitchen",
-        "tongs ünd grill"
-       ]
-      ]
-     },
+     "channel": "any",
+     "module": "costs",
+     "kind": "supplier_switch",
+     "target": {},
      "dedupe_key": "key0002",
-     "action_text": "Negative-match 2 search terms that spent with zero attributed sales — $1,204 of pure bleed.",
+     "action_text": "Buy the 2 parts the other supplier sells for less — $1,204 a month less spent.",
      "expected_usd": "1290.00",
      "band_usd": {
       "p5": "1100.00",
@@ -277,15 +245,15 @@
      },
      "mandate": "standing",
      "issued_at": "2026-09-28T11:02:00.250000Z",
-     "evidence_sha256": "558666d2175e43db4573bbde279ecbaa0df0edc42559ad582caca3c3c0870ec4",
+     "evidence_sha256": "c6100975f591a94d66fe8880bc2c515fbc641ec8fc299a590da24acee8830dab",
      "sealed": "at_issue",
      "sealed_at": "2026-09-28T11:03:00.250000Z"
     },
-    "leaf": "0afcf6afc52d7d19b7c560e0d79d77f9d098b01f2909892c07a18a0fff8e92df",
-    "prev_head": "9e7fd7e4797f1ca1064b7013ffc584e7ff694edc014b6460962fd60b0591ad87",
-    "head": "d7bde38b47b838f185907c18c01da4d8fc533c2183bf46f72cbaa7fa02a3ec11",
-    "global_prev_head": "3df833da512bafc896ef6c217d3951999afa2be4603030af046ed56c6425b5c0",
-    "global_head": "df8a161556179a88f1bb76cffcba57d645f15a17a651f4d089e0d073926d9850"
+    "leaf": "021043def3985b0842e6d09f8264fc43e2e8334cebcbb4669a9dbdffb56be79b",
+    "prev_head": "4f543249e047ec6136c3d60628855c48eb9278a38e14ffc0873c7da74fc6115c",
+    "head": "15108004bd800cb8674abd7f23a7988ebe7d42f634d45a9041a5833cc7d40949",
+    "global_prev_head": "2eded323735d504a13ee145e0bb8d75c1e84db57e699cd230e060cd00912578a",
+    "global_head": "5e1070112ddb407e9f219efc600eb1011ee9878198044d7ac6fac6e6c9f02e40"
    },
    {
     "seq": 3,
@@ -297,31 +265,25 @@
      "entry": "called",
      "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
      "directive_id": "d0000003-0000-4000-8000-000000000003",
-     "channel": "amazon",
-     "module": "recovery",
-     "kind": "recovery_filing",
-     "target": {
-      "claim_keys": [
-       "lost:FBA1",
-       "lost:FBA2",
-       "damaged:FBA9"
-      ]
-     },
+     "channel": "any",
+     "module": "invoices",
+     "kind": "unbilled_work",
+     "target": {},
      "dedupe_key": "key0003",
-     "action_text": "Authorize us to file 3 reimbursement claims with Amazon — $310 at face value.",
+     "action_text": "Bill 3 finished jobs that were never invoiced — $310 at face value.",
      "expected_usd": null,
      "band_usd": null,
      "mandate": "explicit",
      "issued_at": "2026-09-28T11:03:00.250000Z",
-     "evidence_sha256": "cdea650b93abad9aae5b641e8e30bcdd870ec4978d7d458ca7f117cc9254749d",
+     "evidence_sha256": "229671ac5269598fac015a25893d5f841118f69df5c9b86730436319d3942df7",
      "sealed": "at_issue",
      "sealed_at": "2026-09-28T11:04:00.250000Z"
     },
-    "leaf": "89007b1a8ad5ad5db317fee5e178569ff46fb62052ab07adf535ce533bbb5cf2",
-    "prev_head": "d7bde38b47b838f185907c18c01da4d8fc533c2183bf46f72cbaa7fa02a3ec11",
-    "head": "c6a0fc94e14653afb054a71bffbdd6d14fabf40a18f8b9b5694cb2adadf51e75",
-    "global_prev_head": "df8a161556179a88f1bb76cffcba57d645f15a17a651f4d089e0d073926d9850",
-    "global_head": "4321d69d5e2fe34dc6a3dc2b0b8feffb20d51298b614c6f02cdc65a41daf596f"
+    "leaf": "a4909f93dc98cffcb513e57c72536b05a0c84c80ccd14197b1146711cd99a5a3",
+    "prev_head": "15108004bd800cb8674abd7f23a7988ebe7d42f634d45a9041a5833cc7d40949",
+    "head": "0758cd054ef2753465d2b50907b1636e5765bfd4bcd221cc4ad92e6be0614fa3",
+    "global_prev_head": "5e1070112ddb407e9f219efc600eb1011ee9878198044d7ac6fac6e6c9f02e40",
+    "global_head": "8d2b27f0a306a20db553e11fa7cfc45236fdfbea04a9d171f75808b506eb346c"
    },
    {
     "seq": 4,
@@ -333,7 +295,7 @@
      "entry": "measured",
      "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
      "directive_id": "d0000001-0000-4000-8000-000000000001",
-     "called_leaf": "127be677504074c34ff71cb14c4c1c29dd4d52f406d1541eb2d8e8413e67a295",
+     "called_leaf": "b8853a2d57654550f2f97d0d29992ecb0fba65f8e2ecb068752e36ddd1a61c9b",
      "supersedes": null,
      "measured_usd": "380.25",
      "grade": "attributable",
@@ -343,11 +305,11 @@
      "sealed": "at_measurement",
      "sealed_at": "2026-10-26T11:00:00.250000Z"
     },
-    "leaf": "c27f41e776201dc6075c73b7bacdf1d2fbc591dfd3006ee0d28479def341a2d5",
-    "prev_head": "c6a0fc94e14653afb054a71bffbdd6d14fabf40a18f8b9b5694cb2adadf51e75",
-    "head": "0813b9544ee02f451d4b0165c2663b6c1c8230165b54a49d0cafaa32ccb241b2",
-    "global_prev_head": "b216d985f16f934e79980288b50020061071eb866f981fbd0d45315ef524b6a9",
-    "global_head": "d9d282e553d9380f1e238ec152aec7aa0c25d339a1dceb5bf1f53f5d2698e722"
+    "leaf": "b4ef41862f3167788660301a525f14e0d83fe989d505560b73002f88249a27df",
+    "prev_head": "0758cd054ef2753465d2b50907b1636e5765bfd4bcd221cc4ad92e6be0614fa3",
+    "head": "668854e2d956f18363af72920cb87881735fad346cdb30f43e92f8c73f4f7722",
+    "global_prev_head": "4d8ccf0f11669cba6689f00377ae0b39542cbc4495991d8f28a1a10c31c2a26c",
+    "global_head": "032fdb9ca776be9c4aa1c1f5af92f066aa4ee978fa5fd5ae478fa9cdf6e78a81"
    },
    {
     "seq": 5,
@@ -359,8 +321,8 @@
      "entry": "measured",
      "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
      "directive_id": "d0000001-0000-4000-8000-000000000001",
-     "called_leaf": "127be677504074c34ff71cb14c4c1c29dd4d52f406d1541eb2d8e8413e67a295",
-     "supersedes": "c27f41e776201dc6075c73b7bacdf1d2fbc591dfd3006ee0d28479def341a2d5",
+     "called_leaf": "b8853a2d57654550f2f97d0d29992ecb0fba65f8e2ecb068752e36ddd1a61c9b",
+     "supersedes": "b4ef41862f3167788660301a525f14e0d83fe989d505560b73002f88249a27df",
      "measured_usd": "350.00",
      "grade": "direct",
      "status": "done",
@@ -369,11 +331,11 @@
      "sealed": "by_hand",
      "sealed_at": "2026-10-27T11:00:00.250000Z"
     },
-    "leaf": "c16d4f72a2cb6ea4c88309084127382eb6f2c982bebc2cc5047ff3013ef12c00",
-    "prev_head": "0813b9544ee02f451d4b0165c2663b6c1c8230165b54a49d0cafaa32ccb241b2",
-    "head": "eb87e03ec17d188b20671bd330d5a354de4fcc4055226757cfe27836b20524ea",
-    "global_prev_head": "d9d282e553d9380f1e238ec152aec7aa0c25d339a1dceb5bf1f53f5d2698e722",
-    "global_head": "31faef7dff06ea46ccb07a8bc4feb46e4ad21476ad30d1224ca0ffa52bf9be28"
+    "leaf": "2fc2ebedac081f2b5212a31df9b0bf3fb665024434c7b8ea87827388b44a0823",
+    "prev_head": "668854e2d956f18363af72920cb87881735fad346cdb30f43e92f8c73f4f7722",
+    "head": "e8c7ec39a5604578785cc6b888018d3f7716ece6de496855bfce5aee169454da",
+    "global_prev_head": "032fdb9ca776be9c4aa1c1f5af92f066aa4ee978fa5fd5ae478fa9cdf6e78a81",
+    "global_head": "6a4d9e3251af80ea6f7e1c5b27b11689d51fcbaa3a0b26283df48303fe86a715"
    },
    {
     "seq": 6,
@@ -385,7 +347,7 @@
      "entry": "measured",
      "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
      "directive_id": "d0000002-0000-4000-8000-000000000002",
-     "called_leaf": "0afcf6afc52d7d19b7c560e0d79d77f9d098b01f2909892c07a18a0fff8e92df",
+     "called_leaf": "021043def3985b0842e6d09f8264fc43e2e8334cebcbb4669a9dbdffb56be79b",
      "supersedes": null,
      "measured_usd": null,
      "grade": "unmeasurable",
@@ -395,20 +357,20 @@
      "sealed": "at_measurement",
      "sealed_at": "2026-10-26T11:01:00.250000Z"
     },
-    "leaf": "d73a56cf36fb463931ae8b077735f451220faaff0526223c1db33f51a58e300f",
-    "prev_head": "eb87e03ec17d188b20671bd330d5a354de4fcc4055226757cfe27836b20524ea",
-    "head": "80cf8a841c2460d7cfc26dfd6fd7ee64b93eda63d85d3ec4048dc49637bf91c6",
-    "global_prev_head": "31faef7dff06ea46ccb07a8bc4feb46e4ad21476ad30d1224ca0ffa52bf9be28",
-    "global_head": "df8b4f87b304496b68aad9d48b5d9fff1378b734b328351da753ebd65f4d1594"
+    "leaf": "eabd1bd7b57e32f7a8f39b14d67e3fe10346b161ff00d8336ea0f8730ab3b760",
+    "prev_head": "e8c7ec39a5604578785cc6b888018d3f7716ece6de496855bfce5aee169454da",
+    "head": "94cbdb5c7d69cdcd5791442524780be4f9b00e2904c18e905749c36b156fcc1b",
+    "global_prev_head": "6a4d9e3251af80ea6f7e1c5b27b11689d51fcbaa3a0b26283df48303fe86a715",
+    "global_head": "1dac5c0733f77e15a0e6e8ea600c5cb5ef6ffd5d15ecc1cafa577525f0dd7b17"
    }
   ],
-  "head": "80cf8a841c2460d7cfc26dfd6fd7ee64b93eda63d85d3ec4048dc49637bf91c6",
+  "head": "94cbdb5c7d69cdcd5791442524780be4f9b00e2904c18e905749c36b156fcc1b",
   "evidence": {
    "d0000001-0000-4000-8000-000000000001": {
     "before": {
-     "sku": "SKU-1",
-     "p0": 24.99,
-     "p_new": 25.99,
+     "item": "Tune-up",
+     "p0": 89.0,
+     "p_new": 95.0,
      "elasticity": -1.73,
      "ci95": [
       -2.2,
@@ -438,18 +400,18 @@
    },
    "d0000002-0000-4000-8000-000000000002": {
     "before": {
-     "terms": [
+     "parts": [
       {
-       "campaign_name": "SP — Kitchen",
-       "search_term": "cheap tongs",
+       "supplier": "Acme — Steel",
+       "part": "bracket 4in",
        "spend": 704.2,
-       "clicks": 311
+       "orders": 311
       },
       {
-       "campaign_name": "SP — Kitchen",
-       "search_term": "tongs ünd grill",
+       "supplier": "Acme — Steel",
+       "part": "flansch ünd bolt",
        "spend": 500.0,
-       "clicks": null
+       "orders": null
       }
      ],
      "baseline_spend": 1204.2,
@@ -465,33 +427,33 @@
    },
    "d0000003-0000-4000-8000-000000000003": {
     "before": {
-     "claim_keys": [
-      "lost:FBA1",
-      "lost:FBA2",
-      "damaged:FBA9"
+     "job_keys": [
+      "job:1041",
+      "job:1042",
+      "job:1077"
      ],
      "face_value": 310.0,
      "expected_value": 248.0,
-     "n_claims": 3
+     "n_jobs": 3
     },
     "after": null
    }
   },
   "global": {
-   "head": "1af9dbee257cc70f4e2d2cfa36c6409f7271144c993ca2071b6f330b2e693bb7",
+   "head": "aca478277ee04a2257265cc20c5f69e1859821134ab0c7671c2af2cf8bf4413d",
    "entries": 9,
    "last_sealed_at": "2026-10-26T11:02:00.250000Z",
    "from_seq": 1,
    "leaves": [
-    "127be677504074c34ff71cb14c4c1c29dd4d52f406d1541eb2d8e8413e67a295",
-    "4d82b4e79806705b563bd67aad597c8e91699b89a581a2d1ed9102235398aacf",
-    "0afcf6afc52d7d19b7c560e0d79d77f9d098b01f2909892c07a18a0fff8e92df",
-    "89007b1a8ad5ad5db317fee5e178569ff46fb62052ab07adf535ce533bbb5cf2",
-    "3d36334c70d0bd65bdf6f25dfaf49aa6222f1d1d33d753b0ffa24213224560fb",
-    "c27f41e776201dc6075c73b7bacdf1d2fbc591dfd3006ee0d28479def341a2d5",
-    "c16d4f72a2cb6ea4c88309084127382eb6f2c982bebc2cc5047ff3013ef12c00",
-    "d73a56cf36fb463931ae8b077735f451220faaff0526223c1db33f51a58e300f",
-    "255fa1a2b3b81d4866ea6f1aa5544af3b4fbe233bd5d274d4e6049ce5d1abf8a"
+    "b8853a2d57654550f2f97d0d29992ecb0fba65f8e2ecb068752e36ddd1a61c9b",
+    "8200ff9d449d12c0010b61cb8db7dcd92c6b84db397872234a0f5cd4c7775e59",
+    "021043def3985b0842e6d09f8264fc43e2e8334cebcbb4669a9dbdffb56be79b",
+    "a4909f93dc98cffcb513e57c72536b05a0c84c80ccd14197b1146711cd99a5a3",
+    "bf087b560aa67cf251e40b75e7e3f341c117191e62156b6d6acf7a8d557bcd53",
+    "b4ef41862f3167788660301a525f14e0d83fe989d505560b73002f88249a27df",
+    "2fc2ebedac081f2b5212a31df9b0bf3fb665024434c7b8ea87827388b44a0823",
+    "eabd1bd7b57e32f7a8f39b14d67e3fe10346b161ff00d8336ea0f8730ab3b760",
+    "ef9633c0f34b53840fcfe3c079db7474703b96c33ce6cf230d724492520e3f21"
    ]
   }
  },
@@ -555,7 +517,7 @@
       "document",
       "called_leaf"
      ],
-     "0afcf6afc52d7d19b7c560e0d79d77f9d098b01f2909892c07a18a0fff8e92df"
+     "021043def3985b0842e6d09f8264fc43e2e8334cebcbb4669a9dbdffb56be79b"
     ]
    ],
    "first_broken_seq": 4,
@@ -608,14 +570,12 @@
       "entry": "called",
       "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
       "directive_id": "d0000001-0000-4000-8000-000000000001",
-      "channel": "amazon",
+      "channel": "any",
       "module": "pricing",
       "kind": "price_step",
-      "target": {
-       "sku": "SKU-1"
-      },
+      "target": {},
       "dedupe_key": "key0001",
-      "action_text": "Raise SKU-1 from $24.99 to $25.99 — a 4% step.",
+      "action_text": "Raise the tune-up from $89 to $95 — a 7% step.",
       "expected_usd": "412.37",
       "band_usd": {
        "p5": "120.00",
@@ -623,15 +583,15 @@
       },
       "mandate": "standing",
       "issued_at": "2026-09-28T11:01:00.250000Z",
-      "evidence_sha256": "cb7a9735e82bfb22f51304fe59afc2989b7e0c1eb1f1da48fe9433e7566ddf3c",
+      "evidence_sha256": "6b66d8fe06dd6ecfc55eb9b23ce491bd470121054648be422f0385448054c791",
       "sealed": "at_issue",
       "sealed_at": "2026-09-28T11:01:00.250000Z"
      },
-     "leaf": "127be677504074c34ff71cb14c4c1c29dd4d52f406d1541eb2d8e8413e67a295",
+     "leaf": "b8853a2d57654550f2f97d0d29992ecb0fba65f8e2ecb068752e36ddd1a61c9b",
      "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
-     "head": "9e7fd7e4797f1ca1064b7013ffc584e7ff694edc014b6460962fd60b0591ad87",
+     "head": "4f543249e047ec6136c3d60628855c48eb9278a38e14ffc0873c7da74fc6115c",
      "global_prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
-     "global_head": "9e7fd7e4797f1ca1064b7013ffc584e7ff694edc014b6460962fd60b0591ad87"
+     "global_head": "4f543249e047ec6136c3d60628855c48eb9278a38e14ffc0873c7da74fc6115c"
     },
     {
      "seq": 2,
@@ -643,23 +603,12 @@
       "entry": "called",
       "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
       "directive_id": "d0000002-0000-4000-8000-000000000002",
-      "channel": "amazon",
-      "module": "advertising",
-      "kind": "ad_bleed_terms",
-      "target": {
-       "terms": [
-        [
-         "SP — Kitchen",
-         "cheap tongs"
-        ],
-        [
-         "SP — Kitchen",
-         "tongs ünd grill"
-        ]
-       ]
-      },
+      "channel": "any",
+      "module": "costs",
+      "kind": "supplier_switch",
+      "target": {},
       "dedupe_key": "key0002",
-      "action_text": "Negative-match 2 search terms that spent with zero attributed sales — $1,204 of pure bleed.",
+      "action_text": "Buy the 2 parts the other supplier sells for less — $1,204 a month less spent.",
       "expected_usd": "1490.00",
       "band_usd": {
        "p5": "1100.00",
@@ -667,15 +616,15 @@
       },
       "mandate": "standing",
       "issued_at": "2026-09-28T11:02:00.250000Z",
-      "evidence_sha256": "558666d2175e43db4573bbde279ecbaa0df0edc42559ad582caca3c3c0870ec4",
+      "evidence_sha256": "c6100975f591a94d66fe8880bc2c515fbc641ec8fc299a590da24acee8830dab",
       "sealed": "at_issue",
       "sealed_at": "2026-09-28T11:03:00.250000Z"
      },
-     "leaf": "622485c4a6997af37e9acc142ed5b9b187aa2a0d9cc49ca79606129c628b41f5",
-     "prev_head": "9e7fd7e4797f1ca1064b7013ffc584e7ff694edc014b6460962fd60b0591ad87",
-     "head": "dce2633b10a10271c16e4365317d7fb6f5c5359ac3150d65e58de3bee4524e52",
-     "global_prev_head": "3df833da512bafc896ef6c217d3951999afa2be4603030af046ed56c6425b5c0",
-     "global_head": "45affc5a9aff8b2869f0348ddfabce7d808ea09fe638d5259730634105d5a682"
+     "leaf": "0a9b6c1fb7dce89707ce7c8d4d6c5c0887bbd35a6d63ae44e7e9def9cd458e1f",
+     "prev_head": "4f543249e047ec6136c3d60628855c48eb9278a38e14ffc0873c7da74fc6115c",
+     "head": "76001721b48fb2c1adde48bb694bee613b434986ee26bbff0d62c0d32b352768",
+     "global_prev_head": "2eded323735d504a13ee145e0bb8d75c1e84db57e699cd230e060cd00912578a",
+     "global_head": "f01de8427469980cf909ea0d24792739bc2bb2eb96b39a15f436d4b7e6a900bf"
     },
     {
      "seq": 3,
@@ -687,31 +636,25 @@
       "entry": "called",
       "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
       "directive_id": "d0000003-0000-4000-8000-000000000003",
-      "channel": "amazon",
-      "module": "recovery",
-      "kind": "recovery_filing",
-      "target": {
-       "claim_keys": [
-        "lost:FBA1",
-        "lost:FBA2",
-        "damaged:FBA9"
-       ]
-      },
+      "channel": "any",
+      "module": "invoices",
+      "kind": "unbilled_work",
+      "target": {},
       "dedupe_key": "key0003",
-      "action_text": "Authorize us to file 3 reimbursement claims with Amazon — $310 at face value.",
+      "action_text": "Bill 3 finished jobs that were never invoiced — $310 at face value.",
       "expected_usd": null,
       "band_usd": null,
       "mandate": "explicit",
       "issued_at": "2026-09-28T11:03:00.250000Z",
-      "evidence_sha256": "cdea650b93abad9aae5b641e8e30bcdd870ec4978d7d458ca7f117cc9254749d",
+      "evidence_sha256": "229671ac5269598fac015a25893d5f841118f69df5c9b86730436319d3942df7",
       "sealed": "at_issue",
       "sealed_at": "2026-09-28T11:04:00.250000Z"
      },
-     "leaf": "89007b1a8ad5ad5db317fee5e178569ff46fb62052ab07adf535ce533bbb5cf2",
-     "prev_head": "dce2633b10a10271c16e4365317d7fb6f5c5359ac3150d65e58de3bee4524e52",
-     "head": "4c7ea5ad3e47cd3078a3095a3276bd6065897628532a3cda5e7792453bd59eba",
-     "global_prev_head": "45affc5a9aff8b2869f0348ddfabce7d808ea09fe638d5259730634105d5a682",
-     "global_head": "063dfc0ab7cb12668ed7045439fbab92d5e01e1c8a869101b44cd4046de720d8"
+     "leaf": "a4909f93dc98cffcb513e57c72536b05a0c84c80ccd14197b1146711cd99a5a3",
+     "prev_head": "76001721b48fb2c1adde48bb694bee613b434986ee26bbff0d62c0d32b352768",
+     "head": "c52ebb79cfc1d25a8fdd770f5582c6bb0a93486c9d6b802d554345f0f5af3bd0",
+     "global_prev_head": "f01de8427469980cf909ea0d24792739bc2bb2eb96b39a15f436d4b7e6a900bf",
+     "global_head": "9a3aa529a20d273cd4a1660924fbbb95d560e2bc055967490089948a0b8e384a"
     },
     {
      "seq": 4,
@@ -723,7 +666,7 @@
       "entry": "measured",
       "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
       "directive_id": "d0000001-0000-4000-8000-000000000001",
-      "called_leaf": "127be677504074c34ff71cb14c4c1c29dd4d52f406d1541eb2d8e8413e67a295",
+      "called_leaf": "b8853a2d57654550f2f97d0d29992ecb0fba65f8e2ecb068752e36ddd1a61c9b",
       "supersedes": null,
       "measured_usd": "380.25",
       "grade": "attributable",
@@ -733,11 +676,11 @@
       "sealed": "at_measurement",
       "sealed_at": "2026-10-26T11:00:00.250000Z"
      },
-     "leaf": "c27f41e776201dc6075c73b7bacdf1d2fbc591dfd3006ee0d28479def341a2d5",
-     "prev_head": "4c7ea5ad3e47cd3078a3095a3276bd6065897628532a3cda5e7792453bd59eba",
-     "head": "e020da2f0dfcb9dc8884a5445130e4b9cf94e8a5eb519da105a11c596a18d1f7",
-     "global_prev_head": "49b8d782358de383f69c3627b4dc0ca840051b6279839a3319daba2c670e015d",
-     "global_head": "33ab2b9fd72c7ac14f4e02b89e8a64d63a569605815c9bd6b0f71019039ceaf2"
+     "leaf": "b4ef41862f3167788660301a525f14e0d83fe989d505560b73002f88249a27df",
+     "prev_head": "c52ebb79cfc1d25a8fdd770f5582c6bb0a93486c9d6b802d554345f0f5af3bd0",
+     "head": "888ce00d9f4284e7ced65a018e27b6bcb0f03d00057904fd9198ec42f9d44358",
+     "global_prev_head": "254d2794bd9c090503f9a3d26b56f093aacd2f0398048f4a603cce1edae50645",
+     "global_head": "8b1acfd9cf8fd3517d12a8cf5d34389bd5ee1235350346232942722fe4ae8f8f"
     },
     {
      "seq": 5,
@@ -749,8 +692,8 @@
       "entry": "measured",
       "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
       "directive_id": "d0000001-0000-4000-8000-000000000001",
-      "called_leaf": "127be677504074c34ff71cb14c4c1c29dd4d52f406d1541eb2d8e8413e67a295",
-      "supersedes": "c27f41e776201dc6075c73b7bacdf1d2fbc591dfd3006ee0d28479def341a2d5",
+      "called_leaf": "b8853a2d57654550f2f97d0d29992ecb0fba65f8e2ecb068752e36ddd1a61c9b",
+      "supersedes": "b4ef41862f3167788660301a525f14e0d83fe989d505560b73002f88249a27df",
       "measured_usd": "350.00",
       "grade": "direct",
       "status": "done",
@@ -759,11 +702,11 @@
       "sealed": "by_hand",
       "sealed_at": "2026-10-27T11:00:00.250000Z"
      },
-     "leaf": "c16d4f72a2cb6ea4c88309084127382eb6f2c982bebc2cc5047ff3013ef12c00",
-     "prev_head": "e020da2f0dfcb9dc8884a5445130e4b9cf94e8a5eb519da105a11c596a18d1f7",
-     "head": "cbb313fc3fe9353806b29bd4cf1dce3adcdc844d31a502dda1917a4efec6420d",
-     "global_prev_head": "33ab2b9fd72c7ac14f4e02b89e8a64d63a569605815c9bd6b0f71019039ceaf2",
-     "global_head": "0ea9e48c6b919c16157613de8749d3523514c4e2efc023527993ca292d3c36a1"
+     "leaf": "2fc2ebedac081f2b5212a31df9b0bf3fb665024434c7b8ea87827388b44a0823",
+     "prev_head": "888ce00d9f4284e7ced65a018e27b6bcb0f03d00057904fd9198ec42f9d44358",
+     "head": "2f69137d6ee949a1ebdab7f5e01f59f5b68959bea8e1e4c5f8486051a43c7ea4",
+     "global_prev_head": "8b1acfd9cf8fd3517d12a8cf5d34389bd5ee1235350346232942722fe4ae8f8f",
+     "global_head": "95911c78db96cad3040c9a12b2238eb848d99186dba172a95aa40b34afcc4824"
     },
     {
      "seq": 6,
@@ -775,7 +718,7 @@
       "entry": "measured",
       "client_id": "a1a1a1a1-0000-4000-8000-000000000001",
       "directive_id": "d0000002-0000-4000-8000-000000000002",
-      "called_leaf": "622485c4a6997af37e9acc142ed5b9b187aa2a0d9cc49ca79606129c628b41f5",
+      "called_leaf": "0a9b6c1fb7dce89707ce7c8d4d6c5c0887bbd35a6d63ae44e7e9def9cd458e1f",
       "supersedes": null,
       "measured_usd": null,
       "grade": "unmeasurable",
@@ -785,20 +728,20 @@
       "sealed": "at_measurement",
       "sealed_at": "2026-10-26T11:01:00.250000Z"
      },
-     "leaf": "0705bffd1ae6d3ed33d40ee0c2722ca7bc7526959d51e4498c2e7442e572bd72",
-     "prev_head": "cbb313fc3fe9353806b29bd4cf1dce3adcdc844d31a502dda1917a4efec6420d",
-     "head": "95ef9c6ed193eb2b41bad8f9db9d28932172ecd333ecde691b279b9878515d87",
-     "global_prev_head": "0ea9e48c6b919c16157613de8749d3523514c4e2efc023527993ca292d3c36a1",
-     "global_head": "cdf1700a0f62873035ffa5a8adb42103f331909f0689001b8954ccfaad64ddf8"
+     "leaf": "e96e08c5a06d325ea298b295133777b34169fef31e95b1490cfff6bfddad1953",
+     "prev_head": "2f69137d6ee949a1ebdab7f5e01f59f5b68959bea8e1e4c5f8486051a43c7ea4",
+     "head": "6c816404f3139c17cc587416fc0f5299c5123fc0eb9b223e26d4f12793fd5fa3",
+     "global_prev_head": "95911c78db96cad3040c9a12b2238eb848d99186dba172a95aa40b34afcc4824",
+     "global_head": "771e708629346dc94cf6279d398ba1521309536d3801fd11804c4c7b06ef9ba5"
     }
    ],
-   "head": "95ef9c6ed193eb2b41bad8f9db9d28932172ecd333ecde691b279b9878515d87",
+   "head": "6c816404f3139c17cc587416fc0f5299c5123fc0eb9b223e26d4f12793fd5fa3",
    "evidence": {
     "d0000001-0000-4000-8000-000000000001": {
      "before": {
-      "sku": "SKU-1",
-      "p0": 24.99,
-      "p_new": 25.99,
+      "item": "Tune-up",
+      "p0": 89.0,
+      "p_new": 95.0,
       "elasticity": -1.73,
       "ci95": [
        -2.2,
@@ -828,18 +771,18 @@
     },
     "d0000002-0000-4000-8000-000000000002": {
      "before": {
-      "terms": [
+      "parts": [
        {
-        "campaign_name": "SP — Kitchen",
-        "search_term": "cheap tongs",
+        "supplier": "Acme — Steel",
+        "part": "bracket 4in",
         "spend": 704.2,
-        "clicks": 311
+        "orders": 311
        },
        {
-        "campaign_name": "SP — Kitchen",
-        "search_term": "tongs ünd grill",
+        "supplier": "Acme — Steel",
+        "part": "flansch ünd bolt",
         "spend": 500.0,
-        "clicks": null
+        "orders": null
        }
       ],
       "baseline_spend": 1204.2,
@@ -855,42 +798,42 @@
     },
     "d0000003-0000-4000-8000-000000000003": {
      "before": {
-      "claim_keys": [
-       "lost:FBA1",
-       "lost:FBA2",
-       "damaged:FBA9"
+      "job_keys": [
+       "job:1041",
+       "job:1042",
+       "job:1077"
       ],
       "face_value": 310.0,
       "expected_value": 248.0,
-      "n_claims": 3
+      "n_jobs": 3
      },
      "after": null
     }
    },
    "global": {
-    "head": "7027cbcf76e783cd51f2942174294b61fd6646c5ddbdf075e83bc50477542e3d",
+    "head": "c3249a46931b1a50af836997cc2461c4a4d8e98e339836506b15bec791c2905d",
     "entries": 9,
     "last_sealed_at": "2026-10-26T11:02:00.250000Z",
     "from_seq": 1,
     "leaves": [
-     "127be677504074c34ff71cb14c4c1c29dd4d52f406d1541eb2d8e8413e67a295",
-     "4d82b4e79806705b563bd67aad597c8e91699b89a581a2d1ed9102235398aacf",
-     "622485c4a6997af37e9acc142ed5b9b187aa2a0d9cc49ca79606129c628b41f5",
-     "89007b1a8ad5ad5db317fee5e178569ff46fb62052ab07adf535ce533bbb5cf2",
-     "3d36334c70d0bd65bdf6f25dfaf49aa6222f1d1d33d753b0ffa24213224560fb",
-     "c27f41e776201dc6075c73b7bacdf1d2fbc591dfd3006ee0d28479def341a2d5",
-     "c16d4f72a2cb6ea4c88309084127382eb6f2c982bebc2cc5047ff3013ef12c00",
-     "0705bffd1ae6d3ed33d40ee0c2722ca7bc7526959d51e4498c2e7442e572bd72",
-     "255fa1a2b3b81d4866ea6f1aa5544af3b4fbe233bd5d274d4e6049ce5d1abf8a"
+     "b8853a2d57654550f2f97d0d29992ecb0fba65f8e2ecb068752e36ddd1a61c9b",
+     "8200ff9d449d12c0010b61cb8db7dcd92c6b84db397872234a0f5cd4c7775e59",
+     "0a9b6c1fb7dce89707ce7c8d4d6c5c0887bbd35a6d63ae44e7e9def9cd458e1f",
+     "a4909f93dc98cffcb513e57c72536b05a0c84c80ccd14197b1146711cd99a5a3",
+     "bf087b560aa67cf251e40b75e7e3f341c117191e62156b6d6acf7a8d557bcd53",
+     "b4ef41862f3167788660301a525f14e0d83fe989d505560b73002f88249a27df",
+     "2fc2ebedac081f2b5212a31df9b0bf3fb665024434c7b8ea87827388b44a0823",
+     "e96e08c5a06d325ea298b295133777b34169fef31e95b1490cfff6bfddad1953",
+     "ef9633c0f34b53840fcfe3c079db7474703b96c33ce6cf230d724492520e3f21"
     ]
    }
   },
   "witness_that_catches_it": [
-   "0afcf6afc52d",
-   "1af9dbee257cc70f4e2d2cfa36c6409f7271144c993ca2071b6f330b2e693bb7"
+   "021043def398",
+   "aca478277ee04a2257265cc20c5f69e1859821134ab0c7671c2af2cf8bf4413d"
   ],
   "witness_it_still_has": [
-   "127be6775040"
+   "b8853a2d5765"
   ]
  }
 }

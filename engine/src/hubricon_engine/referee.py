@@ -49,7 +49,7 @@ import math
 import os
 from datetime import date, datetime, timedelta, timezone
 
-from . import channels, golive, grades, lifecycle, selfserve
+from . import golive, grades, lifecycle, selfserve
 
 MOVE_KINDS = ("price", "cost", "other")
 MODULE = {"price": "pricing", "cost": "general", "other": "general"}
@@ -201,7 +201,8 @@ def fingerprint(client_id: str, move: dict) -> str:
 
 
 def channel_for(client: dict) -> str:
-    return CHANNEL_ANY if selfserve.by_hand(client) else channels.channels_for(client.get("platform"))[0]
+    """Every call is the owner's to make, on no store's channel."""
+    return CHANNEL_ANY
 
 
 def directive_row(client: dict, move: dict) -> dict:
@@ -303,15 +304,15 @@ def deliver(db, client: dict, move: dict, *, dry: bool = False, charge: bool = T
     ...}: delivered, already_delivered or dry; or a refusal that sends and
     charges nothing: not_agreed, no_email, cannot_send,
     not_written, not_sealed, not_sent."""
-    from . import billing, cli, seal
+    from . import cli, seal
     from .notify import email_configured
     now = now or _now()
     row = _fresh(db, client)
     name = row.get("company_name") or row.get("contact_email") or str(row.get("id"))
     stage = lifecycle.stage(row, None, now)
     if not lifecycle.may_send(stage, "moves"):
-        return _no("not_agreed", f"{name} is {stage}: a call goes only to a client who said yes (a card saved, or "
-                                 f"a retainer). Nothing was written.")
+        return _no("not_agreed", f"{name} is {stage}: a call goes only to a client who said yes (a card saved). "
+                                 f"Nothing was written.")
     waiting = golive.is_waiting(row)
     if not row.get("contact_email"):
         return _no("no_email", f"{name} has no email on file to deliver a call to. Nothing was written.")

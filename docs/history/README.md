@@ -21,5 +21,20 @@ and is never a reason to build on it. Restore any with `git show 56998a4:<path>`
 - `docs/build/`: `COMPETITORS.md`, `SITE_INVENTORY.md`, `OWN.md`, `STOCK.md`, `COUNTEREXAMPLES.md`
 - Served pages from the Amazon and Shopify era: `research/fee-cliffs-2026.html`, `teardowns/art-of-tea.html`
 
+Removed on 2026-12-20, after Hagen's "Everything from the old offer needs to be obliterated. Genuinely." Restore any
+with `git show c75d3f3f:<path>`:
+
+- `lib/qbo.js` and its test: the QuickBooks Online connection, never called
+- The engine's Amazon and Shopify models and everything that read them: `engine/src/hubricon_engine/` `channels.py`,
+  `issue.py`, `measurement.py`, `monthly.py`, `narrate.py`, `proof.py`, `referral.py`, `replay.py`, `speed.py`,
+  `value.py` and `models/` (pricing, ads, recovery, Monte Carlo), their tests and the store fixtures in
+  `engine/tests/fixtures/`; `engine/MATH_METHODS.md` and `engine/MATH_SCORECARD.md`; the engine's pandas, numpy, scipy,
+  matplotlib, jinja2 and anthropic dependencies
+- The retainer's billing: its month gate and draft hold in `lib/stripe_events.js`, its Stripe product in
+  `scripts/stripe-setup.mjs` and `STRIPE_PRICE_ID`, its letters, exit refunds and recovery invoicing in the engine
+- The Shopify and Amazon checkout routes and welcome-email file lists, `scripts/fixtures/start/`, `ratecard.json`,
+  `cogs-template.csv`, and the course and store charts in `assets/hubricon.css`
+- The consent page's free month, referral link and Amazon and Shopify fee alerts (the page stays, in the terms' words)
+
 Removed earlier, on 2026-12-17: `MONOPOLY.md`, `docs/design/home-copy.md`, `docs/offer/READING.md` and the old
 `CLAUDE.md` (`git show b8c434b:<path>`).

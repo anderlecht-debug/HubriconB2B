@@ -1,17 +1,8 @@
-"""The owner-operator (the referee offer, 29 Nov 2026): a client who paid on
-/start with a bank statement or typed prices, and no store.
-
-Their platform is 'any' (lib/checkout.js; migration 20261129000001). No Amazon
-or Shopify model runs for them: the run refuses, the sweep, the issue job and
-the operator's first read each say so in the log rather than failing, and the
-founder is told the first call is theirs to prepare through the inner loop.
-The card plan's month charges (golive.py) work for them unchanged: the first
-$1,000 is paid at signing, and a month after it is charged only once its calls
-prove $1,000 on their own files.
-
-Their two files (ingest.BY_HAND_KINDS) are read by the intake when they land
-(lib/intake.js settleByHand) and by no parser here: ingest leaves them exactly
-as they are, Read stays Read and a refusal stays the intake's own sentence.
+"""An owner who paid on /start with an invoice export, a bank statement or typed
+prices, and no store: their platform is 'any' (lib/checkout.js; migration
+20261129000001). The card plan's month charges (golive.py) work for them: the
+first $1,000 is paid at signing, and a month after it is charged only once its
+calls prove $1,000 on their own numbers.
 """
 
 from datetime import timedelta
@@ -21,7 +12,7 @@ import pytest
 from fakedb import FakeDB
 from test_golive import NOW, FakeStripe, _iso, _move, _proven, _seal_row
 
-from hubricon_engine import billing, golive, operator, selfserve
+from hubricon_engine import billing, golive, operator
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -40,18 +31,6 @@ def _owner(**kw):
 
 
 # -- the platform: 'any', and no model ever runs for it ----------------------------------------
-
-def test_an_owner_operator_is_platform_any_on_every_side():
-    assert selfserve.BY_HAND == "any"
-    for p in ("any", "ANY", " any ", {"platform": "any"}):
-        assert selfserve.by_hand(p), p
-    for p in ("amazon", "shopify", "both", None, "", {"platform": "shopify"}, {}):
-        assert not selfserve.by_hand(p), p
-    js = (ROOT / "lib" / "checkout.js").read_text()
-    assert 'export const BY_HAND_PLATFORM = "any";' in js
-    assert "bank: BY_HAND_PLATFORM, prices: BY_HAND_PLATFORM" in js, "a bank statement or prices files the client as any"
-    migration = (ROOT / "supabase" / "migrations" / "20261129000001_owner_operator.sql").read_text()
-    assert "check (platform in ('amazon', 'shopify', 'both', 'any'))" in migration
 
 
 # -- a month charged only once proven, unchanged for them ---------------------------------------

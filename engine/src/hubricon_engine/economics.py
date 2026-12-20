@@ -918,10 +918,10 @@ def render(v: dict, curve: list[dict], notes: list[str] = ()) -> str:
             out.append(f"  Contribution margin {t['contribution'] / t['stood']:.1%} of revenue that stood [a]. "
                        f"Third-party includes {_usd(t['fees'])} of payment fees [a].")
         if t["held"]:
-            out.append(f"  Held at draft for the gate, not yet revenue: {_usd(t['held'])} [m].")
+            out.append(f"  Held at draft, not yet revenue: {_usd(t['held'])} [m].")
         if v["uninvoiced"]:
-            out.append(f"  No invoice this month for {', '.join(v['uninvoiced'])} [m]: a Proving Month, "
-                       "or billing not started.")
+            out.append(f"  No invoice this month for {', '.join(v['uninvoiced'])} [m]: the card plan "
+                       "charges a proven month, not an invoice.")
         if v["loose"]["stood"] or v["loose"]["voided"]:
             out.append(f"  Invoices no account carries: {_usd(v['loose']['stood'])} stood, "
                        f"{_usd(v['loose']['voided'])} voided [m].")

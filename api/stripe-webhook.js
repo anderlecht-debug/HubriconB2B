@@ -6,12 +6,11 @@ import { handleStripeEvent } from "../lib/stripe_events.js";
 /**
  * Stripe → Hubricon. This file proves an event came from Stripe and records
  * that it was handled; lib/stripe_events.js decides what the event means
- * (mirror the invoice, hold a retainer draft for the gate, keep the client's
- * status in step, and set up a client who saved a card on /start; the card is
- * charged on go-live, by the engine, not here).
+ * (mirror the invoice, keep the client's status in step, and set up a client
+ * who saved a card on /start; the card is charged on go-live, by the engine,
+ * not here).
  *
- * The key needs Invoices: write, for the hold, and Customers, Payment methods
- * and Setup intents: write, to make the card a buyer saved their default (and
+ * The key needs Customers, Payment methods and Setup intents: write, to make the card a buyer saved their default (and
  * remove a duplicate checkout's card). scripts/stripe-setup.mjs
  * subscribes the endpoint to every event the handler reads. The card setup
  * also reads CHECKOUT_TOKEN_SECRET and RESEND_API_KEY (lib/provision.js); the

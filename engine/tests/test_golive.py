@@ -92,7 +92,7 @@ class FakeStripe:
 
 def _client(**kw):
     base = {"id": "c1", "company_name": "Cool Air Co", "contact_email": "owner@coolair.com", "contact_name": "Ollie",
-            "status": "pending", "plan": "self_serve", "platform": "shopify", "monthly_fee_usd": 1000,
+            "status": "pending", "plan": "self_serve", "platform": "any", "monthly_fee_usd": 1000,
             "free_months": 0, "retainer_started_at": _iso(NOW - timedelta(days=2)), "retainer_source": "first_invoice",
             "stripe_customer_id": "cus_1", "stripe_subscription_id": None,
             "exit_trued_up_at": None, "exit_refund_usd": None}
@@ -696,40 +696,6 @@ def test_the_pass_leaves_a_month_that_is_still_running_alone(monkeypatch):
     assert fake.calls == [] and p.notes == [] and p.warnings == [] and db.writes == [] and sent == []
 
 
-def test_a_declined_month_is_told_once_tried_daily_and_ends_the_plan_after_the_retry_days(monkeypatch):
-    sent = _mail(monkeypatch)
-    fake = _stripe(monkeypatch, declined=True)
-    db = _month2_proven()
-    p = operator.Pass(db, send=True, dry=False)
-    p.golive()
-    assert len(fake.charges()) == 1 and any("declined" in w for w in p.warnings)
-    [mail] = sent
-    assert mail["subject"] == selfserve.DECLINED_SUBJECT == "Your card was declined: nothing was charged"
-    text = _text(mail["blocks"])
-    assert "so your card was due that month's $1,000. Your bank declined it, so nothing was charged." in text
-    assert "I try the card again once a day until" in text
-
-    # the same day: no second try, no second letter
-    operator.Pass(db, send=True, dry=False).golive()
-    assert len(fake.charges()) == 1 and len(sent) == 1
-
-    # a later day: tried again; the card still fails, still one letter
-    _events(db, golive.DECLINED_EVENT)[0]["payload"]["at"] = _iso(NOW - timedelta(days=1))
-    operator.Pass(db, send=True, dry=False).golive()
-    assert len(fake.charges()) == 2 and len(sent) == 1
-
-    # RETRY_DAYS after the first decline: the plan ends, nothing charged, no Stripe call
-    for e in _events(db, golive.DECLINED_EVENT):
-        e["payload"]["at"] = _iso(NOW - timedelta(days=golive.RETRY_DAYS, hours=1))
-    operator.Pass(db, send=True, dry=False).golive()
-    assert len(fake.charges()) == 2 and db.rows("clients")[0]["status"] == "churned"
-    assert golive.declined_out(db, "c1")
-    subject, blocks = billing.self_serve_exit_letter(None, (None, []), charged=True,
-                                                     declined_days=golive.RETRY_DAYS)
-    assert subject == selfserve.DECLINED_OUT_SUBJECT
-    assert "Nothing more is charged to your card." in _text(blocks)
-
-
 def test_a_dry_pass_asks_stripe_nothing_and_says_what_it_would_do(monkeypatch):
     fake = _stripe(monkeypatch)
     db = _month2_proven()
@@ -784,15 +750,6 @@ def test_the_hourly_operator_is_given_every_secret_the_month_charge_path_reads()
 
 # -- the exit letter tells the truth about the card --------------------------------------------
 
-def test_the_exit_letter_says_what_the_card_was_charged():
-    lines = {}
-    for charged in (True, False, None):
-        _, blocks = billing.self_serve_exit_letter(None, (None, []), charged=charged)
-        lines[charged] = blocks[0]["p"]
-    assert lines[True] == "Your Hubricon plan has ended. Your card is not charged again."
-    assert lines[False] == "Your Hubricon plan has ended. Your card was not charged, and it will not be."
-    assert lines[None] == "Your Hubricon plan has ended. Your card is not charged from here on."
-
 
 def test_charged_is_read_from_what_stripe_collected_and_never_guessed():
     db = _db(events=[], invoices=[{"client_id": "c1", "amount_paid": 0}])
@@ -818,3 +775,46 @@ def test_no_letter_promises_money_back():
         if isinstance(value, str):
             assert "refunded in full" not in value and "money back" not in value.lower(), name
     assert "refund" not in selfserve.first_call_line().lower()
+
+
+def test_a_declined_month_is_told_once_tried_daily_and_ends_the_plan_after_the_retry_days(monkeypatch):
+    sent = _mail(monkeypatch)
+    fake = _stripe(monkeypatch, declined=True)
+    db = _month2_proven()
+    p = operator.Pass(db, send=True, dry=False)
+    p.golive()
+    assert len(fake.charges()) == 1 and any("declined" in w for w in p.warnings)
+    [mail] = sent
+    assert mail["subject"] == selfserve.DECLINED_SUBJECT == "Your card was declined: nothing was charged"
+    text = _text(mail["blocks"])
+    assert "so your card was due that month's $1,000. Your bank declined it, so nothing was charged." in text
+    assert "I try the card again once a day until" in text
+
+    # the same day: no second try, no second letter
+    operator.Pass(db, send=True, dry=False).golive()
+    assert len(fake.charges()) == 1 and len(sent) == 1
+
+    # a later day: tried again; the card still fails, still one letter
+    _events(db, golive.DECLINED_EVENT)[0]["payload"]["at"] = _iso(NOW - timedelta(days=1))
+    operator.Pass(db, send=True, dry=False).golive()
+    assert len(fake.charges()) == 2 and len(sent) == 1
+
+    # RETRY_DAYS after the first decline: the plan ends, nothing charged, no Stripe call
+    for e in _events(db, golive.DECLINED_EVENT):
+        e["payload"]["at"] = _iso(NOW - timedelta(days=golive.RETRY_DAYS, hours=1))
+    operator.Pass(db, send=True, dry=False).golive()
+    assert len(fake.charges()) == 2 and db.rows("clients")[0]["status"] == "churned"
+    assert golive.declined_out(db, "c1")
+    subject, blocks = selfserve.exit_letter(None, charged=True, declined_days=golive.RETRY_DAYS)
+    assert subject == selfserve.DECLINED_OUT_SUBJECT
+    assert "Nothing more is charged to your card." in _text(blocks)
+
+
+def test_the_exit_letter_says_what_the_card_was_charged():
+    lines = {}
+    for charged in (True, False, None):
+        _, blocks = selfserve.exit_letter(None, charged=charged)
+        lines[charged] = blocks[0]["p"]
+    assert lines[True] == "Your Hubricon plan has ended. Your card is not charged again."
+    assert lines[False] == "Your Hubricon plan has ended. Your card was not charged, and it will not be."
+    assert lines[None] == "Your Hubricon plan has ended. Your card is not charged from here on."

@@ -4,8 +4,8 @@
  *
  *   npm run vercel:stripe
  *
- * STRIPE_SECRET_KEY places the webhook's hold on each retainer invoice, so it
- * must be the account's live key; STRIPE_WEBHOOK_SECRET must be the signing
+ * STRIPE_SECRET_KEY must be the account's live key: the webhook makes a saved
+ * card the buyer's default with it. STRIPE_WEBHOOK_SECRET must be the signing
  * secret of the endpoint `npm run stripe:setup` made (it writes it into .env).
  * The card offer on /start also reads STRIPE_CHECKOUT_PRICE_ID (stripe:setup
  * writes it) and CHECKOUT_TOKEN_SECRET (openssl rand -base64 48, set once and

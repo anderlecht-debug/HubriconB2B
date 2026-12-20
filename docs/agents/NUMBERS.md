@@ -51,19 +51,9 @@ measured result on a client (CONTEXT.md, "What is true today").
 | 1 | new paying client | The target per day of calls | decided | docs/agents/CONTEXT.md, "The goal, in Hagen's words" | 2026-11-27 |
 | $1000 | a month | The new price | decided | docs/agents/CONTEXT.md, "The goal, in Hagen's words" | 2026-11-27 |
 | 1000 | paying clients | Where the calls stop | decided | docs/agents/CONTEXT.md, "The goal, in Hagen's words" | 2026-11-27 |
-| $6,000 | a month | The flat offer this replaces. Still on the live site until the new pages ship | sourced | docs/history/HUBRICON.md, "$6,000 a month, flat" | 2026-11-27 |
 | 20 to 40 | brands | The first market in the agent files, and the by-hand plan the goal replaces | sourced | .claude/agents/thiel-monopoly-strategist.md and graham-first-customers.md | 2026-11-27 |
 | 11 | out of 5 | Hagen's bar for work | decided | docs/history/SUPPLY_VARIABILITY.md section 7.1, D4 | 2026-11-22 |
 | 5 | points | The scale work is graded on | decided | docs/history/SUPPLY_VARIABILITY.md section 7.1, D4 | 2026-11-22 |
-
-## The engine
-
-| Number | Unit | What it is | Status | Source or script | Date |
-|---|---|---|---|---|---|
-| 29 | seconds | A full run on the bench's synthetic catalogue. "About 29" in the source. Not a client's data | sourced | engine/MATH_SCORECARD.md, "What it costs to run" | 2026-09-24 |
-| 160 | SKUs | Size of that synthetic catalogue | sourced | engine/MATH_SCORECARD.md, "What it costs to run" | 2026-09-24 |
-| 75.5 | seconds | A full run on a larger synthetic catalogue. Not a client's data | sourced | engine/MATH_SCORECARD.md, "What it costs to run" | 2026-09-23 |
-| 400 | SKUs | Size of that synthetic catalogue | sourced | engine/MATH_SCORECARD.md, "What it costs to run" | 2026-09-23 |
 
 ## The problem in Hagen's words (section 1.1)
 

@@ -44,36 +44,36 @@ T0 = datetime(2026, 9, 28, 11, 0, 0, 250000, tzinfo=timezone.utc)
 
 
 def _d(n: int, client: str, **kw) -> dict:
-    base = {"id": f"d{n:07d}-0000-4000-8000-{n:012d}", "client_id": client, "channel": "amazon", "status": "issued",
+    base = {"id": f"d{n:07d}-0000-4000-8000-{n:012d}", "client_id": client, "channel": "any", "status": "issued",
             "mandate": "standing", "issued_at": (T0 + timedelta(minutes=n)).isoformat(), "dedupe_key": f"key{n:04d}"}
     base.update(kw)
     return base
 
 
 def build() -> dict:
-    d1 = _d(1, A, module="pricing", kind="price_step", action_text="Raise SKU-1 from $24.99 to $25.99 — a 4% step.",
+    d1 = _d(1, A, module="pricing", kind="price_step", action_text="Raise the tune-up from $89 to $95 — a 7% step.",
             expected_impact_usd=412.37,
-            evidence={"sku": "SKU-1", "p0": 24.99, "p_new": 25.99, "elasticity": -1.73, "ci95": [-2.2, -1.1],
+            evidence={"item": "Tune-up", "p0": 89.0, "p_new": 95.0, "elasticity": -1.73, "ci95": [-2.2, -1.1],
                       "delta_p5": 120.004, "delta_p50": 412.37, "delta_p95": 690.5, "p_loss": 0.031,
                       "mc_inputs": {"draws": 4000, "seed": 20260911}, "score": 14.1237})
-    d2 = _d(2, A, module="advertising", kind="ad_bleed_terms",
-            action_text="Negative-match 2 search terms that spent with zero attributed sales — $1,204 of pure bleed.",
+    d2 = _d(2, A, module="costs", kind="supplier_switch",
+            action_text="Buy the 2 parts the other supplier sells for less — $1,204 a month less spent.",
             expected_impact_usd=1290.0,
-            evidence={"terms": [{"campaign_name": "SP — Kitchen", "search_term": "cheap tongs", "spend": 704.2,
-                                 "clicks": 311},
-                                {"campaign_name": "SP — Kitchen", "search_term": "tongs ünd grill", "spend": 500.0,
-                                 "clicks": None}],
+            evidence={"parts": [{"supplier": "Acme — Steel", "part": "bracket 4in", "spend": 704.2,
+                                 "orders": 311},
+                                {"supplier": "Acme — Steel", "part": "flansch ünd bolt", "spend": 500.0,
+                                 "orders": None}],
                       "baseline_spend": 1204.2, "horizon_days": 30, "delta_p5": 1100.0, "delta_p50": 1290.0,
                       "delta_p95": 1480.0, "score": 1204.2})
-    d3 = _d(3, A, module="recovery", kind="recovery_filing", mandate="explicit",
-            action_text="Authorize us to file 3 reimbursement claims with Amazon — $310 at face value.",
+    d3 = _d(3, A, module="invoices", kind="unbilled_work", mandate="explicit",
+            action_text="Bill 3 finished jobs that were never invoiced — $310 at face value.",
             expected_impact_usd=None,
-            evidence={"claim_keys": ["lost:FBA1", "lost:FBA2", "damaged:FBA9"], "face_value": 310.0,
-                      "expected_value": 248.0, "n_claims": 3})
-    e1 = _d(11, B, module="pricing", kind="price_step", action_text="Raise SKU-B from $10.00 to $10.40.",
-            expected_impact_usd=88.0, evidence={"sku": "SKU-B", "delta_p5": 10.0, "delta_p95": 150.0})
-    e2 = _d(12, B, module="advertising", kind="campaign_trim", action_text="Trim Campaign B to break-even.",
-            expected_impact_usd=55.5, evidence={"campaign_name": "Campaign B", "current_spend": 900.0})
+            evidence={"job_keys": ["job:1041", "job:1042", "job:1077"], "face_value": 310.0,
+                      "expected_value": 248.0, "n_jobs": 3})
+    e1 = _d(11, B, module="pricing", kind="price_step", action_text="Raise the delivery fee from $10.00 to $10.40.",
+            expected_impact_usd=88.0, evidence={"item": "Delivery", "delta_p5": 10.0, "delta_p95": 150.0})
+    e2 = _d(12, B, module="costs", kind="subscription_cut", action_text="Cancel the second fleet tracker.",
+            expected_impact_usd=55.5, evidence={"tool": "Fleet tracker B", "current_spend": 900.0})
 
     def when(minutes):
         return T0 + timedelta(minutes=minutes)
@@ -117,7 +117,7 @@ def build() -> dict:
 
     export = seal.bundle(A, rows_a, [m1b, m2, d3], global_rows, generated_at=when(60 * 24 * 30))
 
-    # The same Record rewritten by someone who recomputed everything: entry 2's
+    # The same proof rewritten by someone who recomputed everything: entry 2's
     # promise raised and every leaf and head after it redone. It verifies on its
     # own; only a witness — the short seal the client's inbox holds, or a head
     # captured before the rewrite — can tell.

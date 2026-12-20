@@ -19,7 +19,7 @@ from fakedb import FakeDB
 from test_golive import NOW, FakeStripe, _iso, _mail, _paid_note
 from test_golive import _proven as _graded
 
-from hubricon_engine import billing, cli, golive, grades, measurement, referee, seal
+from hubricon_engine import billing, cli, golive, grades, referee, seal
 
 ROOT = Path(__file__).resolve().parents[2]
 TODAY = NOW.date()
@@ -132,64 +132,6 @@ def test_a_file_that_is_not_json_or_not_there_is_refused(tmp_path):
 
 
 # -- delivery ---------------------------------------------------------------------------------
-
-def test_a_bank_or_prices_buyer_gets_a_sealed_call_delivered_and_is_charged_nothing_for_it(monkeypatch):
-    sent = _mail(monkeypatch)
-    fake = _stripe(monkeypatch)
-    db = _db(_in_month_two())
-    move = referee.check(_move(), TODAY)
-    res = referee.deliver(db, _in_month_two(), move, now=NOW)
-    assert res["status"] == "delivered" and res["delivered"] is True and res["charged"] is False
-
-    # 1. on the proof: issued, explicit, the owner-operator's channel, the range as the sealed band
-    [d] = db.rows("directives")
-    assert (d["channel"], d["kind"], d["module"], d["status"], d["mandate"]) == \
-        ("any", "referee_price", "pricing", "issued", "explicit")
-    assert d["action_text"] == move["move"] and d["expected_impact_usd"] == 1050.0
-    assert (d["evidence"]["delta_p5"], d["evidence"]["delta_p95"]) == (900.0, 1200.0)
-    assert d["evidence"]["grade"]["kind"] == "price_realised" and d["evidence"]["rests_on"] == move["rests_on"]
-    # 2. sealed, before the email: the called entry carries the move, its dollars and its band
-    [entry] = db.rows(seal.TABLE)
-    doc = entry["document"]
-    assert doc["entry"] == "called" and doc["directive_id"] == d["id"] and doc["expected_usd"] == "1050.00"
-    assert doc["band_usd"] == {"p5": "900.00", "p95": "1200.00"} and doc["channel"] == "any"
-    assert seal.verify(db, "c1")["status"] == "ok"
-    # 3. emailed, once, with its short seal
-    [mail] = sent
-    assert mail["kind"] == referee.EMAIL_KIND and mail["subject"] == "Your sealed call: $1,050 a month expected"
-    text = _text(mail["blocks"])
-    assert f"Its seal is {entry['leaf'][:12]}." in text and "The move: Raise the tune-up from $89 to $99." in text
-    assert "in a range of $900 to $1,200 a month" in text
-    assert "How it is graded: price realised, on what customers paid for tune-ups" in text
-    assert ("It compares the 6 weeks after the change against the 6 weeks before, with the season not taken out: "
-            "a busier or slower time of year moves the grade too.") in text
-    assert "price_list, line 2: Tune-up, $89, 120 a month" in text
-    assert ("This is your first sealed call. Your card is not charged for it. It is graded on your own files over "
-            "the 30 days after it. After your first month, you only pay in a month whose calls prove $1,000.") in text
-    assert "charged $1,000 for it" not in text
-    # 4. marked delivered, with the time
-    assert d["notified_at"] == NOW.isoformat() and res["delivered_at"] == NOW.isoformat()
-    assert any(e["kind"] == referee.DELIVERED_EVENT for e in db.rows("funnel_events"))
-    # 5. then the month charge is asked, and charges nothing: nothing is proven yet, and Stripe is not asked
-    [month] = res["golive"]["months"]
-    assert month["status"] == "open" and month["month"] == 2 and month["proven_usd"] == 0 and fake.writes() == []
-    assert "$0.00 proven so far" in res["detail"]
-    assert db.rows("clients")[0]["status"] == "pending" and db.rows("clients")[0]["stripe_subscription_id"] is None
-    assert not [e for e in db.rows("funnel_events") if e["kind"] == golive.MONTH_CHARGED_EVENT]
-    # 6. once the call is graded and $1,000 is proven, its month is charged, once, on that call
-    db.rows("directives")[0].update(measured_impact_usd=1050.0, measured_at=(NOW + timedelta(days=45)).isoformat(),
-                                    attribution="price_realised")
-    later = NOW + timedelta(days=46)
-    live = golive.go_live(db, db.rows("clients")[0], now=later)
-    assert live["status"] == "charged" and live["charged"] is True and len(fake.charges()) == 1
-    assert db.rows("clients")[0]["status"] == "pending" and db.rows("clients")[0]["stripe_subscription_id"] is None
-    [event] = [e for e in db.rows("funnel_events") if e["kind"] == golive.MONTH_CHARGED_EVENT]
-    assert event["payload"]["month"] == 2 and event["payload"]["directive_id"] == d["id"]
-    assert event["payload"]["proven_usd"] == 1050.0 and event["payload"]["days_after_proven"] == 1
-    again = golive.go_live(db, db.rows("clients")[0], now=later)
-    assert again["status"] == "open" and again["charged"] is False and len(fake.charges()) == 1
-    # what a store's sweep measures never closes it: it is graded by hand
-    assert measurement.measure([{**d, "status": "approved"}], {}, [], [], [], today=TODAY) == []
 
 
 def test_running_it_again_resumes_and_never_writes_seals_sends_or_charges_twice(monkeypatch):
@@ -311,18 +253,6 @@ def test_a_declined_card_still_delivers_the_call_and_charges_nothing(monkeypatch
     assert fake.subs == {} and db.rows("clients")[0]["status"] == "pending"
 
 
-def test_a_live_store_client_gets_the_call_on_its_store_and_no_go_live(monkeypatch):
-    sent = _mail(monkeypatch)
-    store = _owner(plan="retainer", platform="shopify", status="active", stripe_subscription_id="sub_r")
-    db = _db(store)
-    res = referee.deliver(db, store, referee.check(_move(kind="cost", grade={**_move()["grade"], "kind": "direct"}),
-                                                   TODAY), now=NOW)
-    assert res["status"] == "delivered" and "golive" not in res
-    [d] = db.rows("directives")
-    assert (d["channel"], d["kind"], d["module"]) == ("shopify", "referee_cost", "general")
-    assert "first sealed call" not in _text(sent[0]["blocks"])
-
-
 def test_a_database_without_the_migration_refuses_the_owner_operator_call_and_names_it(monkeypatch):
     _mail(monkeypatch)
     _stripe(monkeypatch)
@@ -391,3 +321,60 @@ def test_the_inner_loop_ends_with_the_command_for_a_real_client():
     doc = (ROOT / "docs" / "agents" / "INNER_LOOP.md").read_text()
     last = [line for line in doc.splitlines() if line.startswith("| 8 |")]
     assert last and "hubricon call <client> --file" in last[0], "the last step of the route names the command"
+
+
+def test_a_bank_or_prices_buyer_gets_a_sealed_call_delivered_and_is_charged_nothing_for_it(monkeypatch):
+    sent = _mail(monkeypatch)
+    fake = _stripe(monkeypatch)
+    db = _db(_in_month_two())
+    move = referee.check(_move(), TODAY)
+    res = referee.deliver(db, _in_month_two(), move, now=NOW)
+    assert res["status"] == "delivered" and res["delivered"] is True and res["charged"] is False
+
+    # 1. on the proof: issued, explicit, the owner-operator's channel, the range as the sealed band
+    [d] = db.rows("directives")
+    assert (d["channel"], d["kind"], d["module"], d["status"], d["mandate"]) == \
+        ("any", "referee_price", "pricing", "issued", "explicit")
+    assert d["action_text"] == move["move"] and d["expected_impact_usd"] == 1050.0
+    assert (d["evidence"]["delta_p5"], d["evidence"]["delta_p95"]) == (900.0, 1200.0)
+    assert d["evidence"]["grade"]["kind"] == "price_realised" and d["evidence"]["rests_on"] == move["rests_on"]
+    # 2. sealed, before the email: the called entry carries the move, its dollars and its band
+    [entry] = db.rows(seal.TABLE)
+    doc = entry["document"]
+    assert doc["entry"] == "called" and doc["directive_id"] == d["id"] and doc["expected_usd"] == "1050.00"
+    assert doc["band_usd"] == {"p5": "900.00", "p95": "1200.00"} and doc["channel"] == "any"
+    assert seal.verify(db, "c1")["status"] == "ok"
+    # 3. emailed, once, with its short seal
+    [mail] = sent
+    assert mail["kind"] == referee.EMAIL_KIND and mail["subject"] == "Your sealed call: $1,050 a month expected"
+    text = _text(mail["blocks"])
+    assert f"Its seal is {entry['leaf'][:12]}." in text and "The move: Raise the tune-up from $89 to $99." in text
+    assert "in a range of $900 to $1,200 a month" in text
+    assert "How it is graded: price realised, on what customers paid for tune-ups" in text
+    assert ("It compares the 6 weeks after the change against the 6 weeks before, with the season not taken out: "
+            "a busier or slower time of year moves the grade too.") in text
+    assert "price_list, line 2: Tune-up, $89, 120 a month" in text
+    assert ("This is your first sealed call. Your card is not charged for it. It is graded on your own files over "
+            "the 30 days after it. After your first month, you only pay in a month whose calls prove $1,000.") in text
+    assert "charged $1,000 for it" not in text
+    # 4. marked delivered, with the time
+    assert d["notified_at"] == NOW.isoformat() and res["delivered_at"] == NOW.isoformat()
+    assert any(e["kind"] == referee.DELIVERED_EVENT for e in db.rows("funnel_events"))
+    # 5. then the month charge is asked, and charges nothing: nothing is proven yet, and Stripe is not asked
+    [month] = res["golive"]["months"]
+    assert month["status"] == "open" and month["month"] == 2 and month["proven_usd"] == 0 and fake.writes() == []
+    assert "$0.00 proven so far" in res["detail"]
+    assert db.rows("clients")[0]["status"] == "pending" and db.rows("clients")[0]["stripe_subscription_id"] is None
+    assert not [e for e in db.rows("funnel_events") if e["kind"] == golive.MONTH_CHARGED_EVENT]
+    # 6. once the call is graded and $1,000 is proven, its month is charged, once, on that call
+    db.rows("directives")[0].update(measured_impact_usd=1050.0, measured_at=(NOW + timedelta(days=45)).isoformat(),
+                                    attribution="price_realised")
+    later = NOW + timedelta(days=46)
+    live = golive.go_live(db, db.rows("clients")[0], now=later)
+    assert live["status"] == "charged" and live["charged"] is True and len(fake.charges()) == 1
+    assert db.rows("clients")[0]["status"] == "pending" and db.rows("clients")[0]["stripe_subscription_id"] is None
+    [event] = [e for e in db.rows("funnel_events") if e["kind"] == golive.MONTH_CHARGED_EVENT]
+    assert event["payload"]["month"] == 2 and event["payload"]["directive_id"] == d["id"]
+    assert event["payload"]["proven_usd"] == 1050.0 and event["payload"]["days_after_proven"] == 1
+    again = golive.go_live(db, db.rows("clients")[0], now=later)
+    assert again["status"] == "open" and again["charged"] is False and len(fake.charges()) == 1

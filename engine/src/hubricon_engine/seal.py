@@ -8,13 +8,12 @@ else. This module turns the claim into arithmetic anyone can redo.
 
 Each move gets two entries, a double entry:
 
-  called    sealed by issue.issue_drafts the moment the move is issued, BEFORE
-            the email that states it is sent: the move, its target, the
-            expected dollars, the promised band (replay._promise_band), the
+  called    sealed the moment the move is issued (seal_called), BEFORE
+            anything that states it is sent: the move, its target, the
+            expected dollars, the promised band (_promise_band), the
             mandate, when it was issued, and a SHA-256 of the evidence the
             number was computed from.
-  measured  sealed when the measurement pass banks or closes it (the IO wrapper
-            cli._measure_for_run; measurement.py itself stays pure), or when a
+  measured  sealed when its result is read (seal_measured), or when a
             number is recorded by hand: the measured dollars, how we know
             (the one list in grades.py: direct, price realised, forecast check,
             isolated, attributable, unmeasurable), and the leaf of the called
@@ -62,7 +61,6 @@ from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from . import grades
-from .replay import _promise_band
 
 TABLE = "record_seals"
 RPC = "public_proof_seal"
@@ -114,6 +112,16 @@ AT_ISSUE, LATE = "at_issue", "late"
 AT_MEASUREMENT, BY_HAND = "at_measurement", "by_hand"
 
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _promise_band(directive: dict) -> tuple[float, float] | None:
+    """The band a move promised: its evidence's p5 and p95 deltas, or None."""
+    evidence = directive.get("evidence") or {}
+    lo, hi = evidence.get("delta_p5"), evidence.get("delta_p95")
+    if lo is None or hi is None:
+        return None
+    return float(lo), float(hi)
+
 
 
 class SealError(ValueError):

@@ -32,7 +32,7 @@ from types import SimpleNamespace
 import pytest
 
 from fakedb import FakeDB
-from hubricon_engine import issue, notify, seal
+from hubricon_engine import seal
 
 # conftest disarms subprocess for the whole session (the harvest's transports
 # shell out to the network). Running the local verifier is not the network,
@@ -55,7 +55,7 @@ T = datetime(2026, 9, 28, 11, 4, 12, 123400, tzinfo=timezone.utc)
 
 
 def _d(i, client=CLIENT, **kw):
-    base = {"id": f"d{i}", "client_id": client["id"], "channel": "amazon", "status": "draft",
+    base = {"id": f"d{i}", "client_id": client["id"], "channel": "any", "status": "draft",
             "module": "pricing", "kind": "price_step", "mandate": "standing", "dedupe_key": f"k{i}",
             "action_text": f"Raise SKU-{i} by 3%.", "expected_impact_usd": 100.0 * i + 0.5,
             "issued_at": None, "notified_at": None, "veto_closes_at": None,
@@ -67,20 +67,6 @@ def _d(i, client=CLIENT, **kw):
 
 def _issued(i, client=CLIENT, **kw):
     return _d(i, client, **{"status": "issued", "issued_at": (T + timedelta(minutes=i)).isoformat(), **kw})
-
-
-def _mail(monkeypatch, sent: list, on_send=None):
-    monkeypatch.setattr("hubricon_engine.notify.email_configured", lambda: True)
-
-    def fake_send(to, subject, text, html=None, **_k):
-        if on_send:
-            on_send()
-        sent.append({"to": to, "subject": subject, "text": text, "html": html})
-        return True
-
-    monkeypatch.setattr("hubricon_engine.notify.send_email", fake_send)
-    monkeypatch.setattr("hubricon_engine.cli._fetch_claims", lambda db, cid: [])
-    monkeypatch.setattr("hubricon_engine.cli._fetch_invoices", lambda db, cid: [])
 
 
 class NoTable(FakeDB):
@@ -202,93 +188,6 @@ def test_the_golden_fixture_verifies_here_as_it_does_in_node():
 
 # ── issuing: the called entry, and the email ─────────────────────────────────
 
-def test_the_promise_is_sealed_before_the_email_and_the_email_carries_it(monkeypatch):
-    db = FakeDB(directives=[_d(1), _d(2, mandate="explicit", module="inventory")])
-    chain_at_send = []
-    sent = []
-    _mail(monkeypatch, sent, on_send=lambda: chain_at_send.append([dict(r) for r in db.rows(seal.TABLE)]))
-    res = issue.issue_drafts(db, YES, "amazon", "https://x/portal", send=True)
-    assert res["notified"] is True and res["seal"] == seal.SEALED
-
-    # the chain already held both promises when the email was handed over
-    assert len(chain_at_send) == 1 and {r["directive_id"] for r in chain_at_send[0]} == {"d1", "d2"}
-    rows = sorted(db.rows(seal.TABLE), key=lambda r: r["seq"])
-    by_id = {r["directive_id"]: r for r in rows}
-    doc = by_id["d2"]["document"]
-    assert doc["entry"] == "called" and doc["sealed"] == seal.AT_ISSUE
-    assert doc["expected_usd"] == "200.50" and doc["band_usd"] == {"p5": "20.00", "p95": "600.00"}
-    assert doc["mandate"] == "explicit" and doc["target"] == {"sku": "SKU-2"}
-    # sealed as issued: the time on the promise is the time on the row
-    issued_row = next(d for d in db.rows("directives") if d["id"] == "d2")
-    assert doc["issued_at"] == seal.stamp(issued_row["issued_at"]) == doc["sealed_at"]
-
-    text, html = sent[0]["text"], sent[0]["html"]
-    for did, usd in (("d1", "$100"), ("d2", "$200")):
-        mark = by_id[did]["leaf"][:12]
-        assert f"(expected {usd} · seal {mark})" in text and mark in html
-    assert notify.SEAL_NOTE in text
-    assert text.index("nothing would move") < text.index(notify.SEAL_NOTE)
-    assert "directive" not in text.lower() and "ledger" not in text.lower()     # retired words stay retired
-
-
-def test_the_email_reads_exactly_as_before_when_nothing_is_sealed():
-    d = [{"id": "d1", "action_text": "Raise SKU-1 by 3%.", "expected_impact_usd": 400, "mandate": "standing"},
-         {"id": "d2", "action_text": "Reorder SKU-2.", "expected_impact_usd": None, "mandate": "explicit"}]
-    text, _ = notify.directive_email_body({"contact_name": "Dana"}, d, datetime(2026, 9, 14, 9), "https://x")
-    assert "1. Raise SKU-1 by 3%. (expected $400)" in text and "1. Reorder SKU-2.\n" in text + "\n"
-    assert "seal" not in text.lower()
-    sealed, _ = notify.directive_email_body({"contact_name": "Dana"}, d, datetime(2026, 9, 14, 9), "https://x",
-                                            seals={"d1": "3f9a1c0b2e7d", "d2": "0123456789ab"})
-    assert "Raise SKU-1 by 3%. (expected $400 · seal 3f9a1c0b2e7d)" in sealed
-    assert "Reorder SKU-2. (seal 0123456789ab)" in sealed
-
-
-def test_without_the_table_the_notice_goes_out_unsealed_and_says_why(monkeypatch):
-    """A database the migration has not reached must not cost a client their
-    notice: the email goes, the window opens, and the status names the gap."""
-    sent = []
-    _mail(monkeypatch, sent)
-    db = NoTable(directives=[_d(1)])
-    res = issue.issue_drafts(db, YES, "amazon", "https://x/portal", send=True)
-    assert res["notified"] is True and res["seal"] == seal.TABLE_MISSING
-    assert seal.MIGRATION in res["seal_reason"]
-    row = db.rows("directives")[0]
-    assert row["status"] == "issued" and row["veto_closes_at"] and row["notified_at"]
-    assert "seal" not in sent[0]["text"].lower()
-
-
-def test_a_seal_that_cannot_be_written_never_holds_the_email(monkeypatch):
-    class Refuses(FakeDB):
-        def table(self, name):
-            q = super().table(name)
-            if name == seal.TABLE:
-                real = q.insert
-
-                def insert(rows):
-                    real(rows)
-                    raise RuntimeError("connection reset by peer")
-                q.insert = insert
-            return q
-
-    sent = []
-    _mail(monkeypatch, sent)
-    db = Refuses(directives=[_d(1)])
-    res = issue.issue_drafts(db, YES, "amazon", "https://x/portal", send=True)
-    assert res["notified"] is True and res["seal"] == seal.FAILED and "connection reset" in res["seal_reason"]
-    assert db.rows("directives")[0]["veto_closes_at"]
-    assert "seal" not in sent[0]["text"].lower()          # no seal printed that the Record does not hold
-
-
-def test_a_move_whose_document_is_refused_is_named_and_the_rest_are_sealed(monkeypatch):
-    sent = []
-    _mail(monkeypatch, sent)
-    bad = _d(2, evidence={"sku": "SKU-2", "delta_p5": "a lot", "delta_p95": 3.0})
-    db = FakeDB(directives=[_d(1), bad])
-    res = issue.issue_drafts(db, YES, "amazon", "https://x/portal", send=True)
-    assert res["seal"] == seal.PARTIAL and "d2" in res["seal_reason"]
-    assert [r["directive_id"] for r in db.rows(seal.TABLE)] == ["d1"]
-    assert "seal " in sent[0]["text"]
-
 
 # ── the chain ────────────────────────────────────────────────────────────────
 
@@ -351,36 +250,6 @@ def test_evidence_edited_after_sealing_is_caught():
     assert seal.verify(db, CLIENT["id"])["status"] == "ok"
 
 
-def test_a_consistent_rewrite_is_caught_only_by_a_witness(monkeypatch):
-    """Whoever holds the database can recompute every leaf and head after an
-    edit. The chain then verifies; the short seal already in the client's
-    inbox, and a global head captured before, do not."""
-    sent = []
-    _mail(monkeypatch, sent)
-    db = FakeDB(directives=[_d(1), _d(2), _d(3)])
-    issue.issue_drafts(db, YES, "amazon", "https://x/portal", send=True)
-    rows = sorted(db.rows(seal.TABLE), key=lambda r: r["seq"])
-    in_inbox = rows[1]["leaf"][:12]
-    assert f"seal {in_inbox}" in sent[0]["text"]
-    published_before = rows[-1]["global_head"]
-
-    target = rows[1]
-    target["document"]["expected_usd"] = "9999.00"
-    next(d for d in db.rows("directives") if d["id"] == target["directive_id"])["expected_impact_usd"] = 9999.0
-    head = gh = seal.GENESIS
-    for r in rows:
-        r["leaf"] = seal.leaf_of(r["document"])
-        r["prev_head"], r["head"] = head, seal.link(head, r["leaf"])
-        r["global_prev_head"], r["global_head"] = gh, seal.link(gh, r["leaf"])
-        head, gh = r["head"], r["global_head"]
-
-    assert seal.verify(db, CLIENT["id"])["status"] == "ok"
-    for witness in (in_inbox, published_before):
-        v = seal.verify(db, CLIENT["id"], witnesses=[witness])
-        assert v["status"] == "broken" and [p["check"] for p in v["problems"]] == ["witness"]
-    assert seal.verify(db, None, witnesses=[published_before])["status"] == "broken"
-
-
 def test_sealing_again_writes_nothing():
     db = _sealed_db(3)
     again = seal.seal_called(db, CLIENT["id"], db.rows("directives"), sealed_at=T + timedelta(days=1))
@@ -419,55 +288,10 @@ def test_a_lost_race_is_retried_from_a_fresh_read():
 
 # ── measuring: the second entry ──────────────────────────────────────────────
 
-def _measure_setup(monkeypatch, db, verdicts):
-    from hubricon_engine import cli, measurement
-    monkeypatch.setattr(cli, "_load_data", lambda *_a, **_k: {})
-    monkeypatch.setattr(cli, "_load_switchbacks", lambda *_a: [])
-    monkeypatch.setattr(cli, "_load_experiments", lambda *_a: [])
-    monkeypatch.setattr(cli, "_fetch_claims", lambda *_a: [])
-    monkeypatch.setattr(measurement, "measure", lambda *a, **k: verdicts)
-    return cli
-
 
 def _verdict(did, verdict, usd, attribution, after=None):
     return {"directive_id": did, "kind": "price_step", "verdict": verdict, "measured_impact_usd": usd,
             "attribution": attribution, "measurement_notes": "measured", "evidence_after": after, "window": None}
-
-
-def test_measurement_seals_a_second_entry_that_answers_the_first(monkeypatch, capsys):
-    db = _sealed_db(2)
-    for d in db.rows("directives"):
-        d["status"] = "approved"
-    cli = _measure_setup(monkeypatch, db, [_verdict("d1", "measured", 180.0, "attributable", {"p50": 180.0}),
-                                           _verdict("d2", "unmeasurable", None, "none")])
-    cli._measure_for_run(db, CLIENT, "run1", "amazon")
-    assert "seal: sealed, 2 measured entries" in capsys.readouterr().out
-    rows = sorted(db.rows(seal.TABLE), key=lambda r: r["seq"])
-    called = {r["directive_id"]: r for r in rows if r["entry"] == "called"}
-    m1, m2 = [r["document"] for r in rows if r["entry"] == "measured"]
-    assert m1["called_leaf"] == called["d1"]["leaf"] and m2["called_leaf"] == called["d2"]["leaf"]
-    assert (m1["measured_usd"], m1["grade"], m1["status"]) == ("180.00", "attributable", "done")
-    assert (m2["measured_usd"], m2["grade"], m2["status"]) == (None, "unmeasurable", "closed")
-    assert m1["after_sha256"] == seal.digest({"p50": 180.0}) and m2["after_sha256"] is None
-    assert seal.verify(db, CLIENT["id"])["status"] == "ok"
-
-    # the sweep again: nothing is due, nothing is resealed
-    cli._measure_for_run(db, CLIENT, "run2", "amazon")
-    assert len(db.rows(seal.TABLE)) == 4
-
-    # the measured dollars edited afterwards: caught at the measured entry
-    next(d for d in db.rows("directives") if d["id"] == "d1")["measured_impact_usd"] = 999.0
-    v = seal.verify(db, CLIENT["id"])
-    assert v["first_broken_seq"] == 3 and v["problems"][0]["check"] == "live_measurement"
-
-
-def test_measuring_without_the_table_still_banks(monkeypatch, capsys):
-    db = NoTable(directives=[_issued(1, status="approved")])
-    cli = _measure_setup(monkeypatch, db, [_verdict("d1", "measured", 90.0, "isolated")])
-    cli._measure_for_run(db, CLIENT, "run1", "amazon")
-    row = db.rows("directives")[0]
-    assert row["status"] == "done" and row["measured_impact_usd"] == 90.0
-    assert "seal: table_missing" in capsys.readouterr().out
 
 
 # ── late entries ─────────────────────────────────────────────────────────────
@@ -497,15 +321,6 @@ def _live_problems_for(doc, row):
     return [p for p in seal._live_problems([entry], {row["id"]: row}, CLIENT["id"]) if p["check"] == "order"]
 
 
-def test_measuring_a_move_never_sealed_seals_its_call_first(monkeypatch):
-    db = FakeDB(directives=[_issued(1, status="approved")])
-    cli = _measure_setup(monkeypatch, db, [_verdict("d1", "measured", 90.0, "isolated")])
-    cli._measure_for_run(db, CLIENT, "run1", "amazon")
-    rows = sorted(db.rows(seal.TABLE), key=lambda r: r["seq"])
-    assert [(r["entry"], r["document"]["sealed"]) for r in rows] == [("called", "late"), ("measured", "at_measurement")]
-    assert rows[1]["document"]["called_leaf"] == rows[0]["leaf"]
-
-
 def test_a_deleted_clients_rows_keep_the_global_chain_whole():
     db = FakeDB(directives=[_issued(1), _issued(2, OTHER), _issued(3)])
     ds = {d["id"]: d for d in db.rows("directives")}
@@ -527,32 +342,6 @@ def _export(db, client_id=CLIENT["id"]) -> tuple[bytes, list[str]]:
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         lines = seal.write_export(z, db, client_id, VERIFIER)
     return buf.getvalue(), lines
-
-
-def test_the_export_carries_what_an_offline_verifier_needs(monkeypatch):
-    db = _sealed_db(2)
-    for d in db.rows("directives"):
-        d["status"] = "approved"
-    cli = _measure_setup(monkeypatch, db, [_verdict("d1", "measured", 180.0, "attributable", {"p50": 180.0})])
-    cli._measure_for_run(db, CLIENT, "run1", "amazon")
-    seal.seal_called(db, OTHER["id"], [_issued(8, OTHER)], sealed_at=T)      # another client's entry after ours
-
-    blob, lines = _export(db)
-    z = zipfile.ZipFile(io.BytesIO(blob))
-    assert {"proof-seal.json", "verify-proof.mjs"} <= set(z.namelist())
-    assert "3 sealed entries (2 called, 1 measured)" in lines[0]
-    b = json.loads(z.read("proof-seal.json"))
-    assert b["format"] == seal.FORMAT and b["client_id"] == CLIENT["id"] and b["algorithm"]
-    for e in b["entries"]:
-        assert {"seq", "global_seq", "entry", "entry_key", "document", "leaf", "prev_head", "head",
-                "global_prev_head", "global_head"} <= set(e)
-        assert e["document"]["client_id"] == CLIENT["id"]
-    assert set(b["evidence"]) == {"d1", "d2"} and b["evidence"]["d1"]["after"] == {"p50": 180.0}
-    assert "after" not in b["evidence"]["d1"]["before"]
-    assert b["global"]["entries"] == 4 and len(b["global"]["leaves"]) == 4          # up to the other client's entry
-    assert b["global"]["head"] == max(db.rows(seal.TABLE), key=lambda r: r["global_seq"])["global_head"]
-    assert seal.verify_bundle(b)["status"] == "ok"
-    assert z.read("verify-proof.mjs") == VERIFIER.read_bytes()
 
 
 def test_an_export_before_the_migration_says_so():

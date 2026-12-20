@@ -17,7 +17,7 @@ Read before changing anything, in this order (about 25 KB):
 3. `docs/foundation/PROBLEMS.md` and `CUSTOMER.md`: how we speak, and to whom. `SALES.md`: who sells.
 4. `docs/foundation/OFFER.md`: the terms. Figures live in `data/offer.json`.
 5. `BRAND.md` before touching a page, email or asset. `OPERATIONS.md` before touching a job, the database or billing.
-   `engine/MATH_SCORECARD.md` before any model change. `docs/build/FDE.md` before touching the FDE or the owner app.
+   `docs/build/FDE.md` before touching the FDE or the owner app.
 
 Earlier offers (the Amazon and Shopify era, the A/C shop, the ordering page, invoice analysis as the pitch, win-back
 notes, price alerts, rebates and fixed "what it fixes" apps, the sample produce company, taking over office tasks) were
@@ -41,8 +41,6 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
 - **No number is typed into a page.** The offer's figures come from `data/offer.json` through
   `node scripts/build-pages.mjs` (`scripts/pages-v2.mjs`, `data-fill`); the test fails a stale page.
 - **One design system.** Every page reads `/assets/hubricon.css`. No page keeps a private palette.
-- **Model changes re-run the engine suite.** Any change to measurement or the price and ad models it reads runs
-  `npm run test:engine`, whose model-risk tests pin them. (The bench left with the store models on 2026-12-19.)
 - **Pushing `main` deploys production** (Vercel builds from GitHub). Only Hagen merges to `main`.
 
 ## Tests

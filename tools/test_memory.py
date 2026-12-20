@@ -189,19 +189,6 @@ class TheArithmetic(unittest.TestCase):
             self.assertIn(figure, answer)
 
 
-class TheEngine(unittest.TestCase):
-    """The engine rows of NUMBERS.md, recounted from the engine's own source."""
-
-    def test_the_scorecard_gives_the_two_timings_and_nothing_else(self):
-        scorecard = read(ROOT / "engine" / "MATH_SCORECARD.md")
-        self.assertIn("What it costs to run", scorecard)
-        self.assertIn("75.5s", scorecard)
-        self.assertIn("about 29 seconds", scorecard)
-        self.assertNotIn("23 models", scorecard)
-        self.assertNotIn("30 to 75 seconds", scorecard)
-        self.assertEqual(statuses("75.5 seconds"), {"sourced"})
-
-
 class TheCorrections(unittest.TestCase):
     def entries(self) -> list[tuple[int, str, dict]]:
         """Each entry as (number, title, {field: text})."""
