@@ -12,9 +12,9 @@ in docs/build/FDE.md]. Ours is the same idea for a manufacturer, wholesaler or m
 (`docs/foundation/COMPANY.md`): one map for every business, so a tool is a choice of parts on it and never code for
 one customer.
 
-What is taken from Palantir is the structure, not the look or the offer. Hagen, 2026-12-20: "exact copy is maybe not
-the play... We just use their data structures and their ontology. Because they're the ones that made the contrarian
-idea... We're not exactly innovating on the software side. We're innovating on the client serving side." So the
+What is taken from Palantir is the structure, not the look or the offer: "exact copy is maybe not the play... We just
+use their data structures and their ontology. Because they're the ones that made the contrarian idea... We're not
+exactly innovating on the software side. We're innovating on the client serving side." (Hagen, 2026) So the
 objects, properties, links and logged actions follow theirs; every screen is in Hubricon's own workspace look.
 
 ## The four parts, as Hubricon builds them
