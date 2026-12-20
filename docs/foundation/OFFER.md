@@ -42,8 +42,9 @@ is charged only when what it built shows results on the owner's own numbers. Hag
   month it is still lower. A list the owner takes out still counts what it showed while it keeps paying off.
 
 `terms.html` ("What counts toward a month's $1,000") says this. How each kind of result is read from the files is the
-proving thread's count rule (`docs/build/PROVING.md`); until it lands, nothing past the first payment is charged.
-"How a dollar is checked" in the terms waits on that rule.
+count rule, `lib/own_proof.js` (`docs/build/PROVING.md`, "The rule that counts"). The agent seals each month's
+reading by it, and that sealed reading is what the month's line and the charge count. In the owner app each counted
+part opens to its supplier or customer on the owner's map, where the lines behind it are cited.
 
 ## Who earns what when it sells
 

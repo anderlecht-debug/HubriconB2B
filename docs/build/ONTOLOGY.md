@@ -17,6 +17,13 @@ one customer.
 Every step on the ontology, the pipeline and the demo is checked against this. Hagen asked for a clear goal: what it
 looks like and how much value it must give.
 
+**The north star.** Hagen, 2026-12-20: Palantir's Foundry, "build and manage ontology powered software with a
+complete developer platform... That is exactly what we need to build. That is what Hubricon is" (Hagen, 2026). Built
+for the businesses that have never heard of Palantir, "because our offer is fundamentally different and a lot
+cheaper" (Hagen, 2026). Only the framework is taken: "these things will all be named differently. It's just their
+framework" (Hagen, 2026). No Palantir product name (Foundry, Workshop, AIP and the rest) appears where a customer or
+a rep sees it.
+
 **The value.** An owner sees their whole business as one map within the first minutes of the demo, from their own
 file; says what they want in their own words instead of picking from a menu, and has it built on that map by their
 first morning; and every business Hubris reads makes the next one read better. A month is paid only when what was
@@ -31,10 +38,10 @@ built brought $1,000, counted on their own files [sourced: data/offer.json, term
 | The owner's app | The map, every thing of a kind, one thing's page with where each number comes from, the owner's yes or no on a close call, and actions kept with a log | Met, on the trial company | [measured: serve.mjs corvale, 2026-12-20] |
 | The pipeline | Real lines read exactly, in each export format the bench writes, messy | Met: 100% | [measured: pipeline_bench] |
 | The pipeline | The lists on messy files as good as on clean ones | Met: equal on every list | [measured: pipeline_bench] |
-| Every client helps the next | A system the importer has never seen is asked which column is which once, ever, and no value of a file is kept | Met on the bench: 3 of 12 asked, no value kept; live once the layout book's migration is applied | [measured: layout_bench] [count] |
+| Every client helps the next | A system the importer has never seen is asked which column is which once, ever, and no value of a file is kept | Met on the bench: 3 of 12 asked, no value kept. The table is in production (applied 2026-12-20); live once the pull request reaches `main` | [measured: layout_bench] [count] |
 | The demo | Their own business drawn from their file, with its counts, and never a sample's | Met (screen 4) | [measured: lib/demo.test.mjs] [count] |
 | The demo | A rep runs it from the presenter alone: the line to say and the answers to what they say, on every screen | Met (screen 4 has its line and four answers) | [measured: lib/demo.test.mjs] [count] |
-| The main promise | To be set with Hagen: my reading is the terms, a month paid only when it brought $1,000 on their own files | Not started | [inference] |
+| The main promise | A month is charged only when what was built brought $1,000 on the owner's own files (Hagen chose this reading, 2026-12-20), and every counted dollar opens to the lines behind it on their map | Where nothing works, $0 counted in all 60 later months; counted whole (Hagen's choice), 3 of the 23 months counted at $1,000 or more truly brought less; an account won back is not counted. Each counted part links to its supplier or customer on the map | [measured: PROVING.md, round four counted whole] [measured: lib/agent_built.test.mjs] [count] |
 
 What is taken from Palantir is the structure, not the look or the offer: "exact copy is maybe not the play... We just
 use their data structures and their ontology. Because they're the ones that made the contrarian idea... We're not
