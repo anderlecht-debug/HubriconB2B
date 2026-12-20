@@ -59,9 +59,9 @@ test("each page is on the shared shell: the one title, the shell's markers, a he
     for (const [, body] of page.matchAll(/<!--([\s\S]*?)-->/g)) assert.match(body.trim(), /^\/?build:[a-z-]+$/, `${name} has a comment a visitor can read: ${body.trim().slice(0, 60)}`);
     assert.doesNotMatch(page, /FOR LAWYER REVIEW|DRAFT|[Aa]ttorney|[Ll]egal advice/, `${name}: review notes are never served`);
   }
-  // each policy carries the day it last changed: both on 2026-12-19, when Hubris stopped making moves of its own, a
-  // result came to count in every month it keeps paying off, and nothing came to be sent to an owner's customers
-  for (const [name, day] of [["terms.html", "December 19, 2026"], ["privacy.html", "December 19, 2026"]]) {
+  // each policy carries the day it last changed: both on 2026-12-20, when how a file is laid out came to be shared by
+  // design for every client, never a value in it (Hagen: "Okay, change the terms.")
+  for (const [name, day] of [["terms.html", "December 20, 2026"], ["privacy.html", "December 20, 2026"]]) {
     assert.ok(PAGE[name].includes(`<p class="text-updated">Last updated ${day}</p>`), `${name}: its date`);
   }
 });
@@ -238,7 +238,10 @@ test("what Hubricon does and never does, as the offer page says the terms say it
 test("data and consent: one client's data never advises another without the one consent the terms name", () => {
   const t = visible(terms), p = visible(privacy), yd = visible(yourData);
   assert.match(terms, /<h3 id="confidentiality">/);
-  assert.ok(t.includes("We never use one client's data to advise another."));
+  assert.ok(t.includes("we never use one client's data to advise another."));
+  // the one thing shared by design (Hagen, 2026-12-20): how a file is laid out, never a value in it
+  assert.ok(t.includes("How a file is laid out is shared by design, for every client.") && t.includes("It never carries a value from your files"));
+  assert.ok(yd.includes("One thing is shared by design: how a file is laid out.") && p.includes("Never a value in them"));
   assert.ok(t.includes("Nothing at checkout asks for it, ticks it for you or bundles it into the payment. Without it, your data informs no other client."));
   assert.ok(t.includes("what your account adds is outcomes only: what a kind of list brought, as a share or a rate, such as how often an account that went quiet came back."));
   assert.ok(t.includes("The consent lasts only while we work for you. It ends the day our work for you ends, or sooner if you untick it on your private page."));

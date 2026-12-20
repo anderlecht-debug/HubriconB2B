@@ -21,7 +21,10 @@ These rules override everything else in the repo, `COMPANY.md` included. Only th
 ## Customer data
 
 - Customer data never goes into git. Made-up test files are named `MADE-UP-...` and live under `scripts/fixtures/`.
-- One customer's data never advises another without the consent the terms name (terms section 10).
+- One customer's data never advises another without the consent the terms name (terms, "Confidentiality, and the one
+  consent"). The one thing shared by design, for every client, is how a file is laid out (column names and order,
+  heading and total rows, how a software writes a code or a legal ending): never a value in a file (no name, amount,
+  price, date, product, customer or supplier). Hagen, 2026-12-20: "Okay, change the terms."
 
 ## What waits for the founder's yes
 
