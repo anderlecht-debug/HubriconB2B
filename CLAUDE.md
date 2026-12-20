@@ -70,7 +70,10 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
   to `lib/ontology.js`, `lib/tool.js` or `lib/tool_recipes.js`. `node scripts/trial/pipeline_bench.mjs` writes the
   world's sales and bills the way real exports and people write them and sets what the importers and the ontology read
   beside the truth (about 4 minutes): run it after a change to an importer, `lib/resolve.js` or how the ontology reads
-  its inputs. `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
+  its inputs. `node scripts/trial/layout_bench.mjs` sends twelve invented clients' exports, from systems whose column
+  names the importer has never seen, one after another, and counts how often each is asked which column is which with
+  and without what earlier clients taught (about 5 seconds): run it after a change to `lib/layouts.js` or how the
+  importer finds its columns. `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
 - A test that reads the clock or a rate card pins the day it means. A test that passes today and fails next month is
   a bug in the test.
 

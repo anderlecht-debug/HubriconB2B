@@ -213,7 +213,8 @@ async function send(file) {
   return read(file.name, await file.text());
 }
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
-async function read(name, text, { sittingOnly = false } = {}) {
+async function read(name, text, { sittingOnly = false, picks = null } = {}) {
+  $(".ow-pick")?.remove();
   const said = $("[data-said]");
   const line = $("[data-live]");
   const count = $("[data-count]");
@@ -223,7 +224,7 @@ async function read(name, text, { sittingOnly = false } = {}) {
   const lines = Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1);
   if (count) count.textContent = `READING ${lines.toLocaleString("en-US")} LINES`;
   let status = 0, data = {};
-  try { ({ status, data } = await api("POST", { file: { name, text } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
+  try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
   if (status === 401) { showSignin(); return true; }
   if (status !== 200) {
     $(".ow-pulse")?.classList.remove("is-reading");
@@ -232,6 +233,8 @@ async function read(name, text, { sittingOnly = false } = {}) {
     if (line) line.textContent = view.line;
     if (count) count.textContent = "";
     if (said) said.textContent = data.say ?? "That didn't go through. Try it again.";
+    // a file that only needs to be told which column is which: the owner says, once, and every file after reads by it
+    if (data.pick && !sittingOnly) askColumns(name, text, data.pick);
     return status >= 400 && status < 500;
   }
   view = data.view;
@@ -241,6 +244,19 @@ async function read(name, text, { sittingOnly = false } = {}) {
   const c = $("[data-count]");
   if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} LINES READ`;
   return true;
+}
+
+const COLUMN = { who: "the customer", when: "the invoice date", what: "the product", cents: "the amount of the line" };
+const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function askColumns(name, text, pick) {
+  const at = $("[data-said]");
+  if (!at || !pick?.missing?.length) return;
+  const form = document.createElement("form");
+  form.className = "ow-pick";
+  form.innerHTML = pick.missing.map((k) => `<label class="ob-in"><span class="ob-in-l">Which column is ${escHtml(COLUMN[k] ?? k)}?</span><select name="${escHtml(k)}" required><option value="">Choose a column</option>${pick.headings.map((h) => `<option>${escHtml(h)}</option>`).join("")}</select></label>`).join("")
+    + `<div class="ws-actions"><button type="submit" class="ws-btn ws-btn-1">Read it</button></div>`;
+  at.after(form);
+  form.addEventListener("submit", (e) => { e.preventDefault(); read(name, text, { picks: Object.fromEntries(new FormData(form)) }); });
 }
 
 // ── the export read on /start, carried into setup (lib/carry.js). The owner pressed "Set up Hubris" under the line that

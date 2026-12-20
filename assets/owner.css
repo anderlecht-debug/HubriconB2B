@@ -391,3 +391,7 @@
 .ob-in-l i { color: var(--ink-3); font-style: normal; }
 .ob-in input, .ob-in select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
 .om-every { margin-bottom: var(--s-5); }
+
+/* a file that needs to be told which column is which: one question a column, then read again */
+.ow-pick { display: grid; gap: var(--s-3); max-width: 420px; margin-top: var(--s-3); }
+.ow-pick select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }

@@ -268,6 +268,35 @@ Every list on the messy report now reads as it does on clean files. What changed
 Run it after a change to an importer, to `lib/resolve.js` or to how the ontology reads its inputs:
 `node scripts/trial/pipeline_bench.mjs` (about 4 minutes [measured: one cloud container]).
 
+## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
+
+Every client makes the pipeline better for the next, as the terms now allow ("We do use your data to improve Hubris,
+and what it learns improves it for every client" (terms.html, 2026)). The guide's first part cleans each source on its own;
+here what one client's source teaches is kept for all of them.
+
+- **What is learned**: how a system names its columns. A file whose columns go by names the importer does not know is
+  asked, in the owner's app, which column is the customer, the invoice date, the product and the amount, with the
+  file's own headings to pick from. The answer reads the file and teaches the layout book (one row for every client,
+  `hubris_layouts`, waiting for Hagen's yes to its migration in `docs/build/HAGEN.md`). Every file after, of that
+  client or any other, is read by those names with no question. Logged as `layout_learned`, with the names only.
+- **What is never learned**: a value. A heading is kept only when it is two to thirty letters once folded, carries no
+  digit (so no number, amount, date or account number), and is not one of the file's own cells (a file whose header
+  row is a customer's name teaches nothing). The book holds names and the clients who taught each, nothing else.
+- **Also learned in this round, for everyone**: dates written with dots, day first (31.01.2026), as European systems
+  write them (`lib/bank.js` parseDate).
+
+Measured on the proving ground, twelve invented clients one after another, each sending an invoice export from one
+of three invented systems whose column names the importer has never seen [measured: layout_bench, 2026-12-20]:
+
+| | Asked which column is which | Lines read exactly |
+|---|---|---|
+| Alone, as the importer read before | 12 of 12 [measured] | none read until answered [measured] |
+| With the book | 3 of 12, the first client on each system, once [measured] | 125,641 of 125,641 [measured] |
+
+The book held twelve names after the twelve clients, and no value from any client's file [measured]. What this does
+not show: real systems' exports (these are invented), and a file that needs more than its column names told (a
+heading row per customer, a code inside the product's name), which the importer reads by rule today.
+
 ## Next action
 
 | Step | What |
