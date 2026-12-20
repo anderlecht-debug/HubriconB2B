@@ -5,16 +5,8 @@
 // after dropping the same file (what the invoices show), on a desktop and a phone. The repo is
 // served on a local port for the length of the shots; each page is the page itself, with a few lines added
 // that do what a visitor would. /start's note to Hagen finds no /api/book here, and says nothing of it.
-// The buyer ordering page (task 11b) is Joe's Diner's link at Henderson Supply, served by the real route over a
-// memory store of the invented files, at 6 a.m. on Monday 30 November: as it opens, the whole page, review
-// after "Repeat last order", and done after "Confirm order"; and booking a time from the same link (task 15a): the section
-// opened with a delivery picked under the usuals, and "Booked." after "Book it". Acme Foods has Thursday at 7:00 AM.
-// Standing orders and the buyer's emails (task 15b): Henderson Supply's second invented link for Joe's Diner, with its
-// postal address set, two standing orders and an email left: the page with its standing orders, the done screen's
-// "Make this a standing order" opening the editor on "Every Thursday", stopping one asking once, and the order
-// confirmation with its invoice as the buyer's inbox would show it.
 // The education shelf (task 14): /learn, The Account Rhythm's cover, its lesson 2 open, its end, its one page, and /learn/archive.
-//   node scripts/visitor-still.mjs [home|home-stop|book|start|start-meet|start-saved|order|order-full|order-review|order-done|order-book|order-booked|order-standing|order-standing-done|order-standing-new|order-standing-stop|order-invoice|learn|course|course-late|course-end|course-card|archive]   (needs Edge or Chrome installed)
+//   node scripts/visitor-still.mjs [home|home-stop|book|start|start-meet|start-saved|learn|course|course-late|course-end|course-card|archive]   (needs Edge or Chrome installed)
 // The minute (section 14's "Done means": "From landing to their own stacked total in under a minute"), timed in a real
 // browser: the home page opened cold, "See my numbers →" pressed, Henderson Supply's invented export dropped on /start,
 // and the clock stopped when the stacked total shows. The pages are served as they are, compressed as Vercel sends them.
@@ -38,16 +30,6 @@ const drop = (input) => `const text = await (await fetch(${JSON.stringify(FILE)}
 const dt = new DataTransfer(); dt.items.add(new File([text], "invoices.csv", { type: "text/csv" }));
 const input = document.querySelector(${JSON.stringify(input)}); input.files = dt.files; input.dispatchEvent(new Event("change"));`;
 
-/** A buyer opening "Book a time", picking a delivery on Thursday at 7:30 AM with a note, and, when go, booking it. */
-function bookVisitor(go) {
-  const pick = (sel, v) => `const e = document.querySelector(${JSON.stringify(sel)}); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event("input", { bubbles: true }));`;
-  return `setTimeout(() => document.querySelector("[data-book-open]").click(), 600);
-setTimeout(() => { ${pick("[data-book-day]", "2026-12-03")} }, 700);
-setTimeout(() => { ${pick("[data-book-time]", "07:30")} }, 800);
-setTimeout(() => { const n = document.querySelector("[data-book-note]"); n.value = "Back door, please. Kitchen opens at 7."; n.dispatchEvent(new Event("input", { bubbles: true })); }, 900);
-${go ? `setTimeout(() => document.querySelector("[data-book-go]").click(), 1000);\n` : ""}`;
-}
-
 /** The pages, and what the visitor does on each. */
 export const PAGES = {
   home: { file: "index.html", visitor: "" },
@@ -62,22 +44,6 @@ setTimeout(() => [...document.querySelectorAll(".au-stone")].at(-1)?.dispatchEve
   // back from Stripe in the browser that opened the card page: it kept the session when it left (assets/start.js)
   "start-saved": { file: "start.html", visitor: "", search: "session_id=cs_test_a_still_of_the_card_saved_screen",
     kept: { hubricon_start_session: { id: "cs_test_a_still_of_the_card_saved_screen", at: 0, route: "tree" } } },
-  order: { file: "order.html", visitor: "", order: true },
-  "order-full": { file: "order.html", visitor: "", order: true },
-  "order-review": { file: "order.html", order: true, visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);` },
-  "order-done": { file: "order.html", order: true, visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);
-setTimeout(() => document.querySelector("[data-confirm]").click(), 900);` },
-  "order-book": { file: "order.html", order: true, visitor: bookVisitor(false) },
-  "order-booked": { file: "order.html", order: true, visitor: bookVisitor(true) },
-  "order-standing": { file: "order.html", order: "st", visitor: "" },
-  "order-standing-done": { file: "order.html", order: "st", visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);
-setTimeout(() => document.querySelector("[data-confirm]").click(), 900);` },
-  "order-standing-new": { file: "order.html", order: "st", visitor: `setTimeout(() => document.querySelector("[data-repeat]").click(), 600);
-setTimeout(() => document.querySelector("[data-confirm]").click(), 900);
-setTimeout(() => document.querySelector("[data-st-new]").click(), 1300);
-setTimeout(() => document.querySelector('[data-st-every="week"][data-st-day="4"]').click(), 1500);` },
-  "order-standing-stop": { file: "order.html", order: "st", visitor: `setTimeout(() => document.querySelector('[data-st-act="ask"]').click(), 600);` },
-  "order-invoice": { email: true },
   learn: { file: "learn/index.html", visitor: "" },
   course: { file: "learn/account-rhythm.html", visitor: "" },
   "course-late": { file: "learn/account-rhythm.html", visitor: "", hash: "late" },
@@ -108,18 +74,6 @@ export const SHOTS = [
   { page: "start-meet", name: "phone", width: 390, height: 2100 },
   { page: "start-saved", name: "desktop", width: 1440, height: 1020 },
   { page: "start-saved", name: "phone", width: 390, height: 1500 },
-  { page: "order", name: "phone", width: 390, height: 844 },
-  { page: "order-full", name: "phone", width: 390, height: 1500 },
-  { page: "order-review", name: "phone", width: 390, height: 1100 },
-  { page: "order-done", name: "phone", width: 390, height: 844 },
-  { page: "order-book", name: "phone", width: 390, height: 1540 },
-  { page: "order-booked", name: "phone", width: 390, height: 1420 },
-  { page: "order-standing", name: "phone", width: 390, height: 2300 },
-  { page: "order-standing-done", name: "phone", width: 390, height: 844 },
-  { page: "order-standing-new", name: "phone", width: 390, height: 1700 },
-  { page: "order-standing-stop", name: "phone", width: 390, height: 2300 },
-  { page: "order-invoice", name: "desktop", width: 900, height: 1300 },
-  { page: "order-invoice", name: "phone", width: 390, height: 1700 },
   { page: "learn", name: "desktop", width: 1440, height: 2200 },
   { page: "course", name: "desktop", width: 1440, height: 1700 },
   { page: "course", name: "phone", width: 390, height: 2400 },
@@ -151,62 +105,11 @@ export const SHOTS = [
   { page: "archive", name: "desktop", width: 1440, height: 1500 },
 ];
 
-/** Joe's Diner's ordering page on Henderson Supply's invented files: the real route over a memory store. */
-export async function orderRig() {
-  const { importInvoices } = await import("../lib/importer.js");
-  const { memoryStore } = await import("../lib/agent_store.js");
-  const { handleOrder } = await import("../lib/order_route.js");
-  const { orderToken } = await import("../lib/order_link.js");
-  const fx = (f) => readFile(path.join(root, "scripts", "fixtures", "henderson", f), "utf8");
-  const rows = importInvoices(await fx("MADE-UP-henderson-invoice-lines.csv")).rows;
-  const setup = { ...JSON.parse(await fx("MADE-UP-henderson-setup.json")), phone: "214-555-0100",
-    ordering: { since: "2026-11-02", days: [1, 4], cutoff: "14:00", buyers: { "Joe's Diner": { v: 1 } } } };
-  // Acme Foods has the owner's delivery on Thursday at 7:00 AM, so that time is not offered to Joe's Diner
-  const bookings = [{ id: "bk_acme", date: "2026-12-03", time: "07:00", type: "Delivery", account: "Acme Foods", note: "", by: "owner", state: "booked",
-    made_at: "2026-11-28T15:00:00Z", updated_at: "2026-11-28T15:00:00Z" }];
-  // the second link (task 15b): the postal address set, an email left, two standing orders (one skipping Thursday)
-  const at = "2026-11-23T15:00:00Z";
-  const so = (id, every, day, lines, skip = []) => ({ id, account: "Joe's Diner", lines, every, day, note: "", state: "active", skip, starts: "2026-11-26",
-    through: "2026-11-30", reminded: null, history: [{ at, what: "created", by: "buyer", words: "" }], created_at: at, updated_at: at });
-  const st = { setup: { ...setup, postal_address: "1200 Commerce St, Dallas, TX 75202" }, invoices: { rows },
-    standing: [so("so_still1", "delivery", null, [{ item: "EGG15", name: "Eggs, 15 dozen", qty: 3 }, { item: "POT50", name: "Russet potatoes, 50 lb", qty: 4 }]),
-      so("so_still2", "week", 4, [{ item: "SAL04", name: "Salsa, 1 gal, 4 ct", qty: 3 }, { item: "TOR12", name: "Flour tortillas, 12 in, 120 ct", qty: 2 }], ["2026-12-03"])],
-    buyer_contacts: [{ account: "Joe's Diner", email: "joe@joesdiner.example", off_at: null, updated_at: at }] };
-  const store = memoryStore({ clients: { hs: { setup, invoices: { rows }, bookings }, "hs-st": st } });
-  const secret = "still-frames-only";
-  const token = orderToken(secret, { clientId: "hs", account: "Joe's Diner", business: "Henderson Supply", phone: "214-555-0100" });
-  const stToken = orderToken(secret, { clientId: "hs-st", account: "Joe's Diner", business: "Henderson Supply", phone: "214-555-0100" });
-  const deps = { env: { ORDER_LINK_SECRET: secret }, makeStore: () => store, now: () => new Date("2026-11-30T12:00:00Z") };
-  return { token, stToken, answer: (req) => handleOrder(req, deps) };
-}
-
-/**
- * The confirmation Joe's Diner would get for a standing order's run, with its invoice, as an inbox shows it
- * (lib/buyer_mail.js, task 15b): the run of the "every Mon and Thu" order the order-standing still shows, so the
- * two stills tell the same invented story.
- */
-async function invoiceStill(w) {
-  const { orderConfirmation } = await import("../lib/buyer_mail.js");
-  const order = { number: 1004, account: "Joe's Diner", date: "2026-12-02", delivery: "2026-12-03", note: "", total: 3 * 4545 + 4 * 3445,
-    lines: [{ item: "EGG15", name: "Eggs, 15 dozen", qty: 3, cents: 4545 }, { item: "POT50", name: "Russet potatoes, 50 lb", qty: 4, cents: 3445 }],
-    dropped: [] };
-  const m = orderConfirmation(order, { business: "Henderson Supply", phone: "214-555-0100", postal: "1200 Commerce St, Dallas, TX 75202", account: "Joe's Diner",
-    every: "Every Mon and Thu", offUrl: "https://www.hubricon.com/api/order?off=an-invented-example" });
-  const bar = (t) => `<p style="font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#3b4250;margin:0 0 6px">${t}</p>`;
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`
-    + (w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }</style>` : "") + `</head><body style="margin:0;background:#f4f5f7">`
-    + `<div style="max-width:620px;margin:0 auto;padding:24px 16px">${bar("THE BUYER'S EMAIL · AN INVENTED EXAMPLE")}`
-    + `<div style="background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:14px 18px;margin:0 0 12px;font:14px/1.5 Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#0a0e17">`
-    + `<b>From:</b> Henderson Supply &lt;orders@hubricon.com&gt;<br><b>Reply to:</b> Henderson Supply<br><b>To:</b> joe@joesdiner.example<br><b>Subject:</b> ${m.subject}</div>`
-    + `<div style="background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:20px 18px">${m.html}</div></div></body></html>`;
-}
-
 /**
  * The repo on a local port. `plain`: every page as it is, with no visitor's lines added, "/" as the home page and
  * "/start" as start.html, as Vercel serves them, and every answer gzipped when the browser asks, as Vercel sends it.
  */
 export function serve({ plain = false } = {}) {
-  let rig = null;
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     const p = decodeURIComponent(url.pathname);
@@ -219,13 +122,6 @@ export function serve({ plain = false } = {}) {
       res.writeHead(200, head);
       return res.end(body);
     }
-    if (p === "/api/order") {
-      rig ??= await orderRig();
-      const body = await new Promise((ok) => { let b = ""; req.on("data", (c) => { b += c; }); req.on("end", () => ok(b)); });
-      const answer = await rig.answer(new Request("http://x/api/order", { method: "POST", body }));
-      res.writeHead(answer.status, { "content-type": "application/json" });
-      return res.end(await answer.text());
-    }
     // the card page's answer for the "start-saved" still: a distributor's card saved and the first $1,000 charged
     if (p === "/api/checkout-session") {
       res.writeHead(200, { "content-type": "application/json" });
@@ -234,24 +130,16 @@ export function serve({ plain = false } = {}) {
         sitting: "a-still-of-the-card-saved-screen-carries-no-sitting-that-opens-anything" }));
     }
     const pg = PAGES[p.replace(/^\/|\.html$/g, "")];
-    if (pg?.email) {
-      res.writeHead(200, { "content-type": "text/html" });
-      return res.end(await invoiceStill(Number(url.searchParams.get("w")) || 0));
-    }
     if (pg) {
       // headless Chrome keeps a window at least ~500px wide, so a phone shot pins the page to its width
       const w = Number(url.searchParams.get("w"));
-      if (pg.order) rig ??= await orderRig();
-      // the buyer's link sits after the "#", as it does on a phone
-      const hash = pg.order ? `<script>history.replaceState(null, "", "#${pg.order === "st" ? rig.stToken : rig.token}");</script>` : "";
       // a lesson opens from the address's "#", before the page's first script reads it
       const lesson = pg.hash ? `<script>history.replaceState(null, "", "#${pg.hash}");</script>`
         // a page opened with something after the "?", as a Meet's own link opens /start
         : pg.search ? `<script>history.replaceState(null, "", "?${pg.search}");${Object.entries(pg.kept ?? {}).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(JSON.stringify(v))});`).join("")}</script>` : "";
-      // the ordering page's bar is fixed to the window, so it is pinned to the shot's width too
       // the tree's pulse at rest (task 16a) is held where it is drawn, off its path, so every still is the same picture
       const still = `<style>.tp-rise path, .ow-pulse::after { animation: none !important; }</style>`;
-      const pin = still + (w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }\n.or-bar { right: auto; width: ${w}px; box-sizing: border-box; }\n${await narrowRules(w)}</style>` : "") + hash;
+      const pin = still + (w ? `<style>html, body { width: ${w}px; overflow-x: hidden; }\n${await narrowRules(w)}</style>` : "");
       const html = (await readFile(path.join(root, pg.file), "utf8")).replace("<head>", `<head>${lesson}`).replace("</head>", `${pin}</head>`)
         .replace("</body>", `<script type="module">\n${pg.visitor}\n</script>\n</body>`);
       res.writeHead(200, { "content-type": "text/html" });

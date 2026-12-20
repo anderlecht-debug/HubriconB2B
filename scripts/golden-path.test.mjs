@@ -1,5 +1,5 @@
-// The golden path (docs/history/SPEC.md section 1): the whole chain, from a lead the list engine found to a buyer
-// reordering in two taps, run as one story in test mode on fakes. Nothing reaches a network, a database, Stripe
+// The golden path (docs/history/SPEC.md section 1): the whole chain, from a lead the list engine found to the
+// Forest showing it all, run as one story in test mode on fakes. Nothing reaches a network, a database, Stripe
 // or an inbox, and every business, person and figure is invented.
 //
 // The chain crosses into Python twice, and each crossing is a file both sides hold to:
@@ -23,7 +23,6 @@ import { handleForest } from "../lib/forest_route.js";
 import { personalise, EXPORT_LINK } from "../lib/meet.js";
 import { DISCOVERY, figuresFor } from "../lib/demo.js";
 import { ownerPage } from "../lib/owner_page.js";
-import { orderingAnswer, orderingView } from "../lib/owner_ordering.js";
 import { importBills, importInvoices } from "../lib/importer.js";
 import { readStatement } from "../lib/bank.js";
 import { dropNotice, foundModel } from "../lib/found.js";
@@ -36,8 +35,6 @@ import { handleOwner } from "../lib/owner_route.js";
 import { runAgent, PRICE_DAYS } from "../lib/agent.js";
 import { verifyBundle } from "../assets/verify.js";
 import { rosette } from "../lib/rosette.js";
-import { handleOrder } from "../lib/order_route.js";
-import { deliverOrders } from "../lib/order_mail.js";
 import { handleStripeEvent } from "../lib/stripe_events.js";
 import { forestView, FIRST_PROVEN_CENTS } from "../lib/forest.js";
 import { deliverToHagen, memoryFounderStore } from "../lib/founder_push.js";
@@ -55,11 +52,10 @@ const CALL = at("2026-11-30T15:00:00Z"), MEET = "2026-11-30T20:00:00.000Z", DROP
 const CARD = at("2026-11-30T20:15:00Z"), SETUP = at("2026-11-30T20:20:00Z");
 const OUT = new Date(SETUP.getTime() + 1.5 * DAY);                        // the stop window passed: the calls go out
 const GRADED = new Date(OUT.getTime() + (PRICE_DAYS + 3) * DAY);           // six weeks on (a price call's window), the next files graded
-const BUYER = at("2027-01-21T12:00:00Z");                                  // a Thursday, 6 a.m. in Dallas
+const LATER = at("2027-01-21T12:00:00Z");                                  // weeks on, when the Forest is read
 const MEET_LINK = "https://meet.google.com/abc-defg-hij";
-const SECRET = "golden-path-order-secret-not-a-real-one";
 const KEYS = newVapidKeys();
-const ENV = { ...CARD_ENV, TEST_MODE: "1", SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "service", ORDER_LINK_SECRET: SECRET,
+const ENV = { ...CARD_ENV, TEST_MODE: "1", SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "service",
   VAPID_PUBLIC_KEY: KEYS.publicKey, VAPID_PRIVATE_KEY: KEYS.privateKey, FOUNDER_EMAIL: "founder@example.test", RESEND_API_KEY: "re_test" };
 const { files } = build();
 
@@ -81,8 +77,6 @@ const forest = (body, q = "") => handleForest(new Request(`https://www.hubricon.
 const owner = (method, body, query = "") => handleOwner(new Request(`https://www.hubricon.com/api/owner${query}`, { method,
   headers: { authorization: "Bearer tok-owner", ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined }),
   { env: ENV, db: world.db, makeStore: () => world.store, now: () => world.now });
-const buyer = (t, body) => handleOrder(new Request("https://www.hubricon.com/api/order", { method: "POST", body: JSON.stringify({ t, ...body }) }),
-  { env: ENV, makeStore: () => world.store, now: () => world.now, report: async (e) => world.db.store.funnel_events.push({ id: 900 + world.db.store.funnel_events.length, occurred_at: world.now.toISOString(), ...e }) });
 // Hagen's phone, with the Forest's alerts turned on: its own key pair and auth secret
 const phone = createECDH("prime256v1");
 phone.generateKeys();
@@ -101,7 +95,7 @@ async function hagenHears() {
   return [...founder.claimed.entries()].filter(([k]) => !before.has(k)).map(([, c]) => c.title);
 }
 
-let clientId = null, joeLink = null, booked = null;
+let clientId = null, booked = null;
 const step = (n, name, fn) => test(`golden path ${n}. ${name}`, fn);
 
 test("the golden path runs in test mode, on invented businesses", () => {
@@ -305,55 +299,15 @@ step(6, "the first 30 days' calls prove $1,000: the first month stands, and Stri
   assert.equal(inv.client_id, clientId);
 });
 
-step(7, "a buyer repeats an order in two taps; it lands in the Foundation, on the tree and in the distributor's email", async () => {
-  world.now = BUYER;
-  // the owner app offers no ordering page since the three rooms of 2026-12-12 ("That's not what they're paying for"):
-  // its route refuses it, and the page is set up through lib/owner_ordering.js itself
-  assert.equal((await owner("POST", { ordering: { do: "on", days: [1, 4], cutoff: "14:00", phone: "469-555-0100", hidden: [] } })).status, 400);
-  const ordering = async (body) => {
-    const inputs = await world.store.inputs(clientId);
-    return orderingAnswer({ store: world.store, clientId, body, setup: { ...inputs.setup, business: inputs.setup.business ?? LEAD.business }, inputs, env: ENV, now: BUYER });
-  };
-  const on = await ordering({ do: "on", days: [1, 4], cutoff: "14:00", phone: "469-555-0100", hidden: [] });
-  assert.equal(on.status, 200);
-  const inputs = await world.store.inputs(clientId);
-  const joe = orderingView({ setup: inputs.setup, inputs, now: BUYER }).buyers.find((b) => b.account === "Joe's Diner");
-  assert.ok(joe, "an account from the invoices");
-  joeLink = (await ordering({ do: "link", account: "Joe's Diner" })).body.link;
-  assert.match(joeLink.text, new RegExp(`^Hi, it's ${LEAD.business}\\.`));
-  const t = joeLink.url.split("#")[1];
-  // tap one: the page opens on the last order; tap two: Repeat last order, then Confirm order sends it
-  const { view } = await (await buyer(t, { do: "view" })).json();
-  assert.ok(view.last.lines.length > 0);
-  const before = (await world.store.inputs(clientId)).rows.length;
-  const placed = await (await buyer(t, { do: "place", lines: view.last.lines.map(({ item, qty }) => ({ item, qty })), note: "", confirmed: [] })).json();
-  assert.ok(placed.done?.number >= 1001, JSON.stringify(placed));
-  // the Foundation: the order joins the invoice rows Hubris reads
-  const after = await world.store.inputs(clientId);
-  assert.equal(after.rows.length, before + view.last.lines.length);
-  // the tree: one more order on Joe's branch
-  const { view: ov } = await (await owner("GET")).json();
-  const branch = ov.tree.accounts.find((a) => a.name === "Joe's Diner");
-  assert.ok(branch && branch.last === BUYER.toISOString().slice(0, 10), "the order is the newest on Joe's branch");
-  // the distributor's email, from the outbox, to Hagen while TEST_MODE is on
-  await deliverOrders({ store: world.store, env: ENV, now: BUYER, fetchFn: wire });
-  const email = world.emails.find((e) => /New order from Joe's Diner/.test(e.subject));
-  assert.ok(email, "the order email");
-  // while TEST_MODE is on it comes to Hagen, saying whose it was
-  assert.deepEqual([].concat(email.to), [ENV.FOUNDER_EMAIL]);
-  assert.ok(email.subject.startsWith(`[TEST, meant for ${LEAD.owner_first.toLowerCase()}@${LEAD.domain}] New order from Joe's Diner: $`), email.subject);
-});
-
-step(8, "the Forest shows all of it, and Hagen receives the push notifications", async () => {
-  world.now = BUYER;
+step(7, "the Forest shows all of it, and Hagen receives the push notifications", async () => {
+  world.now = LATER;
   const events = [...(world.db.store.funnel_events ?? []), ...world.caller.state.events.map((e, i) => ({ id: `c${i}`, ...e }))];
   const v = forestView({ clients: world.db.store.clients.map((c) => ({ ...c, created_at: CARD.toISOString(), status: c.status === "pending" ? "active" : c.status })),
-    calls: [...world.store.callsById.values()], invoices: world.db.store.invoices, events, log: world.store.logs }, { now: BUYER });
+    calls: [...world.store.callsById.values()], invoices: world.db.store.invoices, events, log: world.store.logs }, { now: LATER });
   const tree = v.trees.find((x) => x.id === clientId);
   assert.equal(tree.stage, "paying", "paid at signing, first $1,000 proven, and paying");
   assert.ok(tree.lifetimeCents >= FIRST_PROVEN_CENTS);
   assert.equal(v.pipeline.find((p) => p.key === "paying").count, 1);
-  assert.ok(events.some((e) => e.kind === "order_placed"), "the order reached the Forest's funnel");
   // every alert reached Hagen's phone in its moment, each once
   const heard = [...founder.claimed.values()].map((c) => c.title);
   assert.deepEqual(heard, ["A Meet was booked", "A file was dropped", "A client paid $1,000", "First $1,000 proven"]);

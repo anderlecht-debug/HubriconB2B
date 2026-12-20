@@ -43,13 +43,13 @@ through the connector.
   items from their invoice lines: who buys fryer oil, who stopped, who is buying less, each with its rule and lines.
   When a word fits two items it asks which. (Built: the first pull request.)
 - **An answer they want to keep becomes part of their system** with one tap, "Keep this on Home", and is checked
-  again on every file they send and every order on their ordering page. It sends nothing. "Take it out" removes it
+  again on every file they send. It sends nothing. "Take it out" removes it
   and keeps its history.
 - **The owner's own AI** (ChatGPT, Claude) reads through the connector and can hand over a list as a link the owner
   opens and keeps. Only the owner's tap in the signed-in app keeps anything. The AI never seals, sends, charges or
   keeps; the one thing it stores is a proposal for Hagen (`propose_move`). (Changed 2026-12-12: the connector is now
   nine building blocks, and four of them keep something inside Hubricon; see "The connector's building blocks" below.)
-- **On the Meet,** the owner sees their ordering page and a pasted order typed up (built). In the first week Hubris
+- **On the Meet,** the owner sees their own workspace built from a sample of their trade. In the first week Hubris
   offers to keep what the owner told Hagen they track by hand.
 - **They say a gap any day,** in their own words, in the Yours tab, and see each one heard, ready or built ("Your
   gaps" below; built 2026-12-19).
@@ -250,8 +250,8 @@ payers, accounts gone quiet), after what the owner said and before their own ite
 | The first morning | Names the lists ready in Yours. |
 | Customers | "Came back" for an account that stopped and came back; the Calls column only where a call was made. |
 
-The old moves' code stays until it is taken out with the ordering page and the store code (Hagen: "After 275 and 276
-merge"). `setup.own_moves: true`, which no screen sets, runs it for the tests of that machinery and for the Meet demo's
+The ordering page, the buyers' bookings, standing orders and their emails were taken out of the code on 2026-12-19
+(Hagen: "After 275 and 276 merge"). The old moves' code stays until it is taken out with the store code. `setup.own_moves: true`, which no screen sets, runs it for the tests of that machinery and for the Meet demo's
 sample screens until the demo no longer reads them.
 
 ## Your gaps: the owner says one any day (2026-12-19)

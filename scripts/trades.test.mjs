@@ -90,11 +90,8 @@ test("each trade's sample tells the whole story, in its own products and custome
     assert.ok(found.includes(`lapsed:${golden.lost.account}`), `${trade}: ${found}`);
     assert.ok(found.includes(`slow_payer:${golden.slow_payer.account}`), `${trade}: ${found}`);
     for (const a of golden.old_prices.accounts) assert.ok(found.includes(`stale_price:${a.account}`), `${trade}: ${a.account} ${found}`);
-    // the ordering page is the healthy buyer's, and suggests what its neighbours buy and it never has
-    assert.equal(v.demo.order.account, golden.healthy.account);
-    assert.equal(v.demo.order.suggestion?.item, P.cross, `${trade}: ${JSON.stringify(v.demo.order.suggestion)}`);
-    assert.equal(v.demo.order.suggestion.says, `Places like yours also order ${P.crossWord}.`);
-    assert.equal(golden.healthy[`buys_${P.crossWord.replace(/ /g, "_")}`], false);
+    // no ordering page is in the sample any more (it left the product on 2026-12-12 and the code on 2026-12-19)
+    assert.equal(v.demo.order, undefined, trade);
   }
 });
 
