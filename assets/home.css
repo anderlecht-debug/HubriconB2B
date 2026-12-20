@@ -160,6 +160,7 @@ main { overflow-x: clip; }
 .counts-col ul { list-style: none; display: grid; gap: var(--s-2); margin-top: var(--s-4); }
 .counts-col li { position: relative; padding-left: var(--s-5); font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); }
 .counts-col li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 10px; height: 1px; background: var(--blue); }
+.counts-later { grid-column: 1 / -1; padding: var(--s-5) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-16); line-height: 1.45; color: var(--ink-3); }
 .faq-wrap { max-width: 900px; }
 .faq-wrap h2 { margin-bottom: var(--s-6); }
 .faq-wrap .fold summary { font-weight: var(--strong); font-size: var(--t-20); letter-spacing: -0.015em; color: var(--ink); cursor: pointer; padding: var(--s-4) 0; list-style: none; display: flex; justify-content: space-between; gap: var(--s-4); }

@@ -207,7 +207,9 @@ test("8 · every link on a public page leads somewhere, and its anchor exists", 
 export const DELETED = ["/case-study", "/honesty", "/manifesto", "/money", "/lateness", "/reading-example", "/call", "/results", "/method", "/apply", "/teardown", "/sample-teardown",
   "/learn", "/learn/archive", "/learn/account-rhythm", "/learn/account-rhythm-card", "/learn/stale-price", "/learn/small-drop", "/learn/slow-payer", "/learn/forgotten-rebate", "/learn/cost-to-serve",
   "/learn/late-supplier", "/learn/fee-staircase", "/learn/price-curve", "/learn/capital-and-cash", "/learn/shopify-margin", "/learn/operators-math", "/learn/files/hubricon-account-rhythm.xlsx",
-  "/lab/visuals", "/lab/logo", "/lateness-template.csv", "/start", "/demo/confirmed"];
+  "/lab/visuals", "/lab/logo", "/lateness-template.csv", "/start", "/demo/confirmed",
+  // the four problem pages, removed with the fixed menu on 2026-12-19 (docs/foundation/COMPANY.md, "Not the offer")
+  "/accounts", "/margin", "/stock", "/lists", "/research/fee-cliffs-2026", "/teardowns/art-of-tea"];
 
 test("8 · every deleted URL redirects with a 301 to a page that exists; the sitemap and robots match the site", () => {
   for (const url of DELETED) {
@@ -222,7 +224,7 @@ test("8 · every deleted URL redirects with a 301 to a page that exists; the sit
   assert.deepEqual(start.missing, [{ type: "query", key: "meet" }]);
   assert.equal(read("sitemap.xml"), sitemap(), "run: node scripts/build-pages.mjs");
   const urls = [...read("sitemap.xml").matchAll(/<loc>https:\/\/www\.hubricon\.com\/([^<]*)<\/loc>/g)].map(([, u]) => u);
-  assert.deepEqual(urls, ["", "how-it-works", "hubris", "accounts", "margin", "stock", "lists", "offer", "your-data", "verify", "terms", "privacy"]);
+  assert.deepEqual(urls, ["", "how-it-works", "hubris", "offer", "your-data", "verify", "terms", "privacy"]);
   for (const p of PAGES) assert.ok(exists(p.file), `${p.file} is built`);
   for (const f of [...PRIVATE, "book.html", "book/confirmed.html", "book/not-a-fit.html"].filter(exists)) assert.match(read(f), /<meta name="robots" content="noindex/, `${f} is not for search`);
   assert.match(read("robots.txt"), /Sitemap: https:\/\/www\.hubricon\.com\/sitemap\.xml/);

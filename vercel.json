@@ -168,6 +168,36 @@
       "source": "/intake",
       "destination": "/app",
       "statusCode": 301
+    },
+    {
+      "source": "/accounts",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/margin",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/stock",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lists",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/research/fee-cliffs-2026",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/teardowns/art-of-tea",
+      "destination": "/",
+      "statusCode": 301
     }
   ]
 }

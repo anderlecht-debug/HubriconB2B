@@ -231,14 +231,14 @@ test("a head from a printed page: found at its place, grouped or bare, quoted or
 
   const state = { record: b, result: verifyBundle(b), sample: false };
   assert.match(page.describeFind(state, grouped), /head after entry 4 of 6, sealed Oct 26, 2026\. Every entry up to it is exactly what it was/);
-  assert.match(page.describeFind({ record: null }, grouped), /^Load a Record export first\. A hash on its own proves nothing/);
+  assert.match(page.describeFind({ record: null }, grouped), /^Load the proof's export first\. A hash on its own proves nothing/);
   const broken = mutate(b, golden.tampered[0]);
   assert.match(page.describeFind({ record: broken, result: verifyBundle(broken) }, grouped), /did not pass the check above, so finding a hash in it would prove nothing/);
   // A Record rewritten consistently checks out on its own; the printed head it could not rewrite is not in it.
   const { bundle, witness_that_catches_it } = golden.rewritten;
   const rewritten = { record: bundle, result: verifyBundle(bundle) };
   assert.equal(rewritten.result.status, "ok");
-  for (const w of witness_that_catches_it) assert.match(page.describeFind(rewritten, w), /^Not in this Record\./);
+  for (const w of witness_that_catches_it) assert.match(page.describeFind(rewritten, w), /^Not in this proof\./);
 });
 
 test("the published head is compared at the same position, and a gap is said to be a gap", () => {

@@ -427,7 +427,7 @@ function main(argv) {
     console.error(`${files[0]} is not a Hubricon proof seal file (${FORMAT}).`);
     return 2;
   }
-  console.log(`Hubricon proof — client ${b.client_id}`);
+  console.log(`Hubricon proof, client ${b.client_id}`);
   if (r.status === "empty") {
     console.log(`Nothing sealed yet${b.reason ? `: ${b.reason}` : "."}`);
     return 0;

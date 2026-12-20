@@ -1,5 +1,5 @@
-// The home page, the problem pages and /hubris (BRAND.md v7, the founder's direction of 2026-12-17): a full-bleed hero
-// on footage, the featured tabs, the statement, the index of problems, the chapters of how it works, alongside, the
+// The home page and /hubris (BRAND.md v7, the founder's direction of 2026-12-17; the offer of 2026-12-19): a full-bleed
+// hero on footage, the featured tabs, the statement, the three steps, the chapters of how it works, alongside, the
 // questions owners ask, the cost, the questions answered, the offer on the one light band, and two closing blocks.
 // The command band lives on /hubris. Every claim is what is built.
 //   node --test scripts/home.test.mjs
@@ -7,9 +7,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { PAGES, mainWords } from "./build-pages.mjs";
-import { ALONGSIDE, ASKED, FILM_NOTE, CHAPTERS, FDE, FEATURED, HERO, PARTS, PROBLEMS, PROBLEM_PAGES, QUESTIONS, STATEMENT } from "./pages-home.mjs";
+import { ALONGSIDE, APP_NOTE, ASKED, FILM_NOTE, CHAPTERS, FDE, FEATURED, HERO, OFFER_STEPS, PARTS, QUESTIONS, STATEMENT } from "./pages-home.mjs";
 import { COST_EXAMPLE, STACK, costOf, promise } from "./pages-v2.mjs";
-import { HOLD_BACK, MEASURE_AFTER_DAYS } from "../lib/agent.js";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -22,7 +21,7 @@ const band = (id, next) => { const m = main("index.html"); return m.slice(m.inde
 
 test("the home page, top to bottom", () => {
   const page = read("index.html");
-  const order = ['class="topbar"', '<header class="nav night"', 'id="top"', 'id="featured"', 'id="statement"', 'id="problems"', 'id="how"', 'id="alongside"', 'id="asked"', 'id="cost"', 'id="faq"', 'id="offer"', 'id="close"', '<footer class="site-foot night"'];
+  const order = ['class="topbar"', '<header class="nav night"', 'id="top"', 'id="featured"', 'id="statement"', 'id="steps"', 'id="how"', 'id="alongside"', 'id="asked"', 'id="cost"', 'id="faq"', 'id="offer"', 'id="close"', '<footer class="site-foot night"'];
   const at = order.map((k) => page.indexOf(k));
   assert.ok(at.every((i) => i > 0), `each band is there: ${order.filter((_, i) => at[i] < 0).join(", ")}`);
   assert.deepEqual([...at].sort((a, b) => a - b), at, "in this order");
@@ -33,8 +32,8 @@ test("the home page, top to bottom", () => {
 
 test("the hero: one statement over footage, the mechanism, the one button, a way to the engine, and a way to stop the motion", () => {
   const h = band("top", "featured"), t = text(h);
-  assert.match(h, /<h1 id="headline"><span>Software that learns your business\.<\/span> <span class="x-dim">Then builds around it\.<\/span><\/h1>/);
-  assert.ok(t.includes(HERO.line) && /AI engineer/.test(HERO.line) && /alongside the systems you already run/.test(HERO.line));
+  assert.match(h, /<h1 id="headline"><span>An engineer inside your business\.<\/span> <span class="x-dim">Building what it&#39;s missing\.<\/span><\/h1>/);
+  assert.ok(t.includes(HERO.line) && /AI engineer/.test(HERO.line) && /ties into what you already run on/.test(HERO.line) && /in your own words/.test(HERO.line));
   assert.equal((h.match(/class="btn/g) || []).length, 1, "one button");
   assert.ok(h.indexOf('data-cta="hero"') < h.indexOf('href="/hubris"'), "the button first, then the engine");
   // the promise rides the bar above every page, so the hero can stay one statement
@@ -48,23 +47,28 @@ test("the hero: one statement over footage, the mechanism, the one button, a way
 });
 
 test("the statement is the problem in the owner's week, and it ends on the answer", () => {
-  const s = band("statement", "problems"), t = text(s);
+  const s = band("statement", "steps"), t = text(s);
   for (const line of STATEMENT) assert.ok(t.includes(line), line);
   assert.match(s, /<p class="x-st" data-fill-words>/);
   // the words are all on the page without scripts; only the script greys the ones not yet read
   assert.match(read("assets/enterprise.css"), /\.motion \.x-st \.x-w \{ color: var\(--x-ink4\)/);
 });
 
-test("the index of problems leads to a page for each, and each page is built", () => {
-  const s = band("problems", "how");
-  assert.equal((s.match(/<li><a href="\/[a-z]+"/g) || []).length, PROBLEMS.length);
-  for (const p of PROBLEMS) {
-    assert.ok(s.includes(`href="/${p.slug}"`), p.slug);
-    assert.ok(PAGES.some((x) => x.file === `${p.slug}.html`), `${p.slug}.html is in the build`);
+test("the three steps: the owner names the gaps, it ties in, it builds; no menu of problems", () => {
+  const s = band("steps", "how"), t = text(s);
+  assert.equal((s.match(/<li><a href="\/how-it-works"/g) || []).length, OFFER_STEPS.length);
+  for (const p of OFFER_STEPS) {
+    assert.ok(t.includes(p.name) && t.includes(p.line), p.name);
     assert.ok(exists(`assets/broll/${p.reel}.mp4`), `${p.reel} footage exists`);
-    assert.ok(exists(`assets/broll/${p.film}.mp4`), `${p.film} film exists`);
-    assert.ok(text(main(`${p.slug}.html`)).includes(FILM_NOTE), `${p.slug}: its film says it was generated`);
+    assert.ok(exists(`assets/broll/${p.film}.jpg`), `${p.film} still exists`);
   }
+  // the four problem pages of 2026-12-17 are gone, and their URLs go home (docs/foundation/COMPANY.md, "Not the offer")
+  const vercel = JSON.parse(read("vercel.json"));
+  for (const slug of ["accounts", "margin", "stock", "lists"]) {
+    assert.ok(!exists(`${slug}.html`) && !PAGES.some((x) => x.file === `${slug}.html`), `${slug}.html is gone`);
+    assert.ok(vercel.redirects.some((r) => r.source === `/${slug}` && r.destination === "/" && r.statusCode === 301), `/${slug} goes home`);
+  }
+  assert.doesNotMatch(text(main("index.html")), /Account retention|Margin protection|Inventory planning|Custom reporting|rebate|win.?back/i);
 });
 
 test("how it works: four chapters, each beside its footage, and FDE said once in plain words", () => {
@@ -74,13 +78,14 @@ test("how it works: four chapters, each beside its footage, and FDE said once in
   for (const [r, title] of ch) { assert.ok(t.includes(title), title); assert.match(s, new RegExp(`data-stage="${r}"`)); }
   assert.ok(t.includes(FDE));
   assert.equal((text(main("index.html")).match(/forward-deployed engineer/g) || []).length, 1, "said once");
-  // the record chapter says what the code does
-  assert.ok(t.includes(`over the ${MEASURE_AFTER_DAYS} days after`));
-  assert.ok(t.includes(`About one account in ${["", "one", "two", "three", "four"][Math.round(1 / HOLD_BACK.share)]} is held back`));
+  // what the code does: it writes to no one in the owner's name, and records what it built (lib/agent.js OWN_MOVES)
+  assert.ok(t.includes("It writes to no one in your name"));
+  assert.ok(t.includes("Everything it built for you is in Built, in your words, with the day you kept it, and checked on your own numbers."));
+  assert.doesNotMatch(t, /held-back control|logged before it goes out|to stop it/i);
 });
 
 test("intake says only what is built: files the systems make, and a photo of a statement; never video, voice or paper stacks", () => {
-  const t = text(main("index.html")) + text(PROBLEMS.map((p) => main(`${p.slug}.html`)).join(" "));
+  const t = text(main("index.html"));
   assert.doesNotMatch(t, /\bvideos?\b|\bvoice\b|stacks? of paper|any format|whatever you have/i);
   assert.ok(ALONGSIDE.in.includes("A photo of a statement"));
   assert.ok(exists("lib/photo_statement.js"));
@@ -101,22 +106,26 @@ test("the cost is the visitor's own arithmetic: an example, said to be one, and 
   assert.doesNotMatch(t, /you(?:'ll| will) save|we(?:'ll| will) save|guarantee/i);
 });
 
-test("the featured tabs: four, each a problem or the engine, each with its footage and a link", () => {
+test("the slideshow under the hero: each step of the value it builds, a tab each, its footage or its drawing, and a link", () => {
   const f = band("featured", "statement"), t = text(f);
   assert.equal((f.match(/role="tab"/g) || []).length, FEATURED.length);
   assert.equal((f.match(/role="tabpanel"/g) || []).length, FEATURED.length);
   for (const x of FEATURED) {
     assert.ok(t.includes(x.title), x.title);
     assert.ok(f.includes(`href="${x.href}"`), x.href);
-    assert.ok(exists(`assets/broll/${x.reel}.mp4`), `${x.reel} footage exists`);
+    if (x.reel) assert.ok(exists(`assets/broll/${x.reel}.mp4`), `${x.reel} footage exists`);
+    else assert.ok(x.mark && t.includes(x.mark.lead) && t.includes(x.mark.end), `${x.tab}: a drawn slide says its columns`);
   }
+  // each footage slide is a film of the signed-in product itself, and says so
+  for (const x of FEATURED.filter((f) => f.reel)) assert.match(x.reel, /^app-/, x.tab);
+  assert.ok(t.includes(APP_NOTE), "the films say what they are");
   assert.doesNotMatch(f, /class="btn/, "no second button style");
 });
 
-test("the questions owners ask: examples, said to be examples, each one a build", () => {
+test("what owners say is missing: invented examples, said to be", () => {
   const a = band("asked", "cost"), t = text(a);
   for (const q of ASKED) assert.ok(t.includes(q), q);
-  assert.match(t, /Examples of what owners ask/);
+  assert.match(t, /Invented examples of the gaps an owner names/);
 });
 
 test("the engine's page: the wordmark over its screen, the screen explained, the chapters, the parts", () => {
@@ -168,25 +177,8 @@ test("the home page says what it needs to and no more", () => {
   assert.doesNotMatch(text(read("index.html")), /Trusted by|founder|Your demo is with|ordering page|Keep them/i);
 });
 
-test("each problem's page: the title and one sentence, the problem, what it builds, what it needs, what counts, the way in", () => {
-  const pages = PROBLEM_PAGES(offer);
-  for (const p of PROBLEMS) {
-    const f = `${p.slug}.html`, m = main(f), t = text(m), page = pages[p.slug];
-    assert.match(read(f), /<title>Hubricon\.com<\/title>/);
-    assert.match(m, new RegExp(`<h1 id="headline">${page.title.replace(/[.']/g, (c) => (c === "." ? "\\." : "&#39;"))}</h1>`), f);
-    for (const id of ["week", "builds", "needs", "counts", "close"]) assert.match(m, new RegExp(`id="${id}"`), `${f}: #${id}`);
-    for (const b of page.builds) assert.ok(t.includes(b), `${f}: ${b}`);
-    assert.match(m, /data-cta="problem-top"/);
-    assert.match(m, /<a class="x-block x-block-go" href="\/book" data-cta="close">/);
-    assert.match(t, /An illustration on invented records\./);
-    assert.doesNotMatch(t, /guarantee|risk-free|free trial/i);
-  }
-  // stock is never billed: an avoided shortage can't be observed (docs/build/STOCK.md)
-  assert.match(text(main("stock.html")), /isn't counted toward a month's \$1,000/);
-});
-
 test("the footage is ours, small, and labelled; it plays only on screen and never against a request for less motion", () => {
-  const used = new Set([...PAGES.map((p) => read(p.file)).join(" ").matchAll(/\/assets\/broll\/([a-z]+)\.mp4/g)].map(([, n]) => n));
+  const used = new Set([...PAGES.map((p) => read(p.file)).join(" ").matchAll(/\/assets\/broll\/([a-z-]+)\.mp4/g)].map(([, n]) => n));
   assert.ok(used.size >= 6);
   for (const n of used) {
     assert.ok(exists(`assets/broll/${n}.jpg`), `${n} has a poster`);
@@ -196,8 +188,9 @@ test("the footage is ours, small, and labelled; it plays only on screen and neve
   assert.match(js, /prefers-reduced-motion: reduce/);
   assert.match(js, /let paused = calm;/);
   assert.match(js, /IntersectionObserver/);
-  // the reels are drawn by code on invented records (scripts/broll/reels.html) and say so in their corners
-  const reels = read("scripts/broll/reels.html");
-  assert.match(reels, /"ILLUSTRATION"/);
-  assert.doesNotMatch(reels, /Supply\b|Foods\b|\bInc\b|\bLLC\b/);
+  // every film of the product is filmed from the signed-in app itself (scripts/broll/film-app.cjs), and the product is
+  // the only screen the site shows: no drawn stand-in for it is left
+  for (const n of used) if (!["aisle", "machining"].includes(n)) assert.match(n, /^app-/, `${n}: a film of the product, not a drawing of it`);
+  assert.match(read("scripts/broll/film-app.cjs"), /scripts\/trial\/serve\.mjs/);
+  assert.ok(!exists("scripts/broll/reels.html"), "the drawn reels are gone");
 });
