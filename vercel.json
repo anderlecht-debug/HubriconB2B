@@ -48,6 +48,11 @@
       "permanent": false
     },
     {
+      "source": "/welcome",
+      "destination": "/app",
+      "permanent": false
+    },
+    {
       "source": "/start",
       "destination": "/book",
       "statusCode": 301,
