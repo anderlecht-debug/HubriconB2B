@@ -310,7 +310,7 @@ test("the checkout contract, built to exactly", () => {
   assert.match(afterPay, /const kept = writeLS\(KEY_PAID, \{ id, at: savedAt, route: ROUTE, \.\.\.\(own \? \{ own: true \} : \{\}\) \}\);/);
   assert.doesNotMatch(js, /#sitting|paid-app"\)\.href/, "no link carries a sitting");
   assert.match(afterPay, /const askingAgain = own && !given && !again && answer\.waiting === true && Date\.now\(\) - savedAt < 5 \* 60 \* 1000;\s*if \(askingAgain\) setTimeout\(\(\) => checkPayment\(id, "paid", \{ again: true \}\), 1500\);/);
-  assert.match(tree, /<p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout\. The sign-in link comes to your inbox\.<\/p>/);
+  assert.match(tree, /<p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout\. A sign-in code comes to your inbox\.<\/p>/);
   // back from Stripe: ?session_id= is polled until paid, processing keeps asking, open/expired is State D
   const made = checkout.checkoutParams({ priceId: "price_x", base: "https://www.hubricon.com", platform: "tree", from: "/start" });
   assert.equal(made.success_url, "https://www.hubricon.com/start?session_id={CHECKOUT_SESSION_ID}");

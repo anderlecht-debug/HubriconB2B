@@ -1,27 +1,24 @@
-// The owner app in the browser (docs/history/SPEC.md section 10, task 7a): sign in with the magic link, or with the
-// business's Google or Microsoft account once Hagen switches them on (lib/sign_in.js, 2026-12-18), keep the session on this device, ask /api/owner for Home and draw it with
+// The owner app in the browser (docs/history/SPEC.md section 10, task 7a): sign in with Hubricon's own sign-in
+// (passkeys, assets/sign-in.js, 2026-12-19; the session is a cookie this script never sees), ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given. Two tabs (2026-12-19) along the top
 // bar: Today and Built, with Settings and signing out behind the person's initial.
 // There is no Ask box, and nothing here needs an AI: the lists in Built are proposed and kept with a tap (2026-12-13);
 // an owner who uses an AI connects it in Settings to ask for more.
-import { alertsPanel, mcpMade, ownerPage, planPanel } from "/lib/owner_page.js";
+import { alertsPanel, mcpMade, ownerPage, passkeysPanel, planPanel } from "/lib/owner_page.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
 import { beat, breathe, calmNow } from "/lib/motion.js";
 import { EVENT_MS, actedLine, eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
-import { authorizeUrl, fromAddress, offered } from "/lib/sign_in.js";
+import { WORDS } from "/lib/sign_in.js";
+import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
 import { hubrisState } from "/lib/hubris_state.js";
 
-const SUPABASE_URL = "https://cgqvdnhgbfxikzdqqaws.supabase.co";
-const SUPABASE_KEY = "sb_publishable_byrEWlQDgM9fDW-2bwIA3w_XA0mrg5X";
-const KEY = "hubricon_session";
 const $ = (s, el = document) => el.querySelector(s);
 
-// ── the session: kept on this device and renewed, so the owner stays signed in ──
-const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode */ } };
-const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s?.access_token ? s : null; } catch { return null; } };
-const forget = () => { try { localStorage.removeItem(KEY); } catch { /* private mode */ } };
+// the Supabase session the emailed link used to leave on this device (before 2026-12-19) is no longer read: it is
+// cleared, so no old token stays where a script could take it
+try { localStorage.removeItem("hubricon_session"); } catch { /* private mode */ }
 
 // ── a setup sitting (lib/sitting.js): the card-saved page leaves the owner one, on the Meet, good for the first hours,
 // and this page opens straight into setup with it. It is kept in this browser by /start (assets/start.js), for a card
@@ -32,74 +29,16 @@ const SIT = "hubricon_sitting";
 const sitLoad = () => { try { const t = localStorage.getItem(SIT); return /^[A-Za-z0-9_-]{60,600}$/.test(t ?? "") ? t : null; } catch { return null; } };
 // a sitting that ends takes what was carried for it (carryIn, below): the export /start kept is deleted with it
 const sitForget = () => { const had = sitLoad(); try { localStorage.removeItem(SIT); } catch { /* private mode */ } if (had) dropCarry(); };
-const SIGN_IN_FIRST = "That one needs your sign-in. Enter your email and I'll send the link. Your tree stays as it is.";
+const SIGN_IN_FIRST = "That one needs your sign-in. Sign in with your passkey, or get a code by email. Your tree stays as it is.";
 
-// back from the emailed link or a provider: the session is kept, a refusal is said on the sign-in screen, and the
-// address is cleaned either way (the provider's own token in it is never read)
-const arrived = fromAddress(location.hash, location.search);
-if (arrived?.session) { save(arrived.session); sitForget(); }
-if (arrived) history.replaceState(null, "", location.pathname);
-
-async function session() {
-  const s = load();
-  if (!s) return null;
-  if (!s.expires_at || s.expires_at * 1000 > Date.now() + 60000) return s;
-  if (!s.refresh_token) { forget(); return null; }
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
-      method: "POST", headers: { apikey: SUPABASE_KEY, "content-type": "application/json" }, body: JSON.stringify({ refresh_token: s.refresh_token }),
-    });
-    if (!res.ok) throw new Error("expired");
-    const d = await res.json();
-    const renewed = { access_token: d.access_token, refresh_token: d.refresh_token || s.refresh_token, expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600) };
-    save(renewed);
-    return renewed;
-  } catch { forget(); return null; }
-}
-
-// ── signing in ──
-let signinSay = arrived?.say ?? "";   // what the server said when a sitting ended, or why a sign-in came back refused
+// ── signing in (assets/sign-in.js): a passkey, or an emailed code that lets this device make one ──
+let signinSay = "";   // what the server said when a sitting ended
+const signin = mountSignIn({ onSignedIn: () => { sitForget(); signinSay = ""; open(); } });
 function showSignin(said = signinSay) {
   $("#app").innerHTML = "";
-  $("#signin").hidden = false;
-  $("#signin-said").textContent = said;
   // in a sitting the tree is one press away: signing in is only for what a sitting can't do
-  $("#signin-back").hidden = !sitLoad();
-  showProviders();
+  signin.show(said, { back: Boolean(sitLoad()) });
 }
-// Google and Microsoft show only once Supabase says they are switched on; until then, and if it can't be asked, the
-// emailed link is the way in, as before
-let providersAsked = false;
-async function showProviders() {
-  if (providersAsked) return;
-  providersAsked = true;
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } });
-    if (!res.ok) return;
-    const on = offered(await res.json());
-    for (const p of on) $(`[data-provider="${p.id}"]`).hidden = false;
-    $("#signin-with").hidden = !on.length;
-  } catch { /* the emailed link still works */ }
-}
-$("#signin-with").addEventListener("click", (e) => {
-  const button = e.target.closest?.("[data-provider]");
-  if (button) location.assign(authorizeUrl(SUPABASE_URL, button.dataset.provider, `${location.origin}/app`));
-});
-$("#signin-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const email = $("#email").value.trim();
-  const said = $("#signin-said");
-  said.textContent = "Sending…";
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/otp?redirect_to=${encodeURIComponent(location.origin + "/app")}`, {
-      method: "POST", headers: { apikey: SUPABASE_KEY, "content-type": "application/json" }, body: JSON.stringify({ email, create_user: false }),
-    });
-    if (!res.ok) throw new Error("not sent");
-    said.textContent = "The link is on its way. Open it on this device. If it isn't there in a minute, look in spam for \"Hubricon\".";
-  } catch {
-    said.textContent = "I couldn't send it to that address. Check it, or write to us.";
-  }
-});
 
 // ── what the owner has seen of Home, kept on this device (task 16b): each change plays once, the first time ──
 const SEEN = "hubricon_seen";
@@ -123,7 +62,7 @@ function sizes() {
 let camera = null, leftAccount = null;
 function draw({ glide = false } = {}) {
   if (!view) return;
-  $("#signin").hidden = true;
+  signin.hide();
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), ...sizes() });
   if (mcpWasOpen) mcpShow();
@@ -149,17 +88,17 @@ function draw({ glide = false } = {}) {
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
   document.title = "Hubricon.com";
-  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); }
+  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); }
 }
 
 async function api(method, body, query = "", { sittingOnly = false } = {}) {
-  // a sitting first: it is the newest thing this browser was handed, and a sign-in by link clears it
+  // a sitting first: it is the newest thing this browser was handed, and signing in clears it. Without one, the
+  // owner's own session travels as its cookie
   const sit = sitLoad();
   // what was made for one sitting (the export carried from /start) goes as that sitting or not at all
-  const s = sit || sittingOnly ? null : await session();
-  if (!sit && !s) return { status: 401, data: {} };
+  if (!sit && sittingOnly) return { status: 401, data: {} };
   const res = await fetch(`/api/owner${query}`, {
-    method, headers: { authorization: sit ? `Sitting ${sit}` : `Bearer ${s.access_token}`, ...(body ? { "content-type": "application/json" } : {}) },
+    method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(body ? { "content-type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   let data = {};
@@ -168,7 +107,7 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
     // the sitting has ended: forget it, and ask again as whoever is signed in on this device
     sitForget();
     signinSay = data.say ?? "";
-    if (!sittingOnly && await session()) return api(method, body, query);
+    if (!sittingOnly) return api(method, body, query);
   }
   // what a sitting can't do (a key, alerts, the plan, a download) waits for the owner's own sign-in
   if (sit && res.status === 403 && data.signin) showSignin(data.say ?? SIGN_IN_FIRST);
@@ -179,8 +118,8 @@ async function open() {
   const account = accountNow();
   const { status, data } = await api("GET", null, account ? `?account=${encodeURIComponent(account)}` : "");
   if (status === 401) return showSignin();
-  // signed in with an account no business is linked to (a personal address, say): forget it, so the next try is clean
-  if (status === 403 && !sitLoad()) forget();
+  // signed in as someone no business is linked to: end that session, so the next try is clean
+  if (status === 403 && !sitLoad()) await signOut();
   if (status !== 200) return showSignin(data.say ?? "Your tree didn't open. Try again in a minute.");
   view = data.view;
   draw();
@@ -313,19 +252,15 @@ document.addEventListener("click", (e) => {
   const menu = $("[data-menu][open]");
   if (menu && (!menu.contains(e.target) || e.target.closest("a"))) menu.open = false;
 });
-// signing out: this device forgets the session and any sitting, Supabase is told the session is over, and the sign-in
-// screen says so
+// signing out: the server ends this device's session and clears its cookie, any sitting is forgotten, and the
+// sign-in screen says so
 document.addEventListener("click", async (e) => {
   if (!e.target.closest?.("[data-sign-out]")) return;
-  const s = load();
-  forget();
   sitForget();
   view = null;
-  if (s?.access_token) {
-    fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${s.access_token}` } }).catch(() => {});
-  }
+  await signOut();
   history.replaceState(null, "", location.pathname);
-  showSignin("You're signed out on this device.");
+  showSignin(WORDS.signedOut);
 });
 document.addEventListener("click", (e) => {
   // a branch on the tree, or its name, opens its account's page: the camera glides into the branch first
@@ -367,6 +302,50 @@ async function alertsState() {
   const reg = await navigator.serviceWorker.ready;
   return (await reg.pushManager.getSubscription()) ? "on" : "off";
 }
+// Settings' sign-in row: the owner's passkeys, from /api/signin. Not in a sitting: that row is the owner's own.
+async function loadPasskeys(said = "") {
+  const box = $("[data-passkeys]");
+  if (!box || sitLoad()) return;
+  const list = await passkeys.list().catch(() => null);
+  if (!list) return;
+  box.innerHTML = passkeysPanel(list);
+  box.hidden = false;
+  const out = $("[data-passkeys-said]");
+  if (out) out.textContent = said;
+}
+document.addEventListener("click", async (e) => {
+  const remove = e.target.closest?.("[data-passkey-remove]");
+  const add = e.target.closest?.("[data-passkey-add]");
+  const everywhere = e.target.closest?.("[data-sign-out-everywhere]");
+  if (!remove && !add && !everywhere) return;
+  const button = remove ?? add ?? everywhere;
+  button.disabled = true;
+  if (remove) {
+    if (!confirmRemove(remove)) { button.disabled = false; return; }
+    await passkeys.remove(remove.dataset.passkeyRemove);
+    return loadPasskeys("Removed. That passkey no longer opens your business.");
+  }
+  if (add) {
+    const r = await passkeys.add();
+    return loadPasskeys(r.added ? "Added. This device signs in with it from now on." : r.say);
+  }
+  await passkeys.everywhere();
+  sitForget();
+  view = null;
+  history.replaceState(null, "", location.pathname);
+  showSignin("You're signed out on every device.");
+});
+// a removed passkey is gone for good, so the button asks once in place: a second press within five seconds removes it
+let armed = null;
+function confirmRemove(b) {
+  const id = b.dataset.passkeyRemove;
+  if (armed && armed.id === id && Date.now() - armed.at < 5000) { armed = null; return true; }
+  armed = { id, at: Date.now() };
+  b.textContent = "Press again to remove";
+  setTimeout(() => { if (b.isConnected) b.textContent = "Remove"; }, 5000);
+  return false;
+}
+
 async function loadAlerts() {
   const box = $("[data-alerts]");
   if (!box) return;
@@ -457,11 +436,11 @@ function openCert(id, { toggle = false } = {}) {
 // "Download the proof": every sealed call, the checker and how to run it, as one .zip
 async function download() {
   const said = $("[data-download-said]");
-  const s = await session();
-  if (!s) return showSignin(sitLoad() ? SIGN_IN_FIRST : undefined);
   if (said) said.textContent = "Packing the proof…";
   try {
-    const res = await fetch("/api/owner?record=download", { headers: { authorization: `Bearer ${s.access_token}` } });
+    // the owner's own session only, as its cookie: a sitting can't download
+    const res = await fetch("/api/owner?record=download");
+    if (res.status === 401) return showSignin(sitLoad() ? SIGN_IN_FIRST : undefined);
     if (!res.ok) throw new Error("not packed");
     const url = URL.createObjectURL(await res.blob());
     const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "hubricon-proof.zip";

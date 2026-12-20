@@ -87,7 +87,7 @@
       <li><b>We collect the least the work needs:</b> what you type when you book a demo, and, once you are a client, the files you send us.</li>
       <li><b>We have no sign-in to your bank, your accounting software or any other account of yours.</b> We hold only the files you send.</li>
       <li><b>We never sell data</b>, never share one client's data with another, and never use your data to train AI models.</li>
-      <li><b>No passwords and no tracking cookies of our own.</b> You sign in with a one-time link sent to your own email address or, where the sign-in screen offers it, with the work account your business already uses. That account tells us your name, email address and profile picture, and gives us no access to anything in it.</li>
+      <li><b>No passwords and no tracking cookies.</b> You sign in with a passkey made on your own device and opened with its face, fingerprint or screen lock. A new device proves your email address with a six-digit code we send, then makes its own passkey.</li>
       <li><b>Your data stays yours.</b> Export is free, any day. Ask, and we delete it.</li>
     </ul>
     <p>Hubricon runs hubricon.com. Questions about this policy, or about anything we hold, go to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p>
@@ -165,11 +165,10 @@
     <table id="processor-table">
       <thead><tr><th>Provider</th><th>What for</th></tr></thead>
       <tbody>
-        <tr><td>Supabase</td><td>Database, file storage and sign-in, encrypted in transit and at rest</td></tr>
+        <tr><td>Supabase</td><td>Database and file storage, including the sign-in data we keep, encrypted in transit and at rest</td></tr>
         <tr><td>Vercel</td><td>Website hosting and cookieless page counts</td></tr>
-        <tr><td>Google</td><td>Our mailbox, calendar invitations and the video calls we hold with you, the typefaces this site loads, and signing you in with your Google account if you choose to</td></tr>
-        <tr><td>Microsoft</td><td>Signing you in with your Microsoft account if you choose to: it shares your name, email address and profile picture, and nothing else</td></tr>
-        <tr><td>Resend</td><td>Delivery of the emails we send you, such as your sign-up email and your alerts, and of the emails sent to your customers on your behalf</td></tr>
+        <tr><td>Google</td><td>Our mailbox, calendar invitations and the video calls we hold with you, and the typefaces this site loads</td></tr>
+        <tr><td>Resend</td><td>Delivery of the emails we send you, such as your sign-up email, your sign-in codes and your alerts, and of the emails sent to your customers on your behalf</td></tr>
         <tr><td>Your browser's push service</td><td>Carrying the notifications you turn on in your app, encrypted so that it cannot read them</td></tr>
         <tr><td>Stripe</td><td>Card checkout, saving your card and charging it</td></tr>
         <tr><td>Anthropic</td><td>The AI processing described above: helping read a bank statement, drafting the wording of letters and of replies to enquiries, and building a list from a gap you tell us</td></tr>
@@ -178,7 +177,7 @@
     </table>
 
     <h2 id="security">Security</h2>
-    <p>We have no sign-in to your bank, your accounting software or any other account of yours: we hold only the files you send. Your data lives in a database with row-level security, which scopes every read to your workspace alone. Hubricon signs you in with a one-time link sent to your own address or, where the sign-in screen offers it, through the work account your business already uses, which shares only your name, email address and profile picture and gives us no access to anything in the account. We never set, see or store a password, so there is no password to steal. The tables our software works in are reachable only by our own server, never by a signed-in session. Data is encrypted in transit and at rest. One person on our team holds access to production.</p>
+    <p>We have no sign-in to your bank, your accounting software or any other account of yours: we hold only the files you send. Your data lives in a database with row-level security, which scopes every read to your workspace alone. Hubricon runs its own sign-in. You sign in with a passkey: a key made on your own device, opened there with its face, fingerprint or screen lock, and usable only on hubricon.com, so a look-alike site cannot take it. We keep only its public half, which cannot sign anything. A new device proves your email address with a six-digit code that works once, for ten minutes, and only to make that device's passkey. We never set, see or store a password, so there is no password to steal. A sign-in lasts at most 12 hours, and ends after 2 hours without use. The tables our software works in are reachable only by our own server, never by a signed-in session. Data is encrypted in transit and at rest. One person on our team holds access to production.</p>
     <p>If we learn of a breach affecting your data, we tell you within seventy-two hours of confirming it.</p>
 
     <h2 id="retention">Keeping and deleting</h2>
@@ -193,7 +192,7 @@
     <p>We do not sell or share personal information in the sense of the California Consumer Privacy Act. For clients in the European Union or the United Kingdom, we act as your processor for the data in your files and as a controller for booking and correspondence data, and the rights in the GDPR apply.</p>
 
     <h2 id="cookies">Cookies and browser storage</h2>
-    <p>We set no cookies of our own, and our host's page counts use none. Your browser's own storage, which is not a cookie, holds a few small things: the campaign code described under <a href="#visiting">Visiting the website</a>; when you sign up, the file you read on the page, kept for a day as described above, and a note of your checkout, which the page sends to us only to ask whether it went through; and, in your app, your sign-in, so you stay signed in on that device. Clearing your browser's site data removes them.</p>
+    <p>We set one cookie, and only in your app: your sign-in, so you stay signed in on that device for up to 12 hours. It is needed for the app to work, scripts cannot read it, and it is never used to track you. Our host's page counts use no cookies. Your browser's own storage, which is not a cookie, holds a few small things: the campaign code described under <a href="#visiting">Visiting the website</a>; and, when you sign up, the file you read on the page, kept for a day as described above, and a note of your checkout, which the page sends to us only to ask whether it went through. Clearing your browser's site data removes them.</p>
 
     <h2 id="children">Children</h2>
     <p>Hubricon is a business service and is not directed at anyone under eighteen.</p>
