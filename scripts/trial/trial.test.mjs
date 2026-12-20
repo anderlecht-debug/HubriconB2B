@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { World, PHYSICS } from "./world.mjs";
 import { COMPANIES } from "./companies.mjs";
 import { runTrial } from "./trial.mjs";
-import { importBills, importInvoices } from "../../lib/importer.js";
+import { importInvoices } from "../../lib/importer.js";
+import { importBills } from "../../lib/bill_import.js";
 import { readStatement } from "../../lib/bank.js";
 import { defense } from "../../lib/defense.js";
 

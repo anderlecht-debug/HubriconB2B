@@ -1,0 +1,248 @@
+# The ontology
+
+Hagen, 2026-12-19: an ontology layer for Hubris, modelled on Palantir's Ontology, "that is a very important layer".
+A map of each business's real things (customers, jobs, orders, suppliers, prices, materials), how they connect, and
+the actions possible on them. Hubris maps the owner's own words onto it and combines fixed building blocks (forms,
+calculations, schedules, dashboards, connections) to build tools, all in the workspace look (BRAND.md v10). The plan,
+for Hagen to read: the Claude Doc "Hubris ontology: the plan".
+
+Palantir describes its Ontology as "an operational layer for the organization": the business as "objects, properties,
+and links", with actions written back to the systems underneath [sourced: Palantir docs, Ontology overview, as cited
+in docs/build/FDE.md]. Ours is the same idea for a manufacturer, wholesaler or maker, held to the one rule
+(`docs/foundation/COMPANY.md`): one map for every business, so a tool is a choice of parts on it and never code for
+one customer.
+
+## The four parts, as Hubricon builds them
+
+Hagen, 2026-12-19, pointed us at a public four-part field guide to building on Palantir Foundry (Emmanuel Oyekanlu,
+github.com/manuelbomi, MIT licence; an independent author, not Palantir's own material): data pipelines, the
+ontology, Workshop apps, and the FDE playbook. "The data pipelines need to be copied. The ontology needs to be copied.
+The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, taken as reference and built our own way:
+
+| The guide's part | What it does there | What it is in Hubris |
+|---|---|---|
+| Data pipelines | Clean each source on its own, join to a master list of customers, union into one governed dataset | The importers (`lib/importer.js`, `lib/bill_import.js`, `lib/stock.js`, and the gap thread's `lib/entered_import.js`) clean each file; `lib/resolve.js` joins what is one thing (a bill line to its item by its words, a name with a slip offered to the owner); `lib/model.js` makes one set of tables; the owner's joins (`setup.aliases`) are applied before it. Measured below, "The pipeline, measured" |
+| Ontology | Find the noun, not the table; a key at the right grain; a title a person would say out loud; actions added once real use shows them | `THINGS`, `LINKS` and `ACTIONS` in `lib/ontology.js`: fourteen nouns of a business that makes or moves goods, each keyed at its grain and titled the way the owner says it |
+| Workshop apps | An operational screen assembled from widgets (a table, a shared filter, a summary chart, a risk chart, a details panel with action buttons) on one set of objects, no custom code | A tool: a short spec of blocks on the ontology (`lib/tool.js`, `lib/tool_page.js`), one shared set driving the table and charts so they never disagree, a details panel whose buttons are the ontology's actions |
+| The FDE playbook | Integrate, model, operationalize, govern the actions (who, guardrails, an audit trail), extend with AI; a discovery checklist for the first week | Hubris works in that order for each owner: read their files, map them, build the screen they act from, take actions only through checked ones with a log, and only then let the AI builder compose tools on the same map. The first-week questions join the demo's discovery questions |
+
+## What is built (`lib/ontology.js`)
+
+| Part | What it is |
+|---|---|
+| `THINGS` | Fourteen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Four are filled by what the owner enters in Hubris: agreed price, quote, job and material, the ones makers need and no file the product reads carries yet |
+| `LINKS` | Twenty-three links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
+| `ACTIONS` | Twelve actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost, log a job, finish a job, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
+| `ontologyOf(inputs, asOf)` | One business's map: `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)` and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
+| `checkAction` and `applyAction` | An action checked against the map (who may take it, its guardrail on the thing, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`), with a log line of who did what to which thing on what day. Pure: the caller keeps it |
+| Edits | `setup.edits`: what the owner sets on a thing that comes from a file, laid over the file's value, the way Palantir keeps an object's edits beside its backing data. Only what the files cannot know may be set (`EDITABLE`: a customer's kind and terms, an item's units and supplier, a supplier's lead days), at most 2,000 [count] [sourced: lib/ontology.js MAX_EDITS]; the last edit of each wins |
+| The crosswalk | `setup.aliases`: other spellings of a customer, supplier or item ("Anns Diner LLC" for "Ann's Diner"), so a name on a form, a bank line or a second system reaches the one thing the files use |
+
+What the owner enters is read from `setup.entered`, one list a kind, beside the house rules and the gaps, at most 500 of each [count] [sourced: lib/ontology.js MAX_ENTERED];
+a table of its own needs a migration, which is Hagen's yes.
+
+The whole map of Henderson's 7,195 made-up invoice lines takes about 120 ms [count] [measured: one cloud container].
+`lib/ontology.test.mjs` holds it under two seconds.
+
+## Tools (`lib/tool.js`, `lib/tool_page.js`)
+
+A tool is a short spec, never code: `{ name, words, of, where, filters, blocks }`. It names one kind of thing, and that
+one set drives the whole screen, as the guide's "object set variable" does, so the figures, charts and table never
+disagree. The blocks: calculation (a new property, which can walk links: a job's materials cost from what its item is
+made of, each at the bill's cost or as entered), figures, pie, bar (by a number, a date by week or month, or a word,
+stacked by a second property), table, details (one thing's properties and buttons for its actions, a button greyed out
+with the guardrail's words when the guardrail refuses), schedule, check (on Today when the set's count passes a line),
+form (one of the ontology's actions) and connection (where the set comes from). `checkTool` refuses anything the map
+does not have, in words a builder can act on; `runTool` works it out on one business with the filter rail's choices
+and the chosen thing; `toolScreen` draws it as the guide's Workshop screens are laid out, figures and charts across
+the top, the table with the details panel beside it, the filters down the right, in the workspace colours.
+
+What a calculation can say, so a builder never needs code (each was needed by one of the 17 gaps below): [measured] [count]
+
+- a day counted back from the files' last day, in any condition: "90 days ago", "today"; [measured] [count]
+- a total over linked things that pass a condition: `sum`, `count`, `avg`, `max`, `min`, `first` over a path, with
+  `where` (a customer's orders of the last 90 days; the lines of one item); [measured] [count]
+- a condition that names the starting thing's own value, `{ outer: property }` (the prices others paid on the last day
+  this customer paid);
+- `days_since` a date, and `rank` (each customer numbered by spend, 1 the most). [measured] [count]
+
+A tool holds at most 16 blocks in 8,192 characters [count] [sourced: lib/tool.js MAX_BLOCKS, MAX_BYTES]; the margin
+recipe below needs 14 blocks [count]. [measured]
+
+The chart colours run in a fixed order: the workspace's blue, rose, lime, orange, violet, teal. The dataviz
+validator passes every adjacent pair for colour blindness; lime has low contrast on white [measured: scripts/validate_palette.js of the dataviz skill], so every chart carries a legend
+with its numbers and every bar and slice says its number on hover.
+
+An item is now anything sold or bought: a material that only appears on supplier bills is an item with its last cost,
+so a bill of materials can reach it.
+
+## The map, drawn (`lib/ontology_page.js`)
+
+Laid out as the object-type screens in the guide: a side list of what the map holds with its counts and where each
+kind stands, a drawing of how the kinds connect (grouped as selling, items, buying, making; a link in use is a solid
+line, one with nothing in it yet is dotted, and each says its pairs on hover), a card for each kind (its count, its
+links and actions, what it means or the file it needs), and one kind's own page with its properties (the one that
+names it marked), its actions and its links. The screen says "Your business, mapped": things, links and actions, in
+plain words.
+
+## One thing's page, search and where it comes from
+
+- **One thing's page** (`objectScreen`): a customer, an order, a supplier, a job, each on its own page, as the object
+  view in the guide. Its properties, its action buttons (a guardrail that refuses greys the button and says why), and
+  a table for every linked kind, newest first.
+- **Search** (`lib/ontology_search.js`): one box across everything on the map. Words that name a kind narrow to it; an
+  item found also brings the suppliers it is bought from and the customers who pay for it, each saying why it came up.
+- **Where it comes from** (`ont.source`): every thing reads back the lines of the owner's own file it rests on (line
+  number, date, who, what, quantity, price, amount), and a thing the owner entered says so with its day. On a thing's
+  page this is the "Where this comes from" card, newest line first, so any number on the page can be checked against
+  the owner's own file. A column that reads the same on every line is left out.
+
+## Alerts (`lib/ontology_alerts.js`)
+
+The part that watches. A kept tool with a check block is a watch on its set: on the check's days, when the count
+passes its rule, it shows on Today in a "Watching" card. It says what is new in the set since the owner last looked
+and how many left it, so the same open invoice is not news every morning; the first look only says what the set
+holds. The caller keeps what each watch last held (`seen`, a list of keys per tool, at most `MAX_WATCHED` of `lib/tool.js` per tool) and passes
+the owner's own day, so the module reads no clock. A check may offer one action on each new thing (`then`, an action
+of the set's kind, refused otherwise). It is offered as a button and never done on its own.
+
+## The recipe book (`lib/tool_recipes.js`)
+
+Thirteen recipes [count], each a tool on the map measured against an owner's gap: gone quiet, gone quiet on one item,
+late invoices, prices behind (all, or only the ones not agreed), suppliers that went up, running low (all, or only
+materials), never bought one item, biggest customers with the period before, quotes and what they became, margin
+fallen since materials rose, slow payers, top customers ordering less, and customers opened lately. Each has the
+problem it serves, sentences an owner says, and a few inputs (an item, a kind of customer, a number of days).
+Hubris's builder starts from the one that fits what the owner said and fills its inputs; what comes out is still a
+tool spec checked by `checkTool`.
+
+## Measured (`scripts/trial/ontology_bench.mjs`)
+
+Round three of the proving ground (`docs/build/PROVING.md`) put 17 gaps two invented owners said to the parts as they [measured] [count]
+were. The bench puts the same 17 to the ontology, each built from a recipe, each week for six months on seeds 101, [measured] [count]
+202 and 303, judged by the same truth. The owner's side is given as an owner would give it: the prices agreed on [measured] [count]
+purpose (agreed prices), what each product is made of (materials) and what kind of business each customer is
+(edits). Where round three judged more loosely than the owner said, the truth here is what was said: prices left
+behind by mistake, not every price behind; fabricators only, for the zinc primer; top accounts only, for "one of my
+top accounts" (the 15 that bought the most in the year before the last 8 weeks). An account the world has just [sourced: scripts/trial/ontology_bench.mjs] [count]
+taken back (a drift that ended, a return from a shutdown) that has not ordered since is the same in every file as
+one still away: it is neither right nor wrong to list, as round three already counted an account shut for a few weeks.
+
+"True" is the share of the rows shown that are true in the world; "holds" is the share of what is true the list has.
+
+| The owner's gap | Round three, the old parts | The ontology | True | Holds | Basis |
+|---|---|---|---|---|---|
+| Contract prices live in my head | No part | Prices left behind by mistake | 100% | 55% | [measured] |
+| Who hasn't ordered lately | Built | Gone quiet | 99% | 75% | [measured] |
+| Late invoices | Built by hand | Late invoices | 100% | 100% | [measured] |
+| Tell me when a shop stops buying one item of mine | Built | Gone quiet on one item | 87% | 83% | [measured] |
+| Which suppliers went up | Built | Suppliers that went up | 99% | 100% | [measured] |
+| What is about to run out | Waits on a stock count | Running low, waits on a stock count | | | [measured] |
+| Machine shops not buying inserts | Built short: no machine shops | Never bought, machine shops only | 97% | 100% | [measured] |
+| Twenty biggest, up or down | Built short: ten rows, no comparison | Biggest, twenty, with the 90 days before | 100% | 100% | [measured] |
+| Which quotes became orders | No part | Quotes, not judged: the world gives none | | | [measured] |
+| Who has stopped buying | Built | Gone quiet | 86% | 63% | [measured] |
+| Which customer is on which year's sheet | Built: 100% true, 49% held | Prices behind, no sheet day to give | 100% | 54% | [measured] |
+| Fabricators gone quiet on zinc primer | Built short: every account | Gone quiet on one item, fabricators only | 89% | 67% | [measured] |
+| Making less since resin went up | No part | Margin down since materials went up | 85% | 93% | [measured] |
+| Who is paying late | Built | Slow payers | 99% | 97% | [measured] |
+| A top account orders half its usual | Built short: 20% true, every account | Top 15 [count] of the last year ordering less | 60% | 65% | [measured] |
+| Warn me before a material runs short | No part | Running low, materials, waits on a stock count | | | [measured] |
+| Which accounts did we open this year | Built by hand | Opened lately | 100% | 100% | [measured] |
+
+What it says, in counts [measured: on the invented companies] [count]:
+
+1. **Every gap builds.** Round three: 13 of 17 had a part and 4 had none. The ontology: 17 of 17, from 13 recipes. [measured] [count]
+2. **None is built short of what was said.** Round three built 4 lists that left out part of the sentence (machine [measured] [count]
+   shops, twenty rows and up or down, fabricators, top accounts). Now 0. [measured] [count]
+3. **Two of the four with no part are right and judged**: the prices left behind by mistake are true in every row
+   shown, and the margin list is right in 85 rows of 100. Quotes and materials running short build and wait on what [measured] [count]
+   the world does not send (quotes, a stock count).
+4. **Where a list was already right, it stays right.** Nine of the 14 judged lists are 90% true or more; round three [measured] [count]
+   had eight of its 13. [measured] [count]
+5. **Who is leaving is the list to keep working on.** Two changes, each measured on the truth above
+   (baseline: the same lists before the change, on that truth):
+   - "Gone quiet" now also asks how often a silence this long comes on the customer's own rhythm
+     (`gap_this_long_pct` in `lib/model.js`: its gaps on a log scale, the spread drawn toward every customer's, as if [sourced: lib/model.js]
+     four more gaps had the common spread), and lists it only under 5%. "Who has stopped" went from 77% true to [measured] [count]
+     86%, holding 66% to 63%; "who hasn't ordered lately" 98% to 99%, holding 77% to 75%. A threshold of 2 read [measured] [count]
+     89% and 61%; one of 10, 82% and 64%. [measured] [count]
+   - "Top accounts ordering less" ranks by the last year, not by everything ever bought (an account gone two years
+     is not a top account), and looks at 12 weeks, not 8, so one late order of a monthly buyer is not half. It went [sourced: lib/tool_recipes.js] [count]
+     from 43% true to 60%, holding 65% both times. Half is the owner's word and stays the line. [measured] [count]
+   What holds it back: a customer drifting away still orders, a little later and a little smaller, so it reads as
+   late only after weeks. The next step is to read the smaller orders as well as the later ones. [inference]
+
+So the list a gap becomes is near its ceiling: most are right nine rows in ten or better. What is far from it is how [inference]
+many gaps reach the owner without one of us at a keyboard (4 of 17 built from the owner's words in round three) and [measured] [count]
+whether the owner sees them at all (no tool is on the owner's screens yet). That is where the next work is.
+
+Run it after a change to a recipe, to `lib/tool.js` or to `lib/ontology.js`: `node scripts/trial/ontology_bench.mjs`
+(about 45 seconds for both companies on three seeds [measured: one cloud container]).
+
+## The pipeline, measured (`scripts/trial/pipeline_bench.mjs`)
+
+The ontology is only as good as what reaches it. The pipeline's bench writes the invented world's sales and bills the
+way real systems and people write them (`scripts/trial/mess.mjs`) and reads them with the product's own importers and
+ontology, then sets what came out beside the truth. Three exports: our own full file, QuickBooks' "Sales by Customer
+Detail" report (the customer as a heading, the code inside the product's name, no due or paid dates) and Xero's
+sales export. Every mess on at once: about a third of customers typed more than one way (case, "Inc." or "LLC", "&"
+for "and", a slip of a letter), the last 21 days of invoices exported a second time and pasted under the first, a [sourced: scripts/trial/mess.mjs] [count]
+supplier named one way on some bills and another on others, and a third of bill lines with no code, the product [sourced: scripts/trial/mess.mjs] [count]
+in the supplier's own words. Day 180, seeds 101, 202 and 303, both companies. [measured] [count]
+
+| Reading | Before | After | Basis |
+|---|---|---|---|
+| Xero's export read with no question | 0 of 6 | 6 of 6 | [measured] [count] |
+| Real lines read exactly (day, amount, product), QuickBooks | lines read, codes not found | 100% | [measured] |
+| Lines pasted in twice that were kept twice | 2,496 of 2,496 | 7 of 2,496 (all QuickBooks, one-line invoices) | [measured] [count] |
+| Money read beside money made | 3.3% to 3.6% over | 0.0% | [measured] |
+| Customers that came out as one thing each, QuickBooks | 79% (598 things for 494) | 100% (494 for 494) | [measured] [count] |
+| Suppliers that came out as one | 33% to 50% | 100% | [measured] |
+| Bill lines with no code that reach their item | 66% to 68% of all bill lines reach | 99.9%; the rest are rebate lines, each offered to the owner | [measured] |
+| Sales lines with their invoice's due and paid dates right, QuickBooks and Xero | 0% and 5% to 6% | 100%, with the receivables export beside the sales report | [measured] |
+
+The 17 gaps' lists on QuickBooks' messy report, beside the same on clean files (true in the world): [measured] [count]
+
+| List | Clean | Messy, before | Messy, after | Basis |
+|---|---|---|---|---|
+| Suppliers that went up | 99% | 44% | 100% | [measured] |
+| Never bought inserts | 97% | 34% | 97% | [measured] |
+| Biggest | 100% | 73% | 100% | [measured] |
+| Gone quiet | 99% | 76% (the list before its rhythm check) | 99% | [measured] |
+| Who has stopped | 86% | 57% (the list before its rhythm check) | 86% | [measured] |
+| Opened lately | 100% | 74% true, 122% held | 100% | [measured] |
+| Prices left behind | 100% | 92% | 100% | [measured] |
+| Cutting fluid, zinc primer, resin margin | 87%, 89%, 85% | nothing (no codes) | 87%, 89%, 85% | [measured] baseline: the clean files |
+| Late invoices, slow payers | 100%, 99% | nothing (no due or paid dates) | 100%, 99% | [measured] |
+
+Every list on the messy report now reads as it does on clean files. What changed:
+
+1. `lib/importer.js`: Xero's and NetSuite's column names; one business whatever its case, punctuation, "&" or legal
+   suffix (`businessKey`); an invoice exported twice read once (its run of lines repeats one seen before, line for
+   line; two of one item on one invoice stay), and a note says how many lines; a code read out of QuickBooks'
+   product name where its Memo/Description column holds the rest.
+2. `lib/bill_import.js`: bills, one supplier however typed. `lib/photo_import.js`: the photo copy. Both moved out of
+   the importer so /start's first screen stays inside its budget of bytes.
+3. `lib/resolve.js`: a bill line with no code joined to the one item whose words plainly match (that supplier's own
+   items first, 75% of words the same and 15 points clear of the next); a closer call, and a name one letter from a [sourced: lib/resolve.js]
+   commoner one, offered to the owner, never joined. A yes goes into `setup.aliases`, which `ontologyOf` applies
+   before it builds the tables; `ont.joined` says what was joined and why, `ont.proposals` what waits for a yes.
+4. `lib/receivables_import.js`: QuickBooks' sales report carries no due date and no paid date, and Xero's no paid
+   date. The receivables export beside it (an invoice with the payments under it, or an invoice list with its due and
+   paid-in-full dates) is read by its columns' names; an invoice is paid on the day its payments reach its amount,
+   open while a balance is. `assemble` (`lib/agent_store.js`) puts the dates onto every sales line of the invoice by
+   number (an "INV-" in front makes no difference). The bench writes these exports in the layouts named; their exact columns in each [inference]
+   product are read by name, not checked against a real export yet. Saving it needs one migration
+   (`supabase/migrations/20261219000001_receivables_input.sql`, in `docs/build/HAGEN.md`).
+
+Run it after a change to an importer, to `lib/resolve.js` or to how the ontology reads its inputs:
+`node scripts/trial/pipeline_bench.mjs` (about 4 minutes [measured: one cloud container]).
+
+## Next action
+
+| Step | What |
+|---|---|
+| The owner's words | Hubris's AI builder (the gap thread) picks a recipe from the book and fills its inputs from what the owner said, then the bench measures how many of the 17 sentences it gets right; the target is all 17, which the recipes build by hand [measured] [count] |
+| What the owner sees | Kept tools in Built and on Today (a tool's screen opened from there; the two tabs since PR 280), every thing's own page, and a map of the business at the top of Built; the details panel's buttons and the forms wired to `checkAction` and `applyAction` through the owner's signed-in route |
+| Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |

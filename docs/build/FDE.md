@@ -324,6 +324,14 @@ the month is over. A list the owner stops keeping shows nothing new; what it sho
 month. These calls are kept out of the moves on Today and have their own words on the Record tab: never "called",
 "sent" or held to a range.
 
+## The ontology (2026-12-19)
+
+Hagen, 2026-12-19: a Palantir-style ontology under everything Hubris builds, "a very important layer". The data model
+above becomes the things of a map with the links between them and the actions on each, plus four kinds the owner
+fills by entering them (agreed price, quote, job, material). Built: `lib/ontology.js` (things, links, actions, a
+business's map, actions checked and applied). Next: building blocks and the tool spec, the owner's words, and what the
+owner sees. All of it is in `docs/build/ONTOLOGY.md`.
+
 ## Hubris builds on Hagen's key, inside $50 a business a month (2026-12-19)
 
 Hagen, 2026-12-19, on a voice call: Hubris's builder runs on his own hosted API key (open-sourced later, at a few
