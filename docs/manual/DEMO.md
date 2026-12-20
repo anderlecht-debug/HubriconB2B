@@ -165,7 +165,7 @@ entire screen. The presenter stays on your side.
 
 ---
 
-## 2. The ten screens
+## 2. The eleven screens
 
 Rebuilt on Hagen's word of 2026-12-18, after his own calls: the owners we sell to are older, wary of AI, and can't
 picture what would help them. So the demo is the door-to-door takeover pitch, done online: ask what they have today,
@@ -178,7 +178,7 @@ team can run it, for a lead that booked on the site or one a caller booked. No f
 **It is their own workspace, not a slideshow** (Hagen, 2026-12-18, of an enterprise workspace he pointed to: "that is
 exactly what we need to be having for ours. It looks sleek. It looks like it wasn't made by AI"). A dark bar runs along
 the top of every screen: the workspace named for their business, a tab for each thing opened so far (what they run on,
-Checks, the list their words become, How it works), and at the right the screen's number ("03 / 10") between **Back**
+Your business, Checks, the list their words become, How it works), and at the right the screen's number ("03 / 11") between **Back**
 and **Next** arrows you can tap. Under it, a light page of white cards. Money stays blue.
 
 **No sample company is on the shared window** (Hagen, 2026-12-18: "if we just give them a template ... then we are doing
@@ -190,14 +190,15 @@ list is "Ready your first morning". The one place a sample shows is hindsight (s
 | # | Screen | Minutes |
 |---|---|---|
 | 1 | Their workspace, empty: "Nothing is built yet. It gets built around you." | 1 |
-| 2 | What they have today: the workspace fills with their answers as you type them | 5 |
+| 2 | What they have today: the workspace fills with their answers as you type them | 4 |
 | 3 | Keep what you have: their system kept, and what it leaves them doing by hand | 2 |
-| 4 and 5 | Where the money slips: what Hubris checks on their files, then the list their own words become | 5 |
-| 6 | What an FDE is: an engineer inside the business, ours AI | 1 |
-| 7 | Why you can trust it | 2 |
-| 8 | The price | 1 |
-| 9 | When you pay: why it's an easy yes | 1 |
-| 10 | The close | 2 |
+| 4 | Your business, mapped: the black box opened, everything is built on it, and every business makes it better | 2 |
+| 5 and 6 | Where the money slips: what Hubris checks on their files, then the list their own words become | 4 |
+| 7 | What an FDE is: an engineer inside the business, ours AI | 1 |
+| 8 | Why you can trust it | 2 |
+| 9 | The price | 1 |
+| 10 | When you pay: why it's an easy yes | 1 |
+| 11 | The close | 2 |
 
 The line to say is always at the top of your presenter, and under it **IF THEY SAY**: what skeptics say at that
 screen, each opening to its answer, word for word from the training manual's objection bank. Answer in a line or two,
@@ -247,13 +248,42 @@ Keep it. I'm not here to take anything out. ... What it doesn't do is keep watch
 which customer has gone quiet, who's paying late. You told me: '...' That's the work we take off your plate."* If they
 name a competitor's product, you may say its name back; never name one first.
 
-### 4 and 5. Where the money slips
+### 4. Your business, mapped
 
-![Screen 4: what Hubris checks](../review/demo-04-checks.png)
+![Screen 4: their business, mapped from the file they sent](../review/demo-04-map.png)
+
+The screen that sells the rest (Hagen, 2026-12-20: "a look into the black box for the customer. It's going to be them
+seeing the ontology", and "really harp on that in the demo"). A tab opens, **Your business**. "Your business,
+mapped.": their files laid out the way the business really works. A drawing of how it connects: customers, orders,
+invoice lines, items, prices, payments, supplier bills and suppliers, each a box with its line to what it touches.
+When they sent a file before the call, each box their file fills is drawn solid with its count ("Customers 41"), and
+the dates the file covers sit above it; what needs another file (supplier bills, paid dates) stays dotted and says
+which file fills it. With no file, every box is dotted and says "Fills from your file". Never a sample's counts.
+
+Under it, two things to hammer, because they are what we sell:
+
+- **What gets built on it**: they say what they want in their own words; it is built on their map (a list, a screen,
+  a form); they keep it with a tap. "There's no menu of features to pick from." Their own gap from discovery is quoted
+  under it.
+- **Every business makes it better**: Hubris learns how each business's files are laid out, so it reads the next one
+  with fewer questions; what it learns is the layout, never what's in their files; never sold, and no other business
+  ever sees it (the terms, 2026-12-20). This is how our edge becomes theirs, and theirs ours.
+
+Say: *"This is what's under everything we do. In the file you sent, Hubris found 41 customers, 120 items and 900
+orders, and it lays them out the way you really work. ... You don't pick from a menu of features. You tell us what you
+want, in your own words, and it gets built around how you run. And every business Hubris reads makes it better at
+reading the next one, so you start where the businesses before you left off."* Then stop and let them look. Most
+owners have never seen their own business drawn; let them find their own customers in the numbers. **IF THEY SAY**
+"Who sees this?", "What if my files don't line up?", "Can't I just ask ChatGPT?" or "So what do I pick?", the
+answers are in your presenter.
+
+### 5 and 6. Where the money slips
+
+![Screen 5: what Hubris checks](../review/demo-04-checks.png)
 
 Nothing on the demo is about one state: the team sells nationwide (Hagen, 2026-12-18).
 
-- **4. Checks.** "Where money slips, and what Hubris checks for." The three problems research ranks first, each a row:
+- **5. Checks.** "Where money slips, and what Hubris checks for." The three problems research ranks first, each a row:
   what it reads, what it catches, and what they get: each one on a list (prices behind your costs; customers going
   quiet; late invoices). Under each name, what they said about it in discovery ("You said: ..."). Each is tagged "Runs on your
   file". Under the table, what happens when a check catches one: it goes on a list with what Hubris saw, they
@@ -261,7 +291,7 @@ Nothing on the demo is about one state: the team sells nationwide (Hagen, 2026-1
   owners name or keep"): it writes no note, chases no invoice and changes no price. **What it finds** is empty without their file ("Nothing to show yet. This fills from
   your own invoices, never from a sample."). When they sent a file before the call, it shows what Hubris found in it,
   as a list with **Keep this list** and **Take it out** drawn under it: "Keeping it sends nothing."
-- **5. Built your way.** A tab opens, named for their list. Down the left, the three things they said (what they do by
+- **6. Built your way.** A tab opens, named for their list. Down the left, the three things they said (what they do by
   hand, where their system makes them work its way, what they'd have built), each with the list it becomes. On the
   page, the first of those lists: what they said, what it becomes, what it reads, when it shows, and "It sends:
   Nothing. A list sends nothing and charges nothing." The list's rows say "Fills from your file", with **Keep** and
@@ -270,9 +300,9 @@ Nothing on the demo is about one state: the team sells nationwide (Hagen, 2026-1
   `lib/own_propose.js`). Never say it was built on the call. If they named nothing yet, the page says what it will be.
   Say plainly that they never have to touch AI themselves.
 
-### 6. What an FDE is
+### 7. What an FDE is
 
-![Screen 6: how an engineer works](../review/demo-06-fde.png)
+![Screen 7: how an engineer works](../review/demo-06-fde.png)
 
 The last tab opens, **How it works**, and stays to the end: a page list down the left (How an engineer works, Inside
 your rules, The price, When you pay, Getting started) with the page beside it. "How a forward-deployed engineer
@@ -282,9 +312,9 @@ slipping; puts it on a list for you to keep, and what to do about it is their ca
 called Hubris." Say: *"So who does all that? The biggest companies get an engineer sent in to work inside the business
 and build what it needs. That's called a forward-deployed engineer, an FDE. ..."*
 
-### 7. Why you can trust it
+### 8. Why you can trust it
 
-![Screen 7: inside your rules](../review/demo-07-trust.png)
+![Screen 8: inside your rules](../review/demo-07-trust.png)
 
 "How Hubris works inside your rules": "78% of owners don't trust AI to work on its own. Neither do we." (Bluevine
 small business survey, April 2026). Their own worry from discovery, quoted. Then four rules it never breaks, each true
@@ -293,13 +323,13 @@ its own); it shows its work (every row says what it saw in their invoices); thei
 another business, used to make Hubris better for everyone, taken with them or deleted any day, as `your-data.html` says); they always
 have a person.
 
-### 8. The price
+### 9. The price
 
 "All four, for less than one good account pays you." (only when what they said one is worth, by the month, is more
 than $1,000; otherwise "Everything Hubris does, for one price."). The four things, and **$1,000 a month**, with their
 own figure set against it when they gave one. Say: *"All of it is $1,000 a month."* Then stop talking.
 
-### 9. When you pay
+### 10. When you pay
 
 The terms are the incentive (Hagen, 2026-12-18), and nothing else is promised. "The terms are why it's an easy yes":
 the promise, then a table of four rows: today's $1,000; every month after, we keep working no matter what, on their
@@ -308,7 +338,7 @@ never paid for. Under it: "No contract: cancel online any time, and take everyth
 this is an easy yes. Your first $1,000 starts it. ..."* The line also says how a month is counted, for the owner
 burned by software before.
 
-### 10. The close
+### 11. The close
 
 "Welcome, Trinity Produce Co." and "You keep everything you run on today. Nothing to switch off.", what they said a
 good account is worth, the button on the link you sent, and the terms in three lines. Beside it, what happens after

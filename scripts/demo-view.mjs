@@ -72,7 +72,7 @@ export async function demoView(P = FOOD) {
   // the hindsight screen (lib/demo_page.js hindsightStage): the sample's file cut back 90 days, the rules then, what came after
   const hindsight = demoHindsight(inputs);
   const file = `${P.prefix}invoice-lines.csv`;
-  const found = keptOf(firstRun(importInvoices(files[file]).rows, { file }));
+  const read = importInvoices(files[file]).rows, found = keptOf(firstRun(read, { file }), read);
   return JSON.stringify({ ...live, demo: { found, setup: { ...setupStart.setup, sample: null, tree: setupStart.tree }, own, hindsight,
     made: { trade: P.trade, business: P.business, owner: P.owner, is: P.is ?? "distributor" } } }) + "\n";
 }

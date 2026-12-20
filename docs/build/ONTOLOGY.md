@@ -12,6 +12,30 @@ in docs/build/FDE.md]. Ours is the same idea for a manufacturer, wholesaler or m
 (`docs/foundation/COMPANY.md`): one map for every business, so a tool is a choice of parts on it and never code for
 one customer.
 
+## The goal (set 2026-12-20, due Tuesday 2026-12-22)
+
+Every step on the ontology, the pipeline and the demo is checked against this. Hagen asked for a clear goal: what it
+looks like and how much value it must give.
+
+**The value.** An owner sees their whole business as one map within the first minutes of the demo, from their own
+file; says what they want in their own words instead of picking from a menu, and has it built on that map by their
+first morning; and every business Hubris reads makes the next one read better. A month is paid only when what was
+built brought $1,000, counted on their own files [sourced: data/offer.json, terms.html].
+
+**Done when** (each a number we can rerun; the basis says where it stands today):
+
+| Part | Done when | Today | Basis |
+|---|---|---|---|
+| The map | Every list the bench judges is at least 85% true | Met: 85% to 100% | [measured: ontology_bench] |
+| The map | Every list the bench judges holds at least 75% of what is true | Short on four: prices left behind 55%, who has stopped 63%, which year's sheet 54%, zinc primer 67% | [measured: ontology_bench] |
+| The owner's app | The map, every thing of a kind, one thing's page with where each number comes from, the owner's yes or no on a close call, and actions kept with a log | Met, on the trial company | [measured: serve.mjs corvale, 2026-12-20] |
+| The pipeline | Real lines read exactly, in each export format the bench writes, messy | Met: 100% | [measured: pipeline_bench] |
+| The pipeline | The lists on messy files as good as on clean ones | Met: equal on every list | [measured: pipeline_bench] |
+| Every client helps the next | A system the importer has never seen is asked which column is which once, ever, and no value of a file is kept | Met on the bench: 3 of 12 asked, no value kept; live once the layout book's migration is applied | [measured: layout_bench] [count] |
+| The demo | Their own business drawn from their file, with its counts, and never a sample's | Met (screen 4) | [measured: lib/demo.test.mjs] [count] |
+| The demo | A rep runs it from the presenter alone: the line to say and the answers to what they say, on every screen | Met (screen 4 has its line and four answers) | [measured: lib/demo.test.mjs] [count] |
+| The main promise | To be set with Hagen: my reading is the terms, a month paid only when it brought $1,000 on their own files | Not started | [inference] |
+
 What is taken from Palantir is the structure, not the look or the offer: "exact copy is maybe not the play... We just
 use their data structures and their ontology. Because they're the ones that made the contrarian idea... We're not
 exactly innovating on the software side. We're innovating on the client serving side." (Hagen, 2026) So the

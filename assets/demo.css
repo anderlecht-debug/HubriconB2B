@@ -322,3 +322,16 @@
 .dm-heard details { padding: var(--s-2) var(--s-3); background: var(--paper-2); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
 .dm-heard summary { cursor: pointer; font: var(--strong) var(--t-14) / 1.35 var(--font); color: var(--ink); }
 .dm-heard p { margin: var(--s-2) 0 0; font: 400 var(--t-14) / 1.45 var(--font); color: var(--ink-2); }
+
+/* 4. Your business, mapped: the kinds of thing and how they connect, filled from their file or waiting for it */
+.wk-map-card { padding: var(--s-4); }
+.wk-map { display: block; width: 100%; height: auto; }
+.wk-map text { stroke: none; }
+.wk-map-n rect.wk-map-b { fill: var(--paper-3); stroke: none; }
+.wk-map-l { stroke: var(--rule-2); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+.wk-map-l.is-live { stroke: var(--blue); stroke-dasharray: none; }
+.wk-map-n rect:not(.wk-map-b) { fill: var(--paper-3); stroke: var(--rule-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.wk-map-n.is-live rect:not(.wk-map-b) { fill: var(--blue-wash); stroke: var(--blue); stroke-dasharray: none; }
+.wk-map-t { font: 600 14px var(--font); fill: var(--ink); text-anchor: middle; }
+.wk-map-c { font: 500 13px var(--font); fill: var(--blue-ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.wk-num { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
