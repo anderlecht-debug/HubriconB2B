@@ -338,9 +338,8 @@ export function build(P = FOOD) {
   const setup = {
     business: P.business, city: P.city, time_zone: "America/Chicago", label: "An invented example", fixed_day: FIXED_DAY,
     tools: [{ name: P.tool.name, monthly_usd: P.tool.monthly_usd, does: P.tool.does }, { name: "Dunwell", monthly_usd: 79, does: "payment reminders", taken_over: TAKEN_OVER }],
-    order_entry: { hours_a_day: 3, hourly_usd: 20, minutes_per_order: 5 },
     // what is plugged in besides the files: Hubricon's ordering page, and the owner's own AI (the tree's roots)
-    connections: [{ kind: "ordering_page", since: "2026-11-02" }, { kind: "llm", since: "2026-11-16" }],
+    connections: [{ kind: "llm", since: "2026-11-16" }],
     // the ordering page as the owner set it up in The Wiring (task 11c): two delivery days, a 2 p.m. cut-off, the
     // phone buyers call, and the buyers whose links were shared
     phone: P.phone,
@@ -389,7 +388,6 @@ export function build(P = FOOD) {
     rebate: { supplier: P.rebateSupplier, quarter: "2026-Q3", purchases_usd: Math.round(q3 / 100), tier_usd: tier / 100, rate: rebateRate, credit_missing_usd: Math.round((q3 * rebateRate) / 100) },
     tool: { name: P.tool.statement, monthly_usd: P.tool.monthly_usd, months_on_statement: bankRows.filter((b) => b[1] === P.tool.statement).length },
     taken_over: { name: "Dunwell", monthly_usd: 79, on: TAKEN_OVER, last_charge: bankRows.find((b) => /DUNWELL/.test(b[1]))[0] },
-    order_entry: setup.order_entry,
     calls: { sealed: calls.length, landed: calls.filter((c) => c.outcome === "landed").length, missed: calls.filter((c) => c.outcome === "missed").length },
     bookings: bookings.map((b) => b.date),
     stock: {

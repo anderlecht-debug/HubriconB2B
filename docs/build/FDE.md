@@ -68,10 +68,10 @@ through the connector.
 | Palantir's 14 days read as time to a working system with engineers on site | The S-1 measures time "to start working with their data" (Palantir S-1, 2020) [sourced: Palantir S-1, 2020]; "on site" is Qureshi's | Quote the S-1 exactly |
 | `Ten times better` on setup effort | Unmeasured [inference]: a file pasted into ChatGPT also takes minutes | Time the first client from yes to the first list kept |
 
-A list the owner keeps is not a call, so it proves nothing toward the first month's fee by itself. The red team's
-finding: the terms (`terms.html`, "What counts toward the first" fee) promise that hours saved on order entry
-count, and `golive.py` `month_one_proof` counts only graded calls and directives; `lib/defense.js` `hoursSaved` has no
-caller outside its tests. That gap comes before the kept list.
+A list the owner keeps is not a call, so it proves nothing toward a month's fee by itself; what it brought is sealed and
+read as a call ("What a kept list brought, on the Record", below). Hours saved on order entry left the terms on
+2026-12-12, and the setup's minutes an order and hourly cost, with `lib/defense.js` `hoursSaved`, left the code on
+2026-12-20.
 
 ## The order it is built in
 

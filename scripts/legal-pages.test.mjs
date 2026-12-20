@@ -58,9 +58,10 @@ test("each page is on the shared shell: the one title, the shell's markers, a he
     for (const [, body] of page.matchAll(/<!--([\s\S]*?)-->/g)) assert.match(body.trim(), /^\/?build:[a-z-]+$/, `${name} has a comment a visitor can read: ${body.trim().slice(0, 60)}`);
     assert.doesNotMatch(page, /FOR LAWYER REVIEW|DRAFT|[Aa]ttorney|[Ll]egal advice/, `${name}: review notes are never served`);
   }
-  // each policy carries the day it last changed: both on 2026-12-19, when Hubris stopped making moves of its own, a
-  // result came to count in every month it keeps paying off, and nothing came to be sent to an owner's customers
-  for (const [name, day] of [["terms.html", "December 19, 2026"], ["privacy.html", "December 19, 2026"]]) {
+  // each policy carries the day it last changed: the terms on 2026-12-19, when Hubris stopped making moves of its own,
+  // a result came to count in every month it keeps paying off, and nothing came to be sent to an owner's customers;
+  // the privacy policy on 2026-12-20, when it stopped naming AI jobs and emails to customers that no longer exist
+  for (const [name, day] of [["terms.html", "December 19, 2026"], ["privacy.html", "December 20, 2026"]]) {
     assert.ok(PAGE[name].includes(`<p class="text-updated">Last updated ${day}</p>`), `${name}: its date`);
   }
 });

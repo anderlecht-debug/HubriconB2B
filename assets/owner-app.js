@@ -260,7 +260,7 @@ document.addEventListener("submit", (e) => {
   const f = e.target;
   if (f.matches("[data-bank]")) {
     e.preventDefault();
-    answer({ bank: { tools: f.tools.value, minutes_per_order: f.minutes_per_order.value, hourly_usd: f.hourly_usd.value } });
+    answer({ bank: { tools: f.tools.value } });
   }
 });
 document.addEventListener("click", (e) => {

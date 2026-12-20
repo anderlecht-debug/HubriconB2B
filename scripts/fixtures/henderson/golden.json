@@ -97,11 +97,6 @@
     "on": "2026-11-01",
     "last_charge": "2026-10-07"
   },
-  "order_entry": {
-    "hours_a_day": 3,
-    "hourly_usd": 20,
-    "minutes_per_order": 5
-  },
   "calls": {
     "sealed": 6,
     "landed": 4,

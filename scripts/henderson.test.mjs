@@ -84,7 +84,7 @@ test("the ordering app on the statement, order entry by hand, six sealed calls a
   const fresho = bank.filter((b) => /FRESHO/.test(b.Description));
   assert.ok(fresho.length >= 17 && fresho.every((b) => b.Amount === "-499.00"));
   const setup = JSON.parse(files[`${PREFIX}setup.json`]);
-  assert.deepEqual(setup.order_entry, { hours_a_day: 3, hourly_usd: 20, minutes_per_order: 5 });
+  assert.equal(setup.order_entry, undefined, "order entry left the offer with the ordering page");
   assert.equal(setup.label, "An invented example");
   const calls = JSON.parse(files[`${PREFIX}calls.json`]);
   assert.deepEqual([calls.length, calls.filter((c) => c.outcome === "landed").length], [6, 4]);
