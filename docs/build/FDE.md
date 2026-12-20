@@ -139,7 +139,7 @@ lines for an owner.
 Not built yet: the draft and ask stores need `supabase/migrations/20261212000002_connector_parts.sql` applied (written,
 not applied; HAGEN.md), and the owner app's screen where the owner sees a draft and taps to send it. The distributor's
 own sealed record (`hubris_records`) is not handed to the connector, so `my_proof` lists Hubris's calls with their
-states and checks the seals of the Record `mcp_record` returns.
+states and checks the seals of the proof `mcp_proof` returns.
 
 ## Ready on day one, with or without the owner's AI (2026-12-13)
 

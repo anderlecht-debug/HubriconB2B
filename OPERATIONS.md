@@ -79,7 +79,7 @@ invoices reach a week past it (`lib/own_proof.js`), and graded and sealed like a
 Each move Hubris makes is written to the client's proof before anything is done about it, with its expected dollars,
 then graded on the client's own numbers over the 30 days after it goes out. Each entry is canonical JSON hashed into a
 chain per client and across all clients (`engine/src/hubricon_engine/seal.py`), so anyone can recompute it from the
-client's export (the verifier in `scripts/`, and `/verify`). The proof is what a month's charge rests on
+client's export (`scripts/verify-proof.mjs`, and `/verify`). The proof is what a month's charge rests on
 (`docs/foundation/OFFER.md`). What a kept list brought is on it the same way: sealed the day the list first shows a
 row, and sealed again when its month is read, so the charge counts it with no rule of its own. The chain is dated by
 Hubricon's own clock: no outside timestamp anchors it yet.

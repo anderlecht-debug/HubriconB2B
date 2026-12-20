@@ -138,7 +138,7 @@ def test_the_export_holds_what_invoices_are_judged_against_and_how_to_check_it()
     for table in ("record_months", "results", "customer_orders", "recovery_invoices", "client_emails"):
         assert f"tables/{table}.csv" in names, table
     assert "c2" not in z.read("tables/record_months.csv").decode()        # one client's rows, never another's
-    assert {"profit-record.json", "record-seal.json", "verify-record.mjs", "HOW-TO-VERIFY.txt", "MANIFEST.txt",
+    assert {"profit-record.json", "proof-seal.json", "verify-proof.mjs", "HOW-TO-VERIFY.txt", "MANIFEST.txt",
             "raw/up-00000-a.csv"} <= names
     assert "ledger.json" not in names                                      # a retired word, as a file name too
     assert z.read("raw/up-00000-a.csv") == b"sku,units\nA,1\n"
@@ -146,7 +146,7 @@ def test_the_export_holds_what_invoices_are_judged_against_and_how_to_check_it()
     assert "$7,000 proven on your proof since day one" in manifest  # the one number, after the dispute
     assert "record_seals: empty" in manifest and "raw/ — 1 uploaded file(s)" in manifest
     how = z.read("HOW-TO-VERIFY.txt").decode()
-    assert "node verify-record.mjs record-seal.json" in how and "--seal" in how
+    assert "node verify-proof.mjs proof-seal.json" in how and "--seal" in how
     assert "could rewrite the whole" in how                                # what it does not prove, said plainly
     assert set(cli.EXPORT_TABLES) >= {"record_months", "results", "customer_orders", "recovery_invoices",
                                       "client_emails", "record_seals"}

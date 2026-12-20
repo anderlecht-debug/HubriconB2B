@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { verifyBundle, GENESIS } from "./verify-record.mjs";
+import { verifyBundle, GENESIS } from "./verify-proof.mjs";
 import * as page from "../assets/verify.js";
 import { exampleSealAnswer, sampleRecord } from "../lib/mcp/proof.js";
 
@@ -23,7 +23,7 @@ test("nothing of the reader's leaves the browser: one request, for the public he
   assert.doesNotMatch(js, /XMLHttpRequest|sendBeacon|new WebSocket|navigator\.share|FormData/);
   const fetches = [...js.matchAll(/fetch\(([^,)]*)/g)].map(([, a]) => a.trim());
   assert.deepEqual(fetches, ["RPC_URL"], "the only request is the published head");
-  assert.match(js, /const RPC_URL = "https:\/\/cgqvdnhgbfxikzdqqaws\.supabase\.co\/rest\/v1\/rpc\/public_record_seal";/);
+  assert.match(js, /const RPC_URL = "https:\/\/cgqvdnhgbfxikzdqqaws\.supabase\.co\/rest\/v1\/rpc\/public_proof_seal";/);
   assert.match(js, /fetch\(RPC_URL, \{\s*method: "POST", body: "\{\}",/, "and it carries an empty body");
   assert.match(text(html), /Read in this browser\. Nothing is uploaded\./);
   assert.match(html, /<script type="module" src="\/assets\/verify\.js"><\/script>/);
@@ -57,9 +57,9 @@ test("it says plainly what the Seal proves and what it rests on", () => {
   assert.match(t, /the seals in your inbox, the heads on pages you printed, and the exports you downloaded/);
   assert.match(t, /So the Seal is evidence: a rewrite shows\./);
   assert.match(t, /is the next step, still to be built\./, "the anchor is future, and labelled so");
-  assert.match(t, /The export carries the same checker as a file beside the Record, verify-record\.mjs/);
-  // seal.write_export puts the checker in the zip beside record-seal.json.
-  assert.match(readFileSync(new URL("../engine/src/hubricon_engine/seal.py", import.meta.url), "utf8"), /zf\.writestr\("verify-record\.mjs"/);
+  assert.match(t, /The export carries the same checker as a file beside the Record, verify-proof\.mjs/);
+  // seal.write_export puts the checker in the zip beside proof-seal.json.
+  assert.match(readFileSync(new URL("../engine/src/hubricon_engine/seal.py", import.meta.url), "utf8"), /zf\.writestr\("verify-proof\.mjs"/);
 });
 
 test("the example is labelled an invented example wherever it shows, and it checks out until one figure is changed", () => {

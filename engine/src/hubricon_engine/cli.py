@@ -197,7 +197,7 @@ def cmd_dispute(args):
 # us, what we computed, what we decided, what it earned, what we billed and
 # wrote to you, and the Seal over all of it. record_months is what every invoice
 # was judged against; results, the verified dollars; record_seals, the chain's
-# rows (record-seal.json beside them is the same chain in the verifier's form).
+# rows (proof-seal.json beside them is the same chain in the verifier's form).
 EXPORT_TABLES = (
     "uploads", "sku_economics", "asin_traffic", "ppc_search_terms", "ppc_spend",
     "inventory_levels", "settlement_transactions", "cogs_inputs",
@@ -222,7 +222,7 @@ EXPORT_ROW_FILTERS = {
 # export leaves them out without a line, rather than print a database error.
 EXPORT_OPTIONAL_TABLES = ("weekly_notes",)
 
-# Beside record-seal.json and verify-record.mjs in every export: how to run the
+# Beside proof-seal.json and verify-proof.mjs in every export: how to run the
 # check, in words a client's accountant can follow, and what it does not prove.
 VERIFY_INSTRUCTIONS = """How to check your proof yourself
 
@@ -230,18 +230,18 @@ Every move on your proof is sealed. Before the email that announced a
 move was sent, its promise (what we would do, the dollars we expected, and a
 fingerprint of the evidence behind it) was hashed and chained onto your proof.
 When the move was measured, the result was chained after the promise it
-answers. record-seal.json holds every one of those entries, and
-verify-record.mjs recomputes all of them. It needs Node.js (version 18 or
+answers. proof-seal.json holds every one of those entries, and
+verify-proof.mjs recomputes all of them. It needs Node.js (version 18 or
 later) and nothing else: no account, no network, no Hubricon.
 
 1. Keep this export zipped, or unzip it; either works.
 2. In a terminal, in the folder that holds the files, run
 
-       node verify-record.mjs record-seal.json
+       node verify-proof.mjs proof-seal.json
 
    or point it at the zip itself:
 
-       node verify-record.mjs <this export>.zip
+       node verify-proof.mjs <this export>.zip
 
 3. It prints "OK" when every entry matches its seal, the chain is unbroken and
    every measurement answers its promise. Otherwise it prints "BROKEN" and
@@ -251,7 +251,7 @@ Make the check stronger with something only you hold. Every email that
 announced a move printed its seal, the first twelve characters, beside the
 expected dollars. Give it any of them:
 
-       node verify-record.mjs record-seal.json --seal 3f9a1c0b2e7d
+       node verify-proof.mjs proof-seal.json --seal 3f9a1c0b2e7d
 
 Your inbox dated that seal, so a proof rewritten after that email cannot
 contain it.
@@ -348,7 +348,7 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
         # verifier beside them, and how to run it, so anyone can check the
         # proof offline.
         manifest += seal.write_export(z, db, client_id,
-                                      Path(__file__).resolve().parents[3] / "scripts" / "verify-record.mjs")
+                                      Path(__file__).resolve().parents[3] / "scripts" / "verify-proof.mjs")
         z.writestr("HOW-TO-VERIFY.txt", VERIFY_INSTRUCTIONS)
         manifest.append("  HOW-TO-VERIFY.txt — how to check your proof yourself, and what that proves")
 

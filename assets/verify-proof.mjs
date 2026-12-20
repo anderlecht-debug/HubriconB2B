@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Checks a Hubricon Record export offline, with nothing but Node.
+ * Checks a Hubricon proof export offline, with nothing but Node.
  *
- *   node verify-record.mjs <export.zip | record-seal.json> [--seal 3f9a1c0b2e7d]... [--head <64 hex>]... [--list] [--json]
+ *   node verify-proof.mjs <export.zip | proof-seal.json> [--seal 3f9a1c0b2e7d]... [--head <64 hex>]... [--list] [--json]
  *
- * Every move on the Record is sealed twice: a "called" entry written
+ * Every move on the proof is sealed twice: a "called" entry written
  * before the email that announced it was sent (what was promised, the
  * expected dollars, a SHA-256 of the evidence), and a "measured" entry when
  * it was banked or closed (what it earned, and how we know). This script
@@ -20,7 +20,7 @@
  *     leads to the global head Hubricon publishes
  *
  * --seal takes the short seal printed in a pre-move email (the first twelve
- * hex of the promise's leaf): your inbox dated it, so a Record rewritten
+ * hex of the promise's leaf): your inbox dated it, so a proof rewritten
  * afterwards cannot contain it. --head takes a global head captured earlier
  * (the public head at some date); a rewritten chain does not pass through it.
  * A chain can be rewritten consistently by whoever holds the database; a
@@ -34,7 +34,7 @@
  *
  * The core, between the two "core" lines, is plain JavaScript with no Node in
  * it, and hubricon.com/verify (assets/verify.js) runs the same bytes in a
- * browser; scripts/verify-record.test.mjs fails if the two copies differ.
+ * browser; scripts/verify-proof.test.mjs fails if the two copies differ.
  * SHA-256 is computed here, in the core, so both run one implementation; the
  * page then re-derives every leaf and link with the browser's own Web Crypto,
  * and the tests hold this one to Node's and Python's.
@@ -214,7 +214,7 @@ export function verifyBundle(b, witnesses = []) {
     }
     prev = e.head;
   });
-  if (entries.length && b.head !== prev) bad(null, "head", "the Record's head is not its last entry's head");
+  if (entries.length && b.head !== prev) bad(null, "head", "the proof's head is not its last entry's head");
 
   const evidence = isObject(b.evidence) ? b.evidence : {};
   entries.forEach((e, idx) => {
@@ -286,7 +286,7 @@ export function verifyBundle(b, witnesses = []) {
     const found = w.length === 64
       ? heads.has(w) || globalHeads.has(w) || (isObject(g) && w === g.head)
       : w.length >= 8 && entries.some((e) => (e.leaf || "").startsWith(w) && e.document?.entry === "called");
-    if (!found) bad(null, "witness", `nothing in this Record carries ${w}`);
+    if (!found) bad(null, "witness", `nothing in this proof carries ${w}`);
   }
 
   const seqs = problems.filter((p) => p.seq !== null && p.seq !== undefined).map((p) => p.seq);
@@ -300,8 +300,8 @@ export function verifyBundle(b, witnesses = []) {
 export const cleanHash = (raw) => String(raw ?? "").replace(/[\s"'`‘’“”]/g, "").toLowerCase();
 
 /**
- * Every place a hash from elsewhere sits in this Record: a head printed on a
- * page of the Record (the client's chain, or the global one), a seal printed in
+ * Every place a hash from elsewhere sits in this proof: a head printed on a
+ * page of the proof (the client's chain, or the global one), a seal printed in
  * an email (the first twelve hex of a promise's leaf), or a whole leaf. It says
  * where the file carries the hash and nothing more; whether that means anything
  * depends on the file having verified first, which is the caller's to say.
@@ -350,7 +350,7 @@ export function zipEntry(bytes, name) {
   if (eocd < 0) throw new Error("not a zip file");
   const count = u16(eocd + 10);
   let p = u32(eocd + 16);
-  if (p === 0xffffffff) throw new Error("a zip64 archive: unzip it and pass record-seal.json");
+  if (p === 0xffffffff) throw new Error("a zip64 archive: unzip it and pass proof-seal.json");
   const names = new TextDecoder();
   for (let n = 0; n < count; n++) {
     if (p + 46 > bytes.length || u32(p) !== 0x02014b50) throw new Error("the zip's central directory is damaged");
@@ -361,7 +361,7 @@ export function zipEntry(bytes, name) {
     const commentLen = u16(p + 32);
     const local = u32(p + 42);
     if (names.decode(bytes.subarray(p + 46, p + 46 + nameLen)) === name) {
-      if (size === 0xffffffff || local === 0xffffffff) throw new Error("a zip64 entry: unzip it and pass record-seal.json");
+      if (size === 0xffffffff || local === 0xffffffff) throw new Error("a zip64 entry: unzip it and pass proof-seal.json");
       const start = local + 30 + u16(local + 26) + u16(local + 28);
       if (method !== 0 && method !== 8) throw new Error(`${name} is compressed with method ${method}, which this script does not read`);
       return { method, data: bytes.subarray(start, start + size) };
@@ -382,8 +382,9 @@ export function readZipEntry(buf, name) {
 export function loadBundle(path) {
   const raw = readFileSync(path);
   if (raw.length >= 4 && raw.readUInt32LE(0) === 0x04034b50) {
-    const inner = readZipEntry(raw, "record-seal.json");
-    if (!inner) throw new Error("this export has no record-seal.json (it predates the Seal)");
+    // an export from before 2026-12-19 holds the same file under its old name
+    const inner = readZipEntry(raw, "proof-seal.json") ?? readZipEntry(raw, "record" + "-seal.json");
+    if (!inner) throw new Error("this export has no proof-seal.json (it predates the Seal)");
     return JSON.parse(inner.toString("utf8"));
   }
   return JSON.parse(raw.toString("utf8"));
@@ -403,11 +404,11 @@ function main(argv) {
     if (a === "--seal" || a === "--head") witnesses.push(argv[++i] ?? "");
     else if (a === "--list") list = true;
     else if (a === "--json") asJson = true;
-    else if (a === "-h" || a === "--help") { console.log("node verify-record.mjs <export.zip | record-seal.json> [--seal HEX]... [--head HEX]... [--list] [--json]"); return 0; }
+    else if (a === "-h" || a === "--help") { console.log("node verify-proof.mjs <export.zip | proof-seal.json> [--seal HEX]... [--head HEX]... [--list] [--json]"); return 0; }
     else files.push(a);
   }
   if (files.length !== 1) {
-    console.error("usage: node verify-record.mjs <export.zip | record-seal.json> [--seal HEX]... [--head HEX]... [--list] [--json]");
+    console.error("usage: node verify-proof.mjs <export.zip | proof-seal.json> [--seal HEX]... [--head HEX]... [--list] [--json]");
     return 2;
   }
   let b;
@@ -423,10 +424,10 @@ function main(argv) {
     return r.status === "ok" || r.status === "empty" ? 0 : r.status === "unreadable" ? 2 : 1;
   }
   if (r.status === "unreadable") {
-    console.error(`${files[0]} is not a Hubricon Record seal file (${FORMAT}).`);
+    console.error(`${files[0]} is not a Hubricon proof seal file (${FORMAT}).`);
     return 2;
   }
-  console.log(`Hubricon Record — client ${b.client_id}`);
+  console.log(`Hubricon proof — client ${b.client_id}`);
   if (r.status === "empty") {
     console.log(`Nothing sealed yet${b.reason ? `: ${b.reason}` : "."}`);
     return 0;
