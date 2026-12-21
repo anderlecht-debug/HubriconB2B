@@ -11,6 +11,7 @@ src = Path('platform.html').read_text()
 head = src[:src.index('</head>')]
 nav = src[src.index('<body'):src.index('<main')]
 foot = src[src.index('<!-- build:foot -->'):]
+LIVE = lambda k: (Path(__file__).parent / f'drawn/live-{k}.html').read_text()  # the working pieces (live.mjs)
 ARROW = '<span class="arrow" aria-hidden="true">→</span>'
 
 
@@ -41,7 +42,7 @@ def cards(items, cols):
 
 
 write('poneglyph', "Poneglyph is Hubricon's model of your business: the customers, items, orders, prices, payments, suppliers and bills in your own files, joined into one model of how your business runs.", f'''<main class="x-light sys pp">
-<nav class="sys-sub" aria-label="Poneglyph"><a href="#overview">Overview</a><a href="#holds">What it holds</a><a href="#reads">How it reads</a><a href="#builds">What stands on it</a></nav>
+<nav class="sys-sub" aria-label="Poneglyph"><a href="#open">Open it</a><a href="#overview">Overview</a><a href="#holds">What it holds</a><a href="#reads">How it reads</a><a href="#builds">What stands on it</a></nav>
 
 <section class="pp-hero" id="top" aria-labelledby="pp-h">
   {D.hero()}
@@ -55,6 +56,8 @@ write('poneglyph', "Poneglyph is Hubricon's model of your business: the customer
 <section class="pp-in pp-sheet pp-state" aria-label="What Poneglyph is">
   <p class="pp-h2"><em>Poneglyph</em> joins the customers, items, orders, prices and bills in your own files into one model of how your business runs.</p>
 </section>
+
+<section class="pp-in lv-in" id="open" aria-label="Open the model">{LIVE("explore")}</section>
 
 <section class="pp-in" id="overview" aria-labelledby="overview-h">
   <div class="pp-panel pp-panel-head"><p class="pp-eye">Overview</p><h2 id="overview-h" class="pp-h2">Your business, <em>as one model.</em></h2>{D.floor()}</div>
@@ -108,7 +111,7 @@ FITS = [("Hubris, the engine", "/hubris"), ("Poneglyph, the model", "/poneglyph"
 TILES = [("shop", "Customers gone quiet"), ("sheets", "Late invoices"), ("notes", "Slow payers"), ("coins", "Prices left behind"), ("truck", "Supplier rises"), ("rack", "Biggest customers"), ("gear", "Customers just opened"), ("crates", "Items never bought")]
 
 write('argo', "Argo is how a change to Hubricon reaches your business: a saved set of lists is run again on invented businesses before a change goes out, and a change that would move what they show is held until it is checked.", f'''<main class="x-light sys pa">
-<nav class="sys-sub" aria-label="Argo"><a href="#can">What it does</a><a href="#why">Why it matters</a><a href="#fits">Where it fits</a><a href="#runs">What runs again</a></nav>
+<nav class="sys-sub" aria-label="Argo"><a href="#can">What it does</a><a href="#why">Why it matters</a><a href="#check">See it hold one</a><a href="#fits">Where it fits</a><a href="#runs">What runs again</a></nav>
 
 <section class="pa-hero pa-in" id="top" aria-labelledby="pa-h">
   <div>
@@ -143,9 +146,10 @@ write('argo', "Argo is how a change to Hubricon reaches your business: a saved s
   </div>
 </section>
 
-<section class="pa-say pa-in" aria-label="What Argo is for">
-  <p>If a change would move those numbers, it waits.</p>
-  <a class="btn" href="/how-it-works">See how it works {ARROW}</a>
+<section class="pa-say pa-in" id="check" aria-labelledby="pa-check-h">
+  <h2 id="pa-check-h">Try to break it</h2>
+  <p>Two changes to one shared rule. One says the same thing a shorter way. One moves a number. Argo ran both.</p>
+  {LIVE("checked")}
 </section>
 
 <section class="pa-fits pa-in" id="fits" aria-labelledby="pa-fits-h">
@@ -166,8 +170,8 @@ write('argo', "Argo is how a change to Hubricon reaches your business: a saved s
 MARK = '<svg class="ph-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M22 14a18 18 0 1 0 0 36 18 18 0 0 0 0-36zm0 7a11 11 0 1 1 0 22 11 11 0 0 1 0-22zM42 14a18 18 0 1 0 0 36 18 18 0 0 0 0-36zm0 7a11 11 0 1 1 0 22 11 11 0 0 1 0-22z" fill="currentColor" fill-rule="evenodd"/></svg>'
 
 
-def row(id_, h2, paras, art):
-    return f'''  <div class="ph-row"><h2 id="{id_}">{h2}</h2><div>{''.join(f'<p>{p}</p>' for p in paras)}<div class="ph-art">{art}</div></div></div>
+def row(id_, h2, paras, art, cls="ph-art"):
+    return f'''  <div class="ph-row"><h2 id="{id_}">{h2}</h2><div>{''.join(f'<p>{p}</p>' for p in paras)}<div class="{cls}">{art}</div></div></div>
 '''
 
 
@@ -190,7 +194,7 @@ write('hermes', "Hermes connects the AI assistant you already use to your busine
 </section>
 
 <section class="ph-rows" aria-label="How Hermes works">
-{row("link", "A link that is yours alone", ["You make it in your settings and paste it into your assistant. It reads your business and no other.", "Making a new link turns the old one off."], D.link())}{row("answers", "It reads what Hubris knows", ["Your model, your lists and what each shows on your latest files.", "It answers from your own files, the same numbers you see when you sign in."], D.answers())}{row("drafts", "It keeps what you say yes to", ["When you agree, it can keep a list on your Today or take one off.", "Being built: drafts inside Hubricon. A note to a customer, a price change, an order to a supplier, each waiting for you."], D.drafts())}</section>
+{row("link", "A link that is yours alone", ["You make it in your settings and paste it into your assistant. It reads your business and no other.", "Making a new link turns the old one off."], D.link())}{row("answers", "It reads what Hubris knows", ["Your model, your lists and what each shows on your latest files.", "It answers from your own files, the same numbers you see when you sign in."], LIVE("answers"), "ph-live")}{row("drafts", "It keeps what you say yes to", ["When you agree, it can keep a list on your Today or take one off.", "Being built: drafts inside Hubricon. A note to a customer, a price change, an order to a supplier, each waiting for you."], D.drafts())}</section>
 
 <section class="ph-quote" aria-label="What it does not do">
   <div><p>It sends nothing. What goes out is yours to send.</p><span>What it reads goes to the assistant you connected, and so to its maker. <a href="/your-data">Your data</a></span></div>
