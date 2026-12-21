@@ -430,3 +430,34 @@
 .st-keys td { padding: var(--s-2) var(--s-3) var(--s-2) 0; color: var(--ink); border-bottom: var(--line-hair) solid var(--rule); }
 .st-keys .st-num { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
 .st-keys td:last-child { text-align: right; padding-right: 0; }
+
+/* Your business (lib/owner_business.js): the map, opened from the top of Built; the joins offered to the owner */
+.ow-app .ow-main.ow-wide { max-width: 1440px; }
+.ob-open { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-4); align-items: center; margin: var(--s-4) 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); text-decoration: none; }
+.ob-open:hover { border-color: var(--blue); }
+.ob-open .ws-label { grid-column: 1; }
+.ob-open-t { grid-column: 1; font-size: var(--t-14); color: var(--ink-2); }
+.ob-open-go { grid-column: 2; grid-row: 1 / span 2; font-size: var(--t-24); color: var(--blue-ink); }
+.ob-search { margin: 0 0 var(--s-4); }
+.ob-offers { margin: 0 0 var(--s-4); }
+.ob-offers > .ws-tool-w { margin: var(--s-3) var(--s-4) 0; }
+.ob-list { list-style: none; margin: 0; padding: var(--s-2) var(--s-4) var(--s-4); display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s-3); }
+.ob-offer { display: grid; gap: var(--s-1); padding: var(--s-3); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
+.ob-pair { margin: 0; font-size: var(--t-14); overflow-wrap: anywhere; }
+.ob-why { margin: 0; font-size: var(--t-12); color: var(--ink-3); }
+.ob-offers .ow-note { margin: 0 var(--s-4) var(--s-3); }
+
+/* Your business: an action on one thing, opened as a small form under its button */
+.ob-act { display: inline-block; vertical-align: top; }
+.ob-act > summary { display: inline-block; list-style: none; cursor: pointer; }
+.ob-act > summary::-webkit-details-marker { display: none; }
+.ob-act[open] { display: block; width: 100%; margin-block: var(--s-2); }
+.ob-act-f { display: grid; gap: var(--s-3); max-width: 520px; margin-top: var(--s-3); padding: var(--s-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
+.ob-in { display: grid; gap: var(--s-1); font-size: var(--t-14); }
+.ob-in-l i { color: var(--ink-3); font-style: normal; }
+.ob-in input, .ob-in select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.om-every { margin-bottom: var(--s-5); }
+
+/* a file that needs to be told which column is which: one question a column, then read again */
+.ow-pick { display: grid; gap: var(--s-3); max-width: 420px; margin-top: var(--s-3); }
+.ow-pick select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }

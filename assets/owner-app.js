@@ -51,7 +51,16 @@ let view = null;
 // #home, #built, #wiring, or #account=<name> (an old #yours or #record opens Built): an account's page is the tree zoomed in on its branch (task 7d)
 const accountNow = () => (location.hash.startsWith("#account=") ? decodeURIComponent(location.hash.slice(9)) : null);
 const WAS = { yours: "built", record: "built" };
-const roomNow = () => { const r = accountNow() ? "account" : (location.hash.slice(1) || "home").replace(/[^a-z]/g, ""); return WAS[r] ?? r; };
+// #business, or #business?thing=customer&key=..., or #business?q=...: Your business, one screen of the map (lib/owner_business.js)
+const businessNow = () => (/^#business(\?|$)/.test(location.hash) ? location.hash.slice(9).replace(/^\?/, "") : null);
+const roomNow = () => { const r = accountNow() ? "account" : businessNow() != null ? "business" : (location.hash.slice(1) || "home").replace(/[^a-z]/g, ""); return WAS[r] ?? r; };
+/** A screen of the map is drawn on the server from the owner's own files; the view carries it while it is open. */
+async function loadBusiness() {
+  const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}`);
+  if (status === 401) { showSignin(); return false; }
+  if (status === 200 && view) view = { ...view, businessMap: { html: data.html } };
+  return status === 200;
+}
 function sizes() {
   const phone = innerWidth <= 760;
   const width = Math.round(Math.min(1120, innerWidth - (phone ? 24 : 64)));
@@ -124,6 +133,8 @@ async function open() {
   view = data.view;
   draw();
   carryIn();
+  // opened straight on the map: the business screen follows the first draw
+  if (businessNow() != null && await loadBusiness()) draw();
 }
 
 // ── a file, chosen or dropped anywhere on the tree ──
@@ -141,7 +152,8 @@ async function send(file) {
   return read(file.name, await file.text());
 }
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
-async function read(name, text, { sittingOnly = false } = {}) {
+async function read(name, text, { sittingOnly = false, picks = null } = {}) {
+  $(".ow-pick")?.remove();
   const said = $("[data-said]");
   const line = $("[data-live]");
   const count = $("[data-count]");
@@ -151,7 +163,7 @@ async function read(name, text, { sittingOnly = false } = {}) {
   const lines = Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1);
   if (count) count.textContent = `READING ${lines.toLocaleString("en-US")} LINES`;
   let status = 0, data = {};
-  try { ({ status, data } = await api("POST", { file: { name, text } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
+  try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
   if (status === 401) { showSignin(); return true; }
   if (status !== 200) {
     $(".ow-pulse")?.classList.remove("is-reading");
@@ -160,6 +172,8 @@ async function read(name, text, { sittingOnly = false } = {}) {
     if (line) line.textContent = view.line;
     if (count) count.textContent = "";
     if (said) said.textContent = data.say ?? "That didn't go through. Try it again.";
+    // a file that only needs to be told which column is which: the owner says, once, and every file after reads by it
+    if (data.pick && !sittingOnly) askColumns(name, text, data.pick);
     return status >= 400 && status < 500;
   }
   view = data.view;
@@ -169,6 +183,19 @@ async function read(name, text, { sittingOnly = false } = {}) {
   const c = $("[data-count]");
   if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} LINES READ`;
   return true;
+}
+
+const COLUMN = { who: "the customer", when: "the invoice date", what: "the product", cents: "the amount of the line" };
+const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function askColumns(name, text, pick) {
+  const at = $("[data-said]");
+  if (!at || !pick?.missing?.length) return;
+  const form = document.createElement("form");
+  form.className = "ow-pick";
+  form.innerHTML = pick.missing.map((k) => `<label class="ob-in"><span class="ob-in-l">Which column is ${escHtml(COLUMN[k] ?? k)}?</span><select name="${escHtml(k)}" required><option value="">Choose a column</option>${pick.headings.map((h) => `<option>${escHtml(h)}</option>`).join("")}</select></label>`).join("")
+    + `<div class="ws-actions"><button type="submit" class="ws-btn ws-btn-1">Read it</button></div>`;
+  at.after(form);
+  form.addEventListener("submit", (e) => { e.preventDefault(); read(name, text, { picks: Object.fromEntries(new FormData(form)) }); });
 }
 
 // ── the export read on /start, carried into setup (lib/carry.js). The owner pressed "Set up Hubris" under the line that
@@ -238,6 +265,7 @@ addEventListener("hashchange", async () => {
     if (status === 401) return showSignin();
     if (status === 200) view = data.view;
   }
+  if (businessNow() != null) await loadBusiness();
   draw({ glide: true });
   scrollTo(0, 0);
 });
@@ -593,4 +621,40 @@ document.addEventListener("click", async (e) => {
     }
     if (said) said.textContent = status === 200 ? data.mcp.said : (data.say ?? "That didn't go through. Try it again.");
   }
+});
+
+// ── Your business: the owner's yes or no to a join the map offers, and its search ──
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-join]");
+  if (!b || b.disabled) return;
+  b.disabled = true;
+  const { status, data } = await api("POST", { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1" } });
+  if (status === 401) return showSignin();
+  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
+  const said = $("[data-join-said]");
+  if (said) said.textContent = data.said ?? data.say ?? "";
+  b.disabled = false;
+});
+// an action on one thing: the form's boxes go as they were filled, and the server checks them against the map
+document.addEventListener("submit", async (e) => {
+  const f = e.target.closest?.("form[data-act]");
+  if (!f) return;
+  e.preventDefault();
+  const btn = f.querySelector("[type=submit]");
+  if (btn) btn.disabled = true;
+  const args = Object.fromEntries(new FormData(f));
+  const { status, data } = await api("POST", { act: { name: f.dataset.act, kind: f.dataset.kind, key: f.dataset.key, args } });
+  if (status === 401) return showSignin();
+  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
+  const out = status === 200 ? $(".om-obj-acts") : f.querySelector("[data-act-said]");
+  if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
+  else if (out) out.textContent = data.say ?? "That didn't keep. Try again in a minute.";
+  if (btn) btn.disabled = false;
+});
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest?.("[data-business-search], .ob form[role=search]");
+  if (!f) return;
+  e.preventDefault();
+  const q = String(new FormData(f).get("q") ?? "").trim();
+  location.hash = q ? `business?q=${encodeURIComponent(q)}` : "business";
 });

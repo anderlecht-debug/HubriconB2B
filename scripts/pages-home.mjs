@@ -73,7 +73,7 @@ export const ALONGSIDE = {
 };
 /** The questions owners ask, answered as the terms and the code say (the sales manual's objection bank). */
 export const QUESTIONS = (offer = json("data/offer.json")) => [
-  ["Is my data safe?", "It's encrypted, and it's only ever read inside your own account. It's never sold, never used to train AI models, and never used to advise another business. You can export all of it, free, any day, and have it deleted when you ask."],
+  ["Is my data safe?", "It's encrypted, and it's never sold. We use it to make Hubris better for every business, but no other business ever sees it. You can export all of it, free, any day, and have it deleted when you ask."],
   ["AI makes things up. Why trust this?", "Every answer traces back to the invoice and bill lines it came from, so you can check it. It writes to no one in your name: you decide what to do with what it shows you."],
   ["Who decides what counts toward a month?", "Your own numbers. What it built is counted on your invoices, bills and statements, in every month it keeps paying off."],
   ["What will it build for us?", "What you tell us is missing, and what it finds once it's tied into what you run. It's decided with you, from your own business."],

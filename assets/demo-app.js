@@ -15,7 +15,7 @@
 import { personalise } from "/lib/meet.js";
 import { TRADES, demoFile } from "/lib/trades.js";
 import { BEATS, answersOf, figuresFor, move, payLink, prospectOf, sayFor, withApplied } from "/lib/demo.js";
-import { demoStage, hindsightStage, leftSay, presenterStrip } from "/lib/demo_page.js";
+import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
 import { ownerPage } from "/lib/owner_page.js";
 import { breathe, calmNow } from "/lib/motion.js";
 import { forestApi } from "/assets/forest-session.js";
@@ -32,7 +32,7 @@ const TRADE = Object.hasOwn(TRADES, params.get("trade") ?? "") ? params.get("tra
 let sample = null;        // the trade's sample screens (lib/trades.js demoFile)
 let meet = null;          // a booked Meet's prospect and figures, when the Forest answered
 let meetSay = "";         // why a booked Meet's own figures are not here, for the presenter
-let talk = null;          // { pos, startedAt, answers, who, saved, aside }: aside "hindsight" puts that screen up beside the slides
+let talk = null;          // { pos, startedAt, answers, who, saved }
 let room = null;          // a room of the sample app the prospect asked to see, on the shared window only
 let shownPos = -1;        // the screen the shared window last drew in full, so motion plays once per arrival
 
@@ -57,8 +57,6 @@ function share({ redraw = true, quiet = false } = {}) {
 function stepBy(by) {
   const pos = move(talk.pos, by);
   room = null;
-  // an arrow key takes the hindsight screen off, back to the slide it was opened from
-  if (talk.aside) { talk.aside = null; return share(); }
   if (pos === talk.pos) return draw();
   if (BEATS[pos].step !== BEATS[talk.pos].step) talk.startedAt = Date.now();
   talk.pos = pos;
@@ -68,13 +66,13 @@ function stepBy(by) {
 // ── who it is for, and the figures ──
 const who = () => (meet ? prospectOf(meet) : { ...fromAddress, ...talk.who });
 const view = () => personalise(sample, who());
-const figures = (v) => figuresFor(meet ?? {}, v.demo?.found ?? null, v.demo?.made ?? null);
+const figures = () => figuresFor(meet ?? {});
 function sizes() {
   const phone = innerWidth <= 760;
   const width = Math.round(Math.min(1280, innerWidth - (phone ? 24 : 96)));
   return { phone, width, height: Math.round(Math.min(innerHeight - 160, width * 0.69)) };
 }
-const ctx = (v) => ({ view: v, answers: talk.answers, figures: figures(v), who: who(), saved: talk.saved, left: leftSay(talk.pos, talk.startedAt), aside: talk.aside ?? null,
+const ctx = (v) => ({ view: v, answers: talk.answers, figures: figures(v), who: who(), saved: talk.saved, left: leftSay(talk.pos, talk.startedAt),
   canSave: Boolean(meet), askWho: !meet, payBase: location.origin, ...sizes() });
 
 // ── drawing ──
@@ -84,12 +82,7 @@ function draw({ quiet = false } = {}) {
   if (role() === "presenter") return drawPresenter(v, { quiet });
   document.body.classList.remove("dm-body-strip");
   const c = ctx(v);
-  if (talk.aside === "hindsight" && v.demo?.hindsight) {
-    // beside the slides: the sample file cut back 90 days, and what happened after (lib/demo_page.js hindsightStage)
-    $("#app").innerHTML = hindsightStage(talk.pos, c);
-    if (!quiet && !calm) $(".dm-stage")?.classList.add("v-play");
-    shownPos = -1;
-  } else if (room) {
+  if (room) {
     $("#app").innerHTML = `<div class="is-viewing is-demo"><p class="fo-demo-tag" aria-label="Sample data">SAMPLE DATA${v.sample.city ? ` · ${v.sample.city.replace(/[<>&"]/g, "")}` : ""}</p>${ownerPage(v, { room, ...sizes() })}</div>`;
   } else if (quiet && BEATS[talk.pos].shows === "listen" && $(".dm-board")) {
     // the presenter is typing: only what changed in the workspace changes (a row, a count, its name), so the rest stays still
@@ -144,9 +137,6 @@ document.addEventListener("click", async (e) => {
   if (role() === "presenter") {
     const by = e.target.closest?.("[data-step-by]");
     if (by) { stepBy(Number(by.dataset.stepBy)); return; }
-    // hindsight on the sample file, on the shared window or off it
-    const aside = e.target.closest?.("[data-aside]");
-    if (aside) { talk.aside = aside.dataset.aside || null; share(); return; }
     // the pay link for the Meet chat (api/pay.js): copied as it reads now, with who the demo is for
     if (e.target.closest?.("[data-copy-pay]")) {
       const link = payLink(who(), location.origin), said = $("[data-pay-copied]");
