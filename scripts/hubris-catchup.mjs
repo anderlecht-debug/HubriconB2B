@@ -22,9 +22,9 @@ const store = supabaseStore(db);
 const res = await runAll({ store, trigger: "catch_up" });
 for (const r of res.results) console.log(runSaid(r));
 console.log(`${res.ran} client(s) run, ${res.failed.length} failed.`);
-// the first morning after Today opens, and each Monday's kept lists: written to the outbox here, sent just below (lib/owner_mornings.js)
+// the first morning after Today opens, each Monday's kept lists, and who is new on one: written to the outbox here, sent just below (lib/owner_mornings.js)
 const mornings = await morningPushes({ store });
-console.log(`Mornings: ${mornings.first} first-morning, ${mornings.monday} Monday${mornings.failed.length ? `, ${mornings.failed.length} client(s) failed` : ""}.`);
+console.log(`Mornings: ${mornings.first} first-morning, ${mornings.monday} Monday, ${mornings.fresh} with somebody new${mornings.failed.length ? `, ${mornings.failed.length} client(s) failed` : ""}.`);
 for (const f of mornings.failed) console.error(`${f.clientId}: mornings FAILED: ${f.error}`);
 // every push nobody has had yet, from these runs or ones that couldn't go out before (lib/owner_push.js)
 const sent = await deliverPushes({ store, env: process.env });
