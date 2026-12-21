@@ -331,8 +331,8 @@
 .wk-map .wk-map-w { font: 500 12px var(--font); fill: var(--ink-2); text-anchor: middle; stroke: var(--paper-3); stroke-width: 8; stroke-linejoin: round; paint-order: stroke; }
 .wk-map-l { stroke: var(--rule-2); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
 .wk-map-l.is-live { stroke: var(--blue); stroke-dasharray: none; }
-.wk-map-n rect { fill: var(--paper-3); stroke: var(--rule-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
-.wk-map-n.is-live rect { stroke: var(--ink-3); stroke-dasharray: none; }
+.wk-map-n > rect { fill: var(--paper-3); stroke: var(--rule-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.wk-map-n.is-live > rect { stroke: var(--ink-3); stroke-dasharray: none; }
 .wk-map-t { font: 600 14px var(--font); fill: var(--ink); }
 .wk-map-c { font: 400 12px var(--font); fill: var(--ink-3); }
 .is-live .wk-map-c { font: 600 14px var(--font); fill: var(--blue-ink); font-variant-numeric: tabular-nums; }
