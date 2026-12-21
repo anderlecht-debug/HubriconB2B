@@ -27,7 +27,6 @@ export function hendersonTree() {
     bills: importBills(files[`${PREFIX}supplier-bills.csv`]).rows,
     statement: readStatement(files[`${PREFIX}bank-statement.csv`]).rows,
     setup: JSON.parse(files[`${PREFIX}setup.json`]),
-    calls: JSON.parse(files[`${PREFIX}calls.json`]),
     bookings: JSON.parse(files[`${PREFIX}bookings.json`]),
     files: { invoices: `${PREFIX}invoice-lines.csv`, bills: `${PREFIX}supplier-bills.csv`, statement: `${PREFIX}bank-statement.csv` },
   });

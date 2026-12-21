@@ -6,8 +6,6 @@
   "risk_reversal_line": "No contract. Month to month: cancel online any time, and nothing is charged after the month already paid.",
   "charge_line": "$2,500 a month, charged on your card every month. No contract: cancel online any time.",
   "start": "/start",
-  "month_days": 30,
-  "month_days_note": "A month's length, the first from the charge at signing (lib/checkout.js MONTH_DAYS): what the owner's lists brought is shown month by month in the owner app. It decides no charge.",
   "commission": {
     "rep_share": 0.4,
     "rep_paid": "once, 40% of the customer's first $2,500 month, once the charge clears",

@@ -9,9 +9,8 @@
 // What a line here may claim is what is built (docs/foundation/RULES.md): Hubris reads the exports and spreadsheets a
 // business already keeps; the owner names what is missing and it is built on their own files (lib/own_propose.js,
 // lib/mcp/, lib/owner_mcp.js); it writes to no one in their name and changes nothing on its own (lib/agent.js
-// OWN_MOVES: Hagen, 2026-12-19, "Only what owners name or keep"). What is counted is a sale or saving that
-// something it built brought in, as far as the owner's files can show it (lib/results.js: less spent with a supplier and more
-// taken in on what a customer already buys), in every month it keeps paying off (Hagen's two cards, 2026-12-19). The engineer is AI and the copy says so: nothing here implies a person moves into anyone's
+// OWN_MOVES: Hagen, 2026-12-19, "Only what owners name or keep"). Nothing is counted toward a month: the fee is flat
+// (data/offer.json). The engineer is AI and the copy says so: nothing here implies a person moves into anyone's
 // office. No number is typed into a page: scripts/build-pages.mjs bakes these blocks between <!-- build:NAME -->
 // markers, and the figures are data/offer.json's and the code's.
 import { readFileSync } from "node:fs";
@@ -61,7 +60,7 @@ export const HOME = {
   offerHead: "The offer: an engineer for your business.",
   offerKey: "your business",
   whyHead: "Why a template company can't offer this.",
-  why: "Its software is the same for every customer, so it can't say what it will do for you. Ours is built on your own numbers, so we can count what it brought you, and charge only when it did.",
+  why: "Its software is the same for every customer, so it can't say what it will do for you. Ours is built on your own numbers, so we can show you what it would build before you pay anything.",
   // the close
   closeHead: "Say what your software leaves out. We build it.",
   closeKey: "We build it.",
@@ -72,7 +71,6 @@ export const VERSUS = (offer = json("data/offer.json")) => [
   ["You change how you work to fit it.", "It changes to fit how you work."],
   ["Need more? A higher plan, and a builder you run yourself.", "Need more? Say it in your own words. It's included."],
   ["What it leaves out stays your job, by hand.", "What it leaves out is what we build."],
-  ["You can't tell what it did for you.", "What it built is counted on your own numbers, every month."],
 ];
 /** What the engineer does, in three steps. */
 export const STEPS = [
@@ -86,7 +84,6 @@ export const STACK = () => [
   ["What you named, built first", "The gaps you named at the demo, built on your own data."],
   ["More as it finds it", "Tied into what you run on, it finds the gaps you didn't name. Ask for more in your own words. It's included."],
   ["Nothing sent in your name", "It writes to no one and changes nothing on its own. What it builds shows you where to act."],
-  ["Every result on your numbers", "What it built is counted on your own invoices, bills and statements, in every month it keeps paying off."],
   ["Cancel online", "Two clicks. Nothing more is charged after."],
 ];
 
@@ -214,25 +211,6 @@ export const HOW_STEPS = [
   ["It builds what's missing.", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
   ["You ask for more, in your own words.", "Connect the AI app you already use, or tell our team. Hubris builds it into your business. Keep it, or take it out."],
 ];
-/** What counts toward a month's amount, as the terms say it (terms.html, "What counts toward a month"). Everything
- *  built names the result it brings (lib/results.js); only two of them count today, less spent with a supplier and
- *  more taken in on what a customer already buys. Hagen, 2026-12-19: counted by result, in full, and never framed as a
- *  raised price. The others are shown on Built and counted once the owner's files can prove them. */
-export const COUNTS = {
-  lead: "Everything Hubris builds names what it brings on your numbers. It counts toward a month once your own files show it beyond what would have come anyway. Today that's less spent with a supplier, and more taken in on what a customer already buys.",
-  sales: ["More taken in on what a customer already buys, beyond what your other customers paid more over the same days."],
-  savings: ["Less spent with a supplier, back down to where a cost was before it rose."],
-  later: "Other results, such as a customer buying again, are shown on Built and counted once your files can prove them.",
-};
-export function countedRules(offer = json("data/offer.json")) {
-  return [
-    ["Written down when it is shown.", "The day a list first shows you an account or an item, that row is written down and sealed, with the day."],
-    ["Checked on your own numbers.", "What follows is read on your own invoices and bills. What happened is what counts."],
-    ["Only what it caused.", "More taken in counts only beyond what your other customers paid more over the same days. Less spent counts only back down to where a cost was before it rose."],
-    ["Every month it keeps paying off.", "A result counts in each month it still shows on your numbers, not only the month it began."],
-    ["Counted once.", "One line on your invoices or bills counts toward one thing built, the oldest."],
-  ];
-}
 export function howFaq(offer = json("data/offer.json")) {
   return [
     ["file", "What do you need from me?", `What your business is missing, in your own words. Then the files that needs, starting with an export your systems already make. No sign-in to your bank or your accounting. <a href="/your-data">What we can see, and what we can't</a>.`],

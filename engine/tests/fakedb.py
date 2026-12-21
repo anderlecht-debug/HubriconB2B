@@ -1,6 +1,5 @@
 """An in-memory stand-in for the Supabase client, wide enough for the loop
-modules (proof, referral, speed, loop, calibration) and the Seal, and nothing
-wider.
+modules, and nothing wider.
 
 Every query runs against plain lists of dicts; inserts mint an id when the
 row has none; upserts honour on_conflict. Nothing here touches the network,

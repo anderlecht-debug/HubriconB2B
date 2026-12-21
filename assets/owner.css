@@ -86,8 +86,6 @@
 }
 @keyframes ow-ring-breathe { from { transform: scale(1); border-color: color-mix(in srgb, var(--blue) 45%, transparent); } 55%, to { transform: scale(1.35); border-color: transparent; } }
 @keyframes ow-ring-read { to { transform: rotate(1turn); } }
-/* what the sealed calls brought in, at the foot of Built (2026-12-19): its calls open */
-.ow-record-k { margin-top: var(--s-4); }
 /* the day a list was kept, beside its name in Built */
 .yr-name .vd-meta { display: inline; font-weight: 400; color: var(--ink-3); }
 
@@ -134,7 +132,7 @@
 .ow-app .ow-tag, .ws-label { margin: 0; font: var(--strong) 11px / 1.2 var(--font); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); }
 
 /* a panel: white on a hairline, its label in a head row */
-.ws-card, .ow-app .ow-month, .ow-app .ow-ready, .ow-app .ow-record, .ow-app .yr-list {
+.ws-card, .ow-app .ow-ready, .ow-app .yr-list {
   max-width: none; margin: 0 0 var(--s-4); padding: var(--s-4); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; box-shadow: none;
 }
 .ow-app .ow-ready.is-on { max-width: none; }
@@ -190,12 +188,7 @@
 .yr-say .ow-said:empty { display: none; }
 @media (min-width: 1000px) { .ow-app .yr-cols { grid-template-columns: minmax(18rem, 23rem) minmax(0, 1fr); } }
 
-/* the Record: every call a row */
 .ow-app .ow-yours > .ow-greeting { margin-bottom: var(--s-1); }
-.ow-app .vd-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
-.ow-app .vd-row { padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-14); }
-.ow-app .vd-row .ow-ros { display: none; }
-.ow-app .vd-line { font: var(--strong) var(--t-16) / 1.4 var(--font); letter-spacing: 0; }
 @media (max-width: 760px) {
   .ow-app .ow-top { height: 44px; grid-template-columns: minmax(0, 1fr) auto; }
   .ow-app .ow-main { padding: var(--s-4) var(--s-3) calc(64px + var(--s-6)); }

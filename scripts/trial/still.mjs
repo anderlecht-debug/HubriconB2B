@@ -42,7 +42,7 @@ export async function viewOf(trial, day, { gaps = false, ...extra } = {}) {
     inputs.setup = { ...inputs.setup, discovery, gaps: said };
     inputs.own = kept;
   }
-  return ownerView({ inputs, calls: await store.calls(id), record: await store.record(id), log: await store.recent(id),
+  return ownerView({ inputs, log: await store.recent(id),
     owner: { name: trial.live.setup.owner, business: trial.live.setup.business, started_at: startedAt }, now, ...extra });
 }
 
@@ -64,7 +64,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const view = await viewOf(trial, day, { gaps: args.includes("--gaps") });
   const { chromium } = createRequire(import.meta.url)("playwright");
   const browser = await chromium.launch();
-  for (const [name, o] of [["today", {}], ["yours", { room: "yours" }], ["record", { room: "record" }], ["settings", { room: "wiring" }], ["today-phone", { phone: true, width: 390 }]]) {
+  for (const [name, o] of [["today", {}], ["built", { room: "built" }], ["settings", { room: "wiring" }], ["today-phone", { phone: true, width: 390 }]]) {
     const file = path.join(out, `${key}-${name}.html`);
     writeFileSync(file, pageOf(view, o));
     const page = await browser.newPage({ viewport: { width: o.width ?? 1440, height: o.phone ? 844 : 900 }, deviceScaleFactor: Number(opt("--scale", 1)) });

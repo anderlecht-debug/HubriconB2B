@@ -6,8 +6,8 @@
 //   scripts/fixtures/golden-path/list-engine-lead.json   the first lead of an invented night, as the list engine
 //                                                         writes it (engine/tests/test_golden_path.py writes it and
 //                                                         fails when the engine would write something else)
-// (Until 2026-12-21 a second file handed the engine the kept lists' graded calls, for it to charge month two once
-// they proved $1,000. The plan is one monthly fee now, which Stripe charges; nothing is handed over.)
+// (Until 2026-12-21 a second file handed the engine the kept lists' graded calls. The plan is one monthly fee now,
+// which Stripe charges, and nothing Hubris builds is graded or counted toward a month.)
 // After a change that moves it: cd engine && GOLDEN_WRITE=1 uv run pytest tests/test_golden_path.py
 //   npm test
 import { test } from "node:test";
@@ -32,9 +32,6 @@ import { provisionSelfServe } from "../lib/provision.js";
 import { memoryStore } from "../lib/agent_store.js";
 import { handleOwner } from "../lib/owner_route.js";
 import { runAgent } from "../lib/agent.js";
-import { READ_AFTER_DAYS } from "../lib/own_proof.js";
-import { verifyBundle } from "../assets/verify.js";
-import { rosette } from "../lib/rosette.js";
 import { handleStripeEvent } from "../lib/stripe_events.js";
 import { forestView } from "../lib/forest.js";
 import { deliverToHagen, memoryFounderStore } from "../lib/founder_push.js";
@@ -49,8 +46,6 @@ const at = (iso) => new Date(iso);
 // Monday 30 November 2026, in Dallas: the night's list, the call at 9, the Meet at 2, the card and setup on it
 const CALL = at("2026-11-30T15:00:00Z"), MEET = "2026-11-30T20:00:00.000Z", DROP = at("2026-11-30T20:05:00Z");
 const CARD = at("2026-11-30T20:15:00Z"), SETUP = at("2026-11-30T20:20:00Z");
-// the first month's next files, once the month is over and its readings are due (lib/own_proof.js READ_AFTER_DAYS)
-const GRADED = new Date(CARD.getTime() + (30 + READ_AFTER_DAYS + 2) * DAY);
 const LATER = at("2027-01-21T12:00:00Z");                                  // weeks on, when the Forest is read
 const MEET_LINK = "https://meet.google.com/abc-defg-hij";
 const KEYS = newVapidKeys();
@@ -81,12 +76,11 @@ const phone = createECDH("prime256v1");
 phone.generateKeys();
 const PHONE = { endpoint: "https://web.push.apple.com/hagen-phone", p256dh: phone.getPublicKey().toString("base64url"), auth: Buffer.from("0123456789abcdef").toString("base64url") };
 /** Hagen's alerts at this moment, read from the rows as the hourly pass reads them: the titles that went to his phone. */
-const seen = { clients: [], events: [], calls: [] };
+const seen = { clients: [], events: [] };
 const founder = memoryFounderStore({ ...seen, devices: [PHONE] });
 async function hagenHears() {
   seen.clients.splice(0, Infinity, ...world.db.store.clients.map((c) => ({ id: c.id, company_name: c.company_name })));
   seen.events.splice(0, Infinity, ...(world.db.store.funnel_events ?? []), ...world.caller.state.events.map((e, i) => ({ id: `c${i}`, ...e })));
-  seen.calls.splice(0, Infinity, ...(world.store ? [...world.store.callsById.values()] : []));
   const before = new Set(founder.claimed.keys()), pushes = world.pushes.length;
   const sent = await deliverToHagen({ store: founder, env: ENV, now: world.now, fetchFn: wire });
   assert.equal(sent.emailed, 0, "they reach his phone, not his inbox");
@@ -190,14 +184,13 @@ step(4, "owner setup completes, roots appear on the tree, and the first-run list
   const roots = r.view.tree.roots.map((x) => x.key);
   for (const k of ["invoices", "bank"]) assert.ok(roots.includes(k), `the ${k} root`);
   assert.ok(r.view.tree.accounts.length > 0, "the accounts on the tree");
-  // the first-run finds: lists ready to keep, built from the owner's own files. Nothing is sealed, sent or charged for
-  // until the owner keeps one (Hagen, 2026-12-19: "Only what owners name or keep")
+  // the first-run finds: lists ready to keep, built from the owner's own files. Nothing is sent or charged for
+  // (Hagen, 2026-12-19: "Only what owners name or keep")
   const ready = r.view.yours.proposed;
   assert.deepEqual(ready.map((p) => p.key), ["p:price", "p:supplier", "p:pay"], "found in the files: prices behind cost, suppliers that went up, slow payers");
-  assert.equal((await world.store.calls(clientId)).length, 0, "nothing sealed before a list is kept");
 });
 
-step(5, "the owner keeps two lists; Hubris seals what each shows, sends nothing, and reads what they brought off the next files", async () => {
+step(5, "the owner keeps two lists; they show on Today and in Built, and Hubris sends nothing", async () => {
   const s = world.store;
   for (const key of ["p:price", "p:supplier"]) {
     const res = await owner("POST", { own: { do: "keep", key } });
@@ -205,68 +198,18 @@ step(5, "the owner keeps two lists; Hubris seals what each shows, sends nothing,
   }
   world.now = new Date(SETUP.getTime() + 3600000);
   const run = await runAgent({ store: s, clientId, trigger: "catch_up", now: world.now });
-  assert.equal(run.built.length, 2, "one call for each list, for the month");
-  const sealed = [...s.callsById.values()];
-  assert.ok(sealed.every((c) => c.kind === "built" && c.state === "out"), "sealed, and waiting for the month to be read");
+  assert.deepEqual(Object.keys(run).sort(), ["clientId", "finds", "trigger"], "it reads and finds; it seals, grades and counts nothing");
   assert.ok(!s.outbox.some((e) => e.type === "send"), "nothing goes to a customer");
-  assert.equal(verifyBundle(s.records.get(clientId)).status, "ok", "every call is on the Record, and the Record verifies");
-  // the next files, after the month. In the invoices, the six weeks after look like the six before, except that each
-  // account on Prices behind cost now pays what the owner's other accounts pay for the item. In the bills, the supplier
-  // on Suppliers that went up is back to what the item cost before. On the statement, Fresho's charge stops.
-  const prices = sealed.find((c) => c.evidence.reads === "more_per_sale"), costs = sealed.find((c) => c.evidence.reads === "spent_less");
-  const behind = new Set(prices.evidence.rows.map((x) => x.who));
-  const inputs = s.inputsOf[clientId];
-  const shift = (iso, days) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10);
-  const going = new Map();
-  for (const x of [...inputs.invoices.rows].sort((p, q) => (p.when < q.when ? -1 : 1))) if (!behind.has(x.who) && x.unitCents != null) going.set(x.code ?? x.what, x.unitCents);
-  const end = inputs.invoices.rows.reduce((m, x) => (x.when > m ? x.when : m), "");
-  const rows = [...inputs.invoices.rows];
-  let line = Math.max(...rows.map((x) => x.line)) + 1;
-  for (const x of inputs.invoices.rows.filter((x) => x.when > shift(end, -45))) {
-    const to = behind.has(x.who) ? Math.max(x.unitCents ?? 0, going.get(x.code ?? x.what) ?? 0) : x.unitCents;
-    const unitCents = to || x.unitCents;
-    rows.push({ ...x, line: line++, invoice: `N-${x.invoice}`, when: shift(x.when, 45), unitCents, cents: x.qty && unitCents != null ? x.qty * unitCents : x.cents });
-  }
-  await s.putInput(clientId, "invoices", { name: "invoices-next.csv", rows, at: GRADED.toISOString() });
-  const [risen] = costs.evidence.rows;
-  const bills = [...inputs.bills.rows];
-  const bend = bills.reduce((m, x) => (x.when > m ? x.when : m), "");
-  let bline = Math.max(...bills.map((x) => x.line)) + 1;
-  for (const x of inputs.bills.rows.filter((x) => x.when > shift(bend, -45))) {
-    const back = x.supplier === risen.supplier && (x.code ?? x.what) === risen.item;
-    const unitCents = back ? risen.floorCents : x.unitCents;
-    bills.push({ ...x, line: bline++, when: shift(x.when, 45), unitCents, cents: x.qty && unitCents != null ? x.qty * unitCents : x.cents });
-  }
-  await s.putInput(clientId, "bills", { name: "bills-next.csv", rows: bills, at: GRADED.toISOString() });
-  const st = inputs.statement;
-  await s.putInput(clientId, "statement", { name: st.name, rows: [
-    { line: 9001, date: shift(end, 15), description: "TESTVILLE INDUSTRIAL PARK RENT", cents: -320000 },
-    { line: 9002, date: shift(end, 34), description: "TESTVILLE INDUSTRIAL PARK RENT", cents: -320000 }, ...st.rows], at: GRADED.toISOString() });
-  world.now = GRADED;
-  const graded = await runAgent({ store: s, clientId, trigger: "file", now: GRADED });
-  assert.deepEqual(graded.graded.sort(), [prices.id, costs.id].sort(), "the month's two readings are due, and read on the owner's own files");
-  for (const c of [prices, costs]) {
-    const now = s.callsById.get(c.id);
-    assert.equal(now.state, "landed", c.evidence.list);
-    assert.ok(now.credited_cents > 0 && now.measured.basis.basis === "kept_list", c.evidence.list);
-  }
-  assert.equal(verifyBundle(s.records.get(clientId)).status, "ok", "the readings are sealed on the same Record");
-  // its rosette: drawn from its seal, with the blue thread once it lands; next month's are sealed and waiting, in ink
   const { view } = await (await owner("GET")).json();
-  const won = view.verdict.list.find((x) => x.id === prices.id), next = view.verdict.list.find((x) => x.state === "out");
-  assert.ok(won?.fingerprint, "the landed reading has its seal on the Record");
-  assert.match(rosette(won.fingerprint, { landed: won.landed }), /var\(--blue/);
-  assert.ok(next, "the next month's readings are sealed the day the new files come in");
-  assert.doesNotMatch(rosette(next.fingerprint, { landed: next.landed }), /var\(--blue/);
-  assert.ok(!s.outbox.some((e) => e.type === "send"), "and still nothing went to a customer");
+  assert.equal(view.yours.lists.length, 2, "both kept lists are in Built");
+  assert.equal(view.verdict, undefined, "no Record, no verdict");
+  assert.equal(view.month, undefined, "no month counted");
+  const home = ownerPage(view, { room: "home", width: 1120 });
+  for (const gone of ["data-month", "data-record", "tp-acorn", "brought in this month"]) assert.ok(!home.includes(gone), gone);
 });
 
-step(6, "Stripe charges the second month on the same card, whatever the kept lists brought, and the webhook mirrors it", async () => {
+step(6, "Stripe charges the second month on the same card, and the webhook mirrors it", async () => {
   const client = world.db.store.clients.find((c) => c.id === clientId);
-  // the readings were sealed inside the first 30 days and read after them, as every reading is; none of it moves the fee
-  const calls = [...world.store.callsById.values()];
-  assert.ok(calls.filter((c) => c.state === "landed").every((c) => Date.parse(c.issued_at) - CARD.getTime() <= 30 * DAY));
-  assert.ok(GRADED.getTime() - CARD.getTime() > 30 * DAY, "a month's reading is read once the month is over");
   // what Stripe sends when the subscription renews: its invoice for the fee, paid; the webhook mirrors it
   const paidAt = Math.floor((CARD.getTime() + 30 * DAY) / 1000);
   const mail = fakeResend();
@@ -286,7 +229,7 @@ step(7, "the Forest shows all of it, and Hagen receives the push notifications",
   world.now = LATER;
   const events = [...(world.db.store.funnel_events ?? []), ...world.caller.state.events.map((e, i) => ({ id: `c${i}`, ...e }))];
   const v = forestView({ clients: world.db.store.clients.map((c) => ({ ...c, created_at: CARD.toISOString() })),
-    calls: [...world.store.callsById.values()], invoices: world.db.store.invoices, events, log: world.store.logs }, { now: LATER });
+    invoices: world.db.store.invoices, events, log: world.store.logs }, { now: LATER });
   const tree = v.trees.find((x) => x.id === clientId);
   assert.equal(tree.stage, "paying", "paid at signing, and paying");
   assert.equal(v.pipeline.find((p) => p.key === "paying").count, 1);

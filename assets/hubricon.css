@@ -1942,14 +1942,6 @@ a.ow-action { text-decoration: none; }
   .ow-ready.is-on { max-width: none; }
 }
 .ow-nw { white-space: nowrap; }
-/* Today's one line for the month (lib/owner_month.js): the dollars proven so far, in blue, and what the month is */
-.ow-month { display: grid; gap: var(--s-1); max-width: 46rem; margin: 0 0 var(--s-5); padding: 0 var(--s-1); }
-.ow-month-l { margin: 0; font: var(--display-weight) var(--t-24) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
-.ow-month-l .ow-money { color: var(--blue); font-weight: inherit; }
-/* The Record at the foot of Today: one line, the calls folded under it, and its two doors */
-.ow-record { display: grid; gap: var(--s-3); max-width: 46rem; margin: var(--s-6) 0 var(--s-5); padding-top: var(--s-5); border-top: var(--line-hair) solid var(--rule-2); }
-@media (min-width: 1000px) { .ow-month, .ow-record { max-width: none; } }
-
 /* Today's cards on the lifted sheet (lib/owner_page.js stockCard, ownCard): what's running low, and the owner's own lists */
 .ow-ready { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: var(--s-6); row-gap: var(--s-4); align-items: start; margin: 0 0 var(--s-5); padding: var(--s-5); background: var(--paper-2); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
 .ow-ready.is-on { grid-template-columns: minmax(0, 1fr); max-width: 46rem; }
@@ -2006,12 +1998,8 @@ a.ow-action { text-decoration: none; }
   .ow-panels.ow-has > .ow-panel.is-todo .ow-fold-go { flex: 1 1 100%; padding-left: calc(16px + var(--s-2)); }
   .ow-setup { gap: var(--s-5); }
 }
-/* A call's rosette beside its words (the Record's rows), and a page with nothing to show yet. */
+/* A page with nothing to show yet. */
 .ow-empty { margin: 0; font-size: var(--t-18); color: var(--ink-2); }
-.ow-ros { flex: none; width: 40px; height: 40px; color: var(--ink); }
-.ow-ros svg { display: block; width: 40px; height: 40px; }
-.ow-call-text { display: grid; gap: 4px; }
-.ow-call-said { font-weight: 500; color: var(--ink); }
 .ow-money { font-weight: var(--strong); color: var(--blue); }
 .ow-yes {
   display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--s-4);
@@ -2029,8 +2017,8 @@ a.ow-action { text-decoration: none; }
 .ow-back:hover { color: var(--ink); }
 .ow-branch { margin: 0; display: grid; gap: var(--s-2); }
 .ow-branch svg { display: block; width: 100%; height: auto; }
-.tp-order, .tp-expected, .tp-acorn { cursor: pointer; }
-.tp-order:focus-visible, .tp-expected:focus-visible, .tp-acorn:focus-visible { outline: 1px solid var(--ink); }
+.tp-order, .tp-expected { cursor: pointer; }
+.tp-order:focus-visible, .tp-expected:focus-visible { outline: 1px solid var(--ink); }
 .ow-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); align-items: start; }
 .ow-cols > section { display: grid; gap: var(--s-3); min-width: 0; }
 .ow-see { margin: 0; font-size: var(--t-18); color: var(--ink); }
@@ -2123,34 +2111,10 @@ a.ow-yes { text-decoration: none; }
     var(--paper);
   padding: calc(8px + var(--s-4)) calc(8px + var(--s-5));
 }
-/* The Record (section 10.5, task 7e), at the foot of Today since 2026-12-12: its line, and the calls with their certificates. */
-.vd-line { margin: 0; font: var(--display-weight) var(--t-24) / 1.3 var(--font-display); color: var(--ink); }
-.vd-line .ow-money { color: var(--blue); font-weight: inherit; }
-.vd-ros { cursor: pointer; }
-.vd-ros.is-waiting { opacity: 0.5; }
-.vd-ros:focus-visible { outline: 1px solid var(--ink); }
-.vd-ros.is-lit circle { stroke: var(--ink); stroke-width: 1.4px; }
-.vd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: var(--line-hair) solid var(--rule); }
-.vd-row { border-bottom: var(--line-hair) solid var(--rule); }
-.vd-row.is-lit { background: var(--paper-3); }
-.vd-head { display: flex; gap: var(--s-3); align-items: flex-start; width: 100%; padding: var(--s-3) var(--s-2); background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-.vd-head:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* the small grey line beside a kept list's name (lib/owner_page.js) */
 .vd-meta { display: block; margin-top: 4px; font-size: var(--t-14); color: var(--ink-2); }
 .vd-meta .ow-money { color: var(--blue); }
 .vd-meta b { font-weight: 600; color: var(--ink); }
-.vd-cert[hidden] { display: none; }
-.vd-cert { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-4); padding: var(--s-3) var(--s-2) var(--s-5); }
-.vd-cert-seal svg { display: block; width: 168px; height: 168px; }
-.vd-cert-body { display: grid; gap: var(--s-3); min-width: 0; }
-.vd-cert-words { margin: 0; font: var(--display-weight) var(--t-20) / 1.3 var(--font-display); color: var(--ink); }
-.vd-fp { margin: 0; }
-.vd-fp code { font: 12px / 1.5 var(--font-mono); letter-spacing: 0.04em; color: var(--ink); word-break: break-all; }
-.vd-how { margin: 0; color: var(--ink); }
-@media (max-width: 760px) {
-  .vd-cert { grid-template-columns: 1fr; }
-  .vd-cert-seal svg { width: 128px; height: 128px; }
-  .vd-line { font-size: var(--t-20); }
-}
 /* Settings (section 10.7, task 7f; The Wiring in the code): a plate for each file, the rules, the plan. */
 .ow-wiring { max-width: var(--wide); margin: 0 auto; display: grid; gap: var(--s-4); }
 /* Settings, one line each (2026-12-12): the owner's AI, their files, their rules, their plan, this device's alerts */
@@ -2256,17 +2220,14 @@ a.ow-yes { text-decoration: none; }
    tail. On a phone: the star, the figures, the alerts, then the forest as one row that scrolls. */
 .fo-page { max-width: var(--wide); margin: 0 auto; display: grid; gap: var(--s-5); }
 .fo-star { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-3) var(--s-5); }
-.fo-proven { margin: 0; font: var(--display-weight) var(--t-display-m) / 1.05 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
-.fo-proven .ow-money { color: var(--blue); }
-.fo-billed { margin: 0; font: var(--display-weight) var(--t-24) / 1.1 var(--font-display); color: var(--ink-2); }
+.fo-star-n { margin: 0; font: var(--display-weight) var(--t-display-m) / 1.05 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
+.fo-star-n .ow-money { color: var(--blue); }
 .fo-health { margin: 0; font-size: var(--t-18); color: var(--ink-2); }
 .fo-k { margin: 0; font: 11px / 1 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
 .fo-figs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr); gap: var(--s-5); padding-bottom: var(--s-4); border-bottom: var(--line-hair) solid var(--rule); }
 .fo-fig { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
 .fo-n { margin: 0; font: var(--display-weight) var(--t-display-s) / 1 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
 .fo-n .ow-money { color: var(--blue); }
-.fo-names { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font: var(--display-weight) var(--t-20) / 1.25 var(--font-display); }
-.fo-names a { color: var(--ink); }
 .fo-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-2); }
 .fo-stage-k { display: grid; justify-items: center; gap: 2px; text-align: center; }
 .fo-stage-k svg { display: block; }
@@ -2319,7 +2280,6 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .fo-bar-k { font: 11px / 1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
 .fo-bars { display: grid; gap: 3px; }
 .fo-bars i { display: block; height: 6px; min-width: 1px; }
-.fo-bars .is-proven { background: var(--blue); }
 .fo-bars .is-billed { background: var(--ink); }
 .fo-bar-v { font-size: var(--t-14); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .fo-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-6); }

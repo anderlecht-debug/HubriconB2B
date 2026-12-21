@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from hubricon_engine import billing, cli, operator, selfserve
+from hubricon_engine import cli, operator, selfserve
 from fakedb import FakeDB
 
 
@@ -133,7 +133,7 @@ def test_a_card_client_who_leaves_gets_one_true_letter_and_no_stripe_call(monkey
     assert mail["kind"] == "exit_true_up" and mail["subject"] == "Your Hubricon plan has ended"
     text = _text(mail["blocks"])
     assert "Your card is not charged again." in text and "changed nothing in the software you run" in text
-    assert "proof export" in text                                   # the export, stored or on its way
+    assert "data export" in text or "Download your data" in text    # the export, stored or on its way
     _no_old_words(mail["subject"] + " " + text)
     row = db.rows("clients")[0]
     assert row["exit_trued_up_at"] and row["exit_refund_usd"] == 0
@@ -204,5 +204,5 @@ def test_the_exit_letter_reads_true_with_a_stored_export_and_with_none():
         subject, blocks = selfserve.exit_letter(export)
         text = _text(blocks)
         assert subject == selfserve.EXIT_SUBJECT and blocks[-1] == selfserve.EXIT_CLOSE
-        assert "Your card is not charged again." in text and "proof" in text
+        assert "Your card is not charged again." in text and "proof" not in text
         _no_old_words(subject + " " + text)

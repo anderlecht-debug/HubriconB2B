@@ -136,9 +136,6 @@ export const FEATURED = [
       onK: "Built on:", on: ["Your own files", "One model", "A log of every action"], endK: "Hubris", end: "Finds the gaps you didn't name." } },
   { tab: "It finds more", k: "What you didn't name", title: "Then it finds the gaps you didn't name.", href: "/how-it-works", reel: "app-finds" },
   { tab: "It builds", k: "Built for you", title: "It builds what your business is missing.", href: "/how-it-works", reel: "app-build" },
-  { tab: "On results", k: "Results", title: "Every result counted on your own numbers.", href: "/verify",
-    mark: { word: "Results", list: ["Prices", "Costs", "Your numbers"], lead: "Written down the day it is shown.",
-      onK: "Counted:", on: ["A price a customer now pays", "A supplier's cost that came down", "Each month it keeps paying off"], endK: "What would have happened anyway", end: "Never counts." } },
 ];
 /** What owners say is missing: invented examples of the kind of gap an owner names, said to be. */
 export const ASKED = [
@@ -303,7 +300,7 @@ function questions(offer) {
     <div>
       ${label("05", "Questions owners ask")}
       <h2 id="faq-h" class="x-h2">Straight answers.</h2>
-      <p class="x-small"><a href="/your-data">Your data</a> · <a href="/verify">Verify results</a></p>
+      <p class="x-small"><a href="/your-data">Your data</a></p>
     </div>
     <div class="x-qs">${QUESTIONS(offer).map(([q, a]) => `
       <details class="x-q" data-q="${esc(q)}"><summary>${esc(q)}<span class="x-q-i" aria-hidden="true"></span></summary><p>${esc(a)}</p></details>`).join("")}

@@ -97,7 +97,7 @@ Decided by Hagen, 2026-12-12: the FDE is the owner's own assistant (Claude, Gemi
 Hubricon through the MCP connector, molding the business with it. "We give them the resources to mold their business in
 whatever way they want." Ordering is no longer sold: "If they want to build that, they can." Nothing the connector does
 may send to a buyer or a supplier, charge money, seal a call or change the owner's books; those need the owner's own tap
-in the signed-in app. The connector is now nine building blocks on one data model built from the owner's own files
+in the signed-in app. The connector is now eight building blocks on one data model built from the owner's own files
 (`lib/model.js`: accounts, items, prices, orders, invoice_lines, payments, bills, stock, purchase_orders), the one
 rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
 
@@ -106,7 +106,6 @@ rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
 | `describe` | Reads | The owner's tables in a line each (rows, days covered, fields by type), which files are missing, the lists kept; with `table`, one table's fields in full, each with its unit and meaning |
 | `query` | Reads | A JSON query (never SQL) on one table: where, group_by (a date by week or month too), count, sum, avg, median, min, max, sort, fields; 10 rows unless `limit` asks for up to 200; each row cites its file lines; checked by `lib/mcp/schema.js` and `lib/model.js` checkQuery |
 | `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; each worth labelled Estimate; `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
-| `my_proof` | Reads | Calls and grades, Hubris's calls on the accounts, and the seal check folded in |
 | `try_list` | Reads | A list (a measure, a query or a reading, with a line and a day) worked out once, kept nowhere |
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Takes a list off Today |
@@ -116,11 +115,11 @@ rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
 What was removed from the connector, with its code and tests (git keeps them): the statement and trades tools
 (`money_moves`, `every_check`, `check_a_deal`, `can_i_afford_this`, `money_on_the_table`, `what_my_changes_did`,
 `this_week`, `my_reading`, `my_files`, `check_my_files`, `read_bank_statement`, `read_invoices`, `compare_months`,
-`get_lines`, `size_a_raise`), `get_call` and `check_seal` (folded into `my_proof`), `slipping_accounts`,
+`get_lines`, `size_a_raise`), `get_call`, `check_seal` and `my_proof` (with the sealed proof, 2026-12-21), `slipping_accounts`,
 `account_rhythm`, `stale_prices` and `stock` (folded into `readings`), `todays_orders` and every read of the ordering
 page's orders, `make_my_own`, `my_own` and `drop_my_own` (now `try_list`, `keep_list` and `drop_list`), `propose_move`
-(`scripts/mcp-proposals.mjs`, which read the proposals stored before, went on 2026-12-20), the seven prompts, the `hubricon://rules`
-document, and the trades instructions. `lib/checks.js` and `lib/deal.js` went with them: nothing else used them.
+(`scripts/mcp-proposals.mjs`, which read the proposals stored before, went on 2026-12-20), the seven prompts, the `hubricon://rules`,
+`hubricon://grading` and `hubricon://seal` documents, and the trades instructions. `lib/checks.js` and `lib/deal.js` went with them: nothing else used them.
 tools/list went from about 41 KB to under 19 KB.
 
 2026-12-13, lean answers (Hagen, 2026-12-12: "We need to save compute. Especially for clients."): each answer travels
@@ -137,9 +136,7 @@ account, in the US, 18 or over, in English) and any other assistant that takes a
 lines for an owner.
 
 Not built yet: the draft and ask stores need `supabase/migrations/20261212000002_connector_parts.sql` applied (written,
-not applied; HAGEN.md), and the owner app's screen where the owner sees a draft and taps to send it. The distributor's
-own sealed record (`hubris_records`) is not handed to the connector, so `my_proof` lists Hubris's calls with their
-states and checks the seals of the proof `mcp_proof` returns.
+not applied; HAGEN.md), and the owner app's screen where the owner sees a draft and taps to send it.
 
 ## Ready on day one, with or without the owner's AI (2026-12-13)
 
@@ -293,36 +290,10 @@ who is not buying it, never bought it or should be buying it makes the second; w
 it ("any more", "stopped", "lately") still make the watch on who stopped. How each part did against what is true on
 the invented companies is in `docs/build/PROVING.md`.
 
-**The rule that counts a kept list toward a month (2026-12-19),** `lib/own_proof.js`. Hagen set that a month counts
-anything built, in every month a result keeps paying off. The rule reads two results off the owner's files for the
-days of a month: a supplier's cost under what it was when a kept list first showed the rise, and a price an account
-pays above its old one since a kept list first showed it, counted whole (Hagen, 2026-12-19). It is told the rows a
-list showed and the first day it showed each (`rowsShown`, `firstShown`), and never what the owner did. A list that
-watches for an account leaving is credited nothing by it. What it read on the invented companies is in
-`docs/build/PROVING.md`, "The rule that counts a month".
-
-**What each thing built brings (2026-12-19),** `lib/results.js`. Hagen: a month is counted from the value of whatever
-Hubris built, nailed to what already works. So every thing built names its result on the owner's numbers: less spent
-with a supplier, more taken in on what a customer already buys, a customer buying again, cash in sooner, stock that
-doesn't run out, or time back. A result is counted only where the owner's files show it beyond what would have come
-anyway, and what is counted never changes what the owner pays (one monthly fee since 2026-12-21); today that is the first two (round four, `docs/build/PROVING.md`). The rest are shown on
-Built with why they don't count yet, and each is added to the count once it has a proof, for every owner at once. A
-new kind of thing built (the ontology's tools) names its result there too.
-
-**What a kept list brought, on the Record (2026-12-19),** `lib/agent.js` steps 3 and 4, `lib/own_proof.js`. The
-terms say every counted dollar is on the owner's Record with its working, so the rule is wired through the Record and
-through nothing else. On each run the agent seals a call of kind `built` for each kept list whose result counts and
-each month: the rows the list has shown and the first day of each are in the call's sealed evidence, it names no
-dollar range, and nothing is sent. A row that first shows in the middle of a month is sealed that day, in a call of
-its own. So the first day a row was shown is the day it was sealed, and it cannot be moved afterwards without the
-Record showing it. Once the month is over and the invoices reach a week past its last day, the call is read by the
-rule, graded landed or missed (a list's month under $25 counts nothing, as for any call), and sealed again as a
-measurement. A line of an invoice or a bill counts for one call only. A graded call is what the month's line
-(`lib/owner_month.js`) and the charge (`engine` `golive.month_proof`) already count, so neither has a rule of its own
-for what was built, no charge code changed, and no table or kind of file was added. While a month's calls are still
-out, the line shows what their rows have brought so far on the files as they stand, and says it is read again when
-the month is over. A list the owner stops keeping shows nothing new; what it showed while kept is still read each
-month. These calls have their own words in Built: never "called", "sent" or held to a range.
+**Nothing built is counted toward a month (2026-12-21).** The rule that read a kept list's month off the owner's files
+(`lib/own_proof.js`), the result each thing built named for the count (`lib/results.js`), the calls the agent sealed for
+them, the month's line on Today and the Record went with the plan's proof step: one monthly fee, and Hubris builds what
+the owner names or keeps (`docs/history/DECISIONS.md`, 2026-12-21).
 
 ## The ontology (2026-12-19)
 

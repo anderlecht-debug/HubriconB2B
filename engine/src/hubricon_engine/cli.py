@@ -3,7 +3,6 @@
     hubricon clients
     hubricon promises                                  which promises the machine can keep right now
     hubricon export       <client>                     everything we hold on a client, as one zip
-    hubricon seal         [status|verify|sync]         the seal over every sealed call
     hubricon request      ...                          a deletion, access or correction request and its clock
     hubricon operator     [--send] [--dry-run]         the hourly pass: billing, clocks, promises
     hubricon leads        [refill|status]              the reps' call list
@@ -44,56 +43,13 @@ def cmd_clients(_args):
 
 
 # Every table a client's export contains, each read by its client_id and
-# nothing else: what you sent us, what was called and sealed, what we billed and
-# wrote to you, and the Seal over all of it (proof-seal.json beside the rows is
-# the same chain in the verifier's form).
+# nothing else: what you sent us, what we billed and wrote to you. directives and
+# record_seals hold the calls and seals made before 2026-12-21, when the sealed
+# proof was deleted; they stay in the export while the database still holds them
+# (docs/build/HAGEN.md: the migration that drops them waits for Hagen).
 EXPORT_TABLES = (
     "uploads", "directives", "invoices", "consents", "client_emails", "record_seals",
 )
-
-# Beside proof-seal.json and verify-proof.mjs in every export: how to run the
-# check, in words a client's accountant can follow, and what it does not prove.
-VERIFY_INSTRUCTIONS = """How to check your proof yourself
-
-Every move on your proof is sealed. Before the email that announced a
-move was sent, its promise (what we would do, the dollars we expected, and a
-fingerprint of the evidence behind it) was hashed and chained onto your proof.
-When the move was measured, the result was chained after the promise it
-answers. proof-seal.json holds every one of those entries, and
-verify-proof.mjs recomputes all of them. It needs Node.js (version 18 or
-later) and nothing else: no account, no network, no Hubricon.
-
-1. Keep this export zipped, or unzip it; either works.
-2. In a terminal, in the folder that holds the files, run
-
-       node verify-proof.mjs proof-seal.json
-
-   or point it at the zip itself:
-
-       node verify-proof.mjs <this export>.zip
-
-3. It prints "OK" when every entry matches its seal, the chain is unbroken and
-   every measurement answers its promise. Otherwise it prints "BROKEN" and
-   names the first entry that does not check out.
-
-Make the check stronger with something only you hold. Every email that
-announced a move printed its seal, the first twelve characters, beside the
-expected dollars. Give it any of them:
-
-       node verify-proof.mjs proof-seal.json --seal 3f9a1c0b2e7d
-
-Your inbox dated that seal, so a proof rewritten after that email cannot
-contain it.
-
-What this does not prove: whoever holds the database could rewrite the whole
-chain consistently, and the file alone cannot show that. The seals in your
-inbox, and any earlier export you kept, can: a rewritten proof no longer
-contains them.
-
-Exit codes: 0 intact (or nothing sealed yet), 1 broken, 2 the file could not
-be read.
-"""
-
 
 def _rows_to_csv(rows: list[dict]) -> str:
     import csv
@@ -125,14 +81,11 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
     bytes to disk; the operator stores them privately and emails a link
     (operator.Pass.data_requests, terms §11: within one working day).
 
-    Raw uploads included: the promise says "raw files, tables, results and your
-    whole proof", not a summary. MANIFEST.txt says what is in the zip,
+    Raw uploads included: the promise says "raw files and tables", not a
+    summary. MANIFEST.txt says what is in the zip,
     and what could not be read, line by line."""
     import io
     import zipfile
-    from pathlib import Path
-
-    from . import seal
 
     client = (db.table("clients").select("*").eq("id", client_id).execute().data or [None])[0]
     if client is None:
@@ -152,14 +105,6 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
                 continue
             z.writestr(f"tables/{table}.csv", _rows_to_csv(rows))
             manifest.append(f"  tables/{table}.csv — {len(rows)} row(s)")
-
-        # The Seal: every entry's canonical document, leaf and heads, the
-        # verifier beside them, and how to run it, so anyone can check the
-        # proof offline.
-        manifest += seal.write_export(z, db, client_id,
-                                      Path(__file__).resolve().parents[3] / "scripts" / "verify-proof.mjs")
-        z.writestr("HOW-TO-VERIFY.txt", VERIFY_INSTRUCTIONS)
-        manifest.append("  HOW-TO-VERIFY.txt — how to check your proof yourself, and what that proves")
 
         if files:
             uploads = db.table("uploads").select("*").eq("client_id", client_id).execute().data
@@ -185,7 +130,7 @@ def cmd_export(args):
 
     The client's own "Request your export" is fulfilled by the operator
     (stored privately, a seven-day link emailed); this is the same zip by hand.
-    "Your data and your proof export free, any time": terms §11,
+    "Your data export free, any time": terms, Your data,
     privacy §6, the Hubricon footer."""
     import io
     import zipfile
@@ -198,14 +143,6 @@ def cmd_export(args):
     out.write_bytes(blob)
     print(zipfile.ZipFile(io.BytesIO(blob)).read("MANIFEST.txt").decode().rstrip())
     print(f"\nWrote {out} ({len(blob) / 1_000_000:.1f} MB). It is theirs, free, any time.")
-
-
-def cmd_seal(args):
-    """The Seal (seal.py): `status`, `verify <client>` or `verify --global`
-    (exit 1 at the first broken entry), and `sync` to seal, labelled late,
-    whatever was issued or measured before the table existed."""
-    from . import seal
-    sys.exit(seal.run_cli(dbmod.connect(), args, dbmod.resolve_client))
 
 
 def cmd_request(args):
@@ -268,11 +205,8 @@ DATA_REQUEST_DAYS = {
 }
 
 
-# Billing letters carry no proof footer. Each is about one month's own
-# number (or, at the exit, each billed month's), and a since-day-one figure
-# under it is a second number in the same letter: it moves with every other
-# month and every dispute, so it can differ from the figure the letter is
-# about, and the reader is left to reconcile them. No footer cannot disagree.
+# Billing letters carry no footer of figures: a second number in the same
+# letter is one the reader is left to reconcile. No footer cannot disagree.
 # Any new billing kind is caught by its name as well as by this list.
 @meter.metered("email", timed=False)
 def _send_client_email(db, client: dict, kind: str, ref_id: str, subject: str,
@@ -330,18 +264,11 @@ def promise_rows(db, one_client: str | None = None) -> list[tuple]:
     reaches the founder without anyone remembering to look. `one_client` is
     kept for the command line; every promise here is the same for every client."""
     from . import billing
-    from . import seal as sealmod
 
     rows = []
 
     def add(promise, where, ok, detail):
         rows.append((promise, where, ok, detail))
-
-    sealed = sealmod.table_status(db)
-    add("Every row a list shows is written down and sealed the day it shows it", "terms, What counts",
-        sealed["status"] == "ready",
-        "each row is fingerprinted and chained; `hubricon seal verify`"
-        if sealed["status"] == "ready" else sealed["reason"])
 
     stripe_ok = billing.stripe_configured() and bool(os.environ.get("STRIPE_CHECKOUT_PRICE_ID"))
     add("The fee is charged every month on the card, and nothing after a cancel", "terms, What you pay", stripe_ok,
@@ -482,16 +409,6 @@ def main():
     p.add_argument("--out", help="output path (default: <slug>-hubricon-export-<date>.zip)")
     p.add_argument("--no-files", action="store_true", help="tables and ledger only, skip raw uploads")
     p.set_defaults(fn=cmd_export)
-
-    p = sub.add_parser("seal", help="the Seal: status, verify a client's proof (or --global), sync late entries")
-    p.add_argument("action", choices=["status", "verify", "sync"])
-    p.add_argument("client", nargs="?", help="verify/sync: this client (verify with none checks the global chain)")
-    p.add_argument("--global", dest="global_chain", action="store_true", help="verify the chain across every client")
-    p.add_argument("--witness", action="append", default=[],
-                   help="a short seal from an email, or a head captured earlier, that must be in the chain")
-    p.add_argument("--no-live", dest="no_live", action="store_true",
-                   help="verify the chain only, without comparing today's directive rows")
-    p.set_defaults(fn=cmd_seal)
 
     p = sub.add_parser("request", help="track a deletion / access / correction request against its clock")
     p.add_argument("action", choices=["open", "close", "list"], nargs="?", default="list")

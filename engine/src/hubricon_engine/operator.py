@@ -238,7 +238,7 @@ class Pass:
                 self.warnings.append(f"{company}: the export could not be stored ({str(err)[:80]}), so the request "
                                      f"waits for `hubricon export` by hand.")
                 return False
-            sent = cli._send_client_email(self.db, c, "export_ready", str(r["id"]), "Your proof export",
+            sent = cli._send_client_email(self.db, c, "export_ready", str(r["id"]), "Your data export",
                                           self._export_letter(c, pub), True)
             if not sent and not self._export_emailed(c, r):
                 self.warnings.append(f"{company}: the export is stored but its email did not go; the next pass "
@@ -257,12 +257,10 @@ class Pass:
         company = c.get("company_name") or "your brand"
         return [
             {"p": f"Here is everything we hold on {company}, as you asked: the exports you sent, every table we "
-                  f"computed from them, your whole proof, and the seal file with the verifier that lets "
-                  f"anyone check it."},
+                  f"computed from them, and what we billed and wrote to you."},
             {"button": "Download your export", "url": pub["url"]},
             {"p": f"The link works for seven days, until {nopad(pub['expires_at']):%B %-d}, and anyone holding it can "
-                  f"download the file, so forward it with care. MANIFEST.txt in the zip lists every file, and "
-                  f"HOW-TO-VERIFY.txt says how to check your proof yourself."},
+                  f"download the file, so forward it with care. MANIFEST.txt in the zip lists every file."},
             {"p": "When the link runs out, ask again any day, in Hubricon or by replying here, and a fresh one is "
                   "made. It is always free."},
         ]

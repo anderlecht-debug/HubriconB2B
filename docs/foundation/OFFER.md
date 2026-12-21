@@ -23,7 +23,7 @@ card every month. No contract: cancel online any time."
 
 1. **No contract.** Month to month. Nothing to sign up for and nothing to pay to leave.
 2. $2,500 is charged on the card at checkout, and again on the same day each month after (a Stripe subscription).
-3. What Hubris builds, and what it brings, is shown in the owner's app. It never changes what they pay.
+3. What Hubris builds is shown in the owner's app. The fee is flat.
 4. Cancel online at any time: the month already paid runs to its end, nothing more is charged, nothing is refunded.
 
 The word "contract" is said only as the risk reversal: in the terms, in `data/offer.json` and in the closer's script.

@@ -56,6 +56,11 @@
       ]
     },
     {
+      "source": "/verify",
+      "destination": "/your-data",
+      "statusCode": 301
+    },
+    {
       "source": "/apply",
       "destination": "/book",
       "statusCode": 301

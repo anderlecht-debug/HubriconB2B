@@ -197,9 +197,7 @@ test("8 · every link on a public page leads somewhere, and its anchor exists", 
     assert.match(s, /<div class="topbar"|<a class="topbar"/, `${f}: the announcement bar`);
     assert.match(s, /<header class="nav[^"]* night"/, `${f}: the near-black header`);
     assert.match(s, /<footer class="site-foot night">/, `${f}: the footer`);
-    // /verify reads a client's own Record in their browser, so nothing watches that page (scripts/verify-page.test.mjs)
-    if (f === "verify.html") assert.doesNotMatch(s, /_vercel\/insights/, "no analytics on /verify");
-    else assert.match(s, /<script defer src="\/_vercel\/insights\/script\.js"><\/script>/, `${f}: the analytics script`);
+    assert.match(s, /<script defer src="\/_vercel\/insights\/script\.js"><\/script>/, `${f}: the analytics script`);
   }
 });
 
@@ -209,7 +207,9 @@ export const DELETED = ["/case-study", "/honesty", "/manifesto", "/money", "/lat
   "/learn/late-supplier", "/learn/fee-staircase", "/learn/price-curve", "/learn/capital-and-cash", "/learn/shopify-margin", "/learn/operators-math", "/learn/files/hubricon-account-rhythm.xlsx",
   "/lab/visuals", "/lab/logo", "/lateness-template.csv", "/start", "/demo/confirmed",
   // the four problem pages, removed with the fixed menu on 2026-12-19 (docs/foundation/COMPANY.md, "Not the offer")
-  "/accounts", "/margin", "/stock", "/lists", "/research/fee-cliffs-2026", "/teardowns/art-of-tea"];
+  "/accounts", "/margin", "/stock", "/lists", "/research/fee-cliffs-2026", "/teardowns/art-of-tea",
+  // the sealed proof's checker, deleted with the proof on 2026-12-21
+  "/verify"];
 
 test("8 · every deleted URL redirects with a 301 to a page that exists; the sitemap and robots match the site", () => {
   for (const url of DELETED) {
@@ -224,7 +224,7 @@ test("8 · every deleted URL redirects with a 301 to a page that exists; the sit
   assert.deepEqual(start.missing, [{ type: "query", key: "meet" }]);
   assert.equal(read("sitemap.xml"), sitemap(), "run: node scripts/build-pages.mjs");
   const urls = [...read("sitemap.xml").matchAll(/<loc>https:\/\/www\.hubricon\.com\/([^<]*)<\/loc>/g)].map(([, u]) => u);
-  assert.deepEqual(urls, ["", "how-it-works", "platform", "poneglyph", "argo", "hermes", "hubris", "offer", "your-data", "verify", "terms", "privacy"]);
+  assert.deepEqual(urls, ["", "how-it-works", "platform", "poneglyph", "argo", "hermes", "hubris", "offer", "your-data", "terms", "privacy"]);
   for (const p of PAGES) assert.ok(exists(p.file), `${p.file} is built`);
   for (const f of [...PRIVATE, "book.html", "book/confirmed.html", "book/not-a-fit.html"].filter(exists)) assert.match(read(f), /<meta name="robots" content="noindex/, `${f} is not for search`);
   assert.match(read("robots.txt"), /Sitemap: https:\/\/www\.hubricon\.com\/sitemap\.xml/);

@@ -3,13 +3,13 @@
  *
  * One trial signs an invented company (scripts/trial/companies.mjs) on day 0 and runs the product on it for days,
  * exactly as production would: the owner's exports go through the importers, and the agent runs on every file and on
- * the two days after it (lib/agent.js handleArrival, runAgent). What the owner then does with the lists they keep is
- * scripts/trial/worth.mjs; what the product builds from the gaps they name is scripts/trial/gaps.mjs. This is the
+ * the two days after it (lib/agent.js handleArrival, runAgent). What the product builds from the gaps they name is
+ * scripts/trial/gaps.mjs. This is the
  * product on a given day, for a look at it (scripts/trial/serve.mjs, scripts/trial/still.mjs).
  *
  *   runTrial({ company, seed, physics, uploadEvery, format, months, days, rebates })
  *     rebates    true when the suppliers' tiers were written into setup by hand (the product's setup has no field)
- *   -> { company, options, dayOne, broken, asked }, and `live`: { world, store, calls, setup, startedAt }
+ *   -> { company, options, dayOne, broken, asked }, and `live`: { world, store, setup, startedAt }
  */
 import { World, PHYSICS, SIGNUP } from "./world.mjs";
 import { importInvoices } from "../../lib/importer.js";
@@ -17,9 +17,7 @@ import { importBills } from "../../lib/bill_import.js";
 import { readStatement } from "../../lib/bank.js";
 import { memoryStore } from "../../lib/agent_store.js";
 import { findAll, handleArrival, runAgent } from "../../lib/agent.js";
-import { MONTH_DAYS } from "../../lib/checkout.js";
-// how far past a month's start the run goes on reading it: the day the proof step decided a month by, until 2026-12-21
-const READ_TO_DAY = 75;
+const MONTH_DAYS = 30;
 
 const DAY = 86400000;
 const T0 = Date.parse(`${SIGNUP}T15:00:00Z`);
@@ -32,7 +30,7 @@ export async function runTrial({ company, seed = 1, physics = "typical", uploadE
     tools: company.tools.map((t) => ({ name: t.name, monthly_usd: t.monthly_usd })), ...(rebates ? { rebates: world.rebateSetup() } : {}) };
   const store = memoryStore({ clients: { [id]: { setup, contact: { name: company.owner, business: company.business, started_at: startedAt } } } });
   // `days` stops a trial early, for a look at the product on that day
-  const end = days ?? months * MONTH_DAYS + READ_TO_DAY + 1;
+  const end = days ?? months * MONTH_DAYS + 1;
   const broken = [], asked = [];
   let dayOne = null;
 
@@ -63,9 +61,8 @@ export async function runTrial({ company, seed = 1, physics = "typical", uploadE
   }
   world.advanceTo(end);
 
-  const calls = await store.calls(id);
   const result = { company: company.key, options: { seed, physics, uploadEvery, format, months, rebates }, dayOne, broken, asked };
-  // `live` is the trial's own world, store and calls, for whoever wants to look inside; it is not part of the result
-  Object.defineProperty(result, "live", { value: { world, store, calls, setup, startedAt }, enumerable: false });
+  // `live` is the trial's own world and store, for whoever wants to look inside; it is not part of the result
+  Object.defineProperty(result, "live", { value: { world, store, setup, startedAt }, enumerable: false });
   return result;
 }

@@ -49,17 +49,16 @@ def _export_blocks(export: dict | None) -> list[dict]:
     file with its seven-day link, a request opened instead, or the standing offer."""
     if export and export.get("url"):
         return [
-            {"p": "Everything we hold on you is in one file: what you shared, everything built from it, your whole "
-                  "proof, and the seal file with the verifier that lets anyone check it."},
-            {"button": "Download your full proof", "url": export["url"]},
+            {"p": "Everything we hold on you is in one file: what you shared, and everything built from it."},
+            {"button": "Download your data", "url": export["url"]},
             {"p": f"The link works for seven days, until {nopad(export['expires_at']):%B %-d}, and anyone holding it "
                   f"can download the file, so forward it with care. After that, reply any day and a fresh one is "
                   f"made, free."},
         ]
     if export and export.get("pending"):
-        return [{"p": "Your full proof export, with everything we hold on you, is on its way: it reaches this inbox "
+        return [{"p": "Your data export, with everything we hold on you, is on its way: it reaches this inbox "
                       "within one working day."}]
-    return [{"p": "Your full proof export stays free, any day: reply to this email and it reaches you within one "
+    return [{"p": "Your data export stays free, any day: reply to this email and it reaches you within one "
                   "working day."}]
 
 

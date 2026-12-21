@@ -3,7 +3,7 @@
 // an empty page, a JSON file that no longer parses), ask t.mjs what it would run, then run every OTHER test file
 // in both suites. Any of those failing is a test `npm run t` would have skipped: a miss. Nothing is left changed.
 //   node scripts/fast/mutate.mjs [count=3] [seed=today]   (needs the map: `npm run t -- --all` first)
-//   node scripts/fast/mutate.mjs --files lib/meet.js engine/src/hubricon_engine/seal.py
+//   node scripts/fast/mutate.mjs --files lib/meet.js engine/src/hubricon_engine/cli.py
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";

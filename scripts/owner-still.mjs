@@ -26,7 +26,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FOOD, PREFIX, build } from "./fixtures/henderson/make.mjs";
-import { historyOf, playHistory } from "./fixtures/henderson/history.mjs";
 import { importInvoices } from "../lib/importer.js";
 import { importBills } from "../lib/bill_import.js";
 import { readStatement } from "../lib/bank.js";
@@ -68,7 +67,7 @@ export async function sampleOf(P = FOOD) {
   // the three made-up bookings, each the owner's own; a buyer's from their ordering link joins them for The Audience (task 15a)
   const bookings = JSON.parse(files[`${P.prefix}bookings.json`]).map((b, i) => ({ id: `made-up-${i + 1}`, client_id: "h", ...b,
     note: P.bookingNotes?.[b.type] ?? "", by: "owner", state: "booked", made_at: at, updated_at: at }));
-  const view = async (now, tweak = (x) => x, st = store) => ownerView({ bookings, owner, ...tweak({ inputs: await st.inputs("h"), calls: await st.calls("h"), record: await st.record("h"), log: await st.recent("h") }), now });
+  const view = async (now, tweak = (x) => x, st = store) => ownerView({ bookings, owner, ...tweak({ inputs: await st.inputs("h"), log: await st.recent("h") }), now });
   const live = await view(T0);
   const setupStart = ownerView({ inputs: null, owner: { ...owner, setup: { business: setup.business, steps: {} } }, now: T0 });
   return { files, golden, T0, at, setup, store, owner, bookings, view, live, setupStart };
@@ -84,7 +83,7 @@ export const DAY_ONE_HEARD = {
 /** Home's view for Henderson in each state, from its own files after the agent has read them. */
 export async function hendersonViews() {
   const { files, golden, T0, at, setup, store, owner, bookings, view, live, setupStart } = await sampleOf(FOOD);
-  const quiet = await view(T0, (x) => ({ ...x, calls: [], inputs: { ...x.inputs, rows: x.inputs.rows.filter((r) => r.who !== golden.slipping.account) } }));
+  const quiet = await view(T0, (x) => ({ ...x, inputs: { ...x.inputs, rows: x.inputs.rows.filter((r) => r.who !== golden.slipping.account) } }));
   const stale = await view(new Date(T0.getTime() + 12 * DAY));
   const loading = await view(new Date(T0.getTime() + 3601000), (x) => ({ ...x, inputs: { ...x.inputs, received: { ...x.inputs.received, invoices: new Date(T0.getTime() + 3600000).toISOString() } } }));
   const broken = await view(new Date(T0.getTime() + DAY), (x) => ({
@@ -92,7 +91,7 @@ export async function hendersonViews() {
     log: [...x.log, { client_id: "h", at: new Date(T0.getTime() + DAY).toISOString(), trigger: "file", what: "broken", detail: {} }],
   }));
   // a business with its tree open and no file now has only its name
-  const empty = ownerView({ inputs: null, calls: [], log: [], owner: { ...owner, setup: { business: setup.business, steps: { opened_at: T0.toISOString() } } }, now: T0 });
+  const empty = ownerView({ inputs: null, log: [], owner: { ...owner, setup: { business: setup.business, steps: { opened_at: T0.toISOString() } } }, now: T0 });
 
   // setup on the call: nothing sent; the invoices in; every panel done
   const inputs = await store.inputs("h");
@@ -104,29 +103,25 @@ export async function hendersonViews() {
   const day2 = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });
   await handleArrival({ store: day2, clientId: "h", kind: "file", now: T0 });
   await runAgent({ store: day2, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });
-  const calls = await view(new Date(T0.getTime() + 26 * 3600000), (x) => x, day2);
+  const nextDay = await view(new Date(T0.getTime() + 26 * 3600000), (x) => x, day2);
   // an account's page: the slipping account, the tree zoomed in on its branch (task 7d)
   const account = await view(T0, (x) => ({ ...x, account: golden.slipping.account }));
-  // Today, Yours and Settings on December 15: the made-up lists of September to November sealed and read
+  // Today, Built and Settings on December 15
   const vs = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });
-  const hist = historyOf(JSON.parse(files[`${PREFIX}calls.json`]), { clientId: "h", file: `${PREFIX}invoice-lines.csv` });
-  await playHistory(vs, "h", hist, { until: T0.toISOString() });
   await handleArrival({ store: vs, clientId: "h", kind: "file", now: T0 });
   await runAgent({ store: vs, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });
   const dec15 = new Date(T0.getTime() + 15 * DAY);
-  await playHistory(vs, "h", hist, { after: T0.toISOString(), until: dec15.toISOString() });
-  // made up for the stills: the day the card was charged (so the month line counts the month from it), two lists the
-  // owner built with their own AI, and that AI's last question
+  // made up for the stills: two lists the owner built with their own AI, and that AI's last question
   const rows = vs.inputsOf.h.invoices.rows;
   const own = [
     { name: "Fryer oil watch", asked: "Every Monday, show me anyone who buys fryer oil and hasn't in two weeks", measure: "days_since_item", op: "over", value: 14, item: "fryer oil", every: "monday" },
     { name: "Spending less", asked: "Who's spending a lot less with me than usual?", measure: "spend_change_pct", op: "under", value: -30, every: "day" },
   ].map((raw) => ({ ...readOwn(raw, { rows }).own, made_at: "2026-12-01T16:10:00.000Z" }));
   vs.inputsOf.h.own = { name: "Your own", rows: own, at: "2026-12-01T16:10:00.000Z" };
-  const llm = { on: true, made: "2026-12-01T16:00:00.000Z", since: "2026-12-01T16:04:00.000Z", last: { at: "2026-12-15T14:12:00.000Z", tool: "my_own" } };
+  const llm = { on: true, made: "2026-12-01T16:00:00.000Z", since: "2026-12-01T16:04:00.000Z", last: { at: "2026-12-15T14:12:00.000Z", tool: "keep_list" } };
   // the files sent again the day before, so Today is a normal morning, not a stale one
   const sent = new Date(dec15.getTime() - DAY).toISOString();
-  const today = await view(dec15, (x) => ({ ...x, llm, owner: { ...owner, started_at: "2026-10-01T12:00:00.000Z" },
+  const today = await view(dec15, (x) => ({ ...x, llm, owner,
     inputs: { ...x.inputs, received: Object.fromEntries(Object.keys(x.inputs.received).map((k) => [k, sent])) },
     log: [...x.log, { client_id: "h", at: new Date(Date.parse(sent) + 60000).toISOString(), trigger: "file", what: "done", detail: {} }] }), vs);
   // Yours before anything is built, and before the owner's AI is connected
@@ -139,7 +134,7 @@ export async function hendersonViews() {
   await handleArrival({ store: d1, clientId: "h", kind: "file", now: T0 });
   const heard = await d1.discovery("h");
   const dayOne = await view(new Date(T0.getTime() + 23 * 3600000), (x) => ({ ...x, discovery: heard }), d1);
-  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, today, fresh, "day-one": dayOne };
+  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, "next-day": nextDay, account, today, fresh, "day-one": dayOne };
 }
 
 // a room: the first screen at 1440x900 and on a 390px phone, and the whole of it on each
@@ -152,7 +147,6 @@ const ROOM_SHOTS = (name, state, room, extra = {}) => [
 export const SHOTS = [
   ...ROOM_SHOTS("today", "today", "home"),
   ...ROOM_SHOTS("yours", "today", "yours"),
-  ...ROOM_SHOTS("record", "today", "record"),
   { name: "yours-empty-phone", state: "fresh", room: "yours", width: 390, height: 844, phone: true, whole: true },
   ...ROOM_SHOTS("settings", "today", "wiring", { plan: true }),
   // ready on day one: the first morning's Today, the item an account stopped buying first, and Yours with three lists ready
@@ -274,7 +268,7 @@ window.ready = true;`);
   // before's snapshot is edited so every kind of event is in it: an account that was on rhythm now slipping, one
   // slipping now lost, one lost now won back, the tool taken over not yet seen, and the largest account's newest
   // order not yet seen.
-  const after = views.calls;
+  const after = views["next-day"];
   const golden = JSON.parse(readFileSync(path.join(root, "scripts", "fixtures", "henderson", "golden.json"), "utf8"));
   const seen = seenOf(views.live);
   const largest = [...after.tree.accounts].filter((a) => a.state === "healthy").sort((a, b) => b.yearCents - a.yearCents)[0];

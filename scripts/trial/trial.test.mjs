@@ -62,5 +62,4 @@ test("a trial's first two weeks run on the real agent with no day broken, and no
   const sends = r.live.store.outbox.filter((e) => e.type === "send").length;
   // Hagen, 2026-12-19: "Only what owners name or keep". The agent makes no move of its own
   assert.equal(sends, 0, "the agent writes no note of its own");
-  assert.equal(r.live.store.callsById.size, 0, "and seals no move of its own");
 });

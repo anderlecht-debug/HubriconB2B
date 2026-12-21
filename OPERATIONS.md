@@ -56,15 +56,14 @@ Still to set, by hand, before a visitor's booking is complete without anyone ste
 
 ## The agent: Hubris on each new file or order (since 2026-12-03)
 
-`lib/agent.js` runs one client at a time: it reads the client's files, finds (attack, defense, the
-tools on the statement) for the lists ready to keep, reads what the lists the owner keeps showed, seals it on the
-proof, and grades what is due. It sends nothing to anyone. Every step goes to `hubris_log`; push notices, the
+`lib/agent.js` runs one client at a time: it reads the client's files and finds (attack, defense, the
+tools on the statement) for the lists ready to keep. It sends nothing to anyone, and seals, grades and counts nothing. Every step goes to `hubris_log`; push notices, the
 tree's states and anything broken go to `hubris_outbox` for the owner app and the Forest.
 
 Hubris makes no move of its own (Hagen, 2026-12-19: "Only what owners name or keep"; the code for its moves, the house
-rules and the stop window was taken out on 2026-12-20). What a run seals is what the lists the owner keeps showed: a call of kind `built` for each kept list of costs or prices and each month, with the
-rows and the first day of each, sent to nobody. It is read off the owner's files once the month is over and the
-invoices reach a week past it (`lib/own_proof.js`), and graded and sealed like any call.
+rules and the stop window was taken out on 2026-12-20). The calls it once sealed for what a kept list showed, the
+month's count read from them and the sealed proof went on 2026-12-21: the plan is one monthly fee, and nothing a list
+brings is counted toward a month.
 
 - **At once:** `POST /api/hubris` with `HUBRIS_AGENT_SECRET`, called from the server when a file or an
   order arrives.
@@ -73,16 +72,6 @@ invoices reach a week past it (`lib/own_proof.js`), and graded and sealed like a
 - **By hand:** `node --env-file=.env scripts/hubris-catchup.mjs`.
 - **Off until:** the migration `20261203000001_hubris_agent.sql` is applied and the secret is set
   (docs/build/HAGEN.md).
-
-## The proof: every move sealed before it goes live
-
-Each move Hubris makes is written to the client's proof before anything is done about it, with its expected dollars,
-then graded on the client's own numbers over the 30 days after it goes out. Each entry is canonical JSON hashed into a
-chain per client and across all clients (`engine/src/hubricon_engine/seal.py`), so anyone can recompute it from the
-client's export (`scripts/verify-proof.mjs`, and `/verify`). The proof is what a month's charge rests on
-(`docs/foundation/OFFER.md`). What a kept list brought is on it the same way: sealed the day the list first shows a
-row, and sealed again when its month is read, so the charge counts it with no rule of its own. The chain is dated by
-Hubricon's own clock: no outside timestamp anchors it yet.
 
 ## Charging
 

@@ -6,9 +6,8 @@
 //
 // 1. Today every surface that states an offer term states data/offer.json's figures, and the charge line
 //    (itself typed text inside data/offer.json) says what the figures say.
-// 2. A counterexample run: in a throwaway copy of the tree, every figure is moved (the fee 2,500 -> 3,000, a
-//    month's days 30 -> 45) in data/offer.json and in every mirror the other tests already pin to it
-//    (lib/checkout.js, lib/forest.js), the pages are rebuilt with scripts/build-pages.mjs, and every client
+// 2. A counterexample run: in a throwaway copy of the tree, the fee is moved (2,500 -> 3,000) in data/offer.json
+//    and in every mirror the other tests already pin to it (lib/checkout.js, lib/forest.js), the pages are rebuilt with scripts/build-pages.mjs, and every client
 //    surface is read for the OLD figures in a sentence about the offer. Each one left is a figure typed by hand.
 //    TYPED below is the ledger of them, per file, as a ceiling: a new one fails (derive it from data/offer.json or
 //    a mirror instead); one fixed passes, and its count should then be lowered so it cannot come back.
@@ -70,7 +69,7 @@ const days = (d) => new RegExp(`\\b(?:${d}|${WORD[d] || d})[- ]days?\\b|\\bday (
 
 /** Every sentence on every surface that states one of these figures in an offer term. */
 export function offerSentences(root, figs) {
-  const cash = [money(figs.fee)], when = [days(figs.days)];
+  const cash = [money(figs.fee)], when = figs.days ? [days(figs.days)] : [];
   const hit = (s) => (ABOUT_OFFER.test(s) && cash.some((p) => p.test(s))) || (DAYS_ABOUT_OFFER.test(s) && when.some((p) => p.test(s)));
   const out = {};
   for (const f of surfaces(root)) {
@@ -87,16 +86,15 @@ test("data/offer.json's charge line is its figures, not a second copy of them", 
   assert.equal(offer.charge_line, chargeLine(offer.monthly_fee_usd),
     "charge_line is typed text inside data/offer.json: when a figure moves, rewrite it to match");
   assert.equal(offer.risk_reversal, "No contract");
-  for (const gone of ["proven_to_charge_usd", "month_decided_day"]) assert.ok(!(gone in offer), `${gone}: the proof step is gone (2026-12-21)`);
+  for (const gone of ["proven_to_charge_usd", "month_decided_day", "month_days"]) assert.ok(!(gone in offer), `${gone}: the proof step and the month count are gone (2026-12-21)`);
 });
 
 // ---------------------------------------------------------------------------------------------------------
 // 2. The counterexample run.
-const MOVED = { fee: 3000, days: 45 };
+const MOVED = { fee: 3000 };
 // Each mirror another test pins to data/offer.json, moved as a careful change would move it.
 const MIRRORS = [
   ["lib/checkout.js", /MONTHLY_FEE_USD = \d+/, `MONTHLY_FEE_USD = ${MOVED.fee}`],
-  ["lib/checkout.js", /MONTH_DAYS = \d+/, `MONTH_DAYS = ${MOVED.days}`],
   ["lib/forest.js", /FEE_CENTS = [\d_]+;/, `FEE_CENTS = ${MOVED.fee * 100};`],
   ["lib/forest_rooms.js", /FEE_CENTS = [\d_]+;/, `FEE_CENTS = ${MOVED.fee * 100};`],
 ];
@@ -121,11 +119,11 @@ function movedRun() {
     if (skip.has(e)) continue;
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, dereference: false });
   }
-  for (const d of ["engine/src", "engine/scripts"]) fs.cpSync(path.join(ROOT, d), path.join(tmp, d), { recursive: true, filter: (s) => !/__pycache__|\.venv/.test(s) });
+  for (const d of ["engine/src", "engine/scripts"].filter((d) => fs.existsSync(path.join(ROOT, d)))) fs.cpSync(path.join(ROOT, d), path.join(tmp, d), { recursive: true, filter: (s) => !/__pycache__|\.venv/.test(s) });
   fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(tmp, "node_modules"));
 
   const o = JSON.parse(readIn(tmp, "data/offer.json"));
-  Object.assign(o, { monthly_fee_usd: MOVED.fee, month_days: MOVED.days, charge_line: chargeLine(MOVED.fee) });
+  Object.assign(o, { monthly_fee_usd: MOVED.fee, charge_line: chargeLine(MOVED.fee) });
   fs.writeFileSync(path.join(tmp, "data/offer.json"), JSON.stringify(o, null, 2) + "\n");
   for (const [f, re, to] of MIRRORS) {
     const s = readIn(tmp, f);
@@ -133,7 +131,7 @@ function movedRun() {
     fs.writeFileSync(path.join(tmp, f), s.replace(re, to));
   }
   execFileSync(process.execPath, ["scripts/build-pages.mjs"], { cwd: tmp, stdio: "pipe" });
-  moved = { tmp, hits: offerSentences(tmp, { fee: offer.monthly_fee_usd, days: offer.month_days }) };
+  moved = { tmp, hits: offerSentences(tmp, { fee: offer.monthly_fee_usd }) };
   return moved;
 }
 

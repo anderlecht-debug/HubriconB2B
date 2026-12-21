@@ -30,9 +30,7 @@ branch, so it runs nightly once it reaches `main`, and on demand (Actions, Hunt,
   billing switches.
 - It never skips, deletes, loosens or quarantines a test or a hunt to get green. A hunt failure is a counterexample:
   the fix is to the assumption.
-- A fix to how a result is graded (`lib/results.js`) runs the proving ground's
-  `node scripts/trial/worth.mjs`, or is written up on the issue for Hagen instead.
-- Where the right behaviour is Hagen's call (a term of the offer, what counts as proven), it comments on the issue
+- Where the right behaviour is Hagen's call (a term of the offer), it comments on the issue
   with the counterexample and the choices, and opens no pull request.
 
 ## First findings

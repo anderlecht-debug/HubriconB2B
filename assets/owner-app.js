@@ -328,12 +328,8 @@ document.addEventListener("click", (e) => {
     else location.hash = `account=${encodeURIComponent(branch.dataset.account)}`;
     return;
   }
-  const leaf = e.target.closest?.(".tp-order, .tp-expected, .tp-acorn");
+  const leaf = e.target.closest?.(".tp-order, .tp-expected");
   if (leaf) { const out = $("[data-leaf]"); if (out) out.textContent = leaf.querySelector("title")?.textContent ?? ""; return; }
-  // what it brought in, at the foot of Built (task 7e): a row opens its certificate
-  const head = e.target.closest?.("[data-vd-open]");
-  if (head) { openCert(head.dataset.vdOpen, { toggle: true }); return; }
-  if (e.target.closest?.("[data-download]")) { download(); return; }
   // Settings (task 7f): YOUR PLAN's three links
   const act = e.target.closest?.("[data-plan-do]");
   if (act) { planDo({ do: act.dataset.planDo }, act); return; }
@@ -422,36 +418,6 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   planDo({ do: "cancel", why: e.target.why.value });
 });
-function openCert(id, { toggle = false } = {}) {
-  const head = document.querySelector(`[data-vd-open="${CSS.escape(id)}"]`);
-  const cert = document.getElementById(`cert-${id}`);
-  if (!head || !cert) return;
-  const open = toggle ? head.getAttribute("aria-expanded") !== "true" : true;
-  head.setAttribute("aria-expanded", String(open));
-  cert.hidden = !open;
-  document.querySelectorAll("[data-vd-row].is-lit").forEach((el) => el.classList.remove("is-lit"));
-  if (open) document.querySelector(`[data-vd-row="${CSS.escape(id)}"]`)?.classList.add("is-lit");
-}
-// "Download the proof": every sealed call, the checker and how to run it, as one .zip
-async function download() {
-  const said = $("[data-download-said]");
-  const s = await session();
-  if (!s) return showSignin(sitLoad() ? SIGN_IN_FIRST : undefined);
-  if (said) said.textContent = "Packing the proof…";
-  try {
-    const res = await fetch("/api/owner?record=download", { headers: { authorization: `Bearer ${s.access_token}` } });
-    if (!res.ok) throw new Error("not packed");
-    const url = URL.createObjectURL(await res.blob());
-    const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "hubricon-proof.zip";
-    const link = Object.assign(document.createElement("a"), { href: url, download: name });
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    if (said) said.textContent = `Saved as ${name}. This file is yours. It carries its own checker.`;
-  } catch {
-    if (said) said.textContent = "The proof didn't download. Try again in a minute.";
-  }
-}
-
 // ── Built (docs/build/OWN.md; ready on day one, docs/build/FDE.md): a list ready for the owner kept, and a list taken out ──
 document.addEventListener("click", async (e) => {
   // Keep: the request names the proposal by its key alone; the server works the list out again from the owner's own files

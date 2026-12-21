@@ -292,8 +292,7 @@ test("the checkout contract, built to exactly", () => {
   assert.equal(paid.dated(Date.UTC(2026, 11, 9, 18)), "Paid on December 9, 2026. Your plan renews each month, next on January 8, 2027. Cancel online any time.");
   assert.equal(paid.dated(undefined), null, "no day known: the page says its plain line");
   assert.ok(!firstScreen().some((f) => f.file === "lib/paid.js"), "lib/paid.js waits for the card");
-  const offer = JSON.parse(read("data/offer.json"));
-  assert.equal(paid.FIRST_MONTH_DAYS, offer.month_days, "the dates are the offer's");
+  assert.ok(!("month_days" in JSON.parse(read("data/offer.json"))), "no month count in the offer: the renewal day is Stripe's");
   assert.equal(start.PAID_LINE, "Paid today. Your plan renews each month. Cancel online any time.");
   assert.doesNotMatch(`${start.PAID_LINE} ${paid.dated(Date.UTC(2026, 11, 9, 18))}`, /\$\d/, "no figure: Stripe's page and receipt say it");
   const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<aside class="pt-builds" id="paid-builds" hidden><\/aside><\/div>/)[0];

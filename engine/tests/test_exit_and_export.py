@@ -120,7 +120,7 @@ def _text(blocks) -> str:
 
 # -- the export: one zip, this client's rows and nothing else ------------------------------
 
-def test_the_export_holds_this_clients_rows_and_how_to_check_them():
+def test_the_export_holds_this_clients_rows_and_nothing_else():
     db = _db(directives=[{"id": "d1", "client_id": "c1", "action_text": "Raise the tune-up"},
                          {"id": "d2", "client_id": "c2", "action_text": "Another client's move"}],
              client_emails=[{"client_id": "c1", "kind": "agreed", "ref_id": "c1", "subject": "Your yes"}],
@@ -132,14 +132,12 @@ def test_the_export_holds_this_clients_rows_and_how_to_check_them():
     for table in ("directives", "client_emails", "uploads"):
         assert f"tables/{table}.csv" in names, table
     assert "c2" not in z.read("tables/directives.csv").decode()        # one client's rows, never another's
-    assert {"proof-seal.json", "verify-proof.mjs", "HOW-TO-VERIFY.txt", "MANIFEST.txt", "raw/up-00000-a.csv"} <= names
-    assert "ledger.json" not in names and "profit-record.json" not in names
+    assert {"MANIFEST.txt", "raw/up-00000-a.csv"} <= names
+    # the sealed proof went on 2026-12-21: no seal file, verifier or how-to rides in the export any more
+    assert not names & {"proof-seal.json", "verify-proof.mjs", "HOW-TO-VERIFY.txt", "ledger.json", "profit-record.json"}
     assert z.read("raw/up-00000-a.csv") == b"sku,units\nA,1\n"
     manifest = z.read("MANIFEST.txt").decode()
     assert "record_seals: empty" in manifest and "raw/ — 1 uploaded file(s)" in manifest
-    how = z.read("HOW-TO-VERIFY.txt").decode()
-    assert "node verify-proof.mjs proof-seal.json" in how and "--seal" in how
-    assert "could rewrite the whole" in how                                # what it does not prove, said plainly
     assert set(cli.EXPORT_TABLES) == {"uploads", "directives", "invoices", "consents", "client_emails", "record_seals"}
 
 
@@ -148,7 +146,7 @@ def test_hubricon_export_writes_the_same_zip(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(cli.dbmod, "connect", lambda: db)
     out = tmp_path / "alpha.zip"
     cli.cmd_export(SimpleNamespace(client="a@alpha.com", out=str(out), no_files=True))
-    assert "HOW-TO-VERIFY.txt" in zipfile.ZipFile(out).namelist()
+    assert "MANIFEST.txt" in zipfile.ZipFile(out).namelist()
     assert "It is theirs, free, any time." in capsys.readouterr().out
 
 
@@ -163,7 +161,7 @@ def test_an_export_request_is_built_stored_and_emailed_to_the_client_and_closed(
     [(bucket, path)] = list(db.storage.objects)
     assert (bucket, path) == ("exports", "c1/req-export-1.zip")
     blob, options = db.storage.objects[(bucket, path)]
-    assert options["content-type"] == "application/zip" and "HOW-TO-VERIFY.txt" in zipfile.ZipFile(io.BytesIO(blob)).namelist()
+    assert options["content-type"] == "application/zip" and "MANIFEST.txt" in zipfile.ZipFile(io.BytesIO(blob)).namelist()
     [(_, _, ttl, sign_opts)] = db.storage.signed
     assert ttl == 7 * 86400 and sign_opts["download"].startswith("alpha-hubricon-export-")
     [mail] = sent

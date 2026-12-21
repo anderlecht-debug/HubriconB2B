@@ -10,7 +10,7 @@
  *
  * It plants one known answer for each module (the slipping, the lost, the won back, prices left
  * behind, a supplier's rise, a slow payer, small drops, a missed rebate, an ordering app, a payment
- * reminder service already taken over, order entry by hand, six sealed lists and three bookings) and writes those answers, worked out from
+ * reminder service already taken over, order entry by hand and three bookings) and writes those answers, worked out from
  * the files it wrote, to golden.json. No expected figure is typed into a test.
  *
  * The same story can be told in another trade (Hagen, 2026-12-07: Hubris "trained for them and built for them"):
@@ -116,16 +116,6 @@ export const FOOD = {
   planted: PLANTED,
   healthy: HEALTHY_NAMES.map((name, i) => ({ name, kind: KINDS[i % KINDS.length] })),
   tool: { name: "Fresho", monthly_usd: 499, does: "buyer ordering", statement: "FRESHO PTY LTD SUBSCRIPTION" },
-  // what the owner's kept lists showed, sealed one list a month and read off the files after it (lib/own_proof.js BUILT);
-  // `account` is the customer whose row on a list of prices brought what it made, the acorn on that customer's branch
-  calls: [
-    { sealed: "2026-09-08", account: "Marigold Café", list: "Prices behind cost", reads: "more_per_sale", outcome: "missed", made_usd: 0 },
-    { sealed: "2026-10-02", account: "Marigold Café", list: "Prices behind cost", reads: "more_per_sale", outcome: "landed", made_usd: 2160 },
-    { sealed: "2026-10-14", list: "Suppliers that went up", reads: "spent_less", outcome: "landed", made_usd: 420 },
-    { sealed: "2026-10-27", account: "Blue Door Catering", list: "Under the price list", reads: "more_per_sale", outcome: "missed", made_usd: 0 },
-    { sealed: "2026-11-04", account: "Acme Foods", list: "Prices behind cost", reads: "more_per_sale", outcome: "landed", made_usd: 1900 },
-    { sealed: "2026-11-09", list: "Suppliers that went up", reads: "spent_less", outcome: "landed", made_usd: 96 },
-  ],
   bookings: [
     { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Diner" },
     { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Acme Foods" },
@@ -334,7 +324,7 @@ export function build(P = FOOD) {
   const bankRows = bank.filter((b) => b.date >= "2025-06-01" && b.date <= FIXED_DAY).map((b) => { balance += b.cents; return [b.date, b.desc, usd(b.cents), usd(balance)]; });
   const bankCsv = csv(["Posting Date", "Description", "Amount", "Balance"], bankRows.reverse());
 
-  // ------------------------------------------------------------ setup, calls, bookings --
+  // ------------------------------------------------------------ setup, bookings --
   const setup = {
     business: P.business, city: P.city, time_zone: "America/Chicago", label: "An invented example", fixed_day: FIXED_DAY,
     tools: [{ name: P.tool.name, monthly_usd: P.tool.monthly_usd, does: P.tool.does }, { name: "Dunwell", monthly_usd: 79, does: "payment reminders", taken_over: TAKEN_OVER }],
@@ -349,7 +339,6 @@ export function build(P = FOOD) {
     rebates: [{ supplier: P.rebateSupplier, quarter_threshold_usd: tier / 100, rate: rebateRate, since: "2026-04-01" }],
     accounts: accounts.map((a) => ({ name: a.name, no: a.no, kind: a.kind, terms_days: 30, drive_minutes: a.drive, email: a.email, phone: a.phone })),
   };
-  const calls = P.calls;
   const bookings = P.bookings;
 
   // ------------------------------------------------------------------ the golden answers --
@@ -388,7 +377,6 @@ export function build(P = FOOD) {
     rebate: { supplier: P.rebateSupplier, quarter: "2026-Q3", purchases_usd: Math.round(q3 / 100), tier_usd: tier / 100, rate: rebateRate, credit_missing_usd: Math.round((q3 * rebateRate) / 100) },
     tool: { name: P.tool.statement, monthly_usd: P.tool.monthly_usd, months_on_statement: bankRows.filter((b) => b[1] === P.tool.statement).length },
     taken_over: { name: "Dunwell", monthly_usd: 79, on: TAKEN_OVER, last_charge: bankRows.find((b) => /DUNWELL/.test(b[1]))[0] },
-    calls: { sealed: calls.length, landed: calls.filter((c) => c.outcome === "landed").length, missed: calls.filter((c) => c.outcome === "missed").length },
     bookings: bookings.map((b) => b.date),
     stock: {
       count_day: COUNT_DAY,
@@ -407,7 +395,6 @@ export function build(P = FOOD) {
     [`${P.prefix}purchase-orders.csv`]: poCsv,
     [`${P.prefix}stock-count.csv`]: countCsv,
     [`${P.prefix}setup.json`]: JSON.stringify(setup, null, 2) + "\n",
-    [`${P.prefix}calls.json`]: JSON.stringify(calls, null, 2) + "\n",
     [`${P.prefix}bookings.json`]: JSON.stringify(bookings, null, 2) + "\n",
     "golden.json": JSON.stringify(golden, null, 2) + "\n",
   };
