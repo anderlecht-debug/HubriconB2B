@@ -17,6 +17,8 @@ QuickBooks connection (Hagen, 2026-12-20): its exports are read like any other f
 | The pass | `lib/live_run.js` | Reads with the importers a sent file goes through, saves only a real difference, then runs the agent. One connection failing changes nothing it brought before and stops no other |
 | Keeping | `lib/live_store.js` | The login sealed with `LIVE_KEY`, bound to its own row, never in git or in the clear in the database. Deleting the row cuts the connection |
 
+| The owner's switch | `lib/owner_live.js`, drawn by `lib/owner_live_page.js` and `assets/owner-live.js` | Below |
+
 It runs in the hourly job (`scripts/hubris-catchup.mjs`) before the agent, only while `HUBRIS_LIVE` is `on`.
 
 ## How it knows what changed
@@ -47,6 +49,28 @@ It runs in the hourly job (`scripts/hubris-catchup.mjs`) before the agent, only 
 Every line says where it came from (`src`), so a thing's page names the folder's file and line, or the table and row. `lib/live.test.mjs`
 and `lib/live_database.test.mjs` hold each rule above; the second runs a real Postgres.
 
+The owner's assistant is told the same (`lib/cite.js`): each figure names the file and line, or the table and row, it rests
+on. Among the rows Hubris holds a line has a number of its own, and that number is never given as the file's.
+
+## The owner's switch
+
+Settings, "Your drop folder". Hidden, and its requests turned away, until `HUBRIS_LIVE` is `on` and `LIVE_KEY` is set
+where the app runs.
+
+- **On**: four boxes (address, folder, key ID, key secret). The folder is opened before anything is kept; one that can't be
+  opened is kept nowhere and says why. Up to 40 files and 10 MB are read there and then, more on the hourly pass. The
+  secret is sealed, never shown again and in no log. The same folder again is the same connection with a new key. Five at most.
+- **Off**: pressed twice. Our copy of its key is deleted and nothing reads there again. What it brought stays. Turning it
+  off here does not cancel the key at the storage company: the owner does that there.
+- A key that could also write is not refused, because the only way to find out is to try writing. We send only list and get.
+- A file the owner sends is laid together with what the folders brought in the same request, folders on or off. If that
+  fails twice, the hourly pass does it.
+- Which way round a folder's dates run is settled each time the folder is listed, and kept, so a file sent in between never
+  turns them.
+- Two people on one computer: signing in or out forgets everything typed or shown here, and drops an answer still on its way.
+
+`npm run verify -- app/drop-folder app/drop-folder-off` drives both in a browser, against a folder made in memory.
+
 ## Trying one
 
 `node scripts/live.mjs folder settings.json` (or `database`) reads a connection once, says what it would bring and
@@ -65,12 +89,18 @@ A database login for this is made on the customer's side with read access and no
 - **Any other database.** SQL Server and MySQL need their own reader beside `lib/live_database.js`.
 - **SFTP, Google Drive, OneDrive or Dropbox folders**, and any file that is not CSV or text. When `readAnyFile` reads more
   kinds of file, `READS` in `lib/live_run.js` lets them in.
-- **A screen.** The owner has nowhere to turn one on or cut it.
-- **Name the file outside the app's own pages.** The owner's assistant and the older readings cite a line by its number
-  alone, which for a line from a connection is its place in what Hubris holds. That has to say the file before the
-  first customer is connected.
+- **A screen for a database.** A database is still set up by us, with `scripts/live.mjs` first. One already on is listed in
+  Settings, where the owner can turn it off.
+
+## Before the first customer
+
+These pages say today that we hold only the files a customer sends and have no sign-in to any account of theirs. With a
+folder on, that stops being true, so each needs Hagen's yes to new words before `HUBRIS_LIVE` is set: `privacy.html`
+(lines "We have no sign-in to..." and "Security"), `terms.html` ("It reads the files you send" and "Hubricon has no sign-in
+to..."), `your-data.html`, `offer.html` and `how-it-works.html` ("Change your books").
+A sentence that would be true: "We have no sign-in to your bank or your accounting software. We hold the files you send,
+and, only if you turn it on, the exports in a storage folder you choose, read with a key you give us and can take back."
 
 ## Next action
 
-Hagen's yes to build the owner's screen for turning a drop folder on and off, with the assistant's citations fixed in
-the same change.
+Hagen's yes to switch it on, once a customer whose software can export to a storage folder asks for it.

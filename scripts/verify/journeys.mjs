@@ -173,6 +173,48 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "drop-folder-off", says: "while live connections are off, Settings says nothing of a drop folder", widths: ["desktop"],
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/#wiring`, { waitUntil: "load" });
+      // the rows that wait on the server are in
+      await page.locator("[data-passkeys] [data-passkey-add]").waitFor();
+      await page.waitForTimeout(500);
+      check("no drop folder is offered", !(await page.locator("[data-live-row]").isVisible()) && !/drop folder/i.test(await page.locator(APP).innerText()), await page.locator(APP).innerText());
+      await shot("settings");
+    },
+  },
+  {
+    surface: "app", name: "drop-folder", says: "an owner turns a drop folder on, sees what it read, and turns it off (live connections switched on for this journey only)",
+    world: { folder: { "daily/new.csv": "Invoice No,Invoice Date,Customer,Product Code,Product,Qty,Unit Price,Line Amount\nF-1,2026-11-02,Folder Test Fabrication,B1,Bolt,10,2.00,20.00\nF-2,2026-11-03,Folder Test Fabrication,B1,Bolt,20,2.00,40.00\n" } },
+    async go({ page, url, check, shot }) {
+      const row = page.locator("[data-live-row]"), said = page.locator("[data-live-said]");
+      const fill = async (secret) => { await page.fill("#lv-secret", secret); await page.click("[data-live-form] [type=submit]"); };
+      await page.goto(`${url}/#wiring`, { waitUntil: "load" });
+      await page.click("[data-live-open]");
+      for (const [k, v] of [["address", "s3.us-east-2.amazonaws.com"], ["folder", "acme-exports/daily"], ["keyId", "MADEUP"]]) await page.fill(`#lv-${k}`, v);
+      await fill("wrong");
+      await said.filter({ hasText: "Nothing was kept" }).waitFor();
+      check("what they typed is still there, but not the secret", (await page.inputValue("#lv-folder")) === "acme-exports/daily" && (await page.inputValue("#lv-secret")) === "", await row.innerText());
+      await shot("refused");
+      await fill("right");
+      await page.locator("[data-live-off]").waitFor();
+      check("it says what it read", /I read its one file: 2 lines of invoices/.test(await said.innerText()), await row.innerText());
+      await shot("on");
+      await page.reload({ waitUntil: "load" });
+      await page.locator("[data-live-off]").waitFor();
+      check("it is still on after a reload", /acme-exports\/daily\s*On/.test(await row.innerText()), await row.innerText());
+      await page.click("[data-live-off]");
+      await page.waitForTimeout(700);
+      await page.click("[data-live-off]");
+      await said.filter({ hasText: "What it brought stays here" }).waitFor();
+      check("nothing is on", (await page.locator("[data-live-off]").count()) === 0, await row.innerText());
+      await page.evaluate(() => { location.hash = "business?q=Folder%20Test"; });
+      await page.locator(APP).getByText("Folder Test Fabrication").first().waitFor();
+      await shot("kept");
+    },
+    allow: [/422/],
+  },
+  {
     surface: "app", name: "sign-out", says: "signing out shows the sign-in screen, and going back does not get in",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/`, { waitUntil: "load" });

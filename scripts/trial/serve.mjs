@@ -20,7 +20,9 @@
  * a key for the owner's own AI, the service worker.
  * Every company, owner and sentence is invented, and the screens say so.
  *
- *   appOf({ key, day, gaps })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
+ *   appOf({ key, day, gaps, folder })   folder: { "daily/nov.csv": text }, a drop folder made here, and live connections on
+ *     (docs/build/LIVE.md; off everywhere else). Its key's secret is "right"; any other is refused
+ *                               -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
  */
 import http from "node:http";
 import { readFileSync, statSync } from "node:fs";
@@ -35,6 +37,8 @@ import { handleOwner } from "../../lib/owner_route.js";
 import { handleSignIn, startSession } from "../../lib/sign_in_server.js";
 import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
 import { sayGap } from "../../lib/owner_gaps.js";
+import { memoryLiveStore } from "../../lib/live_store.js";
+import { LiveError } from "../../lib/live_net.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
 import { lookAt } from "../../lib/own_watch.js";
 
@@ -53,7 +57,7 @@ function file(rel) {
   return new Response(readFileSync(full), { status: 200, headers: { "content-type": TYPES[path.extname(full)] ?? "application/octet-stream", "cache-control": "no-store" } });
 }
 
-export async function appOf({ key = "ashgrove", day = 12, gaps = false } = {}) {
+export async function appOf({ key = "ashgrove", day = 12, gaps = false, folder = null } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, rebates: true, months: 0, days: day });
@@ -96,7 +100,14 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false } = {}) {
     auth: { getUser: async () => ({ data: { user: null }, error: new Error("no such session") }), admin: { getUserById: async (id) => (id === owner.id ? { data: { user: { id, email: owner.email } }, error: null } : { data: { user: null }, error: new Error("no such person") }) } },
     from: table,
   };
-  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" };
+  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory", ...(folder ? { HUBRIS_LIVE: "on", LIVE_KEY: Buffer.alloc(32, 7).toString("base64url") } : {}) };
+  const live = memoryLiveStore(), reach = folder ? {
+    listFolder: async (s) => {
+      if (s.secretAccessKey !== "right") throw new LiveError("The drop folder's key was refused. It needs to be allowed to list the folder and read its files.");
+      return Object.entries(folder).filter(([k]) => k.startsWith(s.prefix)).map(([k, t]) => ({ key: k, tag: `${t.length}`, at, bytes: t.length }));
+    },
+    getFile: async (_s, k) => folder[k],
+  } : {};
 
   const door = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hubricon.com</title></head><body><script>
 localStorage.removeItem("hubricon_sitting");
@@ -107,7 +118,7 @@ location.replace("/app" + location.hash);
     const url = new URL(request.url);
     let p;
     try { p = decodeURIComponent(url.pathname); } catch { return notHere(); }
-    if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeStripe: null, hagen: null, signIn: () => signIn, now });
+    if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeLive: () => live, reach, makeStripe: null, hagen: null, signIn: () => signIn, now });
     if (p === "/api/signin") return handleSignIn(request, { env: signInEnv, store: signIn, now, mail });
     if (request.method !== "GET") return notHere();
     if (p === "/") {

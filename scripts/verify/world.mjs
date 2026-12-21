@@ -76,8 +76,8 @@ export async function siteWorld() {
 }
 
 /** The signed-in app, as the owner of an invented company. A fresh one each time: a journey changes it. */
-export async function appWorld({ key = "ashgrove", day = 12 } = {}) {
-  const app = await appOf({ key, day });
+export async function appWorld({ key = "ashgrove", day = 12, folder = null } = {}) {
+  const app = await appOf({ key, day, folder });
   const { server, url } = await listen(app, 0);
   return { url: url.replace(/\/$/, ""), app, mails: app.mails, close: () => new Promise((ok) => { server.close(ok); server.closeAllConnections(); }) };
 }

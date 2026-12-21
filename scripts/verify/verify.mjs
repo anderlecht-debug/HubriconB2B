@@ -51,7 +51,7 @@ async function runOne(browser, journey, widthName, out) {
   const began = Date.now();
   let world, context;
   try {
-    world = journey.surface === "app" ? await appWorld() : await siteWorld();
+    world = journey.surface === "app" ? await appWorld(journey.world) : await siteWorld();
     context = await browser.newContext({ viewport: size, isMobile: phone, hasTouch: phone, deviceScaleFactor: phone ? 2 : 1, timezoneId: "America/Chicago", serviceWorkers: "block" });
     context.setDefaultTimeout(8000);
     const trouble = new Set(), allowed = (t) => (journey.allow ?? []).some((re) => re.test(t));
