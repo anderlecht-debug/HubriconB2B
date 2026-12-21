@@ -1,5 +1,5 @@
 // The proving ground (docs/build/PROVING.md): the world it runs is the same every time, answers only what reaches it,
-// and gives exports the product reads with nothing asked. The long runs are scripts/trial/worth.mjs and gaps.mjs, not a test.
+// and gives exports the product reads with nothing asked. The long run is scripts/trial/gaps.mjs, not a test.
 //   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";

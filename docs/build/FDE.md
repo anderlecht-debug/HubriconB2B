@@ -82,7 +82,7 @@ In this order:
 | Ask knows the owner's items (who buys, who stopped, who buys less; asks which when two items share a word; never the late list for a named item) | Built (this pull request) |
 | Hours saved on the ordering page counted toward the first month's fee, as the terms and the plan's section on infrastructure savings promise | Built (the second pull request). Superseded 2026-12-12: ordering is out (Hagen), and hours saved count toward no month (terms; SPEC 7.2; `golive.py`) |
 | Kept lists: "Keep this on Home", YOUR LISTS on Home, the owner's AI's read-only preview and keep link | After hours saved, with the fixes below. Built 2026-12-13 without an AI: three lists proposed in Built and kept with a tap ("Ready on day one" below) |
-| A follow-up on a list: a note drafted when an account enters it, waiting for a yes, sealed and graded where its kind has a worth | After kept lists |
+| A follow-up on a list: a note drafted when an account enters it, waiting for the owner's tap | After kept lists |
 | The Forest lists what owners asked that Hubris couldn't answer, with their words and a count | With kept lists |
 
 Fixes the kept list must carry (red team): the list's name written by code, never free text from a link; an item it
@@ -105,7 +105,7 @@ rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
 |---|---|---|
 | `describe` | Reads | The owner's tables in a line each (rows, days covered, fields by type), which files are missing, the lists kept; with `table`, one table's fields in full, each with its unit and meaning |
 | `query` | Reads | A JSON query (never SQL) on one table: where, group_by (a date by week or month too), count, sum, avg, median, min, max, sort, fields; 10 rows unless `limit` asks for up to 200; each row cites its file lines; checked by `lib/mcp/schema.js` and `lib/model.js` checkQuery |
-| `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; each worth labelled Estimate; `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
+| `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; no dollar estimate on any row (2026-12-21); `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
 | `try_list` | Reads | A list (a measure, a query or a reading, with a line and a day) worked out once, kept nowhere |
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Takes a list off Today |

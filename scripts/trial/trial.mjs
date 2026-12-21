@@ -48,7 +48,7 @@ export async function runTrial({ company, seed = 1, physics = "typical", uploadE
       if (d === 0) {
         const t = performance.now(), inputs = await store.inputs(id), found = findAll(inputs, inv.rows.at(-1)?.when);
         const by = {};
-        for (const x of found.finds) (by[x.kind] ??= { n: 0, low: 0, high: 0 }), by[x.kind].n++, by[x.kind].low += x.worth.low, by[x.kind].high += x.worth.high;
+        for (const x of found.finds) (by[x.kind] ??= { n: 0 }), by[x.kind].n++;
         dayOne = { invoice_lines: inv.rows.length, bill_lines: bills.rows.length, statement_lines: st.rows.length, accounts: new Set(inv.rows.map((r) => r.who)).size,
           asks: asked.map((a) => a.ask), notes: inv.notes ?? [], finds: found.finds.length, by, ms: Math.round(performance.now() - t) };
       }
