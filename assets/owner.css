@@ -458,6 +458,20 @@
 .ob-in { display: grid; gap: var(--s-1); font-size: var(--t-14); }
 .ob-in-l i { color: var(--ink-3); font-style: normal; }
 .ob-in input, .ob-in select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+/* what the owner told Hubris (lib/memory.js): quoted, each with where it came from */
+.ob-told-c { margin: 0 0 var(--s-4); }
+.ob-told-l { list-style: none; margin: 0; padding: 0; }
+.ob-told { display: grid; gap: var(--s-1); justify-items: start; padding: var(--s-3) var(--s-4); }
+.ob-told + .ob-told { border-top: 1px solid var(--rule); }
+.ob-told blockquote { display: grid; gap: var(--s-1); margin: 0; max-width: 80ch; font-size: var(--t-14); line-height: 1.5; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.ob-told .yr-gap-x { grid-column: 1; }
+.ob-told-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s-4); align-items: start; margin: 0 0 var(--s-5); }
+.ob-told-forms .ob-act-f { max-width: none; margin: 0; background: var(--paper-3); border-radius: 3px; }
+.ob-act-f .ws-actions { padding: 0; border: 0; }
+.ob-act-f input { background: var(--paper-3); border-radius: 3px; }
+.ob .ow-line + .ow-said { margin: var(--s-2) 0 var(--s-4); }
+/* a button drawn from a label or a summary centres its words as a button does */
+label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: center; }
 .ob-try { margin: 0 0 var(--s-5); }
 .ob-try-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
 .ob-try-b .ws-figures { margin: 0; }
