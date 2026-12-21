@@ -68,7 +68,9 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
   its inputs. `node scripts/trial/layout_bench.mjs` sends twelve invented clients' exports, from systems whose column
   names the importer has never seen, one after another, and counts how often each is asked which column is which with
   and without what earlier clients taught (about 5 seconds): run it after a change to `lib/layouts.js` or how the
-  importer finds its columns. `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
+  importer finds its columns. `node scripts/trial/search_bench.mjs` puts searches as people say them to the search box
+  (a few seconds): run it after a change to `lib/ontology_search.js`, `lib/trade_words.js` or its word book.
+  `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
 - A test that reads the clock or a rate card pins the day it means. A test that passes today and fails next month is
   a bug in the test.
 

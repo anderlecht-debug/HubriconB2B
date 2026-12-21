@@ -1,24 +1,29 @@
 #!/usr/bin/env node
 /**
  * The search box's bench (docs/build/ONTOLOGY.md, "Search by meaning"): does the box on Your business find what an
- * owner means, not only the letters they typed? Three invented businesses: the proving ground's wholesaler and maker
- * (scripts/trial/companies.mjs), and a third, below, selling electrical, plumbing, packaging and cleaning goods. Each
- * search is written the way a person at the counter would say it, beside the items a person would accept as the answer:
+ * owner means, not only the letters they typed? The searches are in searches.json, each as a person at the counter would
+ * say it beside the items they would accept: on the proving ground's wholesaler and maker (scripts/trial/companies.mjs), a
+ * third business below, and the invented trades in scripts/fixtures/trades.mjs.
  *
  *   letters   the words are in the item's own name (these must never get worse)
  *   meaning   another word for it ("bolts" for hex cap screws, "PPE" for gloves and glasses), a unit or a slip
+ *   trades    the same, on the trades
+ *   blind     150 written by an agent that had seen the item lists and never the word book, blind_none among them
  *   none      nothing the business has: the box must find nothing, not something near
  *
  *   node scripts/trial/search_bench.mjs           (about 2 seconds)
  *   node scripts/trial/search_bench.mjs --all     every search with what it found
  *
- * "found" is a search that shows every item meant; "right" is the share of the items shown that were meant. The
- * searches and the word book (data/trade_words.json) were written by the same hand, the searches first, so this shows
- * the book does its job on them, not how often a real owner's word is in it.
+ * "as meant" is a search that shows every item meant; the second count is the share of the items shown that were
+ * meant. The word book (data/trade_words.json) has since been given words the blind searches missed, so the fair score
+ * for them is the first run's, in docs/build/ONTOLOGY.md, "Search by meaning". Measure a change to the book on new
+ * searches, written by someone who has not read it.
  */
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { COMPANIES } from "./companies.mjs";
+import { PROFILES } from "../fixtures/trades.mjs";
 import { ontologyOf } from "../../lib/ontology.js";
 import { searchAll } from "../../lib/ontology_search.js";
 
@@ -35,34 +40,13 @@ export const DELMONT = {
   ],
 };
 
-const Q = (co, kind, q, ...codes) => ({ co, kind, q, codes });
-export const SEARCHES = [
-  Q("ashgrove", "letters", "flap discs", "FLD-4560"), Q("ashgrove", "letters", "welding wire", "WWR-035"), Q("ashgrove", "letters", "HCS-1213", "HCS-1213"),
-  Q("ashgrove", "letters", "hose", "HYH-12", "HYF-12", "AIR-38"), Q("ashgrove", "letters", "gloves", "GLV-CUT"), Q("ashgrove", "letters", "carbide", "EM-12", "INS-CNMG"),
-  Q("ashgrove", "meaning", "bolts", "HCS-3816", "HCS-1213"), Q("ashgrove", "meaning", "1/2 bolts", "HCS-1213"), Q("ashgrove", "meaning", "fasteners", "HCS-3816", "HCS-1213", "NUT-1213", "WSH-12", "ANC-1245", "TRD-3816"),
-  Q("ashgrove", "meaning", "allthread", "TRD-3816"), Q("ashgrove", "meaning", "concrete anchors", "ANC-1245"), Q("ashgrove", "meaning", "cutoff wheel", "COW-45"),
-  Q("ashgrove", "meaning", "sanding discs", "FLD-4560", "SBD-2"), Q("ashgrove", "meaning", "abrasives", "COW-45", "FLD-4560", "GRW-7", "SBD-2"), Q("ashgrove", "meaning", "drill bits", "DRL-29"),
-  Q("ashgrove", "meaning", "coolant", "CTF-5"), Q("ashgrove", "meaning", "cutting fluid 5 gallon", "CTF-5"), Q("ashgrove", "meaning", "mig wire", "WWR-035"), Q("ashgrove", "meaning", "welding rod", "ROD-7018"),
-  Q("ashgrove", "meaning", "ppe", "GLV-CUT", "GLS-CLR", "EAR-200", "RSP-N95"), Q("ashgrove", "meaning", "dust masks", "RSP-N95"), Q("ashgrove", "meaning", "hearing protection", "EAR-200"),
-  Q("ashgrove", "meaning", "eye protection", "GLS-CLR"), Q("ashgrove", "meaning", "spill pads", "ABS-50"), Q("ashgrove", "meaning", "wipers", "RAG-25"), Q("ashgrove", "meaning", "hydrolic hose", "HYH-12"),
-  Q("ashgrove", "meaning", "threading taps", "TAP-SET"), Q("ashgrove", "meaning", "quick disconnects", "QDC-38"),
-  Q("ashgrove", "none", "forklift"), Q("ashgrove", "none", "pvc pipe"), Q("ashgrove", "none", "paint"), Q("ashgrove", "none", "light bulbs"),
-  Q("corvale", "letters", "epoxy primer", "EPX-5G", "EPX-55"), Q("corvale", "letters", "xylene", "SOL-XYL"), Q("corvale", "letters", "resin", "RES-EPX", "RES-PU", "RES-ALK", "RES-SIL"),
-  Q("corvale", "meaning", "paint thinner", "THN-5G", "SOL-MIN"), Q("corvale", "meaning", "solvents", "SOL-XYL", "SOL-MEK", "SOL-MIN"), Q("corvale", "meaning", "urethane", "PUT-5G", "PUT-BLK", "RES-PU"),
-  Q("corvale", "meaning", "aluminum paste", "PIG-ALU"), Q("corvale", "meaning", "gray primer", "EPX-5G", "EPX-55"), Q("corvale", "meaning", "tio2", "PIG-TIO"), Q("corvale", "meaning", "pigments", "PIG-TIO", "PIG-YEL", "PIG-BLK", "PIG-ALU"),
-  Q("corvale", "meaning", "buckets", "PAIL-5"), Q("corvale", "meaning", "galvanizing primer", "ZRP-5G"), Q("corvale", "meaning", "methyl ethyl ketone", "SOL-MEK"), Q("corvale", "meaning", "polyurethene topcoat", "PUT-5G", "PUT-BLK"),
-  Q("corvale", "none", "bolts"), Q("corvale", "none", "gloves"),
-  Q("delmont", "letters", "ball valve", "BVL-34"), Q("delmont", "letters", "copper", "THHN-12", "CPL-12"),
-  Q("delmont", "meaning", "electrical wire", "THHN-12"), Q("delmont", "meaning", "outlets", "RCP-20"), Q("delmont", "meaning", "wire nuts", "WNT-Y"), Q("delmont", "meaning", "teflon tape", "PTF-12"),
-  Q("delmont", "meaning", "copper pipe", "CPL-12"), Q("delmont", "meaning", "cardboard boxes", "CTN-12"), Q("delmont", "meaning", "shrink wrap", "STW-18"), Q("delmont", "meaning", "packing tape", "TPE-2C"),
-  Q("delmont", "meaning", "skids", "PLT-48"), Q("delmont", "meaning", "trash bags", "LNR-55"), Q("delmont", "meaning", "paper towels", "TWL-MF"), Q("delmont", "meaning", "light fixtures", "LED-4"),
-  Q("delmont", "meaning", "pipe fittings", "ELB-2P"), Q("delmont", "meaning", "breakers", "BRK-20"), Q("delmont", "meaning", "janitorial", "LNR-55", "TWL-MF", "DEG-1", "HSP-FM"), Q("delmont", "meaning", "20a outlet", "RCP-20"),
-  Q("delmont", "none", "welding helmet"), Q("delmont", "none", "resin"),
-];
+/** { business: { kind: [[what is typed, the codes meant...]] } } */
+const TYPED = JSON.parse(readFileSync(new URL("./searches.json", import.meta.url), "utf8"));
+export const SEARCHES = Object.entries(TYPED).flatMap(([co, kinds]) => Object.entries(kinds).flatMap(([kind, qs]) => qs.map(([q, ...codes]) => ({ co, kind, q, codes }))));
 
 /** Each business as its map: every item sold once to one invented customer. */
 export function maps() {
-  return Object.fromEntries([...Object.values(COMPANIES), DELMONT].map((c) => [c.key, ontologyOf({
+  return Object.fromEntries([...Object.values(COMPANIES), DELMONT, ...Object.entries(PROFILES).filter(([k]) => TYPED[k]).map(([key, p]) => ({ key, items: p.products }))].map((c) => [c.key, ontologyOf({
     rows: c.items.map(([code, what], i) => ({ line: i + 2, no: `T-${i + 1}`, who: "Quarry Lane Works", when: "2026-06-01", code, what, qty: 1, unitCents: 1000, cents: 1000 })),
   })]));
 }
@@ -75,6 +59,7 @@ export function runSearchBench(search = searchAll) {
     return { ...s, got, right: got.filter((c) => s.codes.includes(c)).length, found: s.codes.length ? s.codes.every((c) => got.includes(c)) : !got.length };
   });
 }
+export const KINDS = ["letters", "meaning", "trades", "blind", "none", "blind_none"];
 export const tally = (runs, kind) => {
   const r = runs.filter((x) => x.kind === kind), shown = r.reduce((n, x) => n + x.got.length, 0);
   return { searches: r.length, found: r.filter((x) => x.found).length, shown, right: r.reduce((n, x) => n + x.right, 0) };
@@ -83,5 +68,5 @@ export const tally = (runs, kind) => {
 if (path.resolve(process.argv[1] ?? "") === here) {
   const runs = runSearchBench();
   for (const r of runs) if (process.argv.includes("--all") || !r.found || r.right < r.got.length) console.log(`${r.found ? "ok  " : "MISS"} ${r.co} "${r.q}": found ${r.got.join(", ") || "nothing"}; meant ${r.codes.join(", ") || "nothing"}`);
-  for (const k of ["letters", "meaning", "none"]) { const t = tally(runs, k); console.log(`${k}: ${t.found} of ${t.searches} as meant; ${t.right} of ${t.shown} items shown were meant`); }
+  for (const k of KINDS) { const t = tally(runs, k); console.log(`${k}: ${t.found} of ${t.searches} as meant; ${t.right} of ${t.shown} items shown were meant`); }
 }

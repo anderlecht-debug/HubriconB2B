@@ -129,12 +129,45 @@ plain words.
 - **One thing's page** (`objectScreen`): a customer, an order, a supplier, a job, each on its own page, as the object
   view in the guide. Its properties, its action buttons (a guardrail that refuses greys the button and says why), and
   a table for every linked kind, newest first.
-- **Search** (`lib/ontology_search.js`): one box across everything on the map. Words that name a kind narrow to it; an
+- **Search** (`lib/ontology_search.js`): one box across everything on the map, by letters and by meaning (below). Words that name a kind narrow to it; an
   item found also brings the suppliers it is bought from and the customers who pay for it, each saying why it came up.
 - **Where it comes from** (`ont.source`): every thing reads back the lines of the owner's own file it rests on (line
   number, date, who, what, quantity, price, amount), and a thing the owner entered says so with its day. On a thing's
   page this is the "Where this comes from" card, newest line first, so any number on the page can be checked against
   the owner's own file. A column that reads the same on every line is left out.
+
+## Search by meaning (`lib/trade_words.js`, `data/trade_words.json`)
+
+An owner types "bolts"; the invoice says "Hex cap screws". After the things whose letters match, the box
+shows the ones meant by another word, each saying why (fits “bolts”). Three things join the two, with no outside
+service, no cost and no wait (3 to 14 ms on Henderson's map [measured: one cloud container]):
+
+- **The trade's words**: a book of 264 groups of words for one thing and 128 wider words with what each covers [measured] [count].
+  General trade words, written by hand; nothing in it comes from a customer's file.
+- **How it is written**: a plural, a unit ("gal" for gallon, "half inch"), one word or two ("dry wall"), and the name
+  a supplier's bill gives an item.
+- **A slip**: one letter out in a word of five or more, two in eight or more, read only when nothing in the business
+  or the book is spelled the way it was typed, and said as such (spelled close to “hydrolic”).
+
+Every part of what was typed must be met ("half inch bolts" is only those), and a word found nowhere finds nothing.
+What a thing is comes before what it comes in ("buckets": the steel pail, then the primer in a pail). Palantir's
+version turns each text into numbers with a language model and takes the nearest ones [sourced:
+palantir.com/docs/foundry/ontology/using-palantir-provided-models-to-create-a-semantic-search-workflow, read
+2026-12-21]. That needs another vendor, and taking the nearest always finds something, even when the business has
+nothing like it [inference].
+
+Measured by `node scripts/trial/search_bench.mjs` (a few seconds): run it after a change to the book or the search.
+
+| Searches | Letters only, before | First run with the book | Now | Basis |
+|---|---|---|---|---|
+| 130 written blind, by an agent that saw the item lists and never the book | 16 | 78 | 121 | [measured] [count] |
+| 20 written blind for things the business does not sell: nothing found | 20 | 20 | 20 | [measured] [count] |
+| 178 written beside the book, by its author | 29 | not kept | 176 | [measured] [count] |
+| 25 written by the same author for things not sold: nothing found | 24 | not kept | 23 | [measured] [count] |
+
+**78 of 130 is the fair score** [measured] [count]: the words those searches missed were then added, so the last column
+says only that they are in. About four searches in ten by a new owner will use a word the book does not have [inference]. Next: when the box
+finds nothing, Hubris reads the words once with the AI, inside the business's monthly limit, and the word is kept.
 
 ## In the owner app (`lib/owner_business.js`)
 

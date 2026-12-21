@@ -349,7 +349,7 @@
 .oa-more { color: var(--ink-3); font-size: var(--t-12); }
 /* search across everything (lib/ontology_search.js) */
 .os-box { display: flex; gap: var(--s-2); max-width: 720px; margin: 0 0 var(--s-3); }
-.os-box input { flex: 1; min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; font: var(--t-16) / 1 var(--font); background: var(--paper-3); }
+.os-box input { flex: 1; min-width: 0; min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; font: var(--t-16) / 1 var(--font); background: var(--paper-3); }
 .os-box input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
 .os-box .ws-btn { min-height: 36px; }
 .os-sum { margin: 0 0 var(--s-4); }
