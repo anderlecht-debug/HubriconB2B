@@ -89,12 +89,19 @@ A tool is a short spec, never code: `{ name, words, of, where, filters, blocks }
 one set drives the whole screen, as the guide's "object set variable" does, so the figures, charts and table never
 disagree. The blocks: calculation (a new property, which can walk links: a job's materials cost from what its item is
 made of, each at the bill's cost or as entered), figures, pie, bar (by a number, a date by week or month, or a word,
-stacked by a second property), table, details (one thing's properties and buttons for its actions, a button greyed out
+stacked by a second property), pivot (below), table, details (one thing's properties and buttons for its actions, a button greyed out
 with the guardrail's words when the guardrail refuses), schedule, check (on Today when the set's count passes a line),
 form (one of the ontology's actions) and connection (where the set comes from). `checkTool` refuses anything the map
 does not have, in words a builder can act on; `runTool` works it out on one business with the filter rail's choices
 and the chosen thing; `toolScreen` draws it as the guide's Workshop screens are laid out, figures and charts across
 the top, the table with the details panel beside it, the filters down the right, in the workspace colours.
+
+A **pivot** is the monthly spreadsheet an owner builds by hand: the set in a grid, down by one or two properties, across
+by one more (a date by week, month, quarter or year) or by up to four measures [count] [sourced: lib/tool.js]. Three
+rules keep it true: every total, an average's too, is worked out from the things themselves and never from the cells;
+what is past the limit, or has no value, keeps its own row or column ("Earlier", "No value", or how many more), so the grid adds
+up to the set; and the period the files end in says "so far", so half a month never reads as a fall. A name the filter
+rail also filters by narrows the whole screen when it is chosen.
 
 What a calculation can say, so a builder never needs code (each was needed by one of the 17 gaps below): [measured] [count]
 
@@ -173,7 +180,9 @@ of the set's kind, refused otherwise). It is offered as a button and never done 
 
 ## The recipe book (`lib/tool_recipes.js`)
 
-Thirteen recipes [count], each a tool on the map measured against an owner's gap: gone quiet, gone quiet on one item,
+Fourteen recipes [count]. Thirteen were each measured against an owner's gap in the bench below [count]; the fourteenth, sales
+month by month for each customer or item, is checked cell by cell against the invoice lines it reads
+(`lib/tool_pivot.test.mjs`). The thirteen: gone quiet, gone quiet on one item,
 late invoices, prices behind (all, or only the ones not agreed), suppliers that went up, running low (all, or only
 materials), never bought one item, biggest customers with the period before, quotes and what they became, margin
 fallen since materials rose, slow payers, top customers ordering less, and customers opened lately. Each has the
