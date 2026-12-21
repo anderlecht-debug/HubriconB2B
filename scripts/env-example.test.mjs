@@ -20,7 +20,9 @@ const NOT_SETTINGS = new Set(["GITHUB_ACTIONS", "TMPDIR", "HOME", "PATH", "NODE_
   // set by CI's clock job (scripts/fast/shift-clock.mjs)
   "HUBRICON_SHIFT_DAYS",
   // set by GitHub Actions for the hunt (scripts/hunt/issue.mjs)
-  "GITHUB_REPOSITORY"]);
+  "GITHUB_REPOSITORY",
+  // the commit running, set by Vercel and by GitHub Actions (lib/agent.js releaseOf)
+  "VERCEL_GIT_COMMIT_SHA", "GITHUB_SHA"]);
 
 function walk(dir, exts, out = []) {
   for (const name of readdirSync(dir)) {

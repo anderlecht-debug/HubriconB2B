@@ -173,6 +173,33 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "memory", says: "an owner keeps a document, asks in plain words and reads their own lines back with the source, and takes it out",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/#business?told=1`, { waitUntil: "load" });
+      const form = page.locator('form[data-memory-form="document"]');
+      await form.waitFor();
+      await form.locator('[name="name"]').fill("How we run");
+      await form.locator('[name="text"]').fill("Payment terms\nAnyone more than 15 days overdue goes on hold.\n\nReturns\nCustom parts cannot be returned.");
+      await form.locator("[type=submit]").click();
+      await page.waitForSelector('[data-memory-forget^="d"]');
+      await shot("kept");
+      await page.fill(".ob-search input", "when does a customer go on hold");
+      await page.press(".ob-search input", "Enter");
+      const told = page.locator(".ob-told:has(blockquote b)"); // the passage, under its heading: only the search shows one
+      await told.first().waitFor();
+      check("the answer is the owner's own line", (await told.first().innerText()).includes("Anyone more than 15 days overdue goes on hold."), await told.first().innerText());
+      check("it says which document and which lines", /How we run, lines 1 to 2, kept /.test(await told.first().innerText()), await told.first().innerText());
+      await shot("asked");
+      page.on("dialog", (d) => d.accept());
+      await page.evaluate(() => { location.hash = "business?told=1"; });
+      await page.locator('[data-memory-forget^="d"]').click();
+      await page.waitForSelector('[data-memory-forget^="d"]', { state: "detached" });
+      await page.evaluate(() => { location.hash = "business?q=overdue"; });
+      await page.waitForTimeout(600);
+      check("once taken out, nothing finds it", !(await page.locator(APP).innerText()).includes("15 days overdue"), "still found");
+    },
+  },
+  {
     surface: "app", name: "sign-out", says: "signing out shows the sign-in screen, and going back does not get in",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/`, { waitUntil: "load" });
