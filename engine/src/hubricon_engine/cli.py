@@ -43,12 +43,11 @@ def cmd_clients(_args):
 
 
 # Every table a client's export contains, each read by its client_id and
-# nothing else: what you sent us, what we billed and wrote to you. directives and
-# record_seals hold the calls and seals made before 2026-12-21, when the sealed
-# proof was deleted; they stay in the export while the database still holds them
-# (docs/build/HAGEN.md: the migration that drops them waits for Hagen).
+# nothing else: what you sent us, what we billed and wrote to you. directives
+# holds the calls made before 2026-12-21; record_seals went with the sealed proof
+# (supabase/migrations/20261221000001_drop_sealed_proof.sql).
 EXPORT_TABLES = (
-    "uploads", "directives", "invoices", "consents", "client_emails", "record_seals",
+    "uploads", "directives", "invoices", "consents", "client_emails",
 )
 
 def _rows_to_csv(rows: list[dict]) -> str:

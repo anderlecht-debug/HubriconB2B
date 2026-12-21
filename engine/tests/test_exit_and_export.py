@@ -137,8 +137,8 @@ def test_the_export_holds_this_clients_rows_and_nothing_else():
     assert not names & {"proof-seal.json", "verify-proof.mjs", "HOW-TO-VERIFY.txt", "ledger.json", "profit-record.json"}
     assert z.read("raw/up-00000-a.csv") == b"sku,units\nA,1\n"
     manifest = z.read("MANIFEST.txt").decode()
-    assert "record_seals: empty" in manifest and "raw/ — 1 uploaded file(s)" in manifest
-    assert set(cli.EXPORT_TABLES) == {"uploads", "directives", "invoices", "consents", "client_emails", "record_seals"}
+    assert "record_seals" not in manifest and "raw/ — 1 uploaded file(s)" in manifest
+    assert set(cli.EXPORT_TABLES) == {"uploads", "directives", "invoices", "consents", "client_emails"}
 
 
 def test_hubricon_export_writes_the_same_zip(monkeypatch, tmp_path, capsys):
