@@ -9,8 +9,8 @@
  * labelled "An invented example".
  *
  * It plants one known answer for each module (the slipping, the lost, the won back, prices left
- * behind, a supplier's rise, a slow payer, small drops, a missed rebate, an ordering app, a payment
- * reminder service already taken over, order entry by hand and three bookings) and writes those answers, worked out from
+ * behind, a supplier's rise, a slow payer, small drops, a missed rebate, an ordering app, order entry
+ * by hand and three bookings) and writes those answers, worked out from
  * the files it wrote, to golden.json. No expected figure is typed into a test.
  *
  * The same story can be told in another trade (Hagen, 2026-12-07: Hubris "trained for them and built for them"):
@@ -27,7 +27,6 @@ import path from "node:path";
 
 export const FIXED_DAY = "2026-11-30"; // a Monday
 export const PREFIX = "MADE-UP-henderson-";
-const TAKEN_OVER = "2026-11-01"; // the day Hubris took over the payment reminders
 
 // ------------------------------------------------------------------ helpers --
 const dayNo = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86400000;
@@ -306,8 +305,6 @@ export function build(P = FOOD) {
   for (let d = "2025-06-05"; d <= FIXED_DAY; d = plus(d, 0)) {
     // the ordering app, the rent and the insurance, each month
     bank.push({ date: d, desc: P.tool.statement, cents: -P.tool.monthly_usd * 100 });
-    // the payment reminders Hubris took over in November 2026: its last charge is October's
-    if (d < TAKEN_OVER) bank.push({ date: plus(d, 2), desc: "DUNWELL REMINDERS", cents: -7900 });
     bank.push({ date: plus(d, -4), desc: "TRINITY INDUSTRIAL PARK RENT", cents: -320000 });
     bank.push({ date: plus(d, 5), desc: "TEXAS MUTUAL INS PREMIUM", cents: -61500 });
     const [y, m] = d.split("-").map(Number);
@@ -327,7 +324,7 @@ export function build(P = FOOD) {
   // ------------------------------------------------------------ setup, bookings --
   const setup = {
     business: P.business, city: P.city, time_zone: "America/Chicago", label: "An invented example", fixed_day: FIXED_DAY,
-    tools: [{ name: P.tool.name, monthly_usd: P.tool.monthly_usd, does: P.tool.does }, { name: "Dunwell", monthly_usd: 79, does: "payment reminders", taken_over: TAKEN_OVER }],
+    tools: [{ name: P.tool.name, monthly_usd: P.tool.monthly_usd, does: P.tool.does }],
     // what is plugged in besides the files: Hubricon's ordering page, and the owner's own AI (the tree's roots)
     connections: [{ kind: "llm", since: "2026-11-16" }],
     // the ordering page as the owner set it up in The Wiring (task 11c): two delivery days, a 2 p.m. cut-off, the
@@ -375,8 +372,6 @@ export function build(P = FOOD) {
     slow_payer: { account: SLOW, terms_days: 30, median_days_to_pay: median(northside.map((v) => dayNo(v.paid) - dayNo(v.date))) },
     small_drops: drops,
     rebate: { supplier: P.rebateSupplier, quarter: "2026-Q3", purchases_usd: Math.round(q3 / 100), tier_usd: tier / 100, rate: rebateRate, credit_missing_usd: Math.round((q3 * rebateRate) / 100) },
-    tool: { name: P.tool.statement, monthly_usd: P.tool.monthly_usd, months_on_statement: bankRows.filter((b) => b[1] === P.tool.statement).length },
-    taken_over: { name: "Dunwell", monthly_usd: 79, on: TAKEN_OVER, last_charge: bankRows.find((b) => /DUNWELL/.test(b[1]))[0] },
     bookings: bookings.map((b) => b.date),
     stock: {
       count_day: COUNT_DAY,

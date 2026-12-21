@@ -14,8 +14,8 @@
 //                                           6 s cycle, the Hubris pulse's ring, the camera mid-glide into an account
 //                                           and back out, and Home with less motion asked for (docs/review/motion-*.png);
 //                                           and (task 16b) each event on the tree as it plays: a new order, an account
-//                                           slipping, lost and won back, a tool taken over, and Hubris acting
-//                                           (motion-order-*, -slip-*, -lost-*, -wonback-*, -takeover-*, -acted-*.png)
+//                                           slipping, lost and won back, and Hubris acting
+//                                           (motion-order-*, -slip-*, -lost-*, -wonback-*, -acted-*.png)
 // Every still above is a page with no script, so nothing on it moves: the pulse rests off its path, as drawn.
 import { importPurchaseOrders, importStockSheet } from "../lib/stock.js";
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
@@ -266,7 +266,7 @@ await document.fonts.ready;
 window.ready = true;`);
   // the events (task 16b): Home the day after the first file, against what the owner saw the day before. The day
   // before's snapshot is edited so every kind of event is in it: an account that was on rhythm now slipping, one
-  // slipping now lost, one lost now won back, the tool taken over not yet seen, and the largest account's newest
+  // slipping now lost, one lost now won back, and the largest account's newest
   // order not yet seen.
   const after = views["next-day"];
   const golden = JSON.parse(readFileSync(path.join(root, "scripts", "fixtures", "henderson", "golden.json"), "utf8"));
@@ -277,7 +277,6 @@ window.ready = true;`);
   seen.accounts[golden.lost.account].s = "slipping";
   seen.accounts[golden.won_back.account].s = "lost";
   seen.accounts[largest.name] = { s: "healthy", o: whens.at(-2), n: 1 };
-  seen.roots = seen.roots.filter((k) => k !== `tool:${golden.taken_over.name}`);
   const events = eventsBetween(seen, after);
   const steps = stepsOf(events);
   const eventsHtml = htmlOf(after, `${mount("events-tree.json")}
@@ -362,8 +361,8 @@ window.ready = true;`);
     await open("", false, "events.html");
     const evAt = (ms) => run(`(async () => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = /^(tp-ev-|ow-act)/.test(a.animationName) ? ${ms} : 0; } await new Promise((ok) => __paint(() => __paint(ok))); })()`);
     const finish = () => run(`(async () => { for (const a of document.getAnimations()) if (/^tp-ev-/.test(a.animationName)) a.finish(); await window.done; return { marks: document.querySelectorAll("[data-ev], .tp-was").length, whole: document.querySelector("[data-tree] svg").outerHTML === window.still }; })()`);
-    const NAME = { order: "order", slip: "slip", lost: "lost", won_back: "wonback", takeover: "takeover" };
-    const MOMENTS = { order: [0.15, 0.35, 0.6, 0.85], slip: [0.3, 0.8, 1.3, 1.8], lost: [0.5, 1.2, 2, 2.7], won_back: [0.25, 0.6, 1, 1.35], takeover: [0.3, 0.7, 1.2, 1.8] };
+    const NAME = { order: "order", slip: "slip", lost: "lost", won_back: "wonback" };
+    const MOMENTS = { order: [0.15, 0.35, 0.6, 0.85], slip: [0.3, 0.8, 1.3, 1.8], lost: [0.5, 1.2, 2, 2.7], won_back: [0.25, 0.6, 1, 1.35] };
     const steps2 = await run("window.steps");
     const ends = [];
     for (const [i, step] of steps2.entries()) {
@@ -373,7 +372,7 @@ window.ready = true;`);
       // the others on the whole tree, as Home opens
       const near = e.kind === "order" || e.kind === "slip";
       if (near) { await run(`cam.find(${JSON.stringify(e.account)})`); await run("new Promise((ok) => setTimeout(ok, 900))"); }
-      const target = e.kind === "order" ? `.tp-leafs[data-account="${e.account}"] .tp-leaf-new` : e.kind === "takeover" ? `.tp-root[data-root="${e.root}"]` : `.tp-branch[data-account="${e.account}"]`;
+      const target = e.kind === "order" ? `.tp-leafs[data-account="${e.account}"] .tp-leaf-new` : `.tp-branch[data-account="${e.account}"]`;
       const clip = await box(target, e.kind === "order" ? 22 : 46);
       clip.scale = e.kind === "order" ? 4 : 2;
       if (e.kind === "slip") {

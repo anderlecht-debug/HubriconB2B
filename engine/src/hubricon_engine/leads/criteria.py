@@ -7,7 +7,7 @@
 - Size: roughly 5 to 100 employees, as a stand-in for 50 or more accounts. The plan calls this a
   starting guess. A website rarely says its headcount, so an unknown size passes and the lead says so.
 - Website signals: "wholesale", "foodservice", "we deliver", "open an account". A link to an ordering
-  portal is a plus: it is a takeover target.
+  portal is noted, since Hubris works alongside the software a business already runs.
 - Exclude: national giants, retail-only shops, franchise locations, and anyone over about 200 employees.
   A public company is a giant the list of names does not know: its own site prints a stock ticker or an
   investor relations page, outside a person's history.
@@ -315,7 +315,7 @@ def qualify(business: dict, site: dict | None) -> dict:
             said = f"its site says {quoted}" if sig else f'its name says "{named.group(0)}"'
             code = f" (NAICS {business['naics']})" if business.get("naics") else ""
             size = f"about {emp} employees" if emp else "size not published"
-            app = f"; orders through {out['app']}, a takeover target" if out["app"] else ""
+            app = f"; orders through {out['app']}" if out["app"] else ""
             kind = f"Makes {category}" if maker else f"{category[0].upper()}{category[1:]} wholesaler"
             out["why"] = f"{kind}{code}; {said}; {size}{app}."
     return out

@@ -9,12 +9,6 @@
       "name": "Fresho",
       "monthly_usd": 499,
       "does": "buyer ordering"
-    },
-    {
-      "name": "Dunwell",
-      "monthly_usd": 79,
-      "does": "payment reminders",
-      "taken_over": "2026-11-01"
     }
   ],
   "connections": [

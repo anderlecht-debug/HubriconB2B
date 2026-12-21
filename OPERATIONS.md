@@ -56,8 +56,8 @@ Still to set, by hand, before a visitor's booking is complete without anyone ste
 
 ## The agent: Hubris on each new file or order (since 2026-12-03)
 
-`lib/agent.js` runs one client at a time: it reads the client's files and finds (attack, defense, the
-tools on the statement) for the lists ready to keep. It sends nothing to anyone, and seals, grades and counts nothing. Every step goes to `hubris_log`; push notices, the
+`lib/agent.js` runs one client at a time: it reads the client's files and finds (attack and defense) for
+the lists ready to keep. It sends nothing to anyone, and seals, grades and counts nothing. Every step goes to `hubris_log`; push notices, the
 tree's states and anything broken go to `hubris_outbox` for the owner app and the Forest.
 
 Hubris makes no move of its own (Hagen, 2026-12-19: "Only what owners name or keep"; the code for its moves, the house
