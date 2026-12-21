@@ -25,6 +25,9 @@ do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a wh
   each system's name set large on its own row with its line under it and its index at the right, each opening its page;
   then **Hiring**, the chairs picture beside a white card ("Pull up a chair."), in our own words, never the
   reference's. No testimonials. The close is two blocks side by side: Book a demo, then Start building.
+- **No price on the site** (the same day, `OFFER.md`). Where a page used to carry the fee or the charge line it now
+  says what the demo shows (`VALUE` in `scripts/pages-v2.mjs`, `data-fill="value"`). Only `terms.html` and the
+  noindex `start.html` print a figure.
 
 ## v10, 2026-12-19: the signed-in product is a workspace
 

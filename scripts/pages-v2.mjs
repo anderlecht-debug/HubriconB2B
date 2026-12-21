@@ -30,6 +30,11 @@ const usd = (v) => `$${n(v)}`;
 /** The promise, as data/offer.json's figures say it: the line every page, the demo, the emails and the terms carry. */
 export const promise = (offer = json("data/offer.json")) =>
   `Your first ${usd(offer.monthly_fee_usd)} starts it. After that, you only pay in a month we've brought you ${usd(offer.proven_to_charge_usd)} in sales or savings.`;
+/** What the public site says in the price's place (Hagen, 2026-12-21: "We need to eliminate price off of our website
+ *  ... they never ever drop price until the very end. And that's after building up an insane amount of value on the
+ *  call"). The price and the terms' figures come at the end of the demo; terms.html and the booked call's /start keep
+ *  them, since a buyer signs on those. */
+export const VALUE = "On the demo, we show you what it would build for your business, on your own numbers.";
 /** The promise in two parts, for where it is set large: the part a visitor pays, then the part we carry. */
 export const promiseParts = (offer = json("data/offer.json")) => [
   `${usd(offer.monthly_fee_usd)} starts it.`,
@@ -37,10 +42,7 @@ export const promiseParts = (offer = json("data/offer.json")) => [
 ];
 const cta = (where, cls = "btn btn-lg") => `<a class="${cls}" href="${CALL.href}" data-cta="${where}">${esc(CALL.label)} ${ARROW}</a>`;
 /** The risk reversal, set large: the strongest line of the offer, never small grey text under a button. */
-const pledge = (offer, cls = "") => {
-  const [a, b] = promiseParts(offer);
-  return `<p class="pledge${cls ? ` ${cls}` : ""}"><b>${esc(a)}</b> ${esc(b)}</p>`;
-};
+const pledge = (offer, cls = "") => `<p class="pledge${cls ? ` ${cls}` : ""}"><b>See it on your own numbers first.</b> ${esc(VALUE)}</p>`;
 /** A headline with its one key word in the accent. */
 const keyed = (line, key) => esc(line).replace(esc(key), `<em class="key">${esc(key)}</em>`);
 
@@ -76,9 +78,9 @@ export const HOME = {
 export const VERSUS = (offer = json("data/offer.json")) => [
   ["The same screens for every customer.", "Built around your business, on your own files."],
   ["You change how you work to fit it.", "It changes to fit how you work."],
-  ["Need more? A higher plan, and a builder you run yourself.", `Need more? Say it in your own words. It's in the ${usd(offer.monthly_fee_usd)}.`],
+  ["Need more? A higher plan, and a builder you run yourself.", "Need more? Say it in your own words. It's included."],
   ["What it leaves out stays your job, by hand.", "What it leaves out is what we build."],
-  ["You pay every month, whatever it did for you.", `After the first ${usd(offer.monthly_fee_usd)}, you only pay in a month it brought you ${usd(offer.proven_to_charge_usd)}.`],
+  ["You can't tell what it did for you.", "What it built is counted on your own numbers, every month."],
 ];
 /** What the engineer does, in three steps. */
 export const STEPS = [
@@ -120,18 +122,18 @@ export function homeProof(proof = json("data/proof.json")) {
 export function homeBlocks() {
   const offer = json("data/offer.json");
   const fee = usd(offer.monthly_fee_usd);
-  const description = `${HOME.line} ${promise(offer)}`;
+  const description = `${HOME.line} ${VALUE}`;
   return {
     blocks: {
       "home-jsonld": `<script type="application/ld+json">
 ${JSON.stringify({
         "@context": "https://schema.org", "@type": "Organization", name: "Hubricon", url: "https://www.hubricon.com/",
         logo: "https://www.hubricon.com/icon-512.png", description,
-        makesOffer: { "@type": "Offer", name: "An AI forward-deployed engineer for your business", price: String(offer.monthly_fee_usd), priceCurrency: "USD", description: promise(offer) },
+        makesOffer: { "@type": "Offer", name: "An AI forward-deployed engineer for your business", description: VALUE },
       }, null, 2)}
 </script>`,
     },
-    fill: { offer_fee: fee, charge_line: esc(offer.charge_line), promise: esc(promise(offer)), proven: usd(offer.proven_to_charge_usd) },
+    fill: { offer_fee: fee, charge_line: esc(offer.charge_line), promise: esc(promise(offer)), value: esc(VALUE), proven: usd(offer.proven_to_charge_usd) },
   };
 }
 
@@ -139,8 +141,8 @@ ${JSON.stringify({
 export const OFFER = {
   head: "One offer. An engineer for your business.",
   key: "your business",
-  line: "An AI engineer inside your business, building what it's missing. Priced on results.",
-  monthsHead: "What you pay, month by month.",
+  line: "An AI engineer inside your business, building what it's missing.",
+  monthsHead: "From the demo on.",
   neverHead: "What it never does.",
   close: "See what we would build for you.",
   closeKey: "for you",
@@ -149,24 +151,21 @@ export const OFFER = {
 export const NEVER = () => [
   ["Change your books.", "It has no sign-in to your bank or your accounting. It reads the files you send."],
   ["Write to anyone in your name.", "It sends no message to a customer or a supplier, and changes no price. What to do with what it shows you is yours."],
-  ["Charge for a month that fell short.", "A month that has not brought you the amount is not charged, then or later."],
 ];
 /** The price, month by month: what happens today, each month after, and the two ways a month can end. */
 export function months(offer = json("data/offer.json")) {
   const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
   return [
-    ["Today", `You pay ${fee}. It starts everything, and it is kept.`],
-    [`Every ${offer.month_days} days after`, "Your engineer builds what you named and what it finds. What it built is checked on your own numbers."],
-    [`A month reaches ${proven}`, `You pay ${fee} for that month, once.`],
-    [`A month falls short`, "You pay nothing for it. Not then, not later."],
+    ["The demo", "You say what your business is missing. We show you what it would build, on your own numbers."],
+    ["The first morning", "Your engineer has tied into the export you sent and built the first of what you named."],
+    ["Every month after", "It builds what you named and what it finds. What it built is checked on your own numbers."],
+    ["Any day", "Cancel online, in two clicks."],
   ];
 }
 export function offerFaq(offer = json("data/offer.json")) {
   const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
   return [
-    ["cost", "What does it cost?", `${fee} when you sign. That starts it, and it is kept. After that, a month is charged ${fee} only once what was built and done in it has brought you ${proven} in sales or savings on your own numbers. <a href="/terms">The terms</a>.`],
-    ["short", "What if a month falls short?", `You are not charged for it. A month is decided once what was built in it is read, and by day ${offer.month_decided_day} after it began at the latest. We keep working either way.`],
-    ["refund", "Is the first payment refunded?", `No. The first ${fee} pays for the first month and is kept. Every month after it is paid only when it has brought you ${proven}.`],
+    ["cost", "What does it cost?", "We go through it at the end of your demo, once you have seen what it would build for your business."],
     ["cancel", "How do I cancel?", "Online, under Your plan in your app, in two clicks. Nothing more is charged after."],
     ["switch", "Do I have to switch everything at once?", "No. It starts from what you say is missing and the files you already keep. Everything you run today keeps running. You drop a tool when what we built does its job."],
     ["ai", "Is the engineer a person?", "No. It is AI: software we call Hubris. Our team runs your demo and answers when you write. The building is done by Hubris."],
@@ -182,7 +181,7 @@ const neverBlock = (id) => `
     </ul>`;
 const closeBlock = (where, offer, head = OFFER.close, key = OFFER.closeKey) => `
     <h2 id="close-h">${keyed(head, key)}</h2>
-    <p class="lede">${esc(promise(offer))} Cancel online.</p>
+    <p class="lede">${esc(VALUE)}</p>
     <div class="cta">${cta(where)}</div>`;
 
 export function offerBlocks() {
@@ -205,8 +204,7 @@ export function offerBlocks() {
     <h2 id="months-h">${esc(OFFER.monthsHead)}</h2>
     <ol class="months">${months(offer).map(([k, t], i) => `
       <li${i > 1 ? ' class="is-fork"' : ""}><span class="mono">${esc(k)}</span><b>${esc(t)}</b></li>`).join("")}
-    </ol>
-    <p class="offer-fine"><a href="/how-it-works#counted">How the ${usd(offer.proven_to_charge_usd)} is counted ${ARROW}</a></p>`,
+    </ol>`,
     "offer-never": neverBlock("never-h"),
     "offer-faq": folds(offerFaq(offer), "cost"),
     "offer-close": closeBlock("offer-close", offer),
@@ -253,7 +251,7 @@ export function howFaq(offer = json("data/offer.json")) {
     ["ai", "Do I need an AI app of my own?", "No. Most of what you name is built without one. If you use an AI app, you connect it and ask for more in your own words."],
     ["build", "What can I ask it to build?", "Whatever your business is missing. You name it, and it finds more once it's tied into what you run on. Each thing is built on your own data."],
     ["person", "Is the engineer a person?", "No. It is AI: software we call Hubris. Our team runs your demo and answers when you write."],
-    ["wrong", "What if it gets something wrong?", `It writes to no one in your name, so nothing it gets wrong reaches a customer. And a month that has not brought you ${usd(offer.proven_to_charge_usd)} is not charged.`],
+    ["wrong", "What if it gets something wrong?", `It writes to no one in your name, so nothing it gets wrong reaches a customer.`],
   ];
 }
 export function howBlocks() {

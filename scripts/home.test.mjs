@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { PAGES, mainWords } from "./build-pages.mjs";
 import { APP_NOTE, CLOSE, FILM_NOTE, FDE, FEATURED, HERO, HIRING, OFFER_STEPS, PARTS, QUESTIONS, SOFTWARE, STATEMENT } from "./pages-home.mjs";
-import { STACK, promise } from "./pages-v2.mjs";
+import { STACK, VALUE } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -37,8 +37,9 @@ test("the hero: one statement over footage, the mechanism, the one button, a way
   assert.ok(t.includes(HERO.line) && /AI engineer/.test(HERO.line) && /ties into what you already run on/.test(HERO.line) && /in your own words/.test(HERO.line));
   assert.equal((h.match(/class="btn/g) || []).length, 1, "one button");
   assert.ok(h.indexOf('data-cta="hero"') < h.indexOf('href="/hubris"'), "the button first, then the engine");
-  // the promise rides the bar above every page, so the hero can stay one statement
-  assert.match(read("index.html"), /<a class="topbar" href="\/book" data-cta="bar"><span class="topbar-t">You don&#39;t pay for month two unless we&#39;ve brought you \$1,000 in sales or savings\.<\/span>/);
+  // the bar above every page is the way in, with no price (2026-12-21: the price comes at the end of the call)
+  assert.match(read("index.html"), /<a class="topbar" href="\/book" data-cta="bar"><span class="topbar-t">Tell us what your business is missing\. We&#39;ll show you what we would build\.<\/span>/);
+  assert.doesNotMatch(text(read("index.html")), /\$\d/, "no price anywhere on the home page");
   // the footage: muted, inline, never autoplayed by the markup; its poster stands in; it says what it is
   assert.match(h, /<video class="x-reel x-hero-reel" data-reel muted loop playsinline preload="none" poster="\/assets\/broll\/aisle\.jpg"/);
   assert.doesNotMatch(main("index.html"), /\bautoplay\b/);
@@ -133,25 +134,26 @@ test("the questions owners ask, answered as the terms say", () => {
   assert.equal((f.match(/<details class="x-q" data-q=/g) || []).length, qs.length);
   for (const [q, a] of qs) assert.ok(t.includes(q) && t.includes(a), q);
   assert.match(t, /never used to train AI models/);
-  assert.match(t, /The first payment is kept\./, "the term a buyer would otherwise miss is said plainly");
-  assert.match(t, /flat \$1,000, never a percentage/);
+  assert.match(t, /Month to month\. You cancel online any time\./);
+  assert.match(t, /Do you take a cut\? No\. Never a percentage/);
   assert.doesNotMatch(t, /guarantee|risk-free|free trial|refund/i);
 });
 
-test("the offer is the one light band, the loudest on the page", () => {
+test("the offer is the one light band, the loudest on the page: what you get, and the demo, with no price", () => {
   const o = band("offer", "close"), t = text(o);
   assert.match(main("index.html"), /<section class="x-band day x-offer" id="offer"/);
   assert.equal((main("index.html").match(/class="[^"]*\bday\b/g) || []).length, 1, "one light band");
   assert.equal((o.match(/<li><span class="x-stack-n">/g) || []).length, STACK().length);
   assert.match(o, /class="pledge pledge-xl"/);
   assert.match(o, /data-cta="offer-band"/);
-  assert.match(t, /The first \$1,000 is kept\. A month that falls short is never charged\. We keep working either way\./);
+  assert.ok(t.includes(VALUE));
+  assert.doesNotMatch(t, /\$\d|first payment/);
 });
 
-test("the close is two blocks side by side: Book a demo, carrying the promise, then Start building", () => {
+test("the close is two blocks side by side: Book a demo, saying what the demo shows, then Start building", () => {
   const c = band("close"), t = text(c);
   assert.match(c, /<a class="x-block x-block-go" href="\/book" data-cta="close">/);
-  assert.ok(t.includes(promise(offer)));
+  assert.ok(t.includes(VALUE));
   // Hagen, 2026-12-21, on a card: "Book a demo / Start building"; building starts on the call, so both go to /book
   assert.ok(c.indexOf(">Book a demo<") < c.indexOf(`>${CLOSE.b}<`) && CLOSE.b === "Start building");
   assert.match(c, /<a class="x-block" href="\/book" data-cta="close-build">/);

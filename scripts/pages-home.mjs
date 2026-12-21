@@ -15,13 +15,13 @@
 // data/offer.json or the code.
 import { readFileSync } from "node:fs";
 import { ARROW, CALL, esc } from "./site-blocks.mjs";
-import { COST_EXAMPLE, costOf, homeProof, promise, promiseParts, STACK } from "./pages-v2.mjs";
+import { COST_EXAMPLE, costOf, homeProof, promise, promiseParts, STACK, VALUE } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const json = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
 const usd = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
 const btn = (where, cls = "btn btn-lg") => `<a class="${cls}" href="${CALL.href}" data-cta="${where}">${esc(CALL.label)} ${ARROW}</a>`;
-const pledge = (offer, cls = "") => { const [a, b] = promiseParts(offer); return `<p class="pledge${cls ? ` ${cls}` : ""}"><b>${esc(a)}</b> ${esc(b)}</p>`; };
+const pledge = (offer, cls = "") => `<p class="pledge${cls ? ` ${cls}` : ""}"><b>See it on your own numbers first.</b> ${esc(VALUE)}</p>`;
 /** A section's label: an index in brackets and its name in mono capitals, then a hairline to the edge. */
 const label = (n, name) => `<p class="x-k"><span class="x-n">[${n}]</span><span>${esc(name)}</span></p>`;
 /** A looping reel of B-roll (assets/broll/, filmed by scripts/broll/record.mjs). Muted, inline, and only played when
@@ -61,7 +61,7 @@ export const CHAPTERS = () => [
   ["app-gaps", "Listen.", "You tell us what your business is missing, in your own words. The demo with our team starts that list, and you add to it any time."],
   ["app-tiein", "Tie in.", "It reads the files and exports you already keep: spreadsheets, invoices, supplier bills. It models the business as one connected picture and finds the gaps you didn't name."],
   ["app-build", "Build.", "It builds what your business needs, on your own data, and becomes the foundation under how you run. It writes to no one in your name: you decide what to do with what it shows you."],
-  ["app-record", "Measure.", "Everything it built for you is in Built, in your words, with the day you kept it, and checked on your own numbers. A month is charged only when what it built shows results on your own numbers."],
+  ["app-record", "Measure.", "Everything it built for you is in Built, in your words, with the day you kept it, and checked on your own numbers. What it built is counted on your own numbers."],
 ];
 export const FDE = "A forward-deployed engineer (FDE) works inside one customer's operation and builds around it. Ours is AI, so every business can have one. Hubris is the engine it runs on.";
 /** What it sits beside. Kinds of system, never a company's name. */
@@ -79,13 +79,12 @@ export const QUESTIONS = (offer = json("data/offer.json")) => [
   ["What will it build for us?", "What you tell us is missing, and what it finds once it's tied into what you run. It's decided with you, from your own business."],
   ["What if it would have happened anyway?", "Then it doesn't count. Only a change your own numbers trace back to what was built counts toward a month."],
   ["We already have software.", "Good. Hubricon runs alongside it, with nothing to replace. What it still leaves you doing by hand is what we build."],
-  ["Do you take a cut?", `No. A charged month is a flat ${usd(offer.monthly_fee_usd)}, never a percentage of your revenue or of what an action brought in.`],
-  ["Is there a contract?", "Month to month. You cancel online any time, and that stops every charge after it. The first payment is kept."],
+  ["Do you take a cut?", "No. Never a percentage of your revenue or of what an action brought in."],
+  ["Is there a contract?", "Month to month. You cancel online any time."],
   ["Will it replace my people?", "No. It builds what your people are missing. They make the calls."],
 ];
 export const OFFER7 = {
-  head: "Priced on results.",
-  fine: (offer) => `The first ${usd(offer.monthly_fee_usd)} is kept. A month that falls short is never charged. We keep working either way.`,
+  head: "What you get.",
 };
 export const CLOSE = { a: CALL.label, aLine: "With our team, on your own numbers.", b: "Start building", bLine: "Building starts on the call: say what's missing, send the export your books already make, and Hubris gets to work." };
 
@@ -137,9 +136,9 @@ export const FEATURED = [
       onK: "Built on:", on: ["Your own files", "One model", "A log of every action"], endK: "Hubris", end: "Finds the gaps you didn't name." } },
   { tab: "It finds more", k: "What you didn't name", title: "Then it finds the gaps you didn't name.", href: "/how-it-works", reel: "app-finds" },
   { tab: "It builds", k: "Built for you", title: "It builds what your business is missing.", href: "/how-it-works", reel: "app-build" },
-  { tab: "On results", k: "The offer", title: "After it starts, you pay only for months that show results.", href: "/offer",
-    mark: { word: "Results", list: ["Prices", "Costs", "Your numbers"], lead: "Your first payment starts it.",
-      onK: "Counted:", on: ["A price a customer now pays", "A supplier's cost that came down", "Each month it keeps paying off"], endK: "A short month", end: "Is never charged." } },
+  { tab: "On results", k: "Results", title: "Every result counted on your own numbers.", href: "/verify",
+    mark: { word: "Results", list: ["Prices", "Costs", "Your numbers"], lead: "Written down the day it is shown.",
+      onK: "Counted:", on: ["A price a customer now pays", "A supplier's cost that came down", "Each month it keeps paying off"], endK: "What would have happened anyway", end: "Never counts." } },
 ];
 /** What owners say is missing: invented examples of the kind of gap an owner names, said to be. */
 export const ASKED = [
@@ -304,7 +303,7 @@ function questions(offer) {
     <div>
       ${label("05", "Questions owners ask")}
       <h2 id="faq-h" class="x-h2">Straight answers.</h2>
-      <p class="x-small"><a href="/your-data">Your data</a> · <a href="/how-it-works#counted">How a month is counted</a> · <a href="/verify">Verify results</a></p>
+      <p class="x-small"><a href="/your-data">Your data</a> · <a href="/verify">Verify results</a></p>
     </div>
     <div class="x-qs">${QUESTIONS(offer).map(([q, a]) => `
       <details class="x-q" data-q="${esc(q)}"><summary>${esc(q)}<span class="x-q-i" aria-hidden="true"></span></summary><p>${esc(a)}</p></details>`).join("")}
@@ -323,10 +322,10 @@ function offerBand(offer) {
         <li><span class="x-stack-n">${String(i + 1).padStart(2, "0")}</span><b>${esc(t)}</b><span>${esc(w)}</span></li>`).join("")}
       </ol>
       <div class="x-offer-side">
-        <p class="x-mono">What it costs</p>
-        ${pledge(offer, "pledge-xl")}
+        <p class="x-mono">On the demo</p>
+        <p class="pledge pledge-xl"><b>See it on your own numbers first.</b></p>
+        <p class="x-small">${esc(VALUE)}</p>
         <div class="x-cta">${btn("offer-band")}</div>
-        <p class="x-small">${esc(OFFER7.fine(offer))} <a href="/how-it-works#counted">How the ${usd(offer.proven_to_charge_usd)} is counted</a></p>
       </div>
     </div>
   </div>
@@ -335,7 +334,7 @@ function offerBand(offer) {
 function close(offer) {
   return `
 <section class="x-close" id="close" aria-label="Next step">
-  <a class="x-block x-block-go" href="${CALL.href}" data-cta="close"><span class="x-block-t">${esc(CLOSE.a)}</span><span class="x-block-l">${esc(CLOSE.aLine)} ${esc(promise(offer))}</span><span class="x-block-a" aria-hidden="true">→</span></a>
+  <a class="x-block x-block-go" href="${CALL.href}" data-cta="close"><span class="x-block-t">${esc(CLOSE.a)}</span><span class="x-block-l">${esc(CLOSE.aLine)} ${esc(VALUE)}</span><span class="x-block-a" aria-hidden="true">→</span></a>
   <a class="x-block" href="${CALL.href}" data-cta="close-build"><span class="x-block-t">${esc(CLOSE.b)}</span><span class="x-block-l">${esc(CLOSE.bLine)}</span><span class="x-block-a" aria-hidden="true">→</span></a>
 </section>`;
 }
@@ -344,7 +343,7 @@ export function homeBlocks7() {
   const offer = json("data/offer.json");
   return {
     "home-main": [hero(offer), featured(), statement(), steps(), imageBand(), software(), hiring(), questions(offer), offerBand(offer), close(offer)].join("\n"),
-    "home-description": `${HERO.line} ${promise(offer)}`,
+    "home-description": `${HERO.line} ${VALUE}`,
   };
 }
 

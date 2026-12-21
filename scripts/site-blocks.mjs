@@ -39,15 +39,15 @@ export const FIXES = [["You name the gaps", "/#steps"], ["It ties in", "/hubris"
 export const FOOT = [
   ["How it starts", FIXES],
   ["Hubricon", [["Platform", "/platform"], ["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"], [CALL.label, CALL.href]]],
-  ["The $1,000", [["How the $1,000 is counted", "/how-it-works#counted"], ["Verify results", "/verify"], ["Your data", "/your-data"]]],
+  ["Your results", [["Verify results", "/verify"], ["Your data", "/your-data"]]],
   ["Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Sign in", SIGN_IN]]],
 ];
 /** The footer's line: the offer in seven words. */
 export const TAGLINE = "An AI engineer inside your business, building what it needs.";
 
-/** The announcement bar's hook: the risk reversal, in the terms' own words (data/offer.json), and the way in. */
+/** The announcement bar's hook, and the way in. No price: it comes at the end of the demo (2026-12-21). */
 export function barLine(offer = json("data/offer.json")) {
-  return `You don't pay for month two unless we've brought you ${usd(offer.proven_to_charge_usd)} in sales or savings.`;
+  return "Tell us what your business is missing. We'll show you what we would build.";
 }
 
 /* The motion switch, first thing in the body: .motion only when scripts run and the visitor hasn't asked for less of
