@@ -68,7 +68,7 @@ write('poneglyph', "Poneglyph is Hubricon's model of your business: the customer
   {cards([
     ("The things in your business.", "Customers, items, orders and their lines, prices, payments, suppliers, supplier bills, quotes and jobs. Each kind says what it means.", None),
     ("How they connect.", "A customer places orders, an order holds lines, a line names an item at a price, a supplier bill names what it cost you.", None),
-    ("What you decide on it.", "An agreed price, a quote, a job. Each is checked against your own names before it is kept, and logged with the day.", None),
+    ("What you decide on it.", "An agreed price, a quote, a job. Each is checked against your own names before it is kept, and logged with the day. Try a price or a cost change first and see what it would do.", None),
     ("What stays yours.", "The model is read from your files and stays your business&#39;s. No other business ever sees it.", "/your-data")], 2)}
   <div class="pp-panel">{D.holds()}</div>
 </section>
@@ -105,7 +105,7 @@ CAN = [
     ("M8 11h24v16H8zM16 32h8M20 27v5M15 19l4 3 6-6", "Runs a saved set of lists again before the parts under them change", "/hubris", "Hubris"),
     ("M20 7l11 4v9c0 7-5 11-11 13-6-2-11-6-11-13v-9zM17 15v9M23 15v9", "Holds a change that would move what they show until someone has looked", "/poneglyph", "Poneglyph"),
     ("M9 31h7v-7h7v-7h8M26 12l5 5-5 5", "Takes each change out in three steps: tested, previewed, released", "/how-it-works", "How it works"),
-    ("M20 8v4M9 22h4M27 22h4M12 14l3 3M28 14l-3 3M8 30h24M13 30a7 7 0 0 1 14 0", "Will check your own lists on your own files each morning", None, "Being built"),
+    ("M20 8v4M9 22h4M27 22h4M12 14l3 3M28 14l-3 3M8 30h24M13 30a7 7 0 0 1 14 0", "Checks the lists you keep on your own files each morning, and can put back the one before", "/how-it-works", "Your lists"),
 ]
 FITS = [("Hubris, the engine", "/hubris"), ("Poneglyph, the model", "/poneglyph"), ("Hermes, the connector", "/hermes"), ("How it works", "/how-it-works"), ("Your data", "/your-data"), ("Who we serve", "/who-we-serve")]
 TILES = [("shop", "Customers gone quiet"), ("sheets", "Late invoices"), ("notes", "Slow payers"), ("coins", "Prices left behind"), ("truck", "Supplier rises"), ("rack", "Biggest customers"), ("gear", "Customers just opened"), ("crates", "Items never bought")]
