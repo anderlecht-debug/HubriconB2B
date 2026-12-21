@@ -1,0 +1,4 @@
+{
+ "about": "Argo's scored tests: what each AI step scored on the invented companies. Written by scripts/trial/ai_score.mjs --run, never by hand.",
+ "steps": {}
+}
