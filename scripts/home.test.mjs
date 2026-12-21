@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { PAGES, mainWords } from "./build-pages.mjs";
-import { APP_NOTE, CLOSE, FILM_NOTE, FDE, FEATURED, HERO, HIRING, OFFER_STEPS, PARTS, QUESTIONS, SOFTWARE, STATEMENT } from "./pages-home.mjs";
+import { APP_NOTE, CLOSE, FILM_NOTE, FDE, FEATURED, HERO, HIRING, OFFER_STEPS, ENGINE, QUESTIONS, SERVED, SOFTWARE, STATEMENT } from "./pages-home.mjs";
 import { STACK, VALUE } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -22,10 +22,14 @@ const band = (id, next) => { const m = main("index.html"); return m.slice(m.inde
 
 test("the home page, top to bottom", () => {
   const page = read("index.html");
-  const order = ['class="topbar"', '<header class="nav night"', 'id="top"', 'id="featured"', 'id="statement"', 'id="steps"', 'id="software"', 'id="hiring"', 'id="faq"', 'id="offer"', 'id="close"', '<footer class="site-foot night"'];
+  const order = ['class="topbar"', '<header class="nav night"', 'id="top"', 'id="featured"', 'class="x-imgband', 'id="software"', 'id="served"', 'id="hiring"', 'id="close"', '<footer class="site-foot night"'];
   const at = order.map((k) => page.indexOf(k));
   assert.ok(at.every((i) => i > 0), `each band is there: ${order.filter((_, i) => at[i] < 0).join(", ")}`);
   assert.deepEqual([...at].sort((a, b) => a - b), at, "in this order");
+  // Hagen, 2026-12-21: "still so much fluff". The problem, the steps, the picture band, the questions and the offer band are gone
+  for (const id of ["statement", "steps", "faq", "offer"]) assert.ok(!page.includes(`id="${id}"`), `no ${id} band`);
+  // the model's picture band stays, words and all (Hagen: keep them "if that is easy for them to understand for what ontology is"), labelled the ontology
+  assert.match(page, /The ontology<\/p>\s*<p class="x-imgband-h">One model of your business\. Every account, item, price, order, invoice, payment and supplier bill, connected\.<\/p>/);
   assert.match(page, /<a class="topbar" href="\/book" data-cta="bar">/);
   assert.match(page, /<body class="site night x-home">/);
   assert.match(page, /<link rel="stylesheet" href="\/assets\/enterprise\.css">/);
@@ -48,31 +52,6 @@ test("the hero: one statement over footage, the mechanism, the one button, a way
   assert.match(h, /<button class="x-pause" type="button" data-pause aria-pressed="false">/);
 });
 
-test("the statement is the problem in the owner's week, and it ends on the answer", () => {
-  const s = band("statement", "steps"), t = text(s);
-  for (const line of STATEMENT) assert.ok(t.includes(line), line);
-  assert.match(s, /<p class="x-st" data-fill-words>/);
-  // the words are all on the page without scripts; only the script greys the ones not yet read
-  assert.match(read("assets/enterprise.css"), /\.motion \.x-st \.x-w \{ color: var\(--x-ink4\)/);
-});
-
-test("the three steps: the owner names the gaps, it ties in, it builds; no menu of problems", () => {
-  const s = band("steps", "software"), t = text(s);
-  assert.equal((s.match(/<li><a href="\/how-it-works"/g) || []).length, OFFER_STEPS.length);
-  for (const p of OFFER_STEPS) {
-    assert.ok(t.includes(p.name) && t.includes(p.line), p.name);
-    assert.ok(exists(`assets/broll/${p.reel}.mp4`), `${p.reel} footage exists`);
-    assert.ok(exists(`assets/broll/${p.film}.jpg`), `${p.film} still exists`);
-  }
-  // the four problem pages of 2026-12-17 are gone, and their URLs go home (docs/foundation/COMPANY.md, "Not the offer")
-  const vercel = JSON.parse(read("vercel.json"));
-  for (const slug of ["accounts", "margin", "stock", "lists"]) {
-    assert.ok(!exists(`${slug}.html`) && !PAGES.some((x) => x.file === `${slug}.html`), `${slug}.html is gone`);
-    assert.ok(vercel.redirects.some((r) => r.source === `/${slug}` && r.destination === "/" && r.statusCode === 301), `/${slug} goes home`);
-  }
-  assert.doesNotMatch(text(main("index.html")), /Account retention|Margin protection|Inventory planning|Custom reporting|rebate|win.?back/i);
-});
-
 test("our software: the four systems, a large name each with its line, each opening its own page; FDE said once", () => {
   const s = band("software", "hiring"), t = text(s);
   assert.equal((s.match(/<li><a href="\/[a-z]+"><span class="x-sw-t">/g) || []).length, SOFTWARE.length);
@@ -86,11 +65,10 @@ test("our software: the four systems, a large name each with its line, each open
 });
 
 test("hiring, right under the software: callers on commission, as docs/foundation/SALES.md has them, and a way to write", () => {
-  const h = band("hiring", "faq"), t = text(h);
-  assert.ok(t.includes(HIRING.head) && t.includes(HIRING.line));
-  assert.match(HIRING.line, /independent, paid on commission/);
+  const h = band("hiring", "close"), t = text(h);
+  assert.ok(t.includes(HIRING.head));
+  assert.doesNotMatch(t, /Pull up a chair/i, "Hagen: \"I don't like pull up a chair\"");
   assert.match(h, /href="\/careers"/);
-  assert.ok(exists("assets/platform/seat.jpg"));
   assert.doesNotMatch(h, /class="btn/, "the button stays the demo's");
 });
 
@@ -99,57 +77,44 @@ test("intake says only what is built: files the systems make, and a photo of a s
   assert.doesNotMatch(t, /\bvideos?\b|\bvoice\b|stacks? of paper|any format|whatever you have/i);
 });
 
-test("the slideshow under the hero: each step of the value it builds, a tab each, its footage or its drawing, and a link", () => {
-  const f = band("featured", "statement"), t = text(f);
+test("the slideshow under the hero: a photo and one line each, the way the reference site does it, a tab each, and a link", () => {
+  // Hagen, 2026-12-21: the steps with the app's screens ("the gaps in your words looks terrible") become photo cards
+  const f = band("featured", "software"), t = text(f);
   assert.equal((f.match(/role="tab"/g) || []).length, FEATURED.length);
   assert.equal((f.match(/role="tabpanel"/g) || []).length, FEATURED.length);
   for (const x of FEATURED) {
     assert.ok(t.includes(x.title), x.title);
     assert.ok(f.includes(`href="${x.href}"`), x.href);
-    if (x.reel) assert.ok(exists(`assets/broll/${x.reel}.mp4`), `${x.reel} footage exists`);
-    else assert.ok(x.mark && t.includes(x.mark.lead) && t.includes(x.mark.end), `${x.tab}: a drawn slide says its columns`);
+    assert.ok(exists(`assets/photos/${x.photo}.jpg`), `${x.photo} photo exists`);
   }
-  // each footage slide is a film of the signed-in product itself, and says so
-  for (const x of FEATURED.filter((f) => f.reel)) assert.match(x.reel, /^app-/, x.tab);
-  assert.ok(t.includes(APP_NOTE), "the films say what they are");
+  assert.doesNotMatch(t, /Your words|You name it|It starts with what you say is missing/);
   assert.doesNotMatch(f, /class="btn/, "no second button style");
 });
 
-test("the engine's page: the wordmark over its screen, the screen explained, the chapters, the parts", () => {
+test("the engine's page: its name and line, the whole system in one drawing, the model, who it is for, six films", () => {
   const m = main("hubris.html"), t = text(m);
   assert.match(read("hubris.html"), /<title>Hubricon\.com<\/title>/);
   assert.ok(PAGES.some((x) => x.file === "hubris.html"));
   assert.match(m, /<h1[^>]*>Hubris<\/h1>/);
   assert.ok(t.includes(FDE));
-  assert.equal((m.match(/class="x-beacon/g) || []).length, 3, "the screen's three parts, A to C");
-  assert.equal((m.match(/class="x-chap-i"/g) || []).length, 4);
-  for (const p of PARTS) assert.ok(t.includes(p), p);
+  assert.deepEqual([...m.matchAll(/<section class="pu-[^"]*" id="([a-z]+)"/g)].map((x) => x[1]), ["top", "engine", "model", "for", "screens"]);
+  assert.match(m, /<svg class="pu-art"[^>]*role="img" aria-label="Hubris: /, "the drawing says what it shows");
+  assert.equal((m.match(/<video /g) || []).length, ENGINE.length);
+  for (const [, , title, line] of ENGINE) assert.ok(t.includes(title) && t.includes(line), title);
+  assert.ok(t.includes(APP_NOTE), "the films say what they are");
   assert.match(m, /<a class="x-block x-block-go" href="\/book" data-cta="close">/);
   assert.doesNotMatch(t, /\bvideos?\b(?! )|\bvoice\b|guarantee|risk-free|free trial/i);
 });
 
-test("the questions owners ask, answered as the terms say", () => {
-  const f = band("faq", "offer"), t = text(f);
-  const qs = QUESTIONS(offer);
-  assert.equal((f.match(/<details class="x-q" data-q=/g) || []).length, qs.length);
-  for (const [q, a] of qs) assert.ok(t.includes(q) && t.includes(a), q);
-  assert.match(t, /never sold\. We use it to make Hubris better for every business, but no other business ever sees it\./);
-  assert.match(t, /No contract\. You cancel online any time\./);
-  assert.match(t, /Do you take a cut\? No\. One flat monthly price, never a percentage/);
-  assert.doesNotMatch(t, /guarantee|risk-free|free trial|refund/i);
-  // nothing is counted toward a month (2026-12-21): no question asks what would have happened anyway
-  assert.doesNotMatch(t, /happened anyway|counts? toward|keeps paying off/i);
-});
-
-test("the offer is the one light band, the loudest on the page: what you get, and the demo, with no price", () => {
-  const o = band("offer", "close"), t = text(o);
-  assert.match(main("index.html"), /<section class="x-band day x-offer" id="offer"/);
-  assert.equal((main("index.html").match(/class="[^"]*\bday\b/g) || []).length, 1, "one light band");
-  assert.equal((o.match(/<li><span class="x-stack-n">/g) || []).length, STACK().length);
-  assert.match(o, /class="pledge pledge-xl"/);
-  assert.match(o, /data-cta="offer-band"/);
-  assert.ok(t.includes(VALUE));
-  assert.doesNotMatch(t, /\$\d|first payment/);
+test("the systems' pages: each drawn in line or glass with no invented figure on it, and each with one h1 and a close", () => {
+  for (const [file, name] of [["poneglyph.html", "Poneglyph"], ["argo.html", "Argo"], ["hermes.html", "Hermes"], ["hubris.html", "Hubris"]]) {
+    const m = main(file);
+    assert.equal((m.match(/<h1/g) || []).length, 1, file);
+    assert.match(m, new RegExp(`<h1[^>]*>${name}</h1>`));
+    assert.match(m, /class="x-close" id="close"/, file);
+    for (const [, label] of m.matchAll(/<text[^>]*>([^<]*)<\/text>/g)) assert.doesNotMatch(label, /\d/, `${file}: "${label}" reads as a figure`);
+  }
+  assert.match(text(main("argo.html")), /each morning Being built/, "what is not built yet says so");
 });
 
 test("the close is two blocks side by side: Book a demo, saying what the demo shows, then Start building", () => {
@@ -159,7 +124,7 @@ test("the close is two blocks side by side: Book a demo, saying what the demo sh
   // Hagen, 2026-12-21, on a card: "Book a demo / Start building"; building starts on the call, so both go to /book
   assert.ok(c.indexOf(">Book a demo<") < c.indexOf(`>${CLOSE.b}<`) && CLOSE.b === "Start building");
   assert.match(c, /<a class="x-block" href="\/book" data-cta="close-build">/);
-  assert.equal((main("index.html").match(/class="btn/g) || []).length, 2, "the hero's and the offer's");
+  assert.equal((main("index.html").match(/class="btn/g) || []).length, 1, "the hero's");
 });
 
 test("the home page says what it needs to and no more", () => {
@@ -185,4 +150,14 @@ test("the footage is ours, small, and labelled; it plays only on screen and neve
   for (const n of used) if (!["aisle", "machining"].includes(n)) assert.match(n, /^app-/, `${n}: a film of the product, not a drawing of it`);
   assert.match(read("scripts/broll/film-app.cjs"), /scripts\/trial\/serve\.mjs/);
   assert.ok(!exists("scripts/broll/reels.html"), "the drawn reels are gone");
+});
+
+test("who we serve: a photo each, its name and one line, with no stock label (Hagen: \"get rid of that label\")", () => {
+  const s = band("served", "hiring"), t = text(s);
+  for (const [img, name, line] of SERVED) {
+    assert.ok(exists(`assets/photos/${img}.jpg`), img);
+    assert.ok(t.includes(name) && t.includes(line), name);
+  }
+  assert.doesNotMatch(t, /stock|not customers/i);
+  assert.match(read("assets/photos/SOURCES.md"), /Unsplash License/);
 });

@@ -1,0 +1,10 @@
+{
+  "name": "pstack",
+  "author": "Lauren Tan",
+  "license": "MIT",
+  "repository": "https://github.com/cursor/plugins.git",
+  "path": "harness/pstack/claude-code",
+  "version": "0.15.51",
+  "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+  "sha256": "64a792d1a2a5df2e5a7e35519ea4c7074201b53aa6128838e7a9ada46452db69"
+}

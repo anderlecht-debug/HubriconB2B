@@ -1,0 +1,58 @@
+name: Score the AI
+
+# Argo's scored test of one AI step, with the real model (docs/build/AI_TESTS.md, scripts/trial/ai_score.mjs). It asks
+# the model every case on the invented companies and marks the answers. It spends on the Production environment's
+# ANTHROPIC_API_KEY, never past the limit given, so it runs only by hand and only with Hagen's yes: no schedule, no
+# push. It reads the repository and writes nothing to it: the score comes back as a file, scores.json, which goes in
+# by pull request like any other change.
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "The AI step to score (scripts/trial/ai/steps.mjs)"
+        default: builder
+        required: true
+      max_usd:
+        description: "The most it may spend, in dollars"
+        default: "5"
+        required: true
+      runs:
+        description: "How many times each case is asked"
+        default: "3"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-score
+  cancel-in-progress: false
+
+jobs:
+  score:
+    name: Score one AI step
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: Production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Score
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
+          STEP: ${{ inputs.step }}
+          MAX_USD: ${{ inputs.max_usd }}
+          RUNS: ${{ inputs.runs }}
+        run: |
+          set -o pipefail
+          node scripts/trial/ai_score.mjs --run "$STEP" --max-usd "$MAX_USD" --runs "$RUNS" --cases | tee score.txt
+          { echo '```'; cat score.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scores
+          path: scripts/fixtures/ai/scores.json
