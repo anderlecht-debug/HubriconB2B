@@ -58,12 +58,12 @@ made from the recipe book). Argo, as designed:
 | Health promotion criteria | Each channel's bar, as numbers: CI green (Node, engine, agent tools, four hundred days ahead); the bench a change touches holds its bar, as `docs/build/ONTOLOGY.md` "The goal" sets them (lists true, real lines read exactly, the layout book asking no more than before) [sourced: docs/build/ONTOLOGY.md] | Benches exist; the gate is a person reading them. Next: one script that runs the benches a change touches and fails under a bar |
 | Reported state | Each business's kept lists, worked out on its own files on every run of the agent and logged once a day and on any change: the release, the files' last day, each list's state (shows, quiet, needs a file, recalled, held), names and counts only | Built (`lib/argo.js` listHealth, logged as `argo`); shown in the Forest's Argo room |
 | Constraints | A kept list moves to a new version only through the owner (Built) or their own AI (Hermes `keep_list`); the one it replaced is kept | Built |
-| Recall and rollback | A list whose latest version this release cannot work out shows the version before its last change, said so; with none that works it is held, never dropped. "Put back the earlier version" in Built restores the last one. Production: revert the merge | Built |
+| Recall and rollback | A list whose latest version this release cannot work out shows the version before its last change, said so; with none that works it is held, never dropped. "Put back the earlier version" in Built restores the newest that works. Production: revert the merge | Built |
 
-Before a change merges, the release check (`scripts/argo.mjs`, `scripts/argo.test.mjs`) works out every recipe tool
-and every kept list again, exactly as kept, on four invented companies and sets each beside its record, so a change to
-the shared parts that moves what an owner sees fails `npm test` until it is accepted on purpose (`node scripts/argo.mjs
---accept`). The whole of Argo is in `docs/build/ARGO.md`.
+Before a change merges, the release check (`scripts/argo.mjs`, `scripts/argo.test.mjs`) works out every recipe tool,
+every kept list and the map itself again on four invented companies and sets each beside its record. A change to the
+shared parts that moves any of them fails `npm test` until it is accepted on purpose (`node scripts/argo.mjs --accept`).
+The whole of Argo is in `docs/build/ARGO.md`.
 
 ## Hermes, the connector (`lib/mcp/`; Palantir's Ontology MCP)
 

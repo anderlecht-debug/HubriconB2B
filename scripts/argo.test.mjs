@@ -5,9 +5,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { RECIPES } from "../lib/tool_recipes.js";
-import { MAX_KEPT_BYTES, MAX_VERSIONS, blockPrint, keepVersion, listHealth, listPrint, putBack, releaseCheck } from "../lib/argo.js";
+import { MAX_KEPT_BYTES, MAX_VERSIONS, blockPrint, earlierOf, keepVersion, listHealth, listPrint, putBack, releaseCheck } from "../lib/argo.js";
 import { misfit } from "../lib/own.js";
-import { TABLES } from "../lib/model.js";
+import { AGGS, OPS, TABLES } from "../lib/model.js";
+import { proposeLists } from "../lib/own_propose.js";
 import { COMPANIES, checkAll, companyOf, listsFor, readRecord, toolsFor, unsaved } from "./argo.mjs";
 
 const rec = readRecord();
@@ -22,6 +23,9 @@ test("every list Built offers, every reading and every measure is kept on every 
   for (const [t, c] of Object.entries(companies)) {
     const missing = Object.keys(listsFor(c)).filter((n) => !rec.lists?.[t]?.saved?.[n]);
     assert.deepEqual(missing, [], `${t}: run node scripts/argo.mjs --accept to keep them`);
+    // asked of Built itself, not of listsFor: the first three it offers, one of the company's own items among them
+    for (const p of proposeLists({ inputs: c.inputs, asOf: c.asOf })) assert.deepEqual(rec.lists[t].saved[p.name], JSON.parse(JSON.stringify({ ...p.own, proposed: p.key })), `${t}: ${p.name}, as Built keeps it`);
+    assert.ok(Object.values(rec.lists[t].saved).some((o) => o.item && o.proposed), `${t}: an item watch Built offers`);
   }
 });
 
@@ -44,6 +48,18 @@ test("the kept queries read every field of every table, so no field changes unse
   for (const [t, def] of Object.entries(TABLES)) {
     const read = new Set(Object.values(rec.lists.food.saved).filter((o) => o.query?.table === t).flatMap((o) => [...(o.query.fields ?? []), ...(o.query.group_by ?? [])]));
     assert.deepEqual(Object.keys(def.fields).filter((f) => !read.has(f)), [], `${t}: run node scripts/argo.mjs --accept`);
+  }
+});
+
+test("the kept queries ask every condition, sum, sort and line a list can, so no shared part of a query changes unseen", () => {
+  for (const [t] of Object.entries(companies)) {
+    const own = Object.values(rec.lists[t].saved), qs = own.map((o) => o.query).filter(Boolean);
+    assert.deepEqual(OPS.filter((op) => !qs.some((q) => q.where.some((w) => w.op === op))), [], t);
+    assert.deepEqual(AGGS.filter((op) => !qs.some((q) => q.measures.length === 1 && q.measures[0].op === op)), [], t);
+    for (const by of ["date:week", "date:month"]) assert.ok(qs.some((q) => q.group_by.includes(by)), by);
+    for (const dir of ["asc", "desc"]) assert.ok(qs.some((q) => q.sort.some((s) => s.dir === dir)), dir);
+    for (const op of ["over", "under"]) { assert.ok(own.some((o) => o.line?.op === op), op); assert.ok(own.some((o) => o.measure && o.op === op), op); }
+    assert.ok(own.some((o) => o.accounts?.length) && own.some((o) => o.every !== "day"));
   }
 });
 
@@ -72,11 +88,37 @@ test("versions: a list replaced under its name keeps what it replaced, at most a
   assert.ok(w.versions.every((v) => !v.versions), "an earlier version carries no history of its own");
   const r = putBack(list, "watch", "2026-12-01T00:00:00Z");
   assert.equal(r.back.every, w.versions.at(-1).every);
-  assert.equal(r.back.versions.length, MAX_VERSIONS - 1);
   assert.equal(r.gone.every, w.every);
+  // nothing is lost to a tap: putting back again goes one further back, and in the end comes round to where it began
+  const seen = [w.every, r.back.every];
+  let l = r.list;
+  while (seen.length < MAX_VERSIONS + 2) { l = putBack(l, "Watch", "2026-12-01T00:00:00Z").list; seen.push(l[0].every); }
+  assert.equal(new Set(seen).size, MAX_VERSIONS + 1); assert.equal(seen.at(-1), w.every);
   assert.match(putBack([a], "Watch").say, /no earlier version/);
+  // the same list kept again is the same list
+  assert.deepEqual([keepVersion([a], { ...a, made_at: "2026-12-01T00:00:00Z" }).same, keepVersion([a], { ...a, made_at: "2026-12-01T00:00:00Z" }).list], [true, [a]]);
   assert.match(putBack([a], "Nope").say, /isn't in Built/);
   assert.equal(keepVersion([a], { ...a, name: "Other" }).replaced, false);
+});
+
+test("put back never brings back a version this release can't work out, and odd stored shapes are left as they are", () => {
+  const a = { name: "Watch", asked: "w", reading: "lapsed", every: "day" }, broken = { ...a, reading: "gone_reading" };
+  // a release broke it, the owner's AI mended it: the broken one is not offered back
+  const mended = keepVersion([broken], a, "2026-12-01T00:00:00Z").list;
+  assert.equal(earlierOf(mended[0]), null);
+  assert.match(putBack(mended, "Watch").say, /no earlier version that works today/);
+  // recalled past a broken newer version: what is put back is the one on screen
+  const r = putBack([{ ...broken, versions: [{ ...a, every: 1 }, { ...broken, every: 2 }] }], "Watch");
+  assert.equal(r.back.every, 1); assert.equal(misfit(r.back), null);
+  // versions that aren't lists, and one with no name
+  assert.match(putBack([{ ...a, versions: [null, "x", 3] }], "Watch").say, /no earlier version/);
+  assert.equal(putBack([{ ...a, versions: [{ reading: "lapsed", every: 2, asked: "w" }] }], "Watch").say, `Watch has no earlier version that works today, so it stays as it is.`);
+  // two of one name become one, both kept as versions; an entry with no name, or that is no list, stays as it was
+  const odd = [null, "Old thing", { asked: "no name" }, a, { ...a, every: 1 }];
+  const k = keepVersion(odd, { ...a, every: 3 }, "2026-12-01T00:00:00Z").list;
+  assert.deepEqual(k.slice(0, 3), odd.slice(0, 3));
+  assert.deepEqual([k.length, k[3].every, k[3].versions.map((v) => v.every).sort()], [4, 3, [1, "day"]]);
+  assert.deepEqual(putBack([a, { ...a, versions: [{ ...a, every: 5 }] }], "watch").list.map((o) => o.every), ["day", 5], "of two, the one that has an earlier version");
 });
 
 test("every recipe in the book is saved, so a new one joins the check", () => {
