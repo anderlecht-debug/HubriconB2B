@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PAGES, build, figures, mainWords } from "./build-pages.mjs";
-import { HOME, HOW_STEPS, STACK, VERSUS, countedRules, homeProof, months, promise, promiseParts } from "./pages-v2.mjs";
+import { HOME, HOW_STEPS, STACK, VERSUS, homeProof, months, promise } from "./pages-v2.mjs";
 import { MONTHLY_FEE_USD } from "../lib/checkout.js";
 
 const root = new URL("../", import.meta.url);
@@ -23,7 +23,6 @@ test("every page is what the build writes today", () => {
 test("the offer's figures are the checkout's, and the promise is said from them", () => {
   assert.equal(offer.monthly_fee_usd, MONTHLY_FEE_USD);
   assert.equal(promise(offer), "Your first $1,000 starts it. After that, you only pay in a month we've brought you $1,000 in sales or savings.");
-  assert.equal(promiseParts(offer).join(" "), promise(offer).replace(/^Your first /, ""));
   assert.doesNotMatch(JSON.stringify([HOME, STACK(), VERSUS(), months()]), /\bma(?:de|kes) you\b/, "sales and savings are brought, never made");
 });
 
@@ -36,15 +35,12 @@ test("proof is off the page until a client's own words exist, with the day they 
   assert.equal(JSON.parse(read("data/proof.json")).live, false);
 });
 
-test("/how-it-works says how the amount is counted, in plain English, from the code's own numbers", () => {
+test("/how-it-works: the steps, what it never does and the questions, with no price (it comes at the end of the call)", () => {
   const m = main("how-it-works.html"), t = text(m);
-  assert.match(m, /<section class="band" id="counted"/);
-  assert.match(t, /How the \$1,000 is counted\./);
-  for (const [k] of countedRules(offer)) assert.ok(t.includes(k), k);
-  // a result counts in every month it keeps paying off, and nothing is said of moves or a held-back control
-  assert.ok(t.includes("A result counts in each month it still shows on your numbers, not only the month it began."));
+  // 2026-12-21: the count's figures moved off the public site with the price; the terms keep the rules (#card-counts)
+  assert.doesNotMatch(m, /id="counted"/);
+  assert.doesNotMatch(t, /\$\d/);
   assert.doesNotMatch(t, /held back as a control|before it goes out|its moves are checked/);
-  assert.ok(t.includes(`by day ${offer.month_decided_day} after it began at the latest`));
   assert.equal((m.match(/class="step-n"/g) || []).length, HOW_STEPS.length);
   assert.match(t, /It is AI: software we call Hubris/);
   // the FAQ's structured data is the questions as the page shows them
@@ -52,14 +48,13 @@ test("/how-it-works says how the amount is counted, in plain English, from the c
   assert.equal(ld.mainEntity.length, (m.match(/<details class="fold"/g) || []).length);
 });
 
-test("/offer: the stack, the price month by month from data/offer.json, what it never does, straight answers", () => {
+test("/offer: the stack, the demo on, what it never does, straight answers, and no price", () => {
   const m = main("offer.html"), t = text(m);
-  assert.equal((m.match(/<li><b>/g) || []).length, STACK().length + 3, "the stack and the three things it never does");
+  assert.equal((m.match(/<li><b>/g) || []).length, STACK().length + 2, "the stack and the two things it never does");
   assert.equal((m.match(/<ol class="months">[\s\S]*?<\/ol>/)[0].match(/<li/g) || []).length, 4);
-  assert.ok(t.includes(`Every ${offer.month_days} days after`));
-  assert.match(t, /Is the first payment refunded\? No\. The first \$1,000 pays for the first month and is kept\./, "the term a buyer would otherwise miss is said plainly");
+  assert.match(t, /What does it cost\? We go through it at the end of your demo/);
   assert.match(t, /Is the engineer a person\? No\. It is AI/);
-  assert.ok(t.includes(promise(offer)));
+  assert.doesNotMatch(t, /\$\d/, "no price on the page (2026-12-21)");
 });
 
 test("the shading of the first brief holds on the dark site: the stack steps from darker to lighter, and the offer pops most", () => {

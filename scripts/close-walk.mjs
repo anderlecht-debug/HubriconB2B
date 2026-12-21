@@ -2,7 +2,7 @@
 // The real close, walked in a real browser on this machine (docs/manual/DEMO.md section 5), on invented files:
 //
 //   1. /start: Henderson Supply's invented invoice export is dropped, and read in the browser
-//   2. "Pay $1,000 and start" -> the card page -> back on /start: "You're in. Let's build your ordering pages."
+//   2. "Continue to checkout" -> the card page -> back on /start: "You're in. Let's build your ordering pages."
 //   3. the line under the button names the export that goes with them
 //   4. "Set up Hubris" -> /app opens straight into setup, with no sign-in, and 01 Your sales is already read
 //   5. the bank panel and the rules left for later, "Turn on your ordering page →": Today, with their tree
@@ -160,7 +160,7 @@ async function walk({ stills = true } = {}) {
     check(true, "/start read the export in the browser", await run(`document.getElementById("found-total").textContent`));
     check(seen.every((r) => !r.file && !JSON.stringify(r).includes("Joe's Diner")), "no row of the file has left the browser before the card");
 
-    // ── 2. "Pay $1,000 and start" -> the card page -> back on /start ──
+    // ── 2. "Continue to checkout" -> the card page -> back on /start ──
     const back = page.once("Page.loadEventFired");
     await run(`document.getElementById("found-card").click()`);
     await back;

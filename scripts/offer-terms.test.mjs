@@ -142,7 +142,7 @@ const TYPED = process.env.OFFER_TERMS_DUMP ? {} : {
   "lib/caller.js": 4,                // the call script, said aloud: THE DEAL, "How much is it?", two more
   "lib/checkout.js": 5,              // Stripe's card page and receipt: the days are read, "$1,000" is typed
   "lib/forest_page.js": 2,           // "a first $1,000 proven", "paying, at $1,000 a month"
-  "start.html": 8,                   // "Pay $1,000 and start", "What $1,000 a month buys" ... (lib/start.js)
+  "start.html": 8,                   // no figure on the page since 2026-12-21; the count is a ceiling
   "terms.html": 4,                   // the day counts and two figures inside longer sentences; the rest are filled (2026-12-15)
 };
 
@@ -174,17 +174,13 @@ function movedRun() {
 
 test("the counterexample run moves every figure the builders read", () => {
   const { tmp } = movedRun();
-  const home = words("index.html", readIn(tmp, "index.html"));
-  assert.ok(home.includes(`Your first ${usd(MOVED.fee)} starts it. After that, you only pay in a month we've brought you ${usd(MOVED.proven)} in sales or savings.`),
-    "the home page's promise did not follow data/offer.json");
-  // /offer: the promise, the price month by month and the answers all follow
-  const offerPage = words("offer.html", readIn(tmp, "offer.html"));
-  assert.ok(offerPage.includes(`A month reaches ${usd(MOVED.proven)}`) && offerPage.includes(`You pay ${usd(MOVED.fee)} for that month, once.`) && offerPage.includes(`Every ${MOVED.days} days after`), "/offer's months did not follow");
-  assert.ok(offerPage.includes(`by day ${MOVED.last} after it began at the latest`), "/offer's last day did not follow");
-  const how = words("how-it-works.html", readIn(tmp, "how-it-works.html"));
-  assert.ok(how.includes(`How the ${usd(MOVED.proven)} is counted.`) && how.includes(`by day ${MOVED.last} after it began at the latest`), "/how-it-works's figures did not follow");
-  // the bar on every page, and the booking pages' promise
-  assert.ok(home.includes(`You don't pay for month two unless we've brought you ${usd(MOVED.proven)} in sales or savings.`), "the announcement bar did not follow");
+  // 2026-12-21: the public pages carry no price, moved or not; the terms carry the moved figures
+  for (const f of ["index.html", "offer.html", "how-it-works.html"]) {
+    const w = words(f, readIn(tmp, f));
+    assert.ok(!w.includes(usd(MOVED.fee)) && !w.includes(usd(MOVED.proven)) && !w.includes(usd(offer.monthly_fee_usd)), `${f} shows a price`);
+  }
+  const terms = words("terms.html", readIn(tmp, "terms.html"));
+  assert.ok(terms.includes(`Your first ${usd(MOVED.fee)} starts it. After that, you only pay in a month we've brought you ${usd(MOVED.proven)} in sales or savings.`), "the terms' promise did not follow data/offer.json");
 });
 
 test("no offer figure is typed by hand beyond the ledger (a ceiling per file)", () => {
