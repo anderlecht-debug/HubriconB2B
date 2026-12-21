@@ -7,17 +7,11 @@ import { handleBilling } from "../lib/checkout_routes.js";
  * The cancel link a card client is emailed the minute they pay their first month.
  *
  *   GET  /api/billing?c=<client id>&k=<key>
- *     Before go-live (the first month paid at signing, no subscription): 200
- *     with our one-button page.
- *     After: 303 to Stripe's customer portal, opened on "cancel this
- *     subscription"; if Stripe will not open one, the same one-button page.
+ *     303 to Stripe's customer portal, opened on "cancel this subscription";
+ *     if Stripe will not open one, our one-button page.
  *   POST /api/billing   form or JSON { c, k, action: "cancel" }
- *     Before go-live: the client is cancelled and the saved card detached,
- *     nothing more charged, a month not yet decided included, and nothing
- *     refunded (engine golive.settle_month)
- *     ({ ok: true, cancel_at_period_end: false, ends_at, card_removed }).
- *     After: the subscription ends with the month already paid, no further
- *     charge ({ ok: true, cancel_at_period_end: true, ends_at }).
+ *     The subscription ends with the month already paid, no further charge,
+ *     nothing refunded ({ ok: true, cancel_at_period_end: true, ends_at }).
  *
  *   404 a link that does not verify · 503 not configured · 502 Stripe refused
  *

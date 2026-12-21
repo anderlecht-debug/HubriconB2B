@@ -3,13 +3,14 @@
 GitHub runs the schedule late, sometimes by hours, so nothing here is ever
 promised to a client as "within the hour".
 
-  1. Months     — each month after the first is charged once it is proven,
-                  and never once it is decided unproven (golive.py).
-  2. Billing    — a card whose last charge failed, named for a person to call,
+Stripe charges every month itself, on the subscription Checkout made, so
+nothing here charges a card.
+
+  1. Billing    — a card whose last charge failed, named for a person to call,
                   and the closing letter and export for a client who left.
-  3. Clocks     — export and data requests built and emailed on their clocks.
-  4. Promises   — anything the machine cannot keep right now.
-  5. Digest     — what only a human can do, and what went wrong, emailed to
+  2. Clocks     — export and data requests built and emailed on their clocks.
+  3. Promises   — anything the machine cannot keep right now.
+  4. Digest     — what only a human can do, and what went wrong, emailed to
                   the founder daily.
 
 Everything is idempotent, so a pass that finds nothing does nothing.
@@ -18,7 +19,7 @@ Everything is idempotent, so a pass that finds nothing does nothing.
 from .dates import nopad
 import os
 import sys
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 from . import db as dbmod
 from . import events, onboarding
@@ -57,124 +58,16 @@ class Pass:
         print(line)
         self.notes.append(line)
 
-    # -- 1. months: the card plan's month charges (golive.py) ---------------
-    def golive(self) -> None:
-        """The card plan charges the first $1,000 at signing, keeps it, and makes
-        no subscription (golive.py). Each pass, for every card client on the plan
-        (golive.WAITING):
-
-          - every month after the first whose calls have proven $1,000 on the
-            client's own files is charged $1,000 on the saved card, once
-            (golive.go_live, golive.settle_month), and the client told once;
-          - a month not proven by day golive.MONTH_DECIDED_DAY after it began
-            is marked free, and the client told once; a month still open waits;
-          - a decline is told to the client once, and tried again each day for
-            golive.RETRY_DAYS, then the plan ends with nothing more charged.
-
-        A cancelled client is never asked: nothing is charged after a cancel,
-        and nothing is refunded. A dry pass asks Stripe nothing and writes
-        nothing, and says what it would do."""
-        from . import billing, golive, selfserve
-        try:
-            rows = (self.db.table("clients").select("*").eq("status", golive.WAITING)
-                    .eq("plan", selfserve.PLAN).execute().data) or []
-        except Exception as err:
-            self.warnings.append(f"month charges: the card clients on the plan could not be read ({err})")
-            return
-        now = _now()
-        for c in rows:
-            company = c.get("company_name") or c["contact_email"]
-            if c.get("stripe_subscription_id"):
-                # A card subscription from before 12 Dec 2026 on a row still marked pending: a missed
-                # webhook. go_live asks Stripe and brings the row in step; it makes nothing.
-                if not self.dry and billing.stripe_configured():
-                    self._golive_said(golive.go_live(self.db, c, via="operator", now=now))
-                continue
-            self._tell_settled_months(c)
-            tried = golive.declines(self.db, c["id"])
-            if tried:
-                self._tell_declined(c, golive.retry_until(self.db, c["id"], now))
-                if now >= tried[0] + timedelta(days=golive.RETRY_DAYS):
-                    self._golive_said(golive.expire(self.db, c, reason="declined", dry=self.dry, now=now))
-                    continue
-                if tried[-1].date() == now.date():
-                    continue            # declined today: the next try is tomorrow's
-            if not self.dry and not billing.stripe_configured():
-                due = golive.go_live(self.db, c, dry=True, via="operator", now=now)
-                if any(m["status"] == "dry" for m in due.get("months") or []):
-                    self.warnings.append(f"{company}: a month is ready to decide, but month charges wait for a pass "
-                                         f"with STRIPE_SECRET_KEY. Nothing was charged.")
-                continue
-            res = golive.go_live(self.db, c, dry=self.dry, via="operator", now=now)
-            months = res.get("months") or []
-            if not months and res["status"] not in ("open", "already_live"):
-                self._golive_said(res)
-            for m in months:
-                if m["status"] == "open":
-                    continue
-                if self.dry:
-                    self.say(f"[dry] {m['detail']}")
-                    continue
-                self._golive_said(m)
-                if m["status"] == "declined":
-                    self._tell_declined(c, golive.retry_until(self.db, c["id"], now))
-            if not self.dry:
-                self._tell_settled_months(c)
-
-    def _tell_settled_months(self, c: dict) -> None:
-        """The one letter for each decided month (once per client and month, whoever decided it): charged, or
-        free. Read from the record, so a letter that failed to send goes on the next pass."""
-        from . import cli, golive, selfserve
-        if self.dry:
-            return
-        try:
-            done = golive.settled_months(self.db, c["id"])
-        except Exception:
-            return
-        for k, p in sorted(done.items()):
-            try:
-                start, end = date.fromisoformat(p["start"][:10]), date.fromisoformat(p["end"][:10])
-            except (KeyError, TypeError, ValueError):
-                continue
-            proven = float(p.get("proven_usd") or 0)
-            if p["outcome"] == "charged":
-                kind, subject = selfserve.MONTH_CHARGED_KIND, selfserve.month_charged_subject(k)
-                blocks = selfserve.month_charged_blocks(k, start, end, proven, float(p.get("amount_usd") or 0))
-            else:
-                kind, subject = selfserve.MONTH_FREE_KIND, selfserve.month_free_subject(k)
-                blocks = selfserve.month_free_blocks(k, start, end, proven)
-            sent = cli._send_client_email(self.db, c, kind, f"{c['id']}:{k}", subject, blocks, self.send, footer="")
-            if sent:
-                self.say(f"{c.get('company_name') or c['contact_email']}: told month {k} is {p['outcome']}.")
-
-    def _tell_declined(self, c: dict, until) -> None:
-        """The one letter after a declined month's charge (once per client)."""
-        from . import cli, selfserve
-        if self.dry:
-            return
-        sent = cli._send_client_email(self.db, c, selfserve.DECLINED_KIND, str(c["id"]), selfserve.DECLINED_SUBJECT,
-                                      selfserve.declined_blocks(until), self.send, footer="")
-        if sent:
-            self.say(f"{c.get('company_name') or c['contact_email']}: told a month's charge was declined.")
-
-    def _golive_said(self, res: dict) -> None:
-        """A month charge's result into the digest: a Stripe or proof failure,
-        or a decline, is a warning for Hagen, everything else a note."""
-        if res["status"] in ("stripe_error", "record_unreadable", "declined", "no_card", "no_price"):
-            self.warnings.append(res["detail"])
-        else:
-            self.say(res["detail"])
-
-    # -- 2. billing ----------------------------------------------------------
+    # -- 1. billing ----------------------------------------------------------
     EXIT_LETTER = "exit_true_up"      # its client_emails kind (named before the card plan): one per client, ever
 
     def billing(self) -> None:
-        """Two things the card plan owes outside a month's charge (golive).
+        """Two things the plan owes that Stripe does not do itself.
 
         A card whose last charge failed: Stripe retries it and writes to the
         cardholder itself, so no letter goes from here; the digest names the
-        client so a person can call. And a client who left (cancelled online, or
-        declined out): one true letter with the full export (_card_exit)."""
+        client so a person can call. And a client who left (cancelled online):
+        one true letter with the full export (_card_exit)."""
         from . import cli
         clients = self.db.table("clients").select("*").eq("status", "past_due").execute().data
         for c in clients:
@@ -196,30 +89,23 @@ class Pass:
                     self.warnings.append(f"{c['company_name'] or c['contact_email']}: the exit letter failed: {err}")
 
     def _card_exit(self, c: dict, cli) -> None:
-        """The plan's ending (selfserve.py). A month was charged only once proven,
-        so nothing is judged, voided or refunded and Stripe is never called: the
-        one thing owed is a true letter with the full export. The row is stamped
-        only once that letter has gone, because this pass finds its leavers by
-        the missing stamp and a stamped row is never tried again."""
-        from . import golive, selfserve
+        """The plan's ending (selfserve.py). The month paid for runs to its end
+        and Stripe charges nothing after it, so nothing is voided or refunded and
+        Stripe is never called from here: the one thing owed is a true letter
+        with the full export. The row is stamped only once that letter has gone,
+        because this pass finds its leavers by the missing stamp and a stamped
+        row is never tried again."""
+        from . import selfserve
         company = c.get("company_name") or c["contact_email"]
-        # Go-live never came because the card was declined every day: the short
-        # letter that says so, with the standing export offer (golive.py).
-        declined_days = golive.RETRY_DAYS if golive.declined_out(self.db, c["id"]) else None
         if self.dry:
-            subject = selfserve.DECLINED_OUT_SUBJECT if declined_days else selfserve.EXIT_SUBJECT
             self.say(f"[dry] {company}: the plan ended. Nothing is voided or refunded; the exit letter "
-                     f"“{subject}” would go" + ("." if declined_days else " with the full export."))
+                     f"“{selfserve.EXIT_SUBJECT}” would go with the full export.")
             return
         if not self._exit_letter_sent(c):
             if not (self.send and email_configured() and c.get("contact_email")):
                 self.say(f"{company}: the exit letter waits for a pass that can send email.")
                 return
-            if declined_days:
-                subject, blocks = selfserve.exit_letter(None, charged=False, declined_days=declined_days)
-            else:
-                subject, blocks = selfserve.exit_letter(self._exit_export(c, cli),
-                                                        charged=golive.was_charged(self.db, c["id"], c))
+            subject, blocks = selfserve.exit_letter(self._exit_export(c, cli))
             sent = cli._send_client_email(self.db, c, self.EXIT_LETTER, str(c["id"]), subject, blocks, True)
             if not (sent or self._exit_letter_sent(c)):
                 self.warnings.append(f"{company}: the exit letter did not send; the next pass tries again.")
@@ -273,7 +159,7 @@ class Pass:
                                  f"opened ({str(err)[:80]}).")
             return False
 
-    # -- 3. clocks -----------------------------------------------------------
+    # -- 2. clocks -----------------------------------------------------------
 
     def data_requests(self) -> None:
         """Legal clocks, surfaced before they run out, and two the machine keeps itself.
@@ -416,7 +302,7 @@ class Pass:
 def run(send: bool = False, dry: bool = False, digest: bool = False) -> str:
     db = dbmod.connect()
     p = Pass(db, send=send, dry=dry)
-    for step in (p.golive, p.billing, p.data_requests, p.promises):
+    for step in (p.billing, p.data_requests, p.promises):
         try:
             step()
         except Exception as err:  # keep going; the digest carries the failure

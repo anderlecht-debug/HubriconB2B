@@ -101,7 +101,7 @@ try {
 }
 
 // The endpoint pins the SDK's API version at creation, so event payloads come
-// in the shape lib/stripe_events.js and the engine (billing.STRIPE_VERSION) read.
+// in the shape lib/stripe_events.js reads.
 // An endpoint made without a pinned version takes the account's default, which
 // moves with the account and cannot be changed afterwards, so it is replaced:
 // a new pinned one is made beside it, and the old one is deleted once the
@@ -174,12 +174,8 @@ Then, from .env (values never go in chat or in the repo):
   4. A live account takes real cards only once Stripe has activated it
      (business details, identity, bank account for payouts).
 
-The card plan charges the first $1,000 at checkout and saves the card (Stripe
-payment mode, no price needed: the line is built on the session). After that,
-a month is charged $1,000 on the saved card only once what Hubris built in it
-has brought $1,000 in sales or savings on the client's own numbers (the
-operator's hourly pass, or \`hubricon golive <client>\`); a month not proven by
-day 75 after it began is not charged. A declined charge is tried once a day
-for 7 days. The client cancels online, and nothing more is charged.
+Checkout charges the first month and makes the subscription on this price;
+Stripe charges each month after it on the same card. The client cancels
+online: the month paid for runs to its end, and nothing more is charged.
 
 `);

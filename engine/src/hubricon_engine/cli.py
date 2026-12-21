@@ -1,13 +1,11 @@
 """hubricon — operator CLI.
 
     hubricon clients
-    hubricon golive       [<client>] [--dry]           charge each month whose results cleared the bar
-    hubricon stripe-smoke                              every Stripe call billing makes, in TEST mode
     hubricon promises                                  which promises the machine can keep right now
     hubricon export       <client>                     everything we hold on a client, as one zip
     hubricon seal         [status|verify|sync]         the seal over every sealed call
     hubricon request      ...                          a deletion, access or correction request and its clock
-    hubricon operator     [--send] [--dry-run]            the hourly pass: months, billing, clocks, promises
+    hubricon operator     [--send] [--dry-run]         the hourly pass: billing, clocks, promises
     hubricon leads        [refill|status]              the reps' call list
 
 <client> is a client uuid, uuid prefix, or contact email.
@@ -35,7 +33,6 @@ def _now() -> str:
 
 
 def cmd_clients(_args):
-    from . import golive
     db = dbmod.connect()
     rows = (db.table("clients").select("id, company_name, contact_email, status, plan")
             .order("created_at").execute().data)
@@ -43,9 +40,7 @@ def cmd_clients(_args):
         print("No clients yet — run `npm run new-client` first.")
         return
     for r in rows:
-        # A card client whose card is saved and not yet charged says so (golive.py).
-        waiting = f"  ({golive.WAITING_LABEL})" if golive.is_waiting(r) else ""
-        print(f"{r['id'][:8]}  {r['status']:<9} {r['company_name'] or '—':<28} {r['contact_email'] or ''}{waiting}")
+        print(f"{r['id'][:8]}  {r['status']:<9} {r['company_name'] or '—':<28} {r['contact_email'] or ''}")
 
 
 # Every table a client's export contains, each read by its client_id and
@@ -321,52 +316,6 @@ def _send_client_email(db, client: dict, kind: str, ref_id: str, subject: str,
     return ok
 
 
-GOLIVE_HELP = (
-    "Card plan: the first $1,000 was paid at signing and is kept. Charge $1,000 for every month after it whose "
-    "calls have proven $1,000 on the client's own files, once, on the card saved at checkout; mark free a month not "
-    "proven by day 75 after it began; leave an open month alone, saying how much it has proven so far. The "
-    "operator's hourly pass asks the same each pass. This command charges on the day it is run, which can be later "
-    "than the day the month reached $1,000: the event keeps charged_on, proven_on and days_after_proven, and the "
-    "line printed names both days."
-)
-
-
-def cmd_golive(args):
-    """The card plan's month charges (golive.py): the first $1,000 was paid at
-    signing and is kept; every month after it whose calls have proven $1,000 on
-    the client's own files is charged $1,000 now on the card saved at checkout,
-    once; a month not proven by day 75 after it began is marked free; a month
-    still open waits, and this says how much it has proven so far. Delivering a
-    call charges nothing.
-
-    It refuses, charging nothing, unless the client is on the card plan and the
-    saved card is still there. When it charges: on the day it is run, which can
-    be later than the day the month's total reached $1,000; the event records
-    the charge day, the day of proof and the days between, and the line printed
-    here says both."""
-    from . import billing, golive
-    db = dbmod.connect()
-    found = dbmod.resolve_client(db, args.client)
-    client = (db.table("clients").select("*").eq("id", found["id"]).execute().data or [found])[0]
-    if not args.dry and not billing.stripe_configured():
-        sys.exit("STRIPE_SECRET_KEY is not set, so Stripe cannot be asked. Nothing was charged.")
-    res = golive.go_live(db, client, dry=args.dry, via="cli")
-    print(res["detail"])
-    if res["status"] not in ("charged", "free", "open", "already_live", "dry"):
-        sys.exit(1)
-
-
-def cmd_stripe_smoke(args):
-    """Every Stripe call the billing path makes, against a TEST-mode key.
-
-    The test key sits beside the live one in .env as STRIPE_TEST_SECRET_KEY and
-    stands in for STRIPE_SECRET_KEY in this process only."""
-    from . import stripe_smoke
-    if os.environ.get("STRIPE_TEST_SECRET_KEY"):
-        os.environ["STRIPE_SECRET_KEY"] = os.environ["STRIPE_TEST_SECRET_KEY"]
-    sys.exit(stripe_smoke.run(os.environ.get("STRIPE_SECRET_KEY", "")))
-
-
 def cmd_operator(args):
     from . import operator
 
@@ -395,11 +344,10 @@ def promise_rows(db, one_client: str | None = None) -> list[tuple]:
         if sealed["status"] == "ready" else sealed["reason"])
 
     stripe_ok = billing.stripe_configured() and bool(os.environ.get("STRIPE_CHECKOUT_PRICE_ID"))
-    add("A month is charged only once its results show", "terms, The first payment and A month", stripe_ok,
-        "the operator charges a month on the saved card once its proof clears it (golive.py), and marks it "
-        "free once it is decided unproven" if stripe_ok
-        else "STRIPE_SECRET_KEY / STRIPE_CHECKOUT_PRICE_ID missing: no month is charged. Every month is still "
-             "measured. Nobody is billed.")
+    add("The fee is charged every month on the card, and nothing after a cancel", "terms, What you pay", stripe_ok,
+        "Checkout makes the subscription and Stripe charges each month itself" if stripe_ok
+        else "STRIPE_SECRET_KEY / STRIPE_CHECKOUT_PRICE_ID missing: Checkout cannot make a subscription, so "
+             "nobody can sign and nobody is billed.")
 
     # An export a client asks for is delivered within one working day.
     now_utc = datetime.now(timezone.utc)
@@ -525,21 +473,6 @@ def main():
     sub.add_parser("clients", help="list clients").set_defaults(fn=cmd_clients)
 
 
-    p = sub.add_parser("golive", help="card plan: charge $1,000 for each month after the first whose calls have "
-                                      "proven $1,000, once; mark free a month not proven by day 75 after it began. "
-                                      "It charges the day it is run",
-                       description=GOLIVE_HELP)
-    p.add_argument("client")
-    p.add_argument("--dry", action="store_true",
-                   help="check every rule against the proof, and charge nothing")
-    p.set_defaults(fn=cmd_golive)
-
-
-    p = sub.add_parser("stripe-smoke", help="run every Stripe call the billing path makes against a TEST-mode "
-                                            "key (STRIPE_SECRET_KEY=sk_test_…), then clean up")
-    p.set_defaults(fn=cmd_stripe_smoke)
-
-
     p = sub.add_parser("promises", help="which promises the machine can keep right now, and which it cannot")
     p.add_argument("--client", help="just this client")
     p.set_defaults(fn=cmd_promises)
@@ -571,7 +504,7 @@ def main():
     p.set_defaults(fn=cmd_request)
 
 
-    p = sub.add_parser("operator", help="the hourly pass: months, billing, clocks, promises, digest")
+    p = sub.add_parser("operator", help="the hourly pass: billing, clocks, promises, digest")
     p.add_argument("--send", action="store_true", help="actually send emails")
     p.add_argument("--dry-run", action="store_true", help="read everything, change nothing")
     p.add_argument("--digest", action="store_true", help="email the founder the digest (with --send)")

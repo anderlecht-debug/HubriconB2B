@@ -438,7 +438,7 @@ def called_entries(db, client_id: str) -> list[dict]:
     """The client's sealed calls: every `called` entry on their proof, in
     chain order, read as everything here reads it (paged, by seq). Raises when
     the table is missing or cannot be read, so a caller never mistakes "could
-    not look" for "nothing sealed" (golive.py charges a card on this)."""
+    not look" for "nothing sealed"."""
     ready = table_status(db)
     if ready["status"] != "ready":
         raise SealError(ready["reason"])

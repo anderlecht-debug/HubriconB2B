@@ -104,11 +104,9 @@ jobs:
           FOUNDER_EMAIL: ${{ secrets.FOUNDER_EMAIL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
-          # Without it the month charges stop at a digest warning: nothing is charged.
+          # Read only by `hubricon promises`, which says whether Checkout can make
+          # the subscription. Nothing in the engine charges a card: Stripe does.
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-          # The card plan's go-live (golive.py) makes the $1,000 monthly
-          # subscription on the card saved at checkout, and names this price to
-          # do it, on the first pass after the client's first $1,000 is proven.
           STRIPE_CHECKOUT_PRICE_ID: ${{ secrets.STRIPE_CHECKOUT_PRICE_ID }}
           # The one switch between building and live (engine test_mode.py, lib/test_mode.js): anything but "off" is
           # test mode, where every client email goes to FOUNDER_EMAIL and Stripe takes a test key only. It is the repository variable TEST_MODE, which the founder set to off on 2026-12-16;
