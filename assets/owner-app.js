@@ -635,6 +635,42 @@ document.addEventListener("submit", async (e) => {
   else if (out) out.textContent = data.say ?? "That didn't keep. Try again in a minute.";
   if (btn) btn.disabled = false;
 });
+// what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
+async function sendMemory(memory, button) {
+  if (button) button.disabled = true;
+  const from = location.hash;
+  const { status, data } = await api("POST", { memory });
+  if (status === 401) return showSignin();
+  // moved to another screen while it was kept: it is kept, and that screen stays
+  if (location.hash !== from) return;
+  // what is half written in the other form is put back after the screen is drawn again
+  const half = [...document.querySelectorAll("form[data-memory-form]")].filter((f) => f !== button?.form).map((f) => [f.dataset.memoryForm, [...new FormData(f)]]);
+  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
+  else if (button) button.disabled = false;
+  if (status === 200) for (const [name, boxes] of half) for (const [k, v] of boxes) { const box = $(`form[data-memory-form="${name}"]`)?.elements[k]; if (box) box.value = v; }
+  const said = $("[data-memory-said]");
+  if (said) said.textContent = data.said ?? data.say ?? "That didn't keep. Try again in a minute.";
+}
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest?.("form[data-memory-form]");
+  if (!f) return;
+  e.preventDefault();
+  sendMemory({ do: f.dataset.memoryForm, ...Object.fromEntries(new FormData(f)) }, f.querySelector("[type=submit]"));
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-memory-forget]");
+  if (!b || !confirm("Take this out? It won't come up in a search again.")) return;
+  sendMemory({ do: "forget", id: b.dataset.memoryForget }, b);
+});
+// a text file fills the form, so the owner reads what will be kept before keeping it
+document.addEventListener("change", async (e) => {
+  const input = e.target.closest?.("[data-memory-file]"), file = input?.files?.[0];
+  if (!file) return;
+  const f = input.closest("form");
+  f.elements.text.value = await file.text();
+  if (!f.elements.name.value) f.elements.name.value = file.name;
+  input.value = "";
+});
 document.addEventListener("submit", (e) => {
   const f = e.target.closest?.("[data-business-search], .ob form[role=search]");
   if (!f) return;
