@@ -25,7 +25,8 @@ authentication". It keeps sessions deliberately short so a stolen token is worth
 | The screen | The workspace's own look (BRAND.md v10): the slate bar with the company block, light grey ground, one white panel, the passkey first and the code beneath | `app.html`, `assets/owner.css` |
 
 The people stay where they were: `auth.users` holds each address, `client_users` each seat, so every owner already
-invited signs in with no change. The tables are in `supabase/migrations/20261219000001_own_sign_in.sql`.
+invited signs in with no change. The tables are in `supabase/migrations/20261219000001_own_sign_in.sql`, with the passkey id's check put right in
+`20261221000009_passkey_id_check.sql`.
 
 Gone from the owner app: Google, Microsoft and the Supabase emailed link. `/api/owner` still takes a Supabase token as a
 Bearer, so nothing breaks the day this ships; it can go once Supabase's email sign-in is switched off (HAGEN.md).
