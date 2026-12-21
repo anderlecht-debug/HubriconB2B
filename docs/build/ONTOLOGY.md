@@ -184,13 +184,24 @@ and numbers, and set beside each other:
 - **A number each has and the other lacks makes them two items**: another size, grade or count, however alike the words.
 - **Words** meet as the same word, a short form ("SCR", "HYD"), another trade word (the search box's book) or a slip.
   A word each has and the other lacks ("king" beside "queen") counts against them.
-- **Joined by itself** only with the same words, numbers and letters in another order. Everything else that is close is
-  offered under "Are these the same?", and only when one item is clearly nearest.
+- **Another unit, pack or size to wear** makes them two as well: a quart is not a gallon, an each is not a box.
+- **Joined by itself** only when the two say exactly the same, each word, number, unit and sign in the same order, with
+  only the spelling different ("GR" for "grade"). Everything else that is close is offered under "Are these the
+  same?", saying what only one of them says, and only when one item is clearly nearest.
 
-What is offered: a supplier's line or part number, an item typed with no code, and an old code beside the one that took
-over from it. The files must allow it: never two items on one invoice, never two codes sold over the same days, and never
-a supplier's cost far from the price (a box beside an each). A yes now joins codes as well as names, on every sale and
-every bill, and the next offer is read with every yes so far.
+What is offered: a supplier's line or part number (joined for that supplier alone, since two can use one number), an
+item typed with no code, and an old code beside the one that took over from it. The files must allow it: never two items
+on one invoice, never two codes sold over the same days, and never a supplier's cost far from the price (a box beside an
+each). A yes now joins codes as well as names, on every sale and every bill, and the next offer is read with every yes so
+far. A no holds whichever way round the two come back, and stops them being joined later.
+
+The offers are worked out only when the map is opened, the names with the most money on them first.
+
+| Speed and limits | Figure | Basis |
+|---|---|---|
+| Names weighed at most, for at most how many offers waiting | 3,000 for 100 | [sourced: lib/resolve.js WEIGHED, WAITING] [count] |
+| The joins, on 5,000 items and 20,000 bill lines, on every list | 0.1 seconds | [measured: one cloud container] [count] |
+| Opening the map on the same | 1 second | [measured: one cloud container] [count] |
 
 Measured by `node scripts/trial/twins_bench.mjs` (about a second) on names an agent wrote having seen the item lists and
 never the code. Half the businesses were looked at while this was built; the last column is the half that was not:
@@ -228,7 +239,7 @@ and the app only shows it, so nothing about the map lives in the browser.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
   customer or supplier typed two ways, one item under two names or two codes) wait on the map with a yes and
   a no. A yes writes the join to `setup.aliases`, so the two are one thing on every screen and every list after; a no
-  goes to `setup.apart` (the last five hundred kept) and is not asked again. Both are logged (`join_kept`,
+  goes to `setup.apart` (up to 2,000 [count] [sourced: lib/owner_business.js MAX_APART]) and is not asked again. Both are logged (`join_kept`,
   `join_refused`).
 
 ## Alerts (`lib/ontology_alerts.js`)
