@@ -84,12 +84,9 @@ test("each trade's sample tells the whole story, in its own products and custome
     assert.equal(v.business, P.business, trade);
     assert.equal(golden.label, "An invented example", trade);
     assert.deepEqual(v.demo.made, { trade, business: P.business, owner: P.owner, is: P.is ?? "distributor" });
-    // what Hubris finds in the sample's invoices before it has any other file: the planted story, by name
-    const found = v.demo.found.finds.map((f) => `${f.kind}:${f.who}`);
-    assert.ok(found.includes(`slipping:${golden.slipping.account}`), `${trade}: ${found}`);
-    assert.ok(found.includes(`lapsed:${golden.lost.account}`), `${trade}: ${found}`);
-    assert.ok(found.includes(`slow_payer:${golden.slow_payer.account}`), `${trade}: ${found}`);
-    for (const a of golden.old_prices.accounts) assert.ok(found.includes(`stale_price:${a.account}`), `${trade}: ${a.account} ${found}`);
+    // no finding of the sample's rides with it: the demo shows only a prospect's own counts (Hagen, 2026-12-21)
+    assert.equal(v.demo.found, undefined, trade);
+    assert.equal(v.demo.hindsight, undefined, trade);
     // no ordering page is in the sample any more (it left the product on 2026-12-12 and the code on 2026-12-19)
     assert.equal(v.demo.order, undefined, trade);
   }

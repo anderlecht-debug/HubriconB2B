@@ -3,6 +3,15 @@
 Every figure lives in `data/offer.json` and reaches a page only through `node scripts/build-pages.mjs`; no number is
 typed into a page.
 
+## Where the price is said
+
+Hagen, 2026-12-21: "We need to eliminate price off of our website ... they never ever drop price until the very end.
+And that's after building up an insane amount of value on the call." The public site shows no price, no fee and no
+charge line. A visitor reads what Hubricon would build for them and is asked to book a demo; the closer gives the price
+at the end of the call, once the owner has seen it on their own numbers. The figures below are printed only in `terms.html`
+(the legal terms must state them) and on Stripe's checkout, the first place a buyer sees the price in writing.
+`start.html`, the page a booked call links to, says "Continue to checkout" and prints no figure.
+
 ## The terms, as they stand
 
 Hagen, 2026-12-17: "With the risk reversal of after the first $1,000 payment, every month after that, it needs to
@@ -42,8 +51,9 @@ is charged only when what it built shows results on the owner's own numbers. Hag
   month it is still lower. A list the owner takes out still counts what it showed while it keeps paying off.
 
 `terms.html` ("What counts toward a month's $1,000") says this. How each kind of result is read from the files is the
-proving thread's count rule (`docs/build/PROVING.md`); until it lands, nothing past the first payment is charged.
-"How a dollar is checked" in the terms waits on that rule.
+count rule, `lib/own_proof.js` (`docs/build/PROVING.md`, "The rule that counts"). The agent seals each month's
+reading by it, and that sealed reading is what the month's line and the charge count. In the owner app each counted
+part opens to its supplier or customer on the owner's map, where the lines behind it are cited.
 
 ## Who earns what when it sells
 

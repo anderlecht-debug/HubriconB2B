@@ -7,6 +7,33 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v11, 2026-12-21: the platform page
+
+Hagen, of the reference site's platform pages: "the same way they display on [their] site, they need to be displayed on
+ours ... They have a lot of images, and the site doesn't even go on for that long. This is exactly what ours should
+do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a white reading page:
+
+- **A large title and one statement beside it,** then one row a system, a black hairline between rows.
+- **Each row:** a picture on the left with the system's mark and name set on it in white; on the right a heading in
+  the reader's terms, two lines in grey, and a link that is an underline with an arrow at its end.
+- **The pictures are rendered for the site** (`scripts/platform-art/`): plain grey forms, one per system (blocks
+  rising for Hubris, a cut stone tablet for Poneglyph, gates in a line for Argo, two linked rings for Hermes). No
+  photo of a product, no screenshot, no colour beyond the greys and Argo's pale blue.
+- **The marks are placeholders** until the logo is redrawn.
+- **The home page is short** (the same day: "it's just so long when it can be compressed the way they do it"). The
+  chapters of how it works, alongside, the questions owners ask and the cost are gone. In their place: **Our software**,
+  each system's name set large on its own row with its line under it and its index at the right, each opening its page;
+  then **Hiring**, the chairs picture beside a white card ("Pull up a chair."), in our own words, never the
+  reference's. No testimonials. The close is two blocks side by side: Book a demo, then Start building.
+- **Who we serve and Careers** (the same day, from the sweep of the reference site for what ours lacked). `/who-we-serve`
+  is the platform page's rows for the three kinds of business we sell to, each picture rendered in the same greys
+  (`scripts/platform-art/`, `assets/who/`) with its name set in ink. `/careers` is a system page's numbered rows: who we
+  look for, the two roles (callers, closers) and how the work is set up, in our words; no pay figure. The home page's
+  hiring block opens it. A light picture carries its name in ink (`.pf-img.is-ink`).
+- **No price on the site** (the same day, `OFFER.md`). Where a page used to carry the fee or the charge line it now
+  says what the demo shows (`VALUE` in `scripts/pages-v2.mjs`, `data-fill="value"`). Only `terms.html` and the
+  noindex `start.html` print a figure.
+
 ## v10, 2026-12-19: the signed-in product is a workspace
 
 Hagen, 2026-12-19, of the software a customer signs in to: "build that software side, make it look like Palantir's."
@@ -19,10 +46,13 @@ theirs is copied, and it is never named on a customer surface. This section is a
 - **One palette with the demo.** The signed-in product and the demo's workspace use the same `--ws-*` tokens in
   `/assets/hubricon.css`, so a customer who saw the demo signs in to the same colours. Inside `.ow-app` the ink,
   paper, rule and blue tokens take the workspace's values; `assets/owner.css` holds no colour of its own.
-- **A slate bar, and the tabs in it.** The top bar is slate (`--ws-bar`), 48px tall. On the left the company's block
-  in the workspace blue (`--ws-block`): Hubris's mark in a small square, the company's name and Hubris's state in
-  words. Then Today, Yours and Record as tabs that sit in the bar, the one you are in a step lighter with a blue line
-  under it. The person's name and initial stay on the right.
+- **A thin dark bar, and the tabs in it** (2026-12-21, Hagen: "the top bar looks like AI"). The bar is near-black
+  (`--ws-ink`), 40px tall, on a hairline. On the left Hubris's mark, plain at 16px with no tile behind it, and the
+  company's name at 13px; no coloured block, no second line of status under the name, no ring that breathes. Then
+  Today and Built as plain words, the one you are in white with a blue line under it. The person's name and initial
+  (a hairline circle) stay on the right. Hubris's standing state is said on the page under the greeting, and to a
+  screen reader from the bar; what it has just done is said once beside the name. On a phone the tabs are a white
+  bar along the foot. The sign-in screen wears the same bar with the mark and "Hubricon".
 - **Light grey ground, white panels.** A panel is white on a one-pixel hairline with 3px corners. No shadow, no grey
   fill, no rounded box. A panel's label is small capitals in the text face, never mono.
 - **Working type.** The greeting is 20px at 600, a panel's heading 16px. Nothing on a working screen is set as a
@@ -216,8 +246,8 @@ layouts, colours, people and capitals are not copied.
 ### /start: read free, pay, set up (2026-12-19)
 
 /start is where an owner who booked a call drops their invoice export before it, and pays once they say yes. Its one
-solid button reads **Pay $1,000 and start** and opens Stripe's card page (`POST /api/checkout`); beside it, the price
-line from `data/offer.json` and the card plan's terms. Back from Stripe, one button, **Set up Hubris →**, leads into
+solid button reads **Continue to checkout** and opens Stripe's card page (`POST /api/checkout`); beside it, the card
+plan's terms. No figure is printed on the page (2026-12-21): Stripe's checkout is the first place the price is written. Back from Stripe, one button, **Set up Hubris →**, leads into
 the owner app. There is no calendar and no booked call inside the flow: the call already happened. It reads the
 invoice export only, and no figure appears that the visitor's own file did not produce. The page's own `<style>`
 holds layout only; every face, size and colour is `/assets/hubricon.css`'s. `scripts/start-page.test.mjs` checks it.

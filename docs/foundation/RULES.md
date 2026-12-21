@@ -21,7 +21,12 @@ These rules override everything else in the repo, `COMPANY.md` included. Only th
 ## Customer data
 
 - Customer data never goes into git. Made-up test files are named `MADE-UP-...` and live under `scripts/fixtures/`.
-- One customer's data never advises another without the consent the terms name (terms section 10).
+- Hubricon never sells a customer's data. We use every customer's data to improve Hubris, for every customer (terms,
+  "Confidentiality, and how your data improves Hubris"). One customer never sees another's data: no screen, list,
+  export, email or answer given to one customer carries another business's name, figures, prices, costs, customers or
+  suppliers. What crosses between customers is what Hubris learned (a layout, a way names are written, a rate, a
+  measure of what a kind of list brings), never another business's value. Hagen, 2026-12-20: "All that we need to
+  promise is that we're not selling their data. We are certainly using their data to improve the system."
 
 ## What waits for the founder's yes
 

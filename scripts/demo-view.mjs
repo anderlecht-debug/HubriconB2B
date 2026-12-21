@@ -13,12 +13,8 @@ import { sampleOf } from "./owner-still.mjs";
 import { FOOD } from "./fixtures/henderson/make.mjs";
 import { PROFILES } from "./fixtures/trades.mjs";
 import { TRADES } from "../lib/trades.js";
-import { importInvoices } from "../lib/importer.js";
-import { firstRun } from "../lib/firstrun.js";
-import { keptOf } from "../lib/book.js";
 import { WEEKDAYS, ownResult, ownSaid, readOwn } from "../lib/own.js";
 import { productSales } from "../lib/stock.js";
-import { demoHindsight } from "../lib/hindsight.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /** Where a trade's sample is written: the path lib/trades.js tells the browser to fetch. */
@@ -57,23 +53,18 @@ export function ownAsks(inputs) {
     shown({ name: "Slow to pay", asked: "Every Friday, who's taking more than 45 days to pay?", measure: "days_to_pay", op: "over", value: 45, every: "friday" })];
 }
 
-// The demo's figures when the prospect sent no file (task 10d): the sample's own invented invoice export run through
-// the first run, kept as a site booking keeps a visitor's (totals and finds, never a row). And the setup screen the
-// close shows, its welcome line naming the business (without the Henderson card setup shows beside its first step). And `made`: whose sample this is, so the prospect's names
+// No figures of the sample's: the demo shows only the prospect's own file's counts, and no dollar finding anywhere
+// (Hagen, 2026-12-21: the old offer). The setup screen the close shows, its welcome line naming the business (without the Henderson card setup shows beside its first step). And `made`: whose sample this is, so the prospect's names
 // replace the right ones (lib/meet.js personalise), and what it is, so the presenter says "an invented distributor"
 // or what a maker's sample is (the profile's `is`; a distributor unless it says).
 export async function demoView(P = FOOD) {
   // The Meet's demo still walks through the old moves (a note to the account slipping, prices brought up to date, the
   // Record of what each earned), so its screens are made on the old machinery (lib/agent.js OWN_MOVES) until its beats
   // are rewritten for "Only what owners name or keep" (Hagen, 2026-12-19). The signed-in app no longer makes those moves
-  const { files, live, setupStart, store } = await sampleOf(P, { ownMoves: true });
+  const { live, setupStart, store } = await sampleOf(P, { ownMoves: true });
   const inputs = await store.inputs("h");
   const own = ownAsks(inputs);
-  // the hindsight screen (lib/demo_page.js hindsightStage): the sample's file cut back 90 days, the rules then, what came after
-  const hindsight = demoHindsight(inputs);
-  const file = `${P.prefix}invoice-lines.csv`;
-  const found = keptOf(firstRun(importInvoices(files[file]).rows, { file }));
-  return JSON.stringify({ ...live, demo: { found, setup: { ...setupStart.setup, sample: null, tree: setupStart.tree }, own, hindsight,
+  return JSON.stringify({ ...live, demo: { setup: { ...setupStart.setup, sample: null, tree: setupStart.tree }, own,
     made: { trade: P.trade, business: P.business, owner: P.owner, is: P.is ?? "distributor" } } }) + "\n";
 }
 

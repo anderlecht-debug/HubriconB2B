@@ -88,7 +88,8 @@ name and an email address only. In this order:
 ## The price
 
 $1,000 up front. After that, the owner pays a month only when its results show: the pay-for-results guarantee. A rep
-earns $400 once the customer's $1,000 clears. The terms in full: `OFFER.md`, figures in `data/offer.json`.
+earns $400 once the customer's $1,000 clears. The terms in full: `OFFER.md`, figures in `data/offer.json`. The public site never shows it: the price is said at
+the end of the sales call, after the demo (`OFFER.md`, "Where the price is said").
 
 ## How it looks and where it sells
 
@@ -124,8 +125,8 @@ the offer", 2026-12-19). Its presence is not a reason to build on it, describe i
 Every commit body carries a line `Moat: tech`, `network`, `scale`, `brand`, or `none (why)`.
 
 - **Tech:** the shared data model, the shared pieces, and the logged, measured proof of every action Hubris takes.
-- **Network:** every piece built once is available for every customer after it. Shared learning across customers
-  happens only with the consent the terms name (`RULES.md`).
+- **Network:** every piece built once is available for every customer after it, and every customer's data improves
+  Hubris for the next. One customer never sees another's data (`RULES.md`).
 - **Scale:** an AI engineer's cost per customer falls as the shared pieces grow. A human FDE's does not.
 - **Brand:** the business that tells the truth about every number it shows.
 

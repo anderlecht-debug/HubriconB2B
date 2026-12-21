@@ -1,5 +1,7 @@
 # The ontology
 
+Internally, Poneglyph: one of the three systems in `docs/build/SYSTEMS.md` (with Argo and Hermes).
+
 Hagen, 2026-12-19: an ontology layer for Hubris, modelled on Palantir's Ontology, "that is a very important layer".
 A map of each business's real things (customers, jobs, orders, suppliers, prices, materials), how they connect, and
 the actions possible on them. Hubris maps the owner's own words onto it and combines fixed building blocks (forms,
@@ -11,6 +13,42 @@ and links", with actions written back to the systems underneath [sourced: Palant
 in docs/build/FDE.md]. Ours is the same idea for a manufacturer, wholesaler or maker, held to the one rule
 (`docs/foundation/COMPANY.md`): one map for every business, so a tool is a choice of parts on it and never code for
 one customer.
+
+## The goal (set 2026-12-20, due Tuesday 2026-12-22)
+
+Every step on the ontology, the pipeline and the demo is checked against this. Hagen asked for a clear goal: what it
+looks like and how much value it must give.
+
+**The north star.** Hagen, 2026-12-20: Palantir's Foundry, "build and manage ontology powered software with a
+complete developer platform... That is exactly what we need to build. That is what Hubricon is" (Hagen, 2026). Built
+for the businesses that have never heard of Palantir, "because our offer is fundamentally different and a lot
+cheaper" (Hagen, 2026). Only the framework is taken: "these things will all be named differently. It's just their
+framework" (Hagen, 2026). No Palantir product name (Foundry, Workshop, AIP and the rest) appears where a customer or
+a rep sees it.
+
+**The value.** An owner sees their whole business as one map within the first minutes of the demo, from their own
+file; says what they want in their own words instead of picking from a menu, and has it built on that map by their
+first morning; and every business Hubris reads makes the next one read better. A month is paid only when what was
+built brought $1,000, counted on their own files [sourced: data/offer.json, terms.html].
+
+**Done when** (each a number we can rerun; the basis says where it stands today):
+
+| Part | Done when | Today | Basis |
+|---|---|---|---|
+| The map | Every list the bench judges is at least 85% true | Met: 85% to 100% | [measured: ontology_bench] |
+| The map | Every list the bench judges holds at least 75% of what is true | Short on four: prices left behind 55%, who has stopped 63%, which year's sheet 54%, zinc primer 67% | [measured: ontology_bench] |
+| The owner's app | The map, every thing of a kind, one thing's page with where each number comes from, the owner's yes or no on a close call, and actions kept with a log | Met, on the trial company | [measured: serve.mjs corvale, 2026-12-20] |
+| The pipeline | Real lines read exactly, in each export format the bench writes, messy | Met: 100% | [measured: pipeline_bench] |
+| The pipeline | The lists on messy files as good as on clean ones | Met: equal on every list | [measured: pipeline_bench] |
+| Every client helps the next | A system the importer has never seen is asked which column is which once, ever, and no value of a file is kept | Met on the bench: 3 of 12 asked, no value kept. The table is in production (applied 2026-12-20); live once the pull request reaches `main` | [measured: layout_bench] [count] |
+| The demo | Their own business drawn from their file, with its counts, and never a sample's | Met (screen 4) | [measured: lib/demo.test.mjs] [count] |
+| The demo | A rep runs it from the presenter alone: the line to say and the answers to what they say, on every screen | Met (screen 4 has its line and four answers) | [measured: lib/demo.test.mjs] [count] |
+| The main promise | One flat monthly fee, no contract (Hagen, 2026-12-21, dropping pay-only-when-proven), so what Hubris maps and builds must be worth far more than the fee: "I actually do want it to be a steal" | The month-proof count it was measured on (3 of 23 counted months truly under $1,000) leaves with the old engine; a measure of what the built things are worth to an owner is still to be set | [measured: PROVING.md, before 2026-12-21] [inference] |
+
+What is taken from Palantir is the structure, not the look or the offer: "exact copy is maybe not the play... We just
+use their data structures and their ontology. Because they're the ones that made the contrarian idea... We're not
+exactly innovating on the software side. We're innovating on the client serving side." (Hagen, 2026) So the
+objects, properties, links and logged actions follow theirs; every screen is in Hubricon's own workspace look.
 
 ## The four parts, as Hubricon builds them
 
@@ -33,6 +71,7 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 | `THINGS` | Fourteen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Four are filled by what the owner enters in Hubris: agreed price, quote, job and material, the ones makers need and no file the product reads carries yet |
 | `LINKS` | Twenty-three links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
 | `ACTIONS` | Twelve actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost, log a job, finish a job, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
+| `INTERFACES` | Three shapes several kinds share, as Palantir's interfaces are (`docs/build/SYSTEMS.md`): party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job). Each kind maps the interface's properties to its own; `asInterface` reads a thing through one, and the connector's `objects` lists every party or every line at once |
 | `ontologyOf(inputs, asOf)` | One business's map: `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)` and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
 | `checkAction` and `applyAction` | An action checked against the map (who may take it, its guardrail on the thing, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`), with a log line of who did what to which thing on what day. Pure: the caller keeps it |
 | Edits | `setup.edits`: what the owner sets on a thing that comes from a file, laid over the file's value, the way Palantir keeps an object's edits beside its backing data. Only what the files cannot know may be set (`EDITABLE`: a customer's kind and terms, an item's units and supplier, a supplier's lead days), at most 2,000 [count] [sourced: lib/ontology.js MAX_EDITS]; the last edit of each wins |
@@ -96,6 +135,30 @@ plain words.
   number, date, who, what, quantity, price, amount), and a thing the owner entered says so with its day. On a thing's
   page this is the "Where this comes from" card, newest line first, so any number on the page can be checked against
   the owner's own file. A column that reads the same on every line is left out.
+
+## In the owner app (`lib/owner_business.js`)
+
+The map is the owner's own, in their app, under Built: a card "Your business, mapped" opens it (`#business`), and the
+top bar keeps Built marked. Every screen is drawn on the server from the owner's own files (`GET /api/owner?business=`)
+and the app only shows it, so nothing about the map lives in the browser.
+
+- **The map** (`#business`): the drawing and cards above, with a search box across everything on it. With no file yet
+  it says the map fills from the first file, and shows nothing invented.
+- **One kind** (`#business?thing=customer`): the object explorer's list first, every customer (or item, supplier,
+  order) in a table, biggest first by the first dollar column, at most fifty rows, each opening its own page;
+  then the kind's properties, actions and links.
+- **One thing** (`#business?thing=customer&key=...`): its page as above, with its actions as small forms. The
+  actions offered are the ones Hubris keeps itself: an edit of what a file cannot say, an agreed price, a quote, a job,
+  a material, a quote won or lost, a job done. A form is checked against the map (`checkAction`: a day is a day, an
+  item named is one of the owner's, a guardrail refuses with its reason), worked out (`applyAction`), kept in the
+  setup (`setup.entered`, `setup.edits`) and logged as `action_taken` with who and the day. The page comes back with
+  the new quote or job among what is linked. Drafts, watches and notes are not offered here until the parts that keep
+  them are wired, so no button does nothing.
+- **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
+  customer or supplier typed two ways, a supplier's line and one of the owner's items) wait on the map with a yes and
+  a no. A yes writes the join to `setup.aliases`, so the two are one thing on every screen and every list after; a no
+  goes to `setup.apart` (the last five hundred kept) and is not asked again. Both are logged (`join_kept`,
+  `join_refused`).
 
 ## Alerts (`lib/ontology_alerts.js`)
 
@@ -239,10 +302,39 @@ Every list on the messy report now reads as it does on clean files. What changed
 Run it after a change to an importer, to `lib/resolve.js` or to how the ontology reads its inputs:
 `node scripts/trial/pipeline_bench.mjs` (about 4 minutes [measured: one cloud container]).
 
+## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
+
+Every client makes the pipeline better for the next, as the terms now allow ("We do use your data to improve Hubris,
+and what it learns improves it for every client" (terms.html, 2026)). The guide's first part cleans each source on its own;
+here what one client's source teaches is kept for all of them.
+
+- **What is learned**: how a system names its columns. A file whose columns go by names the importer does not know is
+  asked, in the owner's app, which column is the customer, the invoice date, the product and the amount, with the
+  file's own headings to pick from. The answer reads the file and teaches the layout book (one row for every client,
+  `hubris_layouts`, waiting for Hagen's yes to its migration in `docs/build/HAGEN.md`). Every file after, of that
+  client or any other, is read by those names with no question. Logged as `layout_learned`, with the names only.
+- **What is never learned**: a value. A heading is kept only when it is two to thirty letters once folded, carries no
+  digit (so no number, amount, date or account number), and is not one of the file's own cells (a file whose header
+  row is a customer's name teaches nothing). The book holds names and the clients who taught each, nothing else.
+- **Also learned in this round, for everyone**: dates written with dots, day first (31.01.2026), as European systems
+  write them (`lib/bank.js` parseDate).
+
+Measured on the proving ground, twelve invented clients one after another, each sending an invoice export from one
+of three invented systems whose column names the importer has never seen [measured: layout_bench, 2026-12-20]:
+
+| | Asked which column is which | Lines read exactly |
+|---|---|---|
+| Alone, as the importer read before | 12 of 12 [measured] | none read until answered [measured] |
+| With the book | 3 of 12, the first client on each system, once [measured] | 125,641 of 125,641 [measured] |
+
+The book held twelve names after the twelve clients, and no value from any client's file [measured]. What this does
+not show: real systems' exports (these are invented), and a file that needs more than its column names told (a
+heading row per customer, a code inside the product's name), which the importer reads by rule today.
+
 ## Next action
 
 | Step | What |
 |---|---|
 | The owner's words | Hubris's AI builder (the gap thread) picks a recipe from the book and fills its inputs from what the owner said, then the bench measures how many of the 17 sentences it gets right; the target is all 17, which the recipes build by hand [measured] [count] |
-| What the owner sees | Kept tools in Built and on Today (a tool's screen opened from there; the two tabs since PR 280), every thing's own page, and a map of the business at the top of Built; the details panel's buttons and the forms wired to `checkAction` and `applyAction` through the owner's signed-in route |
+| What the owner sees | Drafts, watches and notes from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off; a thing's notes shown on its page |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
