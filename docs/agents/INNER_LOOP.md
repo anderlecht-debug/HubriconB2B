@@ -1,6 +1,6 @@
 # INNER_LOOP.md: one question, through the fewest agents that can answer it
 
-This is the procedure for the inner loop (docs/history/SUPPLY_VARIABILITY.md, section 4.4). Whoever starts
+This is the procedure for the inner loop. Whoever starts
 the agents follows it: Claude Code in the VS Code panel today, a scheduled job later (O8).
 It turns one client question into one run folder that Hagen can check without reading a
 single agent conversation (section 6.3).
@@ -26,19 +26,11 @@ factory-physicist ──> stein-estimation-scientist ──> checker ──> sea
 | 5 | jobs-product-designer | `client_view.md` | `python3 tools/agent_check.py <run>/client_view.md --client --log <run>/checker.txt --json <run>/numbers.json`, then `python3 tools/check_run.py <run> --trace` |
 | 6 | the operator | `outcome.json` | `python3 tools/record_run.py <run> outcome --actual DOLLARS` |
 | 7 | the operator | the finished `run.json` | `python3 tools/record_run.py <run> finish`, then `python3 tools/check_run.py <run> --clean` |
-| 8 | Hagen, for a real client only | `<run>/move.json`, then the call on the client's Record | `hubricon call <client> --file <run>/move.json --dry`, read it, then `hubricon call <client> --file <run>/move.json` |
 
-Step 8 is how a real client receives the call. The seal in step 3 is the run folder's, a hash
-nobody but Hagen can see. `hubricon call` (engine `referee.py`) writes the move on the client's
-Record, seals it there with `seal.py` before anything is sent, emails it, and marks it
-delivered with the time. For a card client still waiting, it then charges the card: go-live
-fires on the first delivered call, never on a seal alone. `--dry` prints the email and writes
-nothing; that is the review before anything reaches the client. Rerun the same file and it
-resumes, never writing, sealing or sending twice. The file names the move's kind (`price`,
-`cost` or `other`), the move in words, `expected_usd` with `low_usd` and `high_usd`, `per`
-(`month` or `once`), the grade (`kind` from `engine/src/hubricon_engine/grades.py`, what it
-is measured `on`, and the day it is due `by`) and the rows it `rests_on`; `referee.py` holds an
-example. Made-up data never goes to step 8.
+A run's result for a real client goes to Hagen, never to the client: the engine's hand-made
+moves, and `hubricon call` that sealed and emailed them, were taken out on 2026-12-20. What
+Hubris builds reaches an owner as a list in their app, from the gaps they name or keep.
+Made-up data never reaches a real client.
 
 After each agent finishes, the operator records it:
 
@@ -106,7 +98,7 @@ Keep the brief to the facts the agent cannot find for itself:
 - the file it writes, and the checker command that file must pass before it reports;
 - for the red team: the notes to attack, the scripts to re-run, and the sealed prediction;
 - for the designer: that every number comes from the notes, in the plain words of the
-  glossary (docs/history/SUPPLY_VARIABILITY.md, Appendix C).
+  owner's own words.
 
 Each agent runs as its own subagent and reads only the files, so none of them answers to
 please the one before it (section 3.4).

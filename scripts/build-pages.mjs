@@ -83,7 +83,6 @@ export const PAGES = [
   { file: "hubris.html" },
   { file: "offer.html" },
   { file: "your-data.html" },
-  { file: "verify.html" },
   { file: "terms.html" },
   { file: "privacy.html" },
   // the booking funnel: apply and book on one page, then confirmed, or not a fit. All noindex.

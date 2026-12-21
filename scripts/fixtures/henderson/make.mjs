@@ -9,8 +9,8 @@
  * labelled "An invented example".
  *
  * It plants one known answer for each module (the slipping, the lost, the won back, prices left
- * behind, a supplier's rise, a slow payer, small drops, a missed rebate, an ordering app, a payment
- * reminder service already taken over, order entry by hand, six sealed calls and three bookings) and writes those answers, worked out from
+ * behind, a supplier's rise, a slow payer, small drops, a missed rebate, an ordering app, order entry
+ * by hand and three bookings) and writes those answers, worked out from
  * the files it wrote, to golden.json. No expected figure is typed into a test.
  *
  * The same story can be told in another trade (Hagen, 2026-12-07: Hubris "trained for them and built for them"):
@@ -27,7 +27,6 @@ import path from "node:path";
 
 export const FIXED_DAY = "2026-11-30"; // a Monday
 export const PREFIX = "MADE-UP-henderson-";
-const TAKEN_OVER = "2026-11-01"; // the day Hubris took over the payment reminders
 
 // ------------------------------------------------------------------ helpers --
 const dayNo = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86400000;
@@ -116,14 +115,6 @@ export const FOOD = {
   planted: PLANTED,
   healthy: HEALTHY_NAMES.map((name, i) => ({ name, kind: KINDS[i % KINDS.length] })),
   tool: { name: "Fresho", monthly_usd: 499, does: "buyer ordering", statement: "FRESHO PTY LTD SUBSCRIPTION" },
-  calls: [
-    { sealed: "2026-09-08", account: "Marigold Café", move: "A win-back note to Marigold Café", low_usd: 1500, high_usd: 3000, outcome: "missed", made_usd: 0 },
-    { sealed: "2026-10-02", account: "Marigold Café", move: "A second note to Marigold Café, with its usual order attached", low_usd: 1500, high_usd: 3000, outcome: "landed", made_usd: 2160 },
-    { sealed: "2026-10-14", account: "Elm Fork Barbecue", move: "Offer Elm Fork Barbecue the fryer oil its neighbours buy", low_usd: 200, high_usd: 600, outcome: "landed", made_usd: 420 },
-    { sealed: "2026-10-27", account: "Blue Door Catering", move: "A win-back note to Blue Door Catering", low_usd: 1200, high_usd: 2900, outcome: "missed", made_usd: 0 },
-    { sealed: "2026-11-04", account: "Acme Foods", move: "A reorder reminder to Acme Foods", low_usd: 1800, high_usd: 2400, outcome: "landed", made_usd: 1900 },
-    { sealed: "2026-11-09", account: "Knox Street Café", move: "Reprice Knox Street Café to current cost", low_usd: 60, high_usd: 140, outcome: "landed", made_usd: 96 },
-  ],
   bookings: [
     { date: "2026-12-01", time: "06:30", type: "Delivery", account: "Joe's Diner" },
     { date: "2026-12-02", time: "07:00", type: "Delivery", account: "Acme Foods" },
@@ -314,8 +305,6 @@ export function build(P = FOOD) {
   for (let d = "2025-06-05"; d <= FIXED_DAY; d = plus(d, 0)) {
     // the ordering app, the rent and the insurance, each month
     bank.push({ date: d, desc: P.tool.statement, cents: -P.tool.monthly_usd * 100 });
-    // the payment reminders Hubris took over in November 2026: its last charge is October's
-    if (d < TAKEN_OVER) bank.push({ date: plus(d, 2), desc: "DUNWELL REMINDERS", cents: -7900 });
     bank.push({ date: plus(d, -4), desc: "TRINITY INDUSTRIAL PARK RENT", cents: -320000 });
     bank.push({ date: plus(d, 5), desc: "TEXAS MUTUAL INS PREMIUM", cents: -61500 });
     const [y, m] = d.split("-").map(Number);
@@ -332,13 +321,12 @@ export function build(P = FOOD) {
   const bankRows = bank.filter((b) => b.date >= "2025-06-01" && b.date <= FIXED_DAY).map((b) => { balance += b.cents; return [b.date, b.desc, usd(b.cents), usd(balance)]; });
   const bankCsv = csv(["Posting Date", "Description", "Amount", "Balance"], bankRows.reverse());
 
-  // ------------------------------------------------------------ setup, calls, bookings --
+  // ------------------------------------------------------------ setup, bookings --
   const setup = {
     business: P.business, city: P.city, time_zone: "America/Chicago", label: "An invented example", fixed_day: FIXED_DAY,
-    tools: [{ name: P.tool.name, monthly_usd: P.tool.monthly_usd, does: P.tool.does }, { name: "Dunwell", monthly_usd: 79, does: "payment reminders", taken_over: TAKEN_OVER }],
-    order_entry: { hours_a_day: 3, hourly_usd: 20, minutes_per_order: 5 },
+    tools: [{ name: P.tool.name, monthly_usd: P.tool.monthly_usd, does: P.tool.does }],
     // what is plugged in besides the files: Hubricon's ordering page, and the owner's own AI (the tree's roots)
-    connections: [{ kind: "ordering_page", since: "2026-11-02" }, { kind: "llm", since: "2026-11-16" }],
+    connections: [{ kind: "llm", since: "2026-11-16" }],
     // the ordering page as the owner set it up in The Wiring (task 11c): two delivery days, a 2 p.m. cut-off, the
     // phone buyers call, and the buyers whose links were shared
     phone: P.phone,
@@ -346,12 +334,8 @@ export function build(P = FOOD) {
       buyers: { [BUYER]: { v: 1, since: "2026-11-02T15:00:00.000Z" }, [WON]: { v: 1, since: "2026-11-03T15:00:00.000Z" } } },
     delivery: { cost_per_drive_minute_usd: 1.1, round_trip: true },
     rebates: [{ supplier: P.rebateSupplier, quarter_threshold_usd: tier / 100, rate: rebateRate, since: "2026-04-01" }],
-    // the invented samples run with the held-back twin turned off by its house rule (lib/agent.js HOLD_BACK), so
-    // every move a sample's screens and the demo show is one that goes out; a real client starts with it on
-    house_rules: { max_raise_without_asking_pct: 5, top_accounts_heads_up: 5, win_back_discount_cap_pct: 10, max_messages_per_buyer_per_week: 1, hold_back: false },
     accounts: accounts.map((a) => ({ name: a.name, no: a.no, kind: a.kind, terms_days: 30, drive_minutes: a.drive, email: a.email, phone: a.phone })),
   };
-  const calls = P.calls;
   const bookings = P.bookings;
 
   // ------------------------------------------------------------------ the golden answers --
@@ -388,10 +372,6 @@ export function build(P = FOOD) {
     slow_payer: { account: SLOW, terms_days: 30, median_days_to_pay: median(northside.map((v) => dayNo(v.paid) - dayNo(v.date))) },
     small_drops: drops,
     rebate: { supplier: P.rebateSupplier, quarter: "2026-Q3", purchases_usd: Math.round(q3 / 100), tier_usd: tier / 100, rate: rebateRate, credit_missing_usd: Math.round((q3 * rebateRate) / 100) },
-    tool: { name: P.tool.statement, monthly_usd: P.tool.monthly_usd, months_on_statement: bankRows.filter((b) => b[1] === P.tool.statement).length },
-    taken_over: { name: "Dunwell", monthly_usd: 79, on: TAKEN_OVER, last_charge: bankRows.find((b) => /DUNWELL/.test(b[1]))[0] },
-    order_entry: setup.order_entry,
-    calls: { sealed: calls.length, landed: calls.filter((c) => c.outcome === "landed").length, missed: calls.filter((c) => c.outcome === "missed").length },
     bookings: bookings.map((b) => b.date),
     stock: {
       count_day: COUNT_DAY,
@@ -410,7 +390,6 @@ export function build(P = FOOD) {
     [`${P.prefix}purchase-orders.csv`]: poCsv,
     [`${P.prefix}stock-count.csv`]: countCsv,
     [`${P.prefix}setup.json`]: JSON.stringify(setup, null, 2) + "\n",
-    [`${P.prefix}calls.json`]: JSON.stringify(calls, null, 2) + "\n",
     [`${P.prefix}bookings.json`]: JSON.stringify(bookings, null, 2) + "\n",
     "golden.json": JSON.stringify(golden, null, 2) + "\n",
   };

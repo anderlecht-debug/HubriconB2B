@@ -1,6 +1,6 @@
 // The owner app's service worker (docs/history/SPEC.md section 10): it lets the app install to a phone or
-// laptop home screen, and shows the owner's alerts (section 8, task 7g-2): a call that landed or a move
-// that needs their yes, each with its call's rosette; and Hagen's alerts from the Forest (task 8c). It
+// laptop home screen, and shows the owner's alerts (section 8, task 7g-2): their first morning and Monday's
+// lists; and Hagen's alerts from the Forest (task 8c). It
 // keeps nothing offline: every page and every figure comes fresh from the server, so the tree is never an
 // old copy.
 self.addEventListener("install", () => self.skipWaiting());

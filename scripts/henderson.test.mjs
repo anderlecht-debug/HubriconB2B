@@ -79,16 +79,14 @@ test("prices left behind, a supplier's rise, a slow payer, small drops and a mis
   assert.ok(!bills.some((b) => b.Supplier === "GULF COAST POULTRY" && Number(b.Amount) < 0 && b["Bill Date"] >= "2026-10-01"), "and no credit followed");
 });
 
-test("the ordering app on the statement, order entry by hand, six sealed calls and three bookings", () => {
+test("the ordering app on the statement, order entry by hand and three bookings", () => {
   const bank = rows("bank-statement.csv");
   const fresho = bank.filter((b) => /FRESHO/.test(b.Description));
   assert.ok(fresho.length >= 17 && fresho.every((b) => b.Amount === "-499.00"));
   const setup = JSON.parse(files[`${PREFIX}setup.json`]);
-  assert.deepEqual(setup.order_entry, { hours_a_day: 3, hourly_usd: 20, minutes_per_order: 5 });
+  assert.equal(setup.order_entry, undefined, "order entry left the offer with the ordering page");
   assert.equal(setup.label, "An invented example");
-  const calls = JSON.parse(files[`${PREFIX}calls.json`]);
-  assert.deepEqual([calls.length, calls.filter((c) => c.outcome === "landed").length], [6, 4]);
-  assert.ok(calls.every((c) => c.sealed >= "2026-09-01" && c.sealed <= FIXED_DAY));
+  assert.ok(!(`${PREFIX}calls.json` in files), "no sealed calls since 2026-12-21");
   const bookings = JSON.parse(files[`${PREFIX}bookings.json`]);
   assert.deepEqual(bookings.map((b) => b.date), ["2026-12-01", "2026-12-02", "2026-12-03"]);
   assert.equal(new Set(lines.map((l) => l.Customer)).size, 40);

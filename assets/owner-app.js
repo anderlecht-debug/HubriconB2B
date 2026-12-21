@@ -7,8 +7,8 @@
 // an owner who uses an AI connects it in Settings to ask for more.
 import { alertsPanel, mcpMade, ownerPage, passkeysPanel, planPanel } from "/lib/owner_page.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
-import { beat, breathe, calmNow } from "/lib/motion.js";
-import { EVENT_MS, actedLine, eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
+import { beat, breathe } from "/lib/motion.js";
+import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
 import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
@@ -87,10 +87,6 @@ function draw({ glide = false } = {}) {
   if (roomNow() === "home" && view.state !== "setup" && view.tree) {
     const events = eventsBetween(seenLoad(view), view);
     seenSave(view);
-    const acted = events.filter((e) => e.kind === "acted");
-    const said = $("[data-acted]");
-    if (acted.length && said) said.textContent = actedLine(acted);
-    if (acted.length && !calmNow()) beat($(".ow-pulse"), "is-acting", EVENT_MS.acted);
     camera?.play(stepsOf(events));
   }
   // one beat of movement into the room the owner chose; nothing is hidden before it plays. Coming back to the
@@ -216,7 +212,7 @@ async function carryIn() {
   carrying = false;
 }
 
-// ── setup's answers: the bank panel, the house rules, a panel left for later, and "Open Today" ──
+// ── setup's answers: the bank panel, a panel left for later, and "Open Today" ──
 async function answer(body) {
   const said = $("[data-said]");
   if (accountNow()) body = { ...body, account: accountNow() };
@@ -230,10 +226,7 @@ document.addEventListener("submit", (e) => {
   const f = e.target;
   if (f.matches("[data-bank]")) {
     e.preventDefault();
-    answer({ bank: { tools: f.tools.value, minutes_per_order: f.minutes_per_order.value, hourly_usd: f.hourly_usd.value } });
-  } else if (f.matches("[data-rules]")) {
-    e.preventDefault();
-    answer({ rules: Object.fromEntries([...f.querySelectorAll("input[name]")].map((i) => [i.name, i.value])) });
+    answer({ bank: { tools: f.tools.value } });
   }
 });
 document.addEventListener("click", (e) => {
@@ -298,17 +291,8 @@ document.addEventListener("click", (e) => {
     else location.hash = `account=${encodeURIComponent(branch.dataset.account)}`;
     return;
   }
-  const leaf = e.target.closest?.(".tp-order, .tp-expected, .tp-acorn");
+  const leaf = e.target.closest?.(".tp-order, .tp-expected");
   if (leaf) { const out = $("[data-leaf]"); if (out) out.textContent = leaf.querySelector("title")?.textContent ?? ""; return; }
-  const shared = e.target.closest?.("[data-shared]");
-  if (shared) { api("POST", { shared: shared.dataset.shared }).catch(() => {}); return; }
-  // a move's Yes, Not now or Stop this, answered where it stands
-  const a = e.target.closest?.("[data-answer]");
-  if (a) { a.disabled = true; answer({ answer: { call: a.dataset.call, do: a.dataset.answer } }); return; }
-  // what it brought in, at the foot of Built (task 7e): a row opens its certificate
-  const head = e.target.closest?.("[data-vd-open]");
-  if (head) { openCert(head.dataset.vdOpen, { toggle: true }); return; }
-  if (e.target.closest?.("[data-download]")) { download(); return; }
   // Settings (task 7f): YOUR PLAN's three links
   const act = e.target.closest?.("[data-plan-do]");
   if (act) { planDo({ do: act.dataset.planDo }, act); return; }
@@ -441,46 +425,6 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   planDo({ do: "cancel", why: e.target.why.value });
 });
-// YOUR RULES: each number is saved the moment it changes
-document.addEventListener("change", async (e) => {
-  const form = e.target.closest?.("[data-wiring-rules]");
-  if (!form) return;
-  const said = $("[data-rules-said]");
-  const { status, data } = await api("POST", { rules: Object.fromEntries([...form.querySelectorAll("input[name]")].map((i) => [i.name, i.value])) });
-  if (status === 401) return showSignin();
-  if (said) said.textContent = status === 200 ? "Saved. Hubris follows it from its next run." : (data.say ?? "That didn't save. Try it again.");
-  if (status === 200) view = data.view;
-});
-function openCert(id, { toggle = false } = {}) {
-  const head = document.querySelector(`[data-vd-open="${CSS.escape(id)}"]`);
-  const cert = document.getElementById(`cert-${id}`);
-  if (!head || !cert) return;
-  const open = toggle ? head.getAttribute("aria-expanded") !== "true" : true;
-  head.setAttribute("aria-expanded", String(open));
-  cert.hidden = !open;
-  document.querySelectorAll("[data-vd-row].is-lit").forEach((el) => el.classList.remove("is-lit"));
-  if (open) document.querySelector(`[data-vd-row="${CSS.escape(id)}"]`)?.classList.add("is-lit");
-}
-// "Download the proof": every sealed call, the checker and how to run it, as one .zip
-async function download() {
-  const said = $("[data-download-said]");
-  if (said) said.textContent = "Packing the proof…";
-  try {
-    // the owner's own session only, as its cookie: a sitting can't download
-    const res = await fetch("/api/owner?record=download");
-    if (res.status === 401) return showSignin(sitLoad() ? SIGN_IN_FIRST : undefined);
-    if (!res.ok) throw new Error("not packed");
-    const url = URL.createObjectURL(await res.blob());
-    const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "hubricon-proof.zip";
-    const link = Object.assign(document.createElement("a"), { href: url, download: name });
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    if (said) said.textContent = `Saved as ${name}. This file is yours. It carries its own checker.`;
-  } catch {
-    if (said) said.textContent = "The proof didn't download. Try again in a minute.";
-  }
-}
-
 // ── Built (docs/build/OWN.md; ready on day one, docs/build/FDE.md): a list ready for the owner kept, and a list taken out ──
 document.addEventListener("click", async (e) => {
   // Keep: the request names the proposal by its key alone; the server works the list out again from the owner's own files

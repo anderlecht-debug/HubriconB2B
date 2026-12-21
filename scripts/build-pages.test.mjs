@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PAGES, build, figures, mainWords } from "./build-pages.mjs";
-import { HOME, HOW_STEPS, STACK, VERSUS, homeProof, months, promise } from "./pages-v2.mjs";
+import { HOME, HOW_STEPS, STACK, VERSUS, homeProof, months } from "./pages-v2.mjs";
 import { MONTHLY_FEE_USD } from "../lib/checkout.js";
 
 const root = new URL("../", import.meta.url);
@@ -20,9 +20,10 @@ test("every page is what the build writes today", () => {
   for (const page of PAGES) assert.equal(build(read(page.file), built, { name: page.file }), read(page.file), `${page.file} is stale: run node scripts/build-pages.mjs`);
 });
 
-test("the offer's figures are the checkout's, and the promise is said from them", () => {
+test("the offer's figure is the checkout's, and no page says it", () => {
   assert.equal(offer.monthly_fee_usd, MONTHLY_FEE_USD);
-  assert.equal(promise(offer), "Your first $1,000 starts it. After that, you only pay in a month we've brought you $1,000 in sales or savings.");
+  // the price is first written on Stripe's card page (2026-12-21): no page the build writes carries it
+  for (const page of PAGES) assert.ok(!read(page.file).includes(`$${MONTHLY_FEE_USD.toLocaleString("en-US")}`), `${page.file} shows the price`);
   assert.doesNotMatch(JSON.stringify([HOME, STACK(), VERSUS(), months()]), /\bma(?:de|kes) you\b/, "sales and savings are brought, never made");
 });
 

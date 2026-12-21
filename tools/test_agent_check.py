@@ -542,19 +542,5 @@ class ForTheRunLog(unittest.TestCase):
         self.assertEqual(agent_check.read_log("pass 1 | then | x.md | exit 0\n == pass 1 | t | x.md | exit 0\n"), [])
 
 
-class OnTheBrief(unittest.TestCase):
-    """The acceptance check of build step 3: run on section 1.3 and list the unlabelled numbers."""
-
-    def test_section_1_3_lists_its_unlabelled_numbers(self):
-        text = (ROOT / "docs/history/SUPPLY_VARIABILITY.md").read_text(encoding="utf-8")
-        failures = agent_check.check(text, section="1.3", only=("label",))
-        self.assertTrue(failures)
-        listed = " ".join(f.message for f in failures)
-        for number in ("27%", "5.7", "4.0", "11,090", "86.3%", "78.6%", "3,000"):
-            self.assertIn(number, listed)
-        start = text.split("\n").index("### 1.3 How Hubricon solves it, and what has been proven") + 1
-        self.assertTrue(all(f.line > start for f in failures))
-
-
 if __name__ == "__main__":
     unittest.main()

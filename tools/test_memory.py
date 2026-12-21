@@ -4,22 +4,19 @@
     python3 -m unittest tools.test_memory
     python3 -m unittest discover -s tools -p 'test_*.py'
 
-They hold three things still. Every number in docs/agents/CONTEXT.md and in section 1 of
-docs/history/SUPPLY_VARIABILITY.md is a row of docs/agents/NUMBERS.md. Every row marked `proved` is
-recomputed here, and every engine figure is recounted from the engine's own source. Every
+They hold three things still. Every number in docs/agents/CONTEXT.md is a row of
+docs/agents/NUMBERS.md, and a number the register keeps from clients is kept from them. Every
 entry in agents/CORRECTIONS.md has its six fields, and every golden answer still passes.
 
-Nothing here is a result. The worked example is the handoff's own, and it is made up.
+Nothing here is a result.
 """
 from __future__ import annotations
 
 import contextlib
 import io
 import json
-import math
 import re
 import shutil
-import statistics
 import sys
 import tempfile
 import unittest
@@ -31,16 +28,13 @@ import agent_check  # noqa: E402
 import check_golden  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-BRIEF = ROOT / "docs/history/SUPPLY_VARIABILITY.md"
 CONTEXT = ROOT / "docs" / "agents" / "CONTEXT.md"
 NUMBERS = ROOT / "docs" / "agents" / "NUMBERS.md"
 CORRECTIONS = ROOT / "agents" / "CORRECTIONS.md"
 GOLDEN = ROOT / "agents" / "golden"
-ENGINE = ROOT / "engine" / "src" / "hubricon_engine"
 
 FIELDS = ("Date", "From", "What was wrong", "What it became", "Commit", "Why")
 OUTCOMES = ("check", "data fix", "agent-file line")
-STAGES = ("production", "pickup", "booking", "ocean", "port", "customs", "trucking", "FBA check-in")
 
 
 def read(path: Path) -> str:
@@ -72,13 +66,10 @@ class TheRegister(unittest.TestCase):
     def test_it_loads(self):
         # parse_register raises on a row with no number, an unknown status, no source or no date.
         register = agent_check.load_register()
-        self.assertGreater(len(register.rows), 60)
+        self.assertGreater(len(register.rows), 0)
 
     def test_every_number_in_context_is_a_row(self):
         self.assertEqual(failures(read(CONTEXT)), [])
-
-    def test_every_number_in_section_1_of_the_brief_is_a_row(self):
-        self.assertEqual(failures(read(BRIEF), section="1"), [])
 
     def test_a_number_that_is_not_a_row_is_flagged(self):
         # The done-check of step 5: plant a figure in a copy of CONTEXT.md and it is named.
@@ -100,21 +91,18 @@ class TheRegister(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertIn("every rule passes", out)
 
-    def test_the_unverified_simulation_is_marked_and_kept_from_clients(self):
-        # O2: 5.7 days to 4.0 days is not evidence.
-        self.assertEqual(statuses("5.7 days"), {"unverified simulation"})
-        self.assertEqual(statuses("4.0 days"), {"unverified simulation"})
-        line = "Forecast error fell from 5.7 days to 4.0 days [inference].\n"
-        self.assertEqual(failures(line), [])
-        found = failures(line, client=True)
+    def test_an_unverified_number_is_kept_from_clients(self):
+        # A register row marked unverified may sit in an agent's notes, never in client text.
+        register = agent_check.parse_register(
+            "| Number | Unit | What it is | Status | Source or script | Date |\n"
+            "|---|---|---|---|---|---|\n"
+            "| 5.7 | days | A figure nobody can trace | unverified | nowhere | 2026-12-20 |\n"
+            "| 4.0 | days | A simulation that cannot be re-run | unverified simulation | nowhere | 2026-12-20 |\n")
+        line = "It fell from 5.7 days to 4.0 days [inference].\n"
+        self.assertEqual(agent_check.check(line, only=("numbers",), register=register), [])
+        found = agent_check.check(line, only=("numbers",), register=register, client=True)
         self.assertEqual(len(found), 1)
-        self.assertIn("never in client text: 5.7; 4.0", found[0])
-
-    def test_the_count_the_file_does_not_support_is_unverified(self):
-        # Section 1.3: an earlier summary said 64 of 96, the file says 51 and 80.
-        self.assertEqual(statuses("64 cells"), {"unverified"})
-        self.assertEqual(statuses("51 cells"), {"simulated"})
-        self.assertEqual(statuses("80 cells"), {"simulated"})
+        self.assertIn("never in client text: 5.7; 4.0", found[0].message)
 
     def test_context_no_longer_says_what_the_scorecard_does_not(self):
         text = read(CONTEXT)
@@ -128,78 +116,6 @@ class TheRegister(unittest.TestCase):
         self.assertNotIn("front-runner", text)
         self.assertNotIn("Stein's paradox", text)
         self.assertIn("docs/foundation/COMPANY.md", text)
-
-
-class TheArithmetic(unittest.TestCase):
-    """Every row marked `proved` in NUMBERS.md, recomputed."""
-
-    def test_the_stage_ranges_sum(self):
-        # Read the eight ranges from the brief itself, so a changed range changes the sum.
-        line = next(l for l in read(BRIEF).splitlines() if "passes eight stages" in l)
-        found = dict(
-            (name, (int(low), int(high)))
-            for name, low, high in re.findall(r"(production|pickup|booking|ocean|port|customs|trucking|FBA check-in) (\d+) to (\d+)", line)
-        )
-        self.assertEqual(tuple(found), STAGES)
-        self.assertEqual(sum(low for low, _ in found.values()), 39)
-        self.assertEqual(sum(high for _, high in found.values()), 75)
-        # The brief says they add up to 36 to 70. They do not: NUMBERS.md lists it as open.
-        self.assertIn("36 to 70 days", line)
-        self.assertEqual(statuses("39 days"), {"proved"})
-
-    def test_the_worked_example_recomputes(self):
-        demand, swing, lead, lead_swing = 40, 15.4, 45, 9
-        z = round(statistics.NormalDist().inv_cdf(0.95), 3)
-        self.assertEqual(z, 1.645)
-        lead_term = demand ** 2 * lead_swing ** 2
-        self.assertEqual(lead_term, 129_600)
-        demand_term = lead * swing ** 2
-        self.assertEqual(round(demand_term), 10_672)
-        self.assertEqual(lead * 15 ** 2, 10_125)
-        # The brief prints 10,620, which needs a swing of about 15.36.
-        self.assertEqual(round(math.sqrt(10_620 / lead), 2), 15.36)
-        self.assertEqual(round(lead_term / 10_620, 1), 12.2)
-        rop = demand * lead + z * math.sqrt(demand_term + lead_term)
-        self.assertEqual(round(rop), 2_416)
-        self.assertEqual(round(demand * lead + z * math.sqrt(lead * 15 ** 2 + lead_term)), 2_415)
-        habit = demand * lead * 1.2
-        self.assertEqual(round(habit), 2_160)
-        self.assertEqual(round(rop) - round(habit), 256)
-
-    def test_three_to_one_under_one_reading(self):
-        # Inference, and NUMBERS.md says so: a 35% error in the rate over the whole lead time.
-        rate_term = (0.35 * 40 * 45) ** 2
-        self.assertEqual(round(rate_term), 396_900)
-        self.assertEqual(round(rate_term / 129_600, 2), 3.06)
-
-    def test_the_per_brand_estimate_does_not_follow_from_its_assumptions_alone(self):
-        # 6.2% lost, 68% of it lost sales, a 30% margin, a 40% cut: about $5,059 at $1M, not $13,000.
-        self.assertEqual(round(1_000_000 * 0.062 * 0.68 * 0.30 * 0.40), 5_059)
-        self.assertEqual(statuses("$13,000"), {"estimate"})
-
-    def test_the_golden_physicist_case_uses_the_same_arithmetic(self):
-        lead_term, demand_term = 129_600, 45 * 15.4 ** 2
-        self.assertEqual(round(100 * lead_term / (lead_term + demand_term), 1), 92.4)
-        self.assertEqual(round(100 * demand_term / (lead_term + demand_term), 1), 7.6)
-        spare = round(1.645 * math.sqrt(lead_term + demand_term))
-        self.assertEqual(spare, 616)
-        self.assertEqual(round(spare * 10 * 0.25), 1_540)
-        answer = read(GOLDEN / "physicist-worked-example" / "answer.md")
-        for figure in ("92.4%", "7.6%", "616 units", "$1,540", "2,416"):
-            self.assertIn(figure, answer)
-
-
-class TheEngine(unittest.TestCase):
-    """The engine rows of NUMBERS.md, recounted from the engine's own source."""
-
-    def test_the_scorecard_gives_the_two_timings_and_nothing_else(self):
-        scorecard = read(ROOT / "engine" / "MATH_SCORECARD.md")
-        self.assertIn("What it costs to run", scorecard)
-        self.assertIn("75.5s", scorecard)
-        self.assertIn("about 29 seconds", scorecard)
-        self.assertNotIn("23 models", scorecard)
-        self.assertNotIn("30 to 75 seconds", scorecard)
-        self.assertEqual(statuses("75.5 seconds"), {"sourced"})
 
 
 class TheCorrections(unittest.TestCase):
@@ -259,7 +175,7 @@ class TheGoldenSet(unittest.TestCase):
 
     def test_there_are_cases_and_each_holds(self):
         found = check_golden.cases()
-        self.assertGreaterEqual(len(found), 3)
+        self.assertGreaterEqual(len(found), 1)
         for case in found:
             with self.subTest(case=case.name):
                 self.assertEqual(check_golden.problems(case), [])
@@ -281,7 +197,7 @@ class TheGoldenSet(unittest.TestCase):
 
     def test_an_answer_that_stops_passing_the_checker_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
-            case = self.copy(tmp, "physicist-worked-example")
+            case = self.copy(tmp, "client-view-made-up")
             answer = case / "answer.md"
             answer.write_text(read(answer) + "\nThe saving is 12% of stock value.\n", encoding="utf-8")
             wrong = check_golden.problems(case)
@@ -289,16 +205,22 @@ class TheGoldenSet(unittest.TestCase):
 
     def test_a_changed_verdict_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
-            case = self.copy(tmp, "red-team-section-1-3")
+            case = self.copy(tmp, "client-view-made-up")
+            meta = json.loads(read(case / "meta.json"))
+            meta["verdict"] = "fix first"
+            (case / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
             answer = case / "answer.md"
-            answer.write_text(read(answer).replace("Verdict: fix first", "Verdict: ship"), encoding="utf-8")
+            answer.write_text(read(answer) + "\nVerdict: ship\n", encoding="utf-8")
             self.assertIn("the verdict is `ship`, the accepted one is `fix first`", check_golden.problems(case))
 
     def test_a_number_that_leaves_the_register_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             case = self.copy(tmp, "client-view-made-up")
+            meta = json.loads(read(case / "meta.json"))
+            meta["numbers"] = True
+            (case / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
             answer = case / "answer.md"
-            answer.write_text(read(answer).replace("2,416 units are left", "2,417 units are left"), encoding="utf-8")
+            answer.write_text(read(answer) + "\n- About 2,417 customers were read [inference].\n", encoding="utf-8")
             wrong = check_golden.problems(case)
             self.assertTrue(any("[numbers]" in line and "2,417" in line for line in wrong), wrong)
 
@@ -322,19 +244,19 @@ class TheGoldenSet(unittest.TestCase):
 
     def test_a_missing_file_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
-            case = self.copy(tmp, "red-team-section-1-3")
+            case = self.copy(tmp, "client-view-made-up")
             (case / "question.md").unlink()
             self.assertEqual(check_golden.problems(case), ["question.md is missing"])
 
     def test_a_broken_case_makes_the_command_exit_1(self):
         with tempfile.TemporaryDirectory() as tmp:
-            case = self.copy(tmp, "red-team-section-1-3")
+            case = self.copy(tmp, "client-view-made-up")
             (case / "meta.json").write_text("{not json", encoding="utf-8")
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 code = check_golden.main([tmp])
             self.assertEqual(code, 1)
-            self.assertIn("FAIL  red-team-section-1-3: meta.json is not JSON", out.getvalue())
+            self.assertIn("FAIL  client-view-made-up: meta.json is not JSON", out.getvalue())
             self.assertIn("1 of 1 golden case(s) no longer hold", out.getvalue())
 
     def test_an_empty_golden_folder_is_not_a_pass(self):

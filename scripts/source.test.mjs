@@ -32,12 +32,3 @@ test("nothing but a short, plain code is ever kept", () => {
   assert.match(js, /localStorage\.setItem\(SOURCE_KEY/, "kept in this browser only");
   assert.match(js, /src: sourceCode\(\) \|\| "direct"/, "the call's clicks say where the visitor came from");
 });
-
-test("the engine reads the src: token back", () => {
-  // /apply carried the code on the Calendly booking's utm_content until it was retired on
-  // 2026-11-28 (archive/apply-2026-11-28.html); no call is booked any more, and /start is paid
-  // on the page. The engine's parser stays for whatever carries the code next.
-  const py = readFileSync(new URL("../engine/src/hubricon_engine/referral.py", import.meta.url), "utf8");
-  assert.match(py, /def source_from_answers/);
-  assert.match(py, /src\\s\*\[:=\]/, "the engine parses the same src: token");
-});

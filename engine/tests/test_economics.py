@@ -86,19 +86,19 @@ def _october(**override):
             _ev(4, "2026-10-08T13:00:00+00:00", "engine", "seconds", 240, client="c3", component="teardown",
                 detail={"started_at": "2026-10-08T12:56:00+00:00"}),
             _ev(5, "2026-10-14T14:09:00+00:00", "anthropic", "input_tokens", 100000, client="c1",
-                item="claude-fable-5-1", component="narrate"),
+                item="claude-fable-5-1", component="build"),
             _ev(6, "2026-10-14T14:09:00+00:00", "anthropic", "output_tokens", 20000, client="c1",
-                item="claude-fable-5-1", component="narrate"),
+                item="claude-fable-5-1", component="build"),
             _ev(7, "2026-10-15T14:09:00+00:00", "anthropic", "input_tokens", 200000, client="c2",
-                item="claude-opus-4-8", component="narrate"),
+                item="claude-opus-4-8", component="build"),
             _ev(8, "2026-10-15T14:09:00+00:00", "anthropic", "output_tokens", 40000, client="c2",
-                item="claude-opus-4-8", component="narrate"),
+                item="claude-opus-4-8", component="build"),
             _ev(9, "2026-10-08T09:00:00+00:00", "anthropic", "input_tokens", 10000, prospect="p1",
-                item="claude-opus-5", component="triage"),
+                item="claude-opus-5", component="reading"),
             _ev(10, "2026-10-08T09:00:00+00:00", "anthropic", "output_tokens", 2000, prospect="p1",
-                item="claude-opus-5", component="triage"),
+                item="claude-opus-5", component="reading"),
             _ev(11, "2026-10-09T09:00:00+00:00", "anthropic", "input_tokens", 20000, item="claude-opus-5",
-                component="narrate", runner="local"),                              # by hand: nobody's
+                component="build", runner="local"),                              # by hand: nobody's
             _ev(12, "2026-10-14T14:09:30+00:00", "elevenlabs", "characters", 2000, client="c1", component="tts"),
             _ev(13, "2026-10-20T14:09:30+00:00", "elevenlabs", "characters", 1000, client="c5", component="tts"),
             _ev(14, "2026-10-14T14:10:00+00:00", "resend", "emails", 3, client="c1", component="email"),
@@ -205,7 +205,7 @@ def test_the_page_labels_every_figure_and_draws_the_scale_curve():
     assert re.search(r"Cost to serve per account\s+\$161\.23 \[a\]\n", text)
     assert re.search(r"Capacity\s+156 accounts \[a\]  \(a 45-hour week, founder's figure: 11,700 minutes a month "
                      r"÷ 75 per account\)", text)
-    assert "No invoice this month for Beta Brands [m]: a Proving Month, or billing not started." in text
+    assert "No invoice this month for Beta Brands [m]: the card plan charges a proven month, not an invoice." in text
     assert re.search(r"supabase\s+\$25\.00\s+placeholder", text)
     assert "GitHub runner minutes  31 billed [a]: 5 job runs recorded [m]" in text
     assert "only 5 of the 806 scheduled runs were recorded [m], so these minutes are a floor" in text
@@ -261,7 +261,7 @@ def test_a_missing_table_is_a_named_status_and_never_a_crash():
 def test_tokens_without_a_rate_are_shown_unpriced_until_the_founder_sets_one():
     acme = _client("c1", "Acme Co", "dana@acmeco.co", retainer_started_at="2026-09-01T00:00:00+00:00")
     usage = [_ev(1, "2026-10-05T10:00:00+00:00", "anthropic", "input_tokens", 50000, client="c1",
-                 item="claude-next-9", component="narrate")]
+                 item="claude-next-9", component="build")]
     db = EconDB(clients=[acme], invoices=[], usage_events=usage, model_runs=[], founder_time=[], bookings=[],
                 mandates=[], cost_config=[], prospects=[])
     v = _view(db)

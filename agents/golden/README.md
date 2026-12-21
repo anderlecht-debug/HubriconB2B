@@ -1,6 +1,6 @@
 # The golden set
 
-Past questions with their accepted answers (docs/history/SUPPLY_VARIABILITY.md, section 5.5). Before a
+Past questions with their accepted answers. Before a
 change to an agent file, `docs/agents/CONTEXT.md`, `docs/agents/NUMBERS.md` or the checker is
 kept, every answer here must still pass the checker and keep its verdict.
 
@@ -16,15 +16,13 @@ pull request.
 
 ## What is here today
 
-Three seed cases, written on 2026-11-28 to give the check something to hold. **None has been
-reviewed by Hagen**, and each `meta.json` says so. They become accepted answers when he says
-so, and the field changes then. None uses a client's data, and none is a result.
+One seed case, written on 2026-12-20 to give the check something to hold. **It has not been
+reviewed by Hagen**, and its `meta.json` says so. It becomes an accepted answer when he says so,
+and the field changes then. It uses no client's data, and it is not a result.
 
 | Case | Agent | Data | What it holds still |
 |---|---|---|---|
-| `physicist-worked-example` | factory-physicist | made-up | The per-product table, a reorder point with its service level and inputs, a lead time said to be assumed |
-| `red-team-section-1-3` | feynman-red-team | public | The verdict table and its one-line verdict, on the claims of section 1.3 of the handoff |
-| `client-view-made-up` | none, a client view | made-up | The three depths in plain words, opening with "Made-up data. Not a client. Not a result." |
+| `client-view-made-up` | none, a client view | made-up | An owner's named gap answered at three depths in plain words, with no dollar figure before anything is measured, opening with "Made-up data. Not a client. Not a result." |
 
 ## A case is a folder
 

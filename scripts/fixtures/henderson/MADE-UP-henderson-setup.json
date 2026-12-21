@@ -9,24 +9,9 @@
       "name": "Fresho",
       "monthly_usd": 499,
       "does": "buyer ordering"
-    },
-    {
-      "name": "Dunwell",
-      "monthly_usd": 79,
-      "does": "payment reminders",
-      "taken_over": "2026-11-01"
     }
   ],
-  "order_entry": {
-    "hours_a_day": 3,
-    "hourly_usd": 20,
-    "minutes_per_order": 5
-  },
   "connections": [
-    {
-      "kind": "ordering_page",
-      "since": "2026-11-02"
-    },
     {
       "kind": "llm",
       "since": "2026-11-16"
@@ -65,13 +50,6 @@
       "since": "2026-04-01"
     }
   ],
-  "house_rules": {
-    "max_raise_without_asking_pct": 5,
-    "top_accounts_heads_up": 5,
-    "win_back_discount_cap_pct": 10,
-    "max_messages_per_buyer_per_week": 1,
-    "hold_back": false
-  },
   "accounts": [
     {
       "name": "Acme Foods",

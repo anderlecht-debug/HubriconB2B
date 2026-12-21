@@ -64,11 +64,6 @@ jobs:
         working-directory: engine
     steps:
       - uses: actions/checkout@v4
-      # tests/test_seal.py runs the JavaScript verifier against the Python seal, and is
-      # skipped when node is not on the PATH. Same Node as the job above, so it always runs.
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"

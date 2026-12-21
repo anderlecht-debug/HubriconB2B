@@ -4,14 +4,13 @@
 //   the problem     every business has its own problems, and every software company sells it the same template
 //   the mechanism   Hubricon deploys an AI forward-deployed engineer (FDE); Hubris is the engine that builds
 //   the outcome     time and money back
-//   the terms       data/offer.json: the first fee starts it; after that, only a month that brought the amount is paid
+//   the terms       data/offer.json: one monthly fee, no contract; the site names no figure (the checkout is first)
 //
 // What a line here may claim is what is built (docs/foundation/RULES.md): Hubris reads the exports and spreadsheets a
 // business already keeps; the owner names what is missing and it is built on their own files (lib/own_propose.js,
 // lib/mcp/, lib/owner_mcp.js); it writes to no one in their name and changes nothing on its own (lib/agent.js
-// OWN_MOVES: Hagen, 2026-12-19, "Only what owners name or keep"). What counts toward a month is a sale or saving that
-// something it built brought in, as far as the owner's files can show it (lib/results.js: less spent with a supplier and more
-// taken in on what a customer already buys), in every month it keeps paying off (Hagen's two cards, 2026-12-19). The engineer is AI and the copy says so: nothing here implies a person moves into anyone's
+// OWN_MOVES: Hagen, 2026-12-19, "Only what owners name or keep"). Nothing is counted toward a month: the fee is flat
+// (data/offer.json). The engineer is AI and the copy says so: nothing here implies a person moves into anyone's
 // office. No number is typed into a page: scripts/build-pages.mjs bakes these blocks between <!-- build:NAME -->
 // markers, and the figures are data/offer.json's and the code's.
 import { readFileSync } from "node:fs";
@@ -27,10 +26,6 @@ const json = (p) => JSON.parse(read(p));
 export const n = (v) => Math.round(v).toLocaleString("en-US");
 const usd = (v) => `$${n(v)}`;
 
-/** The promise as terms.html still prints it (data-fill="promise"). No public page reads it: the site shows no price
- *  (VALUE below). It goes once the terms drop the pay-on-proof step. */
-export const promise = (offer = json("data/offer.json")) =>
-  `Your first ${usd(offer.monthly_fee_usd)} starts it. After that, you only pay in a month we've brought you ${usd(offer.proven_to_charge_usd)} in sales or savings.`;
 /** What the public site says in the price's place (Hagen, 2026-12-21: "We need to eliminate price off of our website
  *  ... they never ever drop price until the very end. And that's after building up an insane amount of value on the
  *  call"). The price and the terms' figures come at the end of the demo; terms.html and the booked call's /start keep
@@ -65,7 +60,7 @@ export const HOME = {
   offerHead: "The offer: an engineer for your business.",
   offerKey: "your business",
   whyHead: "Why a template company can't offer this.",
-  why: "Its software is the same for every customer, so it can't say what it will do for you. Ours is built on your own numbers, so we can count what it brought you, and charge only when it did.",
+  why: "Its software is the same for every customer, so it can't say what it will do for you. Ours is built on your own numbers, so we can show you what it would build before you pay anything.",
   // the close
   closeHead: "Say what your software leaves out. We build it.",
   closeKey: "We build it.",
@@ -76,7 +71,6 @@ export const VERSUS = (offer = json("data/offer.json")) => [
   ["You change how you work to fit it.", "It changes to fit how you work."],
   ["Need more? A higher plan, and a builder you run yourself.", "Need more? Say it in your own words. It's included."],
   ["What it leaves out stays your job, by hand.", "What it leaves out is what we build."],
-  ["You can't tell what it did for you.", "What it built is counted on your own numbers, every month."],
 ];
 /** What the engineer does, in three steps. */
 export const STEPS = [
@@ -90,7 +84,6 @@ export const STACK = () => [
   ["What you named, built first", "The gaps you named at the demo, built on your own data."],
   ["More as it finds it", "Tied into what you run on, it finds the gaps you didn't name. Ask for more in your own words. It's included."],
   ["Nothing sent in your name", "It writes to no one and changes nothing on its own. What it builds shows you where to act."],
-  ["Every result on your numbers", "What it built is counted on your own invoices, bills and statements, in every month it keeps paying off."],
   ["Cancel online", "Two clicks. Nothing more is charged after."],
 ];
 
@@ -117,7 +110,6 @@ export function homeProof(proof = json("data/proof.json")) {
 
 export function homeBlocks() {
   const offer = json("data/offer.json");
-  const fee = usd(offer.monthly_fee_usd);
   const description = `${HOME.line} ${VALUE}`;
   return {
     blocks: {
@@ -129,7 +121,7 @@ ${JSON.stringify({
       }, null, 2)}
 </script>`,
     },
-    fill: { offer_fee: fee, charge_line: esc(offer.charge_line), promise: esc(promise(offer)), value: esc(VALUE), proven: usd(offer.proven_to_charge_usd) },
+    fill: { value: esc(VALUE) },
   };
 }
 
@@ -219,25 +211,6 @@ export const HOW_STEPS = [
   ["It builds what's missing.", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
   ["You ask for more, in your own words.", "Connect the AI app you already use, or tell our team. Hubris builds it into your business. Keep it, or take it out."],
 ];
-/** What counts toward a month's amount, as the terms say it (terms.html, "What counts toward a month"). Everything
- *  built names the result it brings (lib/results.js); only two of them count today, less spent with a supplier and
- *  more taken in on what a customer already buys. Hagen, 2026-12-19: counted by result, in full, and never framed as a
- *  raised price. The others are shown on Built and counted once the owner's files can prove them. */
-export const COUNTS = {
-  lead: "Everything Hubris builds names what it brings on your numbers. It counts toward a month once your own files show it beyond what would have come anyway. Today that's less spent with a supplier, and more taken in on what a customer already buys.",
-  sales: ["More taken in on what a customer already buys, beyond what your other customers paid more over the same days."],
-  savings: ["Less spent with a supplier, back down to where a cost was before it rose."],
-  later: "Other results, such as a customer buying again, are shown on Built and counted once your files can prove them.",
-};
-export function countedRules(offer = json("data/offer.json")) {
-  return [
-    ["Written down when it is shown.", "The day a list first shows you an account or an item, that row is written down and sealed, with the day."],
-    ["Checked on your own numbers.", "What follows is read on your own invoices and bills. What happened is what counts."],
-    ["Only what it caused.", "More taken in counts only beyond what your other customers paid more over the same days. Less spent counts only back down to where a cost was before it rose."],
-    ["Every month it keeps paying off.", "A result counts in each month it still shows on your numbers, not only the month it began."],
-    ["Counted once.", "One line on your invoices or bills counts toward one thing built, the oldest."],
-  ];
-}
 export function howFaq(offer = json("data/offer.json")) {
   return [
     ["file", "What do you need from me?", `What your business is missing, in your own words. Then the files that needs, starting with an export your systems already make. No sign-in to your bank or your accounting. <a href="/your-data">What we can see, and what we can't</a>.`],
@@ -274,7 +247,6 @@ export function howBlocks() {
 // /start is no longer a page a visitor finds: bare /start redirects to /book (vercel.json). It stays for one thing,
 // the link in a booked call's invite that adds an invoice export to that call (/start?meet=<token>), so its first
 // screen keeps its picture of what an export becomes, on the invented sample file.
-const START_CHIP = { slipping: "late", lapsed: "quiet", stale_price: "price", slow_payer: "terms" };
 export function startExample() {
   const rows = importInvoices(read(`scripts/fixtures/henderson/${HENDERSON}invoice-lines.csv`)).rows;
   const found = foundModel(rows, { file: "henderson-invoices.csv" });
@@ -283,13 +255,14 @@ export function startExample() {
 }
 export function startBlocks() {
   const { rows, found, months: span } = startExample();
-  if (found.top.length < 3) throw new Error("start example: the sample invoice export shows fewer than three finds");
-  const plain = (tag) => tag.charAt(0) + tag.slice(1).toLowerCase();
+  const map = found.kept.map;
   return {
     "start-visual": V.frame({ url: "Hubris · reading an invoice export", label: "An invented example", fig: "Fig. 01",
-      screen: { kind: "flow", cols: ["Your file", "Read here", "Found"],
+      screen: { kind: "flow", cols: ["Your file", "Read here", "Read"],
         source: { glyph: "file", title: "henderson-invoices.csv", sub: `${span} months · ${n(rows.length)} lines` },
-        targets: found.top.map((f) => ({ title: plain(f.tag), sub: `${f.who}: ${f.near} a year`, chip: START_CHIP[f.kind] })),
-        caption: ["Every account, line by line.", "Who's slipping, and what it's worth."] } }),
+        targets: [{ title: "Accounts", sub: `${n(map.customer)} accounts, each with what it buys` },
+          { title: "Items", sub: `${n(map.item)} items, each with who buys it` },
+          { title: "Orders", sub: `${n(map.order)} orders, by day` }],
+        caption: ["Every account, line by line.", "Read in your browser, before any card."] } }),
   };
 }

@@ -5,16 +5,17 @@ What one more account costs cannot be managed until it is measured, and until
 money per unit of work, and each is counted at the one place the engine pays
 for it:
 
-  Anthropic   tokens, as the API's own `usage` reports them (narrate.py,
-              triage.py). When a server-side fallback served the reply, each
-              attempt is counted at its own model, from `usage.iterations`.
-  ElevenLabs  characters sent for speech (tts.py)
+  Anthropic   tokens, as the API's own `usage` reports them (anthropic()).
+              When a server-side fallback served the reply, each attempt is
+              counted at its own model, from `usage.iterations`. The engine
+              itself makes no such call today; the capture stays for any that does.
+  speech      characters a speech vendor was paid to voice (characters())
   Resend      emails the API accepted (notify.py)
-  the engine  wall seconds: each scheduled command (operator, sweep, issue,
-              watch, calibrate) as a whole, and each account's part of it
+  the engine  wall seconds: each scheduled command (operator and the rest of
+              `hubricon`) as a whole, and each account's part of it
 
 Attribution is a scope, not a parameter threaded through pure functions. The
-code that knows whose work it is says so once — `@meter.metered("issue")` on a
+code that knows whose work it is says so once — `@meter.metered("email")` on a
 function whose second argument is the client row, or `with meter.account(...)`
 — and everything counted inside is that account's (or that prospect's).
 Counted outside any scope, it is the machine's own. The database is bound
@@ -23,7 +24,7 @@ once, by `db.connect()`, so a command run by hand is counted too.
 Never fatal, and cheap. A capture function cannot raise into its caller. A
 failed write is dropped with one line on stderr, and after three in a row the
 meter goes quiet for the rest of the process rather than pay a failing round
-trip per email. The work — a brief, an email, a sweep — never waits on it.
+trip per email. The work — an email, a pass — never waits on it.
 
 What it cannot tell you:
 - A price. It records quantities; economics.py multiplies them by cost_config.

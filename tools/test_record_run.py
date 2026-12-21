@@ -19,13 +19,39 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_run  # noqa: E402
 import new_run  # noqa: E402
 import record_run  # noqa: E402
-from test_run_log import ROOT, VERDICT, Case, load, quiet, rules, save  # noqa: E402
+from test_run_log import VERDICT, Case, load, quiet, rules, save  # noqa: E402
 
 PHYSICIST = "factory-physicist"
 RED_TEAM = "feynman-red-team"
 DESIGNER = "jobs-product-designer"
 # A physicist's note that passes the checker: the golden answer on the worked example.
-NOTE = (ROOT / "agents" / "golden" / "physicist-worked-example" / "answer.md").read_text(encoding="utf-8")
+# A physicist's note that passes the checker: made-up, one item, every number labelled.
+NOTE = """# One item, priced for variability
+
+Made-up data. Not a client. Not a result.
+
+The lead time drives this buffer, and nobody has measured it. Measure the supplier before
+changing the order.
+
+## The table
+
+| Item | Variance share: lead time | Variance share: demand | Buffer cost | Cheapest lever | Expected saving |
+|---|---|---|---|---|---|
+| The example item | 92.4% of the variance, on an assumed swing [inference] | 7.6% of the variance [inference] | $1,540 a year to hold 616 units of spare stock [inference] | Measure the supplier: two dates per order | Unknown until the lead time is measured |
+
+## Formula and inputs
+
+- The reorder point is 2,416 units at a 95% service level, from μd = 40 units a day, σd = 15.4 units a day, μL = 45 days and σL = 9 days, all assumed [inference].
+- Spare stock is 616 units, and holding it at a made-up $10 a unit and 25% a year costs $1,540 a year [inference].
+
+## Plain reading
+
+Almost all of the spare stock this item needs is there because the supplier's timing swings, not because sales do. The timing was typed in, not measured, so the cheapest thing to do is to write down two dates for every order and size the spare stock from those.
+
+## Next action
+
+- Record the order date and the received date for the next six orders from this supplier.
+"""
 
 
 def view(spare: int = 620) -> str:

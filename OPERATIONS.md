@@ -4,14 +4,16 @@ What runs today, where, and what to set by hand. Some of what runs was built for
 win-back and price moves, the Forest); it is described here because it runs, not because it is the offer
 (`docs/foundation/COMPANY.md`, "Not the offer"). The full history of the machine (the Amazon and Shopify lead
 harvest, the cold email engine, the courses, the call page, the September billing design, the store models and the
-weekly sweep, which left on 2026-12-19) is in `docs/history/OPERATIONS.md`. That file explains why older code works
+weekly sweep, which left on 2026-12-19, and the QuickBooks connection, the engine's Amazon and Shopify models,
+the retainer's billing and the consent page's free month, which left on 2026-12-20) is in `docs/history/OPERATIONS.md`
+and `docs/history/README.md`. That file explains why older code works
 as it does; it is not the current direction.
 
 ## What runs, and where
 
 | Job | Where | Does |
 |---|---|---|
-| `operator` | GitHub Actions, hourly (`.github/workflows/operator.yml`) | The engine's hourly pass: each month charged once its results show, payments that came back, every verified result written down, exports and data requests on their clocks, the founder's daily digest |
+| `operator` | GitHub Actions, hourly (`.github/workflows/operator.yml`) | The engine's hourly pass: each month charged once its results show, a card whose charge failed named for a call, the closing letter and export for a client who left, data requests on their clocks, the founder's daily digest |
 | `hubris` | the same workflow, hourly, only while the repository variable `HUBRIS_AGENT` is `on` | Hubris's catch-up for every client, one at a time |
 | `booking` | the same workflow, hourly | Reminders and follow-ups for booked demos (`scripts/book-reminders.mjs`) |
 | `leads` | GitHub Actions, nightly (`.github/workflows/leads.yml`) | The reps' call list: qualified wholesalers and makers from public listings, written to `public.call_leads`. It contacts no one |
@@ -54,17 +56,14 @@ Still to set, by hand, before a visitor's booking is complete without anyone ste
 
 ## The agent: Hubris on each new file or order (since 2026-12-03)
 
-`lib/agent.js` runs one client at a time: it reads the client's files, finds (attack, defense, the
-tools on the statement), ranks, seals each new call on the proof before anything is done about it,
-lets the house rules decide "coming up" or "needs your yes", calls a planned move once its 24-hour
-stop window has passed (queueing its message, never sending it), and grades what is due. Every step
-goes to `hubris_log`; feed lines, push notices, the tree's states, queued messages and anything broken
-go to `hubris_outbox` for the owner app and the Forest.
+`lib/agent.js` runs one client at a time: it reads the client's files and finds (attack and defense) for
+the lists ready to keep. It sends nothing to anyone, and seals, grades and counts nothing. Every step goes to `hubris_log`; push notices, the
+tree's states and anything broken go to `hubris_outbox` for the owner app and the Forest.
 
-Since 2026-12-19 the agent makes no move of its own (`OWN_MOVES` in `lib/agent.js`). What a run seals now is what the
-lists the owner keeps showed: a call of kind `built` for each kept list of costs or prices and each month, with the
-rows and the first day of each, sent to nobody. It is read off the owner's files once the month is over and the
-invoices reach a week past it (`lib/own_proof.js`), and graded and sealed like any call.
+Hubris makes no move of its own (Hagen, 2026-12-19: "Only what owners name or keep"; the code for its moves, the house
+rules and the stop window was taken out on 2026-12-20). The calls it once sealed for what a kept list showed, the
+month's count read from them and the sealed proof went on 2026-12-21: the plan is one monthly fee, and nothing a list
+brings is counted toward a month.
 
 - **At once:** `POST /api/hubris` with `HUBRIS_AGENT_SECRET`, called from the server when a file or an
   order arrives.
@@ -74,21 +73,16 @@ invoices reach a week past it (`lib/own_proof.js`), and graded and sealed like a
 - **Off until:** the migration `20261203000001_hubris_agent.sql` is applied and the secret is set
   (docs/build/HAGEN.md).
 
-## The proof: every move sealed before it goes live
-
-Each move Hubris makes is written to the client's proof before anything is done about it, with its expected dollars,
-then graded on the client's own numbers over the 30 days after it goes out. Each entry is canonical JSON hashed into a
-chain per client and across all clients (`engine/src/hubricon_engine/seal.py`), so anyone can recompute it from the
-client's export (`scripts/verify-proof.mjs`, and `/verify`). The proof is what a month's charge rests on
-(`docs/foundation/OFFER.md`). What a kept list brought is on it the same way: sealed the day the list first shows a
-row, and sealed again when its month is read, so the charge counts it with no rule of its own. The chain is dated by
-Hubricon's own clock: no outside timestamp anchors it yet.
-
 ## Charging
 
-`engine/src/hubricon_engine/golive.py` charges the first $1,000 at signing and each proven month as its own payment
-on the saved card; no subscription is made. Stripe's keys live in Vercel and in GitHub's Production environment.
-`npm run stripe:setup` subscribes the webhook (`api/stripe-webhook.js`). `TEST_MODE` refuses a live key while it is on.
+One plan: $2,500 a month (Hagen, 2026-12-21). Stripe Checkout (`lib/checkout.js`) makes a subscription on the one
+price `STRIPE_CHECKOUT_PRICE_ID` names and charges the first month; Stripe charges every month after. The webhook
+(`api/stripe-webhook.js`, `lib/stripe_events.js`) files the client as active, marks it past due when a renewal fails,
+and churned when Stripe ends the subscription. A cancel sets the subscription to end with the month paid. Stripe's keys
+live in Vercel and in GitHub's Production environment. `npm run stripe:setup` makes the price, archives every other one
+and subscribes the webhook. `TEST_MODE` refuses a live key while it is on. When a client leaves, the hourly pass sends
+one closing letter with their export (`selfserve.exit_letter`) and stamps the client so it goes once (`operator.py`,
+billing). Nothing is refunded.
 
 ## Running it by hand
 

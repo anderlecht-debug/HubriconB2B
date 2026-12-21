@@ -170,9 +170,9 @@ async function walk({ stills = true } = {}) {
       href: document.getElementById("paid-app").getAttribute("href"), address: location.pathname + location.search + location.hash,
       sitting: localStorage.getItem("hubricon_sitting"), upload: !document.getElementById("paid-open").hidden })`);
     check(saved.head === "You're in. Let's build your ordering pages.", "the paid screen says so", saved.head);
-    // the browser's own day, so the line is the one lib/paid.js says for some day: paid, the first month to day 30, then only a proven month
-    check(/^\$1,000 paid on [A-Z][a-z]+ \d{1,2}, \d{4}\. It covers your first month, to [A-Z][a-z]+ \d{1,2}, \d{4}\. After that, you only pay in a month Hubris has brought you \$1,000 in sales or savings\.$/.test(saved.line ?? ""),
-      "$1,000 paid, then only a month that's brought you $1,000 in sales or savings (the founder, 2026-12-12), with its date", saved.line);
+    // the browser's own day, so the line is the one lib/paid.js dated says for some day: paid, then a plan that renews monthly
+    check(/^Paid on [A-Z][a-z]+ \d{1,2}, \d{4}\. Your plan renews each month, next on [A-Z][a-z]+ \d{1,2}, \d{4}\. Cancel online any time\.$/.test(saved.line ?? ""),
+      "paid, then renewing each month with its date, cancel online", saved.line);
     const made = db.store.clients ?? [];
     const client = made[0];
     check(made.length === 1 && client?.status === "pending" && client?.plan === "self_serve", "the card page made one business, on the card plan");
@@ -208,8 +208,8 @@ async function walk({ stills = true } = {}) {
     check(true, "the record is deleted from the browser once the server has answered");
     await still("close-walk-2-setup");
 
-    // ── 5. the bank panel and the rules left for later, "Turn on your ordering page →" ──
-    for (const key of ["bank", "rules"]) {
+    // ── 5. the bank panel left for later, then open the app ──
+    for (const key of ["bank"]) {
       await until(`Boolean(document.querySelector('[data-skip="${key}"]'))`, `the ${key} panel's "later"`);
       await run(`document.querySelector('[data-skip="${key}"]').click()`);
       await until(`!document.querySelector('[data-skip="${key}"]')`, `the ${key} panel to be left`);

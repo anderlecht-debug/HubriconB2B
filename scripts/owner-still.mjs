@@ -14,8 +14,8 @@
 //                                           6 s cycle, the Hubris pulse's ring, the camera mid-glide into an account
 //                                           and back out, and Home with less motion asked for (docs/review/motion-*.png);
 //                                           and (task 16b) each event on the tree as it plays: a new order, an account
-//                                           slipping, lost and won back, a tool taken over, and Hubris acting
-//                                           (motion-order-*, -slip-*, -lost-*, -wonback-*, -takeover-*, -acted-*.png)
+//                                           slipping, lost and won back, and Hubris acting
+//                                           (motion-order-*, -slip-*, -lost-*, -wonback-*, -acted-*.png)
 // Every still above is a page with no script, so nothing on it moves: the pulse rests off its path, as drawn.
 import { importPurchaseOrders, importStockSheet } from "../lib/stock.js";
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
@@ -26,7 +26,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FOOD, PREFIX, build } from "./fixtures/henderson/make.mjs";
-import { historyOf, playHistory } from "./fixtures/henderson/history.mjs";
 import { importInvoices } from "../lib/importer.js";
 import { importBills } from "../lib/bill_import.js";
 import { readStatement } from "../lib/bank.js";
@@ -40,7 +39,7 @@ import { readOwn } from "../lib/own.js";
 import { answersOf } from "../lib/demo.js";
 import { elmStreet } from "./fixtures/elm_street.mjs";
 import { planView } from "../lib/owner_wiring.js";
-import { actedLine, eventsBetween, seenOf, stepsOf } from "../lib/tree_events.js";
+import { eventsBetween, seenOf, stepsOf } from "../lib/tree_events.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DAY = 86400000;
@@ -50,10 +49,10 @@ const DAY = 86400000;
  * Henderson Supply's by default, or another trade's (scripts/fixtures/trades.mjs). The demo's screens
  * (scripts/demo-view.mjs) are its live Home and its setup at the start.
  */
-export async function sampleOf(P = FOOD, { ownMoves = false } = {}) {
+export async function sampleOf(P = FOOD) {
   const { files, golden } = build(P);
   const T0 = new Date(`${golden.fixed_day}T15:00:00Z`);
-  const setup = { ...JSON.parse(files[`${P.prefix}setup.json`]), ...(ownMoves ? { own_moves: true } : {}) };
+  const setup = JSON.parse(files[`${P.prefix}setup.json`]);
   const at = T0.toISOString();
   const store = memoryStore({ clients: { h: {
     setup,
@@ -68,7 +67,7 @@ export async function sampleOf(P = FOOD, { ownMoves = false } = {}) {
   // the three made-up bookings, each the owner's own; a buyer's from their ordering link joins them for The Audience (task 15a)
   const bookings = JSON.parse(files[`${P.prefix}bookings.json`]).map((b, i) => ({ id: `made-up-${i + 1}`, client_id: "h", ...b,
     note: P.bookingNotes?.[b.type] ?? "", by: "owner", state: "booked", made_at: at, updated_at: at }));
-  const view = async (now, tweak = (x) => x, st = store) => ownerView({ bookings, owner, ...tweak({ inputs: await st.inputs("h"), calls: await st.calls("h"), record: await st.record("h"), log: await st.recent("h") }), now });
+  const view = async (now, tweak = (x) => x, st = store) => ownerView({ bookings, owner, ...tweak({ inputs: await st.inputs("h"), log: await st.recent("h") }), now });
   const live = await view(T0);
   const setupStart = ownerView({ inputs: null, owner: { ...owner, setup: { business: setup.business, steps: {} } }, now: T0 });
   return { files, golden, T0, at, setup, store, owner, bookings, view, live, setupStart };
@@ -84,7 +83,7 @@ export const DAY_ONE_HEARD = {
 /** Home's view for Henderson in each state, from its own files after the agent has read them. */
 export async function hendersonViews() {
   const { files, golden, T0, at, setup, store, owner, bookings, view, live, setupStart } = await sampleOf(FOOD);
-  const quiet = await view(T0, (x) => ({ ...x, calls: [], inputs: { ...x.inputs, rows: x.inputs.rows.filter((r) => r.who !== golden.slipping.account) } }));
+  const quiet = await view(T0, (x) => ({ ...x, inputs: { ...x.inputs, rows: x.inputs.rows.filter((r) => r.who !== golden.slipping.account) } }));
   const stale = await view(new Date(T0.getTime() + 12 * DAY));
   const loading = await view(new Date(T0.getTime() + 3601000), (x) => ({ ...x, inputs: { ...x.inputs, received: { ...x.inputs.received, invoices: new Date(T0.getTime() + 3600000).toISOString() } } }));
   const broken = await view(new Date(T0.getTime() + DAY), (x) => ({
@@ -92,43 +91,37 @@ export async function hendersonViews() {
     log: [...x.log, { client_id: "h", at: new Date(T0.getTime() + DAY).toISOString(), trigger: "file", what: "broken", detail: {} }],
   }));
   // a business with its tree open and no file now has only its name
-  const empty = ownerView({ inputs: null, calls: [], log: [], owner: { ...owner, setup: { business: setup.business, steps: { opened_at: T0.toISOString() } } }, now: T0 });
+  const empty = ownerView({ inputs: null, log: [], owner: { ...owner, setup: { business: setup.business, steps: { opened_at: T0.toISOString() } } }, now: T0 });
 
   // setup on the call: nothing sent; the invoices in; every panel done
   const inputs = await store.inputs("h");
   const begun = { business: setup.business, steps: {} };
   const setupMid = ownerView({ inputs: { ...inputs, setup: begun, statement: null, bills: null }, owner, now: T0 });
-  const setupDone = ownerView({ inputs: { ...inputs, setup: { ...begun, tools: setup.tools?.length ? setup.tools : [{ name: "QuickBooks", monthly_usd: 90 }],
-    order_entry: { minutes_per_order: 5, hourly_usd: 20 }, house_rules: {}, steps: { bank_at: T0.toISOString(), rules_at: T0.toISOString() } } }, owner, now: T0 });
-  // a day after the first file: the moves inside the house rules have gone out; the rest wait for a yes (the motion's
-  // events play on it: --motion)
+  const setupDone = ownerView({ inputs: { ...inputs, setup: { ...begun, tools: setup.tools?.length ? setup.tools : [{ name: "Ledgerline" }],
+    steps: { bank_at: T0.toISOString() } } }, owner, now: T0 });
+  // a day after the first file, the agent run again (the motion's events play on it: --motion)
   const day2 = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });
   await handleArrival({ store: day2, clientId: "h", kind: "file", now: T0 });
   await runAgent({ store: day2, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });
-  const calls = await view(new Date(T0.getTime() + 26 * 3600000), (x) => x, day2);
+  const nextDay = await view(new Date(T0.getTime() + 26 * 3600000), (x) => x, day2);
   // an account's page: the slipping account, the tree zoomed in on its branch (task 7d)
   const account = await view(T0, (x) => ({ ...x, account: golden.slipping.account }));
-  // Today, Yours and Settings on December 15: the made-up calls of September to November sealed and graded, then the
-  // first file's calls sealed on November 30 and sent the next day, not graded yet, and four still waiting for a yes
+  // Today, Built and Settings on December 15
   const vs = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });
-  const hist = historyOf(JSON.parse(files[`${PREFIX}calls.json`]), { clientId: "h", file: `${PREFIX}invoice-lines.csv`, rows: store.inputsOf.h.invoices.rows });
-  await playHistory(vs, "h", hist, { until: T0.toISOString() });
   await handleArrival({ store: vs, clientId: "h", kind: "file", now: T0 });
   await runAgent({ store: vs, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });
   const dec15 = new Date(T0.getTime() + 15 * DAY);
-  await playHistory(vs, "h", hist, { after: T0.toISOString(), until: dec15.toISOString() });
-  // made up for the stills: the day the card was charged (so the month line counts the month from it), two lists the
-  // owner built with their own AI, and that AI's last question
+  // made up for the stills: two lists the owner built with their own AI, and that AI's last question
   const rows = vs.inputsOf.h.invoices.rows;
   const own = [
     { name: "Fryer oil watch", asked: "Every Monday, show me anyone who buys fryer oil and hasn't in two weeks", measure: "days_since_item", op: "over", value: 14, item: "fryer oil", every: "monday" },
     { name: "Spending less", asked: "Who's spending a lot less with me than usual?", measure: "spend_change_pct", op: "under", value: -30, every: "day" },
   ].map((raw) => ({ ...readOwn(raw, { rows }).own, made_at: "2026-12-01T16:10:00.000Z" }));
   vs.inputsOf.h.own = { name: "Your own", rows: own, at: "2026-12-01T16:10:00.000Z" };
-  const llm = { on: true, made: "2026-12-01T16:00:00.000Z", since: "2026-12-01T16:04:00.000Z", last: { at: "2026-12-15T14:12:00.000Z", tool: "my_own" } };
+  const llm = { on: true, made: "2026-12-01T16:00:00.000Z", since: "2026-12-01T16:04:00.000Z", last: { at: "2026-12-15T14:12:00.000Z", tool: "keep_list" } };
   // the files sent again the day before, so Today is a normal morning, not a stale one
   const sent = new Date(dec15.getTime() - DAY).toISOString();
-  const today = await view(dec15, (x) => ({ ...x, llm, owner: { ...owner, started_at: "2026-10-01T12:00:00.000Z" },
+  const today = await view(dec15, (x) => ({ ...x, llm, owner,
     inputs: { ...x.inputs, received: Object.fromEntries(Object.keys(x.inputs.received).map((k) => [k, sent])) },
     log: [...x.log, { client_id: "h", at: new Date(Date.parse(sent) + 60000).toISOString(), trigger: "file", what: "done", detail: {} }] }), vs);
   // Yours before anything is built, and before the owner's AI is connected
@@ -141,7 +134,7 @@ export async function hendersonViews() {
   await handleArrival({ store: d1, clientId: "h", kind: "file", now: T0 });
   const heard = await d1.discovery("h");
   const dayOne = await view(new Date(T0.getTime() + 23 * 3600000), (x) => ({ ...x, discovery: heard }), d1);
-  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, calls, account, today, fresh, "day-one": dayOne };
+  return { live, quiet, stale, loading, broken, empty, "setup-start": setupStart, "setup-mid": setupMid, "setup-done": setupDone, "next-day": nextDay, account, today, fresh, "day-one": dayOne };
 }
 
 // a room: the first screen at 1440x900 and on a 390px phone, and the whole of it on each
@@ -154,7 +147,6 @@ const ROOM_SHOTS = (name, state, room, extra = {}) => [
 export const SHOTS = [
   ...ROOM_SHOTS("today", "today", "home"),
   ...ROOM_SHOTS("yours", "today", "yours"),
-  ...ROOM_SHOTS("record", "today", "record"),
   { name: "yours-empty-phone", state: "fresh", room: "yours", width: 390, height: 844, phone: true, whole: true },
   ...ROOM_SHOTS("settings", "today", "wiring", { plan: true }),
   // ready on day one: the first morning's Today, the item an account stopped buying first, and Yours with three lists ready
@@ -274,9 +266,9 @@ await document.fonts.ready;
 window.ready = true;`);
   // the events (task 16b): Home the day after the first file, against what the owner saw the day before. The day
   // before's snapshot is edited so every kind of event is in it: an account that was on rhythm now slipping, one
-  // slipping now lost, one lost now won back, the tool taken over not yet seen, and the largest account's newest
-  // order not yet seen. The calls Hubris sent overnight are real: nothing was edited for them.
-  const after = views.calls;
+  // slipping now lost, one lost now won back, and the largest account's newest
+  // order not yet seen.
+  const after = views["next-day"];
   const golden = JSON.parse(readFileSync(path.join(root, "scripts", "fixtures", "henderson", "golden.json"), "utf8"));
   const seen = seenOf(views.live);
   const largest = [...after.tree.accounts].filter((a) => a.state === "healthy").sort((a, b) => b.yearCents - a.yearCents)[0];
@@ -285,13 +277,10 @@ window.ready = true;`);
   seen.accounts[golden.lost.account].s = "slipping";
   seen.accounts[golden.won_back.account].s = "lost";
   seen.accounts[largest.name] = { s: "healthy", o: whens.at(-2), n: 1 };
-  seen.roots = seen.roots.filter((k) => k !== `tool:${golden.taken_over.name}`);
   const events = eventsBetween(seen, after);
   const steps = stepsOf(events);
-  const acted = events.filter((e) => e.kind === "acted");
   const eventsHtml = htmlOf(after, `${mount("events-tree.json")}
 window.steps = ${JSON.stringify(steps)};
-window.acted = ${JSON.stringify(actedLine(acted))};
 window.stage = (i) => { window.still = document.querySelector("[data-tree] svg").outerHTML; window.over = false; window.done = cam.play([steps[i]]).then(() => { window.over = true; }); };
 await document.fonts.ready;
 window.ready = true;`);
@@ -372,8 +361,8 @@ window.ready = true;`);
     await open("", false, "events.html");
     const evAt = (ms) => run(`(async () => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = /^(tp-ev-|ow-act)/.test(a.animationName) ? ${ms} : 0; } await new Promise((ok) => __paint(() => __paint(ok))); })()`);
     const finish = () => run(`(async () => { for (const a of document.getAnimations()) if (/^tp-ev-/.test(a.animationName)) a.finish(); await window.done; return { marks: document.querySelectorAll("[data-ev], .tp-was").length, whole: document.querySelector("[data-tree] svg").outerHTML === window.still }; })()`);
-    const NAME = { order: "order", slip: "slip", lost: "lost", won_back: "wonback", takeover: "takeover" };
-    const MOMENTS = { order: [0.15, 0.35, 0.6, 0.85], slip: [0.3, 0.8, 1.3, 1.8], lost: [0.5, 1.2, 2, 2.7], won_back: [0.25, 0.6, 1, 1.35], takeover: [0.3, 0.7, 1.2, 1.8] };
+    const NAME = { order: "order", slip: "slip", lost: "lost", won_back: "wonback" };
+    const MOMENTS = { order: [0.15, 0.35, 0.6, 0.85], slip: [0.3, 0.8, 1.3, 1.8], lost: [0.5, 1.2, 2, 2.7], won_back: [0.25, 0.6, 1, 1.35] };
     const steps2 = await run("window.steps");
     const ends = [];
     for (const [i, step] of steps2.entries()) {
@@ -383,7 +372,7 @@ window.ready = true;`);
       // the others on the whole tree, as Home opens
       const near = e.kind === "order" || e.kind === "slip";
       if (near) { await run(`cam.find(${JSON.stringify(e.account)})`); await run("new Promise((ok) => setTimeout(ok, 900))"); }
-      const target = e.kind === "order" ? `.tp-leafs[data-account="${e.account}"] .tp-leaf-new` : e.kind === "takeover" ? `.tp-root[data-root="${e.root}"]` : `.tp-branch[data-account="${e.account}"]`;
+      const target = e.kind === "order" ? `.tp-leafs[data-account="${e.account}"] .tp-leaf-new` : `.tp-branch[data-account="${e.account}"]`;
       const clip = await box(target, e.kind === "order" ? 22 : 46);
       clip.scale = e.kind === "order" ? 4 : 2;
       if (e.kind === "slip") {
@@ -401,12 +390,7 @@ window.ready = true;`);
       if (near) { await run("cam.whole()"); await run("new Promise((ok) => setTimeout(ok, 900))"); }
       ends.push(`${name}: ${end.marks} marks left, ${end.whole ? "the still frame exactly" : "NOT the still frame"}`);
     }
-    // Hubris acting: the line beside the pulse and its one brighter ring
-    await run(`(() => { document.querySelector("[data-acted]").textContent = window.acted; document.querySelector(".ow-pulse").classList.add("is-acting"); })()`);
-    await run("new Promise((ok) => setTimeout(ok, 40))");
-    const top = { x: W - 620, y: 0, width: 620, height: 56, scale: 2 };
-    for (const [k, s2] of [0.05, 0.35, 0.7].entries()) { await evAt(s2 * 1000); await shot(`acted-${k + 1}`, top); }
-    console.log(`events played, in order: ${steps2.map((st) => st.map((x) => x.kind).join("+")).join(", ")}; the line: "${await run("window.acted")}"`);
+    console.log(`events played, in order: ${steps2.map((st) => st.map((x) => x.kind).join("+")).join(", ")}`);
     for (const l of ends) console.log(l);
 
     // 5. the same events with less motion asked for: nothing plays, and the tree is its still frame at once

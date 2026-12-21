@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// File the hunt's report as GitHub issues, one per hunt, labelled `hunt` (docs/history/SUPPLY_VARIABILITY.md O12: alerts go to a
+// File the hunt's report as GitHub issues, one per hunt, labelled `hunt` (alerts go to a
 // GitHub issue). A failing hunt opens its issue, or adds the new run to the one already open; a hunt that passes
 // again closes its open issue with the commit it passed on. The Claude run of the loop (docs/build/LOOP.md) reads
 // the open issues and writes the fixes. Uses `gh api` (GH_TOKEN in CI).

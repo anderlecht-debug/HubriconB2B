@@ -50,34 +50,26 @@ const NOW = new Date("2026-12-04T16:00:00Z");
 const DAY = 86400000;
 const ago = (d) => new Date(NOW.getTime() - d * DAY).toISOString();
 
-/** An invented book of clients: who joined when, what each has proven, and how its calls went. */
+/** An invented book of clients: who joined when, and who is paying. */
 export function inventedRows() {
   const book = [
-    ["Henderson Supply", 95, [457_600, 210_000, 300_000], 0, true],
-    ["Brazos Restaurant Supply", 80, [128_000, 260_000], 0, true],
-    ["Cedar Creek Provisions", 64, [81_200, 150_000], 2, false],
-    ["Pecan Valley Foods", 52, [212_000, 90_000], 0, true],
-    ["Lone Star Paper", 47, [0, 120_000], 0, false, "paused"],
-    ["Hill Country Linen", 33, [96_000, 40_000], 0, false],
-    ["Gulf Coast Ice", 21, [52_000], 0, false],
-    ["Knox Street Café", 14, [20_000], 0, false],
-    ["Trinity Janitorial", 6, [], 0, false],
+    ["Henderson Supply", 95, true],
+    ["Brazos Restaurant Supply", 80, true],
+    ["Cedar Creek Provisions", 64, true],
+    ["Pecan Valley Foods", 52, true],
+    ["Lone Star Paper", 47, true, "paused"],
+    ["Hill Country Linen", 33, true],
+    ["Gulf Coast Ice", 21, true],
+    ["Knox Street Café", 14, false],
+    ["Trinity Janitorial", 6, false],
   ];
-  const clients = [], calls = [], invoices = [], events = [], inputs = [], runs = [], log = [];
-  book.forEach(([name, joined, landed, missed, paid, state], i) => {
+  const clients = [], invoices = [], events = [], inputs = [], runs = [], log = [];
+  book.forEach(([name, joined, paid, state], i) => {
     const id = `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`;
     clients.push({ id, company_name: name, created_at: ago(joined), status: "active", stripe_customer_id: `cus_invented_${i}` });
-    // the first figure landed this month, the rest earlier
-    const KINDS = ["slipping", "cross_sell", "stale_price", "lapsed", "rebate", "tool", "price_creep"];
-    landed.forEach((cents, k) => { if (cents) calls.push({ client_id: id, kind: KINDS[(i + k) % KINDS.length], state: "landed", credited_cents: cents, issued_at: ago(20 + k * 9), measured: { at: ago(k === 0 ? 1 + i % 3 : 10 + k * 9) } }); });
-    for (let k = 0; k < missed; k++) calls.push({ client_id: id, kind: "slipping", state: "missed", credited_cents: 0, issued_at: ago(30), measured: { at: ago(0.5 + k) } });
-    calls.push({ client_id: id, kind: i % 2 ? "stale_price" : "small_drop", state: "coming_up", issued_at: ago(1 + i % 3) });
-    // earlier months, so Money has a shape: what each proved and was billed, back to when it joined
-    for (let k = 1; k <= 5; k++) if (joined > 30 * k) {
-      calls.push({ client_id: id, kind: "cross_sell", state: "landed", credited_cents: 60_000 + 25_000 * ((i + k) % 4), issued_at: ago(30 * k + 12), measured: { at: ago(30 * k + 4) } });
-      if (paid) invoices.push({ client_id: id, status: "paid", amount_due: 1000, issued_at: ago(30 * k + 2) });
-    }
-    if (paid) invoices.push({ client_id: id, status: "paid", amount_due: 1000, issued_at: ago(2 + i) });
+    // earlier months, so Money has a shape: what each was billed, back to when it joined
+    for (let k = 1; k <= 5; k++) if (paid && joined > 30 * k) invoices.push({ client_id: id, status: "paid", amount_due: 2500, issued_at: ago(30 * k + 2) });
+    if (paid) invoices.push({ client_id: id, status: "paid", amount_due: 2500, issued_at: ago(2 + i) });
     if (state === "paused") events.push({ id: 100 + i, kind: "self_serve_paused", client_id: id, payload: { resumes_at: new Date(NOW.getTime() + 16 * DAY).toISOString() }, occurred_at: ago(14) });
     inputs.push({ client_id: id, kind: "invoices", updated_at: ago(name === "Hill Country Linen" ? 13 : 2) });
   });
@@ -98,25 +90,22 @@ export function inventedRows() {
   const ids = clients.map((c) => c.id);
   runs.push({ client_id: ids[6], at: ago(0.2), what: "broken" });
   log.push(
-    { client_id: ids[0], at: ago(0.05), what: "graded", detail: { state: "landed", credited_cents: 457_600 } },
     { client_id: ids[6], at: ago(0.2), what: "broken", detail: {} },
-    { client_id: ids[3], at: ago(0.3), what: "found", detail: { finds: 3, worth_high_cents: 184_000 } },
+    { client_id: ids[3], at: ago(0.3), what: "found", detail: { finds: 3 } },
     { client_id: ids[3], at: ago(0.31), what: "read", detail: { invoice_lines: 2140 } },
-    { client_id: ids[1], at: ago(0.4), what: "sealed", detail: {} },
-    { client_id: ids[2], at: ago(0.5), what: "graded", detail: { state: "missed" } },
     { client_id: ids[7], at: ago(0.6), what: "asked", detail: {} },
-    { client_id: ids[5], at: ago(0.7), what: "done", detail: { sealed: 2 } },
+    { client_id: ids[5], at: ago(0.7), what: "done", detail: {} },
     { client_id: ids[0], at: ago(0.8), what: "pushed", detail: {} },
     { client_id: ids[4], at: ago(0.9), what: "tap", detail: {} },
   );
-  const mcp = [0, 0, 0, 3, 3, 1].map((c, k) => ({ client_id: ids[c], at: ago(0.3 + k), method: "tools/call", tool: ["what_changed", "explain_a_call", "list_calls"][k % 3] }));
+  const mcp = [0, 0, 0, 3, 3, 1].map((c, k) => ({ client_id: ids[c], at: ago(0.3 + k), method: "tools/call", tool: ["readings", "query", "try_list"][k % 3] }));
   const usage = ids.slice(0, 8).flatMap((id, k) => [
     { client_id: id, occurred_at: ago(2), service: "anthropic", unit: "input_tokens", quantity: 400_000 + 90_000 * k, item: "claude-opus-5" },
     { client_id: id, occurred_at: ago(2), service: "anthropic", unit: "output_tokens", quantity: 60_000 + 15_000 * k, item: "claude-opus-5" }]);
   const time = [[0, 45], [1, 30], [2, 90], [6, 25], [7, 60], [8, 75]].map(([c, m]) => ({ client_id: ids[c], occurred_on: ago(2).slice(0, 10), minutes: m }));
   const config = { "founder.hourly_rate_usd": { value: 150, basis: "placeholder" }, "rate.anthropic.claude-opus-5.input_usd_per_mtok": { value: 5, basis: "placeholder" },
     "rate.anthropic.claude-opus-5.output_usd_per_mtok": { value: 25, basis: "placeholder" } };
-  return { clients, calls, invoices, events, inputs, runs, log, mcp, usage, time, config, cash: 1_862_400 };
+  return { clients, invoices, events, inputs, runs, log, mcp, usage, time, config, cash: 1_862_400 };
 }
 
 const SHOTS = [

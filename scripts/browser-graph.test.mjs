@@ -45,7 +45,7 @@ test("the Forest's page reaches the caller and a client's tree, and nothing that
   for (const m of ["assets/forest-app.js", "assets/forest-session.js", "lib/forest_page.js", "lib/caller.js", "lib/owner_page.js"]) assert.ok(modules.includes(m), `${m} is loaded`);
   // the demo takes one figure from lib/forest.js, which took the stale-file days from the owner's view builder
   // (lib/owner.js, the server's): those days live in a file of their own now
-  for (const m of ["lib/owner.js", "lib/owner_mcp.js", "lib/agent.js", "lib/checkout.js", "lib/outreach.js", "lib/forest_route.js"]) {
+  for (const m of ["lib/owner.js", "lib/owner_mcp.js", "lib/agent.js", "lib/checkout.js", "lib/forest_route.js"]) {
     assert.ok(!modules.includes(m), `${m} stays on the server`);
   }
   assert.match(read("lib/forest.js"), /import \{ STALE_AFTER_DAYS \} from "\.\/stale\.js";/);

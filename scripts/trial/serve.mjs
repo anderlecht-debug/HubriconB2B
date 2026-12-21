@@ -55,7 +55,7 @@ function file(rel) {
 export async function appOf({ key = "ashgrove", day = 12, gaps = false } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
-  const trial = await runTrial({ company, delivery: "as_built", rebates: true, months: 0, days: day });
+  const trial = await runTrial({ company, rebates: true, months: 0, days: day });
   const { store, startedAt, setup } = trial.live;
   // the trial's day, an hour after its last run, and on from there at the wall clock's pace
   const base = Date.parse(`${SIGNUP}T15:00:00Z`) + day * DAY + 3600000, began = Date.now(), at = new Date(base).toISOString();

@@ -238,9 +238,6 @@ export function treeCamera(fig, tree, { from = null, onWalk = () => {}, calm = c
     if (kind === "order") {
       // a leaf engraves from its stalk, stroke by stroke
       for (const e of step) for (const leaf of s.querySelectorAll(`.tp-leafs${one(e.account)} .tp-leaf-new[data-when="${e.when}"]`)) add(leaf, "in", leaf.getPointAtLength(0));
-    } else if (kind === "takeover") {
-      // the root inks itself in from its tip toward the trunk
-      for (const e of step) for (const r of s.querySelectorAll(`.tp-root[data-root="${CSS.escape(e.root)}"]`)) { const w = ends(r); for (const q of paths(r)) add(q, "in", w?.tip); }
     } else {
       const e = step[0];
       const w = ends(s.querySelector(`.tp-branch${one(e.account)}`));

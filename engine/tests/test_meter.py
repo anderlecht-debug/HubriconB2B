@@ -65,18 +65,18 @@ def test_tokens_come_from_the_responses_own_usage_and_belong_to_the_account_in_s
     reply = types.SimpleNamespace(model="claude-fable-5-1",
                                   usage=_usage(input_tokens=1200, output_tokens=340, cache_read_input_tokens=None))
     with meter.account(client_id="c1", component="issue", timed=False):
-        meter.anthropic(reply, "narrate", requested_model="claude-fable-5-1")
+        meter.anthropic(reply, "build", requested_model="claude-fable-5-1")
     rows = _events(db)
     assert [(r["unit"], r["quantity"]) for r in rows] == [("input_tokens", 1200), ("output_tokens", 340)]
     assert {(r["service"], r["item"], r["client_id"], r["component"], r["runner"]) for r in rows} == \
-        {("anthropic", "claude-fable-5-1", "c1", "narrate", "local")}
+        {("anthropic", "claude-fable-5-1", "c1", "build", "local")}
     assert all(r["detail"] == {"attempt": "served"} for r in rows)
     # Counted outside any scope, it is the machine's own.
-    meter.anthropic(reply, "narrate")
+    meter.anthropic(reply, "build")
     assert _events(db)[-1]["client_id"] is None and _events(db)[-1]["prospect_id"] is None
     # A cache write and a cache read are their own units.
     meter.anthropic(types.SimpleNamespace(model="claude-opus-5", usage=_usage(
-        input_tokens=10, cache_creation_input_tokens=4000, cache_read_input_tokens=9000)), "triage")
+        input_tokens=10, cache_creation_input_tokens=4000, cache_read_input_tokens=9000)), "reading")
     assert [(r["unit"], r["quantity"]) for r in _events(db, item="claude-opus-5")] == \
         [("input_tokens", 10), ("cache_write_tokens", 4000), ("cache_read_tokens", 9000)]
 
@@ -90,7 +90,7 @@ def test_a_fallback_reply_is_counted_once_per_attempt_at_the_model_that_ran_it()
                                    output_tokens=300, cache_creation_input_tokens=0, cache_read_input_tokens=0)
     reply = types.SimpleNamespace(model="claude-opus-4-8",
                                   usage=_usage(input_tokens=900, output_tokens=300, iterations=[declined, served]))
-    meter.anthropic(reply, "narrate", requested_model="claude-fable-5-1")
+    meter.anthropic(reply, "build", requested_model="claude-fable-5-1")
     got = [(r["item"], r["unit"], r["quantity"], r["detail"]["attempt"]) for r in _events(db)]
     assert got == [("claude-fable-5-1", "input_tokens", 800, "declined"),
                    ("claude-opus-4-8", "input_tokens", 900, "served"),
@@ -117,23 +117,23 @@ def test_nothing_in_the_capture_path_can_raise_into_the_caller(monkeypatch):
              types.SimpleNamespace(usage=types.SimpleNamespace(input_tokens=-5, output_tokens=True,
                                                                iterations="not a list"))]
     for reply in weird:
-        assert meter.anthropic(reply, "narrate", requested_model="claude-opus-5") is None
-    assert meter.characters("elevenlabs", "many", "tts") is None
-    assert meter.characters("elevenlabs", 10 ** 12, "tts") is None
+        assert meter.anthropic(reply, "build", requested_model="claude-opus-5") is None
+    assert meter.characters("elevenlabs", "many", "speech") is None
+    assert meter.characters("elevenlabs", 10 ** 12, "speech") is None
     assert meter.email() is None
     # And a quantity that is not a finite count never becomes a row.
     counted = EconDB()
     meter.bind(counted)
-    meter.characters("elevenlabs", float("inf"), "tts")
+    meter.characters("elevenlabs", float("inf"), "speech")
     meter.anthropic(types.SimpleNamespace(model="m", usage=_usage(input_tokens=float("inf"), output_tokens=-3)),
-                    "narrate")
+                    "build")
     assert counted.rows("usage_events") == []
     meter.bind(Hostile())
 
     # The meter's own parts failing outright, one by one.
     for part in ("_row", "_write", "_enter", "_leave", "_start_job", "_end_job"):
         monkeypatch.setattr(meter, part, lambda *a, **k: 1 / 0)
-    assert meter.anthropic(types.SimpleNamespace(model="m", usage=_usage(input_tokens=5)), "narrate") is None
+    assert meter.anthropic(types.SimpleNamespace(model="m", usage=_usage(input_tokens=5)), "build") is None
     assert meter.email() is None
     with meter.account(client_id="c1", component="issue"):
         pass
@@ -212,9 +212,9 @@ def test_connecting_to_the_database_is_what_binds_the_meter(monkeypatch):
 
 def test_with_no_database_bound_nothing_is_written_and_nothing_is_left_behind():
     reply = types.SimpleNamespace(model="m", usage=_usage(input_tokens=5))
-    meter.anthropic(reply, "narrate")
+    meter.anthropic(reply, "build")
     meter.email()
-    meter.characters("elevenlabs", 5, "tts")
+    meter.characters("elevenlabs", 5, "speech")
     with meter.account(client_id="c1"):
         meter.email()
     with meter.job("operator"):

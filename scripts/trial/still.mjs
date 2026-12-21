@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * node scripts/trial/still.mjs [company] [--day 12] [--out folder] [--delivery wired] [--scale 2] [--gaps]
+ * node scripts/trial/still.mjs [company] [--day 12] [--out folder] [--scale 2] [--gaps]
  *
  * The signed-in product on a proving-ground company, as its owner would see it that day: Today, Yours, the Record and
  * Settings at 1440x900, and Today on a phone, drawn by lib/owner_page.js from the trial's own store and photographed
@@ -42,7 +42,7 @@ export async function viewOf(trial, day, { gaps = false, ...extra } = {}) {
     inputs.setup = { ...inputs.setup, discovery, gaps: said };
     inputs.own = kept;
   }
-  return ownerView({ inputs, calls: await store.calls(id), record: await store.record(id), log: await store.recent(id),
+  return ownerView({ inputs, log: await store.recent(id),
     owner: { name: trial.live.setup.owner, business: trial.live.setup.business, started_at: startedAt }, now, ...extra });
 }
 
@@ -60,11 +60,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const key = args.find((a, i) => !a.startsWith("--") && !String(args[i - 1]).startsWith("--")) ?? "ashgrove";
   const day = Number(opt("--day", 12)), out = path.resolve(opt("--out", path.join(root, ".cache/trial/stills")));
   mkdirSync(out, { recursive: true });
-  const trial = await runTrial({ company: COMPANIES[key], delivery: opt("--delivery", "as_built"), rebates: true, months: 0, days: day });
+  const trial = await runTrial({ company: COMPANIES[key], rebates: true, months: 0, days: day });
   const view = await viewOf(trial, day, { gaps: args.includes("--gaps") });
   const { chromium } = createRequire(import.meta.url)("playwright");
   const browser = await chromium.launch();
-  for (const [name, o] of [["today", {}], ["yours", { room: "yours" }], ["record", { room: "record" }], ["settings", { room: "wiring" }], ["today-phone", { phone: true, width: 390 }]]) {
+  for (const [name, o] of [["today", {}], ["built", { room: "built" }], ["settings", { room: "wiring" }], ["today-phone", { phone: true, width: 390 }]]) {
     const file = path.join(out, `${key}-${name}.html`);
     writeFileSync(file, pageOf(view, o));
     const page = await browser.newPage({ viewport: { width: o.width ?? 1440, height: o.phone ? 844 : 900 }, deviceScaleFactor: Number(opt("--scale", 1)) });

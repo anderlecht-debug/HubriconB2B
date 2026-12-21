@@ -39,8 +39,7 @@ export const FIXES = [["You name the gaps", "/#steps"], ["It ties in", "/hubris"
 export const FOOT = [
   ["How it starts", FIXES],
   ["Hubricon", [["Platform", "/platform"], ["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["Who we serve", "/who-we-serve"], ["The offer", "/offer"], ["Careers", "/careers"], [CALL.label, CALL.href]]],
-  ["Your results", [["Verify results", "/verify"], ["Your data", "/your-data"]]],
-  ["Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Sign in", SIGN_IN]]],
+  ["Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Your data", "/your-data"], ["Sign in", SIGN_IN]]],
 ];
 /** The footer's line: the offer in seven words. */
 export const TAGLINE = "An AI engineer inside your business, building what it needs.";

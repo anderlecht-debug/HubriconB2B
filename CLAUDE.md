@@ -6,8 +6,7 @@ An enterprise software company for manufacturers, wholesalers and makers, workin
 customers, without defence or military work. Each customer gets a forward-deployed engineer (FDE) that is AI and works
 inside the owner's own business. The owner tells us their gaps in their own words; the engineer finds more by tying
 into what the business already runs on, becomes the foundation underneath it, and builds whatever software that
-business needs. No ready-made templates, no fixed apps. $1,000 up front, then the owner pays a month only when its
-results show. Hubris is the engine. We speak to the customer's problems, never lead with features.
+business needs. No ready-made templates, no fixed apps. $2,500 a month, no contract. Hubris is the engine. We speak to the customer's problems, never lead with features.
 
 Read before changing anything, in this order (about 25 KB):
 
@@ -44,8 +43,6 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
 - **No number is typed into a page.** The offer's figures come from `data/offer.json` through
   `node scripts/build-pages.mjs` (`scripts/pages-v2.mjs`, `data-fill`); the test fails a stale page.
 - **One design system.** Every page reads `/assets/hubricon.css`. No page keeps a private palette.
-- **Model changes re-run the engine suite.** Any change to measurement or the price and ad models it reads runs
-  `npm run test:engine`, whose model-risk tests pin them. (The bench left with the store models on 2026-12-19.)
 - **Pushing `main` deploys production** (Vercel builds from GitHub). Only Hagen merges to `main`.
 
 ## Tests
@@ -63,11 +60,7 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
 - The proving ground (`docs/build/PROVING.md`), on invented companies that answer back. `node scripts/trial/gaps.mjs`
   puts an invented owner's gaps to the product and sets each list it builds beside what is true in the world (about
   2 minutes): run it after a change to what reads an owner's words, the parts a list is made of, or the data model.
-  `node scripts/trial/run.mjs` runs the agent's moves for six months and sets what it credited beside what they
-  truly brought (about 12 minutes): run it after a change to what the agent finds, sends or grades.
-  `node scripts/trial/worth.mjs` has the invented owner act on every built list for six months and sets what that
-  truly made beside what their files read and what the product's own agent counted (about 12 minutes): run it after a
-  change to what a list shows or to how a built thing is counted. `node scripts/trial/ontology_bench.mjs` builds the
+  `node scripts/trial/ontology_bench.mjs` builds the
   same gaps from the ontology's recipe book and judges each against the world (about 45 seconds): run it after a change
   to `lib/ontology.js`, `lib/tool.js` or `lib/tool_recipes.js`. `node scripts/trial/pipeline_bench.mjs` writes the
   world's sales and bills the way real exports and people write them and sets what the importers and the ontology read

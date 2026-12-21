@@ -14,8 +14,7 @@ name: Hourly operator
 #   ALERT_FROM          the sender of the founder's alerts
 #   FOUNDER_EMAIL       where the digest goes
 #   ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID  questions answered in the run
-#   STRIPE_SECRET_KEY   every Stripe call: billing, refunds, the exit true-up and the card plan's go-live
-#   STRIPE_PRICE_ID     the retainer's price (the day-30 pass and the rolling gate)
+#   STRIPE_SECRET_KEY   every Stripe call: the card plan's month charges
 #   STRIPE_CHECKOUT_PRICE_ID  the card plan's $1,000 monthly price. Go-live names
 #                       it when it makes the subscription on the saved card, on
 #                       the first pass after the client's first $1,000 is proven.
@@ -76,7 +75,6 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-          STRIPE_PRICE_ID: ${{ secrets.STRIPE_PRICE_ID }}
           STRIPE_CHECKOUT_PRICE_ID: ${{ secrets.STRIPE_CHECKOUT_PRICE_ID }}
         run: |
           missing=""
@@ -94,8 +92,7 @@ jobs:
           if [ -n "$ANTHROPIC_API_KEY" ] && [ -z "$ANTHROPIC_WORKSPACE_ID" ]; then
             echo "::warning::ANTHROPIC_WORKSPACE_ID is not set — an identity-linked key is refused without it, so questions still wait for the routine."
           fi
-          [ -n "$STRIPE_SECRET_KEY" ]  || echo "::warning::STRIPE_SECRET_KEY is not set — nothing is billed, refunded or charged at go-live; each is flagged in the digest."
-          [ -n "$STRIPE_PRICE_ID" ]    || echo "::warning::STRIPE_PRICE_ID is not set — a retainer client who clears the bar is flagged instead of billed."
+          [ -n "$STRIPE_SECRET_KEY" ]  || echo "::warning::STRIPE_SECRET_KEY is not set — no month is charged; each is flagged in the digest."
           [ -n "$STRIPE_CHECKOUT_PRICE_ID" ] || echo "::warning::STRIPE_CHECKOUT_PRICE_ID is not set — a card client's go-live refuses with no_price and nothing is charged."
       - name: Run the operator
         working-directory: engine
@@ -107,13 +104,9 @@ jobs:
           FOUNDER_EMAIL: ${{ secrets.FOUNDER_EMAIL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
-          # Without these the billing pass stops at a digest warning: nobody is
-          # ever wrongly billed, and nothing is charged.
+          # Read only by `hubricon promises`, which says whether Checkout can make
+          # the subscription. Nothing in the engine charges a card: Stripe does.
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-          STRIPE_PRICE_ID: ${{ secrets.STRIPE_PRICE_ID }}
-          # The card plan's go-live (golive.py) makes the $1,000 monthly
-          # subscription on the card saved at checkout, and names this price to
-          # do it, on the first pass after the client's first $1,000 is proven.
           STRIPE_CHECKOUT_PRICE_ID: ${{ secrets.STRIPE_CHECKOUT_PRICE_ID }}
           # The one switch between building and live (engine test_mode.py, lib/test_mode.js): anything but "off" is
           # test mode, where every client email goes to FOUNDER_EMAIL and Stripe takes a test key only. It is the repository variable TEST_MODE, which the founder set to off on 2026-12-16;

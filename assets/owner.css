@@ -18,9 +18,6 @@
 .ow-app .ow-business { font: var(--strong) var(--t-16) / 1.2 var(--font); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-hub-n { font-weight: 400; color: var(--ink-2); }
 .ow-state { margin: 0; font-size: var(--t-14); line-height: 1.2; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ow-app .ow-acted { margin: 0; max-width: none; font: var(--t-14) / 1.2 var(--font); letter-spacing: 0; color: var(--ink); }
-.ow-app .ow-acted:empty { display: none; }
-.ow-acted:not(:empty) ~ .ow-state { display: none; }
 .ow-app .ow-pulse.ow-ring {
   flex: none; display: grid; place-items: center; width: 38px; height: 38px;
   border: 1.25px solid var(--rule-2); color: var(--ink); background: var(--paper);
@@ -78,7 +75,7 @@
   .ow-me-n { display: none; }
 }
 /* The ring in the owner app's top bar (2026-12-18): it breathes a little at rest, draws round once a second while a
-   file is read, and rings out once when Hubris acts, each inside its own 64px bar. With less motion asked for it
+   file is read, each inside its own 64px bar. With less motion asked for it
    holds still, and the words beside it carry the state. */
 @media (prefers-reduced-motion: no-preference) {
   .ow-app .ow-pulse.is-live::after { animation-name: ow-ring-breathe; }
@@ -86,13 +83,9 @@
     content: ""; position: absolute; inset: -1.25px; border-radius: 50%; border: 1.25px solid transparent;
     border-top-color: var(--blue); animation: ow-ring-read 1s linear infinite;
   }
-  .ow-app .ow-pulse.is-live.is-acting::before { animation-name: ow-ring-act; }
 }
 @keyframes ow-ring-breathe { from { transform: scale(1); border-color: color-mix(in srgb, var(--blue) 45%, transparent); } 55%, to { transform: scale(1.35); border-color: transparent; } }
 @keyframes ow-ring-read { to { transform: rotate(1turn); } }
-@keyframes ow-ring-act { from { transform: scale(1); border-color: var(--blue); } to { transform: scale(1.6); border-color: transparent; } }
-/* what the sealed calls brought in, at the foot of Built (2026-12-19): its calls open */
-.ow-record-k { margin-top: var(--s-4); }
 /* the day a list was kept, beside its name in Built */
 .yr-name .vd-meta { display: inline; font-weight: 400; color: var(--ink-3); }
 
@@ -148,7 +141,7 @@
 .ow-app .ow-tag, .ws-label { margin: 0; font: var(--strong) 11px / 1.2 var(--font); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); }
 
 /* a panel: white on a hairline, its label in a head row */
-.ws-card, .ow-app .ow-month, .ow-app .ow-ready, .ow-app .ow-waiting, .ow-app .ow-record, .ow-app .yr-list {
+.ws-card, .ow-app .ow-ready, .ow-app .yr-list {
   max-width: none; margin: 0 0 var(--s-4); padding: var(--s-4); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; box-shadow: none;
 }
 .ow-app .ow-ready.is-on { max-width: none; }
@@ -157,9 +150,6 @@
 .ow-app .ow-month { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: var(--s-4); }
 .ow-app .ow-month-l { font: var(--strong) var(--t-16) / 1.3 var(--font); letter-spacing: 0; }
 .ow-app .ow-month-l .ow-money { font: var(--strong) var(--t-24) / 1 var(--font); font-variant-numeric: tabular-nums; margin-right: var(--s-1); }
-.ow-app .ow-waiting { display: grid; gap: var(--s-3); }
-.ow-app .ow-move { padding-top: var(--s-3); font-size: var(--t-14); }
-.ow-app .ow-move-what { font-weight: var(--strong); }
 .ow-app .ow-stock-l, .ow-app .ow-stock li { font-size: var(--t-14); }
 
 .ws-card { padding: 0; }
@@ -207,12 +197,7 @@
 .yr-say .ow-said:empty { display: none; }
 @media (min-width: 1000px) { .ow-app .yr-cols { grid-template-columns: minmax(18rem, 23rem) minmax(0, 1fr); } }
 
-/* the Record: every call a row */
 .ow-app .ow-yours > .ow-greeting { margin-bottom: var(--s-1); }
-.ow-app .vd-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
-.ow-app .vd-row { padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-14); }
-.ow-app .vd-row .ow-ros { display: none; }
-.ow-app .vd-line { font: var(--strong) var(--t-16) / 1.4 var(--font); letter-spacing: 0; }
 @media (max-width: 760px) {
   .ow-app .ow-top { height: 44px; grid-template-columns: minmax(0, 1fr) auto; }
   /* on a phone the tabs are a bar along the foot, the full width, each tab an equal share */

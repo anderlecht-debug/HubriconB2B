@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create one run folder of the run log (docs/history/SUPPLY_VARIABILITY.md sections 6.3 and 8.3, O12).
+"""Create one run folder of the run log.
 
     python3 tools/new_run.py <client-code> --data {client,public,made-up} --question "<what was asked>"
                              [--input FILE ...] [--source "<where the files came from>"]

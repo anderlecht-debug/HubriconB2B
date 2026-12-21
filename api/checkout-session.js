@@ -16,12 +16,7 @@ import { handleCheckoutSession } from "../lib/checkout_routes.js";
  *     the same; "paid" for a distributor also carries `sitting`, the token that opens setup in the owner
  *     app for the next hours without a sign-in link (lib/sitting.js), when one may be given
  *
- * "paid" means the first month is paid and the card saved (Checkout runs in
- * payment mode: no subscription exists until go-live). `charged` is true: the
- * first $1,000 is taken at checkout and kept, and a month after it is charged
- * only once its calls prove $1,000 (lib/checkout.js); false only for a setup
- * session from 2 to 6 Dec 2026. `waiting` says the client is not on monthly
- * billing yet.
+ * "paid" means the first month is paid and the monthly subscription made (lib/checkout.js).
  *     404 { error: "not_found" }    unknown or malformed session id
  *     503 / 502 { error, message }  status cannot be checked right now
  *

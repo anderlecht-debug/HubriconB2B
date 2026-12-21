@@ -45,9 +45,9 @@ test("the tail puts the failures first", () => {
 });
 
 test("the mutation check breaks product code only, picks the same files for the same seed, and breaks each kind", () => {
-  const c = candidates(["lib/meet.js", "lib/meet.test.mjs", "engine/src/hubricon_engine/seal.py", "engine/src/hubricon_engine/__init__.py",
-    "data/offer.json", "index.html", "scripts/fast/t.mjs", "engine/tests/test_seal.py", "learn/x/index.html"]);
-  assert.deepEqual(c, ["lib/meet.js", "engine/src/hubricon_engine/seal.py", "data/offer.json", "index.html"]);
+  const c = candidates(["lib/meet.js", "lib/meet.test.mjs", "engine/src/hubricon_engine/cli.py", "engine/src/hubricon_engine/__init__.py",
+    "data/offer.json", "index.html", "scripts/fast/t.mjs", "engine/tests/test_meter.py", "learn/x/index.html"]);
+  assert.deepEqual(c, ["lib/meet.js", "engine/src/hubricon_engine/cli.py", "data/offer.json", "index.html"]);
   const list = Array.from({ length: 50 }, (_, i) => `lib/f${i}.js`);
   assert.deepEqual(pick(list, 3, "2026-12-12"), pick(list, 3, "2026-12-12"));
   assert.equal(new Set(pick(list, 3, "2026-12-12")).size, 3);

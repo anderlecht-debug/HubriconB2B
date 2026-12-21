@@ -32,7 +32,7 @@ for (const f of mornings.failed) console.error(`${f.clientId}: mornings FAILED: 
 // every push nobody has had yet, from these runs or ones that couldn't go out before (lib/owner_push.js)
 const sent = await deliverPushes({ store, env: process.env });
 console.log(`Alerts: ${sent.pushed} pushed, ${sent.emailed} by email, ${sent.waiting} still waiting.`);
-// Hagen's own (lib/founder_push.js): a Meet booked, a card saved, a first $1,000, a broken run, a pause or a
+// Hagen's own (lib/founder_push.js): a Meet booked, a card saved, a broken run, a pause or a
 // cancel, from the last two days, each sent once
 try {
   const mine = await deliverToHagen({ store: supabaseFounderStore(db), env: process.env });
