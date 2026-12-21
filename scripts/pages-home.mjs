@@ -97,8 +97,7 @@ export const SOFTWARE = [
 ];
 /** Hiring, in our own words (2026-12-21): the callers who sell, on commission (docs/foundation/SALES.md). */
 export const HIRING = {
-  head: "Pull up a chair.",
-  line: "Hubris does the engineering. The phone calls are people. We're looking for callers: independent, paid on commission, on your own hours and your own phone. If you've worked a shop floor or run a warehouse, owners will hear it.",
+  head: "Hubris writes the software. Someone still has to make the call.",
   link: "See the roles",
   href: "/careers",
 };
@@ -185,7 +184,7 @@ function imageBand() {
 <section class="x-imgband x-dark" aria-label="One model of your business">
   ${reel("machining", "Footage: a machine shop finishing a part", "x-imgband-reel")}
   <div class="wrap x-imgband-t">
-    <p class="x-mono">The model</p>
+    <p class="x-mono">The ontology</p>
     <p class="x-imgband-h">One model of your business. Every account, item, price, order, invoice, payment and supplier bill, connected.</p>
     <p class="x-film-note x-imgband-note">${esc(FILM_NOTE)}</p>
   </div>
@@ -238,15 +237,10 @@ function software() {
 }
 function hiring() {
   return `
-<section class="x-band x-raised x-hire" id="hiring" aria-labelledby="hiring-h">
-  <div class="wrap x-hire-grid">
-    <img class="x-hire-img" src="/assets/platform/seat.jpg" alt="" width="1400" height="760" loading="lazy" decoding="async">
-    <div class="x-hire-card">
-      ${label("04", "Hiring")}
-      <h2 id="hiring-h" class="x-h2">${esc(HIRING.head)}</h2>
-      <p class="x-lede">${esc(HIRING.line)}</p>
-      <a class="x-link" href="${HIRING.href}">${esc(HIRING.link)} <span class="arrow" aria-hidden="true">→</span></a>
-    </div>
+<section class="x-hire" id="hiring" aria-labelledby="hiring-h">
+  <div class="wrap x-hire-row">
+    <h2 id="hiring-h" class="x-hire-h">${esc(HIRING.head)}</h2>
+    <a class="x-link" href="${HIRING.href}">${esc(HIRING.link)} <span class="arrow" aria-hidden="true">→</span></a>
   </div>
 </section>`;
 }
@@ -338,7 +332,7 @@ function close(offer) {
 export function homeBlocks7() {
   const offer = json("data/offer.json");
   return {
-    "home-main": [hero(offer), featured(), statement(), steps(), imageBand(), software(), hiring(), questions(offer), offerBand(offer), close(offer)].join("\n"),
+    "home-main": [hero(offer), featured(), imageBand(), software(), hiring(), close(offer)].join("\n"),
     "home-description": `${HERO.line} ${VALUE}`,
   };
 }

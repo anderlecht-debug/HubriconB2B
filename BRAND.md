@@ -23,8 +23,7 @@ do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a wh
 - **The home page is short** (the same day: "it's just so long when it can be compressed the way they do it"). The
   chapters of how it works, alongside, the questions owners ask and the cost are gone. In their place: **Our software**,
   each system's name set large on its own row with its line under it and its index at the right, each opening its page;
-  then **Hiring**, the chairs picture beside a white card ("Pull up a chair."), in our own words, never the
-  reference's. No testimonials. The close is two blocks side by side: Book a demo, then Start building.
+  then **Hiring**, one line on a light strip ("Hubris writes the software. Someone still has to make the call.") and a link to /careers, in our own words, never the reference's. Everything that sat between them and the close (the problem, the three steps, the questions, the offer band) left the home page on the same day ("there's still so much fluff"): hero, the featured slides, the picture band (its words kept, labelled "The ontology"), our software, hiring, the close. No testimonials. The close is two blocks side by side: Book a demo, then Start building.
 - **Who we serve and Careers** (the same day, from the sweep of the reference site for what ours lacked). `/who-we-serve`
   is the platform page's rows for the three kinds of business we sell to, each picture rendered in the same greys
   (`scripts/platform-art/`, `assets/who/`) with its name set in ink. `/careers` is a system page's numbered rows: who we
