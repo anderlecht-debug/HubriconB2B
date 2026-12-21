@@ -76,6 +76,9 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   names the importer has never seen, one after another, and counts how often each is asked which column is which with
   and without what earlier clients taught (about 5 seconds): run it after a change to `lib/layouts.js` or how the
   importer finds its columns. `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
+- Any file that asks a model for something needs a scored test, or `npm test` fails (`docs/build/AI_TESTS.md`).
+  `node scripts/trial/ai_score.mjs` shows where each AI step stands and spends nothing; `--run` spends on Hagen's key and
+  waits for his yes.
 - A test that reads the clock or a rate card pins the day it means. A test that passes today and fails next month is
   a bug in the test.
 

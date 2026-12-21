@@ -134,28 +134,3 @@ if (deck) {
   prev.disabled = true;
 }
 
-// the annotated screen: a beacon and its line in the list light together
-const anno = document.querySelector("[data-anno]");
-if (anno) {
-  const pick = (k) => {
-    anno.querySelectorAll(".x-beacon").forEach((b) => b.classList.toggle("is-on", b.dataset.beacon === k));
-    anno.querySelectorAll("[data-part]").forEach((li) => li.classList.toggle("is-on", li.dataset.part === k));
-  };
-  anno.querySelectorAll("[data-beacon]").forEach((b) => { b.addEventListener("click", () => pick(b.dataset.beacon)); b.addEventListener("pointerenter", () => pick(b.dataset.beacon)); });
-}
-
-// a chapter's Video and Details: one pane at a time
-document.querySelectorAll("[data-vd]").forEach((ch) => {
-  const btns = [...ch.querySelectorAll("[data-show]")];
-  btns.forEach((b) => b.addEventListener("click", () => {
-    btns.forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
-    ch.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== b.dataset.show; const v = p.querySelector("video"); if (v) sync(v); });
-  }));
-});
-
-// a name set across the page rises letter by letter
-document.querySelectorAll("[data-stagger]").forEach((h) => {
-  const word = h.textContent;
-  h.setAttribute("aria-label", word);
-  h.innerHTML = [...word].map((c, i) => `<span class="x-l" aria-hidden="true" style="--i:${i}">${c}</span>`).join("");
-});

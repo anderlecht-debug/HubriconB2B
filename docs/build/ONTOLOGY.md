@@ -154,6 +154,8 @@ and the app only shows it, so nothing about the map lives in the browser.
   setup (`setup.entered`, `setup.edits`) and logged as `action_taken` with who and the day. The page comes back with
   the new quote or job among what is linked. Drafts, watches and notes are not offered here until the parts that keep
   them are wired, so no button does nothing.
+- **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list, a quote as a quote, the whole business as
+  a four-week report, each filled from the map.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
   customer or supplier typed two ways, a supplier's line and one of the owner's items) wait on the map with a yes and
   a no. A yes writes the join to `setup.aliases`, so the two are one thing on every screen and every list after; a no

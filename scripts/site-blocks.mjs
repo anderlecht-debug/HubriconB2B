@@ -34,7 +34,7 @@ export const SIGN_IN = "/app";
 export const TABS = [["Platform", "/platform"], ["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"]];
 /** The offer in three steps: the menu's and the footer's first column. There is no menu of problems we fix: the
  *  engineer builds what each business says it is missing (docs/foundation/COMPANY.md). */
-export const FIXES = [["You name the gaps", "/#steps"], ["It ties in", "/hubris"], ["It builds", "/how-it-works"]];
+export const FIXES = [["You name the gaps", "/#featured"], ["It ties in", "/hubris"], ["It builds", "/how-it-works"]];
 /** The footer's links, each a page that exists (scripts/site-rules.test.mjs follows every one). */
 export const FOOT = [
   ["How it starts", FIXES],
