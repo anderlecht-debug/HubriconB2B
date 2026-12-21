@@ -58,10 +58,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === here) {
     const workspace = process.env.ANTHROPIC_WORKSPACE_ID;
     const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, timeout: step.settings().timeout_ms, maxRetries: 0,
       ...(workspace ? { defaultHeaders: { "anthropic-workspace-id": workspace } } : {}) });
-    const r = await scoreStep(step, { anthropic, runs, maxUsd, onCase: (c, mark, a) => console.log(`${mark}\t${c.id}\t${a.answer?.name ?? a.why ?? a.error ?? ""}`) });
+    const r = await scoreStep(step, { anthropic, runs, maxUsd,
+      // an answer that is not right is printed whole, so what went wrong can be read from the run
+      onCase: (c, mark, a) => console.log(`${mark}\t${c.id}\t${mark === "right" ? a.answer?.name ?? "" : JSON.stringify(a.answer ?? a.why ?? a.error ?? null)}`) });
     if (r.say) { console.error(`\n${r.say} Spent $${r.usd.toFixed(2)}.`); process.exit(1); }
     record.steps[step.id] = r.score;
     writeFileSync(RECORD, JSON.stringify(record, null, 1) + "\n");
+    console.log(`\nscore\t${JSON.stringify(r.score)}`);
   }
   for (const s of STEPS) show(s, record.steps[s.id], args.includes("--cases"));
 }
