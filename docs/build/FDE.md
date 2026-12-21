@@ -324,6 +324,9 @@ of the software. Off until `HUBRIS_BUILDER=on` and `ANTHROPIC_API_KEY` are both 
 Two builds started in the same instant for one business could each see room the other then uses: the overrun is at
 most one build's worst case. The engine makes no Anthropic call of its own.
 
+The same key, setting, limit and count cover the paper reader (component `reader`, `docs/build/PAPER.md`), so what one
+spends leaves less for the other.
+
 ## For Hagen to decide
 
 - Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,

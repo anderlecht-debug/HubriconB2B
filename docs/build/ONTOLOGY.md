@@ -331,6 +331,8 @@ The book held twelve names after the twelve clients, and no value from any clien
 not show: real systems' exports (these are invented), and a file that needs more than its column names told (a
 heading row per customer, a code inside the product's name), which the importer reads by rule today.
 
+Paper, PDFs and email come in as rows too, each checked against its own total: `docs/build/PAPER.md`.
+
 ## Next action
 
 | Step | What |

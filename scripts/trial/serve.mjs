@@ -2,7 +2,7 @@
 /**
  * The signed-in product, live, on a proving-ground company: for looking at it and for filming it.
  *
- *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--gaps]
+ *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--gaps] [--papers]
  *
  * Prints one address. Opening it signs that browser in as the invented owner and lands on /app: the real page (app.html,
  * assets/owner-app.js) asking the real route (lib/owner_route.js handleOwner), whose store is the trial's own
@@ -18,12 +18,14 @@
  * repo. /signed-out opens the sign-in screen instead, and the sign-in works end to end with a passkey of the
  * browser's (a code "sent" to owner@invented.example is printed, never mailed). Not here: the plan (no Stripe), alerts,
  * a key for the owner's own AI, the service worker.
+ * With --papers the Papers screen reads the invented papers of scripts/trial/papers.mjs (written to .cache/trial/papers/
+ * to be chosen by hand). No model is called: a stand-in knows those papers and answers with what is printed on them.
  * Every company, owner and sentence is invented, and the screens say so.
  *
- *   appOf({ key, day, gaps })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
+ *   appOf({ key, day, gaps, papers })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
  */
 import http from "node:http";
-import { readFileSync, statSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -36,6 +38,7 @@ import { handleSignIn, startSession } from "../../lib/sign_in_server.js";
 import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
 import { sayGap } from "../../lib/owner_gaps.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
+import { PAPERS, paperFile, standIn } from "./papers.mjs";
 
 const here = fileURLToPath(import.meta.url), root = path.resolve(path.dirname(here), "../..");
 const DAY = 86400000, ID = "trial";
@@ -52,7 +55,7 @@ function file(rel) {
   return new Response(readFileSync(full), { status: 200, headers: { "content-type": TYPES[path.extname(full)] ?? "application/octet-stream", "cache-control": "no-store" } });
 }
 
-export async function appOf({ key = "ashgrove", day = 12, gaps = false } = {}) {
+export async function appOf({ key = "ashgrove", day = 12, gaps = false, papers = false } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, rebates: true, months: 0, days: day });
@@ -81,7 +84,7 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false } = {}) {
   const mail = async (to, m) => { mails.push({ to, ...m }); console.error(`(nothing sent) to ${to}: ${m.text.split("\n")[0]}`); return { ok: true }; };
   const client = { company_name: setup.business, contact_name: setup.owner, retainer_started_at: startedAt };
   const table = (name) => {
-    const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: name === "clients" ? client : null, error: null }),
+    const q = { select: () => q, eq: () => q, gte: () => q, lt: () => q, order: () => q, range: () => q, insert: () => q, maybeSingle: async () => ({ data: name === "clients" ? client : null, error: null }),
       then: (done, failed) => Promise.resolve({ data: name === "client_users" ? [{ client_id: ID }] : [], error: null }).then(done, failed) };
     return q;
   };
@@ -101,7 +104,7 @@ location.replace("/app" + location.hash);
     const url = new URL(request.url);
     let p;
     try { p = decodeURIComponent(url.pathname); } catch { return notHere(); }
-    if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeStripe: null, hagen: null, signIn: () => signIn, now });
+    if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeStripe: null, makeAnthropic: papers ? () => standIn() : null, hagen: null, signIn: () => signIn, now });
     if (p === "/api/signin") return handleSignIn(request, { env: signInEnv, store: signIn, now, mail });
     if (request.method !== "GET") return notHere();
     if (p === "/") {
@@ -143,7 +146,13 @@ export async function listen(app, port = 4173) {
 if (process.argv[1] && path.resolve(process.argv[1]) === here) {
   const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
   const key = args.find((a, i) => !a.startsWith("--") && !String(args[i - 1]).startsWith("--")) ?? "ashgrove";
-  const app = await appOf({ key, day: Number(opt("--day", 12)), gaps: args.includes("--gaps") });
+  const app = await appOf({ key, day: Number(opt("--day", 12)), gaps: args.includes("--gaps"), papers: args.includes("--papers") });
+  if (args.includes("--papers")) {
+    const dir = path.join(root, ".cache/trial/papers");
+    mkdirSync(dir, { recursive: true });
+    for (const p of PAPERS) { const f = paperFile(p); writeFileSync(path.join(dir, f.name), Buffer.from(f.data, "base64")); }
+    console.error(`Invented papers to send: ${dir}`);
+  }
   const { url } = await listen(app, Number(opt("--port", 4173)));
   console.error(`${app.business}, an invented company, on day ${app.day} after signing, signed in as ${app.owner}. Rooms: ${url}#home, ${url}#built, ${url}#wiring. Ctrl-C stops it and forgets everything done here.`);
   console.log(url);

@@ -1,5 +1,5 @@
 {
-  "_about": "The AI Hubris builds with, on Hagen's own API key, and what one business may spend on it in a month. Read by lib/ai_budget.js and lib/ai_build.js; the spend is shown by npm run ai-spend. Hagen, 2026-12-19: \"set the limit to $50\" (docs/history/DECISIONS.md).",
+  "_about": "The AI Hubris builds with, on Hagen's own API key, and what one business may spend on it in a month. Read by lib/ai_budget.js, lib/ai_build.js and lib/paper_read.js; the spend is shown by npm run ai-spend. Hagen, 2026-12-19: \"set the limit to $50\" (docs/history/DECISIONS.md).",
   "limit_usd_per_client_month": 50,
   "near_share": 0.8,
   "builder": {
@@ -8,6 +8,16 @@
     "max_tokens": 4000,
     "turns": 2,
     "timeout_ms": 20000
+  },
+  "reader": {
+    "_about": "Copies a paper, a PDF or an email out as rows (lib/paper_read.js). A second read only when the first does not add up.",
+    "model": "claude-opus-5-5",
+    "effort": "low",
+    "max_tokens": 16000,
+    "reads": 2,
+    "timeout_ms": 70000,
+    "deadline_ms": 100000,
+    "max_input_tokens": 60000
   },
   "prices": {
     "basis": "sourced",
