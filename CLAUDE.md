@@ -75,9 +75,11 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   its inputs. `node scripts/trial/layout_bench.mjs` sends twelve invented clients' exports, from systems whose column
   names the importer has never seen, one after another, and counts how often each is asked which column is which with
   and without what earlier clients taught (about 5 seconds): run it after a change to `lib/layouts.js` or how the
-  importer finds its columns. `node --test scripts/trial/first_client.test.mjs` walks one
-  invented client from the payment to the cancel on a throwaway Postgres with every migration applied (about 10 seconds):
-  run it after a new migration. `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
+  importer finds its columns. `node scripts/trial/search_bench.mjs` puts searches as people say them to the search box
+  (a few seconds): run it after a change to `lib/ontology_search.js`, `lib/trade_words.js` or its word book.
+  `node --test scripts/trial/first_client.test.mjs` walks one invented client from the payment to the cancel on a
+  throwaway Postgres with every migration applied (about 15 seconds): run it after a new migration.
+  `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
 - Any file that asks a model for something needs a scored test, or `npm test` fails (`docs/build/AI_TESTS.md`).
   `node scripts/trial/ai_score.mjs` shows where each AI step stands and spends nothing; `--run` spends on Hagen's key and
   waits for his yes.
