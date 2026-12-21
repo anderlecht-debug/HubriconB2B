@@ -18,7 +18,8 @@ Read before changing anything, in this order (about 25 KB):
 4. `docs/foundation/OFFER.md`: the terms. Figures live in `data/offer.json`.
 5. `BRAND.md` before touching a page, email or asset. `OPERATIONS.md` before touching a job, the database or billing.
    `engine/MATH_SCORECARD.md` before any model change. `docs/build/FDE.md` before touching the FDE or the owner app,
-   `docs/build/ONTOLOGY.md` before touching what Hubris builds on.
+   `docs/build/ONTOLOGY.md` before touching what Hubris builds on, and `docs/build/SYSTEMS.md` for how the map
+   (Poneglyph), delivery (Argo) and the connector (Hermes) follow Palantir's own systems.
 
 Earlier offers (the Amazon and Shopify era, the A/C shop, the ordering page, invoice analysis as the pitch, win-back
 notes, price alerts, rebates and fixed "what it fixes" apps, the sample produce company, taking over office tasks) were

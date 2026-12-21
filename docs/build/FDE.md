@@ -97,14 +97,17 @@ Decided by Hagen, 2026-12-12: the FDE is the owner's own assistant (Claude, Gemi
 Hubricon through the MCP connector, molding the business with it. "We give them the resources to mold their business in
 whatever way they want." Ordering is no longer sold: "If they want to build that, they can." Nothing the connector does
 may send to a buyer or a supplier, charge money, seal a call or change the owner's books; those need the owner's own tap
-in the signed-in app. The connector is now nine building blocks on one data model built from the owner's own files
+in the signed-in app. The connector is now twelve building blocks on one data model built from the owner's own files
 (`lib/model.js`: accounts, items, prices, orders, invoice_lines, payments, bills, stock, purchase_orders), the one
-rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
+rule above made into code, and since 2026-12-20 three more on the owner's map (`lib/ontology.js`; `docs/build/SYSTEMS.md`, Hermes). Connector version 2.0.0 (`lib/mcp/server.js`).
 
 | Block | Reads or writes | What it is for |
 |---|---|---|
 | `describe` | Reads | The owner's tables in a line each (rows, days covered, fields by type), which files are missing, the lists kept; with `table`, one table's fields in full, each with its unit and meaning |
 | `query` | Reads | A JSON query (never SQL) on one table: where, group_by (a date by week or month too), count, sum, avg, median, min, max, sort, fields; 10 rows unless `limit` asks for up to 200; each row cites its file lines; checked by `lib/mcp/schema.js` and `lib/model.js` checkQuery |
+| `map` | Reads | The owner's map: each kind of thing with its count, properties, links and actions, and the interfaces (party, line, deal) |
+| `objects` | Reads | Things of a kind or interface: by key (one in full, with its links, the file lines it rests on and its page in the app), by name, filtered, walked along links, sorted; at most 50 |
+| `act` | Reads | An action checked against the map as the app checks it; ready or what to fix, and the app page where the owner takes it. Writes nothing |
 | `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; each worth labelled Estimate; `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
 | `my_proof` | Reads | Calls and grades, Hubris's calls on the accounts, and the seal check folded in |
 | `try_list` | Reads | A list (a measure, a query or a reading, with a line and a day) worked out once, kept nowhere |
