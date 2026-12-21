@@ -73,7 +73,7 @@ export const ALONGSIDE = {
 };
 /** The questions owners ask, answered as the terms and the code say (the sales manual's objection bank). */
 export const QUESTIONS = (offer = json("data/offer.json")) => [
-  ["Is my data safe?", "It's encrypted, and it's only ever read inside your own account. It's never sold, never used to train AI models, and never used to advise another business. You can export all of it, free, any day, and have it deleted when you ask."],
+  ["Is my data safe?", "It's encrypted, and it's never sold. We use it to make Hubris better for every business, but no other business ever sees it. You can export all of it, free, any day, and have it deleted when you ask."],
   ["AI makes things up. Why trust this?", "Every answer traces back to the invoice and bill lines it came from, so you can check it. It writes to no one in your name: you decide what to do with what it shows you."],
   ["How do I know what it did for me?", "It is all in your app: each thing it built, the day it was made, and whose words it came from."],
   ["What will it build for us?", "What you tell us is missing, and what it finds once it's tied into what you run. It's decided with you, from your own business."],
@@ -99,8 +99,8 @@ export const SOFTWARE = [
 export const HIRING = {
   head: "Pull up a chair.",
   line: "Hubris does the engineering. The phone calls are people. We're looking for callers: independent, paid on commission, on your own hours and your own phone. If you've worked a shop floor or run a warehouse, owners will hear it.",
-  link: "Write to us about a seat",
-  mail: "hagen.simmons@hubricon.com",
+  link: "See the roles",
+  href: "/careers",
 };
 
 function hero(offer) {
@@ -245,7 +245,7 @@ function hiring() {
       ${label("04", "Hiring")}
       <h2 id="hiring-h" class="x-h2">${esc(HIRING.head)}</h2>
       <p class="x-lede">${esc(HIRING.line)}</p>
-      <a class="x-link" href="mailto:${HIRING.mail}?subject=A%20seat%20at%20Hubricon">${esc(HIRING.link)} <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="x-link" href="${HIRING.href}">${esc(HIRING.link)} <span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>`;

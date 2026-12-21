@@ -1,0 +1,97 @@
+# The three systems: Poneglyph, Argo and Hermes
+
+Hagen, 2026-12-20, on a call: Palantir's Foundry, "build and manage ontology powered software with a complete developer
+platform... That is exactly what we need to build. That is what HuberCon is" (Hagen, 2026). Built for the businesses
+that have never heard of Palantir, "because our offer is fundamentally different and a lot cheaper" (Hagen, 2026).
+"These things will all be named differently. It's just their framework" (Hagen, 2026). "Design the systems. Create
+them the same way Palantir has it" (Hagen, 2026).
+
+So each system below follows how Palantir's own system works, from Palantir's public docs, under Hubricon's own name.
+The names are internal. No Palantir product name appears where a customer or a rep sees it, and neither do these
+three until Hagen says so: Poneglyph is a name from the One Piece manga, so it needs a trademark check before any
+customer surface carries it.
+
+| Ours | Palantir's | What it is |
+|---|---|---|
+| Poneglyph | The Ontology (in Foundry) | Each business as one map: its things, their properties, the links between them, and the actions on them |
+| Argo | Apollo | How a change reaches every business safely: release channels, health checks before promotion, recall |
+| Hermes | Ontology MCP (and, for builders, Palantir MCP) | How an outside AI, the owner's own assistant, reads the map and checks actions on it |
+
+## Poneglyph, the map (`lib/ontology.js`; the detail is in `docs/build/ONTOLOGY.md`)
+
+Palantir's core concepts, each with where ours stands [sourced: palantir.com/docs/foundry/ontology/core-concepts, read
+2026-12-20]:
+
+| Palantir's concept | Its definition there | Ours | State |
+|---|---|---|---|
+| Object type | "the schema definition of a real-world entity or event" (Palantir docs, 2026) | A kind of thing in `THINGS`: customer, item, order, supplier, quote, job and the rest | Built, fourteen kinds [count] |
+| Property | One characteristic of an object type | A field, with its type, unit and meaning (`propertiesOf`) | Built |
+| Shared property | One property reused across object types | The interfaces' properties (below) name what is the same across kinds | Built through interfaces |
+| Link type | A relationship between two object types | `LINKS`, each read both ways ("places" and "placed by") | Built, twenty-three [count] |
+| Action type | A set of changes a user applies at once, with side effects on submission | `ACTIONS`, checked by `checkAction` (who, guardrail, types, every name one of the owner's own) and kept by `applyAction` with a log line | Built, twelve [count] |
+| Object set | A group of objects | `walk(start, path)`, and Hermes's `objects` (filter, walk, sort) | Built |
+| Interfaces | The shape several object types share, for polymorphism | `INTERFACES`: party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job); `asInterface` reads a thing through one | Built 2026-12-20 |
+| Functions | Code that takes objects and returns a value | The tool blocks (`lib/tool.js`: sums, counts, rankings on a set) and the shared readings (`lib/readings`) | Built as blocks, not yet named as functions |
+| Object Views | A hub for one object: links, metrics, related apps | One thing's page in the owner app (`lib/ontology_page.js` objectScreen), with where each number comes from | Built |
+| Roles | Who may see and do what | `WHO`: the owner alone today; people and roles come with company sign-in | Started |
+| Edits over backing data | An object's edits kept beside its source | `setup.edits` over the file's value | Built |
+
+What Poneglyph adds that Palantir's doesn't need: every thing cites the lines of the owner's own file it rests on
+(`source`), because the owner pays only on what their files show.
+
+## Argo, delivery (design; Palantir's Apollo)
+
+How Apollo works [sourced: palantir.com/docs/apollo/core/how-apollo-works, read 2026-12-20]: a hub holds the settings;
+an agent in each environment reports each entity's state ("running deployed version, current configuration, liveness
+and readiness" (Palantir docs, 2026)); a release moves from one release channel to the next only when it passes health criteria; one that
+fails is recalled and environments roll off it; plans run only when their constraints hold, and a failed plan is
+rolled back.
+
+For Hubricon the environments are the businesses, and what is delivered is two things: the product (one code base for
+every business, built from GitHub by Vercel) and each business's own built things (the tools and lists it keeps, each
+made from the recipe book). Argo, as designed:
+
+| Apollo | Argo | State |
+|---|---|---|
+| Product release | A pull request: one change to a block, recipe, importer or rule | In use |
+| Release channels | Three: the proving ground (invented companies that answer back, `docs/build/PROVING.md`), preview (Vercel's preview link, looked at before the merge), production (`main`, merged only by Hagen) | In use, by hand |
+| Health promotion criteria | Each channel's bar, as numbers: CI green (Node, engine, agent tools, four hundred days ahead); the bench a change touches holds its bar, as `docs/build/ONTOLOGY.md` "The goal" sets them (lists true, real lines read exactly, the layout book asking no more than before) [sourced: docs/build/ONTOLOGY.md] | Benches exist; the gate is a person reading them. Next: one script that runs the benches a change touches and fails under a bar |
+| Reported state | Each business's built things, re-run on its own files: rows, the cited lines, any error | Next: a nightly re-run per business that records it |
+| Constraints | A built thing moves to a new recipe version only when, on that business's own files, it still runs, cites every row, and shows nothing the old one proved true now missing | Next |
+| Recall and rollback | A tool keeps the recipe version it was built on until the new one passes on that business; a failed one stays on the old. Production: revert the merge | Next |
+
+Argo is being built in its own pull request (PR 299, `scripts/argo.mjs`): every recipe tool, frozen as built, runs
+again on four invented companies and is compared with a saved record, so a change to `lib/ontology.js` or
+`lib/tool.js` that moves a tool's output fails `npm test` until it is accepted on purpose (`node scripts/argo.mjs
+--accept`). That is the first health check before promotion. The rest of the table follows once kept tools are saved
+for each business.
+
+## Hermes, the connector (`lib/mcp/`; Palantir's Ontology MCP)
+
+Palantir's split [sourced: palantir.com/docs/foundry/ontology-mcp/overview, read 2026-12-20]: Ontology MCP is for
+consumers. An external agent can "read objects, execute actions, and query ontology data" (Palantir docs, 2026), within the signed-in user's
+permissions, and it "enables controlled writes to ontology data". Palantir MCP is for builders: it "enables
+modifications to ontology structure". Each action used as a tool carries an "Agent tool description" the agent reads.
+
+Hermes is the consumer side, on the owner's own key, for the owner's own assistant:
+
+| Block | Palantir's equivalent | What it does |
+|---|---|---|
+| `map` | The ontology's types, as tools see them | Each kind with its count, properties, links and actions, and the interfaces |
+| `objects` | Reading objects and object sets | Things of a kind or an interface, by key, by name, filtered, walked along links, sorted, at most fifty [count]; one thing in full with its links, the file lines it rests on and its page in the app |
+| `act` | Executing an action | The action checked exactly as the app checks it. It writes nothing: it answers the app page where the owner takes it. Palantir's controlled writes are the owner's own tap here, as every draft already is (FDE.md) |
+| `describe`, `query`, `readings`, `try_list`, `keep_list`, `drop_list`, `draft`, `my_proof`, `ask_for_a_part` | Queries, functions and the owner's lists | As before (`docs/build/FDE.md`) |
+
+Each action's `means` is its agent tool description. The builder side (Palantir MCP) is Hubricon's own: the team, and
+Hubris's builder, change the map and the recipe book in this repository, never one business's copy.
+
+The three blocks cost the owner's assistant about 2.6 KB more on each turn: every card together is about 15 KB [measured: lib/mcp/server.test.mjs, 2026-12-20]
+against 12.5 KB before, and the test's ceiling was raised to 15.5 KB for them. [sourced: lib/mcp/server.test.mjs]
+
+A write through Hermes (the owner's assistant logging a quote, not only checking it) needs a database function that
+appends to the owner's entered things, which is a migration and so Hagen's yes. It is not written.
+
+## Next action
+
+Argo's release check lands with PR 299. Then the nightly re-run of each business's built things, Argo's reported
+state, and a read-only block on Hermes that reports each kept tool's version and health.

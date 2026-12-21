@@ -38,7 +38,7 @@ export const FIXES = [["You name the gaps", "/#steps"], ["It ties in", "/hubris"
 /** The footer's links, each a page that exists (scripts/site-rules.test.mjs follows every one). */
 export const FOOT = [
   ["How it starts", FIXES],
-  ["Hubricon", [["Platform", "/platform"], ["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["The offer", "/offer"], [CALL.label, CALL.href]]],
+  ["Hubricon", [["Platform", "/platform"], ["Hubris", "/hubris"], ["How it works", "/how-it-works"], ["Who we serve", "/who-we-serve"], ["The offer", "/offer"], ["Careers", "/careers"], [CALL.label, CALL.href]]],
   ["Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Your data", "/your-data"], ["Sign in", SIGN_IN]]],
 ];
 /** The footer's line: the offer in seven words. */

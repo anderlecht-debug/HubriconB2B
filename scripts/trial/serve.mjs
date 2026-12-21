@@ -15,10 +15,12 @@
  * as the stills show them (scripts/trial/still.mjs). The clock starts on the trial's day and runs on from there.
  *
  * It listens on 127.0.0.1 only and serves app.html, /assets, /lib and three files beside them, nothing else of the
- * repo. Not here: sign-in by email, the plan (no Stripe), alerts, a key for the owner's own AI, the service worker.
+ * repo. /signed-out opens the sign-in screen instead, and the sign-in works end to end with a passkey of the
+ * browser's (a code "sent" to owner@invented.example is printed, never mailed). Not here: the plan (no Stripe), alerts,
+ * a key for the owner's own AI, the service worker.
  * Every company, owner and sentence is invented, and the screens say so.
  *
- *   appOf({ key, day, gaps })   -> { fetch(request) -> Response, token, business }   the same, with no socket (tests)
+ *   appOf({ key, day, gaps })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
  */
 import http from "node:http";
 import { readFileSync, statSync } from "node:fs";
@@ -30,6 +32,8 @@ import { runTrial } from "./trial.mjs";
 import { SIGNUP } from "./world.mjs";
 import { GAPS } from "./gaps.mjs";
 import { handleOwner } from "../../lib/owner_route.js";
+import { handleSignIn, startSession } from "../../lib/sign_in_server.js";
+import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
 import { sayGap } from "../../lib/owner_gaps.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
 
@@ -67,19 +71,28 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false } = {}) {
   await store.putInput(ID, "setup", { rows: { ...inputs.setup, discovery, gaps: said }, at });
   await store.putInput(ID, "own", { name: "Your own", rows: kept, at });
 
-  // one sign-in, made here and good for this run only: the route asks who a session is and which business is theirs
-  const token = randomUUID().replace(/-/g, "");
+  // one sign-in, made here and good for this run only (Hubricon's own sign-in, lib/sign_in_server.js): the door opens a
+  // session for the invented owner and sets its cookie, as a passkey would; the route asks whose it is and which
+  // business is theirs. The sign-in screen works too: signed out, a code "sent" to the owner's address is printed here
+  const owner = { id: "0f6d5a7e-1c2b-4d3e-8f90-a1b2c3d4e5f6", email: "owner@invented.example" };
+  const signIn = memorySignInStore({ users: [owner] });
+  const mails = [];
+  const signInEnv = { SIGN_IN_SECRET: randomUUID() };
+  const mail = async (to, m) => { mails.push({ to, ...m }); console.error(`(nothing sent) to ${to}: ${m.text.split("\n")[0]}`); return { ok: true }; };
   const client = { company_name: setup.business, contact_name: setup.owner, retainer_started_at: startedAt };
   const table = (name) => {
     const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: name === "clients" ? client : null, error: null }),
       then: (done, failed) => Promise.resolve({ data: name === "client_users" ? [{ client_id: ID }] : [], error: null }).then(done, failed) };
     return q;
   };
-  const db = { auth: { getUser: async (t) => (t === token ? { data: { user: { id: "the-invented-owner", email: null } }, error: null } : { data: { user: null }, error: new Error("no such session") }) }, from: table };
+  const db = {
+    // a Supabase token is no session here: only the cookie is
+    auth: { getUser: async () => ({ data: { user: null }, error: new Error("no such session") }), admin: { getUserById: async (id) => (id === owner.id ? { data: { user: { id, email: owner.email } }, error: null } : { data: { user: null }, error: new Error("no such person") }) } },
+    from: table,
+  };
   const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" };
 
   const door = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hubricon.com</title></head><body><script>
-localStorage.setItem("hubricon_session", JSON.stringify({ access_token: ${JSON.stringify(token)}, expires_at: 4102444800 }));
 localStorage.removeItem("hubricon_sitting");
 location.replace("/app" + location.hash);
 </script></body></html>`;
@@ -88,9 +101,14 @@ location.replace("/app" + location.hash);
     const url = new URL(request.url);
     let p;
     try { p = decodeURIComponent(url.pathname); } catch { return notHere(); }
-    if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeStripe: null, hagen: null, now });
+    if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeStripe: null, hagen: null, signIn: () => signIn, now });
+    if (p === "/api/signin") return handleSignIn(request, { env: signInEnv, store: signIn, now, mail });
     if (request.method !== "GET") return notHere();
-    if (p === "/") return new Response(door, { status: 200, headers: { "content-type": TYPES[".html"], "cache-control": "no-store" } });
+    if (p === "/") {
+      const { cookie } = await startSession(signIn, { userId: owner.id, now: now() });
+      return new Response(door, { status: 200, headers: { "content-type": TYPES[".html"], "cache-control": "no-store", "set-cookie": cookie } });
+    }
+    if (p === "/signed-out") return new Response(door.replace('location.replace("/app" + location.hash);', 'location.replace("/app");'), { status: 200, headers: { "content-type": TYPES[".html"], "cache-control": "no-store", "set-cookie": "__Host-hubricon_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" } });
     if (ROOT_FILES[p]) return file(ROOT_FILES[p]);
     // only what lies inside /assets and /lib: a path that climbs out of them is not here
     const folder = FOLDERS.find((f) => p.startsWith(`/${f}/`));
@@ -98,7 +116,7 @@ location.replace("/app" + location.hash);
     const full = path.resolve(root, `.${p}`);
     return full.startsWith(path.join(root, folder) + path.sep) ? file(path.relative(root, full)) : notHere();
   }
-  return { fetch: fetchApp, token, business: setup.business, owner: setup.owner, day };
+  return { fetch: fetchApp, business: setup.business, owner: setup.owner, day, mails, signIn };
 }
 
 /** The app behind a socket on this machine only. Port 0 takes any free one. -> { server, url } */

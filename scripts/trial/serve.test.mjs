@@ -10,14 +10,18 @@ const app = await appOf({ key: "ashgrove", day: 12 });
 const { server, url } = await listen(app, 0);
 after(() => server.close());
 const at = (p) => url.slice(0, -1) + p;
-const owner = (body) => fetch(at("/api/owner"), { method: body ? "POST" : "GET", headers: { authorization: `Bearer ${app.token}`, ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+// the door sets the invented owner's session cookie (Hubricon's own sign-in, lib/sign_in_server.js), as a passkey would
+const door = await fetch(url);
+const cookie = door.headers.get("set-cookie").split(";")[0];
+const origin = url.slice(0, -1);
+const owner = (body) => fetch(at("/api/owner"), { method: body ? "POST" : "GET", headers: { cookie, ...(body ? { "content-type": "application/json", origin } : {}) }, body: body ? JSON.stringify(body) : undefined });
 /** A request with its path sent exactly as written: fetch would tidy "/lib/../x" before it left. */
 const raw = (p) => new Promise((done, failed) => http.get({ host: "127.0.0.1", port: new URL(url).port, path: p }, (res) => { res.resume(); res.on("end", () => done(res.statusCode)); }).on("error", failed));
 
 test("the address signs the browser in as the invented owner and hands it the real page", async () => {
-  const door = await (await fetch(url)).text();
-  assert.match(door, new RegExp(`access_token: "${app.token}"`));
-  assert.match(door, /location\.replace\("\/app"/);
+  assert.match(cookie, /^__Host-hubricon_session=[A-Za-z0-9_-]{43}$/);
+  assert.match(door.headers.get("set-cookie"), /HttpOnly; Secure; SameSite=Strict/);
+  assert.match(await door.text(), /location\.replace\("\/app"/);
   const page = await fetch(at("/app"));
   assert.equal(page.status, 200);
   assert.match(await page.text(), /<script type="module" src="\/assets\/owner-app\.js"><\/script>/);
@@ -36,6 +40,7 @@ test("it serves the page, /assets and /lib, and nothing else of the repo", async
 test("the route is the real one: no session is a 401, and the owner's sees their own business on the trial's day", async () => {
   assert.equal((await fetch(at("/api/owner"))).status, 401);
   assert.equal((await fetch(at("/api/owner"), { headers: { authorization: "Bearer somebody-else" } })).status, 401);
+  assert.equal((await fetch(at("/api/owner"), { headers: { cookie: "__Host-hubricon_session=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" } })).status, 401);
   const r = await owner();
   assert.equal(r.status, 200);
   const { view } = await r.json();
@@ -58,5 +63,5 @@ test("the click-through a film makes: a gap said is heard and its list made read
   assert.equal(b.view.yours.gaps.list.at(-1).state, "built");
   assert.equal(b.view.yours.lists.at(-1).name, "Suppliers that went up");
   // the plan has no Stripe behind it here, and says so rather than breaking
-  assert.equal((await (await fetch(at("/api/owner?plan=1"), { headers: { authorization: `Bearer ${app.token}` } })).json()).plan, null);
+  assert.equal((await (await fetch(at("/api/owner?plan=1"), { headers: { cookie } })).json()).plan, null);
 });

@@ -112,7 +112,8 @@ async function main() {
 ${email} now has ${args.role} access to ${client.company_name ?? client.contact_email}.
 
 Tell them: go to https://www.hubricon.com/app, enter this email,
-and click the sign-in link that arrives. No password to remember.
+and type the six-digit code that arrives. Their device then makes a passkey:
+face, fingerprint or screen lock from then on. No password to remember.
 `);
 }
 

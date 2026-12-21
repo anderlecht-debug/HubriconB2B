@@ -96,14 +96,17 @@ Decided by Hagen, 2026-12-12: the FDE is the owner's own assistant (Claude, Gemi
 Hubricon through the MCP connector, molding the business with it. "We give them the resources to mold their business in
 whatever way they want." Ordering is no longer sold: "If they want to build that, they can." Nothing the connector does
 may send to a buyer or a supplier, charge money, seal a call or change the owner's books; those need the owner's own tap
-in the signed-in app. The connector is now eight building blocks on one data model built from the owner's own files
+in the signed-in app. The connector is now eleven building blocks on one data model built from the owner's own files
 (`lib/model.js`: accounts, items, prices, orders, invoice_lines, payments, bills, stock, purchase_orders), the one
-rule above made into code. Connector version 2.0.0 (`lib/mcp/server.js`).
+rule above made into code, and since 2026-12-20 three more on the owner's map (`lib/ontology.js`; `docs/build/SYSTEMS.md`, Hermes). Connector version 2.0.0 (`lib/mcp/server.js`).
 
 | Block | Reads or writes | What it is for |
 |---|---|---|
 | `describe` | Reads | The owner's tables in a line each (rows, days covered, fields by type), which files are missing, the lists kept; with `table`, one table's fields in full, each with its unit and meaning |
 | `query` | Reads | A JSON query (never SQL) on one table: where, group_by (a date by week or month too), count, sum, avg, median, min, max, sort, fields; 10 rows unless `limit` asks for up to 200; each row cites its file lines; checked by `lib/mcp/schema.js` and `lib/model.js` checkQuery |
+| `map` | Reads | The owner's map: each kind of thing with its count, properties, links and actions, and the interfaces (party, line, deal) |
+| `objects` | Reads | Things of a kind or interface: by key (one in full, with its links, the file lines it rests on and its page in the app), by name, filtered, walked along links, sorted; at most 50 |
+| `act` | Reads | An action checked against the map as the app checks it; ready or what to fix, and the app page where the owner takes it. Writes nothing |
 | `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; no dollar estimate on any row (2026-12-21); `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
 | `try_list` | Reads | A list (a measure, a query or a reading, with a line and a day) worked out once, kept nowhere |
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
@@ -211,7 +214,7 @@ Decided by Hagen, 2026-12-18 ("Sign-in now, connections next"): each company get
 
 | Piece | State | Where |
 |---|---|---|
-| Google and Microsoft beside the emailed link on /app. Each button shows only once Supabase's `/auth/v1/settings` reports it on; the session comes back in the address's fragment as the emailed link's does, and the provider's own token is never kept. Supabase links the sign-in to the user already made for that email address, so an owner's seat opens with any of the three; an address with no seat gets a 403 and the session is forgotten. A refusal in the address is matched, never shown: the owner reads one of three lines of ours | Built; Hagen switches each provider on (HAGEN.md) | `lib/sign_in.js`, `assets/owner-app.js`, `app.html` |
+| Hubricon's own sign-in (2026-12-19, replacing Google, Microsoft and the emailed link): a passkey opens the app, an emailed code lets a new device make one, sessions of 12 hours at most. See `docs/build/SIGN_IN.md` | Built; Hagen applies the migration and sets `SIGN_IN_SECRET` (HAGEN.md) | `lib/sign_in_server.js`, `assets/sign-in.js`, `app.html` |
 | The company workspace made from the email domain; people and roles (owner, manager, sales, office, warehouse); Today cut by role; the Record naming who said yes | Next; one migration | |
 | Read-only connections, accounting first, never the bank; the site's promise and the terms change the day the first ships | After | |
 | The shape: the H mark in five states (quiet, reading, waiting on you, acting, measured) in the top bar and on pushes | Four states built in the top bar (below); measured and the pushes next | `lib/hubris_state.js`, `lib/owner_page.js` topBar |
@@ -226,7 +229,7 @@ the plan ("Hubris: what the system looks like"), now two tabs (Hagen, 2026-12-19
 | The top bar | No rail. On the left Hubris's mark in its ring, the company's own Hubris by name ("Henderson Supply · Hubris") and its state in words; the two tabs in the middle (along the bottom on a phone); the person's name and initial on the right | `lib/owner_page.js` topBar, `assets/owner.css` |
 | Hubris's state | Reading (a file is read: the ring draws round), waiting (a file must be sent again, or lists are due or ready), quiet. Said in words beside the mark, so nothing is told by colour, and still for anyone who asked for less motion | `lib/hubris_state.js` |
 | Two tabs: Today, Built | Hagen, 2026-12-19, "Yes." on a call to "Today, for what's happening, and Built, for what Hubris has made for the business". Built takes the place of Yours and the Record: the owner's gaps, each list they keep with the day it was kept and whose words it came from, the lists ready for them, the one line on their own AI, and, once a call is sealed, what it brought in (its line, the proof to download, check it yourself, every call open on its certificate). An old #yours or #record link opens Built | `lib/owner.js` ROOMS, `lib/owner_page.js` builtRoom |
-| The company menu | Behind the person's initial: Settings (their AI, files and plan), then Sign out, which forgets the session and any sitting on this device and tells Supabase. People and connections join it as they are built; nothing in it leads nowhere | `lib/owner.js` MENU, `lib/owner_page.js` companyMenu, `assets/owner-app.js` |
+| The company menu | Behind the person's initial: Settings (their AI, files and plan), then Sign out, which ends the session on our side, clears its cookie and forgets any sitting on this device. People and connections join it as they are built; nothing in it leads nowhere | `lib/owner.js` MENU, `lib/owner_page.js` companyMenu, `assets/owner-app.js` |
 
 Since 2026-12-19 the signed-in screens are drawn as a workspace (Hagen: "build that software side, make it look like
 Palantir's"; BRAND.md v10): the bar is dark slate with the tabs in it, the ground light grey, each part a white panel on

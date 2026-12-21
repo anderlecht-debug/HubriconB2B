@@ -89,7 +89,7 @@ test("hiring, right under the software: callers on commission, as docs/foundatio
   const h = band("hiring", "faq"), t = text(h);
   assert.ok(t.includes(HIRING.head) && t.includes(HIRING.line));
   assert.match(HIRING.line, /independent, paid on commission/);
-  assert.match(h, /href="mailto:hagen\.simmons@hubricon\.com\?subject=/);
+  assert.match(h, /href="\/careers"/);
   assert.ok(exists("assets/platform/seat.jpg"));
   assert.doesNotMatch(h, /class="btn/, "the button stays the demo's");
 });
@@ -133,7 +133,7 @@ test("the questions owners ask, answered as the terms say", () => {
   const qs = QUESTIONS(offer);
   assert.equal((f.match(/<details class="x-q" data-q=/g) || []).length, qs.length);
   for (const [q, a] of qs) assert.ok(t.includes(q) && t.includes(a), q);
-  assert.match(t, /never used to train AI models/);
+  assert.match(t, /never sold\. We use it to make Hubris better for every business, but no other business ever sees it\./);
   assert.match(t, /No contract\. You cancel online any time\./);
   assert.match(t, /Do you take a cut\? No\. One flat monthly price, never a percentage/);
   assert.doesNotMatch(t, /guarantee|risk-free|free trial|refund/i);

@@ -1,4 +1,4 @@
-// Renders the four pictures on /platform (assets/platform/*.jpg). Run from a folder holding scene.html and three@0.170.0
+// Renders the pictures on /platform (assets/platform/*.jpg) and /who-we-serve (assets/who/: factory, wholesale, makers). Run from a folder holding scene.html and three@0.170.0
 // in node_modules: node render.cjs hubris poneglyph argo hermes. Saved as JPEG quality 82 into assets/platform/.
 const { chromium } = require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const srv=http.createServer((q,res)=>{const f=path.join(process.cwd(),decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)){res.writeHead(404);return res.end();}res.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':'text/html'});fs.createReadStream(f).pipe(res);}).listen(8766,async()=>{

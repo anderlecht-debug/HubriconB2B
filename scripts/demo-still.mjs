@@ -23,9 +23,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const WHO = { business: "Trinity Produce Co.", first: "Rosa", city: "Plano" };
 // what Hagen typed in discovery: the spec's own example (section 14.4), an invented prospect
 export const SAID = { tool: "QuickBooks", toolMonthly: "90", gaps: "Who owes me and who's stopped ordering, in a spreadsheet",
-  bend: "Every customer gets the same price list, so I keep special prices in my head", prices: "Two years ago, maybe",
-  quiet: "When the driver tells me", late: "Me, when I get to it", ai: "It makes things up, and I don't want it emailing my customers",
-  wish: "Tell me who's slipping before they're gone", accounts: "60", worth: "24000" };
+  bend: "Every customer gets the same price list, so I keep special prices in my head", ai: "It makes things up, and I don't want it emailing my customers",
+  wish: "Track my quotes and tell me which ones turned into orders" };
 // an invented prospect in each other trade, and what they said
 const PROSPECTS = {
   food: { who: WHO, said: SAID },
@@ -118,13 +117,13 @@ export function demoShots(trade = "food") {
   const { who: WHO, said: SAID } = PROSPECTS[trade];
   const view = personalise(JSON.parse(readFileSync(path.join(root, ...TRADES[trade].file.split("/").filter(Boolean)), "utf8")), WHO);
   const tag = trade === "food" ? "demo" : `demo-${trade}`;
-  const figures = figuresFor({}, view.demo.found, view.demo.made);
+  const figures = figuresFor({});
   // assets/demo-app.js sizes: the screen's width less its margins, up to 1280, and a tree 0.69 as tall
   const width = Math.min(1280, STAGE.width - 96), height = Math.round(Math.min(STAGE.height - 160, width * 0.69));
   const ctx = (pos) => ({ view, answers: pos <= 1 ? { tool: SAID.tool, toolMonthly: SAID.toolMonthly, how: SAID.how, bend: SAID.bend } : SAID, figures, who: WHO,
     left: "4 min left", width, height, phone: false, askWho: true });
   const shots = BEATS.map((b, pos) => ({ name: `${tag}-${String(pos + 1).padStart(2, "0")}-${b.shows}`, html: demoStage(pos, ctx(pos)), ...STAGE }));
-  for (const shows of ["listen", "checks"]) {
+  for (const shows of ["listen", "built"]) {
     const pos = BEATS.findIndex((b) => b.shows === shows);
     shots.push({ name: `${tag}-presenter-${shows}`, html: presenterStrip(pos, ctx(pos)), width: 380, height: 1500, strip: true });
   }

@@ -101,24 +101,33 @@
   --rule: var(--ws-rule); --rule-2: var(--ws-rule-2); --blue: var(--ws-blue); --blue-ink: var(--ws-blue-ink); --btn: var(--ws-blue);
   --blue-wash: var(--ws-blue-wash); --mark: var(--ws-blue-mark);
   background: var(--paper); color: var(--ink); min-height: 100vh; }
-.ow-app .ow-top { height: 48px; padding: 0 var(--s-4) 0 0; background: var(--ws-bar); border-bottom: 0; color: var(--ws-bar-ink); grid-template-columns: auto minmax(0, 1fr) auto; gap: 0; align-items: stretch; }
-.ow-app .ow-hub { padding: 0 var(--s-4); background: var(--ws-block); }
-.ow-app .ow-business { color: var(--paper-3); font: var(--strong) var(--t-14) / 1.2 var(--font); }
-.ow-app .ow-hub-n, .ow-app .ow-state { color: var(--on-blue); }
-.ow-app .ow-me-n { color: var(--ws-bar-ink-2); }
-.ow-app .ow-state { font-size: var(--t-12); }
-.ow-app .ow-pulse.ow-ring { width: 28px; height: 28px; border-radius: 3px; border-color: transparent; background: var(--ws-navy); color: var(--paper-3); }
-.ow-app .ow-ring svg { width: 14px; height: 14px; }
-.ow-app .ow-count { top: -6px; right: -8px; min-width: 17px; height: 17px; border-radius: 3px; border: 0; background: var(--ws-gold); color: var(--ws-ink); font-size: 10px; }
-.ow-app .ow-tabs { justify-self: start; }
-.ow-app .ow-tab { padding: 0 var(--s-4); font: var(--t-14) / 1 var(--font); color: var(--ws-bar-ink-2); border-right: 1px solid var(--ws-bar-rule); }
-.ow-app .ow-tab:hover { color: var(--ws-bar-ink); background: var(--ws-ink-2); }
-.ow-app .ow-tab.is-here { color: var(--paper-3); font-weight: var(--strong); background: var(--ws-ink-2); }
-.ow-app .ow-tab.is-here::after { left: 0; right: 0; bottom: 0; height: 2px; background: var(--ws-blue); }
+/* The bar (2026-12-21, Hagen: "the top bar looks like AI"): a thin, near-black working bar, the way an operations
+   tool draws one. No coloured block, no tile behind the mark, no second line of status under the name, no ring that
+   breathes. On the left the mark and the company's name as one quiet label; then the tabs, plain words with a blue
+   line under the one you are in; the person on the right. What Hubris has just done is said once beside the name;
+   its standing state is read out to a screen reader and said in full on the page under the greeting. */
+.ow-app .ow-top { height: 40px; padding: 0 var(--s-4); background: var(--ws-ink); border-bottom: 1px solid var(--ws-bar-rule); color: var(--ws-bar-ink); grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-5); align-items: stretch; }
+.ow-app .ow-hub { gap: 10px; padding: 0; background: none; }
+.ow-app .ow-hub-w { display: flex; align-items: baseline; gap: var(--s-3); }
+.ow-app .ow-business { color: var(--ws-bar-ink); font: var(--strong) 13px / 1 var(--font); letter-spacing: 0.005em; }
+.ow-app .ow-hub-n { display: none; }
+.ow-app .ow-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ow-app .ow-acted { color: var(--ws-bar-ink-2); font-size: var(--t-12); }
+.ow-app .ow-pulse.ow-ring { width: 18px; height: 18px; border: 0; border-radius: 0; background: none; color: var(--ws-bar-ink); }
+.ow-app .ow-pulse.ow-ring::before, .ow-app .ow-pulse.ow-ring::after { content: none; }
+.ow-app .ow-ring svg { width: 16px; height: 16px; }
+.ow-app .ow-count { top: -5px; right: -10px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 2px; border: 0; background: var(--ws-gold); color: var(--ws-ink); font-size: 10px; }
+.ow-app .ow-tabs { justify-self: start; gap: var(--s-1); }
+.ow-app .ow-tab { padding: 0 var(--s-3); font: 500 13px / 1 var(--font); color: var(--ws-bar-ink-2); border: 0; background: none; }
+.ow-app .ow-tab:hover { color: var(--ws-bar-ink); background: none; }
+.ow-app .ow-tab.is-here { color: var(--ws-bar-ink); font-weight: 500; background: none; }
+.ow-app .ow-tab.is-here::after { left: var(--s-3); right: var(--s-3); bottom: 0; height: 2px; background: var(--ws-blue); }
 .ow-app .ow-tab:focus-visible, .ow-app .ow-me:focus-visible { outline-color: var(--ws-bar-ink); }
 .ow-app .ow-menu { align-self: center; }
-.ow-app .ow-initial { width: 26px; height: 26px; border-radius: 3px; border-color: var(--ws-bar-rule); background: var(--ws-ink-2); color: var(--ws-bar-ink); font-size: var(--t-12); }
-.ow-app .ow-initial.is-here, .ow-app .ow-menu[open] .ow-initial { border-color: var(--ws-bar-ink-2); }
+.ow-app .ow-me { min-height: 40px; }
+.ow-app .ow-me-n { color: var(--ws-bar-ink-2); font-size: 13px; }
+.ow-app .ow-initial { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--ws-ink-3); background: none; color: var(--ws-bar-ink); font-size: 11px; }
+.ow-app .ow-initial.is-here, .ow-app .ow-menu[open] .ow-initial { border-color: var(--ws-bar-ink); }
 .ow-app .ow-menu-b { color: var(--ink); border-radius: 3px; }
 
 .ow-app .ow-main { max-width: 1280px; margin: 0 auto; padding: var(--s-5) var(--s-5) var(--s-8); }
@@ -191,6 +200,11 @@
 .ow-app .ow-yours > .ow-greeting { margin-bottom: var(--s-1); }
 @media (max-width: 760px) {
   .ow-app .ow-top { height: 44px; grid-template-columns: minmax(0, 1fr) auto; }
+  /* on a phone the tabs are a bar along the foot, the full width, each tab an equal share */
+  .ow-app .ow-tabs { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 56px; gap: 0; justify-content: stretch; background: var(--paper-3); border-top: 1px solid var(--rule); }
+  .ow-app .ow-tab { flex: 1 1 0; max-width: none; justify-content: center; color: var(--ink-3); font-size: var(--t-14); }
+  .ow-app .ow-tab.is-here, .ow-app .ow-tab:hover { color: var(--ink); }
+  .ow-app .ow-tab.is-here::after { top: 0; bottom: auto; left: 50%; right: auto; width: 32px; transform: translateX(-50%); }
   .ow-app .ow-main { padding: var(--s-4) var(--s-3) calc(64px + var(--s-6)); }
   .ow-app .ow-month { grid-template-columns: minmax(0, 1fr); }
   .ws-table th:nth-child(3), .ws-table td:nth-child(3), .ws-table th:nth-child(4), .ws-table td:nth-child(4), .ws-table th:nth-child(6), .ws-table td:nth-child(6) { display: none; }
@@ -348,3 +362,87 @@
 .os-why { font-size: var(--t-12); color: var(--ink-3); }
 .ws-count a, a.ws-count { color: var(--blue-ink); text-decoration: none; }
 @media (max-width: 900px) { .om, .om-panels { grid-template-columns: minmax(0, 1fr); } .om-side { border-right: 0; border-bottom: 1px solid var(--rule); } }
+/* The sign-in screen (app.html #signin, 2026-12-19; docs/build/SIGN_IN.md): the workspace's own look (BRAND.md v10), so
+   the first screen an owner sees is the product they are signing in to. The slate bar with the company block in the
+   workspace blue, the light grey ground, one white panel on a hairline with 3px corners, a small-capitals label, a
+   20px heading, square buttons. Tokens only: no colour of its own. */
+.si { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: 48px 1fr; }
+.si-bar { display: flex; align-items: stretch; height: 40px; background: var(--ws-ink); border-bottom: 1px solid var(--ws-bar-rule); color: var(--ws-bar-ink); }
+.si-block { display: flex; align-items: center; gap: 10px; padding: 0 var(--s-4); color: var(--ws-bar-ink); font: var(--strong) 13px / 1 var(--font); letter-spacing: 0.005em; }
+.si-mark { display: grid; place-items: center; width: 16px; height: 16px; }
+.si-mark svg { width: 16px; height: 16px; }
+.si-main { display: grid; align-content: center; justify-items: center; gap: var(--s-4); padding: var(--s-6) var(--s-3); }
+.si-panel { box-sizing: border-box; width: min(400px, 100%); display: grid; gap: var(--s-3); padding: var(--s-6) var(--s-5) var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
+.si-step { display: none; gap: var(--s-3); }
+.si[data-step="start"] [data-show="start"], .si[data-step="code"] [data-show="code"], .si[data-step="make"] [data-show="make"] { display: grid; }
+.si-label { margin: 0; font: var(--strong) 11px / 1.2 var(--font); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+.si-h { margin: 0; font: var(--strong) var(--t-20) / 1.25 var(--font); letter-spacing: -0.01em; color: var(--ink); }
+.si-p { margin: 0 0 var(--s-1); font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); }
+.si-small { margin: 0; font-size: var(--t-12); line-height: 1.5; color: var(--ink-3); }
+.si-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 40px; padding: 0 var(--s-4);
+  font: var(--strong) var(--t-14) / 1 var(--font); color: var(--paper-3); background: var(--blue); border: var(--line-hair) solid var(--blue);
+  border-radius: var(--radius); cursor: pointer;
+}
+.si-btn:hover { background: var(--blue-ink); border-color: var(--blue-ink); }
+.si-btn-2 { color: var(--ink); background: var(--paper-3); border-color: var(--rule-2); }
+.si-btn-2:hover { background: var(--paper); border-color: var(--ink-3); }
+.si-btn:disabled { opacity: 0.6; cursor: progress; }
+.si-btn:focus-visible, .si-field:focus-visible, .si-link:focus-visible, .si-back a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.si-rule { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s-3); margin: var(--s-3) 0 var(--s-1); font-size: var(--t-12); color: var(--ink-3); }
+.si-rule::before, .si-rule::after { content: ""; border-top: var(--line-hair) solid var(--rule); }
+.si-form { display: grid; gap: var(--s-2); }
+.si-field-l { font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-2); }
+.si-field {
+  box-sizing: border-box; width: 100%; min-height: 40px; padding: 0 var(--s-3); font: var(--t-16) var(--font); color: var(--ink);
+  background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius);
+}
+.si-field:focus { border-color: var(--blue); }
+.si-code { font: 500 var(--t-20) / 1 var(--font-mono); letter-spacing: 0.3em; text-align: center; }
+.si-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2); margin: 0; }
+.si-link { padding: var(--s-1) 0; font: var(--t-12) var(--font); color: var(--blue-ink); background: none; border: 0; cursor: pointer; }
+.si-link:hover { text-decoration: underline; }
+.si-said { margin: 0; font-size: var(--t-14); line-height: 1.5; color: var(--ink); }
+.si-said:empty, .si-back:has(a[hidden]) { display: none; }
+.si-back { margin: 0; font-size: var(--t-14); }
+.si-back a { color: var(--blue-ink); }
+.si-foot { display: flex; align-items: center; gap: var(--s-2); margin: 0; font-size: var(--t-12); color: var(--ink-3); }
+.si-lock { width: 9px; height: 7px; margin-top: 4px; border-radius: 1.5px; background: currentColor; position: relative; }
+.si-lock::before { content: ""; position: absolute; left: 1.5px; top: -5px; width: 6px; height: 6px; box-sizing: border-box; border: 1.5px solid currentColor; border-bottom: 0; border-radius: 3px 3px 0 0; }
+/* Settings' sign-in row: the passkeys as a small table (BRAND.md v10: a list of things is a table) */
+.st-keys { width: 100%; border-collapse: collapse; font-size: var(--t-14); }
+.st-keys th { padding: var(--s-2) var(--s-3) var(--s-2) 0; text-align: left; font: var(--strong) 11px / 1.2 var(--font); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); border-bottom: var(--line-hair) solid var(--rule); }
+.st-keys td { padding: var(--s-2) var(--s-3) var(--s-2) 0; color: var(--ink); border-bottom: var(--line-hair) solid var(--rule); }
+.st-keys .st-num { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.st-keys td:last-child { text-align: right; padding-right: 0; }
+
+/* Your business (lib/owner_business.js): the map, opened from the top of Built; the joins offered to the owner */
+.ow-app .ow-main.ow-wide { max-width: 1440px; }
+.ob-open { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-4); align-items: center; margin: var(--s-4) 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); text-decoration: none; }
+.ob-open:hover { border-color: var(--blue); }
+.ob-open .ws-label { grid-column: 1; }
+.ob-open-t { grid-column: 1; font-size: var(--t-14); color: var(--ink-2); }
+.ob-open-go { grid-column: 2; grid-row: 1 / span 2; font-size: var(--t-24); color: var(--blue-ink); }
+.ob-search { margin: 0 0 var(--s-4); }
+.ob-offers { margin: 0 0 var(--s-4); }
+.ob-offers > .ws-tool-w { margin: var(--s-3) var(--s-4) 0; }
+.ob-list { list-style: none; margin: 0; padding: var(--s-2) var(--s-4) var(--s-4); display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s-3); }
+.ob-offer { display: grid; gap: var(--s-1); padding: var(--s-3); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
+.ob-pair { margin: 0; font-size: var(--t-14); overflow-wrap: anywhere; }
+.ob-why { margin: 0; font-size: var(--t-12); color: var(--ink-3); }
+.ob-offers .ow-note { margin: 0 var(--s-4) var(--s-3); }
+
+/* Your business: an action on one thing, opened as a small form under its button */
+.ob-act { display: inline-block; vertical-align: top; }
+.ob-act > summary { display: inline-block; list-style: none; cursor: pointer; }
+.ob-act > summary::-webkit-details-marker { display: none; }
+.ob-act[open] { display: block; width: 100%; margin-block: var(--s-2); }
+.ob-act-f { display: grid; gap: var(--s-3); max-width: 520px; margin-top: var(--s-3); padding: var(--s-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
+.ob-in { display: grid; gap: var(--s-1); font-size: var(--t-14); }
+.ob-in-l i { color: var(--ink-3); font-style: normal; }
+.ob-in input, .ob-in select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.om-every { margin-bottom: var(--s-5); }
+
+/* a file that needs to be told which column is which: one question a column, then read again */
+.ow-pick { display: grid; gap: var(--s-3); max-width: 420px; margin-top: var(--s-3); }
+.ow-pick select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }

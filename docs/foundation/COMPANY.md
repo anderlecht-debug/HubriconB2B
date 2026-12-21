@@ -126,8 +126,8 @@ the offer", 2026-12-19). Its presence is not a reason to build on it, describe i
 Every commit body carries a line `Moat: tech`, `network`, `scale`, `brand`, or `none (why)`.
 
 - **Tech:** the shared data model, the shared pieces, and the log of every step Hubris takes.
-- **Network:** every piece built once is available for every customer after it. Shared learning across customers
-  happens only with the consent the terms name (`RULES.md`).
+- **Network:** every piece built once is available for every customer after it, and every customer's data improves
+  Hubris for the next. One customer never sees another's data (`RULES.md`).
 - **Scale:** an AI engineer's cost per customer falls as the shared pieces grow. A human FDE's does not.
 - **Brand:** the business that tells the truth about every number it shows.
 
