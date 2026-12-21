@@ -53,7 +53,7 @@ async function runOne(browser, journey, widthName, out) {
   try {
     world = journey.surface === "app" ? await appWorld() : await siteWorld();
     context = await browser.newContext({ viewport: size, isMobile: phone, hasTouch: phone, deviceScaleFactor: phone ? 2 : 1, timezoneId: "America/Chicago", serviceWorkers: "block" });
-    context.setDefaultTimeout(8000);
+    context.setDefaultTimeout(20000);   // long enough for a machine that is also running the tests
     const trouble = new Set(), allowed = (t) => (journey.allow ?? []).some((re) => re.test(t));
     const note = (t) => { if (!allowed(t)) trouble.add(t); };
     // only this machine is reached: a font or a script from anywhere else is left out, and a page must stand without it

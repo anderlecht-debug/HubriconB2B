@@ -122,7 +122,7 @@ export const passkeys = {
     let credential;
     try {
       credential = await navigator.credentials.create({ publicKey: creationOptions(start.data.options) });
-    } catch (err) { return { say: closed(err) ? WORDS.cancelled : WORDS.didnt }; }
+    } catch (err) { return { say: err?.name === "InvalidStateError" ? WORDS.already : closed(err) ? WORDS.cancelled : WORDS.didnt }; }
     const done = await call({ do: "registered", id: start.data.id, response: credentialJSON(credential) });
     return done.ok ? { added: true } : { say: done.data.say ?? WORDS.didnt };
   },
