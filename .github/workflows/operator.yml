@@ -145,6 +145,9 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+          # the live connections (docs/build/LIVE.md): read only while the repository variable HUBRIS_LIVE is "on"
+          HUBRIS_LIVE: ${{ vars.HUBRIS_LIVE }}
+          LIVE_KEY: ${{ secrets.LIVE_KEY }}
         run: node scripts/hubris-catchup.mjs
 
   # The booking funnel's reminders (scripts/book-reminders.mjs, lib/book_mail.js): the day-before email to a visitor
