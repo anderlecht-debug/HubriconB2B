@@ -121,7 +121,7 @@
 .ow-app .ow-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ow-app .ow-acted { color: var(--ws-bar-ink-2); font-size: var(--t-12); }
 .ow-app .ow-pulse.ow-ring { width: 18px; height: 18px; border: 0; border-radius: 0; background: none; color: var(--ws-bar-ink); }
-.ow-app .ow-pulse.ow-ring::before, .ow-app .ow-pulse.ow-ring::after { content: none; animation: none; }
+.ow-app .ow-pulse.ow-ring::before, .ow-app .ow-pulse.ow-ring::after { content: none; }
 .ow-app .ow-ring svg { width: 16px; height: 16px; }
 .ow-app .ow-count { top: -5px; right: -10px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 2px; border: 0; background: var(--ws-gold); color: var(--ws-ink); font-size: 10px; }
 .ow-app .ow-tabs { justify-self: start; gap: var(--s-1); }
