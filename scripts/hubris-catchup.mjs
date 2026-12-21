@@ -6,7 +6,7 @@
 // Exits 1 when any client's run failed, after every client has had its run; each failure is in that
 // client's log and the Forest's outbox.
 import { createClient } from "@supabase/supabase-js";
-import { runAll } from "../lib/agent.js";
+import { runAll, runSaid } from "../lib/agent.js";
 import { supabaseStore } from "../lib/agent_store.js";
 import { deliverPushes } from "../lib/owner_push.js";
 import { morningPushes } from "../lib/owner_mornings.js";
@@ -19,15 +19,22 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
 }
 const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 const store = supabaseStore(db);
-const res = await runAll({ store, trigger: "catch_up" });
-for (const r of res.results) {
-  console.log(r.ok ? `${r.clientId}: ${r.sealed.length} sealed, ${r.called.length} called, ${r.graded.length} graded${r.stopped ? " (another run was sealing)" : ""}`
-    : `${r.clientId}: FAILED: ${r.error}`);
+// the live connections first, so the pass below runs on what they brought (docs/build/LIVE.md); off unless Hagen says yes
+if (process.env.HUBRIS_LIVE === "on") {
+  try {
+    const [{ readLive }, { supabaseLiveStore }, { readAnyFile }] = await Promise.all([import("../lib/live_run.js"), import("../lib/live_store.js"), import("../lib/owner_route.js")]);
+    const read = await readLive({ store, live: supabaseLiveStore(db), key: process.env.LIVE_KEY, read: readAnyFile });
+    console.log(`Live connections: ${read.length} read, ${read.filter((r) => Object.keys(r.changed).length).length} with something new, ${read.filter((r) => !r.ok).length} failed.`);
+  } catch (err) {
+    console.error(`The live connections weren't read: ${err?.message ?? err}`);
+  }
 }
+const res = await runAll({ store, trigger: "catch_up" });
+for (const r of res.results) console.log(runSaid(r));
 console.log(`${res.ran} client(s) run, ${res.failed.length} failed.`);
-// the first morning after Today opens, and each Monday's kept lists: written to the outbox here, sent just below (lib/owner_mornings.js)
+// the first morning after Today opens, each Monday's kept lists, and who is new on one: written to the outbox here, sent just below (lib/owner_mornings.js)
 const mornings = await morningPushes({ store });
-console.log(`Mornings: ${mornings.first} first-morning, ${mornings.monday} Monday${mornings.failed.length ? `, ${mornings.failed.length} client(s) failed` : ""}.`);
+console.log(`Mornings: ${mornings.first} first-morning, ${mornings.monday} Monday, ${mornings.fresh} with somebody new${mornings.failed.length ? `, ${mornings.failed.length} client(s) failed` : ""}.`);
 for (const f of mornings.failed) console.error(`${f.clientId}: mornings FAILED: ${f.error}`);
 // every push nobody has had yet, from these runs or ones that couldn't go out before (lib/owner_push.js)
 const sent = await deliverPushes({ store, env: process.env });

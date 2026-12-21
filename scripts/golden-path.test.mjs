@@ -107,7 +107,7 @@ step(1, "the list engine adds a qualified lead, and it shows in the caller dashb
   assert.equal(caller.lead.competitor, LEAD.competitor);
   assert.match(caller.lead.tel, /^tel:/);
   assert.ok(caller.lead.script.steps.length > 0, "with the script");
-  assert.ok(JSON.stringify(caller.lead.script.voicemail).includes(LEAD.competitor), "filled in with this lead's competitor");
+  assert.ok(JSON.stringify(caller.lead.script.voicemail).includes(`Hi ${LEAD.owner_first}, it's [your name] with Hubricon`), "filled in with this lead's name");
 });
 
 step(2, "Meet booked creates the invite, prepares the file link, and fills the demo with the lead's company and city", async () => {

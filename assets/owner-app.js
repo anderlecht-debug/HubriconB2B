@@ -461,6 +461,19 @@ document.addEventListener("click", async (e) => {
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
     return;
   }
+  // Argo: a list changed since it was kept goes back to the version before its last change
+  const back = e.target.closest?.("[data-own-back]");
+  if (back) {
+    if (!confirm(`Put ${back.dataset.ownBack} back as it was before its last change?`)) return;
+    back.disabled = true;
+    const { status, data } = await api("POST", { own: { do: "put_back", name: back.dataset.ownBack } });
+    if (status === 401) return showSignin();
+    if (status === 200) { view = data.view; draw(); }
+    else back.disabled = false;
+    const said = $("[data-yours-said]");
+    if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+    return;
+  }
   const drop = e.target.closest?.("[data-own-drop]");
   if (drop) {
     if (!confirm(`Take out ${drop.dataset.ownDrop}? It stops showing on Today.`)) return;
@@ -506,12 +519,12 @@ document.addEventListener("click", async (e) => {
 });
 
 let resizing;
-// a new width draws the page again; a phone's keyboard changes only the height, and draws nothing
+// a new width draws the page again; a phone's keyboard changes only the height, and draws nothing; nor does a document being filled in
 let drawnAt = innerWidth;
 addEventListener("resize", () => {
   clearTimeout(resizing);
   resizing = setTimeout(() => {
-    if (innerWidth === drawnAt) return;
+    if (innerWidth === drawnAt || $("[data-doc]")) return;
     drawnAt = innerWidth;
     draw();
   }, 150);
@@ -610,6 +623,20 @@ document.addEventListener("click", async (e) => {
   if (said) said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   b.disabled = false;
 });
+// a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.("[data-doc-print]")) return;
+  const paper = $("[data-doc]"), tab = document.title;
+  if (!paper) return;
+  addEventListener("afterprint", () => { document.title = tab; }, { once: true });
+  document.title = paper.dataset.doc;
+  print();
+});
+// a blank emptied again shows its hint, and is left off the printed page
+document.addEventListener("input", (e) => {
+  const slot = e.target.closest?.("[data-doc-slot]");
+  if (slot && !slot.textContent.trim()) slot.textContent = "";
+});
 // an action on one thing: the form's boxes go as they were filled, and the server checks them against the map
 document.addEventListener("submit", async (e) => {
   const f = e.target.closest?.("form[data-act]");
@@ -626,10 +653,54 @@ document.addEventListener("submit", async (e) => {
   else if (out) out.textContent = data.say ?? "That didn't keep. Try again in a minute.";
   if (btn) btn.disabled = false;
 });
+// what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
+async function sendMemory(memory, button) {
+  if (button) button.disabled = true;
+  const from = location.hash;
+  const { status, data } = await api("POST", { memory });
+  if (status === 401) return showSignin();
+  // moved to another screen while it was kept: it is kept, and that screen stays
+  if (location.hash !== from) return;
+  // what is half written in the other form is put back after the screen is drawn again
+  const half = [...document.querySelectorAll("form[data-memory-form]")].filter((f) => f !== button?.form).map((f) => [f.dataset.memoryForm, [...new FormData(f)]]);
+  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
+  else if (button) button.disabled = false;
+  if (status === 200) for (const [name, boxes] of half) for (const [k, v] of boxes) { const box = $(`form[data-memory-form="${name}"]`)?.elements[k]; if (box) box.value = v; }
+  const said = $("[data-memory-said]");
+  if (said) said.textContent = data.said ?? data.say ?? "That didn't keep. Try again in a minute.";
+}
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest?.("form[data-memory-form]");
+  if (!f) return;
+  e.preventDefault();
+  sendMemory({ do: f.dataset.memoryForm, ...Object.fromEntries(new FormData(f)) }, f.querySelector("[type=submit]"));
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-memory-forget]");
+  if (!b || !confirm("Take this out? It won't come up in a search again.")) return;
+  sendMemory({ do: "forget", id: b.dataset.memoryForget }, b);
+});
+// a text file fills the form, so the owner reads what will be kept before keeping it
+document.addEventListener("change", async (e) => {
+  const input = e.target.closest?.("[data-memory-file]"), file = input?.files?.[0];
+  if (!file) return;
+  const f = input.closest("form");
+  f.elements.text.value = await file.text();
+  if (!f.elements.name.value) f.elements.name.value = file.name;
+  input.value = "";
+});
 document.addEventListener("submit", (e) => {
   const f = e.target.closest?.("[data-business-search], .ob form[role=search]");
   if (!f) return;
   e.preventDefault();
   const q = String(new FormData(f).get("q") ?? "").trim();
   location.hash = q ? `business?q=${encodeURIComponent(q)}` : "business";
+});
+// a change tried on one thing (lib/what_if.js): the percents go in the address, so Back returns to the page as it was
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest?.("form[data-try]");
+  if (!f) return;
+  e.preventDefault();
+  const said = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, String(v).trim()]));
+  location.hash = `business?${new URLSearchParams({ thing: f.dataset.kind, key: f.dataset.key, ...said })}`;
 });

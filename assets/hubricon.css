@@ -2285,6 +2285,9 @@ button.fo-fix:disabled { opacity: 0.35; cursor: default; }
 .fo-list a { color: var(--ink); }
 .fo-list q { color: var(--ink); }
 .fo-cost { flex: 0 0 auto !important; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+/* Argo: a list's state can be a sentence (why it is held), so it wraps beside the list's name */
+[data-room-body="argo"] .fo-list li > span:first-child { flex: 0 0 auto; max-width: 45%; }
+[data-room-body="argo"] .fo-cost { flex: 0 1 auto !important; min-width: 0; overflow-wrap: anywhere; }
 .fo-find { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 .fo-find .fo-search { flex: 1 1 16rem; max-width: 28rem; }
 .fo-log-all li { grid-template-columns: 8rem minmax(0, 1fr); }

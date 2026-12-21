@@ -19,17 +19,30 @@ do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a wh
 - **The pictures are rendered for the site** (`scripts/platform-art/`): plain grey forms, one per system (blocks
   rising for Hubris, a cut stone tablet for Poneglyph, gates in a line for Argo, two linked rings for Hermes). No
   photo of a product, no screenshot, no colour beyond the greys and Argo's pale blue.
+- **Each system's page has the form of the reference's page for the same kind of thing** (2026-12-21: "make the same
+  graphics as them and the same length"): `/poneglyph` a pale blue hero and four sections, each a heading, cards and a
+  line drawing; `/argo` clear glass, four things it does, dark tiles; `/hubris` one drawing of the whole system, the
+  model, who it is for, six films; `/hermes` its name across a dark photo, three rows, a dark card. Layout only: every
+  word, drawing and render is ours. The line drawings are `iso.py` and `drawings.py`, the glass is `glass.py`
+  (Blender), and `product_pages.py` writes the pages. A drawing carries kinds of thing and never a figure
+  (`scripts/home.test.mjs`).
 - **The marks are placeholders** until the logo is redrawn.
 - **The home page is short** (the same day: "it's just so long when it can be compressed the way they do it"). The
   chapters of how it works, alongside, the questions owners ask and the cost are gone. In their place: **Our software**,
   each system's name set large on its own row with its line under it and its index at the right, each opening its page;
-  then **Hiring**, the chairs picture beside a white card ("Pull up a chair."), in our own words, never the
-  reference's. No testimonials. The close is two blocks side by side: Book a demo, then Start building.
-- **Who we serve and Careers** (the same day, from the sweep of the reference site for what ours lacked). `/who-we-serve`
-  is the platform page's rows for the three kinds of business we sell to, each picture rendered in the same greys
-  (`scripts/platform-art/`, `assets/who/`) with its name set in ink. `/careers` is a system page's numbered rows: who we
-  look for, the two roles (callers, closers) and how the work is set up, in our words; no pay figure. The home page's
-  hiring block opens it. A light picture carries its name in ink (`.pf-img.is-ink`).
+  then **Hiring**, one line on a light strip ("Hubris writes the software. Someone still has to make the call.") and a link to /careers, in our own words, never the reference's. Everything that sat between them and the close (the problem, the three steps, the questions, the offer band) left the home page on the same day ("there's still so much fluff"): hero, the featured slides, the picture band (its words kept, labelled "The ontology"), our software, hiring, the close. No testimonials. The close is two blocks side by side: Book a demo, then Start building.
+- **Photos, with one line under each** (the same day: "just make showing pictures ... it looks like they even have
+  stock images ... and then it just has a short little increment under it explaining what everything is"). Stock
+  photos from Unsplash live in `assets/photos/` (`SOURCES.md` lists each), with no stock label on the page (he asked for it
+  gone), and no caption that names one as a customer. The home page's **Who we serve** is six of them in a grid of three, each with its name over a black
+  hairline and one grey line. `/who-we-serve` shows the same photos a row each; `/careers` opens on one ("Make the
+  call."). The grey renders stay for the four systems only.
+- **The featured row is photos** (the same day: "the gaps in your words looks terrible. Do it how Palantir does it").
+  Five cards under the hero, each a full photo with a dark box holding its system's name and one line: Hubris,
+  Poneglyph, Argo, Hermes, Careers. No app screens. The generated footage keeps its label (RULES.md).
+- **Smooth, no numbering** (the same day: "the one, two, three, four, five, and then the line, and then you know the
+  bracket. It just looks terrible"). The public pages carry no index numbers (`[01]`, `/0.1`, `/01`), no brackets and
+  no hairline between rows: space separates them. The override block is the last one in `assets/enterprise.css`.
 - **No price on the site** (the same day, `OFFER.md`). Where a page used to carry the fee or the charge line it now
   says what the demo shows (`VALUE` in `scripts/pages-v2.mjs`, `data-fill="value"`). Only `terms.html` and the
   noindex `start.html` print a figure.
@@ -147,9 +160,6 @@ stay. `assets/enterprise.css` and `assets/enterprise.js` hold it; the home page 
   row of questions owners ask it, said to be examples; the cost on their own figures; the questions owners ask, from
   the sales manual's objection bank; the offer on the one light band; two closing blocks, the first the demo in blue.
   The footer ends on the name, set to the width of the page.
-- **The engine's page** (`/hubris`): the name set across the page over the owner's screen; what it is; the screen
-  with three marked parts that explain themselves; four chapters, each with Video and Details; the one rule (parts
-  built for everyone); your data; the two blocks.
 - **A problem's page** (`/accounts`, `/margin`, `/stock`, `/lists`) is white (`.x-light`, the same tokens turned to
   paper): a large title and one sentence, a sticky
   sub-nav, their week in three lines, what the engineer builds (each line a thing the code does, with `↳`), what it

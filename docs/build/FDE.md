@@ -44,7 +44,8 @@ through the connector.
   When a word fits two items it asks which. (Built: the first pull request.)
 - **An answer they want to keep becomes part of their system** with one tap, "Keep this on Home", and is checked
   again on every file they send. It sends nothing. "Take it out" removes it
-  and keeps its history.
+  and keeps its history. One changed since it was kept keeps its earlier versions, and "Put back the earlier version"
+  restores the one before its last change (Argo, `docs/build/ARGO.md`).
 - **The owner's own AI** (ChatGPT, Claude) reads through the connector and can hand over a list as a link the owner
   opens and keeps. Only the owner's tap in the signed-in app keeps anything. The AI never seals, sends, charges or
   keeps; the one thing it stores is a proposal for Hagen (`propose_move`). (Changed 2026-12-12: the connector is now
@@ -154,6 +155,7 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 | The demo's answers reach the client | Hagen saves the discovery answers on the Meet (`demo_done`, for a booked Meet). The pay link carries only the business (`hubricon_business`). When that Checkout Session sets the client up, the newest `demo_done` from the last 30 days for the same business (by `paySlug`) is written for the client as a `demo_carried` funnel event, once; the owner app reads it. No setup row is written before a file (it would put the client in the agent's hourly pass with nothing to read, reported broken every hour), and no migration (funnel_events takes any kind) | `lib/discovery_carry.js`, `lib/provision.js`, `lib/agent_store.js` discovery |
 | The first morning names the lists ready | One push the first morning after Today opens (7:00 to 11:59 where the owner is) names the lists ready in Built; by email when no device takes pushes, once the owner has signed in. Until 2026-12-20 it led with an account that had stopped buying an item, from Hubris's own moves, which are gone | `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
+| What Hubris watches | Once each morning, every kept list due that day is set beside what it held at its last look. Who came onto it goes out as one push that names them; nobody new, no push, and none beside Monday's. Today marks each new name for a week, puts it first, and says who is no longer on the list; a file that lands later in the day marks its new names at once. On a Monday, Monday's own push names them. An item is known by its code and a business by its key, so a changed spelling is not somebody new. A query list that reaches the 200 rows a query hands back is not watched. The first look only learns the list. The memory is one `lists_watched` line in the client's log, written only when something moved, so there is no migration. One name is one entry: a second late invoice from an account already on the list is not told as new. `lib/ontology_alerts.js` does the same for a built tool's check, and joins this pass once tools are kept per business (ARGO.md, step two) | `lib/own_watch.js`, `lib/owner_mornings.js` newOnLists |
 | No AI needed anywhere in this path | The "Try next" (paste into your AI) is gone; connecting an AI is one line in Built leading to Settings, and Settings says "If you use one". /offer's What you get ("Your lists, ready the first morning"; "Ask your AI, if you use one"), /how-it-works (its steps, and "Do I need an AI app?", which said "yes" and named the Ask box that went on 2026-12-12, now "No"), the demo's fifth piece and the card-saved page say the same | `scripts/pages-v2.mjs`, `lib/demo.js`, `lib/paid.js`, `lib/demo_script.js`, `lib/demo_page.js` |
 
 What a proposal is not: a call. Keeping one sends nothing, like every list (OWN.md), and counts toward nothing.
@@ -332,6 +334,11 @@ fills by entering them (agreed price, quote, job, material). Built: `lib/ontolog
 business's map, actions checked and applied). Next: building blocks and the tool spec, the owner's words, and what the
 owner sees. All of it is in `docs/build/ONTOLOGY.md`.
 
+## What Hubris remembers (2026-12-21)
+
+What the owner has told Hubris and the documents they gave it, found again by asking and quoted with where each came
+from: `lib/memory.js`, all of it in `docs/build/MEMORY.md`.
+
 ## Hubris builds on Hagen's key, inside $50 a business a month (2026-12-19)
 
 Hagen, 2026-12-19, on a voice call: Hubris's builder runs on his own hosted API key (open-sourced later, at a few
@@ -347,7 +354,7 @@ of the software. Off until `HUBRIS_BUILDER=on` and `ANTHROPIC_API_KEY` are both 
 | The count | Every reply's tokens, as the API reports them, written to `usage_events` against the business (component `builder`), the same rows the engine's meter writes | `lib/ai_budget.js` recordUsage |
 | The limit | $50 a business per calendar month in Chicago, counting every Anthropic event of that business (the builder's and the engine's). A build starts only if its worst case (every turn at the token cap, input counted at a token for each 3 characters) still fits, so the month is never passed. A spend that cannot be read builds nothing. At the limit the owner reads "I can't build more for you this month; say it again after the 1st." | `data/ai.json`, `lib/ai_budget.js` |
 | What Hagen sees | The Forest, Money: "AI THIS MONTH", each client's spend of $50, builds made, and "near the limit" from $40. Each build is also in the log (`gap_said`, `detail.ai`: state, cost, the month so far) | `lib/forest_rooms.js` moneyView, `lib/forest_page.js` moneyRoom |
-| The cost | Model `claude-opus-5-5` at low effort, 4,000 tokens out at most, two tries at most. One build at its worst is about $0.25; a usual one, with the fixed part cached, a few cents [inference: from the prompt's size and the list prices in `data/ai.json`; no build has run on a real key]. A business can hold 24 gaps, so the builder alone cannot near $50 | `data/ai.json` |
+| The cost | Model `claude-opus-5-6` at low effort, 4,000 tokens out at most, two tries at most. One build at its worst is about $0.25; a usual one, with the fixed part cached, a few cents [inference: from the prompt's size and the list prices in `data/ai.json`; no build has run on a real key]. A business can hold 24 gaps, so the builder alone cannot near $50 | `data/ai.json` |
 
 Two builds started in the same instant for one business could each see room the other then uses: the overrun is at
 most one build's worst case. The engine makes no Anthropic call of its own.
