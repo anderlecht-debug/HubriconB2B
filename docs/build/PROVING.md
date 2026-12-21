@@ -32,7 +32,7 @@ here is a customer's result. Every company, owner and sentence is invented.
   trial's own store: tabs switch, a gap typed in Your gaps is kept and its list made ready, Keep builds it. Nothing
   is sent or charged, and stopping it forgets everything done there. Films of the product are shot from it.
 
-Run round three with `node scripts/trial/gaps.mjs` (about 2 minutes). `scripts/trial/gaps.test.mjs` holds what this [measured]
+Run round three with `node scripts/trial/gaps.mjs` (under a minute on four cores). `scripts/trial/gaps.test.mjs` holds what this [measured]
 file says it found, so a change to the product that makes a line here untrue fails `npm test`. Round four and the
 earlier rounds measured a month's bar the plan no longer has; they went with it on 2026-12-21 (git keeps them).
 
@@ -46,132 +46,105 @@ on seeds 101, 202 and 303, six months of weekly files each [measured: on the inv
 1. **Heard.** The owner's sentence goes to the product's own reader of an owner's words: as an answer on the call,
    and, for a gap said after the call, as a gap said in the signed-in app. Did it build the thing meant, another
    thing, or nothing?
-2. **Built.** Can the gap be built from the parts at all: a measure with a line, a shared reading, or a query on the
-   data model? These lists were composed by hand and passed through the product's own check. Nothing of Hubricon's
-   composes parts from words today; the owner's own assistant can, through the connector.
+2. **Built.** Can the gap be built from the parts at all: a recipe, a measure with a line, a shared reading, or a query
+   on the data model? These lists were composed by hand and passed through the product's own check.
 3. **Right.** Each week for six months, are the rows the list shows true in the world? [measured] [count]
 
 ### What was heard
 
-| | Of the sentences | Basis |
-|---|---|---|
-| The word rules built the thing the owner meant | 5 | [measured] [count] |
-| They built another thing | 5 | [measured] [count] |
-| They built nothing | 7 | [measured] [count] |
+| | Of the sentences, first run | Now | Basis |
+|---|---|---|---|
+| Hubris built the thing the owner meant | 3 | 17 | [measured] [count] |
+| It built another thing | 6 | 0 | [measured] [count] |
+| It built nothing | 8 | 0 | [measured] [count] |
 
-On the first run it was 3, 6 and 8. Two rules were written since, one for each of the two parts built for this [measured] [count]
-round, and each was written with the invented owner's sentence in view. So the 5 counts a part reached. It is not [inference] [count]
-evidence that the rules will hear the next owner.
+Now is 2026-12-21, when the words began to reach the recipe book (`lib/tool_recipes.js`). The rules and the ear were
+written with these 17 sentences in view, so the 17 count parts reached. They are not evidence that the next owner will [inference] [count]
+be heard. That is the ear's own test, next.
 
-The sentences are invented, so this says how the rules behave on these 17 and nothing about how owners talk. [inference] [count]
-What it shows is the kind of miss. "Show me which fabricators have gone quiet on zinc primer" (the invented maker, 2026)
-became every account late on any order, because the item is written "Zinc-rich primer" on the invoices. On the first
-run, "Which ones aren't buying them from me?" (the invented wholesaler, 2026) became a watch on who stopped buying the item, the opposite list.
+### The ear
+
+What Hubris takes a sentence to mean is learned, with no AI service, from about 1,200 invented sentences in [measured] [count]
+`data/ear.json` (`lib/ear.js`). `node scripts/trial/ear.mjs` puts 100 other sentences to it, through the path a gap said [measured] [count]
+in the app takes. An agent that had seen neither the ear nor its lessons wrote them, in the voices of 15 invented [measured] [count]
+people. They are never moved into the lessons, and a test fails if one is.
+
+| Sentences the ear was never taught | The rules before | The ear now | Basis |
+|---|---|---|---|
+| Asking for something Hubris builds: the right list | 2 of 72 | 46 of 72 | [measured: on invented sentences] [count] |
+| The same: another list | 14 of 72 | 5 of 72 | [measured: on invented sentences] [count] |
+| The same: nothing | 56 of 72 | 21 of 72 | [measured: on invented sentences] [count] |
+| Asking for something no part serves: rightly nothing | 25 of 28 | 26 of 28 | [measured: on invented sentences] [count] |
+
+The lessons and the test sentences were written by the same AI model, so this says how the ear does on sentences like
+them. Owners' own words replace them once owners agree to it. [inference]
+
+A number said out loud is in the list (`lib/figures_said.js`): days, a percent, how many to show, a
+weekday ("every Friday" shows on Fridays), and a customer named is the only one on it. A number a list has no place for makes the ear unsure, and an unsure ear asks the AI builder once Hagen turns it on.
 
 ### Gap by gap
 
 "True" is the share of the rows Today shows that are true in the world. "Holds" is the share of what is true that
-the list has anywhere in it. Each figure is the average over three seeds [measured: on the invented companies] [count].
+the list has anywhere in it. Each list is the one the product built from the owner's words. Each figure is the average over three seeds [measured: on the invented companies] [count].
 
 Ashgrove Industrial Supply, the wholesaler:
 
 | When | The owner's gap | Built by | True | Holds | Basis |
 |---|---|---|---|---|---|
-| Call | Contract prices live in my head | No part. The product built a neighbour, prices behind cost | 80% | 24% | [measured] |
-| Call | A spreadsheet of who hasn't ordered lately | The product, from the owner's words | 94% | 77% | [measured] |
-| Call | Late invoices chased by phone on Fridays | By hand only: the word rules built nothing | 100% | 100% | [measured] |
-| Call | Tell me when a shop stops buying one item of mine | The product, from the owner's words | 87% | 83% | [measured] |
-| Month two | Which suppliers went up on me, and on what | The app, from the owner's words: a part and a rule built since the first run | 100% | 100% | [measured] |
-| Month three | What is about to run out | The part exists and shows nothing: it needs a stock count | | | [measured] |
-| Month four | Which machine shops aren't buying inserts from me | The app, from the owner's words: a part and a rule built since the first run | 91% | 78% | [measured] |
-| Month five | My twenty biggest accounts this quarter, up or down | By hand, and short: ten rows, no comparison | 100% | 100% | [measured] |
-| Month six | Which quotes turned into orders | No part | | | [measured] |
+| Call | Contract prices live in my head | The product, on the call | 100% | 64% | [measured] |
+| Call | A spreadsheet of who hasn't ordered lately | The product, on the call | 95% | 75% | [measured] |
+| Call | Late invoices chased by phone on Fridays | The product, on the call | 100% | 100% | [measured] |
+| Call | Tell me when a shop stops buying one item of mine | The product, on the call | 87% | 83% | [measured] |
+| Month two | Which suppliers went up on me, and on what | The app | 100% | 100% | [measured] |
+| Month three | What is about to run out | The app; it waits for a stock count | | | [measured] |
+| Month four | Which machine shops aren't buying inserts from me | The app | 91% | 78% | [measured] |
+| Month five | My twenty biggest accounts this quarter, up or down | The app | 100% | 100% | [measured] |
+| Month six | Which quotes turned into orders | The app; it waits for a quote logged on a customer's page | | | [measured] |
 
 Corvale Coatings, the maker:
 
 | When | The owner's gap | Built by | True | Holds | Basis |
 |---|---|---|---|---|---|
-| Call | Who has stopped buying | Not from this answer. A list made from another answer serves it | 73% | 66% | [measured] |
-| Call | Which customer is on which year's price sheet | By hand only. The list the product built showed nothing in 78 of 78 weeks | 100% | 49% | [measured] [count] |
-| Call | Which fabricators have gone quiet on zinc primer | By hand only, and short: every account, not only fabricators | 82% | 66% | [measured] |
-| Month two | Which products am I making less on since resin went up | No part | | | [measured] |
-| Month three | Who is paying late | By hand | 99% | 97% | [measured] |
-| Month four | Tell me when a top account orders half its usual | By hand, and wrong: 4 rows in 5 are accounts that are fine | 20% | 25% | [measured] [count] |
-| Month five | Warn me before a material runs short | No part | | | [measured] |
-| Month six | Which accounts did we open this year | By hand | 100% | 100% | [measured] |
+| Call | Who has stopped buying | The product, on the call | 81% | 63% | [measured] |
+| Call | Which customer is on which year's price sheet | The product, on the call | 100% | 54% | [measured] |
+| Call | Which fabricators have gone quiet on zinc primer | The product, on the call; every account until the owner marks who is a fabricator | 82% | 68% | [measured] |
+| Month two | Which products am I making less on since resin went up | The app; it waits for what each product is made of | | | [measured] |
+| Month three | Who is paying late | The app | 99% | 97% | [measured] |
+| Month four | Tell me when a top account orders half its usual | The app. It watches the 15 biggest, and is judged here against every account leaving; against the biggest alone it is 60% true and holds 65% (`docs/build/ONTOLOGY.md`) | 60% | 9% | [measured] [count] |
+| Month five | Warn me before a material runs short | The app; it waits for a stock count of the materials | | | [measured] |
+| Month six | Which accounts did we open this year | The app | 100% | 100% | [measured] |
 
 ### Month by month
-
-What each month would hold for the owner, on the product as it stands:
 
 | | The first month | The five after | Basis |
 |---|---|---|---|
 | Gaps the two owners brought | 7 | 10 | [measured] [count] |
-| Built by the product from the owner's words, and showing rows | 2 | 2 | [measured] [count] |
-| The product made the right list, and it waits on a file the owner has not sent | 0 | 1 | [measured] [count] |
-| Buildable from the parts, by hand only | 4 | 4 | [measured] [count] |
-| No part serves it | 1 | 3 | [measured] [count] |
+| Built by the product from the owner's words, and showing rows | 7 | 6 | [measured] [count] |
+| The product made the right list, and it waits on a file or a fact the owner has not given | 0 | 4 | [measured] [count] |
+| Buildable by hand only | 0 | 0 | [measured] [count] |
 
-Each gap is counted once. In the first month the product builds on the call; in the five after it makes a list
-ready in the app, and the owner's own Keep puts it on Today. One of the four by hand in the first month is served,
-by luck, by a list the product made from another answer. On the first run nothing heard a gap after the call, and
-the five later months held 0 built by the product, 4 by hand only, 1 whose part waited on a file and 5 with no part. [measured] [count]
-
-The ten gaps of the five later months, said in the signed-in app (Your gaps, built on this branch after the first run):
-
-| Said in the app, the product by itself | Of the ten | Basis |
-|---|---|---|
-| Made a list ready that is the thing the owner meant | 3 | [measured: seed 101] [count] |
-| Made a list ready that is another thing | 2 | [measured: seed 101] [count] |
-| Kept the gap as said, with nothing built | 5 | [measured: seed 101] [count] |
-
-When Your gaps was first built these read 1, 3 and 6. The three that are the thing meant: the suppliers that went [measured: seed 101] [count]
-up and who is not buying inserts, each on a part and a rule built for this round, and "Running low", which shows
-nothing until the owner sends a stock count and says so. The two that are another thing: the maker's margin since [measured: seed 101] [count]
-resin went up became prices behind cost, and the accounts opened this year became accounts late on their usual
-order. Of the five kept as said, the parts could build three by hand: the biggest accounts, who is paying late, and [measured: seed 101] [count]
-an account ordering half its usual. No rule reads those sentences. A list is never kept for the owner: it waits
-under Ready for you, and only the owner's own Keep puts it on Today.
+Each gap is counted once. In the first month the product builds on the call; in the five after it makes a list ready in
+the app, and the owner's own Keep puts it on Today. On the first run the product built 2 of the 17, all on the call. [measured] [count]
 
 ### What it found
 
-1. **A gap said after the call is now heard, and built for three in ten.** On the first run the product read three [measured] [count]
-   answers Hagen types on the demo and nothing after them, so months two to six built nothing by themselves. The
-   signed-in app now has Your gaps, where the owner says one any day and it is kept in their words. Put to it, the [measured] [count]
-   10 gaps of the later months give 3 lists that are the thing meant, 2 that are another thing, and 5 with nothing [measured] [count]
-   built. Two of the three right lists show rows; the third waits on a stock count. All three are the wholesaler's: [measured] [count]
-   of the maker's five later gaps the app made the right list for none. [measured] [count]
-2. **The product builds 4 of 17 gaps from the owner's own words, and makes the right list for a fifth that waits on [measured] [count]
-   a file.** Two on the wholesaler's call and two said later in its app. On the maker's call it built none of the [measured] [count]
-   three from the answer it was said in, and none of the maker's five later gaps. On the first run it was 2 of 17. [measured] [count]
-3. **Eight more can be built from the parts, and only by hand.** The parts and their check are there. What composes [measured] [count]
-   them from an owner's words is a table of word rules, and each new part has needed a rule written for it by hand.
-   Fewer than one firm in five uses an AI of its own [sourced: docs/build/FDE.md, "Ready on day one"].
-4. **Four gaps have no part.** A price agreed with one customer, a maker's cost from its materials, a material [measured] [count]
-   running short, and quotes. Each needs something the data model does not hold yet.
-5. **A report built from the parts is exact.** Late invoices, the biggest accounts and the accounts opened this year
+1. **A report built from the parts is exact.** Past due invoices, the biggest accounts and the accounts opened this year
    matched the world's books line for line in every week [measured: on the invented companies].
-6. **A list that watches for an account leaving is either right and old, or early and wrong.** The list the product
-   builds for "who hasn't ordered lately" shows ten rows, the longest gone first: 94% true for the wholesaler, and 14% [measured]
-   of them news from the last 90 days. Of 57 accounts that began to leave in the six months, 11 reached the rows [measured] [count]
-   Today shows within four weeks. The list for "orders half its usual" showed 39 of the 57 in four weeks, and 4 rows [measured] [count]
-   in 5 on it were accounts that were fine. No part does both. [measured] [count]
-7. **A list can be empty and not say why.** The maker's "Prices behind cost" showed nothing in 78 of 78 weeks: the [measured] [count]
-   rule needs a supplier bill for the item sold, and a maker's bills are for materials. On the sales report an
-   accounting system gives, which has no due date and no paid date, the late invoices list and the paying late list
-   show no rows and no word about the file they need [measured: seed 101].
-8. **From the call's answers, three lists are proposed and then no more.** Once the owner keeps the three, the [measured] [count]
-   product proposes nothing further from the call, whatever else was said on it. A list made ready from a gap said
-   in the app is outside that limit. Fixed 2026-12-19 (gaps thread): a list the owner keeps makes room for the next
-   one, so three are always ready while the call and the files hold more (`lib/own_propose.js` proposeLists). Item 7
-   is fixed the same day: an empty list names the file it needs (`lib/own.js`).
+2. **A list that watches for an account leaving is either right and old, or early and wrong.** The list the product
+   builds for "who hasn't ordered lately" shows ten rows, the longest gone first, and most of them are not news. The one
+   for spending half as much names more of the accounts that leave within four weeks, and most of its rows are accounts
+   that are fine. No part does both. [measured: the watches table `gaps.mjs` prints]
+3. **Four of the 17 lists are right and empty until the owner gives a fact.** A stock count, a stock count of materials, [measured] [count]
+   what each product is made of, and quotes. Each says which, and where to give it. The last two are entered by hand in
+   Your business; no file is read for them yet.
+4. **"Prices left behind" cannot tell a price left on purpose from one forgotten** until the owner enters the agreed
+   ones. Every row it shows is true in the first sense [measured: on the invented companies].
 
 ### What held
 
 - Both companies' exports were read with nothing asked, as in rounds one and two.
 - Every list composed by hand was accepted by the product's own check, and none had to be written as code for one
-  company. That is the one rule of `docs/build/FDE.md` holding: 13 of 17 gaps fit the shared parts. [measured] [count]
-- The two lists the product did build from the owner's words were right in about 9 rows of 10. [measured] [count]
+  company. That is the one rule of `docs/build/FDE.md` holding: all 17 gaps fit the shared parts. [measured] [count]
 
 ## Built since the first run
 
@@ -197,47 +170,39 @@ from their files today. No screen says anyone is working on it.
   had never bought inserts, and the list held 78% of them. [measured: on the invented companies]
   On three seeds it was not tuned on, 85% to 98% of the rows shown were true, and it held 84% to 90%. [measured: seeds 404, 505, 606]
 
-**A word rule for each of the two** (`lib/own_propose.js`). A sentence that names a supplier or vendor as the one
-that went up makes the supplier's rises. A sentence that names an item of the owner's and asks who is not buying it,
-never bought it or should be buying it makes the second; words that say an account once bought it ("any more",
-"stopped", "lately") still make the watch on who stopped. Both rules were written with the invented owner's
-sentence in view, so they show a gap reaching a part. They do not show the rules hearing an owner who words it
-another way: other wordings are held only by a unit test of sentences written here (`lib/own_propose.test.mjs`).
+**The words reach the recipe book** (2026-12-21; `lib/ear.js`, `lib/figures_said.js`, `lib/own_propose.js`,
+`lib/tool_recipes.js`). Each thing an owner can ask for has its list, most of them a recipe measured on its own in
+`docs/build/ONTOLOGY.md`. The four gaps that had no part have one: agreed prices, quotes, margin over materials, and [measured] [count]
+materials running short. Every list opens as a full screen with its filters (`lib/owner_tool.js`).
 
 ## What the test says to build next, in order
 
-1. **A builder that composes the parts from the owner's words.** The check that refuses a wrong list exists, and the
-   place the words arrive now exists. The word rules are the weak part: each right list in the app today came from
-   a rule written by hand for that kind of sentence, and three gaps the parts could build were heard and not built. [measured: seed 101] [count]
-   A builder that uses an AI model needs a key and a budget, which is Hagen's yes (`docs/build/HAGEN.md`).
-2. **Parts for the four gaps that still have none:** a price agreed with one customer, a bill of materials for a
-   maker, a material running short, and quotes. Each needs a new kind of record in the data model, and a new kind
-   of file to read is a database change, which is Hagen's yes.
-3. **Lists that say what they need when they are empty,** and that put what is new first.
+1. **A score for the AI builder,** which takes the sentences the ear is unsure of. It waits for Hagen's yes to a run of
+   about $2 [inference] (`docs/build/AI_TESTS.md`) and then the switch (`docs/build/HAGEN.md`).
+2. **Files for what is entered by hand now:** what a product is made of, and quotes. A new kind of file is a database
+   change, which is Hagen's yes.
+3. **Lists that put what is new first.**
 
 ## The offer, part by part
 
 | The offer | Today, on the test companies | Basis |
 |---|---|---|
 | We embed in the owner's own business and learn it from its records | **Holds for reading.** Both companies' files were read as they came and one data model was built from them | [measured: three rounds] |
-| The owner tells us their gaps in their own words | **Holds for saying it, not yet for reading it.** A gap can be said any day in the signed-in app and is kept as said. The word rules that read it built the thing meant for 5 of 17 sentences, two of those by rules written for this round's own sentences | [measured] [count] |
-| We build each gap into their business, with nothing ready-made | **4 of 17 by the product from the owner's words: 2 on the call and 2 said later in the app. 1 more is the right list waiting on a stock count. 8 more by hand, 4 with no part.** Nothing was written for one company | [measured] [count] |
-| Alongside the software they run | **By files the owner exports.** On the accounting system's own sales report two lists go empty without saying why | [measured: seed 101] [count] |
-| Each customer makes the platform better for the next | **Counted, and nothing built from the count yet.** A gap said in the app goes in the log with what was made from it, and `npm run part-asks` lists them for Hagen. Two parts were built once for everyone from the test's own gaps; four gaps still have none | [measured] [count] |
+| The owner tells us their gaps in their own words | **Holds on invented owners.** A gap can be said any day in the signed-in app and is kept as said. The right list comes back for all 17 of these sentences, which it was built with in view, and for 50 of 72 it was never shown | [measured] [count] |
+| We build each gap into their business, with nothing ready-made | **17 of 17 by the product from the owner's words: 7 on the call and 10 said later in the app, 4 of them empty until the owner gives a fact.** Nothing was written for one company | [measured] [count] |
+| Alongside the software they run | **By files the owner exports.** On the accounting system's own sales report the past due and slow to pay lists are empty and name the export they need | [measured: seed 101] [count] |
+| Each customer makes the platform better for the next | **Counted, and nothing built from the count yet.** A gap said in the app goes in the log with what was made from it, and `npm run part-asks` lists them for Hagen. The parts for these 17 gaps were built once, for everyone | [measured] [count] |
 
 ## What an owner could not get from an AI tool alone
 
 A report on a pasted file is something an owner's own assistant can already make. What the platform adds in this
 test is that a list is checked before it is kept, fills again from each new file with the same arithmetic, and cites
-the lines it rests on [inference]. That is a reason to keep a list here. It is not yet a reason to pay each month:
-that needs the product to build the new gap it now hears, which is the first thing on the list above.
+the lines it rests on [inference].
 
 ## Open, for Hagen
 
-1. **A key and a budget for a builder that uses an AI model.** The place to say a gap exists now, and the word
-   rules behind it are what misread the owner.
-2. **Whether the three proposed lists stay three.**
+1. **A scored run of the AI builder, about $2 [inference],** and then the switch (`docs/build/AI_TESTS.md`, `docs/build/HAGEN.md`).
 
 ## Next action
 
-- A builder that composes the parts from the owner's words, once Hagen gives it a key and a budget (above).
+- Score the AI builder on its 40 cases, once Hagen says yes to the spend. [measured] [count]

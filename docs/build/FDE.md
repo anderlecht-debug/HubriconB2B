@@ -109,7 +109,7 @@ rule above made into code, and since 2026-12-20 three more on the owner's map (`
 | `objects` | Reads | Things of a kind or interface: by key (one in full, with its links, the file lines it rests on and its page in the app), by name, filtered, walked along links, sorted; at most 50 |
 | `act` | Reads | An action checked against the map as the app checks it; ready or what to fix, and the app page where the owner takes it. Writes nothing |
 | `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; no dollar estimate on any row (2026-12-21); `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
-| `try_list` | Reads | A list (a measure, a query or a reading, with a line and a day) worked out once, kept nowhere |
+| `try_list` | Reads | A list worked out once, kept nowhere: the one Hubris picks from the owner's words alone, or a recipe, a composed tool, a measure, a query or a reading |
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Takes a list off Today |
 | `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves until the owner taps it in the app |
@@ -151,7 +151,7 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 
 | Piece | What it does | Where |
 |---|---|---|
-| Built is ready before the owner lifts a finger | Three proposed lists, each one of lib/own.js's kinds, checked by readOwn and worked out by ownResult on the owner's own file, with today's names. First what the owner told Hagen on the demo (where their software makes them work its way, what they still do by hand, what they'd have built), read by plain word rules (an item of theirs named, stock, payments, a supplier's rises, prices, spending, reorders); then their own top items ("Who usually buys fryer oil and hasn't in over 14 days?", twice the gap most of its buyers keep); then accounts spending less. Proposals until the owner taps **Keep** (`POST /api/owner { own: { do: "keep", key } }`, signed in only, built as Take it out is): the request names a key and nothing else, and the server works the proposals out again from the owner's files, so no words or conditions come from the request (the red team's fix). Today shows "READY FOR YOU · 3" until one is kept | `lib/own_propose.js`, `lib/owner_yours.js`, `lib/owner_page.js` builtRoom and readyCard, `lib/owner_route.js` |
+| Built is ready before the owner lifts a finger | Proposed lists, each one of lib/own.js's kinds, checked by readOwn and worked out by ownResult on the owner's own file, with today's names. First what the owner told Hagen on the demo (where their software makes them work its way, what they still do by hand, what they'd have built), read by the ear ("The ear", below), each thing asked for its own list, six at most; then, up to three in all, what Hubris found in the files and their own top items ("Who usually buys fryer oil and hasn't in over 14 days?", twice the gap most of its buyers keep); then accounts spending less. Proposals until the owner taps **Keep** (`POST /api/owner { own: { do: "keep", key } }`, signed in only, built as Take it out is): the request names a key and nothing else, and the server works the proposals out again from the owner's files, so no words or conditions come from the request (the red team's fix). Today shows "READY FOR YOU · 3" until one is kept | `lib/own_propose.js`, `lib/owner_yours.js`, `lib/owner_page.js` builtRoom and readyCard, `lib/owner_route.js` |
 | The demo's answers reach the client | Hagen saves the discovery answers on the Meet (`demo_done`, for a booked Meet). The pay link carries only the business (`hubricon_business`). When that Checkout Session sets the client up, the newest `demo_done` from the last 30 days for the same business (by `paySlug`) is written for the client as a `demo_carried` funnel event, once; the owner app reads it. No setup row is written before a file (it would put the client in the agent's hourly pass with nothing to read, reported broken every hour), and no migration (funnel_events takes any kind) | `lib/discovery_carry.js`, `lib/provision.js`, `lib/agent_store.js` discovery |
 | The first morning names the lists ready | One push the first morning after Today opens (7:00 to 11:59 where the owner is) names the lists ready in Built; by email when no device takes pushes, once the owner has signed in. Until 2026-12-20 it led with an account that had stopped buying an item, from Hubris's own moves, which are gone | `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
@@ -264,18 +264,29 @@ typed on the call and nothing after it. So the Built tab opens with the owner's 
 
 | Piece | What it does | Where |
 |---|---|---|
-| The gaps | Beside the lists in Built, a panel headed "Your gaps" with a count, "N of M built". First the call's three answers, marked "On the call", then each gap the owner has said in the app with its day. Each has one state in words: **Heard** (kept as said, nothing built from it), **Ready** (a list was made from the words and waits under Ready for you) or **Built** (the owner kept that list and it is on Today). Only the owner's Keep makes a gap built: a list the owner has not looked at is never called built, because the word rules often make another list than the one meant (PROVING.md) | `lib/owner_gaps.js` gapsView, `lib/owner_page.js` gapsRail, `assets/owner.css` |
-| Tell Hubris | A box under the gaps: the owner types a sentence (12 to 300 characters, at most 24 gaps [count]) and presses Tell Hubris. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped. The same word rules that read the call's answers read them; where they and the owner's files make a list, it is ready to keep, outside the limit of three proposals. The answer says which: a list is ready, or the gap is kept and cannot be built from the owner's files today. No screen says anyone is working on it | `lib/owner_route.js`, `lib/own_propose.js` proposeForGaps, `assets/owner-app.js` |
+| The gaps | Beside the lists in Built, a panel headed "Your gaps" with a count, "N of M built". First the call's three answers, marked "On the call", then each gap the owner has said in the app with its day. Each has one state in words: **Heard** (kept as said, nothing built from it), **Ready** (a list was made from the words and waits under Ready for you) or **Built** (the owner kept that list and it is on Today). Only the owner's Keep makes a gap built: a list the owner has not looked at is never called built, because the ear can still take the words for another list than the one meant (PROVING.md) | `lib/owner_gaps.js` gapsView, `lib/owner_page.js` gapsRail, `assets/owner.css` |
+| Tell Hubris | A box under the gaps: the owner types a sentence (12 to 300 characters, at most 24 gaps [count]) and presses Tell Hubris. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped. The same ear that reads the call's answers reads them; where it and the owner's files make a list, it is ready to keep, outside the limit of three proposals. The answer says which: a list is ready, or the gap is kept and cannot be built from the owner's files today. No screen says anyone is working on it | `lib/owner_route.js`, `lib/own_propose.js` proposeForGaps, `assets/owner-app.js` |
 | Keep | A list made from a gap is kept as every list is (`own: { do: "keep", key }`), with a key `g:<the gap's id>`. The server works the list out again from the stored words and the owner's files, so nothing in the request carries words or conditions | `lib/owner_route.js` |
 | Take it out | `POST { gap: { do: "drop", id } }` removes a gap said in the app. The call's answers cannot be taken out here | `lib/owner_route.js`, `lib/owner_gaps.js` dropGap |
 | Where it is kept | In the client's setup, as `setup.gaps`: `hubris_inputs.kind` takes no new kind without a migration. Setup is read and written whole in one request, so two saves in the same instant could lose one. A row of its own is the fix and needs a migration, which is Hagen's yes | `lib/owner_route.js` |
 | What Hagen reads | Each gap said goes in the log (`gap_said`, with the words and the list made from it or none; `gap_dropped`). `npm run part-asks` prints them newest first with each business's name | `scripts/part-asks.mjs` |
 
-Nothing here uses an AI or sends. A list kept from a gap is kept as any list is, and counts toward nothing. What it
-does not do yet: compose a list from words the rules do not
-know. On the proving ground's ten later gaps it makes the list meant for three, another list for two, and none for
-five [measured: seed 101, on invented companies]. Two of the three come from rules written for that round's own
-sentences (below), so the count shows a part reached and not yet an ear for how owners talk.
+Nothing here sends. A list kept from a gap is kept as any list is, and counts toward nothing.
+
+**The ear (2026-12-21).** What a sentence asks for is learned, not matched: `lib/ear.js` weighs its words, its pairs of
+words and what the word rules heard against about 1,200 invented sentences in `data/ear.json`, each under the list it [measured] [count]
+means or under none. It uses no AI service and no customer's words, and gives the same answer every time. Then three
+things of the owner's own settle what the words leave open (`lib/own_propose.js`): an item, a customer or a supplier
+they name, and a material they buy and never sell. The numbers they say are put in the list and in its name (`lib/figures_said.js`), on the side of the line they said:
+"in under ten days" is never shown as "over ten days", and where no part draws that side no list is offered.
+What comes out is one of the recipe book's lists, a reading, a measure or a query. On 72 sentences it was never taught [measured] [count]
+it makes the list meant for 46, where the rules alone made it for 2 (`docs/build/PROVING.md`, "The ear"). [measured: on invented sentences] [count]
+Teach it by adding a sentence where one is misheard, then run `node scripts/trial/ear.mjs`.
+
+**Built, opened (2026-12-21).** Every list, kept or only ready, opens from Today and Built as a screen of its own at
+`#business?tool=<its name>`: its figures and charts, every row, filters, and the chosen row's details with what can be
+done about it (`lib/owner_tool.js`, drawn by `lib/tool_page.js`). A list that is only ready has Keep on it, so the owner
+sees what they are keeping.
 
 **Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
 (`lib/own.js`). Each is a part a list is made of, reached through `try_list` and `keep_list` like the others:
@@ -287,11 +298,10 @@ sentences (below), so the count shows a part reached and not yet an ear for how 
   repeat buying is mostly what the item's buyers buy and other accounts mostly do not. No trade is stored for an
   account; the item's buyers stand in for it.
 
-Each has a word rule, so an owner's sentence on the call or in Your gaps can make it (`lib/own_propose.js`). A
-supplier or vendor named as the one that went up makes the first. An item of the owner's named with words that ask
-who is not buying it, never bought it or should be buying it makes the second; words that say an account once bought
-it ("any more", "stopped", "lately") still make the watch on who stopped. How each part did against what is true on
-the invented companies is in `docs/build/PROVING.md`.
+A supplier's rises said in the owner's words now become the recipe of that name, which shows every item whose cost rose.
+An item named with words that ask who never bought it makes the second; words that say an account once bought it ("any
+more", "stopped", "lately") make the watch on who stopped. How each did against what is true on the invented companies
+is in `docs/build/PROVING.md`.
 
 **Nothing built is counted toward a month (2026-12-21).** The rule that read a kept list's month off the owner's files
 (`lib/own_proof.js`), the result each thing built named for the count (`lib/results.js`), the calls the agent sealed for
@@ -319,8 +329,8 @@ of the software. Off until `HUBRIS_BUILDER=on` and `ANTHROPIC_API_KEY` are both 
 
 | Piece | What it does | Where |
 |---|---|---|
-| When it runs | Only for a gap said in Yours that the word rules make no list from. The word rules go first and cost nothing | `lib/owner_route.js` (gap say), `lib/ai_build.js` buildForGap |
-| What it builds | One list from the connector's own parts (`lib/mcp/server.js` LIST_SCHEMA): a measure, a query or a reading. It writes no code, page or style: readOwn checks the list, ownResult works it out, and the app's own panels draw it, so a built list looks like every other. A list readOwn refuses gets one more try with readOwn's words, then the gap stays Heard | `lib/ai_build.js` buildGap, `lib/own_propose.js` proposeForGaps (`g.spec`) |
+| When it runs | Only for a gap said in Yours that the ear makes no list from, or is less sure of than `SURE`. The ear goes first and costs nothing. Where the model says no part shows what was asked, the ear's guess is not offered either | `lib/owner_route.js` (gap say), `lib/ai_build.js` buildForGap |
+| What it builds | One list from the connector's own parts (`lib/mcp/server.js` TRY_SCHEMA): a recipe with its inputs, a measure, a query, a reading, or a tool composed from the owner's map. It writes no code, page or style: readOwn checks the list, ownResult works it out, and the app's own panels draw it, so a built list looks like every other. A list readOwn refuses gets one more try with readOwn's words, then the gap stays Heard | `lib/ai_build.js` buildGap, `lib/own_propose.js` proposeForGaps (`g.spec`) |
 | What the model is sent | The fixed parts (the same bytes every time, cached by the API), then the owner's sentence, the files' last day, which files are in and up to 40 item names. No account name and no amount | `lib/ai_build.js` buildPrompt |
 | Where a build is kept | On the gap, `setup.gaps[].spec`, beside its words: checked again on every view and on Keep, never built twice. The request never carries it | `lib/owner_route.js` |
 | The count | Every reply's tokens, as the API reports them, written to `usage_events` against the business (component `builder`), the same rows the engine's meter writes | `lib/ai_budget.js` recordUsage |
