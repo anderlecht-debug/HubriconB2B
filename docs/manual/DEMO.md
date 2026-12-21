@@ -266,23 +266,16 @@ tests check that every brace still gets filled.
 
 The first month is paid on their own device while you stay on the Meet.
 
-1. They open **the link you texted** (the Meet's own hubricon.com/start link). Or paste it into
-   the Meet's chat.
-2. They press **Pay $1,000 and start**, and pay on Stripe's page. The card is saved for the
-   months after.
-3. Back on Hubricon they press **Set up Hubris →**. Setup opens at once, in that browser.
-4. **Your sales:** their invoice export, the one step needed ("NEEDED"). The export steps for their system are
-   open under it. Once it's read, the screen turns into what Hubris built from it: their customers, each with
-   an ordering page, the items on it, and the accounts gone quiet, beside one customer's page as their phone
-   shows it. **Your bank and bills** and **Your rules** are optional rows ("LATER, IF YOU LIKE"): a statement
-   and bills if they have them to hand, and the four default limits.
-5. **Turn on your ordering page →.** It opens Today.
-
-Stay on the Meet until they see Today. Then tell them what happens next: the first calls
-appear within a day, each waits 24 hours for a "Stop this", and they get an alert.
+1. In your presenter press **Copy the pay link** and paste it in the Meet's chat. They open it on their own device.
+2. They pay on Stripe's page. The card is saved for the months after.
+3. Back on Hubricon they press **Set up Hubris →** and sign in with the email they paid with.
+4. **Their invoice export** is the one file setup needs ("NEEDED"). The export steps for their system are open under it.
+   Everything else is optional ("LATER, IF YOU LIKE").
+5. **Open Today →.** Stay on the Meet until they see it. Then say what happens next: Hubris maps their business from the
+   file and starts on the first thing they asked for.
 
 While production is in test mode, the card button answers "Card payment is not switched on
-yet. Nothing was charged." Part 8 of `MANUAL.md` has the close's words and its objections.
+yet. Nothing was charged." The words for the price, and for what they say after it, are in `docs/manual/CLOSER.md`.
 
 ---
 
