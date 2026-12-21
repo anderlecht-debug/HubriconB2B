@@ -22,7 +22,8 @@ they open.
 
 The roles are the founder's (`COMPANY.md`). What each starts with is Claude's choice [inference], Hagen's to change in
 `lib/access.js` ROLES. A manager who may not see costs or prices opens the map alone, since Today and Built are worked
-out from both. The plan, the people and the key for the owner's own AI are the owner's alone.
+out from both. The plan, the people, the key for the owner's own AI and the changes that AI
+proposes are the owner's alone.
 
 ## How a figure is held back
 
