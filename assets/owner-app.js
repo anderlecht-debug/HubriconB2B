@@ -13,6 +13,7 @@ import { treeCamera } from "/assets/owner-tree.js";
 import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
 import { hubrisState } from "/lib/hubris_state.js";
+import { mountLive } from "/assets/owner-live.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -93,7 +94,7 @@ function draw({ glide = false } = {}) {
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
   document.title = "Hubricon.com";
-  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); }
+  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); live.load(); }
 }
 
 async function api(method, body, query = "", { sittingOnly = false } = {}) {
@@ -299,6 +300,8 @@ document.addEventListener("click", (e) => {
   if (e.target.closest?.("[data-plan-cancel]")) { const f = $("[data-plan-exit]"); if (f) { f.hidden = false; f.querySelector("textarea")?.focus(); } return; }
   if (e.target.closest?.("[data-plan-keep]")) { const f = $("[data-plan-exit]"); if (f) f.hidden = true; }
 });
+// Settings' drop folder (assets/owner-live.js): what a first read brought shows at once
+const live = mountLive({ api, seat: () => Boolean(sitLoad()), signedOut: () => showSignin(), newView: (v) => { view = v; draw(); } });
 // ALERTS (task 7g-2): this device's web push, turned on and off from The Wiring
 let pushKey;   // the server's VAPID public key: undefined until asked, null when push is not switched on
 const pushable = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -484,7 +487,10 @@ document.addEventListener("click", async (e) => {
 });
 
 let resizing;
-addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!$("[data-doc]")) draw(); }, 150); });
+// only a new width changes what is drawn: a phone's keyboard opening changes the height, and drawing then would take away
+// the box being typed in
+let wide = innerWidth;
+addEventListener("resize", () => { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(resizing); resizing = setTimeout(() => { if (!$("[data-doc]")) draw(); }, 150); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
 

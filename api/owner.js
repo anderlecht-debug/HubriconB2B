@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import Anthropic from "@anthropic-ai/sdk";
 import { AI } from "../lib/ai_budget.js";
 import { supabaseStore } from "../lib/agent_store.js";
+import { supabaseLiveStore } from "../lib/live_store.js";
 import { handleOwner } from "../lib/owner_route.js";
 import { deliverToHagenQuietly, supabaseFounderStore } from "../lib/founder_push.js";
 import { stripeEnv, stripeKey } from "../lib/test_mode.js";
@@ -19,7 +20,7 @@ const deps = () => {
   // Hubris's builder (lib/ai_build.js) runs on Hagen's own key only when HUBRIS_BUILDER is exactly "on": the key alone
   // may already be set for other work, and nothing spends without his yes
   const aiKey = process.env.HUBRIS_BUILDER === "on" ? process.env.ANTHROPIC_API_KEY : null;
-  return { env: stripeEnv(process.env), db, makeStore: () => supabaseStore(db), makeStripe: key ? () => new Stripe(key) : null,
+  return { env: stripeEnv(process.env), db, makeStore: () => supabaseStore(db), makeLive: () => supabaseLiveStore(db), makeStripe: key ? () => new Stripe(key) : null,
     makeAnthropic: aiKey ? () => new Anthropic({ apiKey: aiKey, timeout: AI.builder.timeout_ms, maxRetries: 0 }) : null,
     hagen: db ? (now) => deliverToHagenQuietly({ store: supabaseFounderStore(db), env: process.env, now }) : null };
 };
