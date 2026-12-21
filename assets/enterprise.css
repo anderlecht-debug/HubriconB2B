@@ -743,3 +743,15 @@
 .x-sys .cr-alt .sys-n { white-space: nowrap; }
 /* a light picture carries its name in ink (/who-we-serve, /careers) */
 .x-plat .pf-img.is-ink .pf-word { color: var(--x-ink); text-shadow: 0 0 24px rgb(255 255 255 / 0.7); }
+
+/* the home page's Who we serve: a photo each, its name, one line (stock photos, assets/photos/) */
+.x-served-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-5); margin-bottom: var(--s-6); }
+.x-served-head .x-h2 { margin: 0; color: var(--x-ink); }
+.x-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 2.6vw, 40px) clamp(16px, 2vw, 32px); margin: 0; padding: 0; list-style: none; }
+.x-tiles img { display: block; width: 100%; height: auto; aspect-ratio: 14 / 9; object-fit: cover; background: var(--x-ground2); }
+.x-tile-t { margin: var(--s-4) 0 var(--s-2); padding-top: var(--s-3); border-top: 1px solid var(--x-ink); font-size: var(--t-16); color: var(--x-ink); }
+.x-tile-l { margin: 0; max-width: 36ch; font-size: var(--t-14); line-height: 1.5; color: var(--x-ink3); }
+@media (max-width: 900px) { .x-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .x-tiles { grid-template-columns: minmax(0, 1fr); } }
+.x-served .x-note { margin: var(--s-6) 0 0; padding: 0; border: 0; font-size: var(--t-12); color: var(--x-ink3); }
+.x-plat .pf-stock { margin: var(--s-4) 0 0; font-size: var(--t-12); color: var(--x-ink3); }

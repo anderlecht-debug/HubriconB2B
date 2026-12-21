@@ -95,6 +95,17 @@ export const SOFTWARE = [
   ["Argo", "/argo", "Every change checked before it reaches your business"],
   ["Hermes", "/hermes", "Your own AI, connected to your business and only yours"],
 ];
+/** Who we serve, as pictures with one line each (Hagen, 2026-12-21: "just make showing pictures ... and then it just has a
+ *  short little increment under it explaining what everything is"). Stock photos (assets/photos/SOURCES.md). */
+export const SERVED = [
+  ["manufacturing", "Manufacturing", "Plants that make to order or in batches, and the office that keeps them running."],
+  ["wholesale", "Wholesale and distribution", "Many accounts, many items, and a price for each one."],
+  ["fabrication", "Fabrication and job shops", "Quoted, built and delivered one job at a time."],
+  ["process", "Process and production", "Lines and batches that run on schedules and suppliers."],
+  ["warehouse", "Warehousing", "What's on the shelf, what's on order, and what ships today."],
+  ["makers", "Makers", "Small producers selling to shops, restaurants and other businesses."],
+];
+export const STOCK_NOTE = "Stock photos. Not customers of ours.";
 /** Hiring, in our own words (2026-12-21): the callers who sell, on commission (docs/foundation/SALES.md). */
 export const HIRING = {
   head: "Hubris writes the software. Someone still has to make the call.",
@@ -235,6 +246,18 @@ function software() {
   </div>
 </section>`;
 }
+function served() {
+  return `
+<section class="x-band x-served" id="served" aria-labelledby="served-h">
+  <div class="wrap">
+    <div class="x-served-head"><h2 id="served-h" class="x-h2">Who we serve</h2><a class="x-link" href="/who-we-serve">See all <span class="arrow" aria-hidden="true">→</span></a></div>
+    <ul class="x-tiles">${SERVED.map(([img, t, line]) => `
+      <li><img src="/assets/photos/${img}.jpg" alt="" width="1400" height="900" loading="lazy" decoding="async"><p class="x-tile-t">${esc(t)}</p><p class="x-tile-l">${esc(line)}</p></li>`).join("")}
+    </ul>
+    <p class="x-note">${esc(STOCK_NOTE)}</p>
+  </div>
+</section>`;
+}
 function hiring() {
   return `
 <section class="x-hire" id="hiring" aria-labelledby="hiring-h">
@@ -332,7 +355,7 @@ function close(offer) {
 export function homeBlocks7() {
   const offer = json("data/offer.json");
   return {
-    "home-main": [hero(offer), featured(), imageBand(), software(), hiring(), close(offer)].join("\n"),
+    "home-main": [hero(offer), featured(), imageBand(), software(), served(), hiring(), close(offer)].join("\n"),
     "home-description": `${HERO.line} ${VALUE}`,
   };
 }

@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { PAGES, mainWords } from "./build-pages.mjs";
-import { APP_NOTE, CLOSE, FILM_NOTE, FDE, FEATURED, HERO, HIRING, OFFER_STEPS, PARTS, QUESTIONS, SOFTWARE, STATEMENT } from "./pages-home.mjs";
+import { APP_NOTE, CLOSE, FILM_NOTE, FDE, FEATURED, HERO, HIRING, OFFER_STEPS, PARTS, QUESTIONS, SERVED, SOFTWARE, STATEMENT, STOCK_NOTE } from "./pages-home.mjs";
 import { STACK, VALUE } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -22,7 +22,7 @@ const band = (id, next) => { const m = main("index.html"); return m.slice(m.inde
 
 test("the home page, top to bottom", () => {
   const page = read("index.html");
-  const order = ['class="topbar"', '<header class="nav night"', 'id="top"', 'id="featured"', 'class="x-imgband', 'id="software"', 'id="hiring"', 'id="close"', '<footer class="site-foot night"'];
+  const order = ['class="topbar"', '<header class="nav night"', 'id="top"', 'id="featured"', 'class="x-imgband', 'id="software"', 'id="served"', 'id="hiring"', 'id="close"', '<footer class="site-foot night"'];
   const at = order.map((k) => page.indexOf(k));
   assert.ok(at.every((i) => i > 0), `each band is there: ${order.filter((_, i) => at[i] < 0).join(", ")}`);
   assert.deepEqual([...at].sort((a, b) => a - b), at, "in this order");
@@ -139,4 +139,14 @@ test("the footage is ours, small, and labelled; it plays only on screen and neve
   for (const n of used) if (!["aisle", "machining"].includes(n)) assert.match(n, /^app-/, `${n}: a film of the product, not a drawing of it`);
   assert.match(read("scripts/broll/film-app.cjs"), /scripts\/trial\/serve\.mjs/);
   assert.ok(!exists("scripts/broll/reels.html"), "the drawn reels are gone");
+});
+
+test("who we serve: a stock photo each, its name and one line, labelled as stock", () => {
+  const s = band("served", "hiring"), t = text(s);
+  for (const [img, name, line] of SERVED) {
+    assert.ok(exists(`assets/photos/${img}.jpg`), img);
+    assert.ok(t.includes(name) && t.includes(line), name);
+  }
+  assert.ok(t.includes(STOCK_NOTE) && /Not customers of ours/.test(STOCK_NOTE));
+  assert.match(read("assets/photos/SOURCES.md"), /Unsplash License/);
 });
