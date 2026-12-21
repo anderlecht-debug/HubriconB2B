@@ -27,7 +27,8 @@ const json = (p) => JSON.parse(read(p));
 export const n = (v) => Math.round(v).toLocaleString("en-US");
 const usd = (v) => `$${n(v)}`;
 
-/** The promise, as data/offer.json's figures say it: the line every page, the demo, the emails and the terms carry. */
+/** The promise as terms.html still prints it (data-fill="promise"). No public page reads it: the site shows no price
+ *  (VALUE below). It goes once the terms drop the pay-on-proof step. */
 export const promise = (offer = json("data/offer.json")) =>
   `Your first ${usd(offer.monthly_fee_usd)} starts it. After that, you only pay in a month we've brought you ${usd(offer.proven_to_charge_usd)} in sales or savings.`;
 /** What the public site says in the price's place (Hagen, 2026-12-21: "We need to eliminate price off of our website
@@ -35,11 +36,6 @@ export const promise = (offer = json("data/offer.json")) =>
  *  call"). The price and the terms' figures come at the end of the demo; terms.html and the booked call's /start keep
  *  them, since a buyer signs on those. */
 export const VALUE = "On the demo, we show you what it would build for your business, on your own numbers.";
-/** The promise in two parts, for where it is set large: the part a visitor pays, then the part we carry. */
-export const promiseParts = (offer = json("data/offer.json")) => [
-  `${usd(offer.monthly_fee_usd)} starts it.`,
-  `After that, you only pay in a month we've brought you ${usd(offer.proven_to_charge_usd)} in sales or savings.`,
-];
 const cta = (where, cls = "btn btn-lg") => `<a class="${cls}" href="${CALL.href}" data-cta="${where}">${esc(CALL.label)} ${ARROW}</a>`;
 /** The risk reversal, set large: the strongest line of the offer, never small grey text under a button. */
 const pledge = (offer, cls = "") => `<p class="pledge${cls ? ` ${cls}` : ""}"><b>See it on your own numbers first.</b> ${esc(VALUE)}</p>`;
@@ -154,7 +150,6 @@ export const NEVER = () => [
 ];
 /** The price, month by month: what happens today, each month after, and the two ways a month can end. */
 export function months(offer = json("data/offer.json")) {
-  const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
   return [
     ["The demo", "You say what your business is missing. We show you what it would build, on your own numbers."],
     ["The first morning", "Your engineer has tied into the export you sent and built the first of what you named."],
@@ -163,7 +158,6 @@ export function months(offer = json("data/offer.json")) {
   ];
 }
 export function offerFaq(offer = json("data/offer.json")) {
-  const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
   return [
     ["cost", "What does it cost?", "We go through it at the end of your demo, once you have seen what it would build for your business."],
     ["cancel", "How do I cancel?", "Online, under Your plan in your app, in two clicks. Nothing more is charged after."],
@@ -216,7 +210,6 @@ export const HOW = {
   head: "How your engineer gets to work.",
   key: "your engineer",
   line: "It starts from what you say is missing, and ties into what you already run on.",
-  countedHead: "How the $1,000 is counted.",
   close: "See what we would build for you.",
 };
 /** From the demo to what you keep: each step says only what is built. */
@@ -272,19 +265,6 @@ export function howBlocks() {
       <li><span class="step-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t)}</h3><p>${esc(w)}</p></li>`).join("")}
     </ol>`,
     "how-never": neverBlock("never-h"),
-    "how-counted": `
-    <p class="eyebrow mono">Behind the promise</p>
-    <h2 id="counted-h">${esc(HOW.countedHead.replace("$1,000", usd(offer.proven_to_charge_usd)))}</h2>
-    <p class="lede">${esc(promise(offer))} ${esc(COUNTS.lead)}</p>
-    <div class="counts">
-      <div class="counts-col"><h3>More taken in</h3>${list(COUNTS.sales)}</div>
-      <div class="counts-col"><h3>Less spent</h3>${list(COUNTS.savings)}</div>
-      <p class="counts-later">${esc(COUNTS.later)}</p>
-    </div>
-    <ol class="rules">${countedRules(offer).map(([t, w]) => `
-      <li><b>${esc(t)}</b><span>${w}</span></li>`).join("")}
-    </ol>
-    <p class="offer-fine">A month is decided by day ${offer.month_decided_day} after it began at the latest. Reached ${usd(offer.proven_to_charge_usd)}: you pay ${usd(offer.monthly_fee_usd)} for it, once. Short: you pay nothing for it. <a href="/terms#card-counts">The same rules, in the terms</a>.</p>`,
     "how-faq": folds(howFaq(offer), "file"),
     "how-close": closeBlock("how", offer, HOW.close, OFFER.closeKey),
   };

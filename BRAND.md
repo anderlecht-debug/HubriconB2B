@@ -238,8 +238,8 @@ layouts, colours, people and capitals are not copied.
 ### /start: read free, pay, set up (2026-12-19)
 
 /start is where an owner who booked a call drops their invoice export before it, and pays once they say yes. Its one
-solid button reads **Pay $1,000 and start** and opens Stripe's card page (`POST /api/checkout`); beside it, the price
-line from `data/offer.json` and the card plan's terms. Back from Stripe, one button, **Set up Hubris →**, leads into
+solid button reads **Continue to checkout** and opens Stripe's card page (`POST /api/checkout`); beside it, the card
+plan's terms. No figure is printed on the page (2026-12-21): Stripe's checkout is the first place the price is written. Back from Stripe, one button, **Set up Hubris →**, leads into
 the owner app. There is no calendar and no booked call inside the flow: the call already happened. It reads the
 invoice export only, and no figure appears that the visitor's own file did not produce. The page's own `<style>`
 holds layout only; every face, size and colour is `/assets/hubricon.css`'s. `scripts/start-page.test.mjs` checks it.

@@ -142,7 +142,7 @@ const TYPED = process.env.OFFER_TERMS_DUMP ? {} : {
   "lib/caller.js": 4,                // the call script, said aloud: THE DEAL, "How much is it?", two more
   "lib/checkout.js": 5,              // Stripe's card page and receipt: the days are read, "$1,000" is typed
   "lib/forest_page.js": 2,           // "a first $1,000 proven", "paying, at $1,000 a month"
-  "start.html": 8,                   // "Pay $1,000 and start", "What $1,000 a month buys" ... (lib/start.js)
+  "start.html": 8,                   // no figure on the page since 2026-12-21; the count is a ceiling
   "terms.html": 4,                   // the day counts and two figures inside longer sentences; the rest are filled (2026-12-15)
 };
 

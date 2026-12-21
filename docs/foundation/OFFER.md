@@ -8,9 +8,9 @@ typed into a page.
 Hagen, 2026-12-21: "We need to eliminate price off of our website ... they never ever drop price until the very end.
 And that's after building up an insane amount of value on the call." The public site shows no price, no fee and no
 charge line. A visitor reads what Hubricon would build for them and is asked to book a demo; the closer gives the price
-at the end of the call, once the owner has seen it on their own numbers. The figures below live only in `terms.html`
-(the legal terms must state them) and `start.html` (the noindex checkout a booked call links to), and in what the
-closer says.
+at the end of the call, once the owner has seen it on their own numbers. The figures below are printed only in `terms.html`
+(the legal terms must state them) and on Stripe's checkout, the first place a buyer sees the price in writing.
+`start.html`, the page a booked call links to, says "Continue to checkout" and prints no figure.
 
 ## The terms, as they stand
 

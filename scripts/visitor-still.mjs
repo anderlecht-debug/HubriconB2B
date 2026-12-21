@@ -38,7 +38,7 @@ setTimeout(() => document.getElementById("tree").scrollIntoView(), 2500);` },
   book: { file: "book.html", visitor: `${drop("#bk-file")}
 setTimeout(() => [...document.querySelectorAll(".au-stone")].at(-1)?.dispatchEvent(new MouseEvent("click", { bubbles: true })), 300);` },
   start: { file: "start.html", visitor: drop("#drop-file") },
-  // /start opened by a Meet's own link: the first screen, with "Pay $1,000 and start" before any file
+  // /start opened by a Meet's own link: the first screen, with "Continue to checkout" before any file
   "start-meet": { file: "start.html", visitor: "", search: "meet=a-meets-own-link" },
   // /start back from the card page, a distributor's card saved: the one button to the owner app's setup
   // back from Stripe in the browser that opened the card page: it kept the session when it left (assets/start.js)

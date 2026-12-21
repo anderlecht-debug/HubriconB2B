@@ -15,7 +15,7 @@
 // data/offer.json or the code.
 import { readFileSync } from "node:fs";
 import { ARROW, CALL, esc } from "./site-blocks.mjs";
-import { COST_EXAMPLE, costOf, homeProof, promise, promiseParts, STACK, VALUE } from "./pages-v2.mjs";
+import { COST_EXAMPLE, costOf, homeProof, STACK, VALUE } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const json = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
@@ -75,7 +75,7 @@ export const ALONGSIDE = {
 export const QUESTIONS = (offer = json("data/offer.json")) => [
   ["Is my data safe?", "It's encrypted, and it's only ever read inside your own account. It's never sold, never used to train AI models, and never used to advise another business. You can export all of it, free, any day, and have it deleted when you ask."],
   ["AI makes things up. Why trust this?", "Every answer traces back to the invoice and bill lines it came from, so you can check it. It writes to no one in your name: you decide what to do with what it shows you."],
-  ["Who decides what counts toward a month?", "Your own numbers. What it built is counted on your invoices, bills and statements, in every month it keeps paying off."],
+  ["How do I know what it did for me?", "Your own numbers. What it built is counted on your invoices, bills and statements, in every month it keeps paying off."],
   ["What will it build for us?", "What you tell us is missing, and what it finds once it's tied into what you run. It's decided with you, from your own business."],
   ["What if it would have happened anyway?", "Then it doesn't count. Only a change your own numbers trace back to what was built counts toward a month."],
   ["We already have software.", "Good. Hubricon runs alongside it, with nothing to replace. What it still leaves you doing by hand is what we build."],
