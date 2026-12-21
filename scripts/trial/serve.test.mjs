@@ -65,3 +65,15 @@ test("the click-through a film makes: a gap said is heard and its list made read
   // the plan has no Stripe behind it here, and says so rather than breaking
   assert.equal((await (await fetch(at("/api/owner?plan=1"), { headers: { cookie } })).json()).plan, null);
 });
+
+test("--new: an owner who has sent nothing starts on the first step, with the company's own exports there to send", async () => {
+  const first = await appOf({ key: "ashgrove", day: 12, fresh: true });
+  const get = (p, init = {}) => first.fetch(new Request(`http://127.0.0.1${p}`, init));
+  const c = (await get("/")).headers.get("set-cookie").split(";")[0];
+  const ask = async (body) => (await get("/api/owner", { method: body ? "POST" : "GET", headers: { cookie: c, host: "127.0.0.1", origin: "http://127.0.0.1", "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined })).json();
+  assert.equal((await ask()).view.path.stage, "file");
+  const text = await (await get("/files/invoices.csv")).text();
+  assert.equal((await ask({ file: { name: "invoices.csv", text } })).view.path.stage, "map");
+  assert.equal((await get("/files/setup.csv")).status, 404);
+  assert.equal((await app.fetch(new Request("http://127.0.0.1/files/invoices.csv"))).status, 404, "only with --new");
+});

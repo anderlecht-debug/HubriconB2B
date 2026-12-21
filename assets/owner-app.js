@@ -69,12 +69,17 @@ function sizes() {
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
 let camera = null, leftAccount = null;
+let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
 function draw({ glide = false } = {}) {
   if (!view) return;
   signin.hide();
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
-  $("#app").innerHTML = ownerPage(view, { room: roomNow(), ...sizes() });
+  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), ...sizes() });
   if (mcpWasOpen) mcpShow();
+  // the next step of onboarding starts at its headline, wherever the last one was left
+  const stage = view.path?.stage ?? null;
+  if (stage && drawnStage && stage !== drawnStage) scrollTo(0, 0);
+  drawnStage = stage;
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
   const fig = $("[data-tree]");
@@ -232,7 +237,10 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("click", (e) => {
   const skip = e.target.closest?.("[data-skip]");
   if (skip) return answer({ skip: skip.dataset.skip });
-  if (e.target.closest?.("[data-open]:not([disabled])")) answer({ open: true });
+  if (e.target.closest?.("[data-open]:not([disabled])")) return answer({ open: true });
+  // onboarding (lib/onboarding.js): the map said to be theirs, and, in a sitting, the way to the owner's own sign-in
+  if (e.target.closest?.("[data-path-map]")) return answer({ map: true });
+  if (e.target.closest?.("[data-path-signin]")) showSignin("Sign in, and you're back on this step.");
 });
 document.addEventListener("change", (e) => { if (e.target.matches("[data-upload]") && e.target.files[0]) send(e.target.files[0]); });
 document.addEventListener("dragover", (e) => { const z = e.target.closest?.("[data-drop]"); if (z) { e.preventDefault(); z.classList.add("is-over"); } });
@@ -484,7 +492,19 @@ document.addEventListener("click", async (e) => {
 });
 
 let resizing;
-addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(draw, 150); });
+// a new width draws the page again; a phone's keyboard changes only the height, and a gap half typed is never lost to either
+let drawnAt = innerWidth;
+addEventListener("resize", () => {
+  clearTimeout(resizing);
+  resizing = setTimeout(() => {
+    if (innerWidth === drawnAt) return;
+    drawnAt = innerWidth;
+    const typed = $("[data-gap-words]")?.value;
+    draw();
+    const box = $("[data-gap-words]");
+    if (typed && box) box.value = typed;
+  }, 150);
+});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
 
@@ -574,7 +594,7 @@ document.addEventListener("click", async (e) => {
   b.disabled = true;
   const { status, data } = await api("POST", { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1" } });
   if (status === 401) return showSignin();
-  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
+  if (status === 200 && view) { view = { ...(data.view ?? view), businessMap: { html: data.html } }; draw(); }
   const said = $("[data-join-said]");
   if (said) said.textContent = data.said ?? data.say ?? "";
   b.disabled = false;

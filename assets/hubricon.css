@@ -1787,7 +1787,6 @@ a.ow-action { text-decoration: none; }
 .ow-lead { margin: 0; max-width: 52rem; font-size: var(--t-18); color: var(--ink-2); }
 /* the way in, under the headline once the invoices are in: the same place in every state, on every width */
 .ow-setup-h > .ow-setup-go { justify-items: start; margin-top: var(--s-3); }
-.ow-open.ow-setup-again { display: none; }
 /* what the bank and bills turned up, a card at the top of the rail: what it is, the line that says it in the serif, the file */
 .ow-found { display: grid; gap: var(--s-3); padding-top: var(--s-4); border-top: var(--line-hair) solid var(--rule-2); }
 .ow-found-e { margin: 0; font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
@@ -1983,8 +1982,6 @@ a.ow-action { text-decoration: none; }
   .ow-panel, .ow-payoff, .ow-drop { padding: var(--s-4); }
   .ow-file.is-main, .ow-payoff .ow-action, .ow-setup-go .ow-action { width: 100%; justify-content: center; box-sizing: border-box; }
   .ow-setup-h > .ow-setup-go { justify-items: stretch; }
-  .ow-open.ow-setup-again { display: grid; margin-top: var(--s-4); }
-  .ow-setup-again .ow-action { width: 100%; justify-content: center; box-sizing: border-box; }
   .ow-panel.is-done .ow-fold > summary { grid-template-columns: minmax(0, 1fr) auto; }
   .ow-panel.is-done .ow-fold > summary > .ow-tag { grid-column: 1 / -1; }
   .ow-panel.is-row .ow-fold > summary, .ow-panel.is-row.is-done .ow-fold > summary { grid-template-columns: minmax(0, 1fr); min-height: 44px; }
