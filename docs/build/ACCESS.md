@@ -31,8 +31,9 @@ out from both. The plan, the people and the key for the owner's own AI are the o
 - **Every dollar and percent is marked** a cost, a price or open in `NEEDS`. A margin needs both, because a price and a
   margin give the cost away. One nobody has marked is hidden from anyone who does not see both, and a test fails until
   it is marked. Whoever adds a property to `lib/ontology.js` marks it there.
-- **Not only the figure.** The owner's file lines lose their dollars too, prices and supplier bills close whole, and a
-  list that was ordered by dollars comes by name.
+- **Not only the figure.** The owner's file lines lose their dollars too, prices and supplier bills close whole, and
+  every list comes by name, since an order by dollars says who is biggest. Where invoices carry no quantity, an item's
+  weekly pace is counted in dollars, so it is held back as a price with the days left worked out from it.
 - **Asks are refused unless listed** (`mayAsk`), and actions unless the role is named (`WHO`, `lib/ontology.js`).
 - **No way round through the database.** People an owner adds are kept in `business_people`, not `client_users`: older
   tables let a `client_users` seat read its rows straight from the database.
@@ -52,6 +53,7 @@ What the owner's own AI reads through Hermes is logged apart (`mcp_log`), by too
 |---|---|
 | Roles, hidden costs and prices on the map, the log, Your people | Built: `lib/access.js`, `lib/people.js`. Hidden from everyone until the migration is applied |
 | `supabase/migrations/20261221000002_people_and_access.sql` | Waits for Hagen (`docs/build/HAGEN.md`) |
+| Two people changing something in the same moment: both are told it is kept and one is lost, because a change rewrites the whole setup. Older than this, likelier with a team | Next, before a team uses it |
 | Today and Built cut by role, so sales sees its own lists | Next |
 | Built tools (`lib/tool.js`) for a role: one that reads a hidden figure, even in a filter, must not open | When the Built tab keeps tools |
 

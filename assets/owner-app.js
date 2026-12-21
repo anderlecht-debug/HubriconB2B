@@ -128,6 +128,8 @@ async function open() {
   const account = accountNow();
   const { status, data } = await api("GET", null, account ? `?account=${encodeURIComponent(account)}` : "");
   if (status === 401) return showSignin();
+  // a link to a customer's page, opened by someone whose role opens the map alone: their own first screen instead
+  if (status === 403 && account && !sitLoad()) { history.replaceState(null, "", location.pathname); return open(); }
   // signed in as someone no business is linked to: end that session, so the next try is clean
   if (status === 403 && !sitLoad()) await signOut();
   if (status !== 200) return showSignin(data.say ?? "Your tree didn't open. Try again in a minute.");
@@ -392,11 +394,11 @@ document.addEventListener("submit", (e) => {
   peopleDo(f.dataset.person ? { do: "change", id: f.dataset.person, ...sees } : { do: "add", name: f.name.value, email: f.email.value, ...sees });
 });
 document.addEventListener("change", (e) => {
-  // a new person's role sets where the two boxes start, and says what it opens
-  if (!e.target.matches("[data-role-pick]")) return;
-  const f = e.target.form, r = ROLES[e.target.value];
+  // a role sets where the two boxes start, for a new person and for one whose role changes, and says what it opens
+  if (!e.target.matches("[data-person-add] [name=role], [data-person] [name=role]")) return;
+  const f = e.target.form, r = ROLES[e.target.value], out = $("[data-role-said]", f) ?? $("[data-people-said]");
   f.costs.checked = r.costs; f.prices.checked = r.prices;
-  $("[data-role-said]", f).textContent = r.means;
+  out.textContent = r.means;
 });
 document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-person-remove]");
