@@ -207,7 +207,8 @@
   .ow-app .ow-tab.is-here::after { top: 0; bottom: auto; left: 50%; right: auto; width: 32px; transform: translateX(-50%); }
   .ow-app .ow-main { padding: var(--s-4) var(--s-3) calc(64px + var(--s-6)); }
   .ow-app .ow-month { grid-template-columns: minmax(0, 1fr); }
-  .ws-table th:nth-child(3), .ws-table td:nth-child(3), .ws-table th:nth-child(4), .ws-table td:nth-child(4), .ws-table th:nth-child(6), .ws-table td:nth-child(6) { display: none; }
+  /* a built tool keeps every column it was asked for and scrolls sideways instead */
+  .ws-table:not(.ws-tool *) th:nth-child(3), .ws-table:not(.ws-tool *) td:nth-child(3), .ws-table:not(.ws-tool *) th:nth-child(4), .ws-table:not(.ws-tool *) td:nth-child(4), .ws-table:not(.ws-tool *) th:nth-child(6), .ws-table:not(.ws-tool *) td:nth-child(6) { display: none; }
   .ws-table th, .ws-table td { padding: 7px var(--s-3); white-space: normal; }
 }
 @media (min-width: 1100px) {
@@ -242,6 +243,22 @@
 .ws-legend i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
 .ws-legend .ws-num { margin-left: auto; padding-left: var(--s-3); font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .ws-legend-row { display: flex; flex-wrap: wrap; gap: var(--s-3); margin: 0 0 var(--s-2); }
+/* a pivot: the group's name and its total stay put while the periods scroll, and the totals stand on a heavier rule */
+.ws-tool .ws-pivot { font-size: 13px; }
+.ws-tool .ws-pivot th, .ws-tool .ws-pivot td { padding-inline: var(--s-2); }
+.ws-tool .ws-pivot th:first-child { padding-left: var(--s-4); }
+.ws-tool .ws-pivot tr > :last-child { padding-right: var(--s-4); }
+.ws-tool .ws-pivot .ws-under th:first-child { padding-left: var(--s-6); }
+.ws-pivot th:first-child { position: sticky; left: 0; background: var(--paper-3); }
+.ws-pivot thead th:first-child { z-index: 2; background: var(--paper); }
+.ws-pivot tbody tr:hover th:first-child { background: var(--blue-wash); }
+.ws-pivot .ws-over > * { font-weight: var(--strong); }
+.ws-pivot .ws-sum { position: sticky; right: 0; background: var(--paper-3); border-left: 1px solid var(--rule); }
+.ws-pivot thead .ws-sum { z-index: 2; background: var(--paper); }
+.ws-pivot tbody tr:hover .ws-sum { background: var(--blue-wash); }
+.ws-pivot .ws-sum, .ws-pivot tfoot > tr > * { font-weight: var(--strong); }
+.ws-pivot tfoot > tr > * { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--rule-2); border-bottom: 0; }
+.ws-pivot tfoot th:first-child, .ws-pivot tfoot .ws-sum { z-index: 2; background: var(--paper); }
 .ws-lower { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--s-4); align-items: start; }
 .ws-lower > .ws-card { margin: 0 0 var(--s-4); }
 .ws-lower > .ws-tool-table:only-child { grid-column: 1 / -1; }
