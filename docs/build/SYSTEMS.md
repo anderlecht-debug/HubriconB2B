@@ -79,6 +79,7 @@ Hermes is the consumer side, on the owner's own key, for the owner's own assista
 | `map` | The ontology's types, as tools see them | Each kind with its count, properties, links and actions, and the interfaces |
 | `objects` | Reading objects and object sets | Things of a kind or an interface, by key, by name, filtered, walked along links, sorted, at most fifty [count]; one thing in full with its links, the file lines it rests on and its page in the app |
 | `act` | Executing an action | The action checked exactly as the app checks it. It writes nothing: it answers the app page where the owner takes it. Palantir's controlled writes are the owner's own tap here, as every draft already is (FDE.md) |
+| `propose` | An action kept only once a person approves it | The same check as `act`, then the change waits in the owner's app. Their yes there checks it again and keeps it; their no keeps it out, and the same change can't come back for thirty days |
 | `describe`, `query`, `readings`, `try_list`, `keep_list`, `drop_list`, `draft`, `my_proof`, `ask_for_a_part` | Queries, functions and the owner's lists | As before (`docs/build/FDE.md`) |
 
 Each action's `means` is its agent tool description. The builder side (Palantir MCP) is Hubricon's own: the team, and
@@ -87,8 +88,10 @@ Hubris's builder, change the map and the recipe book in this repository, never o
 The three blocks cost the owner's assistant about 2.6 KB more on each turn: every card together is about 15 KB [measured: lib/mcp/server.test.mjs, 2026-12-20]
 against 12.5 KB before, and the test's ceiling was raised to 15.5 KB for them. [sourced: lib/mcp/server.test.mjs]
 
-A write through Hermes (the owner's assistant logging a quote, not only checking it) needs a database function that
-appends to the owner's entered things, which is a migration and so Hagen's yes. It is not written.
+A write through Hermes (the owner's assistant logging a quote, not only checking it) is `propose`, since 2026-12-21
+(`lib/mcp/proposals.js`, `lib/owner_proposals.js`): the assistant proposes and the owner's tap keeps. It needs the table
+in `supabase/migrations/20261221000002_connector_proposals.sql` (`mcp_changes`), applied to production on Hagen's yes
+on 2026-12-21. `mcp_proposals` there is an earlier offer's table and nothing reads it now.
 
 ## Next action
 
