@@ -70,7 +70,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   writeSvgs();
   if (!process.argv.includes("--svg")) {
     const { chrome } = await import("./shots.mjs");
-    const { HOME, promise } = await import("./pages-v2.mjs");
+    const { HOME, VALUE } = await import("./pages-v2.mjs");
     const browser = await chrome();
     const render = async (html, w, h, clear) => {
       const { targetId } = await browser.send("Target.createTarget", { url: "about:blank" });
@@ -95,7 +95,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       writeFileSync(path.join(root, "icon-512.png"), await render(fit(tileSvg({ r: 0 }), 512), 512, 512, false));
       writeFileSync(path.join(root, "assets/app-icon-180.png"), await render(fit(tileSvg({ r: 0 }), 180), 180, 180, false));
       writeFileSync(path.join(root, "assets/app-icon-512.png"), await render(fit(tileSvg({ r: 0 }), 512), 512, 512, false));
-      writeFileSync(path.join(root, "og.png"), await render(ogHtml({ head: HOME.head, key: HOME.key, line: promise() }), 1200, 630, false));
+      writeFileSync(path.join(root, "og.png"), await render(ogHtml({ head: HOME.head, key: HOME.key, line: VALUE }), 1200, 630, false));
     } finally { browser.close(); }
   }
   console.log("logo files written");

@@ -7,6 +7,28 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v11, 2026-12-21: the platform page
+
+Hagen, of the reference site's platform pages: "the same way they display on [their] site, they need to be displayed on
+ours ... They have a lot of images, and the site doesn't even go on for that long. This is exactly what ours should
+do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a white reading page:
+
+- **A large title and one statement beside it,** then one row a system, a black hairline between rows.
+- **Each row:** a picture on the left with the system's mark and name set on it in white; on the right a heading in
+  the reader's terms, two lines in grey, and a link that is an underline with an arrow at its end.
+- **The pictures are rendered for the site** (`scripts/platform-art/`): plain grey forms, one per system (blocks
+  rising for Hubris, a cut stone tablet for Poneglyph, gates in a line for Argo, two linked rings for Hermes). No
+  photo of a product, no screenshot, no colour beyond the greys and Argo's pale blue.
+- **The marks are placeholders** until the logo is redrawn.
+- **The home page is short** (the same day: "it's just so long when it can be compressed the way they do it"). The
+  chapters of how it works, alongside, the questions owners ask and the cost are gone. In their place: **Our software**,
+  each system's name set large on its own row with its line under it and its index at the right, each opening its page;
+  then **Hiring**, the chairs picture beside a white card ("Pull up a chair."), in our own words, never the
+  reference's. No testimonials. The close is two blocks side by side: Book a demo, then Start building.
+- **No price on the site** (the same day, `OFFER.md`). Where a page used to carry the fee or the charge line it now
+  says what the demo shows (`VALUE` in `scripts/pages-v2.mjs`, `data-fill="value"`). Only `terms.html` and the
+  noindex `start.html` print a figure.
+
 ## v10, 2026-12-19: the signed-in product is a workspace
 
 Hagen, 2026-12-19, of the software a customer signs in to: "build that software side, make it look like Palantir's."
@@ -216,8 +238,8 @@ layouts, colours, people and capitals are not copied.
 ### /start: read free, pay, set up (2026-12-19)
 
 /start is where an owner who booked a call drops their invoice export before it, and pays once they say yes. Its one
-solid button reads **Pay $1,000 and start** and opens Stripe's card page (`POST /api/checkout`); beside it, the price
-line from `data/offer.json` and the card plan's terms. Back from Stripe, one button, **Set up Hubris →**, leads into
+solid button reads **Continue to checkout** and opens Stripe's card page (`POST /api/checkout`); beside it, the card
+plan's terms. No figure is printed on the page (2026-12-21): Stripe's checkout is the first place the price is written. Back from Stripe, one button, **Set up Hubris →**, leads into
 the owner app. There is no calendar and no booked call inside the flow: the call already happened. It reads the
 invoice export only, and no figure appears that the visitor's own file did not produce. The page's own `<style>`
 holds layout only; every face, size and colour is `/assets/hubricon.css`'s. `scripts/start-page.test.mjs` checks it.

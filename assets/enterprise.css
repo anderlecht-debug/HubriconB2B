@@ -666,3 +666,74 @@
   .x-home .x-slide-word { font-size: 26cqw; }
   .x-home .x-slide-go { display: none; }
 }
+
+/* The platform page (/platform, 2026-12-21; BRAND.md v11): the systems shown the way the reference site shows its
+   own, many pictures and a short page (the founder's words are in BRAND.md). A large title
+   with one statement beside it, then one row a system: its picture with its name set on it, on the left; its heading,
+   two lines and a link on the right; a hairline between rows. The pictures are rendered for the site, in greys. */
+.x-plat .pf-hero { padding: calc(var(--nav-h) + clamp(48px, 7vw, 112px)) 0 clamp(48px, 6vw, 96px); background: var(--x-ground); }
+.x-plat .pf-hero .wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: clamp(32px, 6vw, 112px); align-items: start; }
+.x-plat .pf-hero h1 { margin: 0; font-weight: 500; font-size: clamp(56px, 8.4vw, 128px); line-height: 0.95; letter-spacing: -0.045em; color: var(--x-ink); }
+.x-plat .pf-lede { margin: 0; max-width: 24ch; font-size: clamp(20px, 2.2vw, 32px); line-height: 1.25; letter-spacing: -0.015em; color: var(--x-ink); }
+.x-plat .pf-list { background: var(--x-ground); padding-bottom: clamp(48px, 6vw, 96px); }
+.x-plat .pf-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(32px, 6vw, 112px); align-items: start; padding: clamp(40px, 5.5vw, 88px) 0; border-top: 1px solid var(--x-ink); }
+.x-plat .pf-img { position: relative; margin: 0; aspect-ratio: 1400 / 760; overflow: hidden; background: var(--x-ground2); }
+.x-plat .pf-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.x-plat .pf-word { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.32em; font-size: clamp(30px, 3.6vw, 56px); font-weight: 500; letter-spacing: -0.03em; color: #ffffff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.22), 0 0 28px rgb(0 0 0 / 0.28); }
+.x-plat .pf-word svg { width: 0.9em; height: 0.9em; }
+.x-plat .pf-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-6); row-gap: var(--s-5); align-content: start; }
+.x-plat .pf-text h2 { grid-column: 1 / -1; margin: 0; max-width: 20ch; font-weight: 400; font-size: clamp(26px, 2.6vw, 38px); line-height: 1.12; letter-spacing: -0.025em; color: var(--x-ink); }
+.x-plat .pf-text p { margin: 0; max-width: 40ch; font-size: var(--t-14); line-height: 1.6; color: var(--x-ink3); }
+.x-plat .pf-go { align-self: start; display: flex; justify-content: space-between; gap: var(--s-6); min-width: 13rem; padding: 0 0 var(--s-3); font-size: var(--t-16); color: var(--x-ink); text-decoration: none; border-bottom: 1px solid var(--x-ink); }
+.x-plat .pf-go:hover { color: var(--x-blue); border-color: var(--x-blue); }
+@media (max-width: 900px) {
+  .x-plat .pf-hero .wrap, .x-plat .pf-row { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-5); }
+  .x-plat .pf-text { grid-template-columns: minmax(0, 1fr); }
+  .x-plat .pf-go { justify-self: start; }
+}
+
+/* A system's own page (/poneglyph, /argo, /hermes; Hubris keeps /hubris): the platform page's title and statement, the
+   system's picture across the page, its parts as numbered rows on hairlines, then the other systems as tiles. */
+.x-sys .sys-back { grid-column: 1 / -1; margin: 0 0 clamp(32px, 5vw, 72px); font-size: var(--t-12); letter-spacing: 0.12em; text-transform: uppercase; color: var(--x-ink3); }
+.x-sys .sys-back a { color: var(--x-ink3); text-decoration: none; }
+.x-sys .sys-back a:hover { color: var(--x-blue); }
+.x-sys .sys-pic { background: var(--x-ground); }
+.x-sys .sys-wide { aspect-ratio: 1400 / 620; }
+.x-sys .sys-wide .pf-word { font-size: clamp(40px, 6vw, 96px); }
+.x-sys .sys-list { background: var(--x-ground); padding: clamp(56px, 7vw, 112px) 0; }
+.x-sys .sys-rows { margin: 0; padding: 0; list-style: none; }
+.x-sys .sys-row { display: grid; grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 64px); padding: clamp(28px, 3.5vw, 48px) 0; border-top: 1px solid var(--x-ink); }
+.x-sys .sys-n { font-size: var(--t-12); letter-spacing: 0.12em; color: var(--x-blue); padding-top: 0.6em; }
+.x-sys .sys-row h2 { margin: 0; max-width: 18ch; font-weight: 400; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.15; letter-spacing: -0.025em; color: var(--x-ink); }
+.x-sys .sys-row p { margin: 0; max-width: 46ch; font-size: var(--t-16); line-height: 1.6; color: var(--x-ink2); }
+.x-sys .sys-more { background: var(--x-ground2); padding: clamp(56px, 7vw, 112px) 0; border-top: 1px solid var(--x-hair); }
+.x-sys .sys-more h2 { margin: 0 0 var(--s-6); font-weight: 500; font-size: clamp(28px, 3vw, 44px); letter-spacing: -0.03em; color: var(--x-ink); }
+.x-sys .sys-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 32px); }
+.x-sys .sys-tile { display: grid; gap: var(--s-3); color: var(--x-ink); text-decoration: none; }
+.x-sys .sys-tile .pf-img { display: block; }
+.x-sys .sys-tile .pf-word { font-size: clamp(22px, 2.2vw, 32px); }
+.x-sys .sys-tile-t { display: flex; justify-content: space-between; gap: var(--s-4); padding-bottom: var(--s-3); font-size: var(--t-16); border-bottom: 1px solid var(--x-ink); }
+.x-sys .sys-tile:hover .sys-tile-t { color: var(--x-blue); border-color: var(--x-blue); }
+@media (max-width: 900px) {
+  .x-sys .sys-row { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-3); }
+  .x-sys .sys-tiles { grid-template-columns: minmax(0, 1fr); }
+  .x-sys .sys-wide { aspect-ratio: 1400 / 760; }
+}
+
+/* The home page's software (2026-12-21): each system a large name on its own row, its line under it, its index at the
+   right, hairlines between, the way the reference's home page lists its software; each row opens the system's page. */
+.x-sw { margin: var(--s-6) 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--x-hair); }
+.x-sw li { border-top: 1px solid var(--x-hair); }
+.x-sw a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-5); padding: var(--s-5) 0 var(--s-6); color: var(--x-ink); text-decoration: none; }
+.x-sw-t { grid-column: 1; font-weight: 400; font-size: clamp(3rem, 1.6rem + 5.2vw, 6.5rem); line-height: 1; letter-spacing: -0.045em; transition: transform 0.45s var(--ease-out), color 0.2s; }
+.x-sw-l { grid-column: 1; margin-top: var(--s-3); font-size: var(--t-16); color: var(--x-ink2); }
+.x-sw-n { grid-column: 2; grid-row: 1; font-family: var(--font-mono); font-size: var(--t-14); color: var(--x-ink3); }
+.x-sw a:hover .x-sw-t, .x-sw a:focus-visible .x-sw-t { transform: translateX(10px); color: var(--x-blue); }
+.x-sw-note { margin-top: var(--s-5); max-width: 60ch; }
+/* Hiring, right under it: the picture on the left, a white card on the right with the heading, one paragraph, a link. */
+.x-hire-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(16px, 2vw, 32px); align-items: stretch; }
+.x-hire-img { display: block; width: 100%; height: 100%; min-height: 320px; object-fit: cover; }
+.x-hire-card { display: grid; align-content: center; justify-items: start; gap: var(--s-4); padding: clamp(32px, 4vw, 64px); background: var(--x-ground); }
+.x-hire-card .x-h2 { margin: 0; }
+.x-hire-card .x-lede { margin: 0; max-width: 44ch; }
+@media (max-width: 900px) { .x-hire-grid { grid-template-columns: minmax(0, 1fr); } .x-hire-img { min-height: 0; aspect-ratio: 1400 / 760; } }

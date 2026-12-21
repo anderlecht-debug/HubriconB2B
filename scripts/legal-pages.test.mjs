@@ -110,7 +110,8 @@ test("the promise appears word for word, as every other page says it", () => {
   assert.equal(said, `Your first ${fee} starts it. After that, you only pay in a month we've brought you ${proven} in sales or savings.`);
   assert.ok(visible(terms).includes(said), "the terms carry the promise");
   assert.match(terms, /<p class="plain" data-fill="promise">/, "set apart, and filled by the build");
-  assert.ok(visible(yourData).includes(said), "/your-data closes on it");
+  // 2026-12-21: the price leaves the public pages; /your-data closes on what the demo shows instead
+  assert.ok(!visible(yourData).includes(said), "/your-data carries no price");
   assert.ok(decode(terms.match(/<meta name="description" content="([^"]+)">/)[1]).includes(said), "and the terms' description");
 });
 

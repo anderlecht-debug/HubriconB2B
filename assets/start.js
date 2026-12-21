@@ -3,7 +3,7 @@
 //   A, arrive:     on a call's link, "Said yes on the call? Start now." first; then the invoice export's drop box, with
 //                  the four columns it reads named under it, and again beside any file it cannot read.
 //   F, found:      the invoice export, read here (lib/found.js): the total, the cost of waiting, the three biggest
-//                  finds, their tree, and "Pay $1,000 and start".
+//                  finds, their tree, and "Continue to checkout".
 //   C, card saved: back from Stripe: one button into setup in the owner app, the export this browser read carried there.
 //   D, not paid:   cancelled, open or expired: their reading and the button again.
 // The file is read with File.text() through /lib/start.js and kept only as read (its rows), never as dropped. Before
@@ -282,7 +282,7 @@ async function restore(rec) {
 }
 
 // ----------------------------------------------------------- the pay button --
-/** The card page, from the result's "Pay $1,000 and start" or from a call's own link before any file: the same request each way. */
+/** The card page, from the result's "Continue to checkout" or from a call's own link before any file: the same request each way. */
 async function checkout(btn, { msg, off }) {
   if (btn.disabled) return;
   const label = btn.innerHTML;
@@ -340,7 +340,7 @@ const meetFirst = () => !$("arrive").hidden && $("arrive").classList.contains("i
 const readPays = () => view === "found" && !sample && !$("found-more").hidden;
 function stackGo() {
   const pays = meetFirst() || readPays();
-  $("stack-go").textContent = pays ? "Pay $1,000 and start" : sample && view === "found" ? "Choose your own file" : "Choose your file";
+  $("stack-go").textContent = pays ? "Continue to checkout" : sample && view === "found" ? "Choose your own file" : "Choose your file";
   $("stack-go-note").textContent = pays ? "The card form opens on the next screen." : "Read free, in this browser, before any card.";
 }
 $("stack-go").addEventListener("click", () => (meetFirst() ? $("meet-card-btn").click() : readPays() ? $("found-card").click() : dropInput.click()));

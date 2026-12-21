@@ -42,8 +42,9 @@ test("the booking pages' header offers nothing to click away to but how it works
   assert.match(n, /<a class="nav-sign" href="\/how-it-works">How it works<\/a>/);
 });
 
-test("the bar is the promise, from data/offer.json", () => {
-  assert.equal(barLine({ proven_to_charge_usd: 1500 }), "You don't pay for month two unless we've brought you $1,500 in sales or savings.");
+test("the bar is the way in, with no price (2026-12-21: the price comes at the end of the call)", () => {
+  assert.equal(barLine({ proven_to_charge_usd: 1500 }), "Tell us what your business is missing. We'll show you what we would build.");
+  assert.doesNotMatch(barLine(), /\$\d/);
 });
 
 test("the footer: near-black, the logo, a line that sells the offer, live links only", () => {
