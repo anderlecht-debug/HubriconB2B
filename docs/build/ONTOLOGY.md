@@ -310,8 +310,8 @@ file itself never leaves it, only the rows do.
 
 | Sent | Read as |
 |---|---|
-| Excel (.xlsx, .xlsm) | The sheet that names what the importers need. Sheets laid out alike, one a month, are one file. A hidden sheet is left alone, and any other sheet left out is named to the owner. Dates come as days, a code keeps the zeros it shows, a line keeps its row number |
-| JSON | The longest list of records, however deep. An invoice that lists its lines is a row a line, each with the invoice's facts; the invoice's own total is named so it is never taken for a line's amount |
+| Excel (.xlsx, .xlsm) | The sheet that names what the importers need. Sheets laid out alike, one a month, are one file, and a line that is on two of them (the year beside its months) is read once. A formula that failed says so and is never filled in. A hidden sheet is left alone, and any other sheet left out is named to the owner. Dates come as days, a code keeps the zeros it shows, a line keeps its row number |
+| JSON | The list called sales or invoices, else the longest, however deep; one kept in parts (a branch each, a customer each) is one list, and any list left out is named to the owner. What sits inside something else keeps its name, so a payment's date is never the invoice's. An invoice that lists its lines is a row a line, each with the invoice's facts; the invoice's own total is named so it is never taken for a line's amount |
 | XML | The same, and Excel's 2003 XML workbook. No entity a file defines and no outside file is used |
 | A web page named .xls | Its table, as many older systems "export to Excel" |
 | A .zip of one file | That file |
@@ -320,11 +320,22 @@ file itself never leaves it, only the rows do.
 Refused, each with what to send instead: the Excel format from before 2007 and any workbook with a password, a zip of
 several files, a damaged file. PDFs, photos and emails are read elsewhere (the paper thread).
 
-**Cleaned, and said.** An invoice that gives its customer and day once, on its first line, gives them to the lines under
-it. A system's word for nothing (N/A, NULL, a dash) is never a customer or a product. A count is read with the unit beside it
+**Cleaned, and said.** An invoice that gives its customer and day once, on its first line, gives them to the line under
+it that repeats its number or says how many were sold; a sum at the foot of a report does neither. A system's word for nothing (N/A, NULL, a dash) is never a customer or a product. A count is read with the unit beside it
 (EA, lbs). What was filled, joined or left out is told to the owner under "I read your invoices", with the counts.
 
 Not yet: `/start`'s own page asks for the four columns by name, as before; only the signed-in app asks which is which.
+
+## A newer file adds, it never erases (`lib/file_history.js`)
+
+A dated file (invoices, supplier bills, the bank statement) joins what the owner sent before; until 2026-12-21 it took its
+place, so a file of this week's invoices erased the history. A line already here is counted once. An invoice that comes
+again changed is read as the newer file has it. A file that holds nearly all of a stretch of days is that stretch exported
+again, so an invoice voided since goes; the first and last day may be half a day, so nothing goes from those. A line added
+keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase orders and what
+customers owe are pictures of one moment, and still take the last one's place.
+
+Not covered: a wrong file sent by mistake joins too, and nothing in the app takes it out yet.
 
 ## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
 
