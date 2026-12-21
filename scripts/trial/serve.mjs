@@ -22,7 +22,7 @@
  * to be chosen by hand). No model is called: a stand-in knows those papers and answers with what is printed on them.
  * Every company, owner and sentence is invented, and the screens say so.
  *
- *   appOf({ key, day, gaps, papers })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
+ *   appOf({ key, day, gaps, papers, today })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
  */
 import http from "node:http";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -56,13 +56,14 @@ function file(rel) {
   return new Response(readFileSync(full), { status: 200, headers: { "content-type": TYPES[path.extname(full)] ?? "application/octet-stream", "cache-control": "no-store" } });
 }
 
-export async function appOf({ key = "ashgrove", day = 12, gaps = false, papers = false } = {}) {
+export async function appOf({ key = "ashgrove", day = 12, gaps = false, papers = false, today = null } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, rebates: true, months: 0, days: day });
   const { store, startedAt, setup } = trial.live;
   // the trial's day, an hour after its last run, and on from there at the wall clock's pace
-  const base = Date.parse(`${SIGNUP}T15:00:00Z`) + day * DAY + 3600000, began = Date.now(), at = new Date(base).toISOString();
+  // (or a day it is told is today, with no morning run between: the files are then as old as that makes them)
+  const base = today ? Date.parse(`${today}T16:00:00Z`) : Date.parse(`${SIGNUP}T15:00:00Z`) + day * DAY + 3600000, began = Date.now(), at = new Date(base).toISOString();
   const now = () => new Date(base + (Date.now() - began));
 
   // the owner after the call: the three answers carried, and each list the product built from them kept

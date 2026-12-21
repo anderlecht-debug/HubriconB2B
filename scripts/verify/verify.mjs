@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+/**
+ * Drives the real site, booking, demo and signed-in app in a browser on this machine, the way a visitor, a rep and an
+ * owner use them, and keeps the pictures and the verdict. Nothing is sent and production is never touched.
+ *
+ *   npm run verify -- doctor              is this machine ready: Chrome, the site, the app
+ *   npm run verify -- list                every journey and what it proves
+ *   npm run verify                        every journey, at desktop and phone width
+ *   npm run verify -- demo                one surface: site, book, demo or app
+ *   npm run verify -- app/gap site/page-argo --width phone     named journeys, one width
+ *   npm run verify -- --json              the verdict as JSON on stdout
+ *
+ * Exit 0 when every check held, 1 when one failed, 2 when it could not run. Evidence is in .cache/verify/<run>/ (out
+ * of git): a picture at each step and result.json. Journeys: scripts/verify/journeys.mjs. The guide for agents:
+ * .claude/skills/verify-hubricon/SKILL.md.
+ */
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { JOURNEYS, WIDTHS } from "./journeys.mjs";
+import { appWorld, root, siteWorld } from "./world.mjs";
+
+const CHROMES = ["/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"];
+
+function playwright() {
+  const require = createRequire(import.meta.url);
+  for (const name of ["playwright", "playwright-core", "/opt/node-tools/node_modules/playwright"]) { try { return require(name); } catch { /* the next place */ } }
+  throw new Error("Playwright is not on this machine. Run: npm install --no-save playwright-core");
+}
+
+async function openBrowser() {
+  const { chromium } = playwright(), found = CHROMES.find(existsSync);
+  return chromium.launch({ ...(found ? { executablePath: found } : {}), args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
+}
+
+/** The journeys these names mean: a surface, or surface/name. Throws on a name that means none. */
+export function pick(names, journeys = JOURNEYS) {
+  if (!names.length) return journeys;
+  return [...new Set(names.flatMap((n) => {
+    const hit = journeys.filter((j) => j.surface === n || `${j.surface}/${j.name}` === n);
+    if (!hit.length) throw new Error(`No journey called "${n}". Run: npm run verify -- list`);
+    return hit;
+  }))];
+}
+
+async function runOne(browser, journey, widthName, out) {
+  const size = WIDTHS[widthName], phone = widthName === "phone", id = `${journey.surface}-${journey.name}-${widthName}`;
+  const checks = [], pictures = [];
+  const check = (what, ok, saw = "") => { checks.push({ what, ok: Boolean(ok), ...(ok ? {} : { saw: String(saw ?? "").slice(0, 300) }) }); };
+  const began = Date.now();
+  let world, context;
+  try {
+    world = journey.surface === "app" ? await appWorld(journey.world) : await siteWorld();
+    context = await browser.newContext({ viewport: size, isMobile: phone, hasTouch: phone, deviceScaleFactor: phone ? 2 : 1, timezoneId: "America/Chicago", serviceWorkers: "block" });
+    context.setDefaultTimeout(8000);
+    const trouble = new Set(), allowed = (t) => (journey.allow ?? []).some((re) => re.test(t));
+    const note = (t) => { if (!allowed(t)) trouble.add(t); };
+    // only this machine is reached: a font or a script from anywhere else is left out, and a page must stand without it
+    await context.route((u) => u.origin !== world.url && /^https?:$/.test(u.protocol), (r) => r.abort());
+    context.on("page", (p) => {
+      p.on("pageerror", (e) => note(`uncaught: ${e.message}`));
+      p.on("console", (m) => { if (m.type() === "error" && !/ERR_FAILED/.test(m.text())) note(`console: ${m.text()} ${m.location().url ?? ""}`); });
+      p.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(world.url)) note(`${r.status()} ${r.url().slice(world.url.length)}`); });
+    });
+    const page = await context.newPage();
+    const pathOf = async (name) => { const f = path.join(out, `${id}-${name}.png`); pictures.push(path.relative(root, f)); return f; };
+    // a panel that slides in is measured where it lands; what moves for ever is not waited for
+    const settled = () => page.evaluate(() => Promise.race([new Promise((r) => setTimeout(r, 1500)),
+      Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})))]).then(() => {}));
+    const layout = async (name) => {
+      await settled();
+      const l = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        broken: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.currentSrc.startsWith(location.origin)).map((i) => i.currentSrc) }));
+      if (l.over > 1) check(`${name} is no wider than the screen`, false, `${l.over}px too wide`);
+      if (l.broken.length) check(`${name} has no broken picture`, false, l.broken.join(", "));
+    };
+    const shot = async (name, opts = {}) => { await layout(name); await page.screenshot({ path: await pathOf(name), ...opts }); };
+    shot.path = pathOf;
+    try { await journey.go({ page, url: world.url, world, shot, check, phone, context }); }
+    catch (err) { check("the journey can be finished", false, String(err.message).split("\n").slice(0, 3).join(" ")); await page.screenshot({ path: await pathOf("stopped") }).catch(() => {}); }
+    check("nothing broke behind it", trouble.size === 0, [...trouble].join(" | "));
+  } finally { await context?.close(); await world?.close(); }
+  return { id: `${journey.surface}/${journey.name}`, width: widthName, says: journey.says, pass: checks.every((c) => c.ok), seconds: Math.round((Date.now() - began) / 100) / 10, checks, pictures };
+}
+
+/** Runs journeys a few at a time, each in its own world, so none can see what another did. */
+export async function run(journeys, { widths = Object.keys(WIDTHS), out, workers = 3, onResult = () => {} }) {
+  mkdirSync(out, { recursive: true });
+  const queue = journeys.flatMap((j) => widths.filter((w) => !j.widths || j.widths.includes(w)).map((w) => [j, w]));
+  const browser = await openBrowser(), results = [];
+  try {
+    await Promise.all(Array.from({ length: workers }, async () => {
+      for (let next = queue.shift(); next; next = queue.shift()) { const r = await runOne(browser, ...next, out); results.push(r); onResult(r); }
+    }));
+  } finally { await browser.close(); }
+  results.sort((a, b) => a.id.localeCompare(b.id) || a.width.localeCompare(b.width));
+  writeFileSync(path.join(out, "result.json"), `${JSON.stringify({ pass: results.every((r) => r.pass), results }, null, 2)}\n`);
+  return results;
+}
+
+async function doctor() {
+  const lines = [];
+  const step = async (what, f) => { try { lines.push([true, `${what}: ${await f()}`]); } catch (e) { lines.push([false, `${what}: ${e.message}`]); } };
+  await step("Chrome", async () => { const b = await openBrowser(); const v = b.version(); await b.close(); return v; });
+  await step("the site", async () => { const w = await siteWorld(); const r = await fetch(w.url); await w.close(); if (r.status !== 200) throw new Error(`answered ${r.status}`); return "opens"; });
+  await step("the app", async () => { const w = await appWorld(); const r = await fetch(w.url); await w.close(); if (r.status !== 200) throw new Error(`answered ${r.status}`); return "opens"; });
+  for (const [ok, t] of lines) console.log(`${ok ? "ok  " : "FAIL"} ${t}`);
+  return lines.every(([ok]) => ok) ? 0 : 2;
+}
+
+async function main(args) {
+  const names = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--width" && args[i - 1] !== "--out");
+  const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
+  if (args.includes("--help")) { console.log("npm run verify -- [doctor | list | site | book | demo | app | <surface>/<journey> ...] [--width desktop|phone] [--out <folder>] [--json]"); return 0; }
+  if (names[0] === "doctor") return doctor();
+  if (names[0] === "list") { for (const j of JOURNEYS) console.log(`${`${j.surface}/${j.name}`.padEnd(26)} ${j.says}`); return 0; }
+  const width = opt("--width");
+  if (width && !WIDTHS[width]) throw new Error(`No width called "${width}". One of: ${Object.keys(WIDTHS).join(", ")}`);
+  const json = args.includes("--json"), out = path.resolve(root, opt("--out") ?? path.join(".cache", "verify", new Date().toISOString().replace(/[:.]/g, "-")));
+  const results = await run(pick(names), { widths: width ? [width] : undefined, out, onResult: (r) => {
+    if (json) return;
+    console.log(`${r.pass ? "PASS" : "FAIL"} ${r.id} at ${r.width} (${r.checks.length} checks, ${r.seconds} s)`);
+    for (const c of r.checks.filter((x) => !x.ok)) console.log(`     ${c.what}: ${c.saw}`);
+  } });
+  if (!results.length) throw new Error("Nothing ran: that journey does not run at that width.");
+  if (json) console.log(JSON.stringify({ pass: results.every((r) => r.pass), out, results }, null, 2));
+  else console.log(`${results.filter((r) => r.pass).length} of ${results.length} passed. Pictures and result.json: ${path.relative(root, out)}`);
+  return results.every((r) => r.pass) ? 0 : 1;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  main(process.argv.slice(2)).then((code) => process.exit(code), (err) => { console.error(err.message); process.exit(2); });

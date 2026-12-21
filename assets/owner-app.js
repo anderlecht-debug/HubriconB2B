@@ -732,3 +732,12 @@ document.addEventListener("click", (e) => {
   if (!confirm("Take this paper out? Its lines leave your business.")) return;
   paperDo({ do: "drop", n: Number(b.dataset.paperDrop) }, b.closest("form")?.querySelector("[data-paper-said]") ?? $("[data-papers-said]"), b);
 });
+
+// a change tried on one thing (lib/what_if.js): the percents go in the address, so Back returns to the page as it was
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest?.("form[data-try]");
+  if (!f) return;
+  e.preventDefault();
+  const said = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, String(v).trim()]));
+  location.hash = `business?${new URLSearchParams({ thing: f.dataset.kind, key: f.dataset.key, ...said })}`;
+});
