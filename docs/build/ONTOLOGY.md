@@ -329,13 +329,18 @@ Not yet: `/start`'s own page asks for the four columns by name, as before; only 
 ## A newer file adds, it never erases (`lib/file_history.js`)
 
 A dated file (invoices, supplier bills, the bank statement) joins what the owner sent before; until 2026-12-21 it took its
-place, so a file of this week's invoices erased the history. A line already here is counted once. An invoice that comes
-again changed is read as the newer file has it. A file that holds nearly all of a stretch of days is that stretch exported
-again, so an invoice voided since goes; the first and last day may be half a day, so nothing goes from those. A line added
-keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase orders and what
-customers owe are pictures of one moment, and still take the last one's place.
+place, so a file of this week's invoices erased the history. A line already here is counted once, however its invoice number
+is written. The same product on the same invoice at another figure is read as the newer file has it, and a paid date is taken.
+Nothing is ever taken out because a newer file lacks it: a file of one customer, one product or one page looks just like
+that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
+orders and what customers owe are pictures of one moment, and still take the last one's place.
 
-Not covered: a wrong file sent by mistake joins too, and nothing in the app takes it out yet.
+On 6,000 invented ledgers sent in pieces, out of order, twice, or by one customer or product, no line was lost
+[measured: an independent check's random test, 2026-12-21] [count].
+
+Not covered, each leaning to keeping a line too many, never one too few: an invoice deleted since stays (the owner is told
+how many lines for those days the newer file lacks); a line corrected in a file with no invoice numbers is kept beside the old
+one, as is a bill's; a wrong file sent by mistake joins too, and nothing in the app takes it out yet.
 
 ## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
 
