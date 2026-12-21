@@ -342,6 +342,29 @@ The book held twelve names after the twelve clients, and no value from any clien
 not show: real systems' exports (these are invented), and a file that needs more than its column names told (a
 heading row per customer, a code inside the product's name), which the importer reads by rule today.
 
+## Try a change first (`lib/what_if.js`)
+
+On an item's, a customer's or a supplier's page the owner says by what percent a price or a cost would move, and Hubris
+works it out on their own files before anything is changed. The percents travel in the page's address, so nothing is
+kept, and Back returns to the page as it was.
+
+- **What it works out.** The units sold in the last year of the files (fewer days where the files are shorter, never
+  scaled up), at the price each customer paid last and each item's last cost: what the owner keeps after cost now, with
+  the change, and the difference, a row a customer or an item. A price is the line's amount over its units, so
+  discounts, free lines, credits and prices of part of a cent count as they were; a cost is read the same way off the
+  bills.
+- **What it reaches.** A supplier's cost moves every item bought from it, and every item made from those (the
+  materials the owner entered). Where two suppliers billed one item in the last year, only this one's share of the
+  units moves. A price moves for the same items, or for all a customer buys. An agreed price that
+  still holds leaves that price as last paid, and is counted.
+- **What it does not guess.** How customers would take a new price. It says the limit instead: the share of those units
+  that could be lost, or the extra that must be sold, for the owner to keep the same; and, for a cost rise, the price
+  that covers it. Each limit is rounded to the safe side.
+- **What it leaves out, it says**: items with no full unit cost (a made item missing one material's), lines with no quantity, items that already read as under
+  cost (often a box on the bill and a piece on the invoice).
+
+`lib/what_if.test.mjs` holds each figure to one worked out by hand.
+
 ## Next action
 
 | Step | What |
@@ -349,3 +372,4 @@ heading row per customer, a code inside the product's name), which the importer 
 | The owner's words | Hubris's AI builder (the gap thread) picks a recipe from the book and fills its inputs from what the owner said, then the bench measures how many of the 17 sentences it gets right; the target is all 17, which the recipes build by hand [measured] [count] |
 | What the owner sees | Drafts, watches and notes from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off; a thing's notes shown on its page |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
+| What-if and forecasts | Trying a change is built on the map's pages. Next, in order: how each customer, item and supplier trends; a reading that is odd for that thing; where work stalls. Then a block, so a built tool can try a change too |
