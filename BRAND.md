@@ -7,6 +7,20 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v11, 2026-12-21: the platform page
+
+Hagen, of the reference site's platform pages: "the same way they display on [their] site, they need to be displayed on
+ours ... They have a lot of images, and the site doesn't even go on for that long. This is exactly what ours should
+do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a white reading page:
+
+- **A large title and one statement beside it,** then one row a system, a black hairline between rows.
+- **Each row:** a picture on the left with the system's mark and name set on it in white; on the right a heading in
+  the reader's terms, two lines in grey, and a link that is an underline with an arrow at its end.
+- **The pictures are rendered for the site** (`scripts/platform-art/`): plain grey forms, one per system (blocks
+  rising for Hubris, a cut stone tablet for Poneglyph, gates in a line for Argo, two linked rings for Hermes). No
+  photo of a product, no screenshot, no colour beyond the greys and Argo's pale blue.
+- **The marks are placeholders** until the logo is redrawn.
+
 ## v10, 2026-12-19: the signed-in product is a workspace
 
 Hagen, 2026-12-19, of the software a customer signs in to: "build that software side, make it look like Palantir's."

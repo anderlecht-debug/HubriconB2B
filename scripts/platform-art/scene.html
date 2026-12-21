@@ -1,0 +1,71 @@
+<!doctype html><html><head><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const W=1400,H=760, s=new URLSearchParams(location.search).get('s');
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setSize(W,H); r.setPixelRatio(1); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
+r.toneMapping=THREE.ACESFilmicToneMapping; r.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const sc=new THREE.Scene(); const pm=new THREE.PMREMGenerator(r);
+sc.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(30,W/H,0.1,200);
+function sun(x,y,z,i,col=0xffffff){const l=new THREE.DirectionalLight(col,i);l.position.set(x,y,z);l.castShadow=true;l.shadow.mapSize.set(2048,2048);const c=l.shadow.camera;c.left=-14;c.right=14;c.top=14;c.bottom=-14;c.near=0.5;c.far=80;l.shadow.radius=6;l.shadow.bias=-0.0004;sc.add(l);return l;}
+function ground(col,rough=0.9){const g=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:col,roughness:rough}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;sc.add(g);return g;}
+const mat=(c,ro=0.6,me=0)=>new THREE.MeshStandardMaterial({color:c,roughness:ro,metalness:me});
+function add(m){m.castShadow=true;m.receiveShadow=true;sc.add(m);return m;}
+
+if(s==='hubris'){ // the engine that builds: a dark field of blocks rising toward one tall core
+  sc.background=new THREE.Color(0x1a1c1f); sc.fog=new THREE.Fog(0x1a1c1f,18,46); ground(0x1e2024,0.85);
+  sc.environmentIntensity=0.35;
+  const m1=mat(0x2a2d32,0.55), m2=mat(0x3a3e44,0.4);
+  let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  for(let x=-14;x<=14;x++)for(let z=-12;z<=6;z++){
+    const d=Math.hypot(x,z+2); const h=Math.max(0.08, 3.4*Math.exp(-d*d/26)*(0.55+0.45*rnd()) + 0.15*rnd());
+    const b=add(new THREE.Mesh(new RoundedBoxGeometry(0.86,h,0.86,2,0.04), h>2?m2:m1)); b.position.set(x,h/2,z);
+  }
+  sun(-8,14,6,2.2); sun(10,6,-10,0.6,0xbfd0ff);
+  cam.position.set(12,5.2,13); cam.lookAt(0,1.2,-2.5);
+}
+if(s==='poneglyph'){ // the map: a stone stele, its face cut into cells joined by links
+  sc.background=new THREE.Color(0x8e9195); sc.fog=new THREE.Fog(0x8e9195,16,50); ground(0x8a8d91,0.95);
+  sc.environmentIntensity=0.5;
+  const stone=mat(0x6d7075,0.95), cut=mat(0x55585d,0.98);
+  const g=new THREE.Group(); sc.add(g);
+  const slab=add(new THREE.Mesh(new RoundedBoxGeometry(8.4,5.4,1.3,3,0.1),stone)); slab.position.set(0,2.7,0); g.add(slab);
+  const rows=[[1.6,1.0,2.0,1.6],[2.2,1.4,1.2,1.0],[1.0,2.0,1.4,1.4],[1.8,1.2,1.6,1.2]];
+  rows.forEach((ws,ri)=>{ let x=-3.7; const y=4.75-ri*1.12;
+    ws.forEach((w,ci)=>{ const c=add(new THREE.Mesh(new RoundedBoxGeometry(w,0.72,0.2,2,0.03),cut)); c.position.set(x+w/2,y,0.68); g.add(c);
+      if(ci<ws.length-1){const l=add(new THREE.Mesh(new THREE.BoxGeometry(0.34,0.07,0.12),cut)); l.position.set(x+w+0.17,y,0.66); g.add(l);} x+=w+0.34; });
+    });
+  g.rotation.y=0.32;
+  sun(-12,7,6,3.4); sun(8,4,6,0.3);
+  cam.position.set(-2.4,2.4,18.5); cam.lookAt(0.6,2.5,0);
+}
+if(s==='argo'){ // delivery: square gates in a line, each one a check a change passes before it moves on
+  sc.background=new THREE.Color(0xaebfca); sc.fog=new THREE.Fog(0xaebfca,10,48); const g=ground(0xb3c3cd,0.35); g.material.metalness=0.1;
+  sc.environmentIntensity=0.8;
+  const m=mat(0xc9d6de,0.5);
+  for(let i=0;i<14;i++){const z=-i*3.2; const t=0.35;
+    const fr=new THREE.Group();
+    const L=add(new THREE.Mesh(new THREE.BoxGeometry(t,5,t),m)); L.position.set(-2.6,2.5,0); fr.add(L);
+    const R=add(new THREE.Mesh(new THREE.BoxGeometry(t,5,t),m)); R.position.set(2.6,2.5,0); fr.add(R);
+    const T=add(new THREE.Mesh(new THREE.BoxGeometry(5.55,t,t),m)); T.position.set(0,5,0); fr.add(T);
+    fr.position.z=z; sc.add(fr);}
+  const path=add(new THREE.Mesh(new THREE.BoxGeometry(1.2,0.06,46),mat(0xdfe7ec,0.3))); path.position.set(0,0.03,-20);
+  sun(6,12,8,1.8); sun(-6,5,-12,0.5);
+  cam.position.set(0.6,2.2,9); cam.lookAt(0,2.4,-12);
+}
+if(s==='hermes'){ // the connector: two rings, one held through the other
+  sc.background=new THREE.Color(0xa7abb0); ground(0xa3a7ac,0.9); sc.fog=new THREE.Fog(0xa7abb0,22,60);
+  sc.environmentIntensity=0.8;
+  const w=mat(0xd9dbde,0.35);
+  const a=add(new THREE.Mesh(new THREE.TorusGeometry(2.2,0.42,48,160),w)); a.position.set(-1.35,2.75,0); a.rotation.set(0,0.75,0);
+  const b=add(new THREE.Mesh(new THREE.TorusGeometry(2.2,0.42,48,160),w)); b.position.set(1.35,2.75,0); b.rotation.set(Math.PI/2+0.25,0.35,0.2);
+  sun(-6,12,8,2.0); sun(7,5,4,0.5);
+  cam.position.set(1.5,3.2,13); cam.lookAt(0,2.6,0);
+}
+r.render(sc,cam); window.done=true;
+</script></body></html>

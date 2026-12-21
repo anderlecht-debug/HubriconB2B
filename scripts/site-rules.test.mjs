@@ -224,7 +224,7 @@ test("8 · every deleted URL redirects with a 301 to a page that exists; the sit
   assert.deepEqual(start.missing, [{ type: "query", key: "meet" }]);
   assert.equal(read("sitemap.xml"), sitemap(), "run: node scripts/build-pages.mjs");
   const urls = [...read("sitemap.xml").matchAll(/<loc>https:\/\/www\.hubricon\.com\/([^<]*)<\/loc>/g)].map(([, u]) => u);
-  assert.deepEqual(urls, ["", "how-it-works", "hubris", "offer", "your-data", "verify", "terms", "privacy"]);
+  assert.deepEqual(urls, ["", "how-it-works", "platform", "hubris", "offer", "your-data", "verify", "terms", "privacy"]);
   for (const p of PAGES) assert.ok(exists(p.file), `${p.file} is built`);
   for (const f of [...PRIVATE, "book.html", "book/confirmed.html", "book/not-a-fit.html"].filter(exists)) assert.match(read(f), /<meta name="robots" content="noindex/, `${f} is not for search`);
   assert.match(read("robots.txt"), /Sitemap: https:\/\/www\.hubricon\.com\/sitemap\.xml/);
