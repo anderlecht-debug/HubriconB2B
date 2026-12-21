@@ -198,7 +198,8 @@ if (page === "apply") {
     const booked = r.data.booked;
     if (r.status === 200 || (r.status === 409 && booked)) {
       if (r.status === 200) track(moving ? "call_rescheduled" : "call_booked", { src: sourceCode() || "direct" });
-      keep(BOOKED_KEY, booked); keep(APPLY_KEY, null);
+      // the application goes with the booking, so a call cancelled later is booked again without a second form
+      keep(BOOKED_KEY, { ...booked, application: state.id ?? kept(BOOKED_KEY)?.application }); keep(APPLY_KEY, null);
       location.assign(`/book/confirmed${booked.token ? `?m=${encodeURIComponent(booked.token)}` : ""}`);
       return;
     }
@@ -226,6 +227,16 @@ if (page === "apply") {
       state.stage = "apply"; save();
       if (r.data.go && r.data.go !== "/book") location.assign(r.data.go);
     });
+  } else if (kept(BOOKED_KEY)?.token) {
+    // back here with a call already booked: say so, with the way to it, so nobody books a second by accident
+    const { token } = kept(BOOKED_KEY);
+    post({ booking: { token } }).then((r) => {
+      const at = r.status === 200 && r.data.booked?.at;
+      if (!at || Date.parse(at) < Date.now()) return;
+      $("#bk-notice").replaceChildren(`You already have a call on ${dayLong(at)} at ${clock(at)}. `,
+        Object.assign(document.createElement("a"), { href: `/book/confirmed?m=${encodeURIComponent(token)}`, textContent: "See it, move it or cancel it" }), ".");
+      $("#bk-notice").hidden = false;
+    });
   }
   // the close button goes back to the page they came from on this site, or home
   $("[data-close]")?.addEventListener("click", (e) => {
@@ -237,12 +248,18 @@ if (page === "apply") {
 if (page === "confirmed") (async () => {
   const token = new URLSearchParams(location.search).get("m");
   const only = (id) => { for (const x of ["bk-done", "bk-cancelled", "bk-none"]) $(`#${x}`).hidden = x !== id; };
+  // a cancelled call's application is free to book again: /book opens on its times, not on the empty form
+  const rebook = (id) => { keep(BOOKED_KEY, null); if (id) keep(APPLY_KEY, { id, answers: {}, stage: "book", started: true }); };
   let b = kept(BOOKED_KEY);
   if (b && token && b.token !== token) b = null;
-  if (!b && token) {
-    const r = await post({ booking: { token } });
-    if (r.status === 200 && r.data.cancelled) { only("bk-cancelled"); b = undefined; }
-    else if (r.status === 200) b = r.data.booked;
+  // the booking as it stands now: it may have been moved or cancelled from another device since this browser kept it.
+  // What was kept is shown only when the server can't be reached.
+  const mine = token ?? b?.token, application = b?.application;
+  if (mine) {
+    const r = await post({ booking: { token: mine } });
+    if (r.status === 200 && r.data.cancelled) { rebook(application); only("bk-cancelled"); b = undefined; }
+    else if (r.status === 200) { b = r.data.booked; keep(BOOKED_KEY, { ...b, application }); }
+    else if (r.status === 404) { keep(BOOKED_KEY, null); b = null; }
   }
   if (b === null) only("bk-none");
   if (b) {
@@ -258,7 +275,7 @@ if (page === "confirmed") (async () => {
     $("#bk-manage").hidden = !own; $("#bk-manage-mail").hidden = Boolean(own);
     if (own) {
       $("#bk-move").href = `/book?move=${own}`;
-      $("#bk-file-link").href = `/start?meet=${own}`; $("#bk-check-file").hidden = false;
+      $("#bk-file-link").href = `/start?meet=${own}&add=file`; $("#bk-check-file").hidden = false;
     }
     $("#bk-check-video").hidden = !video(b.video);
     $("#bk-check-text").hidden = !b.sms;
@@ -275,7 +292,7 @@ if (page === "confirmed") (async () => {
       $("#bk-cancel-yes").disabled = false;
       if (r.status !== 200) { $("#bk-cancel-error").textContent = r.data.say ?? FAILED; return; }
       track("call_cancelled", {});
-      keep(BOOKED_KEY, null);
+      rebook(application);
       only("bk-cancelled"); scrollTo({ top: 0 }); $("#bk-cancelled-h").focus({ preventScroll: true });
     });
   }

@@ -337,7 +337,7 @@ test("a call's own link: the first month can be paid on the first screen, before
   assert.match(a, /<div class="sp-consent" id="meet-card" hidden>/);
   assert.match(a, /<button class="btn" id="meet-card-btn" type="button">Continue to checkout<\/button>/);
   assert.match(a, /id="meet-card" hidden>[\s\S]*?<b>Hubricon<\/b> · from your call with our team[\s\S]*?<h2 class="sp-meet-h">Said yes on the call\? Start now\.<\/h2>\s*<p class="lede sp-meet-lede">Your export goes in at setup, right after you pay\.<\/p>/);
-  assert.match(beforePay, /if \(meetToken\) \{ \$\("meet-card"\)\.hidden = false; \$\("arrive"\)\.classList\.add\("is-meet"\); \}/);
+  assert.match(beforePay, /if \(meetToken && params\.get\("add"\) !== "file"\) \{ \$\("meet-card"\)\.hidden = false; \$\("arrive"\)\.classList\.add\("is-meet"\); \}/);
   assert.match(a, /<button class="link-btn" id="meet-more" type="button" aria-expanded="false">Still deciding\? See your invoices read first<\/button>/);
   // the same terms as the result's button, before any card, and no figure: Stripe's checkout is the first place the price is written
   assert.match(a, /id="meet-card" hidden>[\s\S]*?<a href="\/terms#card-plan" target="_blank" rel="noopener">terms<\/a>/);

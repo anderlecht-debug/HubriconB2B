@@ -305,8 +305,9 @@ async function checkout(btn, { msg, off }) {
 }
 $("found-card").addEventListener("click", () => checkout($("found-card"), { msg: "found-msg", off: "found-off" }));
 $("meet-card-btn").addEventListener("click", () => checkout($("meet-card-btn"), { msg: "meet-msg", off: "meet-off" }));
-// a call's own link: the pay button is on the first screen too, for an owner who said yes before dropping a file
-if (meetToken) { $("meet-card").hidden = false; $("arrive").classList.add("is-meet"); }
+// a call's own link: the pay button is on the first screen too, for an owner who said yes before dropping a file. The
+// link sent before the call (&add=file) is only for adding the export, so it opens on the drop box with nothing to pay
+if (meetToken && params.get("add") !== "file") { $("meet-card").hidden = false; $("arrive").classList.add("is-meet"); }
 // on a call's link the rest of the first screen waits under one line, for an owner still deciding
 $("meet-more").addEventListener("click", () => {
   $("arrive").classList.toggle("is-meet", false);

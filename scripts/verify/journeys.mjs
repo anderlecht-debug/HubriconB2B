@@ -45,6 +45,16 @@ const fillApplication = async (page, { revenue }) => {
   for (const [name, value] of Object.entries({ industry: "manufacturing", revenue, team: "11_50", start: "month" })) await page.selectOption(`[name=${name}]`, value);
   await page.fill("[name=pain]", "Every Monday I go through invoices by hand to see who stopped ordering.");
 };
+const bookOne = async (page, url) => {
+  await page.goto(`${url}/book`, { waitUntil: "load" });
+  await fillApplication(page, { revenue: "1m_5m" });
+  await page.click("#bk-next");
+  await page.waitForSelector("#bk-book:not([hidden])");
+  await page.locator("#bk-days label:visible").first().click();
+  await page.click("#bk-book-go");
+  await page.waitForURL(/\/book\/confirmed/);
+  await page.waitForSelector("#bk-done:not([hidden])");
+};
 const DEMO_FOR = "/demo?for=Trinity%20Metal%20Works&first=Rosa&city=Plano";
 const demoReady = (page) => page.waitForSelector(".wk-bar");
 
@@ -68,6 +78,61 @@ export const JOURNEYS = [
       check("the confirmation names the day", /Monday|Tuesday|Wednesday|Thursday|Friday/.test(await page.locator("main").innerText()), (await page.locator("main").innerText()).slice(0, 200));
       check("one confirmation email was written", world.mails.length === 1, `${world.mails.length}`);
       await shot("confirmed");
+    },
+  },
+  {
+    surface: "book", name: "changed-elsewhere", says: "a call moved or cancelled on another device shows as it is now, and booking again needs no second form",
+    async go({ page, url, world, check, shot }) {
+      await bookOne(page, url);
+      const m = new URL(page.url()).searchParams.get("m"), shown = () => page.locator("main").innerText();
+      const send = (body) => page.request.post(`${url}/api/book`, { data: body });
+      const { times } = await (await send({ times: { token: m } })).json(), to = times.at(-1).at;
+      await send({ move: { token: m, at: to } });
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector("#bk-done:not([hidden])");
+      const day = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "long", month: "long", day: "numeric" }).format(new Date(to));
+      check("the new day is shown", (await shown()).includes(day), await shown());
+      await page.goto(`${url}/book`, { waitUntil: "load" });
+      await page.waitForSelector("#bk-notice:not([hidden])");
+      check("the booking page says they already have a call", (await page.locator("#bk-notice").innerText()).includes(day), await page.locator("#bk-notice").innerText());
+      await shot("already-booked");
+      await page.click("#bk-notice a");
+      await page.waitForSelector("#bk-done:not([hidden])");
+      await send({ cancel: { token: m } });
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector("#bk-cancelled:not([hidden])");
+      check("a cancelled call is not shown as booked", !(await page.locator("#bk-done").isVisible()), "still shows the call");
+      await shot("cancelled");
+      await page.click("#bk-cancelled a.btn");
+      await page.waitForSelector("#bk-days input[type=radio]", { state: "attached" });
+      check("a new time is one press away, with no second form", !(await page.locator("#bk-apply").isVisible()), "the empty form opened");
+      check("one application was made", world.store.state.applications.length === 1, `${world.store.state.applications.length}`);
+    },
+  },
+  {
+    surface: "book", name: "add-file", says: "the link to add an export before the call opens on the drop box, with nothing to pay",
+    async go({ page, url, check, shot }) {
+      await bookOne(page, url);
+      await page.goto(new URL(await page.getAttribute("#bk-file-link", "href"), url).href, { waitUntil: "load" });
+      await page.waitForTimeout(300);
+      const drop = await page.locator(".sp-a").boundingBox();
+      check("the drop box is on the first screen", drop && drop.y < page.viewportSize().height, JSON.stringify(drop));
+      check("nothing asks for payment before the call", !/checkout|Pay here/i.test(await page.locator("main").innerText()), (await page.locator("main").innerText()).slice(0, 300));
+      await shot("drop");
+    },
+  },
+  {
+    surface: "book", name: "long-words", says: "a long link pasted as an answer does not push the times off the screen",
+    async go({ page, url, shot, check }) {
+      await page.goto(`${url}/book`, { waitUntil: "load" });
+      await fillApplication(page, { revenue: "1m_5m" });
+      await page.fill("[name=pain]", `https://docs.example.com/spreadsheets/${"a1B2c3D4".repeat(24)}`);
+      await page.click("#bk-next");
+      await page.waitForSelector("#bk-book:not([hidden])");
+      check("times are offered", (await page.locator("#bk-days label:visible").count()) > 0, "none");
+      const over = await page.evaluate(() => { const p = document.querySelector("#bk-map"); return p.scrollWidth - p.clientWidth; });
+      check("their words stay inside the page", over <= 1, `${over}px past the edge`);
+      await shot("times");
     },
   },
   {
@@ -170,6 +235,41 @@ export const JOURNEYS = [
       await page.waitForSelector("[data-gap-words]");
       check("the list is still built after a reload", (await page.locator('[data-own-drop="Suppliers that went up"]').count()) === 1, "gone");
       await shot("built");
+    },
+  },
+  {
+    surface: "app", name: "interrupted", says: "a dropped connection or a phone turned round does not lose what the owner was writing",
+    async go({ page, url, context, check, shot }) {
+      const words = "Which customers owe me the most?";
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.waitForSelector("[data-gap-words]");
+      await page.fill("[data-gap-words]", words);
+      const { width, height } = page.viewportSize();
+      await page.setViewportSize({ width: height, height: width });
+      await page.waitForTimeout(400);
+      check("the words are still there after the screen turned", (await page.inputValue("[data-gap-words]")) === words, await page.inputValue("[data-gap-words]"));
+      await context.setOffline(true);
+      await page.click("[data-gap-form] button[type=submit]");
+      await page.waitForTimeout(400);
+      check("a dropped connection is said", /didn't go through/.test(await page.locator("[data-gap-said]").innerText()), await page.locator("[data-gap-said]").innerText());
+      check("the button works again", await page.locator("[data-gap-form] button[type=submit]").isEnabled(), "still off");
+      await shot("offline");
+      await context.setOffline(false);
+      await page.click("[data-gap-form] button[type=submit]");
+      await page.waitForFunction((w) => document.querySelector("#app").innerText.includes(w), words);
+    },
+    allow: [/ERR_INTERNET_DISCONNECTED/],
+  },
+  {
+    surface: "app", name: "stock-count", says: "a stock count dropped in is named for what it is",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.waitForSelector(APP);
+      await page.locator("input[type=file]").first().setInputFiles({ name: "count.csv", mimeType: "text/csv", buffer: Buffer.from("Product Code,Product,On Hand,Count Date\nHX-1,Hex cap screw,40,2026-06-01\nHX-2,Flat washer,12,2026-06-01\n") });
+      await page.waitForFunction(() => /I read/.test(document.querySelector("[data-said]")?.textContent ?? ""));
+      const said = await page.locator("[data-said]").first().innerText();
+      check("it says stock count", said === "I read 2 lines of your stock count.", said);
+      await shot("read");
     },
   },
   {
