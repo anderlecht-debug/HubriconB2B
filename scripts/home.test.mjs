@@ -134,9 +134,11 @@ test("the questions owners ask, answered as the terms say", () => {
   assert.equal((f.match(/<details class="x-q" data-q=/g) || []).length, qs.length);
   for (const [q, a] of qs) assert.ok(t.includes(q) && t.includes(a), q);
   assert.match(t, /never used to train AI models/);
-  assert.match(t, /Month to month\. You cancel online any time\./);
-  assert.match(t, /Do you take a cut\? No\. Never a percentage/);
+  assert.match(t, /No contract\. You cancel online any time\./);
+  assert.match(t, /Do you take a cut\? No\. One flat monthly price, never a percentage/);
   assert.doesNotMatch(t, /guarantee|risk-free|free trial|refund/i);
+  // nothing is counted toward a month (2026-12-21): no question asks what would have happened anyway
+  assert.doesNotMatch(t, /happened anyway|counts? toward|keeps paying off/i);
 });
 
 test("the offer is the one light band, the loudest on the page: what you get, and the demo, with no price", () => {

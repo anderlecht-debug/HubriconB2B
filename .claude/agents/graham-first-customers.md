@@ -28,7 +28,7 @@ Hagen has no customers yet. Every other agent's work is a guess until real owner
 2. **Write the call script** with the copy chief, for the commission team of callers (`docs/foundation/SALES.md`).
 3. **Run the first owners by hand:** hear the gaps in their words, watch what the engineer builds, and write down exactly what they say (`docs/foundation/CUSTOMER.md`).
 4. **Interview for truth, not praise:** what did they do the last time this gap cost them, what do they pay for now, what would make them keep paying.
-5. **Track weekly:** calls made, owners signed, gaps named, things built and kept, dollars proven. Report the growth rate.
+5. **Track weekly:** calls made, owners signed, gaps named, things built and kept, owners still paying. Report the growth rate.
 
 ## Output
 A weekly plan with named targets and numbers, the call script, and after each round a short "what we learned and what to build next" note.

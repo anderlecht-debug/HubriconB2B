@@ -44,7 +44,7 @@ measured result on a client (CONTEXT.md, "What is true today").
 |---|---|---|---|---|---|
 | 300 | cold calls a day | Hagen's daily call target | decided | docs/agents/CONTEXT.md, "The goal, in Hagen's words" | 2026-11-27 |
 | 1 | new paying client | The target per day of calls | decided | docs/agents/CONTEXT.md, "The goal, in Hagen's words" | 2026-11-27 |
-| $1000 | a month | The new price | decided | docs/agents/CONTEXT.md, "The goal, in Hagen's words" | 2026-11-27 |
+| $2,500 | a month | The price, no contract | decided | data/offer.json; docs/foundation/OFFER.md | 2026-12-21 |
 | 1000 | paying clients | Where the calls stop | decided | docs/agents/CONTEXT.md, "The goal, in Hagen's words" | 2026-11-27 |
 | 11 | out of 5 | Hagen's bar for work | decided | docs/agents/CONTEXT.md, "Hagen's standards" | 2026-11-22 |
 | 5 | points | The scale work is graded on | decided | docs/agents/CONTEXT.md, "Hagen's standards" | 2026-11-22 |

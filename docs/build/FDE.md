@@ -68,9 +68,8 @@ through the connector.
 | Palantir's 14 days read as time to a working system with engineers on site | The S-1 measures time "to start working with their data" (Palantir S-1, 2020) [sourced: Palantir S-1, 2020]; "on site" is Qureshi's | Quote the S-1 exactly |
 | `Ten times better` on setup effort | Unmeasured [inference]: a file pasted into ChatGPT also takes minutes | Time the first client from yes to the first list kept |
 
-A list the owner keeps is not a call, so it proves nothing toward a month's fee by itself; what it brought is sealed and
-read as a call ("What a kept list brought, on the Record", below). Hours saved on order entry left the terms on
-2026-12-12, and the setup's minutes an order and hourly cost, with `lib/defense.js` `hoursSaved`, left the code on
+A list the owner keeps counts toward nothing: the plan is one monthly fee, and since 2026-12-21 nothing a list shows is
+sealed or counted. Hours saved on order entry left the terms on 2026-12-12, and the setup's minutes an order and hourly cost, with `lib/defense.js` `hoursSaved`, left the code on
 2026-12-20.
 
 ## The order it is built in
@@ -154,8 +153,7 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
 | No AI needed anywhere in this path | The "Try next" (paste into your AI) is gone; connecting an AI is one line in Built leading to Settings, and Settings says "If you use one". /offer's What you get ("Your lists, ready the first morning"; "Ask your AI, if you use one"), /how-it-works (its steps, and "Do I need an AI app?", which said "yes" and named the Ask box that went on 2026-12-12, now "No"), the demo's fifth piece and the card-saved page say the same | `scripts/pages-v2.mjs`, `lib/demo.js`, `lib/paid.js`, `lib/demo_script.js`, `lib/demo_page.js` |
 
-What a proposal is not: a call. Keeping one sends nothing, like every list (OWN.md). Since 2026-12-19 what a kept list
-of costs or prices shows is sealed and counted ("What a kept list brought, on the Record", below).
+What a proposal is not: a call. Keeping one sends nothing, like every list (OWN.md), and counts toward nothing.
 Where no demo answers were carried (a card saved on /start, a Meet nobody saved answers for, a pay link whose business
 was typed differently from the booked Meet's), the lists come from the owner's top items.
 
@@ -243,7 +241,7 @@ payers, accounts gone quiet), after what the owner said and before their own ite
 
 | Piece | Now |
 |---|---|
-| Today's sentence | A list the owner keeps with names on it today, else a list built from what they said, else the lists ready from their invoices, else "Nothing needs you right now." (`lib/owner.js` `todayLine`). No account is named late on its own. The month's line counts what the lists the owner keeps brought ("What a kept list brought, on the Record", below): it is drawn once a card is on file, or once a kept list of costs or prices is being read. |
+| Today's sentence | A list the owner keeps with names on it today, else a list built from what they said, else the lists ready from their invoices, else "Nothing needs you right now." (`lib/owner.js` `todayLine`). No account is named late on its own. There is no month's line: nothing is counted toward the fee (2026-12-21). |
 | Hubris's state | The same, said short: "2 of your lists have names today.", "Lists are ready in Built." |
 | Built (was Yours and the Record) | What was built for the owner: each kept list, the day it was kept, whose words it came from (the call, a day in the app, or found in their files and kept), and what it brings. At its foot, what it brought in: what each kept list of costs or prices showed and what each of its months counted, and the calls made before the change. |
 | The first morning | Names the lists ready in Built. |
@@ -268,8 +266,8 @@ typed on the call and nothing after it. So the Built tab opens with the owner's 
 | Where it is kept | In the client's setup, as `setup.gaps`: `hubris_inputs.kind` takes no new kind without a migration. Setup is read and written whole in one request, so two saves in the same instant could lose one. A row of its own is the fix and needs a migration, which is Hagen's yes | `lib/owner_route.js` |
 | What Hagen reads | Each gap said goes in the log (`gap_said`, with the words and the list made from it or none; `gap_dropped`). `npm run part-asks` prints them newest first with each business's name | `scripts/part-asks.mjs` |
 
-Nothing here uses an AI or sends, and saying a gap seals nothing. A list kept from a gap is sealed and counted as any
-kept list is ("What a kept list brought, on the Record", below). What it does not do yet: compose a list from words the rules do not
+Nothing here uses an AI or sends. A list kept from a gap is kept as any list is, and counts toward nothing. What it
+does not do yet: compose a list from words the rules do not
 know. On the proving ground's ten later gaps it makes the list meant for three, another list for two, and none for
 five [measured: seed 101, on invented companies]. Two of the three come from rules written for that round's own
 sentences (below), so the count shows a part reached and not yet an ear for how owners talk.

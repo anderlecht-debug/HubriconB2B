@@ -75,12 +75,11 @@ export const ALONGSIDE = {
 export const QUESTIONS = (offer = json("data/offer.json")) => [
   ["Is my data safe?", "It's encrypted, and it's only ever read inside your own account. It's never sold, never used to train AI models, and never used to advise another business. You can export all of it, free, any day, and have it deleted when you ask."],
   ["AI makes things up. Why trust this?", "Every answer traces back to the invoice and bill lines it came from, so you can check it. It writes to no one in your name: you decide what to do with what it shows you."],
-  ["How do I know what it did for me?", "Your own numbers. What it built is counted on your invoices, bills and statements, in every month it keeps paying off."],
+  ["How do I know what it did for me?", "It is all in your app: each thing it built, the day it was made, and whose words it came from."],
   ["What will it build for us?", "What you tell us is missing, and what it finds once it's tied into what you run. It's decided with you, from your own business."],
-  ["What if it would have happened anyway?", "Then it doesn't count. Only a change your own numbers trace back to what was built counts toward a month."],
   ["We already have software.", "Good. Hubricon runs alongside it, with nothing to replace. What it still leaves you doing by hand is what we build."],
-  ["Do you take a cut?", "No. Never a percentage of your revenue or of what an action brought in."],
-  ["Is there a contract?", "Month to month. You cancel online any time."],
+  ["Do you take a cut?", "No. One flat monthly price, never a percentage of your revenue."],
+  ["Is there a contract?", "No contract. You cancel online any time."],
   ["Will it replace my people?", "No. It builds what your people are missing. They make the calls."],
 ];
 export const OFFER7 = {
@@ -357,7 +356,7 @@ export const ENGINE = () => [
   ["app-tiein", "Ties in", "It ties into what your business already runs on.", ["Exports and spreadsheets, in the columns you have", "The files a gap needs, from the kinds it reads today", "A statement copied from a photo", "Checked again on every file you send"]],
   ["app-finds", "Models", "It builds one model of your business from them.", ["Account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, action", "How the business actually runs: who buys what, from whom, at what price, and when", "Where the work is still done by hand"]],
   ["app-build", "Builds", "It builds what your business is missing.", ["What you said was missing, built on your own data", "What it found that you didn't name, shown to you first", "Answers that trace back to the lines they came from", "Nothing sent in your name: you decide what to do with it"]],
-  ["app-record", "Measures", "It shows what each thing it built has brought in.", ["Each thing built, with the day you kept it", "In your words, from the call or the app", "What each one shows on your latest files", "Counted toward a month on your own numbers"]],
+  ["app-record", "Keeps", "It keeps what it built working on every file you send.", ["Each thing built, with the day you kept it", "In your words, from the call or the app", "What each one shows on your latest files", "Yours to keep or drop at any time"]],
 ];
 export const PARTS = ["Account", "Buyer", "Item", "Dated price", "Order", "Invoice", "Payment", "Delivery", "Supplier bill", "Action"];
 function hubrisMain(offer) {

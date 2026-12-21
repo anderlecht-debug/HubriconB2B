@@ -54,7 +54,7 @@ These come from earlier directions. They do not lead any page, email, demo or sc
 | Win-back notes, outreach to their customers, "the account that went quiet" | A feature of the old offer, aimed at the owner's customers instead of the owner's business |
 | Price alerts, "catch the increase", rebates, late payers as the pitch | Features of the old offer |
 | Invoice analysis as the pitch, "send one file", "your invoice export" as the start | The old intake as the offer. The engineer ties into whatever they run on |
-| "sales or savings" as what we sell | The guarantee measures results; it is not the product |
+| "sales or savings" as what we sell | The guarantee that measured them is gone (2026-12-21), and results were never the product |
 | Templates, ready-made apps, "pick what you want" | "If we just give them a template, we are doing exactly what the offer fights against" (the founder, 19 December 2026) |
 | Taking over office tasks | Not the offer |
 | The sample produce company and other invented companies as the product | Old demo material |
