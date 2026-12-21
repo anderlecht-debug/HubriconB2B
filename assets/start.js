@@ -140,25 +140,29 @@ async function readFiles(picked) {
   let bad = null, read = false;
   for (const file of picked) {
     zone(`Reading ${file.name}…`);
-    let text;
+    let text, notes = [];
     try {
       // a workbook, JSON or XML becomes plain rows here, in this browser; a PDF or a bank download is refused below by name
       const opened = /\.(pdf|qfx|ofx|qbo)$/i.test(file.name) ? { text: "" } : await (await loadFormats()).readFile(await file.arrayBuffer());
       if (opened.ask) { bad = [opened.ask, start.COLUMNS_LINE]; continue; }
-      text = opened.text;
+      ({ text, notes = [] } = opened);
     } catch { bad = [`${file.name} could not be opened.`, "Save it again as .csv and drop it here."]; continue; }
     const got = start.readExport(file.name, text);
     // a file it cannot read is asked for by the four columns, all four named
     if (got.error) { bad = got.ask ? [got.ask, start.COLUMNS_LINE] : [got.error, got.detail]; continue; }
     if (got.kind !== "invoice_lines") { bad = [start.INVOICES_ONLY, start.COLUMNS_LINE]; continue; }
-    invoice = { name: file.name, parsed: got.parsed };
+    invoice = { name: file.name, parsed: got.parsed, notes };
     read = true;
   }
   drop.removeAttribute("aria-busy");
   if (!read) { if (bad) zone(bad, "bad"); return; }
   // the page changes in place to what Hubris found
   if (sample) zone("A CSV, one line per product sold. Read in this browser, like the sample.");
-  else zone(`Read: ${invoice.parsed.rows.length.toLocaleString("en-US")} invoice lines.`, "loaded");
+  else {
+    const said = `Read: ${invoice.parsed.rows.length.toLocaleString("en-US")} invoice lines.`;
+    // which sheets or lists were read and which were left, where the file held more than one
+    zone(invoice.notes.length ? [said, invoice.notes.join(" ")] : said, "loaded");
+  }
   await loadFoundLook();
   drawFound();
   show(view === "not-paid" ? "not-paid" : "found");
