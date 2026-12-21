@@ -451,13 +451,19 @@
 
 /* Your business: an action on one thing, opened as a small form under its button */
 .ob-act { display: inline-block; vertical-align: top; }
-.ob-act > summary { display: inline-block; list-style: none; cursor: pointer; }
+.ob-act > summary { display: inline-flex; align-items: center; list-style: none; cursor: pointer; }
 .ob-act > summary::-webkit-details-marker { display: none; }
 .ob-act[open] { display: block; width: 100%; margin-block: var(--s-2); }
 .ob-act-f { display: grid; gap: var(--s-3); max-width: 520px; margin-top: var(--s-3); padding: var(--s-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
 .ob-in { display: grid; gap: var(--s-1); font-size: var(--t-14); }
 .ob-in-l i { color: var(--ink-3); font-style: normal; }
 .ob-in input, .ob-in select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.ob-try { margin: 0 0 var(--s-5); }
+.ob-try-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
+.ob-try-b .ws-figures { margin: 0; }
+/* on a phone the units give way, so the price or cost now and tried both stay */
+@media (max-width: 700px) { .ob-try .ws-table :is(th, td):nth-child(n) { display: table-cell; padding: 7px var(--s-2); } .ob-try .ws-table :is(th, td):nth-child(2) { display: none; } }
+.ob-try-l { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-1); font-size: var(--t-14); }
 .om-every { margin-bottom: var(--s-5); }
 
 /* a file that needs to be told which column is which: one question a column, then read again */
