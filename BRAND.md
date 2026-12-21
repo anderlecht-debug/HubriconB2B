@@ -25,6 +25,11 @@ do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a wh
   each system's name set large on its own row with its line under it and its index at the right, each opening its page;
   then **Hiring**, the chairs picture beside a white card ("Pull up a chair."), in our own words, never the
   reference's. No testimonials. The close is two blocks side by side: Book a demo, then Start building.
+- **Who we serve and Careers** (the same day, from the sweep of the reference site for what ours lacked). `/who-we-serve`
+  is the platform page's rows for the three kinds of business we sell to, each picture rendered in the same greys
+  (`scripts/platform-art/`, `assets/who/`) with its name set in ink. `/careers` is a system page's numbered rows: who we
+  look for, the two roles (callers, closers) and how the work is set up, in our words; no pay figure. The home page's
+  hiring block opens it. A light picture carries its name in ink (`.pf-img.is-ink`).
 - **No price on the site** (the same day, `OFFER.md`). Where a page used to carry the fee or the charge line it now
   says what the demo shows (`VALUE` in `scripts/pages-v2.mjs`, `data-fill="value"`). Only `terms.html` and the
   noindex `start.html` print a figure.

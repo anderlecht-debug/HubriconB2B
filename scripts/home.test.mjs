@@ -89,7 +89,7 @@ test("hiring, right under the software: callers on commission, as docs/foundatio
   const h = band("hiring", "faq"), t = text(h);
   assert.ok(t.includes(HIRING.head) && t.includes(HIRING.line));
   assert.match(HIRING.line, /independent, paid on commission/);
-  assert.match(h, /href="mailto:hagen\.simmons@hubricon\.com\?subject=/);
+  assert.match(h, /href="\/careers"/);
   assert.ok(exists("assets/platform/seat.jpg"));
   assert.doesNotMatch(h, /class="btn/, "the button stays the demo's");
 });

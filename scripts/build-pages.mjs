@@ -76,6 +76,9 @@ export const PAGES = [
   { file: "poneglyph.html" },
   { file: "argo.html" },
   { file: "hermes.html" },
+  // who we serve, and who we are hiring
+  { file: "who-we-serve.html" },
+  { file: "careers.html" },
   // the engine's own page
   { file: "hubris.html" },
   { file: "offer.html" },
