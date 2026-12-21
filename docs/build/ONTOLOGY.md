@@ -157,7 +157,7 @@ and the app only shows it, so nothing about the map lives in the browser.
   them are wired, so no button does nothing.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
   customer or supplier typed two ways, a supplier's line and one of the owner's items) wait on the map with a yes and
-  a no. A yes writes the join to `setup.aliases`, so the two are one thing on every screen and every list after; a no
+  a no. A yes writes the join to `setup.aliases`, so the two are one thing on the map, in every tool and in every kept list after; a no
   goes to `setup.apart` (the last five hundred kept) and is not asked again. Both are logged (`join_kept`,
   `join_refused`).
 

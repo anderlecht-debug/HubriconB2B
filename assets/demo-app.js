@@ -14,7 +14,7 @@
 // Henderson Supply's when there is none.
 import { personalise } from "/lib/meet.js";
 import { TRADES, demoFile } from "/lib/trades.js";
-import { BEATS, answersOf, figuresFor, move, payLink, prospectOf, sayFor, withApplied } from "/lib/demo.js";
+import { BEATS, answersOf, figuresFor, move, payLink, prospectOf, sayFor, talkFor, withApplied } from "/lib/demo.js";
 import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
 import { ownerPage } from "/lib/owner_page.js";
 import { breathe, calmNow } from "/lib/motion.js";
@@ -92,9 +92,11 @@ function draw({ quiet = false } = {}) {
       const here = $(`[data-said="${el.dataset.said}"]`);
       if (here && (here.innerHTML !== el.innerHTML || here.className !== el.className)) { here.innerHTML = el.innerHTML; here.className = el.className; }
     }
+    fit();
   } else {
     const arrived = talk.pos !== shownPos;
     $("#app").innerHTML = demoStage(talk.pos, c);
+    fit();
     // each screen plays its arrival once: a redraw while typing, a resize or a reload draws it where it lands
     if (arrived && !quiet && !calm) $(".dm-stage")?.classList.add("v-play");
     shownPos = talk.pos;
@@ -104,6 +106,23 @@ function draw({ quiet = false } = {}) {
   for (const el of $("#app").querySelectorAll(".ow-main :is(button, input, select, textarea)")) el.disabled = true;
   document.title = "Hubricon.com";
 }
+
+// a screen taller than the window (a small laptop, a long name, a long answer) is drawn smaller until it fits, so the
+// presenter never scrolls mid-call; never under 70%, where the words stop being readable on a shared screen
+const SMALLEST = 0.7;
+function fit() {
+  const el = $(".dm-stage");
+  if (!el || innerWidth <= 760) return;
+  let z = 1;
+  el.style.removeProperty("--fit");
+  for (let i = 0; i < 6; i++) {
+    const tall = document.documentElement.scrollHeight;
+    if (tall <= innerHeight + 1 || z <= SMALLEST) return;
+    z = Math.max(SMALLEST, Math.floor(z * (innerHeight / tall) * 200) / 200);
+    el.style.setProperty("--fit", z);
+  }
+}
+document.fonts?.ready.then(() => { if (talk && sample && role() === "stage") fit(); });
 
 function drawPresenter(v, { quiet }) {
   document.body.classList.add("dm-body-strip");
@@ -146,7 +165,7 @@ document.addEventListener("click", async (e) => {
     }
     if (e.target.closest?.("[data-clear]")) {
       if (!confirm("Start this demo over? What you typed in discovery is cleared.")) return;
-      talk = { ...fresh(), who: talk.who };
+      talk = { ...fresh(), who: talk.who, from: talk.from };
       share();
       return;
     }
@@ -204,8 +223,10 @@ function hint(on) {
 // ── open ──
 async function start() {
   loadTalk();
-  // a name in the address is the one this demo is for: kept with the talk, so a presenter opened without it agrees
-  if (Object.keys(fromAddress).length) { talk.who = { ...talk.who, ...fromAddress }; share({ redraw: false }); }
+  // a name in the address is the one this demo is for: a talk kept for anyone else starts over, and the name is kept
+  // with the talk, so a presenter opened without it agrees
+  const opened = talkFor(talk, fromAddress, Date.now());
+  if (opened !== talk) { talk = opened; share({ redraw: false }); }
   // an address that names a prospect or a trade sets the trade, so one demo's never carries into the next
   if (TRADE || Object.keys(fromAddress).length) { talk.trade = TRADE; share({ redraw: false }); }
   // a booked Meet's lead names its trade; else the address's or the talk's; the trade's sample, else Henderson's
