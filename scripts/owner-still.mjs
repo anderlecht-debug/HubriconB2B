@@ -97,7 +97,7 @@ export async function hendersonViews() {
   const inputs = await store.inputs("h");
   const begun = { business: setup.business, steps: {} };
   const setupMid = ownerView({ inputs: { ...inputs, setup: begun, statement: null, bills: null }, owner, now: T0 });
-  const setupDone = ownerView({ inputs: { ...inputs, setup: { ...begun, tools: setup.tools?.length ? setup.tools : [{ name: "QuickBooks", monthly_usd: 90 }],
+  const setupDone = ownerView({ inputs: { ...inputs, setup: { ...begun, tools: setup.tools?.length ? setup.tools : [{ name: "Ledgerline" }],
     steps: { bank_at: T0.toISOString() } } }, owner, now: T0 });
   // a day after the first file, the agent run again (the motion's events play on it: --motion)
   const day2 = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });

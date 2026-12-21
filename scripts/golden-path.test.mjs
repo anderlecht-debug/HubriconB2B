@@ -175,7 +175,7 @@ step(4, "owner setup completes, roots appear on the tree, and the first-run list
   world.now = SETUP;
   let r = await (await owner("POST", { file: { name: "invoices.csv", text: files[`${PREFIX}invoice-lines.csv`] } })).json();
   assert.equal(r.view.state, "setup");
-  r = await (await owner("POST", { bank: { tools: "QuickBooks 90\nFresho, $499 a month" } })).json();
+  r = await (await owner("POST", { bank: { tools: "Ledgerline\nFresho" } })).json();
   r = await (await owner("POST", { file: { name: "statement.csv", text: files[`${PREFIX}bank-statement.csv`] } })).json();
   r = await (await owner("POST", { file: { name: "bills.csv", text: files[`${PREFIX}supplier-bills.csv`] } })).json();
   assert.equal(r.view.setup.current, null, "every panel finished");
