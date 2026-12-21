@@ -1,0 +1,614 @@
+{
+  "ashgrove": {
+    "letters": [
+      ["flap discs", "FLD-4560"],
+      ["welding wire", "WWR-035"],
+      ["HCS-1213", "HCS-1213"],
+      ["hose", "HYH-12", "HYF-12", "AIR-38"],
+      ["gloves", "GLV-CUT"],
+      ["carbide", "EM-12", "INS-CNMG"]
+    ],
+    "meaning": [
+      ["bolts", "HCS-3816", "HCS-1213"],
+      ["1/2 bolts", "HCS-1213"],
+      ["fasteners", "HCS-3816", "HCS-1213", "NUT-1213", "WSH-12", "ANC-1245", "TRD-3816"],
+      ["allthread", "TRD-3816"],
+      ["concrete anchors", "ANC-1245"],
+      ["cutoff wheel", "COW-45"],
+      ["sanding discs", "FLD-4560", "SBD-2"],
+      ["abrasives", "COW-45", "FLD-4560", "GRW-7", "SBD-2"],
+      ["drill bits", "DRL-29"],
+      ["coolant", "CTF-5"],
+      ["cutting fluid 5 gallon", "CTF-5"],
+      ["mig wire", "WWR-035"],
+      ["welding rod", "ROD-7018"],
+      ["ppe", "GLV-CUT", "GLS-CLR", "EAR-200", "RSP-N95"],
+      ["dust masks", "RSP-N95"],
+      ["hearing protection", "EAR-200"],
+      ["eye protection", "GLS-CLR"],
+      ["spill pads", "ABS-50"],
+      ["wipers", "RAG-25"],
+      ["hydrolic hose", "HYH-12"],
+      ["threading taps", "TAP-SET"],
+      ["quick disconnects", "QDC-38"]
+    ],
+    "none": [
+      ["forklift"],
+      ["pvc pipe"],
+      ["paint"],
+      ["light bulbs"]
+    ],
+    "blind": [
+      ["zip wheels", "COW-45"],
+      ["mig wire", "WWR-035"],
+      ["all thread", "TRD-3816"],
+      ["dust masks", "RSP-N95"],
+      ["spill pads", "ABS-50"],
+      ["scotch brite discs", "SBD-2"],
+      ["coolant", "CTF-5"],
+      ["bolts", "HCS-3816", "HCS-1213"],
+      ["ppe", "GLV-CUT", "GLS-CLR", "EAR-200", "RSP-N95"],
+      ["1/2 nuts", "NUT-1213"],
+      ["1/8 welding rod", "ROD-7018"],
+      ["griding wheels", "GRW-7"]
+    ],
+    "blind_none": [
+      ["hard hats"],
+      ["pipe wrench"]
+    ]
+  },
+  "corvale": {
+    "letters": [
+      ["epoxy primer", "EPX-5G", "EPX-55"],
+      ["xylene", "SOL-XYL"],
+      ["resin", "RES-EPX", "RES-PU", "RES-ALK", "RES-SIL"]
+    ],
+    "meaning": [
+      ["paint thinner", "THN-5G", "SOL-MIN"],
+      ["solvents", "SOL-XYL", "SOL-MEK", "SOL-MIN"],
+      ["urethane", "PUT-5G", "PUT-BLK", "RES-PU"],
+      ["aluminum paste", "PIG-ALU"],
+      ["gray primer", "EPX-5G", "EPX-55"],
+      ["tio2", "PIG-TIO"],
+      ["pigments", "PIG-TIO", "PIG-YEL", "PIG-BLK", "PIG-ALU"],
+      ["buckets", "PAIL-5"],
+      ["galvanizing primer", "ZRP-5G"],
+      ["methyl ethyl ketone", "SOL-MEK"],
+      ["polyurethene topcoat", "PUT-5G", "PUT-BLK"]
+    ],
+    "none": [
+      ["bolts"],
+      ["gloves"]
+    ],
+    "blind": [
+      ["garage floor paint", "FLR-KIT"],
+      ["cold galv", "ZRP-5G"],
+      ["high heat paint", "HTA-1G"],
+      ["paint thinner", "THN-5G", "SOL-MIN"],
+      ["yellow paint", "PUT-5G"],
+      ["xylol", "SOL-XYL"],
+      ["primer", "EPX-5G", "EPX-55", "ZRP-5G"],
+      ["solvents", "SOL-XYL", "SOL-MEK", "SOL-MIN", "THN-5G"],
+      ["5 gallon bucket", "PAIL-5"],
+      ["expoxy primer", "EPX-5G", "EPX-55"]
+    ],
+    "blind_none": [
+      ["paint rollers"]
+    ]
+  },
+  "delmont": {
+    "letters": [
+      ["ball valve", "BVL-34"],
+      ["copper", "THHN-12", "CPL-12"]
+    ],
+    "meaning": [
+      ["electrical wire", "THHN-12"],
+      ["outlets", "RCP-20"],
+      ["wire nuts", "WNT-Y"],
+      ["teflon tape", "PTF-12"],
+      ["copper pipe", "CPL-12"],
+      ["cardboard boxes", "CTN-12"],
+      ["shrink wrap", "STW-18"],
+      ["packing tape", "TPE-2C"],
+      ["skids", "PLT-48"],
+      ["trash bags", "LNR-55"],
+      ["paper towels", "TWL-MF"],
+      ["light fixtures", "LED-4"],
+      ["pipe fittings", "ELB-2P"],
+      ["breakers", "BRK-20"],
+      ["janitorial", "LNR-55", "TWL-MF", "DEG-1", "HSP-FM"],
+      ["20a outlet", "RCP-20"]
+    ],
+    "none": [
+      ["welding helmet"],
+      ["resin"]
+    ]
+  },
+  "building": {
+    "trades": [
+      ["sheetrock", "DRY05"],
+      ["lumber", "STD10", "PLY02", "OSB04"],
+      ["glue", "ADH12"],
+      ["mud", "MUD02"],
+      ["trash bags", "BAG50"],
+      ["furnace filters", "FLT12"],
+      ["ductwork", "DCT04"],
+      ["screws", "SCR05"],
+      ["roofing", "SHG03", "UND01", "DRP10"],
+      ["dry wall", "DRY05"]
+    ],
+    "blind": [
+      ["sheetrock", "DRY05"],
+      ["mud", "MUD02"],
+      ["liquid nails", "ADH12"],
+      ["tar paper", "UND01"],
+      ["lumber", "STD10", "PLY02", "OSB04"],
+      ["roofing", "SHG03", "UND01", "DRP10"],
+      ["3 inch screws", "SCR05"],
+      ["half inch plywood", "PLY02"],
+      ["shingels", "SHG03"]
+    ],
+    "blind_none": [
+      ["bags of concrete"]
+    ]
+  },
+  "janitorial": {
+    "trades": [
+      ["toilet paper", "TTP96"],
+      ["garbage bags", "LNR25", "LNR10"],
+      ["paper towels", "PTW12", "MLF40"],
+      ["hand soap", "SOP04"],
+      ["window cleaner", "GCL04"],
+      ["wax", "FFN05"],
+      ["rubber gloves", "NTG10"],
+      ["brooms", "BRM06"]
+    ],
+    "none": [
+      ["bleach"]
+    ],
+    "blind": [
+      ["toilet paper", "TTP96"],
+      ["floor wax", "FFN05"],
+      ["windex", "GCL04"],
+      ["urinal cakes", "URS10"],
+      ["paper towels", "PTW12", "MLF40"],
+      ["55 gallon trash bags", "LNR10"],
+      ["degreser", "DEG05"]
+    ],
+    "blind_none": [
+      ["vacuum bags"]
+    ]
+  },
+  "metals": {
+    "trades": [
+      ["angle iron", "ANG20"],
+      ["steel plate", "PLT24"],
+      ["aluminium", "ALS48", "ALA20", "ALT20"],
+      ["box tubing", "SQT24", "RCT24"],
+      ["sheet metal", "SHT48", "ALS48", "SSS48"],
+      ["black pipe", "PIP21"]
+    ],
+    "none": [
+      ["rebar"]
+    ],
+    "blind": [
+      ["angle iron", "ANG20"],
+      ["stainless", "SSS48", "SSF20"],
+      ["aluminum", "ALS48", "ALA20", "ALT20"],
+      ["2 inch pipe", "PIP21"],
+      ["2x4 tubing", "RCT24"]
+    ],
+    "blind_none": [
+      ["diamond plate"]
+    ]
+  },
+  "electrical": {
+    "trades": [
+      ["romex", "ROM14"],
+      ["zip ties", "ZIP10"],
+      ["bulbs", "LMP24"],
+      ["panel box", "PNL40"],
+      ["unistrut", "STR10"],
+      ["breaker", "BRK20"],
+      ["ground fault outlet", "GFI10"],
+      ["wire connectors", "WNT05"]
+    ],
+    "blind": [
+      ["romex", "ROM14"],
+      ["zip ties", "ZIP10"],
+      ["light bulbs", "LMP24"],
+      ["conduit", "EMT34", "PVC10"],
+      ["12 gauge wire", "THN12"]
+    ],
+    "blind_none": [
+      ["ceiling fans"]
+    ]
+  },
+  "petroleum": {
+    "trades": [
+      ["engine oil", "MO530", "DO154", "DO155"],
+      ["hydraulic fluid", "HYD46"],
+      ["lube", "GRS10", "GRS35"],
+      ["kitty litter", "ABS40"],
+      ["transmission fluid", "ATF12"],
+      ["windshield washer", "WSH06"],
+      ["antifreeze", "AFZ06", "ELC05"]
+    ],
+    "blind": [
+      ["def fluid", "DEF25"],
+      ["kitty litter", "ABS40"],
+      ["red diesel", "ORD55"],
+      ["coolant", "AFZ06", "ELC05"],
+      ["5 gallon 15w40", "DO155"]
+    ]
+  },
+  "machinery": {
+    "trades": [
+      ["v belts", "BLT06"],
+      ["bearings", "BRG08"],
+      ["filters", "FLE12"],
+      ["sensors", "SNS06"]
+    ],
+    "none": [
+      ["o rings"],
+      ["gaskets"]
+    ]
+  },
+  "plastics": {
+    "trades": [
+      ["plexiglass", "ACR10"],
+      ["lexan", "PCB10"],
+      ["corrugated plastic", "CPL10"],
+      ["bushings", "BSH25"]
+    ],
+    "none": [
+      ["delrin"]
+    ],
+    "blind": [
+      ["plexiglass", "ACR10"],
+      ["lexan", "PCB10"],
+      ["corrugated plastic", "CPL10"],
+      ["polycarbinate", "PCB10"]
+    ]
+  },
+  "valves": {
+    "trades": [
+      ["fittings", "ELB10", "NPL25", "UNI10", "SWG10"],
+      ["bolts", "STB50", "UBT25", "ANB25"],
+      ["gaskets", "FLG25"],
+      ["shut off valve", "BLV04", "GTV02"],
+      ["elbos", "ELB10"]
+    ],
+    "blind_none": [
+      ["pressure gauges"]
+    ],
+    "blind": [
+      ["2 inch 90", "ELB10"]
+    ]
+  },
+  "auto": {
+    "trades": [
+      ["brake discs", "ROT04"],
+      ["spark plug", "SPK24"],
+      ["windshield wipers", "WPB10"],
+      ["shock absorbers", "SHK02"],
+      ["car battery", "BAT02"],
+      ["motor oil", "SYN65"],
+      ["filters", "OFP12", "AFL06", "CAF06"],
+      ["antifreeze", "CLT06"],
+      ["fan belt", "SRB06"]
+    ],
+    "none": [
+      ["mufflers"]
+    ],
+    "blind": [
+      ["antifreeze", "CLT06"],
+      ["tranny fluid", "TRF12"],
+      ["filters", "OFP12", "AFL06", "CAF06"],
+      ["alternater", "ALT01"]
+    ],
+    "blind_none": [
+      ["floor mats"]
+    ]
+  },
+  "marine": {
+    "trades": [
+      ["rope", "RPE60"],
+      ["life vests", "LFJ06"],
+      ["anodes", "ZNC12"],
+      ["caulk", "SLT12"],
+      ["hull paint", "BTP01"],
+      ["batteries", "BTR02"]
+    ],
+    "none": [
+      ["propellers"]
+    ],
+    "blind": [
+      ["life vests", "LFJ06"],
+      ["boat bumpers", "FND06"],
+      ["barnacle paint", "BTP01"],
+      ["5/8 rope", "RPE60"]
+    ],
+    "blind_none": [
+      ["anchors"]
+    ]
+  },
+  "construction": {
+    "trades": [
+      ["tie downs", "RST12"],
+      ["grease", "EPG40"],
+      ["flood lights", "LGT04"],
+      ["hyd hoses", "HHA04"],
+      ["tyres", "SST04"],
+      ["reverse alarms", "BAL06"],
+      ["fuel filter", "FWS06"]
+    ],
+    "none": [
+      ["excavators"]
+    ],
+    "blind": [
+      ["tie downs", "RST12"],
+      ["backup beeper", "BAL06"],
+      ["cuting edge", "CED02"]
+    ]
+  },
+  "commercial": {
+    "trades": [
+      ["baking sheets", "SHP12"],
+      ["till rolls", "RCP50"],
+      ["thermometer", "THM06"],
+      ["parchment paper", "PNL10"],
+      ["shelving", "WSH04"],
+      ["door seals", "DGK02"]
+    ],
+    "none": [
+      ["blenders"]
+    ],
+    "blind": [
+      ["register tape", "RCP50"],
+      ["steam table pans", "HTP06", "FSP50"],
+      ["parchment paper", "PNL10"],
+      ["thermometor", "THM06"]
+    ],
+    "blind_none": [
+      ["deep fryer"]
+    ]
+  },
+  "office": {
+    "trades": [
+      ["printer paper", "CPY10"],
+      ["toner", "TNB01", "TNC04"],
+      ["post it notes", "STN12"],
+      ["pens", "PEN12"],
+      ["manila folders", "FLD10"],
+      ["address labels", "LBL30"],
+      ["notepads", "LGP12"]
+    ],
+    "none": [
+      ["staplers"]
+    ],
+    "blind": [
+      ["post its", "STN12"],
+      ["k cups", "KCP96"],
+      ["printer ink", "INK04", "TNB01", "TNC04"],
+      ["envelops", "ENV50"]
+    ]
+  },
+  "packaging": {
+    "trades": [
+      ["cartons", "BOX12", "BOX18", "BOX24"],
+      ["plastic bags", "PBG10"],
+      ["banding", "STR01"],
+      ["butcher paper", "KRF30"],
+      ["skids", "PAL10"],
+      ["takeout containers", "CLM20"]
+    ],
+    "none": [
+      ["packing slips"]
+    ],
+    "blind": [
+      ["shrink wrap", "STF18"],
+      ["cardboard boxes", "BOX12", "BOX18", "BOX24"],
+      ["skids", "PAL10"],
+      ["to go boxes", "CLM20"],
+      ["12x12 box", "BOX12"],
+      ["buble wrap", "BBL12"]
+    ],
+    "blind_none": [
+      ["packing peanuts"]
+    ]
+  },
+  "controls": {
+    "trades": [
+      ["relays", "RLY20"],
+      ["control cabinet", "CTP01", "ENC06"],
+      ["pcb", "PCB10"],
+      ["touchscreen", "HMI01"],
+      ["power supply", "PWS06"],
+      ["terminal strips", "TRM50"]
+    ],
+    "none": [
+      ["valves"]
+    ]
+  },
+  "electronics": {
+    "trades": [
+      ["ethernet cable", "C6B10", "PCH50"],
+      ["network switch", "SWP24"],
+      ["security cameras", "CAM04"],
+      ["battery backup", "UPS15"],
+      ["computer screens", "MNT02"],
+      ["velcro", "HLT10"]
+    ],
+    "none": [
+      ["keyboards"]
+    ],
+    "blind": [
+      ["ethernet cable", "C6B10", "PCH50"],
+      ["velcro", "HLT10"],
+      ["security cameras", "CAM04"]
+    ],
+    "blind_none": [
+      ["keyboards"]
+    ]
+  },
+  "fabrication": {
+    "trades": [
+      ["allthread", "THR25"],
+      ["bushing", "BSH10"],
+      ["shafts", "SHF04"],
+      ["electrical boxes", "ENC04"],
+      ["galvanizing", "ZNP50"],
+      ["brackets", "MBR20"]
+    ],
+    "none": [
+      ["castings"]
+    ]
+  },
+  "apparel": {
+    "trades": [
+      ["tshirts", "TSH12"],
+      ["sweatshirts", "HDY06"],
+      ["hats", "BCP12"],
+      ["denim", "JNS06"],
+      ["scrubs", "SCR06"],
+      ["safety shirts", "HIV12"]
+    ],
+    "none": [
+      ["gloves"]
+    ],
+    "blind": [
+      ["t shirts", "TSH12"],
+      ["nurse uniforms", "SCR06"],
+      ["sweatshirts", "HDY06"],
+      ["pants", "JNS06", "LEG12"]
+    ],
+    "blind_none": [
+      ["work boots"]
+    ]
+  },
+  "foodmakers": {
+    "trades": [
+      ["coffee", "HSB05", "ESP05", "DCF05", "CBR24"],
+      ["bread", "BRD12", "TXT12", "BUN96"],
+      ["barbecue sauce", "BBQ4G"],
+      ["spices", "BRK05", "FAJ05", "CHP05"],
+      ["tea", "ITB48"],
+      ["nuts", "PRL24", "PCN05"]
+    ],
+    "none": [
+      ["milk"]
+    ]
+  },
+  "labsupply": {
+    "trades": [
+      ["goggles", "GOG12"],
+      ["ph buffer", "BUF03"],
+      ["lab gloves", "LGV10"],
+      ["surveyors tape", "FLG12"],
+      ["marking spray", "MKP12"],
+      ["glassware", "BKR12", "TST72"]
+    ],
+    "none": [
+      ["microscopes"]
+    ]
+  },
+  "food": {
+    "blind": [
+      ["lettuce", "LET24"],
+      ["spuds", "POT50"],
+      ["takeout boxes", "TGC20"],
+      ["dairy", "CHE05", "BTR36", "EGG15"],
+      ["canned goods", "TOM10", "BEN10"],
+      ["tortilas", "TOR12"]
+    ],
+    "blind_none": [
+      ["ground beef"]
+    ]
+  },
+  "industrial": {
+    "blind": [
+      ["rags", "TWL20"],
+      ["ear protection", "EAR20"],
+      ["fasteners", "BLT50", "NUT10", "ANC50"],
+      ["1/2 bolts", "BLT50"],
+      ["hydrolic hose", "HYD50"]
+    ]
+  },
+  "medical": {
+    "blind": [
+      ["band aids", "BND12"],
+      ["ace wrap", "ELB04"],
+      ["pill bottles", "VIA13"],
+      ["pee cups", "CUP04"],
+      ["gloves", "GLM10", "GLL10"],
+      ["large gloves", "GLL10"],
+      ["syringe needels", "NDL25"]
+    ],
+    "blind_none": [
+      ["wheelchairs"]
+    ]
+  },
+  "printing": {
+    "blind": [
+      ["carbon copy forms", "NCR02"],
+      ["sandwich board", "AFR01"],
+      ["stickers", "DCL25", "LBL10"],
+      ["buisness cards", "BCD05"]
+    ],
+    "blind_none": [
+      ["coffee mugs"]
+    ]
+  },
+  "sporting": {
+    "blind": [
+      ["ice chest", "CLR02"],
+      ["fishing poles", "RRC04"],
+      ["fishing tackle", "FLN06", "HKS50", "LUR24", "SNK20", "RRC04"],
+      ["balls", "BSB12", "SFB12", "FTB06", "BKB06", "GLF12"]
+    ],
+    "blind_none": [
+      ["bobbers"]
+    ]
+  },
+  "furnishings": {
+    "blind": [
+      ["door mats", "MAT10"],
+      ["lamps", "LMP06", "FLP04"],
+      ["bedding", "SHT12", "PIL12", "BLK06"]
+    ],
+    "blind_none": [
+      ["mattresses"]
+    ]
+  },
+  "flowers": {
+    "blind": [
+      ["oasis", "FOM48"],
+      ["fern", "LTH10"],
+      ["roses", "RSR25", "RSW25"],
+      ["carnashuns", "CRN25"]
+    ],
+    "blind_none": [
+      ["orchids"]
+    ]
+  },
+  "beverage": {
+    "blind": [
+      ["marg mix", "MRG04"],
+      ["wine", "CAB12", "CHD12", "ROS12", "SPK12", "BIB03"],
+      ["liquor", "VOD06", "WHS06", "TEQ06", "RUM06"],
+      ["tequilla", "TEQ06"]
+    ]
+  },
+  "appliances": {
+    "blind": [
+      ["stove", "RNG01"]
+    ]
+  },
+  "toys": {
+    "blind": [
+      ["stuffed animals", "PLS12"],
+      ["games", "BGM06", "CRD24"]
+    ]
+  }
+}

@@ -623,6 +623,21 @@ document.addEventListener("click", async (e) => {
   if (said) said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   b.disabled = false;
 });
+// the owner's yes or no to a change their own AI proposed (lib/owner_proposals.js): one at a time, so every button in the
+// card waits while one is kept
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-proposal]");
+  if (!b || b.disabled) return;
+  const all = document.querySelectorAll("[data-proposal]");
+  for (const x of all) x.disabled = true;
+  // a dropped connection says so and gives the buttons back
+  const { status, data } = await api("POST", { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1" } }).catch(() => ({ status: 0, data: {} }));
+  if (status === 401) return showSignin();
+  if (status === 200 && view) { view = { ...view, waiting: Math.max(0, (view.waiting ?? 1) - 1), businessMap: { html: data.html } }; draw(); }
+  const said = $("[data-business-said]");
+  if (said) said.textContent = data.said ?? data.say ?? "That didn't go through. Try again in a minute.";
+  for (const x of all) x.disabled = false;
+});
 // a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
 document.addEventListener("click", (e) => {
   if (!e.target.closest?.("[data-doc-print]")) return;
