@@ -188,7 +188,7 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   return true;
 }
 
-const COLUMN = { who: "the customer", when: "the invoice date", what: "the product", cents: "the amount of the line", qty: "how many were sold", unitCents: "the price of one" };
+const COLUMN = { who: "is the customer", when: "is the invoice date", what: "is the product", cents: "is the amount of the line", qty: "says how many were sold", unitCents: "is the price of one" };
 const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 /**
  * Which column is which, one question a column, with Hubris's own reading already chosen and three of that column's
@@ -198,13 +198,13 @@ const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;"
 function askColumns(name, text, pick, notes = []) {
   const at = $("[data-said]");
   if (!at || !pick?.missing?.length) return;
-  const seen = (h) => (h && pick.examples?.[h]?.length ? `For example: ${pick.examples[h].join(", ")}` : "");
-  const row = (k, chosen, none) => `<label class="ob-in"><span class="ob-in-l">Which column is ${escHtml(COLUMN[k] ?? k)}?</span><select name="${escHtml(k)}"${none ? "" : " required"}><option value="">${none ?? "Choose a column"}</option>${
+  const seen = (h) => (h && pick.examples?.[h]?.length ? `For example: ${pick.examples[h].join(" · ")}` : "");
+  const row = (k, chosen, none) => `<label class="ob-in"><span class="ob-in-l">Which column ${escHtml(COLUMN[k] ?? `is ${k}`)}?</span><select name="${escHtml(k)}"${none ? "" : " required"}><option value="">${none ?? "Choose a column"}</option>${
     [...new Set(pick.headings)].map((h) => `<option${h === chosen ? " selected" : ""}>${escHtml(h)}</option>`).join("")}</select><span class="ow-help" data-seen>${escHtml(seen(chosen))}</span></label>`;
   const form = document.createElement("form");
   form.className = "ow-pick";
   form.innerHTML = pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join("")
-    + `<div class="ws-actions"><button type="submit" class="ws-btn ws-btn-1">Read it</button></div>`;
+    + `<button type="submit" class="ws-btn ws-btn-1">Read it</button>`;
   at.after(form);
   form.addEventListener("change", (e) => { const s = e.target.closest("label")?.querySelector("[data-seen]"); if (s) s.textContent = seen(e.target.value); });
   form.addEventListener("submit", (e) => { e.preventDefault(); read(name, text, { notes, picks: Object.fromEntries([...new FormData(form)].filter(([, h]) => h)) }); });
@@ -500,7 +500,8 @@ document.addEventListener("click", async (e) => {
 });
 
 let resizing;
-addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(draw, 150); });
+// turning a phone draws the room again to fit, but never over a column question the owner is part way through
+addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!$(".ow-pick")) draw(); }, 150); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
 

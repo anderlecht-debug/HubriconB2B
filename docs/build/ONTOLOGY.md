@@ -321,8 +321,8 @@ Refused, each with what to send instead: the Excel format from before 2007 and a
 several files, a damaged file. PDFs, photos and emails are read elsewhere (the paper thread).
 
 **Cleaned, and said.** An invoice that gives its customer and day once, on its first line, gives them to the lines under
-it. A system's word for nothing (N/A, NULL, a dash) is never a customer or a product. A count is read with its unit
-("12 EA"). What was filled, joined or left out is told to the owner under "I read your invoices", with the counts.
+it. A system's word for nothing (N/A, NULL, a dash) is never a customer or a product. A count is read with the unit beside it
+(EA, lbs). What was filled, joined or left out is told to the owner under "I read your invoices", with the counts.
 
 Not yet: `/start`'s own page asks for the four columns by name, as before; only the signed-in app asks which is which.
 
