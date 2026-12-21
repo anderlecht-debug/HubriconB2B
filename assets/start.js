@@ -6,7 +6,7 @@
 //                  "Continue to checkout". No dollar figure is put on the file.
 //   C, card saved: back from Stripe: one button into setup in the owner app, the export this browser read carried there.
 //   D, not paid:   cancelled, open or expired: their reading and the button again.
-// The file is read with File.text() through /lib/start.js and kept only as read (its rows), never as dropped. Before
+// The file is read in this browser through /lib/formats.js and /lib/start.js and kept only as read (its rows), never as dropped. Before
 // payment the requests are the pay button, the payment check and the result's one note to /api/book: how many
 // accounts and lines were read, so Hagen hears of a drop at once (with the call's token, as it came, so the counts
 // land on that call's demo). None carries a file or a row. After payment the rows go to setup only through lib/carry.js, sent by
@@ -18,6 +18,8 @@ import { carryAgain, carryOf, carrySaid, carryWhen, KEPT, keptDo } from "/lib/ca
 // scripts/start-page.test.mjs holds the first screen to its budget.
 let treeCode = null;
 const loadTree = () => (treeCode ??= Promise.all([import("/lib/tree_data.js"), import("/lib/tree.js")]));
+// what opens a file of any format waits for one too
+const loadFormats = () => import("/lib/formats.js");
 // the result's layout (/assets/found.css), asked for with the tree's code once a file is dropped: the first screen
 // never carries it, and the result waits for it, so it never shows unlaid
 let foundLook = null;
@@ -139,7 +141,12 @@ async function readFiles(picked) {
   for (const file of picked) {
     zone(`Reading ${file.name}…`);
     let text;
-    try { text = await file.text(); } catch { bad = [`${file.name} could not be opened.`, "Save it again as .csv and drop it here."]; continue; }
+    try {
+      // a workbook, JSON or XML becomes plain rows here, in this browser; a PDF or a bank download is refused below by name
+      const opened = /\.(pdf|qfx|ofx|qbo)$/i.test(file.name) ? { text: "" } : await (await loadFormats()).readFile(await file.arrayBuffer());
+      if (opened.ask) { bad = [opened.ask, start.COLUMNS_LINE]; continue; }
+      text = opened.text;
+    } catch { bad = [`${file.name} could not be opened.`, "Save it again as .csv and drop it here."]; continue; }
     const got = start.readExport(file.name, text);
     // a file it cannot read is asked for by the four columns, all four named
     if (got.error) { bad = got.ask ? [got.ask, start.COLUMNS_LINE] : [got.error, got.detail]; continue; }
