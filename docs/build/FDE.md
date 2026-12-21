@@ -311,6 +311,8 @@ steps, shown along the top, and each is finished by something that happened (`li
 | Built from it | Looks at the list, with today's names, and keeps it or says it another way | They keep one |
 
 - The step is worked out from their files on every view, so a closed browser opens on the same one.
+- The map is confirmed for the customers it showed. A sales file with other customers in it, sent before setup is over, is
+  mapped and asked about again.
 - A gap the files can't answer is kept in their words and says so. What Hubris found in their files is offered beside
   the box, so nobody is stuck. A list that needs another file names the file.
 - "Open Today now" is there from the first file on. Nobody has to finish.
