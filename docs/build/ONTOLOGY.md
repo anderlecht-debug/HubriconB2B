@@ -192,8 +192,9 @@ and the app only shows it, so nothing about the map lives in the browser.
   a material, a quote won or lost, a job done. A form is checked against the map (`checkAction`: a day is a day, an
   item named is one of the owner's, a guardrail refuses with its reason), worked out (`applyAction`), kept in the
   setup (`setup.entered`, `setup.edits`) and logged as `action_taken` with who and the day. The page comes back with
-  the new quote or job among what is linked. Drafts, watches and notes are not offered here until the parts that keep
-  them are wired, so no button does nothing.
+  the new quote or job among what is linked. A note is kept too, and shows at the top of the page
+  (`docs/build/MEMORY.md`). Drafts and watches are not offered here until the parts that keep them are wired, so no
+  button does nothing.
 - **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list, a quote as a quote, the whole business as
   a four-week report, each filled from the map.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
@@ -403,6 +404,6 @@ kept, and Back returns to the page as it was.
 | Step | What |
 |---|---|
 | The owner's words | Hubris's AI builder (the gap thread) picks a recipe from the book and fills its inputs from what the owner said, then the bench measures how many of the 17 sentences it gets right; the target is all 17, which the recipes build by hand [measured] [count] |
-| What the owner sees | Drafts, watches and notes from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off; a thing's notes shown on its page |
+| What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
 | What-if and forecasts | Trying a change is built on the map's pages. Next, in order: how each customer, item and supplier trends; a reading that is odd for that thing; where work stalls. Then a block, so a built tool can try a change too |
