@@ -45,6 +45,13 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
 - **One design system.** Every page reads `/assets/hubricon.css`. No page keeps a private palette.
 - **Pushing `main` deploys production** (Vercel builds from GitHub). Only Hagen merges to `main`.
 
+## How agents work here
+
+Any task bigger than a one-line change starts with the skill `hubricon-mode` (`.claude/skills/hubricon-mode/SKILL.md`):
+Lauren Tan's agent setup, fitted to our rules. It names the check that proves the work, picks a playbook, and says when
+to split the work across several agents. `npm run verify` is that proof for anything a person sees: it drives the real
+site, booking, demo and app on this machine and keeps pictures (`.claude/skills/verify-hubricon/SKILL.md`).
+
 ## Tests
 
 - While you work: `npm run t` (scripts/fast/t.mjs). It runs only the test files, Node and engine, whose recorded reads
@@ -91,6 +98,7 @@ suites when the push goes to `main` (`.githooks/pre-push`). CI also runs the Nod
 
 ## The agent team
 
+- `.claude/pstack/` is a pinned copy of Lauren Tan's toolkit. Never edit it: our rules go in `hubricon-mode`.
 - Nine subagents live in `.claude/agents/`. Their shared brief is `docs/agents/CONTEXT.md`; read it before any task.
 - Label every number measured, sourced or inference. Never invent a quote.
 - Every agent output and customer-facing text passes `python3 tools/agent_check.py` before anyone sees it.

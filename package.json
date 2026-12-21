@@ -13,6 +13,7 @@
     "mcp-key": "node --env-file-if-exists=.env scripts/mcp-key.mjs",
     "part-asks": "node --env-file-if-exists=.env scripts/part-asks.mjs",
     "t": "node scripts/fast/t.mjs",
+    "verify": "node scripts/verify/verify.mjs",
     "hunt": "node scripts/hunt/hunt.mjs"
   },
   "dependencies": {
