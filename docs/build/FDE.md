@@ -44,7 +44,8 @@ through the connector.
   When a word fits two items it asks which. (Built: the first pull request.)
 - **An answer they want to keep becomes part of their system** with one tap, "Keep this on Home", and is checked
   again on every file they send. It sends nothing. "Take it out" removes it
-  and keeps its history.
+  and keeps its history. One changed since it was kept keeps its earlier versions, and "Put back the earlier version"
+  restores the one before its last change (Argo, `docs/build/ARGO.md`).
 - **The owner's own AI** (ChatGPT, Claude) reads through the connector and can hand over a list as a link the owner
   opens and keeps. Only the owner's tap in the signed-in app keeps anything. The AI never seals, sends, charges or
   keeps; the one thing it stores is a proposal for Hagen (`propose_move`). (Changed 2026-12-12: the connector is now
