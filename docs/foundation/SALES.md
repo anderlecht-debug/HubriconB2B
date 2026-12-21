@@ -70,7 +70,7 @@ $2,500 a month on 2026-12-21; the 40% on the first month only is Hagen's rule of
   Hagen money he does not have. Hagen, 2026-12-17: "commission will only be when the charge clears."
 - **Setter and closer.** If Hagen does not run demos (his words: "not good at pitches"), the $1,000 splits: **$250 to
   the caller who books the demo that happens, $750 to the closer who runs it and signs the customer.** A caller who does
-  both earns all $1,000. Closers are certified on the deck at `/demo` and `manuals/How to run a demo call.pdf`.
+  both earns all $1,000. Closers are certified on the deck at `/demo`, `docs/manual/DEMO.md` and `docs/manual/CLOSER.md`.
   [inference: recommendation]
 - **Managers.** Recurring commission is for managers only: **5% of the monthly revenue from the customers their team
   brought, every month those customers pay** ($125 a month for each $2,500 customer). Set on 2026-12-21. Hagen picks each
@@ -127,10 +127,11 @@ said). Training is a course in the caller app with a certification at the end of
 leads only after the cold-call part is passed.
 
 1. **The offer in 90 seconds.** What Hubricon is (an AI forward-deployed engineer inside the owner's
-   business that builds whatever it is missing), the terms word for word, and what counts as a result.
-2. **The cold call.** The nine steps in `lib/caller.js`, rewritten for a caller who is not Hagen: no "I'm Hagen, I'm
-   20, I'm building". The caller says their own name and "I work with Hubricon". The opener, the questions, the
-   close, the objection table. Certified by a recorded role-play graded against a checklist.
+   business that builds whatever it is missing), and the terms word for word.
+2. **The cold call.** The nine steps in `lib/caller.js`. The caller says their own name and Hubricon, guesses what the
+   owner's software leaves on a whiteboard, and asks one cost question (rush fees, idle machines, dead inventory,
+   late-shipment chargebacks). The number is always the owner's: never offered, never promised back. Certified by a
+   recorded role-play graded against a checklist.
 3. **The cold voicemail.** Left live, by the caller, after the beep: 15 seconds, name, Hubricon, one line on the
    problem, the callback number. Never a prerecorded drop (see "The law").
 4. **The voice memo.** A short recorded audio sent by text **only to a lead who said yes to "Can I text you?" on the
@@ -140,9 +141,10 @@ leads only after the cold-call part is passed.
 6. **What never gets said.** `RULES.md`: no clients, results or partnerships that do not exist; never that Hubricon
    works with or for Palantir; the offer only in its exact words.
 
-The scripts a caller reads today (`lib/caller.js`, `calls/cold-call-sheet.md` in project files and the demo) were
-written for earlier offers: ordering apps, a founder in one city, "made you $1,000". They are rewritten from
-`COMPANY.md` and `PROBLEMS.md` before any caller reads them, never patched line by line.
+The words were rewritten for this offer on 2026-12-21, for small manufacturers first: `docs/manual/COLD_CALL.md` for
+setters (the same script as `lib/caller.js`, held together by `lib/caller.test.mjs`), `docs/manual/TRAINING.md` for
+everyone, and `docs/manual/CLOSER.md` for closers only. The setter never says the price, and the only price in any of the
+three is the one in `data/offer.json`.
 
 ### 4. The list and the work
 
