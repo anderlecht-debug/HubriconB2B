@@ -196,7 +196,7 @@ list is "Ready your first morning". The one place a sample shows is hindsight (s
 | 5 and 6 | Where the money slips: what Hubris checks on their files, then the list their own words become | 4 |
 | 7 | What an FDE is: an engineer inside the business, ours AI | 1 |
 | 8 | Why you can trust it | 2 |
-| 9 | When you pay: what they get, and why it's an easy yes | 2 |
+| 9 | What it's worth to you: everything they get, and what their own file shows | 2 |
 | 10 | The close | 2 |
 
 The line to say is always at the top of your presenter, and under it **IF THEY SAY**: what skeptics say at that
@@ -329,20 +329,22 @@ its own); it shows its work (every row says what it saw in their invoices); thei
 another business, used to make Hubris better for everyone, taken with them or deleted any day, as `your-data.html` says); they always
 have a person.
 
-### 9. When you pay
+### 9. What it's worth to you
 
-The terms are the incentive (Hagen, 2026-12-18), and nothing else is promised. No figure is on it. "The terms are
-why it's an easy yes": on the left, all four things Hubris does, for one monthly fee; on the right the promise, then a
-table of four rows: today, they start it; every month after, we keep working no matter what, on their lists and
-whatever they ask for, counted on their own invoices, bills and bank statement; a month proven on their own numbers,
-paid; one that isn't, never paid for. Under it: "No contract: cancel online any time, and take everything with you."
-Say: *"And here's why this is an easy yes. Your first month starts it. ..."* The line also says how a month is
-counted, for the owner burned by software before.
+Hagen, 2026-12-21: "Keep building and building and building value until $2,500 a month seems like a steal. And I
+actually do want it to be a steal." No figure of ours is on it. On the left, what they get for one monthly fee: their
+business mapped, an engineer inside it, lists every morning, built their way as they grow, and their results on their
+own numbers. On the right, what the file they sent was read at, a year, labelled an estimate, with the biggest finds
+and what each week of waiting costs; without a file it says it fills from their own invoices. Under it, what they told
+you one good account is worth. Say: *"So here's what you get. ..."* and end on *"That's what this is up against."*
 
 ### 10. The close
 
 "Welcome, Trinity Produce Co." and "You keep everything you run on today. Nothing to switch off.", what they said a
-good account is worth, the Start button on the link you sent, and the terms in three lines, with no figure. Beside it, what happens after
+good account is worth, the Start button on the link you sent, and the terms in three lines, with no figure: one
+monthly fee, shown on the payment page; no contract; their data is theirs. Under it, the risk reversal: "No
+contract. Month to month. Cancel online any time, and take everything with you." (Hagen, 2026-12-21: "People don't
+like that word, so it's a good idea.") Beside it, what happens after
 they press: their invoices, on this call; their first morning, with the quiet customers, the prices behind their costs
 and the late invoices, each on a list, ready to keep. Say the price here, out loud, for the first time. Then: *"Let's set it up now, on this call. ..."* Then press
 **Copy the pay link** in your presenter, paste it in the Meet chat, and walk them through section 5.
