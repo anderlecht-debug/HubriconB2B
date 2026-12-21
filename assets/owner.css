@@ -446,3 +446,55 @@
 /* a file that needs to be told which column is which: one question a column, then read again */
 .ow-pick { display: grid; gap: var(--s-3); max-width: 420px; margin-top: var(--s-3); }
 .ow-pick select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+
+/* a document filled from the map (lib/document_page.js): the page that prints, and beside it what to know before it goes */
+.ob-docs { display: flex; gap: var(--s-3); align-items: center; margin: 0 0 var(--s-4); padding: 0; border: 0; }
+.ob a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
+.dc-desk { display: grid; grid-template-columns: minmax(0, 816px) minmax(240px, 300px); gap: var(--s-5); align-items: start; }
+.dc-paper { background: var(--paper-3); border: 1px solid var(--rule); color: var(--ink); font-size: var(--t-14); line-height: 1.5; }
+.dc-frame { width: 100%; border-collapse: collapse; }
+.dc-frame > thead td, .dc-frame > tfoot td { height: 48px; padding: 0; }
+.dc-frame > tbody > tr > td { padding: 0 56px; vertical-align: top; }
+.dc-paper p { margin: 0; }
+.dc-head { display: flex; justify-content: space-between; gap: var(--s-5); padding-bottom: var(--s-4); margin-bottom: var(--s-5); border-bottom: 2px solid var(--ink); }
+.dc-head > div { text-align: right; }
+.dc-head h1 { margin: 0; font: var(--strong) var(--t-20) / 1.3 var(--font); letter-spacing: 0; }
+.dc-biz { font: var(--strong) var(--t-20) / 1.3 var(--font); overflow-wrap: anywhere; }
+.dc-facts { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-7); margin: 0 0 var(--s-5); }
+.dc-facts dt, .dc-figures dt, .dc-k { font-size: var(--t-12); color: var(--ink-2); }
+.dc-facts dd, .dc-figures dd { margin: 0; font-weight: var(--strong); }
+.dc-table { width: 100%; border-collapse: collapse; margin: 0 0 var(--s-4); }
+.dc-table th { padding: 6px var(--s-3) 6px 0; border-bottom: 1px solid var(--ink); font-size: var(--t-12); font-weight: var(--strong); text-align: left; vertical-align: bottom; }
+.dc-table td { padding: 6px var(--s-3) 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; overflow-wrap: anywhere; }
+.dc-table tr { break-inside: avoid; }
+.dc-table .ws-num + * { padding-left: var(--s-5); }
+.dc-table .ws-num { padding-right: 0; padding-left: var(--s-3); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dc-paper .dc-total { display: flex; justify-content: flex-end; gap: var(--s-5); margin: 0 0 var(--s-6); font-size: var(--t-16); font-variant-numeric: tabular-nums; }
+.dc-paper .dc-blank { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s-3); align-items: baseline; margin: 0 0 var(--s-4); break-inside: avoid; }
+.dc-slot { display: inline-block; min-width: 72px; min-height: 1.5em; padding: 2px var(--s-2); border: 1px dotted var(--ink-3); white-space: pre-wrap; text-align: left; }
+.dc-slot:empty::before { content: attr(data-hint); color: var(--ink-3); font-weight: var(--regular); }
+.dc-part { margin: 0 0 var(--s-6); }
+.dc-part h3 { margin: 0 0 var(--s-2); font: var(--strong) var(--t-16) / 1.4 var(--font); break-after: avoid; }
+.dc-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s-4); margin: 0 0 var(--s-4); }
+.dc-figures dd { font-size: var(--t-18); font-variant-numeric: tabular-nums; }
+.dc-paper .dc-more { font-size: var(--t-12); color: var(--ink-2); }
+.dc-side-b { display: grid; gap: var(--s-3); padding: var(--s-3) var(--s-4) var(--s-4); font-size: var(--t-14); color: var(--ink-2); }
+.dc-side-b > * { margin: 0; }
+.dc-side-b > .ws-btn { justify-self: start; }
+.dc-notes { padding-left: 1.2em; color: var(--ink); }
+@media (max-width: 1000px) { .dc-desk { grid-template-columns: minmax(0, 1fr); } .dc-side { order: -1; } }
+@media (max-width: 640px) { .dc-frame > tbody > tr > td { padding: 0 var(--s-4); } }
+/* on paper: the page alone. The margins are the frame's, repeated on every sheet, so the browser adds no header of its own */
+@page dc-paper { margin: 0; }
+@media print {
+  body:has(.dc-paper) { background: none; }
+  .ow-app:has(.dc-paper) { min-height: 0; }
+  .ow-app:has(.dc-paper) > :not(.ow-main), .dc > .om-back, .dc-side { display: none; }
+  .ow-app .ow-main:has(.dc-paper) { max-width: none; margin: 0; padding: 0; }
+  .dc-desk { display: block; }
+  .dc-paper { page: dc-paper; border: 0; }
+  .dc-slot { border: 0; padding: 0; }
+  .dc-slot:empty::before { content: none; }
+  .dc-blank:not(.is-ruled):has(.dc-slot:empty) { display: none; }
+  .is-ruled .dc-slot:empty, .dc-table .dc-slot:empty, .dc-total .dc-slot:empty { border-bottom: 1px solid var(--ink); }
+}
