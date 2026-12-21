@@ -24,14 +24,15 @@ checked against the map, so a document made for one business is made of the part
 
 Each document says who reads it. One a customer reads may print only what `OUTSIDE` lists, and may only walk links
 between the kinds listed there. An item is not on that list: through an item a path would reach its cost, its supplier
-and everyone else who bought it. So a cost, a margin, a supplier or another customer cannot be put on a page that leaves
-the business, whoever writes the spec. A new kind of thing stays inside until someone adds it to `OUTSIDE`.
+and everyone else who bought it. So a cost, a margin or a supplier cannot be put on a page that leaves the business,
+whoever writes the spec. Two customers can share an invoice number, so when the page is filled, any line that is not
+this customer's is left off and the owner is told how many. A new kind of thing stays inside until someone adds it to `OUTSIDE`.
 
 ## What the owner sees
 
 - An order's page has "Print packing list", a quote's has "Print quote", and the map has "Print four-week report".
 - The page as it will print, with the owner's business at the top. Hubricon's name is not on it.
-- Beside it, never printed: what is missing (a line with no quantity), what was left off (a credit), and the lines of
+- Beside it, never printed: what is missing (a line with no quantity), what was left off (a credit, another customer's line under the same number), and the lines of
   the owner's file it rests on.
 - A packing list past 500 lines is refused, so none is cut short in silence [count] [sourced: lib/document.js MAX_DOC_LINES].
 - The PDF is made by the browser's own print window, so no service sees the document and there is nothing to pay for.
