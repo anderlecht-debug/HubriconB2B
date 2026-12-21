@@ -14,7 +14,7 @@ as it does; it is not the current direction.
 | Job | Where | Does |
 |---|---|---|
 | `operator` | GitHub Actions, hourly (`.github/workflows/operator.yml`) | The engine's hourly pass: each month charged once its results show, a card whose charge failed named for a call, the closing letter and export for a client who left, data requests on their clocks, the founder's daily digest |
-| `hubris` | the same workflow, hourly, only while the repository variable `HUBRIS_AGENT` is `on` | Hubris's catch-up for every client, one at a time |
+| `hubris` | the same workflow, hourly, only while the repository variable `HUBRIS_AGENT` is `on` | Hubris's catch-up for every client, one at a time. While `HUBRIS_LIVE` is also `on`, it first reads each live connection (`docs/build/LIVE.md`) |
 | `booking` | the same workflow, hourly | Reminders and follow-ups for booked demos (`scripts/book-reminders.mjs`) |
 | `leads` | GitHub Actions, nightly (`.github/workflows/leads.yml`) | The reps' call list: qualified wholesalers and makers from public listings, written to `public.call_leads`. It contacts no one |
 | The site and its API | Vercel (`vercel.json`, `api/`) | Pages, the booking funnel, checkout, the owner app's server, the MCP connector at `/mcp` |

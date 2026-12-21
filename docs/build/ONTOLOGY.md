@@ -89,12 +89,19 @@ A tool is a short spec, never code: `{ name, words, of, where, filters, blocks }
 one set drives the whole screen, as the guide's "object set variable" does, so the figures, charts and table never
 disagree. The blocks: calculation (a new property, which can walk links: a job's materials cost from what its item is
 made of, each at the bill's cost or as entered), figures, pie, bar (by a number, a date by week or month, or a word,
-stacked by a second property), table, details (one thing's properties and buttons for its actions, a button greyed out
+stacked by a second property), pivot (below), table, details (one thing's properties and buttons for its actions, a button greyed out
 with the guardrail's words when the guardrail refuses), schedule, check (on Today when the set's count passes a line),
 form (one of the ontology's actions) and connection (where the set comes from). `checkTool` refuses anything the map
 does not have, in words a builder can act on; `runTool` works it out on one business with the filter rail's choices
 and the chosen thing; `toolScreen` draws it as the guide's Workshop screens are laid out, figures and charts across
 the top, the table with the details panel beside it, the filters down the right, in the workspace colours.
+
+A **pivot** is the monthly spreadsheet an owner builds by hand: the set in a grid, down by one or two properties, across
+by one more (a date by week, month, quarter or year) or by up to four measures [count] [sourced: lib/tool.js]. Three
+rules keep it true: every total, an average's too, is worked out from the things themselves and never from the cells;
+what is past the limit, or has no value, keeps its own row or column ("Earlier", "No value", or how many more), so the grid adds
+up to the set; and the period the files end in says "so far", so half a month never reads as a fall. A name the filter
+rail also filters by narrows the whole screen when it is chosen.
 
 What a calculation can say, so a builder never needs code (each was needed by one of the 17 gaps below): [measured] [count]
 
@@ -129,12 +136,45 @@ plain words.
 - **One thing's page** (`objectScreen`): a customer, an order, a supplier, a job, each on its own page, as the object
   view in the guide. Its properties, its action buttons (a guardrail that refuses greys the button and says why), and
   a table for every linked kind, newest first.
-- **Search** (`lib/ontology_search.js`): one box across everything on the map. Words that name a kind narrow to it; an
+- **Search** (`lib/ontology_search.js`): one box across everything on the map, by letters and by meaning (below). Words that name a kind narrow to it; an
   item found also brings the suppliers it is bought from and the customers who pay for it, each saying why it came up.
 - **Where it comes from** (`ont.source`): every thing reads back the lines of the owner's own file it rests on (line
   number, date, who, what, quantity, price, amount), and a thing the owner entered says so with its day. On a thing's
   page this is the "Where this comes from" card, newest line first, so any number on the page can be checked against
   the owner's own file. A column that reads the same on every line is left out.
+
+## Search by meaning (`lib/trade_words.js`, `data/trade_words.json`)
+
+An owner types "bolts"; the invoice says "Hex cap screws". After the things whose letters match, the box
+shows the ones meant by another word, each saying why (fits “bolts”). Three things join the two, with no outside
+service, no cost and no wait (3 to 14 ms on Henderson's map [measured: one cloud container]):
+
+- **The trade's words**: a book of 264 groups of words for one thing and 128 wider words with what each covers [measured] [count].
+  General trade words, written by hand; nothing in it comes from a customer's file.
+- **How it is written**: a plural, a unit ("gal" for gallon, "half inch"), one word or two ("dry wall"), and the name
+  a supplier's bill gives an item.
+- **A slip**: one letter out in a word of five or more, two in eight or more, read only when nothing in the business
+  or the book is spelled the way it was typed, and said as such (spelled close to “hydrolic”).
+
+Every part of what was typed must be met ("half inch bolts" is only those), and a word found nowhere finds nothing.
+What a thing is comes before what it comes in ("buckets": the steel pail, then the primer in a pail). Palantir's
+version turns each text into numbers with a language model and takes the nearest ones [sourced:
+palantir.com/docs/foundry/ontology/using-palantir-provided-models-to-create-a-semantic-search-workflow, read
+2026-12-21]. That needs another vendor, and taking the nearest always finds something, even when the business has
+nothing like it [inference].
+
+Measured by `node scripts/trial/search_bench.mjs` (a few seconds): run it after a change to the book or the search.
+
+| Searches | Letters only, before | First run with the book | Now | Basis |
+|---|---|---|---|---|
+| 130 written blind, by an agent that saw the item lists and never the book | 16 | 78 | 121 | [measured] [count] |
+| 20 written blind for things the business does not sell: nothing found | 20 | 20 | 20 | [measured] [count] |
+| 178 written beside the book, by its author | 29 | not kept | 176 | [measured] [count] |
+| 25 written by the same author for things not sold: nothing found | 24 | not kept | 23 | [measured] [count] |
+
+**78 of 130 is the fair score** [measured] [count]: the words those searches missed were then added, so the last column
+says only that they are in. About four searches in ten by a new owner will use a word the book does not have [inference]. Next: when the box
+finds nothing, Hubris reads the words once with the AI, inside the business's monthly limit, and the word is kept.
 
 ## In the owner app (`lib/owner_business.js`)
 
@@ -152,8 +192,11 @@ and the app only shows it, so nothing about the map lives in the browser.
   a material, a quote won or lost, a job done. A form is checked against the map (`checkAction`: a day is a day, an
   item named is one of the owner's, a guardrail refuses with its reason), worked out (`applyAction`), kept in the
   setup (`setup.entered`, `setup.edits`) and logged as `action_taken` with who and the day. The page comes back with
-  the new quote or job among what is linked. Drafts, watches and notes are not offered here until the parts that keep
-  them are wired, so no button does nothing.
+  the new quote or job among what is linked. A note is kept too, and shows at the top of the page
+  (`docs/build/MEMORY.md`). Drafts and watches are not offered here until the parts that keep them are wired, so no
+  button does nothing.
+- **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list, a quote as a quote, the whole business as
+  a four-week report, each filled from the map.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
   customer or supplier typed two ways, a supplier's line and one of the owner's items) wait on the map with a yes and
   a no. A yes writes the join to `setup.aliases`, so the two are one thing on every screen and every list after; a no
@@ -171,7 +214,9 @@ of the set's kind, refused otherwise). It is offered as a button and never done 
 
 ## The recipe book (`lib/tool_recipes.js`)
 
-Thirteen recipes [count], each a tool on the map measured against an owner's gap: gone quiet, gone quiet on one item,
+Fourteen recipes [count]. Thirteen were each measured against an owner's gap in the bench below [count]; the fourteenth, sales
+month by month for each customer or item, is checked cell by cell against the invoice lines it reads
+(`lib/tool_pivot.test.mjs`). The thirteen: gone quiet, gone quiet on one item,
 late invoices, prices behind (all, or only the ones not agreed), suppliers that went up, running low (all, or only
 materials), never bought one item, biggest customers with the period before, quotes and what they became, margin
 fallen since materials rose, slow payers, top customers ordering less, and customers opened lately. Each has the
@@ -331,10 +376,34 @@ The book held twelve names after the twelve clients, and no value from any clien
 not show: real systems' exports (these are invented), and a file that needs more than its column names told (a
 heading row per customer, a code inside the product's name), which the importer reads by rule today.
 
+## Try a change first (`lib/what_if.js`)
+
+On an item's, a customer's or a supplier's page the owner says by what percent a price or a cost would move, and Hubris
+works it out on their own files before anything is changed. The percents travel in the page's address, so nothing is
+kept, and Back returns to the page as it was.
+
+- **What it works out.** The units sold in the last year of the files (fewer days where the files are shorter, never
+  scaled up), at the price each customer paid last and each item's last cost: what the owner keeps after cost now, with
+  the change, and the difference, a row a customer or an item. A price is the line's amount over its units, so
+  discounts, free lines, credits and prices of part of a cent count as they were; a cost is read the same way off the
+  bills.
+- **What it reaches.** A supplier's cost moves every item bought from it, and every item made from those (the
+  materials the owner entered). Where two suppliers billed one item in the last year, only this one's share of the
+  units moves. A price moves for the same items, or for all a customer buys. An agreed price that
+  still holds leaves that price as last paid, and is counted.
+- **What it does not guess.** How customers would take a new price. It says the limit instead: the share of those units
+  that could be lost, or the extra that must be sold, for the owner to keep the same; and, for a cost rise, the price
+  that covers it. Each limit is rounded to the safe side.
+- **What it leaves out, it says**: items with no full unit cost (a made item missing one material's), lines with no quantity, items that already read as under
+  cost (often a box on the bill and a piece on the invoice).
+
+`lib/what_if.test.mjs` holds each figure to one worked out by hand.
+
 ## Next action
 
 | Step | What |
 |---|---|
 | The owner's words | Hubris's AI builder (the gap thread) picks a recipe from the book and fills its inputs from what the owner said, then the bench measures how many of the 17 sentences it gets right; the target is all 17, which the recipes build by hand [measured] [count] |
-| What the owner sees | Drafts, watches and notes from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off; a thing's notes shown on its page |
+| What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
+| What-if and forecasts | Trying a change is built on the map's pages. Next, in order: how each customer, item and supplier trends; a reading that is odd for that thing; where work stalls. Then a block, so a built tool can try a change too |
