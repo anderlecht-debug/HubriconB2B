@@ -302,6 +302,30 @@ Every list on the messy report now reads as it does on clean files. What changed
 Run it after a change to an importer, to `lib/resolve.js` or to how the ontology reads its inputs:
 `node scripts/trial/pipeline_bench.mjs` (about 4 minutes [measured: one cloud container]).
 
+## Any export, whatever its format (`lib/formats.js`)
+
+The importers read one thing: rows of text under named columns. `lib/formats.js` stands in front of them and turns what
+a system saves into that, so no importer knows what a workbook is. It runs in the owner's browser, with no package; the
+file itself never leaves it, only the rows do.
+
+| Sent | Read as |
+|---|---|
+| Excel (.xlsx, .xlsm) | The sheet that names what the importers need. Sheets laid out alike, one a month, are one file. A hidden sheet is left alone, and any other sheet left out is named to the owner. Dates come as days, a code keeps the zeros it shows, a line keeps its row number |
+| JSON | The longest list of records, however deep. An invoice that lists its lines is a row a line, each with the invoice's facts; the invoice's own total is named so it is never taken for a line's amount |
+| XML | The same, and Excel's 2003 XML workbook. No entity a file defines and no outside file is used |
+| A web page named .xls | Its table, as many older systems "export to Excel" |
+| A .zip of one file | That file |
+| Text | As it came, in UTF-8, UTF-16 or Windows letters |
+
+Refused, each with what to send instead: the Excel format from before 2007 and any workbook with a password, a zip of
+several files, a damaged file. PDFs, photos and emails are read elsewhere (the paper thread).
+
+**Cleaned, and said.** An invoice that gives its customer and day once, on its first line, gives them to the lines under
+it. A system's word for nothing (N/A, NULL, a dash) is never a customer or a product. A count is read with its unit
+("12 EA"). What was filled, joined or left out is told to the owner under "I read your invoices", with the counts.
+
+Not yet: `/start`'s own page asks for the four columns by name, as before; only the signed-in app asks which is which.
+
 ## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
 
 Every client makes the pipeline better for the next, as the terms now allow ("We do use your data to improve Hubris,
@@ -313,6 +337,15 @@ here what one client's source teaches is kept for all of them.
   file's own headings to pick from. The answer reads the file and teaches the layout book (one row for every client,
   `hubris_layouts`, waiting for Hagen's yes to its migration in `docs/build/HAGEN.md`). Every file after, of that
   client or any other, is read by those names with no question. Logged as `layout_learned`, with the names only.
+- **Filled in before it is asked** (`lib/columns.js`, 2026-12-21): the values answer most of it. A count times a price that
+  makes a third column on nearly every line finds the amount; what stays the same down one invoice is the customer and
+  what changes is the product; then what the values are, and last the words of the heading. Each answer is shown chosen,
+  with three of that column's values, and the owner checks it. Two that fit equally well are left empty. On fifteen
+  invented layouts it filled in every column asked for on 11, some on 4, and none wrong [measured: lib/columns.test.mjs] [count].
+  The rules were written with those layouts in view, so a real one will do worse [inference].
+- **The AI, for what the values leave** (`lib/ai_columns.js`): it is sent the headings and what kind of thing each column
+  holds, never a value, inside the business's monthly limit. What it says is checked and shown the same way. Off until
+  it has been scored (`docs/build/AI_TESTS.md`, step `columns`) and Hagen sets `HUBRIS_COLUMNS` to `on`.
 - **What is never learned**: a value. A heading is kept only when it is two to thirty letters once folded, carries no
   digit (so no number, amount, date or account number), and is not one of the file's own cells (a file whose header
   row is a customer's name teaches nothing). The book holds names and the clients who taught each, nothing else.
