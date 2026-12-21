@@ -5,7 +5,8 @@
 // bar: Today and Built, with Settings and signing out behind the person's initial.
 // There is no Ask box, and nothing here needs an AI: the lists in Built are proposed and kept with a tap (2026-12-13);
 // an owner who uses an AI connects it in Settings to ask for more.
-import { alertsPanel, mcpMade, ownerPage, passkeysPanel, planPanel } from "/lib/owner_page.js";
+import { alertsPanel, mcpMade, ownerPage, passkeysPanel, peoplePanel, planPanel } from "/lib/owner_page.js";
+import { ROLES } from "/lib/access.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
 import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
@@ -71,6 +72,7 @@ function sizes() {
 let camera = null, leftAccount = null;
 function draw({ glide = false } = {}) {
   if (!view) return;
+  mapFirst();
   signin.hide();
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), ...sizes() });
@@ -93,7 +95,7 @@ function draw({ glide = false } = {}) {
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
   document.title = "Hubricon.com";
-  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); }
+  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); }
 }
 
 async function api(method, body, query = "", { sittingOnly = false } = {}) {
@@ -118,6 +120,9 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
   if (sit && res.status === 403 && data.signin) showSignin(data.say ?? SIGN_IN_FIRST);
   return { status: res.status, data };
 }
+
+/** Someone whose role opens the map alone lands on it, whatever room the address named. */
+function mapFirst() { if (view?.seat?.map && roomNow() !== "wiring" && businessNow() == null) history.replaceState(null, "", "#business"); }
 
 async function open() {
   const account = accountNow();
@@ -249,6 +254,7 @@ document.addEventListener("drop", (e) => {
 let wasAccount = accountNow();
 addEventListener("hashchange", async () => {
   if (!view) return;
+  mapFirst();
   // back on Home from an account's page: the camera starts on that branch and glides out
   if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
   wasAccount = accountNow();
@@ -357,6 +363,45 @@ function confirmRemove(b) {
   setTimeout(() => { if (b.isConnected) b.textContent = "Remove"; }, 5000);
   return false;
 }
+
+// Settings' YOUR PEOPLE (docs/build/ACCESS.md): who else may open the business, what each sees, and who saw what
+async function loadPeople(said = "") {
+  const box = $("[data-people]");
+  if (!box || sitLoad()) return;
+  const { status, data } = await api("GET", null, "?people=1");
+  if (status !== 200 || !data.people) return;
+  const wasOpen = Boolean($(".pp-log[open]", box));
+  box.innerHTML = peoplePanel(data);
+  box.hidden = false;
+  if (wasOpen) $(".pp-log", box)?.setAttribute("open", "");
+  const out = $("[data-people-said]");
+  if (out) out.textContent = said;
+}
+async function peopleDo(people) {
+  const { status, data } = await api("POST", { people });
+  if (status === 401) return showSignin();
+  if (status === 200) return loadPeople(data.said);
+  const out = $("[data-people-said]");
+  if (out) out.textContent = data.say ?? "That didn't go through. Try it again.";
+}
+document.addEventListener("submit", (e) => {
+  const f = e.target;
+  if (!f.matches("[data-person-add], [data-person]")) return;
+  e.preventDefault();
+  const sees = { role: f.role.value, costs: f.costs.checked, prices: f.prices.checked };
+  peopleDo(f.dataset.person ? { do: "change", id: f.dataset.person, ...sees } : { do: "add", name: f.name.value, email: f.email.value, ...sees });
+});
+document.addEventListener("change", (e) => {
+  // a new person's role sets where the two boxes start, and says what it opens
+  if (!e.target.matches("[data-role-pick]")) return;
+  const f = e.target.form, r = ROLES[e.target.value];
+  f.costs.checked = r.costs; f.prices.checked = r.prices;
+  $("[data-role-said]", f).textContent = r.means;
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-person-remove]");
+  if (b && confirm("Remove them? They can't open your business from then on.")) peopleDo({ do: "remove", id: b.dataset.personRemove });
+});
 
 async function loadAlerts() {
   const box = $("[data-alerts]");

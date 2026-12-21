@@ -47,6 +47,8 @@ The order is Claude's [inference], Hagen's to change.
 **Not now** (they come at dozens of businesses): staged rollouts of the shared parts to groups of customers, a
 separate install per customer, the orchestration engine, maintenance windows.
 
+People and access, who in a business sees and does what, is Argo's too: `docs/build/ACCESS.md`.
+
 ## The release check today
 
 The saved tools are the recipe book's (`lib/tool_recipes.js`), 19 of them [count] [sourced: `scripts/fixtures/argo/record.json`], frozen as built, run on four

@@ -1,0 +1,62 @@
+# People and access: who on an owner's team sees and does what
+
+Part of Argo (`docs/build/ARGO.md`): what Hubris builds reaches a business safely, and inside the business it reaches
+each person as far as the owner says. The order was set in `docs/foundation/COMPANY.md`, "Signed in through the company".
+The idea comes from two public examples of the reference company, platform governance and hiding sensitive data; the
+code, words and screens are ours.
+
+## What an owner gets
+
+In Settings, **Your people**: add someone by name and work email, choose a role, and choose whether they see prices and
+whether they see costs. Hubricon sends them nothing. The owner tells them to open hubricon.com/app, where a code to that
+address lets their device make its passkey (`docs/build/SIGN_IN.md`). A change or a removal holds from the next thing
+they open.
+
+| Role | Opens | Starts with | May do |
+|---|---|---|---|
+| Owner | Everything | Costs and prices | Everything, and says who else may |
+| Manager | Today, Built, the map, the files | Costs and prices | Every action on the map, the lists, the gaps, joins, files |
+| Sales | The map | Prices | Log and mark quotes, log jobs |
+| Office | The map | Prices | Log and mark quotes, log jobs, mark jobs done |
+| Warehouse | The map | Neither | Mark jobs done |
+
+The roles are the founder's (`COMPANY.md`). What each starts with is Claude's choice [inference], Hagen's to change in
+`lib/access.js` ROLES. A manager who may not see costs or prices opens the map alone, since Today and Built are worked
+out from both. The plan, the people and the key for the owner's own AI are the owner's alone.
+
+## How a figure is held back
+
+- **On the server, before a screen is drawn.** `veil` (`lib/access.js`) wraps the map and empties what the person may not
+  see, so it never reaches their browser. Screens say "Hidden for your role", never that there is no value.
+- **Every dollar and percent is marked** a cost, a price or open in `NEEDS`. A margin needs both, because a price and a
+  margin give the cost away. One nobody has marked is hidden from anyone who does not see both, and a test fails until
+  it is marked. Whoever adds a property to `lib/ontology.js` marks it there.
+- **Not only the figure.** The owner's file lines lose their dollars too, prices and supplier bills close whole, and a
+  list that was ordered by dollars comes by name.
+- **Asks are refused unless listed** (`mayAsk`), and actions unless the role is named (`WHO`, `lib/ontology.js`).
+- **No way round through the database.** People an owner adds are kept in `business_people`, not `client_users`: older
+  tables let a `client_users` seat read its rows straight from the database.
+
+What it does not do: read words. A price typed into a note, a quote's description or an item's name shows as typed.
+
+## Who saw what
+
+Every answer that shows the business writes one line to `access_log` before it goes out: who, their role, when, what they
+opened, and what was hidden. The owner reads the newest lines in Settings, everyone's but their own. If a line cannot be written, a person the owner
+added is not shown the screen; the owner always is. The server can add lines and read them, never change or clear them.
+What the owner's own AI reads through Hermes is logged apart (`mcp_log`), by tool name.
+
+## State
+
+| Piece | State |
+|---|---|
+| Roles, hidden costs and prices on the map, the log, Your people | Built: `lib/access.js`, `lib/people.js`. Hidden from everyone until the migration is applied |
+| `supabase/migrations/20261221000002_people_and_access.sql` | Waits for Hagen (`docs/build/HAGEN.md`) |
+| Today and Built cut by role, so sales sees its own lists | Next |
+| Built tools (`lib/tool.js`) for a role: one that reads a hidden figure, even in a filter, must not open | When the Built tab keeps tools |
+
+`lib/access.test.mjs` opens every screen of an invented business as each role and looks for any figure it may not see.
+
+## Next action
+
+Hagen's yes to apply the migration.
