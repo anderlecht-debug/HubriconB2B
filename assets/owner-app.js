@@ -586,7 +586,8 @@ document.addEventListener("click", async (e) => {
   if (!b || b.disabled) return;
   const all = document.querySelectorAll("[data-proposal]");
   for (const x of all) x.disabled = true;
-  const { status, data } = await api("POST", { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1" } });
+  // a dropped connection says so and gives the buttons back
+  const { status, data } = await api("POST", { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1" } }).catch(() => ({ status: 0, data: {} }));
   if (status === 401) return showSignin();
   if (status === 200 && view) { view = { ...view, waiting: Math.max(0, (view.waiting ?? 1) - 1), businessMap: { html: data.html } }; draw(); }
   const said = $("[data-business-said]");
