@@ -36,6 +36,7 @@ import { handleSignIn, startSession } from "../../lib/sign_in_server.js";
 import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
 import { sayGap } from "../../lib/owner_gaps.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
+import { lookAt } from "../../lib/own_watch.js";
 
 const here = fileURLToPath(import.meta.url), root = path.resolve(path.dirname(here), "../..");
 const DAY = 86400000, ID = "trial";
@@ -70,6 +71,11 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false } = {}) {
   if (gaps) for (const g of GAPS[key].filter((x) => typeof x.when === "number")) said = sayGap(said, g.said, new Date(base - (7 - g.when) * DAY).toISOString()).list ?? said;
   await store.putInput(ID, "setup", { rows: { ...inputs.setup, discovery, gaps: said }, at });
   await store.putInput(ID, "own", { name: "Your own", rows: kept, at });
+  // the morning pass's last look at those lists (lib/own_watch.js), as it was a week ago on the files as they then
+  // stood, so Today marks who has come onto one since, as it would for an owner with the hourly pass running
+  const weekAgo = new Date(Date.parse(`${asOf}T12:00:00Z`) - 7 * DAY).toISOString().slice(0, 10);
+  const { look } = lookAt(kept, { ...inputs, rows: inputs.rows.filter((r) => r.when <= weekAgo) }, weekAgo, { today: weekAgo });
+  await store.log({ client_id: ID, at: `${weekAgo}T14:00:00Z`, trigger: "catch_up", what: "lists_watched", detail: look });
 
   // one sign-in, made here and good for this run only (Hubricon's own sign-in, lib/sign_in_server.js): the door opens a
   // session for the invented owner and sets its cookie, as a passkey would; the route asks whose it is and which
