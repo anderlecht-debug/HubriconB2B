@@ -219,7 +219,7 @@ def engine():
         d.pill(x, y, name, size=11.5)
     # the layers under it
     y = 606
-    for i, (l, r) in enumerate((("Things, properties, links", "Lists, answers, drafts"), ("One of each, across every file", "Every action logged"))):
+    for i, (l, r) in enumerate((("Things, properties, links", "Lists, answers, notes"), ("One of each, across every file", "Every action logged"))):
         for x, t in ((192, l), (692, r)):
             d.add(f'<rect x="{x}" y="{y + i * 23}" width="496" height="19" fill="#fff" stroke="{INK}" stroke-width=".9"/><text x="{x + 248}" y="{y + 13.5 + i * 23}" text-anchor="middle" font-size="11.5" fill="{INK}">{t}</text>'
                   f'<path d="M{x + 40} {y + 9.5 + i * 23}h110M{x + 346} {y + 9.5 + i * 23}h110" stroke="{BLUE}" stroke-width="1"/>')
@@ -227,7 +227,7 @@ def engine():
     d.add(f'<rect x="582" y="586" width="216" height="36" fill="#fff" stroke="{INK}"/><text x="690" y="611" text-anchor="middle" font-size="21" {MONO} fill="{BLUE}">PONEGLYPH</text>')
     # what feeds it
     cols = [(210, "YOUR FILES", ["INVOICES", "PAYMENTS", "BILLS", "STOCK", "ORDERS", "MORE"]), (530, "WHAT IT WATCHES", ["GONE QUIET", "PAID LATE", "OLD PRICES", "COSTS UP", "RUNNING LOW", "MORE"]),
-            (850, "ITS CHECKS", ["TRACED", "MATCHED", "RUN AGAIN", "HELD", "LOGGED", "MORE"]), (1170, "ITS DRAFTS", ["NOTES", "PRICES", "ORDERS", "QUOTES", "JOBS", "MORE"])]
+            (850, "ITS CHECKS", ["TRACED", "MATCHED", "RUN AGAIN", "HELD", "LOGGED", "MORE"]), (1170, "WHAT YOU LOG", ["QUOTES", "JOBS", "PRICES", "MATERIALS", "NOTES", "MORE"])]
     for cx, name, rows in cols:
         near = 690 + (cx - 690) * .78
         wires(d, spread(near, 150, 7), 672, spread(cx, 190, 7), 700)
@@ -244,7 +244,7 @@ def engine():
         yy = y + 40 + i * 30
         d.add(f'<path d="M{x + 14} {yy}h194" stroke="#c9cfe0" stroke-width=".8"/><text x="{x + 14}" y="{yy + 19}" font-size="12" fill="{INK}">{a}</text><text x="{x + 66}" y="{yy + 19}" font-size="12" fill="{INK}">{b}</text>'
               f'<rect x="{x + 114}" y="{yy + 6}" width="94" height="19" rx="9.5" fill="{TINT}"/><text x="{x + 161}" y="{yy + 19}" text-anchor="middle" font-size="11" fill="{INK}">{c}</text>')
-    return d.svg("Hubris: you and your engineer at the top, the lists you keep, what is being built and your own AI under you, the model of your business in the middle, and your files, what it watches, its checks and its drafts below", "pu-art",
+    return d.svg("Hubris: you and your engineer at the top, the lists you keep, what is being built and your own AI under you, the model of your business in the middle, and your files, what it watches, its checks and what you log below", "pu-art",
                  '<linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cfddfb"/><stop offset="1" stop-color="#fff"/></linearGradient>')
 
 
@@ -313,7 +313,8 @@ def drafts():
         for j in range(6):
             d.add(f'<path d="M{x + 20} {226 + j * 20}h{(200, 180, 192, 150, 200, 96)[j]}" stroke="{INK}" stroke-width=".9" opacity=".55"/>')
         d.pill(x + 56, 398, "Draft", TINT, INK, 13)
-    return d.svg("Three drafts, a note, a price change and an order, waiting for you")
+    d.tag(500, 78, "BEING BUILT", 160)
+    return d.svg("Being built: three drafts, a note, a price change and an order, waiting for you")
 
 
 def tile(name):

@@ -360,12 +360,12 @@ export function homeBlocks7() {
  *  whole system in one drawing, the model it stands on, who it is for as an index, and the signed-in product in six
  *  films. The drawings are made by scripts/platform-art/product_pages.py. */
 export const ENGINE = [
-  ["app-gaps", "Your words", "What you said was missing", "Every list starts as something you said, on the call or in the app, and keeps your words on it."],
-  ["app-tiein", "Your files", "Ties in", "It reads the exports and spreadsheets you have, in the columns you have, and a statement copied from a photo."],
+  ["app-gaps", "Your words", "What you said was missing", "A list built from something you said, on the call or in the app, keeps your words on it."],
+  ["app-tiein", "Your files", "Ties in", "It reads the exports and spreadsheets you have, and asks when it can't tell which column is which."],
   ["app-finds", "What it found", "Finds more", "What you didn't name is shown to you first. Nothing is kept until you say so."],
-  ["app-build", "What it built", "Builds", "What your business is missing, built on your own data. Every answer goes back to the lines it came from."],
+  ["app-build", "What it built", "Builds", "What your business is missing, built on your own data and around how you run."],
   ["app-today", "Your morning", "Shows you today", "What needs you is at the top. Every list you kept is worked out again on every file you send."],
-  ["app-record", "What you kept", "Keeps it working", "Each thing built, with the day you kept it and what it shows on your latest files. Drop any of it at any time."],
+  ["app-record", "What you kept", "Keeps it working", "Each thing built, and what it shows on your latest files. Drop any of it at any time."],
 ];
 const drawn = (name) => readFileSync(new URL(`scripts/platform-art/drawn/${name}.svg`, root), "utf8");
 const WHERE = { Manufacturing: "manufacturers", "Wholesale and distribution": "wholesalers", Warehousing: "wholesalers", Makers: "makers" };
@@ -381,7 +381,7 @@ function hubrisMain(offer) {
 <section class="pu-model pa-in" id="model" aria-labelledby="model-h">
   <h2 id="model-h">One model underneath</h2>
   <div class="pu-two"><div class="pu-plate"><span aria-hidden="true">Poneglyph</span>${drawn("hubris-layers")}</div>
-    <div><h3>Everything it builds stands on one model of your business</h3><p>Your customers, items, orders, prices, payments and suppliers, read from the files you already keep and joined. What Hubris builds is built on that, around how you run, and never from a template.</p><a class="pu-link" href="/poneglyph">Meet Poneglyph ${ARROW}</a></div></div>
+    <div><h3>One model of your business, read from your own files</h3><p>Your customers, items, orders, prices, payments and suppliers, read from the files you already keep and joined. What Hubris builds is read from the same files, around how you run, and never from a template.</p><a class="pu-link" href="/poneglyph">Meet Poneglyph ${ARROW}</a></div></div>
 </section>
 <section class="pu-for pa-in" id="for" aria-labelledby="for-h">
   <h2 id="for-h">An engineer for businesses that make and move goods</h2>

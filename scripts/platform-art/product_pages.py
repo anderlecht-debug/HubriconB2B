@@ -40,14 +40,14 @@ def cards(items, cols):
         f'<div class="pp-card"><h3>{t}</h3><p>{d}</p>' + (f'<a href="{h}">Read more</a>' if h else '') + '</div>' for t, d, h in items) + '</div>'
 
 
-write('poneglyph', "Poneglyph is Hubricon's model of your business: the customers, items, orders, prices, payments, suppliers and bills in your own files, joined into one model that everything Hubris builds stands on.", f'''<main class="x-light sys pp">
-<nav class="sys-sub" aria-label="Poneglyph"><a href="#overview">Overview</a><a href="#holds">What it holds</a><a href="#reads">How it reads</a><a href="#builds">What builds on it</a></nav>
+write('poneglyph', "Poneglyph is Hubricon's model of your business: the customers, items, orders, prices, payments, suppliers and bills in your own files, joined into one model of how your business runs.", f'''<main class="x-light sys pp">
+<nav class="sys-sub" aria-label="Poneglyph"><a href="#overview">Overview</a><a href="#holds">What it holds</a><a href="#reads">How it reads</a><a href="#builds">What stands on it</a></nav>
 
 <section class="pp-hero" id="top" aria-labelledby="pp-h">
   {D.hero()}
   <div class="pp-hero-t">
     <h1 id="pp-h">Poneglyph</h1>
-    <p>The one model of your business that everything Hubris builds stands on.</p>
+    <p>Your whole business as one model, read from your own files.</p>
     <a class="pp-down" href="#overview" aria-label="Read on"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M1 1h7v7H1zM9 9h7v7H9zM17 16h7v7h-7zM25 9h7v7h-7zM33 1h7v7h-7z" fill="currentColor"/></svg></a>
   </div>
 </section>
@@ -71,20 +71,20 @@ write('poneglyph', "Poneglyph is Hubricon's model of your business: the customer
 </section>
 
 <section class="pp-in" id="reads" aria-labelledby="reads-h">
-  {head_sheet("reads", "How it reads", "<em>Every number traced</em> to its line.")}
+  {head_sheet("reads", "How it reads", "<em>Traced back</em> to your own lines.")}
   {cards([
     ("From the files you already keep.", "Exports, spreadsheets and the reports your systems already make. Nothing to switch off.", "/how-it-works"),
     ("One customer, one time.", "The same name spelled two ways becomes one customer. A close call is yours to settle.", None),
-    ("Back to the row.", "A figure points back to the rows of your own file behind it. Send the next file and it is read again.", None)], 3)}
+    ("Back to the row.", "Each customer, item and order shows the latest lines of your own file it rests on. Send the next file and it is read again.", None)], 3)}
   <div class="pp-panel">{D.reads()}</div>
 </section>
 
 <section class="pp-in" id="builds" aria-labelledby="builds-h">
-  {head_sheet("builds", "What builds on it", "Everything Hubris builds <em>stands on it.</em>")}
+  {head_sheet("builds", "What stands on it", "Your business, open to <em>you and your AI.</em>")}
   {cards([
-    ("Hubris builds on it.", "What you said was missing, and what it found that you didn&#39;t name, is built on your model and not on a template.", "/hubris"),
+    ("Hubris shows it to you.", "Sign in and open any customer, item or supplier, and follow what touches it.", "/hubris"),
     ("Hermes reads it.", "Connect the AI you already use and ask about your business in your own words. It reads your model, and only yours.", "/hermes"),
-    ("Argo guards it.", "Before a change to the shared parts goes out, the lists built on it are run again and set beside what they showed before.", "/argo"),
+    ("Argo guards it.", "Before a change to the shared parts goes out, a saved set of lists built on it is run again and set beside what it showed before.", "/argo"),
     ("You decide on it.", "Nothing is sent and nothing in your books is changed by it. What it shows you is yours to act on.", "/how-it-works")], 2)}
   <div class="pp-panel">{D.builds()}</div>
 </section>
@@ -99,15 +99,15 @@ def icon(d):
 
 
 CAN = [
-    ("M8 11h24v16H8zM16 32h8M20 27v5M15 19l4 3 6-6", "Keep every list you kept working when the parts under it change", "/hubris", "Hubris"),
-    ("M20 7l11 4v9c0 7-5 11-11 13-6-2-11-6-11-13v-9zM17 15v9M23 15v9", "Hold a change that would move your numbers until someone has looked", "/poneglyph", "Poneglyph"),
-    ("M9 31h7v-7h7v-7h8M26 12l5 5-5 5", "Get each change in three steps: tested, previewed, released", "/how-it-works", "How it works"),
-    ("M20 8v4M9 22h4M27 22h4M12 14l3 3M28 14l-3 3M8 30h24M13 30a7 7 0 0 1 14 0", "Have your own lists checked on your own files each morning", None, "Being built"),
+    ("M8 11h24v16H8zM16 32h8M20 27v5M15 19l4 3 6-6", "Runs a saved set of lists again before the parts under them change", "/hubris", "Hubris"),
+    ("M20 7l11 4v9c0 7-5 11-11 13-6-2-11-6-11-13v-9zM17 15v9M23 15v9", "Holds a change that would move what they show until someone has looked", "/poneglyph", "Poneglyph"),
+    ("M9 31h7v-7h7v-7h8M26 12l5 5-5 5", "Takes each change out in three steps: tested, previewed, released", "/how-it-works", "How it works"),
+    ("M20 8v4M9 22h4M27 22h4M12 14l3 3M28 14l-3 3M8 30h24M13 30a7 7 0 0 1 14 0", "Will check your own lists on your own files each morning", None, "Being built"),
 ]
 FITS = [("Hubris, the engine", "/hubris"), ("Poneglyph, the model", "/poneglyph"), ("Hermes, the connector", "/hermes"), ("How it works", "/how-it-works"), ("Your data", "/your-data"), ("Who we serve", "/who-we-serve")]
-TILES = [("shop", "Customers gone quiet"), ("sheets", "Late invoices"), ("notes", "Slow payers"), ("coins", "Prices left behind"), ("truck", "Supplier rises"), ("rack", "Items running low"), ("gear", "Margins that fell"), ("crates", "Items never bought")]
+TILES = [("shop", "Customers gone quiet"), ("sheets", "Late invoices"), ("notes", "Slow payers"), ("coins", "Prices left behind"), ("truck", "Supplier rises"), ("rack", "Biggest customers"), ("gear", "Customers just opened"), ("crates", "Items never bought")]
 
-write('argo', "Argo is how a change to Hubricon reaches your business: the lists Hubris can build are run again on invented businesses before a change goes out, and a change that would move a number is held until it is checked.", f'''<main class="x-light sys pa">
+write('argo', "Argo is how a change to Hubricon reaches your business: a saved set of lists is run again on invented businesses before a change goes out, and a change that would move what they show is held until it is checked.", f'''<main class="x-light sys pa">
 <nav class="sys-sub" aria-label="Argo"><a href="#can">What it does</a><a href="#why">Why it matters</a><a href="#fits">Where it fits</a><a href="#runs">What runs again</a></nav>
 
 <section class="pa-hero pa-in" id="top" aria-labelledby="pa-h">
@@ -125,7 +125,7 @@ write('argo', "Argo is how a change to Hubricon reaches your business: the lists
 </section>
 
 <section class="pa-can pa-in" id="can" aria-labelledby="pa-can-h">
-  <h2 id="pa-can-h">Argo lets you:</h2>
+  <h2 id="pa-can-h">What Argo does:</h2>
   <ul>{''.join(f"""
     <li>{icon(d)}<p>{t}</p>{f'<a href="{h}">{l}</a>' if h else f'<span>{l}</span>'}</li>""" for d, t, h, l in CAN)}
   </ul>
@@ -136,7 +136,7 @@ write('argo', "Argo is how a change to Hubricon reaches your business: the lists
   <div class="pa-big-g">
     <img src="/assets/platform/argo-plates.jpg" alt="" width="1120" height="1380" loading="lazy" decoding="async">
     <div>
-      <div><h3>Run again before it goes out.</h3><p>Before a change to the shared parts goes out, the lists are run again exactly as they were kept, on invented businesses in different trades, and set beside what they showed before.</p></div>
+      <div><h3>Run again before it goes out.</h3><p>Before a change to the shared parts goes out, a saved set of lists is run again exactly as it was, on invented businesses in different trades, and set beside what it showed before.</p></div>
       <div><h3>Held when anything moves.</h3><p>A list the change would break, or whose numbers would move, stops the change. It goes out only once someone has looked at what moved and said it was meant.</p></div>
       <div><h3>Three steps, in order.</h3><p>A change is proven on invented businesses first, then looked at on a preview, then released.</p></div>
     </div>
@@ -144,7 +144,7 @@ write('argo', "Argo is how a change to Hubricon reaches your business: the lists
 </section>
 
 <section class="pa-say pa-in" aria-label="What Argo is for">
-  <p>If a change would move your numbers, it waits.</p>
+  <p>If a change would move those numbers, it waits.</p>
   <a class="btn" href="/how-it-works">See how it works {ARROW}</a>
 </section>
 
@@ -190,10 +190,10 @@ write('hermes', "Hermes connects the AI assistant you already use to your busine
 </section>
 
 <section class="ph-rows" aria-label="How Hermes works">
-{row("link", "A link that is yours alone", ["You make it in your settings and paste it into your assistant. It reads your business and no other.", "Making a new link turns the old one off."], D.link())}{row("answers", "It reads what Hubris knows", ["Your model, your lists and what each shows on your latest files.", "It answers from your own files, the same numbers you see when you sign in."], D.answers())}{row("drafts", "It keeps what you say yes to", ["When you agree, it can keep a list on your Today or take one off.", "It can write a draft inside Hubricon: a note to a customer, a price change, an order to a supplier."], D.drafts())}</section>
+{row("link", "A link that is yours alone", ["You make it in your settings and paste it into your assistant. It reads your business and no other.", "Making a new link turns the old one off."], D.link())}{row("answers", "It reads what Hubris knows", ["Your model, your lists and what each shows on your latest files.", "It answers from your own files, the same numbers you see when you sign in."], D.answers())}{row("drafts", "It keeps what you say yes to", ["When you agree, it can keep a list on your Today or take one off.", "Being built: drafts inside Hubricon. A note to a customer, a price change, an order to a supplier, each waiting for you."], D.drafts())}</section>
 
 <section class="ph-quote" aria-label="What it does not do">
-  <div><p>It sends nothing. A draft stays a draft until you send it yourself.</p><span>What it cannot do yet, it writes down in your words for our team, and nothing else leaves. <a href="/your-data">Your data</a></span></div>
+  <div><p>It sends nothing. What goes out is yours to send.</p><span>What it reads goes to the assistant you connected, and so to its maker. <a href="/your-data">Your data</a></span></div>
 </section>
 
 {close("hermes")}</main>
