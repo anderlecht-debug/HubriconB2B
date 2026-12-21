@@ -31,6 +31,8 @@ const $ = (id) => document.getElementById(id);
 const html = document.documentElement;
 const params = new URLSearchParams(location.search);
 const meetToken = params.get("meet");   // a call's own file link (lib/meet_token.js); dropNotice drops anything else
+const adding = Boolean(meetToken) && params.get("add") === "file";   // the link sent before the call: only for adding the export
+$("found-ways").hidden = adding; $("found-added").hidden = !adding;
 const BANDS = ["arrive", "found", "paid", "not-paid", "stack", "objections"];
 const KEY_SESSION = "hubricon_start_session";
 const KEY_PAID = "hubricon_start_paid";
@@ -67,7 +69,7 @@ function show(name) {
     paid: ["paid"],
     "not-paid": ["not-paid", invoice ? "found" : "arrive"],
   }[name];
-  if (name !== "paid") on.push("stack", "objections");
+  if (name !== "paid" && !adding) on.push("stack", "objections");
   for (const b of BANDS) $(b).hidden = !on.includes(b);
   html.classList.remove("returning");
   place();
@@ -305,8 +307,9 @@ async function checkout(btn, { msg, off }) {
 }
 $("found-card").addEventListener("click", () => checkout($("found-card"), { msg: "found-msg", off: "found-off" }));
 $("meet-card-btn").addEventListener("click", () => checkout($("meet-card-btn"), { msg: "meet-msg", off: "meet-off" }));
-// a call's own link: the pay button is on the first screen too, for an owner who said yes before dropping a file
-if (meetToken) { $("meet-card").hidden = false; $("arrive").classList.add("is-meet"); }
+// a call's own link: the pay button is on the first screen too, for an owner who said yes before dropping a file. The
+// link sent before the call (&add=file) is only for adding the export, so it opens on the drop box with nothing to pay
+if (meetToken && !adding) { $("meet-card").hidden = false; $("arrive").classList.add("is-meet"); }
 // on a call's link the rest of the first screen waits under one line, for an owner still deciding
 $("meet-more").addEventListener("click", () => {
   $("arrive").classList.toggle("is-meet", false);
