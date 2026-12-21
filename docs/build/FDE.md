@@ -304,6 +304,11 @@ fills by entering them (agreed price, quote, job, material). Built: `lib/ontolog
 business's map, actions checked and applied). Next: building blocks and the tool spec, the owner's words, and what the
 owner sees. All of it is in `docs/build/ONTOLOGY.md`.
 
+## What Hubris remembers (2026-12-21)
+
+What the owner has told Hubris and the documents they gave it, found again by asking and quoted with where each came
+from: `lib/memory.js`, all of it in `docs/build/MEMORY.md`.
+
 ## Hubris builds on Hagen's key, inside $50 a business a month (2026-12-19)
 
 Hagen, 2026-12-19, on a voice call: Hubris's builder runs on his own hosted API key (open-sourced later, at a few

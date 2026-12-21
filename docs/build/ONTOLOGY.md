@@ -152,8 +152,9 @@ and the app only shows it, so nothing about the map lives in the browser.
   a material, a quote won or lost, a job done. A form is checked against the map (`checkAction`: a day is a day, an
   item named is one of the owner's, a guardrail refuses with its reason), worked out (`applyAction`), kept in the
   setup (`setup.entered`, `setup.edits`) and logged as `action_taken` with who and the day. The page comes back with
-  the new quote or job among what is linked. Drafts, watches and notes are not offered here until the parts that keep
-  them are wired, so no button does nothing.
+  the new quote or job among what is linked. A note is kept too, and shows at the top of the page
+  (`docs/build/MEMORY.md`). Drafts and watches are not offered here until the parts that keep them are wired, so no
+  button does nothing.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
   customer or supplier typed two ways, a supplier's line and one of the owner's items) wait on the map with a yes and
   a no. A yes writes the join to `setup.aliases`, so the two are one thing on every screen and every list after; a no
@@ -336,5 +337,5 @@ heading row per customer, a code inside the product's name), which the importer 
 | Step | What |
 |---|---|
 | The owner's words | Hubris's AI builder (the gap thread) picks a recipe from the book and fills its inputs from what the owner said, then the bench measures how many of the 17 sentences it gets right; the target is all 17, which the recipes build by hand [measured] [count] |
-| What the owner sees | Drafts, watches and notes from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off; a thing's notes shown on its page |
+| What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
