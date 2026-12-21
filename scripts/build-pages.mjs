@@ -73,6 +73,9 @@ export const PAGES = [
   { file: "how-it-works.html" },
   // the systems underneath, one row each
   { file: "platform.html" },
+  { file: "poneglyph.html" },
+  { file: "argo.html" },
+  { file: "hermes.html" },
   // the engine's own page
   { file: "hubris.html" },
   { file: "offer.html" },
