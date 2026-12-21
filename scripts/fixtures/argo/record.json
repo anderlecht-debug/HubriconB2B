@@ -2298,6 +2298,54 @@
      }
     }
    ]
+  },
+  "month_by_month": {
+   "name": "Sales by customer, month by month",
+   "of": "order_line",
+   "where": [],
+   "filters": [
+    "account"
+   ],
+   "blocks": [
+    {
+     "id": "grid",
+     "block": "pivot",
+     "rows": [
+      {
+       "property": "account"
+      }
+     ],
+     "column": {
+      "property": "date",
+      "bucket": "month"
+     },
+     "measures": [
+      {
+       "op": "sum",
+       "property": "amount_usd"
+      }
+     ],
+     "limit": 50
+    },
+    {
+     "id": "rows",
+     "block": "table",
+     "show": [
+      "date",
+      "account",
+      "item",
+      "qty",
+      "amount_usd"
+     ],
+     "sort": [
+      {
+       "by": "date",
+       "dir": "desc"
+      }
+     ],
+     "limit": 20
+    }
+   ]
   }
  },
  "shown": {
@@ -2643,6 +2691,18 @@
      "watch": {
       "says": "check",
       "digest": "0aaa96f5f9a68e5a"
+     }
+    }
+   },
+   "month_by_month": {
+    "blocks": {
+     "grid": {
+      "says": "40 groups by 13, in all 2012310.85",
+      "digest": "974a95bcb07f3938"
+     },
+     "rows": {
+      "says": "7195 rows, first line 7170",
+      "digest": "63877fa39423b61e"
      }
     }
    }
@@ -2991,6 +3051,18 @@
       "digest": "eb92d936f06e5a94"
      }
     }
+   },
+   "month_by_month": {
+    "blocks": {
+     "grid": {
+      "says": "40 groups by 13, in all 2029330.2",
+      "digest": "0231779a373e6889"
+     },
+     "rows": {
+      "says": "6831 rows, first line 6801",
+      "digest": "263a90432ef46503"
+     }
+    }
    }
   },
   "packaging": {
@@ -3337,6 +3409,18 @@
       "digest": "ac7e78ed28a47d41"
      }
     }
+   },
+   "month_by_month": {
+    "blocks": {
+     "grid": {
+      "says": "40 groups by 13, in all 2026170.55",
+      "digest": "c57991db1bbc1a69"
+     },
+     "rows": {
+      "says": "7375 rows, first line 7348",
+      "digest": "27e90271c43840a6"
+     }
+    }
    }
   },
   "fabrication": {
@@ -3681,6 +3765,18 @@
      "watch": {
       "says": "check",
       "digest": "36daa80012f69c31"
+     }
+    }
+   },
+   "month_by_month": {
+    "blocks": {
+     "grid": {
+      "says": "40 groups by 13, in all 1823170.05",
+      "digest": "e1726f31e3f2c2db"
+     },
+     "rows": {
+      "says": "7235 rows, first line 7188",
+      "digest": "3bb08fabe7e64de9"
      }
     }
    }
