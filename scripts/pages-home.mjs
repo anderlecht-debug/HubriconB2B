@@ -23,7 +23,7 @@ const usd = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
 const btn = (where, cls = "btn btn-lg") => `<a class="${cls}" href="${CALL.href}" data-cta="${where}">${esc(CALL.label)} ${ARROW}</a>`;
 const pledge = (offer, cls = "") => `<p class="pledge${cls ? ` ${cls}` : ""}"><b>See it on your own numbers first.</b> ${esc(VALUE)}</p>`;
 /** A section's label: an index in brackets and its name in mono capitals, then a hairline to the edge. */
-const label = (n, name) => `<p class="x-k"><span class="x-n">[${n}]</span><span>${esc(name)}</span></p>`;
+const label = (_n, name) => `<p class="x-k"><span>${esc(name)}</span></p>`;
 /** A looping reel of B-roll (assets/broll/, filmed by scripts/broll/record.mjs). Muted, inline, and only played when
  *  it is on the screen and motion is welcome (assets/enterprise.js); the poster stands in otherwise. */
 export const reel = (name, alt, cls = "") =>

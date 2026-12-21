@@ -753,3 +753,16 @@
 .x-tile-l { margin: 0; max-width: 36ch; font-size: var(--t-14); line-height: 1.5; color: var(--x-ink3); }
 @media (max-width: 900px) { .x-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .x-tiles { grid-template-columns: minmax(0, 1fr); } }
+
+/* Smooth, 2026-12-21 (the founder: "the one, two, three, four, five, and then the line, and then you know the bracket. It just
+   looks terrible. It should literally just look smooth"). No index numbers, brackets or row rules on the public pages:
+   space separates the rows. */
+.x-sw-n, .x-sys .sys-n, .x-n, .sheet-n { display: none; }
+.x-sw, .x-sw li { border: 0; }
+.x-sw a { padding: var(--s-4) 0; }
+.x-note, .x-sw-note { padding-left: 0; border-left: 0; }
+.x-sys .sys-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 0; padding: clamp(20px, 2.6vw, 36px) 0; }
+.x-plat .pf-row { border-top: 0; }
+.x-tile-t { border-top: 0; padding-top: 0; }
+.x-hire { border-top: 0; border-bottom: 0; background: var(--x-ground2); }
+.x-plat .pf-go, .x-sys .sys-tile-t, .x-sys .cr-apply { border-bottom: 0; }
