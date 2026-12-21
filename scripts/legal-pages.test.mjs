@@ -60,7 +60,7 @@ test("each page is on the shared shell: the one title, the shell's markers, a he
   }
   // each policy carries the day it last changed: the terms on 2026-12-21, when the plan became one monthly fee with no
   // contract; the privacy policy on 2026-12-20, when it stopped naming AI jobs and emails to customers that no longer exist
-  for (const [name, day] of [["terms.html", "December 21, 2026"], ["privacy.html", "December 20, 2026"]]) {
+  for (const [name, day] of [["terms.html", "December 21, 2026"], ["privacy.html", "December 21, 2026"]]) {
     assert.ok(PAGE[name].includes(`<p class="text-updated">Last updated ${day}</p>`), `${name}: its date`);
   }
 });
@@ -250,9 +250,9 @@ test("the privacy policy says what the booking application takes, why, and how t
   assert.ok(book.includes("We send emails about that call: a confirmation and reminders. We text a reminder only if you tick the box that asks for one."));
   assert.ok(book.includes("To have your application deleted, write to hagen.simmons@hubricon.com."));
   assert.match(privacy, /<a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>/);
-  // what a booking keeps of a file read before the call (lib/book.js readKept): the finds carry the account's name
-  assert.match(read("lib/book.js"), /finds: r\.finds\.slice\(0, 11\)\.map\(\(f\) => \(\{ kind: f\.kind, who: f\.who,/);
-  assert.ok(p.includes("up to eleven findings, each with the account's name, what kind of finding it is and a dollar range"));
+  // what a booking keeps of a file read before the call (lib/book.js keptOf): counts and two dates, no name, no amount
+  assert.match(read("lib/book.js"), /export function keptOf\(rows = \[\]\) \{\s*const map = mapOf\(rows\);\s*return \{ accounts: map\?\.customer \?\? 0, asOf: map\?\.last \?\? null, map \};/);
+  assert.ok(p.includes("how many accounts, items, orders, invoice lines, prices and payments it holds, and the first and last day it covers. No account's name, no amount and no line of the file is kept."));
   // connecting an owner's own AI app
   assert.match(privacy, /<h3 id="llm">/);
   assert.ok(p.includes("we keep the key's fingerprint (its SHA-256), so we can recognise it, and not the key itself"));

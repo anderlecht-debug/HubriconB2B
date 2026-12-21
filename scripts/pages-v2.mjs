@@ -269,7 +269,6 @@ export function howBlocks() {
 // /start is no longer a page a visitor finds: bare /start redirects to /book (vercel.json). It stays for one thing,
 // the link in a booked call's invite that adds an invoice export to that call (/start?meet=<token>), so its first
 // screen keeps its picture of what an export becomes, on the invented sample file.
-const START_CHIP = { slipping: "late", lapsed: "quiet", stale_price: "price", slow_payer: "terms" };
 export function startExample() {
   const rows = importInvoices(read(`scripts/fixtures/henderson/${HENDERSON}invoice-lines.csv`)).rows;
   const found = foundModel(rows, { file: "henderson-invoices.csv" });
@@ -278,13 +277,14 @@ export function startExample() {
 }
 export function startBlocks() {
   const { rows, found, months: span } = startExample();
-  if (found.top.length < 3) throw new Error("start example: the sample invoice export shows fewer than three finds");
-  const plain = (tag) => tag.charAt(0) + tag.slice(1).toLowerCase();
+  const map = found.kept.map;
   return {
     "start-visual": V.frame({ url: "Hubris · reading an invoice export", label: "An invented example", fig: "Fig. 01",
-      screen: { kind: "flow", cols: ["Your file", "Read here", "Found"],
+      screen: { kind: "flow", cols: ["Your file", "Read here", "Read"],
         source: { glyph: "file", title: "henderson-invoices.csv", sub: `${span} months · ${n(rows.length)} lines` },
-        targets: found.top.map((f) => ({ title: plain(f.tag), sub: `${f.who}: ${f.near} a year`, chip: START_CHIP[f.kind] })),
-        caption: ["Every account, line by line.", "Who's slipping, and what it's worth."] } }),
+        targets: [{ title: "Accounts", sub: `${n(map.customer)} accounts, each with what it buys` },
+          { title: "Items", sub: `${n(map.item)} items, each with who buys it` },
+          { title: "Orders", sub: `${n(map.order)} orders, by day` }],
+        caption: ["Every account, line by line.", "Read in your browser, before any card."] } }),
   };
 }

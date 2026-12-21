@@ -6,10 +6,6 @@
       "destination": "/api/consent?t=:token"
     },
     {
-      "source": "/r/:token",
-      "destination": "/api/reading?t=:token"
-    },
-    {
       "source": "/mcp",
       "destination": "/api/mcp"
     },

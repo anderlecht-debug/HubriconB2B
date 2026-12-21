@@ -19,7 +19,7 @@ import { PREFIX, FIXED_DAY, build } from "./fixtures/henderson/make.mjs";
 import { memoryCaller } from "../lib/caller_data.js";
 import { handleForest } from "../lib/forest_route.js";
 import { personalise, EXPORT_LINK } from "../lib/meet.js";
-import { DISCOVERY, figuresFor } from "../lib/demo.js";
+import { DISCOVERY } from "../lib/demo.js";
 import { ownerPage } from "../lib/owner_page.js";
 import { importInvoices } from "../lib/importer.js";
 import { importBills } from "../lib/bill_import.js";
@@ -140,23 +140,21 @@ step(2, "Meet booked creates the invite, prepares the file link, and fills the d
   assert.deepEqual(await hagenHears(), ["A Meet was booked"]);
 });
 
-step(3, "a sample invoice export dropped on See my numbers returns a stacked yearly total and ranked finds within seconds, and the Meet's demo shows them", async () => {
+step(3, "a sample invoice export dropped on the Meet's file link is read within seconds, and its counts reach the Meet's demo", async () => {
   world.now = DROP;
   const started = performance.now();
   const m = foundModel(importInvoices(files[`${PREFIX}invoice-lines.csv`]).rows, { file: "invoices.csv" });
   const took = performance.now() - started;
   assert.ok(took < 5000, `read in ${Math.round(took)} ms`);
-  assert.equal(m.clears, true);
-  assert.match(m.total, /^\$[\d,]+ to \$[\d,]+ a year$/, "one stacked yearly range");
-  assert.ok(m.top.length === 3 && m.count > 3, "the biggest finds first, then the rest");
+  assert.ok(m.accounts > 0 && m.kept.map.order_line === m.lines, "what was read, counted");
+  assert.doesNotMatch(JSON.stringify(m), /\$|low|high|finds/, "no figure in dollars");
   // dropped on the Meet's own file link: the page's figures go onto that Meet, and its demo shows them as theirs
   const token = new URL(booked.message.fileLink).searchParams.get("meet");
   const res = await handleBook(new Request("https://www.hubricon.com/api/book", { method: "POST", body: JSON.stringify(dropNotice(m, { meet: token })) }),
     { store: world.caller, now: () => world.now, ip: "192.0.2.30", meetOf: (t, now) => readMeetToken(meetSecret(ENV), t, { now }) });
   assert.equal(res.status, 200);
   const { demo } = await (await forest(null, `?demo=${booked.meet.id}`)).json();
-  assert.deepEqual(demo.figures, m.kept, "the totals and the finds, never a row");
-  assert.equal(figuresFor(demo, null).own, true);
+  assert.deepEqual(demo.figures, m.kept, "the counts, never a row");
   assert.deepEqual(await hagenHears(), ["A file was dropped"]);
 });
 

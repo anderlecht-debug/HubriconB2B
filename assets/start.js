@@ -2,17 +2,17 @@
 // every other visit goes to /book (vercel.json).
 //   A, arrive:     on a call's link, "Said yes on the call? Start now." first; then the invoice export's drop box, with
 //                  the four columns it reads named under it, and again beside any file it cannot read.
-//   F, found:      the invoice export, read here (lib/found.js): the total, the cost of waiting, the three biggest
-//                  finds, their tree, and "Continue to checkout".
+//   F, found:      the invoice export, read here (lib/found.js): what was read, their accounts as a tree, and
+//                  "Continue to checkout". No dollar figure is put on the file.
 //   C, card saved: back from Stripe: one button into setup in the owner app, the export this browser read carried there.
 //   D, not paid:   cancelled, open or expired: their reading and the button again.
 // The file is read with File.text() through /lib/start.js and kept only as read (its rows), never as dropped. Before
-// payment the requests are the pay button, the payment check and the result's one note to /api/book: the figures
-// Hubris found, so Hagen hears of a drop at once (with the call's token, as it came, so the figures land on that
-// call's demo). None carries a file or a row. After payment the rows go to setup only through lib/carry.js, sent by
+// payment the requests are the pay button, the payment check and the result's one note to /api/book: how many
+// accounts and lines were read, so Hagen hears of a drop at once (with the call's token, as it came, so the counts
+// land on that call's demo). None carries a file or a row. After payment the rows go to setup only through lib/carry.js, sent by
 // the owner app when the owner presses "Set up Hubris".
 import * as start from "/lib/start.js";
-import { dropNotice, foundModel, linesOf } from "/lib/found.js";
+import { dropNotice, foundModel } from "/lib/found.js";
 import { carryAgain, carryOf, carrySaid, carryWhen, KEPT, keptDo } from "/lib/carry.js";
 // Their tree's code (lib/tree.js and lib/tree_data.js) loads once a file is dropped, never before the first screen:
 // scripts/start-page.test.mjs holds the first screen to its budget.
@@ -97,7 +97,7 @@ function zone(text, kind = "") {
 function place() {
   if (view === "paid") return;
   const first = !$("arrive").hidden;
-  const slot = first ? "arrive-zone" : foundM?.clears ? "found-side-zone" : "found-zone";
+  const slot = first ? "arrive-zone" : "found-side-zone";
   if (drop.parentElement.id !== slot) $(slot).prepend(drop);
   $("drop-choose").textContent = first ? "Choose file" : sample ? "Choose your own file" : "Choose another file";
   dropLabel.textContent = first ? ARRIVE_LABEL : sample ? "Now try your own invoice export" : "Drop a newer export here to read it instead.";
@@ -161,23 +161,14 @@ async function readFiles(picked) {
 
 // ------------------------------------------------------- what the invoices show --
 let foundM = null, told = null;
-const lineTable = (rows) => `<div class="table-scroll" tabindex="0"><table class="data"><thead><tr><th>Line</th><th>Date</th><th>Account</th><th>Product</th><th class="num">Amount</th></tr></thead>`
-  + `<tbody>${rows.map((l) => `<tr><td>${l.line}</td><td>${esc(l.when)}</td><td>${esc(l.who)}</td><td>${esc(l.what)}</td><td class="num">${esc(l.amount)}</td></tr>`).join("")}</tbody></table></div>`;
-function findRow(x, rows) {
-  return `<li class="fd-find"><span class="fig-k">${esc(x.tag)}</span><b class="fd-who">${esc(x.who)}</b><span class="fd-why">${esc(sample ? x.why.replace("your other", "Henderson Supply's other") : x.why)}</span>`
-    + `<span class="fd-range"><span class="money">${esc(x.near)}</span><span class="fd-yr">a year</span></span>`
-    + `<details class="fd-lines"><summary>Show the invoice lines</summary>${lineTable(linesOf(rows, x.lines))}</details></li>`;
-}
 function drawFound() {
   const f = invoice;
   const rows = f.parsed.rows;
   foundM = foundModel(rows, { file: f.name });
   // the sample says what it is wherever it shows
   $("found").classList.toggle("is-sample", sample);
-  $("found-head").textContent = sample ? "Here's what a sample file shows." : foundM.headline;
+  $("found-head").textContent = sample ? "Here's what a sample file holds." : foundM.headline;
   $("found-ribbon").hidden = !sample;
-  $("found-total").textContent = foundM.total;
-  $("found-under").textContent = sample ? "to win back, found in the invoices of Henderson Supply, an invented distributor." : foundM.under;
   // what was read
   const span = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
   $("found-read").textContent = rows.length ? [f.name, `${rows.length.toLocaleString("en-US")} lines`, `${span(rows[0].when)} to ${span(rows.at(-1).when)}`, `${foundM.accounts} accounts`].join(" · ") : "";
@@ -185,17 +176,6 @@ function drawFound() {
   $("found-tree-cap").textContent = sample ? "Each branch is one of Henderson Supply's accounts, with what it bought in the file's last 12 months."
     : "Each branch is one of your accounts, with what it bought from you in the file's last 12 months.";
   $("found-side-k").textContent = sample ? "NOW YOUR OWN FILE" : "WHAT HAPPENS WHEN YOU START";
-  $("found-wait").hidden = !foundM.waiting;
-  $("found-wait").textContent = foundM.waiting ?? "";
-  // under the bar: the honest note, and nothing after it
-  $("found-note").hidden = foundM.clears;
-  $("found-note").textContent = foundM.note ?? "";
-  for (const el of document.querySelectorAll("#found .fd-band, #found-more")) el.hidden = !foundM.clears;
-  if (!foundM.clears) return;
-  $("found-top").innerHTML = foundM.top.map((x) => findRow(x, rows)).join("");
-  $("found-all").hidden = !foundM.rest.length;
-  $("found-all-k").textContent = `See all ${foundM.count} finds`;
-  $("found-rest").innerHTML = foundM.rest.map((x) => findRow(x, rows)).join("");
   // their own tree, from this file, at the far level: shown once it is drawn, so it is never blank
   const fig = $("found-tree").closest("figure");
   fig.hidden = true;
@@ -204,11 +184,11 @@ function drawFound() {
     const tree = treeFrom({ rows, setup: { business: sample ? "Henderson Supply" : "Your accounts" }, files: { invoices: f.name } });
     const phone = innerWidth <= 640;
     $("found-tree").innerHTML = drawTapestry(tree, { level: "far", width: phone ? 390 : 1120, height: phone ? 500 : 640, phone,
-      names: foundM.top.map((x) => x.who), most: phone ? 4 : 8, flat: true, crest: false, bought: true, gap: phone ? 5 : 7, ground: phone ? 0.88 : 0.8 });
+      names: [], most: phone ? 4 : 8, flat: true, crest: false, bought: true, gap: phone ? 5 : 7, ground: phone ? 0.88 : 0.8 });
     fig.hidden = false;
   }).catch(() => {});
 }
-/** Hagen hears of the drop at once: the figures only, and the number only with the box ticked. */
+/** Hagen hears of the drop at once: the counts only, and the number only with the box ticked. */
 function tellHagen() {
   if (sample) return;   // the sample is nobody's file: Hagen hears of real drops only
   const key = `${invoice.name}|${invoice.parsed.rows.length}`;
@@ -221,7 +201,7 @@ function tellHagen() {
 $("found-walk").addEventListener("click", () => { location.href = "/book"; });
 
 // ------------------------------------------------------- keeping the reading --
-// Written only when the visitor goes to the card page, so their numbers are here when they come back (the line beside
+// Written only when the visitor goes to the card page, so their reading is here when they come back (the line beside
 // the button says so). Used for a day at most: a browser runs nothing while the page is closed, so a reading older
 // than a day is deleted the next time this page opens (begin() calls recallReading), and the page and the privacy
 // policy say exactly that. Kept as read (its rows), never as dropped. The store is opened in lib/carry.js, the one way
@@ -337,7 +317,7 @@ $("meet-more").addEventListener("click", () => {
 });
 // the price band's button: on a call's link or a read file it pays, else it opens the picker
 const meetFirst = () => !$("arrive").hidden && $("arrive").classList.contains("is-meet");
-const readPays = () => view === "found" && !sample && !$("found-more").hidden;
+const readPays = () => view === "found" && !sample;
 function stackGo() {
   const pays = meetFirst() || readPays();
   $("stack-go").textContent = pays ? "Continue to checkout" : sample && view === "found" ? "Choose your own file" : "Choose your file";
@@ -393,7 +373,7 @@ async function notPaid(status) {
   $("np-head").textContent = restored ? start.HEADLINES.stillHere : status === "expired" ? start.HEADLINES.expired : start.HEADLINES.open;
   $("np-line").textContent = restored
     ? "Kept in this browser, and used for a day. No charge was made."
-    : (status === "expired" ? "No charge was made. Drop your file again." : "Drop your file again to see your numbers.");
+    : (status === "expired" ? "No charge was made. Drop your file again." : "Drop your file again to see it read.");
 }
 
 async function notFound(from) {
@@ -410,7 +390,7 @@ async function leftCardPage() {
   const restored = await restore(await recallReading());
   show("not-paid");
   $("np-head").textContent = restored ? start.HEADLINES.stillHere : start.HEADLINES.left;
-  $("np-line").textContent = restored ? "Kept in this browser, and used for a day." : "Drop your file again to see your numbers.";
+  $("np-line").textContent = restored ? "Kept in this browser, and used for a day." : "Drop your file again to see it read.";
 }
 
 $("forget").addEventListener("click", async () => {
