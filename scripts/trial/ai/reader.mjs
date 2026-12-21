@@ -23,9 +23,10 @@ const lineOf = (l) => JSON.stringify([key(l.code), l.qty, l.cents]);
 const headOf = (p) => JSON.stringify([p.kind, key(p.number), key(p.po), p.date, p.total, p.charges.map((x) => x.cents).sort()]);
 
 export const cases = () => PAPERS.map((paper) => ({ id: paper.id, group: paper.group, said: paper.id.replace(/_/g, " "), paper }));
-export const best = (c) => readAll(c.paper.copy);
+/** null for the page that is no paper: nothing is asked of it. */
+export const best = (c) => (c.paper.copy.length ? readAll(c.paper.copy) : null);
 export function grade(c, got) {
-  const want = best(c), have = papersOnly(got);
+  const want = best(c) ?? [], have = papersOnly(got);
   if (!want.length) return have.length ? "wrong" : "right";
   if (!have.length) return "missed";
   let missed = have.length < want.length;

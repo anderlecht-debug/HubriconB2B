@@ -496,7 +496,7 @@ let resizing;
 // only a new width lays the page out again: a phone's keyboard changes the height, and drawing then would take the words
 // out from under whoever is typing
 let drawnAt = innerWidth;
-addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (innerWidth === drawnAt) return; drawnAt = innerWidth; keepTyped(draw); }, 150); });
+addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (innerWidth === drawnAt || $("[data-doc]")) return; drawnAt = innerWidth; keepTyped(draw); }, 150); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
 
@@ -590,6 +590,20 @@ document.addEventListener("click", async (e) => {
   const said = $("[data-join-said]");
   if (said) said.textContent = data.said ?? data.say ?? "";
   b.disabled = false;
+});
+// a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.("[data-doc-print]")) return;
+  const paper = $("[data-doc]"), tab = document.title;
+  if (!paper) return;
+  addEventListener("afterprint", () => { document.title = tab; }, { once: true });
+  document.title = paper.dataset.doc;
+  print();
+});
+// a blank emptied again shows its hint, and is left off the printed page
+document.addEventListener("input", (e) => {
+  const slot = e.target.closest?.("[data-doc-slot]");
+  if (slot && !slot.textContent.trim()) slot.textContent = "";
 });
 // an action on one thing: the form's boxes go as they were filled, and the server checks them against the map
 document.addEventListener("submit", async (e) => {
