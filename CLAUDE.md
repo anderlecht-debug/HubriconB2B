@@ -6,8 +6,7 @@ An enterprise software company for manufacturers, wholesalers and makers, workin
 customers, without defence or military work. Each customer gets a forward-deployed engineer (FDE) that is AI and works
 inside the owner's own business. The owner tells us their gaps in their own words; the engineer finds more by tying
 into what the business already runs on, becomes the foundation underneath it, and builds whatever software that
-business needs. No ready-made templates, no fixed apps. $1,000 up front, then the owner pays a month only when its
-results show. Hubris is the engine. We speak to the customer's problems, never lead with features.
+business needs. No ready-made templates, no fixed apps. $2,500 a month, no contract. Hubris is the engine. We speak to the customer's problems, never lead with features.
 
 Read before changing anything, in this order (about 25 KB):
 

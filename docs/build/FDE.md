@@ -304,8 +304,8 @@ watches for an account leaving is credited nothing by it. What it read on the in
 **What each thing built brings (2026-12-19),** `lib/results.js`. Hagen: a month is counted from the value of whatever
 Hubris built, nailed to what already works. So every thing built names its result on the owner's numbers: less spent
 with a supplier, more taken in on what a customer already buys, a customer buying again, cash in sooner, stock that
-doesn't run out, or time back. A result counts toward the month's $1,000 only where the owner's files show it beyond
-what would have come anyway; today that is the first two (round four, `docs/build/PROVING.md`). The rest are shown on
+doesn't run out, or time back. A result is counted only where the owner's files show it beyond what would have come
+anyway, and what is counted never changes what the owner pays (one monthly fee since 2026-12-21); today that is the first two (round four, `docs/build/PROVING.md`). The rest are shown on
 Built with why they don't count yet, and each is added to the count once it has a proof, for every owner at once. A
 new kind of thing built (the ontology's tools) names its result there too.
 

@@ -4,8 +4,9 @@
  *   npm install
  *   npm run stripe:setup          (reads STRIPE_SECRET_KEY from .env)
  *
- * It sets up the card plan: its product and price, the webhook, and the checks
- * the card plan needs. The earlier offers' products left on 2026-12-20.
+ * It sets up the card plan: its product and its one price (lib/checkout.js CARD_PRODUCT, data/offer.json
+ * monthly_fee_usd a month), the webhook, and the checks the card plan needs. Any other active price on the product,
+ * such as the earlier offer's, is archived, so no tool or dashboard can offer it again (Hagen, 2026-12-21).
  *
  * Idempotent: reuses the product, price and webhook endpoint when they exist,
  * and brings an existing endpoint's events up to what the handler reads.
@@ -79,6 +80,12 @@ if (!cardPrice) {
   console.log("Card price already exists:", cardPrice.id);
 }
 check(true, `card price ${cardPrice.id}: $${(CARD_PRODUCT.unit_amount / 100).toLocaleString("en-US")}.00 a month, product "${cardProduct.name}"`);
+// one price only: every other active price on the product is archived (a price cannot be deleted in Stripe)
+for (const old of (await stripe.prices.list({ product: cardProduct.id, active: true, limit: 100 })).data) {
+  if (old.id === cardPrice.id) continue;
+  await stripe.prices.update(old.id, { active: false });
+  console.log(`Archived the earlier price ${old.id} ($${((old.unit_amount ?? 0) / 100).toLocaleString("en-US")})`);
+}
 if (remember("STRIPE_CHECKOUT_PRICE_ID", cardPrice.id)) console.log("STRIPE_CHECKOUT_PRICE_ID written to .env");
 
 // The cancel link (api/billing.js) opens the default customer portal on
@@ -143,17 +150,14 @@ ${checks.join("\n")}
 Then, from .env (values never go in chat or in the repo):
 
   1. Vercel (hubricon-b2-b, Production): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
-     STRIPE_CHECKOUT_PRICE_ID and CHECKOUT_TOKEN_SECRET, then a redeploy
-     (npm run vercel:stripe copies all four). The pay button answers "not
-     switched on" until every one of them is there.
+     STRIPE_CHECKOUT_PRICE_ID (${cardPrice.id}) and CHECKOUT_TOKEN_SECRET, then a
+     redeploy (npm run vercel:stripe copies all four). The pay button answers
+     "not switched on" until every one of them is there, and while the price
+     is anything but $${(CARD_PRODUCT.unit_amount / 100).toLocaleString("en-US")} a month.
 
   2. GitHub (Settings → Environments → Production → secrets): replace
      STRIPE_SECRET_KEY with this account's key, so the hourly operator never
-     reaches the old account, and add STRIPE_CHECKOUT_PRICE_ID, the price the
-     operator's go-live names once a client's first $1,000 is proven, for the
-     monthly charge after the first month (without it that go-live refuses and
-     nothing more is charged):
-       gh secret set STRIPE_CHECKOUT_PRICE_ID --env Production --body ${cardPrice.id}
+     reaches the old account.
 
   3. Stripe dashboard (no API reaches these):
      Settings → Billing → Customer portal: Cancel subscriptions ON, at the end

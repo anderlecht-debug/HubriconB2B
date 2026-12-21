@@ -3,7 +3,7 @@ import Stripe from "stripe";
 import { handleCheckout } from "../lib/checkout_routes.js";
 
 /**
- * The pay button on /start: $1,000 by card to start, no call and no calendar.
+ * The pay button on /start: the monthly plan by card, no call and no calendar. The price is first written on Stripe's page.
  *
  *   POST /api/checkout   JSON { platform?: "bank" | "prices" | "tree" }   (absent means tree)
  *     -> 200 { url, session_id }     go to `url` (Stripe's card page)

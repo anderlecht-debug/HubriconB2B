@@ -86,11 +86,14 @@ Hubricon's own clock: no outside timestamp anchors it yet.
 
 ## Charging
 
-`engine/src/hubricon_engine/golive.py` charges the first $1,000 at signing and each proven month as its own payment
-on the saved card; no subscription is made. Stripe's keys live in Vercel and in GitHub's Production environment.
-`npm run stripe:setup` subscribes the webhook (`api/stripe-webhook.js`). `TEST_MODE` refuses a live key while it is on.
-When a client leaves, the hourly pass sends one closing letter with their export (`selfserve.exit_letter`) and
-stamps the client so it goes once (`operator.py`, billing). Nothing is refunded: a month was charged only once proven.
+One plan: $2,500 a month (Hagen, 2026-12-21). Stripe Checkout (`lib/checkout.js`) makes a subscription on the one
+price `STRIPE_CHECKOUT_PRICE_ID` names and charges the first month; Stripe charges every month after. The webhook
+(`api/stripe-webhook.js`, `lib/stripe_events.js`) files the client as active, marks it past due when a renewal fails,
+and churned when Stripe ends the subscription. A cancel sets the subscription to end with the month paid. Stripe's keys
+live in Vercel and in GitHub's Production environment. `npm run stripe:setup` makes the price, archives every other one
+and subscribes the webhook. `TEST_MODE` refuses a live key while it is on. When a client leaves, the hourly pass sends
+one closing letter with their export (`selfserve.exit_letter`) and stamps the client so it goes once (`operator.py`,
+billing). Nothing is refunded.
 
 ## Running it by hand
 

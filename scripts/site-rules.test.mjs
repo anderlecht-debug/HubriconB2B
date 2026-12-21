@@ -18,7 +18,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { PAGES, sitemap } from "./build-pages.mjs";
 import { CALL, FOOT, TABS, TAGLINE, TITLE, barLine, foot, nav } from "./site-blocks.mjs";
-import { HOME, HOW, HOW_STEPS, OFFER, STACK, STEPS, VERSUS, promise } from "./pages-v2.mjs";
+import { HOME, HOW, HOW_STEPS, OFFER, STACK, STEPS, VERSUS } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -115,7 +115,7 @@ test("2 to 6 · no dash, no person, no other company, no banned word and no old 
     assert.equal(where(body, COMPANIES), "", `${f}: another company is named`);
   }
   // the words the pages are built from, before they are built
-  const built = [HOME, OFFER, HOW, STEPS, HOW_STEPS, STACK(), VERSUS(), TABS, FOOT, TAGLINE, barLine(), promise(), CALL, nav(), foot()].map((x) => JSON.stringify(x)).join(" ");
+  const built = [HOME, OFFER, HOW, STEPS, HOW_STEPS, STACK(), VERSUS(), TABS, FOOT, TAGLINE, barLine(), CALL, nav(), foot()].map((x) => JSON.stringify(x)).join(" ");
   for (const rx of [DASH, PERSON, COMPANIES, BANNED_RX, OLD_OFFER, OLD_COURSES]) assert.equal(where(built.replace(/\\u2192|→/g, ""), rx), "", "the builders' words");
 });
 

@@ -17,7 +17,9 @@ import { importBills } from "../../lib/bill_import.js";
 import { readStatement } from "../../lib/bank.js";
 import { memoryStore } from "../../lib/agent_store.js";
 import { findAll, handleArrival, runAgent } from "../../lib/agent.js";
-import { MONTH_DAYS, MONTH_DECIDED_DAY } from "../../lib/checkout.js";
+import { MONTH_DAYS } from "../../lib/checkout.js";
+// how far past a month's start the run goes on reading it: the day the proof step decided a month by, until 2026-12-21
+const READ_TO_DAY = 75;
 
 const DAY = 86400000;
 const T0 = Date.parse(`${SIGNUP}T15:00:00Z`);
@@ -30,7 +32,7 @@ export async function runTrial({ company, seed = 1, physics = "typical", uploadE
     tools: company.tools.map((t) => ({ name: t.name, monthly_usd: t.monthly_usd })), ...(rebates ? { rebates: world.rebateSetup() } : {}) };
   const store = memoryStore({ clients: { [id]: { setup, contact: { name: company.owner, business: company.business, started_at: startedAt } } } });
   // `days` stops a trial early, for a look at the product on that day
-  const end = days ?? months * MONTH_DAYS + MONTH_DECIDED_DAY + 1;
+  const end = days ?? months * MONTH_DAYS + READ_TO_DAY + 1;
   const broken = [], asked = [];
   let dayOne = null;
 

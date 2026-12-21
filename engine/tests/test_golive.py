@@ -189,25 +189,20 @@ def _month2_proven(signed=40, usd_cents=100000, measured_days_ago=1):
 
 # -- the constants ----------------------------------------------------------------------------
 
-def test_the_constants_are_the_numbers_checkout_and_the_buyer_are_told():
+def test_checkout_makes_the_subscription_now_so_nothing_here_charges_a_new_client():
+    # 2026-12-21: one monthly fee. Checkout (lib/checkout.js) runs in subscription mode and the client is live from the
+    # first charge, so no new client is ever WAITING, and Stripe, not this module, charges every month after
     root = Path(__file__).resolve().parents[2]
     js = (root / "lib" / "checkout.js").read_text()
-    assert golive.PROVEN_TO_CHARGE_USD == 1000 == golive.FEE_USD, "a month is charged the fee once it proves the fee"
+    assert 'mode: "subscription"' in js and 'mode: "payment"' not in js
+    for gone in ("MONTH_DECIDED_DAY", "FIRST_MONTH", "setup_future_usage"):
+        assert gone not in js, f"{gone}: checkout no longer runs the proof step"
     assert golive.MONTH_DAYS == 30 and "export const MONTH_DAYS = 30;" in js, "the same 30-day months"
-    own_proof = (root / "lib" / "own_proof.js").read_text()
-    # a month's kept lists are read a week after it ends, well inside day 75
-    assert "export const READ_AFTER_DAYS = 7;" in own_proof
-    assert golive.MONTH_DECIDED_DAY == 75 and golive.MONTH_DAYS + 7 < golive.MONTH_DECIDED_DAY
-    assert "export const MONTH_DECIDED_DAY = 75;" in js
-    month = (root / "lib" / "owner_month.js").read_text()
-    assert golive.CALL_DONE == ("landed", "missed", "stopped") and 'DONE = ["landed", "missed", "stopped"]' in month
-    assert golive.WAITING == "pending" and golive.WAITING_LABEL.startswith("on the card plan")
-    assert 'mode: "payment"' in js and 'setup_future_usage: "off_session"' in js, \
-        "Checkout charges the first month, saves the card and makes no subscription"
-    assert billing.FIRST_MONTH == "first_month" and 'FIRST_MONTH = "first_month"' in js
+    assert 'export const PAID = "active";' in (root / "lib" / "provision.js").read_text()
+    assert golive.WAITING != "active"
     assert "trial_period_days" not in js and "trial_end" not in js, "no trial exists that could charge"
     for gone in ("refund_first_month", "start_card_subscription"):
-        assert not hasattr(billing, gone), f"{gone} is gone: there is no refund and no subscription"
+        assert not hasattr(billing, gone), f"{gone} is gone: there is no refund and no subscription made here"
     for gone in ("settle_month_one", "month_one_proof", "MONEY_BACK_EVENT", "KEPT_EVENT"):
         assert not hasattr(golive, gone), f"{gone} is gone with the money back"
 

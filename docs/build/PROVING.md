@@ -6,9 +6,10 @@ works." (Hagen, by voice, 2026)
 
 The offer under test, as Hagen set it on 2026-12-19: Hubricon embeds in the owner's own business, hears the owner's
 gaps in the owner's words, and builds each one into their business from the platform's parts, alongside the software
-they run. Nothing is ready-made. $1,000 starts it, and each month after has to be proven. [sourced: docs/foundation/OFFER.md]
-What proves a month, as he chose it the same day: $1,000 in sales or savings on the owner's own numbers, counted [sourced: Hagen's pick on a card in the project, 2026-12-19]
-from anything that was built for them, with no fixed list of features.
+they run. Nothing is ready-made. [sourced: docs/foundation/OFFER.md] Until 2026-12-21 a month after the first was paid
+only once it had brought $1,000 in sales or savings on the owner's own numbers, counted from anything built for them
+[sourced: Hagen's pick on a card in the project, 2026-12-19]; that is the bar the rounds below measured against. Since
+2026-12-21 the plan is one monthly fee and nothing is charged by the bar.
 
 This file says what the test is, what each round found, and which parts of the offer the product keeps today. Nothing
 here is a customer's result. Every company, owner and sentence is invented.

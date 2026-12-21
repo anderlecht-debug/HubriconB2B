@@ -5,11 +5,10 @@
 // the world answers another way, one of them fails: change PROVING.md with it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ACTS, NEW_ONLY, PRICE, SURE, readAct, readKeeps, readTogether, runWorth } from "./worth.mjs";
+import { ACTS, NEW_ONLY, PRICE, PROVEN_CENTS, SURE, readAct, readKeeps, readTogether, runWorth } from "./worth.mjs";
 import { GAPS } from "./gaps.mjs";
 import { COMPANIES } from "./companies.mjs";
 import { dateOf } from "./world.mjs";
-import { PROVEN_CENTS } from "../../lib/owner_month.js";
 
 const inv = (line, who, day, code, qty, unitCents) => ({ line, who, when: dateOf(day), code, qty, unitCents, cents: qty * unitCents });
 const bill = (line, day, code, qty, unitCents, credit = false) => ({ line, supplier: "S", when: dateOf(day), code, qty, unitCents, cents: qty * unitCents, credit });

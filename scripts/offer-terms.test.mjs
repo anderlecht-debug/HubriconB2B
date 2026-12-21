@@ -6,17 +6,16 @@
 //
 // 1. Today every surface that states an offer term states data/offer.json's figures, and the charge line
 //    (itself typed text inside data/offer.json) says what the figures say.
-// 2. A counterexample run: in a throwaway copy of the tree, every figure is moved (the fee 1,000 -> 1,200, the
-//    proven amount 1,000 -> 1,500, a month's days 30 -> 45, a month's last day 75 -> 90) in data/offer.json and
-//    in every mirror the other tests already pin to it (lib/checkout.js, lib/forest.js, engine golive.py), the
-//    pages are rebuilt with scripts/build-pages.mjs, and every client surface is read for the OLD figures in a
-//    sentence about the offer. Each one left is a figure typed by hand. TYPED below is the ledger of them, per
-//    file, as a ceiling: a new one fails (derive it from data/offer.json or a mirror instead); one fixed passes,
-//    and its count should then be lowered so it cannot come back.
-// 3. Terms that the card plan does not have: a fee other than data/offer.json's stated as a monthly price,
-//    the pre-6-December promise that the card is charged only once the money is proven, or the money back of
-//    6 to 12 December (the founder, 2026-12-12: "one offer everywhere"). KNOWN_OTHER_TERMS is the ledger of the
-//    ones on the site today; a new one fails.
+// 2. A counterexample run: in a throwaway copy of the tree, every figure is moved (the fee 2,500 -> 3,000, a
+//    month's days 30 -> 45) in data/offer.json and in every mirror the other tests already pin to it
+//    (lib/checkout.js, lib/forest.js), the pages are rebuilt with scripts/build-pages.mjs, and every client
+//    surface is read for the OLD figures in a sentence about the offer. Each one left is a figure typed by hand.
+//    TYPED below is the ledger of them, per file, as a ceiling: a new one fails (derive it from data/offer.json or
+//    a mirror instead); one fixed passes, and its count should then be lowered so it cannot come back.
+// 3. Terms the plan does not have: a fee other than data/offer.json's stated as a monthly price, or any of the
+//    earlier offers' charge rules: a month charged only once it is proven, a first payment that "starts it", the
+//    money back of 6 to 12 December (the founder, 2026-12-21: one monthly fee, no contract, nothing to prove).
+//    KNOWN_OTHER_TERMS is the ledger of the ones on a surface today; a new one fails.
 //
 // Run alone: node --test scripts/offer-terms.test.mjs (about a second; it copies no engine, docs or git).
 import { test } from "node:test";
@@ -71,7 +70,7 @@ const days = (d) => new RegExp(`\\b(?:${d}|${WORD[d] || d})[- ]days?\\b|\\bday (
 
 /** Every sentence on every surface that states one of these figures in an offer term. */
 export function offerSentences(root, figs) {
-  const cash = [...new Set([figs.fee, figs.proven])].map(money), when = [days(figs.days), days(figs.last)];
+  const cash = [money(figs.fee)], when = [days(figs.days)];
   const hit = (s) => (ABOUT_OFFER.test(s) && cash.some((p) => p.test(s))) || (DAYS_ABOUT_OFFER.test(s) && when.some((p) => p.test(s)));
   const out = {};
   for (const f of surfaces(root)) {
@@ -83,56 +82,23 @@ export function offerSentences(root, figs) {
 
 // ---------------------------------------------------------------------------------------------------------
 // 1. Today: the charge line says what the figures say.
+const chargeLine = (fee) => `${usd(fee)} a month, charged on your card every month. No contract: cancel online any time.`;
 test("data/offer.json's charge line is its figures, not a second copy of them", () => {
-  assert.equal(offer.charge_line,
-    `${usd(offer.monthly_fee_usd)} today starts it. After that, ${usd(offer.monthly_fee_usd)} only for a month that's brought you ${usd(offer.proven_to_charge_usd)} in sales or savings. Cancel online.`,
-    "charge_line is typed text inside data/offer.json: when a figure moves, rewrite it to match (the home page's close and /start print it)");
-});
-
-// 1b. Today: no surface states a fee, an amount or a day the offer does not have, in the offer's own sentences.
-test("the promise says sales or savings everywhere, inside tags too (meta descriptions, link previews)", () => {
-  // Hagen, 2026-12-13: the promise counts sales, so it is worded "brought you $1,000 in sales or savings". words()
-  // drops tags, so this reads the raw file: a meta description or og:description is a client surface too.
-  const bad = [];
-  for (const f of surfaces(ROOT)) {
-    const raw = readIn(ROOT, f).replace(/&#39;/g, "'");
-    for (const m of raw.matchAll(/(?:we've|that's|it has|Hubris has) made you \$[\d,]+/g)) bad.push(`${f}: ${m[0]}`);
-  }
-  assert.deepEqual(bad, [], "the old promise wording is still on a surface");
-});
-
-test("every offer sentence on every surface uses today's figures", () => {
-  const ok = new Set([usd(offer.monthly_fee_usd), usd(offer.proven_to_charge_usd)]);
-  const bad = [];
-  for (const f of surfaces(ROOT)) {
-    for (const s of sentences(words(f, readIn(ROOT, f)))) {
-      // the promise and the charge line, in any of their wordings
-      const m = s.match(/only (?:pay in|for) a month (?:that's|that has|we've|it has|Hubris has) (?:made|brought) you (\$\d{1,3}(?:,\d{3})*)/);
-      if (m && !ok.has(m[1])) bad.push(`${f}: ${s}`);
-      const first = s.match(/(?:Your|the) first (\$\d{1,3}(?:,\d{3})*) starts/i);
-      if (first && first[1] !== usd(offer.monthly_fee_usd)) bad.push(`${f}: ${s}`);
-      const last = s.match(/by day (\d+) after it began/);
-      if (last && Number(last[1]) !== offer.month_decided_day) bad.push(`${f}: ${s}`);
-    }
-  }
-  assert.deepEqual(bad, [], "a surface states the promise with figures data/offer.json does not hold");
+  assert.equal(offer.charge_line, chargeLine(offer.monthly_fee_usd),
+    "charge_line is typed text inside data/offer.json: when a figure moves, rewrite it to match");
+  assert.equal(offer.risk_reversal, "No contract");
+  for (const gone of ["proven_to_charge_usd", "month_decided_day"]) assert.ok(!(gone in offer), `${gone}: the proof step is gone (2026-12-21)`);
 });
 
 // ---------------------------------------------------------------------------------------------------------
 // 2. The counterexample run.
-const MOVED = { fee: 1200, proven: 1500, days: 45, last: 90 };
+const MOVED = { fee: 3000, days: 45 };
 // Each mirror another test pins to data/offer.json, moved as a careful change would move it.
 const MIRRORS = [
   ["lib/checkout.js", /MONTHLY_FEE_USD = \d+/, `MONTHLY_FEE_USD = ${MOVED.fee}`],
   ["lib/checkout.js", /MONTH_DAYS = \d+/, `MONTH_DAYS = ${MOVED.days}`],
-  ["lib/checkout.js", /MONTH_DECIDED_DAY = \d+/, `MONTH_DECIDED_DAY = ${MOVED.last}`],
   ["lib/forest.js", /FEE_CENTS = [\d_]+;/, `FEE_CENTS = ${MOVED.fee * 100};`],
-  ["lib/forest.js", /FIRST_PROVEN_CENTS = [\d_]+;/, `FIRST_PROVEN_CENTS = ${MOVED.proven * 100};`],
-  ["lib/forest.js", /MONTH_DAYS = \d+;/, `MONTH_DAYS = ${MOVED.days};`],
-  ["lib/forest.js", /MONTH_DECIDED_DAY = \d+;/, `MONTH_DECIDED_DAY = ${MOVED.last};`],
-  ["engine/src/hubricon_engine/golive.py", /^PROVEN_TO_CHARGE_USD = [\d.]+/m, `PROVEN_TO_CHARGE_USD = ${MOVED.proven}.0`],
-  ["engine/src/hubricon_engine/golive.py", /^MONTH_DAYS = \d+/m, `MONTH_DAYS = ${MOVED.days}`],
-  ["engine/src/hubricon_engine/golive.py", /^MONTH_DECIDED_DAY = \d+/m, `MONTH_DECIDED_DAY = ${MOVED.last}`],
+  ["lib/forest_rooms.js", /FEE_CENTS = [\d_]+;/, `FEE_CENTS = ${MOVED.fee * 100};`],
 ];
 
 // The figures typed by hand, per file: sentences that kept the OLD figures after every figure was moved in
@@ -159,8 +125,7 @@ function movedRun() {
   fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(tmp, "node_modules"));
 
   const o = JSON.parse(readIn(tmp, "data/offer.json"));
-  Object.assign(o, { monthly_fee_usd: MOVED.fee, proven_to_charge_usd: MOVED.proven, month_days: MOVED.days, month_decided_day: MOVED.last,
-    charge_line: `${usd(MOVED.fee)} today starts it. After that, ${usd(MOVED.fee)} only for a month that's brought you ${usd(MOVED.proven)} in sales or savings. Cancel online.` });
+  Object.assign(o, { monthly_fee_usd: MOVED.fee, month_days: MOVED.days, charge_line: chargeLine(MOVED.fee) });
   fs.writeFileSync(path.join(tmp, "data/offer.json"), JSON.stringify(o, null, 2) + "\n");
   for (const [f, re, to] of MIRRORS) {
     const s = readIn(tmp, f);
@@ -168,19 +133,19 @@ function movedRun() {
     fs.writeFileSync(path.join(tmp, f), s.replace(re, to));
   }
   execFileSync(process.execPath, ["scripts/build-pages.mjs"], { cwd: tmp, stdio: "pipe" });
-  moved = { tmp, hits: offerSentences(tmp, { fee: offer.monthly_fee_usd, proven: offer.proven_to_charge_usd, days: offer.month_days, last: offer.month_decided_day }) };
+  moved = { tmp, hits: offerSentences(tmp, { fee: offer.monthly_fee_usd, days: offer.month_days }) };
   return moved;
 }
 
 test("the counterexample run moves every figure the builders read", () => {
   const { tmp } = movedRun();
-  // 2026-12-21: the public pages carry no price, moved or not; the terms carry the moved figures
-  for (const f of ["index.html", "offer.html", "how-it-works.html"]) {
+  // 2026-12-21: the price is first written on Stripe's card page. No page carries it, moved or not.
+  for (const f of ["index.html", "offer.html", "how-it-works.html", "start.html", "terms.html"].filter((f) => fs.existsSync(path.join(tmp, f)))) {
     const w = words(f, readIn(tmp, f));
-    assert.ok(!w.includes(usd(MOVED.fee)) && !w.includes(usd(MOVED.proven)) && !w.includes(usd(offer.monthly_fee_usd)), `${f} shows a price`);
+    assert.ok(!w.includes(usd(MOVED.fee)) && !w.includes(usd(offer.monthly_fee_usd)), `${f} shows a price`);
   }
-  const terms = words("terms.html", readIn(tmp, "terms.html"));
-  assert.ok(terms.includes(`Your first ${usd(MOVED.fee)} starts it. After that, you only pay in a month we've brought you ${usd(MOVED.proven)} in sales or savings.`), "the terms' promise did not follow data/offer.json");
+  // what Stripe's card page shows did follow data/offer.json, through lib/checkout.js
+  assert.match(readIn(tmp, "lib/checkout.js"), new RegExp(`MONTHLY_FEE_USD = ${MOVED.fee}`));
 });
 
 test("no offer figure is typed by hand beyond the ledger (a ceiling per file)", () => {
@@ -201,7 +166,7 @@ test("no offer figure is typed by hand beyond the ledger (a ceiling per file)", 
 // 3. Terms the card plan does not have.
 // A monthly price other than the fee, or the promise the card plan replaced on 6 Dec 2026 (charged only once
 // the money is proven). The ones on the site today, each a sentence a client can read:
-const KNOWN_OTHER_TERMS = {};   // none since the terms were rewritten for the one offer (2026-12-15)
+const KNOWN_OTHER_TERMS = {};   // none since the plan became one monthly fee (2026-12-21)
 const OTHER_TERM = (fee) => [
   new RegExp(`(?:fee is|it is|price is|plan,? at|Hubricon costs) \\$(?!${Number(fee).toLocaleString("en-US")}\\b)[\\d,]+ (?:a|per) month`, "i"),
   /paid for once it has made you|charged (?:only )?once (?:the first )?\$[\d,]+ is proven|card is charged when the first/i,
@@ -211,6 +176,8 @@ const OTHER_TERM = (fee) => [
   // the promise of 12 December, untrue as built: the Record counts sales and savings, not what a month "made" (the
   // founder, 2026-12-13, CLAUDE.md)
   /(?:that\x27s|that has|we\x27ve|it has|Hubris has|until a month) (?:made|makes) (?:you|them) \$[\d,]+/i,
+  // the promise of 12 to 21 December: the first payment "starts it", and a month after it is paid only once proven
+  /only (?:pay in|for) a month|(?:brings|brought) you \$[\d,]+ in sales or savings|first \$[\d,]+ (?:today )?starts|\$[\d,]+ today starts|after it began|isn\x27t charged again until/i,
 ];
 
 test("no surface states a price or a charge rule the card plan does not have, beyond the known ones", () => {

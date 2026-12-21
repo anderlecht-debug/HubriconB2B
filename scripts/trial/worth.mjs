@@ -63,11 +63,13 @@ import { importBills } from "../../lib/bill_import.js";
 import { MAX_SHOWN, ownResult, readOwn } from "../../lib/own.js";
 import { proposeForGaps, proposeLists } from "../../lib/own_propose.js";
 import { sayGap } from "../../lib/owner_gaps.js";
-import { MONTH_DECIDED_DAY } from "../../lib/checkout.js";
+// how far past a month's start a month is read: the day the proof step decided a month by, until 2026-12-21
+const MONTH_DECIDED_DAY = 75;
 // the invented world's own count of what a price change truly brought: its six weeks after against the six before, scaled
 // to the thirty days a month holds (this file's truth, never the product's rule, which is lib/own_proof.js)
 const PRICE_DAYS = 42, MEASURE_AFTER_DAYS = 30;
-import { PROVEN_CENTS } from "../../lib/owner_month.js";
+// the bar the proof step held a month to until 2026-12-21; nothing is charged by it now, and this harness reads against it
+export const PROVEN_CENTS = 100_000;
 import { BUILT, builtProof, filesUpTo, firstShown, rowsShown } from "../../lib/own_proof.js";
 import { runAgent } from "../../lib/agent.js";
 import { memoryStore } from "../../lib/agent_store.js";

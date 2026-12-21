@@ -287,13 +287,14 @@ test("the checkout contract, built to exactly", () => {
   assert.ok(checkout.parsePlatform("tree").ok);
   assert.equal(checkout.parsePlatform("tree").platform, "any");
   // paid: one button to the owner app, and the first month's line, dated from the day the card was saved
-  assert.match(afterPay, /\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidTree;\s*const paidCode = await import\("\/lib\/paid\.js"\)\.catch\(\(\) => null\);\s*setLine\("paid-line-1", answer\.charged === false \? "Nothing was charged today\." : paidCode\?\.dated\(savedAt\) \?\? start\.PAID_LINE\);/);
-  assert.equal(paid.dated(Date.UTC(2026, 11, 9, 18)), "$1,000 paid on December 9, 2026. It covers your first month, to January 8, 2027. After that, you only pay in a month Hubris has brought you $1,000 in sales or savings.");
+  assert.match(afterPay, /\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidTree;\s*const paidCode = await import\("\/lib\/paid\.js"\)\.catch\(\(\) => null\);\s*setLine\("paid-line-1", paidCode\?\.dated\(savedAt\) \?\? start\.PAID_LINE\);/);
+  assert.equal(paid.dated(Date.UTC(2026, 11, 9, 18)), "Paid on December 9, 2026. Your plan renews each month, next on January 8, 2027. Cancel online any time.");
   assert.equal(paid.dated(undefined), null, "no day known: the page says its plain line");
   assert.ok(!firstScreen().some((f) => f.file === "lib/paid.js"), "lib/paid.js waits for the card");
   const offer = JSON.parse(read("data/offer.json"));
-  assert.deepEqual([paid.FIRST_MONTH_DAYS, paid.LATEST_DAY, paid.FEE_USD], [offer.month_days, offer.month_decided_day, offer.monthly_fee_usd], "the dates are the offer's");
-  assert.equal(start.PAID_LINE, "$1,000 paid today. It starts everything. After that, you only pay in a month we've brought you $1,000 in sales or savings, on your own numbers.");
+  assert.equal(paid.FIRST_MONTH_DAYS, offer.month_days, "the dates are the offer's");
+  assert.equal(start.PAID_LINE, "Paid today. Your plan renews each month. Cancel online any time.");
+  assert.doesNotMatch(`${start.PAID_LINE} ${paid.dated(Date.UTC(2026, 11, 9, 18))}`, /\$\d/, "no figure: Stripe's page and receipt say it");
   const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<aside class="pt-builds" id="paid-builds" hidden><\/aside><\/div>/)[0];
   assert.match(tree, /<a class="btn btn-lg" id="paid-app" href="\/app">Set up Hubris <span class="arrow" aria-hidden="true">→<\/span><\/a>/);
   assert.deepEqual([...tree.matchAll(/<li><b>([^<]+)<\/b>/g)].map(([, k]) => k), ["Your invoice export."], "the one file setup needs (lib/owner.js: the app opens once the sales file is in)");
@@ -309,10 +310,10 @@ test("the checkout contract, built to exactly", () => {
   assert.match(beforePay, /const ownCheckout = \(id\) => readLS\(KEY_SESSION\)\?\.id === id \|\| \(readLS\(KEY_PAID\)\?\.id === id && readLS\(KEY_PAID\)\?\.own === true\);/);
   assert.match(afterPay, /const kept = writeLS\(KEY_PAID, \{ id, at: savedAt, route: ROUTE, \.\.\.\(own \? \{ own: true \} : \{\}\) \}\);/);
   assert.doesNotMatch(js, /#sitting|paid-app"\)\.href/, "no link carries a sitting");
-  assert.match(afterPay, /const askingAgain = own && !given && !again && answer\.waiting === true && Date\.now\(\) - savedAt < 5 \* 60 \* 1000;\s*if \(askingAgain\) setTimeout\(\(\) => checkPayment\(id, "paid", \{ again: true \}\), 1500\);/);
+  assert.match(afterPay, /const askingAgain = own && !given && !again && Date\.now\(\) - savedAt < 5 \* 60 \* 1000;\s*if \(askingAgain\) setTimeout\(\(\) => checkPayment\(id, "paid", \{ again: true \}\), 1500\);/);
   assert.match(tree, /<p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout\. The sign-in link comes to your inbox\.<\/p>/);
   // back from Stripe: ?session_id= is polled until paid, processing keeps asking, open/expired is State D
-  const made = checkout.checkoutParams({ priceId: "price_x", base: "https://www.hubricon.com", platform: "tree", from: "/start" });
+  const made = checkout.checkoutParams({ price: "price_x", base: "https://www.hubricon.com", platform: "tree", from: "/start" });
   assert.equal(made.success_url, "https://www.hubricon.com/start?session_id={CHECKOUT_SESSION_ID}");
   assert.equal(made.cancel_url, "https://www.hubricon.com/start?cancelled=1");
   for (const s of ["paid", "processing", "open", "expired"]) assert.match(beforePay, new RegExp(`body\\.status === "${s}"`));

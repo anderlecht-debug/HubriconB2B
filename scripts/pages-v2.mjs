@@ -4,12 +4,12 @@
 //   the problem     every business has its own problems, and every software company sells it the same template
 //   the mechanism   Hubricon deploys an AI forward-deployed engineer (FDE); Hubris is the engine that builds
 //   the outcome     time and money back
-//   the terms       data/offer.json: the first fee starts it; after that, only a month that brought the amount is paid
+//   the terms       data/offer.json: one monthly fee, no contract; the site names no figure (the checkout is first)
 //
 // What a line here may claim is what is built (docs/foundation/RULES.md): Hubris reads the exports and spreadsheets a
 // business already keeps; the owner names what is missing and it is built on their own files (lib/own_propose.js,
 // lib/mcp/, lib/owner_mcp.js); it writes to no one in their name and changes nothing on its own (lib/agent.js
-// OWN_MOVES: Hagen, 2026-12-19, "Only what owners name or keep"). What counts toward a month is a sale or saving that
+// OWN_MOVES: Hagen, 2026-12-19, "Only what owners name or keep"). What is counted is a sale or saving that
 // something it built brought in, as far as the owner's files can show it (lib/results.js: less spent with a supplier and more
 // taken in on what a customer already buys), in every month it keeps paying off (Hagen's two cards, 2026-12-19). The engineer is AI and the copy says so: nothing here implies a person moves into anyone's
 // office. No number is typed into a page: scripts/build-pages.mjs bakes these blocks between <!-- build:NAME -->
@@ -27,10 +27,6 @@ const json = (p) => JSON.parse(read(p));
 export const n = (v) => Math.round(v).toLocaleString("en-US");
 const usd = (v) => `$${n(v)}`;
 
-/** The promise as terms.html still prints it (data-fill="promise"). No public page reads it: the site shows no price
- *  (VALUE below). It goes once the terms drop the pay-on-proof step. */
-export const promise = (offer = json("data/offer.json")) =>
-  `Your first ${usd(offer.monthly_fee_usd)} starts it. After that, you only pay in a month we've brought you ${usd(offer.proven_to_charge_usd)} in sales or savings.`;
 /** What the public site says in the price's place (Hagen, 2026-12-21: "We need to eliminate price off of our website
  *  ... they never ever drop price until the very end. And that's after building up an insane amount of value on the
  *  call"). The price and the terms' figures come at the end of the demo; terms.html and the booked call's /start keep
@@ -117,7 +113,6 @@ export function homeProof(proof = json("data/proof.json")) {
 
 export function homeBlocks() {
   const offer = json("data/offer.json");
-  const fee = usd(offer.monthly_fee_usd);
   const description = `${HOME.line} ${VALUE}`;
   return {
     blocks: {
@@ -129,7 +124,7 @@ ${JSON.stringify({
       }, null, 2)}
 </script>`,
     },
-    fill: { offer_fee: fee, charge_line: esc(offer.charge_line), promise: esc(promise(offer)), value: esc(VALUE), proven: usd(offer.proven_to_charge_usd) },
+    fill: { value: esc(VALUE) },
   };
 }
 

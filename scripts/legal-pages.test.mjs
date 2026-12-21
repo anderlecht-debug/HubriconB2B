@@ -5,7 +5,7 @@
 // and plain English. What this file holds:
 //   - the money terms on the terms agree with data/offer.json and the code's constants, and no fee is typed by hand;
 //   - the anchors other pages link to exist, and every link between these four pages lands on something;
-//   - the promise appears word for word;
+//   - the risk reversal, No contract, is said, and no page carries the price;
 //   - the counting rules in the terms agree with scripts/blocks/attribution.html and with the constants the code
 //     counts by;
 //   - the privacy policy's table names exactly the providers the code uses, and no company is named anywhere else;
@@ -15,8 +15,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { GRADING } from "../lib/calls.js";
-import { MONTHLY_FEE_USD, MONTH_DAYS, MONTH_DECIDED_DAY } from "../lib/checkout.js";
-import { COUNTS, promise } from "./pages-v2.mjs";
+import { MONTHLY_FEE_USD, MONTH_DAYS } from "../lib/checkout.js";
+import { COUNTS } from "./pages-v2.mjs";
 import { RESULTS, counts } from "../lib/results.js";
 import { build, figures } from "./build-pages.mjs";
 import { ABSENCE, CLAIM } from "./lib/says-what-it-is.mjs";
@@ -36,7 +36,7 @@ const FILES = ["terms.html", "privacy.html", "your-data.html", "verify.html"];
 const PAGE = Object.fromEntries(FILES.map((f) => [f, read(f)]));
 const terms = PAGE["terms.html"], privacy = PAGE["privacy.html"], yourData = PAGE["your-data.html"];
 const offer = JSON.parse(read("data/offer.json"));
-const fee = usd(offer.monthly_fee_usd), proven = usd(offer.proven_to_charge_usd);
+const fee = usd(offer.monthly_fee_usd);
 const idsOf = (html) => new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id));
 
 test("each page is on the shared shell: the one title, the shell's markers, a hero and a text column", () => {
@@ -58,10 +58,9 @@ test("each page is on the shared shell: the one title, the shell's markers, a he
     for (const [, body] of page.matchAll(/<!--([\s\S]*?)-->/g)) assert.match(body.trim(), /^\/?build:[a-z-]+$/, `${name} has a comment a visitor can read: ${body.trim().slice(0, 60)}`);
     assert.doesNotMatch(page, /FOR LAWYER REVIEW|DRAFT|[Aa]ttorney|[Ll]egal advice/, `${name}: review notes are never served`);
   }
-  // each policy carries the day it last changed: both on 2026-12-20, the terms when their price rule came to say how a
-  // price is read (lib/own_proof.js), the privacy policy when it stopped naming AI jobs and emails to customers that no
-  // longer exist
-  for (const [name, day] of [["terms.html", "December 20, 2026"], ["privacy.html", "December 20, 2026"]]) {
+  // each policy carries the day it last changed: the terms on 2026-12-21, when the plan became one monthly fee with no
+  // contract; the privacy policy on 2026-12-20, when it stopped naming AI jobs and emails to customers that no longer exist
+  for (const [name, day] of [["terms.html", "December 21, 2026"], ["privacy.html", "December 20, 2026"]]) {
     assert.ok(PAGE[name].includes(`<p class="text-updated">Last updated ${day}</p>`), `${name}: its date`);
   }
 });
@@ -71,48 +70,44 @@ test("the pages are current with the build: the shell and every figure are the b
   for (const [name, page] of Object.entries(PAGE)) assert.equal(build(page, built, { name }), page, `${name} is out of date: run node scripts/build-pages.mjs --only=${name}`);
 });
 
-test("the money terms on the terms agree with data/offer.json and the code, and no fee is typed by hand", () => {
+test("the money terms: one monthly fee, no contract, and no page names the figure", () => {
   const t = visible(terms);
   assert.equal(MONTHLY_FEE_USD, offer.monthly_fee_usd);
   assert.equal(MONTH_DAYS, offer.month_days);
-  assert.equal(MONTH_DECIDED_DAY, offer.month_decided_day);
-  // the five terms, each once, with the offer's own figures
+  // the plan's terms, each once (the founder, 2026-12-21: $2,500 every month, the proof step dropped, No contract)
   for (const clause of [
-    `Your card is charged ${fee} the day you sign. It pays for your first month and starts the plan. It is kept: it is not refunded, except where the law requires it.`,
-    `Each month runs ${offer.month_days} days. The first starts the day you sign.`,
-    `the day what Hubris built for you has brought you ${proven} in sales or savings in that month, on your own numbers, your saved card is charged ${fee} for that month, once.`,
-    `A month not proven by day ${offer.month_decided_day} after it began is not charged, ever.`,
-    "You cancel online, at any time. Cancelling stops every charge after it and refunds nothing.",
-    `A charged month is ${fee}, flat.`,
+    "No contract. One monthly fee, charged every month until you cancel online.",
+    "No contract. The plan runs month to month. There is no term to sign up for and nothing to pay to leave",
+    "The monthly fee is the one shown on our payment processor's page before you pay, and on every receipt.",
+    "Your card is charged it the day you sign, and again on the same day each month after.",
+    "Each month runs from the day it is charged to the day before the next charge.",
+    "You cancel online, at any time. Cancelling stops every charge after the month already paid and refunds nothing.",
+    "It never changes what you pay.",
+    "The fee is flat. It does not grow with what the proof shows.",
     "The fee is never a percentage of your revenue, of what anything built brings in or saves, or of your customers' orders.",
     "If a charge fails, it is tried again over the following days, and you are emailed. If it still fails, the plan ends and nothing more is charged.",
-    "When you cancel, nothing more is ever charged, a month in progress or one not yet decided included, and your saved card is removed.",
   ]) {
     assert.ok(t.includes(clause), `the terms no longer say "${clause}"`);
   }
-  assert.equal(t.split("is kept: it is not refunded").length, 2, "the first payment's terms are said once");
-  assert.equal(t.split("is not charged, ever").length, 2, "a short month's terms are said once");
-  // no figure of the offer is typed: each stands alone in an element the build fills from data/offer.json
-  const fill = figures().fill;
+  assert.ok(decode(terms.match(/<meta name="description" content="([^"]+)">/)[1]).includes("no contract"), "the terms' description says it");
+  // the price is first written on the payment processor's page: no figure on any of these pages, filled or typed
   for (const [name, page] of Object.entries(PAGE)) {
-    const body = page.slice(page.indexOf("<body"));
-    for (const [, key, text] of body.matchAll(/<[a-z0-9]+\b[^>]*\bdata-fill="([a-z_]+)"[^>]*>([^<]*)</g)) assert.equal(text, fill[key], `${name}: data-fill="${key}"`);
-    const typed = visible(own(page).replace(/<([a-z0-9]+)\b[^>]*\bdata-fill="[a-z_]+"[^>]*>[^<]*<\/\1>/g, " "));
-    assert.ok(!typed.includes(fee) && !typed.includes(proven), `${name}: ${fee} is typed by hand somewhere`);
+    assert.ok(!visible(page).includes(fee), `${name} shows the price`);
+    assert.doesNotMatch(page, /data-fill="(?:promise|proven|fee)"/, `${name}: a price filled by the build`);
   }
-  // the dead terms: a free month, money back, a fee that grows
+  // the dead terms: a free month, money back, a fee that grows, a month charged only once proven, a first payment that starts it
   assert.doesNotMatch(t, /money back|refunded in full|\$[\d,]+ back\b|free month|first month is free|per cent of|net seven|by ACH/i);
+  assert.doesNotMatch(t, /starts it|starts the plan|only pay in a month|not proven by day|is not charged, ever|month not yet decided|saved card is charged/i);
   assert.doesNotMatch(t, /\b(?:made|makes) you \$/, 'a month "brought you" a sum: it counts sales and savings, not profit');
 });
 
-test("the promise appears word for word, as every other page says it", () => {
-  const said = promise(offer);
-  assert.equal(said, `Your first ${fee} starts it. After that, you only pay in a month we've brought you ${proven} in sales or savings.`);
-  assert.ok(visible(terms).includes(said), "the terms carry the promise");
-  assert.match(terms, /<p class="plain" data-fill="promise">/, "set apart, and filled by the build");
-  // 2026-12-21: the price leaves the public pages; /your-data closes on what the demo shows instead
-  assert.ok(!visible(yourData).includes(said), "/your-data carries no price");
-  assert.ok(decode(terms.match(/<meta name="description" content="([^"]+)">/)[1]).includes(said), "and the terms' description");
+test("the word contract is the risk reversal's alone on these pages", () => {
+  // Hagen, 2026-12-21: "No contract. People don't like that word": it is said as the risk reversal, nowhere else
+  for (const [name, page] of Object.entries(PAGE)) {
+    for (const s of visible(page).split(/(?<=[.!?])\s+/)) {
+      if (/\bcontracts?\b/i.test(s)) assert.match(s, /\bNo contract\b/, `${name}: "${s}"`);
+    }
+  }
 });
 
 test("the anchors other pages link to exist, and every link between these pages lands", () => {
@@ -132,8 +127,8 @@ test("the anchors other pages link to exist, and every link between these pages 
 
 test("what counts toward a month: the kinds /how-it-works names, each counted as the code counts it", () => {
   const t = visible(terms);
-  assert.match(terms, /<h2 id="card-counts">What counts toward a month's <span data-fill="proven">[^<]+<\/span><\/h2>/);
-  assert.ok(t.includes("Every dollar that counts is one or the other. None of it is profit after your costs: a sale counts as the sale."));
+  assert.match(terms, /<h2 id="card-counts">How results are counted<\/h2>/);
+  assert.ok(t.includes("Every dollar counted is one or the other. None of it is profit after your costs: a sale counts as the sale."));
   // every result the marketing page lists (scripts/pages-v2.mjs COUNTS) is a result the terms count, and only the two
   // the month's count reads: less spent with a supplier, more taken in on what a customer already buys
   const SAID = {
@@ -164,9 +159,9 @@ test("what counts toward a month: the kinds /how-it-works names, each counted as
   assert.ok(t.includes("A result counts in each month it still shows on your own numbers, not only the month it began"));
   assert.ok(t.includes("With no history to read it from, nothing is credited."));
   assert.ok(t.includes("One line on your invoices or bills counts toward one thing built only, the oldest."));
-  assert.ok(t.includes("A result that cannot be measured on your files adds nothing. Keeping a list is not charged for: only what it measurably brings counts. A month is read once your files reach a week past its last day."));
+  assert.ok(t.includes("A result that cannot be measured on your files adds nothing: only what a list measurably brings counts. A month is read once your files reach a week past its last day."));
   // no move, note, reminder or held-back account is counted any more
-  assert.doesNotMatch(t.slice(t.indexOf("What counts toward a month"), t.indexOf("How a dollar is checked")), /moves?|note from us|held back|reminder/i);
+  assert.doesNotMatch(t.slice(t.indexOf("How results are counted"), t.indexOf("How a dollar is checked")), /moves?|note from us|held back|reminder/i);
 });
 
 test("how a dollar is checked: the terms and the attribution block agree, and both hold what the code enforces", () => {
