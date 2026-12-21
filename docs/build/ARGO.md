@@ -83,8 +83,7 @@ Customer data never goes into git, so a business's own lists are checked where t
 under the release it runs, and shown in the Argo room.
 
 A step an AI takes (reading an owner's words, picking a recipe) can't be checked this way, because the same words can
-come back different. Those steps have their own gate, scored on questions with known answers: `docs/build/AI_TESTS.md`,
-in its own open pull request.
+come back different. Those steps have their own gate, scored on questions with known answers: `docs/build/AI_TESTS.md`.
 
 ## Argo and Hermes
 
