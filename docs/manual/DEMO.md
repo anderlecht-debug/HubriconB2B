@@ -165,7 +165,7 @@ entire screen. The presenter stays on your side.
 
 ---
 
-## 2. The eleven screens
+## 2. The ten screens
 
 Rebuilt on Hagen's word of 2026-12-18, after his own calls: the owners we sell to are older, wary of AI, and can't
 picture what would help them. So the demo is the door-to-door takeover pitch, done online: ask what they have today,
@@ -178,7 +178,7 @@ team can run it, for a lead that booked on the site or one a caller booked. No f
 **It is their own workspace, not a slideshow** (Hagen, 2026-12-18, of an enterprise workspace he pointed to: "that is
 exactly what we need to be having for ours. It looks sleek. It looks like it wasn't made by AI"). A dark bar runs along
 the top of every screen: the workspace named for their business, a tab for each thing opened so far (what they run on,
-Your business, Checks, the list their words become, How it works), and at the right the screen's number ("03 / 11") between **Back**
+Your business, Checks, the list their words become, How it works), and at the right the screen's number ("03 / 10") between **Back**
 and **Next** arrows you can tap. Under it, a light page of white cards. Money stays blue.
 
 **No sample company is on the shared window** (Hagen, 2026-12-18: "if we just give them a template ... then we are doing
@@ -196,17 +196,17 @@ list is "Ready your first morning". The one place a sample shows is hindsight (s
 | 5 and 6 | Where the money slips: what Hubris checks on their files, then the list their own words become | 4 |
 | 7 | What an FDE is: an engineer inside the business, ours AI | 1 |
 | 8 | Why you can trust it | 2 |
-| 9 | The price | 1 |
-| 10 | When you pay: why it's an easy yes | 1 |
-| 11 | The close | 2 |
+| 9 | When you pay: what they get, and why it's an easy yes | 2 |
+| 10 | The close | 2 |
 
 The line to say is always at the top of your presenter, and under it **IF THEY SAY**: what skeptics say at that
 screen, each opening to its answer, word for word from the training manual's objection bank. Answer in a line or two,
 then go back to the screen. Below is the default script; section 4 says how to change it.
 
-**No price until screen 9.** Hagen, 2026-12-21: "they never ever drop price until the very end. And that's after
-building up an insane amount of value on the call." No screen, line or answer before The price says the fee
-(`lib/demo.test.mjs` fails one that does). If they ask early, the answer is on screen 1 and 2: *"I'll show you exactly
+**No price on any screen.** Hagen, 2026-12-21: "they never ever drop price until the very end. And that's after
+building up an insane amount of value on the call." You say the price out loud at the close, for the first time, and
+the payment page is the first place it is written. No screen, line or answer carries it (`lib/demo.test.mjs` fails
+one that does). If they ask early, the answer is on screen 1 and 2: *"I'll show you exactly
 at the end, and I think you'll like how it works. First let's see what it finds in your business, so you can judge it
 against that."*
 
@@ -329,32 +329,27 @@ its own); it shows its work (every row says what it saw in their invoices); thei
 another business, used to make Hubris better for everyone, taken with them or deleted any day, as `your-data.html` says); they always
 have a person.
 
-### 9. The price
+### 9. When you pay
 
-"All four, for less than one good account pays you." (only when what they said one is worth, by the month, is more
-than $1,000; otherwise "Everything Hubris does, for one price."). The four things, and **$1,000 a month**, with their
-own figure set against it when they gave one. Say: *"All of it is $1,000 a month."* Then stop talking.
+The terms are the incentive (Hagen, 2026-12-18), and nothing else is promised. No figure is on it. "The terms are
+why it's an easy yes": on the left, all four things Hubris does, for one monthly fee; on the right the promise, then a
+table of four rows: today, they start it; every month after, we keep working no matter what, on their lists and
+whatever they ask for, counted on their own invoices, bills and bank statement; a month proven on their own numbers,
+paid; one that isn't, never paid for. Under it: "No contract: cancel online any time, and take everything with you."
+Say: *"And here's why this is an easy yes. Your first month starts it. ..."* The line also says how a month is
+counted, for the owner burned by software before.
 
-### 10. When you pay
-
-The terms are the incentive (Hagen, 2026-12-18), and nothing else is promised. "The terms are why it's an easy yes":
-the promise, then a table of four rows: today's $1,000; every month after, we keep working no matter what, on their
-lists and whatever they ask for, counted on their own invoices, bills and bank statement; a month that brought them $1,000, paid; a month that didn't,
-never paid for. Under it: "No contract: cancel online any time, and take everything with you." Say: *"And here's why
-this is an easy yes. Your first $1,000 starts it. ..."* The line also says how a month is counted, for the owner
-burned by software before.
-
-### 11. The close
+### 10. The close
 
 "Welcome, Trinity Produce Co." and "You keep everything you run on today. Nothing to switch off.", what they said a
-good account is worth, the button on the link you sent, and the terms in three lines. Beside it, what happens after
+good account is worth, the Start button on the link you sent, and the terms in three lines, with no figure. Beside it, what happens after
 they press: their invoices, on this call; their first morning, with the quiet customers, the prices behind their costs
-and the late invoices, each on a list, ready to keep. Say: *"Let's set it up now, on this call. ..."* Then press
+and the late invoices, each on a list, ready to keep. Say the price here, out loud, for the first time. Then: *"Let's set it up now, on this call. ..."* Then press
 **Copy the pay link** in your presenter, paste it in the Meet chat, and walk them through section 5.
 
 **The pay link.** Your presenter keeps a box, "PAY LINK · FOR THE MEET CHAT", on every screen, set off with a blue rule
 on the close: the link in full (`hubricon.com/pay/trinity-produce-co`: their business, from what you typed or booked, and
-nothing else, no name and no city) and **Copy the pay link**. One tap on it opens Stripe's card page for the first $1,000, with nothing extra
+nothing else, no name and no city) and **Copy the pay link**. One tap on it opens Stripe's card page for the first month, the first place the price is written, with nothing extra
 to fill in but the card and their email. Stripe gets who it's for: the business rides on the payment, and once it's
 paid the customer in Stripe is named for the business ("Trinity Produce Co"), not only the cardholder.
 Paid, they land on /start, and setup opens in the owner app on that same screen. Opening the link charges nothing; an
@@ -418,7 +413,7 @@ tests check that every brace still gets filled.
 
 ## 5. After the yes
 
-The first $1,000 is paid on their own device while you stay on the Meet.
+The first month is paid on their own device while you stay on the Meet.
 
 1. They open **the link you texted** (the Meet's own hubricon.com/start link). Or paste it into
    the Meet's chat.
