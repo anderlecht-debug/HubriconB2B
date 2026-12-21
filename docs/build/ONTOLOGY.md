@@ -346,11 +346,15 @@ Nothing is ever taken out because a newer file lacks it: a file of one customer,
 that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
 orders and what customers owe are pictures of one moment, and still take the last one's place.
 
+A wrong file can be taken back out, from Settings or from its row in setup: the last file of each kind, named with its
+lines. What it brought goes, and every line it changed says again what it said. Only the last one: once another file
+has joined, the one before it stays.
+
 On 6,000 invented ledgers sent in pieces or twice, no line was lost [measured: a random test, 2026-12-21] [count].
 
 Not covered, each leaning to keeping a line too many, never one too few: an invoice deleted since stays (the owner is told
 how many lines for those days the newer file lacks); a line corrected in a file with no invoice numbers is kept beside the old
-one, as is a bill's; a wrong file sent by mistake joins too, and nothing in the app takes it out yet.
+one, as is a bill's.
 
 ## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
 

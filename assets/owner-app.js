@@ -182,7 +182,7 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   view = data.view;
   draw();
   const told = $("[data-said]");
-  if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} lines of your ${KIND[data.read.kind]}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
+  if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind]}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
   const c = $("[data-count]");
   if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} LINES READ`;
   return true;
@@ -496,6 +496,20 @@ document.addEventListener("click", async (e) => {
   if (status === 200) { view = data.view; draw(); }
   else out.disabled = false;
   const said = $("[data-gap-said]");
+  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+});
+
+// a wrong file, taken back out of the history it joined (lib/file_history.js)
+document.addEventListener("click", async (e) => {
+  const out = e.target.closest?.("[data-file-out]");
+  if (!out) return;
+  if (!confirm(`Take ${out.dataset.name} back out? Its lines go, and what you had before it stays.`)) return;
+  out.disabled = true;
+  const { status, data } = await api("POST", { take_out: { kind: out.dataset.fileOut } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; draw(); }
+  else out.disabled = false;
+  const said = $("[data-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
 });
 
