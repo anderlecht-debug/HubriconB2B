@@ -709,6 +709,10 @@ document.addEventListener("submit", (e) => {
   paperDo({ do: b.value === "keep" ? "keep" : "fix", n: Number(f.dataset.paper), fix: paperFix(f) }, f.querySelector("[data-paper-said]"), b);
 });
 document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-paper-do]");
+  if (b && !b.disabled) paperDo({ do: b.dataset.paperDo, ...(b.dataset.n ? { n: Number(b.dataset.n) } : {}), ...(b.dataset.name ? { name: b.dataset.name } : {}) }, $("[data-papers-said]"), b);
+});
+document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-paper-drop]");
   if (!b || b.disabled) return;
   if (!confirm("Take this paper out? Its lines leave your business.")) return;

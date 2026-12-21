@@ -473,6 +473,11 @@
 .pp-ask .ws-num input { text-align: right; }
 .pp-ask tr.is-wrong > * { background: color-mix(in srgb, var(--ws-gold) 24%, transparent); }
 .pp-out label { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--t-12); color: var(--ink-3); }
+.pp-used > .ow-note { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule); }
+.pp-do .ws-btn { margin: 2px var(--s-1) 2px 0; }
+.pp-names ul { list-style: none; margin: 0; padding: 0; }
+.pp-names li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-14); }
+.pp-names li:first-child { border-top: 0; }
 .pp-fold > summary { cursor: pointer; font-size: var(--t-14); color: var(--blue-ink); padding: var(--s-1) 0; }
 .pp-beside > ul { list-style: none; margin: 0; padding: 0; }
 .pp-beside > ul > li { display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
