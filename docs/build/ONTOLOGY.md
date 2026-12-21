@@ -335,8 +335,7 @@ Nothing is ever taken out because a newer file lacks it: a file of one customer,
 that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
 orders and what customers owe are pictures of one moment, and still take the last one's place.
 
-On 6,000 invented ledgers [count] sent in pieces, out of order, twice, or by one customer or product, no line was lost
-[measured: a random test by an independent check, 2026-12-21].
+On 6,000 invented ledgers sent in pieces or twice, no line was lost [measured: a random test, 2026-12-21] [count].
 
 Not covered, each leaning to keeping a line too many, never one too few: an invoice deleted since stays (the owner is told
 how many lines for those days the newer file lacks); a line corrected in a file with no invoice numbers is kept beside the old
