@@ -133,7 +133,7 @@ test("the questions owners ask, answered as the terms say", () => {
   const qs = QUESTIONS(offer);
   assert.equal((f.match(/<details class="x-q" data-q=/g) || []).length, qs.length);
   for (const [q, a] of qs) assert.ok(t.includes(q) && t.includes(a), q);
-  assert.match(t, /never used to train AI models/);
+  assert.match(t, /never sold\. We use it to make Hubris better for every business, but no other business ever sees it\./);
   assert.match(t, /Month to month\. You cancel online any time\./);
   assert.match(t, /Do you take a cut\? No\. Never a percentage/);
   assert.doesNotMatch(t, /guarantee|risk-free|free trial|refund/i);
