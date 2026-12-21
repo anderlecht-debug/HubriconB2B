@@ -30,6 +30,9 @@ do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a wh
   gone), and no caption that names one as a customer. The home page's **Who we serve** is six of them in a grid of three, each with its name over a black
   hairline and one grey line. `/who-we-serve` shows the same photos a row each; `/careers` opens on one ("Make the
   call."). The grey renders stay for the four systems only.
+- **The featured row is photos** (the same day: "the gaps in your words looks terrible. Do it how Palantir does it").
+  Five cards under the hero, each a full photo with a dark box holding its system's name and one line: Hubris,
+  Poneglyph, Argo, Hermes, Careers. No app screens. The generated footage keeps its label (RULES.md).
 - **Smooth, no numbering** (the same day: "the one, two, three, four, five, and then the line, and then you know the
   bracket. It just looks terrible"). The public pages carry no index numbers (`[01]`, `/0.1`, `/01`), no brackets and
   no hairline between rows: space separates them. The override block is the last one in `assets/enterprise.css`.

@@ -77,19 +77,17 @@ test("intake says only what is built: files the systems make, and a photo of a s
   assert.doesNotMatch(t, /\bvideos?\b|\bvoice\b|stacks? of paper|any format|whatever you have/i);
 });
 
-test("the slideshow under the hero: each step of the value it builds, a tab each, its footage or its drawing, and a link", () => {
-  const f = band("featured", "statement"), t = text(f);
+test("the slideshow under the hero: a photo and one line each, the way the reference site does it, a tab each, and a link", () => {
+  // Hagen, 2026-12-21: the steps with the app's screens ("the gaps in your words looks terrible") become photo cards
+  const f = band("featured", "software"), t = text(f);
   assert.equal((f.match(/role="tab"/g) || []).length, FEATURED.length);
   assert.equal((f.match(/role="tabpanel"/g) || []).length, FEATURED.length);
   for (const x of FEATURED) {
     assert.ok(t.includes(x.title), x.title);
     assert.ok(f.includes(`href="${x.href}"`), x.href);
-    if (x.reel) assert.ok(exists(`assets/broll/${x.reel}.mp4`), `${x.reel} footage exists`);
-    else assert.ok(x.mark && t.includes(x.mark.lead) && t.includes(x.mark.end), `${x.tab}: a drawn slide says its columns`);
+    assert.ok(exists(`assets/photos/${x.photo}.jpg`), `${x.photo} photo exists`);
   }
-  // each footage slide is a film of the signed-in product itself, and says so
-  for (const x of FEATURED.filter((f) => f.reel)) assert.match(x.reel, /^app-/, x.tab);
-  assert.ok(t.includes(APP_NOTE), "the films say what they are");
+  assert.doesNotMatch(t, /Your words|You name it|It starts with what you say is missing/);
   assert.doesNotMatch(f, /class="btn/, "no second button style");
 });
 

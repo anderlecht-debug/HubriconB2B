@@ -137,13 +137,11 @@ function hero(offer) {
  *  either runs its footage (generated, never a customer's) under its words, or is drawn: its words, three short
  *  columns and its name set very large. The reference sets its own slideshow in the same place, under its hero. */
 export const FEATURED = [
-  { tab: "You name it", k: "Your words", title: "It starts with what you say is missing.", href: "/how-it-works", reel: "app-gaps" },
-  { tab: "It ties in", k: "What you run on", title: "It ties into the files you already keep.", href: "/how-it-works", reel: "app-tiein" },
-  { tab: "Hubris", k: "Hubris", title: "One model of your whole business.", href: "/hubris",
-    mark: { word: "Hubris", list: ["Accounts", "Orders", "Suppliers"], lead: "The engine under every deployment.",
-      onK: "Built on:", on: ["Your own files", "One model", "A log of every action"], endK: "Hubris", end: "Finds the gaps you didn't name." } },
-  { tab: "It finds more", k: "What you didn't name", title: "Then it finds the gaps you didn't name.", href: "/how-it-works", reel: "app-finds" },
-  { tab: "It builds", k: "Built for you", title: "It builds what your business is missing.", href: "/how-it-works", reel: "app-build" },
+  { tab: "Hubris", k: "Hubris", title: "An engineer that builds what your business is missing.", href: "/hubris", photo: "build" },
+  { tab: "Poneglyph", k: "Poneglyph", title: "Your whole business, as one model.", href: "/poneglyph", photo: "map" },
+  { tab: "Argo", k: "Argo", title: "Every change checked before it reaches you.", href: "/argo", photo: "checked" },
+  { tab: "Hermes", k: "Hermes", title: "Ask your business anything, from the AI you already use.", href: "/hermes", photo: "ask" },
+  { tab: "Careers", k: "Careers", title: "We're hiring callers.", href: "/careers", photo: "hiring" },
 ];
 /** What owners say is missing: invented examples of the kind of gap an owner names, said to be. */
 export const ASKED = [
@@ -163,7 +161,7 @@ function slide(f, i) {
           <p><span>${esc(f.mark.endK)} →</span><span>${esc(f.mark.end)}</span></p>
         </div>
         <p class="x-slide-word" aria-hidden="true">${esc(f.mark.word)}${STAR}</p>` : `
-        ${reel(f.reel, `The signed-in product: ${f.tab.toLowerCase()}`)}
+        ${f.photo ? `<img class="x-reel" src="/assets/photos/${f.photo}.jpg" alt="" width="1800" height="1000" loading="${i ? "lazy" : "eager"}" decoding="async">` : reel(f.reel, `The signed-in product: ${f.tab.toLowerCase()}`)}
         <div class="x-slide-box">${head}</div>`;
   return `
     <div class="x-slide${f.mark ? " x-slide-mark" : ""}${i ? "" : " is-on"}" role="tabpanel" id="fp-${i}" aria-labelledby="ft-${i}">
@@ -173,12 +171,12 @@ function slide(f, i) {
 }
 function featured() {
   return `
-<section class="x-feat x-slides" id="featured" aria-label="How it builds value" data-slides>
+<section class="x-feat x-slides" id="featured" aria-label="Featured" data-slides>
   <div class="x-slides-top">
-    <div class="x-tabs" role="tablist" aria-label="How it builds value">${FEATURED.map((f, i) => `
+    <div class="x-tabs" role="tablist" aria-label="Featured">${FEATURED.map((f, i) => `
       <button class="x-tab${i ? "" : " is-on"}" type="button" role="tab" id="ft-${i}" aria-controls="fp-${i}" aria-selected="${i ? "false" : "true"}">${esc(f.tab)}</button>`).join("")}
     </div>
-    <a class="x-see" href="/how-it-works">See all</a>
+    <a class="x-see" href="/platform">See all</a>
   </div>
   <div class="x-stage">
     <div class="x-track" data-track>${FEATURED.map(slide).join("")}
@@ -186,7 +184,6 @@ function featured() {
     <button class="x-slide-go x-slide-prev" type="button" data-go="-1" aria-label="Previous slide">←</button>
     <button class="x-slide-go x-slide-next" type="button" data-go="1" aria-label="Next slide">→</button>
   </div>
-  <p class="x-slides-note">${esc(APP_NOTE)}</p>
 </section>`;
 }
 function imageBand() {
