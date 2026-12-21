@@ -56,15 +56,14 @@ made from the recipe book). Argo, as designed:
 | Product release | A pull request: one change to a block, recipe, importer or rule | In use |
 | Release channels | Three: the proving ground (invented companies that answer back, `docs/build/PROVING.md`), preview (Vercel's preview link, looked at before the merge), production (`main`, merged only by Hagen) | In use, by hand |
 | Health promotion criteria | Each channel's bar, as numbers: CI green (Node, engine, agent tools, four hundred days ahead); the bench a change touches holds its bar, as `docs/build/ONTOLOGY.md` "The goal" sets them (lists true, real lines read exactly, the layout book asking no more than before) [sourced: docs/build/ONTOLOGY.md] | Benches exist; the gate is a person reading them. Next: one script that runs the benches a change touches and fails under a bar |
-| Reported state | Each business's built things, re-run on its own files: rows, the cited lines, any error | Next: a nightly re-run per business that records it |
-| Constraints | A built thing moves to a new recipe version only when, on that business's own files, it still runs, cites every row, and shows nothing the old one proved true now missing | Next |
-| Recall and rollback | A tool keeps the recipe version it was built on until the new one passes on that business; a failed one stays on the old. Production: revert the merge | Next |
+| Reported state | Each business's kept lists, worked out on its own files on every run of the agent: the release, the files' age, each list's state (shows, quiet, needs a file, recalled, held), names and counts only | Built (`lib/argo.js` listHealth, logged as `argo`); shown in the Forest's Argo room |
+| Constraints | A kept list moves to a new version only through the owner (Built) or their own AI (Hermes `keep_list`); the one it replaced is kept | Built |
+| Recall and rollback | A list whose latest version this release cannot work out shows the version before its last change, said so; with none that works it is held, never dropped. "Put back the earlier version" in Built restores the last one. Production: revert the merge | Built |
 
-Argo is being built in its own pull request (PR 299, `scripts/argo.mjs`): every recipe tool, frozen as built, runs
-again on four invented companies and is compared with a saved record, so a change to `lib/ontology.js` or
-`lib/tool.js` that moves a tool's output fails `npm test` until it is accepted on purpose (`node scripts/argo.mjs
---accept`). That is the first health check before promotion. The rest of the table follows once kept tools are saved
-for each business.
+Before a change merges, the release check (`scripts/argo.mjs`, `scripts/argo.test.mjs`) works out every recipe tool
+and every kept list again, exactly as kept, on four invented companies and sets each beside its record, so a change to
+the shared parts that moves what an owner sees fails `npm test` until it is accepted on purpose (`node scripts/argo.mjs
+--accept`). The whole of Argo is in `docs/build/ARGO.md`.
 
 ## Hermes, the connector (`lib/mcp/`; Palantir's Ontology MCP)
 

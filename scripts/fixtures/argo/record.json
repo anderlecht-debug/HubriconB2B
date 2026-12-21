@@ -1,5 +1,5 @@
 {
- "about": "Argo's release check: saved tools and what each showed on each invented company. Written by node scripts/argo.mjs --accept.",
+ "about": "Argo's release check: saved tools and kept lists, and what each showed on each invented company. Written by node scripts/argo.mjs --accept.",
  "tools": {
   "gone_quiet": {
    "name": "Hasn't ordered lately",
@@ -3681,6 +3681,1264 @@
      "watch": {
       "says": "check",
       "digest": "36daa80012f69c31"
+     }
+    }
+   }
+  }
+ },
+ "lists": {
+  "food": {
+   "saved": {
+    "Prices behind cost": {
+     "name": "Prices behind cost",
+     "asked": "Whose prices haven't moved while my cost went up?",
+     "reading": "stale_prices",
+     "every": 1
+    },
+    "Suppliers that went up": {
+     "name": "Suppliers that went up",
+     "asked": "Which suppliers went up on me lately, and on what?",
+     "reading": "supplier_rises",
+     "every": 1
+    },
+    "Slow to pay": {
+     "name": "Slow to pay",
+     "asked": "Who's paying slower than they usually do?",
+     "reading": "slow_payers",
+     "every": 5
+    },
+    "Gone quiet": {
+     "name": "Gone quiet",
+     "asked": "Who's been quiet far longer than they ever have?",
+     "reading": "lapsed",
+     "every": 1
+    },
+    "Spending less": {
+     "name": "Spending less",
+     "asked": "Who's spending a quarter less than usual?",
+     "measure": "spend_change_pct",
+     "op": "under",
+     "value": -25,
+     "every": 1
+    },
+    "Reading: slipping": {
+     "name": "Reading: slipping",
+     "asked": "accounts late on their own usual gap between orders, or ordering less than before",
+     "reading": "slipping",
+     "every": "day"
+    },
+    "Reading: lapsed": {
+     "name": "Reading: lapsed",
+     "asked": "accounts quiet far longer than they have ever been",
+     "reading": "lapsed",
+     "every": "day"
+    },
+    "Reading: stale_prices": {
+     "name": "Reading: stale_prices",
+     "asked": "accounts whose prices have not moved while your cost of the same item rose",
+     "reading": "stale_prices",
+     "every": "day"
+    },
+    "Reading: slow_payers": {
+     "name": "Reading: slow_payers",
+     "asked": "accounts paying slower than their own usual",
+     "reading": "slow_payers",
+     "every": "day"
+    },
+    "Reading: supplier_rises": {
+     "name": "Reading: supplier_rises",
+     "asked": "items a supplier raised 3% or more in the last 90 days, and kept there",
+     "reading": "supplier_rises",
+     "every": "day"
+    },
+    "Reading: running_low": {
+     "name": "Reading: running_low",
+     "asked": "items running low before a new order would arrive",
+     "reading": "running_low",
+     "every": "day"
+    },
+    "Measure: days_since_order": {
+     "name": "Measure: days_since_order",
+     "asked": "Every days since order past its line",
+     "measure": "days_since_order",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_past_usual": {
+     "name": "Measure: days_past_usual",
+     "asked": "Every days past usual past its line",
+     "measure": "days_past_usual",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: spend_change_pct": {
+     "name": "Measure: spend_change_pct",
+     "asked": "Every spend change pct past its line",
+     "measure": "spend_change_pct",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_to_pay": {
+     "name": "Measure: days_to_pay",
+     "asked": "Every days to pay past its line",
+     "measure": "days_to_pay",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: last_order_usd": {
+     "name": "Measure: last_order_usd",
+     "asked": "Every last order usd past its line",
+     "measure": "last_order_usd",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_since_item": {
+     "name": "Measure: days_since_item",
+     "asked": "Every days since item past its line",
+     "measure": "days_since_item",
+     "op": "over",
+     "value": 0,
+     "every": "day",
+     "item": {
+      "code": "FRY35",
+      "what": "Fryer oil, 35 lb jug"
+     }
+    },
+    "Measure: item_fit_pct": {
+     "name": "Measure: item_fit_pct",
+     "asked": "Every item fit pct past its line",
+     "measure": "item_fit_pct",
+     "op": "over",
+     "value": 0,
+     "every": "day",
+     "item": {
+      "code": "FRY35",
+      "what": "Fryer oil, 35 lb jug"
+     }
+    },
+    "Measure: item_pace_change_pct": {
+     "name": "Measure: item_pace_change_pct",
+     "asked": "Every item pace change pct past its line",
+     "measure": "item_pace_change_pct",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_of_stock": {
+     "name": "Measure: days_of_stock",
+     "asked": "Every days of stock past its line",
+     "measure": "days_of_stock",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    }
+   },
+   "shown": {
+    "Prices behind cost": {
+     "blocks": {
+      "list": {
+       "says": "3 rows, first Cedar Creek Café",
+       "digest": "c6381a42b4dfdfba"
+      }
+     }
+    },
+    "Suppliers that went up": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Lone Star Oils · Fryer oil, 35 lb jug",
+       "digest": "96aa32d578afd97d"
+      }
+     }
+    },
+    "Slow to pay": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Northside Grill",
+       "digest": "a6d338cd6e1a58e3"
+      }
+     }
+    },
+    "Gone quiet": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Blue Door Catering",
+       "digest": "b9adf2ff432ae12e"
+      }
+     }
+    },
+    "Spending less": {
+     "blocks": {
+      "list": {
+       "says": "4 rows, first Acme Foods",
+       "digest": "4eaf918c07739237"
+      }
+     }
+    },
+    "Reading: slipping": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Acme Foods",
+       "digest": "611803938005d210"
+      }
+     }
+    },
+    "Reading: lapsed": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Blue Door Catering",
+       "digest": "b9adf2ff432ae12e"
+      }
+     }
+    },
+    "Reading: stale_prices": {
+     "blocks": {
+      "list": {
+       "says": "3 rows, first Cedar Creek Café",
+       "digest": "c6381a42b4dfdfba"
+      }
+     }
+    },
+    "Reading: slow_payers": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Northside Grill",
+       "digest": "a6d338cd6e1a58e3"
+      }
+     }
+    },
+    "Reading: supplier_rises": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Lone Star Oils · Fryer oil, 35 lb jug",
+       "digest": "96aa32d578afd97d"
+      }
+     }
+    },
+    "Reading: running_low": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Fryer oil, 35 lb jug",
+       "digest": "aa03f1f9af32f57d"
+      }
+     }
+    },
+    "Measure: days_since_order": {
+     "blocks": {
+      "list": {
+       "says": "33 rows, first Blue Door Catering",
+       "digest": "d8cf33f9dba2233c"
+      }
+     }
+    },
+    "Measure: days_past_usual": {
+     "blocks": {
+      "list": {
+       "says": "2 rows, first Blue Door Catering",
+       "digest": "930a12e0fe878289"
+      }
+     }
+    },
+    "Measure: spend_change_pct": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Cedar Springs Kitchen",
+       "digest": "125cc8037ee710db"
+      }
+     }
+    },
+    "Measure: days_to_pay": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Northside Grill",
+       "digest": "ea02f67164abab0b"
+      }
+     }
+    },
+    "Measure: last_order_usd": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Irving Family Restaurant",
+       "digest": "0b07ee4fc6e86934"
+      }
+     }
+    },
+    "Measure: days_since_item": {
+     "blocks": {
+      "list": {
+       "says": "22 rows, first Blue Door Catering",
+       "digest": "0d5ff0e3fea034ad"
+      }
+     }
+    },
+    "Measure: item_fit_pct": {
+     "blocks": {
+      "list": {
+       "says": "2 rows, first Marigold Café",
+       "digest": "e67668c956360769"
+      }
+     }
+    },
+    "Measure: item_pace_change_pct": {
+     "blocks": {
+      "list": {
+       "says": "11 rows, first Chicken thighs, 40 lb case",
+       "digest": "31158c5a05e82636"
+      }
+     }
+    },
+    "Measure: days_of_stock": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Eggs, 15 dozen",
+       "digest": "8a3624a48bb85772"
+      }
+     }
+    }
+   }
+  },
+  "metals": {
+   "saved": {
+    "Prices behind cost": {
+     "name": "Prices behind cost",
+     "asked": "Whose prices haven't moved while my cost went up?",
+     "reading": "stale_prices",
+     "every": 1
+    },
+    "Suppliers that went up": {
+     "name": "Suppliers that went up",
+     "asked": "Which suppliers went up on me lately, and on what?",
+     "reading": "supplier_rises",
+     "every": 1
+    },
+    "Slow to pay": {
+     "name": "Slow to pay",
+     "asked": "Who's paying slower than they usually do?",
+     "reading": "slow_payers",
+     "every": 5
+    },
+    "Gone quiet": {
+     "name": "Gone quiet",
+     "asked": "Who's been quiet far longer than they ever have?",
+     "reading": "lapsed",
+     "every": 1
+    },
+    "Spending less": {
+     "name": "Spending less",
+     "asked": "Who's spending a quarter less than usual?",
+     "measure": "spend_change_pct",
+     "op": "under",
+     "value": -25,
+     "every": 1
+    },
+    "Reading: slipping": {
+     "name": "Reading: slipping",
+     "asked": "accounts late on their own usual gap between orders, or ordering less than before",
+     "reading": "slipping",
+     "every": "day"
+    },
+    "Reading: lapsed": {
+     "name": "Reading: lapsed",
+     "asked": "accounts quiet far longer than they have ever been",
+     "reading": "lapsed",
+     "every": "day"
+    },
+    "Reading: stale_prices": {
+     "name": "Reading: stale_prices",
+     "asked": "accounts whose prices have not moved while your cost of the same item rose",
+     "reading": "stale_prices",
+     "every": "day"
+    },
+    "Reading: slow_payers": {
+     "name": "Reading: slow_payers",
+     "asked": "accounts paying slower than their own usual",
+     "reading": "slow_payers",
+     "every": "day"
+    },
+    "Reading: supplier_rises": {
+     "name": "Reading: supplier_rises",
+     "asked": "items a supplier raised 3% or more in the last 90 days, and kept there",
+     "reading": "supplier_rises",
+     "every": "day"
+    },
+    "Reading: running_low": {
+     "name": "Reading: running_low",
+     "asked": "items running low before a new order would arrive",
+     "reading": "running_low",
+     "every": "day"
+    },
+    "Measure: days_since_order": {
+     "name": "Measure: days_since_order",
+     "asked": "Every days since order past its line",
+     "measure": "days_since_order",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_past_usual": {
+     "name": "Measure: days_past_usual",
+     "asked": "Every days past usual past its line",
+     "measure": "days_past_usual",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: spend_change_pct": {
+     "name": "Measure: spend_change_pct",
+     "asked": "Every spend change pct past its line",
+     "measure": "spend_change_pct",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_to_pay": {
+     "name": "Measure: days_to_pay",
+     "asked": "Every days to pay past its line",
+     "measure": "days_to_pay",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: last_order_usd": {
+     "name": "Measure: last_order_usd",
+     "asked": "Every last order usd past its line",
+     "measure": "last_order_usd",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_since_item": {
+     "name": "Measure: days_since_item",
+     "asked": "Every days since item past its line",
+     "measure": "days_since_item",
+     "op": "over",
+     "value": 0,
+     "every": "day",
+     "item": {
+      "code": "ALS48",
+      "what": "Aluminum sheet, .063, 4x8"
+     }
+    },
+    "Measure: item_fit_pct": {
+     "name": "Measure: item_fit_pct",
+     "asked": "Every item fit pct past its line",
+     "measure": "item_fit_pct",
+     "op": "over",
+     "value": 0,
+     "every": "day",
+     "item": {
+      "code": "ALS48",
+      "what": "Aluminum sheet, .063, 4x8"
+     }
+    },
+    "Measure: item_pace_change_pct": {
+     "name": "Measure: item_pace_change_pct",
+     "asked": "Every item pace change pct past its line",
+     "measure": "item_pace_change_pct",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_of_stock": {
+     "name": "Measure: days_of_stock",
+     "asked": "Every days of stock past its line",
+     "measure": "days_of_stock",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    }
+   },
+   "shown": {
+    "Prices behind cost": {
+     "blocks": {
+      "list": {
+       "says": "3 rows, first Westpoint Fabricators",
+       "digest": "3f2c39bd6ea9a301"
+      }
+     }
+    },
+    "Suppliers that went up": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Bayou Aluminum · Aluminum sheet, .063, 4x8",
+       "digest": "eeae5a4a23c8987e"
+      }
+     }
+    },
+    "Slow to pay": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Gulf Freeport Constructors",
+       "digest": "898ecbafca2c6d22"
+      }
+     }
+    },
+    "Gone quiet": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Bluebird Trailers",
+       "digest": "37b3ef48402d15c8"
+      }
+     }
+    },
+    "Spending less": {
+     "blocks": {
+      "list": {
+       "says": "4 rows, first Lone Star Ornamental Iron",
+       "digest": "021c82b30fccace4"
+      }
+     }
+    },
+    "Reading: slipping": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Lone Star Ornamental Iron",
+       "digest": "4718d58d35ca3e9e"
+      }
+     }
+    },
+    "Reading: lapsed": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Bluebird Trailers",
+       "digest": "37b3ef48402d15c8"
+      }
+     }
+    },
+    "Reading: stale_prices": {
+     "blocks": {
+      "list": {
+       "says": "3 rows, first Westpoint Fabricators",
+       "digest": "3f2c39bd6ea9a301"
+      }
+     }
+    },
+    "Reading: slow_payers": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Gulf Freeport Constructors",
+       "digest": "898ecbafca2c6d22"
+      }
+     }
+    },
+    "Reading: supplier_rises": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Bayou Aluminum · Aluminum sheet, .063, 4x8",
+       "digest": "eeae5a4a23c8987e"
+      }
+     }
+    },
+    "Reading: running_low": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Aluminum sheet, .063, 4x8",
+       "digest": "bb910dfd20dba75b"
+      }
+     }
+    },
+    "Measure: days_since_order": {
+     "blocks": {
+      "list": {
+       "says": "31 rows, first Bluebird Trailers",
+       "digest": "d5906f3fbaf60b83"
+      }
+     }
+    },
+    "Measure: days_past_usual": {
+     "blocks": {
+      "list": {
+       "says": "2 rows, first Bluebird Trailers",
+       "digest": "86621c8721f7cf3d"
+      }
+     }
+    },
+    "Measure: spend_change_pct": {
+     "blocks": {
+      "list": {
+       "says": "17 rows, first Magnolia Fence & Gate",
+       "digest": "9655beae21a30062"
+      }
+     }
+    },
+    "Measure: days_to_pay": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Gulf Freeport Constructors",
+       "digest": "ab01c8626061ff11"
+      }
+     }
+    },
+    "Measure: last_order_usd": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Pine Island Machine",
+       "digest": "b0f18e02bf6f038b"
+      }
+     }
+    },
+    "Measure: days_since_item": {
+     "blocks": {
+      "list": {
+       "says": "20 rows, first Bluebird Trailers",
+       "digest": "1e448e5f9a040f00"
+      }
+     }
+    },
+    "Measure: item_fit_pct": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Sunbelt Railing",
+       "digest": "ff89cc37b1f9e432"
+      }
+     }
+    },
+    "Measure: item_pace_change_pct": {
+     "blocks": {
+      "list": {
+       "says": "10 rows, first Flat bar, 1/4 x 2 in, 20 ft",
+       "digest": "9547596028887dac"
+      }
+     }
+    },
+    "Measure: days_of_stock": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Sheet, 14ga, 4x8 ft",
+       "digest": "f38e0f2f02c74686"
+      }
+     }
+    }
+   }
+  },
+  "packaging": {
+   "saved": {
+    "Prices behind cost": {
+     "name": "Prices behind cost",
+     "asked": "Whose prices haven't moved while my cost went up?",
+     "reading": "stale_prices",
+     "every": 1
+    },
+    "Suppliers that went up": {
+     "name": "Suppliers that went up",
+     "asked": "Which suppliers went up on me lately, and on what?",
+     "reading": "supplier_rises",
+     "every": 1
+    },
+    "Slow to pay": {
+     "name": "Slow to pay",
+     "asked": "Who's paying slower than they usually do?",
+     "reading": "slow_payers",
+     "every": 5
+    },
+    "Gone quiet": {
+     "name": "Gone quiet",
+     "asked": "Who's been quiet far longer than they ever have?",
+     "reading": "lapsed",
+     "every": 1
+    },
+    "Spending less": {
+     "name": "Spending less",
+     "asked": "Who's spending a quarter less than usual?",
+     "measure": "spend_change_pct",
+     "op": "under",
+     "value": -25,
+     "every": 1
+    },
+    "Reading: slipping": {
+     "name": "Reading: slipping",
+     "asked": "accounts late on their own usual gap between orders, or ordering less than before",
+     "reading": "slipping",
+     "every": "day"
+    },
+    "Reading: lapsed": {
+     "name": "Reading: lapsed",
+     "asked": "accounts quiet far longer than they have ever been",
+     "reading": "lapsed",
+     "every": "day"
+    },
+    "Reading: stale_prices": {
+     "name": "Reading: stale_prices",
+     "asked": "accounts whose prices have not moved while your cost of the same item rose",
+     "reading": "stale_prices",
+     "every": "day"
+    },
+    "Reading: slow_payers": {
+     "name": "Reading: slow_payers",
+     "asked": "accounts paying slower than their own usual",
+     "reading": "slow_payers",
+     "every": "day"
+    },
+    "Reading: supplier_rises": {
+     "name": "Reading: supplier_rises",
+     "asked": "items a supplier raised 3% or more in the last 90 days, and kept there",
+     "reading": "supplier_rises",
+     "every": "day"
+    },
+    "Reading: running_low": {
+     "name": "Reading: running_low",
+     "asked": "items running low before a new order would arrive",
+     "reading": "running_low",
+     "every": "day"
+    },
+    "Measure: days_since_order": {
+     "name": "Measure: days_since_order",
+     "asked": "Every days since order past its line",
+     "measure": "days_since_order",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_past_usual": {
+     "name": "Measure: days_past_usual",
+     "asked": "Every days past usual past its line",
+     "measure": "days_past_usual",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: spend_change_pct": {
+     "name": "Measure: spend_change_pct",
+     "asked": "Every spend change pct past its line",
+     "measure": "spend_change_pct",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_to_pay": {
+     "name": "Measure: days_to_pay",
+     "asked": "Every days to pay past its line",
+     "measure": "days_to_pay",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: last_order_usd": {
+     "name": "Measure: last_order_usd",
+     "asked": "Every last order usd past its line",
+     "measure": "last_order_usd",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_since_item": {
+     "name": "Measure: days_since_item",
+     "asked": "Every days since item past its line",
+     "measure": "days_since_item",
+     "op": "over",
+     "value": 0,
+     "every": "day",
+     "item": {
+      "code": "STF18",
+      "what": "Stretch film, 18 in, 4 rolls"
+     }
+    },
+    "Measure: item_fit_pct": {
+     "name": "Measure: item_fit_pct",
+     "asked": "Every item fit pct past its line",
+     "measure": "item_fit_pct",
+     "op": "over",
+     "value": 0,
+     "every": "day",
+     "item": {
+      "code": "STF18",
+      "what": "Stretch film, 18 in, 4 rolls"
+     }
+    },
+    "Measure: item_pace_change_pct": {
+     "name": "Measure: item_pace_change_pct",
+     "asked": "Every item pace change pct past its line",
+     "measure": "item_pace_change_pct",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_of_stock": {
+     "name": "Measure: days_of_stock",
+     "asked": "Every days of stock past its line",
+     "measure": "days_of_stock",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    }
+   },
+   "shown": {
+    "Prices behind cost": {
+     "blocks": {
+      "list": {
+       "says": "3 rows, first Westheimer Taqueria",
+       "digest": "b75181d840cd190e"
+      }
+     }
+    },
+    "Suppliers that went up": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Gulf Film Co · Stretch film, 18 in, 4 rolls",
+       "digest": "8b35ba0554e2179b"
+      }
+     }
+    },
+    "Slow to pay": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Clear Lake Medical Supply",
+       "digest": "28bf91528fac6792"
+      }
+     }
+    },
+    "Gone quiet": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Bayou City Bakery",
+       "digest": "9725dd77f89a0e29"
+      }
+     }
+    },
+    "Spending less": {
+     "blocks": {
+      "list": {
+       "says": "4 rows, first Gulfgate Distribution Center",
+       "digest": "44f0e3a7f47107aa"
+      }
+     }
+    },
+    "Reading: slipping": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Gulfgate Distribution Center",
+       "digest": "a7c0942147b0b174"
+      }
+     }
+    },
+    "Reading: lapsed": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Bayou City Bakery",
+       "digest": "9725dd77f89a0e29"
+      }
+     }
+    },
+    "Reading: stale_prices": {
+     "blocks": {
+      "list": {
+       "says": "3 rows, first Westheimer Taqueria",
+       "digest": "b75181d840cd190e"
+      }
+     }
+    },
+    "Reading: slow_payers": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Clear Lake Medical Supply",
+       "digest": "28bf91528fac6792"
+      }
+     }
+    },
+    "Reading: supplier_rises": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Gulf Film Co · Stretch film, 18 in, 4 rolls",
+       "digest": "8b35ba0554e2179b"
+      }
+     }
+    },
+    "Reading: running_low": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Stretch film, 18 in, 4 rolls",
+       "digest": "da13021ba82181a8"
+      }
+     }
+    },
+    "Measure: days_since_order": {
+     "blocks": {
+      "list": {
+       "says": "32 rows, first Bayou City Bakery",
+       "digest": "880f8743af95966c"
+      }
+     }
+    },
+    "Measure: days_past_usual": {
+     "blocks": {
+      "list": {
+       "says": "3 rows, first Bayou City Bakery",
+       "digest": "1c171a45a466002b"
+      }
+     }
+    },
+    "Measure: spend_change_pct": {
+     "blocks": {
+      "list": {
+       "says": "19 rows, first Sugar Land Print Shop",
+       "digest": "9e86062e283548cf"
+      }
+     }
+    },
+    "Measure: days_to_pay": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Clear Lake Medical Supply",
+       "digest": "aefd76df9c06c8bd"
+      }
+     }
+    },
+    "Measure: last_order_usd": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Heights Burger Bar",
+       "digest": "fd1563fb1cbfe6df"
+      }
+     }
+    },
+    "Measure: days_since_item": {
+     "blocks": {
+      "list": {
+       "says": "20 rows, first Bayou City Bakery",
+       "digest": "4b777f47ae49f48a"
+      }
+     }
+    },
+    "Measure: item_fit_pct": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Memorial Smokehouse",
+       "digest": "e2f3807276215dca"
+      }
+     }
+    },
+    "Measure: item_pace_change_pct": {
+     "blocks": {
+      "list": {
+       "says": "7 rows, first Shipping labels, 4x6, 500",
+       "digest": "506397a77d6011c1"
+      }
+     }
+    },
+    "Measure: days_of_stock": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Clamshells, 9x9, 200 ct",
+       "digest": "c980f3eac2bcb54c"
+      }
+     }
+    }
+   }
+  },
+  "fabrication": {
+   "saved": {
+    "Prices behind cost": {
+     "name": "Prices behind cost",
+     "asked": "Whose prices haven't moved while my cost went up?",
+     "reading": "stale_prices",
+     "every": 1
+    },
+    "Suppliers that went up": {
+     "name": "Suppliers that went up",
+     "asked": "Which suppliers went up on me lately, and on what?",
+     "reading": "supplier_rises",
+     "every": 1
+    },
+    "Slow to pay": {
+     "name": "Slow to pay",
+     "asked": "Who's paying slower than they usually do?",
+     "reading": "slow_payers",
+     "every": 5
+    },
+    "Gone quiet": {
+     "name": "Gone quiet",
+     "asked": "Who's been quiet far longer than they ever have?",
+     "reading": "lapsed",
+     "every": 1
+    },
+    "Spending less": {
+     "name": "Spending less",
+     "asked": "Who's spending a quarter less than usual?",
+     "measure": "spend_change_pct",
+     "op": "under",
+     "value": -25,
+     "every": 1
+    },
+    "Reading: slipping": {
+     "name": "Reading: slipping",
+     "asked": "accounts late on their own usual gap between orders, or ordering less than before",
+     "reading": "slipping",
+     "every": "day"
+    },
+    "Reading: lapsed": {
+     "name": "Reading: lapsed",
+     "asked": "accounts quiet far longer than they have ever been",
+     "reading": "lapsed",
+     "every": "day"
+    },
+    "Reading: stale_prices": {
+     "name": "Reading: stale_prices",
+     "asked": "accounts whose prices have not moved while your cost of the same item rose",
+     "reading": "stale_prices",
+     "every": "day"
+    },
+    "Reading: slow_payers": {
+     "name": "Reading: slow_payers",
+     "asked": "accounts paying slower than their own usual",
+     "reading": "slow_payers",
+     "every": "day"
+    },
+    "Reading: supplier_rises": {
+     "name": "Reading: supplier_rises",
+     "asked": "items a supplier raised 3% or more in the last 90 days, and kept there",
+     "reading": "supplier_rises",
+     "every": "day"
+    },
+    "Reading: running_low": {
+     "name": "Reading: running_low",
+     "asked": "items running low before a new order would arrive",
+     "reading": "running_low",
+     "every": "day"
+    },
+    "Measure: days_since_order": {
+     "name": "Measure: days_since_order",
+     "asked": "Every days since order past its line",
+     "measure": "days_since_order",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_past_usual": {
+     "name": "Measure: days_past_usual",
+     "asked": "Every days past usual past its line",
+     "measure": "days_past_usual",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: spend_change_pct": {
+     "name": "Measure: spend_change_pct",
+     "asked": "Every spend change pct past its line",
+     "measure": "spend_change_pct",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_to_pay": {
+     "name": "Measure: days_to_pay",
+     "asked": "Every days to pay past its line",
+     "measure": "days_to_pay",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: last_order_usd": {
+     "name": "Measure: last_order_usd",
+     "asked": "Every last order usd past its line",
+     "measure": "last_order_usd",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_since_item": {
+     "name": "Measure: days_since_item",
+     "asked": "Every days since item past its line",
+     "measure": "days_since_item",
+     "op": "over",
+     "value": 0,
+     "every": "day",
+     "item": {
+      "code": "BSH10",
+      "what": "Bronze bushings, 2 in, 10 ct"
+     }
+    },
+    "Measure: item_fit_pct": {
+     "name": "Measure: item_fit_pct",
+     "asked": "Every item fit pct past its line",
+     "measure": "item_fit_pct",
+     "op": "over",
+     "value": 0,
+     "every": "day",
+     "item": {
+      "code": "BSH10",
+      "what": "Bronze bushings, 2 in, 10 ct"
+     }
+    },
+    "Measure: item_pace_change_pct": {
+     "name": "Measure: item_pace_change_pct",
+     "asked": "Every item pace change pct past its line",
+     "measure": "item_pace_change_pct",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    },
+    "Measure: days_of_stock": {
+     "name": "Measure: days_of_stock",
+     "asked": "Every days of stock past its line",
+     "measure": "days_of_stock",
+     "op": "over",
+     "value": 0,
+     "every": "day"
+    }
+   },
+   "shown": {
+    "Prices behind cost": {
+     "blocks": {
+      "list": {
+       "says": "3 rows, first Splendora Plastics",
+       "digest": "d9964747c4c4b567"
+      }
+     }
+    },
+    "Suppliers that went up": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Gulf Coast Bronze · Bronze bushings, 2 in, 10 ct",
+       "digest": "1cf3ff6a8a2d876d"
+      }
+     }
+    },
+    "Slow to pay": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Woodlands Energy Partners",
+       "digest": "6afe362b8d9d809d"
+      }
+     }
+    },
+    "Gone quiet": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Willis Trailer Works",
+       "digest": "771e0ce13db446dc"
+      }
+     }
+    },
+    "Spending less": {
+     "blocks": {
+      "list": {
+       "says": "4 rows, first San Jacinto Pump Co",
+       "digest": "f7145d10a7a6136e"
+      }
+     }
+    },
+    "Reading: slipping": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first San Jacinto Pump Co",
+       "digest": "b0e2632c059683be"
+      }
+     }
+    },
+    "Reading: lapsed": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Willis Trailer Works",
+       "digest": "771e0ce13db446dc"
+      }
+     }
+    },
+    "Reading: stale_prices": {
+     "blocks": {
+      "list": {
+       "says": "3 rows, first Splendora Plastics",
+       "digest": "d9964747c4c4b567"
+      }
+     }
+    },
+    "Reading: slow_payers": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Woodlands Energy Partners",
+       "digest": "6afe362b8d9d809d"
+      }
+     }
+    },
+    "Reading: supplier_rises": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Gulf Coast Bronze · Bronze bushings, 2 in, 10 ct",
+       "digest": "1cf3ff6a8a2d876d"
+      }
+     }
+    },
+    "Reading: running_low": {
+     "blocks": {
+      "list": {
+       "says": "1 rows, first Bronze bushings, 2 in, 10 ct",
+       "digest": "8e00989c6813fa1a"
+      }
+     }
+    },
+    "Measure: days_since_order": {
+     "blocks": {
+      "list": {
+       "says": "29 rows, first Willis Trailer Works",
+       "digest": "d70e97e80fd01c1e"
+      }
+     }
+    },
+    "Measure: days_past_usual": {
+     "blocks": {
+      "list": {
+       "says": "2 rows, first Willis Trailer Works",
+       "digest": "2e78279c7c10338e"
+      }
+     }
+    },
+    "Measure: spend_change_pct": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Huffman Manufacturing",
+       "digest": "09d0247dc66fc9b8"
+      }
+     }
+    },
+    "Measure: days_to_pay": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Woodlands Energy Partners",
+       "digest": "21f87dc1769ebabc"
+      }
+     }
+    },
+    "Measure: last_order_usd": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Coldspring Ag Equipment",
+       "digest": "4b0a598935c9ba3f"
+      }
+     }
+    },
+    "Measure: days_since_item": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Willis Trailer Works",
+       "digest": "82bc69fd1052f5e1"
+      }
+     }
+    },
+    "Measure: item_fit_pct": {
+     "blocks": {
+      "list": {
+       "says": "2 rows, first Magnolia Packing Co",
+       "digest": "39383e95129d9053"
+      }
+     }
+    },
+    "Measure: item_pace_change_pct": {
+     "blocks": {
+      "list": {
+       "says": "9 rows, first Wear plates, AR400, 4 ct",
+       "digest": "944a862b701e2132"
+      }
+     }
+    },
+    "Measure: days_of_stock": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Access covers, 10 ct",
+       "digest": "aa2a1dda75528e93"
+      }
      }
     }
    }

@@ -5,16 +5,64 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { RECIPES } from "../lib/tool_recipes.js";
-import { blockPrint, releaseCheck } from "../lib/argo.js";
-import { COMPANIES, companyOf, readRecord, toolsFor, unsaved } from "./argo.mjs";
+import { MAX_VERSIONS, STALE_DAYS, blockPrint, keepVersion, listHealth, listPrint, listStands, putBack, releaseCheck } from "../lib/argo.js";
+import { COMPANIES, checkAll, companyOf, listsFor, readRecord, toolsFor, unsaved } from "./argo.mjs";
 
 const rec = readRecord();
 const companies = Object.fromEntries(COMPANIES.map((t) => [t, companyOf(t)]));
 
-test("every saved tool, on every invented company, shows what it showed when it was recorded", () => {
-  const off = [];
-  for (const [t, c] of Object.entries(companies)) for (const f of releaseCheck(toolsFor(rec.tools, c.item), rec.shown[t] ?? {}, c.ont)) if (f.state !== "same") off.push(`${t} · ${f.tool} · ${f.state} · ${f.say}`);
-  assert.deepEqual(off, [], `These saved tools would change for a customer. Fix the shared parts, or if the change is on purpose run node scripts/argo.mjs --accept:\n${off.join("\n")}`);
+test("every saved tool and kept list, on every invented company, shows what it showed when it was recorded", () => {
+  const off = checkAll(rec, companies);
+  assert.deepEqual(off, [], `These saved things would change for a customer. Fix the shared parts, or if the change is on purpose run node scripts/argo.mjs --accept:\n${off.join("\n")}`);
+});
+
+test("every list Built offers, every reading and every measure is kept on every company, so a new one joins the check", () => {
+  for (const [t, c] of Object.entries(companies)) {
+    const missing = Object.keys(listsFor(c)).filter((n) => !rec.lists?.[t]?.saved?.[n]);
+    assert.deepEqual(missing, [], `${t}: run node scripts/argo.mjs --accept to keep them`);
+  }
+});
+
+test("a kept list this release can't work out breaks the check; a kept item list is checked as the invoices name its item", () => {
+  const { inputs, asOf } = companies.food, saved = rec.lists.food.saved;
+  const [name, item] = Object.entries(saved).find(([, o]) => o.item);
+  assert.deepEqual(listStands(item, inputs.rows), { own: item }, name);
+  assert.match(listStands({ ...item, measure: "gone_measure" }).breaks, /does not know its kind \(measure gone_measure\)/);
+  assert.match(listStands({ name: "x", asked: "y", reading: "gone_reading", every: "day" }).breaks, /reading gone_reading/);
+  const [b] = releaseCheck({ [name]: { ...item, measure: "gone_measure" } }, rec.lists.food.shown, (o) => listPrint(o, inputs, asOf));
+  assert.equal(b.state, "breaks");
+});
+
+test("reported state: each kept list's state on the files, the files' age, and recalled where an earlier version still works", () => {
+  const { inputs, asOf } = companies.food, saved = Object.values(rec.lists.food.saved);
+  const shows = saved.find((o) => o.reading === "lapsed");
+  const needs = { name: "Stock", asked: "running low", reading: "running_low", every: "day" };
+  const broken = { ...shows, name: "Changed", reading: "gone_reading", versions: [{ ...shows, name: "Changed" }] };
+  const held = { name: "Held", asked: "x", reading: "gone_reading", every: "day" };
+  const h = listHealth([shows, needs, broken, held], { ...inputs, sheet: [] }, asOf, { today: asOf });
+  assert.deepEqual(h.lists.map((l) => [l.name, l.state]), [[shows.name, "shows"], ["Stock", "needs"], ["Changed", "recalled"], ["Held", "held"]]);
+  assert.equal(h.held, 1); assert.equal(h.stale, false);
+  const later = new Date(Date.parse(`${asOf}T00:00:00Z`) + (STALE_DAYS + 1) * 86400000).toISOString().slice(0, 10);
+  assert.deepEqual([listHealth([shows], inputs, asOf, { today: later }).stale, listHealth([shows], inputs, asOf, { today: later }).days_old], [true, STALE_DAYS + 1]);
+  assert.doesNotMatch(JSON.stringify(h), /"who"|"says"|"lines"/, "names, states and counts only");
+});
+
+test("versions: a list replaced under its name keeps what it replaced, at most a few, and one step puts the last back", () => {
+  const a = { name: "Watch", asked: "w", reading: "lapsed", every: "day", made_at: "2026-11-01T00:00:00Z" };
+  let list = keepVersion([], a, "2026-11-01T00:00:00Z").list;
+  for (let i = 1; i <= MAX_VERSIONS + 2; i++) list = keepVersion(list, { ...a, every: i % 7 + 1, made_at: `2026-11-0${i + 1}T00:00:00Z` }, `2026-11-0${i + 1}T00:00:00Z`).list;
+  const w = list[0];
+  assert.equal(list.length, 1);
+  assert.equal(w.versions.length, MAX_VERSIONS);
+  assert.equal(w.made_at, a.made_at, "kept since the day it was first kept");
+  assert.ok(w.versions.every((v) => !v.versions), "an earlier version carries no history of its own");
+  const r = putBack(list, "watch", "2026-12-01T00:00:00Z");
+  assert.equal(r.back.every, w.versions.at(-1).every);
+  assert.equal(r.back.versions.length, MAX_VERSIONS - 1);
+  assert.equal(r.gone.every, w.every);
+  assert.match(putBack([a], "Watch").say, /no earlier version/);
+  assert.match(putBack([a], "Nope").say, /isn't in Built/);
+  assert.equal(keepVersion([a], { ...a, name: "Other" }).replaced, false);
 });
 
 test("every recipe in the book is saved, so a new one joins the check", () => {

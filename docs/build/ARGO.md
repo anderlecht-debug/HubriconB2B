@@ -29,49 +29,61 @@ plans-and-constraints, release-channels].
 | Reported state | Version, config, liveness, readiness, sent to the Hub | Each kept tool's morning run: the parts' commit, the tool's version, ran or failed, rows shown, the files' last day |
 | Plan | One unit of change: install, upgrade, change config, uninstall | Keep a tool, move it to a new version, put an earlier version back, remove it |
 | Constraints | Preconditions a plan must pass: maintenance window, product dependencies, suppression window after a failure, artifacts present | The owner's yes (nothing changes in their business without it); what a tool depends on (the parts and the files it reads: a tool that reads open invoices waits for a receivables file); a quiet day after a failed change to the same tool |
-| Recall | A release failing health is rolled off every environment | A tool version that fails its morning run goes back to the last good version and leaves Today, with one plain line why. A shared-parts release that breaks waits for Hagen's yes to roll production back (`RULES.md`) |
-| Rollback plan | Puts an environment back as it was when a plan fails | Every version of a tool is kept; one step puts the last good one back |
+| Recall | A release failing health is rolled off every environment | A kept list whose latest version this release cannot work out shows the version before its last change, and says so; a list no version of which works out is held (no rows, one plain line), never dropped without a word. A shared-parts release that breaks waits for Hagen's yes to roll production back (`RULES.md`) |
+| Rollback plan | Puts an environment back as it was when a plan fails | Each kept list carries its earlier versions; "Put back the earlier version" in Built restores the one before its last change |
 | Orchestration engine | Works out, all the time, which plans are safe to issue | Not yet. At a handful of businesses, Hubris and the owner make each change by hand through the steps above |
 
-## The pieces, in order
+## What is delivered
+
+Two kinds of thing reach a business, and Argo watches both:
+
+- **The shared parts**, one code base for every business, built from GitHub by Vercel. A release is a commit; the
+  release a business runs is the commit its last run was on (`RELEASE` in `lib/agent.js`, from Vercel's commit sha,
+  "local" elsewhere).
+- **What a business keeps.** Today that is its kept lists (`lib/own.js`: a measure, a query, a shared reading), saved
+  per business in `hubris_inputs` kind `own` and changed by the owner in Built or by their own AI through Hermes
+  (`keep_list`). The recipe book's tools (`lib/tool.js`) are checked too, ready for the day a business keeps one.
+
+## The pieces
 
 The order is Claude's [inference], Hagen's to change.
 
 | Step | Piece | State |
 |---|---|---|
-| One | **Release check.** Before a change to the shared parts merges, every saved tool is checked again and run again, exactly as it was kept, on the invented companies, and set beside what it showed. A tool the parts now refuse, or whose numbers moved, fails the pull request | Built: `lib/argo.js`, `scripts/argo.mjs`, `scripts/argo.test.mjs` |
-| Two | **Tool history.** Each kept tool is saved with its versions, the parts' commit it was built on and who made it. A change is a new version; the owner sees what changed before keeping it; one step puts the last good one back | Waits for kept tools to be saved per business (the Built tab), then a migration for Hagen |
-| Three | **Morning health.** Each kept tool runs every morning and writes its reported state. If it fails, comes up empty without a reason, or its files go stale, it leaves Today and the owner reads why; a failed new version is recalled to the last good one | After two |
-| Four | **Status page.** One room in the Forest: every business, the parts' commit it runs, each tool's version and health | After three |
+| One | **Release check.** Before a change to the shared parts merges, every saved tool and every kept list is checked again and worked out again, exactly as it was kept, on four invented companies, and set beside what it showed. A thing the parts now refuse, or whose result moved, fails the pull request | Built: `lib/argo.js` releaseCheck, listPrint; `scripts/argo.mjs`; `scripts/argo.test.mjs` |
+| Two | **Versions.** A list replaced under its name (Hermes's `keep_list`) keeps the one it replaced, with the day, up to three [count] [sourced: lib/argo.js MAX_VERSIONS]; Built's "Put back the earlier version" restores the last one, and the version it replaces is logged | Built: `keepVersion`, `putBack`, the owner route's `put_back`. No migration: versions ride inside the kept list |
+| Three | **Recall.** Today and Built work a list out through `keptResult` (`lib/own.js`): its latest version, else the newest earlier one that works (said so), else held | Built |
+| Four | **Reported state.** Every run of the agent (on each file and the hourly catch-up) logs `argo`: the release, the files' last day and age, and each kept list's state (shows, quiet, needs a file, recalled, held), names and counts only, never a row of the owner's data | Built: `listHealth`, `lib/agent.js` |
+| Five | **The Argo room** in the Forest: the releases running and how many businesses on each, then every business with its release, its files' age (stale past two weeks [sourced: lib/argo.js STALE_DAYS]) and each list's state, held first | Built: `argoView` (`lib/forest_rooms.js`), `argoRoom` (`lib/forest_page.js`), `?room=argo` |
 
 **Not now** (they come at dozens of businesses): staged rollouts of the shared parts to groups of customers, a
 separate install per customer, the orchestration engine, maintenance windows.
 
 ## The release check today
 
-The saved tools are the recipe book's (`lib/tool_recipes.js`), 19 of them [count] [sourced: `scripts/fixtures/argo/record.json`], frozen as built, run on four
-invented companies in four trades (Henderson's food distribution, metals, packaging, a machine shop) [sourced:
-`scripts/fixtures/argo/record.json`]. Each block's result is kept as a line a person reads and a digest of everything
-it showed.
+Saved on each of four invented companies in four trades (Henderson's food distribution, metals, packaging, a machine
+shop): the recipe book's 19 tools [count] and 20 kept lists each [count] [sourced: `scripts/fixtures/argo/record.json`]:
+every list Built offers that company, what Hubris found, every shared reading and every measure (on the company's own
+item where it watches one). Each result is kept as a line a person reads and a digest of everything it showed.
 
-- `npm test` runs it with every other Node test (`scripts/argo.test.mjs`, about 1 second [measured]).
-- `node scripts/argo.mjs` prints what would change for a customer, one line per tool.
-- If a change moves a tool on purpose, `node scripts/argo.mjs --accept` records it again. The pull request's diff of
-  `record.json` then shows the reviewer which tools moved and how. A new recipe joins the saved set the same way, and
-  the test fails until it has.
+- `npm test` runs it with every other Node test (`scripts/argo.test.mjs`, about 2 seconds [measured]).
+- `node scripts/argo.mjs` prints what would change for a customer, one line per tool or list.
+- If a change moves one on purpose, `node scripts/argo.mjs --accept` records it again. The pull request's diff of
+  `record.json` shows the reviewer which moved and how. A new recipe, reading or measure joins the saved set the same
+  way, and the test fails until it has.
 
-Customer data never goes into git, so once businesses keep tools, their tools are checked where they are kept, by
-the same `releaseCheck`, before a shared-parts change is promoted to them.
+Customer data never goes into git, so a business's own lists are checked where they are kept: by the agent's run,
+under the release it runs, and shown in the Argo room.
 
 ## Argo and Hermes
 
-Hermes is the connector an owner's AI reaches the business through (`lib/mcp/server.js`). Argo will tell Hermes what
-is running: each kept tool's version and its health, read-only. Any change an AI asks for through Hermes goes in as an
-Argo plan, under the same constraints, the owner's yes first.
+Hermes is the connector an owner's AI reaches the business through (`lib/mcp/server.js`). A list its `keep_list`
+changes keeps the version it replaced (Argo's versions), so the owner can put it back in Built. Next, Hermes tells the
+owner's AI what is running: each kept list's version and its state, read-only.
 
 ## Next action
 
 | Step | What |
 |---|---|
-| Hermes | Agree with the ontology thread how Argo reports through Hermes, once kept tools are saved per business |
-| Tool history | The versions table and its migration, for Hagen, once the Built tab saves kept tools |
+| Hermes | A read-only block that reports each kept list's versions and state, with the Hubris and Hermes thread |
+| Promotion | One script that runs the benches a change touches and fails under their bar, as a release channel's gate |

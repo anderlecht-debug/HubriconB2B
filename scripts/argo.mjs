@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 /**
- * Argo's release check, run by hand (docs/build/ARGO.md, lib/argo.js). The saved tools are the recipe book's, kept
- * exactly as built, and the businesses are four invented companies of scripts/fixtures/ in four trades. What each tool
- * showed on each is in scripts/fixtures/argo/record.json; scripts/argo.test.mjs runs the check on every push and
- * fails on a tool that breaks or moved.
+ * Argo's release check, run by hand (docs/build/ARGO.md, lib/argo.js). Two kinds of saved thing, kept exactly as
+ * built, on four invented companies of scripts/fixtures/ in four trades:
+ *
+ *   tools   the recipe book's tools on the map (lib/tool.js), the same for every company
+ *   lists   what an owner keeps today (lib/own.js): each company's own set, made the way Built offers them (what
+ *           Hubris found, the owner's own items, spending less) plus every shared reading, as each company would keep
+ *           them
+ *
+ * What each showed on each company is in scripts/fixtures/argo/record.json; scripts/argo.test.mjs runs the check on
+ * every push and fails on a saved thing that breaks or moved.
  *
  *   node scripts/argo.mjs            the check, in plain lines
  *   node scripts/argo.mjs --accept   writes the record again from the parts as they are now, and saves any recipe
@@ -19,18 +25,38 @@ import { build, PREFIX } from "./fixtures/henderson/make.mjs";
 import { PROFILES } from "./fixtures/trades.mjs";
 import { importInvoices } from "../lib/importer.js";
 import { importBills } from "../lib/bill_import.js";
+import { importPurchaseOrders, importStockSheet } from "../lib/stock.js";
 import { ontologyOf } from "../lib/ontology.js";
 import { RECIPES, recipe } from "../lib/tool_recipes.js";
-import { printOf, releaseCheck } from "../lib/argo.js";
+import { LIST_READINGS, MEASURES, readOwn } from "../lib/own.js";
+import { FOUND, proposeLists } from "../lib/own_propose.js";
+import { listPrint, printOf, releaseCheck } from "../lib/argo.js";
 
 export const RECORD = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures", "argo", "record.json");
 export const COMPANIES = ["food", "metals", "packaging", "fabrication"];
 const ITEM = new Set(["item_lapsed", "never_bought"]);
 
-/** One invented company's map, and the item its neighbours buy that a healthy buyer never takes. */
+/** One invented company: its files as the product reads them, its map, and the item a healthy buyer never takes. */
 export function companyOf(trade) {
-  const P = PROFILES[trade], prefix = P.prefix ?? PREFIX, { files } = build(P);
-  return { item: P.cross, ont: ontologyOf({ rows: importInvoices(files[`${prefix}invoice-lines.csv`]).rows, bills: importBills(files[`${prefix}supplier-bills.csv`]).rows }) };
+  const P = PROFILES[trade], prefix = P.prefix ?? PREFIX, { files } = build(P), f = (n) => files[`${prefix}${n}`];
+  const inputs = { rows: importInvoices(f("invoice-lines.csv")).rows, bills: importBills(f("supplier-bills.csv")).rows,
+    sheet: importStockSheet(f("stock-count.csv")).rows, pos: importPurchaseOrders(f("purchase-orders.csv")).rows, own: [] };
+  const asOf = inputs.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
+  return { item: P.cross, inputs, asOf, ont: ontologyOf({ rows: inputs.rows, bills: inputs.bills }) };
+}
+
+/** The lists a company would keep, by name: what Built offers it, what Hubris found, and every shared reading. */
+export function listsFor({ inputs, asOf, item }) {
+  // Built offers three at a time and the next three once those are kept, so keep asking until it offers no more
+  const offered = [];
+  for (let more = proposeLists({ inputs, asOf }); more.length && offered.length < 12; more = proposeLists({ inputs, asOf, kept: offered })) offered.push(...more.map((p) => ({ ...p.own, proposed: p.key })));
+  const raws = [...offered, ...FOUND.map((x) => x.raw),
+    ...Object.entries(LIST_READINGS).map(([k, r]) => ({ name: `Reading: ${k}`, asked: r.said, reading: k, every: "day" })),
+    // every measure, on the company's own item where it watches one (readOwn refuses the other form)
+    ...Object.keys(MEASURES).flatMap((k) => [{ item }, {}].map((x) => ({ name: `Measure: ${k}`, asked: `Every ${k.replace(/_/g, " ")} past its line`, measure: k, op: "over", value: 0, every: "day", ...x })))];
+  const out = {};
+  for (const raw of raws) { const r = readOwn(raw, { rows: inputs.rows }); if (r.own && !out[r.own.name]) out[r.own.name] = r.own; }
+  return out;
 }
 
 /** The tools a company runs: every recipe with no item, and the item recipes on its own item. */
@@ -52,23 +78,36 @@ export function unsaved(saved, items) {
   return out;
 }
 
+/** Every saved thing that would change for a customer, one line each: company · thing · breaks or moved · why. */
+export function checkAll(rec, companies) {
+  const off = [];
+  for (const [t, c] of Object.entries(companies)) {
+    const found = [...releaseCheck(toolsFor(rec.tools, c.item), rec.shown[t] ?? {}, c.ont),
+      ...releaseCheck(rec.lists?.[t]?.saved ?? {}, rec.lists?.[t]?.shown ?? {}, (o) => listPrint(o, c.inputs, c.asOf)).map((f) => ({ ...f, tool: `list "${f.tool}"` }))];
+    for (const f of found) if (f.state !== "same") off.push(`${t} · ${f.tool} · ${f.state} · ${f.say}`);
+  }
+  return off;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const accept = process.argv.includes("--accept");
-  let rec; try { rec = readRecord(); } catch { rec = { tools: {}, shown: {} }; }
+  let rec; try { rec = readRecord(); } catch { rec = { tools: {}, shown: {}, lists: {} }; }
   const companies = Object.fromEntries(COMPANIES.map((t) => [t, companyOf(t)]));
   if (accept) {
     const tools = { ...rec.tools, ...unsaved(rec.tools, Object.values(companies).map((c) => c.item)) };
     const shown = {};
     for (const [t, c] of Object.entries(companies)) shown[t] = Object.fromEntries(Object.entries(toolsFor(tools, c.item)).map(([id, spec]) => [id, printOf(spec, c.ont)]));
-    writeFileSync(RECORD, JSON.stringify({ about: "Argo's release check: saved tools and what each showed on each invented company. Written by node scripts/argo.mjs --accept.", tools, shown }, null, 1) + "\n");
-    console.log(`Recorded ${Object.keys(tools).length} saved tools on ${COMPANIES.length} invented companies.`);
+    const lists = {};
+    for (const [t, c] of Object.entries(companies)) {
+      const saved = { ...listsFor(c), ...(rec.lists?.[t]?.saved ?? {}) };
+      lists[t] = { saved, shown: Object.fromEntries(Object.entries(saved).map(([n, o]) => [n, listPrint(o, c.inputs, c.asOf)])) };
+    }
+    writeFileSync(RECORD, JSON.stringify({ about: "Argo's release check: saved tools and kept lists, and what each showed on each invented company. Written by node scripts/argo.mjs --accept.", tools, shown, lists }, null, 1) + "\n");
+    console.log(`Recorded ${Object.keys(tools).length} saved tools and ${Object.values(lists).reduce((n, l) => n + Object.keys(l.saved).length, 0)} kept lists on ${COMPANIES.length} invented companies.`);
   } else {
     let bad = 0;
-    for (const [t, c] of Object.entries(companies)) for (const f of releaseCheck(toolsFor(rec.tools, c.item), rec.shown[t] ?? {}, c.ont)) {
-      if (f.state === "same") continue;
-      bad++; console.log(`${t} · ${f.tool} · ${f.state} · ${f.say}`);
-    }
-    console.log(bad ? `${bad} saved tools would change for a customer.` : "Every saved tool shows what it showed.");
+    for (const f of checkAll(rec, companies)) { bad++; console.log(f); }
+    console.log(bad ? `${bad} saved things would change for a customer.` : "Every saved tool and kept list shows what it showed.");
     process.exitCode = bad ? 1 : 0;
   }
 }
