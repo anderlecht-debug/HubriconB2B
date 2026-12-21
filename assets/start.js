@@ -436,13 +436,13 @@ async function paid(answer, id, { own = false, again = false } = {}) {
   $("paid-files").hidden = false;
   $("paid-head").textContent = start.HEADLINES.paidTree;
   const paidCode = await import("/lib/paid.js").catch(() => null);
-  setLine("paid-line-1", answer.charged === false ? "Nothing was charged. Your card is charged once $1,000 is proven on your own numbers." : paidCode?.dated(savedAt) ?? start.PAID_LINE);
+  setLine("paid-line-1", paidCode?.dated(savedAt) ?? start.PAID_LINE);
   setLine("paid-line-2", "");
   if (paidCode) { $("paid-builds").innerHTML = paidCode.buildsHtml(); $("paid-builds").hidden = false; }
   const given = own && typeof answer.sitting === "string" && /^[A-Za-z0-9_-]{60,600}$/.test(answer.sitting) ? answer.sitting : null;
   const sitting = given && seat(given) ? given : null;
   $("paid-app-line").hidden = Boolean(sitting);
-  const askingAgain = own && !given && !again && answer.waiting === true && Date.now() - savedAt < 5 * 60 * 1000;
+  const askingAgain = own && !given && !again && Date.now() - savedAt < 5 * 60 * 1000;
   if (askingAgain) setTimeout(() => checkPayment(id, "paid", { again: true }), 1500);
   const carry = sitting ? await carryExport(sitting, id) : null;
   if (!sitting && !askingAgain) { await forgetCarry(); await forgetReading(); }

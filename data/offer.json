@@ -1,11 +1,18 @@
 {
-  "about": "The self-serve offer as the home page states it. The fee is the founder's (docs/agents/CONTEXT.md, 27 Nov 2026: \"Painless set up $1000/mo pricing\") and the checkout's (lib/checkout.js MONTHLY_FEE_USD on the branch offer/checkout); scripts/build-pages.test.mjs fails if the two ever differ. Read by scripts/build-pages.mjs, so no price is typed into a page.",
-  "monthly_fee_usd": 1000,
+  "about": "The offer's one source of truth (Hagen, 2026-12-21: \"I don't want you or VS Code or anywhere to be confused by the pricing\"). The price is $2,500 a month, charged every month by a Stripe subscription, with no contract: cancel online any time. lib/checkout.js MONTHLY_FEE_USD charges this figure and scripts/build-pages.test.mjs fails if the two ever differ. The price is written on no page of the site and in no part of the demo: the first place a buyer reads it is the Stripe checkout (Hagen, 2026-12-21). There is no other price, no first-month price and no pay-only-when-proven month: that offer ended on 2026-12-21 (docs/history/DECISIONS.md).",
+  "monthly_fee_usd": 2500,
+  "billing": "monthly",
+  "risk_reversal": "No contract",
+  "risk_reversal_line": "No contract. Month to month: cancel online any time, and nothing is charged after the month already paid.",
+  "charge_line": "$2,500 a month, charged on your card every month. No contract: cancel online any time.",
   "start": "/start",
-  "charge_line": "$1,000 today starts it. After that, $1,000 only for a month that's brought you $1,000 in sales or savings. Cancel online.",
-  "proven_to_charge_usd": 1000,
   "month_days": 30,
-  "month_decided_day": 75,
-  "proven_to_charge_note": "The proven dollars a month must reach before it is charged (engine golive.py PROVEN_TO_CHARGE_USD, lib/forest.js FIRST_PROVEN_CENTS); the home page's promise reads it. month_days (engine golive.py and lib/checkout.js MONTH_DAYS) is a month's length: the first starts the day the client signs and is paid then, and each month after is decided by what the client's kept lists brought in it, read on the client's own numbers once the month is over (lib/own_proof.js READ_AFTER_DAYS). month_decided_day (engine golive.py and lib/checkout.js MONTH_DECIDED_DAY) is the day after a month begins by which it is decided at the latest. scripts/build-pages.test.mjs holds them together.",
-  "charge_line_note": "The founder's risk reversal (2026-12-12): \"after their first $1,000 charge, which is their initiation. They will never be charged again until that $1,000 is proven every single month.\" Checkout charges the first $1,000 when the client signs (Stripe payment mode) and saves the card; that $1,000 starts it and is kept. Each month after (the second starts 30 days after signing) is charged $1,000 on the saved card once what Hubris built has brought $1,000 in sales or savings in that month on the client's own numbers, never before; a month not shown to have brought $1,000 by day 75 after it began is not charged. Cancel online at any time; nothing more is charged after. terms.html, the card plan. The founder, 2026-12-13: the red team found \"made you $1,000\" untrue as built (the Record counts sales and savings, not profit), and he chose to keep counting sales and say \"brought you $1,000 in sales or savings\" (CLAUDE.md)."
+  "month_days_note": "A month's length, the first from the charge at signing (lib/checkout.js MONTH_DAYS): what the owner's lists brought is shown month by month in the owner app. It decides no charge.",
+  "commission": {
+    "rep_share": 0.4,
+    "rep_paid": "once, 40% of the customer's first $2,500 month, once the charge clears",
+    "manager_share": 0.05,
+    "manager_paid": "each month, 5% of the monthly recurring revenue collected from the customers their team signed",
+    "note": "docs/foundation/SALES.md holds the plan and its rules."
+  }
 }
