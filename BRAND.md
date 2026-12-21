@@ -19,10 +19,13 @@ theirs is copied, and it is never named on a customer surface. This section is a
 - **One palette with the demo.** The signed-in product and the demo's workspace use the same `--ws-*` tokens in
   `/assets/hubricon.css`, so a customer who saw the demo signs in to the same colours. Inside `.ow-app` the ink,
   paper, rule and blue tokens take the workspace's values; `assets/owner.css` holds no colour of its own.
-- **A slate bar, and the tabs in it.** The top bar is slate (`--ws-bar`), 48px tall. On the left the company's block
-  in the workspace blue (`--ws-block`): Hubris's mark in a small square, the company's name and Hubris's state in
-  words. Then Today, Yours and Record as tabs that sit in the bar, the one you are in a step lighter with a blue line
-  under it. The person's name and initial stay on the right.
+- **A thin dark bar, and the tabs in it** (2026-12-21, Hagen: "the top bar looks like AI"). The bar is near-black
+  (`--ws-ink`), 40px tall, on a hairline. On the left Hubris's mark, plain at 16px with no tile behind it, and the
+  company's name at 13px; no coloured block, no second line of status under the name, no ring that breathes. Then
+  Today and Built as plain words, the one you are in white with a blue line under it. The person's name and initial
+  (a hairline circle) stay on the right. Hubris's standing state is said on the page under the greeting, and to a
+  screen reader from the bar; what it has just done is said once beside the name. On a phone the tabs are a white
+  bar along the foot. The sign-in screen wears the same bar with the mark and "Hubricon".
 - **Light grey ground, white panels.** A panel is white on a one-pixel hairline with 3px corners. No shadow, no grey
   fill, no rounded box. A panel's label is small capitals in the text face, never mono.
 - **Working type.** The greeting is 20px at 600, a panel's heading 16px. Nothing on a working screen is set as a

@@ -108,25 +108,33 @@
   --rule: var(--ws-rule); --rule-2: var(--ws-rule-2); --blue: var(--ws-blue); --blue-ink: var(--ws-blue-ink); --btn: var(--ws-blue);
   --blue-wash: var(--ws-blue-wash); --mark: var(--ws-blue-mark);
   background: var(--paper); color: var(--ink); min-height: 100vh; }
-.ow-app .ow-top { height: 48px; padding: 0 var(--s-4) 0 0; background: var(--ws-bar); border-bottom: 0; color: var(--ws-bar-ink); grid-template-columns: auto minmax(0, 1fr) auto; gap: 0; align-items: stretch; }
-.ow-app .ow-hub { padding: 0 var(--s-4); background: var(--ws-block); }
-.ow-app .ow-business { color: var(--paper-3); font: var(--strong) var(--t-14) / 1.2 var(--font); }
-.ow-app .ow-hub-n, .ow-app .ow-state { color: var(--on-blue); }
-.ow-app .ow-me-n { color: var(--ws-bar-ink-2); }
-.ow-app .ow-state { font-size: var(--t-12); }
-.ow-app .ow-acted { color: var(--paper-3); font-size: var(--t-12); }
-.ow-app .ow-pulse.ow-ring { width: 28px; height: 28px; border-radius: 3px; border-color: transparent; background: var(--ws-navy); color: var(--paper-3); }
-.ow-app .ow-ring svg { width: 14px; height: 14px; }
-.ow-app .ow-count { top: -6px; right: -8px; min-width: 17px; height: 17px; border-radius: 3px; border: 0; background: var(--ws-gold); color: var(--ws-ink); font-size: 10px; }
-.ow-app .ow-tabs { justify-self: start; }
-.ow-app .ow-tab { padding: 0 var(--s-4); font: var(--t-14) / 1 var(--font); color: var(--ws-bar-ink-2); border-right: 1px solid var(--ws-bar-rule); }
-.ow-app .ow-tab:hover { color: var(--ws-bar-ink); background: var(--ws-ink-2); }
-.ow-app .ow-tab.is-here { color: var(--paper-3); font-weight: var(--strong); background: var(--ws-ink-2); }
-.ow-app .ow-tab.is-here::after { left: 0; right: 0; bottom: 0; height: 2px; background: var(--ws-blue); }
+/* The bar (2026-12-21, Hagen: "the top bar looks like AI"): a thin, near-black working bar, the way an operations
+   tool draws one. No coloured block, no tile behind the mark, no second line of status under the name, no ring that
+   breathes. On the left the mark and the company's name as one quiet label; then the tabs, plain words with a blue
+   line under the one you are in; the person on the right. What Hubris has just done is said once beside the name;
+   its standing state is read out to a screen reader and said in full on the page under the greeting. */
+.ow-app .ow-top { height: 40px; padding: 0 var(--s-4); background: var(--ws-ink); border-bottom: 1px solid var(--ws-bar-rule); color: var(--ws-bar-ink); grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-5); align-items: stretch; }
+.ow-app .ow-hub { gap: 10px; padding: 0; background: none; }
+.ow-app .ow-hub-w { display: flex; align-items: baseline; gap: var(--s-3); }
+.ow-app .ow-business { color: var(--ws-bar-ink); font: var(--strong) 13px / 1 var(--font); letter-spacing: 0.005em; }
+.ow-app .ow-hub-n { display: none; }
+.ow-app .ow-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ow-app .ow-acted { color: var(--ws-bar-ink-2); font-size: var(--t-12); }
+.ow-app .ow-pulse.ow-ring { width: 18px; height: 18px; border: 0; border-radius: 0; background: none; color: var(--ws-bar-ink); }
+.ow-app .ow-pulse.ow-ring::before, .ow-app .ow-pulse.ow-ring::after { content: none; animation: none; }
+.ow-app .ow-ring svg { width: 16px; height: 16px; }
+.ow-app .ow-count { top: -5px; right: -10px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 2px; border: 0; background: var(--ws-gold); color: var(--ws-ink); font-size: 10px; }
+.ow-app .ow-tabs { justify-self: start; gap: var(--s-1); }
+.ow-app .ow-tab { padding: 0 var(--s-3); font: 500 13px / 1 var(--font); color: var(--ws-bar-ink-2); border: 0; background: none; }
+.ow-app .ow-tab:hover { color: var(--ws-bar-ink); background: none; }
+.ow-app .ow-tab.is-here { color: var(--ws-bar-ink); font-weight: 500; background: none; }
+.ow-app .ow-tab.is-here::after { left: var(--s-3); right: var(--s-3); bottom: 0; height: 2px; background: var(--ws-blue); }
 .ow-app .ow-tab:focus-visible, .ow-app .ow-me:focus-visible { outline-color: var(--ws-bar-ink); }
 .ow-app .ow-menu { align-self: center; }
-.ow-app .ow-initial { width: 26px; height: 26px; border-radius: 3px; border-color: var(--ws-bar-rule); background: var(--ws-ink-2); color: var(--ws-bar-ink); font-size: var(--t-12); }
-.ow-app .ow-initial.is-here, .ow-app .ow-menu[open] .ow-initial { border-color: var(--ws-bar-ink-2); }
+.ow-app .ow-me { min-height: 40px; }
+.ow-app .ow-me-n { color: var(--ws-bar-ink-2); font-size: 13px; }
+.ow-app .ow-initial { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--ws-ink-3); background: none; color: var(--ws-bar-ink); font-size: 11px; }
+.ow-app .ow-initial.is-here, .ow-app .ow-menu[open] .ow-initial { border-color: var(--ws-bar-ink); }
 .ow-app .ow-menu-b { color: var(--ink); border-radius: 3px; }
 
 .ow-app .ow-main { max-width: 1280px; margin: 0 auto; padding: var(--s-5) var(--s-5) var(--s-8); }
@@ -207,6 +215,11 @@
 .ow-app .vd-line { font: var(--strong) var(--t-16) / 1.4 var(--font); letter-spacing: 0; }
 @media (max-width: 760px) {
   .ow-app .ow-top { height: 44px; grid-template-columns: minmax(0, 1fr) auto; }
+  /* on a phone the tabs are a bar along the foot, the full width, each tab an equal share */
+  .ow-app .ow-tabs { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 56px; gap: 0; justify-content: stretch; background: var(--paper-3); border-top: 1px solid var(--rule); }
+  .ow-app .ow-tab { flex: 1 1 0; max-width: none; justify-content: center; color: var(--ink-3); font-size: var(--t-14); }
+  .ow-app .ow-tab.is-here, .ow-app .ow-tab:hover { color: var(--ink); }
+  .ow-app .ow-tab.is-here::after { top: 0; bottom: auto; left: 50%; right: auto; width: 32px; transform: translateX(-50%); }
   .ow-app .ow-main { padding: var(--s-4) var(--s-3) calc(64px + var(--s-6)); }
   .ow-app .ow-month { grid-template-columns: minmax(0, 1fr); }
   .ws-table th:nth-child(3), .ws-table td:nth-child(3), .ws-table th:nth-child(4), .ws-table td:nth-child(4), .ws-table th:nth-child(6), .ws-table td:nth-child(6) { display: none; }
@@ -369,10 +382,10 @@
    workspace blue, the light grey ground, one white panel on a hairline with 3px corners, a small-capitals label, a
    20px heading, square buttons. Tokens only: no colour of its own. */
 .si { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: 48px 1fr; }
-.si-bar { display: flex; align-items: stretch; background: var(--ws-bar); color: var(--ws-bar-ink); }
-.si-block { display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-4); background: var(--ws-block); color: var(--paper-3); font: var(--strong) var(--t-14) / 1 var(--font); }
-.si-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 3px; background: var(--ws-navy); }
-.si-mark svg { width: 14px; height: 14px; }
+.si-bar { display: flex; align-items: stretch; height: 40px; background: var(--ws-ink); border-bottom: 1px solid var(--ws-bar-rule); color: var(--ws-bar-ink); }
+.si-block { display: flex; align-items: center; gap: 10px; padding: 0 var(--s-4); color: var(--ws-bar-ink); font: var(--strong) 13px / 1 var(--font); letter-spacing: 0.005em; }
+.si-mark { display: grid; place-items: center; width: 16px; height: 16px; }
+.si-mark svg { width: 16px; height: 16px; }
 .si-main { display: grid; align-content: center; justify-items: center; gap: var(--s-4); padding: var(--s-6) var(--s-3); }
 .si-panel { box-sizing: border-box; width: min(400px, 100%); display: grid; gap: var(--s-3); padding: var(--s-6) var(--s-5) var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
 .si-step { display: none; gap: var(--s-3); }
