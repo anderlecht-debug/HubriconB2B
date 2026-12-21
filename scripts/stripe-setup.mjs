@@ -16,7 +16,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import Stripe from "stripe";
 import { WEBHOOK_EVENTS } from "../lib/stripe_events.js";
-import { CARD_PRODUCT, CARD_PRODUCT_WAS, portalProblems } from "../lib/checkout.js";
+import { CARD_PRODUCT, CARD_PRODUCT_WAS, PRICE_LOOKUP_KEY, portalProblems } from "../lib/checkout.js";
 
 const ENV_FILE = new URL("../.env", import.meta.url);
 
@@ -74,10 +74,17 @@ if (!cardPrice) {
     currency: "usd",
     recurring: { interval: "month" },
     nickname: CARD_PRODUCT.nickname,
+    lookup_key: PRICE_LOOKUP_KEY,
+    transfer_lookup_key: true,
   });
   console.log("Created card price:", cardPrice.id);
 } else {
   console.log("Card price already exists:", cardPrice.id);
+}
+// checkout finds the price by this key (lib/checkout.js chargedPrice), so the website needs no setting for it
+if (cardPrice.lookup_key !== PRICE_LOOKUP_KEY) {
+  cardPrice = await stripe.prices.update(cardPrice.id, { lookup_key: PRICE_LOOKUP_KEY, transfer_lookup_key: true });
+  console.log(`Card price ${cardPrice.id} now carries the lookup key ${PRICE_LOOKUP_KEY}`);
 }
 check(true, `card price ${cardPrice.id}: $${(CARD_PRODUCT.unit_amount / 100).toLocaleString("en-US")}.00 a month, product "${cardProduct.name}"`);
 // one price only: every other active price on the product is archived (a price cannot be deleted in Stripe)
