@@ -20,6 +20,11 @@ do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a wh
   rising for Hubris, a cut stone tablet for Poneglyph, gates in a line for Argo, two linked rings for Hermes). No
   photo of a product, no screenshot, no colour beyond the greys and Argo's pale blue.
 - **The marks are placeholders** until the logo is redrawn.
+- **The home page is short** (the same day: "it's just so long when it can be compressed the way they do it"). The
+  chapters of how it works, alongside, the questions owners ask and the cost are gone. In their place: **Our software**,
+  each system's name set large on its own row with its line under it and its index at the right, each opening its page;
+  then **Hiring**, the chairs picture beside a white card ("Pull up a chair."), in our own words, never the
+  reference's. No testimonials. The close is two blocks side by side: Book a demo, then Start building.
 
 ## v10, 2026-12-19: the signed-in product is a workspace
 

@@ -67,5 +67,21 @@ if(s==='hermes'){ // the connector: two rings, one held through the other
   sun(-6,12,8,2.0); sun(7,5,4,0.5);
   cam.position.set(1.5,3.2,13); cam.lookAt(0,2.6,0);
 }
+if(s==='seat'){ // hiring: a long table, its chairs tucked in, one pulled out
+  sc.background=new THREE.Color(0xc9ccd0); sc.fog=new THREE.Fog(0xc9ccd0,16,44); ground(0xc4c7cb,0.9);
+  sc.environmentIntensity=0.6;
+  const wood=mat(0xe6e7e9,0.5), dark=mat(0x2f3338,0.55);
+  const top=add(new THREE.Mesh(new RoundedBoxGeometry(14,0.18,2.6,2,0.04),wood)); top.position.set(0,1.5,0);
+  for(const x of [-6.6,6.6])for(const z of [-1.1,1.1]){const l=add(new THREE.Mesh(new THREE.BoxGeometry(0.14,1.42,0.14),wood));l.position.set(x,0.71,z);}
+  function chair(x,z,ry,out){const g=new THREE.Group();
+    const seat=add(new THREE.Mesh(new RoundedBoxGeometry(1.0,0.12,1.0,2,0.03),dark));seat.position.y=0.95;g.add(seat);
+    const back=add(new THREE.Mesh(new RoundedBoxGeometry(1.0,1.1,0.1,2,0.03),dark));back.position.set(0,1.55,-0.45);g.add(back);
+    for(const a of [-0.42,0.42])for(const b of [-0.42,0.42]){const l=add(new THREE.Mesh(new THREE.BoxGeometry(0.07,0.95,0.07),dark));l.position.set(a,0.475,b);g.add(l);}
+    g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);}
+  for(let i=0;i<6;i++){const x=-5.5+i*2.2; chair(x,-1.15,0,false); if(i!==3) chair(x,1.15,Math.PI,false);}
+  chair(-5.5+3*2.2+0.5,2.9,Math.PI-0.45,true);
+  sun(-7,13,9,2.4); sun(8,5,6,0.4);
+  cam.position.set(9,6.5,13); cam.lookAt(0.6,1,0.6);
+}
 r.render(sc,cam); window.done=true;
 </script></body></html>

@@ -87,7 +87,23 @@ export const OFFER7 = {
   head: "Priced on results.",
   fine: (offer) => `The first ${usd(offer.monthly_fee_usd)} is kept. A month that falls short is never charged. We keep working either way.`,
 };
-export const CLOSE = { a: CALL.label, aLine: "Thirty minutes with our team, on your own numbers.", b: "How it works", bLine: "Listen, tie in, build, measure, and how a month is counted." };
+export const CLOSE = { a: CALL.label, aLine: "With our team, on your own numbers.", b: "Start building", bLine: "Building starts on the call: say what's missing, send the export your books already make, and Hubris gets to work." };
+
+/** Our software (2026-12-21, Hagen: the reference's home page lists its software as large names in a row each, "make
+ *  it look like that"): the four systems, each a name, a line and its own page. Replaces the chapters of how it works. */
+export const SOFTWARE = [
+  ["Hubris", "/hubris", "Builds what your software leaves out, from what you say is missing"],
+  ["Poneglyph", "/poneglyph", "One map of your whole business, every number traced to its line"],
+  ["Argo", "/argo", "Every change checked before it reaches your business"],
+  ["Hermes", "/hermes", "Your own AI, connected to your business and only yours"],
+];
+/** Hiring, in our own words (2026-12-21): the callers who sell, on commission (docs/foundation/SALES.md). */
+export const HIRING = {
+  head: "Pull up a chair.",
+  line: "Hubris does the engineering. The phone calls are people. We're looking for callers: independent, paid on commission, on your own hours and your own phone. If you've worked a shop floor or run a warehouse, owners will hear it.",
+  link: "Write to us about a seat",
+  mail: "hagen.simmons@hubricon.com",
+};
 
 function hero(offer) {
   return `
@@ -212,20 +228,29 @@ function steps() {
   </div>
 </section>`;
 }
-function chapters() {
+function software() {
   return `
-<section class="x-band x-raised" id="how" aria-labelledby="how-h">
+<section class="x-band" id="software" aria-labelledby="software-h">
   <div class="wrap">
-    ${label("03", "How it works")}
-    <div class="x-ch-head">
-      <h2 id="how-h" class="x-h2">Deployed inside your business. Built on your data.</h2>
-      <p class="x-note">${esc(FDE)}</p>
-    </div>
-    <div class="x-ch">
-      <ol class="x-ch-list">${CHAPTERS().map(([r, t, w], i) => `
-        <li class="x-ch-item" data-chapter="${r}"><span class="x-ch-n">[0.${i + 1}]</span><h3>${esc(t)}</h3><p>${esc(w)}</p>${reel(r, `The signed-in product: ${t.replace(/\.$/, "").toLowerCase()}`, "x-ch-inline")}</li>`).join("")}
-      </ol>
-      <div class="x-ch-stage" aria-hidden="true">${CHAPTERS().map(([r], i) => reel(r, "", `x-ch-reel${i === 0 ? " is-on" : ""}" data-stage="${r}`)).join("")}</div>
+    ${label("03", "Our software")}
+    <h2 id="software-h" class="sr-only">Our software</h2>
+    <ol class="x-sw">${SOFTWARE.map(([name, href, line], i) => `
+      <li><a href="${href}"><span class="x-sw-t">${esc(name)}</span><span class="x-sw-l">${esc(line)}</span><span class="x-sw-n">/0.${i + 1}</span></a></li>`).join("")}
+    </ol>
+    <p class="x-note x-sw-note">${esc(FDE)}</p>
+  </div>
+</section>`;
+}
+function hiring() {
+  return `
+<section class="x-band x-raised x-hire" id="hiring" aria-labelledby="hiring-h">
+  <div class="wrap x-hire-grid">
+    <img class="x-hire-img" src="/assets/platform/seat.jpg" alt="" width="1400" height="760" loading="lazy" decoding="async">
+    <div class="x-hire-card">
+      ${label("04", "Hiring")}
+      <h2 id="hiring-h" class="x-h2">${esc(HIRING.head)}</h2>
+      <p class="x-lede">${esc(HIRING.line)}</p>
+      <a class="x-link" href="mailto:${HIRING.mail}?subject=A%20seat%20at%20Hubricon">${esc(HIRING.link)} <span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>`;
@@ -277,7 +302,7 @@ function questions(offer) {
 <section class="x-band" id="faq" aria-labelledby="faq-h">
   <div class="wrap x-two x-two-top">
     <div>
-      ${label("07", "Questions owners ask")}
+      ${label("05", "Questions owners ask")}
       <h2 id="faq-h" class="x-h2">Straight answers.</h2>
       <p class="x-small"><a href="/your-data">Your data</a> · <a href="/how-it-works#counted">How a month is counted</a> · <a href="/verify">Verify results</a></p>
     </div>
@@ -291,7 +316,7 @@ function offerBand(offer) {
   return `
 <section class="x-band day x-offer" id="offer" aria-labelledby="offer-h">
   <div class="wrap">
-    ${label("08", "The offer")}
+    ${label("06", "The offer")}
     <h2 id="offer-h" class="x-h2">${esc(OFFER7.head)}</h2>
     <div class="x-offer-grid">
       <ol class="x-stack">${STACK().map(([t, w], i) => `
@@ -311,14 +336,14 @@ function close(offer) {
   return `
 <section class="x-close" id="close" aria-label="Next step">
   <a class="x-block x-block-go" href="${CALL.href}" data-cta="close"><span class="x-block-t">${esc(CLOSE.a)}</span><span class="x-block-l">${esc(CLOSE.aLine)} ${esc(promise(offer))}</span><span class="x-block-a" aria-hidden="true">→</span></a>
-  <a class="x-block" href="/how-it-works"><span class="x-block-t">${esc(CLOSE.b)}</span><span class="x-block-l">${esc(CLOSE.bLine)}</span><span class="x-block-a" aria-hidden="true">→</span></a>
+  <a class="x-block" href="${CALL.href}" data-cta="close-build"><span class="x-block-t">${esc(CLOSE.b)}</span><span class="x-block-l">${esc(CLOSE.bLine)}</span><span class="x-block-a" aria-hidden="true">→</span></a>
 </section>`;
 }
 
 export function homeBlocks7() {
   const offer = json("data/offer.json");
   return {
-    "home-main": [hero(offer), featured(), statement(), steps(), imageBand(), chapters(), alongside(), marquee(), cost(), questions(offer), offerBand(offer), homeProof(), close(offer)].join("\n"),
+    "home-main": [hero(offer), featured(), statement(), steps(), imageBand(), software(), hiring(), questions(offer), offerBand(offer), close(offer)].join("\n"),
     "home-description": `${HERO.line} ${promise(offer)}`,
   };
 }
