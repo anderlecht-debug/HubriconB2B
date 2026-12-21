@@ -69,6 +69,7 @@
 .x-home .nav.night:not(.scrolled):not(.open)::before { background: transparent; border-bottom-color: transparent;
   -webkit-backdrop-filter: none; backdrop-filter: none; }
 .js .site .nav-menu { display: inline-flex; }
+.x-home .nav-menu, .x-page .nav-menu { color: var(--night-ink); }
 .site .sheet-n { margin-right: var(--s-4); font-family: var(--font-mono); font-size: var(--t-14); letter-spacing: 0.04em; color: var(--x-blue); vertical-align: 0.35em; }
 .site .nav-sheet { background: var(--x-ground); }
 .site .sheet-in { width: min(var(--wide), 100% - 2 * var(--gutter)); grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; padding-top: var(--s-8); }
@@ -345,6 +346,7 @@
 .x-doc .hero-solo > h1 .key { font-style: normal; color: var(--x-ink4); }
 .x-doc .hero-solo > .lede { max-width: 40ch; font-size: var(--t-16); line-height: 1.6; color: var(--x-ink2); }
 .x-doc .hero-solo > .cta { margin-top: var(--s-6); justify-content: flex-start; }
+@media (max-width: 760px) { .x-doc .hero-solo { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-5); } .x-doc .hero-solo > *, .x-doc .hero-solo > h1 { grid-column: 1; grid-row: auto; } }
 .x-doc .hero-solo > .pledge { margin-top: var(--s-5); max-width: 40ch; font-size: var(--t-14); }
 .site main.x-doc > section.band { padding-block: var(--x-pad); background: var(--x-ground); border-top: 1px solid var(--x-hair); }
 .site main.x-doc > section.band:nth-of-type(2n+1):not(.close-band) { background: var(--x-ground2); }
