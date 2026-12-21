@@ -10,8 +10,8 @@ import { handleMcp } from "../lib/mcp/routes.js";
  *   POST https://www.hubricon.com/mcp/hbr_mcp_…  the same, with the key in the link
  *                                                (vercel.json rewrites both here)
  *
- * The logic and its tests live in lib/mcp/. Five blocks only read; four write inside Hubricon only (lib/mcp/server.js
- * WRITES: a list on the owner's Today, a draft for the owner, the owner's words for a part). None sends to a buyer or a
+ * The logic and its tests live in lib/mcp/. Every block only reads but five, which write inside Hubricon only (lib/mcp/server.js
+ * WRITES: a list on the owner's Today, a draft for the owner, a change waiting for the owner's yes, the owner's words for a part). None sends to a buyer or a
  * supplier, charges, seals a call or changes the owner's books.
  */
 const deps = () => ({
