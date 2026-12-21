@@ -77,10 +77,10 @@ $("#signout").addEventListener("click", () => { forget(); only("signin"); });
 
 // ── the Forest, its rooms, and a client's own screens ──
 let view = null, viewing = null;
-const rooms = { money: null, learning: null, activity: null, caller: null };
-const ROOMS = ["money", "learning", "activity", "caller"];
+const rooms = { money: null, learning: null, argo: null, activity: null, caller: null };
+const ROOMS = ["money", "learning", "argo", "activity", "caller"];
 let logQ = "";
-// #money, #learning or #activity for the Forest's own rooms; #client=<id>, with &room=<room> and
+// #money, #learning, #argo or #activity for the Forest's own rooms; #client=<id>, with &room=<room> and
 // &account=<name> while Hagen moves through a client's screens
 const here = () => {
   const raw = location.hash.slice(1);
@@ -115,8 +115,8 @@ function draw() {
   const { forestRoom } = here();
   if (forestRoom === "caller") { drawCaller(); return; }
   if (forestRoom !== "forest") {
-    $("#app").innerHTML = forestPage(view, { ...sizes(), room: forestRoom, money: rooms.money, learning: rooms.learning, log: rooms.activity });
-    document.title = `${{ money: "Money", learning: "Learning", activity: "Every action" }[forestRoom]} · Forest`;
+    $("#app").innerHTML = forestPage(view, { ...sizes(), room: forestRoom, money: rooms.money, learning: rooms.learning, argo: rooms.argo, log: rooms.activity });
+    document.title = `${{ money: "Money", learning: "Learning", argo: "Argo", activity: "Every action" }[forestRoom]} · Forest`;
     return;
   }
   if (!view) return;
@@ -146,7 +146,7 @@ async function open({ quiet = false } = {}) {
   }
   if (client) viewing = { ...data.viewing, view: data.view };
   else if (forestRoom !== "forest") {
-    const got = data.money ?? data.learning ?? data.log ?? data.caller;
+    const got = data.money ?? data.learning ?? data.argo ?? data.log ?? data.caller;
     if (quiet && JSON.stringify(rooms[forestRoom]) === JSON.stringify(got)) return null;
     rooms[forestRoom] = got;
   } else {
