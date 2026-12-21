@@ -110,6 +110,38 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "book", name: "many-links", says: "an old link, a new tab or a slow server never hides or loses the call they have",
+    async go({ page, url, context, check, shot }) {
+      await bookOne(page, url);
+      const m = new URL(page.url()).searchParams.get("m"), call = `${url}/book/confirmed?m=${m}`;
+      const when = await page.locator("#bk-when").innerText();
+      await page.goto(`${url}/book/confirmed?m=${"x".repeat(64)}`, { waitUntil: "load" });
+      await page.waitForSelector("#bk-none:not([hidden])");
+      await page.goto(`${url}/book/confirmed`, { waitUntil: "load" });
+      await page.waitForSelector("#bk-done:not([hidden])");
+      check("a dead link leaves the live call alone", (await page.locator("#bk-when").innerText()) === when, await page.locator("#bk-when").innerText());
+      await page.route("**/api/book", async (r) => { await new Promise((ok) => setTimeout(ok, 2500)); await r.continue(); });
+      await page.goto(call, { waitUntil: "load" });
+      await page.waitForTimeout(400);
+      check("a slow server still shows the call at once", await page.locator("#bk-done").isVisible(), "blank");
+      // the link from the email, in a tab that has kept nothing
+      const tab = await context.newPage();
+      await tab.route("**/api/book", (r) => r.fulfill({ status: 500, body: "{}" }));
+      await tab.goto(call, { waitUntil: "load" });
+      await tab.waitForSelector("#bk-none:not([hidden])");
+      check("a failing server is not called a missing booking", /didn't load/.test(await tab.locator("#bk-none").innerText()), await tab.locator("#bk-none").innerText());
+      await tab.unroute("**/api/book");
+      await tab.goto(call, { waitUntil: "load" });
+      await tab.click("#bk-cancel");
+      await tab.click("#bk-cancel-yes");
+      await tab.click("#bk-cancelled a.btn");
+      await tab.waitForSelector("#bk-days input[type=radio]", { state: "attached" });
+      check("cancelled from the email, a new time needs no second form", !(await tab.locator("#bk-apply").isVisible()), "the empty form opened");
+      await shot("kept");
+    },
+    allow: [/\b500\b/, /\b404\b/],
+  },
+  {
     surface: "book", name: "add-file", says: "the link to add an export before the call opens on the drop box, with nothing to pay",
     async go({ page, url, check, shot }) {
       await bookOne(page, url);
@@ -117,8 +149,13 @@ export const JOURNEYS = [
       await page.waitForTimeout(300);
       const drop = await page.locator(".sp-a").boundingBox();
       check("the drop box is on the first screen", drop && drop.y < page.viewportSize().height, JSON.stringify(drop));
-      check("nothing asks for payment before the call", !/checkout|Pay here/i.test(await page.locator("main").innerText()), (await page.locator("main").innerText()).slice(0, 300));
+      const noPay = async (when) => { const t = await page.locator("main").innerText(); check(`nothing asks for payment ${when}`, !/checkout|pay here|agreed on/i.test(t), t.match(/.{0,60}(?:checkout|pay here|agreed on).{0,40}/i)?.[0]); };
+      await noPay("before the call");
       await shot("drop");
+      await page.setInputFiles("#drop-file", "scripts/fixtures/henderson/MADE-UP-henderson-invoice-lines.csv");
+      await page.waitForSelector("#found:not([hidden])");
+      await noPay("once the file is read");
+      await shot("read");
     },
   },
   {
@@ -257,6 +294,25 @@ export const JOURNEYS = [
       await context.setOffline(false);
       await page.click("[data-gap-form] button[type=submit]");
       await page.waitForFunction((w) => document.querySelector("#app").innerText.includes(w), words);
+    },
+    allow: [/ERR_INTERNET_DISCONNECTED/],
+  },
+  {
+    surface: "app", name: "offline-map", says: "a screen that can't be fetched leaves the owner where they were, and says so",
+    async go({ page, url, context, check, shot }) {
+      await page.goto(`${url}/#business`, { waitUntil: "load" });
+      const box = page.locator("[data-business-search] input[name=q], .ob form[role=search] input[name=q]").first();
+      await box.waitFor();
+      await context.setOffline(true);
+      await box.fill("cutting fluid");
+      await box.press("Enter");
+      await page.waitForSelector("[data-lost]");
+      check("the words they searched for are kept", (await box.inputValue()) === "cutting fluid", await box.inputValue());
+      await shot("offline");
+      await context.setOffline(false);
+      await box.press("Enter");
+      await page.waitForSelector("[data-lost]", { state: "detached" });
+      check("the same search works once they are back", /q=cutting/.test(page.url()), page.url());
     },
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },
