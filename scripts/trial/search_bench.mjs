@@ -15,7 +15,7 @@
  *   node scripts/trial/search_bench.mjs --all     every search with what it found
  *
  * "as meant" is a search that shows every item meant; the second count is the share of the items shown that were
- * meant. The word book (data/trade_words.json) has since been given words the blind searches missed, so the fair score
+ * meant. The word book (lib/trade_book.js) has since been given words the blind searches missed, so the fair score
  * for them is the first run's, in docs/build/ONTOLOGY.md, "Search by meaning". Measure a change to the book on new
  * searches, written by someone who has not read it.
  */

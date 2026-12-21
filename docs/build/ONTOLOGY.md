@@ -59,7 +59,7 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 
 | The guide's part | What it does there | What it is in Hubris |
 |---|---|---|
-| Data pipelines | Clean each source on its own, join to a master list of customers, union into one governed dataset | The importers (`lib/importer.js`, `lib/bill_import.js`, `lib/stock.js`, and the gap thread's `lib/entered_import.js`) clean each file; `lib/resolve.js` joins what is one thing (a bill line to its item by its words, a name with a slip offered to the owner); `lib/model.js` makes one set of tables; the owner's joins (`setup.aliases`) are applied before it. Measured below, "The pipeline, measured" |
+| Data pipelines | Clean each source on its own, join to a master list of customers, union into one governed dataset | The importers (`lib/importer.js`, `lib/bill_import.js`, `lib/stock.js`, and the gap thread's `lib/entered_import.js`) clean each file; `lib/resolve.js` joins what is one thing (a bill line to its item by its words and sizes; a second name, a second code or a slip offered to the owner); `lib/model.js` makes one set of tables; the owner's joins (`setup.aliases`) are applied before it. Measured below, "The pipeline, measured" |
 | Ontology | Find the noun, not the table; a key at the right grain; a title a person would say out loud; actions added once real use shows them | `THINGS`, `LINKS` and `ACTIONS` in `lib/ontology.js`: fourteen nouns of a business that makes or moves goods, each keyed at its grain and titled the way the owner says it |
 | Workshop apps | An operational screen assembled from widgets (a table, a shared filter, a summary chart, a risk chart, a details panel with action buttons) on one set of objects, no custom code | A tool: a short spec of blocks on the ontology (`lib/tool.js`, `lib/tool_page.js`), one shared set driving the table and charts so they never disagree, a details panel whose buttons are the ontology's actions |
 | The FDE playbook | Integrate, model, operationalize, govern the actions (who, guardrails, an audit trail), extend with AI; a discovery checklist for the first week | Hubris works in that order for each owner: read their files, map them, build the screen they act from, take actions only through checked ones with a log, and only then let the AI builder compose tools on the same map. The first-week questions join the demo's discovery questions |
@@ -143,7 +143,7 @@ plain words.
   page this is the "Where this comes from" card, newest line first, so any number on the page can be checked against
   the owner's own file. A column that reads the same on every line is left out.
 
-## Search by meaning (`lib/trade_words.js`, `data/trade_words.json`)
+## Search by meaning (`lib/trade_words.js`, `lib/trade_book.js`)
 
 An owner types "bolts"; the invoice says "Hex cap screws". After the things whose letters match, the box
 shows the ones meant by another word, each saying why (fits “bolts”). Three things join the two, with no outside
@@ -176,6 +176,34 @@ Measured by `node scripts/trial/search_bench.mjs` (a few seconds): run it after 
 says only that they are in. About four searches in ten by a new owner will use a word the book does not have [inference]. Next: when the box
 finds nothing, Hubris reads the words once with the AI, inside the business's monthly limit, and the word is kept.
 
+## One item under two names (`lib/same_item.js`, `lib/resolve.js`)
+
+The invoice says "Hex cap screws"; the supplier's bill says "HX CAP SCR", under the supplier's own part number. Until the two are one item, its cost and its price never meet. Two names are read as words
+and numbers, and set beside each other:
+
+- **A number each has and the other lacks makes them two items**: another size, grade or count, however alike the words.
+- **Words** meet as the same word, a short form ("SCR", "HYD"), another trade word (the search box's book) or a slip.
+  A word each has and the other lacks ("king" beside "queen") counts against them.
+- **Joined by itself** only with the same words, numbers and letters in another order. Everything else that is close is
+  offered under "Are these the same?", and only when one item is clearly nearest.
+
+What is offered: a supplier's line or part number, an item typed with no code, and an old code beside the one that took
+over from it. The files must allow it: never two items on one invoice, never two codes sold over the same days, and never
+a supplier's cost far from the price (a box beside an each). A yes now joins codes as well as names, on every sale and
+every bill, and the next offer is read with every yes so far.
+
+Measured by `node scripts/trial/twins_bench.mjs` (about a second) on names an agent wrote having seen the item lists and
+never the code. Half the businesses were looked at while this was built; the last column is the half that was not:
+
+| A supplier's line with no code | Before, all | Now, all | Now, the unseen half | Basis |
+|---|---|---|---|---|
+| The same item, joined or offered | 10 of 160 | 120 of 160 | 51 of 76 | [measured] [count] |
+| A different product, joined with nobody asked | 12 of 120 | 0 of 120 | 0 of 58 | [measured] [count] |
+| A different product, offered | 101 of 120 | 9 of 120 | 7 of 58 | [measured] [count] |
+
+The second row was a fault: a bill for one grade of screw was joined to the item of another grade, so that item's cost
+was wrong and nothing said so. The names it still misses are mostly trade slang and converted sizes (inches for feet).
+
 ## In the owner app (`lib/owner_business.js`)
 
 The map is the owner's own, in their app, under Built: a card "Your business, mapped" opens it (`#business`), and the
@@ -198,7 +226,7 @@ and the app only shows it, so nothing about the map lives in the browser.
 - **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list, a quote as a quote, the whole business as
   a four-week report, each filled from the map.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
-  customer or supplier typed two ways, a supplier's line and one of the owner's items) wait on the map with a yes and
+  customer or supplier typed two ways, one item under two names or two codes) wait on the map with a yes and
   a no. A yes writes the join to `setup.aliases`, so the two are one thing on every screen and every list after; a no
   goes to `setup.apart` (the last five hundred kept) and is not asked again. Both are logged (`join_kept`,
   `join_refused`).
@@ -307,7 +335,7 @@ in the supplier's own words. Day 180, seeds 101, 202 and 303, both companies. [m
 | Money read beside money made | 3.3% to 3.6% over | 0.0% | [measured] |
 | Customers that came out as one thing each, QuickBooks | 79% (598 things for 494) | 100% (494 for 494) | [measured] [count] |
 | Suppliers that came out as one | 33% to 50% | 100% | [measured] |
-| Bill lines with no code that reach their item | 66% to 68% of all bill lines reach | 99.9%; the rest are rebate lines, each offered to the owner | [measured] |
+| Bill lines with no code that reach their item | 66% to 68% of all bill lines reach | 100% of the lines for an item; a supplier's rebate is for none | [measured] |
 | Sales lines with their invoice's due and paid dates right, QuickBooks and Xero | 0% and 5% to 6% | 100%, with the receivables export beside the sales report | [measured] |
 
 The 17 gaps' lists on QuickBooks' messy report, beside the same on clean files (true in the world): [measured] [count]
@@ -332,9 +360,8 @@ Every list on the messy report now reads as it does on clean files. What changed
    product name where its Memo/Description column holds the rest.
 2. `lib/bill_import.js`: bills, one supplier however typed. `lib/photo_import.js`: the photo copy. Both moved out of
    the importer so /start's first screen stays inside its budget of bytes.
-3. `lib/resolve.js`: a bill line with no code joined to the one item whose words plainly match (that supplier's own
-   items first, 75% of words the same and 15 points clear of the next); a closer call, and a name one letter from a [sourced: lib/resolve.js]
-   commoner one, offered to the owner, never joined. A yes goes into `setup.aliases`, which `ontologyOf` applies
+3. `lib/resolve.js`: a bill line with no code joined to its item when its words and sizes are the same ("One item under
+   two names", below); a closer call, and a name one letter from a commoner one, offered to the owner, never joined. A yes goes into `setup.aliases`, which `ontologyOf` applies
    before it builds the tables; `ont.joined` says what was joined and why, `ont.proposals` what waits for a yes.
 4. `lib/receivables_import.js`: QuickBooks' sales report carries no due date and no paid date, and Xero's no paid
    date. The receivables export beside it (an invoice with the payments under it, or an invoice list with its due and
