@@ -159,6 +159,11 @@ and the app only shows it, so nothing about the map lives in the browser.
   a no. A yes writes the join to `setup.aliases`, so the two are one thing on every screen and every list after; a no
   goes to `setup.apart` (the last five hundred kept) and is not asked again. Both are logged (`join_kept`,
   `join_refused`).
+- **Waiting for your yes**: changes the owner's own AI proposed (`lib/mcp/proposals.js`) come first on the map, each
+  with what it would set, what stands there now, the AI's reason, "Keep it" and "No"; Today carries one line that opens
+  them (`lib/owner_proposals.js`). The tap names the proposal by its id only. A yes is checked again on the files as
+  they stand and kept as the owner's own form is, logged as `action_taken` with `proposed_by: assistant`; one the files
+  have overtaken says why and can only be cleared. A no is logged as `proposal_refused`.
 
 ## Alerts (`lib/ontology_alerts.js`)
 

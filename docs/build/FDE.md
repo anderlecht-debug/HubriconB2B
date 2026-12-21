@@ -96,9 +96,9 @@ Decided by Hagen, 2026-12-12: the FDE is the owner's own assistant (Claude, Gemi
 Hubricon through the MCP connector, molding the business with it. "We give them the resources to mold their business in
 whatever way they want." Ordering is no longer sold: "If they want to build that, they can." Nothing the connector does
 may send to a buyer or a supplier, charge money, seal a call or change the owner's books; those need the owner's own tap
-in the signed-in app. The connector is now eleven building blocks on one data model built from the owner's own files
+in the signed-in app. The connector is now twelve building blocks on one data model built from the owner's own files
 (`lib/model.js`: accounts, items, prices, orders, invoice_lines, payments, bills, stock, purchase_orders), the one
-rule above made into code, and since 2026-12-20 three more on the owner's map (`lib/ontology.js`; `docs/build/SYSTEMS.md`, Hermes). Connector version 2.0.0 (`lib/mcp/server.js`).
+rule above made into code, and since 2026-12-20 three more on the owner's map, with `propose` since 2026-12-21 (`lib/ontology.js`; `docs/build/SYSTEMS.md`, Hermes). Connector version 2.0.0 (`lib/mcp/server.js`).
 
 | Block | Reads or writes | What it is for |
 |---|---|---|
@@ -112,6 +112,7 @@ rule above made into code, and since 2026-12-20 three more on the owner's map (`
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Takes a list off Today |
 | `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves until the owner taps it in the app |
+| `propose` | Writes, Hubricon only | An action on the owner's map, checked as `act` checks it, left waiting for the owner's yes in the app (`lib/mcp/proposals.js`); at most twenty waiting and thirty a day; one the owner said no to can't come back for thirty days |
 | `ask_for_a_part` | Writes, Hubricon only | The owner's words for something no block does yet, kept for Hagen (`npm run part-asks` reads them) |
 
 What was removed from the connector, with its code and tests (git keeps them): the statement and trades tools
