@@ -484,7 +484,7 @@ document.addEventListener("click", async (e) => {
 });
 
 let resizing;
-addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(draw, 150); });
+addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!$("[data-doc]")) draw(); }, 150); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
 
@@ -579,6 +579,20 @@ document.addEventListener("click", async (e) => {
   if (said) said.textContent = data.said ?? data.say ?? "";
   b.disabled = false;
 });
+// a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.("[data-doc-print]")) return;
+  const paper = $("[data-doc]"), tab = document.title;
+  if (!paper) return;
+  addEventListener("afterprint", () => { document.title = tab; }, { once: true });
+  document.title = paper.dataset.doc;
+  print();
+});
+// a blank emptied again shows its hint, and is left off the printed page
+document.addEventListener("input", (e) => {
+  const slot = e.target.closest?.("[data-doc-slot]");
+  if (slot && !slot.textContent.trim()) slot.textContent = "";
+});
 // an action on one thing: the form's boxes go as they were filled, and the server checks them against the map
 document.addEventListener("submit", async (e) => {
   const f = e.target.closest?.("form[data-act]");
@@ -637,4 +651,12 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   const q = String(new FormData(f).get("q") ?? "").trim();
   location.hash = q ? `business?q=${encodeURIComponent(q)}` : "business";
+});
+// a change tried on one thing (lib/what_if.js): the percents go in the address, so Back returns to the page as it was
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest?.("form[data-try]");
+  if (!f) return;
+  e.preventDefault();
+  const said = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, String(v).trim()]));
+  location.hash = `business?${new URLSearchParams({ thing: f.dataset.kind, key: f.dataset.key, ...said })}`;
 });

@@ -19,7 +19,7 @@ Read before changing anything, in this order (about 25 KB):
    `engine/MATH_SCORECARD.md` before any model change. `docs/build/FDE.md` before touching the FDE or the owner app,
    `docs/build/ONTOLOGY.md` before touching what Hubris builds on, `docs/build/ARGO.md` before changing how a built tool
    ships, is versioned or is checked, and `docs/build/SYSTEMS.md` for how the map (Poneglyph), delivery (Argo) and the
-   connector (Hermes) follow Palantir's own systems.
+   connector (Hermes) follow Palantir's own systems. `docs/build/LIVE.md` before touching a live connection.
 
 Earlier offers (the Amazon and Shopify era, the A/C shop, the ordering page, invoice analysis as the pitch, win-back
 notes, price alerts, rebates and fixed "what it fixes" apps, the sample produce company, taking over office tasks) were
@@ -45,6 +45,13 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
 - **One design system.** Every page reads `/assets/hubricon.css`. No page keeps a private palette.
 - **Pushing `main` deploys production** (Vercel builds from GitHub). Only Hagen merges to `main`.
 
+## How agents work here
+
+Any task bigger than a one-line change starts with the skill `hubricon-mode` (`.claude/skills/hubricon-mode/SKILL.md`):
+Lauren Tan's agent setup, fitted to our rules. It names the check that proves the work, picks a playbook, and says when
+to split the work across several agents. `npm run verify` is that proof for anything a person sees: it drives the real
+site, booking, demo and app on this machine and keeps pictures (`.claude/skills/verify-hubricon/SKILL.md`).
+
 ## Tests
 
 - While you work: `npm run t` (scripts/fast/t.mjs). It runs only the test files, Node and engine, whose recorded reads
@@ -69,6 +76,9 @@ Put the date, his words and what it replaced in `docs/history/DECISIONS.md`. If 
   names the importer has never seen, one after another, and counts how often each is asked which column is which with
   and without what earlier clients taught (about 5 seconds): run it after a change to `lib/layouts.js` or how the
   importer finds its columns. `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
+- Any file that asks a model for something needs a scored test, or `npm test` fails (`docs/build/AI_TESTS.md`).
+  `node scripts/trial/ai_score.mjs` shows where each AI step stands and spends nothing; `--run` spends on Hagen's key and
+  waits for his yes.
 - A test that reads the clock or a rate card pins the day it means. A test that passes today and fails next month is
   a bug in the test.
 
@@ -88,6 +98,7 @@ suites when the push goes to `main` (`.githooks/pre-push`). CI also runs the Nod
 
 ## The agent team
 
+- `.claude/pstack/` is a pinned copy of Lauren Tan's toolkit. Never edit it: our rules go in `hubricon-mode`.
 - Nine subagents live in `.claude/agents/`. Their shared brief is `docs/agents/CONTEXT.md`; read it before any task.
 - Label every number measured, sourced or inference. Never invent a quote.
 - Every agent output and customer-facing text passes `python3 tools/agent_check.py` before anyone sees it.

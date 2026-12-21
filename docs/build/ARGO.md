@@ -49,7 +49,7 @@ separate install per customer, the orchestration engine, maintenance windows.
 
 ## The release check today
 
-The saved tools are the recipe book's (`lib/tool_recipes.js`), 19 of them [count] [sourced: `scripts/fixtures/argo/record.json`], frozen as built, run on four
+The saved tools are the recipe book's (`lib/tool_recipes.js`), 20 of them [count] [sourced: `scripts/fixtures/argo/record.json`], frozen as built, run on four
 invented companies in four trades (Henderson's food distribution, metals, packaging, a machine shop) [sourced:
 `scripts/fixtures/argo/record.json`]. Each block's result is kept as a line a person reads and a digest of everything
 it showed.
