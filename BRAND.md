@@ -19,6 +19,13 @@ do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a wh
 - **The pictures are rendered for the site** (`scripts/platform-art/`): plain grey forms, one per system (blocks
   rising for Hubris, a cut stone tablet for Poneglyph, gates in a line for Argo, two linked rings for Hermes). No
   photo of a product, no screenshot, no colour beyond the greys and Argo's pale blue.
+- **Each system's page has the form of the reference's page for the same kind of thing** (2026-12-21: "make the same
+  graphics as them and the same length"): `/poneglyph` a pale blue hero and four sections, each a heading, cards and a
+  line drawing; `/argo` clear glass, four things it does, dark tiles; `/hubris` one drawing of the whole system, the
+  model, who it is for, six films; `/hermes` its name across a dark photo, three rows, a dark card. Layout only: every
+  word, drawing and render is ours. The line drawings are `iso.py` and `drawings.py`, the glass is `glass.py`
+  (Blender), and `product_pages.py` writes the pages. A drawing carries kinds of thing and never a figure
+  (`scripts/home.test.mjs`).
 - **The marks are placeholders** until the logo is redrawn.
 - **The home page is short** (the same day: "it's just so long when it can be compressed the way they do it"). The
   chapters of how it works, alongside, the questions owners ask and the cost are gone. In their place: **Our software**,
@@ -153,9 +160,6 @@ stay. `assets/enterprise.css` and `assets/enterprise.js` hold it; the home page 
   row of questions owners ask it, said to be examples; the cost on their own figures; the questions owners ask, from
   the sales manual's objection bank; the offer on the one light band; two closing blocks, the first the demo in blue.
   The footer ends on the name, set to the width of the page.
-- **The engine's page** (`/hubris`): the name set across the page over the owner's screen; what it is; the screen
-  with three marked parts that explain themselves; four chapters, each with Video and Details; the one rule (parts
-  built for everyone); your data; the two blocks.
 - **A problem's page** (`/accounts`, `/margin`, `/stock`, `/lists`) is white (`.x-light`, the same tokens turned to
   paper): a large title and one sentence, a sticky
   sub-nav, their week in three lines, what the engineer builds (each line a thing the code does, with `↳`), what it

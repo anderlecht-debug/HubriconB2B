@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { PAGES, mainWords } from "./build-pages.mjs";
-import { APP_NOTE, CLOSE, FILM_NOTE, FDE, FEATURED, HERO, HIRING, OFFER_STEPS, PARTS, QUESTIONS, SERVED, SOFTWARE, STATEMENT } from "./pages-home.mjs";
+import { APP_NOTE, CLOSE, FILM_NOTE, FDE, FEATURED, HERO, HIRING, OFFER_STEPS, ENGINE, QUESTIONS, SERVED, SOFTWARE, STATEMENT } from "./pages-home.mjs";
 import { STACK, VALUE } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -91,17 +91,30 @@ test("the slideshow under the hero: a photo and one line each, the way the refer
   assert.doesNotMatch(f, /class="btn/, "no second button style");
 });
 
-test("the engine's page: the wordmark over its screen, the screen explained, the chapters, the parts", () => {
+test("the engine's page: its name and line, the whole system in one drawing, the model, who it is for, six films", () => {
   const m = main("hubris.html"), t = text(m);
   assert.match(read("hubris.html"), /<title>Hubricon\.com<\/title>/);
   assert.ok(PAGES.some((x) => x.file === "hubris.html"));
   assert.match(m, /<h1[^>]*>Hubris<\/h1>/);
   assert.ok(t.includes(FDE));
-  assert.equal((m.match(/class="x-beacon/g) || []).length, 3, "the screen's three parts, A to C");
-  assert.equal((m.match(/class="x-chap-i"/g) || []).length, 4);
-  for (const p of PARTS) assert.ok(t.includes(p), p);
+  assert.deepEqual([...m.matchAll(/<section class="pu-[^"]*" id="([a-z]+)"/g)].map((x) => x[1]), ["top", "engine", "model", "for", "screens"]);
+  assert.match(m, /<svg class="pu-art"[^>]*role="img" aria-label="Hubris: /, "the drawing says what it shows");
+  assert.equal((m.match(/<video /g) || []).length, ENGINE.length);
+  for (const [, , title, line] of ENGINE) assert.ok(t.includes(title) && t.includes(line), title);
+  assert.ok(t.includes(APP_NOTE), "the films say what they are");
   assert.match(m, /<a class="x-block x-block-go" href="\/book" data-cta="close">/);
   assert.doesNotMatch(t, /\bvideos?\b(?! )|\bvoice\b|guarantee|risk-free|free trial/i);
+});
+
+test("the systems' pages: each drawn in line or glass with no invented figure on it, and each with one h1 and a close", () => {
+  for (const [file, name] of [["poneglyph.html", "Poneglyph"], ["argo.html", "Argo"], ["hermes.html", "Hermes"], ["hubris.html", "Hubris"]]) {
+    const m = main(file);
+    assert.equal((m.match(/<h1/g) || []).length, 1, file);
+    assert.match(m, new RegExp(`<h1[^>]*>${name}</h1>`));
+    assert.match(m, /class="x-close" id="close"/, file);
+    for (const [, label] of m.matchAll(/<text[^>]*>([^<]*)<\/text>/g)) assert.doesNotMatch(label, /\d/, `${file}: "${label}" reads as a figure`);
+  }
+  assert.match(text(main("argo.html")), /each morning Being built/, "what is not built yet says so");
 });
 
 test("the close is two blocks side by side: Book a demo, saying what the demo shows, then Start building", () => {
