@@ -38,8 +38,8 @@ plans-and-constraints, release-channels].
 Two kinds of thing reach a business, and Argo watches both:
 
 - **The shared parts**, one code base for every business, built from GitHub by Vercel. A release is a commit; the
-  release a business runs is the commit its last run was on (`RELEASE` in `lib/agent.js`, from Vercel's commit sha,
-  "local" elsewhere).
+  release a business runs is the commit its last run was on (`releaseOf` in `lib/agent.js`: Vercel's commit, GitHub's
+  when the hourly job runs it, "local" elsewhere).
 - **What a business keeps.** Today that is its kept lists (`lib/own.js`: a measure, a query, a shared reading), saved
   per business in `hubris_inputs` kind `own` and changed by the owner in Built or by their own AI through Hermes
   (`keep_list`). The recipe book's tools (`lib/tool.js`) are checked too, ready for the day a business keeps one.
@@ -51,10 +51,10 @@ The order is Claude's [inference], Hagen's to change.
 | Step | Piece | State |
 |---|---|---|
 | One | **Release check.** Before a change to the shared parts merges, every saved tool and every kept list is checked again and worked out again, exactly as it was kept, on four invented companies, and set beside what it showed. A thing the parts now refuse, or whose result moved, fails the pull request | Built: `lib/argo.js` releaseCheck, listPrint; `scripts/argo.mjs`; `scripts/argo.test.mjs` |
-| Two | **Versions.** A list replaced under its name (Hermes's `keep_list`) keeps the one it replaced, with the day, up to three [count] [sourced: lib/argo.js MAX_VERSIONS]; Built's "Put back the earlier version" restores the last one, and the version it replaces is logged | Built: `keepVersion`, `putBack`, the owner route's `put_back`. No migration: versions ride inside the kept list |
-| Three | **Recall.** Today and Built work a list out through `keptResult` (`lib/own.js`): its latest version, else the newest earlier one that works (said so), else held | Built |
-| Four | **Reported state.** Every run of the agent (on each file and the hourly catch-up) logs `argo`: the release, the files' last day and age, and each kept list's state (shows, quiet, needs a file, recalled, held), names and counts only, never a row of the owner's data | Built: `listHealth`, `lib/agent.js` |
-| Five | **The Argo room** in the Forest: the releases running and how many businesses on each, then every business with its release, its files' age (stale past two weeks [sourced: lib/argo.js STALE_DAYS]) and each list's state, held first | Built: `argoView` (`lib/forest_rooms.js`), `argoRoom` (`lib/forest_page.js`), `?room=argo` |
+| Two | **Versions.** A list replaced under its name (Hermes's `keep_list`) keeps the one it replaced, with the day, up to three [count] [sourced: lib/argo.js MAX_VERSIONS]; the same list kept again is no new version, and the oldest go first when a business's lists near the most the database takes. Built's "Put back the earlier version" restores the last one, and the version it replaces is logged | Built: `keepVersion`, `putBack`, the owner route's `put_back`. No migration: versions ride inside the kept list |
+| Three | **Recall.** Today and Built work a list out through `keptResult` (`lib/own.js`): its latest version, else the newest earlier one that works (said so), else held. The Monday push leaves out one that is held or waiting on a file, and no save through Hermes drops one | Built |
+| Four | **Reported state.** The agent logs `argo` once a day for each business, and at once when anything in it changed: the release, the files' last day, and each kept list's state (shows, quiet, needs a file, recalled, held) with why, names and counts only, never a row of the owner's data | Built: `listHealth`, `lib/agent.js` |
+| Five | **The Argo room** in the Forest: the releases running and how many businesses on each, then every business with its release, whether a file is due (`lib/stale.js`, as every other room counts it), whether it has gone silent (no word for two days [sourced: lib/forest_rooms.js SILENT_AFTER_DAYS]) and each list's state, held first | Built: `argoView` (`lib/forest_rooms.js`), `argoRoom` (`lib/forest_page.js`), `?room=argo` |
 
 **Not now** (they come at dozens of businesses): staged rollouts of the shared parts to groups of customers, a
 separate install per customer, the orchestration engine, maintenance windows.
@@ -62,11 +62,12 @@ separate install per customer, the orchestration engine, maintenance windows.
 ## The release check today
 
 Saved on each of four invented companies in four trades (Henderson's food distribution, metals, packaging, a machine
-shop): the recipe book's 19 tools [count] and 20 kept lists each [count] [sourced: `scripts/fixtures/argo/record.json`]:
-every list Built offers that company, what Hubris found, every shared reading and every measure (on the company's own
-item where it watches one). Each result is kept as a line a person reads and a digest of everything it showed.
+shop): the recipe book's 19 tools and 53 kept lists each, 212 in all [count] [sourced: scripts/fixtures/argo/record.json]:
+every list Built offers that company, what Hubris found, every shared reading,
+every measure (on the company's own item where it watches one), and queries that between them read every field of every
+table an owner's list can ask. Each result is kept as a line a person reads and a digest of everything it showed.
 
-- `npm test` runs it with every other Node test (`scripts/argo.test.mjs`, about 2 seconds [measured]).
+- `npm test` runs it with every other Node test (`scripts/argo.test.mjs`, about 5 seconds [measured]).
 - `node scripts/argo.mjs` prints what would change for a customer, one line per tool or list.
 - If a change moves one on purpose, `node scripts/argo.mjs --accept` records it again. The pull request's diff of
   `record.json` shows the reviewer which moved and how. A new recipe, reading or measure joins the saved set the same
@@ -74,6 +75,10 @@ item where it watches one). Each result is kept as a line a person reads and a d
 
 Customer data never goes into git, so a business's own lists are checked where they are kept: by the agent's run,
 under the release it runs, and shown in the Argo room.
+
+A step an AI takes (reading an owner's words, picking a recipe) can't be checked this way, because the same words can
+come back different. Those steps have their own gate, scored on questions with known answers: `docs/build/AI_TESTS.md`,
+in its own open pull request.
 
 ## Argo and Hermes
 

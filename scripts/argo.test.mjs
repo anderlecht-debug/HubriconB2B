@@ -5,7 +5,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { RECIPES } from "../lib/tool_recipes.js";
-import { MAX_VERSIONS, STALE_DAYS, blockPrint, keepVersion, listHealth, listPrint, listStands, putBack, releaseCheck } from "../lib/argo.js";
+import { MAX_KEPT_BYTES, MAX_VERSIONS, blockPrint, keepVersion, listHealth, listPrint, putBack, releaseCheck } from "../lib/argo.js";
+import { misfit } from "../lib/own.js";
+import { TABLES } from "../lib/model.js";
 import { COMPANIES, checkAll, companyOf, listsFor, readRecord, toolsFor, unsaved } from "./argo.mjs";
 
 const rec = readRecord();
@@ -23,28 +25,40 @@ test("every list Built offers, every reading and every measure is kept on every 
   }
 });
 
-test("a kept list this release can't work out breaks the check; a kept item list is checked as the invoices name its item", () => {
-  const { inputs, asOf } = companies.food, saved = rec.lists.food.saved;
+test("a kept list this release can't work out breaks the check, a query on a renamed field too; an item or account that left the files doesn't", () => {
+  const { inputs, asOf } = companies.food, { saved, shown } = rec.lists.food;
   const [name, item] = Object.entries(saved).find(([, o]) => o.item);
-  assert.deepEqual(listStands(item, inputs.rows), { own: item }, name);
-  assert.match(listStands({ ...item, measure: "gone_measure" }).breaks, /does not know its kind \(measure gone_measure\)/);
-  assert.match(listStands({ name: "x", asked: "y", reading: "gone_reading", every: "day" }).breaks, /reading gone_reading/);
-  const [b] = releaseCheck({ [name]: { ...item, measure: "gone_measure" } }, rec.lists.food.shown, (o) => listPrint(o, inputs, asOf));
+  assert.equal(misfit(item), null, name);
+  assert.match(misfit({ ...item, measure: "gone_measure" }), /does not know its kind \(measure gone_measure\)/);
+  assert.match(misfit({ name: "x", asked: "y", reading: "gone_reading", every: "day" }), /reading gone_reading/);
+  const query = Object.values(saved).find((o) => o.query?.fields);
+  assert.match(misfit({ ...query, query: { ...query.query, fields: ["account", "gone_field"] } }), /gone_field/);
+  // the owner's news, not the release's: the item and the account have left the invoices
+  assert.equal(misfit({ ...item, item: { code: "OLD1", what: "An item nobody sells now" } }), null);
+  assert.equal(misfit({ ...Object.values(saved).find((o) => o.measure === "days_since_order"), accounts: ["A closed account"] }), null);
+  const [b] = releaseCheck({ [name]: { ...item, measure: "gone_measure" } }, shown, (o) => listPrint(o, inputs, asOf));
   assert.equal(b.state, "breaks");
 });
 
-test("reported state: each kept list's state on the files, the files' age, and recalled where an earlier version still works", () => {
-  const { inputs, asOf } = companies.food, saved = Object.values(rec.lists.food.saved);
-  const shows = saved.find((o) => o.reading === "lapsed");
+test("the kept queries read every field of every table, so no field changes unseen", () => {
+  for (const [t, def] of Object.entries(TABLES)) {
+    const read = new Set(Object.values(rec.lists.food.saved).filter((o) => o.query?.table === t).flatMap((o) => [...(o.query.fields ?? []), ...(o.query.group_by ?? [])]));
+    assert.deepEqual(Object.keys(def.fields).filter((f) => !read.has(f)), [], `${t}: run node scripts/argo.mjs --accept`);
+  }
+});
+
+test("reported state: each kept list's state as the owner sees it, recalled where an earlier version still works", () => {
+  const { inputs, asOf } = companies.food;
+  const shows = Object.values(rec.lists.food.saved).find((o) => o.reading === "lapsed");
   const needs = { name: "Stock", asked: "running low", reading: "running_low", every: "day" };
   const broken = { ...shows, name: "Changed", reading: "gone_reading", versions: [{ ...shows, name: "Changed" }] };
   const held = { name: "Held", asked: "x", reading: "gone_reading", every: "day" };
-  const h = listHealth([shows, needs, broken, held], { ...inputs, sheet: [] }, asOf, { today: asOf });
+  const h = listHealth([shows, needs, broken, held, null, "junk"], { ...inputs, sheet: [] }, asOf);
   assert.deepEqual(h.lists.map((l) => [l.name, l.state]), [[shows.name, "shows"], ["Stock", "needs"], ["Changed", "recalled"], ["Held", "held"]]);
-  assert.equal(h.held, 1); assert.equal(h.stale, false);
-  const later = new Date(Date.parse(`${asOf}T00:00:00Z`) + (STALE_DAYS + 1) * 86400000).toISOString().slice(0, 10);
-  assert.deepEqual([listHealth([shows], inputs, asOf, { today: later }).stale, listHealth([shows], inputs, asOf, { today: later }).days_old], [true, STALE_DAYS + 1]);
+  assert.deepEqual([h.held, h.recalled, h.files_to], [1, 1, asOf]);
+  assert.ok(h.lists[2].total > 0, "the count is the earlier version's, which is what the owner sees");
   assert.doesNotMatch(JSON.stringify(h), /"who"|"says"|"lines"/, "names, states and counts only");
+  assert.deepEqual(listHealth(undefined, inputs, asOf).lists, []);
 });
 
 test("versions: a list replaced under its name keeps what it replaced, at most a few, and one step puts the last back", () => {
@@ -87,4 +101,14 @@ test("a block's print is a line a person reads and a digest of everything it sho
   const a = blockPrint({ block: "figures", id: "f", figures: [{ label: "Owed", value: 12.345 }] });
   assert.equal(a.says, "Owed 12.35");
   assert.notEqual(a.digest, blockPrint({ block: "figures", id: "f", figures: [{ label: "Owed", value: 12.34 }] }).digest);
+});
+
+test("versions never push a business's lists past what the database takes: the oldest earlier versions go first", () => {
+  const big = (n, at) => ({ name: `List ${n}`, asked: at + "a".repeat(280), query: { table: "accounts", where: Array.from({ length: 6 }, () => ({ field: "kind", op: "contains", value: "b".repeat(110) })) }, every: "day", made_at: at });
+  let list = [];
+  for (let round = 0; round <= MAX_VERSIONS; round++) for (let n = 0; n < 12; n++) list = keepVersion(list, big(n, `2026-12-0${round + 1}T00:00:${String(n).padStart(2, "0")}Z`), `2026-12-0${round + 1}T00:00:${String(n).padStart(2, "0")}Z`).list;
+  assert.equal(list.length, 12, "no list is lost");
+  assert.ok(Buffer.byteLength(JSON.stringify(list)) <= MAX_KEPT_BYTES);
+  const kept = list.flatMap((o) => (o.versions ?? []).map((v) => v.replaced_at));
+  assert.ok(kept.length > 0 && kept.every((x) => x > "2026-12-02T00:00:11Z"), `the newest are what stays: ${kept[0]}`);
 });

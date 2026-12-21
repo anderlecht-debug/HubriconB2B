@@ -29,6 +29,7 @@ import { importPurchaseOrders, importStockSheet } from "../lib/stock.js";
 import { ontologyOf } from "../lib/ontology.js";
 import { RECIPES, recipe } from "../lib/tool_recipes.js";
 import { LIST_READINGS, MEASURES, readOwn } from "../lib/own.js";
+import { TABLES } from "../lib/model.js";
 import { FOUND, proposeLists } from "../lib/own_propose.js";
 import { listPrint, printOf, releaseCheck } from "../lib/argo.js";
 
@@ -54,6 +55,13 @@ export function listsFor({ inputs, asOf, item }) {
     ...Object.entries(LIST_READINGS).map(([k, r]) => ({ name: `Reading: ${k}`, asked: r.said, reading: k, every: "day" })),
     // every measure, on the company's own item where it watches one (readOwn refuses the other form)
     ...Object.keys(MEASURES).flatMap((k) => [{ item }, {}].map((x) => ({ name: `Measure: ${k}`, asked: `Every ${k.replace(/_/g, " ")} past its line`, measure: k, op: "over", value: 0, every: "day", ...x })))];
+  // every table of the owner's data as kept queries. A row says its key and four more columns, so the fields go four at
+  // a time and every one of them is in some print: a field renamed, dropped or worked out another way shows
+  for (const [table, def] of Object.entries(TABLES)) {
+    const fields = Object.keys(def.fields), key = ["account", "item", "supplier", "order", "po"].find((k) => def.fields[k]) ?? fields[0], rest = fields.filter((f) => f !== key);
+    for (let i = 0; i < rest.length; i += 4) raws.push({ name: `Query: ${table} ${i / 4 + 1}`, asked: `The ${table}, by ${key}`, query: { table, fields: [key, ...rest.slice(i, i + 4)] }, every: "day" });
+    raws.push({ name: `Query: ${table} counted`, asked: `How many ${table} by ${key}`, query: { table, group_by: [key], measures: [{ op: "count" }] }, every: "day" });
+  }
   const out = {};
   for (const raw of raws) { const r = readOwn(raw, { rows: inputs.rows }); if (r.own && !out[r.own.name]) out[r.own.name] = r.own; }
   return out;

@@ -3836,166 +3836,1072 @@
      "op": "over",
      "value": 0,
      "every": "day"
+    },
+    "Query: accounts 1": {
+     "name": "Query: accounts 1",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "number",
+       "kind",
+       "terms_days",
+       "orders"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 2": {
+     "name": "Query: accounts 2",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "first_order",
+       "last_order",
+       "days_since_order",
+       "usual_gap_days"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 3": {
+     "name": "Query: accounts 3",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "days_past_usual",
+       "gap_this_long_pct",
+       "spend_usd",
+       "avg_order_usd"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 4": {
+     "name": "Query: accounts 4",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "last_order_usd",
+       "last_4_weeks_usd",
+       "usual_4_weeks_usd",
+       "spend_change_pct"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 5": {
+     "name": "Query: accounts 5",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "items",
+       "days_to_pay",
+       "open_usd"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts counted": {
+     "name": "Query: accounts counted",
+     "asked": "How many accounts by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items 1": {
+     "name": "Query: items 1",
+     "asked": "The items, by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "code",
+       "units",
+       "sales_usd",
+       "accounts"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items 2": {
+     "name": "Query: items 2",
+     "asked": "The items, by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "lines",
+       "first_sold",
+       "last_sold",
+       "days_since_sold"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items 3": {
+     "name": "Query: items 3",
+     "asked": "The items, by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "last_price_usd",
+       "last_cost_usd",
+       "margin_pct",
+       "supplier"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items counted": {
+     "name": "Query: items counted",
+     "asked": "How many items by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: prices 1": {
+     "name": "Query: prices 1",
+     "asked": "The prices, by account",
+     "query": {
+      "table": "prices",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "item",
+       "code",
+       "unit_price_usd",
+       "from"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: prices 2": {
+     "name": "Query: prices 2",
+     "asked": "The prices, by account",
+     "query": {
+      "table": "prices",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "to",
+       "times",
+       "current",
+       "change_pct"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: prices counted": {
+     "name": "Query: prices counted",
+     "asked": "How many prices by account",
+     "query": {
+      "table": "prices",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders 1": {
+     "name": "Query: orders 1",
+     "asked": "The orders, by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "order",
+       "date",
+       "total_usd",
+       "lines"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders 2": {
+     "name": "Query: orders 2",
+     "asked": "The orders, by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "units",
+       "due",
+       "paid",
+       "days_to_pay"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders 3": {
+     "name": "Query: orders 3",
+     "asked": "The orders, by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "open",
+       "days_past_due"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders counted": {
+     "name": "Query: orders counted",
+     "asked": "How many orders by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines 1": {
+     "name": "Query: invoice_lines 1",
+     "asked": "The invoice_lines, by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "date",
+       "item",
+       "code",
+       "qty"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines 2": {
+     "name": "Query: invoice_lines 2",
+     "asked": "The invoice_lines, by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "unit_price_usd",
+       "amount_usd",
+       "order",
+       "due"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines 3": {
+     "name": "Query: invoice_lines 3",
+     "asked": "The invoice_lines, by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "paid"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines counted": {
+     "name": "Query: invoice_lines counted",
+     "asked": "How many invoice_lines by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: payments 1": {
+     "name": "Query: payments 1",
+     "asked": "The payments, by account",
+     "query": {
+      "table": "payments",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "order",
+       "invoiced",
+       "paid",
+       "amount_usd"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: payments 2": {
+     "name": "Query: payments 2",
+     "asked": "The payments, by account",
+     "query": {
+      "table": "payments",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "days_to_pay",
+       "days_after_due"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: payments counted": {
+     "name": "Query: payments counted",
+     "asked": "How many payments by account",
+     "query": {
+      "table": "payments",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: bills 1": {
+     "name": "Query: bills 1",
+     "asked": "The bills, by item",
+     "query": {
+      "table": "bills",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "date",
+       "supplier",
+       "code",
+       "qty"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: bills 2": {
+     "name": "Query: bills 2",
+     "asked": "The bills, by item",
+     "query": {
+      "table": "bills",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "unit_cost_usd",
+       "amount_usd",
+       "credit"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: bills counted": {
+     "name": "Query: bills counted",
+     "asked": "How many bills by item",
+     "query": {
+      "table": "bills",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: stock 1": {
+     "name": "Query: stock 1",
+     "asked": "The stock, by item",
+     "query": {
+      "table": "stock",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "code",
+       "supplier",
+       "on_hand",
+       "counted_on"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: stock 2": {
+     "name": "Query: stock 2",
+     "asked": "The stock, by item",
+     "query": {
+      "table": "stock",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "a_week",
+       "days_left",
+       "running_low",
+       "trend"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: stock counted": {
+     "name": "Query: stock counted",
+     "asked": "How many stock by item",
+     "query": {
+      "table": "stock",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: purchase_orders 1": {
+     "name": "Query: purchase_orders 1",
+     "asked": "The purchase_orders, by item",
+     "query": {
+      "table": "purchase_orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "po",
+       "supplier",
+       "code",
+       "qty"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: purchase_orders 2": {
+     "name": "Query: purchase_orders 2",
+     "asked": "The purchase_orders, by item",
+     "query": {
+      "table": "purchase_orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "ordered",
+       "received",
+       "lead_days",
+       "open"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: purchase_orders counted": {
+     "name": "Query: purchase_orders counted",
+     "asked": "How many purchase_orders by item",
+     "query": {
+      "table": "purchase_orders",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
     }
    },
    "shown": {
     "Prices behind cost": {
      "blocks": {
       "list": {
-       "says": "3 rows, first Cedar Creek Café",
-       "digest": "c6381a42b4dfdfba"
+       "says": "3 rows, first Cedar Creek Café: Cedar Creek Café's prices have not moved in over a year while your costs rose 6%. About $287 a month.",
+       "digest": "27a2498b8748ac12"
       }
      }
     },
     "Suppliers that went up": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Lone Star Oils · Fryer oil, 35 lb jug",
-       "digest": "96aa32d578afd97d"
+       "says": "1 rows, first Lone Star Oils · Fryer oil, 35 lb jug: Lone Star Oils raised fryer oil 6% on Nov 2. $32.86 to $34.83 each. About $16,343 more a year at what you buy now, an estimate.",
+       "digest": "3caa05af2a24b0b9"
       }
      }
     },
     "Slow to pay": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Northside Grill",
-       "digest": "a6d338cd6e1a58e3"
+       "says": "1 rows, first Northside Grill: Northside Grill pays in 57 days on 30-day terms. That ties up about $3,356.",
+       "digest": "1ced53c823449d9b"
       }
      }
     },
     "Gone quiet": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Blue Door Catering",
-       "digest": "b9adf2ff432ae12e"
+       "says": "1 rows, first Blue Door Catering: Blue Door Catering ordered every 14 days. Nothing since Jun 9, 2026, 174 days.",
+       "digest": "492000bed7560863"
       }
      }
     },
     "Spending less": {
      "blocks": {
       "list": {
-       "says": "4 rows, first Acme Foods",
-       "digest": "4eaf918c07739237"
+       "says": "4 rows, first Acme Foods: $2,852 in the last 4 weeks, against about $6,348 in a usual 4 weeks before (-55%).",
+       "digest": "f7fda0363e5c9c65"
       }
      }
     },
     "Reading: slipping": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Acme Foods",
-       "digest": "611803938005d210"
+       "says": "1 rows, first Acme Foods: Acme Foods orders every 9 days, about $2,095 each time. Its last order came 18 days ago.",
+       "digest": "199161964ba895a9"
       }
      }
     },
     "Reading: lapsed": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Blue Door Catering",
-       "digest": "b9adf2ff432ae12e"
+       "says": "1 rows, first Blue Door Catering: Blue Door Catering ordered every 14 days. Nothing since Jun 9, 2026, 174 days.",
+       "digest": "05baf109c2e13a13"
       }
      }
     },
     "Reading: stale_prices": {
      "blocks": {
       "list": {
-       "says": "3 rows, first Cedar Creek Café",
-       "digest": "c6381a42b4dfdfba"
+       "says": "3 rows, first Cedar Creek Café: Cedar Creek Café's prices have not moved in over a year while your costs rose 6%. About $287 a month.",
+       "digest": "a53425b7836dc07b"
       }
      }
     },
     "Reading: slow_payers": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Northside Grill",
-       "digest": "a6d338cd6e1a58e3"
+       "says": "1 rows, first Northside Grill: Northside Grill pays in 57 days on 30-day terms. That ties up about $3,356.",
+       "digest": "bfb3bce6b0201523"
       }
      }
     },
     "Reading: supplier_rises": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Lone Star Oils · Fryer oil, 35 lb jug",
-       "digest": "96aa32d578afd97d"
+       "says": "1 rows, first Lone Star Oils · Fryer oil, 35 lb jug: Lone Star Oils raised fryer oil 6% on Nov 2. $32.86 to $34.83 each. About $16,343 more a year at what you buy now, an estimate.",
+       "digest": "6e0a10bd69c22b08"
       }
      }
     },
     "Reading: running_low": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Fryer oil, 35 lb jug",
-       "digest": "aa03f1f9af32f57d"
+       "says": "1 rows, first Fryer oil, 35 lb jug: Fryer oil, 35 lb jug runs out around Friday, December 4 at this pace. An order today arrives around Friday, December 11. An estimate, at its recent pace.",
+       "digest": "32a2c62ad1f8d3f1"
       }
      }
     },
     "Measure: days_since_order": {
      "blocks": {
       "list": {
-       "says": "33 rows, first Blue Door Catering",
-       "digest": "d8cf33f9dba2233c"
+       "says": "33 rows, first Blue Door Catering: Last order 174 days ago, on Jun 9, $1,495.",
+       "digest": "13582ee7f3e0926e"
       }
      }
     },
     "Measure: days_past_usual": {
      "blocks": {
       "list": {
-       "says": "2 rows, first Blue Door Catering",
-       "digest": "930a12e0fe878289"
+       "says": "2 rows, first Blue Door Catering: Usually orders every 14 days. Last order 174 days ago, 160 days past that.",
+       "digest": "d580dc5310e73133"
       }
      }
     },
     "Measure: spend_change_pct": {
      "blocks": {
       "list": {
-       "says": "18 rows, first Cedar Springs Kitchen",
-       "digest": "125cc8037ee710db"
+       "says": "18 rows, first Cedar Springs Kitchen: $3,111 in the last 4 weeks, against about $1,528 in a usual 4 weeks before (+104%).",
+       "digest": "f16111f57aaaaa4a"
       }
      }
     },
     "Measure: days_to_pay": {
      "blocks": {
       "list": {
-       "says": "40 rows, first Northside Grill",
-       "digest": "ea02f67164abab0b"
+       "says": "40 rows, first Northside Grill: Pays in about 57 days on 30-day terms, over its last 6 paid invoices.",
+       "digest": "fd1b45cd09d5282c"
       }
      }
     },
     "Measure: last_order_usd": {
      "blocks": {
       "list": {
-       "says": "40 rows, first Irving Family Restaurant",
-       "digest": "0b07ee4fc6e86934"
+       "says": "40 rows, first Irving Family Restaurant: Last order $2,364, on Nov 25.",
+       "digest": "1b1fb443daf04e1b"
       }
      }
     },
     "Measure: days_since_item": {
      "blocks": {
       "list": {
-       "says": "22 rows, first Blue Door Catering",
-       "digest": "0d5ff0e3fea034ad"
+       "says": "22 rows, first Blue Door Catering: Last bought it 174 days ago, on Jun 9. 27 orders of it in your invoices.",
+       "digest": "73926208d9472775"
       }
      }
     },
     "Measure: item_fit_pct": {
      "blocks": {
       "list": {
-       "says": "2 rows, first Marigold Café",
-       "digest": "e67668c956360769"
+       "says": "2 rows, first Marigold Café: No fryer oil on any invoice. 2 of the 5 items it buys again and again are ones its buyers buy and other accounts mostly do not (Yellow onions; Chicken breast).",
+       "digest": "f59485f45d621ffe"
       }
      }
     },
     "Measure: item_pace_change_pct": {
      "blocks": {
       "list": {
-       "says": "11 rows, first Chicken thighs, 40 lb case",
-       "digest": "31158c5a05e82636"
+       "says": "11 rows, first Chicken thighs, 40 lb case: 27 a week lately, against 23 a week before (+14%).",
+       "digest": "fa54477e15ba9269"
       }
      }
     },
     "Measure: days_of_stock": {
      "blocks": {
       "list": {
-       "says": "18 rows, first Eggs, 15 dozen",
-       "digest": "8a3624a48bb85772"
+       "says": "18 rows, first Eggs, 15 dozen: About 227 units on hand: 35 days at its pace, from HILL COUNTRY DAIRY.",
+       "digest": "e51e192f6beb9de7"
+      }
+     }
+    },
+    "Query: accounts 1": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Diner: number: C-1002; kind: none; terms days: none; orders: 79.",
+       "digest": "0917b75bfb7eb8bd"
+      }
+     }
+    },
+    "Query: accounts 2": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Diner: first order: 2025-06-02; last order: 2026-11-30; days since order: 0 days; usual gap days: 7 days.",
+       "digest": "eff2ee8bd23558b2"
+      }
+     }
+    },
+    "Query: accounts 3": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Diner: days past usual: -7 days; gap this long pct: 100%; spend usd: $50,190; avg order usd: $635.",
+       "digest": "a735f713dc39ff6a"
+      }
+     }
+    },
+    "Query: accounts 4": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Diner: last order usd: $577; last 4 weeks usd: $2,488; usual 4 weeks usd: $2,519; spend change pct: -1%.",
+       "digest": "55d0a617d1a45cde"
+      }
+     }
+    },
+    "Query: accounts 5": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Diner: items: 5; days to pay: 23 days; open usd: $2,488.",
+       "digest": "3ad5efb80b227205"
+      }
+     }
+    },
+    "Query: accounts counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Diner: count: 1.",
+       "digest": "3fddd3ee11880b22"
+      }
+     }
+    },
+    "Query: items 1": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Salsa, 1 gal, 4 ct: code: SAL04; units: 2,426 units; sales usd: $123,429; accounts: 10.",
+       "digest": "c3dfc76edfee71c5"
+      }
+     }
+    },
+    "Query: items 2": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Salsa, 1 gal, 4 ct: lines: 493; first sold: 2025-06-02; last sold: 2026-11-30; days since sold: 0 days.",
+       "digest": "679323f4f4f86d7b"
+      }
+     }
+    },
+    "Query: items 3": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Salsa, 1 gal, 4 ct: last price usd: $49.4; last cost usd: $40.28; margin pct: 18%; supplier: RIO GRANDE CANNING.",
+       "digest": "cb7b276540c77fc2"
+      }
+     }
+    },
+    "Query: items counted": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Salsa, 1 gal, 4 ct: count: 1.",
+       "digest": "cc6d605d6ad12596"
+      }
+     }
+    },
+    "Query: prices 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Diner: item: Salsa, 1 gal, 4 ct; code: SAL04; unit price usd: $49.4; from: 2025-06-02.",
+       "digest": "a67ea368177c9b30"
+      }
+     }
+    },
+    "Query: prices 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Diner: to: 2026-03-09; times: 41; current: no; change pct: none.",
+       "digest": "c23bafa42dc8d07f"
+      }
+     }
+    },
+    "Query: prices counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Diner: count: 10.",
+       "digest": "9809cbb8d5a5af9b"
+      }
+     }
+    },
+    "Query: orders 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Diner: order: 50001; date: 2025-06-02; total usd: $689; lines: 5.",
+       "digest": "d91e20772daeed9e"
+      }
+     }
+    },
+    "Query: orders 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Diner: units: 18 units; due: 2025-07-02; paid: 2025-06-20; days to pay: 18 days.",
+       "digest": "e414ef6f52c444d6"
+      }
+     }
+    },
+    "Query: orders 3": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Diner: open: no; days past due: 0 days.",
+       "digest": "917b27fbdb9a2ead"
+      }
+     }
+    },
+    "Query: orders counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Diner: count: 79.",
+       "digest": "a67d6aee07a0c5bc"
+      }
+     }
+    },
+    "Query: invoice_lines 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Diner: date: 2025-06-02; item: Salsa, 1 gal, 4 ct; code: SAL04; qty: 3 units.",
+       "digest": "8af1cfabdf891293"
+      }
+     }
+    },
+    "Query: invoice_lines 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Diner: unit price usd: $49.4; amount usd: $148; order: 50001; due: 2025-07-02.",
+       "digest": "7a1372aaf4c5451c"
+      }
+     }
+    },
+    "Query: invoice_lines 3": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Diner: paid: 2025-06-20.",
+       "digest": "6c0373dde4a00c34"
+      }
+     }
+    },
+    "Query: invoice_lines counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Diner: count: 395.",
+       "digest": "42fdde8a4f66cdd0"
+      }
+     }
+    },
+    "Query: payments 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Diner: order: 50001; invoiced: 2025-06-02; paid: 2025-06-20; amount usd: $689.",
+       "digest": "f6c74238ef61f4c1"
+      }
+     }
+    },
+    "Query: payments 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Diner: days to pay: 18 days; days after due: -12 days.",
+       "digest": "4c17b42f334ad553"
+      }
+     }
+    },
+    "Query: payments counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Diner: count: 75.",
+       "digest": "054e77d901117ab8"
+      }
+     }
+    },
+    "Query: bills 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Chicken thighs, 40 lb case: date: 2025-06-09; supplier: GULF COAST POULTRY; code: CHK40; qty: 1 units.",
+       "digest": "6c55e73fc2f5fd54"
+      }
+     }
+    },
+    "Query: bills 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Chicken thighs, 40 lb case: unit cost usd: $88; amount usd: $88; credit: no.",
+       "digest": "28d06be15772df63"
+      }
+     }
+    },
+    "Query: bills counted": {
+     "blocks": {
+      "list": {
+       "says": "19 rows, first Chicken thighs, 40 lb case: count: 78.",
+       "digest": "51435f15895b7d67"
+      }
+     }
+    },
+    "Query: stock 1": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Fryer oil, 35 lb jug: code: FRY35; supplier: LONE STAR OILS; on hand: 90 units; counted on: 2026-11-02.",
+       "digest": "69482cd9a946a1e4"
+      }
+     }
+    },
+    "Query: stock 2": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Fryer oil, 35 lb jug: a week: 157 units; days left: 4 days; running low: yes; trend: steady.",
+       "digest": "75312eddad5fffd7"
+      }
+     }
+    },
+    "Query: stock counted": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Fryer oil, 35 lb jug: count: 1.",
+       "digest": "abcc268bb4f22287"
+      }
+     }
+    },
+    "Query: purchase_orders 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Fryer oil, 35 lb jug: po: PO-7002; supplier: LONE STAR OILS; code: FRY35; qty: 31 units.",
+       "digest": "5d251fac63981f04"
+      }
+     }
+    },
+    "Query: purchase_orders 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Fryer oil, 35 lb jug: ordered: 2025-05-31; received: 2025-06-09; lead days: 9 days; open: no.",
+       "digest": "783300a4a1c189e3"
+      }
+     }
+    },
+    "Query: purchase_orders counted": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Fryer oil, 35 lb jug: count: 78.",
+       "digest": "0e656e13f3916bbb"
       }
      }
     }
@@ -4150,166 +5056,1072 @@
      "op": "over",
      "value": 0,
      "every": "day"
+    },
+    "Query: accounts 1": {
+     "name": "Query: accounts 1",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "number",
+       "kind",
+       "terms_days",
+       "orders"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 2": {
+     "name": "Query: accounts 2",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "first_order",
+       "last_order",
+       "days_since_order",
+       "usual_gap_days"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 3": {
+     "name": "Query: accounts 3",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "days_past_usual",
+       "gap_this_long_pct",
+       "spend_usd",
+       "avg_order_usd"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 4": {
+     "name": "Query: accounts 4",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "last_order_usd",
+       "last_4_weeks_usd",
+       "usual_4_weeks_usd",
+       "spend_change_pct"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 5": {
+     "name": "Query: accounts 5",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "items",
+       "days_to_pay",
+       "open_usd"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts counted": {
+     "name": "Query: accounts counted",
+     "asked": "How many accounts by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items 1": {
+     "name": "Query: items 1",
+     "asked": "The items, by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "code",
+       "units",
+       "sales_usd",
+       "accounts"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items 2": {
+     "name": "Query: items 2",
+     "asked": "The items, by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "lines",
+       "first_sold",
+       "last_sold",
+       "days_since_sold"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items 3": {
+     "name": "Query: items 3",
+     "asked": "The items, by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "last_price_usd",
+       "last_cost_usd",
+       "margin_pct",
+       "supplier"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items counted": {
+     "name": "Query: items counted",
+     "asked": "How many items by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: prices 1": {
+     "name": "Query: prices 1",
+     "asked": "The prices, by account",
+     "query": {
+      "table": "prices",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "item",
+       "code",
+       "unit_price_usd",
+       "from"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: prices 2": {
+     "name": "Query: prices 2",
+     "asked": "The prices, by account",
+     "query": {
+      "table": "prices",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "to",
+       "times",
+       "current",
+       "change_pct"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: prices counted": {
+     "name": "Query: prices counted",
+     "asked": "How many prices by account",
+     "query": {
+      "table": "prices",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders 1": {
+     "name": "Query: orders 1",
+     "asked": "The orders, by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "order",
+       "date",
+       "total_usd",
+       "lines"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders 2": {
+     "name": "Query: orders 2",
+     "asked": "The orders, by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "units",
+       "due",
+       "paid",
+       "days_to_pay"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders 3": {
+     "name": "Query: orders 3",
+     "asked": "The orders, by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "open",
+       "days_past_due"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders counted": {
+     "name": "Query: orders counted",
+     "asked": "How many orders by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines 1": {
+     "name": "Query: invoice_lines 1",
+     "asked": "The invoice_lines, by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "date",
+       "item",
+       "code",
+       "qty"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines 2": {
+     "name": "Query: invoice_lines 2",
+     "asked": "The invoice_lines, by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "unit_price_usd",
+       "amount_usd",
+       "order",
+       "due"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines 3": {
+     "name": "Query: invoice_lines 3",
+     "asked": "The invoice_lines, by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "paid"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines counted": {
+     "name": "Query: invoice_lines counted",
+     "asked": "How many invoice_lines by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: payments 1": {
+     "name": "Query: payments 1",
+     "asked": "The payments, by account",
+     "query": {
+      "table": "payments",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "order",
+       "invoiced",
+       "paid",
+       "amount_usd"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: payments 2": {
+     "name": "Query: payments 2",
+     "asked": "The payments, by account",
+     "query": {
+      "table": "payments",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "days_to_pay",
+       "days_after_due"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: payments counted": {
+     "name": "Query: payments counted",
+     "asked": "How many payments by account",
+     "query": {
+      "table": "payments",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: bills 1": {
+     "name": "Query: bills 1",
+     "asked": "The bills, by item",
+     "query": {
+      "table": "bills",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "date",
+       "supplier",
+       "code",
+       "qty"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: bills 2": {
+     "name": "Query: bills 2",
+     "asked": "The bills, by item",
+     "query": {
+      "table": "bills",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "unit_cost_usd",
+       "amount_usd",
+       "credit"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: bills counted": {
+     "name": "Query: bills counted",
+     "asked": "How many bills by item",
+     "query": {
+      "table": "bills",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: stock 1": {
+     "name": "Query: stock 1",
+     "asked": "The stock, by item",
+     "query": {
+      "table": "stock",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "code",
+       "supplier",
+       "on_hand",
+       "counted_on"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: stock 2": {
+     "name": "Query: stock 2",
+     "asked": "The stock, by item",
+     "query": {
+      "table": "stock",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "a_week",
+       "days_left",
+       "running_low",
+       "trend"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: stock counted": {
+     "name": "Query: stock counted",
+     "asked": "How many stock by item",
+     "query": {
+      "table": "stock",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: purchase_orders 1": {
+     "name": "Query: purchase_orders 1",
+     "asked": "The purchase_orders, by item",
+     "query": {
+      "table": "purchase_orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "po",
+       "supplier",
+       "code",
+       "qty"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: purchase_orders 2": {
+     "name": "Query: purchase_orders 2",
+     "asked": "The purchase_orders, by item",
+     "query": {
+      "table": "purchase_orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "ordered",
+       "received",
+       "lead_days",
+       "open"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: purchase_orders counted": {
+     "name": "Query: purchase_orders counted",
+     "asked": "How many purchase_orders by item",
+     "query": {
+      "table": "purchase_orders",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
     }
    },
    "shown": {
     "Prices behind cost": {
      "blocks": {
       "list": {
-       "says": "3 rows, first Westpoint Fabricators",
-       "digest": "3f2c39bd6ea9a301"
+       "says": "3 rows, first Westpoint Fabricators: Westpoint Fabricators's prices have not moved in over a year while your costs rose 6%. About $246 a month.",
+       "digest": "ba7134c408df07b0"
       }
      }
     },
     "Suppliers that went up": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Bayou Aluminum · Aluminum sheet, .063, 4x8",
-       "digest": "eeae5a4a23c8987e"
+       "says": "1 rows, first Bayou Aluminum · Aluminum sheet, .063, 4x8: Bayou Aluminum raised aluminum sheet 6% on Nov 2. $99.64 to $105.62 each. About $13,443 more a year at what you buy now, an estimate.",
+       "digest": "6c6670b7e220bb93"
       }
      }
     },
     "Slow to pay": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Gulf Freeport Constructors",
-       "digest": "898ecbafca2c6d22"
+       "says": "1 rows, first Gulf Freeport Constructors: Gulf Freeport Constructors pays in 57 days on 30-day terms. That ties up about $3,373.",
+       "digest": "d5bd4a3e0fdea1d5"
       }
      }
     },
     "Gone quiet": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Bluebird Trailers",
-       "digest": "37b3ef48402d15c8"
+       "says": "1 rows, first Bluebird Trailers: Bluebird Trailers ordered every 14 days. Nothing since Jun 9, 2026, 174 days.",
+       "digest": "aa5470f3ecc83fdc"
       }
      }
     },
     "Spending less": {
      "blocks": {
       "list": {
-       "says": "4 rows, first Lone Star Ornamental Iron",
-       "digest": "021c82b30fccace4"
+       "says": "4 rows, first Lone Star Ornamental Iron: $2,579 in the last 4 weeks, against about $6,310 in a usual 4 weeks before (-59%).",
+       "digest": "0cbfa5940a6ee3a4"
       }
      }
     },
     "Reading: slipping": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Lone Star Ornamental Iron",
-       "digest": "4718d58d35ca3e9e"
+       "says": "1 rows, first Lone Star Ornamental Iron: Lone Star Ornamental Iron orders every 9 days, about $2,119 each time. Its last order came 18 days ago.",
+       "digest": "e9308710bc26a707"
       }
      }
     },
     "Reading: lapsed": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Bluebird Trailers",
-       "digest": "37b3ef48402d15c8"
+       "says": "1 rows, first Bluebird Trailers: Bluebird Trailers ordered every 14 days. Nothing since Jun 9, 2026, 174 days.",
+       "digest": "659d376527fdb182"
       }
      }
     },
     "Reading: stale_prices": {
      "blocks": {
       "list": {
-       "says": "3 rows, first Westpoint Fabricators",
-       "digest": "3f2c39bd6ea9a301"
+       "says": "3 rows, first Westpoint Fabricators: Westpoint Fabricators's prices have not moved in over a year while your costs rose 6%. About $246 a month.",
+       "digest": "819d8c798c5acce5"
       }
      }
     },
     "Reading: slow_payers": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Gulf Freeport Constructors",
-       "digest": "898ecbafca2c6d22"
+       "says": "1 rows, first Gulf Freeport Constructors: Gulf Freeport Constructors pays in 57 days on 30-day terms. That ties up about $3,373.",
+       "digest": "9e75ba080d20db24"
       }
      }
     },
     "Reading: supplier_rises": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Bayou Aluminum · Aluminum sheet, .063, 4x8",
-       "digest": "eeae5a4a23c8987e"
+       "says": "1 rows, first Bayou Aluminum · Aluminum sheet, .063, 4x8: Bayou Aluminum raised aluminum sheet 6% on Nov 2. $99.64 to $105.62 each. About $13,443 more a year at what you buy now, an estimate.",
+       "digest": "0098e0ea91eba646"
       }
      }
     },
     "Reading: running_low": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Aluminum sheet, .063, 4x8",
-       "digest": "bb910dfd20dba75b"
+       "says": "1 rows, first Aluminum sheet, .063, 4x8: Aluminum sheet, .063, 4x8 runs out around Thursday, December 3 at this pace. An order today arrives around Thursday, December 10. An estimate, at its recent pace.",
+       "digest": "850f9930277acad1"
       }
      }
     },
     "Measure: days_since_order": {
      "blocks": {
       "list": {
-       "says": "31 rows, first Bluebird Trailers",
-       "digest": "d5906f3fbaf60b83"
+       "says": "31 rows, first Bluebird Trailers: Last order 174 days ago, on Jun 9, $1,365.",
+       "digest": "be088d1451a577c8"
       }
      }
     },
     "Measure: days_past_usual": {
      "blocks": {
       "list": {
-       "says": "2 rows, first Bluebird Trailers",
-       "digest": "86621c8721f7cf3d"
+       "says": "2 rows, first Bluebird Trailers: Usually orders every 14 days. Last order 174 days ago, 160 days past that.",
+       "digest": "ed6215c5a00f35a1"
       }
      }
     },
     "Measure: spend_change_pct": {
      "blocks": {
       "list": {
-       "says": "17 rows, first Magnolia Fence & Gate",
-       "digest": "9655beae21a30062"
+       "says": "17 rows, first Magnolia Fence & Gate: $1,494 in the last 4 weeks, against about $747 in a usual 4 weeks before (+100%).",
+       "digest": "48fa1c0d38c51918"
       }
      }
     },
     "Measure: days_to_pay": {
      "blocks": {
       "list": {
-       "says": "40 rows, first Gulf Freeport Constructors",
-       "digest": "ab01c8626061ff11"
+       "says": "40 rows, first Gulf Freeport Constructors: Pays in about 57 days on 30-day terms, over its last 6 paid invoices.",
+       "digest": "38455d8680199a67"
       }
      }
     },
     "Measure: last_order_usd": {
      "blocks": {
       "list": {
-       "says": "40 rows, first Pine Island Machine",
-       "digest": "b0f18e02bf6f038b"
+       "says": "40 rows, first Pine Island Machine: Last order $2,125, on Nov 24.",
+       "digest": "46be0a3a2f710d41"
       }
      }
     },
     "Measure: days_since_item": {
      "blocks": {
       "list": {
-       "says": "20 rows, first Bluebird Trailers",
-       "digest": "1e448e5f9a040f00"
+       "says": "20 rows, first Bluebird Trailers: Last bought it 174 days ago, on Jun 9. 27 orders of it in your invoices.",
+       "digest": "8c3b969bf039802a"
       }
      }
     },
     "Measure: item_fit_pct": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Sunbelt Railing",
-       "digest": "ff89cc37b1f9e432"
+       "says": "1 rows, first Sunbelt Railing: No aluminum sheet on any invoice. 1 of the 6 items it buys again and again is one its buyers buy and other accounts mostly do not (Round bar).",
+       "digest": "c662f408604c85e4"
       }
      }
     },
     "Measure: item_pace_change_pct": {
      "blocks": {
       "list": {
-       "says": "10 rows, first Flat bar, 1/4 x 2 in, 20 ft",
-       "digest": "9547596028887dac"
+       "says": "10 rows, first Flat bar, 1/4 x 2 in, 20 ft: 42 a week lately, against 37 a week before (+13%).",
+       "digest": "bb62c9f86ed27ccd"
       }
      }
     },
     "Measure: days_of_stock": {
      "blocks": {
       "list": {
-       "says": "18 rows, first Sheet, 14ga, 4x8 ft",
-       "digest": "f38e0f2f02c74686"
+       "says": "18 rows, first Sheet, 14ga, 4x8 ft: About 81 units on hand: 35 days at its pace, from PERMIAN PLATE.",
+       "digest": "2444988abf3f863b"
+      }
+     }
+    },
+    "Query: accounts 1": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Ironworks: number: C-1002; kind: none; terms days: none; orders: 79.",
+       "digest": "e62c456da96033fe"
+      }
+     }
+    },
+    "Query: accounts 2": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Ironworks: first order: 2025-06-02; last order: 2026-11-30; days since order: 0 days; usual gap days: 7 days.",
+       "digest": "2dedd8e984fb058a"
+      }
+     }
+    },
+    "Query: accounts 3": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Ironworks: days past usual: -7 days; gap this long pct: 100%; spend usd: $51,373; avg order usd: $650.",
+       "digest": "b744d6683dd5d1be"
+      }
+     }
+    },
+    "Query: accounts 4": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Ironworks: last order usd: $697; last 4 weeks usd: $2,790; usual 4 weeks usd: $2,460; spend change pct: 13%.",
+       "digest": "295c33e9e50c2362"
+      }
+     }
+    },
+    "Query: accounts 5": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Ironworks: items: 3; days to pay: 21 days; open usd: $2,790.",
+       "digest": "785e84b34bb7a92a"
+      }
+     }
+    },
+    "Query: accounts counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Ironworks: count: 1.",
+       "digest": "87afafa5775b43fc"
+      }
+     }
+    },
+    "Query: items 1": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Tube end caps, 2 in, 50 ct: code: CAP50; units: 1,925 units; sales usd: $67,209; accounts: 7.",
+       "digest": "835bd8b04742ce08"
+      }
+     }
+    },
+    "Query: items 2": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Tube end caps, 2 in, 50 ct: lines: 407; first sold: 2025-06-02; last sold: 2026-11-30; days since sold: 0 days.",
+       "digest": "e1438f915b4b1899"
+      }
+     }
+    },
+    "Query: items 3": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Tube end caps, 2 in, 50 ct: last price usd: $35.85; last cost usd: $27.56; margin pct: 23%; supplier: LONGVIEW GRATING.",
+       "digest": "a2e2bbe58134773d"
+      }
+     }
+    },
+    "Query: items counted": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Tube end caps, 2 in, 50 ct: count: 1.",
+       "digest": "4f919d5eb557c17f"
+      }
+     }
+    },
+    "Query: prices 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Ironworks: item: Tube end caps, 2 in, 50 ct; code: CAP50; unit price usd: $33.8; from: 2025-06-02.",
+       "digest": "12592033c1f8392a"
+      }
+     }
+    },
+    "Query: prices 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Ironworks: to: 2026-03-09; times: 41; current: no; change pct: none.",
+       "digest": "7f13c563b2d6134e"
+      }
+     }
+    },
+    "Query: prices counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Ironworks: count: 6.",
+       "digest": "46dafef69c197a52"
+      }
+     }
+    },
+    "Query: orders 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Ironworks: order: 50001; date: 2025-06-02; total usd: $741; lines: 3.",
+       "digest": "5740bcdfe7293f5f"
+      }
+     }
+    },
+    "Query: orders 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Ironworks: units: 15 units; due: 2025-07-02; paid: 2025-06-25; days to pay: 23 days.",
+       "digest": "3787e751704bc91e"
+      }
+     }
+    },
+    "Query: orders 3": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Ironworks: open: no; days past due: 0 days.",
+       "digest": "6155751605893c6a"
+      }
+     }
+    },
+    "Query: orders counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Ironworks: count: 79.",
+       "digest": "f5f1a0edabe972b8"
+      }
+     }
+    },
+    "Query: invoice_lines 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Ironworks: date: 2025-06-02; item: Tube end caps, 2 in, 50 ct; code: CAP50; qty: 10 units.",
+       "digest": "c2d1082722005a00"
+      }
+     }
+    },
+    "Query: invoice_lines 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Ironworks: unit price usd: $33.8; amount usd: $338; order: 50001; due: 2025-07-02.",
+       "digest": "b4830c14c66dc6e5"
+      }
+     }
+    },
+    "Query: invoice_lines 3": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Ironworks: paid: 2025-06-25.",
+       "digest": "5b74047d69ec07ab"
+      }
+     }
+    },
+    "Query: invoice_lines counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Ironworks: count: 237.",
+       "digest": "fe7c453ba83a8a65"
+      }
+     }
+    },
+    "Query: payments 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Ironhorse Fabrication: order: 50008; invoiced: 2025-06-02; paid: 2025-06-15; amount usd: $1,768.",
+       "digest": "7f2341c37374079d"
+      }
+     }
+    },
+    "Query: payments 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Ironhorse Fabrication: days to pay: 13 days; days after due: -17 days.",
+       "digest": "2cfbbbd73376616c"
+      }
+     }
+    },
+    "Query: payments counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Ironhorse Fabrication: count: 107.",
+       "digest": "d40d43a303bfa02e"
+      }
+     }
+    },
+    "Query: bills 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Steel angle, 2x2x1/4, 20 ft: date: 2025-06-09; supplier: GALVESTON BAY STEEL; code: ANG20; qty: 10 units.",
+       "digest": "bb4f82fdb26c1bbd"
+      }
+     }
+    },
+    "Query: bills 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Steel angle, 2x2x1/4, 20 ft: unit cost usd: $46; amount usd: $460; credit: no.",
+       "digest": "9d7fee5cc7d42819"
+      }
+     }
+    },
+    "Query: bills counted": {
+     "blocks": {
+      "list": {
+       "says": "19 rows, first Steel angle, 2x2x1/4, 20 ft: count: 78.",
+       "digest": "9569d9a1d0d1ca5a"
+      }
+     }
+    },
+    "Query: stock 1": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Aluminum sheet, .063, 4x8: code: ALS48; supplier: BAYOU ALUMINUM; on hand: 24 units; counted on: 2026-11-02.",
+       "digest": "3f34aa4920e8f510"
+      }
+     }
+    },
+    "Query: stock 2": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Aluminum sheet, .063, 4x8: a week: 42.8 units; days left: 4 days; running low: yes; trend: steady.",
+       "digest": "1607a21739d5d366"
+      }
+     }
+    },
+    "Query: stock counted": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Aluminum sheet, .063, 4x8: count: 1.",
+       "digest": "318dc75c40ef140c"
+      }
+     }
+    },
+    "Query: purchase_orders 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Aluminum angle, 2x2, 20 ft: po: PO-7004; supplier: BAYOU ALUMINUM; code: ALA20; qty: 2 units.",
+       "digest": "0cfd58ffc7412c04"
+      }
+     }
+    },
+    "Query: purchase_orders 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Aluminum angle, 2x2, 20 ft: ordered: 2025-05-31; received: 2025-06-09; lead days: 9 days; open: no.",
+       "digest": "e8af39ab0fce0bfe"
+      }
+     }
+    },
+    "Query: purchase_orders counted": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Aluminum angle, 2x2, 20 ft: count: 78.",
+       "digest": "953825a706f109a6"
       }
      }
     }
@@ -4464,166 +6276,1072 @@
      "op": "over",
      "value": 0,
      "every": "day"
+    },
+    "Query: accounts 1": {
+     "name": "Query: accounts 1",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "number",
+       "kind",
+       "terms_days",
+       "orders"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 2": {
+     "name": "Query: accounts 2",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "first_order",
+       "last_order",
+       "days_since_order",
+       "usual_gap_days"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 3": {
+     "name": "Query: accounts 3",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "days_past_usual",
+       "gap_this_long_pct",
+       "spend_usd",
+       "avg_order_usd"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 4": {
+     "name": "Query: accounts 4",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "last_order_usd",
+       "last_4_weeks_usd",
+       "usual_4_weeks_usd",
+       "spend_change_pct"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 5": {
+     "name": "Query: accounts 5",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "items",
+       "days_to_pay",
+       "open_usd"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts counted": {
+     "name": "Query: accounts counted",
+     "asked": "How many accounts by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items 1": {
+     "name": "Query: items 1",
+     "asked": "The items, by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "code",
+       "units",
+       "sales_usd",
+       "accounts"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items 2": {
+     "name": "Query: items 2",
+     "asked": "The items, by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "lines",
+       "first_sold",
+       "last_sold",
+       "days_since_sold"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items 3": {
+     "name": "Query: items 3",
+     "asked": "The items, by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "last_price_usd",
+       "last_cost_usd",
+       "margin_pct",
+       "supplier"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items counted": {
+     "name": "Query: items counted",
+     "asked": "How many items by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: prices 1": {
+     "name": "Query: prices 1",
+     "asked": "The prices, by account",
+     "query": {
+      "table": "prices",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "item",
+       "code",
+       "unit_price_usd",
+       "from"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: prices 2": {
+     "name": "Query: prices 2",
+     "asked": "The prices, by account",
+     "query": {
+      "table": "prices",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "to",
+       "times",
+       "current",
+       "change_pct"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: prices counted": {
+     "name": "Query: prices counted",
+     "asked": "How many prices by account",
+     "query": {
+      "table": "prices",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders 1": {
+     "name": "Query: orders 1",
+     "asked": "The orders, by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "order",
+       "date",
+       "total_usd",
+       "lines"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders 2": {
+     "name": "Query: orders 2",
+     "asked": "The orders, by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "units",
+       "due",
+       "paid",
+       "days_to_pay"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders 3": {
+     "name": "Query: orders 3",
+     "asked": "The orders, by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "open",
+       "days_past_due"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders counted": {
+     "name": "Query: orders counted",
+     "asked": "How many orders by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines 1": {
+     "name": "Query: invoice_lines 1",
+     "asked": "The invoice_lines, by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "date",
+       "item",
+       "code",
+       "qty"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines 2": {
+     "name": "Query: invoice_lines 2",
+     "asked": "The invoice_lines, by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "unit_price_usd",
+       "amount_usd",
+       "order",
+       "due"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines 3": {
+     "name": "Query: invoice_lines 3",
+     "asked": "The invoice_lines, by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "paid"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines counted": {
+     "name": "Query: invoice_lines counted",
+     "asked": "How many invoice_lines by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: payments 1": {
+     "name": "Query: payments 1",
+     "asked": "The payments, by account",
+     "query": {
+      "table": "payments",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "order",
+       "invoiced",
+       "paid",
+       "amount_usd"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: payments 2": {
+     "name": "Query: payments 2",
+     "asked": "The payments, by account",
+     "query": {
+      "table": "payments",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "days_to_pay",
+       "days_after_due"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: payments counted": {
+     "name": "Query: payments counted",
+     "asked": "How many payments by account",
+     "query": {
+      "table": "payments",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: bills 1": {
+     "name": "Query: bills 1",
+     "asked": "The bills, by item",
+     "query": {
+      "table": "bills",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "date",
+       "supplier",
+       "code",
+       "qty"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: bills 2": {
+     "name": "Query: bills 2",
+     "asked": "The bills, by item",
+     "query": {
+      "table": "bills",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "unit_cost_usd",
+       "amount_usd",
+       "credit"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: bills counted": {
+     "name": "Query: bills counted",
+     "asked": "How many bills by item",
+     "query": {
+      "table": "bills",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: stock 1": {
+     "name": "Query: stock 1",
+     "asked": "The stock, by item",
+     "query": {
+      "table": "stock",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "code",
+       "supplier",
+       "on_hand",
+       "counted_on"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: stock 2": {
+     "name": "Query: stock 2",
+     "asked": "The stock, by item",
+     "query": {
+      "table": "stock",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "a_week",
+       "days_left",
+       "running_low",
+       "trend"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: stock counted": {
+     "name": "Query: stock counted",
+     "asked": "How many stock by item",
+     "query": {
+      "table": "stock",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: purchase_orders 1": {
+     "name": "Query: purchase_orders 1",
+     "asked": "The purchase_orders, by item",
+     "query": {
+      "table": "purchase_orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "po",
+       "supplier",
+       "code",
+       "qty"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: purchase_orders 2": {
+     "name": "Query: purchase_orders 2",
+     "asked": "The purchase_orders, by item",
+     "query": {
+      "table": "purchase_orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "ordered",
+       "received",
+       "lead_days",
+       "open"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: purchase_orders counted": {
+     "name": "Query: purchase_orders counted",
+     "asked": "How many purchase_orders by item",
+     "query": {
+      "table": "purchase_orders",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
     }
    },
    "shown": {
     "Prices behind cost": {
      "blocks": {
       "list": {
-       "says": "3 rows, first Westheimer Taqueria",
-       "digest": "b75181d840cd190e"
+       "says": "3 rows, first Westheimer Taqueria: Westheimer Taqueria's prices have not moved in over a year while your costs rose 6%. About $274 a month.",
+       "digest": "3ab8c0056b309ff3"
       }
      }
     },
     "Suppliers that went up": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Gulf Film Co · Stretch film, 18 in, 4 rolls",
-       "digest": "8b35ba0554e2179b"
+       "says": "1 rows, first Gulf Film Co · Stretch film, 18 in, 4 rolls: Gulf Film Co raised stretch film 6% on Nov 2. $67.84 to $71.91 each. About $12,682 more a year at what you buy now, an estimate.",
+       "digest": "a892c484366a82c3"
       }
      }
     },
     "Slow to pay": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Clear Lake Medical Supply",
-       "digest": "28bf91528fac6792"
+       "says": "1 rows, first Clear Lake Medical Supply: Clear Lake Medical Supply pays in 57 days on 30-day terms. That ties up about $3,392.",
+       "digest": "74edaa295a6c2f15"
       }
      }
     },
     "Gone quiet": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Bayou City Bakery",
-       "digest": "9725dd77f89a0e29"
+       "says": "1 rows, first Bayou City Bakery: Bayou City Bakery ordered every 14 days. Nothing since Jun 9, 2026, 174 days.",
+       "digest": "0209b6f5cf3ea167"
       }
      }
     },
     "Spending less": {
      "blocks": {
       "list": {
-       "says": "4 rows, first Gulfgate Distribution Center",
-       "digest": "44f0e3a7f47107aa"
+       "says": "4 rows, first Gulfgate Distribution Center: $2,794 in the last 4 weeks, against about $6,203 in a usual 4 weeks before (-55%).",
+       "digest": "d0421ff54fd0a2c5"
       }
      }
     },
     "Reading: slipping": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Gulfgate Distribution Center",
-       "digest": "a7c0942147b0b174"
+       "says": "1 rows, first Gulfgate Distribution Center: Gulfgate Distribution Center orders every 9 days, about $2,005 each time. Its last order came 18 days ago.",
+       "digest": "d5e67d23007d79ec"
       }
      }
     },
     "Reading: lapsed": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Bayou City Bakery",
-       "digest": "9725dd77f89a0e29"
+       "says": "1 rows, first Bayou City Bakery: Bayou City Bakery ordered every 14 days. Nothing since Jun 9, 2026, 174 days.",
+       "digest": "261243898fcf1ea5"
       }
      }
     },
     "Reading: stale_prices": {
      "blocks": {
       "list": {
-       "says": "3 rows, first Westheimer Taqueria",
-       "digest": "b75181d840cd190e"
+       "says": "3 rows, first Westheimer Taqueria: Westheimer Taqueria's prices have not moved in over a year while your costs rose 6%. About $274 a month.",
+       "digest": "dadef61798df6fd4"
       }
      }
     },
     "Reading: slow_payers": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Clear Lake Medical Supply",
-       "digest": "28bf91528fac6792"
+       "says": "1 rows, first Clear Lake Medical Supply: Clear Lake Medical Supply pays in 57 days on 30-day terms. That ties up about $3,392.",
+       "digest": "fca68b617baac143"
       }
      }
     },
     "Reading: supplier_rises": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Gulf Film Co · Stretch film, 18 in, 4 rolls",
-       "digest": "8b35ba0554e2179b"
+       "says": "1 rows, first Gulf Film Co · Stretch film, 18 in, 4 rolls: Gulf Film Co raised stretch film 6% on Nov 2. $67.84 to $71.91 each. About $12,682 more a year at what you buy now, an estimate.",
+       "digest": "379670a82a34ced4"
       }
      }
     },
     "Reading: running_low": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Stretch film, 18 in, 4 rolls",
-       "digest": "da13021ba82181a8"
+       "says": "1 rows, first Stretch film, 18 in, 4 rolls: Stretch film, 18 in, 4 rolls runs out around Friday, December 4 at this pace. An order today arrives around Wednesday, December 9. An estimate, at its recent pace.",
+       "digest": "cba9e98e49a3aa0f"
       }
      }
     },
     "Measure: days_since_order": {
      "blocks": {
       "list": {
-       "says": "32 rows, first Bayou City Bakery",
-       "digest": "880f8743af95966c"
+       "says": "32 rows, first Bayou City Bakery: Last order 174 days ago, on Jun 9, $1,400.",
+       "digest": "f2f805a667db20bf"
       }
      }
     },
     "Measure: days_past_usual": {
      "blocks": {
       "list": {
-       "says": "3 rows, first Bayou City Bakery",
-       "digest": "1c171a45a466002b"
+       "says": "3 rows, first Bayou City Bakery: Usually orders every 14 days. Last order 174 days ago, 160 days past that.",
+       "digest": "e9ae6638c68d6e7b"
       }
      }
     },
     "Measure: spend_change_pct": {
      "blocks": {
       "list": {
-       "says": "19 rows, first Sugar Land Print Shop",
-       "digest": "9e86062e283548cf"
+       "says": "19 rows, first Sugar Land Print Shop: $1,538 in the last 4 weeks, against about $769 in a usual 4 weeks before (+100%).",
+       "digest": "4e2eb84c9e42a4a0"
       }
      }
     },
     "Measure: days_to_pay": {
      "blocks": {
       "list": {
-       "says": "40 rows, first Clear Lake Medical Supply",
-       "digest": "aefd76df9c06c8bd"
+       "says": "40 rows, first Clear Lake Medical Supply: Pays in about 57 days on 30-day terms, over its last 6 paid invoices.",
+       "digest": "b84017c0a8d2ae95"
       }
      }
     },
     "Measure: last_order_usd": {
      "blocks": {
       "list": {
-       "says": "40 rows, first Heights Burger Bar",
-       "digest": "fd1563fb1cbfe6df"
+       "says": "40 rows, first Heights Burger Bar: Last order $2,280, on Nov 26.",
+       "digest": "c39f9d5f0f078123"
       }
      }
     },
     "Measure: days_since_item": {
      "blocks": {
       "list": {
-       "says": "20 rows, first Bayou City Bakery",
-       "digest": "4b777f47ae49f48a"
+       "says": "20 rows, first Bayou City Bakery: Last bought it 174 days ago, on Jun 9. 27 orders of it in your invoices.",
+       "digest": "3963a0edcadc23c6"
       }
      }
     },
     "Measure: item_fit_pct": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Memorial Smokehouse",
-       "digest": "e2f3807276215dca"
+       "says": "1 rows, first Memorial Smokehouse: No stretch film on any invoice. 1 of the 5 items it buys again and again is one its buyers buy and other accounts mostly do not (Boxes).",
+       "digest": "f49cf5c09dbab3e2"
       }
      }
     },
     "Measure: item_pace_change_pct": {
      "blocks": {
       "list": {
-       "says": "7 rows, first Shipping labels, 4x6, 500",
-       "digest": "506397a77d6011c1"
+       "says": "7 rows, first Shipping labels, 4x6, 500: 78 a week lately, against 58 a week before (+35%).",
+       "digest": "e580bfbc691e6a1c"
       }
      }
     },
     "Measure: days_of_stock": {
      "blocks": {
       "list": {
-       "says": "18 rows, first Clamshells, 9x9, 200 ct",
-       "digest": "c980f3eac2bcb54c"
+       "says": "18 rows, first Clamshells, 9x9, 200 ct: About 138 units on hand: 34 days at its pace, from COASTAL FOODSERVICE.",
+       "digest": "f4b587e1a6a89882"
+      }
+     }
+    },
+    "Query: accounts 1": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Fulfillment: number: C-1002; kind: none; terms days: none; orders: 79.",
+       "digest": "d154e40d0596ecec"
+      }
+     }
+    },
+    "Query: accounts 2": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Fulfillment: first order: 2025-06-02; last order: 2026-11-30; days since order: 0 days; usual gap days: 7 days.",
+       "digest": "477414925294b651"
+      }
+     }
+    },
+    "Query: accounts 3": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Fulfillment: days past usual: -7 days; gap this long pct: 100%; spend usd: $52,628; avg order usd: $666.",
+       "digest": "a367b542e56aabde"
+      }
+     }
+    },
+    "Query: accounts 4": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Fulfillment: last order usd: $681; last 4 weeks usd: $2,817; usual 4 weeks usd: $2,630; spend change pct: 7%.",
+       "digest": "212adb404c100d93"
+      }
+     }
+    },
+    "Query: accounts 5": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Fulfillment: items: 5; days to pay: 21 days; open usd: $2,817.",
+       "digest": "452e9011616eb8c7"
+      }
+     }
+    },
+    "Query: accounts counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Fulfillment: count: 1.",
+       "digest": "c5b6d3af0763a862"
+      }
+     }
+    },
+    "Query: items 1": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Corner boards, 36 in, 50 ct: code: COR50; units: 4,617 units; sales usd: $185,750; accounts: 17.",
+       "digest": "bb1d89f89c4c574b"
+      }
+     }
+    },
+    "Query: items 2": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Corner boards, 36 in, 50 ct: lines: 756; first sold: 2025-06-02; last sold: 2026-11-30; days since sold: 0 days.",
+       "digest": "877f38878aad5349"
+      }
+     }
+    },
+    "Query: items 3": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Corner boards, 36 in, 50 ct: last price usd: $39; last cost usd: $31.8; margin pct: 18%; supplier: ALAMO PALLET.",
+       "digest": "a659138f55198d11"
+      }
+     }
+    },
+    "Query: items counted": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Corner boards, 36 in, 50 ct: count: 1.",
+       "digest": "354f2c1843b39f7a"
+      }
+     }
+    },
+    "Query: prices 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Fulfillment: item: Corner boards, 36 in, 50 ct; code: COR50; unit price usd: $39; from: 2025-06-02.",
+       "digest": "57ac2cf945fa1208"
+      }
+     }
+    },
+    "Query: prices 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Fulfillment: to: 2026-03-09; times: 41; current: no; change pct: none.",
+       "digest": "b93cc8c03624994f"
+      }
+     }
+    },
+    "Query: prices counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Fulfillment: count: 10.",
+       "digest": "ebf97365e703a5bc"
+      }
+     }
+    },
+    "Query: orders 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Fulfillment: order: 50001; date: 2025-06-02; total usd: $686; lines: 5.",
+       "digest": "2148cb22e1579fbb"
+      }
+     }
+    },
+    "Query: orders 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Fulfillment: units: 14 units; due: 2025-07-02; paid: 2025-06-21; days to pay: 19 days.",
+       "digest": "061d18716e9ca6bb"
+      }
+     }
+    },
+    "Query: orders 3": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Fulfillment: open: no; days past due: 0 days.",
+       "digest": "070147eff2be79c4"
+      }
+     }
+    },
+    "Query: orders counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Fulfillment: count: 79.",
+       "digest": "556a590fe42ed824"
+      }
+     }
+    },
+    "Query: invoice_lines 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Fulfillment: date: 2025-06-02; item: Corner boards, 36 in, 50 ct; code: COR50; qty: 4 units.",
+       "digest": "06e477d9d83eb2a9"
+      }
+     }
+    },
+    "Query: invoice_lines 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Fulfillment: unit price usd: $39; amount usd: $156; order: 50001; due: 2025-07-02.",
+       "digest": "c6424c58cb789323"
+      }
+     }
+    },
+    "Query: invoice_lines 3": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Fulfillment: paid: 2025-06-21.",
+       "digest": "613b2b7777ea4bec"
+      }
+     }
+    },
+    "Query: invoice_lines counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Fulfillment: count: 395.",
+       "digest": "bed28f3e6a7f8445"
+      }
+     }
+    },
+    "Query: payments 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Montrose Gift Shop: order: 50007; invoiced: 2025-06-02; paid: 2025-06-19; amount usd: $72.8.",
+       "digest": "645b761d7e674c48"
+      }
+     }
+    },
+    "Query: payments 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Montrose Gift Shop: days to pay: 17 days; days after due: -13 days.",
+       "digest": "3235a6857e7dbab3"
+      }
+     }
+    },
+    "Query: payments counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Montrose Gift Shop: count: 76.",
+       "digest": "0646fd855f9f8f17"
+      }
+     }
+    },
+    "Query: bills 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Boxes, 18x12x12, 25 ct: date: 2025-06-09; supplier: BAYOU CORRUGATED; code: BOX18; qty: 8 units.",
+       "digest": "d45108e51b985e28"
+      }
+     }
+    },
+    "Query: bills 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Boxes, 18x12x12, 25 ct: unit cost usd: $30; amount usd: $240; credit: no.",
+       "digest": "7f9864b3204e9770"
+      }
+     }
+    },
+    "Query: bills counted": {
+     "blocks": {
+      "list": {
+       "says": "19 rows, first Boxes, 18x12x12, 25 ct: count: 78.",
+       "digest": "10c0eaa96b43d105"
+      }
+     }
+    },
+    "Query: stock 1": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Stretch film, 18 in, 4 rolls: code: STF18; supplier: GULF FILM CO; on hand: 34 units; counted on: 2026-11-02.",
+       "digest": "db1d062f9a0271eb"
+      }
+     }
+    },
+    "Query: stock 2": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Stretch film, 18 in, 4 rolls: a week: 58.9 units; days left: 4 days; running low: yes; trend: steady.",
+       "digest": "33dbc7d95c8a89ba"
+      }
+     }
+    },
+    "Query: stock counted": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Stretch film, 18 in, 4 rolls: count: 1.",
+       "digest": "dd0fa4d69ad77fd1"
+      }
+     }
+    },
+    "Query: purchase_orders 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Bubble wrap, 12 in x 175 ft: po: PO-7002; supplier: GULF FILM CO; code: BBL12; qty: 23 units.",
+       "digest": "9043e614a87db476"
+      }
+     }
+    },
+    "Query: purchase_orders 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Bubble wrap, 12 in x 175 ft: ordered: 2025-05-29; received: 2025-06-09; lead days: 11 days; open: no.",
+       "digest": "ca0d14dd3bdf467c"
+      }
+     }
+    },
+    "Query: purchase_orders counted": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Bubble wrap, 12 in x 175 ft: count: 78.",
+       "digest": "6e0e50fd5b23429d"
       }
      }
     }
@@ -4778,166 +7496,1072 @@
      "op": "over",
      "value": 0,
      "every": "day"
+    },
+    "Query: accounts 1": {
+     "name": "Query: accounts 1",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "number",
+       "kind",
+       "terms_days",
+       "orders"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 2": {
+     "name": "Query: accounts 2",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "first_order",
+       "last_order",
+       "days_since_order",
+       "usual_gap_days"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 3": {
+     "name": "Query: accounts 3",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "days_past_usual",
+       "gap_this_long_pct",
+       "spend_usd",
+       "avg_order_usd"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 4": {
+     "name": "Query: accounts 4",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "last_order_usd",
+       "last_4_weeks_usd",
+       "usual_4_weeks_usd",
+       "spend_change_pct"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts 5": {
+     "name": "Query: accounts 5",
+     "asked": "The accounts, by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "items",
+       "days_to_pay",
+       "open_usd"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: accounts counted": {
+     "name": "Query: accounts counted",
+     "asked": "How many accounts by account",
+     "query": {
+      "table": "accounts",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items 1": {
+     "name": "Query: items 1",
+     "asked": "The items, by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "code",
+       "units",
+       "sales_usd",
+       "accounts"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items 2": {
+     "name": "Query: items 2",
+     "asked": "The items, by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "lines",
+       "first_sold",
+       "last_sold",
+       "days_since_sold"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items 3": {
+     "name": "Query: items 3",
+     "asked": "The items, by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "last_price_usd",
+       "last_cost_usd",
+       "margin_pct",
+       "supplier"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: items counted": {
+     "name": "Query: items counted",
+     "asked": "How many items by item",
+     "query": {
+      "table": "items",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: prices 1": {
+     "name": "Query: prices 1",
+     "asked": "The prices, by account",
+     "query": {
+      "table": "prices",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "item",
+       "code",
+       "unit_price_usd",
+       "from"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: prices 2": {
+     "name": "Query: prices 2",
+     "asked": "The prices, by account",
+     "query": {
+      "table": "prices",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "to",
+       "times",
+       "current",
+       "change_pct"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: prices counted": {
+     "name": "Query: prices counted",
+     "asked": "How many prices by account",
+     "query": {
+      "table": "prices",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders 1": {
+     "name": "Query: orders 1",
+     "asked": "The orders, by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "order",
+       "date",
+       "total_usd",
+       "lines"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders 2": {
+     "name": "Query: orders 2",
+     "asked": "The orders, by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "units",
+       "due",
+       "paid",
+       "days_to_pay"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders 3": {
+     "name": "Query: orders 3",
+     "asked": "The orders, by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "open",
+       "days_past_due"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: orders counted": {
+     "name": "Query: orders counted",
+     "asked": "How many orders by account",
+     "query": {
+      "table": "orders",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines 1": {
+     "name": "Query: invoice_lines 1",
+     "asked": "The invoice_lines, by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "date",
+       "item",
+       "code",
+       "qty"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines 2": {
+     "name": "Query: invoice_lines 2",
+     "asked": "The invoice_lines, by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "unit_price_usd",
+       "amount_usd",
+       "order",
+       "due"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines 3": {
+     "name": "Query: invoice_lines 3",
+     "asked": "The invoice_lines, by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "paid"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: invoice_lines counted": {
+     "name": "Query: invoice_lines counted",
+     "asked": "How many invoice_lines by account",
+     "query": {
+      "table": "invoice_lines",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: payments 1": {
+     "name": "Query: payments 1",
+     "asked": "The payments, by account",
+     "query": {
+      "table": "payments",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "order",
+       "invoiced",
+       "paid",
+       "amount_usd"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: payments 2": {
+     "name": "Query: payments 2",
+     "asked": "The payments, by account",
+     "query": {
+      "table": "payments",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "account",
+       "days_to_pay",
+       "days_after_due"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: payments counted": {
+     "name": "Query: payments counted",
+     "asked": "How many payments by account",
+     "query": {
+      "table": "payments",
+      "where": [],
+      "group_by": [
+       "account"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: bills 1": {
+     "name": "Query: bills 1",
+     "asked": "The bills, by item",
+     "query": {
+      "table": "bills",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "date",
+       "supplier",
+       "code",
+       "qty"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: bills 2": {
+     "name": "Query: bills 2",
+     "asked": "The bills, by item",
+     "query": {
+      "table": "bills",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "unit_cost_usd",
+       "amount_usd",
+       "credit"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: bills counted": {
+     "name": "Query: bills counted",
+     "asked": "How many bills by item",
+     "query": {
+      "table": "bills",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: stock 1": {
+     "name": "Query: stock 1",
+     "asked": "The stock, by item",
+     "query": {
+      "table": "stock",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "code",
+       "supplier",
+       "on_hand",
+       "counted_on"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: stock 2": {
+     "name": "Query: stock 2",
+     "asked": "The stock, by item",
+     "query": {
+      "table": "stock",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "a_week",
+       "days_left",
+       "running_low",
+       "trend"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: stock counted": {
+     "name": "Query: stock counted",
+     "asked": "How many stock by item",
+     "query": {
+      "table": "stock",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: purchase_orders 1": {
+     "name": "Query: purchase_orders 1",
+     "asked": "The purchase_orders, by item",
+     "query": {
+      "table": "purchase_orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "po",
+       "supplier",
+       "code",
+       "qty"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: purchase_orders 2": {
+     "name": "Query: purchase_orders 2",
+     "asked": "The purchase_orders, by item",
+     "query": {
+      "table": "purchase_orders",
+      "where": [],
+      "group_by": [],
+      "measures": [],
+      "sort": [],
+      "fields": [
+       "item",
+       "ordered",
+       "received",
+       "lead_days",
+       "open"
+      ],
+      "limit": 10
+     },
+     "every": "day"
+    },
+    "Query: purchase_orders counted": {
+     "name": "Query: purchase_orders counted",
+     "asked": "How many purchase_orders by item",
+     "query": {
+      "table": "purchase_orders",
+      "where": [],
+      "group_by": [
+       "item"
+      ],
+      "measures": [
+       {
+        "op": "count"
+       }
+      ],
+      "sort": [],
+      "limit": 10
+     },
+     "every": "day"
     }
    },
    "shown": {
     "Prices behind cost": {
      "blocks": {
       "list": {
-       "says": "3 rows, first Splendora Plastics",
-       "digest": "d9964747c4c4b567"
+       "says": "3 rows, first Splendora Plastics: Splendora Plastics's prices have not moved in over a year while your costs rose 6%. About $217 a month.",
+       "digest": "1ea64fb8dbd766fb"
       }
      }
     },
     "Suppliers that went up": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Gulf Coast Bronze · Bronze bushings, 2 in, 10 ct",
-       "digest": "1cf3ff6a8a2d876d"
+       "says": "1 rows, first Gulf Coast Bronze · Bronze bushings, 2 in, 10 ct: Gulf Coast Bronze raised bronze bushings 6% on Nov 2. $44.52 to $47.19 each. About $11,716 more a year at what you buy now, an estimate.",
+       "digest": "b9369f466e087655"
       }
      }
     },
     "Slow to pay": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Woodlands Energy Partners",
-       "digest": "6afe362b8d9d809d"
+       "says": "1 rows, first Woodlands Energy Partners: Woodlands Energy Partners pays in about 57 days on 30-day terms. That ties up about $3,364.",
+       "digest": "af952b9458957042"
       }
      }
     },
     "Gone quiet": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Willis Trailer Works",
-       "digest": "771e0ce13db446dc"
+       "says": "1 rows, first Willis Trailer Works: Willis Trailer Works ordered every 14 days. Nothing since Jun 9, 2026, 174 days.",
+       "digest": "ebf1fabac1046edc"
       }
      }
     },
     "Spending less": {
      "blocks": {
       "list": {
-       "says": "4 rows, first San Jacinto Pump Co",
-       "digest": "f7145d10a7a6136e"
+       "says": "4 rows, first San Jacinto Pump Co: $2,775 in the last 4 weeks, against about $6,046 in a usual 4 weeks before (-54%).",
+       "digest": "4c7af5e99aac1a23"
       }
      }
     },
     "Reading: slipping": {
      "blocks": {
       "list": {
-       "says": "1 rows, first San Jacinto Pump Co",
-       "digest": "b0e2632c059683be"
+       "says": "1 rows, first San Jacinto Pump Co: San Jacinto Pump Co orders every 9 days, about $1,949 each time. Its last order came 18 days ago.",
+       "digest": "0ec6c2b050983247"
       }
      }
     },
     "Reading: lapsed": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Willis Trailer Works",
-       "digest": "771e0ce13db446dc"
+       "says": "1 rows, first Willis Trailer Works: Willis Trailer Works ordered every 14 days. Nothing since Jun 9, 2026, 174 days.",
+       "digest": "959643b3ef03d7a5"
       }
      }
     },
     "Reading: stale_prices": {
      "blocks": {
       "list": {
-       "says": "3 rows, first Splendora Plastics",
-       "digest": "d9964747c4c4b567"
+       "says": "3 rows, first Splendora Plastics: Splendora Plastics's prices have not moved in over a year while your costs rose 6%. About $217 a month.",
+       "digest": "eb3d6621e04b0821"
       }
      }
     },
     "Reading: slow_payers": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Woodlands Energy Partners",
-       "digest": "6afe362b8d9d809d"
+       "says": "1 rows, first Woodlands Energy Partners: Woodlands Energy Partners pays in about 57 days on 30-day terms. That ties up about $3,364.",
+       "digest": "50f89933b663bd9a"
       }
      }
     },
     "Reading: supplier_rises": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Gulf Coast Bronze · Bronze bushings, 2 in, 10 ct",
-       "digest": "1cf3ff6a8a2d876d"
+       "says": "1 rows, first Gulf Coast Bronze · Bronze bushings, 2 in, 10 ct: Gulf Coast Bronze raised bronze bushings 6% on Nov 2. $44.52 to $47.19 each. About $11,716 more a year at what you buy now, an estimate.",
+       "digest": "2267156e6129456a"
       }
      }
     },
     "Reading: running_low": {
      "blocks": {
       "list": {
-       "says": "1 rows, first Bronze bushings, 2 in, 10 ct",
-       "digest": "8e00989c6813fa1a"
+       "says": "1 rows, first Bronze bushings, 2 in, 10 ct: Bronze bushings, 2 in, 10 ct runs out around Friday, December 4 at this pace. An order today arrives around Friday, December 11. An estimate, at its recent pace.",
+       "digest": "67d021a0ed1ad69a"
       }
      }
     },
     "Measure: days_since_order": {
      "blocks": {
       "list": {
-       "says": "29 rows, first Willis Trailer Works",
-       "digest": "d70e97e80fd01c1e"
+       "says": "29 rows, first Willis Trailer Works: Last order 174 days ago, on Jun 9, $1,480.",
+       "digest": "d7c9a5cf4b481cbd"
       }
      }
     },
     "Measure: days_past_usual": {
      "blocks": {
       "list": {
-       "says": "2 rows, first Willis Trailer Works",
-       "digest": "2e78279c7c10338e"
+       "says": "2 rows, first Willis Trailer Works: Usually orders every 14 days. Last order 174 days ago, 160 days past that.",
+       "digest": "1c825624e9872b40"
       }
      }
     },
     "Measure: spend_change_pct": {
      "blocks": {
       "list": {
-       "says": "18 rows, first Huffman Manufacturing",
-       "digest": "09d0247dc66fc9b8"
+       "says": "18 rows, first Huffman Manufacturing: $8,405 in the last 4 weeks, against about $4,354 in a usual 4 weeks before (+93%).",
+       "digest": "372ee2ddf70cb4c1"
       }
      }
     },
     "Measure: days_to_pay": {
      "blocks": {
       "list": {
-       "says": "40 rows, first Woodlands Energy Partners",
-       "digest": "21f87dc1769ebabc"
+       "says": "40 rows, first Woodlands Energy Partners: Pays in about 57 days on 30-day terms, over its last 6 paid invoices.",
+       "digest": "b374a9e6819c74f2"
       }
      }
     },
     "Measure: last_order_usd": {
      "blocks": {
       "list": {
-       "says": "40 rows, first Coldspring Ag Equipment",
-       "digest": "4b0a598935c9ba3f"
+       "says": "40 rows, first Coldspring Ag Equipment: Last order $2,440, on Nov 30.",
+       "digest": "dcbd17cb0f8ad1c5"
       }
      }
     },
     "Measure: days_since_item": {
      "blocks": {
       "list": {
-       "says": "18 rows, first Willis Trailer Works",
-       "digest": "82bc69fd1052f5e1"
+       "says": "18 rows, first Willis Trailer Works: Last bought it 174 days ago, on Jun 9. 27 orders of it in your invoices.",
+       "digest": "0cbd8bdd221ad0f8"
       }
      }
     },
     "Measure: item_fit_pct": {
      "blocks": {
       "list": {
-       "says": "2 rows, first Magnolia Packing Co",
-       "digest": "39383e95129d9053"
+       "says": "2 rows, first Magnolia Packing Co: No bronze bushings on any invoice. 1 of the 4 items it buys again and again is one its buyers buy and other accounts mostly do not (Hydraulic adapters).",
+       "digest": "62327ca6ee48d8dd"
       }
      }
     },
     "Measure: item_pace_change_pct": {
      "blocks": {
       "list": {
-       "says": "9 rows, first Wear plates, AR400, 4 ct",
-       "digest": "944a862b701e2132"
+       "says": "9 rows, first Wear plates, AR400, 4 ct: 14 a week lately, against 11 a week before (+27%).",
+       "digest": "39d374682ece4860"
       }
      }
     },
     "Measure: days_of_stock": {
      "blocks": {
       "list": {
-       "says": "18 rows, first Access covers, 10 ct",
-       "digest": "aa2a1dda75528e93"
+       "says": "18 rows, first Access covers, 10 ct: About 59 units on hand: 34 days at its pace, from PINEY WOODS SHEET METAL.",
+       "digest": "7f3e79cb0a86f556"
+      }
+     }
+    },
+    "Query: accounts 1": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Well Service: number: C-1002; kind: none; terms days: none; orders: 79.",
+       "digest": "d7faec716829d824"
+      }
+     }
+    },
+    "Query: accounts 2": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Well Service: first order: 2025-06-02; last order: 2026-11-30; days since order: 0 days; usual gap days: 7 days.",
+       "digest": "849336ea57d7293a"
+      }
+     }
+    },
+    "Query: accounts 3": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Well Service: days past usual: -7 days; gap this long pct: 100%; spend usd: $56,351; avg order usd: $713.",
+       "digest": "00b96262b24a1d72"
+      }
+     }
+    },
+    "Query: accounts 4": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Well Service: last order usd: $750; last 4 weeks usd: $2,946; usual 4 weeks usd: $2,799; spend change pct: 5%.",
+       "digest": "b9f2002998b978c0"
+      }
+     }
+    },
+    "Query: accounts 5": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Well Service: items: 3; days to pay: 20 days; open usd: $2,196.",
+       "digest": "b0438320fdaa48e8"
+      }
+     }
+    },
+    "Query: accounts counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Well Service: count: 1.",
+       "digest": "20821369d76c2df0"
+      }
+     }
+    },
+    "Query: items 1": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Mounting brackets, 20 ct: code: MBR20; units: 2,222 units; sales usd: $114,330; accounts: 12.",
+       "digest": "0802d9e899bfd7fc"
+      }
+     }
+    },
+    "Query: items 2": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Mounting brackets, 20 ct: lines: 428; first sold: 2025-06-02; last sold: 2026-11-30; days since sold: 0 days.",
+       "digest": "8e3c00d3732c284e"
+      }
+     }
+    },
+    "Query: items 3": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Mounting brackets, 20 ct: last price usd: $52.35; last cost usd: $40.28; margin pct: 23%; supplier: SAN JACINTO STEEL.",
+       "digest": "de998da812345445"
+      }
+     }
+    },
+    "Query: items counted": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Mounting brackets, 20 ct: count: 1.",
+       "digest": "0f09bbfa34718d74"
+      }
+     }
+    },
+    "Query: prices 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Well Service: item: Mounting brackets, 20 ct; code: MBR20; unit price usd: $49.4; from: 2025-06-02.",
+       "digest": "c3cacade2b18cd08"
+      }
+     }
+    },
+    "Query: prices 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Well Service: to: 2026-03-09; times: 41; current: no; change pct: none.",
+       "digest": "54def8278d5da67a"
+      }
+     }
+    },
+    "Query: prices counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Well Service: count: 6.",
+       "digest": "6c9d14cb1ae1f17a"
+      }
+     }
+    },
+    "Query: orders 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Well Service: order: 50001; date: 2025-06-02; total usd: $707; lines: 3.",
+       "digest": "c51a45788d0c2efd"
+      }
+     }
+    },
+    "Query: orders 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Well Service: units: 10 units; due: 2025-07-02; paid: 2025-06-20; days to pay: 18 days.",
+       "digest": "2b2c10d2eb2593d1"
+      }
+     }
+    },
+    "Query: orders 3": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Well Service: open: no; days past due: 0 days.",
+       "digest": "84fe42f6f74f15b8"
+      }
+     }
+    },
+    "Query: orders counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Well Service: count: 79.",
+       "digest": "0bb10c73c8cee7a1"
+      }
+     }
+    },
+    "Query: invoice_lines 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Well Service: date: 2025-06-02; item: Mounting brackets, 20 ct; code: MBR20; qty: 6 units.",
+       "digest": "7d360cb85c4dae4d"
+      }
+     }
+    },
+    "Query: invoice_lines 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Well Service: unit price usd: $49.4; amount usd: $296; order: 50001; due: 2025-07-02.",
+       "digest": "458925f6ee02805d"
+      }
+     }
+    },
+    "Query: invoice_lines 3": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Well Service: paid: 2025-06-20.",
+       "digest": "4fdbf539a927b95e"
+      }
+     }
+    },
+    "Query: invoice_lines counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Well Service: count: 237.",
+       "digest": "962a5bd7e62348da"
+      }
+     }
+    },
+    "Query: payments 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Well Service: order: 50001; invoiced: 2025-06-02; paid: 2025-06-20; amount usd: $707.",
+       "digest": "d64cbea4d0892c0a"
+      }
+     }
+    },
+    "Query: payments 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Joe's Well Service: days to pay: 18 days; days after due: -12 days.",
+       "digest": "754e7424421e3302"
+      }
+     }
+    },
+    "Query: payments counted": {
+     "blocks": {
+      "list": {
+       "says": "40 rows, first Joe's Well Service: count: 76.",
+       "digest": "3859e617be354329"
+      }
+     }
+    },
+    "Query: bills 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Bronze bushings, 2 in, 10 ct: date: 2025-06-09; supplier: GULF COAST BRONZE; code: BSH10; qty: 11 units.",
+       "digest": "e1c4a6fc09941c37"
+      }
+     }
+    },
+    "Query: bills 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Bronze bushings, 2 in, 10 ct: unit cost usd: $42; amount usd: $462; credit: no.",
+       "digest": "88d277f4af36e924"
+      }
+     }
+    },
+    "Query: bills counted": {
+     "blocks": {
+      "list": {
+       "says": "19 rows, first Bronze bushings, 2 in, 10 ct: count: 78.",
+       "digest": "323c44cf16305894"
+      }
+     }
+    },
+    "Query: stock 1": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Bronze bushings, 2 in, 10 ct: code: BSH10; supplier: GULF COAST BRONZE; on hand: 49 units; counted on: 2026-11-02.",
+       "digest": "d235ee7efc25203f"
+      }
+     }
+    },
+    "Query: stock 2": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Bronze bushings, 2 in, 10 ct: a week: 84.9 units; days left: 4 days; running low: yes; trend: steady.",
+       "digest": "0fbf1723d2793ae0"
+      }
+     }
+    },
+    "Query: stock counted": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Bronze bushings, 2 in, 10 ct: count: 1.",
+       "digest": "9830eab56a12eec6"
+      }
+     }
+    },
+    "Query: purchase_orders 1": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Bronze bushings, 2 in, 10 ct: po: PO-7001; supplier: GULF COAST BRONZE; code: BSH10; qty: 11 units.",
+       "digest": "31ce4a8160171242"
+      }
+     }
+    },
+    "Query: purchase_orders 2": {
+     "blocks": {
+      "list": {
+       "says": "200 rows, first Bronze bushings, 2 in, 10 ct: ordered: 2025-05-28; received: 2025-06-09; lead days: 12 days; open: no.",
+       "digest": "8a051275a8580a41"
+      }
+     }
+    },
+    "Query: purchase_orders counted": {
+     "blocks": {
+      "list": {
+       "says": "18 rows, first Bronze bushings, 2 in, 10 ct: count: 78.",
+       "digest": "e4a825d09242455d"
       }
      }
     }
