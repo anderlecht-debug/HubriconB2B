@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { PAGES, mainWords } from "./build-pages.mjs";
-import { APP_NOTE, CLOSE, FILM_NOTE, FDE, FEATURED, HERO, HIRING, OFFER_STEPS, PARTS, QUESTIONS, SERVED, SOFTWARE, STATEMENT, STOCK_NOTE } from "./pages-home.mjs";
+import { APP_NOTE, CLOSE, FILM_NOTE, FDE, FEATURED, HERO, HIRING, OFFER_STEPS, PARTS, QUESTIONS, SERVED, SOFTWARE, STATEMENT } from "./pages-home.mjs";
 import { STACK, VALUE } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -141,12 +141,12 @@ test("the footage is ours, small, and labelled; it plays only on screen and neve
   assert.ok(!exists("scripts/broll/reels.html"), "the drawn reels are gone");
 });
 
-test("who we serve: a stock photo each, its name and one line, labelled as stock", () => {
+test("who we serve: a photo each, its name and one line, with no stock label (Hagen: \"get rid of that label\")", () => {
   const s = band("served", "hiring"), t = text(s);
   for (const [img, name, line] of SERVED) {
     assert.ok(exists(`assets/photos/${img}.jpg`), img);
     assert.ok(t.includes(name) && t.includes(line), name);
   }
-  assert.ok(t.includes(STOCK_NOTE) && /Not customers of ours/.test(STOCK_NOTE));
+  assert.doesNotMatch(t, /stock|not customers/i);
   assert.match(read("assets/photos/SOURCES.md"), /Unsplash License/);
 });

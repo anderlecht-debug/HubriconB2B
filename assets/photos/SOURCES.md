@@ -1,7 +1,7 @@
 # Photos
 
 Stock photos from Unsplash, under the Unsplash License (free for commercial use, no attribution required). Downloaded
-2026-12-21 at 1400 wide. None shows a customer of ours; the pages say so where they show them.
+2026-12-21 at 1400 wide. None shows a customer of ours, and no page says one does. The pages carry no stock label (Hagen, 2026-12-21: "get rid of that label").
 
 | File | Unsplash photo id |
 |---|---|

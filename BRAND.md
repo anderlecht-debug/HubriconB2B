@@ -26,8 +26,8 @@ do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a wh
   then **Hiring**, one line on a light strip ("Hubris writes the software. Someone still has to make the call.") and a link to /careers, in our own words, never the reference's. Everything that sat between them and the close (the problem, the three steps, the questions, the offer band) left the home page on the same day ("there's still so much fluff"): hero, the featured slides, the picture band (its words kept, labelled "The ontology"), our software, hiring, the close. No testimonials. The close is two blocks side by side: Book a demo, then Start building.
 - **Photos, with one line under each** (the same day: "just make showing pictures ... it looks like they even have
   stock images ... and then it just has a short little increment under it explaining what everything is"). Stock
-  photos from Unsplash live in `assets/photos/` (`SOURCES.md` lists each), always labelled on the page as stock and not
-  a customer. The home page's **Who we serve** is six of them in a grid of three, each with its name over a black
+  photos from Unsplash live in `assets/photos/` (`SOURCES.md` lists each), with no stock label on the page (he asked for it
+  gone), and no caption that names one as a customer. The home page's **Who we serve** is six of them in a grid of three, each with its name over a black
   hairline and one grey line. `/who-we-serve` shows the same photos a row each; `/careers` opens on one ("Make the
   call."). The grey renders stay for the four systems only.
 - **No price on the site** (the same day, `OFFER.md`). Where a page used to carry the fee or the charge line it now

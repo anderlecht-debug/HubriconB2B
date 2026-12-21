@@ -105,7 +105,6 @@ export const SERVED = [
   ["warehouse", "Warehousing", "What's on the shelf, what's on order, and what ships today."],
   ["makers", "Makers", "Small producers selling to shops, restaurants and other businesses."],
 ];
-export const STOCK_NOTE = "Stock photos. Not customers of ours.";
 /** Hiring, in our own words (2026-12-21): the callers who sell, on commission (docs/foundation/SALES.md). */
 export const HIRING = {
   head: "Hubris writes the software. Someone still has to make the call.",
@@ -254,7 +253,6 @@ function served() {
     <ul class="x-tiles">${SERVED.map(([img, t, line]) => `
       <li><img src="/assets/photos/${img}.jpg" alt="" width="1400" height="900" loading="lazy" decoding="async"><p class="x-tile-t">${esc(t)}</p><p class="x-tile-l">${esc(line)}</p></li>`).join("")}
     </ul>
-    <p class="x-note">${esc(STOCK_NOTE)}</p>
   </div>
 </section>`;
 }

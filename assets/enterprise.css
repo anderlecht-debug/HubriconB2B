@@ -753,5 +753,3 @@
 .x-tile-l { margin: 0; max-width: 36ch; font-size: var(--t-14); line-height: 1.5; color: var(--x-ink3); }
 @media (max-width: 900px) { .x-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .x-tiles { grid-template-columns: minmax(0, 1fr); } }
-.x-served .x-note { margin: var(--s-6) 0 0; padding: 0; border: 0; font-size: var(--t-12); color: var(--x-ink3); }
-.x-plat .pf-stock { margin: var(--s-4) 0 0; font-size: var(--t-12); color: var(--x-ink3); }
