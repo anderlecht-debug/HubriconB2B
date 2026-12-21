@@ -439,6 +439,19 @@ document.addEventListener("click", async (e) => {
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
     return;
   }
+  // Argo: a list changed since it was kept goes back to the version before its last change
+  const back = e.target.closest?.("[data-own-back]");
+  if (back) {
+    if (!confirm(`Put ${back.dataset.ownBack} back as it was before its last change?`)) return;
+    back.disabled = true;
+    const { status, data } = await api("POST", { own: { do: "put_back", name: back.dataset.ownBack } });
+    if (status === 401) return showSignin();
+    if (status === 200) { view = data.view; draw(); }
+    else back.disabled = false;
+    const said = $("[data-yours-said]");
+    if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+    return;
+  }
   const drop = e.target.closest?.("[data-own-drop]");
   if (drop) {
     if (!confirm(`Take out ${drop.dataset.ownDrop}? It stops showing on Today.`)) return;
@@ -615,4 +628,12 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   const q = String(new FormData(f).get("q") ?? "").trim();
   location.hash = q ? `business?q=${encodeURIComponent(q)}` : "business";
+});
+// a change tried on one thing (lib/what_if.js): the percents go in the address, so Back returns to the page as it was
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest?.("form[data-try]");
+  if (!f) return;
+  e.preventDefault();
+  const said = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, String(v).trim()]));
+  location.hash = `business?${new URLSearchParams({ thing: f.dataset.kind, key: f.dataset.key, ...said })}`;
 });
