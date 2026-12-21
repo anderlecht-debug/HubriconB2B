@@ -58,7 +58,7 @@ Settings, "Your drop folder". Hidden, and its requests turned away, until `HUBRI
 where the app runs.
 
 - **On**: four boxes (address, folder, key ID, key secret). The folder is opened before anything is kept; one that can't be
-  opened is kept nowhere and says why. Up to 40 files and 10 MB are read there and then, more on the hourly pass. The
+  opened is kept nowhere and says why. A small folder is read there and then, a large one on the hourly pass (`NOW_FILES`, `NOW_BYTES`). The
   secret is sealed, never shown again and in no log. The same folder again is the same connection with a new key. Five at most.
 - **Off**: pressed twice. Our copy of its key is deleted and nothing reads there again. What it brought stays. Turning it
   off here does not cancel the key at the storage company: the owner does that there.
@@ -96,10 +96,9 @@ A database login for this is made on the customer's side with read access and no
 
 These pages say today that we hold only the files a customer sends and have no sign-in to any account of theirs. With a
 folder on, that stops being true, so each needs Hagen's yes to new words before `HUBRIS_LIVE` is set: `privacy.html`
-(lines "We have no sign-in to..." and "Security"), `terms.html` ("It reads the files you send" and "Hubricon has no sign-in
-to..."), `your-data.html`, `offer.html` and `how-it-works.html` ("Change your books").
-A sentence that would be true: "We have no sign-in to your bank or your accounting software. We hold the files you send,
-and, only if you turn it on, the exports in a storage folder you choose, read with a key you give us and can take back."
+(the short version and Security), `terms.html` (what Hubris reads, and the line on sign-ins), `your-data.html`, `offer.html` and `how-it-works.html` (what it never does).
+Words that would be true: we have no sign-in to your bank or your accounting software. We hold the files you send, and, only
+if you turn it on, the exports in a storage folder you choose, read with a key you give us and can take back.
 
 ## Next action
 
