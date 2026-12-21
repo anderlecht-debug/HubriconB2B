@@ -598,10 +598,16 @@ document.addEventListener("submit", async (e) => {
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
   if (button) button.disabled = true;
+  const from = location.hash;
   const { status, data } = await api("POST", { memory });
   if (status === 401) return showSignin();
+  // moved to another screen while it was kept: it is kept, and that screen stays
+  if (location.hash !== from) return;
+  // what is half written in the other form is put back after the screen is drawn again
+  const half = [...document.querySelectorAll("form[data-memory-form]")].filter((f) => f !== button?.form).map((f) => [f.dataset.memoryForm, [...new FormData(f)]]);
   if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
   else if (button) button.disabled = false;
+  if (status === 200) for (const [name, boxes] of half) for (const [k, v] of boxes) { const box = $(`form[data-memory-form="${name}"]`)?.elements[k]; if (box) box.value = v; }
   const said = $("[data-memory-said]");
   if (said) said.textContent = data.said ?? data.say ?? "That didn't keep. Try again in a minute.";
 }

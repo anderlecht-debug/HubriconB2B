@@ -29,7 +29,10 @@ migration waits for Hagen.
 
 ## How it finds
 
-- A document is cut into passages of whole lines, each knowing its line numbers and the heading above it.
+- A document is cut into passages of whole lines, each knowing its line numbers and the heading above it. No line is
+  left out: a heading with nothing under it is a passage of its own, and short lines set apart by blank ones, as Word
+  pastes a list, stay together. A line too long to quote whole is cut where a sentence ends.
+- A search that names a customer or supplier in full brings back only what names them too.
 - Words are cut to their stems and matched, a rarer word counting for more. A small fixed list of trade words that ask
   for one another ("freight" and "shipping") counts for less than the word itself.
 - A passage is shown only if it holds at least half of what the question asks, by weight. Below that nothing is shown.
@@ -55,6 +58,8 @@ used it, so how real owners phrase things is unknown.
   neither read nor add to it.
 - The log says that something was kept or taken out, by id (and a document by its name), never the words. Taking one out
   removes it from the setup.
+- A build from a gap takes seconds, so the setup is read again before the gap is saved, and anything kept meanwhile stays.
+  Two saves in the same instant can still each write over the other, as with every part of the setup row.
 
 ## Next action
 
