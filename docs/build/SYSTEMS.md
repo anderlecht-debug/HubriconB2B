@@ -91,8 +91,8 @@ against 12.5 KB before, and the test's ceiling was raised to 15.5 KB for them. [
 
 A write through Hermes (the owner's assistant logging a quote, not only checking it) is `propose`, since 2026-12-21
 (`lib/mcp/proposals.js`, `lib/owner_proposals.js`): the assistant proposes and the owner's tap keeps. It needs the table
-in `supabase/migrations/20261221000002_connector_proposals.sql`, which waits for Hagen's yes; until it is applied,
-`propose` says that part of the connector isn't switched on yet and the owner's app shows nothing waiting.
+in `supabase/migrations/20261221000002_connector_proposals.sql` (`mcp_changes`), applied to production on Hagen's yes
+on 2026-12-21. `mcp_proposals` there is an earlier offer's table and nothing reads it now.
 
 ## Next action
 
