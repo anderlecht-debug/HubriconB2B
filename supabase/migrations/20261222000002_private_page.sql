@@ -5,7 +5,7 @@
 --    Hubricon's own sign-in (20261219000001_own_sign_in.sql), and lib/admin_data.js reads public.founders itself, with
 --    the service role. The founders table stays as it is: RLS on, no policies, its rows added by hand.
 -- 2. The outbox's messages for Hagen are typed 'founder' (lib/agent.js, lib/founder_push.js).
--- Not applied: a production database change waits for Hagen's yes (CLAUDE.md).
+-- Applied to production on 2026-12-21, on Hagen's yes.
 
 drop function if exists public.forest_access();
 
