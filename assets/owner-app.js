@@ -567,17 +567,37 @@ document.addEventListener("click", async (e) => {
   }
 });
 
-// ── Your business: the owner's yes or no to a join the map offers, and its search ──
+// ── The owner's yes or no: to a join the map offers (on Today's card, lib/owner_needs_card.js, and on Your business), and
+// what became of a draft their own AI kept. No tap here sends anything. One answer at a time, and none for a moment after
+// the card is drawn again: the next one slides under the pointer, and a double click must not answer that one too ──
+let answering = false, answeredAt = -Infinity;
+const ANSWER_REST = 700;
 document.addEventListener("click", async (e) => {
-  const b = e.target.closest?.("[data-join]");
-  if (!b || b.disabled) return;
-  b.disabled = true;
-  const { status, data } = await api("POST", { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1" } });
+  const copy = e.target.closest?.("[data-draft-copy]");
+  if (copy) {
+    try { await navigator.clipboard.writeText(copy.dataset.draftCopy); copy.textContent = "Copied"; }
+    catch { copy.textContent = "Select the words and copy them"; }
+    return;
+  }
+  const b = e.target.closest?.("[data-join], [data-draft]");
+  if (!b || answering || performance.now() - answeredAt < ANSWER_REST) return;
+  answering = true; b.disabled = true;
+  const today = Boolean(b.closest("[data-needs]"));
+  const { status, data } = await api("POST", b.dataset.draft ? { draft: { id: b.dataset.draft, do: b.dataset.draftDo } }
+    : { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1", ...(today ? { today } : {}) } }).catch(() => ({ status: 0, data: {} }));
+  answering = false; b.disabled = false;
   if (status === 401) return showSignin();
-  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
-  const said = $("[data-join-said]");
-  if (said) said.textContent = data.said ?? data.say ?? "";
-  b.disabled = false;
+  if (view && (data.view || data.html)) {
+    // an account opened while the answer was on its way stays open: only what waits is taken from the reply
+    const next = data.view && view.account ? { ...view, needs: data.view.needs } : data.view ?? view;
+    view = { ...next, ...(data.html ? { businessMap: { html: data.html } } : {}) };
+    draw(); answeredAt = performance.now();
+  }
+  // beside the card, where the tap was; at the top of Today once the last one is answered
+  const said = (today && $("[data-needs-said]")) || $(today ? "[data-said]" : "[data-join-said]");
+  if (!said) return;
+  said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
+  if (today) { said.tabIndex = -1; said.focus({ preventScroll: true }); }
 });
 // a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
 document.addEventListener("click", (e) => {
