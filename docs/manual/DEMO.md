@@ -204,6 +204,12 @@ The line to say is always at the top of your presenter, and under it **IF THEY S
 screen, each opening to its answer, word for word from the training manual's objection bank. Answer in a line or two,
 then go back to the screen. Below is the default script; section 4 says how to change it.
 
+**No price until screen 9.** Hagen, 2026-12-21: "they never ever drop price until the very end. And that's after
+building up an insane amount of value on the call." No screen, line or answer before The price says the fee
+(`lib/demo.test.mjs` fails one that does). If they ask early, the answer is on screen 1 and 2: *"I'll show you exactly
+at the end, and I think you'll like how it works. First let's see what it finds in your business, so you can judge it
+against that."*
+
 ### 1. Their workspace, empty
 
 ![Screen 1: the workspace, empty](../review/demo-01-open.png)
