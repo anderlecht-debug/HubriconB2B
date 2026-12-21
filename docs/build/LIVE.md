@@ -39,7 +39,8 @@ It runs in the hourly job (`scripts/hubris-catchup.mjs`) before the agent, only 
   day, counts once. A credit that names its invoice is its own document.
 - An export run again replaces the older one on the days it covers, so a voided invoice goes. A file that always
   holds the last thirty days does not take the older ones with it, and a file taken out of the folder keeps its lines.
-- The owner's own upload is their word for the days it covers, over any older file.
+- The owner's own upload stands over any older file line by line: it corrects and it adds. It never takes a line out for
+  not having it, because an upload may be one customer's lines, or many files joined with gaps between them.
 - Lines with no number, on one day, for one customer and one product, read as a correction of each other when they come
   in two files. Two part-day files with no invoice numbers would be read wrongly, so an export needs its numbers.
 - One stock count is held at a time. A second warehouse's count of the same day is said and left out.
