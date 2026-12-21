@@ -7,7 +7,7 @@
 --
 -- Service role only: RLS on, no policies, and nothing granted to the public roles. The log can be added to and read,
 -- never changed or cleared, by the server that writes it.
--- Not applied: a production database change waits for Hagen's yes (CLAUDE.md).
+-- Applied to production on 2026-12-21 with Hagen's yes (docs/build/HAGEN.md).
 
 create table if not exists public.business_people (
   id uuid primary key default gen_random_uuid(),

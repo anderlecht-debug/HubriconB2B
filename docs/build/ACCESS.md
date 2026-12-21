@@ -51,8 +51,8 @@ What the owner's own AI reads through Hermes is logged apart (`mcp_log`), by too
 
 | Piece | State |
 |---|---|
-| Roles, hidden costs and prices on the map, the log, Your people | Built: `lib/access.js`, `lib/people.js`. Hidden from everyone until the migration is applied |
-| `supabase/migrations/20261221000002_people_and_access.sql` | Waits for Hagen (`docs/build/HAGEN.md`) |
+| Roles, hidden costs and prices on the map, the log, Your people | Built: `lib/access.js`, `lib/people.js`. On once it reaches `main` |
+| `supabase/migrations/20261221000002_people_and_access.sql` | Applied to production on 2026-12-21 with Hagen's yes |
 | Two people changing something in the same moment: both are told it is kept and one is lost, because a change rewrites the whole setup. Older than this, likelier with a team | Next, before a team uses it |
 | Today and Built cut by role, so sales sees its own lists | Next |
 | Built tools (`lib/tool.js`) for a role: one that reads a hidden figure, even in a filter, must not open | When the Built tab keeps tools |
@@ -61,4 +61,4 @@ What the owner's own AI reads through Hermes is logged apart (`mcp_log`), by too
 
 ## Next action
 
-Hagen's yes to apply the migration.
+Stop two changes made in the same moment from losing one, before a team uses this.
