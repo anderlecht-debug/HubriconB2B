@@ -232,7 +232,6 @@
 .yr-gap-done > summary, .yr-more > summary { padding: var(--s-3) var(--s-4); color: var(--ink-2); font-size: var(--t-14); cursor: pointer; }
 .yr-more > summary { padding-inline: 0; }
 .ow-app .yr-main > .ow-said:empty { display: none; }
-@media (min-width: 1200px) { .ow-app .yr-main .yr-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); align-items: start; } .ow-app .yr-main .yr-lists > li { margin: 0; } }
 @media (max-width: 999px) { .ow-app .yr-gaps { order: 2; } }
 @media (min-width: 1000px) { .ow-app .yr-cols { grid-template-columns: minmax(18rem, 23rem) minmax(0, 1fr); } }
 
@@ -283,8 +282,9 @@
 .ws-tool-w { margin: 0; font-size: var(--t-14); color: var(--ink-3); flex: 1 1 20rem; }
 /* figures: one strip of cells that share their lines, never a row of loose boxes */
 .ws-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin: 0 0 var(--s-4); background: var(--rule); border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
-.ws-figure { padding: var(--s-3) var(--s-4); background: var(--paper-3); }
-.ws-figure-v { margin: var(--s-1) 0 0; font: var(--strong) var(--t-24) / 1.1 var(--font); font-variant-numeric: tabular-nums; }
+.ws-figure { padding: var(--s-2) var(--s-4); background: var(--paper-3); }
+/* working type, never a headline: a figure is read beside its label (BRAND.md v17) */
+.ws-figure-v { margin: 2px 0 0; font: var(--strong) var(--t-16) / 1.3 var(--font); font-variant-numeric: tabular-nums; }
 .ws-charts { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2.4fr); }
 .ws-charts > * + * { border-left: 1px solid var(--rule); }
 .ws-pie { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-4); }
@@ -740,7 +740,6 @@
 /* Today's "Waiting for your yes": a draft is shown whole, as it would be sent */
 .nd-text { margin: 0; padding: var(--s-2) var(--s-3); max-height: 14em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--t-14); background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; }
 .nd .ob-offer { align-content: start; }
-.nd .ob-offer .ws-actions { padding: var(--s-2) 0 0; border-bottom: 0; }
 .nd a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 /* what a tap did, kept in sight while any of the card is */
 .nd-said { position: sticky; bottom: var(--s-3); margin: 0 var(--s-4) var(--s-3); padding: var(--s-2) var(--s-3); font-size: var(--t-14); background: var(--ink); color: var(--paper-3); border-radius: 3px; }
@@ -1047,16 +1046,13 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 
 /* search in the bar, where there is room for it; Your business has the same search across its own top */
 
-/* Today: the greeting and its one action on a line, then the four figures */
+/* Today: the greeting and its one action on a line */
 .ow-app .ow-home > .ow-head { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--s-4); margin-bottom: var(--s-4); padding: 0; border: 0; }
 .ow-app .ow-home > .ow-head > * { grid-column: 1; margin: 0; }
 .ow-app .ow-home > .ow-head > .ow-action { grid-column: 2; grid-row: 1 / span 2; }
 .ow-app .ow-home > .ow-head > .ow-said:empty { display: none; }
-.ow-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.ow-figures .ws-figure { box-shadow: inset 3px 0 0 transparent; }
-.ow-figures .is-slipping { box-shadow: inset 3px 0 0 var(--ws-gold); }
-.ow-figures .is-lost { box-shadow: inset 3px 0 0 var(--ws-red); }
-@media (max-width: 760px) { .ow-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ow-figures .ws-figure { padding: var(--s-2) var(--s-3); } .ow-figures .ws-figure-v { font-size: var(--t-20); } }
+/* said by the rows right under it, so it is read out and not shown twice */
+.ow-app .ow-line.is-below { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* what waits for a yes: a row each, its answer on the right */
 .ob-list:has(> .is-row) { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; margin-top: var(--s-3); border-top: 1px solid var(--rule); }
@@ -1090,7 +1086,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ow-app .ow-own .ow-draft-card > p:first-of-type { font-size: var(--t-14); }
 
 /* Built: every list one row, its names under it when asked for */
-.ow-app .yr-main .yr-lists { gap: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); }
+.ow-app .yr-main .yr-lists { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); }
 .ow-app .yr-main .yr-list { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px var(--s-3); justify-items: stretch; margin: 0; padding: var(--s-3) var(--s-4); border: 0; border-radius: 0; background: none; }
 .ow-app .yr-main .yr-list + .yr-list { border-top: 1px solid var(--rule); }
 .ow-app .yr-main .yr-list > * { grid-column: 2; margin: 0; }
@@ -1126,6 +1122,16 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .ow-app .yr-main .yr-list { grid-template-columns: auto minmax(0, 1fr); padding: var(--s-3); }
   .ow-app .yr-main .yr-list > .ow-row { grid-column: 2; grid-row: auto; flex-wrap: wrap; padding-top: var(--s-2); }
 }
+
+/* the ways on from Built: one panel, a row each */
+.ow-app .bt-opens { display: grid; margin: var(--s-4) 0; background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
+.ow-app .bt-opens > .ob-open { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--s-3); align-items: center; margin: 0; padding: var(--s-3) var(--s-4); border: 0; background: none; }
+.ow-app .bt-opens > .ob-open + .ob-open { border-top: 1px solid var(--rule); }
+.ow-app .bt-opens > .ob-open:hover { background: var(--paper); }
+.ow-app .bt-opens .ic-tile { grid-column: 1; grid-row: 1 / span 2; }
+.ow-app .bt-opens .ws-label { grid-column: 2; grid-row: 1; font-size: var(--t-14); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.ow-app .bt-opens .ob-open-t { grid-column: 2; grid-row: 2; font-size: 13px; }
+.ow-app .bt-opens .ob-open-go { grid-column: 3; grid-row: 1 / span 2; font-size: var(--t-16); color: var(--ink-3); }
 
 /* Settings: a panel a setting, its icon, what it is, and its one action */
 .ow-app .st-rows { display: grid; gap: var(--s-3); max-width: 960px; margin: var(--s-4) 0 0; padding: 0; border: 0; }
@@ -1584,21 +1590,13 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .tf-from p { margin: 0; }
 .tf-send { flex: none; color: var(--blue-ink); cursor: pointer; }
 .tf-send input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.tf-send span { text-decoration: underline; }
+.tf-send span:hover { text-decoration: underline; }
 .tf-send input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
 .tf .nd-said { margin-top: var(--s-3); }
 .ow-app .ow-home > .ow-head { margin-bottom: 0; padding-bottom: var(--s-3); border-bottom: 0; }
 .ow-app .ow-home .ow-line { max-width: 90ch; }
 .ow-app .ow-home .ow-said:empty { display: none; }
 
-/* what waits for a yes: one line each, what would change beside its answer */
-.nd .ob-list { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 var(--s-4); }
-.nd .ob-offer { padding: var(--s-3) 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; }
-.nd .ob-list > :last-child { border-bottom: 0; }
-.nd .ob-change { display: block; }
-.nd .ob-change :is(dt, dd) { display: inline; margin: 0; }
-.nd .ob-change dt { margin-right: var(--s-1); }
-.nd .ob-change dd { margin-right: var(--s-3); }
 .nd-ready { margin: 0; padding: var(--s-3) var(--s-4); font-size: var(--t-14); border-top: 1px solid var(--rule); }
 .nd-only .nd-ready { border-top: 0; }
 
@@ -1613,11 +1611,10 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ws-customers[data-show="slipping"] [data-of="slipping"], .ws-customers[data-show="lost"] [data-of="lost"], .ws-customers[data-show="won_back"] [data-of="won_back"] { display: block; }
 
 @media (min-width: 1000px) {
-  .tf-cols { grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); }
-  .tf-part + .tf-part { border-top: 0; border-left: 1px solid var(--rule); }
-  .nd .ob-offer { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-4); }
-  .nd .ob-offer > * { grid-column: 1; }
-  .nd .ob-offer > .ws-actions { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+  .tf .ob-odd-l li { grid-template-columns: 12rem minmax(0, 1fr) auto; padding: var(--s-2) 0; }
+  .tf .ob-odd-l li > p { grid-column: 2; }
+  .tf .ob-odd-l li > .ws-label { grid-column: 1; grid-row: 1; line-height: 1.55; }
+  .tf .ob-odd-l li > .ws-btn { grid-column: 3; grid-row: 1 / span 2; }
 }
 @media (max-width: 760px) {
   .ow-app .ow-top:has(.ow-find) { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s-1); }
@@ -1638,15 +1635,15 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 /* the top of one thing's page (lib/thing_top.js): the facts that answer a phone call, then the tables behind them */
 .tt { margin: 0 0 var(--s-5); }
 .tt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 0 0 var(--s-4); }
-.tt-f { min-width: 0; padding: var(--s-3) var(--s-4) var(--s-4); box-shadow: -1px -1px 0 var(--rule); }
+.tt-f { min-width: 0; padding: var(--s-2) var(--s-4) var(--s-3); box-shadow: -1px -1px 0 var(--rule); }
 .tt-f.is-warn { background: color-mix(in srgb, var(--ws-gold) 16%, transparent); }
 .tt-facts { overflow: hidden; }
 .tt-f dt { font-size: var(--t-12); color: var(--ink-3); }
-.tt-f dd { display: grid; gap: 4px; margin: 4px 0 0; }
-.tt-f b { font: var(--strong) var(--t-20) / 1.25 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tt-f dd { display: grid; gap: 2px; margin: 2px 0 0; }
+.tt-f b { font: var(--strong) var(--t-16) / 1.3 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .tt-f b a { color: inherit; text-decoration: none; }
 .tt-f b a:hover { color: var(--blue-ink); text-decoration: underline; }
-.tt-f span { font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
+.tt-f span { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
 .tt-c .ws-scroll { max-height: none; }
 .tt-c td small { display: block; font-size: var(--t-12); color: var(--ink-3); }
 .tt-c tbody th { white-space: normal; min-width: 11em; }
@@ -1848,27 +1845,26 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 }
 
 /* Built opens with its ways in side by side, then the rules and the pages, so the lists start on the first screen */
-.bt-opens { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--s-4); }
 .bt-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); align-items: start; }
-.bt-opens > *, .bt-two > * { margin: 0; min-width: 0; }
 .bt-two > :only-child { grid-column: 1 / -1; }
-@media (max-width: 900px) { .bt-opens, .bt-two { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); } }
+.bt-two > * { margin: 0; min-width: 0; }
+@media (max-width: 900px) { .bt-two { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); } }
 /* The introduction (lib/intro_page.js): on Today a panel with the one job to do now and the others named beside it; on
    the page a job is done on, a line of its own under the bar. It takes its own room and covers nothing. */
-.in-b { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
-.in-m { padding: var(--s-4); display: grid; gap: var(--s-2); align-content: start; }
-.in-t { margin: 0; font: var(--strong) var(--t-16) / 1.35 var(--font); overflow-wrap: anywhere; }
-.in-s, .in-do { margin: 0; max-width: 64ch; font-size: var(--t-14); color: var(--ink-2); line-height: 1.55; }
-.in-do { margin-top: var(--s-2); }
-.in-js { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); font-size: var(--t-14); }
-.in-j { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); min-height: 44px; box-sizing: border-box; padding: var(--s-2) var(--s-4); overflow-wrap: anywhere; }
-.in-j + .in-j { border-top: 1px solid var(--rule); }
+.in-m { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-4); align-items: center; padding: var(--s-3) var(--s-4); }
+.in-m > * { grid-column: 1; margin: 0; }
+.in-m > .in-do { grid-column: 2; grid-row: 1 / span 3; }
+.in-t { margin: 0; font: var(--strong) var(--t-14) / 1.5 var(--font); overflow-wrap: anywhere; }
+.in-s { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.in-f { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--s-4); padding: 0 var(--s-4); border-top: 1px solid var(--rule); font-size: 13px; }
+.in-js { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s-5); min-width: 0; }
+.in-j { display: flex; align-items: center; gap: var(--s-2); min-height: 32px; overflow-wrap: anywhere; }
 .in-j.is-done { color: var(--ink-3); }
 .in-j .ws-state { flex: none; }
 .in-j.is-done .ws-state { background: var(--ws-green); color: var(--paper-3); border-color: var(--ws-green); }
-.in-l { color: var(--ink); text-decoration: none; }
+.in-l { color: var(--blue-ink); text-decoration: none; }
 .in-l:hover { text-decoration: underline; }
-.in-f { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); margin: 0; padding: var(--s-1) var(--s-2); border-top: 1px solid var(--rule); font-size: var(--t-14); color: var(--ink-3); }
+.in-f .ow-later { flex: none; font-size: 13px; color: var(--ink-3); }
 .in-strip { position: sticky; top: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: var(--s-3) var(--s-5); padding: var(--s-2) var(--s-5); background: var(--paper-3); border-bottom: 2px solid var(--blue); font-size: var(--t-14); }
 .in-strip:focus { outline: none; }
 .in-strip:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
@@ -1878,13 +1874,15 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .in-strip a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 button.ow-menu-i { width: 100%; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 760px) {
-  .in-b { grid-template-columns: minmax(0, 1fr); }
-  .in-js { border-left: 0; border-top: 1px solid var(--rule); }
+  .in-m { grid-template-columns: minmax(0, 1fr); }
+  .in-m > .in-do { grid-column: 1; grid-row: auto; margin-top: var(--s-2); }
+  .in-js { display: grid; }
+  .in-j { min-height: 44px; }
   .in-strip { flex-wrap: wrap; padding: var(--s-2) var(--s-3); }
   .in-strip a.ws-btn.in-back { display: none; }   /* the tab along the bottom goes there */
   .in-strip-a:not(:has(a:not(.in-back))) { display: none; }
-  .in-f { padding: var(--s-1) var(--s-4) var(--s-3); }
-  .in-f .ow-later { padding: 0; }
+  .in-f { display: grid; }
+  .in-f .ow-later { padding: 0; justify-self: start; }
   .in-strip a.ws-btn { min-height: 44px; }
 }
 /* ── a board and a calendar (lib/board_page.js): cards moved by hand, dragged or from their Move button (assets/board.js) ── */
