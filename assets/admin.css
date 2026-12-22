@@ -74,11 +74,8 @@
 @media (max-width: 1000px) { .hq-cols, .hq-two { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .hq .ws-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
-  /* what needs him comes before the table of everyone */
   .hq-cols { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
   .hq-side { display: contents; }
-  .hq-cols [data-alerts] { order: -1; }
-  .hq-cols .hq-main:has([data-path]) { order: -2; }
   .hq .ow-tabs { padding-inline: 0; }
   .hq .ow-tab { flex: 1 1 0; min-width: 0; padding-inline: 0; font-size: var(--t-12); }
   .hq-rehearse { grid-template-columns: minmax(0, 1fr); }
