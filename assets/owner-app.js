@@ -634,9 +634,11 @@ document.addEventListener("click", async (e) => {
   if (view && (data.view || data.html)) {
     // an account opened while the answer was on its way stays open: only what waits is taken from the reply
     const next = data.view && view.account ? { ...view, needs: data.view.needs } : data.view ?? view;
-    const map = data.html ? { html: data.html } : view.businessMap;
+    // so does a page of the map: the reply carries only the map's front page
+    const away = Boolean(businessNow()), map = data.html && !away ? { html: data.html } : view.businessMap;
     view = { ...next, ...(map ? { businessMap: map } : {}) };
-    draw(); answeredAt = performance.now();
+    if (!away) draw();
+    answeredAt = performance.now();
   }
   // beside the card, where the tap was; at the top of Today once the last one is answered
   const said = (today && $("[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : "[data-join-said]");
