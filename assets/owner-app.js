@@ -5,7 +5,8 @@
 // bar: Today and Built, with Settings and signing out behind the person's initial.
 // There is no Ask box, and nothing here needs an AI: the lists in Built are proposed and kept with a tap (2026-12-13);
 // an owner who uses an AI connects it in Settings to ask for more.
-import { alertsPanel, mcpMade, ownerPage, passkeysPanel, planPanel } from "/lib/owner_page.js";
+import { alertsPanel, mcpMade, ownerPage, passkeysPanel, peoplePanel, planPanel } from "/lib/owner_page.js";
+import { ROLES } from "/lib/access.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
 import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
@@ -58,9 +59,15 @@ const roomNow = () => { const r = accountNow() ? "account" : businessNow() != nu
 /** A screen of the map is drawn on the server from the owner's own files; the view carries it while it is open. */
 async function loadBusiness() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}`);
-  if (status === 401) { showSignin(); return false; }
+  if (status === 401) showSignin();
   if (status === 200 && view) view = { ...view, businessMap: { html: data.html } };
-  return status === 200;
+  return status;
+}
+// a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
+const lost = (status) => status === 0 || status >= 500;
+function sayLost() {
+  $("[data-lost]")?.remove();
+  $(".ow-main")?.insertAdjacentHTML("afterbegin", `<p class="ow-note" role="status" data-lost>That didn't open. Check your connection and try again.</p>`);
 }
 function sizes() {
   const phone = innerWidth <= 760;
@@ -72,6 +79,7 @@ function sizes() {
 let camera = null, leftAccount = null;
 function draw({ glide = false } = {}) {
   if (!view) return;
+  mapFirst();
   signin.hide();
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), ...sizes() });
@@ -94,7 +102,7 @@ function draw({ glide = false } = {}) {
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
   document.title = "Hubricon.com";
-  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); }
+  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); }
 }
 
 async function api(method, body, query = "", { sittingOnly = false } = {}) {
@@ -103,10 +111,12 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
   const sit = sitLoad();
   // what was made for one sitting (the export carried from /start) goes as that sitting or not at all
   if (!sit && sittingOnly) return { status: 401, data: {} };
-  const res = await fetch(`/api/owner${query}`, {
+  // a dropped connection answers like any other failure, so every button that asked comes back to life and says so
+  let res;
+  try { res = await fetch(`/api/owner${query}`, {
     method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(body ? { "content-type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
-  });
+  }); } catch { return { status: 0, data: {} }; }
   let data = {};
   try { data = await res.json(); } catch { /* a page, not JSON */ }
   if (sit && res.status === 401) {
@@ -120,10 +130,15 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
   return { status: res.status, data };
 }
 
+/** Someone whose role opens the map alone lands on it, whatever room the address named. */
+function mapFirst() { if (view?.seat?.map && roomNow() !== "wiring" && businessNow() == null) history.replaceState(null, "", "#business"); }
+
 async function open() {
   const account = accountNow();
   const { status, data } = await api("GET", null, account ? `?account=${encodeURIComponent(account)}` : "");
   if (status === 401) return showSignin();
+  // a link to a customer's page, opened by someone whose role opens the map alone: their own first screen instead
+  if (status === 403 && account && !sitLoad()) { history.replaceState(null, "", location.pathname); return open(); }
   // signed in as someone no business is linked to: end that session, so the next try is clean
   if (status === 403 && !sitLoad()) await signOut();
   if (status !== 200) return showSignin(data.say ?? "Your tree didn't open. Try again in a minute.");
@@ -131,11 +146,14 @@ async function open() {
   draw();
   carryIn();
   // opened straight on the map: the business screen follows the first draw
-  if (businessNow() != null && await loadBusiness()) draw();
+  if (businessNow() == null) return;
+  const got = await loadBusiness();
+  if (got === 200) draw();
+  else if (lost(got)) sayLost();
 }
 
 // ── a file, chosen or dropped anywhere on the tree ──
-const KIND = { invoices: "invoices", bills: "supplier bills", statement: "bank statement" };
+const KIND = { invoices: "invoices", bills: "supplier bills", statement: "bank statement", purchase_orders: "purchase orders", stock_count: "stock count", receivables: "unpaid invoices" };
 // while a file is read the ring draws round and the state beside it says so (lib/hubris_state.js)
 function reading(name) {
   $(".ow-pulse")?.classList.add("is-reading");
@@ -146,12 +164,24 @@ async function send(file) {
   const line = $("[data-live]");
   if (line) line.textContent = `Reading ${file.name}.`;
   reading(file.name);
-  return read(file.name, await file.text());
+  // a workbook, JSON or XML becomes plain rows here, in this browser (lib/formats.js, loaded with the first file)
+  let got = null;
+  try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer()); } catch { /* it could not be opened */ }
+  if (!got || got.ask) return unread(got?.ask ?? "I couldn't open that file. Try it again.");
+  return read(file.name, got.text, { notes: got.notes });
+}
+/** A file that was not read: the ring rests, the line says what it said before, and the reason is on the page. */
+function unread(say) {
+  $(".ow-pulse")?.classList.remove("is-reading");
+  const st = $("[data-state-said]"), line = $("[data-live]"), count = $("[data-count]"), said = $("[data-said]");
+  if (st) st.textContent = hubrisState(view).words;
+  if (line) line.textContent = view.line;
+  if (count) count.textContent = "";
+  if (said) said.textContent = say;
 }
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
-async function read(name, text, { sittingOnly = false, picks = null } = {}) {
+async function read(name, text, { sittingOnly = false, picks = null, notes = [] } = {}) {
   $(".ow-pick")?.remove();
-  const said = $("[data-said]");
   const line = $("[data-live]");
   const count = $("[data-count]");
   if (line) line.textContent = `Reading ${name}.`;
@@ -163,36 +193,40 @@ async function read(name, text, { sittingOnly = false, picks = null } = {}) {
   try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
   if (status === 401) { showSignin(); return true; }
   if (status !== 200) {
-    $(".ow-pulse")?.classList.remove("is-reading");
-    const st = $("[data-state-said]");
-    if (st) st.textContent = hubrisState(view).words;
-    if (line) line.textContent = view.line;
-    if (count) count.textContent = "";
-    if (said) said.textContent = data.say ?? "That didn't go through. Try it again.";
+    unread(data.say ?? "That didn't go through. Try it again.");
     // a file that only needs to be told which column is which: the owner says, once, and every file after reads by it
-    if (data.pick && !sittingOnly) askColumns(name, text, data.pick);
+    if (data.pick && !sittingOnly) askColumns(name, text, data.pick, notes);
     return status >= 400 && status < 500;
   }
   view = data.view;
   draw();
   const told = $("[data-said]");
-  if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} lines of your ${KIND[data.read.kind]}.`;
+  if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
   const c = $("[data-count]");
   if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} LINES READ`;
   return true;
 }
 
-const COLUMN = { who: "the customer", when: "the invoice date", what: "the product", cents: "the amount of the line" };
+const COLUMN = { who: "is the customer", when: "is the invoice date", what: "is the product", cents: "is the amount of the line", qty: "says how many were sold", unitCents: "is the price of one" };
 const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-function askColumns(name, text, pick) {
+/**
+ * Which column is which, one question a column, with Hubris's own reading already chosen and three of that column's
+ * values under it, so the owner checks by looking at their own words and changes what is wrong. The two it can do
+ * without (how many, and the price of one) are asked only when it found them.
+ */
+function askColumns(name, text, pick, notes = []) {
   const at = $("[data-said]");
   if (!at || !pick?.missing?.length) return;
+  const seen = (h) => (h && pick.examples?.[h]?.length ? `For example: ${pick.examples[h].join(" · ")}` : "");
+  const row = (k, chosen, none) => `<label class="ob-in"><span class="ob-in-l">Which column ${escHtml(COLUMN[k] ?? `is ${k}`)}?</span><select name="${escHtml(k)}"${none ? "" : " required"}><option value="">${none ?? "Choose a column"}</option>${
+    [...new Set(pick.headings)].map((h) => `<option value="${escHtml(h)}"${h === chosen ? " selected" : ""}>${escHtml(h)}</option>`).join("")}</select><span class="ow-help" data-seen>${escHtml(seen(chosen))}</span></label>`;
   const form = document.createElement("form");
   form.className = "ow-pick";
-  form.innerHTML = pick.missing.map((k) => `<label class="ob-in"><span class="ob-in-l">Which column is ${escHtml(COLUMN[k] ?? k)}?</span><select name="${escHtml(k)}" required><option value="">Choose a column</option>${pick.headings.map((h) => `<option>${escHtml(h)}</option>`).join("")}</select></label>`).join("")
-    + `<div class="ws-actions"><button type="submit" class="ws-btn ws-btn-1">Read it</button></div>`;
+  form.innerHTML = pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join("")
+    + `<button type="submit" class="ws-btn ws-btn-1">Read it</button>`;
   at.after(form);
-  form.addEventListener("submit", (e) => { e.preventDefault(); read(name, text, { picks: Object.fromEntries(new FormData(form)) }); });
+  form.addEventListener("change", (e) => { const s = e.target.closest("label")?.querySelector("[data-seen]"); if (s) s.textContent = seen(e.target.value); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); read(name, text, { notes, picks: Object.fromEntries([...new FormData(form)].filter(([, h]) => h)) }); });
 }
 
 // ── the export read on /start, carried into setup (lib/carry.js). The owner pressed "Set up Hubris" under the line that
@@ -248,18 +282,26 @@ document.addEventListener("drop", (e) => {
 
 // ── moving between rooms, and Today's moves (task 7c) ──
 let wasAccount = accountNow();
+let shownAt = location.href;   // the address of the screen drawn now
 addEventListener("hashchange", async () => {
   if (!view) return;
-  // back on Home from an account's page: the camera starts on that branch and glides out
-  if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
-  wasAccount = accountNow();
+  mapFirst();
   // an account's page needs that account's orders, so it is fetched; the other rooms are already here
   if (accountNow() && view.account?.name !== accountNow()) {
     const { status, data } = await api("GET", null, `?account=${encodeURIComponent(accountNow())}`);
     if (status === 401) return showSignin();
+    if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
     if (status === 200) view = data.view;
   }
-  if (businessNow() != null) await loadBusiness();
+  if (businessNow() != null) {
+    const status = await loadBusiness();
+    if (status === 401) return;
+    if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
+  }
+  // back on Home from an account's page: the camera starts on that branch and glides out
+  if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
+  wasAccount = accountNow();
+  shownAt = location.href;
   draw({ glide: true });
   scrollTo(0, 0);
 });
@@ -359,13 +401,54 @@ function confirmRemove(b) {
   return false;
 }
 
+// Settings' YOUR PEOPLE (docs/build/ACCESS.md): who else may open the business, what each sees, and who saw what
+async function loadPeople(said = "") {
+  const box = $("[data-people]");
+  if (!box || sitLoad()) return;
+  const { status, data } = await api("GET", null, "?people=1");
+  if (status !== 200 || !data.people) return;
+  const wasOpen = Boolean($(".pp-log[open]", box));
+  box.innerHTML = peoplePanel(data);
+  box.hidden = false;
+  if (wasOpen) $(".pp-log", box)?.setAttribute("open", "");
+  const out = $("[data-people-said]");
+  if (out) out.textContent = said;
+}
+async function peopleDo(people) {
+  const { status, data } = await api("POST", { people });
+  if (status === 401) return showSignin();
+  if (status === 200) return loadPeople(data.said);
+  const out = $("[data-people-said]");
+  if (out) out.textContent = data.say ?? "That didn't go through. Try it again.";
+}
+document.addEventListener("submit", (e) => {
+  const f = e.target;
+  if (!f.matches("[data-person-add], [data-person]")) return;
+  e.preventDefault();
+  const sees = { role: f.role.value, costs: f.costs.checked, prices: f.prices.checked };
+  peopleDo(f.dataset.person ? { do: "change", id: f.dataset.person, ...sees } : { do: "add", name: f.name.value, email: f.email.value, ...sees });
+});
+document.addEventListener("change", (e) => {
+  // a role sets where the two boxes start, for a new person and for one whose role changes, and says what it opens
+  if (!e.target.matches("[data-person-add] [name=role], [data-person] [name=role]")) return;
+  const f = e.target.form, r = ROLES[e.target.value], out = $("[data-role-said]", f) ?? $("[data-people-said]");
+  f.costs.checked = r.costs; f.prices.checked = r.prices;
+  out.textContent = r.means;
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-person-remove]");
+  if (b && confirm("Remove them? They can't open your business from then on.")) peopleDo({ do: "remove", id: b.dataset.personRemove });
+});
+
 async function loadAlerts() {
   const box = $("[data-alerts]");
   if (!box) return;
   if (pushKey === undefined) {
     const { status, data } = await api("GET", null, "?push=1");
     if (status === 401) return showSignin();
-    pushKey = status === 200 ? data.key ?? null : null;
+    // a request that was lost is asked again the next time Settings opens
+    if (status !== 200) { box.hidden = true; return; }
+    pushKey = data.key ?? null;
   }
   if (!pushKey) { box.hidden = true; return; }
   const state = await alertsState().catch(() => "unsupported");
@@ -388,7 +471,11 @@ async function alertsDo(on, button) {
       said("Done. The next win reaches this device.");
     } else {
       const sub = await reg.pushManager.getSubscription();
-      if (sub) { await api("POST", { push: { off: sub.endpoint } }); await sub.unsubscribe(); }
+      if (sub) {
+        const { status } = await api("POST", { push: { off: sub.endpoint } });
+        if (status !== 200) throw new Error("the server was not told");
+        await sub.unsubscribe();
+      }
       await loadAlerts();
       said("Alerts are off for this device. They come to your email instead.");
     }
@@ -440,6 +527,19 @@ document.addEventListener("click", async (e) => {
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
     return;
   }
+  // Argo: a list changed since it was kept goes back to the version before its last change
+  const back = e.target.closest?.("[data-own-back]");
+  if (back) {
+    if (!confirm(`Put ${back.dataset.ownBack} back as it was before its last change?`)) return;
+    back.disabled = true;
+    const { status, data } = await api("POST", { own: { do: "put_back", name: back.dataset.ownBack } });
+    if (status === 401) return showSignin();
+    if (status === 200) { view = data.view; draw(); }
+    else back.disabled = false;
+    const said = $("[data-yours-said]");
+    if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+    return;
+  }
   const drop = e.target.closest?.("[data-own-drop]");
   if (drop) {
     if (!confirm(`Take out ${drop.dataset.ownDrop}? It stops showing on Today.`)) return;
@@ -484,8 +584,27 @@ document.addEventListener("click", async (e) => {
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
 });
 
+// a wrong file, taken back out of the history it joined (lib/file_history.js)
+document.addEventListener("click", async (e) => {
+  const out = e.target.closest?.("[data-file-out]");
+  if (!out) return;
+  if (!confirm(`Take ${out.dataset.name} back out? Its lines go, and what you had before it stays.`)) return;
+  out.disabled = true;
+  const { status, data } = await api("POST", { take_out: { kind: out.dataset.fileOut } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; draw(); }
+  else out.disabled = false;
+  const said = $("[data-said]");
+  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+});
+
 let resizing;
-addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!$("[data-doc]")) draw(); }, 150); });
+// drawing again empties every box, so a phone turned round (or its keyboard opening) waits while the owner is writing,
+// and a document open to print stays as it is
+const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc]")
+  || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => el.value !== el.defaultValue)
+  || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
+addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!writing()) draw(); }, 150); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
 
@@ -582,6 +701,21 @@ document.addEventListener("click", async (e) => {
 });
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
 mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
+// the owner's yes or no to a change their own AI proposed (lib/owner_proposals.js): one at a time, so every button in the
+// card waits while one is kept
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-proposal]");
+  if (!b || b.disabled) return;
+  const all = document.querySelectorAll("[data-proposal]");
+  for (const x of all) x.disabled = true;
+  // a dropped connection says so and gives the buttons back
+  const { status, data } = await api("POST", { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1" } }).catch(() => ({ status: 0, data: {} }));
+  if (status === 401) return showSignin();
+  if (status === 200 && view) { view = { ...view, waiting: Math.max(0, (view.waiting ?? 1) - 1), businessMap: { html: data.html } }; draw(); }
+  const said = $("[data-business-said]");
+  if (said) said.textContent = data.said ?? data.say ?? "That didn't go through. Try again in a minute.";
+  for (const x of all) x.disabled = false;
+});
 // a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
 document.addEventListener("click", (e) => {
   if (!e.target.closest?.("[data-doc-print]")) return;
@@ -611,6 +745,42 @@ document.addEventListener("submit", async (e) => {
   if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
   else if (out) out.textContent = data.say ?? "That didn't keep. Try again in a minute.";
   if (btn) btn.disabled = false;
+});
+// what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
+async function sendMemory(memory, button) {
+  if (button) button.disabled = true;
+  const from = location.hash;
+  const { status, data } = await api("POST", { memory });
+  if (status === 401) return showSignin();
+  // moved to another screen while it was kept: it is kept, and that screen stays
+  if (location.hash !== from) return;
+  // what is half written in the other form is put back after the screen is drawn again
+  const half = [...document.querySelectorAll("form[data-memory-form]")].filter((f) => f !== button?.form).map((f) => [f.dataset.memoryForm, [...new FormData(f)]]);
+  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
+  else if (button) button.disabled = false;
+  if (status === 200) for (const [name, boxes] of half) for (const [k, v] of boxes) { const box = $(`form[data-memory-form="${name}"]`)?.elements[k]; if (box) box.value = v; }
+  const said = $("[data-memory-said]");
+  if (said) said.textContent = data.said ?? data.say ?? "That didn't keep. Try again in a minute.";
+}
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest?.("form[data-memory-form]");
+  if (!f) return;
+  e.preventDefault();
+  sendMemory({ do: f.dataset.memoryForm, ...Object.fromEntries(new FormData(f)) }, f.querySelector("[type=submit]"));
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-memory-forget]");
+  if (!b || !confirm("Take this out? It won't come up in a search again.")) return;
+  sendMemory({ do: "forget", id: b.dataset.memoryForget }, b);
+});
+// a text file fills the form, so the owner reads what will be kept before keeping it
+document.addEventListener("change", async (e) => {
+  const input = e.target.closest?.("[data-memory-file]"), file = input?.files?.[0];
+  if (!file) return;
+  const f = input.closest("form");
+  f.elements.text.value = await file.text();
+  if (!f.elements.name.value) f.elements.name.value = file.name;
+  input.value = "";
 });
 document.addEventListener("submit", (e) => {
   const f = e.target.closest?.("[data-business-search], .ob form[role=search]");

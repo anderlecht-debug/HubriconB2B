@@ -61,7 +61,7 @@ export const CHAPTERS = () => [
   ["app-gaps", "Listen.", "You tell us what your business is missing, in your own words. The demo with our team starts that list, and you add to it any time."],
   ["app-tiein", "Tie in.", "It reads the files and exports you already keep: spreadsheets, invoices, supplier bills. It models the business as one connected picture and finds the gaps you didn't name."],
   ["app-build", "Build.", "It builds what your business needs, on your own data, and becomes the foundation under how you run. It writes to no one in your name: you decide what to do with what it shows you."],
-  ["app-record", "Measure.", "Everything it built for you is in Built, in your words, with the day you kept it, and checked on your own numbers. What it built is counted on your own numbers."],
+  ["app-map", "Measure.", "Everything it built for you is in Built, in your words, with the day you kept it, and checked on your own numbers. What it built is counted on your own numbers."],
 ];
 export const FDE = "A forward-deployed engineer (FDE) works inside one customer's operation and builds around it. Ours is AI, so every business can have one. Hubris is the engine it runs on.";
 /** What it sits beside. Kinds of system, never a company's name. */
@@ -85,7 +85,7 @@ export const QUESTIONS = (offer = json("data/offer.json")) => [
 export const OFFER7 = {
   head: "What you get.",
 };
-export const CLOSE = { a: CALL.label, aLine: "With our team, on your own numbers.", b: "Start building", bLine: "Building starts on the call: say what's missing, send the export your books already make, and Hubris gets to work." };
+export const CLOSE = { a: CALL.label, aLine: "With our team.", b: "Start building", bLine: "Building starts on the call: say what's missing, send the export your books already make, and Hubris gets to work." };
 
 /** Our software (2026-12-21, Hagen: the reference's home page lists its software as large names in a row each, "make
  *  it look like that"): the four systems, each a name, a line and its own page. Replaces the chapters of how it works. */
@@ -363,24 +363,29 @@ export const ENGINE = [
   ["app-gaps", "Your words", "What you said was missing", "A list built from something you said, on the call or in the app, keeps your words on it."],
   ["app-tiein", "Your files", "Ties in", "It reads the exports and spreadsheets you have, and asks when it can't tell which column is which."],
   ["app-finds", "What it found", "Finds more", "What you didn't name is shown to you first. Nothing is kept until you say so."],
-  ["app-build", "What it built", "Builds", "What your business is missing, built on your own data and around how you run."],
+  ["app-build", "What it built", "Builds", "Lists you keep, and quotes, packing lists and reports ready to print, built on your own data and around how you run."],
   ["app-today", "Your morning", "Shows you today", "What needs you is at the top. Every list you kept is worked out again on every file you send."],
-  ["app-record", "What you kept", "Keeps it working", "Each thing built, and what it shows on your latest files. Drop any of it at any time."],
+  ["app-map", "Your business, mapped", "Shows where it came from", "Open any customer, item or order and follow it down to the lines of your own file."],
 ];
-const drawn = (name) => readFileSync(new URL(`scripts/platform-art/drawn/${name}.svg`, root), "utf8");
+const drawn = (name) => readFileSync(new URL(`scripts/platform-art/drawn/${name}`, root), "utf8");
 const WHERE = { Manufacturing: "manufacturers", "Wholesale and distribution": "wholesalers", Warehousing: "wholesalers", Makers: "makers" };
 function hubrisMain(offer) {
   return `
 <div class="sys pu">
-<nav class="sys-sub" aria-label="Hubris"><a href="#engine">The engine</a><a href="#model">The model</a><a href="#for">Who it is for</a><a href="#screens">What you see</a></nav>
+<nav class="sys-sub" aria-label="Hubris"><a href="#engine">The engine</a><a href="#said">Try it</a><a href="#model">The model</a><a href="#for">Who it is for</a><a href="#screens">What you see</a></nav>
 <section class="pu-hero pa-in" id="top" aria-labelledby="headline">
   <h1 id="headline">Hubris</h1>
   <p>The engine that builds what your business is missing</p>
 </section>
-<section class="pu-fig pa-in" id="engine" aria-label="The whole system in one drawing"><div tabindex="0">${drawn("hubris-engine")}</div></section>
+<section class="pu-fig pa-in" id="engine" aria-label="The whole system in one drawing"><div tabindex="0">${drawn("hubris-engine.svg")}</div></section>
+<section class="pu-said pa-in" id="said" aria-labelledby="said-h">
+  <h2 id="said-h">Say what's missing. See it built.</h2>
+  <p>Pick a sentence. What comes back is what Hubris built from it, on one invented company's own files.</p>
+  ${drawn("live-built.html")}
+</section>
 <section class="pu-model pa-in" id="model" aria-labelledby="model-h">
   <h2 id="model-h">One model underneath</h2>
-  <div class="pu-two"><div class="pu-plate"><span aria-hidden="true">Poneglyph</span>${drawn("hubris-layers")}</div>
+  <div class="pu-two"><div class="pu-plate"><span aria-hidden="true">Poneglyph</span>${drawn("hubris-layers.svg")}</div>
     <div><h3>One model of your business, read from your own files</h3><p>Your customers, items, orders, prices, payments and suppliers, read from the files you already keep and joined. What Hubris builds is read from the same files, around how you run, and never from a template.</p><a class="pu-link" href="/poneglyph">Meet Poneglyph ${ARROW}</a></div></div>
 </section>
 <section class="pu-for pa-in" id="for" aria-labelledby="for-h">

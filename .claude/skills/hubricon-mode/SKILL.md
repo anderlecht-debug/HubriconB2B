@@ -38,6 +38,7 @@ touch the same files. Do a small job yourself.
 - **`swarm`**: different parts, one agent each. **`arena`**: the same hard part, two or three attempts, keep the best
   and graft. **`interrogate`**: agents try to break the result, and only a finding shown by a run counts.
 - Every agent that edits gets its own worktree (`isolation: "worktree"`) and its own files. Two agents never share a file.
+  Where a session refuses worktrees, they share the checkout: each keeps to its own files and only the lead runs git.
 - The first line of every brief is: `Read .claude/skills/hubricon-mode/worker.md before anything else.` Then the goal,
   the files, the check, and what to report. The brief is all it knows.
 - **The agent that judges a change is never the one that wrote it.** Before a pull request that changes what a customer

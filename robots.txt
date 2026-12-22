@@ -1,7 +1,7 @@
 # Hubricon.com. The public pages are listed in the sitemap; a client's own pages are not for crawling.
 User-agent: *
 Disallow: /app
-Disallow: /forest
+Disallow: /admin
 Disallow: /intake
 Disallow: /welcome
 Disallow: /api/

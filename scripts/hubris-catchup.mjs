@@ -4,9 +4,9 @@
 // the moment they arrive (api/hubris.js); this pass only catches what that missed.
 //   node --env-file=.env scripts/hubris-catchup.mjs
 // Exits 1 when any client's run failed, after every client has had its run; each failure is in that
-// client's log and the Forest's outbox.
+// client's log and the private page's outbox.
 import { createClient } from "@supabase/supabase-js";
-import { runAll } from "../lib/agent.js";
+import { runAll, runSaid } from "../lib/agent.js";
 import { supabaseStore } from "../lib/agent_store.js";
 import { deliverPushes } from "../lib/owner_push.js";
 import { morningPushes } from "../lib/owner_mornings.js";
@@ -30,10 +30,7 @@ if (process.env.HUBRIS_LIVE === "on") {
   }
 }
 const res = await runAll({ store, trigger: "catch_up" });
-for (const r of res.results) {
-  console.log(r.ok ? `${r.clientId}: ${r.sealed.length} sealed, ${r.called.length} called, ${r.graded.length} graded${r.stopped ? " (another run was sealing)" : ""}`
-    : `${r.clientId}: FAILED: ${r.error}`);
-}
+for (const r of res.results) console.log(runSaid(r));
 console.log(`${res.ran} client(s) run, ${res.failed.length} failed.`);
 // the first morning after Today opens, each Monday's kept lists, and who is new on one: written to the outbox here, sent just below (lib/owner_mornings.js)
 const mornings = await morningPushes({ store });

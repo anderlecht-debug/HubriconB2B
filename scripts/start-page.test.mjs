@@ -89,11 +89,11 @@ test("State A: the promise, the invoice export, its four columns named, and noth
   assert.match(a, /<p class="lede" data-line>Drop your invoice export\. Hubris, Hubricon's software, reads every account and item in it, in seconds\.<\/p>/);
   assert.doesNotMatch(text(a), /\bnew\b|no clients?|results yet|\byet\b/i, "State A says what the page does, never what Hubricon lacks");
   assert.equal((page.match(/id="drop"/g) || []).length, 1, "one drop zone, moved between states");
-  assert.match(a, /<input type="file" id="drop-file" multiple accept="\.csv,\.txt,\.tsv,text\/csv,text\/plain"/);
+  assert.match(a, /<input type="file" id="drop-file" multiple accept="\.csv,\.tsv,\.txt,\.xlsx,\.xlsm,\.xls,\.json,\.xml,\.zip,text\/csv,text\/plain"/);
   assert.match(a, /<b id="drop-label">Drop your invoice export<\/b>/);
   assert.match(a, /<span class="sp-choose" id="drop-choose" aria-hidden="true">Choose file<\/span>/, "the box shows a button, so a phone reads it as one");
   assert.match(a, /<button class="link-btn" id="drop-sample" type="button">No file at hand\? See it on a sample file<\/button>/);
-  assert.match(a, /<span class="yours-drop-state" id="drop-state" role="status">A CSV of 12 months or more, one line per product sold\.<\/span>/);
+  assert.match(a, /<span class="yours-drop-state" id="drop-state" role="status">An Excel or CSV file of 12 months or more, one line per product sold\.<\/span>/);
   assert.match(a, /<span class="sp-drop-cols"><span>Customer<\/span><span>Invoice date<\/span><span>Product<\/span><span>Amount<\/span><\/span>/);
   // the number to text is asked for beside the box, optional, and the page says what our team sees before the file is read
   const consent = a.match(/<div class="sp-consent" id="drop-consent">[\s\S]*?<\/div>/)[0];
@@ -200,7 +200,7 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   const hrefs = [...page.replace(/<link rel="modulepreload" href="[^"]+">/g, "").matchAll(/href="([^"]+)"/g)].map(([, h]) => h).filter((h) => !/^https:\/\/fonts\.|^\/assets\/|^\/favicon\.svg$|^data:|^https:\/\/www\.hubricon\.com\/start$/.test(h));
   assert.deepEqual(hrefs.sort(), ["/app", "/book", "/privacy", "/samples/MADE-UP-henderson-invoice-lines.csv", "/terms", "/terms#card-plan", "/terms#card-plan", "mailto:?body=https%3A%2F%2Fhubricon.com%2Fstart", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
   // the photo goes to a person, by mail, outside this page: nothing on the page uploads it
-  assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No CSV\? Email a photo of each page of your invoice report to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. Our team reads it\.<\/p>/);
+  assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No export\? Email a photo of each page of your invoice report to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. Our team reads it\.<\/p>/);
   assert.match(page, /<script type="module" src="\/assets\/start\.js"><\/script>/);
   // no money word on the first screen: the page reads a file, it puts no figure on it
   assert.equal([...band("arrive").body.matchAll(/class="money"/g)].length, 0);
@@ -337,7 +337,7 @@ test("a call's own link: the first month can be paid on the first screen, before
   assert.match(a, /<div class="sp-consent" id="meet-card" hidden>/);
   assert.match(a, /<button class="btn" id="meet-card-btn" type="button">Continue to checkout<\/button>/);
   assert.match(a, /id="meet-card" hidden>[\s\S]*?<b>Hubricon<\/b> · from your call with our team[\s\S]*?<h2 class="sp-meet-h">Said yes on the call\? Start now\.<\/h2>\s*<p class="lede sp-meet-lede">Your export goes in at setup, right after you pay\.<\/p>/);
-  assert.match(beforePay, /if \(meetToken\) \{ \$\("meet-card"\)\.hidden = false; \$\("arrive"\)\.classList\.add\("is-meet"\); \}/);
+  assert.match(beforePay, /if \(meetToken && !adding\) \{ \$\("meet-card"\)\.hidden = false; \$\("arrive"\)\.classList\.add\("is-meet"\); \}/);
   assert.match(a, /<button class="link-btn" id="meet-more" type="button" aria-expanded="false">Still deciding\? See your invoices read first<\/button>/);
   // the same terms as the result's button, before any card, and no figure: Stripe's checkout is the first place the price is written
   assert.match(a, /id="meet-card" hidden>[\s\S]*?<a href="\/terms#card-plan" target="_blank" rel="noopener">terms<\/a>/);
@@ -350,9 +350,8 @@ test("a call's own link: the first month can be paid on the first screen, before
   assert.match(beforePay, /if \(!\$\(off\)\.textContent\) \$\(off\)\.textContent = `\$\{start\.NOT_SWITCHED_ON\} To start today, email hagen\.simmons@hubricon\.com\.`;/);
 });
 
-test("a file that is not an invoice export is asked for by its four columns; Excel, .zip and bank downloads by name", () => {
-  assert.match(start.readExport("x.xlsx", "").error, /Excel file/);
-  assert.match(start.readExport("x.zip", "").error, /unzip it first/);
+test("a file that is not an invoice export is asked for by its four columns; a bank's download by name", () => {
+  assert.equal(start.readExport("checking.qfx", "").error, start.INVOICES_ONLY);
   assert.equal(start.readExport("statement.pdf", "").error, start.INVOICES_ONLY);
   const other = start.readExport("orders.csv", "Handle,Title,Variant Price\nshirt,Shirt,20\n");
   assert.ok(other.error && other.ask, "a store's export is not read");
@@ -373,7 +372,7 @@ test("a file that is not an invoice export is asked for by its four columns; Exc
 // come from another site and are not counted.
 const FIRST_SCREEN_BUDGET = { bytes: 640_000, gzipped: 175_000, requests: 18 };
 // The tree on the result is drawn from code loaded once a file is dropped (assets/start.js loadTree), never before
-const LAZY = ["lib/tree.js", "lib/tree_data.js"];
+const LAZY = ["lib/tree.js", "lib/tree_data.js", "lib/formats.js"];
 
 /** The first screen's files: [{ file, bytes, gzipped }], from start.html and assets/start.js as they stand. */
 function firstScreen() {
@@ -411,7 +410,8 @@ test("the minute: /start's first screen stays within its budget of bytes and req
   assert.match(beforePay, /const loadTree = \(\) => \(treeCode \?\?= Promise\.all\(\[import\("\/lib\/tree_data\.js"\), import\("\/lib\/tree\.js"\)\]\)\);/);
   assert.match(beforePay, /drop\.setAttribute\("aria-busy", "true"\);\s*loadTree\(\)\.catch\(\(\) => \{\}\);/, "asked for the moment a file is dropped, while it is read");
   assert.match(beforePay, /fig\.hidden = true;\s*loadTree\(\)\.then\(/, "the figure is hidden until its tree is drawn: never blank");
-  assert.equal((beforePay.match(/\bimport\(/g) || []).length, 2, "the tree's two modules are the only code loaded before the card");
+  assert.equal((beforePay.match(/\bimport\(/g) || []).length, 3, "the tree's two modules and what opens a file are the only code loaded before the card");
+  assert.match(beforePay, /const loadFormats = \(\) => import\("\/lib\/formats\.js"\);/, "what opens a workbook waits for a file");
   assert.ok(!page.includes("ratecard.json") && !js.includes("ratecard.json"), "a store's rate card is no longer asked for");
   // the result's layout is the same: its own sheet, asked for with the tree's code, and the result waits for it
   assert.ok(!page.includes("/assets/found.css"), "the first screen never links the result's sheet");
@@ -437,7 +437,7 @@ test("no file at hand: the sample is Henderson Supply's made-up invoices, the fi
   assert.match(beforePay, /HENDERSON SUPPLY'S TREE, AN INVENTED EXAMPLE/);
   assert.match(page, /<p class="fd-sample-note">This is Henderson Supply, an invented distributor\./);
   // and hands over to the visitor's own file: where the export is, the sample to see its layout, a phone's way to the computer
-  assert.match(page, /<p class="fd-how">Your invoice register, exported as CSV\. <a href="\/samples\/MADE-UP-henderson-invoice-lines\.csv" download>/);
+  assert.match(page, /<p class="fd-how">Your invoice register, exported as Excel or CSV\. <a href="\/samples\/MADE-UP-henderson-invoice-lines\.csv" download>/);
   assert.match(page, /<p class="fd-away"><a href="mailto:\?body=https%3A%2F%2Fhubricon\.com%2Fstart">Email yourself this page<\/a>/);
   // a file the visitor drops is theirs again: the flag clears before it is read
   assert.match(beforePay, /sample = false;\s*[^\n]*readFiles\(/);

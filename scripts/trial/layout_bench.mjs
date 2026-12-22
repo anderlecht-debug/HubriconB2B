@@ -65,6 +65,8 @@ export function runLayoutBench({ clients = 12 } = {}) {
     const { text, truth } = exportOf(world, sys);
     for (const line of text.split("\n").slice(1)) for (const c of line.split(",")) if (norm(c)) allCells.add(norm(c));
     const alone = readInvoices(text, emptyBook());
+    // of the columns it is asked about, how many the values had already filled in right, and wrong (lib/columns.js)
+    const filled = Object.entries(alone.pick?.suggest ?? {}), right = filled.filter(([k, h]) => SYSTEMS[sys][k] === h).length;
     let withBook = readInvoices(text, book, { client: `client-${i + 1}` }), answered = false;
     if (withBook.pick) {
       // the owner picks the four columns, once, as the app asks
@@ -74,6 +76,7 @@ export function runLayoutBench({ clients = 12 } = {}) {
     }
     book = withBook.book;
     out.push({ client: i + 1, company: company.key, system: sys, lines: truth.size,
+      suggested: { asked: alone.pick?.missing.length ?? 0, right, wrong: filled.length - right },
       alone: { asked: Boolean(alone.ask), exact: exactOf(alone.rows, truth) },
       with_book: { asked: answered, exact: exactOf(withBook.rows, truth), taught: withBook.learned.map((l) => `${l.key}:${l.name}`) } });
   }
@@ -91,6 +94,8 @@ async function main() {
   const n = r.clients.length, askedAlone = r.clients.filter((c) => c.alone.asked).length, askedBook = r.clients.filter((c) => c.with_book.asked).length;
   const lines = r.clients.reduce((s, c) => s + c.lines, 0), exact = r.clients.reduce((s, c) => s + c.with_book.exact, 0);
   console.log(`\nAsked: ${askedAlone} of ${n} alone, ${askedBook} of ${n} with the book. Lines read exactly with the book: ${exact} of ${lines}.`);
+  const sum = (k) => r.clients.reduce((s, c) => s + c.suggested[k], 0);
+  console.log(`Columns asked about with no book: ${sum("asked")}. Already filled in right for the owner to check: ${sum("right")}. Filled in wrong: ${sum("wrong")}.`);
   console.log(`The book holds ${r.learned.length} names; any value from any client's file in it: ${r.leaked.length}.`);
   const dir = path.join(path.dirname(here), "../../.cache/trial");
   mkdirSync(dir, { recursive: true });
