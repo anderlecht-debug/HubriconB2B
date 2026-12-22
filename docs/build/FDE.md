@@ -305,6 +305,23 @@ done about it (`lib/owner_tool.js`, drawn by `lib/tool_page.js`). A list that is
 sees what they are keeping. On a kept list each row can be given to someone, marked waiting or done, dated and noted, and
 it closes by itself when a new file settles it (`docs/build/WORK.md`).
 
+**Built by the owner (2026-12-22).** Hagen: "for us to be able to have them build their dream outcome solutions, and
+that will make the grand slam." An owner builds a tool, or changes any they keep, on a screen of their own with no AI and
+no engineer (`lib/shape.js`, `assets/shape.js`; "Build a tool" on Built, on the map and on every kind's page; "Change it"
+on every list). They choose what it is about, their own kinds included, which ones are in it, its columns and their
+order, columns worked out for them (from two numbers, from days, a place in line, or from what a thing is linked to),
+charts, totals, a grid, filters, and the day it shows on Today, or only when they open it (`every: 0`). Each change is
+drawn on their own files within a moment and nothing is kept until they say so.
+
+- What is kept is a spec `checkTool` accepts, the same as Hubris builds. Every recipe opens in the boxes and comes back
+  unchanged (`lib/shape.test.mjs`). A part the boxes have no words for is shown as a sentence and kept as it was.
+- A change keeps the version before it ("Put back the earlier version"), is refused when the list was changed since it was
+  opened, and is saved with a compare and swap. A recipe changed only in its name, question or days stays that recipe.
+- A list that is one measure or reading has only its name, question, days and line to change.
+- The owner and a manager who sees costs and prices may build; nobody else, and nobody before signing in.
+- Not yet: a condition with "or", a path of two links in a worked-out column, and changing a list that is only ready
+  before it is kept.
+
 **Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
 (`lib/own.js`). Each is a part a list is made of, reached through `try_list` and `keep_list` like the others:
 
