@@ -70,7 +70,7 @@ every measure (on the company's own item where it watches one), and queries that
 table and ask every condition, sum, sort and line a list can. Measures and readings are worked out twice more, on the
 same files most of a year on and on the company's first weeks, where the rules about accounts long gone and buyers too
 new to judge decide. The map itself is recorded too: every property and link of every kind of thing, the lines of file
-they rest on, and what an owner enters in Hubris. Each result is kept as a line a person reads and a digest of everything it showed.
+they rest on, what an owner enters in Hubris, and a kind of the business's own. Each result is kept as a line a person reads and a digest of everything it showed.
 
 - `npm test` runs it with every other Node test (`scripts/argo.test.mjs`, about 10 seconds [measured]).
 - `node scripts/argo.mjs` prints what would change for a customer, one line per tool or list.
