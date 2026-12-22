@@ -98,6 +98,9 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   raises for nothing (about 30 seconds): run it after a change to `lib/odd.js`.
   `node scripts/trial/flow_bench.mjs` plants stalls in their payments and purchase orders and counts how soon `lib/flow.js`
   says each and what it says for nothing (about 40 seconds): run it after a change to `lib/flow.js`.
+  `node scripts/trial/big_bench.mjs` sends an invented wholesaler's 120,000 invoice lines through the signed-in product
+  and times each screen (about a minute): run it after a change to what a screen reads. `--lines 20000 --keep <folder>` before
+  and after a change made only for speed, then `diff -r`, shows every answer is the same.
   `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
 - Any file that asks a model for something needs a scored test, or `npm test` fails (`docs/build/AI_TESTS.md`).
   `node scripts/trial/ai_score.mjs` shows where each AI step stands and spends nothing; `--run` spends on Hagen's key and

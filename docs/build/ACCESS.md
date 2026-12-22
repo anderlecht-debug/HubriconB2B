@@ -75,6 +75,9 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   the owner, or a manager who sees both, opens it or sees its card on Today.
 - **Writing a quote** (`lib/quote.js`) is for a role that may log one and sees prices. It is filled from that person's
   own map, so someone who may not see costs is not told that a price is below one.
+- **Paperwork for a whole list** (`lib/paperwork.js`): purchase orders are made by the owner or a manager. A manager who may
+  not see costs makes them with no price on the page. The rest go to anyone who may see every figure on the page: statements for who sees prices, job sheets and
+  packing lists for the warehouse. Pages made before open under the same rule, so nobody reaches one through its address.
 - **A business's own kinds** (`setup.kinds`, `lib/ontology.js`) are read by their words: a property whose name, unit or
   meaning speaks of money is held back from anyone who does not see both, and so is a number nobody gave a unit. Give a
   number its unit ("hours") and it is open. A kind named or titled by a figure is held back whole.

@@ -26,6 +26,7 @@ import { mountShelf } from "/assets/shelf.js";
 import { mountPages } from "/assets/pages.js";
 import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
+import { mountPaperwork } from "/assets/paperwork.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -147,6 +148,19 @@ function draw({ glide = false } = {}) {
   if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); live?.load(); }
 }
 
+/** The host takes a request up to 4.5 MB. A larger one goes squeezed: three years of invoices are about a sixth of their size. */
+const SEND_MOST = 4_400_000, SQUEEZE_OVER = 1_000_000;
+const TOO_BIG = "That file is larger than I take in one go. Send it as two files, each covering part of the dates.";
+/** What to send for a body: { type, body }, or null when it is too large however it goes. */
+async function packed(body) {
+  const plain = { type: "application/json", body: JSON.stringify(body) };
+  if (plain.body.length <= SQUEEZE_OVER) return plain;
+  const whole = new Blob([plain.body]);
+  if (!globalThis.CompressionStream) return whole.size <= SEND_MOST ? plain : null;
+  let small;
+  try { small = await new Response(whole.stream().pipeThrough(new CompressionStream("gzip"))).blob(); } catch { return whole.size <= SEND_MOST ? plain : null; }
+  return small.size <= SEND_MOST ? { type: "application/gzip", body: await small.arrayBuffer() } : null;
+}
 async function api(method, body, query = "", { sittingOnly = false } = {}) {
   // a sitting first: it is the newest thing this browser was handed, and signing in clears it. Without one, the
   // owner's own session travels as its cookie
@@ -155,9 +169,11 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
   if (!sit && sittingOnly) return { status: 401, data: {} };
   // a dropped connection answers like any other failure, so every button that asked comes back to life and says so
   let res;
+  const sent = body ? await packed(body) : null;
+  if (body && !sent) return { status: 413, data: { say: TOO_BIG } };
   try { res = await fetch(`/api/owner${query}`, {
-    method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(body ? { "content-type": "application/json" } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
+    method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(sent ? { "content-type": sent.type } : {}) },
+    body: sent?.body,
   }); } catch { return { status: 0, data: {} }; }
   let data = {};
   try { data = await res.json(); } catch { /* a page, not JSON */ }
@@ -199,10 +215,17 @@ function reading(name) {
   const st = $("[data-state-said]");
   if (st) st.textContent = `Reading ${name}.`;
 }
+/** The page as it stands has been drawn; a tab nobody is looking at draws nothing, so it never waits long. */
+const painted = () => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); setTimeout(done, 150); });
 async function send(file) {
   const line = $("[data-live]");
   if (line) line.textContent = `Reading ${file.name}.`;
   reading(file.name);
+  // during setup the count under the steps is where it is said
+  const count = $("[data-count]");
+  if (count) count.textContent = "READING YOUR FILE";
+  // that line is on the screen before a large file keeps the page busy
+  await painted();
   // a workbook, JSON or XML becomes plain rows here, in this browser (lib/formats.js, loaded with the first file)
   let got = null;
   try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer()); } catch { /* it could not be opened */ }
@@ -236,6 +259,7 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   // under the steps, the lines of the file as Hubris takes them in
   const lines = Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1);
   if (count) count.textContent = `READING ${lines.toLocaleString("en-US")} LINES`;
+  await painted();
   let status = 0, data = {};
   try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
   if (status === 401) { showSignin(); return true; }
@@ -681,7 +705,7 @@ document.addEventListener("click", async (e) => {
 let resizing;
 // drawing again empties every box, so a phone's keyboard opening (a new height, the same width) draws nothing, and a
 // screen that did turn waits while the owner is writing, or has a document open to print
-const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc], [data-own-sheet-view], [data-kind-form]")
+const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc], [data-paperwork], [data-own-sheet-view], [data-kind-form]")
   || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => (el.type === "checkbox" ? el.checked !== el.defaultChecked : el.value !== el.defaultValue))
   || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
 // only a new width changes the page. A phone's bars and its file chooser change the height, and drawing again then would take
@@ -912,6 +936,8 @@ document.addEventListener("submit", async (e) => {
 });
 // a kind of the business's own filled from a spreadsheet, looked at before it is kept
 const redrawn = (html) => { if (view) { view = { ...view, businessMap: { html } }; draw(); } };
+// paperwork for a whole list: looked over, made and opened to print
+mountPaperwork({ today, post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
 const ownSheet = mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
 // a kind of the business's own set up or changed, from a blank form or a sheet, which then fills it
 mountOwnKind({ post: (body) => api("POST", body), signin: () => showSignin(), fill: ownSheet.open,
