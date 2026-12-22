@@ -20,6 +20,11 @@ is about `/app` and Hagen's own page; it adds to v15 and takes out its four figu
 - **What waits is a row across the page:** what it is on the left, the words, its answer on the right.
 - **The introduction is one row,** with the other jobs as links under it.
 - **Built is one list a row,** and the places to go from it are rows of one panel.
+- **A list is the page.** Filters down the left, the rows in the middle, the chosen row on the right. What can be done
+  with all of it is one line under its name; on a phone that line slides, so the first rows show without scrolling.
+- **A field has one name** (`lib/owner_words.js`): "Usually orders every", never "Usual gap days". A percent is a whole
+  number.
+- **A kind's page is its rows.** What Hubris keeps on each one waits for a press, unless there are no rows yet.
 
 ## v16, 2026-12-22: the hiring band is a word, not a picture
 

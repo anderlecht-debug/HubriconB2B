@@ -891,7 +891,7 @@ await context.setOffline(true);
         const short = await rows.evaluateAll((trs) => Math.min(...trs.map((t) => t.getBoundingClientRect().height)));
         check("a row is tall enough for a thumb", short >= 44, `${short}px`);
         check("the list comes first while nothing is chosen", !(await panel.isVisible()), "details of a row nobody chose");
-        check("the filters are folded, on one line above the list", !(await filter.isVisible()) && (await fold.innerText()).trim() === "Filter: Account" && (await top(fold)) < (await top(rows.first())), await fold.innerText());
+        check("the filters are folded, on one line above the list", !(await filter.isVisible()) && (await fold.innerText()).trim() === "Filter: Customer" && (await top(fold)) < (await top(rows.first())), await fold.innerText());
       } else check("the filters stay open beside the list", (await filter.isVisible()) && !(await fold.isVisible()), "folded");
       await shot("list");
       // a row is tapped away from its name on a phone; at the desk its name is the link
@@ -912,7 +912,7 @@ await context.setOffline(true);
       const word = (await filter.evaluate((a) => a.firstChild.textContent)).trim();
       await filter.click();
       await page.waitForFunction(() => /f\.account=/.test(location.hash) && /^Showing/.test(document.querySelector(".ws-rail-f")?.innerText ?? ""));
-      check("the filter line says what is on, folded again", (await fold.innerText()).trim() === `Showing: Account is ${word}` && !(await filter.isVisible()), await fold.innerText());
+      check("the filter line says what is on, folded again", (await fold.innerText()).trim() === `Showing: Customer is ${word}` && !(await filter.isVisible()), await fold.innerText());
       await shot("filtered");
     },
   },
