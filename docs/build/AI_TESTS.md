@@ -14,7 +14,7 @@ cases and nothing about how owners talk. [inference]
 |---|---|---|---|---|
 | `builder` | Turns an owner's sentence into one list built from the shared parts | `lib/ai_build.js` | 140 [measured] [count] | Never scored. No model has been run on it |
 | `own_kinds` | The same builder, for a business that keeps kinds of its own, such as looms or rental hoists | `lib/ai_build.js` | 94 [measured] [count] | Never scored. No model has been run on it |
-| `columns` | Says which column is which in an export whose names no rule could place, for the owner to check | `lib/ai_columns.js` | 15 [measured] [count] | Never scored. No model has been run on it. With no model: 11 right, 0 wrong, 4 left for the owner [measured: on invented files] [count] |
+| `columns` | Says which column is which in an export whose names no rule could place, for the owner to check | `lib/ai_columns.js` | 15 [measured] [count] | Below its bar on 2026-12-22 ("Running a score"). With no model: 11 right, 0 wrong, 4 left for the owner [measured: on invented files] [count] |
 | `paper` | Copies a supplier's bill, an order, a packing slip or an emailed order out as rows (`docs/build/PAPER.md`) | `lib/paper_read.js` | 14 [measured] [count] | Never scored. No model has been run on it |
 
 They are the only files in the product that call a model today [measured: `scripts/trial/ai_score.test.mjs` reads every
@@ -109,8 +109,17 @@ holds them.
 
 In GitHub: Actions, "Score the AI", Run workflow. Choose the step and the most it may spend. The run never passes that limit. It asks every case once, then every case again, so a run that
 reaches the limit keeps the whole rounds it finished. Three rounds of the builder should cost about $4.60 [inference].
-That is worked out from the prompt's size and the prices in `data/ai.json`; no run has been made. Three rounds of `own_kinds` should cost about $3.10 [inference: the same way], so give it a limit of $4. The score comes
+That is worked out from the prompt's size and the prices in `data/ai.json`; no run of the builder has been made. Three rounds of `own_kinds` should cost about $3.10 [inference: the same way], so give it a limit of $4. The score comes
 back as `scores.json`, which goes in by pull request to `scripts/fixtures/ai/scores.json`.
+
+The three runs left, their limits and the commands that start them are in `docs/build/HAGEN.md`. To keep a result, copy
+the JSON after `score` at the end of the run's log into `steps` in `scripts/fixtures/ai/scores.json`, under the step's
+name, and run `node scripts/trial/ai_score.mjs`: it says pass or below. A score below its bar turns the tests red, so fix
+the step first and never lower the bar to pass.
+
+The first run of `columns` (2026-12-22, $0.26) is below its bar and not kept in the file for that reason: 13 of 15 right, [measured: on invented files] [count]
+0 wrong, and 5 right of the 7 the product would ask it about, where the bar is 85%. The 2 it left unfinished are files [measured: on invented files] [count]
+whose column names say almost nothing (`field_letters`, `two_days`). `HUBRIS_COLUMNS` stays off.
 
 With a key on this machine it is
 `node scripts/trial/ai_score.mjs --run builder --max-usd 5`.
