@@ -35,7 +35,9 @@ const fromAddress = prospectOf({ business: params.get("for") ?? "", first: param
 const TRADE = Object.hasOwn(TRADES, params.get("trade") ?? "") ? params.get("trade") : null;
 
 let sample = null;        // the trade's sample screens (lib/trades.js demoFile)
-let meet = null;          // a booked Meet's prospect and figures, when /api/admin answered
+let closer = false;       // this demo was asked for with a closer's own link, not Hagen's sign-in
+let saving = false;       // one save at a time, so a double click keeps the answers once
+let meet = null;          // a booked Meet's prospect and figures, when a door answered
 let meetSay = "";         // why a booked Meet's own figures are not here, for the presenter
 let talk = null;          // { pos, startedAt, answers, who, saved }
 let room = null;          // a room of the sample app the prospect asked to see, on the shared window only
@@ -188,9 +190,11 @@ document.addEventListener("click", async (e) => {
       $("[data-saved]").textContent = talk.saved;
       return;
     }
+    if (saving) return;
+    saving = true;
     $("[data-saved]").textContent = "Saving.";
-    const { status, data } = await adminApi("", { demoDone: { meet: MEET, answers } });
-    talk.saved = status === 200 ? `Saved ${data.saved} answers. They are on your page, under Demos.` : (data.say ?? "That didn't save. Try it again.");
+    const { status, data } = await door("", { demoDone: { meet: MEET, answers } }).finally(() => { saving = false; });
+    talk.saved = status === 200 ? `${data.saved === 1 ? "One answer" : `${data.saved} answers`} saved. ${closer ? "Hagen sees them on the private page." : "They are on your page, under Demos."}` : (data.say ?? "That didn't save. Try it again.");
     share({ redraw: false });
     $("[data-saved]").textContent = talk.saved;
     return;
@@ -236,6 +240,27 @@ function hint(on) {
   setTimeout(() => el.remove(), 7000);
 }
 
+// ── a booked demo's door: Hagen's sign-in where this browser has it, so what he saves is never put down to a closer; else
+// the closer's own link, which assets/team-app.js keeps. The link is read again each time: a new one opened in this browser
+// while the demo is running saves its answers ──
+async function door(query, body = null) {
+  const own = closer ? null : await adminApi(query, body);
+  if (own && own.status !== 401 && own.status !== 403) return own;
+  let link = null;
+  try { link = localStorage.getItem("hubricon_closer_link"); } catch { /* private mode */ }
+  if (!link) return own ?? { status: 401, data: { say: "Open your own page again from the link you were sent, then press this again." } };
+  try {
+    const r = await fetch(`/api/team${query}`, { method: body ? "POST" : "GET", headers: { "x-link": link, ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    closer = true;
+    return { status: r.status, data: await r.json().catch(() => ({})) };
+  } catch { return { status: 0, data: { say: "You're offline. Press it again when you have a signal." } }; }
+}
+const NOT_HERE = " Until then: the sample's figures, and the name you type.";
+const whyNot = (status) => (closer && status === 404 ? "This demo isn't on your page now. Ask Hagen who runs it."
+  : closer && status === 401 ? "Your link was replaced. Open the new one you were sent, then open this demo again."
+  : status === 401 || status === 403 ? "Closers: open this demo from your own page, in this same browser. Hagen: sign in at hubricon.com/admin first. Then their own file's figures show and the answers save."
+  : "This demo didn't open here. Try it again in a minute.") + NOT_HERE;
+
 // ── open ──
 async function start() {
   loadTalk();
@@ -248,7 +273,7 @@ async function start() {
   // an address that names a prospect or a trade sets the trade, so one demo's never carries into the next
   if (TRADE || Object.keys(fromAddress).length) { talk.trade = TRADE; share({ redraw: false }); }
   // a booked Meet's lead names its trade; else the address's or the talk's; the trade's sample, else Henderson's
-  const booked = MEET ? await adminApi(`?demo=${encodeURIComponent(MEET)}`) : null;
+  const booked = MEET ? await door(`?demo=${encodeURIComponent(MEET)}`) : null;
   const trade = (booked?.status === 200 ? booked.data.demo.trade : null) ?? talk.trade ?? null;
   sample = await fetch(demoFile(trade)).then((r) => r.json());
   if (booked?.status === 200) {
@@ -257,9 +282,7 @@ async function start() {
     if (meet.applied) { talk.answers = withApplied(talk.answers, meet.applied); share({ redraw: false }); }
   }
   else if (MEET) {
-    meetSay = booked?.status === 401 || booked?.status === 403
-      ? "Sign in at hubricon.com/admin in this browser to show their own file's figures and save the answers. Until then: the sample's figures, and the name you type."
-      : "That Meet didn't open here. Showing the sample's figures and the name you type.";
+    meetSay = whyNot(booked?.status);
   }
   draw();
   if (role() === "stage" && talk.pos === 0) hint(true);

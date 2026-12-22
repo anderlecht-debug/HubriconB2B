@@ -13,6 +13,8 @@ import { adminRows, argoRows, callRows, logRows, meetRows, moneyRows } from "../
 import { handleAdmin } from "../../lib/admin_route.js";
 import { supabaseStore } from "../../lib/agent_store.js";
 import { supabaseCaller } from "../../lib/caller_data.js";
+import { handleJoin } from "../../lib/book.js";
+import { roomOf, supabaseClosers } from "../../lib/closers.js";
 import { linksOf, supabaseTeams } from "../../lib/team_data.js";
 import { handleTeam } from "../../lib/team_route.js";
 import { openTestDatabase } from "./pg_db.mjs";
@@ -30,8 +32,8 @@ export function inventedList(state, n, { start = 0 } = {}) {
   return ["Company,Phone,Contact,Role,City,State,Zip,Makes,Employees,Website,Email,Wave,How sure", ...Array.from({ length: n }, (_, i) => row(i).join(","))].join("\r\n");
 }
 
-export async function teamsWorld({ now = () => new Date() } = {}) {
-  const pg = await openTestDatabase(), store = supabaseTeams(pg.db), caller = supabaseCaller(pg.db);
+export async function teamsWorld({ now = () => new Date(), access = async () => "ok" } = {}) {
+  const pg = await openTestDatabase(), store = supabaseTeams(pg.db), caller = supabaseCaller(pg.db), closers = supabaseClosers(pg.db);
   let links = null;
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
@@ -39,13 +41,19 @@ export async function teamsWorld({ now = () => new Date() } = {}) {
       const chunks = [];
       for await (const c of req) chunks.push(c);
       const request = new Request(url, { method: req.method, headers: req.headers, ...(chunks.length ? { body: Buffer.concat(chunks) } : {}) });
-      const r = url.pathname === "/api/team" ? await handleTeam(request, { store, caller, secret: SECRET, links, now })
-        : url.pathname === "/api/admin" ? await handleAdmin(request, { env: { SUPABASE_URL: "x", SUPABASE_SERVICE_ROLE_KEY: "x", CHECKOUT_TOKEN_SECRET: SECRET }, access: async () => "ok", caller, teams: store, links, now,
+      const r = url.pathname === "/api/team" ? await handleTeam(request, { store, caller, closers, secret: SECRET, links, now })
+        : url.pathname === "/api/admin" ? await handleAdmin(request, { env: { SUPABASE_URL: "x", SUPABASE_SERVICE_ROLE_KEY: "x", CHECKOUT_TOKEN_SECRET: SECRET }, access, caller, closers, teams: store, links, now,
           rows: (at) => adminRows(pg.db, { now: at }), money: (at) => moneyRows(pg.db, { now: at }), meets: (at) => meetRows(pg.db, { now: at }), calls: (at) => callRows(pg.db, { now: at }),
           log: (at) => logRows(pg.db, { now: at }), argo: (at) => argoRows(pg.db, { now: at }), makeStore: () => supabaseStore(pg.db),
           reach: { database: async () => { const r = await pg.db.from("clients").select("id").limit(1); if (r.error) throw new Error(r.error.message); } } }) : new Response("{}", { status: 404 });
       res.writeHead(r.status, Object.fromEntries(r.headers));
       return res.end(Buffer.from(await r.arrayBuffer()));
+    }
+    // vercel.json sends /join/<demo> to api/book.js
+    if (url.pathname.startsWith("/join/")) {
+      const r = await handleJoin(new Request(`${url.origin}/api/book?join=${url.pathname.slice(6)}`), { room: (id) => roomOf(closers, id, { now: now() }) });
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      return res.end();
     }
     const file = (url.pathname === "/" ? ["/index.html"] : [url.pathname, `${url.pathname}.html`]).map((p) => path.join(root, path.normalize(p))).find((f) => f.startsWith(root + path.sep) && existsSync(f) && statSync(f).isFile());
     if (!file) { res.writeHead(404); return res.end(); }
@@ -55,7 +63,7 @@ export async function teamsWorld({ now = () => new Date() } = {}) {
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const url = `http://127.0.0.1:${server.address().port}`;
   links = linksOf(SECRET, url);
-  return { url, ...pg, store, caller, links, async close() { server.closeAllConnections(); await new Promise((ok) => server.close(ok)); await pg.close(); } };
+  return { url, ...pg, store, caller, closers, links, async close() { server.closeAllConnections(); await new Promise((ok) => server.close(ok)); await pg.close(); } };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

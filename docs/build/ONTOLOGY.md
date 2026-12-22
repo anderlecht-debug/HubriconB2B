@@ -95,7 +95,8 @@ with the guardrail's words when the guardrail refuses), schedule, check (on Toda
 form (one of the ontology's actions) and connection (where the set comes from). `checkTool` refuses anything the map
 does not have, in words a builder can act on; `runTool` works it out on one business with the filter rail's choices
 and the chosen thing; `toolScreen` draws it as the guide's Workshop screens are laid out, figures and charts across
-the top, the table with the details panel beside it, the filters down the right, in the workspace colours.
+the top, the table with the details panel beside it, the filters down the right, in the workspace colours. Who has each
+row of a kept list is drawn on the same screen (`docs/build/WORK.md`).
 
 A **pivot** is the monthly spreadsheet an owner builds by hand: the set in a grid, down by one or two properties, across
 by one more (a date by week, month, quarter or year) or by up to four measures [count] [sourced: lib/tool.js]. Three
@@ -539,6 +540,10 @@ kept, and Back returns to the page as it was.
   materials the owner entered). Where two suppliers billed one item in the last year, only this one's share of the
   units moves. A price moves for the same items, or for all a customer buys. An agreed price that
   still holds leaves that price as last paid, and is counted.
+- **On a whole list.** A built list of items, suppliers or customers offers the same change on every one it shows, through
+  its filters: one product line, one supplier's items, the customers of one kind. It is worked out on all of them
+  together, so an item reached twice moves once. The list itself is not changed and carries nothing new, so every list
+  already kept has it (`lib/owner_tool.js`).
 - **What it does not guess.** How customers would take a new price. It says the limit instead: the share of those units
   that could be lost, or the extra that must be sold, for the owner to keep the same; and, for a cost rise, the price
   that covers it. Each limit is rounded to the safe side.
@@ -668,4 +673,4 @@ were set: how many were said within 16 weeks, and the days until half of those w
 | The owner's words | Done for the ear (2026-12-21): all 17 sentences reach the list meant, most of them a recipe with its inputs filled from the words (`lib/own_propose.js`; `docs/build/PROVING.md`) [measured] [count]. Next: the AI builder, which has the same book, is scored on the sentences the ear is unsure of |
 | What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
-| What-if and forecasts | Trying a change, trends, the next 4 weeks, lines worth a look and where work waits are built on the map's pages. The owner can say a line worth a look is right. Next: a block, so a built tool can try a change too. Then the owner's word on a thing that waits, such as an invoice they agreed to wait for. |
+| What-if and forecasts | Trying a change, trends, the next 4 weeks, lines worth a look and where work waits are built on the map's pages. The owner can say a line worth a look is right. A change can be tried on a whole built list. Next: the owner's word on a thing that waits, such as an invoice they agreed to wait for. |

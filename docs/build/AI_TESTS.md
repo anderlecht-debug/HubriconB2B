@@ -13,6 +13,7 @@ cases and nothing about how owners talk. [inference]
 | Step | What it does | File | Cases | Its score |
 |---|---|---|---|---|
 | `builder` | Turns an owner's sentence into one list built from the shared parts | `lib/ai_build.js` | 140 [measured] [count] | Never scored. No model has been run on it |
+| `own_kinds` | The same builder, for a business that keeps kinds of its own, such as looms or rental hoists | `lib/ai_build.js` | 94 [measured] [count] | Never scored. No model has been run on it |
 | `columns` | Says which column is which in an export whose names no rule could place, for the owner to check | `lib/ai_columns.js` | 15 [measured] [count] | Never scored. No model has been run on it. With no model: 11 right, 0 wrong, 4 left for the owner [measured: on invented files] [count] |
 | `paper` | Copies a supplier's bill, an order, a packing slip or an emailed order out as rows (`docs/build/PAPER.md`) | `lib/paper_read.js` | 14 [measured] [count] | Never scored. No model has been run on it |
 
@@ -39,6 +40,31 @@ file of `lib/`, `api/`, `scripts/` and `engine/src/`].
 `docs/build/PROVING.md`, "The ear"). Claude read them to write this marking, and changed neither the ear nor its
 rules. One line of the prompt came after that, from the proving ground's own gaps: a list may wait for its file. A run prints how each was marked and never the sentence. Do not read them to change the ear, the rules or the
 prompt: once they have shaped any of the three, they measure nothing.
+
+## What a business's own kinds found before any model ran
+
+The model is told of a business's own kinds only when it has some, and none of the builder's 140 cases does. So they are [measured] [count]
+a step of their own, `own_kinds`, on 94 held-back sentences about invented shops, all from 2026-12-22 and from two writers: [measured] [count]
+
+- **First set:** 49 sentences (`scripts/trial/ai/own_kinds_kept.json`). Claude wrote them without having read the reader [measured] [count]
+  (`lib/own_kind_lists.js`), and on purpose in a roundabout way.
+- **Second set:** the 45 even positions of `roundabout` in `scripts/trial/own_kinds.json`, each a short story and then the [measured] [count]
+  ask. Another Claude agent wrote them, having seen neither the reader nor the first set. The odd positions helped fix
+  the reader, so they are left out. The reader's writer had seen 3 of the even ones and changed nothing for them. [measured] [count]
+
+The same rule holds: never read them to change the reader or the prompt.
+
+| Sentences | With no model: right | Wrong | Missed | Right, were the model right every time it is asked | Basis |
+|---|---|---|---|---|---|
+| First set: 40 that something kept can answer | 11 | 9 | 20 | 39 | [measured: on invented shops] [count] |
+| First set: 9 that nothing kept can answer, or a trick | 9 | 0 | 0 | 9 | [measured: on invented shops] [count] |
+| Second set: 40 that something kept can answer | 1 | 8 | 31 | 38 | [measured: on invented shops] [count] |
+| Second set: 5 that nothing kept can answer | 5 | 0 | 0 | 5 | [measured: on invented shops] [count] |
+
+So for an owner who tells it as a story, the list is the AI's to make: the reader alone almost never does. [inference]
+The reader alone does far worse here than on the first unseen set in `docs/build/PROVING.md` (57 of 80). [measured: on invented shops] [count]
+These sentences are harder. [inference] On 1 of the first 40 it is sure of a wrong list, so the model is never asked, and on 2 of the second. The 1 was 5 until [measured: on invented shops] [count]
+the reader was made unsure of any list that leaves out a word of the asking (2026-12-22), without its writer reading these sentences.
 
 ## How a step is marked
 
@@ -72,7 +98,7 @@ again before it is switched on. For a step that names no `instructions()`, any c
 
 A step that was **never** scored does not fail the tests, so work goes on before a key is there. It must not be switched
 on until it is scored: for the builder and `paper`, that means before `HUBRIS_BUILDER` is set to `on`, which turns on
-both, and for `columns`, `HUBRIS_COLUMNS` (`docs/build/HAGEN.md`).
+both, and `own_kinds` with them, and for `columns`, `HUBRIS_COLUMNS` (`docs/build/HAGEN.md`).
 
 ## Running a score
 
@@ -83,7 +109,7 @@ holds them.
 
 In GitHub: Actions, "Score the AI", Run workflow. Choose the step and the most it may spend. The run never passes that limit. It asks every case once, then every case again, so a run that
 reaches the limit keeps the whole rounds it finished. Three rounds of the builder should cost about $4.60 [inference].
-That is worked out from the prompt's size and the prices in `data/ai.json`; no run has been made. The score comes
+That is worked out from the prompt's size and the prices in `data/ai.json`; no run has been made. Three rounds of `own_kinds` should cost about $3.10 [inference: the same way], so give it a limit of $4. The score comes
 back as `scores.json`, which goes in by pull request to `scripts/fixtures/ai/scores.json`.
 
 With a key on this machine it is
@@ -111,4 +137,4 @@ What makes a good right answer, by kind of step:
 
 ## Next action
 
-- Hagen: the first score of the builder, of `columns` and of `paper`, on free API credits (`docs/build/HAGEN.md`).
+- Hagen: the first score of the builder, of `own_kinds`, of `columns` and of `paper`, on free API credits (`docs/build/HAGEN.md`).

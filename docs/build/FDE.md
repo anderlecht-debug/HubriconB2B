@@ -271,6 +271,7 @@ typed on the call and nothing after it. So the Built tab opens with the owner's 
 | The gaps | Beside the lists in Built, a panel headed "Your gaps" with a count, "N of M built". First the call's three answers, marked "On the call", then each gap the owner has said in the app with its day. Each has one state in words: **Heard** (kept as said, nothing built from it), **Ready** (a list was made from the words and waits under Ready for you) or **Built** (the owner kept that list and it is on Today). Only the owner's Keep makes a gap built: a list the owner has not looked at is never called built, because the ear can still take the words for another list than the one meant (PROVING.md) | `lib/owner_gaps.js` gapsView, `lib/owner_page.js` gapsRail, `assets/owner.css` |
 | Tell Hubris | A box under the gaps: the owner types a sentence (12 to 300 characters, at most 24 gaps [count]) and presses Tell Hubris. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped. The same ear that reads the call's answers reads them; where it and the owner's files make a list, it is ready to keep, outside the limit of three proposals. The answer says which: a list is ready, or the gap is kept and cannot be built from the owner's files today. No screen says anyone is working on it | `lib/owner_route.js`, `lib/own_propose.js` proposeForGaps, `assets/owner-app.js` |
 | Keep | A list made from a gap is kept as every list is (`own: { do: "keep", key }`), with a key `g:<the gap's id>`. The server works the list out again from the stored words and the owner's files, so nothing in the request carries words or conditions | `lib/owner_route.js` |
+| Set it up first | Where a gap asks which of a thing the map has none of yet ("which machines need a service"), it says so and links to the screen where the owner sets that kind up, its name filled in. So does a gap whose list the ear is unsure of ("which machines are down? I walk the floor" alone reads as stock running low). A thing their invoices already sell is never offered. Once it is on the map and filled, the same gap is read again | `lib/owner_gaps.js` (`missing`), `lib/own_kind_lists.js` notOnMap, `lib/own_kind.js` |
 | Take it out | `POST { gap: { do: "drop", id } }` removes a gap said in the app. The call's answers cannot be taken out here | `lib/owner_route.js`, `lib/owner_gaps.js` dropGap |
 | Where it is kept | In the client's setup, as `setup.gaps`: `hubris_inputs.kind` takes no new kind without a migration. Setup is read and written whole in one request, so two saves in the same instant could lose one. A row of its own is the fix and needs a migration, which is Hagen's yes | `lib/owner_route.js` |
 | What Hagen reads | Each gap said goes in the log (`gap_said`, with the words and the list made from it or none; `gap_dropped`). `npm run part-asks` prints them newest first with each business's name | `scripts/part-asks.mjs` |
@@ -292,14 +293,16 @@ its own kinds and what is kept on them (`setup.kinds`). `lib/own_kind_lists.js` 
 business's map: which kind is asked for, then a state, a yes or no, a customer, a day, a number, something missing, or the
 most or least of something, each matched to a property by its name, its unit and what it means. The list is a tool of
 that kind, checked and kept like any other. A sentence that names the kind and asks for a cost, a cause or a thing done
-gets no list, and no list of customers in its place. Where it leaves out part of what was said it is less sure, and the
-AI builder is asked once it is on. Days are counted from the files' last day, and the list says so.
+gets no list, and no list of customers in its place. Where any word that asks is left out of the list it is not sure: the
+list's own line names the word, and the AI builder is asked once it is on. Days are counted from the files' last day, and the list says so.
 On 80 sentences it had never seen it made the right list for 57 (`docs/build/PROVING.md`, "Their own kinds"). [measured: on invented sentences] [count]
+Asked in a roundabout way, a story and then the ask, it made 1 of 70: those are the AI builder's to read. [measured: on invented sentences] [count]
 
 **Built, opened (2026-12-21).** Every list, kept or only ready, opens from Today and Built as a screen of its own at
 `#business?tool=<its name>`: its figures and charts, every row, filters, and the chosen row's details with what can be
 done about it (`lib/owner_tool.js`, drawn by `lib/tool_page.js`). A list that is only ready has Keep on it, so the owner
-sees what they are keeping.
+sees what they are keeping. On a kept list each row can be given to someone, marked waiting or done, dated and noted, and
+it closes by itself when a new file settles it (`docs/build/WORK.md`).
 
 **Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
 (`lib/own.js`). Each is a part a list is made of, reached through `try_list` and `keep_list` like the others:

@@ -367,6 +367,35 @@ export const JOURNEYS = [
     allow: [/422/],
   },
   {
+    surface: "app", name: "gap-set-up", says: "an owner's gap is about machines, which aren't on their map: they set machines up from there, fill them, and the list they asked for is ready",
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, had = (await store.inputs(id)).setup;
+      await store.putInput(id, "setup", { rows: { ...had, kinds: {}, kinds_off: {} }, at: new Date().toISOString() });
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.waitForSelector("[data-gap-words]");
+      await page.fill("[data-gap-words]", "Which machines are down right now? I walk the floor to find out.");
+      await page.click("[data-gap-form] button[type=submit]");
+      const go = page.getByRole("link", { name: "Set up machines first" });
+      await go.waitFor();
+      await shot("asked");
+      await go.click();
+      await page.locator("[data-kind-form]").waitFor();
+      check("its name is filled in", await page.locator('[name="kind_name"]').inputValue() === "Machine", await page.locator('[name="kind_name"]').inputValue());
+      await page.locator("[data-kind-sheet]").setInputFiles({ name: "floor.csv", mimeType: "text/csv", buffer: Buffer.from(`Machine,State\n${Array.from({ length: 10 }, (_, i) => `Press ${i + 1},${i % 3 ? "Running" : "Down"}`).join("\n")}\n`) });
+      await page.getByText("floor.csv: 10 lines read.").waitFor();
+      await page.locator('[name="kind_means"]').fill("Each machine on the floor.");
+      await page.getByRole("button", { name: "Put it on your map" }).click();
+      await page.locator("[data-own-sheet-keep]").click();
+      await page.getByText("10 machines added").waitFor();
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.reload({ waitUntil: "load" });
+      await page.locator('[data-own-keep^="g:"]').first().waitFor();
+      check("nothing is left to set up", await go.count() === 0, "still offered");
+      check("the list they asked for is ready", /Press 1\b/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 300));
+      await shot("ready");
+    },
+  },
+  {
     surface: "app", name: "papers", says: "an owner sends a bill that adds up, one that doesn't and an order, puts the wrong one right, changes one, and sees them side by side",
     // the invented papers are from November and December 2026; no model reads them here, a stand-in answers with what is printed
     world: { papers: true, today: "2026-12-21" },
@@ -497,6 +526,30 @@ export const JOURNEYS = [
       await page.waitForFunction((w) => document.querySelector("#app").innerText.includes(w), words);
     },
     allow: [/ERR_INTERNET_DISCONNECTED/],
+  },
+  {
+    surface: "app", name: "try-on-list", says: "a price change is tried on every item a built list shows, follows its filter, and nothing is kept",
+    async go({ page, url, world, check, shot }) {
+      await world.app.keep({ name: "What we sell most", asked: "which items bring in the most", tool: { of: "item", name: "What we sell most", where: [{ property: "sales_usd", op: ">", value: 5000 }], filters: ["supplier"], blocks: [
+        { id: "rows", block: "table", show: ["item", "supplier", "sales_usd", "margin_pct"], sort: [{ by: "sales_usd", dir: "desc" }] }] } });
+      const address = `${url}/#business?tool=What+we+sell+most`;
+      await page.goto(address, { waitUntil: "load" });
+      await page.waitForSelector(".ws-tool");
+      const open = page.locator(".ws-tool summary", { hasText: "Try a change on" }), all = Number((await open.innerText()).match(/\d+/)?.[0] ?? 1);
+      await open.click();
+      await shot("form");
+      await page.fill('form[data-to] input[name="price"]', "4");
+      await page.click("form[data-to] button");
+      await page.waitForSelector(".ob-try");
+      const said = await page.locator(".ob-try").innerText();
+      check("it says what 4% more on all of them comes to", new RegExp(`${all} items: prices up 4%`, "i").test(said) && /You keep \$[\d,]+ more/.test(said), said.slice(0, 400));
+      await shot("tried");
+      const one = page.locator(".ws-rail a").first();
+      await one.click();
+      await page.waitForFunction(() => !document.querySelector(".ob-try") && document.querySelector('.ws-rail a[aria-current="true"]'));
+      const fewer = await page.locator(".ws-tool summary", { hasText: "Try a change on" }).innerText();
+      check("a filter chosen, the change is offered on those alone", Number(fewer.match(/\d+/)?.[0] ?? 1) < all, `${fewer}, of ${all}`);
+    },
   },
   {
     surface: "app", name: "odd", says: "mistakes typed into the files are on the map, each opens its own line, and the item's page shows its own",
@@ -789,6 +842,83 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "work", says: "an owner gives three late invoices to the office person, who marks one waiting with a note from their own Today; the owner reads it, and a later file with one paid closes it without a tap",
+    async go({ page, url, world, check, shot }) {
+      const { app } = world, list = "#business?tool=Late+invoices", words = () => page.locator(APP).innerText();
+      await app.keep({ name: "Late invoices", asked: "Who owes me past the due day?", recipe: "late_invoices", inputs: {}, every: "day" });
+      // the office person has signed in once, so they are one of the people
+      await page.goto(`${url}/as/office`, { waitUntil: "load" });
+      await page.waitForSelector("[data-staff]");
+      check("nothing is theirs yet", !/MINE/.test(await words()), await words());
+
+      await page.goto(`${url}/${list}`, { waitUntil: "load" });
+      const bar = page.locator('form[data-work="many"]'), said = bar.locator("[data-work-said]"), ticks = page.locator("[data-work-tick]");
+      await bar.waitFor();
+      const open = async () => { const m = (await page.locator(".wo-open").innerText()).match(/^([\d,]+) still open, total \$([\d,.]+)/); return m ? m.slice(1).map((x) => Number(x.replace(/,/g, ""))) : [NaN, NaN]; };
+      const [before, dollars] = await open();
+      check("how many and how much is still open", before > 3 && dollars > 0, await page.locator(".wo-open").innerText());
+      await bar.locator("button").click();
+      check("a save with nothing ticked says so", (await said.innerText()) === "Tick the ones it is for first.", await said.innerText());
+      for (const i of [0, 1, 2]) await ticks.nth(i).check();
+      const keys = await ticks.evaluateAll((all) => all.slice(0, 3).map((t) => t.dataset.key));
+      await bar.locator('[name="who"]').selectOption({ label: "Sam Invented" });
+      await bar.locator('[name="due"]').fill("2026-06-19");
+      await shot("ticked");
+      await bar.locator("button").click();
+      await said.filter({ hasText: "3 rows: given to Sam Invented." }).waitFor();
+      await shot("given");
+
+      await page.goto(`${url}/as/office`, { waitUntil: "load" });
+      const mine = page.locator('form[data-work="mine"]');
+      await mine.first().waitFor();
+      check("the three are on the office person's own Today", (await mine.count()) === 3 && /3 are yours to finish/.test(await words()), await words());
+      await shot("office-today");
+      const waits = page.locator(`form[data-work="mine"][data-key=${JSON.stringify(keys[0])}]`);
+      await waits.locator('[name="note"]').fill("Promised for Friday");
+      // the same row is changed on another device first: nothing typed is lost, and a second tap keeps it
+      const other = await page.evaluate(async (f) => (await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ work: { list: f.list, rows: [{ kind: f.kind, key: f.key, at: f.at }], set: { due: "2026-06-22" }, today: true } }) })).status, await waits.evaluate((f) => ({ ...f.dataset })));
+      await waits.locator('button[value="waiting"]').click();
+      const card = page.locator('[data-work-card="mine"] [data-work-said]');
+      await card.filter({ hasText: "was changed since you opened this" }).waitFor();
+      check("a row changed elsewhere says so, and the note is still in its box", other === 200 && (await waits.locator('[name="note"]').inputValue()) === "Promised for Friday" && /due Jun 22/.test(await words()), await words());
+      await waits.locator('button[value="waiting"]').click();
+      await page.locator('[data-work-card="mine"] [data-work-said]').filter({ hasText: "Marked waiting." }).waitFor();
+      check("it says waiting, with the note kept", /Waiting/.test(await page.locator(".wo-mine", { has: waits }).innerText()) && (await waits.locator('[name="note"]').inputValue()) === "Promised for Friday", await words());
+      await shot("office-waiting");
+
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.locator('[data-work-card="team"]').waitFor();
+      const team = await page.locator('[data-work-card="team"]').innerText();
+      check("the owner's Today says who has them, and the note", /Sam Invented: 3 \(1 waiting\)/.test(team) && /Promised for Friday/.test(team), team);
+      await shot("owner-today");
+
+      // the next export has that invoice paid: the owner sends the file, and nothing else is done
+      const { rows } = await app.store.inputs(app.id), no = keys[0].split("|").at(-1), paid = rows.filter((r) => r.invoice === no);
+      const csv = [["Invoice No", "Invoice Date", "Customer", "Customer No", "Product Code", "Product", "Qty", "Unit Price", "Line Amount", "Due Date", "Paid Date"],
+        ...paid.map((r) => [r.invoice, r.when, r.who, r.whoNo, r.code, `"${r.what.replace(/"/g, '""')}"`, r.qty, (r.unitCents / 100).toFixed(2), (r.cents / 100).toFixed(2), r.due, "2026-06-04"])].map((r) => r.join(",")).join("\n");
+      await page.locator("input[type=file]").first().setInputFiles({ name: "MADE-UP-paid.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+      await page.waitForFunction(() => /I read/.test(document.querySelector("[data-said]")?.textContent ?? ""));
+      const news = await page.locator('[data-work-card="team"]').innerText();
+      check("the owner's Today says it closed by itself", /Closed by itself: no longer on the list/.test(news) && /Sam Invented: 2/.test(news), news);
+      await shot("owner-closed");
+      await page.evaluate((h) => { location.hash = h; }, list);
+      await page.locator(".wo-closed").waitFor();
+      const [after, left] = await open(), cents = paid.reduce((s, r) => s + r.cents, 0);
+      check("one fewer is open, by that invoice's dollars", after === before - 1 && Math.abs(dollars - left - cents / 100) <= 1, `${before} ${dollars}, then ${after} ${left}`);
+      await page.locator(".wo-closed summary").first().click();
+      const history = await page.locator(".wo-closed").innerText();
+      check("the list keeps what happened to it", history.includes(no) && /marked it waiting and wrote .Promised for Friday/.test(history) && /You gave it to Sam Invented/.test(history), history);
+      await shot("list-closed");
+
+      await page.goto(`${url}/as/office`, { waitUntil: "load" });
+      await mine.first().waitFor();
+      check("the office person is told, and has two left", (await mine.count()) === 2 && /closed by itself on/.test(await words()), await words());
+      await shot("office-after");
+    },
+    // the change that came second answers 409
+    allow: [/409/],
+  },
+  {
     surface: "app", name: "sign-out", says: "signing out shows the sign-in screen, and going back does not get in",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/`, { waitUntil: "load" });
@@ -847,6 +977,98 @@ export const JOURNEYS = [
       await page.waitForFunction(() => /DIALS\s*1/.test(document.querySelector(".cl-strip")?.textContent ?? ""));
       const [row] = await w.sql("select l.ok_to_text, a.objections from call_attempts a join call_leads l on l.id = a.lead_id");
       check("and saves no consent and no objection", row.ok_to_text === false && row.objections.length === 0, JSON.stringify(row));
+    },
+  },
+  {
+    surface: "admin", name: "closer-runs-demo", says: "a closer opens only the demos given to them, with no sign-in, and what the owner says reaches Hagen",
+    // only a browser holding Hagen's cookie is Hagen's, so the closer's below is signed out
+    world: { now: () => new Date("2026-12-22T16:00:00Z"), access: async (r) => (/hagen=1/.test(r.headers.get("cookie") ?? "") ? "ok" : "signin") },
+    async go({ page, world: w, check, shot }) {
+      const BLUFF = "00000000-0000-4000-a000-000000000001", CEDAR = "00000000-0000-4000-a000-000000000002";
+      await w.sql("insert into meets (id, business, first_name, city, phone, tz, starts_at, meet_link, figures) values ($1, 'Bluff Gear', 'Rosa', 'Waco', '2542000000', 'America/Chicago', '2026-12-23T20:00:00Z', 'https://meet.google.com/abc-defg-hij', $3), ($2, 'Cedar Plating', 'Ben', 'Canton', '3302000000', 'America/New_York', '2026-12-23T21:00:00Z', null, null)",
+        [BLUFF, CEDAR, JSON.stringify({ accounts: 86, asOf: "2026-12-20", map: { customer: 86, item: 412, order: 1893, order_line: 5240, price: 967, payment: 1711, first: "2025-12-20", last: "2026-12-20" } })]);
+      await page.context().addCookies([{ name: "hagen", value: "1", url: w.url }]);
+      await page.goto(`${w.url}/admin#demos`, { waitUntil: "load" });
+      await page.fill("#cp-names", "Kim Vale");
+      await page.click("[data-closers-form] [type=submit]");
+      await page.waitForSelector("[data-closer]");
+      // two picks close together on a slow line, with another name half typed: both are kept, and so is the name
+      await page.route("**/api/admin", async (r) => { if (r.request().method() === "POST") await new Promise((ok) => setTimeout(ok, 500)); await r.continue(); });
+      await page.fill("#cp-names", "Christopher Montgomery");
+      await page.selectOption(`[data-give="${CEDAR}"]`, { label: "Kim Vale" });
+      await page.selectOption(`[data-give="${BLUFF}"]`, { label: "Kim Vale" });
+      await page.waitForFunction(() => /2 coming up/.test(document.querySelector("[data-closer]")?.textContent ?? ""));
+      check("a name half typed is still there after a pick", (await page.inputValue("#cp-names")) === "Christopher Montgomery", await page.inputValue("#cp-names"));
+      await page.click("[data-closers-form] [type=submit]");
+      await page.waitForFunction(() => document.querySelectorAll("[data-closer]").length === 2);
+      check("the box is empty once the name is added", (await page.inputValue("#cp-names")) === "", await page.inputValue("#cp-names"));
+      await page.dblclick("[data-closer-off] >> nth=0");
+      await page.selectOption(`[data-give="${CEDAR}"]`, { label: "Christopher Montgomery" });
+      await page.waitForFunction(() => /1 coming up/.test(document.querySelector("[data-closer]")?.textContent ?? ""));
+      check("it says whose it is now", /Cedar Plating's demo is Christopher Montgomery's now/.test(await page.locator("[data-closers-said]").innerText()), await page.locator("[data-closers-said]").innerText());
+      check("a double click takes nobody off", (await page.locator("[data-closer]").count()) === 2, "taken off");
+      const [card, pick] = [await page.locator("[data-coming]").boundingBox(), await page.locator(`[data-give="${CEDAR}"]`).boundingBox()];
+      check("a long name's picker fits its card", pick.x + pick.width <= card.x + card.width, `${pick.x + pick.width} past ${card.x + card.width}`);
+      check("their link can be copied, on a phone too", await page.locator("[data-copy-closer]").first().isVisible(), "no button");
+      await shot("given");
+      const [kim] = await w.sql("select id, link_no from closers where name = 'Kim Vale'");
+
+      const theirs = await page.context().browser().newContext({ viewport: page.viewportSize(), timezoneId: "America/New_York", serviceWorkers: "block" });
+      try {
+        await theirs.route((u) => u.origin !== w.url && /^https?:$/.test(u.protocol), (r) => r.abort());
+        const mine = await theirs.newPage(), wrong = [];
+        theirs.on("page", (p) => p.on("pageerror", (e) => wrong.push(e.message)));
+        const see = async (name, p) => {
+          const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          check(`${name} is no wider than the screen`, over <= 1, `${over}px too wide`);
+          await p.screenshot({ path: await shot.path(name) });
+        };
+        await mine.goto(w.links.closer(kim), { waitUntil: "load" });
+        await mine.waitForSelector("[data-demo-of]");
+        const text = await mine.locator("main").innerText();
+        check("only the demo given to them is there", /Bluff Gear/.test(text) && !/Cedar/.test(text), text.slice(0, 200));
+        check("the time is the owner's, and theirs beside it", /2:00\sPM CST/.test(text) && /3:00\sPM where you are/.test(text), text.slice(0, 300));
+        check("no price is on it", !/\$/.test(text), text);
+        await see("closers-page", mine);
+        await mine.fill("#cp-room", "https://evil.example/room");
+        await mine.click("[data-room-form] [type=submit]");
+        await mine.waitForFunction(() => /isn't a Google Meet link/.test(document.querySelector("[data-room-said]")?.textContent ?? ""));
+        await mine.fill("#cp-room", "https://meet.google.com/kim-room-one");
+        await mine.click("[data-room-form] [type=submit]");
+        await mine.waitForSelector('a[href="https://meet.google.com/kim-room-one"]');
+        const seen = await mine.locator("[data-room-said]").boundingBox();
+        check("what was saved is said where they are looking", seen.y >= 0 && seen.y + seen.height <= mine.viewportSize().height, JSON.stringify(seen));
+        const press = await page.request.get(`${w.url}/join/${BLUFF}`, { maxRedirects: 0 });
+        check("the owner's link leads to their closer's own room", press.headers().location === "https://meet.google.com/kim-room-one", press.headers().location);
+        await see("closers-room", mine);
+        const [presenter] = await Promise.all([theirs.waitForEvent("page"), mine.click("[data-open-presenter]")]);
+        await presenter.waitForSelector("[data-answer]", { state: "attached" }).catch(() => {});
+        const stage = await theirs.newPage();
+        await stage.goto(`${w.url}/demo?meet=${BLUFF}`, { waitUntil: "load" });
+        await stage.waitForFunction(() => /Bluff Gear/.test(document.body.innerText));
+        check("the demo opens with their name on it", true);
+        check("the presenter has no word about signing in", !(await presenter.locator(".dm-meet-say").count()), "it asked");
+        // on to the questions, one answer typed, and saved
+        for (let i = 0; i < 12 && !(await presenter.locator("[data-answer]:visible").count()); i++) await presenter.keyboard.press("ArrowRight");
+        await presenter.locator("[data-answer]:visible").first().fill("QuickBooks and a whiteboard");
+        for (let i = 0; i < 20 && !(await presenter.locator("[data-save-answers]:visible").count()); i++) { await presenter.locator("body").press("ArrowRight"); await presenter.evaluate(() => document.activeElement?.blur()); await presenter.keyboard.press("ArrowRight"); }
+        await presenter.locator("[data-save-answers]:visible").dblclick();
+        await presenter.waitForFunction(() => /One answer saved/.test(document.querySelector("[data-saved]")?.textContent ?? ""));
+        await see("presenter", presenter);
+        const kept = await w.sql("select payload from funnel_events where kind = 'demo_done'");
+        check("a double click saves once, under the closer's name", kept.length === 1 && kept[0].payload.by === "Kim Vale", JSON.stringify(kept));
+        await stage.goto(`${w.url}/demo?meet=${CEDAR}#presenter`, { waitUntil: "load" });
+        await stage.waitForSelector(".dm-meet-say");
+        check("someone else's demo shows nothing of theirs", !/Cedar|Ben|Canton/.test(await stage.locator("body").innerText()), (await stage.locator("body").innerText()).slice(0, 200));
+        check("nothing broke on the closer's side", !wrong.length, wrong.join("; "));
+      } finally { await theirs.close(); }
+
+      await page.goto(`${w.url}/admin#today`, { waitUntil: "load" });
+      await page.goto(`${w.url}/admin#demos`, { waitUntil: "load" });
+      await page.waitForFunction(() => /Answers saved/.test(document.querySelector("[data-coming]")?.textContent ?? ""));
+      const heard = await page.locator(".ow-main").innerText();
+      check("what the owner said is under Demos", /QuickBooks and a whiteboard/.test(heard), heard.slice(-300));
+      await shot("heard");
     },
   },
 ];
