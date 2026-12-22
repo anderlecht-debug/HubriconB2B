@@ -236,6 +236,14 @@
 .ws-pie-l { font: var(--strong) 11px / 1 var(--font); fill: var(--paper-3); text-anchor: middle; dominant-baseline: middle; }
 .ws-bar { padding: var(--s-3) var(--s-4); min-width: 0; }
 .ws-bar svg { width: 100%; height: auto; display: block; }
+.ws-charts > :only-child { grid-column: 1 / -1; }
+.ws-hbar { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: 6px; }
+.ws-hbar li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) minmax(4.5rem, auto); align-items: center; gap: var(--s-3); font-size: 13px; }
+.ws-hbar-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-hbar-t { display: flex; height: 14px; }
+.ws-hbar-t i { display: block; min-width: 2px; }
+.ws-hbar .ws-num { text-align: right; }
+@media (max-width: 560px) { .ws-hbar li { grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr) minmax(4rem, auto); gap: var(--s-2); } }
 .ws-grid { stroke: var(--rule); stroke-width: 1; }
 .ws-axis { font: 10px / 1 var(--font); fill: var(--ink-3); font-variant-numeric: tabular-nums; }
 .ws-axis-t { font-size: 11px; fill: var(--ink-2); }
