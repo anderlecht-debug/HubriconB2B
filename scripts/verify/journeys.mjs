@@ -1481,7 +1481,7 @@ await context.setOffline(true);
       await shot("built");
       await find.fill("bought LATELY");
       check("a word finds one", (await lines.count()) === 1 && /1 found/.test(await page.locator("[data-shelf-none]").innerText()), `${await lines.count()}`);
-      await lines.first().locator("> details > summary").click();
+      await lines.first().locator("summary").click();
       await lines.first().locator('[name="group"]').fill("money coming in");
       await shot("found");
       await lines.first().getByRole("button", { name: "Put it there" }).click();

@@ -1720,7 +1720,8 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ow-app .yr-shelf .yr-lists { grid-template-columns: minmax(0, 1fr); gap: 0; background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
 .ow-app .yr-shelf .yr-short { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-3); align-items: center; margin: 0; padding: var(--s-2) var(--s-4); border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; }
 .ow-app .yr-shelf .yr-short:first-child { border-top: 0; }
-.ow-app .yr-shelf .yr-short > * { grid-column: auto; }
+.ow-app .yr-main .yr-shelf .yr-short > .yr-name { grid-column: 1; }
+.ow-app .yr-main .yr-shelf .yr-short > details { grid-column: auto; }
 .yr-shelf .yr-short .yr-name { font: var(--strong) var(--t-14) / 1.4 var(--font); letter-spacing: 0; overflow-wrap: anywhere; }
 .yr-short details { display: contents; }
 .yr-short summary { justify-self: end; min-height: 32px; display: inline-flex; align-items: center; cursor: pointer; font-size: var(--t-14); color: var(--blue-ink); list-style: none; }
@@ -1846,8 +1847,8 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .wall-out { position: fixed; bottom: var(--s-3); right: var(--s-3); }
 }
 
-/* Built opens with three ways in side by side, then the rules and the pages, so the lists start on the first screen */
-.bt-opens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+/* Built opens with its ways in side by side, then the rules and the pages, so the lists start on the first screen */
+.bt-opens { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--s-4); }
 .bt-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); align-items: start; }
 .bt-opens > *, .bt-two > * { margin: 0; min-width: 0; }
 .bt-two > :only-child { grid-column: 1 / -1; }
