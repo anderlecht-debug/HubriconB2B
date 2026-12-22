@@ -168,7 +168,7 @@ came from." Each of these is held to `lib/ontology.js` by the tests.
 ![Screen 6: what they asked for, built on their map](../review/demo-06-built.png)
 
 A tab opens, named for what their words become. Down the left, the three things they said, each with what it becomes.
-On the page: you say it, it's built on your map, you keep it with a tap. What it is, in plain words (what they said,
+On the page: you say it, it's built on your map, you turn it on with a tap. What it is, in plain words (what they said,
 what it becomes, what it reads, when it shows, and that it sends nothing on its own), the kinds of thing on their map
 it reads, counted from their file, and the two ways it gets built: **with our engineers**, or **from the AI app they
 already use**, connected to their map, which asks before anything changes. Then what they can do on it. Say: *"You
