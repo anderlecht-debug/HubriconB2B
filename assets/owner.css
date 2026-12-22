@@ -546,7 +546,7 @@
   .om-back a { display: inline-flex; align-items: center; min-height: 44px; }
   .om-obj-acts .ws-btn { min-height: 44px; }
 
-  .om-main .ws-scroll { max-height: none; overflow: visible; }
+  .om-main .ws-scroll:has(> .om-rows) { max-height: none; overflow: visible; }
   .om-rows, .om-rows tbody { display: block; }
   .om-rows thead { display: none; }
   .om-rows tr { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px var(--s-3); min-height: 44px; padding: var(--s-2) var(--s-4); line-height: 1.3; border-bottom: 1px solid var(--rule); }

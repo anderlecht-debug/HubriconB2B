@@ -806,7 +806,7 @@ await context.setOffline(true);
       const row = await said(".om-every tbody tr");
       check("a customer's row says its orders, its last order and its spend", row.length === 4 && /\d{4}/.test(row[2]) && /\$[\d,]+\.\d\d/.test(row[3]), row.join(" | "));
       if (phone) {
-        const small = await page.locator(".om-every tbody tr").evaluateAll((rs) => rs.filter((r) => { const b = r.getBoundingClientRect(); return b.height < 44 || !r.contains(document.elementFromPoint(b.left + 4, b.top + 4) ?? r); }).length);
+        const small = await page.locator(".om-every tbody tr").evaluateAll((rs) => rs.filter((r) => { r.scrollIntoView({ block: "center" }); const b = r.getBoundingClientRect(); return b.height < 44 || !r.contains(document.elementFromPoint(b.left + 4, b.top + 4) ?? r); }).length);
         check("every row is tall enough to tap", small === 0, `${small} are not`);
       }
       await shot("customers");
@@ -981,9 +981,10 @@ await context.setOffline(true);
   },
   {
     surface: "app", name: "who-buys", says: "an owner clicks from the map to a customer, sees what they stopped buying, opens that item, and sees who buys it and what each pays",
-    async go({ page, url, check, shot }) {
+    async go({ page, url, phone, check, shot }) {
       const app = page.locator(APP), card = page.locator(".mc");
       await page.goto(`${url}/#business`, { waitUntil: "load" });
+      if (phone) await page.getByText("Show the drawing").click();
       await page.locator('.om-graph a[href="#business?thing=customer"]').first().focus();
       await page.keyboard.press("Enter");
       await page.waitForFunction(() => location.hash === "#business?thing=customer");
