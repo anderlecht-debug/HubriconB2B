@@ -86,6 +86,8 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   and without what earlier clients taught (about 5 seconds): run it after a change to `lib/layouts.js` or how the
   importer finds its columns. `node scripts/trial/search_bench.mjs` puts searches as people say them to the search box
   (a few seconds): run it after a change to `lib/ontology_search.js`, `lib/trade_words.js` or its word book.
+  `node scripts/trial/ask_bench.mjs` puts plain questions to the search box and sets each answer beside the raw lines (15 to
+  70 seconds): run it after a change to `lib/ask.js`, or to a word or name reader it uses.
   `node scripts/trial/twins_bench.mjs` asks whether two names are one item (a second): run it after a change to
   `lib/same_item.js` or `lib/resolve.js`. `node scripts/trial/groups_bench.mjs` sorts names into product lines and
   kinds of business (under a second): run it after a change to `lib/sort_text.js` or `lib/groups_book.js`.

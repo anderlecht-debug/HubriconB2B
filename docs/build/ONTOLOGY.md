@@ -185,6 +185,41 @@ Measured by `node scripts/trial/search_bench.mjs` (a few seconds): run it after 
 says only that they are in. About four searches in ten by a new owner will use a word the book does not have [inference]. Next: when the box
 finds nothing, Hubris reads the words once with the AI, inside the business's monthly limit, and the word is kept.
 
+## Asking a question (`lib/ask.js`, `lib/ask_page.js`)
+
+A plain question in the search box ("what does Calloway owe", "how much did we sell in October", "who buys gloves",
+"invoice 43517") gets its answer above what the search finds: the figures, how the question was read, the file it came
+from, the lines behind it with each name opening its page, and, where the answer is a list worth keeping, one tap that
+keeps it in Built. No AI service is called. The request to keep one carries the question alone; the list is worked out
+again on the server.
+
+- **Reading.** Trade words become a few ideas (sell, owe, late, price), periods become dates, and names are matched to
+  the owner's own customers, suppliers and items. Lists the gap box already knows go through the gap box's reader
+  (`proposeForGaps`), so both say the same thing.
+- **Every word has to be used.** A word it can't place, a name nobody has, or two questions in one gets no figure: it
+  says which word stopped it and offers two or three questions it can answer. A question that needs a file not sent yet
+  names the file. A name several customers share is said to be several, and each is shown.
+- **"This month" is by today's date; "the last 90 days" counts back from the last day in the files**, and the answer
+  prints the dates it used.
+- **Roles.** It reads the map already cut to the person's role (`docs/build/ACCESS.md`), so a figure they may not see is
+  not in the answer, its order, or the questions offered. Keeping one is the owner's.
+
+Measured by `node scripts/trial/ask_bench.mjs` (15 to 70 seconds, by how busy the machine is), on one invented wholesaler,
+each answer set beside the raw invoice and bill lines:
+
+| Questions | Asked | First run: right, wrong, unanswered | Now: right, wrong | Basis |
+|---|---|---|---|---|
+| In view while it was built | 56 | not kept | 56, 0 | [measured] [count] |
+| Written once it was done | 54 | 46, 0, 8 | 54, 0 | [measured] [count] |
+| Written after mending for those | 46 | 42, 3, 1 | 46, 0 | [measured] [count] |
+| Written after mending again | 50 | 44, 3, 3 | 50, 0 | [measured] [count] |
+| Its files can't answer | 40 | 39 rightly refused, 1 wrong | 40 refused, 0 | [measured] [count] |
+
+**The first run is the fair score**: 132 of 150 right and 6 wrong [measured] [count]. The last column says only that
+those questions are now handled. The same author wrote the reader and the questions, on one company, and the first
+print read 123 right and 15 wrong [measured] [count]: nine of those were mistakes in the expected answers, corrected
+afterwards. Expect an owner's own words to do worse than this [inference]. Next: score questions typed by people who have not seen the reader.
+
 ## One item under two names (`lib/same_item.js`, `lib/resolve.js`)
 
 The invoice says "Hex cap screws"; the supplier's bill says "HX CAP SCR", under the supplier's own part number. Until the two are one item, its cost and its price never meet. Two names are read as words
