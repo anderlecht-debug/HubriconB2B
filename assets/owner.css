@@ -884,3 +884,9 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .sl-files { padding: var(--s-3) var(--s-4); }
 .sl-files .ow-note { margin: 0; }
 .sl-void { margin-top: var(--s-2); }
+/* Settings: what came of adding or changing a person, and what else can be sent */
+.pp-said { margin: var(--s-3) 0 0; padding: var(--s-2) var(--s-3); font-size: var(--t-14); color: var(--ink); background: var(--blue-wash); border-radius: 3px; }
+.pp-said:empty { display: none; }
+.st-more { margin-top: var(--s-3); font-size: var(--t-14); }
+.st-more summary { cursor: pointer; color: var(--blue-ink); }
+.st-more ul { margin: var(--s-2) 0 0; padding: 0 0 0 1.1em; display: grid; gap: var(--s-1); }

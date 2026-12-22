@@ -264,8 +264,9 @@ function askColumns(name, text, pick, notes = []) {
   const form = document.createElement("form");
   form.className = "ow-pick";
   form.innerHTML = pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join("")
-    + `<button type="submit" class="ws-btn ws-btn-1">Read it</button>`;
+    + `<button type="submit" class="ws-btn ws-btn-1">Read it</button> <button type="button" class="ow-later" data-pick-drop>It's the wrong file</button>`;
   at.after(form);
+  $("[data-pick-drop]", form).addEventListener("click", () => { form.remove(); at.textContent = `Left out: ${name}. Nothing of it was kept.`; });
   form.addEventListener("change", (e) => { const s = e.target.closest("label")?.querySelector("[data-seen]"); if (s) s.textContent = seen(e.target.value); });
   form.addEventListener("submit", (e) => { e.preventDefault(); read(name, text, { notes, picks: Object.fromEntries([...new FormData(form)].filter(([, h]) => h)) }); });
 }
