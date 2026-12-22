@@ -23,7 +23,7 @@ is about `/app` and Hagen's own page; it adds to v15 and takes out its four figu
 - **A list is the page.** Filters down the left, the rows in the middle, the chosen row on the right. What can be done
   with all of it is one line under its name; on a phone its first buttons show and More opens the rest, so the first rows show without scrolling.
 - **A field has one name** (`lib/owner_words.js`): "Usually orders every", never "Usual gap days". A percent is said to
-  a tenth.
+  a tenth. Paper says what the screen says; a downloaded file keeps the field's name.
 - **A kind's page is its rows.** What Hubris keeps on each one waits for a press, unless there are no rows yet.
 - **On the map a kind says all of what it is,** never cut off. An unpaid invoice is on its customer's page once.
 - **Settings gives the address** where it says to write to us, and every row there has its icon.
