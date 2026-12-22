@@ -564,6 +564,69 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "paperwork", says: "what is running low becomes one purchase order a supplier, looked over and changed on one screen, printed together, and not offered twice; then statements for the customers who owe",
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, had = await store.inputs(id), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
+      const recent = new Set(had.rows.filter((r) => r.qty > 0 && Date.parse(end) - Date.parse(r.when) < 40 * 86400000).map((r) => r.code)), by = new Map();
+      for (const b of had.bills) if (recent.has(b.code)) (by.get(b.supplier) ?? by.set(b.supplier, new Map()).get(b.supplier)).set(b.code, b.what);
+      const four = [...by].sort((a, b) => b[1].size - a[1].size).slice(0, 4).map(([s, items]) => [s, [...items].slice(0, 3)]);
+      // counted the day the files end: almost nothing of three items from each of four suppliers
+      await store.putInput(id, "stock_count", { name: "count.csv", at: new Date().toISOString(), rows: four.flatMap(([supplier, items], i) => items.map(([code, what], j) => ({ line: 2 + i * 10 + j, code, what, supplier, onHand: 1 + j, counted: end, casePack: null, minOrder: null, quotedLead: null }))) });
+      await page.goto(`${url}/#business?thing=stock`, { waitUntil: "load" });
+      await page.getByRole("link", { name: "Make purchase orders" }).click();
+      await page.waitForSelector("form[data-paperwork]");
+      const cards = page.locator("[data-pw-order]"), n = await cards.count(), button = page.locator("[data-pw-make]"), said = page.locator("[data-pw-said]");
+      check("there is one order for each supplier", n === four.length && n === 4, `${n} orders`);
+      const list = await page.$$eval("[data-pw-row]", (rs) => rs.map((r) => Number(r.querySelector("[name=qty]").value)));
+      check("each quantity is filled in", list.length > 0 && list.every((q) => q > 0), list.join(", "));
+      await shot("review", { fullPage: true });
+      const first = page.locator("[data-pw-row]").first(), qty = first.locator("[name=qty]");
+      await qty.fill("");
+      check("an emptied quantity takes the item off", !(await first.locator("[data-pw-tick]").isChecked()));
+      await qty.fill("lots");
+      await button.click();
+      await page.waitForFunction(() => document.querySelector("[data-pw-said]").textContent.includes("Type a number"));
+      check("a quantity that isn't one is refused beside the button, with everything else still typed", (await page.locator("[data-pw-row] [name=qty]").last().inputValue()) === String(list.at(-1)), await said.innerText());
+      await qty.fill("25");
+      await page.fill("[name=ship]", "Ashgrove dock 2\n400 Mill Road");
+      check("the button says how many", (await button.innerText()) === `Make ${n} purchase orders`, await button.innerText());
+      await button.click();
+      await page.waitForSelector(".dc-stack");
+      const pages = await page.$$eval(".dc-paper", (ps) => ps.map((p) => ({ words: p.innerText, qty: [...p.querySelectorAll(".dc-table tbody tr")].map((r) => Number(r.cells[2].textContent.replace(/,/g, ""))) })));
+      const sum = (xs) => xs.reduce((t, x) => t + x, 0);
+      check("a page for each supplier", pages.length === n, `${pages.length} pages`);
+      check("their lines add up to the list", sum(pages.flatMap((p) => p.qty)) === sum(list) - list[0] + 25, `${sum(pages.flatMap((p) => p.qty))} on paper, ${sum(list) - list[0] + 25} on the list`);
+      check("each names its own supplier and no other", pages.every((p) => four.filter(([s]) => p.words.includes(s)).length === 1));
+      check("each says where to deliver", pages.every((p) => p.words.includes("400 Mill Road")));
+      await shot("orders", { fullPage: true });
+      await page.emulateMedia({ media: "print" });
+      check("on paper each starts a new page, with nothing else of the app", (await page.locator(".dc-paper").nth(1).evaluate((p) => getComputedStyle(p).breakBefore)) === "page" && !(await page.locator(".dc-side").isVisible()));
+      await page.emulateMedia({ media: null });
+      // the same shortage again
+      await page.goto(`${url}/#business?thing=stock&batch=purchase_order`);
+      await page.waitForSelector(".pw-before");
+      check("what was ordered is not offered again", (await page.locator("[data-pw-row]").count()) === 0 || !(await page.locator("[data-pw-row] th").allInnerTexts()).some((t) => pages[0].words.includes(t.split("\n")[0])), `${await page.locator("[data-pw-row]").count()} rows`);
+      await shot("made", { fullPage: true });
+      const was = await page.locator("[data-pw-row]").count();
+      await page.locator("[data-pw-back]").first().click();
+      await page.waitForFunction(() => /taken back/.test(document.querySelector("[data-business-said]")?.textContent ?? ""));
+      check("one that was never sent is short again", (await page.locator("[data-pw-row]").count()) > was, `${await page.locator("[data-pw-row]").count()} rows`);
+      // statements
+      await page.goto(`${url}/#business?thing=customer`);
+      await page.getByRole("link", { name: "Make statements" }).click();
+      await page.waitForSelector("form[data-paperwork=statement]");
+      await page.locator("[data-pw-all]").check(); await page.locator("[data-pw-all]").uncheck();
+      check("with none ticked there is nothing to press", await button.isDisabled(), await button.innerText());
+      for (const i of [0, 1]) await page.locator("[data-pw-tick]").nth(i).check();
+      await shot("customers");
+      await button.click();
+      await page.waitForSelector(".dc-stack");
+      const owed = await page.$$eval(".dc-paper", (ps) => ps.map((p) => { const cents = (t) => Math.round(Number(t.replace(/[^\d.-]/g, "")) * 100); return [[...p.querySelectorAll(".dc-table tbody tr")].reduce((t, r) => t + cents(r.lastElementChild.textContent), 0), cents(p.querySelector(".dc-total b").textContent)]; }));
+      check("two statements, each adding up to its total", owed.length === 2 && owed.every(([a, b]) => a === b && b > 0), JSON.stringify(owed));
+      await shot("statements", { fullPage: true });
+    },
+  },
+  {
     surface: "app", name: "own-kind", says: "an owner sets up a kind of their own from a sheet, fills it, changes it by hand, takes it off the map and puts it back",
     allow: [/^422 \/api\/owner$/, /^409 \/api\/owner$/, /status of (422|409) .*\/api\/owner$/],   // the form sent unfinished, and "it is filled in: take it off?", both on purpose
     async go({ page, url, world, check, shot }) {

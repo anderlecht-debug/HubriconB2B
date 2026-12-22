@@ -18,6 +18,7 @@ import { hubrisState } from "/lib/hubris_state.js";
 import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
+import { mountPaperwork } from "/assets/paperwork.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -632,7 +633,7 @@ document.addEventListener("click", async (e) => {
 let resizing;
 // drawing again empties every box, so a phone's keyboard opening (a new height, the same width) draws nothing, and a
 // screen that did turn waits while the owner is writing, or has a document open to print
-const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc], [data-own-sheet-view], [data-kind-form]")
+const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc], [data-paperwork], [data-own-sheet-view], [data-kind-form]")
   || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => (el.type === "checkbox" ? el.checked !== el.defaultChecked : el.value !== el.defaultValue))
   || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
 // only a new width changes the page. A phone's bars and its file chooser change the height, and drawing again then would take
@@ -841,6 +842,8 @@ document.addEventListener("submit", async (e) => {
 });
 // a kind of the business's own filled from a spreadsheet, looked at before it is kept
 const redrawn = (html) => { if (view) { view = { ...view, businessMap: { html } }; draw(); } };
+// paperwork for a whole list: looked over, made and opened to print
+mountPaperwork({ today, post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
 const ownSheet = mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
 // a kind of the business's own set up or changed, from a blank form or a sheet, which then fills it
 mountOwnKind({ post: (body) => api("POST", body), signin: () => showSignin(), fill: ownSheet.open,
