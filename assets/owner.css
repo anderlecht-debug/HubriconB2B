@@ -533,6 +533,33 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .fs-b .ws-actions { padding: 0; border: 0; }
 .fs-b .ow-note, .fs-last { margin: 0; }
 .fs-last { margin: calc(-1 * var(--s-2)) 0 var(--s-4); }
+/* a file box is out of sight, never out of reach of the keyboard: its button shows the ring */
+#app label:has(> input[type="file"][hidden]) { position: relative; }
+#app label > input[type="file"][hidden] { display: block !important; position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+#app label:has(> input[type="file"]:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+/* a kind of the business's own, set up or changed (lib/own_kind.js) */
+.ok .ok-start { align-items: center; margin: 0 0 var(--s-3); padding: 0; border: 0; }
+.ok-top { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: var(--s-3); }
+.ok-rows { list-style: none; margin: 0; padding: 0; }
+.ok-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 4fr) 132px; gap: var(--s-2) var(--s-3); align-items: start; padding: var(--s-3) 0; border-top: 1px solid var(--rule); }
+.ok .ob-in input, .ok .ob-in select, .ok .ob-in textarea { width: 100%; min-width: 0; border-radius: 3px; background: var(--paper-3); }
+.ok .ob-in textarea { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); color: var(--ink); resize: vertical; }
+.ok-end { display: grid; gap: var(--s-1); justify-items: start; padding-top: calc(var(--t-14) * 1.4); }
+.ok-end .fs-tick { white-space: nowrap; }
+.ok-end .yr-gap-x { grid-column: 1; min-height: 24px; }
+.ok-eg { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
+.ok-off { margin: var(--s-4) 0 0; }
+/* the boxes line up under the first line's names, so the names are said once to the eye and on every line to a screen reader */
+@media (min-width: 901px) {
+  .ok-row:not(:first-child) .ob-in-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ok-row:not(:first-child) .ok-end { padding-top: 0; }
+}
+@media (max-width: 900px) {
+  .ok-top, .ok-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ok-top .ob-in:last-child, .ok-end { grid-column: 1 / -1; }
+  .ok-more:not(:has(> :not([hidden]))) { display: none; }
+  .ok-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-4); padding-top: 0; }
+}
 .ob-try { margin: 0 0 var(--s-5); }
 .ob-try-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
 .ob-try-b .ws-figures { margin: 0; }
