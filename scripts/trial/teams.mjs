@@ -2,14 +2,16 @@
  * The call teams on this machine: the real pages and the real handlers on a real Postgres with invented companies in it
  * (scripts/trial/pg_db.mjs). Nothing leaves the machine.
  *
- *   node scripts/trial/teams.mjs     serves it and prints Hagen's Teams room
+ *   node scripts/trial/teams.mjs     serves the private page, every room of it, and prints its address
  *   teamsWorld({ now })              { url, db, sql, store, links, close }, for the walk and the tests
  */
 import http from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { adminRows, argoRows, callRows, logRows, meetRows, moneyRows } from "../../lib/admin_data.js";
 import { handleAdmin } from "../../lib/admin_route.js";
+import { supabaseStore } from "../../lib/agent_store.js";
 import { supabaseCaller } from "../../lib/caller_data.js";
 import { linksOf, supabaseTeams } from "../../lib/team_data.js";
 import { handleTeam } from "../../lib/team_route.js";
@@ -38,11 +40,14 @@ export async function teamsWorld({ now = () => new Date() } = {}) {
       for await (const c of req) chunks.push(c);
       const request = new Request(url, { method: req.method, headers: req.headers, ...(chunks.length ? { body: Buffer.concat(chunks) } : {}) });
       const r = url.pathname === "/api/team" ? await handleTeam(request, { store, caller, secret: SECRET, links, now })
-        : url.pathname === "/api/admin" ? await handleAdmin(request, { env: { SUPABASE_URL: "x", SUPABASE_SERVICE_ROLE_KEY: "x" }, access: async () => "ok", caller, teams: store, links, now }) : new Response("{}", { status: 404 });
+        : url.pathname === "/api/admin" ? await handleAdmin(request, { env: { SUPABASE_URL: "x", SUPABASE_SERVICE_ROLE_KEY: "x", CHECKOUT_TOKEN_SECRET: SECRET }, access: async () => "ok", caller, teams: store, links, now,
+          rows: (at) => adminRows(pg.db, { now: at }), money: (at) => moneyRows(pg.db, { now: at }), meets: (at) => meetRows(pg.db, { now: at }), calls: (at) => callRows(pg.db, { now: at }),
+          log: (at) => logRows(pg.db, { now: at }), argo: (at) => argoRows(pg.db, { now: at }), makeStore: () => supabaseStore(pg.db),
+          reach: { database: async () => { const r = await pg.db.from("clients").select("id").limit(1); if (r.error) throw new Error(r.error.message); } } }) : new Response("{}", { status: 404 });
       res.writeHead(r.status, Object.fromEntries(r.headers));
       return res.end(Buffer.from(await r.arrayBuffer()));
     }
-    const file = [url.pathname, `${url.pathname}.html`].map((p) => path.join(root, path.normalize(p))).find((f) => f.startsWith(root + path.sep) && existsSync(f) && statSync(f).isFile());
+    const file = (url.pathname === "/" ? ["/index.html"] : [url.pathname, `${url.pathname}.html`]).map((p) => path.join(root, path.normalize(p))).find((f) => f.startsWith(root + path.sep) && existsSync(f) && statSync(f).isFile());
     if (!file) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
     res.end(readFileSync(file));
@@ -55,6 +60,6 @@ export async function teamsWorld({ now = () => new Date() } = {}) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const w = await teamsWorld();
-  console.log(`Hagen's Teams room: ${w.url}/admin#teams\nCtrl-C ends it.`);
+  console.log(`Hagen's private page: ${w.url}/admin\nCtrl-C ends it.`);
   process.on("SIGINT", async () => { await w.close(); process.exit(0); });
 }

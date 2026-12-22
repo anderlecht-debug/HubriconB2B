@@ -28,8 +28,8 @@ test("the home page, top to bottom", () => {
   assert.deepEqual([...at].sort((a, b) => a - b), at, "in this order");
   // Hagen, 2026-12-21: "still so much fluff". The problem, the steps, the picture band, the questions and the offer band are gone
   for (const id of ["statement", "steps", "faq", "offer"]) assert.ok(!page.includes(`id="${id}"`), `no ${id} band`);
-  // the model's picture band stays, words and all (Hagen: keep them "if that is easy for them to understand for what ontology is"), labelled the ontology
-  assert.match(page, /The ontology<\/p>\s*<p class="x-imgband-h">One model of your business\. Every account, item, price, order, invoice, payment and supplier bill, connected\.<\/p>/);
+  // the model's picture band stays, words and all (Hagen: keep them "if that is easy for them to understand for what ontology is"), labelled Poneglyph (Hagen, 2026-12-22)
+  assert.match(page, /Poneglyph<\/p>\s*<p class="x-imgband-h">One map of your business\. Every account, item, price, order, invoice, payment and supplier bill, connected\.<\/p>/);
   assert.match(page, /<a class="topbar" href="\/book" data-cta="bar">/);
   assert.match(page, /<body class="site night x-home">/);
   assert.match(page, /<link rel="stylesheet" href="\/assets\/enterprise\.css">/);
@@ -68,7 +68,7 @@ test("hiring, right under the software: callers on commission, as docs/foundatio
   const h = band("hiring", "close"), t = text(h);
   assert.ok(t.includes(HIRING.head));
   assert.doesNotMatch(t, /Pull up a chair/i, "Hagen: \"I don't like pull up a chair\"");
-  assert.match(h, /href="\/careers"/);
+  assert.match(h, /href="\/careers#try"/);
   assert.doesNotMatch(h, /class="btn/, "the button stays the demo's");
 });
 
