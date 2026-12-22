@@ -2246,6 +2246,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
   .bw-c { position: relative; }
   .bw-l + .bw-c { margin-top: var(--s-5); }
   .bw-l + .bw-c::before { content: ""; position: absolute; left: 25px; top: -20px; height: 16px; border-left: 1.5px solid var(--blue); }
+  .bw-l:not(:has(.is-on)) + .bw-c::before { border-left: 1.5px dashed var(--ws-ink-4); }
   .bw-h { flex-direction: column; gap: var(--s-4); padding: var(--s-4); }
   .bw-acts { justify-content: flex-start; }
   .bw-acts :is(.ws-btn, .ow-yes, .ow-save) { min-height: 44px; }
