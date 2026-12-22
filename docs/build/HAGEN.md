@@ -8,6 +8,13 @@ or a mock until it arrives.
   production and read back. Left, once it is on `main`: on hubricon.com/admin, Team, make a team (a lead's name
   is enough), press "Add state lists" and pick the file of all ten states, then send the lead the link it copies · unblocks every caller having 300
   numbers a day. Nothing is sent to anybody until you or a lead sends it
+- [ ] Closers (2026-12-22): done on your yes ("Yes, add it"): `supabase/migrations/20261222000005_closers.sql` is applied to production and
+  read back: the table `closers` is there and empty, only the server may read it, and `meets` has one blank column more. Left, once it is
+  on `main`: on hubricon.com/admin, Demos, add a closer, copy their link and send it, then pick who runs each demo · unblocks a
+  closer running a booked demo without your sign-in. Nothing is sent to anybody until you send the link
+- [x] A Meet room for each closer (2026-12-22): `supabase/migrations/20261222000006_closer_rooms.sql` applied to production with your yes
+  ("Yes, add it") and read back: one blank column, `meet_link`, on the empty table `closers`. It is used once the closers' pull request is on
+  `main` · unblocks two closers running demos at the same hour. Each closer pastes their own Google Meet link on their page
 - [x] An owner's own AI and a person saving a list at the same moment (2026-12-22): `supabase/migrations/20261222000004_mcp_own_swap.sql` applied to production on 2026-12-22 with your yes ("Yes, add it now") and read back: one function, only the server may run it, no row touched. It is used once #356 is on `main`
 - [ ] The $2,500 monthly price in Stripe (2026-12-21, your words "$2,500 every month"). Done in the live account on
   2026-12-21: the Hubricon product's price is `price_1Up0nT1iZwPRr8FKhkCgwAAu`, $2,500 a month, with the lookup key

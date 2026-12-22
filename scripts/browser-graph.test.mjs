@@ -55,8 +55,8 @@ test("the private page's page reaches the caller and a client's tree, and nothin
 test("a team's page reaches the caller's script, and nothing that runs on the server", () => {
   const { modules, problems } = graphOf("team.html");
   assert.deepEqual(problems, []);
-  for (const m of ["assets/team-app.js", "lib/team_page.js", "lib/team.js", "lib/caller.js"]) assert.ok(modules.includes(m), `${m} is loaded`);
-  for (const m of ["lib/team_data.js", "lib/team_link.js", "lib/team_route.js", "lib/caller_data.js", "lib/admin_route.js"]) {
+  for (const m of ["assets/team-app.js", "lib/team_page.js", "lib/closers_page.js", "lib/team.js", "lib/caller.js"]) assert.ok(modules.includes(m), `${m} is loaded`);
+  for (const m of ["lib/team_data.js", "lib/closers.js", "lib/team_link.js", "lib/team_route.js", "lib/caller_data.js", "lib/admin_route.js"]) {
     assert.ok(!modules.includes(m), `${m} stays on the server`);
   }
 });
