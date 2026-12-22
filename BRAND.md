@@ -7,6 +7,16 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v16, 2026-12-22: the hiring band is a word, not a picture
+
+Hagen, of the photo of a telephone on the home page: it "looks like it was just used by AI ... Just make it more
+creative. Without having to make an image for it."
+
+- **Home, hiring:** black, edge to edge, and set only in type (`.x-hire`). An owner just picked up and says "Hello?",
+  and the word climbs and thickens the way a voice does on a question. "Your turn" opens the call to try on `/careers`,
+  and the whole band is that link. The word is said once as the band arrives and again when it is pointed at; with less
+  motion asked for, it simply stands there.
+
 ## v15, 2026-12-22: rows, icons and search, everywhere in the signed-in product
 
 Hagen, of the software: "go back through and look at the UI components. Take away the Claude-looking features and add the
@@ -33,7 +43,6 @@ good ... it's a lot of reading", and the home page's hiring line "needs a little
 - **`/careers`**: the picture, then one call to try (an owner says "We already have software", the visitor picks an
   answer and hears what happens), two seats with a photo and one line each, and one line on the terms. The rows of
   who we look for and how it works are gone. The owner is nobody real, and the page gives them no name or business.
-- **Home**: the hiring strip is a photo of a phone waiting to be picked up; "Pick up" opens the call to try.
 - **Our software** on the home page ("I think it needs a little bit more uh, pizzazz"): the four systems side by side, each
   on its own render (`assets/platform/`), and the one pointed at opens wide. The band above it is named Poneglyph, not
   "the ontology", and says "one map".

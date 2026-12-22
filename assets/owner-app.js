@@ -21,7 +21,11 @@ import { mountLive } from "/assets/owner-live.js";
 import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
+import { mountGetOut } from "/assets/get-out.js";
 import { mountShape } from "/assets/shape.js";
+import { mountShelf } from "/assets/shelf.js";
+import { mountPages } from "/assets/pages.js";
+import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
 import { mountPaperwork } from "/assets/paperwork.js";
 
@@ -44,6 +48,7 @@ const SIGN_IN_FIRST = "That one needs your sign-in. Sign in with your passkey, o
 
 // ── signing in (assets/sign-in.js): a passkey, or an emailed code that lets this device make one ──
 let signinSay = "";   // what the server said when a sitting ended
+let pages = null;   // a page being made, or left open on a screen (assets/pages.js)
 let live = null;   // Settings' drop folder: it forgets everything when anyone signs in or out
 const signin = mountSignIn({ onSignedIn: () => { live?.reset(); sitForget(); signinSay = ""; open(); } });
 function showSignin(said = signinSay) {
@@ -133,6 +138,7 @@ function draw({ glide = false } = {}) {
   drawnStage = stage;
   // a grid opens on its latest months: the older ones are a scroll to the left
   for (const g of document.querySelectorAll(".ws-scroll:has(> .ws-pivot)")) g.scrollLeft = g.scrollWidth;
+  pages?.drawn();
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
   const fig = $("[data-tree]");
@@ -428,9 +434,12 @@ addEventListener("hashchange", async () => {
     if (status === 200) view = data.view;
   }
   if (businessNow() != null) {
+    // what takes this screen out (assets/get-out.js) waits: until the next one is drawn it would take the one just left
+    const outs = [...document.querySelectorAll(".ob-docs, .dc-side")];
+    for (const el of outs) el.inert = true;
     const status = await loadBusiness();
     if (status === 401 || status === PASSED) return;
-    if (lost(status)) return stayed();
+    if (lost(status)) { for (const el of outs) el.inert = false; return stayed(); }
   }
   if (todayMoved && roomNow() === "home") await freshToday();
   // back on Home from an account's page: the camera starts on that branch and glides out
@@ -698,7 +707,7 @@ document.addEventListener("click", async (e) => {
     drop.disabled = true;
     const { status, data } = await api("POST", { own: { do: "drop", name: drop.dataset.ownDrop } });
     if (status === 401) return showSignin();
-    if (status === 200) { view = data.view; draw(); }
+    if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
     else drop.disabled = false;
     const said = $("[data-yours-said]");
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
@@ -930,6 +939,17 @@ document.addEventListener("submit", async (e) => {
 });
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
 mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
+// a screen taken out as a spreadsheet, and the weekly report. A file travels as itself, not as JSON, so it is asked for apart
+// from api(); a sitting opens no business screen, so it is always the signed-in person's own cookie that asks
+mountGetOut({ root: $("#app"), post: (body) => api("POST", { ...body, report: { ...body.report, today: today() } }), signin: () => showSignin(),
+  fetchFile: (query) => fetch(`/api/owner?business=${encodeURIComponent(query)}&today=${today()}`).catch(() => null),
+  drawn: async (html) => {
+    // the owner may have moved on while it was being kept: their screen stays, and the report is there when they open it
+    if (!view) return;
+    if (businessNow() === "report=1") { view = { ...view, businessMap: { html } }; draw(); scrollTo(0, 0); }
+    // Today and Built say what the report is now
+    const { status, data } = await api("GET"); if (status === 200) view = { ...data.view, businessMap: view.businessMap };
+  } });
 // a card moved on a board or a calendar (lib/board_page.js), and a board left open kept up with the others who move them
 mountBoard({ root: $("#app"), api, showSignin, today, writing, drawnAt: () => view?.businessMap?.stamp ?? null,
   async redraw(still) {
@@ -1007,6 +1027,25 @@ mountShape({ post: (body) => api("POST", body), signin: () => showSignin(),
     history.replaceState(null, "", `#business?tool=${encodeURIComponent(data.name)}`); shownAt = location.href;
     view = { ...data.view, businessMap: { html: data.html } }; draw(); scrollTo(0, 0);
     const said = $("[data-yours-said]"); if (said) said.textContent = data.said;
+  } });
+// many tools in Built: found by a word, and put in the owner's own groups (lib/shelf.js)
+mountShelf({ post: (body) => api("POST", body), signin: () => showSignin(),
+  drawn(next, words) { view = next; draw(); const said = $("[data-yours-said]"); if (said) said.textContent = words; } });
+// a page of several kept lists: made, changed, and left open on a screen, which checks itself (lib/pages.js)
+pages = mountPages({ api, today, signin: () => showSignin(), address: businessNow,
+  html(html) { if (view) { view = { ...view, businessMap: { html } }; draw(); } },
+  shown(data, at) {
+    if (location.hash !== at) history.replaceState(null, "", at);
+    shownAt = location.href;
+    view = { ...data.view, businessMap: { html: data.html ?? "" } }; draw(); scrollTo(0, 0);
+    const said = $("[data-pages-said]"); if (said) said.textContent = data.said;
+  } });
+// the rules the owner sets (lib/rule_book.js): one kept opens its own page, one taken out goes back to Built
+mountRules({ post: (body) => api("POST", body), signin: () => showSignin(),
+  kept(data) {
+    history.replaceState(null, "", data.id ? `#business?rule=${encodeURIComponent(data.id)}` : "#built"); shownAt = location.href;
+    view = { ...data.view, ...(data.html ? { businessMap: { html: data.html } } : {}) }; draw(); scrollTo(0, 0);
+    const said = $(data.id ? "[data-rule-said]" : "[data-yours-said]"); if (said) said.textContent = data.said;
   } });
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {

@@ -111,7 +111,7 @@ rule above made into code, and since 2026-12-20 three more on the owner's map, w
 | `recall` | Reads | What the owner has told Hubris (`lib/memory.js`, `docs/build/MEMORY.md`): the passages that answer a question, quoted with where each was said, or that nothing told answers it |
 | `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; no dollar estimate on any row (2026-12-21); `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
 | `try_list` | Reads | A list worked out once, kept nowhere: the one Hubris picks from the owner's words alone, or a recipe, a composed tool, a measure, a query or a reading |
-| `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
+| `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists through the connector (the app keeps up to 60), 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Takes a list off Today |
 | `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves from Hubricon: it waits on Today for the owner to copy and send themselves, or drop |
 | `propose` | Writes, Hubricon only | An action on the owner's map, checked as `act` checks it, left waiting for the owner's yes in the app (`lib/mcp/proposals.js`); at most twenty waiting and thirty a day; one the owner said no to can't come back for thirty days |
@@ -157,6 +157,7 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 | The demo's answers reach the client | Hagen saves the discovery answers on the Meet (`demo_done`, for a booked Meet). The pay link carries only the business (`hubricon_business`). When that Checkout Session sets the client up, the newest `demo_done` from the last 30 days for the same business (by `paySlug`) is written for the client as a `demo_carried` funnel event, once; the owner app reads it. No setup row is written before a file (it would put the client in the agent's hourly pass with nothing to read, reported broken every hour), and no migration (funnel_events takes any kind) | `lib/discovery_carry.js`, `lib/provision.js`, `lib/agent_store.js` discovery |
 | The first morning names the lists ready | One push the first morning after Today opens (7:00 to 11:59 where the owner is) names the lists ready in Built; by email when no device takes pushes, once the owner has signed in. Until 2026-12-20 it led with an account that had stopped buying an item, from Hubris's own moves, which are gone | `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
+| The weekly report | The owner picks lists and a morning; that morning Today shows it, one push says it is ready (in place of Monday's when it is a Monday), and it opens as a page to print and a spreadsheet (`docs/build/OUT.md`) | `lib/weekly_report.js`, `lib/report_page.js`, `lib/owner_mornings.js` weeklyReport |
 | What Hubris watches | Once each morning, every kept list due that day is set beside what it held at its last look. Who came onto it goes out as one push that names them; nobody new, no push, and none beside Monday's. Today marks each new name for a week, puts it first, and says who is no longer on the list; a file that lands later in the day marks its new names at once. On a Monday, Monday's own push names them. An item is known by its code and a business by its key, so a changed spelling is not somebody new. A query list that reaches the 200 rows a query hands back is not watched. The first look only learns the list. The memory is one `lists_watched` line in the client's log, written only when something moved, so there is no migration. One name is one entry: a second late invoice from an account already on the list is not told as new. `lib/ontology_alerts.js` does the same for a built tool's check, and joins this pass once tools are kept per business (ARGO.md, step two) | `lib/own_watch.js`, `lib/owner_mornings.js` newOnLists |
 | The inbox | Everything that waits for the owner's yes is one card, first on Today: a change to the map their own AI proposed, with Keep it and No; a draft it kept, whole, with Copy it, I sent it and Drop it; a list built from their own words and not kept yet; and two names that may be one thing, three at a time, with The same and Not the same. Until 2026-12-21 a draft was on no screen, and the names were only on Your business. Hubricon sends none of it: the owner copies a draft and sends it from their own email, and "I sent it" is their word, kept in the log. A manager's card holds the names and the lists only: what the owner's AI drafted or proposed is the owner's alone (`docs/build/ACCESS.md`). Hubris's own suggested lists stay out of the card, as Hagen asked ("Only what owners name or keep") | `lib/owner_needs.js`, `lib/owner_needs_card.js`, `lib/owner_route.js` (`draft`, `join`) |
 | No AI needed anywhere in this path | The "Try next" (paste into your AI) is gone; connecting an AI is one line in Built leading to Settings, and Settings says "If you use one". /offer's What you get ("Your lists, ready the first morning"; "Ask your AI, if you use one"), /how-it-works (its steps, and "Do I need an AI app?", which said "yes" and named the Ask box that went on 2026-12-12, now "No"), the demo's fifth piece and the card-saved page say the same | `scripts/pages-v2.mjs`, `lib/demo.js`, `lib/paid.js`, `lib/demo_script.js`, `lib/demo_page.js` |
@@ -306,9 +307,11 @@ Asked in a roundabout way, a story and then the ask, it made 1 of 70: those are 
 `#business?tool=<its name>`: its figures and charts, every row, filters, and the chosen row's details with what can be
 done about it (`lib/owner_tool.js`, drawn by `lib/tool_page.js`). A list that is only ready has Keep on it, so the owner
 sees what they are keeping. On a kept list each row can be given to someone, marked waiting or done, dated and noted, and
-it closes by itself when a new file settles it (`docs/build/WORK.md`).
+it closes by itself when a new file settles it (`docs/build/WORK.md`). A rule the owner sets does it for them each time something new matches
+(`docs/build/RULE_BOOK.md`).
+What each month came to is a page of its own (`docs/build/MONTH.md`).
 
-**Built by the owner (2026-12-22).** Hagen: "for us to be able to have them build their dream outcome solutions, and
+**Built by the owner (2026-12-22; `docs/build/SHAPE.md`).** Hagen: "for us to be able to have them build their dream outcome solutions, and
 that will make the grand slam." An owner builds a tool, or changes any they keep, on a screen of their own with no AI and
 no engineer (`lib/shape.js`, `assets/shape.js`; "Build a tool" on Built, on the map and on every kind's page; "Change it"
 on every list). They choose what it is about, their own kinds included, which ones are in it, its columns and their
@@ -322,8 +325,13 @@ drawn on their own files within a moment and nothing is kept until they say so.
   opened, and is saved with a compare and swap. A recipe changed only in its name, question or days stays that recipe.
 - A list that is one measure or reading has only its name, question, days and line to change.
 - The owner and a manager who sees costs and prices may build; nobody else, and nobody before signing in.
-- Not yet: a condition with "or", a path of two links in a worked-out column, and changing a list that is only ready
-  before it is kept.
+- Conditions are all met; beside them, one group of which any one is enough (`any` in the spec).
+- A worked-out column may go through two links (a supplier: the order lines of the items it supplies). A thing two ways
+  lead to counts once.
+- A new tool can start from a recipe in the book, a list that is only ready, or a copy of one they keep. Untouched, it stays
+  the recipe it was; what it started from never changes.
+- Several of them go on one screen, a page, given to a person or left open on the shop wall (`docs/build/PAGES.md`).
+- Not yet: starting from a recipe that asks for one item first (the item's own list, once ready, can be started from).
 
 **Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
 (`lib/own.js`). Each is a part a list is made of, reached through `try_list` and `keep_list` like the others:

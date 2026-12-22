@@ -67,6 +67,8 @@ The limits, Claude's choice, to change when a client needs it:
 - 1,000 rows with work on them, the oldest closed first to go; 200 changed at once. [inference] [count]
 - 20 lines of history a row; 300 letters a note. [inference] [count]
 
+What was worked in a month, by list and by person, is on the month's page (`docs/build/MONTH.md`).
+
 ## Proof
 
 - `lib/work.test.mjs`: the rules above, and the whole walk through the route, on an invented business.

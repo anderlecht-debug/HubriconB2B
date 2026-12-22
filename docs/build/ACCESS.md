@@ -27,8 +27,8 @@ owner's Today and Built are worked out from both. The plan, the people, a drop f
 
 ## Their own Today, and the owner's lists
 
-`lib/staff_today.js` works it out and `lib/staff_page.js` draws it: the rows of a list that are theirs to finish
-(`docs/build/WORK.md`), first; the open jobs and quotes, for a role that may answer
+`lib/staff_today.js` works it out and `lib/staff_page.js` draws it: the page the owner gave them, first (`docs/build/PAGES.md`); the rows of a list that are theirs to finish
+(`docs/build/WORK.md`); the open jobs and quotes, for a role that may answer
 them; the items running low; and the owner's lists due that day, with the others named and linked. Keeping a list,
 changing one and Built stay the owner's and a full manager's.
 
@@ -41,6 +41,9 @@ A list opens for a person only if nothing hidden from them decides who is on it 
   see, never by the order the files came in.
 - **Each measure and reading is marked** in `LIST_NEEDS` with what its sentence says. One nobody marked needs both, and a
   test fails until it is marked. Whoever adds one to `lib/own.js` marks it there.
+- **A page follows its lists** (`lib/pages.js`): each part is that list as this person may see it, so a hidden one, or a
+  chart or total of hidden figures, leaves nothing on the page, not even word that it is there. A note with a figure in
+  it is for those who see costs and prices. Making, changing and giving a page is the owner's and a full manager's.
 - **What is not worked out on their map is worked out on blinded files** (`blind`): every hidden price or cost made a
   dollar a unit first, so a tie, an order or a sentence nobody thought of has nothing to give away.
 - **The owner's words on a list are never shown** to them. A list named by a figure ("Over 5,000 a month", not "Quiet 45
@@ -68,6 +71,10 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   manager who sees both, opens them. The same holds for a paper (`docs/build/PAPER.md`): a bill or an order is costs or
   prices from its first line to its last. A document (`lib/document.js`) prints only for someone who may see every figure on
   it: a packing list for the warehouse, a quote for sales, the four-week report for a full seat.
+- **What a month came to** (`lib/month.js`, `docs/build/MONTH.md`) reads every list, invoice and person together, so only
+  the owner, or a manager who sees both, opens it or sees its card on Today.
+- **A download is made from the same map** (`docs/build/OUT.md`), so nothing hidden on a person's screen is in their
+  file. The weekly report is for a full seat. Each download is logged with what it was.
 - **Writing a quote** (`lib/quote.js`) is for a role that may log one and sees prices. It is filled from that person's
   own map, so someone who may not see costs is not told that a price is below one.
 - **Paperwork for a whole list** (`lib/paperwork.js`): purchase orders are made by the owner or a manager. A manager who may
@@ -82,6 +89,9 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   everyone in units and a price where it is counted in dollars. It is read on the whole map, then shown or left out.
 - **A line worth a look follows its file** (`lib/odd.js`): a customer's is made of prices, a supplier's of costs. It is
   read on the map as that person sees it, so with the dollars held back there is nothing to say.
+- **Rules are set by the owner and full managers** (`docs/build/RULE_BOOK.md`), nobody else. A rule can give or tell only
+  someone whose role opens what it reads, checked when it is set and again on every run. What it told them is drawn on
+  their own map, so a role changed since shows them nothing it hides.
 - **Where work waits keeps its days and loses its dollars** (`lib/flow.js`): how long something has waited is open to
   everyone, what it comes to is a price, and the list then no longer comes by who owes the most.
 - **A board or a calendar follows the actions behind it** (`lib/move.js`): a card moves only for a role that may take the
@@ -107,6 +117,7 @@ What the owner's own AI reads through Hermes is logged apart (`mcp_log`), by too
 | Roles, hidden costs and prices on the map, the log, Your people | Built: `lib/access.js`, `lib/people.js`. On `main` since 2026-12-22 (#323) |
 | `supabase/migrations/20261221000002_people_and_access.sql` | Applied to production on 2026-12-21 with Hagen's yes |
 | Two people changing something in the same moment | Built: a save goes through only on the copy it was worked out from, and is worked out again when another got there first (`carefulStore` in `lib/agent_store.js`). The owner's own AI keeping or dropping a list does the same (`mcp_own_swap`, `lib/mcp/lists.js` `untilSaved`); its function, `supabase/migrations/20261222000004_mcp_own_swap.sql`, was applied to production on 2026-12-22 with Hagen's yes |
+| Building a tool, copying one, and the groups in Built | The owner, and a manager who sees costs and prices: `shapeAnswer` and `groupAnswer` refuse anyone else, before and after the screen is drawn. A list with an "or" is hidden from a role that may not see any one thing it reads (`cutTool`) |
 | Staff's own Today, and the owner's lists as each role may see them | Built: `lib/staff_today.js`, `lib/staff_page.js`, `lib/access_lists.js`. Each list opened is logged by its name |
 
 `lib/access.test.mjs` opens every screen of an invented business as each role and looks for any figure it may not see.

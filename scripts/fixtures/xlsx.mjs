@@ -1,21 +1,7 @@
 /** A small workbook writer for the tests of lib/formats.js: real .xlsx bytes, written here so no binary sits in git. */
-import { crc32, deflateRawSync } from "node:zlib";
+import { zipOf } from "../../lib/xlsx.js";
 
-/** Files by name as a zip. */
-export function zipOf(files) {
-  const parts = [], dir = [];
-  let at = 0;
-  for (const [name, text] of Object.entries(files)) {
-    const raw = Buffer.from(text), packed = deflateRawSync(raw), n = Buffer.from(name), h = Buffer.alloc(30), d = Buffer.alloc(46);
-    h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(8, 8); h.writeUInt32LE(crc32(raw), 14); h.writeUInt32LE(packed.length, 18); h.writeUInt32LE(raw.length, 22); h.writeUInt16LE(n.length, 26);
-    d.writeUInt32LE(0x02014b50, 0); d.writeUInt16LE(20, 6); d.writeUInt16LE(8, 10); d.writeUInt32LE(crc32(raw), 16); d.writeUInt32LE(packed.length, 20); d.writeUInt32LE(raw.length, 24); d.writeUInt16LE(n.length, 28); d.writeUInt32LE(at, 42);
-    parts.push(h, n, packed); dir.push(d, n);
-    at += h.length + n.length + packed.length;
-  }
-  const list = Buffer.concat(dir), end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(dir.length / 2, 8); end.writeUInt16LE(dir.length / 2, 10); end.writeUInt32LE(list.length, 12); end.writeUInt32LE(at, 16);
-  return new Uint8Array(Buffer.concat([...parts, list, end]));
-}
+export { zipOf };
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const col = (i) => (i >= 26 ? col(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + (i % 26));
