@@ -47,7 +47,7 @@ import { handleOwner } from "../../lib/owner_route.js";
 import { handleSignIn, startSession } from "../../lib/sign_in_server.js";
 import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
 import { fakeDb } from "../../lib/checkout_fakes.mjs";
-import { ontologyOf } from "../../lib/ontology.js";
+import { mapShape, ontologyOf } from "../../lib/ontology.js";
 import { GIVEN, ROLES } from "../../lib/access.js";
 import { sayGap } from "../../lib/owner_gaps.js";
 import { memoryLiveStore } from "../../lib/live_store.js";
@@ -204,7 +204,7 @@ location.replace("/app" + location.hash);
   }
   // a list composed for this owner, kept as Hubris's builder keeps one (lib/own.js readOwn checks it)
   const keep = async (raw) => {
-    const had = await store.inputs(ID), r = readOwn(raw, had);
+    const had = await store.inputs(ID), r = readOwn(raw, { ...had, map: mapShape(had.setup) });
     if (r.say) throw new Error(r.say);
     await store.putInput(ID, "own", { name: "Your own", rows: [...(had.own ?? []), r.own], at });
   };

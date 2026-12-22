@@ -10,9 +10,11 @@
  */
 import { PAGES } from "../build-pages.mjs";
 import { BEATS } from "../../lib/demo.js";
+import { readFile as readSheets } from "../../lib/formats.js";
 import { rehearseLink } from "../../lib/rehearse.js";
 import { checkKind } from "../../lib/ontology.js";
 import { xlsxOf } from "../fixtures/xlsx.mjs";
+import { readFile } from "node:fs/promises";
 import { fileFor, redirectFor } from "./world.mjs";
 import { PAPERS, paperFile } from "../trial/papers.mjs";
 import { inventedList } from "../trial/teams.mjs";
@@ -45,6 +47,13 @@ const pageJourney = (path) => ({
     await shot("whole", { fullPage: true });
   },
 });
+
+/** Presses a button that saves a file, and reads that file back: { name, sheets: { [name]: lines } }. */
+const saved = async (page, button) => {
+  const [file] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  const { sheets } = await readSheets(await readFile(await file.path()), { apart: true });
+  return { name: file.suggestedFilename(), sheets: Object.fromEntries(sheets.map((s) => [s.name, s.text.trim().split("\n")])) };
+};
 
 const fillApplication = async (page, { revenue, industry = "manufacturing" }) => {
   for (const [name, value] of Object.entries({ first: "Rosa", email: "rosa@example.com", business: "Trinity Metal Works" })) await page.fill(`[name=${name}]`, value);
@@ -839,6 +848,104 @@ export const JOURNEYS = [
           await page.waitForSelector("[data-staff]");
         }
       }
+    },
+  },
+  {
+    surface: "app", name: "get-out", says: "an owner downloads a list, a grid and a kind of their own with every row, prints a list, and has their weekly report on the morning they chose; a warehouse person's file has no figure hidden from them",
+    world: { today: "2026-12-21" },   // a Monday
+    allow: [/^422 \/api\/owner$/, /status of 422 .*\/api\/owner$/],   // the report saved with no list ticked, on purpose
+    async go({ page, url, world, check, shot }) {
+      await page.clock.setFixedTime(new Date("2026-12-21T16:00:00Z"));
+      const { store, id, keep } = world.app, { setup } = await store.inputs(id), xlsx = "Download as a spreadsheet";
+      const kind = checkKind({ name: "Machine", means: "Each machine on the shop floor.", properties: { machine: { type: "text", means: "its name on the floor" }, serviced: { type: "date", means: "the last day it was serviced" }, hours: { type: "number", unit: "hours", means: "hours run since" } } }).kind;
+      // sixty of them, ten more than its page lists, and one whose name a spreadsheet would run as a formula
+      const machines = Array.from({ length: 60 }, (_, i) => ({ machine: i ? `Press ${i}` : "=1+1", serviced: "2026-11-02", hours: 100.5 + i, day: "2026-12-01" }));
+      await store.putInput(id, "setup", { rows: { ...setup, kinds: { machine: kind.spec }, entered: { ...(setup.entered ?? {}), machine: machines } }, at: new Date().toISOString() });
+      await keep({ name: "Every machine", asked: "every machine and when it was serviced", tool: { name: "Every machine", of: "machine", blocks: [{ id: "t", block: "table", show: ["machine", "serviced", "hours"], limit: 5 }] } });
+      await keep({ name: "Every customer", asked: "every customer and what they spent", tool: { name: "Every customer", of: "customer", blocks: [{ id: "t", block: "table", show: ["account", "last_order", "spend_usd"], sort: [{ by: "spend_usd", dir: "desc" }], limit: 5 }] } });
+      await keep({ name: "Sold in lines", asked: "every line by item", tool: { name: "Sold in lines", of: "order_line", filters: ["item"], blocks: [{ id: "t", block: "table", show: ["date", "account", "item", "qty"], limit: 5 }] } });
+      await keep({ name: "Sold by month", asked: "what each customer bought by month", tool: { name: "Sold by month", of: "order_line", blocks: [{ id: "p", block: "pivot", rows: [{ property: "account" }], column: { property: "date", bucket: "month" }, measures: [{ op: "sum", property: "amount_usd" }], limit: 5 }] } });
+      // moved to inside the app, as its own links do: the screen before is gone once its heading is
+      const go = async (hash, wait) => { await page.evaluate((h) => { document.querySelector(".ow-main")?.replaceChildren(); location.hash = h; }, hash); await page.waitForSelector(wait); };
+      const open = (hash, wait) => go(`#business?${hash}`, wait);
+      await page.goto(`${url}/`, { waitUntil: "load" }); await page.waitForSelector(APP);
+
+      await open("thing=machine", "[data-download]");
+      await shot("kind");
+      let f = await saved(page, page.getByRole("button", { name: xlsx }));
+      check("the kind's file has all sixty, where its page lists fifty", f.sheets.Machines?.length === 61, `${f.sheets.Machines?.length} lines in ${f.name}`);
+      check("a date is a date, a number is a number, and a name that looks like a formula is its own words", f.sheets.Machines?.[1] === "=1+1,2026-11-02,100.5", f.sheets.Machines?.[1]);
+      check("the page says what was saved", (await page.locator("[data-download-said]").innerText()) === `Saved as ${f.name}`, await page.locator("[data-download-said]").innerText());
+
+      await open("tool=Every+customer", "[data-download]");
+      const total = (await store.inputs(id)).rows.reduce((m, r) => m.add(r.who), new Set()).size;
+      f = await saved(page, page.getByRole("button", { name: xlsx }));
+      check("the list's file has every customer, where its screen shows five", total > 5 && f.sheets["Every customer"].length === total + 1, `${f.sheets["Every customer"].length} lines for ${total} customers`);
+      check("it says whose it is and the files' last day", /Ashgrove|Business/.test(f.sheets["About this file"].join()) && /last day/.test(f.sheets["About this file"].join()), f.sheets["About this file"].join(" | "));
+      await shot("list");
+      await page.getByRole("link", { name: "Print", exact: true }).click();
+      await page.waitForSelector(".dc-paper");
+      const paper = await page.locator(".dc-paper").innerText();
+      check("the page to print has the business's name, the files' last day and every customer", paper.includes(world.app.business) && /Through [A-Z][a-z]+ \d+, 2026/.test(paper) && (await page.locator(".dc-table tbody tr").count()) === total, paper.slice(0, 200));
+      await shot("paper");
+      await page.emulateMedia({ media: "print" });
+      check("on paper there are no buttons and no bar", !(await page.getByRole("button", { name: xlsx }).isVisible()) && !(await page.locator(".dc-side").isVisible()), "a button prints");
+      await shot("printed", { fullPage: true });
+      await page.emulateMedia({ media: null });
+
+      await open("tool=Sold+by+month", "[data-download]");
+      f = await saved(page, page.getByRole("button", { name: xlsx }));
+      check("the grid's file has every customer and a column a month", f.sheets["Sold by month"].length === total + 1 && f.sheets["Sold by month"][0].split(",").length > 6, f.sheets["Sold by month"][0]);
+      await page.getByRole("link", { name: "Print", exact: true }).click();
+      await page.waitForSelector(".dc-paper");
+      await shot("grid-paper");
+
+      // a filter pressed, and Download pressed at once: the file is the filtered one, never the list just left
+      await open("tool=Sold+in+lines", "[data-download]");
+      const at = await page.getByRole("button", { name: xlsx }).boundingBox(), early = [];
+      page.on("download", (d) => early.push(d.suggestedFilename()));
+      // both presses land before the filtered screen is there
+      await page.evaluate(() => { document.querySelector('.ob-built a[href*="f.item"]').click(); });
+      await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+      await page.waitForFunction(() => /f\.item/.test(document.querySelector("[data-download]")?.dataset.download ?? ""));
+      f = await saved(page, page.getByRole("button", { name: xlsx }));
+      check("a file asked for right after a filter is filtered, and its name says so", early.every((n) => /item/.test(n)) && /item/.test(f.name) && /Only,/.test(f.sheets["About this file"].join("\n")), `${early.join(", ")}: ${f.sheets["About this file"].join(" | ")}`);
+
+      // the weekly report: Wednesday first, so Monday's Today says nothing of it, then Monday
+      await go("#built", "[data-room-body=built]");
+      await page.getByRole("link", { name: /Weekly report/ }).click();
+      await page.waitForSelector("form[data-report]");
+      await shot("report-new");
+      const pick = async (day) => { await page.locator('form[data-report] select[name="day"]').selectOption({ label: `${day} morning` }); await page.locator('form[data-report] button[type="submit"]').click(); await page.waitForFunction((d) => document.querySelector("[data-report-said]")?.textContent.includes(`every ${d} morning`), day); };
+      for (const box of await page.locator('form[data-report] input[name="list"]').all()) await box.uncheck();
+      await page.locator('form[data-report] button[type="submit"]').click();
+      await page.waitForFunction(() => /Tick at least one/.test(document.querySelector("[data-report-said]")?.textContent ?? ""));
+      for (const name of ["Every machine", "Every customer"]) await page.getByLabel(name, { exact: true }).check();
+      await pick("Wednesday");
+      await go("#home", ".ow-greeting");
+      check("on Monday, Today says nothing of a Wednesday report", (await page.locator("[data-report-ready]").count()) === 0, "it is there");
+      await open("report=1", ".wp-set");
+      await page.locator(".wp-set > summary").click();
+      await pick("Monday");
+      check("what was kept is said where the owner is looking", await page.locator("[data-report-said]").evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "off the screen");
+      await shot("report");
+      await go("#home", "[data-report-ready]");
+      check("on Monday, Today has the Monday report, with its lists named", /Every machine/.test(await page.locator("[data-report-ready]").innerText()), await page.locator("[data-report-ready]").innerText());
+      await shot("today");
+      await page.locator("[data-report-ready]").getByRole("link", { name: "Open it" }).click();
+      await page.waitForSelector(".dc-paper");
+      const report = await page.locator(".dc-paper").innerText();
+      check("the report has both lists and the business's name", /Every machine/.test(report) && /Every customer/.test(report) && report.includes(world.app.business), report.slice(0, 200));
+      f = await saved(page, page.getByRole("button", { name: xlsx }));
+      check("its file has a sheet a list, every row", f.sheets["Every machine"]?.length === 61 && f.sheets["Every customer"]?.length === total + 1, Object.entries(f.sheets).map(([k, v]) => `${k} ${v.length}`).join(", "));
+
+      await page.goto(`${url}/as/warehouse`, { waitUntil: "load" });
+      await page.waitForSelector("[data-staff]");
+      await page.evaluate(() => { location.hash = "#business?tool=Every+customer"; });
+      await page.waitForSelector("[data-download]");
+      await shot("warehouse");
+      f = await saved(page, page.getByRole("button", { name: xlsx }));
+      check("the warehouse's file has every customer and no figure hidden from them", f.sheets["Every customer"].length === total + 1 && f.sheets["Every customer"][0] === "Account,Last order", f.sheets["Every customer"][0]);
     },
   },
   {

@@ -20,7 +20,8 @@ Read before changing anything, in this order (about 25 KB):
    `docs/build/ONTOLOGY.md` before touching what Hubris builds on, `docs/build/PAPER.md` before changing how a PDF, a photo
    or an email is read, `docs/build/ARGO.md` before changing how a built tool
    ships, is versioned or is checked, and `docs/build/SYSTEMS.md` for how the map (Poneglyph), delivery (Argo) and the
-   connector (Hermes) follow Palantir's own systems. `docs/build/LIVE.md` before touching a live connection.
+   connector (Hermes) follow Palantir's own systems. `docs/build/LIVE.md` before touching a live connection,
+   `docs/build/OUT.md` before changing what can be downloaded or printed, or the weekly report.
 
 Earlier offers (the Amazon and Shopify era, the A/C shop, the ordering page, invoice analysis as the pitch, win-back
 notes, price alerts, rebates and fixed "what it fixes" apps, the sample produce company, taking over office tasks) were
