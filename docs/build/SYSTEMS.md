@@ -99,8 +99,9 @@ the refusal points to `map` with `build`; the assistant then sends `recipe` with
 another the owner keeps by that name unless the name is given.
 
 A tool may be of a kind of thing only this business has (a machine, a mold): `map` with `build` lists it, and the same
-shape (`lib/ontology.js` `mapShape`) checks the list wherever it is kept, shown, opened or put back. Hubris's ear and its
-AI builder do not build from those kinds yet.
+shape (`lib/ontology.js` `mapShape`) checks the list wherever it is kept, shown, opened or put back. The owner's
+words alone build from them too: `try_list` and the app's gap box read a sentence about a machine or a mold against
+that business's own map (`lib/own_kind_lists.js`).
 
 The recipe book and the grammar are about 6.7 KB [measured: map with build less map, lib/mcp/objects.test.mjs, 2026-12-21],
 so they are fetched when wanted and never sit on a card, which is resent on every turn.
