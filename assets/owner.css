@@ -347,15 +347,22 @@
 .ws-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
 /* beside a list the panel is narrow: what can be done takes two short rows, and the facts start above the fold */
 @media (min-width: 901px) { .ws-details > .ws-actions { gap: var(--s-1); } .ws-details > .ws-actions .ws-btn { min-height: 26px; padding: 2px var(--s-2); font-size: var(--t-12); } }
-/* on a phone what can be done is one row that slides, so the list or the thing itself is on the first screen; an open form takes the whole width */
+/* on a phone the first row of what can be done shows, and More opens the rest (lib/acts_row.js), so the list or the thing
+   itself starts on the first screen; an open form, or a button reached with the keyboard, opens it too */
+.act-more { display: none; }
+.act-more input { position: absolute; opacity: 0; pointer-events: none; }
 @media (max-width: 900px) {
-  :is(.ws-tool-acts, .om-obj-acts):not(:has(.ob-act[open])) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  :is(.ws-tool-acts, .om-obj-acts):not(:has(.ob-act[open])) :is(.ws-actions, .ob-docs) { flex-wrap: nowrap; }
-  :is(.ws-tool-acts, .om-obj-acts):not(:has(.ob-act[open])) :is(.ws-btn, .ws-btn-1, .ow-yes, .ob-act, .ob-docs, .ws-actions) { flex: none; white-space: nowrap; }
-  /* the edge fades where there is more to slide to */
-  :is(.ws-tool-acts, .om-obj-acts):not(:has(.ob-act[open])) { padding-right: var(--s-6); -webkit-mask-image: linear-gradient(to left, transparent, var(--ink) 40px); mask-image: linear-gradient(to left, transparent, var(--ink) 40px); }
-  .ws-tool-acts:not(:has(.ob-act[open])) .ws-actions { display: contents; }
-  .ws-tool-acts:not(:has(.ob-act[open])) .ow-note { order: 1; flex: none; white-space: nowrap; }
+  :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) { position: relative; }
+  :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) :is(.ws-actions, .ob-docs) { display: contents; }
+  :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) .ow-note { order: 1; flex: 1 1 100%; }
+  :is(.ws-tool-acts, .om-obj-acts) > .act-more { display: inline-flex; align-items: center; justify-content: center; position: absolute; top: 0; right: 0; color: var(--blue-ink); }
+  .ws-tool-acts > .act-more { top: var(--s-2); right: var(--s-3); }
+  .act-more:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 1px; }
+  :is(.ws-tool-acts, .om-obj-acts):has(> .act-more input:not(:checked)):not(:has(.ob-act[open], :is(a, button, summary):focus-visible)) { box-sizing: content-box; max-height: 44px; overflow: hidden; }
+  :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) { padding-right: 76px; }
+  :is(.ws-tool-acts, .om-obj-acts):is(:has(> .act-more input:checked), :has(.ob-act[open])) { padding-right: var(--s-3); }
+  .om-obj-acts:is(:has(> .act-more input:checked), :has(.ob-act[open])) { padding-right: 0; }
+  :is(:has(> input:checked), :has(~ * .ob-act[open], ~ .ob-act[open])).act-more { display: none !important; }
 }
 .ws-btn { min-height: 30px; padding: 0 var(--s-3); border-radius: 3px; border: 1px solid var(--rule-2); background: var(--paper-3); color: var(--ink); font: var(--regular) var(--t-14) / 1 var(--font); cursor: pointer; }
 .ws-btn:hover { background: var(--paper); }

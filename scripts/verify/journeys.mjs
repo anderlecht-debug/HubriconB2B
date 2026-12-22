@@ -1077,6 +1077,16 @@ await context.setOffline(true);
       check("an order's row says its date, its total and whether it is open", order.length === 4 && /\$[\d,]+\.\d\d/.test(order[2]) && /(Yes|No)$/.test(order[3]), order.join(" | "));
       if (phone) check("no table hides a figure in a box that scrolls sideways", (await boxes()).length === 0, (await boxes()).join(", "));
       await shot("customer", { fullPage: true });
+      if (phone) {
+        // the first buttons show; More opens every other one, and none is left off the side or cut
+        const cut = () => page.locator(".om-obj-acts").evaluate((box) => { const b = box.getBoundingClientRect(); return [...box.querySelectorAll("a, button, summary")].filter((x) => x.getClientRects().length && !x.closest("form")).filter((x) => { const r = x.getBoundingClientRect(); return r.bottom > b.bottom + 1 || r.right > innerWidth + 1; }).map((x) => x.innerText); });
+        const before = await cut(), facts = await top(".tt-f, .ws-card");
+        await page.locator(".om-obj-acts .act-more").click();
+        const after = await cut();
+        check("More opens every button there is", before.length > 0 && after.length === 0 && !(await page.locator(".act-more").isVisible()), `${before.length} folded before, ${after.length} after: ${after.join(", ")}`);
+        check("and before it, the customer's own figures are on the first screen", facts < 600, `${Math.round(facts)}px down`);
+        await shot("customer-more");
+      }
       const empty = ".om-obj .ws-props .ws-none", lines = ".om-lineage tbody tr";
       if (phone) {
         check("the orders come before the file lines", (await top('.om-panels a[href*="thing=order"]')) < (await top(".om-lineage")), "they come after");
@@ -1789,11 +1799,11 @@ await context.setOffline(true);
       const heard = await page.waitForFunction(() => document.body.classList.contains("is-waiting") && document.querySelector("[data-waiting]").textContent).then((h) => h.jsonValue());
       check("a tap on a slow signal shows it was heard", heard === "Opening.", heard);
       await page.evaluate(() => { location.hash = "business?thing=item"; });
-      await page.waitForFunction(() => document.querySelector(".om-thing-h h1")?.textContent === "Item");
+      await page.waitForFunction(() => document.querySelector(".om-thing-h h1")?.textContent === "Items");
       await page.waitForFunction(() => !document.body.classList.contains("is-waiting"));
       await page.waitForTimeout(200);
       const title = await page.locator(".om-thing-h h1").innerText();
-      check("a late answer does not replace the screen opened since", title === "Item", title);
+      check("a late answer does not replace the screen opened since", title === "Items", title);
       slow = false;
       // a list's chosen row, and "Back to the list"
       await page.evaluate(() => { location.hash = "business?tool=Past%20due"; });
