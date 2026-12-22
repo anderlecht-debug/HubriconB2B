@@ -54,4 +54,4 @@ Never loosen a check to pass; if the product changed on purpose, change the chec
 ## What it cannot see
 
 Stripe's pages, real email, Google Fonts (blocked, so text shows in the fallback face where Inter is missing), Vercel's
-own behaviour, the Forest (`node scripts/forest-still.mjs` draws it), and a real phone.
+own behaviour, Hagen's private page (`node scripts/admin-still.mjs` draws it), and a real phone.

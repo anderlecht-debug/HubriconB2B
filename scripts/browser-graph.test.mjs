@@ -16,7 +16,7 @@ const ALL = pages();
 
 test("every script a served page loads, and everything it imports, is a file a browser can fetch from this site", () => {
   assert.ok(ALL.length >= 15, `the site's pages are found: ${ALL.length}`);
-  for (const must of ["index.html", "start.html", "app.html", "book.html", "forest.html"]) assert.ok(ALL.includes(must), `${must} is checked`);
+  for (const must of ["index.html", "start.html", "app.html", "book.html", "admin.html"]) assert.ok(ALL.includes(must), `${must} is checked`);
   const scripted = ALL.filter((p) => entries(p).length);
   assert.ok(scripted.length >= 6, `pages with a script of their own: ${scripted.length}`);
   for (const page of scripted) {
@@ -39,24 +39,24 @@ test("the owner app's page reaches its panels and nothing that runs on the serve
   assert.deepEqual(importsOf(read("lib/owner_mcp_words.js")), []);
 });
 
-test("the Forest's page reaches the caller and a client's tree, and nothing that runs on the server", () => {
-  const { modules, problems } = graphOf("forest.html");
+test("the private page's page reaches the caller and a client's tree, and nothing that runs on the server", () => {
+  const { modules, problems } = graphOf("admin.html");
   assert.deepEqual(problems, []);
-  for (const m of ["assets/forest-app.js", "assets/forest-session.js", "lib/forest_page.js", "lib/caller.js", "lib/owner_page.js"]) assert.ok(modules.includes(m), `${m} is loaded`);
-  // the demo takes one figure from lib/forest.js, which took the stale-file days from the owner's view builder
+  for (const m of ["assets/admin-app.js", "assets/admin-api.js", "lib/admin_page.js", "lib/caller.js", "lib/owner_page.js"]) assert.ok(modules.includes(m), `${m} is loaded`);
+  // the demo takes one figure from lib/admin.js, which took the stale-file days from the owner's view builder
   // (lib/owner.js, the server's): those days live in a file of their own now
-  for (const m of ["lib/owner.js", "lib/owner_mcp.js", "lib/agent.js", "lib/checkout.js", "lib/forest_route.js"]) {
+  for (const m of ["lib/owner.js", "lib/owner_mcp.js", "lib/agent.js", "lib/checkout.js", "lib/admin_route.js"]) {
     assert.ok(!modules.includes(m), `${m} stays on the server`);
   }
-  assert.match(read("lib/forest.js"), /import \{ STALE_AFTER_DAYS \} from "\.\/stale\.js";/);
+  assert.match(read("lib/admin.js"), /import \{ STALE_AFTER_DAYS \} from "\.\/stale\.js";/);
   assert.deepEqual(importsOf(read("lib/stale.js")), []);
 });
 
-test("the demo's page reaches the offer, the sample app and the Forest's session, and nothing that runs on the server", () => {
+test("the demo's page reaches the offer, the sample app and the private page's session, and nothing that runs on the server", () => {
   const { modules, problems } = graphOf("demo.html");
   assert.deepEqual(problems, []);
-  for (const m of ["assets/demo-app.js", "assets/forest-session.js", "lib/demo.js", "lib/demo_script.js", "lib/demo_page.js", "lib/own_intents.js", "lib/owner_page.js", "lib/meet.js", "lib/motion.js"]) assert.ok(modules.includes(m), `${m} is loaded`);
-  for (const m of ["lib/owner.js", "lib/owner_mcp.js", "lib/agent.js", "lib/checkout.js", "lib/forest_route.js", "lib/token.js"]) {
+  for (const m of ["assets/demo-app.js", "assets/admin-api.js", "lib/demo.js", "lib/demo_script.js", "lib/demo_page.js", "lib/own_intents.js", "lib/owner_page.js", "lib/meet.js", "lib/motion.js"]) assert.ok(modules.includes(m), `${m} is loaded`);
+  for (const m of ["lib/owner.js", "lib/owner_mcp.js", "lib/agent.js", "lib/checkout.js", "lib/admin_route.js", "lib/token.js"]) {
     assert.ok(!modules.includes(m), `${m} stays on the server`);
   }
 });

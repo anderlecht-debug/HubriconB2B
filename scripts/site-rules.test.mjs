@@ -29,7 +29,7 @@ const htmlIn = (dir) => (exists(dir || ".") ? readdirSync(new URL(dir || ".", ro
 /** Every page the site serves. */
 const SERVED = [...htmlIn(""), ...htmlIn("book")];
 /** A client's own pages and the team's tools: served, never linked from the public site (but Sign in), never indexed. */
-const PRIVATE = ["app.html", "forest.html", "demo.html", "start.html"];
+const PRIVATE = ["app.html", "admin.html", "demo.html", "start.html"];
 /** The public site: what a visitor can reach from the home page. */
 const PUBLIC = SERVED.filter((f) => !PRIVATE.includes(f));
 /** What else a visitor's browser is sent for those pages, or what their words are built from. */
@@ -81,7 +81,7 @@ test("1 · every page's tab reads exactly Hubricon.com, and its share tags carry
   assert.equal(TITLE, "Hubricon.com");
   // two pages keep a tab of their own: the team's console, whose windows are told apart by their titles, and a
   // client's ordering page, which is that client's page for their buyers, not ours
-  for (const f of SERVED.filter((x) => !["forest.html"].includes(x))) {
+  for (const f of SERVED.filter((x) => !["admin.html"].includes(x))) {
     const s = read(f);
     const titles = [...s.matchAll(/<title>([^<]*)<\/title>/g)].map(([, t]) => t);
     assert.deepEqual(titles, [TITLE], `${f}: one title, and it is the name`);
