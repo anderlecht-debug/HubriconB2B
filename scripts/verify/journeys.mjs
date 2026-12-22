@@ -761,9 +761,11 @@ await context.setOffline(true);
       await first.click();
       await page.waitForFunction((n) => document.querySelector(".om-thing-h")?.textContent.includes(n) && document.querySelector(".ob-flow"), name);
       const own = await page.locator(".ob-flow").innerText();
-      check("their page names each invoice, how long ago it was sent, and their own usual", /Invoice \S+[\s\S]*Sent [\s\S]*days ago/.test(own) && own.includes(`${name} usually pays`), own.slice(0, 600));
+      check("their page says how their invoices stand and their own usual", /Invoices to be paid[\s\S]*\d+ waiting/.test(own) && own.includes(`${name} usually pays`), own.slice(0, 600));
+      const unpaid = page.locator(".tt-c", { hasText: "Not paid yet" }), first1 = (await unpaid.locator("tbody a").first().innerText()).trim();
+      check("each unpaid invoice is on the page once, in the table of them", !own.includes(first1), `${first1} is in both`);
       await shot("customer");
-      await page.locator(".ob-flow .ob-odd-l a").first().click();
+      await unpaid.locator("tbody a").first().click();
       await page.waitForFunction(() => /thing=order/.test(location.hash));
       check("each opens the invoice itself", /thing=order/.test(page.url()), page.url());
     },

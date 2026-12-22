@@ -46,7 +46,7 @@ const SIT = "hubricon_sitting";
 const sitLoad = () => { try { const t = localStorage.getItem(SIT); return /^[A-Za-z0-9_-]{60,600}$/.test(t ?? "") ? t : null; } catch { return null; } };
 // a sitting that ends takes what was carried for it (carryIn, below): the export /start kept is deleted with it
 const sitForget = () => { const had = sitLoad(); try { localStorage.removeItem(SIT); } catch { /* private mode */ } if (had) dropCarry(); };
-const SIGN_IN_FIRST = "That one needs your sign-in. Sign in with your passkey, or get a code by email. Your tree stays as it is.";
+const SIGN_IN_FIRST = "That one needs your sign-in. Sign in with your passkey, or get a code by email. Nothing here has changed.";
 
 // ── signing in (assets/sign-in.js): a passkey, or an emailed code that lets this device make one ──
 let signinSay = "";   // what the server said when a sitting ended
@@ -226,7 +226,7 @@ async function open() {
   if (status === 403 && account && !sitLoad()) { history.replaceState(null, "", location.pathname); return open(); }
   // signed in as someone no business is linked to: end that session, so the next try is clean
   if (status === 403 && !sitLoad()) await signOut();
-  if (status !== 200) return showSignin(data.say ?? "Your tree didn't open. Try again in a minute.");
+  if (status !== 200) return showSignin(data.say ?? "Your business didn't open. Try again in a minute.");
   settle();   // the address can have changed while the page was on its way
   markSeen();
   view = data.view;
@@ -721,7 +721,7 @@ async function planDo(plan, button) {
   const box = $("[data-plan]");
   if (status === 200 && box) box.innerHTML = planPanel(data.plan);
   const said = $("[data-plan-said]");
-  if (said) said.textContent = status === 200 ? (data.said ?? (plan.do === "pause" ? "Paused. Nothing is charged for a month, and your tree keeps growing." : "")) : (data.say ?? "That didn't go through. Try it again.");
+  if (said) said.textContent = status === 200 ? (data.said ?? (plan.do === "pause" ? "Paused. Nothing is charged for a month." : "")) : (data.say ?? "That didn't go through. Try it again.");
   if (button && status !== 200) button.disabled = false;
 }
 document.addEventListener("submit", (e) => {
