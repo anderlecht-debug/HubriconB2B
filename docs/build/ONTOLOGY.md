@@ -569,6 +569,42 @@ Still there means the next 12 weeks stood at least 5% past the old level [source
 plain rule is the last month a fifth above or below the three before. One customer's range is wide because a single
 order more or less moves it. A supplier often gets no range because a business has few of them to learn from.
 
+## Worth a look (`lib/odd.js`)
+
+The map opens with the lines of the last 4 weeks that are far from what came before them: a price with a slipped
+decimal, a quantity with a zero too many, an amount that is not the quantity times the price, an invoice or a bill there
+twice, a box counted where a piece was. Each says what is on the line, what it is set against and the money between them,
+and opens the line itself. The customer's, item's and supplier's own pages carry theirs. It never says a line is wrong.
+
+- **What a line is set against.** Only lines dated before it: the same customer (or supplier) and item, else what others
+  paid for that item. An earlier slip does not make the next one look ordinary.
+- **What it leaves alone, because it is how a business runs**: a rise that moved several prices by one ratio, a price
+  others pay, a quantity price, a discount of a whole percent, a price of part of a cent, freight and one-off jobs,
+  standing orders, a small restock, free lines, credits, and a repeat already credited back.
+- **What it misses.** A slip smaller than a quarter of the price, a quantity under five times the usual, and a repeat that
+  came as late as an ordinary order would. A real rise on one item alone is shown, since it looks the same as a slip.
+
+`node scripts/trial/odd_bench.mjs` plants known mistakes in the invented companies' files and counts both sides, on the
+files as they come and on ones made as untidy as an office's (discounts, freight, quantity prices, prices of part of a
+cent, a 30% supplier rise, standing orders that come early). On seeds 1001, 1002 and 1003, 108 of each kind planted
+[measured, on invented companies]:
+
+| Planted mistake | Caught, tidy files | Caught, untidy files |
+|---|---|---|
+| Price, decimal left | 100% | 83% [measured: odd_bench] |
+| Price, decimal right | 100% | 82% [measured: odd_bench] |
+| Price, first digit wrong | 69% | 48% [measured: odd_bench] |
+| Quantity, a zero more | 86% | 88% [measured: odd_bench] |
+| Amount, two digits swapped | 99% | 96% [measured: odd_bench] |
+| Invoiced twice | 81% | 74% [measured: odd_bench] |
+| Cost, decimal right | 100% | 100% [measured: odd_bench] |
+| Cost, first digit wrong | 48% | 51% [measured: odd_bench] |
+| Bill quantity, a zero more | 90% | 87% [measured: odd_bench] |
+| Billed twice | 82% | 87% [measured: odd_bench] |
+| Raised with no mistake there, every 4 weeks | 0.0 | 1.0 [measured: odd_bench] [count] |
+
+`supplier_bill` gains the bill's number (`lib/model.js`), which the importer already read.
+
 ## Next action
 
 | Step | What |
@@ -576,4 +612,4 @@ order more or less moves it. A supplier often gets no range because a business h
 | The owner's words | Done for the ear (2026-12-21): all 17 sentences reach the list meant, most of them a recipe with its inputs filled from the words (`lib/own_propose.js`; `docs/build/PROVING.md`) [measured] [count]. Next: the AI builder, which has the same book, is scored on the sentences the ear is unsure of |
 | What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
-| What-if and forecasts | Trying a change, trends and the next 4 weeks are built on the map's pages. Next, in order: a reading that is odd for that thing; where work stalls. Then a block, so a built tool can try a change too |
+| What-if and forecasts | Trying a change, trends, the next 4 weeks and lines worth a look are built on the map's pages. Next: where work stalls. Then the owner's "this one is right" on a line worth a look, and a block, so a built tool can try a change too |
