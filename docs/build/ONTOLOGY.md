@@ -237,6 +237,16 @@ and the app only shows it, so nothing about the map lives in the browser.
   button does nothing.
 - **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list, a quote as a quote, the whole business as
   a four-week report, each filled from the map.
+- **Many edits at once** (`#business?thing=customer&sheet=1`, `lib/bulk_edit.js`, `assets/owner-sheet.js`): every
+  customer, item or supplier in one table with a box for what the files cannot say, because a list such as machine
+  shops not buying an item needs to know which customers are machine shops. The owner types in a box, or ticks several
+  and fills them together, and can narrow to the ones still empty. One save keeps every change or none: each goes
+  through `checkAction`, a wrong one says why under its box, and a value changed on another screen since is never
+  written over unseen. An emptied box shows the file's own value again, and "Put them back" undoes the last save. One
+  line of the log (`edits_kept`) holds every change with what it was. An item's units are left out: they are counted
+  from the invoices. When two names are joined, what was set on either goes to the one kept. It is the edit action many
+  times over, so the owner and a manager have it and no other role does (`lib/access.js`). Two sheets saved at the same
+  moment are both kept, and the same box on both is refused to the second.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
   customer or supplier typed two ways, one item under two names or two codes) wait on the map with a yes and
   a no. A yes writes the join to `setup.aliases`, so the two are one thing on the map, in every tool and in every kept list after; a no
