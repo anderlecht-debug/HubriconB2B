@@ -330,7 +330,7 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   stillNeeds = view.path?.stage === "file" ? data.read.needs ?? null : null;
   if (told && stillNeeds && !rest.length && !tellings.length) told.textContent += ` ${stillNeeds}`;
   const c = $("[data-count]");
-  if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "LINE" : "LINES"} READ`;
+  if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} read`;
   return true;
 }
 
