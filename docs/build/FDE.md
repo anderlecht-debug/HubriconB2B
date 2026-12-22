@@ -97,9 +97,9 @@ Decided by Hagen, 2026-12-12: the FDE is the owner's own assistant (Claude, Gemi
 Hubricon through the MCP connector, molding the business with it. "We give them the resources to mold their business in
 whatever way they want." Ordering is no longer sold: "If they want to build that, they can." Nothing the connector does
 may send to a buyer or a supplier, charge money, seal a call or change the owner's books; those need the owner's own tap
-in the signed-in app. The connector is now eleven building blocks on one data model built from the owner's own files
+in the signed-in app. The connector is now twelve building blocks on one data model built from the owner's own files
 (`lib/model.js`: accounts, items, prices, orders, invoice_lines, payments, bills, stock, purchase_orders), the one
-rule above made into code, and since 2026-12-20 three more on the owner's map (`lib/ontology.js`; `docs/build/SYSTEMS.md`, Hermes). Connector version 2.0.0 (`lib/mcp/server.js`).
+rule above made into code, and since 2026-12-20 three more on the owner's map, with `propose` since 2026-12-21 (`lib/ontology.js`; `docs/build/SYSTEMS.md`, Hermes). Connector version 2.0.0 (`lib/mcp/server.js`).
 
 | Block | Reads or writes | What it is for |
 |---|---|---|
@@ -113,6 +113,7 @@ rule above made into code, and since 2026-12-20 three more on the owner's map (`
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Takes a list off Today |
 | `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves from Hubricon: it waits on Today for the owner to copy and send themselves, or drop |
+| `propose` | Writes, Hubricon only | An action on the owner's map, checked as `act` checks it, left waiting for the owner's yes in the app (`lib/mcp/proposals.js`); at most twenty waiting and thirty a day; one the owner said no to can't come back for thirty days |
 | `ask_for_a_part` | Writes, Hubricon only | The owner's words for something no block does yet, kept for Hagen (`npm run part-asks` reads them) |
 
 What was removed from the connector, with its code and tests (git keeps them): the statement and trades tools
@@ -156,7 +157,7 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 | The first morning names the lists ready | One push the first morning after Today opens (7:00 to 11:59 where the owner is) names the lists ready in Built; by email when no device takes pushes, once the owner has signed in. Until 2026-12-20 it led with an account that had stopped buying an item, from Hubris's own moves, which are gone | `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
 | What Hubris watches | Once each morning, every kept list due that day is set beside what it held at its last look. Who came onto it goes out as one push that names them; nobody new, no push, and none beside Monday's. Today marks each new name for a week, puts it first, and says who is no longer on the list; a file that lands later in the day marks its new names at once. On a Monday, Monday's own push names them. An item is known by its code and a business by its key, so a changed spelling is not somebody new. A query list that reaches the 200 rows a query hands back is not watched. The first look only learns the list. The memory is one `lists_watched` line in the client's log, written only when something moved, so there is no migration. One name is one entry: a second late invoice from an account already on the list is not told as new. `lib/ontology_alerts.js` does the same for a built tool's check, and joins this pass once tools are kept per business (ARGO.md, step two) | `lib/own_watch.js`, `lib/owner_mornings.js` newOnLists |
-| The inbox | Everything that waits for the owner's yes is one card, first on Today: a draft their own AI kept, whole, with Copy it, I sent it and Drop it; a list built from their own words and not kept yet; and two names that may be one thing, three at a time, with The same and Not the same. Until 2026-12-21 a draft was on no screen, and the names were only on Your business. Hubricon sends none of it: the owner copies a draft and sends it from their own email, and "I sent it" is their word, kept in the log. Hubris's own suggested lists stay out of the card, as Hagen asked ("Only what owners name or keep") | `lib/owner_needs.js`, `lib/owner_needs_card.js`, `lib/owner_route.js` (`draft`, `join`) |
+| The inbox | Everything that waits for the owner's yes is one card, first on Today: a change to the map their own AI proposed, with Keep it and No; a draft it kept, whole, with Copy it, I sent it and Drop it; a list built from their own words and not kept yet; and two names that may be one thing, three at a time, with The same and Not the same. Until 2026-12-21 a draft was on no screen, and the names were only on Your business. Hubricon sends none of it: the owner copies a draft and sends it from their own email, and "I sent it" is their word, kept in the log. Hubris's own suggested lists stay out of the card, as Hagen asked ("Only what owners name or keep") | `lib/owner_needs.js`, `lib/owner_needs_card.js`, `lib/owner_route.js` (`draft`, `join`) |
 | No AI needed anywhere in this path | The "Try next" (paste into your AI) is gone; connecting an AI is one line in Built leading to Settings, and Settings says "If you use one". /offer's What you get ("Your lists, ready the first morning"; "Ask your AI, if you use one"), /how-it-works (its steps, and "Do I need an AI app?", which said "yes" and named the Ask box that went on 2026-12-12, now "No"), the demo's fifth piece and the card-saved page say the same | `scripts/pages-v2.mjs`, `lib/demo.js`, `lib/paid.js`, `lib/demo_script.js`, `lib/demo_page.js` |
 
 What a proposal is not: a call. Keeping one sends nothing, like every list (OWN.md), and counts toward nothing.
@@ -306,6 +307,11 @@ above becomes the things of a map with the links between them and the actions on
 fills by entering them (agreed price, quote, job, material). Built: `lib/ontology.js` (things, links, actions, a
 business's map, actions checked and applied). Next: building blocks and the tool spec, the owner's words, and what the
 owner sees. All of it is in `docs/build/ONTOLOGY.md`.
+
+## What Hubris remembers (2026-12-21)
+
+What the owner has told Hubris and the documents they gave it, found again by asking and quoted with where each came
+from: `lib/memory.js`, all of it in `docs/build/MEMORY.md`.
 
 ## Hubris builds on Hagen's key, inside $50 a business a month (2026-12-19)
 
