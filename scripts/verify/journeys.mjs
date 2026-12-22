@@ -1161,4 +1161,96 @@ export const JOURNEYS = [
       check("and saves no consent and no objection", row.ok_to_text === false && row.objections.length === 0, JSON.stringify(row));
     },
   },
+  {
+    surface: "admin", name: "closer-runs-demo", says: "a closer opens only the demos given to them, with no sign-in, and what the owner says reaches Hagen",
+    // only a browser holding Hagen's cookie is Hagen's, so the closer's below is signed out
+    world: { now: () => new Date("2026-12-22T16:00:00Z"), access: async (r) => (/hagen=1/.test(r.headers.get("cookie") ?? "") ? "ok" : "signin") },
+    async go({ page, world: w, check, shot }) {
+      const BLUFF = "00000000-0000-4000-a000-000000000001", CEDAR = "00000000-0000-4000-a000-000000000002";
+      await w.sql("insert into meets (id, business, first_name, city, phone, tz, starts_at, meet_link, figures) values ($1, 'Bluff Gear', 'Rosa', 'Waco', '2542000000', 'America/Chicago', '2026-12-23T20:00:00Z', 'https://meet.google.com/abc-defg-hij', $3), ($2, 'Cedar Plating', 'Ben', 'Canton', '3302000000', 'America/New_York', '2026-12-23T21:00:00Z', null, null)",
+        [BLUFF, CEDAR, JSON.stringify({ accounts: 86, asOf: "2026-12-20", map: { customer: 86, item: 412, order: 1893, order_line: 5240, price: 967, payment: 1711, first: "2025-12-20", last: "2026-12-20" } })]);
+      await page.context().addCookies([{ name: "hagen", value: "1", url: w.url }]);
+      await page.goto(`${w.url}/admin#demos`, { waitUntil: "load" });
+      await page.fill("#cp-names", "Kim Vale");
+      await page.click("[data-closers-form] [type=submit]");
+      await page.waitForSelector("[data-closer]");
+      // two picks close together on a slow line, with another name half typed: both are kept, and so is the name
+      await page.route("**/api/admin", async (r) => { if (r.request().method() === "POST") await new Promise((ok) => setTimeout(ok, 500)); await r.continue(); });
+      await page.fill("#cp-names", "Christopher Montgomery");
+      await page.selectOption(`[data-give="${CEDAR}"]`, { label: "Kim Vale" });
+      await page.selectOption(`[data-give="${BLUFF}"]`, { label: "Kim Vale" });
+      await page.waitForFunction(() => /2 coming up/.test(document.querySelector("[data-closer]")?.textContent ?? ""));
+      check("a name half typed is still there after a pick", (await page.inputValue("#cp-names")) === "Christopher Montgomery", await page.inputValue("#cp-names"));
+      await page.click("[data-closers-form] [type=submit]");
+      await page.waitForFunction(() => document.querySelectorAll("[data-closer]").length === 2);
+      check("the box is empty once the name is added", (await page.inputValue("#cp-names")) === "", await page.inputValue("#cp-names"));
+      await page.dblclick("[data-closer-off] >> nth=0");
+      await page.selectOption(`[data-give="${CEDAR}"]`, { label: "Christopher Montgomery" });
+      await page.waitForFunction(() => /1 coming up/.test(document.querySelector("[data-closer]")?.textContent ?? ""));
+      check("it says whose it is now", /Cedar Plating's demo is Christopher Montgomery's now/.test(await page.locator("[data-closers-said]").innerText()), await page.locator("[data-closers-said]").innerText());
+      check("a double click takes nobody off", (await page.locator("[data-closer]").count()) === 2, "taken off");
+      const [card, pick] = [await page.locator("[data-coming]").boundingBox(), await page.locator(`[data-give="${CEDAR}"]`).boundingBox()];
+      check("a long name's picker fits its card", pick.x + pick.width <= card.x + card.width, `${pick.x + pick.width} past ${card.x + card.width}`);
+      check("their link can be copied, on a phone too", await page.locator("[data-copy-closer]").first().isVisible(), "no button");
+      await shot("given");
+      const [kim] = await w.sql("select id, link_no from closers where name = 'Kim Vale'");
+
+      const theirs = await page.context().browser().newContext({ viewport: page.viewportSize(), timezoneId: "America/New_York", serviceWorkers: "block" });
+      try {
+        await theirs.route((u) => u.origin !== w.url && /^https?:$/.test(u.protocol), (r) => r.abort());
+        const mine = await theirs.newPage(), wrong = [];
+        theirs.on("page", (p) => p.on("pageerror", (e) => wrong.push(e.message)));
+        const see = async (name, p) => {
+          const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          check(`${name} is no wider than the screen`, over <= 1, `${over}px too wide`);
+          await p.screenshot({ path: await shot.path(name) });
+        };
+        await mine.goto(w.links.closer(kim), { waitUntil: "load" });
+        await mine.waitForSelector("[data-demo-of]");
+        const text = await mine.locator("main").innerText();
+        check("only the demo given to them is there", /Bluff Gear/.test(text) && !/Cedar/.test(text), text.slice(0, 200));
+        check("the time is the owner's, and theirs beside it", /2:00\sPM CST/.test(text) && /3:00\sPM where you are/.test(text), text.slice(0, 300));
+        check("no price is on it", !/\$/.test(text), text);
+        await see("closers-page", mine);
+        await mine.fill("#cp-room", "https://evil.example/room");
+        await mine.click("[data-room-form] [type=submit]");
+        await mine.waitForFunction(() => /isn't a Google Meet link/.test(document.querySelector("[data-room-said]")?.textContent ?? ""));
+        await mine.fill("#cp-room", "https://meet.google.com/kim-room-one");
+        await mine.click("[data-room-form] [type=submit]");
+        await mine.waitForSelector('a[href="https://meet.google.com/kim-room-one"]');
+        const seen = await mine.locator("[data-room-said]").boundingBox();
+        check("what was saved is said where they are looking", seen.y >= 0 && seen.y + seen.height <= mine.viewportSize().height, JSON.stringify(seen));
+        const press = await page.request.get(`${w.url}/join/${BLUFF}`, { maxRedirects: 0 });
+        check("the owner's link leads to their closer's own room", press.headers().location === "https://meet.google.com/kim-room-one", press.headers().location);
+        await see("closers-room", mine);
+        const [presenter] = await Promise.all([theirs.waitForEvent("page"), mine.click("[data-open-presenter]")]);
+        await presenter.waitForSelector("[data-answer]", { state: "attached" }).catch(() => {});
+        const stage = await theirs.newPage();
+        await stage.goto(`${w.url}/demo?meet=${BLUFF}`, { waitUntil: "load" });
+        await stage.waitForFunction(() => /Bluff Gear/.test(document.body.innerText));
+        check("the demo opens with their name on it", true);
+        check("the presenter has no word about signing in", !(await presenter.locator(".dm-meet-say").count()), "it asked");
+        // on to the questions, one answer typed, and saved
+        for (let i = 0; i < 12 && !(await presenter.locator("[data-answer]:visible").count()); i++) await presenter.keyboard.press("ArrowRight");
+        await presenter.locator("[data-answer]:visible").first().fill("QuickBooks and a whiteboard");
+        for (let i = 0; i < 20 && !(await presenter.locator("[data-save-answers]:visible").count()); i++) { await presenter.locator("body").press("ArrowRight"); await presenter.evaluate(() => document.activeElement?.blur()); await presenter.keyboard.press("ArrowRight"); }
+        await presenter.locator("[data-save-answers]:visible").dblclick();
+        await presenter.waitForFunction(() => /One answer saved/.test(document.querySelector("[data-saved]")?.textContent ?? ""));
+        await see("presenter", presenter);
+        const kept = await w.sql("select payload from funnel_events where kind = 'demo_done'");
+        check("a double click saves once, under the closer's name", kept.length === 1 && kept[0].payload.by === "Kim Vale", JSON.stringify(kept));
+        await stage.goto(`${w.url}/demo?meet=${CEDAR}#presenter`, { waitUntil: "load" });
+        await stage.waitForSelector(".dm-meet-say");
+        check("someone else's demo shows nothing of theirs", !/Cedar|Ben|Canton/.test(await stage.locator("body").innerText()), (await stage.locator("body").innerText()).slice(0, 200));
+        check("nothing broke on the closer's side", !wrong.length, wrong.join("; "));
+      } finally { await theirs.close(); }
+
+      await page.goto(`${w.url}/admin#today`, { waitUntil: "load" });
+      await page.goto(`${w.url}/admin#demos`, { waitUntil: "load" });
+      await page.waitForFunction(() => /Answers saved/.test(document.querySelector("[data-coming]")?.textContent ?? ""));
+      const heard = await page.locator(".ow-main").innerText();
+      check("what the owner said is under Demos", /QuickBooks and a whiteboard/.test(heard), heard.slice(-300));
+      await shot("heard");
+    },
+  },
 ];

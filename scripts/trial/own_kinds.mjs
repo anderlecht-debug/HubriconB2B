@@ -13,7 +13,8 @@
  * list that is not what was asked is said to be sure (0.6 and over), because then nobody asks again.
  *
  *   node scripts/trial/own_kinds.mjs             each set: right, another list, nothing (about 2 seconds)
- *   node scripts/trial/own_kinds.mjs --misses    each miss, by its sentence
+ *   node scripts/trial/own_kinds.mjs --misses    each miss, by its sentence, but for the even positions of `roundabout`:
+ *                                                the AI builder's scored test holds those back (scripts/trial/ai/own_kinds.mjs)
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -68,6 +69,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   for (const [name, set] of Object.entries({ ...SETS, views: VIEWS })) {
     const rows = score(set), { asks, none } = count(rows), sure = surely(rows);
     console.log(`${name}: of ${asks.said} sentences what is kept can answer, ${asks.right} the right list, ${asks.another} another, ${asks.nothing} nothing; of ${none.said} it cannot, ${none.right} left alone, ${none.another} given a list; ${sure.said} said to be sure, ${sure.wrong} of them wrong`);
-    if (process.argv.includes("--misses")) for (const r of rows) if (r.as !== "right") console.log(`  ${r.words}\n    wanted ${r.want?.join(", ") ?? "nothing"}; got ${r.name ? `${r.name}: ${r.got?.join(", ") ?? "a list of another kind"}` : "nothing"}`);
+    if (process.argv.includes("--misses")) rows.forEach((r, i) => { if (r.as !== "right" && !(name === "roundabout" && i % 2 === 0)) console.log(`  ${r.words}\n    wanted ${r.want?.join(", ") ?? "nothing"}; got ${r.name ? `${r.name}: ${r.got?.join(", ") ?? "a list of another kind"}` : "nothing"}`); });
   }
 }

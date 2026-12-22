@@ -67,9 +67,9 @@ function sizes() {
   return { phone, width, height: Math.round(width * (phone ? 1.9 : 0.69)) };
 }
 
-/** What is typed in the Team room's forms, put back after a redraw: a link copied, a list going in or a refresh landing
+/** What is typed in the Team room's forms and the closers', put back after a redraw: a link copied, a list going in or a refresh landing
  *  never costs anyone what they were typing. */
-const teamForms = () => [...document.querySelectorAll("#app :is([data-team-form], [data-people-form])")].map((f) => [f, f.matches("[data-team-form]") ? `team ${f.dataset.id ?? "new"}` : `people ${f.closest("[data-team]").dataset.team}`]);
+const teamForms = () => [...document.querySelectorAll("#app :is([data-team-form], [data-people-form], [data-closers-form])")].map((f) => [f, f.matches("[data-closers-form]") ? "closers" : f.matches("[data-team-form]") ? `team ${f.dataset.id ?? "new"}` : `people ${f.closest("[data-team]").dataset.team}`]);
 function heldForms() {
   const held = new Map(teamForms().map(([f, key]) => [key, { open: [...f.querySelectorAll("details")].map((d) => d.open),
     fields: new Map([...f.elements].filter((el) => el.name).map((el) => [`${el.name} ${el.type === "checkbox" ? el.value : ""}`, { value: el.value, checked: el.checked, at: el === document.activeElement ? el.selectionStart ?? 0 : null }])) }]));
@@ -123,9 +123,10 @@ async function open({ quiet = false } = {}) {
     if (roomKey === "practice") rooms.practice = practiceState();
   }
   if (!client && !quiet && inside) draw();   // the room's frame at once, its figures as they come
-  const asked = location.hash;
+  const asked = location.hash, before = changes;
   const { status, data } = await api(q);
   if (asked !== location.hash) return null;   // he moved on while it was read
+  if (quiet && before !== changes) return null;   // read before a change that is on the page already
   if (status === 401) { inside = false; return only("signin"); }
   if (status === 403) return only("closed");
   inside = true;
@@ -150,6 +151,7 @@ async function open({ quiet = false } = {}) {
   draw();
   if (roomKey === "argo" && !quiet) look();
 }
+let changes = 0;      // counts what was changed under Demos, so a refresh asked for before one never undoes it on the page
 let inside = false;   // the last answer was for a founder's session: the frame may be drawn before the next one comes
 
 // a name or an alert opens the client; inside their screens, their own links stay inside them
@@ -266,10 +268,17 @@ document.addEventListener("input", (e) => {
 // (a redraw mid-call would move the words being read), the log being searched, or a sign-in in progress
 const live = () => document.visibilityState === "visible" && $("#app").firstElementChild && !here().client && !here().meet && !here().drop && !["activity", "caller", "practice"].includes(here().roomKey)
   // a refresh would close what is open or clear what is being typed
-  && !(here().roomKey === "demos" && $("[data-rehearse-form]")?.contains(document.activeElement)) && !$("#app details[open]")
+  && !(here().roomKey === "demos" && ($("[data-rehearse-form]")?.contains(document.activeElement) || $("#cp-names")?.value || document.activeElement?.matches("[data-give], #cp-names"))) && !$("#app details[open]")
   && !(here().roomKey === "teams" && (tui.adding || tui.edit || tui.add || $("[data-new-team]")?.contains(document.activeElement) || $("#tm-names")?.value || $("#tm-lead")?.value));
 setInterval(() => { if (live()) open({ quiet: true }); }, EVERY_MS);
 document.addEventListener("visibilitychange", () => { if (live()) open({ quiet: true }); });
+
+/** Whether a button that needs two presses has had the second; a double click is one press. */
+function sure(b) {
+  const first = Number(b.dataset.sure ?? 0);
+  if (!first) b.dataset.sure = String(Date.now());
+  return Boolean(first) && Date.now() - first > 600;
+}
 
 // ── the team room: a team made, added to or changed, everyone's links, and the state lists ──
 function teamsSay(said) { tui.said = said; if (here().roomKey === "teams") draw(); }
@@ -307,7 +316,7 @@ document.addEventListener("click", async (e) => {
   else if (b.matches("[data-cancel-team]")) { tui = { ...tui, add: null, edit: null, said: "" }; draw(); }
   else if (b.matches("[data-new-link], [data-end-team], [data-rep-off]")) {
     // pressed twice, so a slip closes nobody's link
-    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = b.matches("[data-end-team]") ? "Press again to stop it" : b.matches("[data-rep-off]") ? "Press again" : "Press again: the old link closes"; return; }
+    if (!sure(b)) { b.textContent = b.matches("[data-end-team]") ? "Press again to stop it" : b.matches("[data-rep-off]") ? "Press again" : "Press again: the old link closes"; return; }
     if (b.matches("[data-rep-off]")) teamsDo({ repOff: { team: team.id, rep: rep.id } }, `${rep.name} is off the team. Their link is closed and their numbers go to someone else.`);
     else if (b.matches("[data-end-team]")) teamsDo({ teamEnd: team.id }, `${team.name} is stopped, and its links are closed.`);
     else teamsDo({ teamLink: team.id }, `${team.lead} has a new link. The old one is closed.`);
@@ -643,6 +652,50 @@ document.addEventListener("click", async (e) => {
   if (!e.target.closest?.("[data-copy-rehearsal]")) return;
   const link = `${location.origin}${rehearseLink(rehearsal())}`;
   try { await navigator.clipboard.writeText(link); $("[data-rehearse-said]").textContent = "Copied. Anyone with it can rehearse this demo, with no sign-in."; } catch { prompt("Copy this:", link); }
+});
+
+// ── the demos room: who runs each demo, and the closers' links ──
+const closersSay = (said) => { dui.closersSaid = said; if (here().roomKey === "demos") draw(); };
+let line = Promise.resolve(), waiting = 0;   // changes go one after another, so a second quick pick is kept, never dropped
+function closersDo(body, said, { form = false } = {}) {
+  waiting++; changes++;
+  const typed = $("#cp-names")?.value;
+  line = line.then(async () => {
+    const { status, data } = await api("", body);
+    waiting--; changes++;
+    if (status === 401) return only("signin");
+    if (status === 200) rooms.demos = data.demos;
+    dui.closersSaid = status === 200 ? said : data.say ?? "That didn't save. Try it again.";
+    // the name that was added leaves the box, unless another is being typed there by now
+    if (form && status === 200 && $("#cp-names")?.value === typed) $("#cp-names").value = "";
+    // the page is drawn once nothing waits, or a pick still on its way would show as undone
+    if (!waiting && here().roomKey === "demos") draw();
+  });
+}
+document.addEventListener("change", (e) => {
+  if (!e.target.matches("[data-give]")) return;
+  const m = rooms.demos.coming.find((x) => x.id === e.target.dataset.give), c = rooms.demos.closers.find((x) => x.id === e.target.value);
+  closersDo({ demoTo: { meet: m.id, closer: c?.id ?? null } }, c ? `${m.business}'s demo is ${c.name}'s now, and it's on their page.` : `Nobody is down to run ${m.business}'s demo.`);
+});
+document.addEventListener("submit", (e) => {
+  if (!e.target.matches("[data-closers-form]")) return;
+  e.preventDefault();
+  if (e.target.dataset.sent) return;   // pressed twice: once is enough
+  e.target.dataset.sent = "1";
+  closersDo({ closersAdd: new FormData(e.target).get("names") }, "Added. Copy their link and send it, then give them a demo above.", { form: true });
+});
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-copy-closer], [data-closer-new], [data-closer-off]"), c = b && rooms.demos?.closers?.find((x) => x.id === b.closest("[data-closer]").dataset.closer);
+  if (!c) return;
+  if (b.matches("[data-copy-closer]")) {
+    try { await navigator.clipboard.writeText(c.link); closersSay(`${c.name}'s link is copied. It's theirs alone: whoever has it sees their demos.`); } catch { prompt("Copy this:", c.link); }
+    return;
+  }
+  // pressed twice, so a slip closes nobody's link
+  const off = b.matches("[data-closer-off]");
+  if (!sure(b)) { b.textContent = off ? "Press again to remove" : "Press again: the old link closes"; return; }
+  if (off) closersDo({ closerOff: c.id }, `${c.name} is off, and their link is closed.${c.coming ? " Give their demos to someone else above." : ""}`);
+  else closersDo({ closerLink: c.id }, `${c.name} has a new link. The old one is closed.`);
 });
 
 // ── Argo: what is live now, checked on the server, and the public pages opened from here as a visitor would ──
