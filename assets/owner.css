@@ -141,6 +141,26 @@
 .ow-app .ow-save, .ow-app .ow-file { min-height: 32px; padding: 0 var(--s-3); border-radius: 3px; font-size: var(--t-14); background: var(--paper-3); }
 .ow-app .ow-tag, .ws-label { margin: 0; font: var(--strong) 11px / 1.2 var(--font); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); }
 
+/* the icons (lib/icons.js, BRAND.md v15): a white glyph in a square of one colour, one colour to a kind on every screen */
+.ic { display: block; width: 16px; height: 16px; flex: none; }
+.ic-tile { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 3px; background: var(--ws-ink-3); color: var(--paper-3); }
+.ic-tile.is-s { width: 20px; height: 20px; border-radius: 2px; }
+.ic-tile.is-s .ic { width: 12px; height: 12px; }
+.ic-tile.is-l { width: 40px; height: 40px; }
+.ic-tile.is-l .ic { width: 24px; height: 24px; }
+.ic-tile.is-teal { background: var(--ws-teal); }
+.ic-tile.is-cerulean { background: var(--ws-cerulean); }
+.ic-tile.is-blue { background: var(--ws-blue); }
+.ic-tile.is-navy { background: var(--ws-navy); }
+.ic-tile.is-indigo { background: var(--ws-indigo); }
+.ic-tile.is-green { background: var(--ws-green); }
+.ic-tile.is-violet { background: var(--ws-violet); }
+.ic-tile.is-rose { background: var(--ws-rose); }
+.ic-tile.is-orange { background: var(--ws-orange); }
+.ic-tile.is-red { background: var(--ws-red); }
+/* a count beside a name: a small grey tag, tabular */
+.ws-n { display: inline-block; padding: 1px 6px; border-radius: 2px; background: var(--ws-panel); color: var(--ink-2); font: var(--strong) 11px / 1.45 var(--font); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
 /* a panel: white on a hairline, its label in a head row */
 .ws-card, .ow-app .ow-ready, .ow-app .yr-list {
   max-width: none; margin: 0 0 var(--s-4); padding: var(--s-4); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; box-shadow: none;
