@@ -575,7 +575,13 @@ let resizing;
 const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc]")
   || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => el.value !== el.defaultValue)
   || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
-addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!writing()) draw(); }, 150); });
+// only a new width changes the page. A phone's bars and its file chooser change the height, and drawing again then would take
+// away the very button a file is being chosen with, and lose the file
+let drawnAt = innerWidth;
+addEventListener("resize", () => {
+  clearTimeout(resizing);
+  resizing = setTimeout(() => { if (innerWidth !== drawnAt && !writing()) { drawnAt = innerWidth; draw(); } }, 150);
+});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
 
