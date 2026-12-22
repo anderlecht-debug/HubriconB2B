@@ -105,7 +105,9 @@ Before the last screen, check that they want it:
 
 > **Say:** You told me [their words] costs you about [their total] a month. I can't promise you a number back, and I won't. What you get is an engineer working on it, and on whatever you ask for after that.
 
-> **Say:** It's $2,500 a month, charged on your card every month. No contract: cancel online any time. [sourced: data/offer.json]
+*Your closers' copy, which Hagen gives you, says how to give the price. Then:*
+
+> **Say:** That's charged on your card every month. No contract: cancel online any time. [sourced: data/offer.json]
 
 **Stop talking.** The next person to speak should be the owner. Do not explain, soften or fill the gap.
 
@@ -167,9 +169,9 @@ Sometimes they name something bigger. Sometimes it isn't a fit, and an owner who
 
 **They say: Can you do it for less?**
 
-> **Say:** The price is $2,500 a month, and that's everything, with no add-ons. What's making you ask? [sourced: data/offer.json]
+> **Say:** That's the price for you, and it's everything, with no add-ons. What's making you ask?
 
-*Don't quote any other figure from this page, because there isn't one here. Closers get the rules for that from Hagen directly. Never say it's the lowest we could ever go, and never offer a lower price first.*
+*The rest is in your closers' copy.*
 
 **They say: So you take a cut of my sales?**
 
@@ -203,8 +205,8 @@ The answers on AI, their data and their software are in your presenter under **I
 
 ## Part 5. Take the payment and stay on the call
 
-1. In your presenter, press **Copy the pay link** and paste it in the meeting chat.
-2. They open it on their own device. It is the first place the price is in writing, and it reads $2,500 a month [sourced: data/offer.json]. They put in their email and card. You never take a card number yourself, by voice or in chat.
+1. In your presenter, type the code from your closers' copy into **Code** if there is one, press **Copy the pay link** and paste it in the meeting chat.
+2. They open it on their own device. It is the first place the price is in writing, and it should read the price you just said. If it doesn't, stop them before they pay and send the right link. They put in their email and card. You never take a card number yourself, by voice or in chat.
 3. Back on Hubricon they press **Set up Hubris** and sign in with the email they paid with.
 4. They add their invoice export. It is the one file setup needs.
 5. They press **Open Today**. Stay until they see it.
