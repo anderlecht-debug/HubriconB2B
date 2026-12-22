@@ -668,6 +668,36 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "next-file", says: "this week's sales and bills sent together: Today says what they changed, an invoice left out is voided on the owner's word, and the wrong file comes back out",
+    async go({ page, url, world, check, shot }) {
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.waitForSelector(APP);
+      const { rows, bills } = await world.app.store.inputs(world.app.id), last = rows.reduce((m, r) => (r.when > m ? r.when : m), "");
+      const day = (n) => new Date(Date.parse(`${last}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10), cash = (c) => (c / 100).toFixed(2), q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+      const week = rows.filter((r) => r.when >= day(-10)), mid = week.filter((r) => r.when > day(-9) && r.when < day(-1)), gone = mid[0].invoice, sale = rows.at(-1), bill = bills.findLast((b) => !b.credit && b.unitCents > 500 && b.code);
+      const line = (r) => [r.invoice, r.when, q(r.who), q(r.code), r.qty, cash(r.unitCents), cash(r.cents)].join(",");
+      const sales = ["Invoice No,Date,Customer,Item,Qty,Unit Price,Amount", ...week.filter((r) => r.invoice !== gone).map(line), line({ ...sale, invoice: "990001", when: day(2) }), line({ ...sale, invoice: "990002", when: day(3), who: "Brand New Shop" })].join("\n");
+      const up = Math.round(bill.unitCents * 1.1), costs = `Bill No,Bill Date,Supplier,Item Code,Description,Qty,Unit Cost,Amount\n99001,${day(2)},${q(bill.supplier)},${q(bill.code)},${q(bill.what)},2,${cash(up)},${cash(up * 2)}\n`;
+      const sent = [{ name: "this-week.csv", text: sales }, { name: "new-bills.csv", text: costs }].map((f) => ({ name: f.name, mimeType: "text/csv", buffer: Buffer.from(f.text) }));
+      await page.locator("input[type=file]").first().setInputFiles(sent);
+      await page.waitForFunction(() => /new-bills\.csv: I read/.test(document.querySelector("[data-said]")?.textContent ?? ""), null, { timeout: 60000 });
+      const words = await page.locator("[data-since]").innerText();
+      check("the new orders and the new customer", /2 new orders, \$/.test(words) && /1 customer ordered for the first time in your files/.test(words) && /Brand New Shop/.test(words), words);
+      check("the cost that went up", /1 cost went up/.test(words) && /up 10/.test(words), words);
+      check("the invoice left out, by number", new RegExp(`not in this file[\\s\\S]*${gone}`).test(words), words);
+      await shot("since");
+      await page.click("[data-file-gone]");
+      await page.waitForFunction(() => /counts for nothing now/.test(document.querySelector("[data-said]")?.textContent ?? ""), null, { timeout: 60000 });
+      const kept = (await world.app.store.inputs(world.app.id)).rows, sum = (xs) => xs.reduce((s, r) => s + r.cents, 0);
+      check("the voided invoice counts for nothing, and no sale is lost or doubled", sum(kept) === sum(rows) - sum(rows.filter((r) => r.invoice === gone)) + sale.cents * 2, String(sum(kept)));
+      page.on("dialog", (d) => d.accept().catch(() => {}));
+      for (const kind of ["invoices", "bills"]) { await page.click(`[data-since] [data-file-out=${kind}]`); await page.waitForFunction(() => /Taken out/.test(document.querySelector("[data-said]")?.textContent ?? ""), null, { timeout: 60000 }); await page.waitForFunction((k) => !document.querySelector(`[data-since] [data-file-out=${k}]`), kind); }
+      const back = await world.app.store.inputs(world.app.id);
+      check("both taken out, every figure is as it was", sum(back.rows) === sum(rows) && back.rows.length === rows.length && back.bills.length === bills.length, `${back.rows.length} ${rows.length}`);
+      check("and the card is gone", !(await page.locator("[data-since]").count()));
+    },
+  },
+  {
     surface: "app", name: "memory", says: "an owner keeps a document, asks in plain words and reads their own lines back with the source, and takes it out",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/#business?told=1`, { waitUntil: "load" });

@@ -982,3 +982,23 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .tt-c .ws-table:not(.ws-tool *, .bs *) td:empty { display: none; }
   .tt-c .ws-table td::before { content: attr(data-l); display: block; font-size: var(--t-12); color: var(--ink-3); }
 }
+
+.ow-said { white-space: pre-line; }   /* several files sent at once, a line each */
+/* Today, "Since your last file" (lib/since_card.js): one row for each thing the newest file changed */
+.sl { margin: 0 0 var(--s-4); }
+.sl-l { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.sl-row { padding: var(--s-3) var(--s-4); min-width: 0; }
+.sl-say { margin: 0 0 var(--s-1); font: 600 var(--t-16) / 1.4 var(--font); }
+.sl-names a { color: var(--ink); }
+.sl-names { list-style: none; margin: 0; padding: 0; font-size: var(--t-14); display: grid; gap: var(--s-1); }
+.sl-names span { color: var(--ink-2); }
+.sl-none { margin: 0; padding: var(--s-3) var(--s-4) 0; }
+.sl-files { padding: var(--s-3) var(--s-4); }
+.sl-files .ow-note { margin: 0; }
+.sl-void { margin-top: var(--s-2); }
+/* Settings: what came of adding or changing a person, and what else can be sent */
+.pp-said { margin: var(--s-3) 0 0; padding: var(--s-2) var(--s-3); font-size: var(--t-14); color: var(--ink); background: var(--blue-wash); border-radius: 3px; }
+.pp-said:empty { display: none; }
+.st-more { margin-top: var(--s-3); font-size: var(--t-14); }
+.st-more summary { cursor: pointer; color: var(--blue-ink); }
+.st-more ul { margin: var(--s-2) 0 0; padding: 0 0 0 1.1em; display: grid; gap: var(--s-1); }

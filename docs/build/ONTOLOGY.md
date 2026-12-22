@@ -491,15 +491,25 @@ Nothing is ever taken out because a newer file lacks it: a file of one customer,
 that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
 orders and what customers owe are pictures of one moment, and still take the last one's place.
 
-A wrong file can be taken back out, from Settings or from its row in setup: the last file of each kind, named with its
+An item said by its code in one file and by its name in the next is one item, and the line keeps the name the owner knows.
+Whole invoices the newer file leaves out of the days it covers are named, and stay until the owner says they were voided;
+then they count for nothing, as does a line whose status says void or cancelled.
+
+**What it changed is shown** (`lib/since_last.js`, `lib/since_card.js`): at the top of Today, from the moment a file lands
+until the next of its kind, the new orders and what they came to, who came back, who went quiet, who is new, what was paid,
+which costs went up, what was corrected and which new lines are worth a look. It is worked out from the marks a file leaves on
+the lines it touched, so nothing is stored for it, and it goes when the file is taken back out.
+
+A wrong file can be taken back out, from that card, from Settings or from its row in setup: the last file of each kind, named with its
 lines. What it brought goes, and every line it changed says again what it said. Only the last one: once another file
 has joined, the one before it stays.
 
 On 6,000 invented ledgers sent in pieces or twice, no line was lost [measured: a random test, 2026-12-21] [count].
 
-Not covered, each leaning to keeping a line too many, never one too few: an invoice deleted since stays (the owner is told
-how many lines for those days the newer file lacks); a line corrected in a file with no invoice numbers is kept beside the old
-one, as is a bill's.
+Not covered, each leaning to keeping a line too many, never one too few: an invoice deleted since stays until the owner
+answers for it; a line corrected in a file with no invoice or bill numbers is kept beside the old one. A stock count, purchase
+orders and the unpaid invoices report replace the last one whole, so a wrong one is put right by sending the right one: the
+one before it is not kept.
 
 ## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
 
