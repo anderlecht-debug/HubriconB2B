@@ -371,6 +371,11 @@ To walk it: `node scripts/trial/serve.mjs --new` starts an invented company that
 `/files/invoices.csv`, `/files/bills.csv` and `/files/statement.csv`. Reading paper and PDFs joins at
 the first step, in `readAnyFile`, and needs no change to the path.
 
+## The introduction: getting used to it (2026-12-22)
+
+Once Today is open, four short jobs on their own business teach the app, with no tour and nobody there. What it is, why,
+and what was looked at first: `docs/build/INTRO.md`.
+
 ## The ontology (2026-12-19)
 
 Hagen, 2026-12-19: a Palantir-style ontology under everything Hubris builds, "a very important layer". The data model
