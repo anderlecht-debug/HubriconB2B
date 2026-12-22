@@ -660,6 +660,7 @@ export const JOURNEYS = [
       // a row is tapped away from its name on a phone; at the desk its name is the link
       const third = rows.nth(2), name = (await third.locator("th").innerText()).trim();
       await third.evaluate((t) => t.scrollIntoView({ block: "center", behavior: "instant" }));
+      if (phone) await shot("rows");
       if (phone) { const b = await third.boundingBox(); await page.mouse.click(b.x + b.width - 24, b.y + b.height - 14); }
       else await third.locator("th a").click();
       await page.waitForFunction((n) => /selected=/.test(location.hash) && document.querySelector(".ws-details-t")?.textContent.includes(n) && scrollY === 0, name);

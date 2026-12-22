@@ -353,7 +353,7 @@
   .ws-rows .bs-tick::before { content: none; }
   .ws-rows tbody .bs-tick input { margin: 11px 0 0 var(--s-4); }
   .ws-rows tbody .wo-cell { grid-column: 1 / -1; max-width: none; }
-  .ws-rows .wo-cell a { position: relative; z-index: 1; display: inline-block; padding: 10px var(--s-3) 10px 0; }
+  .ws-rows .wo-cell a { position: relative; z-index: 1; display: inline-block; margin: -10px 0; padding: 10px var(--s-3) 10px 0; }
   .ws-rows thead:has(.bs-tick), .ws-rows thead:has(.bs-tick) tr { display: block; padding: 0; }
   .ws-rows thead .bs-tick { position: static; display: flex; align-items: center; gap: var(--s-3); width: auto; min-height: 44px; padding: 0 var(--s-4); }
   .ws-rows thead .bs-tick::after { content: "All on this screen"; }
