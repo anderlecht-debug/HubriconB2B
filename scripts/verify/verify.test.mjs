@@ -33,7 +33,7 @@ test("a dead link is seen, and a live page, a redirect, a function and another s
   const o = "http://127.0.0.1:1";
   assert.equal(leadsSomewhere("/no-such-page", o), false);
   for (const h of ["/book", "/portal", "/pay", "/#steps", "https://example.com/x"]) assert.equal(leadsSomewhere(h, o), true, h);
-  assert.equal(redirectFor(new URL("/", o)), null, "the Forest's host rule is for its own host");
+  assert.equal(redirectFor(new URL("/", o)), null, "the private page's host rule is for its own host");
   assert.equal(fileFor("/%"), null);
 });
 
