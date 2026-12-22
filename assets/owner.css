@@ -870,3 +870,35 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .dc-blank:not(.is-ruled):has(.dc-slot:empty) { display: none; }
   .is-ruled .dc-slot:empty, .dc-table .dc-slot:empty, .dc-total .dc-slot:empty { border-bottom: 1px solid var(--ink); }
 }
+
+/* the first card on a customer's and an item's page (lib/map_cards.js), and the map's tables and drawing (lib/ontology_page.js) */
+.mc { margin: 0 0 var(--s-5); }
+.mc-say { display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4); font-size: var(--t-14); line-height: 1.5; color: var(--ink); }
+.mc-say p { margin: 0; }
+.mc-say b { font-weight: var(--strong); }
+.mc .ws-table .ws-state { color: var(--ink); }
+.om-graph a { text-decoration: none; }
+.om-node:hover rect, .om-node:focus-visible rect { fill: var(--blue-wash); stroke: var(--blue); }
+.om-node:focus-visible { outline: none; }
+.om-node:focus-visible rect { stroke-width: 3; }
+.om-in-full { margin-top: var(--s-4); }
+.ow-note + .fs-last { margin-top: 0; }
+.om-all > .ws-scroll { max-height: none; }
+.om .ws-count a { white-space: nowrap; }
+/* beside the properties a long name takes a second line, so the figures after it stay on the page */
+.om-panels .ws-table :is(tbody th, .om-name) { white-space: normal; min-width: 7em; }
+@media (max-width: 700px) {
+  /* Today's table drops three columns on a phone; the map's keep every one and scroll sideways, the first staying narrow */
+  .om .ws-table :is(th, td):nth-child(n) { display: table-cell; white-space: nowrap; }
+  .om .ws-table :is(th, td):first-child { white-space: normal; min-width: 9em; }
+  .om .om-lineage .ws-table .om-what { white-space: normal; }
+  /* the two first cards are read, not compared, on a phone: a row a customer or item, each figure under its name */
+  .om .mc .ws-table, .om .mc .ws-table tbody { display: block; }
+  .om .mc .ws-table thead { display: none; }
+  .om .mc .ws-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2) var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+  .om .mc .ws-table tr:last-child { border-bottom: 0; }
+  .om .mc .ws-table :is(th, td):nth-child(n) { display: block; min-width: 0; padding: 0; border: 0; text-align: left; white-space: normal; }
+  .om .mc .ws-table :is(tbody th, td:not([data-l])) { grid-column: 1 / -1; font-weight: var(--strong); }
+  .om .mc .ws-table td:empty { display: none; }
+  .om .mc .ws-table td[data-l]::before { content: attr(data-l); display: block; font-size: var(--t-12); color: var(--ink-3); }
+}

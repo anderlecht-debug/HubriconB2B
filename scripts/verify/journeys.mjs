@@ -703,6 +703,13 @@ export const JOURNEYS = [
       await page.getByRole("link", { name: "Add a kind of your own" }).click();
       await page.locator("[data-kind-form]").waitFor();
       await shot("blank");
+      await page.locator('[data-kind-row] [name="name"]').nth(1).fill("Last serviced");
+      await page.locator('[name="kind_name"]').fill("Oven");
+      await page.waitForFunction(() => document.querySelectorAll('[data-kind-row] [name="type"]')[1].value === "date");
+      await page.getByRole("link", { name: "Cancel" }).click();
+      await page.getByRole("link", { name: "Add a kind of your own" }).click();
+      await page.locator("[data-kind-form]").waitFor();
+      check("cancelled, the form is blank again", await page.locator('[name="kind_name"]').inputValue() === "", await page.locator('[name="kind_name"]').inputValue());
       await page.locator(".om-back a").focus();
       await page.keyboard.press("Tab");
       check("the spreadsheet button is reached by keyboard", await page.evaluate(() => document.activeElement?.matches("[data-kind-sheet]")), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120)));
@@ -727,6 +734,12 @@ export const JOURNEYS = [
       await page.getByText("tooling.xlsx: 12 lines read.").waitFor();
       await box(2, "unit").fill("shots");
       await box(4, "name").fill("Bay");
+      // back, and forward again: the form and its sheet are as they were left
+      await page.goBack();
+      await page.locator("[data-kind-form]").waitFor({ state: "detached" });
+      await page.goForward();
+      await page.getByText("This is as you left it.").waitFor();
+      check("back and forward keep what was typed", await box(4, "name").inputValue() === "Bay" && await box(2, "unit").inputValue() === "shots" && await page.locator('[name="kind_means"]').inputValue() === "Each mold in the tool room.", "lost");
       await page.getByRole("button", { name: "Put it on your map" }).click();
       const card = page.locator("[data-own-sheet-view]");
       await card.waitFor();

@@ -122,6 +122,7 @@ function draw({ glide = false } = {}) {
   // one beat of movement into the room the owner chose; nothing is hidden before it plays. Coming back to the
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
+  ownKind?.again();
   document.title = "Hubricon.com";
   if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); live?.load(); }
 }
@@ -323,13 +324,13 @@ addEventListener("hashchange", async () => {
   if (accountNow() && view.account?.name !== accountNow()) {
     const { status, data } = await api("GET", null, `?account=${encodeURIComponent(accountNow())}`);
     if (status === 401) return showSignin();
-    if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
+    if (lost(status)) { history.replaceState(null, "", shownAt); ownKind?.again(); return sayLost(); }
     if (status === 200) view = data.view;
   }
   if (businessNow() != null) {
     const status = await loadBusiness();
     if (status === 401) return;
-    if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
+    if (lost(status)) { history.replaceState(null, "", shownAt); ownKind?.again(); return sayLost(); }
   }
   // back on Home from an account's page: the camera starts on that branch and glides out
   if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
@@ -354,6 +355,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", async (e) => {
   if (!e.target.closest?.("[data-sign-out]")) return;
   live?.reset();
+  ownKind?.forget();
   sitForget();
   view = null;
   await signOut();
@@ -843,6 +845,7 @@ document.addEventListener("submit", async (e) => {
   const args = Object.fromEntries(new FormData(f));
   const { status, data } = await api("POST", { act: { name: f.dataset.act, kind: f.dataset.kind, key: f.dataset.key, args } });
   if (status === 401) return showSignin();
+  if (status === 200 && data.at) { history.replaceState(null, "", data.at); shownAt = location.href; }
   if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
   const out = status === 200 ? $(".om-obj-acts") : f.querySelector("[data-act-said]");
   if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
@@ -853,7 +856,7 @@ document.addEventListener("submit", async (e) => {
 const redrawn = (html) => { if (view) { view = { ...view, businessMap: { html } }; draw(); } };
 const ownSheet = mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
 // a kind of the business's own set up or changed, from a blank form or a sheet, which then fills it
-mountOwnKind({ post: (body) => api("POST", body), signin: () => showSignin(), fill: ownSheet.open,
+const ownKind = mountOwnKind({ post: (body) => api("POST", body), signin: () => showSignin(), fill: ownSheet.open,
   drawn(html, at = null) { if (at != null) { history.replaceState(null, "", at); shownAt = location.href; } redrawn(html); } });
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
