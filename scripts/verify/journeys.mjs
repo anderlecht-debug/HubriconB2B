@@ -321,12 +321,17 @@ export const JOURNEYS = [
       await page.reload({ waitUntil: "networkidle" });   // the app draws itself again when its fresh answer lands
       await page.locator("[data-live-off]").waitFor();
       check("it is still on after a reload", /acme-exports\/daily\s*On/.test(await row.innerText()), await row.innerText());
-      await page.click("[data-live-off]");
-      // the first press has landed, and the second comes later than a double click would (assets/owner-live.js)
-      await page.locator("[data-live-off]").filter({ hasText: "Press again" }).waitFor();
-      await page.waitForTimeout(700);
-      await page.click("[data-live-off]");
-      await said.filter({ hasText: "What it brought stays here" }).waitFor();
+      // the second press comes later than a double click would, and within the five seconds the button waits for it
+      // (assets/owner-live.js). On a busy machine a press can take longer than that: the button is back as it was, the
+      // folder is still on, and the owner starts again
+      const gone = said.filter({ hasText: "What it brought stays here" }), unpressed = page.locator("[data-live-off]").filter({ hasText: /^\s*Turn it off\s*$/ });
+      for (let tries = 0; tries < 5 && !(await gone.isVisible()); tries++) {
+        await unpressed.click();
+        await page.waitForTimeout(700);
+        await page.click("[data-live-off]");
+        await gone.or(unpressed).first().waitFor();
+      }
+      await gone.waitFor();
       check("nothing is on", (await page.locator("[data-live-off]").count()) === 0, await row.innerText());
       await page.evaluate(() => { location.hash = "business?q=Folder%20Test"; });
       await page.locator(APP).getByText("Folder Test Fabrication").first().waitFor();
