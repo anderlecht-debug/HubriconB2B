@@ -68,10 +68,15 @@ const roomNow = () => { const r = accountNow() ? "account" : businessNow() != nu
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 /** A screen of the map is drawn on the server from the owner's own files; the view carries it while it is open. */
 async function loadBusiness() {
+  const { status, data } = await businessScreen();
+  if (status === 200 && view) view = { ...view, businessMap: data };
+  return status;
+}
+/** The screen of the map this address is of: its HTML, and which save a board on it was drawn from. */
+async function businessScreen() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
-  if (status === 200 && view) view = { ...view, businessMap: { html: data.html } };
-  return status;
+  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null } : null };
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
 const lost = (status) => status === 0 || status >= 500;
@@ -355,7 +360,7 @@ addEventListener("hashchange", async () => {
   shownAt = location.href;
   draw({ glide: true });
   scrollTo(0, 0);
-  if (toPanel) $("[data-work-panel]")?.scrollIntoView({ block: "center" });
+  if (toPanel) panelShown();
   toPanel = false;
 });
 addEventListener("keydown", (e) => {
@@ -840,16 +845,26 @@ document.addEventListener("submit", async (e) => {
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
 mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
 // a card moved on a board or a calendar (lib/board_page.js), and a board left open kept up with the others who move them
-mountBoard({ root: $("#app"), api, showSignin, today, redraw: async () => { if (businessNow() != null && await loadBusiness() === 200) draw(); } });
+mountBoard({ root: $("#app"), api, showSignin, today, writing, drawnAt: () => view?.businessMap?.stamp ?? null,
+  async redraw(still) {
+    const from = location.hash;
+    if (businessNow() == null) return false;
+    const { status, data } = await businessScreen();
+    if (status !== 200 || !view || location.hash !== from || !still()) return false;
+    view = { ...view, businessMap: data };
+    draw();
+    return true;
+  } });
 // who has each row of a list, and what is yours (lib/work.js)
 mountWork({ root: $("#app"), api, showSignin, address: () => businessNow() ?? "",
   shown(data) { if (!view) return; view = data.view ? { ...data.view, ...(view.businessMap ? { businessMap: view.businessMap } : {}) } : { ...view, businessMap: { html: data.html } }; if (!data.view) todayMoved = true; draw(); } });
-// a row's name in "Who has it" opens that row's form, which a phone puts under the table
+// a row's name in "Who has it", or a card's where its tool shows it beside the board, opens what is under the table or the board
 let toPanel = false;
+const panelShown = () => $("[data-work-panel], .bd ~ .ws-lower .ws-details")?.scrollIntoView({ block: "center" });
 document.addEventListener("click", (e) => {
-  if (!e.target.closest?.("[data-work-open]")) return;
+  if (!e.target.closest?.('[data-work-open], .bd-t[href*="selected="]')) return;
   toPanel = true;
-  if (e.target.closest("a").getAttribute("href") === location.hash) { toPanel = false; e.preventDefault(); $("[data-work-panel]")?.scrollIntoView({ block: "center" }); }
+  if (e.target.closest("a").getAttribute("href") === location.hash) { toPanel = false; e.preventDefault(); panelShown(); }
 });
 // a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
 document.addEventListener("click", (e) => {

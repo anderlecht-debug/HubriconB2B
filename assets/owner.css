@@ -930,6 +930,10 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .bd-h h3 { margin: 0; font: var(--strong) var(--t-14) / 1.3 var(--font); overflow-wrap: anywhere; }
 .bd-n, .bd-sum { font-size: var(--t-12); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .bd-sum { margin-left: auto; }
+.bd-lates { margin: 0; font-size: var(--t-12); font-weight: var(--strong); color: var(--ws-red); font-variant-numeric: tabular-nums; }
+.bd-lates a { color: inherit; }
+.bd-late { grid-column: 1 / -1; margin: 0; }
+.bd-who a { color: var(--blue-ink); }
 .bd-l { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .bd-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-2); align-items: start; padding: var(--s-2) var(--s-3); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; font-size: var(--t-14); }
 .bd-card[draggable] { cursor: grab; }
@@ -969,13 +973,19 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .cal-none { border-bottom: 1px solid var(--rule); }
 @media (min-width: 761px) {
   .cal-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .cal:not(.is-week) .cal-days .bd-v { display: none; }
+  .cal:not(.is-week) .cal-days :is(.bd-v > div:not(.bd-who), .bd-who dt) { display: none; }
+  .cal:not(.is-week) .cal-days .bd-v:not(:has(.bd-who)) { display: none; }
+  /* a long board scrolls in its own frame, so which column a card is in stays in sight */
+  .bd-cols { max-height: max(420px, calc(100dvh - 120px)); overflow-y: auto; }
+  .bd-h { position: sticky; top: 0; z-index: 1; background: var(--paper); }
+  .cal-tray .bd-h { position: static; background: none; }
 }
 .bd-said { position: fixed; z-index: 6; left: 50%; bottom: var(--s-4); translate: -50% 0; display: flex; align-items: center; gap: var(--s-3); width: max-content; max-width: calc(100vw - 2 * var(--s-3)); min-height: 0; padding: var(--s-2) var(--s-3); border-radius: 3px; background: var(--ws-ink); color: var(--ws-bar-ink); font-size: var(--t-14); }
-.bd-said[hidden] { display: none; }
+/* nothing said yet: there for a screen reader, and out of everyone else's way */
+.bd-said.is-off { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
 .bd-said-t { margin: 0; }
-.bd-back { flex: none; min-height: 32px; padding: 0 var(--s-3); border: 1px solid var(--ws-bar-ink-2); border-radius: 3px; background: none; color: inherit; font: var(--strong) var(--t-14) / 1 var(--font); cursor: pointer; }
-.bd-back[hidden] { display: none; }
+.bd-do { flex: none; min-height: 32px; padding: 0 var(--s-3); border: 1px solid var(--ws-bar-ink-2); border-radius: 3px; background: none; color: inherit; font: var(--strong) var(--t-14) / 1 var(--font); cursor: pointer; }
+.bd-do[hidden] { display: none; }
 .bd-dialog { margin: auto; width: min(22rem, calc(100vw - 2 * var(--s-4))); min-height: 0; padding: var(--s-4); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
 .bd-dialog::backdrop { background: color-mix(in srgb, var(--ws-ink) 45%, transparent); }
 .bd-dialog form { display: grid; gap: var(--s-3); margin-top: var(--s-3); }
@@ -1003,6 +1013,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .bd-said { bottom: calc(64px + var(--s-3)); width: calc(100vw - 2 * var(--s-3)); justify-content: space-between; }
 }
 @media (hover: hover) and (min-width: 761px) {
-  /* a mouse drags; the button shows for the card under it and for the keyboard */
+  /* a mouse drags; the button shows for the card under it and for the keyboard, and so does a month's card that nobody has */
+  .cal:not(.is-week) .cal-days .bd-card:not(:hover, :focus-within) .bd-who.is-none { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cal-days .bd-card:not(:hover, :focus-within) .bd-m { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); min-height: 0; padding: 0; }
 }
