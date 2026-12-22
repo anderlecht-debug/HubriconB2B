@@ -296,15 +296,6 @@ def link():
     return d.svg("Your own assistant, joined to your business by one link")
 
 
-def answers():
-    d = Iso(1000, 560)
-    t = small(d, 340, 190, 46)
-    x, y = t.p(5.6, .9)
-    d.add(f'<path d="M{x:.0f} {y:.0f}C{x + 90:.0f} {y - 60:.0f} 600 210 680 210" fill="none" stroke="{BLUE}" stroke-width="1.6"/>')
-    d.record(680, 150, "CUSTOMER", [("Orders", "Invoices"), ("Pays", "Payments"), ("Buys", "Invoice lines"), ("Owes", "Open invoices"), ("Terms", "You set it")], "Read", 260)
-    return d.svg("One customer on the model, with the file each part of the answer came from")
-
-
 def drafts():
     d = Iso(1000, 560)
     for i, (n, sub) in enumerate((("NOTE", "To a customer"), ("PRICE", "A change"), ("ORDER", "To a supplier"))):
