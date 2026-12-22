@@ -376,7 +376,7 @@ export const JOURNEYS = [
       check("an example goes in the box, to be sent by them", (await page.inputValue("[data-gap-words]")).length > 10, await page.inputValue("[data-gap-words]"));
       await send();
       await page.locator('[data-own-p^="g:"]').first().waitFor();
-      await page.fill("[data-gap-words]", "which jobs lost money");
+      await page.fill("[data-gap-words]", "who do I need to talk to about money");
       await send();
       await page.locator(".yr-ask [data-gap-mean]").first().waitFor();
       check("it says it isn't sure", /not sure what you meant/.test(await page.locator(".yr-ask").innerText()), await page.locator(".yr-ask").innerText());
@@ -384,7 +384,7 @@ export const JOURNEYS = [
       const name = await page.locator(".yr-ask [data-gap-mean] b").first().innerText();
       await page.locator(".yr-ask [data-gap-mean]").first().click();
       await page.waitForFunction(() => /^Got it\./.test(document.querySelector("[data-gap-said]")?.textContent ?? ""));
-      check("what they picked stands beside their own words", (await page.locator(".yr-gap", { hasText: "which jobs lost money" }).textContent()).includes(name), name);
+      check("what they picked stands beside their own words", (await page.locator(".yr-gap", { hasText: "who do I need to talk to about money" }).textContent()).includes(name), name);
       await page.fill("[data-gap-words]", "my guys never get the packing right");
       await send();
       await page.locator(".yr-ask [data-gap-again]").click();
@@ -855,18 +855,30 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "today", says: "Today opens on what looks wrong and who to call, answers one there, shows only the customers slipping, and searches from the bar",
+    surface: "app", name: "today", says: "Today opens on the gaps in the business, each with what to do; one is answered, one is put away and brought back; then the customers slipping, and a search from the bar",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.waitForSelector("[data-first]");
       const line = await page.locator("[data-live]").innerText(), card = page.locator("[data-first]"), said = await card.innerText();
       check("the sentence counts what is wrong and says its dollars", /\d entries in your files are worth a look, \$[\d,]+/.test(line) && !/^Reading/.test(line), line);
-      check("what looks wrong and who to call are both on it", /is there twice/.test(said) && /usually pays in/.test(said), said.slice(0, 500));
+      check("who to call and what went wrong with a supplier are both on it", /behind on paying you/.test(said) && /billed you twice/.test(said), said.slice(0, 700));
+      check("every gap says what to do and what is at stake", await page.locator("[data-gap-row]").evaluateAll((rs) => rs.length > 3 && rs.every((r) => /\S/.test(r.querySelector(".gp-do").textContent) && /^\$[\d,]+$/.test(r.querySelector(".gp-n b").textContent))));
       check("it comes before what waits for a yes and the customers", await page.evaluate(() => { const at = (q) => document.querySelector(q)?.getBoundingClientRect().top ?? Infinity; return at("[data-first]") < at("[data-needs]") && at("[data-first]") < at("[data-customers]"); }));
       await shot("home");
-      await card.getByRole("button", { name: "Not a repeat" }).click();
+      const rows = page.locator("[data-gap-row]"), first = await rows.first().innerText();
+      if (await rows.first().getAttribute("aria-expanded") !== "true") await rows.first().click();
+      await card.locator("[data-gap-panel]:visible").getByRole("button", { name: "I've handled this" }).click();
+      await page.waitForFunction(() => /Put away/.test(document.querySelector("[data-first-said]")?.textContent ?? ""));
+      check("one handled leaves Today", await rows.first().innerText() !== first, first);
+      await page.waitForTimeout(800);
+      await card.getByRole("button", { name: "Show it again" }).click();
+      await page.waitForFunction(() => /back on Today/.test(document.querySelector("[data-first-said]")?.textContent ?? ""));
+      check("and comes back when asked for", await rows.first().innerText() === first, await rows.first().innerText());
+      await page.waitForTimeout(800);
+      await rows.filter({ hasText: "billed you twice" }).first().click();
+      await card.getByRole("button", { name: "Not a repeat" }).first().click();
       await page.waitForFunction(() => /Kept as right/.test(document.querySelector("[data-first-said]")?.textContent ?? ""));
-      check("one the owner says is right leaves Today", !/is there twice/.test(await card.innerText()), await card.innerText());
+      check("one the owner says is right leaves Today", !/billed you twice/.test(await card.innerText()), await card.innerText());
       await page.locator('[data-customers-show="slipping"]').click();
       const states = await page.locator("[data-customers] tbody tr:visible").evaluateAll((rs) => [...new Set(rs.map((r) => r.dataset.state))]);
       check("only the customers slipping are shown, with what they bought", states.join() === "slipping" && /bought \$[\d,]+ from you/.test(await page.locator(".cu-says:visible").innerText()), states.join());
@@ -877,6 +889,42 @@ await context.setOffline(true);
       await page.waitForSelector(".os-sum");
       check("the search opens on Your business, from the one box there is", /q=cutting/.test(page.url()) && await page.locator("input[type=search]").count() === 1, page.url());
       await shot("search");
+    },
+  },
+  {
+    surface: "app", name: "gap-built", says: "a gap on Today is plugged: one tap builds its list, the gap stays open and says so, the list opens with the gap on it, and it is still there after a reload",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.waitForSelector("[data-gaps]");
+      const row = page.locator("[data-gap-row]").filter({ hasText: "your prices didn't" }).first(), title = await row.locator(".gp-w").innerText();
+      await row.click();
+      const panel = page.locator("[data-gap-panel]:visible");
+      await panel.getByRole("button", { name: "Build this" }).click();
+      await page.waitForFunction(() => /^Kept: /.test(document.querySelector("[data-first-said]")?.textContent ?? ""));
+      check("the gap they were on is still open, and says they keep it", (await panel.innerText()).includes("You keep this one") && (await panel.locator("h3").innerText()) === title, await panel.innerText());
+      await shot("built");
+      await panel.getByRole("link", { name: "Cost went up, price didn't" }).click();
+      await page.waitForFunction(() => /tool=/.test(location.hash));
+      await page.waitForSelector("[data-room-body=business] table");
+      check("the list opens with something on it", await page.locator("[data-room-body=business] tbody tr").count() > 0);
+      await shot("list");
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.reload({ waitUntil: "load" });
+      await page.locator('[data-own-drop="Cost went up, price didn\'t"]').waitFor({ state: "attached" });
+    },
+  },
+  {
+    surface: "app", name: "gap-plan", says: "an ask bigger than a list is told what it would do, what it takes from each side, and where to start",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.waitForSelector("[data-gap-words]");
+      await page.fill("[data-gap-words]", "I need to schedule jobs on my machines so we stop missing due dates");
+      await page.click("[data-gap-form] button[type=submit]");
+      const plan = page.locator('[data-plan="schedule"]');
+      await plan.waitFor();
+      const said = await plan.innerText();
+      check("it says what it would do, what it takes and where to start", ["What it would do", "From you", "From us", "You can start today"].every((w) => said.includes(w)), said);
+      await shot("plan");
     },
   },
   {

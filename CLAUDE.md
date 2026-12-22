@@ -22,6 +22,7 @@ Read before changing anything, in this order (about 25 KB):
    ships, is versioned or is checked, and `docs/build/SYSTEMS.md` for how the map (Poneglyph), delivery (Argo) and the
    connector (Hermes) follow Palantir's own systems. `docs/build/LIVE.md` before touching a live connection,
    `docs/build/OUT.md` before changing what can be downloaded or printed, or the weekly report,
+   `docs/build/GAPS.md` before changing the gaps on Today or what a bigger ask is told,
    `docs/build/WORK.md` before touching who has a row of a list, `docs/build/PAGES.md` before touching a page of several
    lists, `docs/build/RULE_BOOK.md` before touching the rules an owner sets, `docs/build/INTRO.md` before touching how
    someone new learns the app. `docs/build/NEXT.md` says what to build next.
@@ -105,6 +106,8 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   raises for nothing (about 30 seconds): run it after a change to `lib/odd.js`.
   `node scripts/trial/flow_bench.mjs` plants stalls in their payments and purchase orders and counts how soon `lib/flow.js`
   says each and what it says for nothing (about 40 seconds): run it after a change to `lib/flow.js`.
+  `node scripts/trial/gaps_bench.mjs` sets each gap Today raises beside what the invented companies really did (about 15
+  seconds): run it after a change to `lib/map_gaps.js` or a recipe it reads.
   `node scripts/trial/big_bench.mjs` sends an invented wholesaler's 120,000 invoice lines through the signed-in product
   and times each screen (about a minute): run it after a change to what a screen reads. `--lines 20000 --keep <folder>` before
   and after a change made only for speed, then `diff -r`, shows every answer is the same.

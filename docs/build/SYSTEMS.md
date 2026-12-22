@@ -37,6 +37,7 @@ Palantir's core concepts, each with where ours stands [sourced: palantir.com/doc
 | Object Views | A hub for one object: links, metrics, related apps | One thing's page in the owner app (`lib/ontology_page.js` objectScreen), with where each number comes from | Built |
 | Roles | Who may see and do what | `lib/access.js` and `WHO`: owner, manager, sales, office, warehouse; costs and prices held back; who saw what (`docs/build/ACCESS.md`) | Built |
 | Building applications by hand (Workshop) | A builder puts widgets on a screen and sees it on live data | "Build a tool" and "Change it" in the owner app: the boxes of `lib/shape.js`, drawn on the owner's own files on every change, kept as a spec `checkTool` accepts, with the version before it | Built 2026-12-22 |
+| Decisions kept as edits | What people decide is written back to the ontology and builds up there | "I've handled this" on a gap (`setup.handled`, logged with what was at stake), "This is right" on an odd line (`setup.right`), a join refused (`setup.apart`) | Part built 2026-12-22: the decision is kept, what came of it is not yet measured (`docs/build/GAPS.md`) |
 | Edits over backing data | An object's edits kept beside its source | `setup.edits` over the file's value | Built |
 
 What Poneglyph adds that Palantir's doesn't need: every thing cites the lines of the owner's own file it rests on

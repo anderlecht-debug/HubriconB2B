@@ -1,0 +1,70 @@
+# Gaps on the map, and the software that plugs them
+
+Hagen's direction, by voice: "we have a vision of their entire business even parts of their business that they don't see" (Hagen, 2026-12-22).
+The map "kind of points towards gaps in their business and then we solve it" (Hagen, 2026-12-22).
+"Find the gaps within that itself. And plug them" (Hagen, 2026-12-22).
+"if it is a more complex solution, then it will tell them exactly what needs to happen. What it would do, and what it takes to get there." (Hagen, 2026-12-22)
+
+Read this before touching `lib/map_gaps.js`, `lib/gaps_card.js` or `lib/takes.js`.
+
+## The path
+
+files → importers → the map (`lib/ontology.js`) → gaps (`lib/map_gaps.js`) → what to do today → a list that keeps it closed
+
+Today opens on the gaps: a table on the left (what is going on, do this, at stake), and the open one beside it. On a
+phone the detail opens under its row. Each gap stands on one thing on the map and links to the others it touches.
+
+| Kind | Read from | The list it offers |
+|---|---|---|
+| Behind on paying | `lib/flow.js`, past that customer's own usual | Who owes you past due |
+| Gone quiet | recipe `gone_quiet` | Hasn't ordered lately |
+| Stopped buying one item | reading `dropped` | Dropped an item |
+| Cost up, price not | recipe `cost_up_price_not` | Cost went up, price didn't |
+| Ordered, never came | recipe `never_arrived` | Ordered and never came |
+| Billed twice | `lib/odd.js` | Billed twice |
+| A price or quantity far off | `lib/odd.js` | Charged far from their usual price; none for a quantity |
+
+## The rules
+
+- **A list is offered only when it is proven.** `proven()` works it out on the owner's own files first. One that does not
+  show the very thing the gap is about gets no button. The gap still stands, with what to do.
+- **One call for one customer.** Behind on paying, gone quiet and dropping an item are one phone call, so the heaviest speaks.
+- **At most 3 of a kind and 12 in all.** A kind that names more than half the customers is how that business runs, not a gap. [inference] [count]
+- **Order is by what is at stake.** A yearly figure counts a quarter beside money that is out today. That weight is a
+  judgement, not a measurement.
+- **What the owner decides is kept.** "I've handled this" puts a gap away for 28 days [inference], or until what it touches changes. It
+  is kept in `setup.handled` and logged as `gap_handled` with what was at stake. "Show it again" brings it back.
+- **It is not the pitch.** The gaps are where the building starts. No page, script or email sells them as a menu
+  (`docs/foundation/COMPANY.md`, "Not the offer").
+
+## When it is bigger than a list
+
+An ask nothing here builds used to end at a flat no. `lib/takes.js` now answers eight
+kinds of ask with what the software would do, what it needs from the owner (marked where it is already in), what we
+still have to build, and what they can start on today. No date is promised. Each plan is written by hand, so it is the
+same for every business; one fitted to the business waits on the AI builder (`docs/build/AI_TESTS.md`).
+
+## How true it is
+
+`node scripts/trial/gaps_bench.mjs` runs the invented companies and sets each gap beside what really happened.
+
+| Every gap raised, over both invented companies (2026-12-22) | True | Basis |
+|---|---|---|
+| Gone quiet: really leaving or buying less | 84% of 101 | [measured: on invented companies, baseline: none, first run] [count] |
+| Stopped buying an item: really dropped, or leaving | 90% of 108 | [measured: on invented companies, baseline: none, first run] [count] |
+| Cost up, price not: every item it names rose more than its price | 82% of 33 | [measured: on invented companies, baseline: none, first run] [count] |
+| Lists offered that hold their own gap | all | [measured: on invented companies] [count] |
+
+Behind on paying and never came are scored by `flow_bench.mjs`, billed twice and far off by `odd_bench.mjs`. No real
+business has been through this yet.
+
+## Not covered
+
+On a very big business (120,000 invoice lines) [measured] [count] the lists for bills entered twice and for wrong prices are
+too much to work out at once, so those gaps show with no button.
+A quantity that looks wrong has no list. Gaps are read from invoices, bills and purchase orders, so hours, machines and
+what is in somebody's head are not on the map until the owner enters them.
+
+## Next action
+
+Read back what came of a gap that was handled (did they order again, did the price move) and show it to the owner.

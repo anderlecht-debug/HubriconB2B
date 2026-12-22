@@ -123,6 +123,11 @@ which hears a shared list (late payers, stock running low) in a sentence about t
 
 The bench also puts a few asks for a board or a calendar to the same shops (`views`). They were written beside the reader, so they show only that nothing was lost.
 
+### Today's gaps
+
+`node scripts/trial/gaps_bench.mjs` sets each gap Today raises beside what really happened in the invented companies. The
+figures and how each is judged are in `docs/build/GAPS.md`.
+
 ### Gap by gap
 
 "True" is the share of the rows Today shows that are true in the world. "Holds" is the share of what is true that

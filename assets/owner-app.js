@@ -130,6 +130,16 @@ let camera = null, leftAccount = null;
 let drawnAt = innerWidth;   // the width the page was last laid out for
 let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
 let work = null;
+/** The open gap's detail sits beside the list on a desk, and under its own row on a phone, where beside is off the screen. */
+function placeGap(card = $("[data-gaps]")) {
+  if (!card) return;
+  const phone = matchMedia("(max-width: 899px)").matches, side = card.querySelector("[data-gap-panels]");
+  for (const p of card.querySelectorAll("[data-gap-panel]")) {
+    const home = phone ? card.querySelector(`[data-gap-row="${p.dataset.gapPanel}"]`).parentElement : side;
+    if (p.parentElement !== home) home.append(p);
+  }
+}
+
 function draw({ glide = false } = {}) {
   if (!view) return;
   drawnAt = innerWidth;
@@ -137,12 +147,18 @@ function draw({ glide = false } = {}) {
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
+  const gapOpen = $('[data-gap-row][aria-expanded="true"]')?.dataset.gapId;   // the gap they were reading stays open
   const held = work?.half();   // who has a row of a list, half filled in
   intro.ready();
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), ...sizes() });
   if (mcpWasOpen) mcpShow();
   dressToday(new URLSearchParams(businessNow() ?? "").get("q") ?? "");
   half.back();
+  // on a phone the list is read first: nothing is open until a row is tapped
+  const rowsNow = [...document.querySelectorAll("[data-gap-row]")], openNow = rowsNow.find((r) => r.dataset.gapId === gapOpen) ?? (matchMedia("(max-width: 899px)").matches ? null : rowsNow[0]);
+  for (const r of rowsNow) r.setAttribute("aria-expanded", String(r === openNow));
+  for (const p of document.querySelectorAll("[data-gap-panel]")) p.hidden = p.dataset.gapPanel !== openNow?.dataset.gapRow;
+  placeGap();
   if (held) work.put(held);
   const box = $("[data-gap-words]");
   if (box && typed) box.value = typed;
@@ -732,6 +748,15 @@ document.addEventListener("submit", (e) => {
 // ── Built (docs/build/OWN.md; ready on day one, docs/build/FDE.md): a list ready for the owner kept, and a list taken out ──
 document.addEventListener("click", async (e) => {
   // Keep: the request names the proposal by its key alone; the server works the list out again from the owner's own files
+  // Today's gaps (lib/gaps_card.js): a row opens its detail, beside the list on a desk and under the row on a phone
+  const gapRow = e.target.closest?.("[data-gap-row]");
+  if (gapRow) {
+    const card = gapRow.closest("[data-gaps]"), i = gapRow.dataset.gapRow, shut = gapRow.getAttribute("aria-expanded") === "true" && matchMedia("(max-width: 899px)").matches;
+    for (const b of card.querySelectorAll("[data-gap-row]")) b.setAttribute("aria-expanded", String(b === gapRow && !shut));
+    for (const p of card.querySelectorAll("[data-gap-panel]")) p.hidden = p.dataset.gapPanel !== i || shut;
+    placeGap(card);
+    return;
+  }
   const keep = e.target.closest?.("[data-own-keep]");
   if (keep) {
     keep.disabled = true;
@@ -980,7 +1005,7 @@ document.addEventListener("click", async (e) => {
   if (status === 401) return showSignin();
   if (view && (data.view || data.html)) {
     // an account opened while the answer was on its way stays open: only what waits is taken from the reply
-    const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first } : data.view ?? view;
+    const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first, gaps: data.view.gaps, handled: data.view.handled } : data.view ?? view;
     // so does another page of the map opened meanwhile: the reply carries the one the answer was given on
     const away = Boolean(businessNow()) && location.hash !== from, map = data.html && !away ? { ...view.businessMap, html: data.html } : view.businessMap;
     view = { ...next, ...(map ? { businessMap: map } : {}) };
