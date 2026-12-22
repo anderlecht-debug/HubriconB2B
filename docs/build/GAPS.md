@@ -34,6 +34,10 @@ phone the detail opens under its row. Each gap stands on one thing on the map an
 - **Order is by what is pressing.** A yearly figure counts a quarter beside money that is out today. That weight is a
   judgement, not a measurement, and the card says it. What is left out is counted under the list.
 - **A yearly figure is what was really bought or sold.** A few weeks' burst is never stretched to a year.
+- **A line says what the files hold.** What a supplier's rise has cost is what was paid above the old price since the first
+  bill at a higher one, never the new price on a year's units. An old price is one a bill had, never an average. A price
+  that stood still is said of one item, by name, with that item's own percent and money. What others pay leaves out the
+  customer it is set against. An item goes by its whole name where another has the same first words. An estimate says it is one.
 - **What the owner decides is kept.** "I've handled this" puts a gap away for 28 days of the calendar [inference], and it
   comes back at once when something is in it that was not there: another late invoice, a further rise. Another small
   reason to call that customer waits too; money they owe never does. It is kept in `setup.handled` and logged as
