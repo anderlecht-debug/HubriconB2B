@@ -540,7 +540,7 @@ here what one client's source teaches is kept for all of them.
   makes a third column on nearly every line finds the amount; what stays the same down one invoice is the customer and
   what changes is the product; then what the values are, and last the words of the heading. Each answer is shown chosen,
   with three of that column's values, and the owner checks it. Two that fit equally well are left empty. On fifteen
-  invented layouts it filled in every column asked for on 11, some on 4, and none wrong [measured: lib/columns.test.mjs] [count].
+  invented layouts it filled in every column it should on 13, some on 2, and none wrong [measured: lib/columns.test.mjs] [count].
   The rules were written with those layouts in view, so a real one will do worse [inference].
 - **The AI, for what the values leave** (`lib/ai_columns.js`): it is sent the headings and what kind of thing each column
   holds, never a value, inside the business's monthly limit. What it says is checked and shown the same way. Off until
