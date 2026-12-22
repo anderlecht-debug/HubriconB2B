@@ -38,6 +38,10 @@ here is a customer's result. Every company, owner and sentence is invented.
   is part of `npm test`, and is skipped on a machine with no Postgres. On its first run it found that no passkey could
   be saved, that the connector could read nothing, and that the app named no business (2026-12-21).
 
+- **Teams of callers, on the same database** (`scripts/team-db.test.mjs`, part of `npm test`). It hands out a day's
+  numbers from an invented list, from several connections at once, and checks that no two people hold the same number.
+  `node scripts/trial/teams.mjs` serves the lead's page, a caller's page and Teams on /admin on this machine to look at.
+
 Run round three with `node scripts/trial/gaps.mjs` (under a minute on four cores). `scripts/trial/gaps.test.mjs` holds what this [measured]
 file says it found, so a change to the product that makes a line here untrue fails `npm test`. Round four and the
 earlier rounds measured a month's bar the plan no longer has; they went with it on 2026-12-21 (git keeps them).

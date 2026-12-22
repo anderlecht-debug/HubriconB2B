@@ -3,7 +3,7 @@
 Set by the founder on 2026-12-17. Hagen does not sell. A team of callers paid on commission does, and the business
 builds everything that team needs, from finding the callers to paying them.
 
-This file is the plan. Nothing in it is built yet, and three decisions in "Open questions" wait for Hagen. Where it
+This file is the plan. Only the list and the work (piece 4) is built so far, and three decisions in "Open questions" wait for Hagen. Where it
 says what the law requires, it is a reading of public sources for planning, not legal advice: a lawyer reads the
 agreement before the first caller signs.
 
@@ -148,14 +148,23 @@ three is the one in `data/offer.json`.
 
 ### 4. The list and the work
 
-- **The caller dashboard becomes multi-caller.** Today `lib/caller.js` and the `call_attempts` table assume one
-  caller (Hagen) behind Hagen's private page (`/admin`). Each caller gets their own login (magic link), their own queue and their
-  own stats. `call_attempts`, `call_leads` and `meets` gain a `caller_id`.
-- **One lead, one caller.** A lead is held by the caller who dials it for 30 days; nobody else is offered it.
-  The do-not-call list is shared by everyone, at once.
-- **The list engine scales with the team.** Today it refills 300 a night for one caller. It refills 300 per active
-  caller per working day, and warns when the buffer is under five days.
-- **A booked demo carries the caller's name** through the funnel: meet, checkout, customer. That is what pays them.
+Hagen, 2026-12-21: "it has to be easy for the lead to get access and to segment 300 numbers per day to each employee."
+Built that way (`lib/team_data.js`, `supabase/migrations/20261222000003_call_teams.sql`):
+
+- **A lead has one private link and nothing to sign in to.** Hagen makes a team on his private page (`/admin`, Teams):
+  its name, its lead, and the states its numbers come from. The lead opens the link, types their team's names once,
+  and copies one message for the team's chat with each person's own link in it. The links stay the same every day.
+- **Each person has 300 numbers ready every day,** on a page that works on a phone: the number to call, the script with
+  the owner's name in it, and one press for what happened. A lead or a rep can download the numbers for a dialer.
+  The 300 are offered, never a quota: numbers not reached are still that person's the next day.
+- **One number, one person.** The database hands numbers out, so no two people on any team hold the same one. A call
+  nobody answered comes back to the same person the next weekday, up to four tries; new numbers make up the rest of the 300,
+  dealt round the team so nobody gets all the best ones. A list that left in a file is not handed out again for 30 days.
+- **The do-not-call list is shared by everyone, at once.**
+- **A call and a booked demo carry the caller's name** (`call_attempts.rep_id`, `meets.rep_id`). Carrying it on through
+  checkout to the customer is not built yet. That is what pays them.
+- **The numbers** are the state lists of manufacturers, added on the same page. At 300 new numbers a person a day, 150
+  people would use 45,000 a day [arithmetic], so lists are added as the team grows.
 
 ### 5. Managing them: what Hagen sees
 
@@ -200,8 +209,8 @@ Each step its own pull request into `build/hubris-distributors`. Nothing is post
 1. **Fix the scripts** (the three fixes in piece 3) and write the caller's version of the call, voicemail and voice
    memo. Hold them with `scripts/offer-terms.test.mjs`.
 2. **The agreement draft and the job posting,** for Hagen and a lawyer to read.
-3. **Callers in the database:** a `callers` table, `caller_id` on leads, attempts and meets, one-lead-one-caller.
-4. **The caller app:** login, the course with its certifications, the multi-caller dashboard.
+3. **Callers in the database:** built 2026-12-22 as `call_teams` and `call_reps`, with `rep_id` on leads, attempts and meets.
+4. **The caller app:** each rep's page and the lead's page are built (2026-12-22); the course with its certifications is not.
 5. **`/join`:** the application with the voice recording, and the tryout list on the private page.
 6. **The commission ledger,** written from the Stripe events the checkout already receives, paid once the charge clears, with
    clawback, and each caller's own view of it.
