@@ -24,6 +24,8 @@ migration waits for Hagen.
   passage above whatever the map finds by name.
 - **A thing's page.** What was noted on it, or names it, shows at the top: a customer's page says what the owner told
   Hubris about that customer. Add note is now one of the page's actions.
+- **Their own AI app.** Hermes's `recall` (`lib/mcp/recall.js`) asks the same finder, so it quotes the same passage with
+  the same source, and says so when nothing told answers. It only reads; only the owner writes a note, in the app.
 - **What you've told Hubris** (`#business?told=1`), linked from the map: everything held, two forms to add to it, and
   Take it out on each note and document.
 
@@ -54,7 +56,7 @@ used it, so how real owners phrase things is unknown.
 
 ## Rules it keeps
 
-- One business's memory is read only with that business's own setup, by the owner's own sign-in. A setup sitting can
+- One business's memory is read only with that business's own setup, by the owner's own sign-in or their own AI app's key. A setup sitting can
   neither read nor add to it.
 - The log says that something was kept or taken out, by id (and a document by its name), never the words. Taking one out
   removes it from the setup.
@@ -63,6 +65,5 @@ used it, so how real owners phrase things is unknown.
 
 ## Next action
 
-Give Hermes one read-only tool, so the owner's own AI app can ask this and quote the source. After it: the words read
-from PDFs, scans and email kept with `keepDocument`; what was told handed to Hubris's builder with the gap it is building
+Keep the words read from PDFs, scans and email with `keepDocument`. After it: what was told handed to Hubris's builder with the gap it is building
 from; and a finder that reads meaning, only if real questions show the word rules missing.
