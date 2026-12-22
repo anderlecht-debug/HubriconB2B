@@ -15,7 +15,7 @@ they open.
 | Role | Opens | Starts with | May do |
 |---|---|---|---|
 | Owner | Everything | Costs and prices | Everything, and says who else may |
-| Manager | Today, Built, the map, the files | Costs and prices | Every action on the map, the lists, the gaps, joins, files |
+| Manager | Today, Built, the map, the files | Costs and prices | Every action on the map, filling in many at once, the lists, the gaps, joins, groups, files |
 | Sales | The map | Prices | Log and mark quotes, log jobs |
 | Office | The map | Prices | Log and mark quotes, log jobs, mark jobs done |
 | Warehouse | The map | Neither | Mark jobs done |
