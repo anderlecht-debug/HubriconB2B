@@ -609,6 +609,69 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .pp-out label { min-height: 44px; }
 }
 
+/* onboarding (lib/onboarding_page.js): the four steps along the top, each said in words, and the step they are on */
+.op-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
+.op-step { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-2); padding: var(--s-3) var(--s-4); border-bottom: 2px solid transparent; font-size: var(--t-14); line-height: 1.35; color: var(--ink-3); }
+.op-step + .op-step { border-left: 1px solid var(--rule); }
+.op-step b { font-weight: var(--strong); }
+.op-n { grid-row: 1 / span 2; font-variant-numeric: tabular-nums; }
+.op-said { grid-column: 2; font-size: var(--t-12); color: var(--ink-3); overflow-wrap: anywhere; }
+.op-step.is-done b, .op-step.is-here b { color: var(--ink); }
+.op-step.is-here { border-bottom-color: var(--blue); }
+.op-step.is-here .op-n, .op-step.is-here .op-said { color: var(--blue-ink); }
+.op-stage { display: grid; gap: var(--s-4); min-width: 0; }
+.op-stage .op-card, .op-stage .yr-list { margin: 0; }
+.op-stage .yr-lists { margin: var(--s-2) 0 0; }
+.op-map { max-height: none; }
+.op-map .ws-table :is(th, td) { white-space: normal; vertical-align: baseline; }
+.op-map .ws-table :is(th:first-child, .ws-num) { white-space: nowrap; }
+.op-map .ws-table td { overflow-wrap: anywhere; }
+.op-map .ws-table td:last-child { color: var(--ink-3); }
+/* setup reads as the workspace does: a working heading, working type, white panels on a hairline (BRAND.md v10) */
+.ow-app.is-setup .ow-main, .is-setup .ow-setup { width: 100%; box-sizing: border-box; }
+.ow.ow-app.is-setup .ow-main { margin-inline: auto; }   /* centred on a wide screen, as Today is */
+.is-setup .ow-setup { max-width: none; gap: var(--s-4); }
+.is-setup .ow-setup-h { gap: var(--s-1); }
+.is-setup .ow-hello { font-size: var(--t-12); color: var(--ink-3); }
+.is-setup .ow-welcome { font: var(--strong) var(--t-24) / 1.25 var(--font); letter-spacing: -0.01em; }
+.is-setup .ow-lead, .is-setup .ow-ask, .is-setup .ow-sys-steps { font-size: var(--t-14); line-height: 1.5; max-width: 46rem; }
+.is-setup .ow-built b { font: var(--strong) var(--t-20) / 1.2 var(--font); }
+.is-setup .ow-built span, .is-setup .ow-found-e { font-size: var(--t-14); }
+.is-setup .ow-found-l b, .is-setup .yr-name b { font: var(--strong) var(--t-16) / 1.3 var(--font); letter-spacing: 0; }
+.is-setup .yr-asked { font-size: var(--t-14); }
+.ow-app .ow-file.is-main { background: var(--blue); border-color: var(--blue); color: var(--paper-3); }
+.ow-app .ow-file.is-main:hover { background: var(--blue-ink); }
+.op-b { display: grid; gap: var(--s-4); padding: var(--s-4); border-top: 1px solid var(--rule); }
+.op-b .ow-note { margin: 0; }
+.op-b .ow-found { padding-top: 0; border-top: 0; }
+.op-offers .ob-list { padding: var(--s-2) 0 0; }
+.op-heard { list-style: none; margin: 0; padding: 0; }
+.ow-setup [data-said] { scroll-margin-block: var(--s-5); }   /* a refusal brought into view on a phone, clear of the edge */
+.op-stage { overflow-wrap: anywhere; }   /* a link pasted as a gap breaks inside its card */
+.op-heard li { display: grid; gap: 2px; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); font-size: var(--t-14); }
+.op-heard .ow-note { margin: 0; font-size: var(--t-12); }
+.op-stage [data-yours-said]:empty, .op-stage [data-join-said]:empty { display: none; }
+.is-setup .ow-setup-side .ow-has > .ow-panel .ow-panel-h .ow-done { grid-template-columns: 16px minmax(0, 1fr); }
+.is-setup .ow-setup-side .ow-has > .ow-panel .ow-panel-h .ow-done > span { grid-column: 2; grid-row: 2; }
+.is-setup .ow-setup-side .ow-has > .ow-panel.is-todo .ow-panel-h { flex-wrap: wrap; row-gap: var(--s-1); }
+.is-setup .ow-setup-side .ow-has > .ow-panel.is-todo .ow-fold-go { flex: 1 1 100%; padding-left: calc(16px + var(--s-2)); }
+@media (max-width: 760px) {
+  .op-path { grid-template-columns: minmax(0, 1fr); }
+  .op-step { grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; padding: var(--s-2) var(--s-3); border-bottom: 0; }
+  .op-n { grid-row: 1; }
+  .op-said { grid-column: 3; text-align: right; }
+  .op-step + .op-step { border-left: 0; border-top: 1px solid var(--rule); }
+  .op-step.is-here { box-shadow: inset 2px 0 0 var(--blue); }
+  .op-map .ws-table :is(th, td):nth-child(3) { display: table-cell; }
+  .op-stage .ow-yes { min-height: 44px; }
+}
+/* the lines read, said under the files: a line of text here, never the bar's count of what waits */
+.is-setup .ow-count { position: static; display: block; min-width: 0; height: auto; padding: 0; margin: 0; border: 0; background: none; font: var(--t-12) / 1.4 var(--font); color: var(--ink-3); }
+.is-setup .ow-count:empty { display: none; }
+/* one optional thing left at the end of setup: a line of its own, not a numbered step */
+.is-setup .ow-next > li { grid-template-columns: minmax(0, 1fr); }
+.is-setup .ow-next > li::before { content: none; }
+.is-setup .ow-next > li > * { grid-column: 1; }
 /* many edits at once (lib/bulk_edit.js): a table with boxes in it, and the save bar that stays in sight */
 .bs { padding-bottom: var(--s-5); }
 .bs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-3); font-size: var(--t-14); }
