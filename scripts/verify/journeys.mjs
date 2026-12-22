@@ -1080,6 +1080,12 @@ await context.setOffline(true);
       if (phone) {
         // the first buttons show; More opens every other one, and none is left off the side or cut
         const cut = () => page.locator(".om-obj-acts").evaluate((box) => { const b = box.getBoundingClientRect(); return [...box.querySelectorAll("a, button, summary")].filter((x) => x.getClientRects().length && !x.closest("form")).filter((x) => { const r = x.getBoundingClientRect(); return r.bottom > b.bottom + 1 || r.right > innerWidth + 1; }).map((x) => x.innerText); });
+        // at a phone's width and a tablet's, a button is whole or folded away, never a strip of one
+        const strips = () => page.locator(".om-obj-acts").evaluate((box) => { const b = box.getBoundingClientRect(); return [...box.querySelectorAll("a, button, summary")].filter((x) => x.getClientRects().length && !x.closest("form")).filter((x) => { const r = x.getBoundingClientRect(); return r.top < b.bottom - 1 && r.bottom > b.bottom + 1; }).map((x) => x.innerText); });
+        const size = page.viewportSize(), half = [];
+        for (const width of [size.width, 820]) { await page.setViewportSize({ ...size, width }); await page.waitForTimeout(200); half.push(...(await strips()).map((x) => `${x} at ${width}`)); }
+        await page.setViewportSize(size); await page.waitForTimeout(200);
+        check("no button is cut in half where the rest are folded", half.length === 0, half.join(", "));
         const before = await cut(), facts = await top(".tt-f, .ws-card");
         await page.locator(".om-obj-acts .act-more").click();
         const after = await cut();

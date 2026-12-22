@@ -359,12 +359,14 @@ label.ws-btn.act-more { display: none; }
   /* the app marks a row that all fits (assets/owner-app.js foldActs): nothing to open, so no More */
   .is-one > label.ws-btn.act-more { display: none; }
   .act-more:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 1px; }
-  :is(.ws-tool-acts, .om-obj-acts):not(.is-one):has(> .act-more input:not(:checked)):not(:has(.ob-act[open], :is(a, button, summary):focus-visible)) { box-sizing: content-box; max-height: 44px; overflow: hidden; }
+  :is(.ws-tool-acts, .om-obj-acts):not(.is-one):has(> .act-more input:not(:checked)):not(:has(.ob-act[open], :is(a, button, summary):focus-visible)) { box-sizing: content-box; max-height: 30px; overflow: hidden; }
   :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) { padding-right: 76px; }
   :is(.ws-tool-acts, .om-obj-acts):is(.is-one, :has(> .act-more input:checked), :has(.ob-act[open])) { padding-right: var(--s-3); }
   .om-obj-acts:is(.is-one, :has(> .act-more input:checked), :has(.ob-act[open])) { padding-right: 0; }
   :is(:has(> input:checked), :has(~ * .ob-act[open], ~ .ob-act[open])).act-more { display: none !important; }
 }
+/* as tall as one button: a finger's size on a phone, and never so tall that a strip of the second row shows */
+@media (max-width: 760px) { :is(.ws-tool-acts, .om-obj-acts):not(.is-one):has(> .act-more input:not(:checked)):not(:has(.ob-act[open], :is(a, button, summary):focus-visible)) { max-height: 44px; } }
 .ws-btn { min-height: 30px; padding: 0 var(--s-3); border-radius: 3px; border: 1px solid var(--rule-2); background: var(--paper-3); color: var(--ink); font: var(--regular) var(--t-14) / 1 var(--font); cursor: pointer; }
 .ws-btn:hover { background: var(--paper); }
 .ws-btn:disabled { color: var(--ink-4); cursor: not-allowed; }
