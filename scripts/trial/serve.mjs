@@ -29,7 +29,9 @@
  * to be chosen by hand). No model is called: a stand-in knows those papers and answers with what is printed on them.
  * Every company, owner and sentence is invented, and the screens say so.
  *
- *   appOf({ key, day, gaps, drafts, papers, today, fresh })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
+ *   appOf({ key, day, gaps, drafts, folder, papers, today, fresh })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
+ *     folder: { "daily/nov.csv": text }, a drop folder made here, and live connections on (docs/build/LIVE.md; off
+ *     everywhere else). Its key's secret is "right"; any other is refused
  */
 import http from "node:http";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -48,6 +50,8 @@ import { fakeDb } from "../../lib/checkout_fakes.mjs";
 import { ontologyOf } from "../../lib/ontology.js";
 import { GIVEN, ROLES } from "../../lib/access.js";
 import { sayGap } from "../../lib/owner_gaps.js";
+import { memoryLiveStore } from "../../lib/live_store.js";
+import { LiveError } from "../../lib/live_net.js";
 import { readOwn } from "../../lib/own.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
 import { lookAt } from "../../lib/own_watch.js";
@@ -102,7 +106,7 @@ function proposalsFor(inputs, today) {
   ];
 }
 
-export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false } = {}) {
+export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, folder = null, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, rebates: true, months: 0, days: day });
@@ -152,7 +156,14 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts =
   // (lib/people.js). A Supabase token is no session here: only the cookie is
   const db = fakeDb({ clients: [{ id: ID, company_name: setup.business, contact_name: setup.owner, retainer_started_at: startedAt }], client_users: [{ user_id: owner.id, client_id: ID, role: "owner" }] }, { users: [owner] });
   const signIn = memorySignInStore({ users: db.users });
-  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" };
+  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory", ...(folder ? { HUBRIS_LIVE: "on", LIVE_KEY: Buffer.alloc(32, 7).toString("base64url") } : {}) };
+  const live = memoryLiveStore(), reach = folder ? {
+    listFolder: async (s) => {
+      if (s.secretAccessKey !== "right") throw new LiveError("The drop folder's key was refused. It needs to be allowed to list the folder and read its files.");
+      return Object.entries(folder).filter(([k]) => k.startsWith(s.prefix)).map(([k, t]) => ({ key: k, tag: `${t.length}`, at, bytes: t.length }));
+    },
+    getFile: async (_s, k) => folder[k],
+  } : {};
 
   /** Someone the owner added, with a role's own defaults (lib/access.js): made the first time their door is opened. */
   function staffOf(role) {
@@ -173,7 +184,7 @@ location.replace("/app" + location.hash);
     const url = new URL(request.url);
     let p;
     try { p = decodeURIComponent(url.pathname); } catch { return notHere(); }
-    if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeStripe: null, makeAnthropic: papers ? () => standIn() : null, hagen: null, signIn: () => signIn, now });
+    if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeLive: () => live, reach, makeStripe: null, makeAnthropic: papers ? () => standIn() : null, hagen: null, signIn: () => signIn, now });
     if (p === "/api/signin") return handleSignIn(request, { env: signInEnv, store: signIn, now, mail });
     if (request.method !== "GET") return notHere();
     const role = p.match(/^\/as\/([a-z]+)$/)?.[1];
