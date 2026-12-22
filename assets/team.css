@@ -12,7 +12,7 @@
 .tm-does { text-align: right; }
 .ws-table td.tm-does { white-space: nowrap; text-align: right; }
 .tm-does button + button { margin-left: var(--s-2); }
-.tm-off { min-height: 32px; padding: 0 var(--s-2); font: var(--t-14) / 1 var(--font); color: var(--ink-3); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tm-off { min-height: 32px; padding: 0 var(--s-2); font: var(--t-14) / 1 var(--font); color: var(--ink-3); background: none; border: 0; text-decoration: none; text-underline-offset: 3px; cursor: pointer; }
 .tm-off:hover { color: var(--ink); }
 .tm-add { display: grid; gap: var(--s-3); width: 100%; justify-items: start; font-size: var(--t-14); }
 .tm-add label { color: var(--ink-2); }
