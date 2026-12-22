@@ -23,7 +23,7 @@ const store = supabaseStore(db);
 if (process.env.HUBRIS_LIVE === "on") {
   try {
     const [{ readLive }, { supabaseLiveStore }, { readAnyFile }] = await Promise.all([import("../lib/live_run.js"), import("../lib/live_store.js"), import("../lib/owner_route.js")]);
-    const read = await readLive({ store, live: supabaseLiveStore(db), key: process.env.LIVE_KEY, read: readAnyFile });
+    const read = await readLive({ store, live: supabaseLiveStore(db), key: process.env.LIVE_KEY, env: process.env, read: readAnyFile });
     console.log(`Live connections: ${read.length} read, ${read.filter((r) => Object.keys(r.changed).length).length} with something new, ${read.filter((r) => !r.ok).length} failed.`);
   } catch (err) {
     console.error(`The live connections weren't read: ${err?.message ?? err}`);
