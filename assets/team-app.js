@@ -1,12 +1,14 @@
-// A lead's and a rep's page in the browser (/team#<token>). The private link is the way in: it is read from after the #,
+// A lead's, a rep's and a closer's page in the browser (/team#<token>). The private link is the way in: it is read from after the #,
 // kept on this device so the page opens again from the bare address, and sent in a header, never in an address. A call
 // marked shows the next number at once while it saves; one that did not save waits here and goes with the next.
+import { closerPage } from "/lib/closers_page.js";
 import { dialerCsv, morningNote } from "/lib/team.js";
 import { inOrder, leadPage, openRows, repPage } from "/lib/team_page.js";
 
 const $ = (s, el = document) => el.querySelector(s);
-const KEY = "hubricon_team_link", app = $("#app");
-const kept = { get: () => { try { return localStorage.getItem(KEY); } catch { return null; } }, set: (v) => { try { localStorage.setItem(KEY, v); } catch { /* private mode */ } } };
+// a closer's link is kept under a name of its own, where a booked demo looks for it (assets/demo-app.js)
+const KEY = "hubricon_team_link", CLOSER_KEY = "hubricon_closer_link", app = $("#app");
+const kept = { get: () => { try { return localStorage.getItem(KEY); } catch { return null; } }, set: (v, key = KEY) => { try { localStorage.setItem(key, v); } catch { /* private mode */ } } };
 let link = "", view = null, unsaved = [];
 let ui = { id: null, panel: null, said: "" };
 
@@ -16,10 +18,10 @@ async function api(query = "", body = null) {
     return { status: res.status, data: await res.json().catch(() => ({})) };
   } catch { return { status: 0, data: { say: "You're offline. Try again when you have a signal." } }; }
 }
-const isLead = () => Boolean(view?.lead);
+const isLead = () => Boolean(view?.lead), isCloser = () => Boolean(view?.closer);
 function draw(keep = true) {
   const note = keep ? $("[data-note]")?.value ?? "" : "", script = Boolean($("[data-script]")?.open), at = $("[data-list] .tm-list")?.scrollTop ?? 0;
-  app.innerHTML = isLead() ? leadPage(view.lead, ui) : repPage(view.rep, { ...ui, now: new Date(), note });
+  app.innerHTML = isCloser() ? closerPage(view.closer, { said: ui.said }) : isLead() ? leadPage(view.lead, ui) : repPage(view.rep, { ...ui, now: new Date(), note });
   if (script && $("[data-script]")) $("[data-script]").open = true;
   const list = $("[data-list] .tm-list");
   if (list) list.scrollTop = at;
@@ -33,6 +35,7 @@ async function open() {
   const { status, data } = await api();
   if (status !== 200) return closed(data.say ?? "This page didn't open. Try again in a minute.");
   kept.set(link);
+  if (data.closer) kept.set(link, CLOSER_KEY);
   view = data; ui = { id: null, panel: null, said: "" };
   draw(false);
 }
@@ -96,7 +99,7 @@ addEventListener("beforeunload", (e) => { if (unsaved.length) e.preventDefault()
 // ── what is pressed ──
 document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("button");
-  if (!b || !view) return;
+  if (!b || !view || isCloser()) return;   // a closer's page is all links
   const has = (k) => b.hasAttribute(`data-${k}`);
   if (isLead()) {
     const rep = view.lead.reps.find((r) => r.id === b.closest("[data-rep]")?.dataset.rep);
@@ -106,7 +109,8 @@ document.addEventListener("click", async (e) => {
     if (has("file-all")) return download(b, view.lead.reps);
     if (has("remove")) {
       // pressed twice, so a slip takes nobody off
-      if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Press again to remove"; return; }
+      if (!b.dataset.sure) { b.dataset.sure = String(Date.now()); b.textContent = "Press again to remove"; return; }
+      if (Date.now() - Number(b.dataset.sure) < 600) return;   // a double click is one press
       return change({ remove: rep.id }, `${rep.name} is off the team, and their link is closed.`);
     }
     return;
@@ -153,7 +157,7 @@ async function again() {
   if (status !== 200 || typing() || ui.panel || unsaved.length) return;
   const was = view;
   view = data;
-  if (JSON.stringify(was) !== JSON.stringify(data)) { if (!isLead() && !ui.id) ui.id = $("[data-number]")?.dataset.number ?? null; draw(); }
+  if (JSON.stringify(was) !== JSON.stringify(data)) { if (view.rep && !ui.id) ui.id = $("[data-number]")?.dataset.number ?? null; draw(); }
 }
 setInterval(again, 60000);
 document.addEventListener("visibilitychange", again);

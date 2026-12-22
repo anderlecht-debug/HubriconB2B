@@ -27,9 +27,13 @@ nothing on it. `&trade=industrial` and the rest still work in the address, for t
 
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and
 **Open the presenter**. Those links bring the Meet's name and city, the figures from the file
-they dropped on their link, if they dropped one, and a **Save the answers** button. They work
-in a browser that is signed in at hubricon.com/admin. In any other browser the demo still opens, with nothing
-counted on it.
+they dropped on their link, if they dropped one, and a **Save the answers** button.
+
+**A closer opens it from their own page.** On hubricon.com/admin, under Demos, Hagen adds a closer by name, copies their
+private link and picks who runs each demo. The closer opens that link, with nothing to sign in to, and sees the demos given to
+them and no one else's: when each is, what the caller wrote down, **Open the demo**, **Open the presenter** and the Meet.
+Open the demo from that page, or in the same browser: anywhere else it still opens, with nothing counted on it and
+nowhere to save. A demo given to someone else, a link replaced or a closer removed closes at once. Two weeks after a demo it is off the page.
 
 **Rehearse it.** On hubricon.com/admin, under Demos, **Rehearse the demo** opens the same demo and presenter for a business
 you make up, marked PRACTICE on the presenter, with a made-up file on the map if you tick it. **Fill in what an owner might say**

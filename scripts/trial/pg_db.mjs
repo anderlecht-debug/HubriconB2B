@@ -67,7 +67,8 @@ function query(run, table) {
     insert: write("insert"), upsert: write("upsert"), update: write("update"),
     delete() { verb = "delete"; return q; },
     eq: test("="), neq: test("<>"), gt: test(">"), gte: test(">="), lt: test("<"), lte: test("<="),
-    in(c, list) { where.push(list.length ? `${id(c)} in (${list.map(put).join(", ")})` : "false"); return q; },
+    // a word inside a JSON column too, as PostgREST writes it: payload->>meet
+    in(c, list) { const [col, key] = c.split("->>"), left = key ? `${id(col)}->>'${id(key).slice(1, -1)}'` : id(c); where.push(list.length ? `${left} in (${list.map(put).join(", ")})` : "false"); return q; },
     is(c, v) { if (v !== null) throw new TypeError("is() takes null here"); where.push(`${id(c)} is null`); return q; },
     not(c, op, v) { if (op !== "is" || v !== null) throw new TypeError("not() takes (column, is, null) here"); where.push(`${id(c)} is not null`); return q; },
     order(c, { ascending = true } = {}) { order += `${order ? "," : " order by"} ${id(c)} ${ascending ? "asc" : "desc"}`; return q; },
