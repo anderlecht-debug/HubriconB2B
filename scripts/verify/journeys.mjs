@@ -356,6 +356,50 @@ export const JOURNEYS = [
     allow: [/400/],
   },
   {
+    surface: "app", name: "fill-in-tool", says: "a tool built for the owner has boxes of its own: they fill in several, save, those leave the list, and the save can be put back; one someone else filled in first is named and let go of by itself",
+    async go({ page, url, world, check, shot }) {
+      await world.app.keep({ name: "Who has no kind yet", asked: "I never wrote down who is a machine shop", tool: { of: "customer", name: "Who has no kind yet", where: [{ property: "kind", op: "is_empty" }], filters: ["terms_days"], blocks: [
+        { id: "count", block: "figures", figures: [{ label: "With no kind", measure: { op: "count" } }, { label: "What they spend", measure: { op: "sum", property: "spend_usd" } }] },
+        { id: "rows", block: "table", show: ["account", "last_order", "spend_usd", "kind", "terms_days"], sort: [{ by: "spend_usd", dir: "desc" }], fill: ["kind", "terms_days"] },
+        { id: "one", block: "details", show: ["last_order", "spend_usd", "orders"], actions: ["log_quote"] }] } });
+      await page.goto(`${url}/#business?tool=Who+has+no+kind+yet`, { waitUntil: "load" });
+      await page.waitForSelector(".ws-tool [data-sheet=customer]");
+      const names = () => page.locator(".bs-table tbody th").allInnerTexts(), said = page.locator("[data-sheet-said]"), first = await names();
+      for (const i of [0, 1]) await page.locator("[data-tick]").nth(i).check();
+      await page.fill('[data-fill] input[name="value"]', "machine shop");
+      await page.click("[data-fill] button");
+      // choosing a row to see its details draws the screen again: nothing typed or ticked is lost to it
+      await page.locator(".bs-table tbody th a").nth(2).click();
+      await page.locator(".ws-details-t", { hasText: first[2] }).waitFor();
+      check("what was typed is still there after a row is chosen", (await page.locator("[data-save]").innerText()) === "Save 2 changes" && (await page.locator('.bs-in[data-prop="kind"]').first().inputValue()) === "machine shop", await page.locator("[data-save]").innerText());
+      check("the ticks and the word to set are too", (await page.locator("[data-tick]:checked").count()) === 2 && (await page.inputValue('[data-fill] input[name="value"]')) === "machine shop", `${await page.locator("[data-tick]:checked").count()} ticked`);
+      await shot("typed");
+      // someone else fills in a third one meanwhile: refused once, named, and let go of by itself
+      await page.locator('.bs-in[data-prop="kind"]').nth(2).fill("bakery");
+      const key = await page.locator('.bs-in[data-prop="kind"]').nth(2).getAttribute("data-key");
+      const set = (value, was) => page.evaluate((c) => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ changes: { kind: "customer", changes: [c] } }) }).then((r) => r.status), { key, property: "kind", value, was });
+      check("the other person's save is kept", (await set("fabricator", "")) === 200);
+      await page.click("[data-save]");
+      const away = page.locator("[data-away]");
+      await away.filter({ hasText: `Kind of ${first[2]}: bakery` }).waitFor();
+      check("the one that left the list is named, with why", /it is "fabricator" now/.test(await away.innerText()), await away.innerText());
+      await shot("refused");
+      await away.locator("button").click();
+      await page.click("[data-save]");
+      await said.filter({ hasText: "Saved: 2 changes" }).waitFor();
+      await page.waitForFunction((n) => document.querySelector(".bs-table tbody th")?.innerText === n, first[3]);
+      check("the two filled in have left the list", !(await names()).some((n) => n === first[0] || n === first[1]), (await names()).slice(0, 3).join(", "));
+      await shot("saved");
+      check("the other person takes theirs back", (await set("", "fabricator")) === 200);
+      await page.click("[data-undo]");
+      await said.filter({ hasText: "Put back" }).waitFor();
+      await page.waitForFunction((n) => document.querySelector(".bs-table tbody th")?.innerText === n, first[0]);
+      check("put back, they are on it again", (await names()).join() === first.join(), (await names()).slice(0, 3).join(", "));
+    },
+    // the refused save answers 400 with what is wrong
+    allow: [/400/],
+  },
+  {
     surface: "app", name: "interrupted", says: "a dropped connection or a phone turned round does not lose what the owner was writing",
     async go({ page, url, context, check, shot }) {
       const words = "Which customers owe me the most?";
