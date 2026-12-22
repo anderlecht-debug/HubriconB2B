@@ -82,7 +82,8 @@ export function readBench({ company, seed = 101, format = "full", mess = {}, res
   const bills = o.things("supplier_bill");
   const lineOf = new Map([...m.truth.bills].filter(([, t]) => t));
   const reached = bills.filter((b) => { const t = lineOf.get(b._cite?.lines?.[0]); const it = o.linked(b, "bill_item")[0]; return t && it && (it.code === t.code); }).length;
-  out.bill_items = { lines: bills.length, reach_their_item: reached };
+  // a supplier's rebate is a credit for no one item, so it has none to reach
+  out.bill_items = { lines: bills.length, rebates: bills.filter((b) => /rebate/i.test(b.item ?? "") && !b.code).length, reach_their_item: reached };
   return out;
 }
 
