@@ -28,7 +28,7 @@ nothing on it. `&trade=industrial` and the rest still work in the address, for t
 From a booked Meet, the Caller's **Meet booked** panel has **Open the demo** and
 **Open the presenter**. Those links bring the Meet's name and city, the figures from the file
 they dropped on their link, if they dropped one, and a **Save the answers** button. They work
-in a browser that is signed in to the Forest. In any other browser the demo still opens, with nothing
+in a browser that is signed in at hubricon.com/admin. In any other browser the demo still opens, with nothing
 counted on it.
 
 **Four keys do everything:**
@@ -230,7 +230,7 @@ From the top:
 - **WHO IT'S FOR:** their business, first name and city. Shown when you opened the demo
   without a booked Meet.
 - **DISCOVERY:** the six fields. Hover over one to see its question.
-- **Save the answers:** sends what you typed to the Forest's Learning room. Shown when you
+- **Save the answers:** sends what you typed to the private page, where they show under Demos, "What they said on demos". Shown when you
   opened the demo from a booked Meet.
 - **Start over:** back to screen 1, with the answers cleared. Use it after a rehearsal.
 - **The last line** says whose counts are on screen: "Their own file: the counts on their map are

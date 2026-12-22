@@ -29,7 +29,7 @@ invited signs in with no change. The tables are in `supabase/migrations/20261219
 
 Gone from the owner app: Google, Microsoft and the Supabase emailed link. `/api/owner` still takes a Supabase token as a
 Bearer, so nothing breaks the day this ships; it can go once Supabase's email sign-in is switched off (HAGEN.md).
-Hagen's Forest (`forest.html`) still signs in through Supabase; moving it is the next step.
+Hagen's private page (`admin.html`, `/admin`) signs in the same way since 2026-12-21, and then opens only for a person in `public.founders`.
 
 ## Walked
 

@@ -1,167 +1,125 @@
-// The Forest in the browser (docs/history/SPEC.md section 12, task 8a): Hagen signs in with the magic
-// link and a code from his authenticator app (Supabase's TOTP factor), the session stays on this
-// device, and /api/forest is asked again every 30 seconds while the page is in view, so it updates
-// without a refresh. A tree opens that client's own screens, read-only, with "Viewing as" across the top.
-// At the foot of ALERTS, this device's push alerts go on and off (task 8c). #caller is the caller (task 9b):
-// the keys below run a call without the mouse, and an outcome loads the next lead at once while it saves.
-// Meet booked (task 9c) shows the invite, the text to send and the demo, which lives at /demo?meet=<Meet>
-// (assets/demo-app.js, 2026-12-07); an older #demo=<Meet> or #present=<Meet> link goes there.
-import { forestPage, pushPanel, viewingStrip } from "/lib/forest_page.js";
+// Hagen's private page in the browser (/admin): he signs in with Hubricon's own sign-in (a passkey, assets/sign-in.js;
+// the session is a cookie this script never sees), and /api/admin is asked again every 30 seconds while the page is in
+// view, so it updates without a refresh. A client opens their own screens, read-only, with "Viewing as" across the
+// top. At the foot of the alerts, this device's push alerts go on and off. #caller is the calls room: the keys below
+// run a call without the mouse, and an outcome loads the next lead at once while it saves. #meet=<Meet> opens one
+// booked demo: the invite, the text to send and the demo, which lives at /demo?meet=<Meet> (assets/demo-app.js).
+import { adminPage, pushPanel, viewingStrip } from "/lib/admin_page.js";
 import { BLOCK_OFF_MIN, BLOCK_ON_MIN, OBJECTIONS } from "/lib/caller.js";
 import { meetTimes } from "/lib/meet.js";
 import { ownerPage } from "/lib/owner_page.js";
-import { SUPABASE_KEY, SUPABASE_URL, auth, forestApi as api, forget, keep, load, save } from "/assets/forest-session.js";
+import { WORDS } from "/lib/sign_in.js";
+import { adminApi as api } from "/assets/admin-api.js";
+import { mountSignIn, signOut } from "/assets/sign-in.js";
 
 const EVERY_MS = 30000;
 const $ = (s, el = document) => el.querySelector(s);
 
-if (location.hash.includes("access_token=")) {
-  const h = new URLSearchParams(location.hash.slice(1));
-  save({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_at: Number(h.get("expires_at") || 0) });
+// ── signing in, and a sign-in that isn't Hagen's ──
+const signin = mountSignIn({ onSignedIn: () => open() });
+function only(id, said = "") {
+  if (id === "signin") signin.show(said); else signin.hide();
+  $("#closed").hidden = id !== "closed";
+  if (id) { $("#app").innerHTML = ""; document.title = "Hubricon"; }
+}
+document.addEventListener("click", async (e) => {
+  if (!e.target.closest?.("[data-sign-out]")) return;
+  view = null; viewing = null;
+  for (const k of ROOMS) rooms[k] = null;
+  await signOut();
   history.replaceState(null, "", location.pathname);
-}
-
-// ── the screens before the Forest ──
-function only(id) {
-  for (const s of ["signin", "code", "closed"]) $(`#${s}`).hidden = s !== id;
-  if (id) $("#app").innerHTML = "";
-}
-
-$("#signin-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const said = $("#signin-said");
-  said.textContent = "Sending…";
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/otp?redirect_to=${encodeURIComponent(location.origin + "/forest")}`, {
-      method: "POST", headers: { apikey: SUPABASE_KEY, "content-type": "application/json" }, body: JSON.stringify({ email: $("#email").value.trim(), create_user: false }),
-    });
-    if (!res.ok) throw new Error("not sent");
-    said.textContent = "The link is on its way. Open it on this device.";
-  } catch {
-    said.textContent = "I couldn't send it to that address.";
-  }
+  only("signin", WORDS.signedOut);
 });
+// the menu closes on a click anywhere else
+document.addEventListener("click", (e) => { const m = $("[data-menu][open]"); if (m && !m.contains(e.target)) m.open = false; });
 
-// the second factor: a code from the app already set up, or a new one set up here, once
-let factor = null;
-async function askForCode(say) {
-  only("code");
-  $("#code-note").textContent = say ?? "";
-  const { data } = await auth("/user");
-  const verified = (data.factors ?? []).find((f) => f.factor_type === "totp" && f.status === "verified");
-  if (verified) { factor = verified.id; $("#code-qr").hidden = true; $("#code-secret").hidden = true; return; }
-  // none yet: clear any half-made one, then make the one this device will scan
-  for (const f of (data.factors ?? []).filter((x) => x.status !== "verified")) await auth(`/factors/${f.id}`, "DELETE");
-  const made = await auth("/factors", "POST", { factor_type: "totp", friendly_name: "Forest" });
-  if (!made.ok) { $("#code-note").textContent = "I couldn't set up the code. Try again in a minute."; return; }
-  factor = made.data.id;
-  $("#code-said").textContent = "Scan this with your authenticator app, then enter the six-digit code it shows.";
-  $("#code-qr").innerHTML = `<img alt="The code to scan" src="${made.data.totp.qr_code}">`;
-  $("#code-qr").hidden = false;
-  $("#code-secret").textContent = made.data.totp.secret;
-  $("#code-secret").hidden = false;
-}
-$("#code-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const note = $("#code-note");
-  note.textContent = "Checking…";
-  const ch = await auth(`/factors/${factor}/challenge`, "POST", {});
-  const v = ch.ok ? await auth(`/factors/${factor}/verify`, "POST", { challenge_id: ch.data.id, code: $("#otp").value.trim() }) : { ok: false };
-  if (!v.ok) { note.textContent = "That code didn't match. Enter the one showing now."; return; }
-  keep(v.data, load());
-  $("#otp").value = "";
-  note.textContent = "";
-  open();
-});
-$("#signout").addEventListener("click", () => { forget(); only("signin"); });
-
-// ── the Forest, its rooms, and a client's own screens ──
-let view = null, viewing = null;
-const rooms = { money: null, learning: null, argo: null, activity: null, caller: null };
-const ROOMS = ["money", "learning", "argo", "activity", "caller"];
+// ── the rooms, and a client's own screens ──
+let view = null, viewing = null, one = {};   // one: the Meet or the dropped file open in the demos room
+const rooms = { money: null, demos: null, argo: null, activity: null, caller: null };
+const ROOMS = Object.keys(rooms);
+const NAMES = { money: "Money", demos: "Demos", argo: "Argo", activity: "Every action" };
 let logQ = "";
-// #money, #learning, #argo or #activity for the Forest's own rooms; #client=<id>, with &room=<room> and
-// &account=<name> while Hagen moves through a client's screens
+// #money, #demos, #caller, #argo or #activity for the page's own rooms; #meet=<Meet> or #drop=<event> for one of them,
+// from an alert or the demos; #client=<id>, with &room=<room> and &account=<name>, while Hagen moves through a client's screens
 const here = () => {
   const raw = location.hash.slice(1);
-  if (ROOMS.includes(raw)) return { forestRoom: raw, client: null };
+  if (ROOMS.includes(raw)) return { roomKey: raw, client: null };
   const h = new URLSearchParams(raw);
-  if (h.get("demo")) return { forestRoom: "demo", client: null, demo: h.get("demo"), room: h.get("room") || "home" };
-  // #present=<Meet>: the presenter strip for that demo, in a window Hagen does not share (task 10d)
-  if (h.get("present")) return { forestRoom: "present", client: null, demo: h.get("present"), room: "home" };
-  // #meet=<Meet>: a Meet booked on a call or on the site, opened from Hagen's alert (task 10a)
-  if (h.get("meet")) return { forestRoom: "meet", client: null, meet: h.get("meet") };
-  // #drop=<event>: a file dropped on /start by a visitor who said yes to a text (task 10b)
-  if (h.get("drop")) return { forestRoom: "drop", client: null, drop: h.get("drop") };
-  return { forestRoom: "forest", client: h.get("client"), room: h.get("room") || "home", account: h.get("account") };
+  if (h.get("meet")) return { roomKey: "demos", client: null, meet: h.get("meet") };
+  if (h.get("drop")) return { roomKey: "demos", client: null, drop: h.get("drop") };
+  return { roomKey: "clients", client: h.get("client"), room: h.get("room") || "home", account: h.get("account") };
 };
 function sizes() {
   const phone = innerWidth <= 760;
-  const width = Math.round(Math.min(1120, innerWidth - (phone ? 24 : 72 + 64)));
+  const width = Math.round(Math.min(1280, innerWidth - (phone ? 24 : 40)));
   return { phone, width, height: Math.round(width * (phone ? 1.9 : 0.69)) };
 }
 
 function draw() {
   only(null);
-  const { client, room } = here();
-  if (client && viewing) {
+  const { client, room, roomKey } = here();
+  if (client) {
+    if (!viewing) return;
     $("#app").innerHTML = `<div class="is-viewing">${viewingStrip(viewing.business)}${ownerPage(viewing.view, { room: viewing.view.account ? "account" : room, ...sizes() })}</div>`;
     const plan = $("[data-plan]");
     if (plan) plan.innerHTML = `<p class="ow-tag">THEIR PLAN</p><p class="ow-note">Their card and plan are in Stripe.</p>`;
     for (const el of $("#app").querySelectorAll(".ow-main :is(button, input, select, textarea)")) el.disabled = true;
-    document.title = `Viewing as ${viewing.business} · Forest`;
+    document.title = `Viewing as ${viewing.business} · Hubricon`;
     return;
   }
-  const { forestRoom } = here();
-  if (forestRoom === "caller") { drawCaller(); return; }
-  if (forestRoom !== "forest") {
-    $("#app").innerHTML = forestPage(view, { ...sizes(), room: forestRoom, money: rooms.money, learning: rooms.learning, argo: rooms.argo, log: rooms.activity });
-    document.title = `${{ money: "Money", learning: "Learning", argo: "Argo", activity: "Every action" }[forestRoom]} · Forest`;
+  if (roomKey === "caller") { drawCaller(); return; }
+  if (roomKey !== "clients") {
+    $("#app").innerHTML = adminPage(view, { ...sizes(), room: roomKey, money: rooms.money, demos: rooms.demos, argo: rooms.argo, log: rooms.activity, ...one });
+    document.title = `${one.booked?.meet.business ?? NAMES[roomKey]} · Hubricon`;
     return;
   }
   if (!view) return;
-  $("#app").innerHTML = forestPage(view, { ...sizes(), push: pushState });
+  $("#app").innerHTML = adminPage(view, { ...sizes(), push: pushState });
   if (pushState === undefined) loadPush();
-  if (query) { const f = $("[data-forest-search]"); if (f) f.value = query; filter(); }
-  document.title = "The Forest · Hubricon";
+  if (query) { const f = $("[data-client-search]"); if (f) f.value = query; filter(); }
+  document.title = "Clients · Hubricon";
 }
 
 async function open({ quiet = false } = {}) {
-  const { client, account, forestRoom, demo, meet, drop } = here();
-  if (forestRoom === "demo" || forestRoom === "present") { location.replace(`/demo?meet=${encodeURIComponent(demo)}${forestRoom === "present" ? "#presenter" : ""}`); return null; }
-  if (forestRoom === "meet") return openMeetBooked(meet);
-  if (forestRoom === "drop") return openDropped(drop);
+  const { client, account, roomKey, meet, drop } = here();
   const q = client ? `?client=${encodeURIComponent(client)}${account ? `&account=${encodeURIComponent(account)}` : ""}`
-    : forestRoom === "activity" ? `?room=activity&q=${encodeURIComponent(logQ)}` : forestRoom !== "forest" ? `?room=${forestRoom}` : "";
-  if (!client && forestRoom !== "forest" && !quiet) draw();   // the room's frame at once, its figures as they come
+    : meet ? `?meet=${encodeURIComponent(meet)}` : drop ? `?drop=${encodeURIComponent(drop)}`
+    : roomKey === "activity" ? `?room=activity&q=${encodeURIComponent(logQ)}` : roomKey !== "clients" ? `?room=${roomKey}` : "";
+  if (!quiet) one = {};
+  if (!client && roomKey !== "clients" && !quiet) draw();   // the room's frame at once, its figures as they come
+  const asked = location.hash;
   const { status, data } = await api(q);
-  if (status === 401 && data.need === "code") return quiet ? null : askForCode();
-  if (status === 401) return quiet ? null : only("signin");
+  if (asked !== location.hash) return null;   // he moved on while it was read
+  if (status === 401) return only("signin");
   if (status === 403) return only("closed");
+  if (status === 404 && (meet || drop)) { location.hash = "demos"; return null; }
   if (status !== 200) {
     if (quiet) return null;
-    only("signin");
-    $("#signin-said").textContent = data.say ?? "The Forest didn't open. Try again in a minute.";
+    only(null);
+    $("#app").innerHTML = `<p class="hq-quiet hq-b" role="status"></p>`;
+    $("#app p").textContent = data.say ?? "This page didn't open. Try again in a minute.";
     return null;
   }
   if (client) viewing = { ...data.viewing, view: data.view };
-  else if (forestRoom !== "forest") {
-    const got = data.money ?? data.learning ?? data.argo ?? data.log ?? data.caller;
-    if (quiet && JSON.stringify(rooms[forestRoom]) === JSON.stringify(got)) return null;
-    rooms[forestRoom] = got;
+  else if (meet) one = { booked: data.booked };
+  else if (drop) one = { dropped: data.dropped };
+  else if (roomKey !== "clients") {
+    const got = data.money ?? data.demos ?? data.argo ?? data.log ?? data.caller;
+    if (quiet && JSON.stringify(rooms[roomKey]) === JSON.stringify(got)) return null;
+    rooms[roomKey] = got;
   } else {
     // a refresh that changed nothing leaves the page as it is
-    if (quiet && view && JSON.stringify(view) === JSON.stringify(data.view) && $(".fo")) return null;
+    if (quiet && view && JSON.stringify(view) === JSON.stringify(data.view) && $(".hq")) return null;
     view = data.view; viewing = null;
   }
   draw();
 }
 
-// a tree, an alert or a name opens the client; inside their screens, their own links stay inside them
+// a name or an alert opens the client; inside their screens, their own links stay inside them
 document.addEventListener("click", (e) => {
   const a = e.target.closest?.("a[href^='#']");
   if (!a) return;
-  if (a.hasAttribute("data-forest-home")) { e.preventDefault(); history.pushState(null, "", location.pathname); viewing = null; draw(); open({ quiet: true }); return; }
+  if (a.hasAttribute("data-admin-home")) { e.preventDefault(); home(); return; }
   const { client } = here();
   const href = a.getAttribute("href");
   if (client && !href.startsWith("#client=") && a.closest(".is-viewing")) {
@@ -172,7 +130,15 @@ document.addEventListener("click", (e) => {
       : `client=${encodeURIComponent(client)}&room=${encodeURIComponent(target || "home")}`;
   }
 });
-addEventListener("hashchange", () => open());
+function home() {
+  history.pushState(null, "", location.pathname);
+  viewing = null; one = {};
+  draw();
+  open({ quiet: Boolean(view) });
+}
+// the back button leaves a client's screens or a room without a hash to change to
+addEventListener("popstate", () => { if (!location.hash) { viewing = null; one = {}; draw(); open({ quiet: Boolean(view) }); } });
+addEventListener("hashchange", () => { if (location.hash) open(); });
 
 // the activity log's search asks the server, which searches the last 30 days of every client's
 document.addEventListener("submit", (e) => {
@@ -182,8 +148,8 @@ document.addEventListener("submit", (e) => {
   rooms.activity = null;
   open();
 });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && here().client) { history.pushState(null, "", location.pathname); viewing = null; draw(); } });
-addEventListener("resize", () => draw());
+addEventListener("keydown", (e) => { if (e.key === "Escape" && here().client) home(); });
+addEventListener("resize", () => { if ($("#app").firstElementChild) draw(); });
 
 // ── this device's alerts: asked of the browser once, kept across redraws ──
 let pushKey, pushState;   // the server's VAPID key (null: push is off there), and what this browser said
@@ -245,26 +211,26 @@ document.addEventListener("click", (e) => {
   else if (off) pushDo(false, off);
 });
 
-// past 60 trees the forest gains a search field: it hides the trees whose names don't match, and
-// keeps doing so across the 30-second refresh
+// past twenty clients their table gains a search field: it hides the names that don't match, and keeps doing so
+// across the 30-second refresh
 let query = "";
 function filter() {
   const q = query.trim().toLowerCase();
-  for (const t of document.querySelectorAll(".fo-tree")) t.classList.toggle("is-hidden", Boolean(q) && !t.getAttribute("aria-label").toLowerCase().includes(q));
+  for (const r of document.querySelectorAll("tr[data-client]")) r.classList.toggle("is-hidden", Boolean(q) && !r.querySelector("th").textContent.toLowerCase().includes(q));
 }
 document.addEventListener("input", (e) => {
-  if (!e.target.matches("[data-forest-search]")) return;
+  if (!e.target.matches("[data-client-search]")) return;
   query = e.target.value;
   filter();
 });
 
-// live: asked again every 30 seconds while the page is in view, and at once when it comes back
-// (never the caller's: a redraw mid-call would move the words Hagen is reading)
-setInterval(() => { if (document.visibilityState === "visible" && !here().client && !["activity", "caller", "demo", "present"].includes(here().forestRoom)) open({ quiet: true }); }, EVERY_MS);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !["caller", "demo", "present"].includes(here().forestRoom)) open({ quiet: true }); });
+// live: asked again every 30 seconds while the page is in view, and at once when it comes back; never the calls room
+// (a redraw mid-call would move the words being read), the log being searched, or a sign-in in progress
+const live = () => document.visibilityState === "visible" && $("#app").firstElementChild && !here().client && !here().meet && !here().drop && !["activity", "caller"].includes(here().roomKey);
+setInterval(() => { if (live()) open({ quiet: true }); }, EVERY_MS);
+document.addEventListener("visibilitychange", () => { if (live()) open({ quiet: true }); });
 
-
-// ── the caller (task 9b) ──
+// ── the calls room ──
 // what the browser holds for the call in progress; an outcome sends it with the call and starts afresh
 const fresh = () => ({ step: 0, view: "script", objection: null, hit: [], okToText: false, panel: null, search: "", newObjection: null, said: cui?.said ?? "" });
 let cui = null;
@@ -299,12 +265,13 @@ function tick() {
 setInterval(tick, 1000);
 
 function drawCaller(focus) {
+  if (here().roomKey !== "caller") return;   // a save that ends after he has moved to another room
   const note = $("[data-note]")?.value ?? "";
-  $("#app").innerHTML = forestPage(view, { ...sizes(), room: "caller", caller: rooms.caller, callerUi: { ...cui, timer: timer() } });
+  $("#app").innerHTML = adminPage(view, { ...sizes(), room: "caller", caller: rooms.caller, callerUi: { ...cui, timer: timer() } });
   const n = $("[data-note]");
   if (n) n.value = note;
-  if (focus) { const el = $(focus); if (el) { el.focus(); if (el.setSelectionRange && el.type !== "datetime-local") el.setSelectionRange(el.value.length, el.value.length); } }
-  document.title = rooms.caller?.lead ? `${rooms.caller.lead.first ?? rooms.caller.lead.business} · Caller` : "Caller · Forest";
+  if (focus) { const el = $(focus); if (el) { el.focus(); if (["text", "search"].includes(el.type)) el.setSelectionRange(el.value.length, el.value.length); } }
+  document.title = rooms.caller?.lead ? `${rooms.caller.lead.first ?? rooms.caller.lead.business} · Calls` : "Calls · Hubricon";
 }
 
 async function record(outcome, extra = {}) {
@@ -321,14 +288,17 @@ async function record(outcome, extra = {}) {
   drawCaller();
   const queue = [...unsaved, call];
   unsaved = [];
-  let last = null;
+  let last = null, out = false;
   for (const c of queue) {
     const { status, data } = await api("", { call: c });
+    if (status === 401) out = true;
     if (status === 200) last = data.caller;
     else if (status === 404 || status === 422) cui.said = data.say ?? "That call wasn't saved.";
     else unsaved.push(c);
   }
   if (unsaved.length) cui.said = `${unsaved.length === 1 ? "One call hasn't" : `${unsaved.length} calls haven't`} saved yet. It goes with the next.`;
+  // the sitting ran out mid-block: the calls not saved are kept here, and go with the next one after signing in
+  if (out) { drawCaller(); return only("signin", "You're signed out. Sign in, and the last call saves with your next."); }
   if (last) {
     const shown = rooms.caller.lead;
     // the lead on screen stays on screen; what the server says comes after it
@@ -357,28 +327,9 @@ async function book(at) {
   if (status === 200 && data.booked) {
     rooms.caller = data.caller;
     cui = { ...fresh(), booked: data.booked, said: "" };
-  } else cui.said = data.say ?? "That Meet didn't save. Try it again.";
+  } else if (status === 401) return only("signin", "You're signed out, and that Meet didn't save. Sign in and book it again.");
+  else cui.said = data.say ?? "That Meet didn't save. Try it again.";
   drawCaller();
-}
-
-/** A booked Meet from Hagen's alert: the caller's booked panel, with the invite, the text and the demo. */
-async function openMeetBooked(id) {
-  const { status, data } = await api(`?meet=${encodeURIComponent(id)}`);
-  if (status === 401 && data.need === "code") return askForCode();
-  if (status === 401) return only("signin");
-  if (status !== 200) { location.hash = "caller"; return; }
-  cui.booked = data.booked;
-  location.hash = "caller";
-}
-
-/** A file dropped on /start, from Hagen's alert: the range and the follow-up prepared for him to text. */
-async function openDropped(id) {
-  const { status, data } = await api(`?drop=${encodeURIComponent(id)}`);
-  if (status === 401 && data.need === "code") return askForCode();
-  if (status === 401) return only("signin");
-  if (status !== 200) { location.hash = "caller"; return; }
-  cui.dropped = data.dropped;
-  location.hash = "caller";
 }
 
 const typing = (el) => el?.matches?.("input:not([type=checkbox]), textarea, select");
@@ -390,9 +341,9 @@ const tomorrowNine = () => {
 };
 
 addEventListener("keydown", (e) => {
-  if (here().forestRoom !== "caller" || !rooms.caller || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (here().roomKey !== "caller" || !rooms.caller || e.metaKey || e.ctrlKey || e.altKey) return;
   if (cui.view === "settings") { if (e.key === "Escape") { cui.view = "script"; drawCaller(); } return; }
-  if (cui.booked || cui.dropped) {
+  if (cui.booked) {
     if (e.key === "Enter" && !typing(e.target)) { e.preventDefault(); cui = fresh(); drawCaller(); }
     return;
   }
@@ -443,15 +394,18 @@ function openObjection(key) {
   drawCaller();
 }
 
+// the text to send, on a demo just booked in the calls room or one opened from the demos
 document.addEventListener("click", (e) => {
-  if (here().forestRoom !== "caller") return;
-  const el = e.target.closest?.("[data-outcome], [data-objection], [data-back], [data-cancel], [data-timer], [data-new-objection-open], [data-callback], [data-caller-settings], [data-ok-to-text], [data-booked-next], [data-copy-message]");
+  const el = e.target.closest?.("[data-copy-message]");
+  if (!el) return;
+  const text = (one.booked ?? one.dropped ?? cui.booked)?.message?.text ?? "";
+  navigator.clipboard?.writeText(text).then(() => { el.textContent = "Copied"; }, () => { el.textContent = "Select the text and copy it"; });
+});
+document.addEventListener("click", (e) => {
+  if (here().roomKey !== "caller") return;
+  const el = e.target.closest?.("[data-outcome], [data-objection], [data-back], [data-cancel], [data-timer], [data-new-objection-open], [data-callback], [data-caller-settings], [data-ok-to-text], [data-booked-next]");
   if (!el) return;
   if (el.matches("[data-booked-next]")) { cui = fresh(); drawCaller(); return; }
-  if (el.matches("[data-copy-message]")) {
-    navigator.clipboard?.writeText((cui.booked ?? cui.dropped)?.message?.text ?? "").then(() => { el.textContent = "Copied"; }, () => { el.textContent = "Select the text and copy it"; });
-    return;
-  }
   if (el.matches("[data-ok-to-text]")) { cui.okToText = el.checked; return; }
   if (el.matches("[data-timer]")) { startBlock(); return; }
   if (el.matches("[data-caller-settings]")) { cui.view = "settings"; drawCaller(); return; }
@@ -468,7 +422,7 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("submit", async (e) => {
-  if (here().forestRoom !== "caller") return;
+  if (here().roomKey !== "caller") return;
   const f = e.target;
   if (f.matches("[data-referral-form]")) {
     e.preventDefault();
