@@ -1764,7 +1764,7 @@ await context.setOffline(true);
         await page.waitForSelector("[data-staff]");
         const words = await page.locator(APP).innerText(), money = /\$\s?\d/;
         check(`${role}: their day is on it`, jobs ? /job is open/.test(words) && /Late/.test(words) : /quote waits/.test(words) && !/job is open/.test(words), words);
-        check(`${role}: ${sees ? "their lists are on it" : "not a dollar on it"}`, sees ? /YOUR LISTS/i.test(words) : !money.test(words), words);
+        check(`${role}: ${sees ? "their lists are on it" : "not a dollar on it"}`, sees ? /Your lists/i.test(words) : !money.test(words), words);
         check(`${role}: no word of Built`, !/\bBuilt\b/.test(words), words);
         await shot(role);
         const lists = await page.$$eval('[data-staff] a[href*="tool="]', (as) => as.map((a) => a.getAttribute("href")));

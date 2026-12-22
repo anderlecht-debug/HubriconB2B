@@ -96,7 +96,7 @@ function draw() {
     if (!viewing) return;
     $("#app").innerHTML = `<div class="is-viewing">${viewingStrip(viewing.business)}${ownerPage(viewing.view, { room: viewing.view.account ? "account" : room, ...sizes() })}</div>`;
     const plan = $("[data-plan]");
-    if (plan) plan.innerHTML = `<p class="ow-tag">THEIR PLAN</p><p class="ow-note">Their card and plan are in Stripe.</p>`;
+    if (plan) plan.innerHTML = `<p class="ow-tag">Their plan</p><p class="ow-note">Their card and plan are in Stripe.</p>`;
     for (const el of $("#app").querySelectorAll(".ow-main :is(button, input, select, textarea)")) el.disabled = true;
     document.title = `Viewing as ${viewing.business} · Hubricon`;
     return;

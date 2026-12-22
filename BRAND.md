@@ -7,6 +7,17 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v18, 2026-12-22: easier to read
+
+Hagen, of the signed-in product: "I don't like the typography. I'd want it to be easier to read ... everywhere else in the
+app too." This is about every page that reads `owner.css`: `/app`, `/admin`, the team's page and the demo.
+
+- **Four working sizes and no others:** 13px the smallest, 15px what is read, 17px a name, 22px or 28px a page's own
+  heading. They are set once, on `.ow-app`. Only the wall screen, read across a room, sets its own.
+- **A label is words.** 15px in ink, in sentence case. No small grey capitals, in the styles or typed into a page.
+- **The quiet grey is the workspace's second ink** (`--ws-ink-2`), so an explanation reads as easily as what it explains.
+- **A name in a list is Inter 500,** which the app's pages now load; before, it was asked for and shown as 400.
+
 ## v17, 2026-12-22: the work, not the totals
 
 Hagen, of the signed-in product: "a lot of our software just has a lot of filler things that don't really matter. Big
