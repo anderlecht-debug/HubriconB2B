@@ -19,21 +19,25 @@ phone the detail opens under its row. Each gap stands on one thing on the map an
 | Behind on paying | `lib/flow.js`, past that customer's own usual | Who owes you past due |
 | Gone quiet | recipe `gone_quiet` | Hasn't ordered lately |
 | Stopped buying one item | reading `dropped` | Dropped an item |
-| Cost up, price not | recipe `cost_up_price_not` | Cost went up, price didn't |
-| Ordered, never came | recipe `never_arrived` | Ordered and never came |
+| Cost up more than price | recipe `cost_up_price_not` | Cost went up more than price |
+| Ordered, never came | `lib/flow.js`, so an order nobody marked in, or one over a year old, is not called late | Ordered and never came |
 | Billed twice | `lib/odd.js` | Billed twice |
-| A price or quantity far off | `lib/odd.js` | Charged far from their usual price; none for a quantity |
+| Any other line that looks wrong, theirs or a supplier's | `lib/odd.js` | Charged far from their usual price, for a price only |
+| A job past its day or not invoiced, a quote with no answer or no order | `lib/flow.js` | None: the job and quote boards are there already |
 
 ## The rules
 
 - **A list is offered only when it is proven.** `proven()` works it out on the owner's own files first. One that does not
-  show the very thing the gap is about gets no button. The gap still stands, with what to do.
-- **One call for one customer.** Behind on paying, gone quiet and dropping an item are one phone call, so the heaviest speaks.
+  show the very thing the gap is about, by name and by the lines it stands on, gets no button. The gap still stands, with what to do.
+- **One call for one customer.** Behind on paying, gone quiet and dropping an item are one phone call: what they owe speaks first, else the heaviest.
 - **At most 3 of a kind and 12 in all.** A kind that names more than half the customers is how that business runs, not a gap. [inference] [count]
-- **Order is by what is at stake.** A yearly figure counts a quarter beside money that is out today. That weight is a
-  judgement, not a measurement.
-- **What the owner decides is kept.** "I've handled this" puts a gap away for 28 days [inference], or until what it touches changes. It
-  is kept in `setup.handled` and logged as `gap_handled` with what was at stake. "Show it again" brings it back.
+- **Order is by what is pressing.** A yearly figure counts a quarter beside money that is out today. That weight is a
+  judgement, not a measurement, and the card says it. What is left out is counted under the list.
+- **A yearly figure is what was really bought or sold.** A few weeks' burst is never stretched to a year.
+- **What the owner decides is kept.** "I've handled this" puts a gap away for 28 days of the calendar [inference], and it
+  comes back at once when something is in it that was not there: another late invoice, a further rise. Another small
+  reason to call that customer waits too; money they owe never does. It is kept in `setup.handled` and logged as
+  `gap_handled` with what was at stake.
 - **It is not the pitch.** The gaps are where the building starts. No page, script or email sells them as a menu
   (`docs/foundation/COMPANY.md`, "Not the offer").
 
@@ -51,7 +55,7 @@ same for every business; one fitted to the business waits on the AI builder (`do
 | Every gap raised, over both invented companies (2026-12-22) | True | Basis |
 |---|---|---|
 | Gone quiet: really leaving or buying less | 84% of 101 | [measured: on invented companies, baseline: none, first run] [count] |
-| Stopped buying an item: really dropped, or leaving | 90% of 108 | [measured: on invented companies, baseline: none, first run] [count] |
+| Stopped buying an item: really dropped, or leaving | 91% of 108 | [measured: on invented companies, baseline: none, first run] [count] |
 | Cost up, price not: every item it names rose more than its price | 82% of 33 | [measured: on invented companies, baseline: none, first run] [count] |
 | Lists offered that hold their own gap | all | [measured: on invented companies] [count] |
 

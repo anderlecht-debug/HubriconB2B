@@ -903,14 +903,14 @@ await context.setOffline(true);
       await page.waitForFunction(() => /^Kept: /.test(document.querySelector("[data-first-said]")?.textContent ?? ""));
       check("the gap they were on is still open, and says they keep it", (await panel.innerText()).includes("You keep this one") && (await panel.locator("h3").innerText()) === title, await panel.innerText());
       await shot("built");
-      await panel.getByRole("link", { name: "Cost went up, price didn't" }).click();
+      await panel.getByRole("link", { name: "Cost went up more than price" }).click();
       await page.waitForFunction(() => /tool=/.test(location.hash));
       await page.waitForSelector("[data-room-body=business] table");
       check("the list opens with something on it", await page.locator("[data-room-body=business] tbody tr").count() > 0);
       await shot("list");
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.reload({ waitUntil: "load" });
-      await page.locator('[data-own-drop="Cost went up, price didn\'t"]').waitFor({ state: "attached" });
+      await page.locator('[data-own-drop="Cost went up more than price"]').waitFor({ state: "attached" });
     },
   },
   {
