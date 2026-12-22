@@ -72,6 +72,8 @@ changed in size, never in sign: whether a line is a credit or free decides what 
 - **A business's own kinds** (`setup.kinds`, `lib/ontology.js`) are read by their words: a property whose name, unit or
   meaning speaks of money is held back from anyone who does not see both, and so is a number nobody gave a unit. Give a
   number its unit ("hours") and it is open. A kind named or titled by a figure is held back whole.
+  Only the owner, or a manager who sees both, sets one up, changes one or takes one off the map (`lib/own_kind.js`), and
+  the form says which numbers others won't see.
 - **A trend follows what it counts** (`lib/trend.js`): a customer's is a price, a supplier's a cost, an item's open to
   everyone in units and a price where it is counted in dollars. It is read on the whole map, then shown or left out.
 - **A line worth a look follows its file** (`lib/odd.js`): a customer's is made of prices, a supplier's of costs. It is

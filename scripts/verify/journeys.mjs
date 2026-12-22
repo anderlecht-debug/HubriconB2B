@@ -564,6 +564,78 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "own-kind", says: "an owner sets up a kind of their own from a sheet, fills it, changes it by hand, takes it off the map and puts it back",
+    allow: [/^422 \/api\/owner$/, /^409 \/api\/owner$/, /status of (422|409) .*\/api\/owner$/],   // the form sent unfinished, and "it is filled in: take it off?", both on purpose
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, had = (await store.inputs(id)).setup;
+      await store.putInput(id, "setup", { rows: { ...had, kinds: {}, kinds_off: {}, entered: { ...(had.entered ?? {}), mold: [] } }, at: new Date().toISOString() });
+      const app = page.locator(APP);
+      await page.goto(`${url}/#business`, { waitUntil: "load" });
+      await page.getByRole("link", { name: "Add a kind of your own" }).click();
+      await page.locator("[data-kind-form]").waitFor();
+      await shot("blank");
+      await page.locator(".om-back a").focus();
+      await page.keyboard.press("Tab");
+      check("the spreadsheet button is reached by keyboard", await page.evaluate(() => document.activeElement?.matches("[data-kind-sheet]")), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120)));
+      const rows = Array.from({ length: 12 }, (_, i) => [`M-${100 + i}`, { day: "2026-01-31" }, 1200 + i, i % 2 ? "Running" : "Down", `bay ${i}`]);
+      const book = xlsxOf({ Trucks: [["Truck", "Miles"], ["T1", 10], ["T2", 20]], Molds: [["Mold number", "Last pulled", "Shots", "State", "Where"], ...rows] });
+      await page.locator("[data-kind-sheet]").setInputFiles({ name: "tooling.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: Buffer.from(book) });
+      await page.getByText("tooling.xlsx: 12 lines read.").waitFor();
+      const box = (i, name) => page.locator("[data-kind-row]").nth(i).locator(`[name="${name}"]`);
+      check("it is named from the sheet's own heading", await page.locator('[name="kind_name"]').inputValue() === "Mold", await page.locator('[name="kind_name"]').inputValue());
+      const types = await page.locator('[data-kind-row] [name="type"]').evaluateAll((xs) => xs.map((x) => x.value));
+      check("what goes in each column is told from its values", types.join() === "text,date,number,choices,text", types.join());
+      await shot("read");
+      await page.getByRole("button", { name: "Put it on your map" }).click();
+      check("what is missing is asked for", /Say what a mold is/.test(await page.locator("[data-kind-said]").filter({ hasText: /\S/ }).innerText()), "not asked");
+      check("nothing is kept yet", !(await store.inputs(id)).setup.kinds?.mold, "kept");
+      await page.locator('[name="kind_means"]').fill("Each mold in the tool room.");
+      // another sheet of the file and back: what the owner wrote stays
+      await page.locator("[data-kind-tab]").selectOption({ label: "Trucks" });
+      await page.getByText("tooling.xlsx: 2 lines read.").waitFor();
+      check("another sheet is read, and the owner's own words stay", await page.locator('[name="kind_name"]').inputValue() === "Truck" && await page.locator('[name="kind_means"]').inputValue() === "Each mold in the tool room.", await page.locator('[name="kind_name"]').inputValue());
+      await page.locator("[data-kind-tab]").selectOption({ label: "Molds" });
+      await page.getByText("tooling.xlsx: 12 lines read.").waitFor();
+      await box(2, "unit").fill("shots");
+      await box(4, "name").fill("Bay");
+      await page.getByRole("button", { name: "Put it on your map" }).click();
+      const card = page.locator("[data-own-sheet-view]");
+      await card.waitFor();
+      check("the same sheet is ready to fill it, the renamed column too", /12 molds to add/.test(await card.innerText()) && /bay 3/.test(await card.innerText()), (await card.innerText()).slice(0, 300));
+      await shot("kept");
+      const size = page.viewportSize();
+      await page.setViewportSize({ width: size.width - 40, height: size.height });
+      await page.waitForTimeout(400);
+      check("turning the phone keeps the sheet that is waiting", await card.isVisible(), "gone");
+      await page.setViewportSize(size);
+      await card.locator("[data-own-sheet-keep]").click();
+      await card.waitFor({ state: "detached" });
+      check("the molds are on its page", (await app.innerText()).includes("M-111"), "not listed");
+      await page.getByRole("link", { name: "Change what you keep" }).click();
+      await page.locator("[data-kind-form]").waitFor();
+      await box(2, "name").fill("Shots run");
+      await page.locator("[data-kind-more]").click();
+      await box(5, "name").fill("Cavities");
+      await box(5, "type").selectOption("number");
+      await box(5, "unit").fill("cavities");
+      await shot("change");
+      page.on("dialog", (d) => d.accept());
+      await page.locator("[data-kind-row]").nth(1).locator("[data-kind-less]").click();
+      await page.getByRole("button", { name: "Keep these changes" }).click();
+      await page.getByText("Kept. Molds are changed on your map.").waitFor();
+      const { kinds, entered } = (await store.inputs(id)).setup;
+      check("the new name took its values along, and what came off is kept out of sight", entered.mold[0].shots_run === 1200 && entered.mold[0].last_pulled === "2026-01-31" && !kinds.mold.properties.last_pulled && kinds.mold.properties.cavities.unit === "cavities", JSON.stringify([entered.mold[0], Object.keys(kinds.mold.properties)]));
+      await page.getByRole("link", { name: "Change what you keep" }).click();
+      await page.locator("[data-kind-off]").click();
+      await page.getByText("Molds came off your map.").waitFor();
+      await page.getByRole("link", { name: "Add a kind of your own" }).click();
+      await page.locator("[data-kind-back]").click();
+      await page.getByText("Molds are back on your map, with 12 molds.").waitFor();
+      check("put back, it is all there", (await app.innerText()).includes("M-111"), "not listed");
+      await shot("back");
+    },
+  },
+  {
     surface: "app", name: "own-sheet", says: "an owner fills a kind of their own from their Excel sheet: sees what would be kept, says which column is which, keeps it, and takes it back out",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, { setup } = await store.inputs(id);
