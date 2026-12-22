@@ -170,8 +170,8 @@ Then, from .env (values never go in chat or in the repo):
      Settings → Billing → Customer portal: Cancel subscriptions ON, at the end
        of the billing period; Switch plans OFF; Save.
      Settings → Billing → Subscriptions and emails → Manage failed payments:
-       Smart Retries ON, failed-payment emails to customers ON, and if all
-       retries fail: Cancel the subscription (terms, the card plan).
+       Smart Retries ON, failed-payment emails to customers ON. What happens
+       after the last retry needs no setting: lib/stripe_events.js ends the plan.
      Settings → Customer emails: successful payments, refunds and failed card
        payments ON.
      Settings → Public details: business name, statement descriptor, support email.
