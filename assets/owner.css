@@ -237,7 +237,7 @@
   .ow-app .ow-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-4); align-items: start; }
   .ow-app .ow-home > * { grid-column: 1 / -1; }
   .ow-app .ow-home > .ow-ready { grid-column: auto; align-self: stretch; }
-  .ow-app .ow-home > .ow-ready:nth-last-of-type(1):nth-of-type(odd) { grid-column: 1 / -1; }
+  .ow-app .ow-home > .ow-ready:nth-last-of-type(1):nth-of-type(odd), .ow-app .ow-home > [data-report-ready] { grid-column: 1 / -1; }
 }
 
 /* a built tool (lib/tool_page.js): figures and charts across the top, the table with the chosen thing's panel beside it,
@@ -1474,8 +1474,31 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .mo-day { min-width: 0; margin-right: var(--s-1); }
 }
 /* on paper: the page alone. The margins are the frame's, repeated on every sheet, so the browser adds no header of its own */
+.dc-table .dc-foot td { border-top: 1px solid var(--ink); border-bottom: 0; font-weight: var(--strong); }
+.dc-paper .dc-said { margin: 0 0 var(--s-3); color: var(--ink-2); }
+/* a list with many columns prints on its side */
+.dc-paper.is-wide .dc-table { font-size: var(--t-12); }
+.dc-paper.is-wide .dc-table :is(th, td):first-child { min-width: 128px; }
+.dc-table + .dc-table { margin-top: var(--s-6); }
+@media screen { .dc-paper.is-wide { overflow-x: auto; } }
+/* taking a screen out (lib/get_out.js), and what goes in the weekly report (lib/report_page.js) */
+.ob-docs { flex-wrap: wrap; }
+.ob-built > .ob-docs { margin-inline: var(--s-4); }
+.ob-docs .ow-note { margin: 0; }
+.wp-form { display: grid; gap: var(--s-4); padding: var(--s-4); }
+.wp-form fieldset { display: grid; gap: var(--s-2); margin: 0; padding: 0; border: 0; }
+.wp-form legend { padding: 0 0 var(--s-2); }
+.wp-box { display: flex; gap: var(--s-2); align-items: center; min-height: 32px; font-size: var(--t-14); }
+.wp-box input { width: 16px; height: 16px; flex: none; }
+.wp-day { display: grid; gap: var(--s-2); justify-items: start; }
+.wp-day select { font: inherit; font-size: var(--t-14); min-height: 32px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
+.wp-form .ws-actions { padding: 0; border: 0; }
+.wp-set { margin: 0 0 var(--s-4); }
+.wp-set > summary { padding: var(--s-3) var(--s-4); font-size: var(--t-14); cursor: pointer; }
 @page dc-paper { margin: 0; }
+@page dc-wide { margin: 0; size: landscape; }
 @media print {
+  .wp-top { display: none; }
   body:has(.dc-paper) { background: none; }
   .ow-app:has(.dc-paper) { min-height: 0; }
   .ow-app:has(.dc-paper) > :not(.ow-main), .dc > .om-back, .dc-side { display: none; }
@@ -1489,6 +1512,11 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .mo-part { margin-bottom: var(--s-4); }
   .dc-stack { display: block; }
   .dc-paper { page: dc-paper; border: 0; }
+  .dc-paper.is-wide { page: dc-wide; }
+  /* nothing that belongs to a table is left on the page before or after it */
+  .dc-part h3, .dc-said, .dc-figures, .dc-table thead { break-after: avoid; }
+  .dc-figures { break-inside: avoid; }
+  .dc-paper .dc-more, .dc-table .dc-foot { break-before: avoid; }
   .dc-paper + .dc-paper { break-before: page; }
   .dc-slot { border: 0; padding: 0; }
   .dc-slot:empty::before { content: none; }

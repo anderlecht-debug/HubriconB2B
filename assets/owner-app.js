@@ -21,6 +21,7 @@ import { mountLive } from "/assets/owner-live.js";
 import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
+import { mountGetOut } from "/assets/get-out.js";
 import { mountShape } from "/assets/shape.js";
 import { mountShelf } from "/assets/shelf.js";
 import { mountPages } from "/assets/pages.js";
@@ -433,9 +434,12 @@ addEventListener("hashchange", async () => {
     if (status === 200) view = data.view;
   }
   if (businessNow() != null) {
+    // what takes this screen out (assets/get-out.js) waits: until the next one is drawn it would take the one just left
+    const outs = [...document.querySelectorAll(".ob-docs, .dc-side")];
+    for (const el of outs) el.inert = true;
     const status = await loadBusiness();
     if (status === 401 || status === PASSED) return;
-    if (lost(status)) return stayed();
+    if (lost(status)) { for (const el of outs) el.inert = false; return stayed(); }
   }
   if (todayMoved && roomNow() === "home") await freshToday();
   // back on Home from an account's page: the camera starts on that branch and glides out
@@ -935,6 +939,17 @@ document.addEventListener("submit", async (e) => {
 });
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
 mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
+// a screen taken out as a spreadsheet, and the weekly report. A file travels as itself, not as JSON, so it is asked for apart
+// from api(); a sitting opens no business screen, so it is always the signed-in person's own cookie that asks
+mountGetOut({ root: $("#app"), post: (body) => api("POST", { ...body, report: { ...body.report, today: today() } }), signin: () => showSignin(),
+  fetchFile: (query) => fetch(`/api/owner?business=${encodeURIComponent(query)}&today=${today()}`).catch(() => null),
+  drawn: async (html) => {
+    // the owner may have moved on while it was being kept: their screen stays, and the report is there when they open it
+    if (!view) return;
+    if (businessNow() === "report=1") { view = { ...view, businessMap: { html } }; draw(); scrollTo(0, 0); }
+    // Today and Built say what the report is now
+    const { status, data } = await api("GET"); if (status === 200) view = { ...data.view, businessMap: view.businessMap };
+  } });
 // a card moved on a board or a calendar (lib/board_page.js), and a board left open kept up with the others who move them
 mountBoard({ root: $("#app"), api, showSignin, today, writing, drawnAt: () => view?.businessMap?.stamp ?? null,
   async redraw(still) {

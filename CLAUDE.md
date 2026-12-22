@@ -21,6 +21,7 @@ Read before changing anything, in this order (about 25 KB):
    or an email is read, `docs/build/ARGO.md` before changing how a built tool
    ships, is versioned or is checked, and `docs/build/SYSTEMS.md` for how the map (Poneglyph), delivery (Argo) and the
    connector (Hermes) follow Palantir's own systems. `docs/build/LIVE.md` before touching a live connection,
+   `docs/build/OUT.md` before changing what can be downloaded or printed, or the weekly report,
    `docs/build/WORK.md` before touching who has a row of a list, `docs/build/PAGES.md` before touching a page of several
    lists, `docs/build/RULE_BOOK.md` before touching the rules an owner sets, `docs/build/INTRO.md` before touching how
    someone new learns the app. `docs/build/NEXT.md` says what to build next.

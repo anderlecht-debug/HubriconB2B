@@ -315,6 +315,7 @@ and the app only shows it, so nothing about the map lives in the browser.
   kind's page once it holds something. A move is `POST { move }`.
 - **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list, a quote as a quote, the whole business as
   a four-week report, each filled from the map.
+- **As a spreadsheet** (`docs/build/OUT.md`): every one of a kind, or a view of its fill-in sheet, with every row.
 - **Many edits at once** (`#business?thing=customer&sheet=1`, `lib/bulk_edit.js`, `assets/owner-sheet.js`): every
   customer, item or supplier in one table with a box for what the files cannot say, because a list such as machine
   shops not buying an item needs to know which customers are machine shops. The owner types in a box, or ticks several
